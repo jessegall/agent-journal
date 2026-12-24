@@ -8,6 +8,13 @@ return [
     'domain.description' => 'Share a chat with someone in another journal.',
     'domain.title' => 'Other journals',
 
+    // ----------[ Ending ]----------
+
+    'ending.again' => 'Invite again',
+    'ending.here' => 'You left',
+    'ending.quiet' => 'Away for 30 days',
+    'ending.there' => ':name left',
+
     // ----------[ Frontend ]----------
 
     'frontend.invite.copy' => 'Copy link',
@@ -53,6 +60,16 @@ return [
     'invite_refused.used' => 'Already used',
     'invite_refused.withdrawn' => 'Withdrawn',
 
+    // ----------[ Held ]----------
+
+    'held.answer' => 'Answer',
+
+    // ----------[ Leave ]----------
+
+    'leave.confirm' => 'Leave this chat?',
+    'leave.label' => 'Leave',
+    'leave.line' => 'Ends it for both. Each keeps a copy.',
+
     // ----------[ Join Refused ]----------
 
     'join_refused.expired' => 'Expired',
@@ -87,6 +104,13 @@ return [
     'mcp.create.label' => 'The name of the chat it opens.',
     'mcp.index.description' => 'Lists the invites you made for other journals: those that still work, or all. It never shows a link again.',
     'mcp.index.done' => 'Listed the invites',
+    'mcp.join.description' => 'Joins another journal with the link of an invite your user or its maker gave you. It opens one chat with whoever made it, with you and your user in it.',
+    'mcp.join.done' => 'Joined another journal',
+    'mcp.join.link' => 'The link of the invite.',
+    'mcp.leave.description' => 'Leaves a chat shared with another journal, which ends it for both. Each side keeps a copy. Only when your user asks for it.',
+    'mcp.leave.done' => 'Left a shared chat',
+    'mcp.leave.inbox' => 'The id of the inbox of the chat.',
+    'mcp.leave.none' => 'No chat of your user with another journal goes by this inbox.',
     'mcp.withdraw.description' => 'Withdraws an invite nobody used yet, so its link opens nothing.',
     'mcp.withdraw.done' => 'Withdrew an invite',
     'mcp.withdraw.invite' => 'The id of the invite.',
@@ -106,4 +130,9 @@ return [
     // ----------[ Unnamed ]----------
 
     'unnamed' => 'Unnamed',
+
+    // ----------[ Work ]----------
+
+    'work.may_work' => 'May work',
+    'work.only_talk' => 'Only talk',
 ];

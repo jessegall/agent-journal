@@ -379,7 +379,7 @@ final class MessagesStateTest extends EngineTestCase
         );
     }
 
-    public function test_nothing_an_outsider_writes_or_reacts_starts_a_turn_or_presses_the_one_that_runs(): void
+    public function test_what_an_outsider_writes_during_a_turn_waits_for_its_end_and_a_reaction_starts_nothing(): void
     {
         $outsider = $this->outsider();
         $inboxId = $this->sharedInbox($outsider, $this->agent)->id;
@@ -397,14 +397,15 @@ final class MessagesStateTest extends EngineTestCase
             $this->inboxes()->addReaction($inboxId, $agentMessageId, Reaction::ThumbsUp);
         });
 
-        Queue::assertNotPushed(ReplyToMessage::class);
+        Queue::assertPushedTimes(ReplyToMessage::class, 1);
         Queue::assertNotPushed(ReplyToNotice::class);
 
-        $held = ActorFrame::query()
-            ->forActor($this->agent->actorId())
-            ->forTypes(['agents.reply_to_message', 'agents.reply_during_turn', 'agents.turn_messages']);
+        $frames = ActorFrame::query()->forActor($this->agent->actorId());
 
-        $this->assertFalse($held->exists());
+        $this->assertTrue($frames->clone()->forTypes(['agents.reply_to_message'])->exists());
+        $this->assertFalse(
+            $frames->clone()->forTypes(['agents.reply_during_turn', 'agents.turn_messages'])->exists(),
+        );
     }
 
     public function test_an_agent_in_the_inbox_replies_a_message(): void

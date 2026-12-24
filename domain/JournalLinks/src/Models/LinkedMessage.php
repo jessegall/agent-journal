@@ -116,6 +116,17 @@ final class LinkedMessage extends ChildModel
     }
 
     /**
+     * Limits the query to the messages written here that the other journal did not get yet.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function notDelivered(Builder $query): void
+    {
+        $query->where('is_ours', true)->whereNull('delivered_at');
+    }
+
+    /**
      * Limits the query to those of these messages the other journal did not have yet.
      *
      * @param  Builder<self>  $query

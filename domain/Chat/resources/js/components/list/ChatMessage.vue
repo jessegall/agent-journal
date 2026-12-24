@@ -105,6 +105,9 @@ function run(item: MenuItemData): void {
             <span class="flex items-center gap-[5px] text-badge text-text-3" data-chat-author>
                 <ChatAvatar :author="message.author" />
                 <span class="font-medium text-text-2">{{ message.author.name }}</span>
+                <template v-if="message.author.journalName">
+                    <span class="truncate" data-chat-author-journal>· {{ message.author.journalName }}</span>
+                </template>
             </span>
         </template>
         <ChatBubble :is-own="message.isByViewer" :is-person="message.author.isPerson" class="flex flex-col gap-0.5">

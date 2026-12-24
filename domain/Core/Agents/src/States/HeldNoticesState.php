@@ -34,7 +34,8 @@ use Generator;
 use Override;
 
 /**
- * Keeps the notices held for an agent until its next turn or tool, and signals its driver once for them.
+ * Keeps the notices held for an agent until its next turn or tool, and signals its driver once for them. One of a chat
+ * with someone of another journal waits for a turn of its own, so those words never stand in a turn about other work.
  */
 #[State(AgentActorType::class, 'agents.held_notices', uniqueBy: new Some([]))]
 final class HeldNoticesState extends ActorState
@@ -119,7 +120,7 @@ final class HeldNoticesState extends ActorState
     #[Hook(HookType::SessionStarted)]
     public function onSessionStarted(HookCall $call): Generator
     {
-        yield from $this->noticeLines();
+        yield from $this->linesOf($this->sharedNotices());
     }
 
     /**
@@ -132,12 +133,13 @@ final class HeldNoticesState extends ActorState
     public function onToolRequested(HookCall $call): Generator
     {
         if (! $call->isToolOfAnother()) {
-            yield from $this->noticeLines();
+            yield from $this->linesOf($this->sharedNotices());
         }
     }
 
     /**
-     * Gives the agent its held notices with the prompt it is sent.
+     * Gives the agent its held notices with the prompt it is sent. Those that need a turn of their own come with a prompt
+     * of the journal itself, once nothing else waits.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine|OnDelivery>
@@ -145,7 +147,13 @@ final class HeldNoticesState extends ActorState
     #[Hook(HookType::PromptSubmitted)]
     public function onPromptSubmitted(HookCall $call): Generator
     {
-        yield from $this->noticeLines();
+        $notices = $this->sharedNotices();
+
+        if ($notices === [] && JournalPrompt::isGiven((string) $call->promptText())) {
+            $notices = $this->notices();
+        }
+
+        yield from $this->linesOf($notices);
     }
 
     /**
@@ -220,30 +228,46 @@ final class HeldNoticesState extends ActorState
     }
 
     /**
-     * The held notices as lines, let go once the agent is shown them: a refused tool shows only its refusal.
+     * The held notices that may stand in a turn about anything, by their source.
      *
-     * @return Generator<mixed, ContextLine|OnDelivery>
+     * @return array<string, HeldNoticeData>
      */
-    private function noticeLines(): Generator
+    private function sharedNotices(): array
     {
-        foreach ($this->notices() as $notice) {
-            yield new ContextLine($notice->text);
-        }
-
-        yield new OnDelivery($this->release(...));
+        return array_filter($this->notices(), static fn (HeldNoticeData $notice): bool => ! $notice->needsOwnTurn);
     }
 
     /**
-     * Lets go of every held notice, with the read of each message one was about.
+     * The notices as lines, let go once the agent is shown them: a refused tool shows only its refusal.
      *
+     * @param  array<string, HeldNoticeData>  $notices
+     * @return Generator<mixed, ContextLine|OnDelivery>
+     */
+    private function linesOf(array $notices): Generator
+    {
+        if ($notices === []) {
+            return;
+        }
+
+        foreach ($notices as $notice) {
+            yield new ContextLine($notice->text);
+        }
+
+        yield new OnDelivery(fn (): Generator => $this->release($notices));
+    }
+
+    /**
+     * Lets go of the notices, with the read of each message one was about. The driver is signalled anew for what is left.
+     *
+     * @param  array<string, HeldNoticeData>  $notices
      * @return Generator<mixed, AgentNoticesShown|ReadShownMessagesCommand>
      */
-    private function release(): Generator
+    private function release(array $notices): Generator
     {
         $inboxIds = [];
         $versions = [];
 
-        foreach ($this->notices() as $source => $notice) {
+        foreach ($notices as $source => $notice) {
             array_push($inboxIds, ...$notice->inboxId);
 
             foreach ($notice->version as $version) {
@@ -251,9 +275,10 @@ final class HeldNoticesState extends ActorState
             }
         }
 
-        yield new AgentNoticesShown($this->actorId, array_keys($this->heldNotices));
+        yield new AgentNoticesShown($this->actorId, array_keys($notices));
 
-        $this->heldNotices = [];
+        $this->heldNotices = array_diff_key($this->heldNotices, $notices);
+        $this->wakeSentAt = new None();
 
         if ($versions !== []) {
             yield new ReadShownMessagesCommand(array_values(array_unique($inboxIds)), $versions);

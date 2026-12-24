@@ -12,6 +12,7 @@ use Domain\JournalLinks\Commands\LeaveJournalLink\LeaveJournalLinkCommand;
 use Domain\JournalLinks\Commands\MarkLinkAway\MarkLinkAwayCommand;
 use Domain\JournalLinks\Enums\JournalLinkRole;
 use Domain\JournalLinks\Enums\JournalLinkState;
+use Domain\JournalLinks\Enums\LinkEnding;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Support\LinkedJournalsCache;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -59,7 +60,7 @@ final class CheckQuietLinks implements BusMessage, ShouldQueue
             ->unheardSince(JournalLinkState::Away, now()->subDays(self::ENDED_DAYS));
 
         foreach ($lost->pluck('id') as $linkId) {
-            $commands->dispatch(new EndJournalLinkCommand($linkId));
+            $commands->dispatch(new EndJournalLinkCommand($linkId, LinkEnding::Quiet));
         }
     }
 }

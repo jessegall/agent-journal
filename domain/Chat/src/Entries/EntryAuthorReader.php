@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Domain\Chat\Entries;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Actors\Contracts\ActorOriginReader;
+use App\Engine\Actors\Dto\ActorOrigin;
 use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Actors\JournalActor;
 use App\Engine\Drivers\Contracts\DriverRegistry;
+use App\Engine\Options\Option;
 use Domain\Chat\Data\ChatAuthorData;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -22,11 +25,12 @@ final readonly class EntryAuthorReader
         private UserReader $users,
         private AgentsApi $agents,
         private DriverRegistry $drivers,
+        private ActorOriginReader $origins,
     ) {}
 
     /**
      * The author each actor shows as: an agent by its name and driver's mark, a user by their name, the journal as
-     * itself, and who is gone since by the name it had.
+     * itself, someone of another journal with its name, and who is gone since by the name it had.
      *
      * @param  list<string>  $actorIds
      * @param  string  $viewerId
@@ -36,8 +40,12 @@ final readonly class EntryAuthorReader
     {
         $authors = [];
 
+        $origins = $this->origins->originsOf($actorIds);
+
         foreach ($this->names->namesOf($actorIds) as $actorId => $name) {
-            $authors[$actorId] = self::authorByName($actorId, $name);
+            $authors[$actorId] = Option::fromArraysValue($origins, $actorId)
+                ->map(static fn (ActorOrigin $origin): ChatAuthorData => ChatAuthorData::ofOutsider($name, $origin))
+                ->getOrCall(static fn (): ChatAuthorData => self::authorByName($actorId, $name));
         }
 
         foreach ($this->users->among($actorIds) as $user) {

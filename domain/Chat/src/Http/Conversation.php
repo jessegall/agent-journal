@@ -36,6 +36,7 @@ use Domain\Chat\Http\Resolvers\NewestChatEntriesDataResolver;
 use Domain\Chat\Http\Resolvers\SubagentStatesResolver;
 use Domain\Chat\Policies\ChatPolicy;
 use Domain\Chat\Support\ChatAgentUsageReader;
+use Domain\Chat\Support\ChatConnections;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentWaitChangeEvent;
@@ -70,6 +71,7 @@ final class Conversation
         private readonly ChatPolicy $policy,
         private readonly RecordCardRegistry $recordCards,
         private readonly ChatAgentUsageReader $agentUsages,
+        private readonly ChatConnections $connections,
     ) {}
 
     /**
@@ -180,6 +182,20 @@ final class Conversation
     public function agentUsage(): LiveProp
     {
         return DataResolver::liveReadOfNamedEvents($this->agentUsageOf(...), $this->agentUsageEvents(...));
+    }
+
+    /**
+     * The other place the chat is shared with, read again as the line to it changes.
+     */
+    public function connection(): LiveProp
+    {
+        return DataResolver::liveReadOfNamedEvents(
+            fn (): Option => $this->connections->connectionOf($this->chat->recordId()),
+            fn (): array => DataResolver::broadcastNamesAt(
+                $this->connections->eventsOf($this->chat->recordId()),
+                [$this->chat->place()],
+            ),
+        );
     }
 
     /**

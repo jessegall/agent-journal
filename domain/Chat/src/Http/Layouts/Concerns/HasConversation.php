@@ -12,6 +12,7 @@ use Domain\Chat\Data\ChatAgentBarData;
 use Domain\Chat\Data\ChatAgentMenuData;
 use Domain\Chat\Data\ChatAgentTextData;
 use Domain\Chat\Data\ChatAgentUsageData;
+use Domain\Chat\Data\ChatConnectionData;
 use Domain\Chat\Data\ChatConversationData;
 use Domain\Chat\Data\ChatDockData;
 use Domain\Chat\Data\ChatEntryChangesData;
@@ -176,6 +177,17 @@ trait HasConversation
     #[TypeScriptType(Option::class.'<'.ChatAgentUsageData::class.'>')]
     public LiveProp|Option $agentUsage {
         get => $this->shownConversation->agentUsage();
+    }
+
+    /**
+     * The other place the chat is shared with; none for a chat that stands only here.
+     *
+     * @var LiveProp|Option<ChatConnectionData>
+     */
+    #[Computed]
+    #[TypeScriptType(Option::class.'<'.ChatConnectionData::class.'>')]
+    public LiveProp|Option $connection {
+        get => $this->shownConversation->connection();
     }
 
     /**

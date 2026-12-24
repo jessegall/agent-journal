@@ -38,8 +38,9 @@ final class SharedChatDialogsTest extends EngineTestCase
 
         $actor = $this->actor();
         $open = $this->invite($actor);
+        $withdrawn = $this->invite($actor);
 
-        $this->invite($actor)->withdraw();
+        $this->seedAsCommand(static fn () => $withdrawn->withdraw());
         $this->invite($actor, expiresAt: now()->subMinute());
         $this->invite($this->newActor());
 

@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Messages;
 
 use App\Engine\Actors\Commands\DeleteUser\DeleteUserCommand;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\JournalActor;
+use App\Engine\Options\Some;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Data\DeleteAgentData;
+use Domain\Core\Agents\Messages\OutsiderTurnLimit;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
@@ -18,6 +22,7 @@ use Tests\Support\EngineTestCase;
 use Tests\Support\TimeLimits\TimeLimit;
 
 #[Tests(ReplyTriggerResolver::class)]
+#[Tests(OutsiderTurnLimit::class)]
 final class ReplyTriggerResolverTest extends EngineTestCase
 {
     use SeedsAccounts;
@@ -70,13 +75,10 @@ final class ReplyTriggerResolverTest extends EngineTestCase
         $this->assertFalse($triggers->isUser($user->actorId()));
     }
 
-    #[TestWith(['person'])]
-    #[TestWith(['agent'])]
-    #[TestWith(['unknown'])]
-    public function test_a_message_of_someone_of_another_journal_or_unknown_starts_no_reply(string $kind): void
+    public function test_a_message_of_someone_nobody_knows_starts_no_reply(): void
     {
         $reader = $this->agentOn($this->codexAccount('Reader'));
-        $stranger = $kind === 'unknown' ? $this->unknownActor('Ada') : $this->outsider(isAgent: $kind === 'agent');
+        $stranger = $this->unknownActor('Ada');
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $this->sharedInbox($stranger, $this->actor(), $reader);
         $triggers = $this->app->make(ReplyTriggerResolver::class);
@@ -91,5 +93,74 @@ final class ReplyTriggerResolverTest extends EngineTestCase
         $ofUser = $inboxes->send($inbox->id, 'Go on.');
 
         $this->assertSame([$ofUser->id], array_column($triggers->triggersFor($reader), 'id'));
+    }
+
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function test_a_message_from_another_journal_starts_a_reply_but_its_reaction_does_not(bool $isAgent): void
+    {
+        $reader = $this->agentOn($this->codexAccount('Reader'));
+        $outsider = $this->outsider(isAgent: $isAgent);
+        $inbox = $this->sharedInbox($outsider, $this->actor(), $reader);
+        $triggers = $this->app->make(ReplyTriggerResolver::class);
+
+        $sentId = $this->writeAs($outsider, $inbox->id, 'Which fields come back?');
+
+        $this->assertTrue($triggers->isTrigger($sentId, $reader));
+        $this->assertFalse($triggers->isUser($outsider->actorId()));
+        $this->assertFalse($triggers->isTriggeredBy($outsider->actorId(), $inbox->id, $reader->actorId()));
+    }
+
+    public function test_the_thanks_of_an_agent_of_another_journal_start_nothing(): void
+    {
+        $reader = $this->agentOn($this->codexAccount('Reader'));
+        $outsider = $this->outsider(isAgent: true);
+        $inbox = $this->sharedInbox($outsider, $this->actor(), $reader);
+        $inboxes = $this->domain(InboxesApi::class);
+
+        $answerId = $this->writeAs($reader, $inbox->id, 'The id and the status.');
+        $thanks = fn (): string => $inboxes->send($inbox->id, 'Thank you!', new Some($answerId))->id;
+
+        $thanksId = $this->asActor($outsider, $thanks);
+
+        $this->assertFalse($this->app->make(ReplyTriggerResolver::class)->isTrigger($thanksId, $reader));
+    }
+
+    public function test_messages_from_another_journal_above_the_limit_wait_for_a_user(): void
+    {
+        $this->dispatch(new UpdateSettingCommand(OutsiderTurnLimit::TURNS_PER_HOUR, 2));
+
+        $reader = $this->agentOn($this->codexAccount('Reader'));
+        $outsider = $this->outsider();
+        $user = $this->actor();
+        $inbox = $this->sharedInbox($outsider, $user, $reader);
+        $triggers = $this->app->make(ReplyTriggerResolver::class);
+
+        $firstIds = [
+            $this->writeAs($outsider, $inbox->id, 'One'),
+            $this->writeAs($outsider, $inbox->id, 'Two'),
+        ];
+
+        $this->assertTrue($triggers->heldFor($reader, $inbox->id)->isEmpty());
+
+        $heldId = $this->writeAs($outsider, $inbox->id, 'Three');
+        $ofUserId = $this->writeAs($user, $inbox->id, 'And mine');
+
+        $this->assertTrue($triggers->isTrigger($firstIds[1], $reader));
+        $this->assertFalse($triggers->isTrigger($heldId, $reader));
+        $this->assertTrue($triggers->isTrigger($ofUserId, $reader));
+        $this->assertSame($heldId, $triggers->heldFor($reader, $inbox->id)->get()->id);
+
+        $this->travel(61)->minutes();
+
+        $this->assertTrue($triggers->isTrigger($this->writeAs($outsider, $inbox->id, 'Later'), $reader));
+    }
+
+    /**
+     * Writes in the inbox as the actor, and gives the id of the message.
+     */
+    private function writeAs(Actor $actor, string $inboxId, string $body): string
+    {
+        return $this->asActor($actor, fn (): string => $this->domain(InboxesApi::class)->send($inboxId, $body)->id);
     }
 }

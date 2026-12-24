@@ -2,6 +2,7 @@
 import IconText from "@components/text/IconText.vue";
 import TypeCase from "@components/tabs/TypeCase.vue";
 import { pageComponent } from "@layouts/pageComponents";
+import { translate } from "@shared/translate";
 import RecordCard from "../display/RecordCard.vue";
 import AgentChangeLine from "./AgentChangeLine.vue";
 import ChatBoundary from "./ChatBoundary.vue";
@@ -9,9 +10,11 @@ import ChatCardBars from "../list/ChatCardBars.vue";
 import ChatMarkGroup from "../list/ChatMarkGroup.vue";
 import ChatMarkLine from "../list/ChatMarkLine.vue";
 import ChatMessage from "../list/ChatMessage.vue";
+import HeldMessageLine from "./HeldMessageLine.vue";
 import type {
     AgentMessageStateData,
     ChatCardEntryData,
+    ChatHeldMessageData,
     ChatMessageEntryData,
     ChatMomentEntryData,
     ChatShowPage,
@@ -43,6 +46,8 @@ const props = defineProps<{
     newestSubagentIds?: ReadonlySet<string>;
     arrivedIds?: ReadonlySet<string>;
     cardPlaces?: CardPlaces;
+    waitingIds?: readonly string[];
+    held?: ChatHeldMessageData | null;
 }>();
 
 const emit = defineEmits<{
@@ -57,6 +62,7 @@ const emit = defineEmits<{
 
 // ----------[ State ]----------
 
+const WAITING = translate("chat.frontend.connection.waiting");
 const NONE: ReadonlySet<string> = new Set();
 const NO_PLACES: CardPlaces = { emptyIds: NONE, joinedIds: NONE, openIds: NONE, cards: new Map() };
 
@@ -65,6 +71,11 @@ const NO_PLACES: CardPlaces = { emptyIds: NONE, joinedIds: NONE, openIds: NONE, 
 /** The entries of the turn that are of the type of this one, which is all of them. */
 function alike<TEntry extends ChatEntry>({ type }: TEntry): TEntry[] {
     return props.turn.marks.filter((mark): mark is TEntry => mark.type === type);
+}
+
+/** Whether the other place the chat is shared with did not get the message yet. */
+function waitsElsewhere({ id }: ChatMessageEntryData): boolean {
+    return props.waitingIds?.includes(id) ?? false;
 }
 
 function momentsOf(entries: ChatMomentEntryData[]) {
@@ -117,10 +128,10 @@ function momentsOf(entries: ChatMomentEntryData[]) {
                     @edit="emit('edit', item)"
                     @react="emit('react', item, $event)"
                 />
-                <template v-if="item.delivery.state === 'waiting'">
+                <template v-if="waitsElsewhere(item) || item.delivery.state === 'waiting'">
                     <IconText
                         icon="clock"
-                        :text="item.delivery.label"
+                        :text="waitsElsewhere(item) ? WAITING : item.delivery.label"
                         class="text-badge text-text-3"
                         data-chat-waiting
                     />
@@ -136,6 +147,7 @@ function momentsOf(entries: ChatMomentEntryData[]) {
                 @quote="emit('quote', item)"
                 @react="emit('react', item, $event)"
             />
+            <HeldMessageLine v-if="held?.messageId === item.id" :held="held" />
         </template>
     </TypeCase>
 </template>
