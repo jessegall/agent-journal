@@ -40,7 +40,7 @@ final readonly class ImageScratchCleaner
         $oldest = CarbonImmutable::now()->subMinutes(self::KEPT_MINUTES_LIMIT)->getTimestamp();
 
         foreach (self::SCRATCH_FOLDERS as $scratch) {
-            foreach ($this->foldersIn(storage_path($scratch)) as $folder) {
+            foreach ($this->foldersIn($scratch) as $folder) {
                 if ($this->files->lastModified($folder) < $oldest) {
                     $this->files->deleteDirectory($folder);
                 }
@@ -59,7 +59,7 @@ final readonly class ImageScratchCleaner
         $oldest = CarbonImmutable::now()->subDays(self::BUILD_KEPT_DAYS)->getTimestamp();
 
         foreach ($this->providers->all() as $provider) {
-            foreach ($this->foldersIn(storage_path("app/agent-images/{$provider->key()}")) as $folder) {
+            foreach ($this->foldersIn("app/agent-images/{$provider->key()}") as $folder) {
                 $recipe = "{$folder}/Dockerfile";
 
                 if ($this->files->exists($recipe) && $this->files->lastModified($recipe) < $oldest) {
@@ -70,17 +70,19 @@ final readonly class ImageScratchCleaner
     }
 
     /**
-     * The folders inside the scratch folder; none when it is not there.
+     * The folders inside a scratch folder of the storage; none when it is not there.
      *
      * @param  string  $scratch
      * @return array<int, string>
      */
     private function foldersIn(string $scratch): array
     {
-        if (! $this->files->isDirectory($scratch)) {
+        $folder = storage_path($scratch);
+
+        if (! $this->files->isDirectory($folder)) {
             return [];
         }
 
-        return $this->files->directories($scratch);
+        return $this->files->directories($folder);
     }
 }
