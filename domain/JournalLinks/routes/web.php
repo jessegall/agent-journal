@@ -9,6 +9,8 @@ use Domain\JournalLinks\Http\Controllers\CreateJournalInviteController;
 use Domain\JournalLinks\Http\Controllers\ExchangeController;
 use Domain\JournalLinks\Http\Controllers\JoinJournalController;
 use Domain\JournalLinks\Http\Controllers\LeaveJournalLinkController;
+use Domain\JournalLinks\Http\Controllers\PreviewJournalController;
+use Domain\JournalLinks\Http\Controllers\PreviewJournalInviteController;
 use Domain\JournalLinks\Http\Controllers\ShowJournalInviteController;
 use Domain\JournalLinks\Http\Controllers\WithdrawJournalInviteController;
 use Domain\JournalLinks\Http\Middleware\ActAsJournalLinkMiddleware;
@@ -29,6 +31,10 @@ Route::post('/journal-links', JoinJournalController::class)
     ->middleware('throttle:20,1,journal-links')
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('journal-links.store');
+Route::post('/journal-links/preview', PreviewJournalController::class)
+    ->middleware('throttle:60,1,journal-link-preview')
+    ->defaults(SensitiveRoute::DEFAULT, true)
+    ->name('journal-links.preview');
 Route::post('/journal-links/{link}/leave', LeaveJournalLinkController::class)->name('journal-links.leave');
 
 // Another journal, or a person it gave a link to, calls these signed in nowhere. Its text is read as it was sent.
@@ -49,6 +55,11 @@ Route::withoutMiddleware([
             ->middleware(['throttle:10,1,journal-accept', ContractSizeMiddleware::class.':64'])
             ->defaults(SensitiveRoute::DEFAULT, true)
             ->name('journal-invites.accept');
+
+        Route::post('/journal-invites/preview', PreviewJournalInviteController::class)
+            ->middleware(['throttle:30,1,journal-preview', ContractSizeMiddleware::class.':64'])
+            ->defaults(SensitiveRoute::DEFAULT, true)
+            ->name('journal-invites.preview');
 
         // Each link has its own limit; this one stops an address that tries keys.
         Route::post('/journal-links/{link}/exchange', ExchangeController::class)
