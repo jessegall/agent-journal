@@ -74,10 +74,12 @@ final class ToolPagesTest extends EngineTestCase
         $this->actor();
 
         $fields = array_column($this->fieldsOf('automations_create'), null, 'name');
-        $action = array_column($fields['action']->fields, null, 'name');
+        $actions = array_map(static fn (ToolChoiceData $shape): string => $shape->label, $fields['action']->choices);
+        $keys = array_column($fields['action']->choices[0]->fields, null, 'name')['key'];
         $shapes = array_map(static fn (ToolChoiceData $shape): string => $shape->label, $fields['trigger']->choices);
 
-        $this->assertSame([SendMessage::KEY], $action['key']->values);
+        $this->assertContains(SendMessage::KEY, $keys->values);
+        $this->assertContains('tasks.create', $actions);
         $this->assertContains('said', $shapes);
         $this->assertContains('check', $shapes);
     }

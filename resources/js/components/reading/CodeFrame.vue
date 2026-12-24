@@ -30,7 +30,7 @@ const copyLabel = computed(() =>
 
 <template>
     <figure
-        class="m-0 overflow-hidden rounded-card border border-line bg-(--scheme-code-bg,var(--color-bg-2)) text-(--scheme-code-text,inherit) max-[760px]:-mx-4 max-[760px]:rounded-none max-[760px]:border-x-0"
+        class="m-0 overflow-hidden rounded-card border border-line bg-side max-[760px]:-mx-4 max-[760px]:rounded-none max-[760px]:border-x-0"
         data-code-frame
     >
         <figcaption

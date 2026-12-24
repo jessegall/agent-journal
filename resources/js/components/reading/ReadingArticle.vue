@@ -53,7 +53,7 @@ const hasFooter = computed(() => hasSteps.value || props.article.related.length 
         </article>
         <aside class="reading-aside">
             <template v-if="article.outline.length > 1">
-                <PageOutline :entries="article.outline" class="sticky top-16" />
+                <PageOutline :entries="article.outline" class="sticky top-0" />
             </template>
         </aside>
     </div>

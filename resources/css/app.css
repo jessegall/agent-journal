@@ -691,7 +691,7 @@
     }
 
     .reading-text :where(th, td) {
-        @apply border-b border-line py-2.75 pr-6 text-left align-top last:pr-0;
+        @apply border-b border-line pt-2.75 pr-6 pb-3 text-left align-top last:pr-0;
     }
 
     .reading-text :where(th) {

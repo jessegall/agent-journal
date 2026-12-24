@@ -62,7 +62,7 @@ defineExpose({ focus: () => field.value?.focus() });
 
 <template>
     <div
-        class="flex items-center gap-2 border bg-raised focus-within:border-border-3 focus-within:outline-2 focus-within:-outline-offset-1 focus-within:outline-focus"
+        class="flex items-center gap-2 border bg-raised focus-within:border-text-4 [&_[data-search-icon]]:text-text-2"
         :class="SIZES[size]"
         data-reading-search
     >
@@ -71,7 +71,7 @@ defineExpose({ focus: () => field.value?.focus() });
             v-model="words"
             plain
             class="min-w-0 flex-1"
-            :class="size === 'small' ? 'gap-2.5' : 'gap-3'"
+            :class="size === 'small' ? 'gap-2' : 'gap-3'"
             :label="label"
             :controls="controls"
             :active-descendant="activeDescendant"
@@ -85,7 +85,7 @@ defineExpose({ focus: () => field.value?.focus() });
             <IconButton icon="close" size="sm" :label="translate('core.frontend.reading.clear')" @click="clear" />
         </template>
         <template v-else-if="shortcut">
-            <KeyboardKey variant="boxed" decorative class="text-meta max-[760px]:hidden">{{ shortcut }}</KeyboardKey>
+            <KeyboardKey variant="lined" decorative class="max-[760px]:hidden">{{ shortcut }}</KeyboardKey>
         </template>
     </div>
 </template>

@@ -2,7 +2,7 @@
 import { computed, useTemplateRef } from "vue";
 import CodeFrame from "@components/reading/CodeFrame.vue";
 import CodeTab from "@components/reading/CodeTab.vue";
-import { useCodeColoring, useCodeScheme } from "@shared/useCodeColors";
+import { useCodeColoring } from "@shared/useCodeColors";
 import { chooseStored, useStoredChoice } from "@shared/useStoredChoice";
 import type { ReadingCodeData } from "@/generated/types/core";
 
@@ -27,7 +27,6 @@ const language = useStoredChoice(
     props.codes.map(({ label }) => label),
 );
 
-useCodeScheme(() => element.value);
 useCodeColoring(
     () => element.value,
     () => chosenCode().code,

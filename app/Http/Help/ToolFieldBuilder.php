@@ -22,25 +22,28 @@ final readonly class ToolFieldBuilder
     public function __construct(private ToolTextLinker $texts) {}
 
     /**
-     * The fields inside the schema, those a call needs first.
+     * The fields inside the schema: those a call needs and the one that says which shape it is, then the others.
      *
      * @param  ToolSchema  $schema
      * @return list<ToolFieldData>
      */
     public function fieldsOf(ToolSchema $schema): array
     {
-        $required = [];
+        $first = [];
         $others = [];
 
         foreach ($schema->fields() as $name => $field) {
-            if ($schema->requires($name)) {
-                $required[] = $this->fieldOf($name, $field, true);
+            $isRequired = $schema->requires($name);
+            $made = $this->fieldOf($name, $field, $isRequired);
+
+            if ($isRequired || count($field->values()) === 1) {
+                $first[] = $made;
             } else {
-                $others[] = $this->fieldOf($name, $field, false);
+                $others[] = $made;
             }
         }
 
-        return [...$required, ...$others];
+        return [...$first, ...$others];
     }
 
     /**

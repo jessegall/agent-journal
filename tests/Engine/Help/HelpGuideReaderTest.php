@@ -26,7 +26,10 @@ final class HelpGuideReaderTest extends EngineTestCase
         );
 
         $this->assertSame(HelpGuide::OPENING, $names[0]);
-        $this->assertEqualsCanonicalizing(array_diff($files, ['README']), array_slice($names, 1));
+        $this->assertEqualsCanonicalizing(
+            array_values(array_diff($files, ['README'])),
+            array_slice($names, 1),
+        );
         $this->assertSame('Start here', $guide->chapters[0]->title);
         $this->assertSame('how-it-fits', $guide->chapters[0]->pages[0]->name);
     }

@@ -134,7 +134,6 @@ return [
 
     // ----------[ Mcp ]----------
 
-    'mcp.action_key' => 'Use chat.send_message to send a message.',
     'mcp.all' => 'All',
     'mcp.chat' => 'The inbox ID of another chat of your user. Omit for this chat. Your user approves it first.',
     'mcp.create_place' => 'The inbox to listen in for words or send to at a time. Omit for this chat.',

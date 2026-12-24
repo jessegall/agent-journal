@@ -23,6 +23,6 @@ defineProps<{
     >
         <Icon name="chevron-back" :size="13" />
         <span class="min-w-0 truncate">{{ page.label }}</span>
-        <KeyboardKey variant="boxed" decorative class="ml-0.5 text-meta max-[760px]:hidden">Esc</KeyboardKey>
+        <KeyboardKey variant="lined" decorative class="ml-0.5 max-[760px]:hidden">Esc</KeyboardKey>
     </Link>
 </template>

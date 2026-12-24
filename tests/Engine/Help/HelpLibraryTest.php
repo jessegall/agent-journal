@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Engine\Help;
 
 use App\Engine\Help\HelpLibrary;
-use App\Engine\Help\HelpPage;
 use App\Engine\Help\HelpSubject;
 use App\Engine\Search\Dto\SearchQuery;
 use App\Engine\Search\Search;
@@ -25,6 +24,10 @@ final class HelpLibraryTest extends EngineTestCase
 {
     public function test_one_file_in_a_package_is_a_subject_of_the_help_with_its_title_and_its_line(): void
     {
+        $this->artisan('migrate', [
+            '--path' => new TestExtensionDomain()->migrations(),
+            '--realpath' => true,
+        ]);
         $this->actor();
 
         $subject = $this->library()->subjectOf('test-extension')->get();
@@ -81,9 +84,7 @@ final class HelpLibraryTest extends EngineTestCase
 
         $this->assertTrue($this->library()->pageOf('tasks/nothing')->isEmpty());
         $this->assertTrue($this->library()->pageOf('nothing')->isEmpty());
-        $this->assertTrue($this->library()->pageOf('guide/pages')->exists(
-            static fn (HelpPage $page): bool => $page->title === 'Pages',
-        ));
+        $this->assertSame('Pages', $this->library()->pageOf('guide/pages')->get()->title);
     }
 
     /**

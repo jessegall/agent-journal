@@ -54,7 +54,7 @@ const copyLabel = computed(() =>
             </header>
             <div class="tool-columns mt-8">
                 <section class="min-w-0">
-                    <h2 class="m-0 mb-1 flex h-7 items-center gap-2 text-card font-medium text-text">
+                    <h2 class="m-0 mb-1 flex h-7 items-center gap-1.5 text-card font-semibold text-text">
                         {{ translate("core.frontend.help.fields") }}
                         <span class="text-body font-normal text-text-3 tabular-nums">{{ tool.fields.length }}</span>
                     </h2>

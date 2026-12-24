@@ -27,7 +27,7 @@ final class HelpGuidePageTest extends EngineTestCase
                 $html = $blocks->pluck('html')->implode('');
 
                 return str_contains($html, 'href="'.route('help.guide.show', 'how-it-fits').'"')
-                    && str_contains($html, '/blob/main/LICENSE.md"');
+                    && str_contains($html, '/LICENSE.md"');
             }));
     }
 

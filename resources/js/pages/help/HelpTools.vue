@@ -72,8 +72,8 @@ function clear(): void {
     <div class="-mt-2 flex flex-col max-[760px]:mt-0" data-help-tools>
         <ReadingSearch ref="search" v-model="words" size="medium" :label="translate('core.frontend.help.find_a_tool')" />
         <template v-for="group in shownGroups" :key="group.key">
-            <section :id="group.key" class="scroll-mt-6 pt-7.5">
-                <h2 class="m-0 mb-1.25 flex h-5 items-center gap-2 text-body font-medium text-text">
+            <section :id="group.key" class="scroll-mt-6 pt-7.25">
+                <h2 class="m-0 mb-1.25 flex h-5 items-center gap-1.5 text-body font-medium text-text">
                     {{ group.title }}
                     <span class="font-normal text-text-3 tabular-nums">{{ group.tools.length }}</span>
                 </h2>

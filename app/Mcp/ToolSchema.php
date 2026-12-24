@@ -87,7 +87,7 @@ final readonly class ToolSchema
     }
 
     /**
-     * What picks the shape: the one value a field of it allows, or else the words of its type.
+     * What picks the shape: the one value a field of it allows, or else the names of its fields.
      */
     public function label(): string
     {

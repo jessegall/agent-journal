@@ -3,11 +3,11 @@ import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
 import Icon from "@components/icon/Icon.vue";
 import HighlightedText from "@components/text/HighlightedText.vue";
-import { excerptAround } from "@shared/wordStart";
+import { excerptAround, firstSentenceOf } from "@shared/wordStart";
 import type { HelpToolLineData } from "@/generated/types/core";
 
 /**
- * A tool in a list: its name and what it does, from a little before the words somebody looks for.
+ * A tool in a list: its name and the first sentence of what it does, or the piece around the words somebody looks for.
  */
 
 // ----------[ Setup ]----------
@@ -26,7 +26,11 @@ const props = withDefaults(
 
 // ----------[ Computed ]----------
 
-const excerpt = computed(() => excerptAround(props.tool.description, props.words));
+const about = computed(() => {
+    const { description } = props.tool;
+
+    return props.words.trim() === "" ? firstSentenceOf(description) : excerptAround(description, props.words);
+});
 </script>
 
 <template>
@@ -41,12 +45,12 @@ const excerpt = computed(() => excerptAround(props.tool.description, props.words
             <HighlightedText :text="tool.name" :words="words" place="word-start" />
         </span>
         <span class="min-w-0 truncate text-text-3 max-[760px]:col-start-1 max-[760px]:row-start-2">
-            <HighlightedText :text="excerpt" :words="words" place="word-start" />
+            <HighlightedText :text="about" :words="words" place="word-start" />
         </span>
         <Icon
             name="chevron"
             :size="12"
-            class="mr-0.5 text-text-3 max-[760px]:col-start-2 max-[760px]:row-span-2 max-[760px]:row-start-1"
+            class="text-text-3 max-[760px]:col-start-2 max-[760px]:row-span-2 max-[760px]:row-start-1"
         />
     </Link>
 </template>

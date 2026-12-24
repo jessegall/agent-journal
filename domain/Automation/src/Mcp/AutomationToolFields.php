@@ -6,6 +6,8 @@ namespace Domain\Automation\Mcp;
 
 use Closure;
 use Domain\Automation\Actions\SendMessage;
+use Domain\Automation\Contracts\Action;
+use Domain\Automation\Contracts\ActsInHome;
 use Domain\Automation\Contracts\ConfiguresAction;
 use Domain\Automation\Enums\CatchUp;
 use Domain\Automation\Enums\Limit;
@@ -109,44 +111,54 @@ final class AutomationToolFields
     }
 
     /**
-     * The existing text action and any installed actions that describe their own fields.
+     * The shape of each action, that of a message first.
      */
     private function actionSchema(JsonSchema $schema): AnyOfType
     {
-        $text = $schema->object([
-            'key' => $schema->string()
-                ->enum([SendMessage::KEY])
-                ->description(__('automation.mcp.action_key'))
-                ->required(),
-            'input' => $schema->object([
-                'text' => $schema->string()->required(),
-                'to' => $schema->string()->max(26)->description(__('automation.mcp.destination')),
-            ])
-                ->withoutAdditionalProperties()->required(),
-        ])->withoutAdditionalProperties();
+        $actions = $this->actions->all();
+        $choices = [];
 
-        $choices = [$text];
-
-        foreach ($this->actions->all() as $key => $action) {
-            if (! $action instanceof ConfiguresAction) {
-                continue;
-            }
-
-            $fields = [];
-
-            foreach ($action->inputFields() as $name => $required) {
-                $field = $schema->string();
-
-                $fields[$name] = $required ? $field->required() : $field;
-            }
+        foreach ([SendMessage::KEY => $actions[SendMessage::KEY], ...$actions] as $key => $action) {
+            $input = $schema->object($this->inputOf($action, $schema))->withoutAdditionalProperties();
 
             $choices[] = $schema->object([
                 'key' => $schema->string()->enum([$key])->required(),
-                'input' => $schema->object($fields)->withoutAdditionalProperties()->required(),
+                'input' => $input->required(),
             ])->withoutAdditionalProperties();
         }
 
         return $schema->anyOf($choices);
+    }
+
+    /**
+     * What the action takes: the fields it describes itself, or else a text and, for one that can send to another chat,
+     * where to.
+     *
+     * @param  Action  $action
+     * @param  JsonSchema  $schema
+     * @return array<string, StringType>
+     */
+    private function inputOf(Action $action, JsonSchema $schema): array
+    {
+        $fields = [];
+
+        if ($action instanceof ConfiguresAction) {
+            foreach ($action->inputFields() as $name => $isRequired) {
+                $field = $schema->string();
+
+                $fields[$name] = $isRequired ? $field->required() : $field;
+            }
+
+            return $fields;
+        }
+
+        $fields['text'] = $schema->string()->required();
+
+        if ($action instanceof ActsInHome) {
+            $fields['to'] = $schema->string()->max(26)->description(__('automation.mcp.destination'));
+        }
+
+        return $fields;
     }
 
     /**

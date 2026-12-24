@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from "vue";
+import { computed } from "vue";
 import { callLines, callText } from "@components/help/toolCall";
 import CodeFrame from "@components/reading/CodeFrame.vue";
 import CodeTab from "@components/reading/CodeTab.vue";
 import { useToolShapes } from "@/composables/toolShapes";
 import { translate } from "@shared/translate";
-import { useCodeScheme } from "@shared/useCodeColors";
 import { useStoredChoice } from "@shared/useStoredChoice";
 import type { ToolFieldData } from "@/generated/types/core";
 
@@ -22,20 +21,16 @@ const props = defineProps<{
 
 const TONES = {
     punctuation: "",
-    key: "text-(--script-member,var(--color-tone-commit))",
-    value: "text-(--script-string,var(--color-tone-good))",
-    literal: "text-(--script-number,var(--color-tone-warn))",
+    key: "text-tone-commit",
+    value: "text-tone-good",
+    literal: "text-tone-warn",
     words: "text-text-3",
 };
-
-const element = useTemplateRef<HTMLElement>("element");
 
 // ----------[ Composables ]----------
 
 const shapes = useToolShapes();
 const extent = useStoredChoice("tool-call", ["required", "all"]);
-
-useCodeScheme(() => element.value);
 
 // ----------[ Computed ]----------
 
@@ -43,7 +38,7 @@ const lines = computed(() => callLines(props.fields, { isWhole: extent.value ===
 </script>
 
 <template>
-    <div ref="element" data-tool-call>
+    <div data-tool-call>
         <CodeFrame :label="translate('core.frontend.help.call')" :text="callText(lines)">
             <template #tabs>
                 <CodeTab

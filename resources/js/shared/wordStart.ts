@@ -21,6 +21,11 @@ export function excerptAround(text: string, words: string): string {
     return from === 0 ? text : `… ${text.slice(text.indexOf(" ", from) + 1)}`;
 }
 
+/** The text up to the end of its first sentence. */
+export function firstSentenceOf(text: string): string {
+    return text.split(/(?<=[.!?])\s/)[0];
+}
+
 /** The words as a pattern that finds just them. */
 export function escapedPattern(words: string): string {
     return words.replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&");

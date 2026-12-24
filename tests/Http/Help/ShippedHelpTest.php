@@ -72,7 +72,7 @@ final class ShippedHelpTest extends EngineTestCase
             foreach (self::codesOf($articles->textOf($page)->blocks) as $code) {
                 $count++;
 
-                if (trim($code->text) === '' || trim($code->label) === '') {
+                if (trim($code->code) === '' || trim($code->label) === '') {
                     $empty[] = $page->id();
                 }
             }
