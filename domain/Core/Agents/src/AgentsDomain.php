@@ -16,6 +16,7 @@ use App\Engine\Drivers\Contracts\StartPreparationEvent;
 use App\Engine\Drivers\DisposableAgents\DisposableAgentSettings;
 use App\Engine\Drivers\Events\AgentContainerStarted;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
+use App\Engine\Records\Events\RecordShared;
 use App\Engine\Sessions\Events\DriverImageBuildFailed;
 use App\Engine\Sessions\Events\DriverRunCutOff;
 use App\Engine\Sessions\Events\DriverRunEnded;
@@ -83,6 +84,7 @@ use Domain\Core\Agents\Listeners\ForgetStoppedText;
 use Domain\Core\Agents\Listeners\KeepStoppedText;
 use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
 use Domain\Core\Agents\Listeners\NoticeProcessLine;
+use Domain\Core\Agents\Listeners\NoticeSharedRecord;
 use Domain\Core\Agents\Listeners\ObserveNativeSubagent;
 use Domain\Core\Agents\Listeners\ReachStartOfDriver;
 use Domain\Core\Agents\Listeners\RecordAssignmentMessage;
@@ -291,6 +293,7 @@ final readonly class AgentsDomain implements Domain
             MessageCreated::class => [RecordAssignmentMessage::class],
             DriverRunStopRequested::class => [KeepStoppedText::class],
             DriverRunCutOff::class => [FollowCutOffTurn::class],
+            RecordShared::class => [NoticeSharedRecord::class],
         ];
     }
 

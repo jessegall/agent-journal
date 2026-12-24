@@ -335,6 +335,7 @@ return [
     'resting_status.offline' => 'Offline',
     'resting_status.starting' => 'Starting',
     'resting_status.waiting' => 'Waiting',
+    'shared_record.notice' => ':name shared :record with you: :title. You find it in your lists and with search, and may comment on it.',
 
     // ----------[ Subagent Status ]----------
 

@@ -68,7 +68,7 @@ final class RecordShare extends RootModel
 
         $share->save();
 
-        $share->raise(new RecordShared($share->id, $record->toText()));
+        $share->raise(new RecordShared($share->id, $record->toText(), $actor->actorId(), $audience));
 
         return $share;
     }
