@@ -331,12 +331,15 @@ return [
     'subagent_menu.dismiss' => 'Dismiss',
     'subagent_menu.dismissed' => ':name dismissed',
 
-    // ----------[ Subagent Status ]----------
+    // ----------[ Resting Status ]----------
 
     'resting_status.idle' => 'Idle',
     'resting_status.offline' => 'Offline',
     'resting_status.starting' => 'Starting',
     'resting_status.waiting' => 'Waiting',
+
+    // ----------[ Subagent Status ]----------
+
     'subagent_status.label.finished' => 'Finished',
     'subagent_status.label.interrupted' => 'Interrupted',
     'subagent_status.label.running' => 'Working',

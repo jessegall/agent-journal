@@ -26,7 +26,7 @@ import { newReplies } from "../newReplies";
 import MissedReplies from "../components/conversation/MissedReplies.vue";
 import AgentStarts from "../components/start/AgentStarts.vue";
 import ChatAgentText from "../components/display/ChatAgentText.vue";
-import { shownAgentBarOf } from "../components/display/shownAgentBar";
+import { shownAgentBarOf } from "./shownAgentBar";
 import ChatAgentLine from "../components/layout/ChatAgentLine.vue";
 import ChatDock from "../components/dock/ChatDock.vue";
 import ChatComposer from "../components/form/ChatComposer.vue";

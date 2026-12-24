@@ -25,17 +25,6 @@ final class ChatAgentBarDataBuilding extends ValueBuilding
     private const array REQUIRED = ['restingLabel', 'workingLabel', 'thinkingLabel', 'waitingLabel', 'stoppingLabel'];
 
     /**
-     * The builder with the is working set.
-     *
-     * @param  bool  $isWorking
-     * @return self
-     */
-    public function isWorking(bool $isWorking): self
-    {
-        return $this->with('isWorking', $isWorking);
-    }
-
-    /**
      * The builder with the resting label set.
      *
      * @param  string  $restingLabel

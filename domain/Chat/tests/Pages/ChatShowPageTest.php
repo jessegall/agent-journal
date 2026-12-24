@@ -566,13 +566,13 @@ final class ChatShowPageTest extends EngineTestCase
         $message = $inboxes->send($chat->id, 'Run the tests');
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('agentBar.restingLabel', __('chat.agent_bar.starting'))
+            ->where('agentBar.restingLabel', __('agents.resting_status.starting'))
             ->where('agentBar.isOffline', false));
 
         $this->asActor($participant, fn () => $inboxes->read([$chat->id], [$message->id => $message->version]));
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('agentBar.restingLabel', __('chat.agent_bar.offline'))
+            ->where('agentBar.restingLabel', __('agents.resting_status.offline'))
             ->where('agentBar.isOffline', true));
     }
 

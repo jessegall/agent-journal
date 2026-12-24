@@ -4,7 +4,7 @@ import { expect, it, vi } from "vitest";
 import type { CurrentTaskData } from "@generated/types/tasks";
 import type { PanelItemData } from "@generated/types/core";
 
-const props = { agentBar: { isWorking: true, isOffline: false } };
+const props = { agentBar: { startLine: null, isOffline: false }, agentStop: { url: "/stop" } };
 
 vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },

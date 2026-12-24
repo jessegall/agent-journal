@@ -3,7 +3,7 @@ import Icon from "@components/icon/Icon.vue";
 import ToolButton from "@components/button/ToolButton.vue";
 import ChatAgentBar from "../display/ChatAgentBar.vue";
 import ChatAgentMenu from "../display/ChatAgentMenu.vue";
-import type { ShownAgentBar } from "../display/shownAgentBar";
+import type { ShownAgentBar } from "../../exports/shownAgentBar";
 import type { ChatShowPage } from "@generated/types/chat";
 
 /**

@@ -208,7 +208,6 @@ export const texts = {
     "chat.frontend.list.subagent.newest_only": "Show only the latest",
     "chat.frontend.list.subagent.open": "Open",
     "chat.frontend.list.subagent.open_named": "Open :name",
-    "chat.frontend.list.subagent.read": "Read",
     "chat.frontend.list.subagent.report": "Report",
     "chat.frontend.list.subagent.report_of": "Report from :name",
     "chat.frontend.list.subagent.reports": ":count reports",
