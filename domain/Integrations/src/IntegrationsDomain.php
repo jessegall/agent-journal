@@ -70,6 +70,7 @@ use Domain\Integrations\Mcp\Tools\IndexIntegrationActionsTool;
 use Domain\Integrations\Mcp\Tools\IndexIntegrationsTool;
 use Domain\Integrations\Mcp\Tools\ReadIntegrationActionTool;
 use Domain\Integrations\Mcp\Tools\ReadIntegrationChangeTool;
+use Domain\Integrations\Mcp\Tools\ReadIntegrationDefinitionTool;
 use Domain\Integrations\Mcp\Tools\ReadIntegrationTool;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationChange;
@@ -121,6 +122,7 @@ use Override;
         CreateRepositoryImportTool::class,
         IndexIntegrationsTool::class,
         ReadIntegrationTool::class,
+        ReadIntegrationDefinitionTool::class,
         IndexIntegrationActionsTool::class,
         ReadIntegrationActionTool::class,
         CallIntegrationActionTool::class,
