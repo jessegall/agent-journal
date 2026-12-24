@@ -11,6 +11,7 @@ use App\Engine\Options\Some;
 use Domain\Core\Agents\Messages\AssignmentAnswer;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Dto\MessageCopy;
 
 #[Handles(ReportStoppedWorkCommand::class)]
 final readonly class ReportStoppedWorkHandler extends CommandHandler
@@ -39,14 +40,13 @@ final readonly class ReportStoppedWorkHandler extends CommandHandler
 
         $instructionId = $this->answers->instructionIdOf($assignment);
         $key = sprintf(self::REPORT_KEY, $command->runId);
+        $copy = MessageCopy::keyed($key, 1);
 
-        $this->current->actingAs($assignment->child_actor_id, fn (): mixed => $this->inboxes->sendKeyed(
+        $this->current->actingAs($assignment->child_actor_id, fn (): mixed => $this->inboxes->send(
             $assignment->inbox_id,
-            $key,
-            1,
             $command->report,
             new Some($instructionId),
-            [],
+            copy: new Some($copy),
         ));
 
         return $assignment;

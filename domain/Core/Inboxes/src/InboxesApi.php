@@ -43,6 +43,7 @@ use Domain\Core\Inboxes\Data\MessageHeaderData;
 use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Data\RenameInboxData;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
+use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
@@ -95,10 +96,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
     #[Override]
     public function create(string $label, Actor|array ...$members): InboxContract
     {
-        $actors = ArgumentReader::itemsOf($members);
-        $memberIds = array_map(static fn (Actor $member): string => $member->actorId(), $actors);
-
-        return $this->commands->dispatch(new CreateInboxCommand(CreateInboxData::new($label), $memberIds));
+        return $this->createWith($label, $members);
     }
 
     /**
@@ -107,11 +105,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
     #[Override]
     public function createFor(Actor $owner, string $label, Actor|array ...$members): InboxContract
     {
-        $actors = ArgumentReader::itemsOf($members);
-        $memberIds = array_map(static fn (Actor $member): string => $member->actorId(), $actors);
-        $command = new CreateInboxCommand(CreateInboxData::new($label), $memberIds, new Some($owner->actorId()));
-
-        return $this->commands->dispatch($command);
+        return $this->createWith($label, $members, new Some($owner->actorId()));
     }
 
     /**
@@ -228,12 +222,12 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
         string $body,
         Option $repliesToMessageId = new None(),
         Option $origin = new None(),
+        Option $copy = new None(),
         UploadedFile|array ...$files,
     ): MessageHeader {
         $data = CreateMessageData::new($body, files: ArgumentReader::itemsOf($files));
-        $inboxId = $this->shared->inboxIdOf($recipient);
-
-        $this->preparer->prepare($inboxId);
+        $inboxId = $this->preparer->inboxIdFor($recipient);
+        $sent = $copy->getOrElse(new MessageCopy());
 
         $command = $origin
             ->map(static fn (RunOrigin $run): WriteTurnReplyCommand => new WriteTurnReplyCommand(
@@ -242,57 +236,14 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
                 $data,
                 $repliesToMessageId,
             ))
-            ->getOrElse(new CreateMessageCommand($inboxId, $data, $repliesToMessageId));
-
-        return MessageHeaderData::from($this->commands->dispatch($command));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function sendKeyed(
-        string $inboxId,
-        string $key,
-        int $revision,
-        string $body,
-        Option $repliesToMessageId,
-        array $files,
-    ): MessageHeader {
-        $data = CreateMessageData::new($body, files: $files);
-
-        $this->preparer->prepare($inboxId);
-
-        $command = new CreateMessageCommand(
-            $inboxId,
-            $data,
-            $repliesToMessageId,
-            sendKey: new Some($key),
-            sendRevision: $revision,
-        );
-
-        return MessageHeaderData::from($this->commands->dispatch($command));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function sendWritten(
-        string $inboxId,
-        string $body,
-        Option $writtenAt = new None(),
-        Option $key = new None(),
-    ): MessageHeader {
-        $this->preparer->prepare($inboxId);
-
-        $command = new CreateMessageCommand(
-            $inboxId,
-            CreateMessageData::new($body),
-            writtenAt: $writtenAt,
-            sendKey: $key,
-            sendRevision: strlen($body),
-        );
+            ->getOrElse(new CreateMessageCommand(
+                $inboxId,
+                $data,
+                $repliesToMessageId,
+                $sent->writtenAt,
+                $sent->key,
+                $sent->revision,
+            ));
 
         return MessageHeaderData::from($this->commands->dispatch($command));
     }
@@ -423,5 +374,21 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
     private function unfiltered(): InboxFilters
     {
         return InboxFilters::all();
+    }
+
+    /**
+     * Creates the inbox with its members, for the owner when it has one.
+     *
+     * @param  string  $label
+     * @param  array<array-key, Actor|list<Actor>>  $members
+     * @param  Option<string>  $ownerId
+     * @return InboxContract
+     */
+    private function createWith(string $label, array $members, Option $ownerId = new None()): InboxContract
+    {
+        $actors = ArgumentReader::itemsOf($members);
+        $memberIds = array_map(static fn (Actor $member): string => $member->actorId(), $actors);
+
+        return $this->commands->dispatch(new CreateInboxCommand(CreateInboxData::new($label), $memberIds, $ownerId));
     }
 }

@@ -13,7 +13,6 @@ use App\Mcp\CommandTool;
 use Domain\Core\Inboxes\Attributes\WritesMessage;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
-use Domain\Core\Inboxes\SharedInboxResolver;
 use Domain\Core\Inboxes\Support\AnsweredMessageReader;
 use Domain\Core\Inboxes\Support\InboxPreparer;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -32,7 +31,6 @@ final class CreateMessageTool extends CommandTool
     protected string $command = CreateMessageCommand::class;
 
     public function __construct(
-        private readonly SharedInboxResolver $inboxes,
         private readonly AnsweredMessageReader $answered,
         private readonly CurrentActor $current,
         private readonly InboxPreparer $preparer,
@@ -69,9 +67,7 @@ final class CreateMessageTool extends CommandTool
     {
         CreateMessageData::from($request);
 
-        $inboxId = $this->inboxes->inboxIdOf($request->string('to')->toString());
-
-        $this->preparer->prepare($inboxId);
+        $inboxId = $this->preparer->inboxIdFor($request->string('to')->toString());
 
         $arguments = [
             ...$request->all(),

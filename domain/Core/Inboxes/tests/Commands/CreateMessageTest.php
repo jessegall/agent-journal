@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Tests\Commands;
 
 use App\Engine\Actors\JournalActor;
-use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
+use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -51,7 +51,8 @@ final class CreateMessageTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
 
         $body = 'A release is out.';
-        $send = static fn (): string => $inboxes->sendKeyed($inbox->id, 'run-1', 1, $body, new None(), [])->id;
+        $copy = new Some(MessageCopy::keyed('run-1', 1));
+        $send = static fn (): string => $inboxes->send($inbox->id, $body, copy: $copy)->id;
         $first = $this->current()->actingAsJournal($send);
         $again = $this->current()->actingAsJournal($send);
 
@@ -67,7 +68,8 @@ final class CreateMessageTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
 
         $later = $inboxes->send($inbox->id, 'The message the agent sent');
-        $earlier = $inboxes->sendWritten($inbox->id, 'What it wrote before', new Some(now()->subMinute()));
+        $copy = new MessageCopy(writtenAt: new Some(now()->subMinute()));
+        $earlier = $inboxes->send($inbox->id, 'What it wrote before', copy: new Some($copy));
 
         $order = Inbox::query()->findOrFail($inbox->id)->messages()->orderBy('created_at')->orderBy('id')->pluck('id')->all();
 
@@ -86,7 +88,8 @@ final class CreateMessageTest extends EngineTestCase
         $this->travel(5)->seconds();
 
         $answer = $inboxes->send($inbox->id, 'Yes');
-        $late = $inboxes->sendWritten($inbox->id, 'What it wrote before', new Some(now()->subMinute()));
+        $copy = new MessageCopy(writtenAt: new Some(now()->subMinute()));
+        $late = $inboxes->send($inbox->id, 'What it wrote before', copy: new Some($copy));
 
         $order = Inbox::query()->findOrFail($inbox->id)->messages()->orderBy('created_at')->orderBy('id')->pluck('id')->all();
 

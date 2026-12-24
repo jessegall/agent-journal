@@ -16,6 +16,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Contracts\MessagePreparation;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Terminals\Models\TerminalChat;
 use Override;
 
@@ -88,9 +89,12 @@ final readonly class UnsentTextWriter implements MessagePreparation
             return false;
         }
 
+        // The text only grows, so the longer one is the newer version.
+        $copy = new MessageCopy(new Some($key), strlen($body), $writtenAt);
+
         $this->current->actingAs(
             $origin->actorId,
-            fn (): MessageHeader => $this->inboxes->sendWritten($inboxId, $body, $writtenAt, new Some($key)),
+            fn (): MessageHeader => $this->inboxes->send($inboxId, $body, copy: new Some($copy)),
         );
 
         return true;

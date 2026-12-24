@@ -7,13 +7,14 @@ namespace Domain\Chat\Automation;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\AutomationDomain;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Core\Inboxes\Models\Message;
 
 /**
@@ -42,7 +43,8 @@ final readonly class AutomatedMessageWriter
      */
     private function writeLinked(string $chatId, string $runId, string $text): RecordReference
     {
-        $written = $this->inboxes->sendKeyed($chatId, $runId, 1, $text, new None(), []);
+        $copy = MessageCopy::keyed($runId, 1);
+        $written = $this->inboxes->send($chatId, $text, copy: new Some($copy));
         $message = RecordReference::to(Message::class, $written->id);
         $run = RecordReference::to(AutomationRun::class, $runId);
 
