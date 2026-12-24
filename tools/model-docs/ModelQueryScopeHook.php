@@ -67,7 +67,9 @@ final class ModelQueryScopeHook implements ModelHookInterface
         $arguments = [];
 
         foreach ($parameters as $parameter) {
-            $arguments[] = self::typeOf($parameter, $imports, $comment).' $'.$parameter->name();
+            $name = ($parameter->isVariadic() ? '...$' : '$').$parameter->name();
+
+            $arguments[] = self::typeOf($parameter, $imports, $comment)." {$name}";
         }
 
         return $arguments;
@@ -104,7 +106,8 @@ final class ModelQueryScopeHook implements ModelHookInterface
      */
     private static function typeOf(ReflectedParameter $parameter, array $imports, Option $comment = new None()): string
     {
-        $pattern = '/@param\s+(\S+)\s+\$'.preg_quote($parameter->name(), '/').'\b/';
+        // A type may hold spaces, such as array<int, string>, and a parameter that takes several has dots before its name.
+        $pattern = '/@param\s+(\S.*?)\s+(?:\.{3})?\$'.preg_quote($parameter->name(), '/').'\b/';
 
         foreach ($comment as $text) {
             if (preg_match($pattern, $text, $match) === 1) {
