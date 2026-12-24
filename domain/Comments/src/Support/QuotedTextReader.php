@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Support;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
-use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ReadableRecord;
 use App\Http\Support\SafeMarkdown;
 
@@ -36,10 +36,12 @@ final readonly class QuotedTextReader
      */
     private function textOf(RecordReference $record): Option
     {
-        return $this->records->findRecord($record)
-            ->filter(static fn (object $found): bool => $found instanceof ReadableRecord)
-            ->map(static fn (ReadableRecord $found): RecordReaderData => $found->toRecordReader())
-            ->flatMap(static fn (RecordReaderData $reader): Option => $reader->bodyMarkdown)
-            ->map(SafeMarkdown::plainTextOf(...));
+        foreach ($this->records->findRecord($record) as $found) {
+            if ($found instanceof ReadableRecord) {
+                return $found->toRecordReader()->bodyMarkdown->map(SafeMarkdown::plainTextOf(...));
+            }
+        }
+
+        return None::create();
     }
 }

@@ -65,9 +65,9 @@ final readonly class ChatMenu implements LazyMenu
      */
     private function menuOf(InboxContract $chat, Actor $actor): MenuData
     {
-        $preferences = ChatPreferences::ofChats($actor, [$chat->id])->get($chat->id);
-        $isFavorite = $preferences?->is_favorite ?? false;
-        $isPinned = $preferences?->isPinned() ?? false;
+        $preferences = Option::fromValue(ChatPreferences::ofChats($actor, [$chat->id])->get($chat->id));
+        $isFavorite = $preferences->filter(static fn (ChatPreferences $own): bool => $own->is_favorite)->isDefined();
+        $isPinned = $preferences->filter(static fn (ChatPreferences $own): bool => $own->isPinned())->isDefined();
         $tabs = ChatActionsData::tabActionsOf($chat, $isPinned);
         $open = $this->openingOf($chat);
         $cards = ChatCardActions::groupOf($this->cardsOutsideBarOf($chat));

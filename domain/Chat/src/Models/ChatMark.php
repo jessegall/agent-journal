@@ -317,7 +317,7 @@ final class ChatMark extends RootModel implements Prunable
         $mark->agent_change = new Some($change);
         // The entries of one second stand in the order they were made in.
         $mark->created_at = $messageAt
-            ->map(static fn (CarbonInterface $at): CarbonInterface => $at->copy()->subSecond())
+            ->map(static fn (CarbonInterface $at): Carbon => Date::instance($at)->subSecond())
             ->getOrCall(Date::now(...));
 
         return $mark->saveAsNew();

@@ -78,13 +78,13 @@ final readonly class SearchMarkReader
             ->flatMap(RecordReference::findInText(...));
 
         foreach ($record as $reference) {
-            $shown = $this->records->findShownRecord($reference);
+            foreach ($this->records->findShownRecord($reference) as $shown) {
+                if ($shown instanceof SearchableRecord) {
+                    return __('chat.search_mark.record', ['record' => $shown->searchHit()->title]);
+                }
+            }
 
-            $title = $shown->filter(static fn (object $one): bool => $one instanceof SearchableRecord)
-                ->map(static fn (SearchableRecord $one): string => $one->searchHit()->title);
-
-            return $title->map(static fn (string $name): string => __('chat.search_mark.record', ['record' => $name]))
-                ->getOrCall(static fn (): string => __('chat.search_mark.record_unknown'));
+            return __('chat.search_mark.record_unknown');
         }
 
         foreach (Option::fromArraysValue($input, 'type')->filter(is_string(...)) as $type) {
@@ -112,7 +112,7 @@ final readonly class SearchMarkReader
 
         $hits = [];
 
-        foreach (array_slice($rows, 0, ChatSearchData::HIT_LIMIT) as $row) {
+        foreach (array_filter(array_slice($rows, 0, ChatSearchData::HIT_LIMIT), is_array(...)) as $row) {
             $record = $row['record'] ?? '';
             $title = $row['title'] ?? $record;
 
