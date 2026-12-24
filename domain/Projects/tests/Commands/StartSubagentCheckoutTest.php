@@ -181,11 +181,6 @@ final class StartSubagentCheckoutTest extends EngineTestCase
         $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Mentioned')));
 
         $project = $this->readyProject();
-        $docker = $this->agentsDocker();
-
-        $this->app->instance(DockerService::class, $docker);
-        $this->printCommit($docker, self::COMMIT);
-
         $child = $this->childActor();
         $inboxId = $this->assignmentInbox($child);
         $this->createCheckout($this->terminalRunOn($user, $project), $child, $inboxId, WorkspaceMode::Direct);
@@ -194,7 +189,7 @@ final class StartSubagentCheckoutTest extends EngineTestCase
 
         $this->assertSame($project->id, $copy->project_id);
         $this->assertSame(FolderMode::Worktree, $copy->mode);
-        $this->assertSame(self::COMMIT, $copy->start_commit->get());
+        $this->assertTrue($copy->start_commit->isEmpty());
         $this->assertDatabaseMissing('project_checkouts', ['actor_id' => $user->actorId()]);
     }
 

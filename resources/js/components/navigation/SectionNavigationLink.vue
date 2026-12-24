@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
+import HealthCounts from "@components/health/HealthCounts.vue";
+import { useHealth } from "@shared/health";
 import type { SectionLinkData } from "@/generated/types/core";
 
 /**
- * One link of the section navigation: its label, and the brand's bar when it is open.
+ * One link of the section navigation: its label, the brand's bar when it is open, and beside Health how many alerts there are.
  */
 
 // ----------[ Setup ]----------
@@ -15,6 +17,10 @@ const props = defineProps<{
 const emit = defineEmits<{
     open: [];
 }>();
+
+// ----------[ Composables ]----------
+
+const health = useHealth();
 
 // ----------[ Methods ]----------
 
@@ -40,5 +46,8 @@ function isElsewhere(): boolean {
             ></span>
         </template>
         <span class="min-w-0 flex-1 truncate">{{ link.label }}</span>
+        <template v-if="link.href === health?.href">
+            <HealthCounts />
+        </template>
     </Link>
 </template>

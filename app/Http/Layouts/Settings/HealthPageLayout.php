@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Layouts\Settings;
+
+use App\Engine\Health\Events\HealthEvent;
+use App\Engine\Health\Events\HealthMeasured;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Settings\Enums\SettingGroup;
+use App\Http\Attributes\DataResolver;
+use App\Http\Data\Health\HealthData;
+use App\Http\Data\PageComponentData;
+use App\Http\Pages\Settings\HealthDataResolver;
+use App\Http\Pages\Settings\HealthSettingsPage;
+use App\Http\Pages\Settings\SettingGroupData;
+use App\Http\Screens\Attributes\ParentPage;
+use Inertia\LiveProp;
+use Override;
+
+/**
+ * The page object of the Health section of the settings: what the journal measures of itself, with one measure in the
+ * panel beside it.
+ */
+#[ParentPage(HealthSettingsPage::class)]
+abstract class HealthPageLayout extends SettingGroupPageLayout
+{
+    #[DataResolver(HealthDataResolver::class, reloadSignals: [HealthMeasured::class, HealthEvent::class])]
+    public LiveProp|HealthData $healthMeasures;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function openSection(): SettingGroupData
+    {
+        return $this->sectionOf(SettingGroup::Health);
+    }
+
+    /**
+     * The address of the section alone, whose link the sidebar marks and where the panel closes to.
+     */
+    #[Override]
+    final protected function openHref(): string
+    {
+        return route('settings.health');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function sectionContent(): Option
+    {
+        return Some::create(PageComponentData::ofPage(HealthSettingsPage::class, 'pages/settings/partials/Health'));
+    }
+}

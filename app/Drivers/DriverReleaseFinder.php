@@ -19,11 +19,6 @@ final readonly class DriverReleaseFinder
 
     private const int SECONDS_LIMIT = 20;
 
-    /**
-     * The key npm keeps the installing project itself under in a lock.
-     */
-    private const string ROOT = '';
-
     public function __construct(private Factory $http) {}
 
     /**
@@ -57,19 +52,31 @@ final readonly class DriverReleaseFinder
         $wanted = [$release->name => $release->version];
 
         $packages = [
-            self::ROOT => ['name' => $name, 'dependencies' => $wanted],
-            "node_modules/{$release->name}" => $release->lockFields(),
+            self::placeOf() => [
+                'name' => $name,
+                'dependencies' => $wanted,
+            ],
+            self::placeOf('node_modules', $release->name) => $release->lockFields(),
         ];
 
         foreach ($release->machinePackages() as $folder => [$package, $version]) {
-            $packages["node_modules/{$folder}"] = $this->machineFields($folder, $package, $version);
+            $packages[self::placeOf('node_modules', $folder)] = $this->machineFields($folder, $package, $version);
         }
 
         return new DriverLock(
             $release->name,
             $release->version,
-            self::textOf(['name' => $name, 'private' => true, 'dependencies' => $wanted]),
-            self::textOf(['name' => $name, 'lockfileVersion' => 3, 'requires' => true, 'packages' => $packages]),
+            self::textOf([
+                'name' => $name,
+                'private' => true,
+                'dependencies' => $wanted,
+            ]),
+            self::textOf([
+                'name' => $name,
+                'lockfileVersion' => 3,
+                'requires' => true,
+                'packages' => $packages,
+            ]),
         );
     }
 
@@ -83,13 +90,27 @@ final readonly class DriverReleaseFinder
      */
     private function machineFields(string $folder, string $package, string $version): array
     {
-        $fields = [...$this->read($package, $version)->lockFields(), 'optional' => true];
+        $fields = [
+            ...$this->read($package, $version)->lockFields(),
+            'optional' => true,
+        ];
 
         if ($package === $folder) {
             return $fields;
         }
 
-        return ['name' => $package, ...$fields];
+        return [
+            'name' => $package,
+            ...$fields,
+        ];
+    }
+
+    /**
+     * Where a lock keeps the package in the folders; without any, the project that installs them.
+     */
+    private static function placeOf(string ...$folders): string
+    {
+        return implode('/', $folders);
     }
 
     /**

@@ -153,7 +153,7 @@ final class PagePanelData extends JournalData
         $component = $openComponent->getOrCall(Optional::create(...));
 
         $heading = $openPage
-            ->map(static fn (string $page): string => ChildScreen::of($page)->label())
+            ->map(self::nameOf(?, $tabs))
             ->getOrCall(Optional::create(...));
 
         return new self(
@@ -165,5 +165,20 @@ final class PagePanelData extends JournalData
             $closeHref,
             $heading,
         );
+    }
+
+    /**
+     * The name of the open child screen: what its tab says, or else what the screen is called.
+     *
+     * @param  class-string  $page
+     * @param  list<ChildScreenTabData>  $tabs
+     * @return string
+     */
+    private static function nameOf(string $page, array $tabs): string
+    {
+        $screen = ChildScreen::of($page);
+        $tab = array_find($tabs, static fn (ChildScreenTabData $tab): bool => $tab->key === $screen->key);
+
+        return $tab->label ?? $screen->label();
     }
 }

@@ -3,6 +3,7 @@ import systemLog956ac2 from './system-log'
 import processes4c5c32 from './processes'
 import requestLog127614 from './request-log'
 import services11ad26 from './services'
+import healthC4695b from './health'
 import domains from './domains'
 /**
 * @see \App\Http\Controllers\Settings\RequestUninstallController::__invoke
@@ -406,6 +407,46 @@ resources.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/health'
+*/
+export const health = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: health.url(options),
+    method: 'get',
+})
+
+health.definition = {
+    methods: ["get","head"],
+    url: '/settings/health',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/health'
+*/
+health.url = (options?: RouteQueryOptions) => {
+    return health.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/health'
+*/
+health.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: health.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/health'
+*/
+health.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: health.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/settings/domains/{domain}/store'
 */
 export const store = (args: { domain: string | number } | [domain: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -469,6 +510,7 @@ const settings = {
     developer: Object.assign(developer, developer),
     services: Object.assign(services, services11ad26),
     resources: Object.assign(resources, resources),
+    health: Object.assign(health, healthC4695b),
     domains: Object.assign(domains, domains),
     store: Object.assign(store, store),
 }

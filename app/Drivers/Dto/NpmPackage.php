@@ -64,12 +64,13 @@ final readonly class NpmPackage
      */
     public function machinePackages(): array
     {
-        $wanted = $this->fields['optionalDependencies'] ?? [];
+        $packages = [];
 
-        return array_combine(
-            array_keys($wanted),
-            array_map(self::packageAndVersion(...), array_keys($wanted), $wanted),
-        );
+        foreach ($this->fields['optionalDependencies'] ?? [] as $folder => $wanted) {
+            $packages[$folder] = self::packageAndVersion($folder, $wanted);
+        }
+
+        return $packages;
     }
 
     /**
@@ -92,7 +93,7 @@ final readonly class NpmPackage
      */
     private function file(): string
     {
-        return $this->fields['dist']['tarball'] ?? '';
+        return $this->fields['dist']['tarball'] ?? throw DriverLockRefused::uncheckable($this->name);
     }
 
     /**
@@ -100,7 +101,7 @@ final readonly class NpmPackage
      */
     private function digest(): string
     {
-        return $this->fields['dist']['integrity'] ?? '';
+        return $this->fields['dist']['integrity'] ?? throw DriverLockRefused::uncheckable($this->name);
     }
 
     /**

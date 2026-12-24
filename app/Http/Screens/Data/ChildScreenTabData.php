@@ -35,4 +35,12 @@ final class ChildScreenTabData extends JournalData
 
         return new self($tab->key, $tab->label(), $tab->icon, route($tab->route, $parameters));
     }
+
+    /**
+     * The same tab under the name of the record it shows.
+     */
+    public function named(string $label): self
+    {
+        return clone ($this, ['label' => $label]);
+    }
 }

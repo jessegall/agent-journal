@@ -1,12 +1,12 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { reactive } from "vue";
+import { nextTick, reactive } from "vue";
 import { versionReloader } from "@/framework/versionReloader";
 import AppUpdateBar from "./AppUpdateBar.vue";
 import type { UpdateBarData } from "@/generated/types/core";
 
-const props = reactive<{ updateBar: UpdateBarData | null }>({ updateBar: null });
+const props = reactive<{ updateBar: UpdateBarData | null; health: object | null }>({ updateBar: null, health: null });
 const poll = { start: vi.fn(), stop: vi.fn() };
 
 vi.mock("@inertiajs/vue3", () => ({
@@ -42,6 +42,22 @@ describe("the update bar above every page", () => {
 
         expect(shown.find("[data-app-update-bar]").exists()).toBe(false);
         expect(poll.start).not.toHaveBeenCalled();
+    });
+
+    it("leaves its place to an alert on the journal's health, unless it still works", async () => {
+        props.health = { alerts: [{ measure: "memory" }], near: [], solved: null, href: "/settings/health" };
+        props.updateBar = bar("done");
+
+        const shown = mount(AppUpdateBar);
+
+        expect(shown.find("[data-app-update-bar]").exists()).toBe(false);
+
+        props.updateBar = bar("working");
+        await nextTick();
+
+        expect(shown.find("[data-app-update-bar]").exists()).toBe(true);
+
+        props.health = null;
     });
 
     it("offers to reload the page in place of the update while typed text keeps it from being loaded anew", async () => {

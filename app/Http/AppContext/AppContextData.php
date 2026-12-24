@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace App\Http\AppContext;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Health\Events\HealthEvent;
 use App\Engine\Options\Option;
 use App\Engine\Updates\Events\UpdateEvent;
+use App\Http\AppContext\Resolvers\HealthSummaryResolver;
 use App\Http\AppContext\Resolvers\InstallationDataResolver;
 use App\Http\AppContext\Resolvers\MenuReplyResolver;
 use App\Http\AppContext\Resolvers\NavigationCurrentResolver;
@@ -17,6 +19,7 @@ use App\Http\AppContext\Resolvers\SystemDataResolver;
 use App\Http\AppContext\Resolvers\UpdateBarDataResolver;
 use App\Http\AppContext\Resolvers\ViewerDataResolver;
 use App\Http\Attributes\DataResolver;
+use App\Http\Data\Health\HealthSummaryData;
 use App\Http\Data\UpdateBarData;
 use App\Http\Menus\Data\MenuReplyData;
 use Inertia\LiveProp;
@@ -70,6 +73,15 @@ final class AppContextData extends JournalData implements ProvidesInertiaPropert
      */
     #[DataResolver(UpdateBarDataResolver::class, reloadSignals: [UpdateEvent::class])]
     public LiveProp|Option $updateBar;
+
+    /**
+     * The alerts on the journal's health, read again whenever one shows, ends or is kept quiet; none for a user who does
+     * not own the journal.
+     *
+     * @var LiveProp|Option<HealthSummaryData>
+     */
+    #[DataResolver(HealthSummaryResolver::class, reloadSignals: [HealthEvent::class])]
+    public LiveProp|Option $health;
 
     /**
      * The records the search palette lists for the words a partial reload sends; read only when requested.

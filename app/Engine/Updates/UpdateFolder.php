@@ -8,6 +8,7 @@ use App\Engine\Options\Option;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Updates\Dto\ContainerUsage;
 use App\Engine\Updates\Dto\ReportedContainer;
+use App\Engine\Updates\Dto\SecondJournal;
 use App\Engine\Updates\Dto\UpdateStatus;
 use App\Engine\Updates\Exceptions\UpdateRefused;
 use Carbon\CarbonImmutable;
@@ -199,6 +200,21 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
         }
 
         return array_column($usages, null, 'name');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function secondJournals(): array
+    {
+        $journals = [];
+
+        foreach ($this->reportLines('second-journals') as $line) {
+            array_push($journals, ...SecondJournal::ofLine($line));
+        }
+
+        return $journals;
     }
 
     /**

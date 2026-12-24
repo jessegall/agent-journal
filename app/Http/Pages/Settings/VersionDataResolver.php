@@ -68,7 +68,7 @@ final readonly class VersionDataResolver implements PageResolver
                     'value' => CommitFormatter::shownOf($status->newest),
                 ],
                 ...$this->sourceFields(),
-                ...array_map($this->driverField(...), array_values($this->providers->all())),
+                ...array_map($this->driverField(...), $this->providers->all()),
             ],
             'updateAction' => $this->updateAction($isUpToDate),
             'logAction' => $this->logAction(),
@@ -122,7 +122,10 @@ final readonly class VersionDataResolver implements PageResolver
      */
     private static function newsOf(string $version, DriverRelease $newer): string
     {
-        $values = ['version' => $version, 'newer' => $newer->version];
+        $values = [
+            'version' => $version,
+            'newer' => $newer->version,
+        ];
 
         if ($newer->status->is(DriverReleaseStatus::Refused)) {
             return __('core.pages.settings.version.driver_failed', $values);

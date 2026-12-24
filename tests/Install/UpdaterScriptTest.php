@@ -391,7 +391,7 @@ final class UpdaterScriptTest extends EngineTestCase
         );
     }
 
-    public function test_a_round_reports_each_container_what_it_uses_and_the_end_of_its_log(): void
+    public function test_a_round_reports_each_container_what_it_uses_the_end_of_its_log_and_every_other_journal(): void
     {
         $this->docker = RecordedDocker::fromFile(dirname(__DIR__).'/Recordings/Docker/services-reported.json');
 
@@ -413,6 +413,7 @@ final class UpdaterScriptTest extends EngineTestCase
         );
 
         $this->assertFileExists("{$updates}/reported");
+        $this->assertStringEqualsFile("{$updates}/second-journals", "journal-copy\t/projects/journal-copy\t6 hours ago\n");
     }
 
     #[TestWith(['2147483648', true])]
@@ -433,7 +434,7 @@ final class UpdaterScriptTest extends EngineTestCase
 
         $given = array_filter(
             $this->docker->calls(),
-            static fn (string $call): bool => str_contains($call, "update --memory {$bytes} --memory-swap {$bytes}"),
+            str_contains(?, "update --memory {$bytes} --memory-swap {$bytes}"),
         );
 
         $this->assertSame($isGiven, $given !== []);
@@ -508,6 +509,7 @@ final class UpdaterScriptTest extends EngineTestCase
         copy(dirname(__DIR__, 2).'/scripts/uninstall.sh', "{$folder}/scripts/uninstall.sh");
 
         new Filesystem()->copyDirectory(dirname(__DIR__, 2).'/scripts/lib', "{$folder}/scripts/lib");
+
         new Filesystem()->copyDirectory(dirname(__DIR__, 2).'/installer/lib', "{$folder}/installer/lib");
 
         file_put_contents("{$folder}/.env", "COMPOSE_PROJECT_NAME=journal-fake\nJOURNAL_REPOSITORY=http://127.0.0.1:1\n");

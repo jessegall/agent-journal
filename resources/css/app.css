@@ -374,6 +374,17 @@
         }
     }
 
+    /* The mark of an alert that asks to be seen. */
+    .alert-blink {
+        animation: alert-blink 1.6s ease-in-out infinite;
+    }
+
+    @keyframes alert-blink {
+        50% {
+            opacity: 0.35;
+        }
+    }
+
     @keyframes busy-spin {
         to {
             transform: rotate(360deg);

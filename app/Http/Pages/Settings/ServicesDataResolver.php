@@ -98,7 +98,7 @@ final readonly class ServicesDataResolver implements PageResolver
         return EngineServiceItemData::builder()
             ->container($container->name)
             ->name($name)
-            ->role(self::roleOf($container->service))
+            ->role($container->role())
             ->isRunning($container->isRunning())
             ->statusLabel($this->stateLabel($container->state))
             ->health($container->health)
@@ -179,42 +179,6 @@ final readonly class ServicesDataResolver implements PageResolver
             'paused' => __('core.pages.settings.services.states.paused'),
             default => $state,
         };
-    }
-
-    /**
-     * What the service of the journal does; none for a service the journal does not know.
-     *
-     * @param  string  $service
-     * @return Option<string>
-     */
-    private static function roleOf(string $service): Option
-    {
-        $roles = [
-            'app' => 'core.pages.settings.services.roles.app',
-            'web' => 'core.pages.settings.services.roles.web',
-            'reverb' => 'core.pages.settings.services.roles.reverb',
-            'scheduler' => 'core.pages.settings.services.roles.scheduler',
-            'queue' => 'core.pages.settings.services.roles.queue',
-            'turns' => 'core.pages.settings.services.roles.turns',
-            'images' => 'core.pages.settings.services.roles.images',
-            'signins' => 'core.pages.settings.services.roles.signins',
-            'long' => 'core.pages.settings.services.roles.long',
-            'background' => 'core.pages.settings.services.roles.background',
-            'credentials' => 'core.pages.settings.services.roles.credentials',
-            'postgres' => 'core.pages.settings.services.roles.postgres',
-            'redis' => 'core.pages.settings.services.roles.redis',
-            'agent-docker' => 'core.pages.settings.services.roles.agent_docker',
-        ];
-
-        return Option::fromArraysValue($roles, $service)->map(self::textOf(...));
-    }
-
-    /**
-     * The text of a key in the language files.
-     */
-    private static function textOf(string $key): string
-    {
-        return __($key);
     }
 
     /**

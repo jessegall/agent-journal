@@ -9,9 +9,12 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\MessagesSent;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Health\Events\HealthEvent;
+use App\Engine\Health\Events\HealthMeasured;
 use App\Engine\Reflection\Reflector;
 use App\Http\Actions\PageCommandDispatcher;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Live\HealthSummaryBroadcaster;
 use App\Http\Live\LiveGroupCollector;
 use App\Http\Live\RecordChangeBroadcaster;
 use App\Http\Middleware\AuthorizeRequest;
@@ -94,6 +97,7 @@ final class HttpServiceProvider extends ServiceProvider
 
         $events->listen(BusMessage::class, RecordChangeBroadcaster::class);
         $events->listen(MessagesSent::class, [RecordChangeBroadcaster::class, 'broadcast']);
+        $events->listen([HealthEvent::class, HealthMeasured::class], HealthSummaryBroadcaster::class);
 
         $this->app->booted(fn () => $this->registerRoutes($router, $domains, $journal, $pages));
     }

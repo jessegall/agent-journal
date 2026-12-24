@@ -22,6 +22,7 @@ return new class extends Migration
 
             $table->text('package_json');
             $table->text('package_lock');
+
             $table->jsonb('models')->nullable();
 
             $table->string('status', 20);

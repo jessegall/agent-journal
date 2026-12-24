@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
+use App\Engine\Health\Enums\HealthMeasure;
 use App\Engine\Updates\Enums\UpdateBarStatus;
 use App\Engine\Updates\Events\UpdateEvent;
 use App\Http\AppContext\AppContextData;
@@ -12,10 +13,13 @@ use App\Models\User;
 use Inertia\Testing\AssertableInertia;
 use Tests\Engine\TestDomainTestCase;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\RecordsHealth;
 
 #[Tests(AppContextData::class)]
 final class AppContextTest extends TestDomainTestCase
 {
+    use RecordsHealth;
+
     public function test_a_signed_in_page_receives_the_whole_app_context(): void
     {
         $user = $this->user();
@@ -96,6 +100,25 @@ final class AppContextTest extends TestDomainTestCase
             ->where('system.version', __('core.engine.updates.commit_formatter.unknown_commit'))
             ->where('system.isUpdating', false)
             ->where('updateBar', null)
+            ->etc());
+    }
+
+    public function test_only_an_owner_receives_the_alerts_on_the_health_of_the_journal(): void
+    {
+        $user = $this->user();
+
+        $this->actingAs($user)->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('health', null)
+            ->etc());
+
+        User::query()->whereKey($user->id)->update(['is_owner' => true]);
+
+        $this->showAlert(HealthMeasure::Queue);
+
+        $this->actingAs($user->fresh())->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('health.alerts', 1)
+            ->where('health.alerts.0.title', HealthMeasure::Queue->alertTitle())
+            ->where('health.href', route('settings.health'))
             ->etc());
     }
 
