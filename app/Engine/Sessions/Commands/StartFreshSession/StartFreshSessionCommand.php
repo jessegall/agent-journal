@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Sessions\Commands\StartFreshSession;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Sessions\Data\SessionVersionData;
@@ -15,6 +16,7 @@ use App\Engine\Sessions\Data\SessionVersionData;
  *
  * @extends Command<null>
  */
+#[PageCommand]
 final readonly class StartFreshSessionCommand extends Command
 {
     public function __construct(

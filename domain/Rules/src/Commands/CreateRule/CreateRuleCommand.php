@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Rules\Commands\CreateRule;
 
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
+use App\Engine\Bus\Enums\PageAccess;
 use Domain\Rules\Commands\RuleCommand;
 use Domain\Rules\Data\CreateRuleData;
 use Domain\Rules\Resources\RuleResource;
@@ -15,6 +17,7 @@ use Domain\Rules\Resources\RuleResource;
  *
  * @extends RuleCommand<RuleResource>
  */
+#[PageCommand(PageAccess::Everyone)]
 final readonly class CreateRuleCommand extends RuleCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

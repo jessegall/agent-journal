@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace App\Mcp;
 
+use App\Authorization\Policy;
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Reflection\Reflector;
+use Illuminate\Container\Container;
+use Illuminate\Contracts\Auth\Access\Gate;
+use Illuminate\Database\Eloquent\Model;
 use Laravel\Mcp\Server\Tool;
 use Override;
 
@@ -19,5 +25,38 @@ abstract class JournalTool extends Tool
     public function description(): string
     {
         return __(parent::description());
+    }
+
+    /**
+     * Whether the tool's own policies allow the signed-in actor the record, or the making of one for a model's class. A
+     * tool without a policy for it allows nothing.
+     *
+     * @param  Model|class-string<Model>  $subject
+     * @return bool
+     */
+    final protected function allows(Model|string $subject): bool
+    {
+        $gate = $this->gate();
+
+        $policies = array_filter(
+            [...Reflector::of($this)->attributes(Policy::class)],
+            static fn (Policy $policy): bool => is_a($subject, $policy->model, true),
+        );
+
+        return $policies !== [] && array_all(
+            $policies,
+            static fn (Policy $policy): bool => $gate->allows($policy->ability, $subject),
+        );
+    }
+
+    /**
+     * The gate that decides for the signed-in actor.
+     */
+    final protected function gate(): Gate
+    {
+        $app = Container::getInstance();
+        $actor = $app->make(CurrentActor::class)->actor();
+
+        return $app->make(Gate::class)->forUser($actor);
     }
 }

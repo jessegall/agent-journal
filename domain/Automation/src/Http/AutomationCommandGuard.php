@@ -32,6 +32,15 @@ final readonly class AutomationCommandGuard implements PageCommandGuard
      * {@inheritDoc}
      */
     #[Override]
+    public function guards(string $command): bool
+    {
+        return is_subclass_of($command, AutomationCommand::class);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function allows(Command $command, Actor $user): bool
     {
         if ($command instanceof CreateAutomationCommand) {

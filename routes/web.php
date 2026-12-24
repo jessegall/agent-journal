@@ -45,6 +45,7 @@ use App\Http\Middleware\ActAsDriverRun;
 use App\Http\Middleware\AnswerBeforeDisplays;
 use App\Http\Middleware\FirstAccountGuard;
 use App\Http\Middleware\MachineRoute;
+use App\Http\Middleware\OwnerGuard;
 use App\Http\Middleware\SensitiveRoute;
 use App\Http\Middleware\SignInThrottle;
 use App\Http\Middleware\TwoStepSetupGuard;
@@ -67,21 +68,23 @@ Route::post('/login/code', ConfirmSignInCodeController::class)->middleware([
 
 Route::post('/logout', SignOutController::class)->middleware('auth')->name('logout');
 Route::post('/actions/{command}/{target?}', RunReaderActionController::class)->middleware('auth')->name('actions.run');
-Route::post('/settings/updates/request', RequestUpdateController::class)->middleware('auth')->name('settings.updates.request');
+Route::post('/settings/updates/request', RequestUpdateController::class)->middleware(['auth', OwnerGuard::class])->name('settings.updates.request');
 Route::post('/settings/uninstall', RequestUninstallController::class)->middleware([
     'auth',
+    OwnerGuard::class,
     SignInThrottle::class.':password,password',
 ])->defaults(SensitiveRoute::DEFAULT, true)->name('settings.uninstall');
 Route::post('/settings/factory-reset', RequestFactoryResetController::class)->middleware([
     'auth',
+    OwnerGuard::class,
     SignInThrottle::class.':password,password',
 ])->defaults(SensitiveRoute::DEFAULT, true)->name('settings.factory-reset');
 Route::post('/users', AddUserController::class)->middleware('auth')->name('users.store');
 Route::post('/users/{user}/role', ChangeUserRoleController::class)->middleware('auth')->name('users.role');
 Route::post('/users/{user}/delete', DeleteUserController::class)->middleware('auth')->name('users.delete');
 Route::post('/join/{user}', JoinAsUserController::class)->middleware(['guest', 'signed:relative'])->defaults(SensitiveRoute::DEFAULT, true)->name('join.store');
-Route::post('/settings/{setting}', UpdateSettingController::class)->middleware('auth')->name('settings.update');
-Route::post('/settings/{setting}/reset', ResetSettingController::class)->middleware('auth')->name('settings.reset');
+Route::post('/settings/{setting}', UpdateSettingController::class)->middleware(['auth', OwnerGuard::class])->name('settings.update');
+Route::post('/settings/{setting}/reset', ResetSettingController::class)->middleware(['auth', OwnerGuard::class])->name('settings.reset');
 Route::post('/publications', PublishAgentFilesController::class)->middleware('auth')->name('publications.store');
 
 Route::get('/setup/open/{code}', OpenSetupController::class)->middleware('guest')->defaults(SensitiveRoute::DEFAULT, true)->name('setup.open');

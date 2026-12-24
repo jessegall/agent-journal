@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Commands\DeleteUnusedVolumes;
 
+use App\Engine\Bus\Attributes\PageCommand;
+use App\Engine\Bus\Enums\PageAccess;
 use Domain\Projects\Commands\ProjectCommand;
 
 /**
@@ -12,4 +14,5 @@ use Domain\Projects\Commands\ProjectCommand;
  *
  * @extends ProjectCommand<null>
  */
+#[PageCommand(PageAccess::Owners)]
 final readonly class DeleteUnusedVolumesCommand extends ProjectCommand {}

@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Mcp\Tools;
 
-use App\Engine\Actors\CurrentActor;
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Options\Option;
 use App\Mcp\JournalTool;
 use Domain\Plugins\Data\PluginReleasePreviewData;
-use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
-use Domain\Plugins\Support\OwnerOnly;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -21,22 +20,18 @@ use Override;
 
 #[Name('plugin_releases_read')]
 #[Description('plugins.mcp.tools.read_release.description')]
+#[Policy(Plugin::class, Authorize::Read)]
 final class ReadPluginReleaseTool extends JournalTool
 {
     /**
      * The preview of one release of a plugin for an owner: its source, digest, files, skills and permissions.
      */
-    public function handle(Request $request, CurrentActor $current): Response
+    public function handle(Request $request): Response
     {
-        try {
-            OwnerOnly::assert($current->actor());
-        } catch (PluginRefused $refused) {
-            return Response::error($refused->getMessage());
-        }
-
         $releaseId = $request->string('release')->toString();
 
         $found = Plugin::query()->whereKey($request->string('plugin')->toString())->option()
+            ->filter($this->allows(...))
             ->flatMap(static fn (Plugin $plugin): Option => $plugin->releases()->whereKey($releaseId)->option());
 
         return $found->map(self::previewOf(...))->getOrCall(

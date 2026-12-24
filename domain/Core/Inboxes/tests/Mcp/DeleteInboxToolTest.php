@@ -23,4 +23,13 @@ final class DeleteInboxToolTest extends EngineTestCase
 
         $this->assertDatabaseMissing('inboxes', ['id' => $inbox->id]);
     }
+
+    public function test_a_member_who_does_not_own_the_chat_cannot_delete_it(): void
+    {
+        $inbox = $this->inboxWith($this->newActor(), $this->actor());
+
+        JournalServer::tool(DeleteInboxTool::class, ['inbox' => $inbox->id])->assertHasErrors();
+
+        $this->assertDatabaseHas('inboxes', ['id' => $inbox->id]);
+    }
 }

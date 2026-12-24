@@ -188,6 +188,7 @@ use Tests\Architecture\Validators\Domains\StoreContractValidator;
 use Tests\Architecture\Validators\Domains\StoreQueryValidator;
 use Tests\Architecture\Validators\Domains\ToolCommandValidator;
 use Tests\Architecture\Validators\Domains\ToolDataValidator;
+use Tests\Architecture\Validators\Domains\ToolPolicyValidator;
 use Tests\Architecture\Validators\Domains\UnusedCommandPropertyValidator;
 use Tests\Architecture\Validators\Domains\UserTableValidator;
 use Tests\Architecture\Validators\Facts\CallGraphScan;
@@ -680,6 +681,7 @@ final class CodeValidatorRegistry
         DomainEventListenerValidator::class,
         ToolCommandValidator::class,
         ToolDataValidator::class,
+        ToolPolicyValidator::class,
         AuthenticatedActorValidator::class,
         DomainListValidator::class,
         DomainRequirementValidator::class,

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Commands\ChangeInboxAccess;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Core\Inboxes\Commands\InboxCommand;
 use Domain\Core\Inboxes\Enums\InboxAccess;
@@ -16,6 +17,7 @@ use Domain\Core\Inboxes\Resources\InboxResource;
  *
  * @extends InboxCommand<InboxResource>
  */
+#[PageCommand]
 final readonly class ChangeInboxAccessCommand extends InboxCommand
 {
     public function __construct(

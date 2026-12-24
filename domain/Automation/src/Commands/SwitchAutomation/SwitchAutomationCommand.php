@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Commands\SwitchAutomation;
 
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Automation\Commands\AutomationCommand;
 use Domain\Automation\Data\SwitchAutomationData;
@@ -15,6 +16,7 @@ use Domain\Automation\Resources\AutomationResource;
  *
  * @extends AutomationCommand<AutomationResource>
  */
+#[PageCommand]
 final readonly class SwitchAutomationCommand extends AutomationCommand
 {
     public function __construct(

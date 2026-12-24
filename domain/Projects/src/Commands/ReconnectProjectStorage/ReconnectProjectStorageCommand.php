@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Commands\ReconnectProjectStorage;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\Child;
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Projects\Commands\ProjectCommand;
 use Domain\Projects\Data\ReconnectProjectStorageData;
@@ -17,6 +20,8 @@ use Domain\Projects\Resources\ProjectResource;
  *
  * @extends ProjectCommand<ProjectResource>
  */
+#[PageCommand]
+#[Policy(Project::class, Authorize::Update)]
 final readonly class ReconnectProjectStorageCommand extends ProjectCommand
 {
     public function __construct(

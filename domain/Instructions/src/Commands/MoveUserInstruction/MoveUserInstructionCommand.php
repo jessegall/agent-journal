@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Instructions\Commands\MoveUserInstruction;
 
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
+use App\Engine\Bus\Enums\PageAccess;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Instructions\Commands\UserInstructionCommand;
@@ -16,6 +18,7 @@ use Domain\Instructions\Resources\UserInstructionResource;
  *
  * @extends UserInstructionCommand<UserInstructionResource>
  */
+#[PageCommand(PageAccess::Everyone)]
 final readonly class MoveUserInstructionCommand extends UserInstructionCommand
 {
     /**

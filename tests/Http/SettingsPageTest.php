@@ -228,7 +228,7 @@ final class SettingsPageTest extends EngineTestCase
     {
         config(['journal.updates.folder' => sys_get_temp_dir().'/journal-updates-'.bin2hex(random_bytes(4))]);
 
-        $this->actor();
+        $this->actingOwner();
 
         $this->dispatch(new UpdateSettingCommand(UpdateFolder::AUTOMATIC, true));
 
@@ -291,7 +291,7 @@ final class SettingsPageTest extends EngineTestCase
 
         config(['journal.updates.folder' => $folder]);
 
-        $this->actor();
+        $this->actingOwner();
 
         $this->withExceptionHandling();
 
@@ -329,7 +329,7 @@ final class SettingsPageTest extends EngineTestCase
             'journal.setup_code' => 'the-code',
         ]);
 
-        $this->actor();
+        $this->actingOwner();
         $this->withExceptionHandling();
 
         $this->post('/actions/RequestFactoryResetCommand')->assertNotFound();

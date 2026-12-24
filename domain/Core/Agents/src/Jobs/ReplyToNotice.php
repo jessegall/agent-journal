@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\Exceptions\CommandsStillRunning;
 use App\Engine\Sessions\TurnQueue;
-use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
+use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Dto\TextNotice;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Turns\InboxTurnRunner;
@@ -32,13 +34,13 @@ final readonly class ReplyToNotice implements BusMessage, ShouldQueue
     public function handle(
         InboxTurnRunner $runner,
         TurnQueue $turns,
-        AgentsApi $agents,
+        CommandBus $commands,
         NoticeHandover $handover,
     ): void {
         $notice = TextNotice::of($this->actorId, $this->inboxId, $this->notice);
 
         if (! $handover->handOver($notice)) {
-            $turns->run($this->actorId, $this, fn () => $this->reply($runner, $agents, $notice));
+            $turns->run($this->actorId, $this, fn () => $this->reply($runner, $commands, $notice));
         }
     }
 
@@ -47,7 +49,7 @@ final readonly class ReplyToNotice implements BusMessage, ShouldQueue
      * refusal. While commands of the agent keep it from starting, the notice is held: it comes with the turn that
      * starts once the last of them ended.
      */
-    private function reply(InboxTurnRunner $runner, AgentsApi $agents, TextNotice $notice): void
+    private function reply(InboxTurnRunner $runner, CommandBus $commands, TextNotice $notice): void
     {
         if (Agent::query()->forActorId($this->actorId)->doesntExist()) {
             return;
@@ -56,7 +58,9 @@ final readonly class ReplyToNotice implements BusMessage, ShouldQueue
         try {
             $settings = $runner->settingsOf($this->actorId, $this->inboxId);
         } catch (CommandsStillRunning) {
-            $agents->holdNotice($notice);
+            $data = HoldAgentNoticeData::ofNotice($notice);
+
+            $commands->dispatch(new HoldAgentNoticeCommand($notice->actorId(), $data));
 
             return;
         } catch (DomainRefusal $refusal) {

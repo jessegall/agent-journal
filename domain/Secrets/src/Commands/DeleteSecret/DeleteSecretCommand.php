@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Secrets\Commands\DeleteSecret;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
@@ -16,6 +19,8 @@ use Domain\Secrets\Resources\SecretResource;
  *
  * @extends SecretCommand<SecretResource>
  */
+#[PageCommand]
+#[Policy(Secret::class, Authorize::Delete)]
 final readonly class DeleteSecretCommand extends SecretCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

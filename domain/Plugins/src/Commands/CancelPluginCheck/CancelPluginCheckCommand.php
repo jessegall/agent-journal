@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Commands\CancelPluginCheck;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\Child;
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
@@ -17,6 +20,8 @@ use Domain\Plugins\Models\PluginCheckRun;
  *
  * @extends Command<bool>
  */
+#[PageCommand]
+#[Policy(PluginCheckRun::class, Authorize::Update)]
 final readonly class CancelPluginCheckCommand extends Command implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

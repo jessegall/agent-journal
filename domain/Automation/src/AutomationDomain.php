@@ -20,6 +20,7 @@ use Domain\Automation\Commands\FailAutomationRun\FailAutomationRunCommand;
 use Domain\Automation\Commands\FinishCheck\FinishCheckCommand;
 use Domain\Automation\Commands\PerformAutomationRun\PerformAutomationRunCommand;
 use Domain\Automation\Commands\PruneAutomationHistory\PruneAutomationHistoryCommand;
+use Domain\Automation\Commands\ResumeAutomationRun\ResumeAutomationRunCommand;
 use Domain\Automation\Commands\RunAutomation\RunAutomationCommand;
 use Domain\Automation\Commands\RunAutomationNow\RunAutomationNowCommand;
 use Domain\Automation\Commands\RunCheck\RunCheckCommand;
@@ -78,6 +79,7 @@ use Override;
         FinishCheckCommand::class,
         TryAutomationRunAgainCommand::class,
         PerformAutomationRunCommand::class,
+        ResumeAutomationRunCommand::class,
         FailAutomationRunCommand::class,
         PruneAutomationHistoryCommand::class,
     ],

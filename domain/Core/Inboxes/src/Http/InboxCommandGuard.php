@@ -51,6 +51,15 @@ final readonly class InboxCommandGuard implements PageCommandGuard
      * {@inheritDoc}
      */
     #[Override]
+    public function guards(string $command): bool
+    {
+        return property_exists($command, 'inboxId');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function allows(Command $command, Actor $user): bool
     {
         $inboxId = get_object_vars($command)['inboxId'] ?? null;

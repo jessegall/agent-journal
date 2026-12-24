@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Commands\DeleteTerminalChat;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\Atomic;
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Terminals\Commands\TerminalCommand;
 use Domain\Terminals\Models\TerminalChat;
@@ -15,6 +18,8 @@ use Domain\Terminals\Models\TerminalChat;
  * @extends TerminalCommand<null>
  */
 #[Atomic]
+#[PageCommand]
+#[Policy(TerminalChat::class, Authorize::Delete)]
 final readonly class DeleteTerminalChatCommand extends TerminalCommand
 {
     public function __construct(

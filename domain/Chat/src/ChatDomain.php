@@ -47,6 +47,7 @@ use Domain\Chat\Commands\DeleteChatPin\DeleteChatPinCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Commands\LetSubagentsReadOutside\LetSubagentsReadOutsideCommand;
 use Domain\Chat\Commands\MoveChatTab\MoveChatTabCommand;
+use Domain\Chat\Commands\OfferRecord\OfferRecordCommand;
 use Domain\Chat\Commands\OpenChatPin\OpenChatPinCommand;
 use Domain\Chat\Commands\PinChat\PinChatCommand;
 use Domain\Chat\Commands\PlaceChatCard\PlaceChatCardCommand;
@@ -200,6 +201,7 @@ use Override;
         UpdateDockItemCommand::class,
         UndockItemCommand::class,
         ShowRecordCommand::class,
+        OfferRecordCommand::class,
         DockRecordCommand::class,
         UndockItemsCommand::class,
         UndockChatItemsCommand::class,

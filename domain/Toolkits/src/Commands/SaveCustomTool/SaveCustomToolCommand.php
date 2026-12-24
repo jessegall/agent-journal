@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Commands\SaveCustomTool;
 
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
+use App\Engine\Bus\Enums\PageAccess;
 use Domain\Toolkits\Commands\CatalogueCommand;
 use Domain\Toolkits\Data\CustomToolData;
 use Domain\Toolkits\Models\ToolkitImage;
@@ -16,6 +18,7 @@ use Domain\Toolkits\Resources\ToolkitImageResource;
  *
  * @extends CatalogueCommand<ToolkitImageResource>
  */
+#[PageCommand(PageAccess::Everyone)]
 final readonly class SaveCustomToolCommand extends CatalogueCommand
 {
     public function __construct(

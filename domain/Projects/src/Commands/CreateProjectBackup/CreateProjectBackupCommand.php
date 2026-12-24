@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Commands\CreateProjectBackup;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Projects\Commands\ProjectCommand;
 use Domain\Projects\Models\Project;
@@ -14,6 +17,8 @@ use Domain\Projects\Resources\ProjectBackupResource;
  *
  * @extends ProjectCommand<ProjectBackupResource>
  */
+#[PageCommand]
+#[Policy(Project::class, Authorize::Use)]
 final readonly class CreateProjectBackupCommand extends ProjectCommand
 {
     public function __construct(

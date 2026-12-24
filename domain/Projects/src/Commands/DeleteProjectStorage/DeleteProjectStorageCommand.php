@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Commands\DeleteProjectStorage;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\Child;
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Projects\Commands\ProjectCommand;
 use Domain\Projects\Data\DeleteProjectStorageData;
@@ -17,6 +20,8 @@ use Domain\Projects\Resources\StorageOperationResource;
  *
  * @extends ProjectCommand<StorageOperationResource>
  */
+#[PageCommand]
+#[Policy(Project::class, Authorize::Update)]
 final readonly class DeleteProjectStorageCommand extends ProjectCommand
 {
     public function __construct(

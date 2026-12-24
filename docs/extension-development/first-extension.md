@@ -401,9 +401,11 @@ declare(strict_types=1);
 
 namespace Domain\BoxLabels\Commands\CreateBoxLabel;
 
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
+use App\Engine\Bus\Enums\PageAccess;
 use Domain\BoxLabels\Data\CreateBoxLabelData;
 use Domain\BoxLabels\Resources\BoxLabelResource;
 
@@ -412,6 +414,7 @@ use Domain\BoxLabels\Resources\BoxLabelResource;
  *
  * @extends Command<BoxLabelResource>
  */
+#[PageCommand(PageAccess::Everyone)]
 final readonly class CreateBoxLabelCommand extends Command implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;
@@ -419,6 +422,10 @@ final readonly class CreateBoxLabelCommand extends Command implements Authentica
     public function __construct(public CreateBoxLabelData $data) {}
 }
 ```
+
+A page runs only a command that says so with `#[PageCommand]`. `PageAccess::Everyone` lets every signed-in user run it,
+and `PageAccess::Owners` only the owners of the journal. Without either, the command names the policy of its record, such
+as `#[Policy(BoxLabel::class, Authorize::Update)]`, and that policy decides.
 
 **`src/Commands/CreateBoxLabel/CreateBoxLabelHandler.php`**
 

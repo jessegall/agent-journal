@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\DeleteChatPin;
 
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
@@ -16,6 +17,7 @@ use Domain\Core\Inboxes\Models\Inbox;
  *
  * @extends ChatCommand<null>
  */
+#[PageCommand]
 final readonly class DeleteChatPinCommand extends ChatCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

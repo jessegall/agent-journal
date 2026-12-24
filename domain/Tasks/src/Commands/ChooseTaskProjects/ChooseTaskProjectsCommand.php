@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Commands\ChooseTaskProjects;
 
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
+use App\Engine\Bus\Enums\PageAccess;
 use Domain\Tasks\Commands\TaskCommand;
 use Domain\Tasks\Data\ChooseTaskProjectsData;
 
@@ -14,6 +16,7 @@ use Domain\Tasks\Data\ChooseTaskProjectsData;
  *
  * @extends TaskCommand<null>
  */
+#[PageCommand(PageAccess::Everyone)]
 final readonly class ChooseTaskProjectsCommand extends TaskCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

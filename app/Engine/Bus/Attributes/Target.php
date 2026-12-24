@@ -85,9 +85,7 @@ final class Target implements PropertyAttribute
      */
     public function rootIdsIn(Command $command): array
     {
-        $value = $this->valueIn($command);
-        $values = is_iterable($value) ? [...$value] : [$value];
-        $ids = array_values(array_map(strval(...), $values));
+        $ids = $this->idsIn($command);
 
         return $this->recordClass()
             ->filter(static fn (): bool => $ids !== [])

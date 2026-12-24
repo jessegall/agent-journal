@@ -14,6 +14,14 @@ use Domain\Core\Inboxes\Models\Inbox;
 final class InboxPolicy
 {
     /**
+     * Whether the actor may read the chat.
+     */
+    public function view(Actor $actor, Inbox $inbox): bool
+    {
+        return Inbox::query()->whereKey($inbox->id)->visibleTo($actor)->exists();
+    }
+
+    /**
      * Whether the actor may change the chat's name, members and settings.
      */
     public function update(Actor $actor, Inbox $inbox): bool
@@ -23,5 +31,13 @@ final class InboxPolicy
         }
 
         return $inbox->mayWrite($actor->actorId());
+    }
+
+    /**
+     * Whether the actor may delete the chat.
+     */
+    public function delete(Actor $actor, Inbox $inbox): bool
+    {
+        return $this->update($actor, $inbox);
     }
 }

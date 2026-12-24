@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Commands\DeleteAgent;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Core\Agents\Commands\AgentCommand;
 use Domain\Core\Agents\Data\DeleteAgentData;
@@ -14,6 +17,8 @@ use Domain\Core\Agents\Models\Agent;
  *
  * @extends AgentCommand<null>
  */
+#[PageCommand]
+#[Policy(Agent::class, Authorize::Delete)]
 final readonly class DeleteAgentCommand extends AgentCommand
 {
     public function __construct(

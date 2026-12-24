@@ -232,9 +232,9 @@ interface AgentsApi extends ResourceApi
     public function nativeGiversOf(string $actorId): array;
 
     /**
-     * Links the record to each of these actors that is an agent, which read it or was given it, once.
+     * Links the record once to the agent that read it; nothing for an actor that is no agent.
      */
-    public function linkRecord(RecordReference $record, string ...$actorIds): void;
+    public function linkRecord(RecordReference $record, string $actorId): void;
 
     /**
      * Writes why the work of an assignment stopped as the subagent's report, once for a run; one that answered already

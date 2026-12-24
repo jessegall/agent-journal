@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Commands\RenameInbox;
 
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -17,6 +18,7 @@ use Domain\Core\Inboxes\Resources\InboxResource;
  *
  * @extends InboxCommand<InboxResource>
  */
+#[PageCommand]
 final readonly class RenameInboxCommand extends InboxCommand
 {
     /**

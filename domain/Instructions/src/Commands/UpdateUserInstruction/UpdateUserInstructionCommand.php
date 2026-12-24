@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Instructions\Commands\UpdateUserInstruction;
 
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
+use App\Engine\Bus\Enums\PageAccess;
 use Domain\Instructions\Commands\UserInstructionCommand;
 use Domain\Instructions\Data\UpdateUserInstructionData;
 use Domain\Instructions\Models\UserInstruction;
@@ -17,6 +19,7 @@ use Domain\Instructions\Resources\UserInstructionResource;
  *
  * @extends UserInstructionCommand<UserInstructionResource>
  */
+#[PageCommand(PageAccess::Everyone)]
 final readonly class UpdateUserInstructionCommand extends UserInstructionCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

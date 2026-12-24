@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Mcp;
 
-use App\Authorization\Authorize;
+use App\Authorization\CommandAuthorizer;
 use App\Authorization\Policy;
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\Contracts\CommandBus;
@@ -23,7 +22,6 @@ use App\Mcp\Attributes\SensitiveTool;
 use App\Mcp\Events\ToolRefused;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Container\Container;
-use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use JsonException;
@@ -109,8 +107,12 @@ abstract class CommandTool extends JournalTool
      */
     private function authorize(Command $command): void
     {
+        $app = Container::getInstance();
+        $authorizer = $app->make(CommandAuthorizer::class);
+        $actor = $app->make(CurrentActor::class)->actor();
+
         foreach (Reflector::of($this)->attributes(Policy::class) as $policy) {
-            $this->authorizeTargets($command, $policy);
+            $authorizer->authorize($command, $policy, $actor);
         }
     }
 
@@ -128,42 +130,6 @@ abstract class CommandTool extends JournalTool
         }
 
         return Response::error($failure->getMessage());
-    }
-
-    /**
-     * Refuses the call unless the policy allows the signed-in actor every record of its class the command names.
-     */
-    private function authorizeTargets(Command $command, Policy $policy): void
-    {
-        $app = Container::getInstance();
-        $gate = $app->make(Gate::class)->forUser($app->make(CurrentActor::class)->actor());
-        $model = $policy->model;
-
-        if ($policy->ability->is(Authorize::Create)) {
-            $gate->authorize($policy->ability, $model);
-
-            return;
-        }
-
-        $ids = [];
-
-        foreach (Reflector::of($command)->properties() as $property) {
-            foreach ($property->findAttribute(Target::class) as $target) {
-                foreach (Option::fromArraysValue($target->rootIdsIn($command), $model) as $recordIds) {
-                    array_push($ids, ...$recordIds);
-                }
-            }
-        }
-
-        if ($ids === []) {
-            throw new ModelNotFoundException();
-        }
-
-        $records = $model::query()->findOrFail(array_values(array_unique($ids)));
-
-        foreach ($records as $record) {
-            $gate->authorize($policy->ability, $record);
-        }
     }
 
     /**

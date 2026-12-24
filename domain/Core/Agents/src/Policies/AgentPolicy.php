@@ -26,4 +26,12 @@ final readonly class AgentPolicy
             ->map(fn (string $owner): bool => $this->owners->ownerIdOf($actor) === $owner)
             ->getOrElse(true);
     }
+
+    /**
+     * Whether the actor may delete the agent.
+     */
+    public function delete(Actor $actor, Agent $agent): bool
+    {
+        return $this->update($actor, $agent);
+    }
 }

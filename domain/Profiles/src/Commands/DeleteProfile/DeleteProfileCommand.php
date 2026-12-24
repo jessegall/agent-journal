@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\DeleteProfile;
 
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
+use App\Engine\Bus\Enums\PageAccess;
 use Domain\Profiles\Commands\ProfileCommand;
 use Domain\Profiles\Models\Profile;
 
@@ -13,6 +15,7 @@ use Domain\Profiles\Models\Profile;
  *
  * @extends ProfileCommand<null>
  */
+#[PageCommand(PageAccess::Everyone)]
 final readonly class DeleteProfileCommand extends ProfileCommand
 {
     public function __construct(

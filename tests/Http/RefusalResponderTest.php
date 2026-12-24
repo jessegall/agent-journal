@@ -7,7 +7,6 @@ namespace Tests\Http;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Responses\RefusalResponder;
 use App\Mcp\JournalServer;
-use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Language\Grammar\ScriptParser;
 use Domain\Scripts\Language\ScriptValidator;
 use Domain\Scripts\Mcp\Tools\CreateScriptTool;
@@ -36,9 +35,7 @@ final class RefusalResponderTest extends EngineTestCase
 
         $this->withExceptionHandling();
 
-        $this->from('/scripts')->post(
-            ReaderActionAddress::withoutRecord(CreateScriptCommand::class, self::BROKEN_SCRIPT),
-        )
+        $this->from('/scripts')->post(route('scripts.create'), self::BROKEN_SCRIPT)
             ->assertRedirect('/scripts')
             ->assertSessionHasErrors(['source' => $this->syntaxError()]);
     }

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Commands\UpdateToolkitImage;
 
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
+use App\Engine\Bus\Enums\PageAccess;
 use Domain\Toolkits\Data\UpdateToolkitImageData;
 use Domain\Toolkits\Models\ToolkitImage;
 use Domain\Toolkits\Resources\ToolkitImageResource;
@@ -15,6 +17,7 @@ use Domain\Toolkits\Resources\ToolkitImageResource;
  *
  * @extends Command<ToolkitImageResource>
  */
+#[PageCommand(PageAccess::Everyone)]
 final readonly class UpdateToolkitImageCommand extends Command
 {
     public function __construct(

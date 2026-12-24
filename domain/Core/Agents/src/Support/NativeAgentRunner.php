@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Support;
 
+use App\Engine\Bus\Contracts\CommandBus;
+use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Contracts\AgentNotice;
 use Domain\Core\Agents\Contracts\AgentRunner;
-use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Models\Agent;
 use Override;
 
@@ -16,7 +18,7 @@ use Override;
  */
 final readonly class NativeAgentRunner implements AgentRunner
 {
-    public function __construct(private AgentsApi $agents) {}
+    public function __construct(private CommandBus $commands) {}
 
     /**
      * {@inheritDoc}
@@ -33,6 +35,8 @@ final readonly class NativeAgentRunner implements AgentRunner
     #[Override]
     public function deliver(AgentNotice $notice): void
     {
-        $this->agents->holdNotice($notice);
+        $data = HoldAgentNoticeData::ofNotice($notice);
+
+        $this->commands->dispatch(new HoldAgentNoticeCommand($notice->actorId(), $data));
     }
 }

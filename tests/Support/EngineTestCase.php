@@ -262,6 +262,18 @@ abstract class EngineTestCase extends TestCase
     }
 
     /**
+     * Signs in a user who owns the journal.
+     */
+    protected function actingOwner(): Actor
+    {
+        $owner = $this->actor();
+
+        User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
+
+        return $owner;
+    }
+
+    /**
      * Does the work as another actor, such as an agent beside the signed-in user, who acts again after it.
      *
      * @template TResult
