@@ -21,7 +21,7 @@ class QuestionRequest extends RecordRequest
     #[Override]
     public function record(): Question
     {
-        return Question::query()->findOrFail($this->recordId());
+        return once(fn (): Question => Question::query()->findOrFail($this->recordId()));
     }
 
     /**

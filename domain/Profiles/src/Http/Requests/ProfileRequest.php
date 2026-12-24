@@ -21,7 +21,7 @@ class ProfileRequest extends RecordRequest
     #[Override]
     public function record(): Profile
     {
-        return Profile::query()->offered()->findOrFail($this->recordId());
+        return once(fn (): Profile => Profile::query()->offered()->findOrFail($this->recordId()));
     }
 
     /**

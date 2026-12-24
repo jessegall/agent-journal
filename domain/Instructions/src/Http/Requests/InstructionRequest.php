@@ -21,7 +21,7 @@ class InstructionRequest extends WrittenTextRequest
     #[Override]
     public function record(): UserInstruction
     {
-        return UserInstruction::reachableQuery()->findOrFail($this->recordId());
+        return once(fn (): UserInstruction => UserInstruction::reachableQuery()->findOrFail($this->recordId()));
     }
 
     /**
