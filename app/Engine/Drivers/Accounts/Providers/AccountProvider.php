@@ -418,6 +418,15 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
     }
 
     /**
+     * The name the model has today: that of the newest of its family for an earlier one, and the name itself for a model
+     * the provider does not offer.
+     */
+    public function currentNameOf(string $name): string
+    {
+        return $this->findModel($name)->map(static fn (DriverModel $model): string => $model->key())->getOrElse($name);
+    }
+
+    /**
      * The provider's model a driver reports to run on; none for one the provider does not offer.
      *
      * @param  string  $reported
