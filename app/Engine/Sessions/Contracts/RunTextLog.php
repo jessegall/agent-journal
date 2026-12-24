@@ -6,16 +6,19 @@ namespace App\Engine\Sessions\Contracts;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Sessions;
 use App\Engine\Sessions\Data\RunTextPieceData;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Closure;
 use Generator;
+use Illuminate\Container\Attributes\Bind;
 
 /**
  * The texts an agent in a terminal wrote since its last message, passed on while it writes them.
  */
+#[Bind(Sessions\RunTextLog::class)]
 interface RunTextLog
 {
     /**

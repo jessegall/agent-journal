@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace App\Engine\Sessions\Contracts;
 
 use App\Engine\Options\Option;
+use App\Engine\Sessions;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Dto\NativeSubagentReport;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
+use Illuminate\Container\Attributes\Bind;
 
 /**
  * What the native children of the agents did, each found by the key its driver's reports give it.
  */
+#[Bind(Sessions\NativeSubagentReader::class)]
 interface NativeSubagentReader
 {
     /**

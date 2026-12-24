@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Contracts;
 
 use App\Engine\Options\Option;
+use App\Engine\Shell;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Resources\ProcessResource;
+use Illuminate\Container\Attributes\Bind;
 
 /**
  * Reads the shell commands agents ran.
  */
+#[Bind(Shell\ProcessReader::class)]
 interface ProcessReader
 {
     /**

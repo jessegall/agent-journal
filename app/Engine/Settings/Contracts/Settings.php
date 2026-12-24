@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace App\Engine\Settings\Contracts;
 
+use App\Engine;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Settings\Data\SettingData;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\Exceptions\SettingRefused;
+use Illuminate\Container\Attributes\Bind;
 
 /**
  * The value of every declared setting: what a user gave it, or its default.
  */
+#[Bind(Engine\Settings\Settings::class)]
 interface Settings
 {
     /**

@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Engine\Actors\Contracts;
 
+use App\Engine\Actors;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Option;
+use Illuminate\Container\Attributes\Bind;
 
 /**
  * The driver an actor runs on, from the enabled domain that keeps its driver.
  */
+#[Bind(Actors\ActorDriverReader::class)]
 interface ActorDriverReader
 {
     /**

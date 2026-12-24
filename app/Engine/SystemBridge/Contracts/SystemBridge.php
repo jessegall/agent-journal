@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\SystemBridge\Contracts;
 
+use App\Engine;
+use Illuminate\Container\Attributes\Bind;
+
 /**
  * Shows the folders of the user's machine that the installer shared with the journal: the folders in one folder, and
  * the folders whose names hold some words. Paths in and out are the machine's own paths.
  */
+#[Bind(Engine\SystemBridge\SystemBridge::class)]
 interface SystemBridge
 {
     /**

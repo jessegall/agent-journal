@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Engine\States\Contracts;
 
+use App\Engine\States;
 use App\Engine\States\ActorState;
+use Illuminate\Container\Attributes\Bind;
 
 /**
  * Builds a state from its stored values, with its dependencies given by the container, and reads its values back for
  * storing: the one way a state is built.
  */
+#[Bind(States\StateBuilder::class)]
 interface StateBuilder
 {
     /**

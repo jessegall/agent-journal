@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Contracts;
 
+use App\Engine\Shell\Parsing;
 use App\Engine\Shell\Parsing\Dto\ShellLine;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
+use Illuminate\Container\Attributes\Bind;
 
 /**
  * Reads a shell line into its segments: it lexes the line, parses the tokens and lists the segments of the tree.
  */
+#[Bind(Parsing\ShellLineReader::class)]
 interface ShellLineReader
 {
     /**

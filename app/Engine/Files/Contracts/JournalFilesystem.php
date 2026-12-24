@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Engine\Files\Contracts;
 
+use App\Engine\Files;
 use App\Engine\Options\Option;
+use Illuminate\Container\Attributes\Bind;
 
 /**
  * Laravel's filesystem with the reads and writes of bytes it lacks: the start of a file, a compressed file opened to read,
  * and a stream written to a file up to a limit. The journal's code reaches files only through it.
  */
+#[Bind(Files\JournalFilesystem::class)]
 interface JournalFilesystem
 {
     /**

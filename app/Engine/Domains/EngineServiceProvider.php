@@ -23,7 +23,6 @@ use App\Engine\Bus\Middleware\StageDataMiddleware;
 use App\Engine\Bus\Middleware\ValidateDataMiddleware;
 use App\Engine\Bus\RefusableCommandRegistry;
 use App\Engine\Data\Validation\DataValidator;
-use App\Engine\Docker;
 use App\Engine\Docker\EndedContainerCleaner;
 use App\Engine\Domains;
 use App\Engine\Domains\Attributes\RunEvery;
@@ -36,10 +35,7 @@ use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Drivers\DisposableAgents\DisposableAttemptLog;
 use App\Engine\Drivers\DisposableAgents\DisposableUsageRecorder;
 use App\Engine\Drivers\Events\AgentContainerStopped;
-use App\Engine\Files;
-use App\Engine\Http;
 use App\Engine\Http\Contracts\DnsHostResolver;
-use App\Engine\Instructions;
 use App\Engine\Instructions\UpdatedInstructionSender;
 use App\Engine\Options\Option;
 use App\Engine\Presence;
@@ -85,8 +81,6 @@ use App\Engine\Shell\UnreportedProcessFinisher;
 use App\Engine\States;
 use App\Engine\States\StateEventListener;
 use App\Engine\States\StateTypeRegistry;
-use App\Engine\SystemBridge;
-use App\Engine\Updates;
 use App\Engine\Updates\Console\BuildCacheChoiceWriter;
 use App\Engine\Updates\Console\GithubKeyPrinter;
 use App\Engine\Updates\Console\UpdateChangeNotifier;
@@ -161,54 +155,6 @@ final class EngineServiceProvider extends ServiceProvider
         ShellSegmentStopped::class => [FinishBackgroundProcess::class],
         AgentContainerStopped::class => [StopProcessesOfContainer::class],
         ToolRefused::class => [RecordRefusedToolCall::class],
-    ];
-
-    /**
-     * The class that fills each contract of an engine part.
-     *
-     * @var array<class-string, class-string>
-     */
-    public array $bindings = [
-        Contracts\ActorDriverReader::class => Actors\ActorDriverReader::class,
-        Contracts\ActorOriginReader::class => Actors\ActorOriginReader::class,
-        Bus\Contracts\DisplayDelivery::class => Bus\DisplayDelivery::class,
-        Docker\Contracts\DiskSpaceReader::class => Docker\DiskSpaceReader::class,
-        Docker\Contracts\VolumeDiskReader::class => Docker\VolumeDiskReader::class,
-        Drivers\Accounts\Contracts\LoginFileWriter::class => Drivers\Accounts\LoginFileWriter::class,
-        Drivers\Contracts\DriverRegistry::class => Drivers\DriverRegistry::class,
-        Files\Contracts\JournalFilesystem::class => Files\JournalFilesystem::class,
-        DnsHostResolver::class => Http\DnsHostResolver::class,
-        Http\Contracts\PrivateHttpClient::class => Http\PrivateHttpClient::class,
-        Instructions\Contracts\InstructionComposer::class => Instructions\InstructionComposer::class,
-        Presence\Contracts\PresenceReader::class => Presence\PresenceReader::class,
-        Projects\Contracts\ScratchVolumeResolver::class => Projects\ScratchVolumeResolver::class,
-        Projects\Contracts\WorkingFolderReader::class => Projects\WorkingFolderReader::class,
-        Publishing\Contracts\AgentEditReader::class => Publishing\AgentEditReader::class,
-        Publishing\Contracts\PublishedFileReader::class => Publishing\PublishedFileReader::class,
-        Publishing\Contracts\PublishedTextReader::class => Publishing\PublishedTextReader::class,
-        Records\Contracts\LinkReader::class => Records\LinkReader::class,
-        Records\Contracts\RecordTypeRegistry::class => Records\RecordTypeRegistry::class,
-        Records\Contracts\ReloadSignalReader::class => Records\ReloadSignalReader::class,
-        Sessions\Contracts\AgentSessionReader::class => Sessions\AgentSessionReader::class,
-        Sessions\Contracts\CurrentRun::class => Sessions\CurrentRun::class,
-        Sessions\Contracts\DriverRunStore::class => Sessions\DriverRunStore::class,
-        Sessions\Contracts\NativeSubagentReader::class => Sessions\NativeSubagentReader::class,
-        Sessions\Contracts\PreparedStartRegistry::class => PreparedStartRegistry::class,
-        Sessions\Contracts\DriverImageResolver::class => Sessions\DriverImageResolver::class,
-        Sessions\Contracts\RunTextLog::class => Sessions\RunTextLog::class,
-        Sessions\Contracts\SessionRunner::class => Sessions\SessionRunner::class,
-        Settings\Contracts\InstallationId::class => Settings\InstallationId::class,
-        Settings\Contracts\Settings::class => Settings\Settings::class,
-        Shell\Contracts\LineWrapper::class => Shell\Wrapping\LineWrapper::class,
-        Shell\Contracts\ProcessReader::class => Shell\ProcessReader::class,
-        Shell\Contracts\KnownCommandReader::class => Shell\Classifying\KnownCommandReader::class,
-        Shell\Contracts\SegmentShape::class => Shell\Classifying\Embedding\SegmentShape::class,
-        Shell\Contracts\ShellLineReader::class => Shell\Parsing\ShellLineReader::class,
-        States\Contracts\CurrentWalk::class => States\CurrentWalk::class,
-        States\Contracts\KnownFrameReader::class => States\KnownFrameReader::class,
-        States\Contracts\StateBuilder::class => States\StateBuilder::class,
-        SystemBridge\Contracts\SystemBridge::class => SystemBridge\SystemBridge::class,
-        Updates\Contracts\UpdateFolder::class => Updates\UpdateFolder::class,
     ];
 
     /**

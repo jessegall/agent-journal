@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Engine\Bus\Contracts;
 
+use App\Engine\Bus;
 use Closure;
+use Illuminate\Container\Attributes\Bind;
 
 /**
  * Runs one delivery of an event or job; a display-only one that fails is logged by its class and the failure's class,
  * and the work it describes goes on.
  */
+#[Bind(Bus\DisplayDelivery::class)]
 interface DisplayDelivery
 {
     /**

@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace App\Engine\Publishing\Contracts;
 
 use App\Engine\Options\Option;
+use App\Engine\Publishing;
 use App\Engine\Publishing\Dto\EditedText;
 use Closure;
+use Illuminate\Container\Attributes\Bind;
 
 /**
  * Reads which texts of the agents' files an agent wrote or removed last, which wait for a user's review before they
  * publish by themselves.
  */
+#[Bind(Publishing\AgentEditReader::class)]
 interface AgentEditReader
 {
     /**

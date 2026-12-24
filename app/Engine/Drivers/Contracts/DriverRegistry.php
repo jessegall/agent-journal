@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Contracts;
 
+use App\Engine\Drivers;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Contracts\ProcessLauncher;
+use Illuminate\Container\Attributes\Bind;
 
 /**
  * Every driver by its class, and the class of each key a driver is stored under, as the account providers name them.
  */
+#[Bind(Drivers\DriverRegistry::class)]
 interface DriverRegistry
 {
     /**

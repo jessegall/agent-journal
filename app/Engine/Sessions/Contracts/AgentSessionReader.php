@@ -7,11 +7,14 @@ namespace App\Engine\Sessions\Contracts;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\Option;
+use App\Engine\Sessions;
 use Carbon\CarbonInterface;
+use Illuminate\Container\Attributes\Bind;
 
 /**
  * Reads when an agent worked with which driver, from the sessions it has on each.
  */
+#[Bind(Sessions\AgentSessionReader::class)]
 interface AgentSessionReader
 {
     /**

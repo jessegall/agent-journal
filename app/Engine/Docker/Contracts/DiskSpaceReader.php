@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace App\Engine\Docker\Contracts;
 
+use App\Engine\Docker;
 use App\Engine\Docker\Dto\DiskSpace;
 use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Docker\Exceptions\DiskUnreachable;
+use Illuminate\Container\Attributes\Bind;
 
 /**
  * Measures the disk a folder or a volume lies on, from the Docker that runs the agents.
  */
+#[Bind(Docker\DiskSpaceReader::class)]
 interface DiskSpaceReader
 {
     /**

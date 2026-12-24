@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace App\Engine\Presence\Contracts;
 
+use App\Engine\Presence;
+use Illuminate\Container\Attributes\Bind;
+
 /**
  * Reads whether actors count as online, for pages that show it.
  */
+#[Bind(Presence\PresenceReader::class)]
 interface PresenceReader
 {
     /**

@@ -10,13 +10,16 @@ use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Drivers\Exceptions\StartNotReady;
 use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Options\Option;
+use App\Engine\Sessions;
 use App\Engine\Sessions\Dto\TurnReply;
 use App\Engine\Sessions\SessionSettings;
+use Illuminate\Container\Attributes\Bind;
 
 /**
  * Sends a prompt to an actor's driver: starts the actor's driver, resuming the actor's session on that driver when it
  * has one, sends the prompt, stores the session the run reports and returns the turn's answer.
  */
+#[Bind(Sessions\SessionRunner::class)]
 interface SessionRunner
 {
     /**
