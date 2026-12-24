@@ -36,12 +36,19 @@ final class DecideAutomationReachTest extends EngineTestCase
             );
         }
 
+        $approved = $this->decided($automation, $user, true);
+
+        $this->assertSame([ReachDecision::Approved, AutomationStatus::On], [$approved->decision, $approved->status]);
+    }
+
+    public function test_a_decision_is_made_once(): void
+    {
+        [$agent, , $user] = $this->workingHome();
+
+        $automation = $this->createdIn($this->chatOf($user, $agent), $agent);
         $declined = $this->decided($automation, $user, false);
 
         $this->assertSame([ReachDecision::Declined, AutomationStatus::Off], [$declined->decision, $declined->status]);
-
-        $approved = $this->decided($declined, $user, true);
-
-        $this->assertSame([ReachDecision::Approved, AutomationStatus::On], [$approved->decision, $approved->status]);
+        $this->assertThrows(fn () => $this->decided($declined, $user, true), AuthorizationException::class);
     }
 }

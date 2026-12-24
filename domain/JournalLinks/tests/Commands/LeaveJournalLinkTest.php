@@ -31,7 +31,7 @@ final class LeaveJournalLinkTest extends EngineTestCase
         $this->dispatch(new LeaveJournalLinkCommand($link->id));
 
         $this->assertSame(JournalLinkState::Ended, $link->refresh()->state);
-        $this->assertSame(LinkEnding::Here, $link->ending);
+        $this->assertSame(LinkEnding::Here, $link->ending->get());
         $this->assertRaisedTimes(JournalLinkEnded::class, 1);
 
         Queue::assertNotPushed(ExchangeWithHost::class);

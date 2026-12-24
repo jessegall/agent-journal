@@ -43,6 +43,7 @@ final class DropJoiningTest extends EngineTestCase
      */
     private function joiningLink(): JournalLink
     {
+        $this->fakeSecrets();
         $this->actor();
         $this->dispatch(new StartJoiningCommand(new InviteLink('journal.example', LinkSecret::make())));
 

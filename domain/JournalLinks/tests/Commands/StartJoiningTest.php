@@ -21,6 +21,7 @@ final class StartJoiningTest extends EngineTestCase
 
     public function test_the_same_invite_link_twice_starts_one_link_with_one_key(): void
     {
+        $this->fakeSecrets();
         $this->actor();
 
         $invite = new InviteLink('journal.example', LinkSecret::make());

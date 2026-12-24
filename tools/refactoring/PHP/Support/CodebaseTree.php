@@ -25,6 +25,7 @@ use Tests\Support\ScanCache\DeprecatedFile;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\ScanCache\ParsedTreeCache;
+use WeakReference;
 
 /**
  * Every PHP file of the codebase as one tree the refactor tools change, step after step. Each file is parsed once,
@@ -55,6 +56,16 @@ final class CodebaseTree
     private const string FIXTURES = '/tests/Fixtures/';
 
     /**
+     * The memory from which the tree lets go of files it read, far enough under the limit of a run to go on.
+     */
+    private const int FULL_BYTES = 2 * 1024 ** 3;
+
+    /**
+     * The fewest files worth letting go at once.
+     */
+    private const int FILES_PER_RELEASE = 250;
+
+    /**
      * The files a step changed or added, kept for the steps after it, by the path they were read from.
      *
      * @var array<string, TreeFile>
@@ -68,6 +79,13 @@ final class CodebaseTree
      * @var array<string, TreeFile>
      */
     private array $lookedUp = [];
+
+    /**
+     * The files the tree let go, by path: a step that still holds one gets the same copy again.
+     *
+     * @var array<string, WeakReference<TreeFile>>
+     */
+    private array $released = [];
 
     private readonly NodeFinder $finder;
 
@@ -166,7 +184,7 @@ final class CodebaseTree
                 continue;
             }
 
-            $known = $this->lookedUp[$path] ?? null;
+            $known = $this->readFileAt($path);
             $code = $known === null ? ParsedFile::fromPath($path)->code : $known->code;
 
             if (! self::mentions($code, $mentioning)) {
@@ -179,9 +197,7 @@ final class CodebaseTree
                 continue;
             }
 
-            $file = $known ?? ($this->lookedUp[$path] = self::fromOriginal($path, $code, $original));
-
-            $file->whenTouched(fn () => $this->keepWhenTouched($file));
+            $file = $known ?? $this->keep(self::fromOriginal($path, $code, $original));
 
             // A step that stops early still keeps the file it changed last.
             try {
@@ -202,9 +218,7 @@ final class CodebaseTree
         $files = [];
 
         foreach ($this->generatedPaths as $path) {
-            $known = $this->touched[$path] ?? $this->lookedUp[$path] ?? null;
-
-            $files[] = $known ?? ($this->lookedUp[$path] = self::read($path, ParsedFile::fromPath($path)->code));
+            $files[] = $this->fileOf($path);
         }
 
         return $files;
@@ -274,7 +288,7 @@ final class CodebaseTree
             return null;
         }
 
-        return $this->touched[$path] ?? ($this->lookedUp[$path] ??= self::read($path, ParsedFile::fromPath($path)->code));
+        return $this->fileOf($path);
     }
 
     /**
@@ -294,9 +308,7 @@ final class CodebaseTree
 
         [$known] = $found;
 
-        $file = $this->touched[$known] ?? ($this->lookedUp[$known] ??= self::read($known, ParsedFile::fromPath($known)->code));
-
-        return new Some($file);
+        return new Some($this->fileOf($known));
     }
 
     /**
@@ -372,18 +384,15 @@ final class CodebaseTree
      */
     public function textFile(string $path): TreeFile
     {
-        $known = $this->touched[$path] ?? $this->lookedUp[$path] ?? null;
+        $known = $this->touched[$path] ?? $this->readFileAt($path);
 
         if ($known !== null) {
             return $known;
         }
 
         $readCode = Option::when(is_file($path), static fn () => ParsedFile::fromPath($path)->code);
-        $file = new TreeFile($path, [], [], $readCode);
 
-        $this->lookedUp[$path] = $file;
-
-        return $file;
+        return $this->keep(new TreeFile($path, [], [], $readCode));
     }
 
     /**
@@ -514,6 +523,55 @@ final class CodebaseTree
     }
 
     /**
+     * The file at the path as the tree now holds it, read when it was not yet.
+     */
+    private function fileOf(string $path): TreeFile
+    {
+        return $this->touched[$path]
+            ?? $this->readFileAt($path)
+            ?? $this->keep(self::read($path, ParsedFile::fromPath($path)->code));
+    }
+
+    /**
+     * The copy of a file that was read before and not changed, while the tree or a step still holds it.
+     */
+    private function readFileAt(string $path): TreeFile|null
+    {
+        return $this->lookedUp[$path] ?? ($this->released[$path] ?? null)?->get();
+    }
+
+    /**
+     * Keeps a file that was just read, and lets go of the others once they fill the memory.
+     */
+    private function keep(TreeFile $file): TreeFile
+    {
+        if (count($this->lookedUp) >= self::FILES_PER_RELEASE && memory_get_usage() > self::FULL_BYTES) {
+            $this->releaseUnchanged();
+        }
+
+        $file->whenTouched(fn () => $this->keepWhenTouched($file));
+
+        return $this->lookedUp[$file->readPath] = $file;
+    }
+
+    /**
+     * Lets go of every file no step changed: a later walk reads it again, unless a step still holds it.
+     */
+    private function releaseUnchanged(): void
+    {
+        $this->keepChangedResolvers();
+
+        foreach ($this->lookedUp as $path => $file) {
+            $this->released[$path] = WeakReference::create($file);
+        }
+
+        $this->lookedUp = [];
+
+        // A tree's nodes name their parents, so only the collector frees them.
+        gc_collect_cycles();
+    }
+
+    /**
      * Keeps every file a step changed through a lookup, such as a class it moved, with the changed files.
      */
     private function keepChangedResolvers(): void
@@ -532,7 +590,7 @@ final class CodebaseTree
         if ($file->isTouched()) {
             $this->touched[$file->readPath] = $file;
 
-            unset($this->lookedUp[$file->readPath]);
+            unset($this->lookedUp[$file->readPath], $this->released[$file->readPath]);
         }
     }
 

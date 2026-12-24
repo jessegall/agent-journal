@@ -32,7 +32,7 @@ final class EndJournalLinkTest extends EngineTestCase
         $link->refresh();
 
         $this->assertSame(JournalLinkState::Ended, $link->state);
-        $this->assertSame(LinkEnding::Here, $link->ending);
+        $this->assertSame(LinkEnding::Here, $link->ending->get());
         $this->assertTrue($link->key_reference->isEmpty());
         $this->assertSame(0, $this->app->make(SecretStorage::class)->count());
     }
@@ -42,6 +42,7 @@ final class EndJournalLinkTest extends EngineTestCase
      */
     private function joiningLink(): JournalLink
     {
+        $this->fakeSecrets();
         $this->actor();
         $this->dispatch(new StartJoiningCommand(new InviteLink('journal.example', LinkSecret::make())));
 

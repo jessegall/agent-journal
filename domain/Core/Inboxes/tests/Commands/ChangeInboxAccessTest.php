@@ -7,8 +7,8 @@ namespace Domain\Core\Inboxes\Tests\Commands;
 use Domain\Core\Inboxes\Commands\ChangeInboxAccess\ChangeInboxAccessCommand;
 use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\Events\InboxMemberUpdated;
+use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
@@ -46,7 +46,7 @@ final class ChangeInboxAccessTest extends EngineTestCase
             fn () => $this->dispatch(
                 new ChangeInboxAccessCommand($inbox->id, $stranger->actorId(), InboxAccess::Full),
             ),
-            ModelNotFoundException::class,
+            InboxRefused::class,
         );
     }
 }
