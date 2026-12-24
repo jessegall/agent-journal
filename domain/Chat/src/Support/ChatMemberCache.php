@@ -7,7 +7,7 @@ namespace Domain\Chat\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Options\Option;
-use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Cache\CacheManager;
 use Illuminate\Contracts\Cache\Lock;
 
@@ -34,7 +34,7 @@ final readonly class ChatMemberCache
 
     public function __construct(
         private CacheManager $cache,
-        private ChatInboxReader $inboxes,
+        private InboxesApi $inboxes,
         private UserReader $users,
     ) {}
 
@@ -78,11 +78,8 @@ final readonly class ChatMemberCache
      */
     private function keepMembers(string $inboxId): array
     {
-        $memberIds = $this->inboxes->findById($inboxId)
-            ->map(static fn (InboxContract $inbox): array => $inbox->memberActorIds())
-            ->getOrElse([]);
-
-        $userIds = array_map(static fn (Actor $user): string => $user->actorId(), $this->users->among($memberIds));
+        $users = $this->users->among($this->inboxes->findMemberIds($inboxId));
+        $userIds = array_map(static fn (Actor $user): string => $user->actorId(), $users);
 
         $this->cache->put(self::keyOf($inboxId), $userIds, self::KEPT_SECONDS_LIMIT);
 

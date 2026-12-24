@@ -16,10 +16,8 @@ use App\Engine\Sessions\RunDeliveries;
 use Domain\Core\Agents\Commands\WriteShownText\WriteShownTextCommand;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\CreateMessageData;
-use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Replies\TaggedReply;
 use Generator;
 
@@ -152,14 +150,7 @@ final readonly class ShownTextWriter
      */
     private function isWithoutOtherAgents(string $inboxId, string $actorId): bool
     {
-        $filters = InboxFilters::all()->withMembers()->only($inboxId);
-        $inbox = $this->inboxes->findMany($filters)->get($inboxId);
-
-        $members = Option::fromValue($inbox)
-            ->map(static fn (InboxContract $record): array => $record->memberActorIds())
-            ->getOrElse([]);
-
-        $otherIds = array_values(array_diff($members, [$actorId]));
+        $otherIds = array_values(array_diff($this->inboxes->findMemberIds($inboxId), [$actorId]));
 
         return Agent::query()->forActorIds($otherIds)->doesntExist();
     }

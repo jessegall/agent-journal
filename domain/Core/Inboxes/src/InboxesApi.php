@@ -75,6 +75,18 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
 
     // ----------[ Inboxes ]----------
 
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function findMemberIds(string $inboxId): array
+    {
+        return $this->findMany(InboxFilters::all()->withMembers()->only($inboxId))
+            ->flatMap(static fn (InboxContract $inbox): array => $inbox->memberActorIds())
+            ->values()
+            ->all();
+    }
+
     #[Override]
     public function causeOf(Actor $writer): Option
     {

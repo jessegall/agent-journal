@@ -24,14 +24,12 @@ use Domain\Core\Agents\Messages\AssignmentReader;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Turns\ExpectedStartReader;
-use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageReactionAdded;
 use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\Events\MessageUpdated;
-use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Generator;
 
@@ -255,12 +253,7 @@ final class MessagesState extends ActorState
      */
     private function isMemberOf(string $inboxId): bool
     {
-        $filters = InboxFilters::all()->withMembers()->only($inboxId);
-        $inbox = $this->inboxes->findMany($filters)->get($inboxId);
-
-        return Option::fromValue($inbox)
-            ->flatMap(fn (InboxContract $record): Option => $record->memberAccessOf($this->actorId))
-            ->isDefined();
+        return in_array($this->actorId, $this->inboxes->findMemberIds($inboxId), true);
     }
 
     /**
