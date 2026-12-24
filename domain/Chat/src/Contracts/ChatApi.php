@@ -103,11 +103,4 @@ interface ChatApi extends DomainApi
      * @return void
      */
     public function removeRecords(string $inboxId, array $records): void;
-
-    /**
-     * What each text a button of the message field puts in a text is shown as to the viewer, by that text.
-     *
-     * @return array<string, string>
-     */
-    public function insertedTextNames(): array;
 }

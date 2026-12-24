@@ -26,7 +26,6 @@ use Domain\Chat\Data\UndockItemsData;
 use Domain\Chat\Dto\MarkContent;
 use Domain\Chat\Dto\MarkSource;
 use Domain\Chat\Enums\MarkStep;
-use Domain\Chat\Support\InsertedTextNames;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Override;
@@ -36,11 +35,7 @@ use Override;
  */
 final readonly class ChatApi implements Contracts\ChatApi, DomainApi
 {
-    public function __construct(
-        private CommandBus $commands,
-        private MarkRegistry $marks,
-        private InsertedTextNames $insertedTexts,
-    ) {}
+    public function __construct(private CommandBus $commands, private MarkRegistry $marks) {}
 
     /**
      * {@inheritDoc}
@@ -140,14 +135,5 @@ final readonly class ChatApi implements Contracts\ChatApi, DomainApi
         $references = array_map(static fn (RecordReference $record): string => $record->toText(), $records);
 
         $this->commands->dispatch(new RemoveRecordMarksCommand($inboxId, $references));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function insertedTextNames(): array
-    {
-        return $this->insertedTexts->all();
     }
 }

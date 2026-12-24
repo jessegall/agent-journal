@@ -59,7 +59,6 @@ final readonly class ApiMethodValidator extends CodeValidator
         'AgentsApi::subagentsAtWorkUnder',
         'AgentsApi::subagentToolCallOf',
         'AutomationApi::allowancesOf',
-        'ChatApi::insertedTextNames',
     ];
 
     /**
