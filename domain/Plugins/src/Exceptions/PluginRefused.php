@@ -254,6 +254,30 @@ final class PluginRefused extends DomainRefusal
     }
 
     /**
+     * For a tool the manifest declares in a way the journal does not know, or may not declare.
+     */
+    public static function invalidTool(string $id): self
+    {
+        return self::about($id, 'plugin.invalid_tool', __('plugins.refused.invalid_tool', ['id' => $id]));
+    }
+
+    /**
+     * For a tool whose files or fields do not fit in its container.
+     */
+    public static function toolTooLarge(): self
+    {
+        return new self('plugin.tool_too_large', __('plugins.refused.tool_too_large'));
+    }
+
+    /**
+     * For a manifest in a format that came after this journal.
+     */
+    public static function newerManifest(): self
+    {
+        return new self('plugin.newer_manifest', __('plugins.refused.newer_manifest'));
+    }
+
+    /**
      * The refusal for an actor who is neither an owner of the journal nor an allowed owner of the project.
      */
     public static function notManager(): self

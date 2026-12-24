@@ -53,6 +53,7 @@ use Domain\Plugins\Http\Pages\PluginUpdatePage;
 use Domain\Plugins\Jobs\EndEachFinishedReview;
 use Domain\Plugins\Jobs\RecoverPluginCheckRuns;
 use Domain\Plugins\Jobs\WholeRunStarter;
+use Domain\Plugins\Mcp\PluginToolExtension;
 use Domain\Plugins\Mcp\Tools\ApprovePluginReleaseTool;
 use Domain\Plugins\Mcp\Tools\CompareProjectPluginTool;
 use Domain\Plugins\Mcp\Tools\GivePluginReviewTool;
@@ -138,6 +139,7 @@ use Override;
         PluginFindingsPage::class,
     ],
     extensions: [
+        PluginToolExtension::class,
         PluginCheckRun::class,
         PluginSkillSource::class,
         RecoverPluginCheckRuns::class,

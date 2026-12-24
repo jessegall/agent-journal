@@ -33,12 +33,14 @@ final class JournalServer extends Server
     }
 
     /**
-     * Gives the server's context with the tools of every domain.
+     * Gives the server's context with the engine's tools, those of every domain and those the domains add for the actor.
      */
     #[Override]
     public function createContext(): ServerContext
     {
-        $this->tools = self::toolClasses();
+        $index = Container::getInstance()->make(ToolIndex::class);
+
+        $this->tools = [...$index->classes(), ...$index->added()];
 
         return parent::createContext();
     }
@@ -65,15 +67,5 @@ final class JournalServer extends Server
         $answers = is_iterable($response) ? $response : [$response];
 
         return [JsonRpcResponse::notification(ToolListNotice::METHOD, []), ...$answers];
-    }
-
-    /**
-     * Gives the engine's tools and the tools of every domain.
-     *
-     * @return list<class-string<Tool>>
-     */
-    private static function toolClasses(): array
-    {
-        return Container::getInstance()->make(ToolIndex::class)->classes();
     }
 }

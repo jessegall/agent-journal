@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use App\Mcp\Data\ToolDescriptionData;
 use App\Mcp\Data\ToolSnapshotData;
 use Illuminate\Contracts\Cache\Repository;
+use Laravel\Mcp\Server\Tool;
 
 /**
  * Keeps which list of tools each run read last, and how every tool was described in each version, so the
@@ -121,18 +122,21 @@ final class ToolListHistory
      */
     private function currentSnapshot(): ToolSnapshotData
     {
-        return $this->snapshots->snapshotOf($this->index->classes(), $this->snapshotOf(...));
+        $added = array_map(static fn (Tool $tool): array => $tool->toArray(), $this->index->added());
+
+        return $this->snapshots->snapshotOf($this->index->classes(), $added, $this->snapshotOf(...));
     }
 
     /**
      * The list of the tools, kept with every description in it.
      *
      * @param  list<class-string>  $classes
+     * @param  list<array<string, mixed>>  $added  the tools without a class, as an agent reads them
      * @return ToolSnapshotData
      */
-    private function snapshotOf(array $classes): ToolSnapshotData
+    private function snapshotOf(array $classes, array $added): ToolSnapshotData
     {
-        $tools = array_map(static fn (string $class): array => app($class)->toArray(), $classes);
+        $tools = [...array_map(static fn (string $class): array => app($class)->toArray(), $classes), ...$added];
 
         $toolVersions = [];
         $descriptions = [];

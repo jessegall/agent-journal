@@ -33,9 +33,12 @@ final readonly class CodeCommandmentsChecker implements PluginChecker
      */
     private const string KEY = 'code-commandments';
 
-    private const string IMAGE = 'journal-plugin-checker';
+    /**
+     * The image that holds the checker, on which the tools of plugins run too.
+     */
+    public const string IMAGE = 'journal-plugin-checker';
 
-    private const string DOCKERFILE = 'domain/Plugins/resources/checker/Dockerfile';
+    public const string DOCKERFILE = 'domain/Plugins/resources/checker/Dockerfile';
 
     /**
      * How many files one container checks, which keeps it within its memory and its time.
