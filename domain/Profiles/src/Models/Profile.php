@@ -26,6 +26,7 @@ use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Enums\Icon;
 use App\Http\Attributes\Dialog;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -41,7 +42,6 @@ use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\ProfileActionsData;
 use Domain\Profiles\Data\ProfileAddressData;
 use Domain\Profiles\Data\ProfileListItemData;
-use Domain\Profiles\Data\ProfileReaderData;
 use Domain\Profiles\Data\ProfileRequirementData;
 use Domain\Profiles\Data\RequestAddressesData;
 use Domain\Profiles\Data\SwitchProfileInstructionData;
@@ -594,12 +594,13 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     }
 
     /**
-     * The profile with its driver, its model and its brief.
+     * The head of the profile's page: its name and, added to it, its menu. Its brief is here for the words a comment
+     * quotes; the page reads all it shows of the profile itself.
      */
     #[Override]
     public function toRecordReader(): RecordReaderData
     {
-        return ProfileReaderData::from($this);
+        return RecordReaderData::titled($this->name)->withIcon(Icon::IdCard)->withMarkdownBody($this->brief);
     }
 
     /**

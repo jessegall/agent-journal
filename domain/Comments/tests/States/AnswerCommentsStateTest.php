@@ -1,0 +1,138 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Comments\Tests\States;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\Some;
+use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
+use Domain\Comments\Commands\DeleteComment\DeleteCommentCommand;
+use Domain\Comments\Commands\ReadComment\ReadCommentCommand;
+use Domain\Comments\Commands\ResolveComment\ResolveCommentCommand;
+use Domain\Comments\Data\CreateCommentData;
+use Domain\Comments\Resources\CommentResource;
+use Domain\Comments\States\AnswerCommentsState;
+use Domain\Comments\Tests\Support\CommentsOnTask;
+use Domain\Core\Agents\Jobs\StartWithNotice;
+use Illuminate\Support\Facades\Queue;
+use Override;
+use Tests\Support\Attributes\StateTest;
+use Tests\Support\EngineTestCase;
+
+#[StateTest(AnswerCommentsState::class)]
+final class AnswerCommentsStateTest extends EngineTestCase
+{
+    use CommentsOnTask;
+
+    private Actor $user;
+
+    private Actor $agent;
+
+    private CommentResource $comment;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Queue::fake([StartWithNotice::class]);
+
+        $this->user = $this->actor();
+        $this->agent = $this->agentActor();
+        $this->comment = $this->commentOf($this->user, $this->taskOf($this->agent));
+    }
+
+    public function test_a_comment_the_agent_read_holds_its_stop_once(): void
+    {
+        $this->read();
+
+        $this->assertTrue($this->isRemindedAtStop());
+        $this->assertFalse($this->isRemindedAtStop());
+    }
+
+    public function test_a_comment_the_agent_was_not_shown_yet_holds_no_stop(): void
+    {
+        $this->assertFalse($this->isRemindedAtStop());
+    }
+
+    public function test_an_answered_comment_holds_no_stop(): void
+    {
+        $this->read();
+
+        $data = CreateCommentData::new('Done.', $this->comment->record);
+
+        $this->asActor(
+            $this->agent,
+            fn () => $this->dispatch(new CreateCommentCommand($data, new Some($this->comment->id))),
+        );
+
+        $this->assertFalse($this->isRemindedAtStop());
+    }
+
+    public function test_a_talk_that_is_dealt_with_holds_no_stop(): void
+    {
+        $this->read();
+
+        $this->dispatch(new ResolveCommentCommand($this->comment->id));
+
+        $this->assertFalse($this->isRemindedAtStop());
+    }
+
+    public function test_a_deleted_comment_holds_no_stop(): void
+    {
+        $this->read();
+
+        $this->dispatch(new DeleteCommentCommand($this->comment->id));
+
+        $this->assertFalse($this->isRemindedAtStop());
+    }
+
+    public function test_a_waiting_comment_holds_a_stop_again_after_a_compaction(): void
+    {
+        $this->read();
+        $this->hook('Stop');
+        $this->hook('SessionStart', ['source' => 'compact']);
+
+        $this->assertTrue($this->isRemindedAtStop());
+    }
+
+    /**
+     * Records that the agent read the comment, as its notice does.
+     */
+    private function read(): void
+    {
+        $this->dispatch(new ReadCommentCommand($this->comment->id, $this->agent->actorId()));
+    }
+
+    /**
+     * Whether a stop of the agent is answered with the comment it left.
+     */
+    private function isRemindedAtStop(): bool
+    {
+        $reason = $this->hook('Stop')->reason->getOrElse('');
+
+        return str_contains($reason, "Still waiting for you: comment:{$this->comment->id}");
+    }
+
+    /**
+     * What the journal answers to a hook of the agent.
+     *
+     * @param  string  $event
+     * @param  array<string, mixed>  $payload
+     * @return HookResponse
+     */
+    private function hook(string $event, array $payload = []): HookResponse
+    {
+        $command = new ListenHookCommand($this->agent->actorId(), new HookCall($event, $payload, ToolType::Shell));
+
+        return $this->asActor($this->agent, fn (): HookResponse => $this->dispatch($command));
+    }
+}

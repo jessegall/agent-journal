@@ -9,6 +9,7 @@ use App\Engine\Records\RecordReference;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\State;
+use App\Engine\States\StateBuilder;
 use Domain\Comments\Dto\CommentNotice;
 use Domain\Comments\Events\CommentTold;
 use Domain\Comments\Jobs\HandCommentToAgent;
@@ -27,14 +28,15 @@ final class CommentsRootState extends ActorState
     public function __construct(
         private readonly ActorNameReader $names,
         private readonly CommentAudienceReader $audience,
+        private readonly StateBuilder $states,
     ) {}
 
     /**
-     * Delivers the comment with the request to answer it, unless it is gone, its talk is dealt with or another answered
-     * it meanwhile.
+     * Delivers the comment with the request to answer it, which the agent then keeps until that is done, unless it is
+     * gone, its talk is dealt with or another answered it meanwhile.
      *
      * @param  CommentTold  $event
-     * @return Generator<mixed, HandCommentToAgent>
+     * @return Generator<mixed, ActorState|HandCommentToAgent>
      */
     #[ForActor('actorId')]
     public function onCommentTold(CommentTold $event): Generator
@@ -44,6 +46,8 @@ final class CommentsRootState extends ActorState
         }
 
         foreach (Comment::findById($event->commentId)->filter(CommentTalks::awaitsAnswer(...)) as $comment) {
+            yield $this->states->build(AnswerCommentsState::class, ['waitingIds' => [$comment->id]], $this->actorId);
+
             $writerName = $this->names->nameOf($comment->actor_id);
             $subagentName = $this->audience->subagentOn(RecordReference::fromText($comment->record), $this->actorId);
 

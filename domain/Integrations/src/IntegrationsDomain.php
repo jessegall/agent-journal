@@ -73,7 +73,6 @@ use Domain\Integrations\Http\Pages\Setups\GithubRepositoryPreviewSetupPage;
 use Domain\Integrations\Http\Pages\Setups\GithubSetupPage;
 use Domain\Integrations\Http\Pages\Setups\GithubTokenSetupPage;
 use Domain\Integrations\Http\ProjectRepositoryPart;
-use Domain\Integrations\Http\RepositoryImportReaderExtension;
 use Domain\Integrations\Http\Setups\GithubSetupOption;
 use Domain\Integrations\Jobs\DeleteOldIntegrationChange;
 use Domain\Integrations\Jobs\ResumeCloneWork;
@@ -184,7 +183,6 @@ use Override;
         RecloneMenuExtension::class,
         PublishProjectMenuExtension::class,
         ProjectGithubAccountMenuExtension::class,
-        RepositoryImportReaderExtension::class,
         ProjectRepositoryPart::class,
         AccountRecipientReaderExtension::class,
         ResumeCloneWork::class,

@@ -48,22 +48,10 @@ return [
     'empty_notice.text' => 'Agent models, roles and permissions',
     'empty_notice.title' => 'No profiles yet',
 
-    // ----------[ Everything ]----------
-
-    'everything' => 'All',
-
     // ----------[ Filters ]----------
 
     'filters.list.label.all' => 'All',
     'filters.list.label.main_agent' => 'Main agent',
-
-    // ----------[ Reader Journal Dispatch ]----------
-
-    'reader_journal_dispatch' => 'Journal subagents',
-
-    // ----------[ Reader Native Dispatch ]----------
-
-    'reader_native_dispatch' => 'Native subagents',
 
     // ----------[ From Profile ]----------
 
@@ -139,10 +127,8 @@ return [
 
     // ----------[ Image ]----------
 
-    'image.bare' => 'Agent image only',
     'image.base' => 'Base image',
     'image.no_toolkits' => 'No toolkits',
-    'image.label' => 'Image',
 
     // ----------[ Instructions ]----------
 
@@ -196,10 +182,6 @@ return [
 
     'navigation.label' => 'Profiles',
 
-    // ----------[ No Requirements ]----------
-
-    'no_requirements' => 'None',
-
     // ----------[ Notices ]----------
 
     'notices.failed_requirements.agent_name' => 'An agent',
@@ -213,51 +195,6 @@ return [
     // ----------[ Preview ]----------
 
     'preview.template' => 'No agent uses this profile · Agent and project details omitted',
-
-    // ----------[ Reader ]----------
-
-    'reader.off' => 'Off',
-    'reader.on' => 'On',
-
-    // ----------[ Reader Addresses ]----------
-
-    'reader_addresses' => 'May reach',
-
-    // ----------[ Reader Addresses None ]----------
-
-    'reader_addresses_none' => 'None added',
-
-    // ----------[ Reader Open Addresses ]----------
-
-    'reader_open_addresses' => 'Open addresses',
-
-    // ----------[ Reader Driver ]----------
-
-    'reader_driver' => 'Driver',
-
-    // ----------[ Reader Effort ]----------
-
-    'reader_effort' => 'Effort',
-
-    // ----------[ Reader Folders ]----------
-
-    'reader_folders' => 'Editable folders',
-
-    // ----------[ Reader Journal Tools ]----------
-
-    'reader_journal_tools' => 'Journal tools',
-
-    // ----------[ Reader Model ]----------
-
-    'reader_model' => 'Model',
-
-    // ----------[ Reader Requirements ]----------
-
-    'reader_requirements' => 'Checks before stopping',
-
-    // ----------[ Reader Tools ]----------
-
-    'reader_tools' => 'Tools',
 
     // ----------[ Refused ]----------
 

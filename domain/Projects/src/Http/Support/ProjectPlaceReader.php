@@ -4,18 +4,20 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Support;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderFieldData;
 use App\Http\Data\ReaderStateData;
+use App\Http\Data\UsageData;
 use App\Http\Enums\StateTone;
 use Carbon\CarbonImmutable;
 use Domain\Projects\Data\ProjectActionsData;
 use Domain\Projects\Data\ProjectFilesData;
 use Domain\Projects\Data\ProjectMovesData;
 use Domain\Projects\Data\ProjectPlaceData;
-use Domain\Projects\Data\ProjectReaderData;
 use Domain\Projects\Data\ProjectRowData;
 use Domain\Projects\Dto\ProjectSource;
 use Domain\Projects\Enums\ProjectStorageStatus;
@@ -27,6 +29,7 @@ use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\ProjectTransfer;
 use Domain\Projects\Support\FolderWorkQueue;
+use Illuminate\Support\Number;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -35,6 +38,11 @@ use Spatie\LaravelData\Optional;
  */
 final readonly class ProjectPlaceReader
 {
+    /**
+     * The line a user runs in the linked folder to open the journal there.
+     */
+    private const string OPEN_LINE = 'journal';
+
     public function __construct(private FolderWorkQueue $queue) {}
 
     /**
@@ -143,7 +151,7 @@ final readonly class ProjectPlaceReader
             'note' => $isNoteShown ? $link->agentWorkLine() : Optional::create(),
             'command' => ReaderFieldData::from([
                 'label' => __('projects.reader_open_line'),
-                'value' => ProjectReaderData::OPEN_LINE,
+                'value' => self::OPEN_LINE,
                 'isCopyable' => true,
             ]),
             'moves' => ProjectMovesData::from([
@@ -208,11 +216,41 @@ final readonly class ProjectPlaceReader
             'state' => self::storageStateOf($storage),
             'location' => $isFolder ? $storage->location : Optional::create(),
             'note' => $storage->note->getOrElse($isUsed ? $agentsNote : Optional::create()),
-            'space' => ProjectReaderData::spaceOf($storage)
+            'space' => self::spaceOf($storage)
                 ->filter(static fn (): bool => $storage->status->is(ProjectStorageStatus::Ready))
                 ->getOrCall(Optional::create(...)),
             'actions' => $isUsed && $isFolder ? [ProjectActionsData::moveActionOf($project)] : [],
         ]);
+    }
+
+    /**
+     * How full the storage's disk is, with its free space; none while it is not measured.
+     *
+     * @param  ProjectStorage  $storage
+     * @return Option<UsageData>
+     */
+    private static function spaceOf(ProjectStorage $storage): Option
+    {
+        $isMeasured = $storage->free_bytes->isDefined() && $storage->total_bytes->getOrElse(0) > 0;
+
+        if (! $isMeasured) {
+            return None::create();
+        }
+
+        $free = $storage->free_bytes->get();
+        $total = $storage->total_bytes->get();
+
+        $space = __('projects.reader.space', [
+            'free' => Number::fileSize($free),
+            'total' => Number::fileSize($total),
+        ]);
+
+        $usage = UsageData::from([
+            'label' => $space,
+            'percent' => (int) round(($total - $free) / $total * 100),
+        ]);
+
+        return new Some($usage);
     }
 
     /**

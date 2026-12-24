@@ -14,7 +14,6 @@ use Domain\Integrations\Jobs\CloneRepository;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Models\Project;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Validation\ValidationException;
 use Inertia\Testing\AssertableInertia;
@@ -57,13 +56,7 @@ final class CreateRepositoryImportTest extends EngineTestCase
         ]);
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where(
-                'reader.fields',
-                fn (Collection $fields): bool => $fields->contains(
-                    'label',
-                    __('integrations.reader_extension.cloning'),
-                ),
-            ));
+            ->where('sections.state.label', __('integrations.project_page.state.coming')));
 
         $this->assertRaised(
             RepositoryImportCreated::class,
