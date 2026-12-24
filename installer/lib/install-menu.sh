@@ -653,31 +653,32 @@ inspect_machine() {
 # Each check in turn: running while it is looked at, then done or failed with what was found; those after it wait.
 inspect_requirements() {
     local results=$1 port=$2 found
-    found=$(jq -n '[("docker", "docker_running", "version", "address", "space", "earlier")
-        | {("found_" + .): "Waiting", ("state_" + .): "waiting"}] | add')
+    found=$(jq -n --arg waiting "$(print_text menu.requirement_waiting)" \
+        '[("docker", "docker_running", "version", "address", "space", "earlier")
+        | {("found_" + .): $waiting, ("state_" + .): "waiting"}] | add')
     write_findings "$results" "$found"
     until command -v docker > /dev/null 2>&1; do
-        found=$(with_finding "$found" docker failed "Not installed")
+        found=$(with_finding "$found" docker failed "$(print_text menu.requirement_not_installed)")
         write_findings "$results" "$found"
         sleep 2
     done
-    found=$(with_finding "$found" docker done "Installed")
-    found=$(with_finding "$found" docker_running running "Checking")
+    found=$(with_finding "$found" docker done "$(print_text menu.requirement_installed)")
+    found=$(with_finding "$found" docker_running running "$(print_text menu.requirement_checking)")
     write_findings "$results" "$found"
     until docker info --format '{{.ServerVersion}}' > /dev/null 2>&1; do
         found=$(with_finding "$found" docker_running running "$(print_text menu.waiting_for_docker)")
         write_findings "$results" "$found"
         sleep 2
     done
-    found=$(with_finding "$found" docker_running done "Yes")
+    found=$(with_finding "$found" docker_running done "$(print_text menu.requirement_yes)")
     found=$(mark_requirement_running "$results" "$found" version)
-    found=$(write_requirement_result "$results" "$found" version "$(version_state)")
+    found=$(write_requirement_result "$results" "$found" version "$(check_version)")
     found=$(mark_requirement_running "$results" "$found" address)
-    found=$(write_requirement_result "$results" "$found" address "$(address_state "$port")")
+    found=$(write_requirement_result "$results" "$found" address "$(check_address "$port")")
     found=$(mark_requirement_running "$results" "$found" space)
-    found=$(write_requirement_result "$results" "$found" space "$(free_space)")
+    found=$(write_requirement_result "$results" "$found" space "$(check_space)")
     found=$(mark_requirement_running "$results" "$found" earlier)
-    found=$(write_requirement_result "$results" "$found" earlier "$(is_installed_before)")
+    found=$(write_requirement_result "$results" "$found" earlier "$(check_earlier_install)")
     mkdir -p "$INSTALL_WORK" && find_cluster > "$INSTALL_WORK/cluster" || :
     write_findings "$results" "$(printf '%s\n' "$found" | jq -c '. + {checked: "yes"}')"
 }
@@ -685,37 +686,41 @@ inspect_requirements() {
 # Marks one check as running before it is looked at, and prints the findings with it.
 mark_requirement_running() {
     local found
-    found=$(with_finding "$2" "$3" running "Checking")
+    found=$(with_finding "$2" "$3" running "$(print_text menu.requirement_checking)")
     write_findings "$1" "$found"
     printf '%s\n' "$found"
 }
 
-# Writes one check's result, done or failed by its word, and prints the findings with it.
+# Writes one check's result, which is its state and its words with a space between them, and prints the findings with it.
 write_requirement_result() {
-    local found state=done
-    case "$4" in
-        "Not supported" | "In use" | "Only "*) state=failed ;;
-    esac
-    found=$(with_finding "$2" "$3" "$state" "$4")
+    local found
+    found=$(with_finding "$2" "$3" "${4%% *}" "${4#* }")
     write_findings "$1" "$found"
     printf '%s\n' "$found"
+}
+
+# The result of a check: done or failed, and the words the screen shows.
+print_result() {
+    local state=$1
+    shift
+    printf '%s %s\n' "$state" "$(print_text "$@")"
 }
 
 # Whether this Docker can run the journal: it needs Compose.
-version_state() {
+check_version() {
     if docker compose version > /dev/null 2>&1; then
-        printf 'Supported\n'
+        print_result done menu.requirement_supported
     else
-        printf 'Not supported\n'
+        print_result failed menu.requirement_not_supported
     fi
 }
 
 # Whether a journal was installed in the default folder before.
-is_installed_before() {
+check_earlier_install() {
     if is_journal_folder "$HOME/agent-journal"; then
-        printf 'Found\n'
+        print_result done menu.requirement_found
     else
-        printf 'None\n'
+        print_result done menu.requirement_none
     fi
 }
 
@@ -734,15 +739,15 @@ with_finding() {
 }
 
 # The free space of the disk with the user's home folder, where the journal goes unless they choose otherwise.
-free_space() {
+check_space() {
     local available space
     available=$(df -Pk "$HOME" | available_kilobytes)
-    [ -n "$available" ] || return 0
+    [ -n "$available" ] || { print_result done menu.requirement_space_unknown; return 0; }
     space=$((available / 1048576))
     if [ "$space" -lt 10 ]; then
-        printf 'Only %d GB\n' "$space"
+        print_result failed menu.requirement_little_space space "$space"
     else
-        printf '%d GB\n' "$space"
+        print_result done menu.requirement_space space "$space"
     fi
 }
 
@@ -754,8 +759,8 @@ available_kilobytes() {
     printf '%s\n' "$available"
 }
 
-address_state() {
-    if is_port_taken "$1"; then printf 'In use\n'; else printf 'Free\n'; fi
+check_address() {
+    if is_port_taken "$1"; then print_result failed menu.requirement_in_use; else print_result done menu.requirement_free; fi
 }
 
 # What was found is written whole: beside the file, then moved over it.

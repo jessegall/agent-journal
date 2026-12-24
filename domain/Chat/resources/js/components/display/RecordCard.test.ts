@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { mount, shallowMount } from "@vue/test-utils";
+import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { shell } from "@shared/testing/shellTesting";
 import { defineComponent, h, nextTick, ref } from "vue";
@@ -101,9 +101,9 @@ describe("RecordCard", () => {
     it("offers what only writers can do to who may write in the chat, and not to who reads along", () => {
         const stoppable = { ...card, action: { label: "Stop" }, isActionForWriters: true } as RecordCardData;
         const offered = (mayWrite: boolean) =>
-            shallowMount(RecordCard, {
+            mount(menuHosted(RecordCard), {
                 props: { card: stoppable },
-                global: { provide: { [mayWriteInChat as symbol]: ref(mayWrite) } },
+                global: { provide: { [mayWriteInChat as symbol]: ref(mayWrite) }, stubs: { PageActionButton: true } },
             })
                 .find("[data-record-card-action]")
                 .exists();
