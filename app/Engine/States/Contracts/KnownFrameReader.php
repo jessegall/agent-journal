@@ -6,6 +6,7 @@ namespace App\Engine\States\Contracts;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\States\ActorState;
+use App\Engine\States\Enums\HookType;
 
 /**
  * Reads the frames of an actor's stack whose states a running domain registers, and builds their states.
@@ -28,4 +29,9 @@ interface KnownFrameReader
      * @return list<string>
      */
     public function holdersOf(string $state, array $actorIds): array;
+
+    /**
+     * Whether a state on the actor's stack can answer the hook, without the lock a walk of the stack takes.
+     */
+    public function canAnswer(string $actorId, HookType $hook): bool;
 }

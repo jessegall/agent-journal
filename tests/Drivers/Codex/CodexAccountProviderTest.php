@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Drivers\Codex;
 
 use App\Drivers\Codex\CodexAccountProvider;
+use Illuminate\Support\Facades\File;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -35,6 +36,14 @@ final class CodexAccountProviderTest extends EngineTestCase
         $this->assertSame(['AGENTS.override.md', 'AGENTS.md'], $files->files);
         $this->assertFalse($files->readsEveryFile);
         $this->assertSame(0, $files->importDepth);
+    }
+
+    public function test_its_driver_is_set_to_read_as_much_as_it_says(): void
+    {
+        $setting = 'project_doc_max_bytes = '.new CodexAccountProvider()->instructionFiles()->maxBytes->get();
+
+        $this->assertStringContainsString($setting, File::get(app_path('Drivers/Codex/resources/config.toml')));
+        $this->assertStringContainsString($setting, File::get(resource_path('terminal-drivers/codex/codex-config.toml')));
     }
 
     public function test_it_names_its_own_flag_that_skips_permission_questions(): void

@@ -53,6 +53,7 @@ final class AgentChatMenuExtensionTest extends EngineTestCase
             route('chats.activity', $chat->id),
             route('chats.terminal', $chat->id),
             route('chats.memories', $chat->id),
+            route('chats.processes', $chat->id),
         ], array_column($panels, 'href'));
     }
 

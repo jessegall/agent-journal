@@ -10,6 +10,7 @@ use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
 use App\Http\Pages\Contracts\PageResolver;
+use Domain\Chat\Contracts\ConversationChat;
 use Domain\Chat\Data\ChatEntryChangesData;
 use Domain\Chat\Entries\ChatChangeCursor;
 use Domain\Chat\Entries\ChatEntryPager;
@@ -18,17 +19,15 @@ use Domain\Chat\Entries\Dto\ChatEntryPage;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Events\SubagentWorkEvent;
 use Domain\Chat\Http\Layouts\ChatPageLayout;
-use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Chat\Support\RecordMomentRegistry;
 use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\Models\Inbox;
-use Inertia\Support\Header;
 use Override;
 
 /**
- * What changed among the newest entries of the chat the address names since the page last read them, read as something
+ * What changed among the newest entries of the chat since the page last read them, read as something
  * happens in that chat or in a record the entries show. A visit of the page sends none, as it brings a page of the chat
  * already.
  *
@@ -42,7 +41,7 @@ final class NewestChatEntriesDataResolver implements PageResolver
     private ChatEntryPage $page;
 
     public function __construct(
-        private readonly ChatRequest $request,
+        private readonly ConversationChat $chat,
         private readonly ChatEntryPager $pager,
         private readonly ChatEntryReader $reader,
         private readonly RecordCardRegistry $cards,
@@ -58,11 +57,11 @@ final class NewestChatEntriesDataResolver implements PageResolver
     #[Override]
     public function resolve(): Option
     {
-        if (! $this->request->hasHeader(Header::PARTIAL_ONLY)) {
+        if ($this->chat->isOpening()) {
             return new None();
         }
 
-        $inbox = $this->request->record();
+        $inbox = $this->chat->record();
         $page = $this->newestPage();
         $cursor = $this->reader->cursorOf($inbox);
 
@@ -83,9 +82,9 @@ final class NewestChatEntriesDataResolver implements PageResolver
      */
     public function reloadEvents(): array
     {
-        $chat = $this->request->place();
+        $place = $this->chat->place();
         $marks = $this->newestPage()->marks();
-        $events = DataResolver::broadcastNamesAt(ChatPageLayout::CONVERSATION_EVENTS, [$chat]);
+        $events = DataResolver::broadcastNamesAt(ChatPageLayout::CONVERSATION_EVENTS, [$place]);
 
         $boxes = $marks->filter(static fn (ChatMark $mark): bool => $mark->isMessageBox())->pluck('subject')->unique();
 
@@ -94,7 +93,7 @@ final class NewestChatEntriesDataResolver implements PageResolver
         }
 
         if ($marks->contains(static fn (ChatMark $mark): bool => $mark->type->is(ChatMarkType::SubagentMessage))) {
-            $events[] = DataResolver::broadcastNameAt(SubagentWorkEvent::class, $chat);
+            $events[] = DataResolver::broadcastNameAt(SubagentWorkEvent::class, $place);
         }
 
         $records = ChatEntryReader::recordsOf($marks);
@@ -108,7 +107,7 @@ final class NewestChatEntriesDataResolver implements PageResolver
      */
     private function newestPage(): ChatEntryPage
     {
-        return $this->page ??= $this->pager->newest($this->request->record());
+        return $this->page ??= $this->pager->newest($this->chat->record());
     }
 
     /**
@@ -120,7 +119,7 @@ final class NewestChatEntriesDataResolver implements PageResolver
      */
     private function lastReadOf(ChatEntryPage $page, ChatChangeCursor $cursor): Option
     {
-        return $this->request->changeCursor()
+        return $this->chat->changeCursor()
             ->filter($cursor->continues(...))
             ->filter(static fn (ChatChangeCursor $held): bool => $page->holdsEverythingSince($held->checkedAt));
     }

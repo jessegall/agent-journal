@@ -1,5 +1,7 @@
 # Codex's settings, written before its first start so it asks nothing: hooks on, the workspaces trusted and the
-# journal's MCP server, reached with the agent's journal token.
+# journal's MCP server, reached with the agent's journal token. Its own 32 KiB would cut a longer AGENTS.md short.
+project_doc_max_bytes = 131072
+
 [features]
 hooks = true
 

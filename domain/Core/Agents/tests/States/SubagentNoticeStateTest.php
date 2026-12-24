@@ -15,6 +15,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
 use App\Engine\States\StateTypeRegistry;
+use Closure;
 use Domain\Core\Agents\Jobs\NotifySubagentProgress;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
@@ -26,11 +27,13 @@ use Domain\Core\Inboxes\Data\CreateMessageData;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\StateTest;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[StateTest(SubagentNoticeState::class)]
 final class SubagentNoticeStateTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsAssignments;
 
     public function test_a_scheduled_job_saved_under_the_old_name_can_still_run(): void
@@ -152,6 +155,35 @@ final class SubagentNoticeStateTest extends EngineTestCase
         $this->assertSame(0, AgentAssignment::query()->forChildrenPossiblyAtWork()->count());
     }
 
+    public function test_a_subagent_that_goes_on_leaves_the_stack_of_its_parent_alone(): void
+    {
+        Queue::fake();
+        [$parent] = $this->assignedFamily();
+        $this->sessionStartOf($parent);
+        $check = fn (): mixed => $this->app->call([new NotifySubagentProgress(), 'handle']);
+
+        $this->assertSame([], $this->stackReadsOf($check));
+
+        $this->travel(11)->minutes();
+
+        $this->assertNotSame([], $this->stackReadsOf($check));
+    }
+
+    public function test_whether_a_subagent_owes_a_report_reads_no_work_of_others(): void
+    {
+        Queue::fake();
+        [, $child] = $this->assignedFamily();
+        $this->assignedFamily();
+        $this->assignedFamily();
+
+        $read = $this->recordsReadFrom(
+            'agent_assignments',
+            static fn (): int => Agent::query()->whereKey($child->id)->possiblyAtWork([])->count(),
+        );
+
+        $this->assertSame(1, $read);
+    }
+
     public function test_a_dismissed_subagent_is_no_reason_for_a_notice(): void
     {
         Queue::fake();
@@ -200,5 +232,20 @@ final class SubagentNoticeStateTest extends EngineTestCase
             ->option()
             ->map(static fn (ActorFrame $frame): array => $frame->data['heldNotices'] ?? [])
             ->getOrElse([]);
+    }
+
+    /**
+     * The queries of the work that read a whole stack, as a walk under its lock does.
+     *
+     * @param  Closure(): mixed  $work
+     * @return list<string>
+     */
+    private function stackReadsOf(Closure $work): array
+    {
+        $queries = $this->queriesOn('actor_frames', $work);
+
+        return array_values(
+            array_filter($queries, static fn (string $sql): bool => str_starts_with($sql, 'select * from "actor_frames"')),
+        );
     }
 }

@@ -168,6 +168,11 @@ final class DriverRun extends RootModel
     private const int SUBAGENT_EVENTS_LIMIT = 200;
 
     /**
+     * The columns of a hook call that say what it was and when, without its payload.
+     */
+    private const array CALL_FACTS = ['id', 'driver_run_id', 'number', 'event', 'refusal', 'turn_id', 'created_at'];
+
+    /**
      * The hook calls that keep a turn open, beside a stop the journal refused; isTurnOpen and the inTurn scope both read
      * them, so the two agree.
      *
@@ -718,11 +723,9 @@ final class DriverRun extends RootModel
             return false;
         }
 
-        foreach ($this->firstNewestTurnBound() as $bound) {
-            return self::opensTurn($bound);
-        }
-
-        return $this->firstNewestHookCall()->map(self::isTurnCall(...))->getOrElse(false);
+        return $this->isOpenByBound()->getOrCall(
+            fn (): bool => $this->newestCallMade()->map(self::isTurnCall(...))->getOrElse(false),
+        );
     }
 
     /**
@@ -733,11 +736,15 @@ final class DriverRun extends RootModel
     {
         $silentSince = CarbonImmutable::now()->subMinutes(self::SILENT_TURN_MINUTES);
 
-        $newest = $this->firstNewestHookCall()->filter(
+        $newest = $this->newestCallMade()->filter(
             static fn (DriverRunHookCall $call): bool => $silentSince->isBefore($call->created_at),
         );
 
-        return $newest->isDefined() && $this->isTurnOpen();
+        if ($this->is_stop_requested || $newest->isEmpty()) {
+            return false;
+        }
+
+        return $this->isOpenByBound()->getOrCall(static fn (): bool => self::isTurnCall($newest->get()));
     }
 
     /**
@@ -747,7 +754,7 @@ final class DriverRun extends RootModel
     {
         $changedAt = CarbonImmutable::instance($this->updated_at);
 
-        return $this->firstNewestHookCall()
+        return $this->newestCallMade()
             ->map(static fn (DriverRunHookCall $call): CarbonImmutable => $changedAt->max($call->created_at))
             ->getOrElse($changedAt);
     }
@@ -869,7 +876,7 @@ final class DriverRun extends RootModel
      */
     private function hasDriverStopped(): bool
     {
-        return $this->firstNewestTurnBound()->filterNot(self::opensTurn(...))->isDefined();
+        return $this->isOpenByBound()->select(false)->isDefined();
     }
 
     /**
@@ -913,7 +920,7 @@ final class DriverRun extends RootModel
      */
     private function lastTurnId(): Option
     {
-        return $this->firstNewestHookCall()->flatMap(static fn (DriverRunHookCall $last): Option => $last->turn_id);
+        return $this->newestCallMade()->flatMap(static fn (DriverRunHookCall $last): Option => $last->turn_id);
     }
 
     /**
@@ -1786,7 +1793,7 @@ final class DriverRun extends RootModel
      */
     private function newestHookCallNumber(): int
     {
-        return $this->firstNewestHookCall()
+        return $this->newestCallMade()
             ->map(static fn (DriverRunHookCall $call): int => $call->number)
             ->getOrElse(0);
     }
@@ -1819,6 +1826,26 @@ final class DriverRun extends RootModel
         }
 
         return new None();
+    }
+
+    /**
+     * What the newest hook call was, without what its driver sent with it, which can be large.
+     *
+     * @return Option<DriverRunHookCall>
+     */
+    private function newestCallMade(): Option
+    {
+        return $this->newestHookCalls()->select(self::CALL_FACTS)->option();
+    }
+
+    /**
+     * Whether the newest prompt or stop leaves a turn open; none for a run without either.
+     *
+     * @return Option<bool>
+     */
+    private function isOpenByBound(): Option
+    {
+        return $this->newestTurnBounds()->select(self::CALL_FACTS)->option()->map(self::opensTurn(...));
     }
 
     /**

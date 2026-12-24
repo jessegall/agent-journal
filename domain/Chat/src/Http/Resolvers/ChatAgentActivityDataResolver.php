@@ -7,8 +7,8 @@ namespace Domain\Chat\Http\Resolvers;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Http\Pages\Contracts\PageResolver;
+use Domain\Chat\Contracts\ConversationChat;
 use Domain\Chat\Data\ChatAgentActivityData;
-use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Support\AgentActivityFeed;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Core\Agents\Contracts\AgentContract;
@@ -24,7 +24,7 @@ use Override;
 final readonly class ChatAgentActivityDataResolver implements PageResolver
 {
     public function __construct(
-        private ChatRequest $request,
+        private ConversationChat $chat,
         private ChatAgentReader $chatAgents,
         private AgentActivityFeed $feed,
         private DriverRunStore $runs,
@@ -36,7 +36,7 @@ final readonly class ChatAgentActivityDataResolver implements PageResolver
     #[Override]
     public function resolve(): array
     {
-        $inbox = $this->request->record();
+        $inbox = $this->chat->record();
         $subject = InboxSubject::of($inbox->id);
         $agent = $this->chatAgents->agentOf($inbox);
 
