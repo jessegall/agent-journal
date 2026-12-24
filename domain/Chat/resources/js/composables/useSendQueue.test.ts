@@ -49,7 +49,7 @@ function openQueue(): ReturnType<typeof useSendQueue> {
             queue = useSendQueue({
                 chatKey: () => openChat.value,
                 entries: () => [],
-                changeEntry: vi.fn(),
+                changeMessage: vi.fn(),
                 editingKey: () => null,
                 hasReply: () => false,
                 onSend: vi.fn(),

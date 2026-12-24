@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import type { ChatEntryData } from "@generated/types/chat";
+import type { ChatCardEntryData } from "@generated/types/chat";
 import DoneCardsToggle from "../display/DoneCardsToggle.vue";
 import { cardOf, type CardPlaces } from "../../composables/useCardPlaces";
 import ChatCardBar from "./ChatCardBar.vue";
@@ -13,7 +13,7 @@ import ChatCardBar from "./ChatCardBar.vue";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    entries: ChatEntryData[];
+    entries: ChatCardEntryData[];
     places: CardPlaces;
 }>();
 

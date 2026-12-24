@@ -22,10 +22,7 @@ const emit = defineEmits<{
 
 // ----------[ Composables ]----------
 
-const { call, hasFailed, readCall } = useSubagentCall(
-    () => props.callKey,
-    () => true,
-);
+const { call, hasFailed, readCall } = useSubagentCall(() => props.callKey);
 </script>
 
 <template>

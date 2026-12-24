@@ -2,7 +2,8 @@
 import { mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, ref } from "vue";
-import type { ChatEntryData, MissedReplyData } from "@generated/types/chat";
+import type { MissedReplyData } from "@generated/types/chat";
+import type { ChatEntry } from "../chatEntries";
 
 const CHAT = "01JAAAAAAAAAAAAAAAAAAAAAAA";
 const LIST_HEIGHT = 500;
@@ -26,7 +27,7 @@ function reply(id: string): MissedReplyData {
 
 /** A chat whose list shows the first 500 pixels; each message stands where `tops` says. */
 function chatWith(entryIds: string[], missedIds: string[]) {
-    const entries = ref(entryIds.map((id) => ({ id }) as ChatEntryData));
+    const entries = ref(entryIds.map((id) => ({ id }) as ChatEntry));
     const missedReplies = ref(missedIds.map(reply));
     const list = ref<HTMLElement | null>(null);
     let replies!: ReturnType<typeof useMissedReplies>;
@@ -136,7 +137,7 @@ describe("useMissedReplies", () => {
 
         expect(replies.hasArrived.value).toBe(false);
 
-        entries.value = [...entries.value, { id: "b" } as ChatEntryData];
+        entries.value = [...entries.value, { id: "b" } as ChatEntry];
         missedReplies.value = [...missedReplies.value, reply("b")];
         await nextTick();
         await nextTick();

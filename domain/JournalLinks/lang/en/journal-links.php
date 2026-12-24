@@ -8,6 +8,13 @@ return [
     'domain.description' => 'Share a chat with someone in another journal.',
     'domain.title' => 'Other journals',
 
+    // ----------[ Ending ]----------
+
+    'ending.again' => 'Invite again',
+    'ending.here' => 'You left',
+    'ending.quiet' => 'Away for 30 days',
+    'ending.there' => ':name left',
+
     // ----------[ Frontend ]----------
 
     'frontend.invite.copy' => 'Copy link',
@@ -24,6 +31,7 @@ return [
     'frontend.join.journal' => 'Journal',
     'frontend.join.paste' => 'Paste link',
     'frontend.join.send' => 'Join',
+    'frontend.join.title' => 'Join a journal',
     'frontend.until.later' => 'Until :time',
     'frontend.until.today' => 'Until today :time',
     'frontend.until.tomorrow' => 'Until tomorrow :time',
@@ -51,10 +59,6 @@ return [
     'invite_refused.too_many' => 'You have :limit open invites. Withdraw one first.',
     'invite_refused.used' => 'Already used',
     'invite_refused.withdrawn' => 'Withdrawn',
-
-    // ----------[ Join ]----------
-
-    'join.title' => 'Join a journal',
 
     // ----------[ Join Refused ]----------
 

@@ -81,6 +81,7 @@ final class ShowSubagentMessageTest extends EngineTestCase
         $this->workId = $inboxes->create(label: 'Texts', members: [$this->parent, $this->child])->id;
 
         $data = AssignmentReceiptData::new(InboxSubject::of($this->chatId), hash('sha256', 'a'), hash('sha256', 'b'));
+
         $assign = new AssignSubagentCommand(
             $this->parent->id,
             $this->child->id,
@@ -99,22 +100,22 @@ final class ShowSubagentMessageTest extends EngineTestCase
 
         $this->get("/chats/{$this->chatId}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('entries.items.0.text', 'Write the texts.')
-            ->where('entries.items.0.subagentMessage.type', 'job')
-            ->where('entries.items.0.subagentMessage.agentId', $this->child->id)
-            ->where('entries.items.0.subagentMessage.state.status', SubagentStatus::Finished->value)
-            ->where('entries.items.1.subagentMessage.state', null)
+            ->where('entries.items.0.message.type', 'job')
+            ->where('entries.items.0.message.agentId', $this->child->id)
+            ->where('entries.items.0.message.state.status', SubagentStatus::Finished->value)
+            ->where('entries.items.1.message.state', null)
             ->where('entries.items.0.href', route('chats.subagents.show', [$this->chatId, $this->child->id]))
-            ->where('entries.items.1.subagentMessage.isBySubagent', false)
+            ->where('entries.items.1.message.isBySubagent', false)
             ->where('entries.items.1.href', fn (string $href): bool => $href === route('chats.subagents.chat', [
                 $this->chatId,
                 $this->child->id,
                 'at' => $page->toArray()['props']['entries']['items'][1]['id'],
             ]))
-            ->where('entries.items.2.subagentMessage.type', 'report')
+            ->where('entries.items.2.message.type', 'report')
             ->where('entries.items.2.author.name', $this->child->name)
             ->where(
                 'entries.items.2.html',
-                static fn (string $html): bool => str_contains($html, '<strong>five</strong>'),
+                str_contains(?, '<strong>five</strong>'),
             )
             ->where('subagentStates.0.agentId', $this->child->id)
             ->where('subagentStates.0.status', SubagentStatus::Finished->value));
@@ -150,6 +151,7 @@ final class ShowSubagentMessageTest extends EngineTestCase
         });
 
         $detail = route('chats.subagents.chat', [$this->chatId, $this->child->id]);
+
         $this->get($detail)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('entries.items.0.requestsAnswer', false)
             ->where('entries.items.1.requestsAnswer', true)
@@ -223,6 +225,7 @@ final class ShowSubagentMessageTest extends EngineTestCase
     public function test_the_view_of_a_subagent_dismisses_it_from_the_lists(): void
     {
         $detail = route('chats.subagents.show', [$this->chatId, $this->child->id]);
+
         $action = ReaderActionAddress::of(DismissSubagentCommand::class, $this->child->id, [
             'notice' => __('agents.subagent_menu.dismissed', ['name' => $this->child->name]),
         ]);
@@ -250,7 +253,7 @@ final class ShowSubagentMessageTest extends EngineTestCase
 
         $this->get(route('chats.show', $this->chatId))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('subagentStates.0.isDismissed', true)
-            ->where('entries.items.1.subagentMessage.type', 'report'));
+            ->where('entries.items.1.message.type', 'report'));
     }
 
     public function test_a_dismissed_subagent_keeps_its_view(): void
@@ -303,6 +306,7 @@ final class ShowSubagentMessageTest extends EngineTestCase
         $question = CreateQuestionData::new('Which language comes first?', 'We can start with German or Dutch.');
 
         $this->asActor($this->child, fn () => $this->dispatch(new CreateQuestionCommand($question)));
+
         $this->dispatch(new EndDriverRunCommand($run->id));
     }
 

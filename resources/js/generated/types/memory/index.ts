@@ -1,8 +1,8 @@
 import { PanelListData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, RecordReaderData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData } from '../core';
-import { ChatAutomationChoicesData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatStopData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, AgentMessageStateData, SubagentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatAgentUsageData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+import { WordsOfferData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatStopData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, AgentMessageStateData, SubagentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatAgentUsageData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 export type ChatMemoriesPage = {
 items: PanelListData,
-automationChoices: ChatAutomationChoicesData | null,
+wordsOffers: WordsOfferData[],
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout: ChatLayoutData,
@@ -30,7 +30,7 @@ hasTopBar: boolean,
 };
 export type ChatMemoryPage = {
 record: RecordReaderData,
-automationChoices: ChatAutomationChoicesData | null,
+wordsOffers: WordsOfferData[],
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout: ChatLayoutData,

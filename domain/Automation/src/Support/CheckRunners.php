@@ -38,13 +38,21 @@ final readonly class CheckRunners
             ->isDefined();
     }
 
-    /** The name of what the check runs in or as. @return Option<string> */
+    /**
+     * The name of what the check runs in or as.
+     *
+     * @return Option<string>
+     */
     public function nameOf(RecordReference $target): Option
     {
         return $this->for($target)->flatMap(static fn (CheckRunner $runner): Option => $runner->nameOf($target));
     }
 
-    /** The permitted folders where a check may run. @return list<CreationOptionData> */
+    /**
+     * The permitted folders where a check may run.
+     *
+     * @return list<CreationOptionData>
+     */
     public function choices(Actor $actor, RecordReference $home): array
     {
         $choices = [];
@@ -68,7 +76,11 @@ final readonly class CheckRunners
         return $result instanceof CheckResultData ? $result : new CheckResultData(CheckStatus::Waiting);
     }
 
-    /** The owner of a target when installed. @return Option<CheckRunner> */
+    /**
+     * The owner of a target when installed.
+     *
+     * @return Option<CheckRunner>
+     */
     private function for(RecordReference $target): Option
     {
         foreach ($this->all() as $runner) {
@@ -80,7 +92,11 @@ final readonly class CheckRunners
         return new None();
     }
 
-    /** The installed providers. @return list<CheckRunner> */
+    /**
+     * The installed providers.
+     *
+     * @return list<CheckRunner>
+     */
     private function all(): array
     {
         return $this->journal->extensions()->implementing(CheckRunner::class)->make();

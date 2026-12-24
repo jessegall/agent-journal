@@ -3,7 +3,7 @@ import FoldableText from "@components/text/FoldableText.vue";
 import RichText from "@components/text/RichText.vue";
 import TextBlocks from "@components/reader/TextBlocks.vue";
 import { translate } from "@shared/translate";
-import type { ChatEntryData } from "@generated/types/chat";
+import type { SubagentMessageEntryData } from "@generated/types/chat";
 
 /**
  * What the two wrote, folded to its first lines, with a button that opens all of it in the box itself.
@@ -12,7 +12,7 @@ import type { ChatEntryData } from "@generated/types/chat";
 // ----------[ Setup ]----------
 
 defineProps<{
-    entry: ChatEntryData;
+    entry: SubagentMessageEntryData;
 }>();
 
 const FOLDED = "subagent-text-folded";
@@ -22,7 +22,7 @@ const FOLDED = "subagent-text-folded";
     <FoldableText
         :text="entry.html"
         :folded-class="FOLDED"
-        :content-class="`mt-1 text-small leading-[1.55] [&_.rich-text]:text-small [&_.rich-text]:leading-[1.55] [&_.text-body]:text-small [overflow-wrap:anywhere] subagent-text-${entry.subagentMessage!.type}`"
+        :content-class="`mt-1 text-small leading-[1.55] [&_.rich-text]:text-small [&_.rich-text]:leading-[1.55] [&_.text-body]:text-small [overflow-wrap:anywhere] subagent-text-${entry.message.type}`"
         button-class="relative mt-0.5 -ml-1 flex h-6 items-center gap-1 rounded-control px-1 text-small text-text-3 hover:text-text focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:h-9"
         :content-attributes="{ 'data-subagent-text': '' }"
         :button-attributes="{ 'data-subagent-more': '' }"

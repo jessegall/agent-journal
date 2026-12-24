@@ -50,19 +50,24 @@ it("quotes the chosen words of one message and lets go of them", async () => {
     expect(window.getSelection()?.rangeCount).toBe(0);
 });
 
-it("offers an automation for selected words but excludes quoted text", async () => {
-    await view.setProps({ offersAutomation: true });
-    await choose(lettersOf("#message-m1 p"), 5, lettersOf("#message-m1 p"), 14);
-    await view.get("[data-automate-selection]").trigger("click");
+it("gives the slot the chosen words of the author, but no quoted ones", async () => {
+    view.unmount();
+    view = mount(QuoteOffer, {
+        props: { log },
+        slots: {
+            offers: `<template #offers="{ words, messageId }"><i data-offer>{{ messageId }}: {{ words }}</i></template>`,
+        },
+        attachTo: document.body,
+    });
 
-    expect(view.emitted("automate")).toEqual([["m1", "the files"]]);
-    expect(view.emitted("quote")).toBeUndefined();
+    await choose(lettersOf("#message-m1 p"), 5, lettersOf("#message-m1 p"), 14);
+    expect(view.get("[data-offer]").text()).toBe("m1: the files");
 
     log.innerHTML = message("m3", "<blockquote>Quoted words</blockquote>");
     const quoted = lettersOf("#message-m3 blockquote");
     await choose(quoted, 0, quoted, 12);
 
-    expect(view.find("[data-automate-selection]").exists()).toBe(false);
+    expect(view.find("[data-offer]").exists()).toBe(false);
 });
 
 it("offers nothing for words of two messages or beside the text of one", async () => {

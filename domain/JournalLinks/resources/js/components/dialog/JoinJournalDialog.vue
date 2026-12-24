@@ -26,7 +26,7 @@ const emit = defineEmits<{
     close: [];
 }>();
 
-const TITLE = translate("journal-links.join.title");
+const TITLE = translate("journal-links.frontend.join.title");
 const TYPING_MILLISECONDS = 300;
 
 // ----------[ State ]----------

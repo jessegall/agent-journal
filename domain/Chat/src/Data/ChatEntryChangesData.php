@@ -10,6 +10,7 @@ use App\Engine\Options\Option;
 use Domain\Chat\Entries\Dto\ChatEntryPage;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
 
 /**
  * What changed among the newest entries of a chat since the page last read them: the entries made or changed since,
@@ -28,6 +29,7 @@ final class ChatEntryChangesData extends JournalData
     public function __construct(
         public readonly string $chatKey,
         #[DataCollectionOf(ChatEntryData::class)]
+        #[TypeScriptType('list<'.ChatEntryData::ANY_ENTRY.'>')]
         public readonly array $items,
         public readonly array $keptIds,
         public readonly Option $previousPosition,

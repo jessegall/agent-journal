@@ -4,7 +4,6 @@ import { computed, nextTick, onMounted, provide, ref, useTemplateRef, watch } fr
 import { isBeingDeleted } from "@shared/askedActions";
 import { translate } from "@shared/translate";
 import PageScroll from "@components/list/PageScroll.vue";
-import QuietLine from "@components/list/QuietLine.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import IconText from "@components/text/IconText.vue";
 import { useFileDrop } from "@shared/useFileDrop";
@@ -12,7 +11,7 @@ import { useChatScroll } from "../composables/useChatScroll";
 import { useAgentText } from "../composables/useAgentText";
 import { useAgentActivity } from "../composables/useAgentActivity";
 import AgentChangeLine from "../components/conversation/AgentChangeLine.vue";
-import { standsInChat, turnToJoin } from "../components/conversation/turnEntries";
+import { turnToJoin } from "../components/conversation/turnEntries";
 import { useChatMarks } from "../composables/useChatMarks";
 import { useChatEntries } from "../composables/useChatEntries";
 import { useDraft } from "../composables/useDraft";
@@ -22,7 +21,8 @@ import { useSendQueue } from "../composables/useSendQueue";
 import { useMessageEdits } from "../composables/useMessageEdits";
 import { useMessageReactions } from "../composables/useMessageReactions";
 import { useMissedReplies } from "../composables/useMissedReplies";
-import { conversationKey, useConversationHost } from "../conversationHost";
+import { isMessage, isOthersMessage, standsInChat, type ChatEntry } from "../chatEntries";
+import { useConversationHost } from "../conversationHost";
 import { newReplies } from "../newReplies";
 import MissedReplies from "../components/conversation/MissedReplies.vue";
 import AgentStarts from "../components/start/AgentStarts.vue";
@@ -35,18 +35,12 @@ import ChatRefusedMessage from "../components/form/ChatRefusedMessage.vue";
 import ChatPendingMessage from "../components/list/ChatPendingMessage.vue";
 import ChatTurn from "../components/conversation/ChatTurn.vue";
 import ChatDivider from "../components/conversation/ChatDivider.vue";
+import ChatEnding from "../components/conversation/ChatEnding.vue";
 import QuoteOffer from "../components/conversation/QuoteOffer.vue";
-import { saidDraft, suggestionOf, type AutomationDraft } from "../components/automation/automationDraft";
-import { automationFromMessage, pendingAutomationDraft } from "../openAutomation";
+import WordsOffers from "../components/conversation/WordsOffers.vue";
 import { timeLineOf } from "../components/conversation/chatTimes";
-import { automations as automationsPage, open as openedChat } from "@generated/routes/chats";
-import type {
-    AgentStartsData,
-    ChatAutomationChoicesData,
-    ChatEntryData,
-    ChatReplyData,
-    ChatShowPage,
-} from "@generated/types/chat";
+import { open as openedChat } from "@generated/routes/chats";
+import type { AgentStartsData, ChatMessageEntryData, ChatReplyData, ChatShowPage } from "@generated/types/chat";
 
 /**
  * The conversation of one chat in any page or panel: its messages and marks in order, following the newest, with the
@@ -57,8 +51,8 @@ import type {
 // ----------[ Types ]----------
 
 type Turn = {
-    entry: ChatEntryData;
-    marks: ChatEntryData[];
+    entry: ChatEntry;
+    marks: ChatEntry[];
     continuesRun: boolean;
     isNewest: boolean;
     showsName: boolean;
@@ -80,11 +74,13 @@ const props = defineProps<
         | "agentActivity"
         | "agentText"
         | "agentStarts"
+        | "connection"
         | "dock"
         | "agentMessageStates"
         | "missedReplies"
         | "subagentStates"
-    > & { automationChoices?: ChatAutomationChoicesData | null }
+    > &
+        Partial<Pick<ChatShowPage, "wordsOffers">>
 >();
 
 defineOptions({
@@ -92,7 +88,7 @@ defineOptions({
 });
 
 const emit = defineEmits<{
-    arrive: [entries: ChatEntryData[]];
+    arrive: [entries: ChatEntry[]];
     send: [];
     startShow: [isAlone: boolean];
 }>();
@@ -115,14 +111,14 @@ const stopping = useForm({});
 // ----------[ Composables ]----------
 
 const { isWindow, nameOf } = useConversationHost();
-const { entries, generation, arrivedIds, isAtEnd, changeEntry } = useChatEntries(props);
+const { entries, generation, arrivedIds, isAtEnd, changeMessage } = useChatEntries(props);
 const shownEntries = computed(() => entries.value.filter((entry) => !isBeingDeleted(entry.id)));
 const { thought, reply, writtenIds } = useAgentText(props, newestOthersIdOf);
 const activity = useAgentActivity(props);
 const queue = useSendQueue({
     chatKey: () => props.conversation.key,
     entries: () => shownEntries.value,
-    changeEntry,
+    changeMessage,
     editingKey: () => editingKey.value,
     hasReply: () => reply.value.length > 0,
     onSend: () => emit("send"),
@@ -143,12 +139,12 @@ const {
 const { editingKey, isEditing, startEdit, editLast, saveChange, endEdit } = useMessageEdits({
     chatKey: () => props.conversation.key,
     entries: () => shownEntries.value,
-    changeEntry,
+    changeMessage,
     body: draftBody,
     focus: focusMessageBox,
     queue,
 });
-const { react } = useMessageReactions(() => props.conversation, changeEntry, focusMessageBox);
+const { react } = useMessageReactions(() => props.conversation, changeMessage, focusMessageBox);
 
 const {
     shown: shownStarts,
@@ -214,33 +210,23 @@ const {
     list: messageLog,
 });
 
-provide(conversationKey, () => props.conversation.key);
-
 provide(newReplies, newIds);
-
-provide(automationFromMessage, openSaidDraft);
 
 // ----------[ Computed ]----------
 
-const canDraftAutomation = computed(() => props.conversation.mayWrite && !!props.automationChoices);
 /** The stop of the agent, which counts as requested from the press on. */
 const shownStop = computed(
     () => props.agentStop && { ...props.agentStop, isRequested: props.agentStop.isRequested || stopping.processing },
 );
 const shownAgentBar = computed(() => shownAgentBarOf(props.agentBar, shownStop.value));
-const suggestedAutomation = computed(() => {
-    const choices = props.automationChoices;
-
-    return canDraftAutomation.value && choices && !isEditing.value && draftFiles.value.length === 0
-        ? suggestionOf(draftBody.value, choices)
-        : null;
-});
+/** The words typed as a new message, which hold no files. */
+const typedWords = computed(() => (isEditing.value || draftFiles.value.length > 0 ? "" : draftBody.value));
 
 const turns = computed(() => {
     const folded: Turn[] = [];
     const now = new Date();
-    let previous: ChatEntryData | undefined;
-    let previousSpeaker: ChatEntryData | undefined;
+    let previous: ChatEntry | undefined;
+    let previousSpeaker: ChatEntry | undefined;
     const others = new Set(shownEntries.value.filter(isOthersMessage).map((entry) => entry.actorId));
     const hasSeveralOthers = others.size > 1;
 
@@ -275,9 +261,8 @@ const firstUntakenId = computed(() => {
 
     const agentId = props.agentBar.agent?.actorId;
 
-    return turns.value.find(
-        ({ entry }) => entry.type === "message" && entry.actorId !== agentId && !entry.delivery.isRead,
-    )?.entry.id;
+    return turns.value.find(({ entry }) => isMessage(entry) && entry.actorId !== agentId && !entry.delivery.isRead)
+        ?.entry.id;
 });
 
 /** Where the change stands when no message in the chat waits: above the one being sent, or else at the end. */
@@ -287,13 +272,15 @@ const changePlace = computed(() => {
     return pending.value !== null && !pending.value.isUnderReply ? "pending" : "end";
 });
 
-const cardGroups = computed(() => turns.value.filter(({ entry }) => standsInChat(entry)).map(({ marks }) => marks));
+const cardGroups = computed(() =>
+    turns.value.map(({ marks }) => marks.filter(standsInChat)).filter((group) => group.length > 0),
+);
 
 const newestSubagentIds = computed(() => {
     if (!isAtEnd.value) return new Set<string>();
 
-    const newest = shownEntries.value.flatMap(({ id, subagentMessage }): [string, string][] =>
-        subagentMessage ? [[subagentMessage.agentId, id]] : [],
+    const newest = shownEntries.value.flatMap((entry): [string, string][] =>
+        entry.type === "subagent-message" ? [[entry.message.agentId, entry.id]] : [],
     );
 
     return new Set(new Map(newest).values());
@@ -308,7 +295,7 @@ const pendingTimeLine = computed(() => {
 });
 
 const isBlank = computed(() => shownEntries.value.length === 0 && pending.value === null && refused.value.length === 0);
-const newestMessageId = computed(() => shownEntries.value.findLast(({ type }) => type === "message")?.id);
+const newestMessageId = computed(() => shownEntries.value.findLast(isMessage)?.id);
 
 // ----------[ Watchers ]----------
 
@@ -415,7 +402,7 @@ function stopTurn(): void {
     });
 }
 
-function replyTo(entry: ChatEntryData): void {
+function replyTo(entry: ChatMessageEntryData): void {
     replyingTo.value = {
         id: entry.id,
         authorName: entry.author.name,
@@ -425,12 +412,12 @@ function replyTo(entry: ChatEntryData): void {
     void nextTick(() => composer.value?.focus());
 }
 
-function quote(entry: ChatEntryData): void {
+function quote(entry: ChatMessageEntryData): void {
     addQuote(readableTextOf(entry));
 }
 
 /** The words of the message as the page shows them, without the marks of markdown; the viewer's own stay as typed. */
-function readableTextOf(entry: ChatEntryData): string {
+function readableTextOf(entry: ChatMessageEntryData): string {
     if (entry.isByViewer) return entry.text;
 
     const shown = document.querySelector<HTMLElement>(`#message-${entry.id} [data-message-text]`);
@@ -439,7 +426,7 @@ function readableTextOf(entry: ChatEntryData): string {
 }
 
 function quoteWords(messageId: string, words: string): void {
-    const entry = shownEntries.value.find(({ id }) => id === messageId);
+    const entry = messageOf(messageId);
 
     if (entry === undefined) return;
 
@@ -447,30 +434,8 @@ function quoteWords(messageId: string, words: string): void {
     replyTo(entry);
 }
 
-function automateWords(messageId: string, words: string): void {
-    const entry = shownEntries.value.find(({ id }) => id === messageId);
-
-    if (entry !== undefined) openSaidDraft(words, entry.actorId);
-}
-
-function openSaidDraft(words: string, authorId: string): void {
-    const author = props.automationChoices?.speakers.find(({ value }) => value === authorId);
-    const draft = saidDraft(words, author?.value ?? null);
-
-    if (draft !== null) openDraft(draft);
-}
-
-function openDraft(draft: AutomationDraft): void {
-    if (canDraftAutomation.value) {
-        pendingAutomationDraft.value = { place: `inbox:${props.conversation.key}`, draft };
-        router.visit(automationsPage(props.conversation.key), { preserveScroll: true, preserveState: true });
-    }
-}
-
-function openSuggestion(): void {
-    const draft = suggestedAutomation.value;
-
-    if (draft !== null) openDraft(draft);
+function messageOf(messageId: string): ChatMessageEntryData | undefined {
+    return shownEntries.value.filter(isMessage).find(({ id }) => id === messageId);
 }
 
 function addQuote(text: string): void {
@@ -482,21 +447,13 @@ function addQuote(text: string): void {
     void nextTick(() => composer.value?.focus());
 }
 
-function isOthersMessage(entry: ChatEntryData): boolean {
-    return entry.type === "message" && !entry.isByViewer;
-}
-
-function isNewSpeaker(
-    previousSpeaker: ChatEntryData | undefined,
-    entry: ChatEntryData,
-    hasSeveralOthers: boolean,
-): boolean {
+function isNewSpeaker(previousSpeaker: ChatEntry | undefined, entry: ChatEntry, hasSeveralOthers: boolean): boolean {
     if (!isOthersMessage(entry)) return false;
 
     return previousSpeaker === undefined ? hasSeveralOthers : previousSpeaker.actorId !== entry.actorId;
 }
 
-function isSameAuthorMessage(previous: ChatEntryData | undefined, entry: ChatEntryData): boolean {
+function isSameAuthorMessage(previous: ChatEntry | undefined, entry: ChatEntry): boolean {
     return (
         previous !== undefined &&
         previous.type === "message" &&
@@ -505,9 +462,11 @@ function isSameAuthorMessage(previous: ChatEntryData | undefined, entry: ChatEnt
     );
 }
 
-function landsAnew({ id, subagentMessage }: ChatEntryData): boolean {
+function landsAnew(entry: ChatEntry): boolean {
     // A subagent that starts has a moment of its own.
-    return arrivedIds.value.has(id) && !writtenIds.value.has(id) && subagentMessage?.type !== "job";
+    const isStart = entry.type === "subagent-message" && entry.message.type === "job";
+
+    return arrivedIds.value.has(entry.id) && !writtenIds.value.has(entry.id) && !isStart;
 }
 
 function spaceBelow(index: number): string {
@@ -613,6 +572,7 @@ defineExpose({
                                 :newest-subagent-ids="newestSubagentIds"
                                 :arrived-ids="arrivedIds"
                                 :card-places="cardPlaces"
+                                :waiting-ids="connection?.waitingIds"
                                 @toggle-card="toggleCard"
                                 @read-again="readAgain"
                                 @reply-to="replyTo"
@@ -692,12 +652,16 @@ defineExpose({
                 </div>
             </PageScroll>
             <template v-if="conversation.mayWrite">
-                <QuoteOffer
-                    :log="messageLog"
-                    :offers-automation="canDraftAutomation"
-                    @quote="quoteWords"
-                    @automate="automateWords"
-                />
+                <QuoteOffer :log="messageLog" @quote="quoteWords">
+                    <template #offers="{ words, messageId, letGo }">
+                        <WordsOffers
+                            :offers="wordsOffers ?? []"
+                            :words="words"
+                            :author-id="messageOf(messageId)?.actorId ?? ''"
+                            @taken="letGo"
+                        />
+                    </template>
+                </QuoteOffer>
             </template>
         </div>
         <template v-if="startShown">
@@ -737,15 +701,9 @@ defineExpose({
                 </div>
             </template>
             <ChatDock :key="shownDock.chatKey" :dock="shownDock" @emptied="composer?.focus()" />
-            <template v-if="conversation.mayWrite">
-                <QuietLine
-                    v-if="suggestedAutomation"
-                    icon="bolt"
-                    :text="translate('chat.frontend.automations.make')"
-                    class="mx-4"
-                    data-make-automation
-                    @click="openSuggestion"
-                />
+            <ChatEnding v-if="connection?.ending" :ending="connection.ending" />
+            <template v-else-if="conversation.mayWrite">
+                <WordsOffers :offers="wordsOffers ?? []" :words="typedWords" :author-id="null" />
                 <ChatComposer
                     ref="composer"
                     v-model="draftBody"
@@ -764,6 +722,7 @@ defineExpose({
                 />
             </template>
             <ChatAgentLine
+                v-if="!connection?.ending"
                 :bar="shownAgentBar"
                 :activity="activity"
                 :menu="agentMenu"

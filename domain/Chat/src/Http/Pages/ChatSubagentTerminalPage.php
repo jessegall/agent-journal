@@ -8,10 +8,13 @@ use App\Enums\Icon;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Attributes\PageRequest;
 use Domain\Chat\Data\ChatTerminalLineData;
+use Domain\Chat\Data\TerminalOutputData;
 use Domain\Chat\Http\Layouts\ChatSubagentTabPageLayout;
 use Domain\Chat\Http\Requests\ChatSubagentTerminalRequest;
 use Domain\Chat\Http\Resolvers\SubagentCommandsResolver;
+use Inertia\Inertia;
 use Inertia\LiveProp;
+use Inertia\OptionalProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -43,5 +46,15 @@ final class ChatSubagentTerminalPage extends ChatSubagentTabPageLayout
     #[TypeScriptType('list<'.ChatTerminalLineData::class.'>')]
     public LiveProp|array $subagentCommands {
         get => $this->liveOfSubagent($this->commands->resolve(...));
+    }
+
+    /**
+     * What the lines the viewer opened printed.
+     *
+     * @var OptionalProp|list<TerminalOutputData>
+     */
+    #[Computed, DataCollectionOf(TerminalOutputData::class)]
+    public OptionalProp|array $terminalOutputs {
+        get => Inertia::optional($this->commands->outputs(...));
     }
 }

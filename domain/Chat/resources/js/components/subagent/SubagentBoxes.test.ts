@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import type { ChatEntryData, SubagentStateData } from "@generated/types/chat";
+import type { SubagentMessageEntryData, SubagentStateData } from "@generated/types/chat";
 
 vi.mock("@inertiajs/vue3", () => ({ Link: { props: ["href"], template: '<a :href="href"><slot /></a>' } }));
 
@@ -9,7 +9,7 @@ const { default: SubagentBoxes } = await import("./SubagentBoxes.vue");
 
 const author = (name: string) => ({ name, initials: name[0], mark: null });
 
-function entryOf(id: string, type: string, agentId = "wren", isBySubagent = false): ChatEntryData {
+function entryOf(id: string, type: string, agentId = "wren", isBySubagent = false): SubagentMessageEntryData {
     return {
         id,
         type: "subagent-message",
@@ -19,7 +19,7 @@ function entryOf(id: string, type: string, agentId = "wren", isBySubagent = fals
         textBlocks: [],
         at: "2026-12-21T03:41:00Z",
         href: `/chats/a/subagents/${agentId}`,
-        subagentMessage: {
+        message: {
             agentId,
             name: agentId,
             parent: author("Juniper"),
@@ -31,7 +31,7 @@ function entryOf(id: string, type: string, agentId = "wren", isBySubagent = fals
             changes: null,
             state: null,
         },
-    } as unknown as ChatEntryData;
+    } as unknown as SubagentMessageEntryData;
 }
 
 function stateOf(agentId: string, status: string, label: string): SubagentStateData {
@@ -50,7 +50,7 @@ function stateOf(agentId: string, status: string, label: string): SubagentStateD
 const states = [stateOf("wren", "running", "Reads the texts"), stateOf("finch", "finished", "Finished after 5 min")];
 
 function boxesOf(
-    entries: ChatEntryData[],
+    entries: SubagentMessageEntryData[],
     given: { newest?: string; arrived?: string[]; states?: SubagentStateData[] } = {},
 ) {
     return mount(SubagentBoxes, {
@@ -79,7 +79,7 @@ describe("SubagentBoxes", () => {
         const entry = entryOf("1", "job");
         const kept = {
             ...entry,
-            subagentMessage: { ...entry.subagentMessage!, state: stateOf("wren", "finished", "Done") },
+            message: { ...entry.message, state: stateOf("wren", "finished", "Done") },
         };
 
         expect(boxesOf([kept], { states: [] }).get("[data-subagent-state]").text()).toBe("Done");
@@ -142,7 +142,7 @@ describe("SubagentBoxes", () => {
     });
 
     it("puts the messages with one subagent in one card, and every report in a card of its own", () => {
-        const typesOf = (entries: ChatEntryData[]) =>
+        const typesOf = (entries: SubagentMessageEntryData[]) =>
             boxesOf(entries)
                 .findAll("[data-subagent-box]")
                 .map((box) => box.attributes("data-type"));
@@ -193,14 +193,14 @@ describe("SubagentBoxes", () => {
 
     it("says at a report how many files the work changed", () => {
         const entry = entryOf("1", "report", "wren", true);
-        const report = { ...entry, subagentMessage: { ...entry.subagentMessage!, changes: "5 files changed" } };
+        const report = { ...entry, message: { ...entry.message, changes: "5 files changed" } };
 
         expect(boxesOf([report]).get("[data-subagent-footer]").text()).toBe("5 files changed");
     });
 
     it("shows the first line of the work of a subagent that is named after its title", () => {
         const job = entryOf("1", "job");
-        const named = { ...job, subagentMessage: { ...job.subagentMessage!, title: job.subagentMessage!.name } };
+        const named = { ...job, message: { ...job.message, title: job.message.name } };
 
         expect(boxesOf([named]).get("[data-subagent-job]").text()).toBe("Words of 1");
     });

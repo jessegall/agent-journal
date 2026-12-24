@@ -5,7 +5,7 @@ import Icon from "@components/icon/Icon.vue";
 import FoldRegion from "@components/layout/FoldRegion.vue";
 import QuietLine from "@components/list/QuietLine.vue";
 import { translate } from "@shared/translate";
-import type { ChatEntryData } from "@generated/types/chat";
+import type { ChatMarkEntryData } from "@generated/types/chat";
 import ChatMarkLine from "./ChatMarkLine.vue";
 
 /**
@@ -16,11 +16,11 @@ import ChatMarkLine from "./ChatMarkLine.vue";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    marks: ChatEntryData[];
+    marks: ChatMarkEntryData[];
 }>();
 
 const emit = defineEmits<{
-    open: [mark: ChatEntryData];
+    open: [mark: ChatMarkEntryData];
 }>();
 
 // ----------[ State ]----------
@@ -75,7 +75,10 @@ const searchCount = computed(() => {
             @click="isOpen = !isOpen"
         />
         <FoldRegion :is-open="isOpen">
-            <div class="mt-2 ml-1.5 flex min-w-0 flex-col gap-1.5 border-l border-line pl-3.5" data-chat-mark-group-items>
+            <div
+                class="mt-2 ml-1.5 flex min-w-0 flex-col gap-1.5 border-l border-line pl-3.5"
+                data-chat-mark-group-items
+            >
                 <template v-for="mark in marks" :key="mark.id">
                     <ChatMarkLine :mark="mark" @open="emit('open', mark)" />
                 </template>

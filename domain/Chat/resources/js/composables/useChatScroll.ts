@@ -3,7 +3,8 @@ import { reloadProps } from "@shared/partialReloads";
 import { translate } from "@shared/translate";
 import { useFollowBottom } from "@shared/useFollowBottom";
 import { useKeptPlace } from "@shared/useKeptPlace";
-import type { ChatEntryData, ChatEntryListData } from "@generated/types/chat";
+import type { ChatEntryListData } from "@generated/types/chat";
+import type { ChatEntry } from "../chatEntries";
 import { useConversationHost } from "../conversationHost";
 import { useGlidingTurns } from "./useGlidingTurns";
 import { useShownMessage } from "./useShownMessage";
@@ -11,7 +12,7 @@ import { useShownMessage } from "./useShownMessage";
 type ChatScrollOptions = {
     chatKey: () => string;
     entryWindow: () => ChatEntryListData;
-    entries: () => readonly ChatEntryData[];
+    entries: () => readonly ChatEntry[];
     isAtEnd: Ref<boolean>;
     messageLog: Ref<HTMLElement | null>;
     shownText: () => string;

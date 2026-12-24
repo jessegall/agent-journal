@@ -11,12 +11,11 @@ import MessageControls from "../conversation/MessageControls.vue";
 import ChatMessageBody from "./ChatMessageBody.vue";
 import MessageRecords from "./MessageRecords.vue";
 import ChatBubble from "../display/ChatBubble.vue";
-import type { ChatConversationData, ChatEntryData } from "@generated/types/chat";
+import type { ChatConversationData, ChatMessageEntryData } from "@generated/types/chat";
 import { provideMenuCapability, type MenuPageActions } from "@shared/menuActions";
 import { translate } from "@shared/translate";
 import { useMenuHost, useMenuTarget } from "@shared/useContextMenu";
 import { chatMessage } from "../../menuActions";
-import { automationFromMessage } from "../../openAutomation";
 
 /**
  * One message of a chat as the design draws it: your own on the right in its bubble, as you typed it; anyone else's on
@@ -32,7 +31,7 @@ type MenuItemData = ChatConversationData["messageControls"][number];
 
 const props = withDefaults(
     defineProps<{
-        message: ChatEntryData;
+        message: ChatMessageEntryData;
         showsName: boolean;
         controls: MenuItemData[];
         isNewest?: boolean;
@@ -56,7 +55,6 @@ const NO_PAGE_ACTIONS: MenuPageActions = { choose: () => undefined };
 
 const { copy } = useCopy();
 const menuHost = useMenuHost();
-const openDraft = inject(automationFromMessage, undefined);
 const newIds = inject(newReplies, undefined);
 
 const messageTarget = useMenuTarget(() => ({
@@ -68,7 +66,6 @@ const messageTarget = useMenuTarget(() => ({
             quote: () => emit("quote"),
             edit: () => emit("edit"),
             copy: () => void copy(props.message.text),
-            automate: (phrase) => openDraft?.(phrase, props.message.actorId),
             react,
         }),
     ],
@@ -108,6 +105,9 @@ function run(item: MenuItemData): void {
             <span class="flex items-center gap-[5px] text-badge text-text-3" data-chat-author>
                 <ChatAvatar :author="message.author" />
                 <span class="font-medium text-text-2">{{ message.author.name }}</span>
+                <template v-if="message.author.journalName">
+                    <span class="truncate" data-chat-author-journal>· {{ message.author.journalName }}</span>
+                </template>
             </span>
         </template>
         <ChatBubble :is-own="message.isByViewer" :is-person="message.author.isPerson" class="flex flex-col gap-0.5">

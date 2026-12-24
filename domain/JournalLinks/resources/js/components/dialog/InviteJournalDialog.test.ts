@@ -3,7 +3,7 @@ import type { VueWrapper } from "@vue/test-utils";
 import { flushPromises } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { closeOpenedDialog, mountOpenedDialog } from "@shared/testing/openedDialog";
-import { standInForm, type SubmittedForm } from "@shared/testing/inertiaForms";
+import type { SubmittedForm } from "@shared/testing/inertiaForms";
 import { resetInertiaPage, visits } from "@shared/testing/inertiaPage";
 import type { InviteJournalContentData, MadeInviteData } from "@generated/types/journallinks";
 import InviteJournalDialog from "./InviteJournalDialog.vue";
@@ -12,6 +12,7 @@ const submitted: SubmittedForm[] = vi.hoisted(() => []);
 
 vi.mock("@inertiajs/vue3", async () => {
     const { standInInertia } = await import("@shared/testing/inertiaPage");
+    const { standInForm } = await import("@shared/testing/inertiaForms");
 
     return standInInertia({ useForm: standInForm(submitted) });
 });

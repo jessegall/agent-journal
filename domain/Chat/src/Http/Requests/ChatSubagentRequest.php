@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
-use Domain\Chat\Http\Requests\Concerns\ReadsFileEditKeys;
+use Domain\Chat\Http\Requests\Concerns\ReadsOpenedKeys;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -20,7 +20,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 #[Scoped]
 final class ChatSubagentRequest extends RecordRequest
 {
-    use ReadsFileEditKeys;
+    use ReadsOpenedKeys;
 
     /**
      * The selected subagent, shared by the panel's resolvers during this request.

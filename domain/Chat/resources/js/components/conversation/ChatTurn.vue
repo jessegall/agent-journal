@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import IconText from "@components/text/IconText.vue";
-import { computed } from "vue";
-import Icon from "@components/icon/Icon.vue";
-import SwitchCase from "@components/tabs/SwitchCase.vue";
+import TypeCase from "@components/tabs/TypeCase.vue";
 import { pageComponent } from "@layouts/pageComponents";
+import { translate } from "@shared/translate";
 import RecordCard from "../display/RecordCard.vue";
 import AgentChangeLine from "./AgentChangeLine.vue";
 import ChatBoundary from "./ChatBoundary.vue";
@@ -11,11 +10,18 @@ import ChatCardBars from "../list/ChatCardBars.vue";
 import ChatMarkGroup from "../list/ChatMarkGroup.vue";
 import ChatMarkLine from "../list/ChatMarkLine.vue";
 import ChatMessage from "../list/ChatMessage.vue";
-import type { AgentMessageStateData, ChatEntryData, ChatShowPage, SubagentStateData } from "@generated/types/chat";
+import type {
+    AgentMessageStateData,
+    ChatCardEntryData,
+    ChatMessageEntryData,
+    ChatMomentEntryData,
+    ChatShowPage,
+    SubagentStateData,
+} from "@generated/types/chat";
+import type { ChatEntry } from "../../chatEntries";
 import AgentMessageBoxes from "../list/AgentMessageBoxes.vue";
 import SubagentBoxes from "../subagent/SubagentBoxes.vue";
 import type { CardPlaces } from "../../composables/useCardPlaces";
-import { standsInChat } from "./turnEntries";
 
 /**
  * What one turn of a conversation shows: a card, cards that stand in the chat as bars, records drawn by their own
@@ -27,8 +33,8 @@ import { standsInChat } from "./turnEntries";
 
 const props = defineProps<{
     turn: {
-        entry: ChatEntryData;
-        marks: ChatEntryData[];
+        entry: ChatEntry;
+        marks: ChatEntry[];
         showsName: boolean;
         isNewest: boolean;
     };
@@ -38,118 +44,106 @@ const props = defineProps<{
     newestSubagentIds?: ReadonlySet<string>;
     arrivedIds?: ReadonlySet<string>;
     cardPlaces?: CardPlaces;
+    waitingIds?: readonly string[];
 }>();
 
 const emit = defineEmits<{
-    readAgain: [entry: ChatEntryData];
-    replyTo: [entry: ChatEntryData];
-    quote: [entry: ChatEntryData];
-    edit: [entry: ChatEntryData];
-    react: [entry: ChatEntryData, reaction: string];
+    readAgain: [entry: ChatCardEntryData];
+    replyTo: [entry: ChatMessageEntryData];
+    quote: [entry: ChatMessageEntryData];
+    edit: [entry: ChatMessageEntryData];
+    react: [entry: ChatMessageEntryData, reaction: string];
     openMark: [id: string];
     toggleCard: [entryId: string];
 }>();
 
 // ----------[ State ]----------
 
+const WAITING = translate("chat.frontend.connection.waiting");
 const NONE: ReadonlySet<string> = new Set();
 const NO_PLACES: CardPlaces = { emptyIds: NONE, joinedIds: NONE, openIds: NONE, cards: new Map() };
 
-// ----------[ Computed ]----------
+// ----------[ Methods ]----------
 
-const entry = computed(() => props.turn.entry);
+/** The entries of the turn that are of the type of this one, which is all of them. */
+function alike<TEntry extends ChatEntry>({ type }: TEntry): TEntry[] {
+    return props.turn.marks.filter((mark): mark is TEntry => mark.type === type);
+}
 
-const moments = computed(() =>
-    props.turn.marks.map(({ id, at, href, author, moment }) => ({ id, at, href, mark: author.mark, moment })),
-);
+/** Whether the other place the chat is shared with did not get the message yet. */
+function waitsElsewhere({ id }: ChatMessageEntryData): boolean {
+    return props.waitingIds?.includes(id) ?? false;
+}
 
-const shape = computed(() => {
-    if (standsInChat(entry.value)) return "bars";
-    if (entry.value.card !== null) return "card";
-    if (entry.value.moment) return "moments";
-    if (entry.value.type === "agent-message") return "agentMessages";
-    if (entry.value.type === "subagent-message") return "subagentMessages";
-    if (entry.value.isBoundary) return "boundary";
-    if (entry.value.type === "mark") return props.turn.marks.length > 1 ? "marks" : "mark";
-
-    return entry.value.isByViewer ? "ownMessage" : "message";
-});
-
-const isWaiting = computed(() => entry.value.delivery.state === "waiting");
+function momentsOf(entries: ChatMomentEntryData[]) {
+    return entries.map(({ id, at, href, author, moment }) => ({ id, at, href, mark: author.mark, moment }));
+}
 </script>
 
 <template>
-    <SwitchCase :value="shape">
-        <template #card>
-            <RecordCard :card="entry.card!" @changed="emit('readAgain', entry)" />
-        </template>
-        <template #bars>
+    <TypeCase :item="turn.entry">
+        <template #card="{ item }">
             <ChatCardBars
-                :entries="turn.marks"
+                v-if="item.card.standsInChat"
+                :entries="alike(item)"
                 :places="cardPlaces ?? NO_PLACES"
                 @toggle="emit('toggleCard', $event)"
             />
+            <RecordCard v-else :card="item.card" @changed="emit('readAgain', item)" />
         </template>
-        <template #moments>
-            <component :is="pageComponent(entry.moment!.component)" :entries="moments" />
+        <template #moment="{ item }">
+            <component :is="pageComponent(item.moment.component)" :entries="momentsOf(alike(item))" />
         </template>
-        <template #agentMessages>
-            <AgentMessageBoxes :entries="turn.marks" :states="agentMessageStates" />
+        <template #agent-message="{ item }">
+            <AgentMessageBoxes :entries="alike(item)" :states="agentMessageStates" />
         </template>
-        <template #subagentMessages>
+        <template #subagent-message="{ item }">
             <SubagentBoxes
-                :entries="turn.marks"
+                :entries="alike(item)"
                 :states="subagentStates"
                 :newest-ids="newestSubagentIds ?? NONE"
                 :arrived-ids="arrivedIds ?? NONE"
             />
         </template>
-        <template #marks>
-            <ChatMarkGroup :marks="turn.marks" @open="emit('openMark', $event.id)" />
+        <template #agent-change="{ item }">
+            <AgentChangeLine :change="item.change" :data-context-menu="item.contextMenu?.mark" />
         </template>
-        <template #mark>
-            <ChatMarkLine :mark="entry" @open="emit('openMark', entry.id)" />
+        <template #mark="{ item }">
+            <ChatBoundary v-if="item.isBoundary" :text="item.text" :data-context-menu="item.contextMenu?.mark" />
+            <ChatMarkGroup v-else-if="turn.marks.length > 1" :marks="alike(item)" @open="emit('openMark', $event.id)" />
+            <ChatMarkLine v-else :mark="item" @open="emit('openMark', item.id)" />
         </template>
-        <template #boundary>
-            <AgentChangeLine
-                v-if="entry.agentChange"
-                :change="entry.agentChange"
-                :data-context-menu="entry.contextMenu?.mark"
-            />
-            <ChatBoundary v-else :text="entry.text" :data-context-menu="entry.contextMenu?.mark" />
-        </template>
-        <template #ownMessage>
-            <div class="flex max-w-[78%] flex-col items-end gap-[3px] self-end">
+        <template #message="{ item }">
+            <div v-if="item.isByViewer" class="flex max-w-[78%] flex-col items-end gap-[3px] self-end">
                 <ChatMessage
-                    :message="entry"
+                    :message="item"
                     :shows-name="false"
                     :is-newest="turn.isNewest"
-                    @reply="emit('replyTo', entry)"
-                    @quote="emit('quote', entry)"
-                    @edit="emit('edit', entry)"
                     :controls="conversation.messageControls"
-                    @react="emit('react', entry, $event)"
+                    @reply="emit('replyTo', item)"
+                    @quote="emit('quote', item)"
+                    @edit="emit('edit', item)"
+                    @react="emit('react', item, $event)"
                 />
-                <template v-if="isWaiting">
+                <template v-if="waitsElsewhere(item) || item.delivery.state === 'waiting'">
                     <IconText
                         icon="clock"
-                        :text="entry.delivery.label"
+                        :text="waitsElsewhere(item) ? WAITING : item.delivery.label"
                         class="text-badge text-text-3"
                         data-chat-waiting
                     />
                 </template>
             </div>
-        </template>
-        <template #message>
             <ChatMessage
-                :message="entry"
+                v-else
+                :message="item"
                 :shows-name="turn.showsName"
                 :is-newest="turn.isNewest"
-                @reply="emit('replyTo', entry)"
                 :controls="conversation.messageControls"
-                @quote="emit('quote', entry)"
-                @react="emit('react', entry, $event)"
+                @reply="emit('replyTo', item)"
+                @quote="emit('quote', item)"
+                @react="emit('react', item, $event)"
             />
         </template>
-    </SwitchCase>
+    </TypeCase>
 </template>

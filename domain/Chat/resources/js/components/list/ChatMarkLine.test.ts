@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import type { ChatEntryData } from "@generated/types/chat";
+import type { ChatMarkEntryData } from "@generated/types/chat";
 import { shell } from "@shared/testing/shellTesting";
 
 vi.mock("@inertiajs/vue3", () => ({
@@ -19,7 +19,7 @@ const MARK = {
     text: "Searched the notes",
     icon: "search",
     details: [],
-} as unknown as ChatEntryData;
+} as unknown as ChatMarkEntryData;
 
 /** The mark line under the shell's menu host. */
 function draw() {

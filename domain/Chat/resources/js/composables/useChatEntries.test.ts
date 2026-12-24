@@ -2,7 +2,8 @@
 import { createApp, effectScope, nextTick, reactive } from "vue";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { HttpRequestConfig } from "@inertiajs/core";
-import type { ChatEntryChangesData, ChatEntryData, ChatEntryListData } from "@generated/types/chat";
+import type { ChatEntryChangesData, ChatEntryListData } from "@generated/types/chat";
+import type { ChatEntry } from "../chatEntries";
 import type { ConversationHost } from "../conversationHost";
 
 const reload = vi.fn();
@@ -31,11 +32,11 @@ vi.mock("@shared/useViewerEvent", () => ({
 const { CHANGE_CURSOR_HEADER, useChatEntries } = await import("./useChatEntries");
 const { conversationHost } = await import("../conversationHost");
 
-function entry(number: number, text = `Entry ${number}`): ChatEntryData {
-    return { id: `e${number}`, position: `p${number}`, text } as ChatEntryData;
+function entry(number: number, text = `Entry ${number}`): ChatEntry {
+    return { id: `e${number}`, position: `p${number}`, text } as ChatEntry;
 }
 
-function list(items: ChatEntryData[], given: Partial<ChatEntryListData> = {}): ChatEntryListData {
+function list(items: ChatEntry[], given: Partial<ChatEntryListData> = {}): ChatEntryListData {
     return {
         chatKey: "c1",
         items,
@@ -48,7 +49,7 @@ function list(items: ChatEntryData[], given: Partial<ChatEntryListData> = {}): C
 }
 
 function changes(
-    items: ChatEntryData[],
+    items: ChatEntry[],
     keptIds: string[],
     given: Partial<ChatEntryChangesData> = {},
 ): ChatEntryChangesData {

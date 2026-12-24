@@ -97,7 +97,7 @@ final class RemoteMember extends ChildModel implements Actor
 
         $this->save();
 
-        $this->raise(new RemoteMemberUpdated($this->journal_link_id, $this->root->actor_id));
+        $this->raise(new RemoteMemberUpdated($this->journal_link_id, $this->root->actor_id, $this->root->chatId()));
     }
 
     /**
@@ -109,7 +109,7 @@ final class RemoteMember extends ChildModel implements Actor
 
         $this->save();
 
-        $this->raise(new RemoteMemberLeft($this->journal_link_id, $this->root->actor_id));
+        $this->raise(new RemoteMemberLeft($this->journal_link_id, $this->root->actor_id, $this->root->chatId()));
     }
 
     // ----------[ Relations ]----------

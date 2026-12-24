@@ -5,7 +5,7 @@ import Icon from "@components/icon/Icon.vue";
 import RichText from "@components/text/RichText.vue";
 import { clockTime } from "@shared/format";
 import { translate } from "@shared/translate";
-import type { ChatEntryData } from "@generated/types/chat";
+import type { SubagentMessageEntryData } from "@generated/types/chat";
 
 /**
  * The messages before the newest one of a box, behind one press.
@@ -14,7 +14,7 @@ import type { ChatEntryData } from "@generated/types/chat";
 // ----------[ Setup ]----------
 
 defineProps<{
-    entries: ChatEntryData[];
+    entries: SubagentMessageEntryData[];
 }>();
 
 // ----------[ State ]----------

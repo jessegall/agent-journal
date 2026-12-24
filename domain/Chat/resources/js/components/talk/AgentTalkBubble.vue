@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import IconText from "@components/text/IconText.vue";
 import { clockTime } from "@shared/format";
-import type { ChatEntryData } from "@generated/types/chat";
+import type { TalkMessageData } from "@generated/types/chat";
 import AnswerRequested from "../display/AnswerRequested.vue";
 import ChatMessageBody from "../list/ChatMessageBody.vue";
 
@@ -12,8 +12,7 @@ import ChatMessageBody from "../list/ChatMessageBody.vue";
 // ----------[ Setup ]----------
 
 defineProps<{
-    entry: ChatEntryData;
-    isOwn: boolean;
+    message: TalkMessageData;
     isLit: boolean;
 }>();
 </script>
@@ -22,30 +21,32 @@ defineProps<{
     <article
         class="flex max-w-full min-w-0 flex-wrap items-end gap-x-3.5 gap-y-1 px-3 py-2"
         :class="[
-            isOwn ? 'rounded-[10px_4px_10px_10px] bg-(--talk-own)' : 'rounded-[4px_10px_10px_10px] bg-(--talk-other)',
+            message.isOwn
+                ? 'rounded-[10px_4px_10px_10px] bg-(--talk-own)'
+                : 'rounded-[4px_10px_10px_10px] bg-(--talk-other)',
             { 'agent-talk-lit': isLit },
         ]"
-        :data-message-id="entry.id"
+        :data-message-id="message.id"
         data-agent-talk-bubble
     >
         <div class="max-w-full min-w-0 [overflow-wrap:anywhere]">
             <ChatMessageBody
-                :text="entry.text"
-                :html="entry.html"
-                :blocks="entry.textBlocks"
-                :attachments="entry.attachments"
+                :text="message.text"
+                :html="message.html"
+                :blocks="message.textBlocks"
+                :attachments="message.attachments"
             />
         </div>
         <footer class="ml-auto flex flex-none items-center gap-3 text-meta text-text-3">
             <IconText
-                v-if="entry.subagentMessage?.changes"
+                v-if="message.changes"
                 class="[&_svg]:text-tone-good"
                 icon="tick"
                 :size="13"
-                :text="entry.subagentMessage.changes"
+                :text="message.changes"
             />
-            <AnswerRequested v-if="entry.requestsAnswer" />
-            <time class="tabular-nums" :datetime="entry.at">{{ clockTime(entry.at) }}</time>
+            <AnswerRequested v-if="message.requestsAnswer" />
+            <time class="tabular-nums" :datetime="message.at">{{ clockTime(message.at) }}</time>
         </footer>
     </article>
 </template>

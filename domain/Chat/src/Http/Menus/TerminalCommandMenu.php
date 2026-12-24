@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Menus;
 
-use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -18,6 +17,7 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
 use Domain\Chat\Data\ChatTerminalLineData;
 use Domain\Chat\Http\Menus\Actions\SetExpandedMenuActionData;
+use Domain\Chat\Support\ChatTerminalReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Override;
 
@@ -31,11 +31,6 @@ use Override;
 final readonly class TerminalCommandMenu extends ChatItemMenu
 {
     public const string KEY = 'chat.command';
-
-    /**
-     * The kinds of tool call the terminal shows.
-     */
-    public const array TOOL_TYPES = [ToolType::Shell, ToolType::Read];
 
     public function __construct(InboxesApi $inboxes, private DriverRunStore $runs, private ProcessReader $processes)
     {
@@ -52,7 +47,7 @@ final readonly class TerminalCommandMenu extends ChatItemMenu
     #[Override]
     protected function itemOf(string $chatSubject, string $itemKey): Option
     {
-        $call = $this->runs->toolCallOf($chatSubject, self::TOOL_TYPES, $itemKey);
+        $call = $this->runs->toolCallOf($chatSubject, ChatTerminalReader::TOOL_TYPES, $itemKey);
         $process = $this->processes->backgroundProcessOf($chatSubject, $itemKey);
 
         $started = $call->orElse($process);

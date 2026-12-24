@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat;
 
-use Domain\Chat\Data\CreateChatMarkData;
-use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Options\None;
@@ -14,27 +13,38 @@ use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
+use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Commands\OfferRecord\OfferRecordCommand;
+use Domain\Chat\Commands\RemoveRecordMarks\RemoveRecordMarksCommand;
 use Domain\Chat\Commands\ReplyToChatMark\ReplyToChatMarkCommand;
 use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
 use Domain\Chat\Data\CreateChatData;
+use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Data\ReplyToChatMarkData;
 use Domain\Chat\Data\UndockItemsData;
 use Domain\Chat\Dto\MarkContent;
 use Domain\Chat\Dto\MarkSource;
 use Domain\Chat\Enums\MarkStep;
+use Domain\Chat\Policies\ChatPolicy;
+use Domain\Chat\Support\InsertedTextNames;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Core\Agents\Data\StartedConversationData;
+use Illuminate\Support\Collection;
 use Override;
 
 /**
- * The writes and the one read of the chats for other domains.
+ * The writes and reads of the chats for other domains.
  */
 final readonly class ChatApi implements Contracts\ChatApi, DomainApi
 {
-    public function __construct(private CommandBus $commands, private MarkRegistry $marks) {}
+    public function __construct(
+        private CommandBus $commands,
+        private MarkRegistry $marks,
+        private ChatPolicy $policy,
+        private InsertedTextNames $insertedTexts,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -123,5 +133,34 @@ final readonly class ChatApi implements Contracts\ChatApi, DomainApi
         $data = ReplyToChatMarkData::new($body);
 
         $this->commands->dispatch(new ReplyToChatMarkCommand($inboxId, $record, $data));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function removeRecords(string $inboxId, array $records): void
+    {
+        $references = array_map(static fn (RecordReference $record): string => $record->toText(), $records);
+
+        $this->commands->dispatch(new RemoveRecordMarksCommand($inboxId, $references));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function visibleChats(Actor $viewer, array $chatIds): Collection
+    {
+        return $this->policy->visibleInboxes($viewer, $chatIds);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function insertedTextNames(): array
+    {
+        return $this->insertedTexts->all();
     }
 }

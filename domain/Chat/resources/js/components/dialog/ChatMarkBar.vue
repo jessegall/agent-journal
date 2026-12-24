@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import Spinner from "@components/feedback/Spinner.vue";
 import { dateTime } from "@shared/format";
-import type { ChatEntryData, MarkDialogData } from "@generated/types/chat";
+import type { ChatMarkEntryData, MarkDialogData } from "@generated/types/chat";
 
 /**
  * When a chat mark was written and by whom, with how the work it stands for is going.
@@ -10,7 +10,7 @@ import type { ChatEntryData, MarkDialogData } from "@generated/types/chat";
 // ----------[ Setup ]----------
 
 defineProps<{
-    mark: ChatEntryData;
+    mark: ChatMarkEntryData;
     content: MarkDialogData;
 }>();
 </script>

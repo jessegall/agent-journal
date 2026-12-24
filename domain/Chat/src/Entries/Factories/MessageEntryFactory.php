@@ -1,0 +1,110 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Entries\Factories;
+
+use App\Engine\Domains\ChronologicalPosition;
+use App\Http\Data\TextBlockData;
+use App\Http\Support\LineBreakStyle;
+use App\Http\Support\SafeMarkdown;
+use Domain\Chat\Data\ChatAttachmentData;
+use Domain\Chat\Data\ChatMessageEntryData;
+use Domain\Chat\Data\ChatReactionData;
+use Domain\Chat\Data\MessageDeliveryData;
+use Domain\Chat\Entries\EntryAuthors;
+use Domain\Chat\Entries\EntryRecords;
+use Domain\Chat\Enums\MessageDelivery;
+use Domain\Core\Inboxes\Contracts\MessageContract;
+use Domain\Core\Inboxes\Contracts\MessageReactionContract;
+use Domain\Core\Inboxes\Enums\Reaction;
+
+/**
+ * Makes the entry of each message of a chat, its Markdown text drawn as safe HTML.
+ */
+final readonly class MessageEntryFactory
+{
+    /**
+     * @param  EntryAuthors  $authors
+     * @param  EntryRecords  $records
+     * @param  array<string, string>  $shownTexts  the text each message shows, by its id
+     * @param  bool  $isAgentAway  whether the chat's agent is away
+     * @param  list<string>  $missedIds  the replies to the viewer that were not on the screen yet
+     */
+    public function __construct(
+        private EntryAuthors $authors,
+        private EntryRecords $records,
+        private array $shownTexts,
+        private bool $isAgentAway,
+        private array $missedIds,
+    ) {}
+
+    /**
+     * The entry of the message.
+     */
+    public function entryOf(MessageContract $message): ChatMessageEntryData
+    {
+        $shownText = $this->shownTexts[$message->id];
+
+        return ChatMessageEntryData::from([
+            'id' => $message->id,
+            'position' => ChronologicalPosition::at($message->createdAt, $message->id)->toText(),
+            'at' => $message->createdAt->toIso8601String(),
+            'actorId' => $message->actorId,
+            'author' => $this->authors->authorOf($message->actorId),
+            'isByViewer' => $this->authors->isViewer($message->actorId),
+            'text' => $message->body,
+            'html' => SafeMarkdown::htmlOf($shownText, LineBreakStyle::Kept),
+            'textBlocks' => TextBlockData::listOf($shownText, $message->id, LineBreakStyle::Kept),
+            'replyTo' => $message->quotedMessage()->map($this->authors->replyOf(...)),
+            'delivery' => MessageDeliveryData::of($this->deliveryOf($message)),
+            'attachments' => ChatAttachmentData::collect($message->attachedUploads())->values()->all(),
+            'reactions' => $this->reactionsOf($message),
+            'records' => $this->records->madeOf($message),
+            'isEdited' => $message->version > 1,
+            'requestsAnswer' => $message->requestsAnswer,
+            'isMissed' => in_array($message->id, $this->missedIds, true),
+        ]);
+    }
+
+    /**
+     * How far the message has come to the other members.
+     */
+    private function deliveryOf(MessageContract $message): MessageDelivery
+    {
+        return match (true) {
+            $message->hasAnswer() => MessageDelivery::Replied,
+            ! $message->awaitsOthers() => MessageDelivery::Read,
+            $this->isAgentAway => MessageDelivery::Waiting,
+            default => MessageDelivery::Delivered,
+        };
+    }
+
+    /**
+     * The reactions under a message, one for each emoji given, in the order of the journal's set.
+     *
+     * @param  MessageContract  $message
+     * @return list<ChatReactionData>
+     */
+    private function reactionsOf(MessageContract $message): array
+    {
+        $given = $message->givenReactions();
+        $reactions = [];
+
+        foreach (Reaction::cases() as $reaction) {
+            $giverIds = $given
+                ->filter(static fn (MessageReactionContract $one): bool => $one->reaction === $reaction)
+                ->map(static fn (MessageReactionContract $one): string => $one->actorId);
+
+            if ($giverIds->isNotEmpty()) {
+                $reactions[] = ChatReactionData::from([
+                    'reaction' => $reaction->value,
+                    'count' => $giverIds->count(),
+                    'isViewers' => $giverIds->contains($this->authors->isViewer(...)),
+                ]);
+            }
+        }
+
+        return $reactions;
+    }
+}

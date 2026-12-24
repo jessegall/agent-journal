@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import Chip from "@components/display/Chip.vue";
-import type { ChatEntryData, SubagentStateData } from "@generated/types/chat";
+import type { SubagentMessageEntryData, SubagentStateData } from "@generated/types/chat";
 
 /**
  * What stands beside the cube of a subagent: its name, where it runs, what it runs on, its job, and what it does now or
@@ -11,7 +11,7 @@ import type { ChatEntryData, SubagentStateData } from "@generated/types/chat";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    entry: ChatEntryData;
+    entry: SubagentMessageEntryData;
     state: SubagentStateData | null;
     job: string | null;
     time: string;
@@ -25,7 +25,7 @@ const DOTS: Partial<Record<SubagentStateData["status"], string>> = {
 
 // ----------[ Computed ]----------
 
-const message = computed(() => props.entry.subagentMessage!);
+const message = computed(() => props.entry.message);
 </script>
 
 <template>

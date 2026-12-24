@@ -21,7 +21,10 @@ use Domain\Chat\Enums\ChatTerminalPrompt;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
+use Inertia\Testing\ReloadRequest;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
 
@@ -74,10 +77,20 @@ final class ChatTerminalPageTest extends EngineTestCase
 
         $this->dispatch(new RecordHookCallCommand($runId, $call, $response));
 
-        $this->get(route('chats.terminal', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('items.0.output', 'a.txt')
-            ->where('items.1.output', null)
-            ->where('items.1.refusal', 'Not allowed.'));
+        $terminal = $this->get(route('chats.terminal', ['inbox' => $chatId]));
+
+        $terminal->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('items.0.output', null)
+            ->where('items.0.isOutputLeftOut', true)
+            ->where('items.1.isOutputLeftOut', false)
+            ->where('items.1.refusal', 'Not allowed.')
+            ->missing('terminalOutputs'));
+
+        $this->readOutputs($chatId, $terminal, ['items.0.key'])->assertInertia(
+            static fn (AssertableInertia $page) => $page
+                ->has('terminalOutputs', 1)
+                ->where('terminalOutputs.0.output', 'a.txt'),
+        );
     }
 
     public function test_a_process_the_agent_started_stands_between_its_commands_with_what_it_printed(): void
@@ -101,13 +114,42 @@ final class ChatTerminalPageTest extends EngineTestCase
 
         $this->useTool($runId, 'Bash', ToolType::Shell, 'pwd');
 
-        $this->get(route('chats.terminal', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
+        $terminal = $this->get(route('chats.terminal', ['inbox' => $chatId]));
+
+        $terminal->assertInertia(static fn (AssertableInertia $page) => $page
             ->has('items', 3)
             ->where('items.1.key', $process->id)
             ->where('items.0.processLabel', null)
             ->where('items.1.processLabel', __('core.process.number', ['number' => $process->number->get()]))
             ->where('items.1.text', $process->command)
-            ->where('items.1.output', 'ready'));
+            ->where('items.1.isOutputLeftOut', true));
+
+        $this->readOutputs($chatId, $terminal, ['items.0.key', 'items.1.key'])->assertInertia(
+            static fn (AssertableInertia $page) => $page
+                ->has('terminalOutputs', 2)
+                ->where('terminalOutputs.1.output', 'ready'),
+        );
+    }
+
+    /**
+     * What the lines printed, as the page reads it once the viewer opens them.
+     *
+     * @param  string  $chatId
+     * @param  TestResponse<Response>  $terminal
+     * @param  list<string>  $keyPaths  where the keys of the lines stand in the page
+     * @return TestResponse<Response>
+     */
+    private function readOutputs(string $chatId, TestResponse $terminal, array $keyPaths): TestResponse
+    {
+        $keys = array_map($terminal->inertiaProps(...), $keyPaths);
+        $page = $terminal->viewData('page');
+
+        $address = route('chats.terminal', [
+            'inbox' => $chatId,
+            'outputs' => implode(',', $keys),
+        ]);
+
+        return (new ReloadRequest($address, $page['component'], $page['version'], only: 'terminalOutputs'))();
     }
 
     /**

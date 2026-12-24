@@ -17,6 +17,7 @@ use Domain\Chat\Data\ChatTerminalLineData;
 use Domain\Chat\Data\SubagentActivityData;
 use Domain\Chat\Data\SubagentCallData;
 use Domain\Chat\Data\SubagentNowData;
+use Domain\Chat\Data\TerminalOutputData;
 use Domain\Core\Agents\Enums\SubagentStatus;
 use Illuminate\Support\Str;
 
@@ -73,6 +74,20 @@ final readonly class SubagentActivityReader
         $commands = array_filter($calls, self::isCommand(...));
 
         return array_values(array_map(self::commandOf(...), $commands));
+    }
+
+    /**
+     * The end of what each command the keys name printed.
+     *
+     * @param  list<DriverRunToolCall>  $calls
+     * @param  list<string>  $keys
+     * @return list<TerminalOutputData>
+     */
+    public function outputsOf(array $calls, array $keys): array
+    {
+        $commands = array_filter($calls, self::isCommand(...));
+
+        return TerminalOutputData::listOf(array_values(array_map(self::printedLineOf(...), $commands)), $keys);
     }
 
     /**
@@ -182,9 +197,15 @@ final readonly class SubagentActivityReader
             return SubagentCallData::ofToolCall($call);
         }
 
-        $line = ChatTerminalLineData::fromDriverRunToolCall($call)->withOutputEnd(self::OUTPUT_LIMIT);
+        return SubagentCallData::ofCommand(self::printedLineOf($call));
+    }
 
-        return SubagentCallData::ofCommand($line);
+    /**
+     * The command with the end of what it printed.
+     */
+    private static function printedLineOf(DriverRunToolCall $call): ChatTerminalLineData
+    {
+        return ChatTerminalLineData::fromDriverRunToolCall($call)->withOutputEnd(self::OUTPUT_LIMIT);
     }
 
     /**

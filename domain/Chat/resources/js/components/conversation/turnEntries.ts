@@ -1,14 +1,15 @@
-import type { ChatEntryData } from "@generated/types/chat";
+import type { ChatMarkEntryData, SubagentMessageData, SubagentMessageEntryData } from "@generated/types/chat";
+import { standsInChat, type ChatEntry } from "../../chatEntries";
 
 /** The entries of one turn: what follows each other of one sort shows together. */
-export type EntryGroup = { entry: ChatEntryData; marks: ChatEntryData[] };
+export type EntryGroup = { entry: ChatEntry; marks: ChatEntry[] };
 
 /**
  * The turn the entry joins; undefined when it starts a turn of its own. Between two texts there is one box for the
  * messages with each subagent, one place for the subagents started, one for the cards that stand in the chat and one
  * fold of steps. A start and such a card are never folded: the steps after them are a fold of their own.
  */
-export function turnToJoin<Turn extends EntryGroup>(turns: readonly Turn[], entry: ChatEntryData): Turn | undefined {
+export function turnToJoin<Turn extends EntryGroup>(turns: readonly Turn[], entry: ChatEntry): Turn | undefined {
     const last = turns.at(-1);
 
     if (last === undefined) return undefined;
@@ -19,18 +20,14 @@ export function turnToJoin<Turn extends EntryGroup>(turns: readonly Turn[], entr
     return isGroupedWith(last.entry, entry) ? last : undefined;
 }
 
-export function isStep(entry: ChatEntryData): boolean {
+export function isStep(entry: ChatEntry): entry is ChatMarkEntryData {
     return entry.type === "mark" && !entry.search && !entry.isBoundary && !entry.isInline;
 }
 
-/** Whether the entry is a card that stands in the chat itself, as one bar. */
-export function standsInChat(entry: ChatEntryData): boolean {
-    return entry.card?.standsInChat === true;
-}
-
-function subagentTurnToJoin<Turn extends EntryGroup>(turns: readonly Turn[], entry: ChatEntryData): Turn | undefined {
-    const { type, agentId } = entry.subagentMessage!;
-
+function subagentTurnToJoin<Turn extends EntryGroup>(
+    turns: readonly Turn[],
+    { message: { type, agentId } }: SubagentMessageEntryData,
+): Turn | undefined {
     if (type === "job") return findBack(turns, (turn) => typeOf(turn) === "job", isStepTurn);
     if (type === "report") return findBack(turns, (turn) => typeOf(turn) === "report", never);
     return findBack(
@@ -52,11 +49,21 @@ function findBack<Turn extends EntryGroup>(
     return turn !== undefined && isFound(turn) ? turn : undefined;
 }
 
-function isGroupedWith(previous: ChatEntryData, entry: ChatEntryData): boolean {
-    if (previous.search || entry.search)
-        return Boolean(previous.search && entry.search && previous.actorId === entry.actorId);
+function isGroupedWith(previous: ChatEntry, entry: ChatEntry): boolean {
     if (previous.type === "agent-message") return entry.type === "agent-message";
-    if (previous.moment) return previous.actorId === entry.actorId && previous.moment.about === entry.moment?.about;
+
+    if (previous.type === "moment" && entry.type === "moment") {
+        return previous.actorId === entry.actorId && previous.moment.about === entry.moment.about;
+    }
+
+    return previous.type === "mark" && entry.type === "mark" && isSameLine(previous, entry);
+}
+
+/** Whether the lines fold together: searches of one actor, or lines of one sort. */
+function isSameLine(previous: ChatMarkEntryData, entry: ChatMarkEntryData): boolean {
+    if (previous.search || entry.search) {
+        return Boolean(previous.search && entry.search && previous.actorId === entry.actorId);
+    }
 
     return previous.groupLine !== null && previous.groupLine === entry.groupLine;
 }
@@ -70,15 +77,19 @@ function isPassedBySteps(turn: EntryGroup): boolean {
 }
 
 function isAbout(turn: EntryGroup, agentId: string): boolean {
-    return turn.marks.some((mark) => mark.subagentMessage?.agentId === agentId);
+    return turn.marks.some((mark) => messageOf(mark)?.agentId === agentId);
 }
 
 function typeOf(turn: EntryGroup): string | undefined {
-    return turn.entry.subagentMessage?.type;
+    return messageOf(turn.entry)?.type;
 }
 
 function agentOf(turn: EntryGroup): string | undefined {
-    return turn.entry.subagentMessage?.agentId;
+    return messageOf(turn.entry)?.agentId;
+}
+
+function messageOf(entry: ChatEntry): SubagentMessageData | undefined {
+    return entry.type === "subagent-message" ? entry.message : undefined;
 }
 
 function never(): boolean {

@@ -13,6 +13,8 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Pages\Contracts\PlacedResolver;
 use Domain\Chat\Data\AgentMessagesData;
+use Domain\Chat\Data\ChatMessageEntryData;
+use Domain\Chat\Data\TalkMessageData;
 use Domain\Chat\Entries\AgentMessageStateReader;
 use Domain\Chat\Entries\ChatEntryPager;
 use Domain\Chat\Entries\ChatEntryReader;
@@ -61,18 +63,33 @@ final readonly class AgentMessagesDataResolver implements PageResolver, PlacedRe
             $reader = $reader->withMeta($state->label);
         }
 
-        $ownIds = array_intersect($inbox->memberActorIds(), $this->chat->record()->memberActorIds());
-
         $page = $this->pageOf($inbox);
-        $entries = $this->entries->listOf($inbox, $page);
+        $messages = $this->messagesOf($inbox, $page);
 
         $this->opener->open($inbox, $page);
 
-        return new AgentMessagesData(
-            $reader,
-            $entries,
-            array_values($ownIds),
-        );
+        return new AgentMessagesData($reader, $messages);
+    }
+
+    /**
+     * The messages of the page, those of the agent whose chat it is as its own.
+     *
+     * @param  InboxContract  $inbox
+     * @param  ChatEntryPage  $page
+     * @return list<TalkMessageData>
+     */
+    private function messagesOf(InboxContract $inbox, ChatEntryPage $page): array
+    {
+        $ownIds = $this->chat->record()->memberActorIds();
+        $messages = [];
+
+        foreach ($this->entries->listOf($inbox, $page)->items as $entry) {
+            if ($entry instanceof ChatMessageEntryData) {
+                $messages[] = TalkMessageData::ofMessage($entry, in_array($entry->actorId, $ownIds, true));
+            }
+        }
+
+        return $messages;
     }
 
     /**

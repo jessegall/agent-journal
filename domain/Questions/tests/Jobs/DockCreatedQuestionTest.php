@@ -39,7 +39,9 @@ final class DockCreatedQuestionTest extends EngineTestCase
         $hostQuestion = $this->asActor($hostActor, $this->question(...));
         $child = $this->startedChildOf($host, $hostRun->id);
         $childRun = $this->observedRunOf($child, $hostRun->id);
+
         $this->app->make(CurrentRun::class)->enter($childRun);
+
         $childQuestion = $this->asActor($child->actorId, $this->question(...));
         $uri = route('chats.show', $chat->id);
         $href = route('agents.show', $child->id);
@@ -66,12 +68,17 @@ final class DockCreatedQuestionTest extends EngineTestCase
         });
 
         $reads = $this->agentReadsOf($uri);
+
         $this->play($hostRun->id, 'claude', 'subagent start', childId: 'another-subagent');
+
         $another = $this->newestSubagentIn($chat->id);
+
         $this->assertNotSame($child->id, $another->id);
 
         $anotherRun = $this->observedRunOf($another, $hostRun->id);
+
         $this->app->make(CurrentRun::class)->enter($anotherRun);
+
         $this->asActor($another->actorId, $this->question(...));
 
         $this->assertGreaterThan(0, $reads);
@@ -106,13 +113,16 @@ final class DockCreatedQuestionTest extends EngineTestCase
         $signal = 'ChatEvent@'.InboxSubject::of($chat->id);
 
         Event::fake([RecordsChanged::class]);
+
         $question = $this->question();
 
         $this->assertContains('.'.$signal, $events);
+
         Event::assertDispatched(
             RecordsChanged::class,
             static fn (RecordsChanged $change): bool => $change->group === $signal,
         );
+
         $this->get($uri)->assertInertia(static fn (AssertableInertia $page) => $page->reloadOnly(
             'newestEntries',
             static fn (AssertableInertia $read) => $read
@@ -131,7 +141,7 @@ final class DockCreatedQuestionTest extends EngineTestCase
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('entries.items.0.type', ChatEntryType::Mark->value)
-            ->where('entries.items.0.card', null));
+            ->missing('entries.items.0.card'));
     }
 
     public function test_a_question_shows_only_in_the_chat_of_its_agent(): void
@@ -191,6 +201,7 @@ final class DockCreatedQuestionTest extends EngineTestCase
     private function agentReadsOf(string $uri): int
     {
         DB::flushQueryLog();
+
         DB::enableQueryLog();
 
         try {

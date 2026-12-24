@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Contracts\InboxContract;
@@ -21,12 +22,14 @@ use Domain\JournalLinks\Dto\NewLinkChange;
 use Domain\JournalLinks\Dto\NewLinkedMessage;
 use Domain\JournalLinks\Enums\JournalLinkRole;
 use Domain\JournalLinks\Enums\JournalLinkState;
+use Domain\JournalLinks\Enums\LinkEnding;
 use Domain\JournalLinks\Events\JournalHeard;
 use Domain\JournalLinks\Events\JournalJoined;
 use Domain\JournalLinks\Events\JournalLinkCreated;
 use Domain\JournalLinks\Events\JournalLinkEnded;
 use Domain\JournalLinks\Events\JournalLinkEvent;
 use Domain\JournalLinks\Events\JournalWentAway;
+use Domain\JournalLinks\Events\LinkedMessageHeld;
 use Domain\JournalLinks\Events\LinkedMessagesDelivered;
 use Domain\JournalLinks\Exceptions\JournalLinkRefused;
 use Domain\JournalLinks\Models\Concerns\Api\JournalLinkRelationApi;
@@ -107,6 +110,11 @@ final class JournalLink extends RootModel
     private const int TRIES_BEFORE_AWAY = 3;
 
     /**
+     * How many of the newest messages that wait the chat shows as waiting.
+     */
+    private const int WAITING_SHOWN = 100;
+
+    /**
      * How many hours a guest that left goes on telling a host it cannot reach.
      */
     private const int HOURS_TO_TELL = 24;
@@ -144,6 +152,8 @@ final class JournalLink extends RootModel
             'known_kinds' => 'array',
             'may_work' => 'boolean',
             'heard_at' => ClearableOption::class,
+            'ending' => ClearableOption::asCast(LinkEnding::class),
+            'ended_at' => ClearableOption::class,
         ];
     }
 
@@ -245,7 +255,7 @@ final class JournalLink extends RootModel
         $this->save();
 
         if ($isShown) {
-            $this->raise(new JournalHeard($this->id, $this->actor_id));
+            $this->raise(new JournalHeard($this->id, $this->actor_id, $this->chatId()));
         }
     }
 
@@ -270,6 +280,10 @@ final class JournalLink extends RootModel
         $this->save();
 
         $this->createLinkChange($new);
+
+        if ($this->state->is(JournalLinkState::Away)) {
+            $this->raise(new LinkedMessageHeld($this->id, $this->actor_id, $this->chatId()));
+        }
     }
 
     /**
@@ -289,7 +303,7 @@ final class JournalLink extends RootModel
         $this->save();
 
         if ($delivered !== []) {
-            $this->raise(new LinkedMessagesDelivered($this->id, $this->actor_id));
+            $this->raise(new LinkedMessagesDelivered($this->id, $this->actor_id, $this->chatId()));
         }
     }
 
@@ -326,31 +340,34 @@ final class JournalLink extends RootModel
 
         $this->save();
 
-        $this->raise(new JournalWentAway($this->id, $this->actor_id));
+        $this->raise(new JournalWentAway($this->id, $this->actor_id, $this->chatId()));
     }
 
     /**
      * Closes the link for good, from this side. What still waited goes, and the chat stays. A guest keeps its key, to
      * tell the host.
      */
-    public function leave(): void
+    public function leave(LinkEnding $why = LinkEnding::Here): void
     {
         $this->changeState(JournalLinkState::Ended);
+
+        $this->ending = $why;
+        $this->ended_at = now();
 
         $this->save();
 
         $this->linkChanges()->delete();
 
-        $this->raise(new JournalLinkEnded($this->id, $this->actor_id));
+        $this->raise(new JournalLinkEnded($this->id, $this->actor_id, $this->chatId()));
     }
 
     /**
      * Closes the link for good, or finishes leaving it, and forgets its key.
      */
-    public function end(): void
+    public function end(LinkEnding $why): void
     {
         if ($this->state->isNot(JournalLinkState::Ended)) {
-            $this->leave();
+            $this->leave($why);
         }
 
         $this->key_reference = None::create();
@@ -428,6 +445,27 @@ final class JournalLink extends RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The inbox of the chat here; none once it was deleted.
+     *
+     * @return Option<string>
+     */
+    public function chatId(): Option
+    {
+        return Option::fromValue($this->inbox_id->getOrElse(null));
+    }
+
+    /**
+     * The messages written here that the other journal did not get yet, the newest ones.
+     *
+     * @return list<string>
+     */
+    public function waitingMessageIds(): array
+    {
+        return $this->linkedMessages()->notDelivered()->latest()->limit(self::WAITING_SHOWN)
+            ->pluck('message_id')->values()->all();
+    }
 
     /**
      * At which seconds of this minute the other journal is asked: every ten while it answers, once a minute while it is

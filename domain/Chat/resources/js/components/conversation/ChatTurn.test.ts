@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { shallowMount } from "@vue/test-utils";
 import { describe, expect, it } from "vitest";
-import type { ChatEntryData } from "@generated/types/chat";
+import type { ChatMessageEntryData, MessageDeliveryData } from "@generated/types/chat";
+import type { ChatEntry } from "../../chatEntries";
 import ChatTurn from "./ChatTurn.vue";
 
 const conversation = {
@@ -14,23 +15,18 @@ const conversation = {
     sendLabel: "Send",
 };
 
-function ownMessage(state: ChatEntryData["delivery"]["state"], label: string): ChatEntryData {
+function ownMessage(state: MessageDeliveryData["state"], label: string): ChatMessageEntryData {
     return {
         id: "m1",
         type: "message",
         isByViewer: true,
-        isBoundary: false,
-        isInline: false,
-        groupLine: null,
-        href: null,
-        card: null,
         text: "Run the tests",
         delivery: { state, label, isRead: false },
-    } as ChatEntryData;
+    } as ChatMessageEntryData;
 }
 
 /** The turn of the entry, drawn with its parts stubbed. */
-function draw(entry: ChatEntryData) {
+function draw(entry: ChatEntry) {
     return shallowMount(ChatTurn, {
         props: {
             turn: { entry, marks: [entry], showsName: false, isNewest: false },
@@ -39,7 +35,7 @@ function draw(entry: ChatEntryData) {
             subagentStates: [],
             openMark: null,
         },
-        global: { stubs: { SwitchCase: false, ChatBoundary: false, IconText: false } },
+        global: { stubs: { TypeCase: false, ChatBoundary: false, IconText: false } },
     });
 }
 
@@ -57,10 +53,9 @@ describe("ChatTurn", () => {
             id: "x1",
             type: "mark",
             isBoundary: true,
-            card: null,
             text: "Compacted",
             contextMenu: { mark: "chat.mark/x1" },
-        } as ChatEntryData;
+        } as ChatEntry;
         const turn = draw(compacted);
         const line = turn.get("[data-chat-boundary]");
 
