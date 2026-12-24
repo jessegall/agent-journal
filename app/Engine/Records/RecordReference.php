@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Records;
 
+use App\Engine\Actors\Models\Actor;
 use App\Engine\Domains\Concerns\ComparesInstances;
 use App\Engine\Domains\Contracts\InstanceComparator;
 use App\Engine\Domains\DomainModel;
@@ -77,6 +78,14 @@ final readonly class RecordReference implements InstanceComparator
         $type = new $class()->getMorphClass();
 
         return new self($type, $id);
+    }
+
+    /**
+     * The reference to the actor with the id.
+     */
+    public static function toActor(string $actorId): self
+    {
+        return self::to(Actor::class, $actorId);
     }
 
     /**

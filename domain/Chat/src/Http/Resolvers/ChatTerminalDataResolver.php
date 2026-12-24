@@ -77,7 +77,7 @@ final readonly class ChatTerminalDataResolver implements PageResolver, PlacedRes
     public function reloadEvents(): array
     {
         $members = array_map(
-            static fn (string $actorId): RecordReference => new RecordReference('actor', $actorId),
+            RecordReference::toActor(...),
             $this->request->record()->memberActorIds(),
         );
 

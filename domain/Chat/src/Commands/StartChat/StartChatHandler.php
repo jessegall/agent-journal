@@ -14,9 +14,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Data\CreateChatData;
@@ -33,7 +31,6 @@ use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Generator;
-use Spatie\LaravelData\Optional;
 
 #[Handles(StartChatCommand::class)]
 final readonly class StartChatHandler extends CommandHandler
@@ -111,33 +108,18 @@ final readonly class StartChatHandler extends CommandHandler
         $account = Account::query()->findOrFail($agent->accountId);
         $ofAgent = new AgentChoice($account->provider, $agent->model->key(), $agent->effort->key());
 
-        $choices = self::suppliedText($data->profile)
+        $choices = Option::given($data->profile)
             ->map(static fn (string $profile): array => ['profile' => $profile])
             ->getOrElse([]);
 
         $choice = $this->choices->runsOn($choices)
             ->getOrElse($ofAgent)
-            ->with($this->providers, model: self::suppliedText($data->model), effort: self::suppliedText($data->effort));
+            ->with($this->providers, model: Option::given($data->model), effort: Option::given($data->effort));
 
         $accountId = self::accountFor($choice->driver, $account, $user)->id;
         $chat = CreateChatData::new($data->title, $choice->model, $choice->effort);
 
-        return new CreateChatCommand($accountId, $chat, self::suppliedText($data->project), choices: $choices);
-    }
-
-    /**
-     * The supplied text, if the tool gave a value for it.
-     *
-     * @param  string|Optional  $value
-     * @return Option<string>
-     */
-    private static function suppliedText(string|Optional $value): Option
-    {
-        if ($value instanceof Optional) {
-            return new None();
-        }
-
-        return new Some($value);
+        return new CreateChatCommand($accountId, $chat, Option::given($data->project), choices: $choices);
     }
 
     /**

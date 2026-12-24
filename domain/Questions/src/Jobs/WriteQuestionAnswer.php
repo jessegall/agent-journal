@@ -122,7 +122,7 @@ final readonly class WriteQuestionAnswer implements Job
      */
     private function answerOf(CurrentActor $current): string
     {
-        return __('questions.jobs.write_question_answer.answer_of', [
+        return __('questions.prompts.answer_of', [
             'name' => $current->actor()->name(),
             'number' => $this->number,
             'answer' => self::belowWhenLong($this->answer),
@@ -134,7 +134,7 @@ final readonly class WriteQuestionAnswer implements Job
      */
     public static function messageOf(int $number, string $answer): string
     {
-        return __('questions.jobs.write_question_answer.message_of', [
+        return __('questions.prompts.message_of', [
             'number' => $number,
             'answer' => self::belowWhenLong($answer),
         ]);

@@ -45,22 +45,22 @@ final class CommentNotice extends JournalDto implements AgentNotice
     {
         $source = RecordReference::of($comment)->toText();
 
-        $line = __('comments.notice.written', [
+        $line = __('comments.prompts.written', [
             'name' => $writerName,
             'comment' => $source,
             'record' => $comment->record,
             'text' => self::shortened($comment->text),
         ]);
 
-        $about = $comment->quote->map(static fn (string $quote): string => __('comments.notice.about', [
+        $about = $comment->quote->map(static fn (string $quote): string => __('comments.prompts.about', [
             'quote' => self::shortened($quote),
         ]));
 
-        $subagent = $subagentName->map(static fn (string $name): string => __('comments.notice.subagent', [
+        $subagent = $subagentName->map(static fn (string $name): string => __('comments.prompts.subagent', [
             'name' => $name,
         ]));
 
-        $parts = [$line, ...$about, ...$subagent, __('comments.notice.answer')];
+        $parts = [$line, ...$about, ...$subagent, __('comments.prompts.answer')];
 
         return new self($agentActorId, $source, implode(' ', $parts));
     }

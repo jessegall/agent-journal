@@ -279,8 +279,7 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
         return Agent::query()
             ->forActorId($parentActorId)
             ->option()
-            ->flatMap(static fn (Agent $parent): Option => $parent->firstAssignmentsForRequest($requestDigest))
-            ->map(static fn (AgentAssignment $assignment): AgentAssignment => $assignment->recall($inputDigest))
+            ->flatMap(static fn (Agent $parent): Option => $parent->recallAssignment($requestDigest, $inputDigest))
             ->map(static fn (AgentAssignment $recalled): AgentAssignmentContract => $recalled->asResource());
     }
 

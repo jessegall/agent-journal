@@ -91,7 +91,7 @@ final readonly class ChatTabReader
 
         return [
             ...DataResolver::broadcastNamesAt(self::TAB_EVENTS, $chats),
-            DataResolver::broadcastNameAt(InboxEvent::class, new RecordReference('actor', $actor->actorId())),
+            DataResolver::broadcastNameAt(InboxEvent::class, RecordReference::toActor($actor->actorId())),
         ];
     }
 

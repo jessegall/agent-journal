@@ -89,7 +89,7 @@ final class CurrentTaskResolver implements PageResolver
     public function reloadEvents(): array
     {
         $agents = $this->subagentNames()->merge($this->memberNames())->keys()->map(
-            static fn (string $actorId): RecordReference => new RecordReference('actor', $actorId),
+            RecordReference::toActor(...),
         );
 
         return [

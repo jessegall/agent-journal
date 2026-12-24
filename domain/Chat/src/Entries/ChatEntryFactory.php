@@ -417,7 +417,7 @@ final readonly class ChatEntryFactory
      */
     private static function isChat(RecordReference $record): bool
     {
-        return $record->type === RecordReference::to(Inbox::class, $record->id)->type;
+        return $record->isOf(Inbox::class);
     }
 
     /**
