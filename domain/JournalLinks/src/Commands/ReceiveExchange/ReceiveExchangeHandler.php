@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Commands\ReceiveExchange;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;

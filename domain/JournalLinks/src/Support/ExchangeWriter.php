@@ -101,8 +101,7 @@ final readonly class ExchangeWriter
                 LinkChangeKind::Written, LinkChangeKind::Deleted => $messages->has($change->message_id)
                     ? self::written($change, $messages[$change->message_id], $sharedIds, $carried)
                     : ChangeData::deleted($change->number, $change->message_id),
-                LinkChangeKind::ReactionAdded, LinkChangeKind::ReactionRemoved, LinkChangeKind::Read =>
-                    ChangeData::ofMember($change, $sharedIds[$change->message_id] ?? ''),
+                LinkChangeKind::ReactionAdded, LinkChangeKind::ReactionRemoved, LinkChangeKind::Read => ChangeData::ofMember($change, $sharedIds[$change->message_id] ?? ''),
                 LinkChangeKind::Ended => ChangeData::ended($change->number),
             })
             ->values()
