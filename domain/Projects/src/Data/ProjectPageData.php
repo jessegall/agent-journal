@@ -6,11 +6,14 @@ namespace Domain\Projects\Data;
 
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
+use App\Http\Actions\Contracts\ActionOffer;
+use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderFieldData;
 use App\Http\Data\ReaderStateData;
 use App\Http\Data\WayData;
 use Closure;
 use Domain\Projects\Data\Builders\ProjectPageDataBuilder;
+use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -21,7 +24,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[Buildable]
 #[TypeScript]
-final class ProjectPageData extends JournalData
+final class ProjectPageData extends JournalData implements ActionOffer
 {
     use ProjectPageDataBuilder;
 
@@ -45,7 +48,7 @@ final class ProjectPageData extends JournalData
      * @param  list<ProjectMomentData>  $moments
      * @param  string  $factsTitle
      * @param  list<ReaderFieldData>  $fields
-     * @param  ProjectSectionData  $removal
+     * @param  ProjectSectionData|Optional  $removal
      * @param  bool  $hasWatchedComputer
      */
     public function __construct(
@@ -67,9 +70,86 @@ final class ProjectPageData extends JournalData
         public readonly string $factsTitle,
         #[DataCollectionOf(ReaderFieldData::class)]
         public readonly array $fields,
-        public readonly ProjectSectionData $removal,
+        public readonly ProjectSectionData|Optional $removal,
         public readonly bool $hasWatchedComputer,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     *
+     * Without any way to remove it, that section is left out.
+     */
+    #[Override]
+    public function offering(Closure $isOffered): static
+    {
+        $notices = array_map(
+            static fn (ProjectNoticeData $notice): ProjectNoticeData => $notice->offering($isOffered),
+            $this->notices,
+        );
+
+        $ways = array_filter($this->ways, static fn (WayData $way): bool => $isOffered($way->action));
+
+        return clone ($this, [
+            'notices' => $notices,
+            'ways' => array_values($ways),
+            'files' => $this->offeredFiles($isOffered),
+            'agents' => self::offeredSection($this->agents, $isOffered),
+            'chats' => self::offeredSection($this->chats, $isOffered),
+            'docker' => self::offeredSection($this->docker, $isOffered),
+            'backups' => self::offeredSection($this->backups, $isOffered),
+            'removal' => $this->offeredRemoval($isOffered),
+        ]);
+    }
+
+    /**
+     * The files with only the actions that are offered, when the page has them.
+     *
+     * @param  Closure(PageActionData): bool  $isOffered
+     * @return ProjectFilesData|Optional
+     */
+    private function offeredFiles(Closure $isOffered): ProjectFilesData|Optional
+    {
+        if ($this->files instanceof Optional) {
+            return $this->files;
+        }
+
+        return $this->files->offering($isOffered);
+    }
+
+    /**
+     * The ways to remove the project that are offered; left out without any.
+     *
+     * @param  Closure(PageActionData): bool  $isOffered
+     * @return ProjectSectionData|Optional
+     */
+    private function offeredRemoval(Closure $isOffered): ProjectSectionData|Optional
+    {
+        $removal = self::offeredSection($this->removal, $isOffered);
+
+        if ($removal instanceof Optional) {
+            return $removal;
+        }
+
+        return $removal->withUsableItems();
+    }
+
+    /**
+     * The section with only the actions that are offered, when the page has it.
+     *
+     * @param  ProjectSectionData|Optional  $section
+     * @param  Closure(PageActionData): bool  $isOffered
+     * @return ProjectSectionData|Optional
+     */
+    private static function offeredSection(
+        ProjectSectionData|Optional $section,
+        Closure $isOffered,
+    ): ProjectSectionData|Optional {
+        if ($section instanceof Optional) {
+            return $section;
+        }
+
+        return $section->offering($isOffered);
+    }
 
     /**
      * The page of a project whose files are not there yet: the state and the notice say why, and no other way to give it

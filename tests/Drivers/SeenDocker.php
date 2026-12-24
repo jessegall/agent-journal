@@ -25,6 +25,7 @@ use App\Engine\Docker\Dto\VolumeRemoval;
 use App\Engine\Docker\Dto\VolumeReservation;
 use App\Engine\Docker\Enums\MountType;
 use App\Engine\Docker\Enums\VolumeLabel;
+use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Docker\ExecOutput;
 use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
@@ -118,6 +119,13 @@ final class SeenDocker implements DockerService
     public array $missingSources = [];
 
     /**
+     * The images Docker cannot build.
+     *
+     * @var list<string>
+     */
+    public array $brokenImages = [];
+
+    /**
      * @var list<DockerImage>
      */
     public array $builtImages = [];
@@ -178,6 +186,10 @@ final class SeenDocker implements DockerService
     #[Override]
     public function buildImage(DockerImage $image): void
     {
+        if (in_array($image->name(), $this->brokenImages, true)) {
+            throw ImageBuildFailed::unfinished($image->name());
+        }
+
         $this->builtImages[] = $image;
     }
 

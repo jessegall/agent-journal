@@ -22,6 +22,11 @@ final class RemoveProjectLeftover implements BusMessage, ShouldBeUnique, ShouldQ
     public int $tries = 1;
 
     /**
+     * Reading what a volume holds takes longer than the worker of the short jobs allows.
+     */
+    public string $connection = 'long';
+
+    /**
      * How long, in seconds, the job of a killed worker holds back the next one.
      */
     public int $uniqueFor = 300;

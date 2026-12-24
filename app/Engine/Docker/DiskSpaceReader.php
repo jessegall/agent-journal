@@ -11,6 +11,7 @@ use App\Engine\Docker\Dto\DiskSpace;
 use App\Engine\Docker\Dto\DockerImage;
 use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Docker\Exceptions\DiskUnreachable;
+use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -39,8 +40,6 @@ final readonly class DiskSpaceReader implements Contracts\DiskSpaceReader
     #[Override]
     public function read(MountSource $source): DiskSpace
     {
-        $this->docker->buildImage(new DockerImage(self::IMAGE, base_path(self::DOCKERFILE)));
-
         $id = (string) Str::ulid();
         $name = self::IMAGE.'-'.Str::lower($id);
 
@@ -52,8 +51,10 @@ final readonly class DiskSpaceReader implements Contracts\DiskSpaceReader
         );
 
         try {
+            $this->docker->buildImage(new DockerImage(self::IMAGE, base_path(self::DOCKERFILE)));
+
             $report = $this->docker->withTemporaryContainer($start, $this->reportOf(...));
-        } catch (RequestException $failure) {
+        } catch (ImageBuildFailed|RequestException $failure) {
             throw DiskUnreachable::of($source->name, new Some($failure));
         }
 

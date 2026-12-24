@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Domain\Projects\Http\Support;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Actors\CurrentActor;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
+use App\Http\Actions\PageActionAccess;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderFieldData;
@@ -63,10 +65,13 @@ final readonly class ProjectPageReader
         private ProjectMomentReader $moments,
         private WorkingAgentReader $agents,
         private DockerStateReader $docker,
+        private PageActionAccess $access,
+        private CurrentActor $current,
     ) {}
 
     /**
-     * The page of the project, with every domain's part in the order the domains are enabled.
+     * The page of the project, with every domain's part in the order the domains are enabled, and only what the viewer may
+     * do with it.
      */
     public function read(Project $project): ProjectPageData
     {
@@ -74,13 +79,14 @@ final readonly class ProjectPageReader
 
         $agents = $this->agents->agentsOf($project);
         $moments = [...$this->moments->momentsOf($project), ...ProjectMomentReader::startsOf($agents)];
-        $page = $this->ownPageOf($project, $agents)->withMoments(...$moments);
+        $viewer = $this->current->actor();
+        $page = $this->access->limit($this->ownPageOf($project, $agents)->withMoments(...$moments), $viewer);
 
         foreach ($this->parts() as $part) {
             $page = $part->addTo($page, $project->id);
         }
 
-        return $page;
+        return $this->access->limit($page, $viewer);
     }
 
     /**
@@ -199,7 +205,7 @@ final readonly class ProjectPageReader
     private static function waysOf(Project $project): array
     {
         $computer = ProjectActionsData::linkActionOf($project)->named(__('projects.page.ways.computer'));
-        $folder = ProjectActionsData::connectAction()->named(__('projects.page.ways.folder'));
+        $folder = ProjectActionsData::connectActionOf($project)->named(__('projects.page.ways.folder'));
         $empty = ProjectActionsData::storageActionOf($project)->named(__('projects.page.ways.empty'));
 
         return [

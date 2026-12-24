@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Attributes\Concerns\AccessesCommandProperty;
 use App\Engine\Bus\Command;
+use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\Exceptions\TargetUnresolved;
 use App\Engine\Bus\LockedRootRegistry;
 use App\Engine\Domains\RootModel;
@@ -61,6 +62,14 @@ final class Target implements PropertyAttribute
         return $parameter->findAttribute(self::class)
             ->filter(static fn (self $target): bool => $target->class === Actor::class)
             ->isDefined();
+    }
+
+    /**
+     * The name a page or a tool sends the id under.
+     */
+    public function argumentName(): string
+    {
+        return CommandBuilder::argumentOf($this->property->name());
     }
 
     /**

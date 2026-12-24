@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
+use App\Http\Data\Concerns\HasOfferedAction;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -15,6 +16,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ReaderNoticeData extends JournalData
 {
+    use HasOfferedAction;
+
     public function __construct(
         public readonly bool $isDanger,
         public readonly string $title,

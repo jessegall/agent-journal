@@ -9,12 +9,15 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
+use App\Http\Actions\Contracts\ActionOffer;
 use App\Http\Enums\IconStatus;
 use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Support\SafeMarkdown;
 use Carbon\CarbonImmutable;
+use Closure;
+use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Data;
@@ -27,7 +30,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * Built from its title with the `with` methods, each giving a new reader, in a domain subclass's from<Model>() method.
  */
 #[TypeScript]
-class RecordReaderData extends JournalData implements Contextual
+class RecordReaderData extends JournalData implements ActionOffer, Contextual
 {
     /**
      * @param  string  $title
@@ -96,6 +99,47 @@ class RecordReaderData extends JournalData implements Contextual
         public readonly Option $badge = new None(),
         public readonly array|Optional $titleLine = new Optional(),
     ) {}
+
+    /**
+     * {@inheritDoc}
+     *
+     * A setting without a value to choose is left out.
+     */
+    #[Override]
+    public function offering(Closure $isOffered): static
+    {
+        $settings = array_map(
+            static fn (ReaderSettingData $setting): ReaderSettingData => $setting->offering($isOffered),
+            $this->settings,
+        );
+
+        $notices = array_map(
+            static fn (ReaderNoticeData $notice): ReaderNoticeData => $notice->offering($isOffered),
+            $this->notices,
+        );
+
+        return clone ($this, [
+            'settings' => ReaderSettingData::withChoices($settings),
+            'sections' => self::sectionsOffering($this->sections, $isOffered),
+            'factSections' => self::sectionsOffering($this->factSections, $isOffered),
+            'notices' => $notices,
+        ]);
+    }
+
+    /**
+     * The sections, each line with only the action that is offered.
+     *
+     * @param  list<ReaderSectionData>  $sections
+     * @param  Closure(PageActionData): bool  $isOffered
+     * @return list<ReaderSectionData>
+     */
+    private static function sectionsOffering(array $sections, Closure $isOffered): array
+    {
+        return array_map(
+            static fn (ReaderSectionData $section): ReaderSectionData => $section->offering($isOffered),
+            $sections,
+        );
+    }
 
     /**
      * A reader of the record with this title and nothing else yet.

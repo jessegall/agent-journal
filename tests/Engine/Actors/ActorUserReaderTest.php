@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Tests\Http;
+namespace Tests\Engine\Actors;
 
 use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\Actor;
@@ -71,7 +71,7 @@ use Tests\Support\EngineTestCase;
  * that changes it, or by a tool of an agent.
  */
 #[Tests(ActorUserReader::class)]
-final class SecondUserAccessTest extends EngineTestCase
+final class ActorUserReaderTest extends EngineTestCase
 {
     use SeedsAccounts;
     use SeedsInbox;

@@ -31,6 +31,6 @@ Route::post('/plugins/{plugin}/checks/{run}/findings', GiveFindingsController::c
 Route::post('/plugins/{plugin}/checks/{run}/files', ReceiveFolderFilesController::class)
     ->where('run', '[0-9A-Za-z]{26}')
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
-    ->middleware('throttle:60,1')
+    ->middleware('throttle:60,1,plugins-checks-files')
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('plugins.checks.files');

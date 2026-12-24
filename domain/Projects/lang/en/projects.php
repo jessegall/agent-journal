@@ -191,6 +191,7 @@ return [
 
     // ----------[ Folder Check ]----------
 
+    'folder_check.broke_off' => 'The folder could not be checked. Try again.',
     'folder_check.link' => 'This folder is a symbolic link to :target. Connect the target folder directly.',
     'folder_check.missing' => 'The folder is not there.',
     'folder_check.mount' => 'Another disk is mounted inside the folder at :folder. Connect a folder without one.',
@@ -619,6 +620,7 @@ return [
 
     // ----------[ Storage Job ]----------
 
+    'storage_job.cut_off' => 'The server stopped it before it was done.',
     'storage_job.gave_up' => 'Stopped after it failed several times: :error',
     'storage_job.trying_again' => 'Something went wrong on the server. Trying again in a minute.',
 

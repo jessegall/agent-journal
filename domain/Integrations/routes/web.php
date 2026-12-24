@@ -38,24 +38,24 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 Route::get('/github/{code}', ShowConnectScriptController::class)
     ->where('code', '[0-9a-f]{12}')
     ->withoutMiddleware(['auth'])
-    ->middleware('throttle:30,1')
+    ->middleware('throttle:30,1,integrations-script')
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('integrations.script');
 
 Route::post('/integrations/imports/credentials', ShowCloneCredentialsController::class)
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
-    ->middleware('throttle:60,1')
+    ->middleware('throttle:60,1,integrations-imports-credentials')
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('integrations.imports.credentials');
 
 Route::post('/integrations/publications/credentials', ShowPushCredentialsController::class)
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
-    ->middleware('throttle:60,1')
+    ->middleware('throttle:60,1,integrations-publications-credentials')
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('integrations.publications.credentials');
 
 // Git in an agent's container reaches GitHub here with the token of its run; the journal adds the login itself.
-Route::middleware([ActAsGitCaller::class, 'throttle:120,1'])
+Route::middleware([ActAsGitCaller::class, 'throttle:120,1,git-relay'])
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
     ->group(static function (): void {
         $parts = [
@@ -77,7 +77,7 @@ Route::middleware([ActAsGitCaller::class, 'throttle:120,1'])
 
 Route::post('/integrations/github/connect', UpdateIntegrationAccountController::class)
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
-    ->middleware('throttle:20,1')
+    ->middleware('throttle:20,1,integrations-connect')
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('integrations.connect');
 // The address is signed with the reads the page showed; a fresh token of the same account approves them.

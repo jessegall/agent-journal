@@ -121,6 +121,20 @@ final class PreviewProjectTransferTest extends EngineTestCase
         $this->assertSame(ProjectTransferStatus::Failed, $project->fresh()->getTransfer($transfer->id)->status);
     }
 
+    public function test_a_preview_that_breaks_off_fails_the_transfer(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $transfer = $this->transferOf($project, "head\tnone");
+        $job = new PreviewProjectTransfer($project->id, $transfer->id);
+
+        $job->failed();
+
+        $this->assertSame('long', $job->connection);
+        $this->assertSame(ProjectTransferStatus::Failed, $project->fresh()->getTransfer($transfer->id)->status);
+    }
+
     /**
      * What the list script prints for the folder, with the files of the base commit when one is given.
      */

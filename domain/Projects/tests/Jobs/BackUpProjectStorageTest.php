@@ -19,6 +19,7 @@ use Domain\Projects\Models\ProjectBackup;
 use Domain\Projects\Models\StorageOperation;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Http\Client\RequestException;
+use Illuminate\Queue\TimeoutExceededException;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
@@ -325,6 +326,33 @@ final class BackUpProjectStorageTest extends EngineTestCase
         File::put("{$folder}/vendor/lib/.git", "gitdir: /elsewhere/modules/lib\n");
 
         $this->assertSame(['refused', 'submodule', 'vendor/lib'], $this->scriptPrints($folder));
+    }
+
+    public function test_a_backup_the_queue_stops_says_so_without_the_name_of_its_job(): void
+    {
+        $this->actor();
+
+        [$project, $backup] = $this->startedBackup();
+
+        $job = new BackUpProjectStorage($project->id, $backup->operation_id);
+        $stopped = new TimeoutExceededException(BackUpProjectStorage::class.' has timed out.');
+
+        foreach (range(1, StorageOperation::FAILED_TRY_LIMIT) as $try) {
+            $job->failed($stopped);
+        }
+
+        $operation = Project::query()->findOrFail($project->id)->getOperation($backup->operation_id);
+        $gaveUp = __('projects.storage_job.gave_up', ['error' => __('projects.storage_job.cut_off')]);
+
+        $this->assertSame($gaveUp, $operation->outcome->get());
+    }
+
+    public function test_writing_a_backup_and_testing_it_fit_in_the_time_of_one_job(): void
+    {
+        $job = new BackUpProjectStorage('project', 'operation');
+
+        $this->assertGreaterThan(2 * 3600, $job->timeout);
+        $this->assertGreaterThan($job->timeout, config('queue.connections.long.retry_after'));
     }
 
     /**

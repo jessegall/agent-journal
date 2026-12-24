@@ -182,7 +182,9 @@ final class AgentShowPageTest extends EngineTestCase
             'imageDigest' => 'sha256:previous',
             'resumeBlock' => ImageResumeBlock::VersionChanged,
         ]);
+
         $image = Option::fromValue($receipt);
+
         $this->recordSession($agent, StreamJsonDriver::class, 'claude-1', $image);
 
         $this->get("/agents/{$agent->id}")->assertInertia(fn (AssertableInertia $page) => $page
@@ -200,7 +202,7 @@ final class AgentShowPageTest extends EngineTestCase
 
     public function test_messages_whose_turn_gave_up_show_why_and_offer_resume(): void
     {
-        $this->actor();
+        $actor = $this->actor();
 
         $agent = $this->dispatch(
             new CreateAgentCommand(
@@ -213,7 +215,7 @@ final class AgentShowPageTest extends EngineTestCase
             'message-1',
         ], TurnDeliveryStatus::Waiting, Option::fromValue('The folder is not ready.'));
 
-        $inboxId = $this->domain(InboxesApi::class)->create('Deliveries')->id;
+        $inboxId = $this->domain(InboxesApi::class)->create('Deliveries', $actor)->id;
 
         $this->dispatch(new RecordTurnDeliveryCommand($agent->actorId(), $inboxId, $observation));
 

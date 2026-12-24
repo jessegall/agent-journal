@@ -12,6 +12,7 @@ use Domain\Projects\Data\UpdateProjectTransferData;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Support\FolderSourceResolver;
 use Domain\Projects\Support\TransferApplier;
+use Illuminate\Container\Container;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -21,6 +22,11 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 final class PackProjectTransfer implements BusMessage, ShouldQueue
 {
     public int $tries = 1;
+
+    /**
+     * Packing many files takes longer than the worker of the short jobs allows.
+     */
+    public string $connection = 'long';
 
     public function __construct(
         public readonly string $projectId,
@@ -42,6 +48,19 @@ final class PackProjectTransfer implements BusMessage, ShouldQueue
             $data = self::outcomeOf($isPacked);
 
             $commands->dispatch(new UpdateProjectTransferCommand($project->id, $transfer->id, $data));
+        }
+    }
+
+    /**
+     * Fails the transfer when its files could not be packed, so its window never goes on waiting.
+     */
+    public function failed(): void
+    {
+        $commands = Container::getInstance()->make(CommandBus::class);
+        $data = UpdateProjectTransferData::failed();
+
+        foreach (Project::findById($this->projectId) as $project) {
+            $commands->dispatch(new UpdateProjectTransferCommand($project->id, $this->transferId, $data));
         }
     }
 

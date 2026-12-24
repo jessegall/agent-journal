@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
+use Closure;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -55,6 +56,22 @@ final class ReaderSectionData extends JournalData
             'lines' => $lines,
             'count' => $total,
         ]);
+    }
+
+    /**
+     * The section, each line with only the action that is offered.
+     *
+     * @param  Closure(PageActionData): bool  $isOffered
+     * @return self
+     */
+    public function offering(Closure $isOffered): self
+    {
+        $lines = array_map(
+            static fn (ReaderLineData $line): ReaderLineData => $line->offering($isOffered),
+            $this->lines,
+        );
+
+        return clone ($this, ['lines' => $lines]);
     }
 
     /**

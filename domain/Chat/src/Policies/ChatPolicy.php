@@ -82,21 +82,38 @@ final readonly class ChatPolicy
         }
 
         $chats = $this->inboxes->findMany(InboxFilters::all()->withMembers()->only($ids));
-        $members = $chats->map(static fn (InboxContract $chat): array => $chat->memberActorIds());
 
-        $others = $members->filter(
-            static fn (array $actorIds): bool => $actorIds !== [] && ! in_array($viewer->actorId(), $actorIds, true),
-        );
+        $others = $chats
+            ->map(static fn (InboxContract $chat): array => $chat->memberActorIds())
+            ->filter(static fn (array $members): bool => $members !== [] && ! in_array(
+                $viewer->actorId(),
+                $members,
+                true,
+            ));
 
         if ($others->isEmpty() || $this->owners->includes($viewer)) {
             return $chats;
         }
 
-        $actorIds = $others->flatten()->unique()->values()->all();
-        $agentIds = $this->agents->findMany(AgentFilters::forActors($actorIds))->pluck('actorId')->all();
-        $private = $others->filter(static fn (array $actorIds): bool => array_diff($actorIds, $agentIds) !== []);
+        return $chats->except($this->idsWithUser($others));
+    }
 
-        return $chats->except($private->keys()->all());
+    /**
+     * The ids of the chats a user is in, given the members of each; the others are conversations of agents alone.
+     *
+     * @param  Collection<string, non-empty-list<string>>  $members
+     * @return list<string>
+     */
+    private function idsWithUser(Collection $members): array
+    {
+        $actorIds = $members->flatten()->unique()->values()->all();
+        $agentIds = $this->agents->findMany(AgentFilters::forActors($actorIds))->pluck('actorId')->all();
+
+        return $members
+            ->filter(static fn (array $chatMembers): bool => array_diff($chatMembers, $agentIds) !== [])
+            ->keys()
+            ->values()
+            ->all();
     }
 
     /**

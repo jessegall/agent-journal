@@ -8,9 +8,11 @@ use App\Engine\Data\JournalData;
 use App\Engine\Domains\DomainFolder;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Attributes\DialogComponent;
 use App\Http\Dialogs\Contracts\PageDialog;
 use Illuminate\Support\Str;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -29,11 +31,14 @@ final class DialogReferenceData extends JournalData
      * @param  string  $key
      * @param  Option<string>  $recordId
      * @param  Option<PageComponentData>  $component  none for a form
+     * @param  Option<class-string>  $class  the class it belongs to, whose policy says who may open it
      */
     public function __construct(
         public readonly string $key,
         public readonly Option $recordId = new None(),
         public readonly Option $component = new None(),
+        #[Hidden]
+        public readonly Option $class = new None(),
     ) {}
 
     /**
@@ -48,7 +53,7 @@ final class DialogReferenceData extends JournalData
         $name = Str::kebab(class_basename($class));
         $component = PageComponentData::namedBy($class, DialogComponent::class);
 
-        return new self("{$owner}.{$name}", component: $component);
+        return new self("{$owner}.{$name}", component: $component, class: new Some($class));
     }
 
     /**
@@ -60,7 +65,15 @@ final class DialogReferenceData extends JournalData
      */
     public static function forRecord(string $dialog, string $recordId): self
     {
-        return clone (self::to($dialog), ['recordId' => Option::fromValue($recordId)]);
+        return self::to($dialog)->withRecord($recordId);
+    }
+
+    /**
+     * The same dialog about the record with the id.
+     */
+    public function withRecord(string $recordId): self
+    {
+        return clone ($this, ['recordId' => Option::fromValue($recordId)]);
     }
 
     /**

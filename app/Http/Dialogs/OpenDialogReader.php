@@ -13,9 +13,9 @@ use App\Http\Dialogs\Data\OpenedAsData;
 use App\Http\Requests\DialogRequest;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\Container\Container;
-use Illuminate\Database\Eloquent\Model;
 use Inertia\OptionalProp;
 use Inertia\Support\Header;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Reads the dialog the request names, as one value of the page it is open over.
@@ -73,16 +73,10 @@ final readonly class OpenDialogReader
     private function authorize(string $dialog): void
     {
         foreach ($this->reflectors->make($dialog)->attributes(Policy::class) as $policy) {
-            abort_unless($this->gate->allows($policy->ability, $this->recordOf($policy)), 404);
-        }
-    }
+            $record = $policy->recordWith($this->request->recordId())->getOrThrow(new NotFoundHttpException());
 
-    /**
-     * The record the policy decides about, which is the one the dialog is of.
-     */
-    private function recordOf(Policy $policy): Model
-    {
-        return $policy->model::query()->findOrFail($this->request->recordId());
+            abort_unless($this->gate->allows($policy->ability, $record), 404);
+        }
     }
 
     /**

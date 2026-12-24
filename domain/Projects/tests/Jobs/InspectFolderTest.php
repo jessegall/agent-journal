@@ -166,6 +166,19 @@ final class InspectFolderTest extends EngineTestCase
         $this->assertSame(['.git', 'README', 'Readme'], array_values(array_diff(scandir($folder), ['.', '..'])));
     }
 
+    public function test_a_check_that_breaks_off_leaves_the_folder_not_checked_and_says_so(): void
+    {
+        $project = $this->project();
+        $storage = $project->getFolderStorage();
+        $job = new InspectFolder($project->id, $storage->id);
+
+        $job->failed();
+
+        $this->assertSame('long', $job->connection);
+        $this->assertSame(ProjectStorageStatus::NotChecked, $storage->fresh()->status);
+        $this->assertSame(__('projects.folder_check.broke_off'), $storage->fresh()->note->get());
+    }
+
     /**
      * A project with its folder in the shared projects folder, on the agents' Docker.
      */

@@ -23,6 +23,7 @@ use Domain\Projects\Models\StorageOperation;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\MaxAttemptsExceededException;
 use Throwable;
 
 /**
@@ -37,6 +38,11 @@ abstract class StorageJob implements BusMessage, ShouldBeUnique, ShouldQueue
      * Copying or backing up a project can take minutes: it runs on the worker for long jobs.
      */
     public string $connection = 'long';
+
+    /**
+     * The longest one job may take, in seconds: a copy of an hour, its comparison of an hour, and the steps around them.
+     */
+    public int $timeout = 10_800;
 
     /**
      * How long, in seconds, the job of a killed worker holds back the next one.
@@ -96,13 +102,25 @@ abstract class StorageJob implements BusMessage, ShouldBeUnique, ShouldQueue
     final public function failed(Throwable $exception): void
     {
         $commands = Container::getInstance()->make(CommandBus::class);
-        $data = BreakOffStorageOperationData::new($exception->getMessage());
+        $data = BreakOffStorageOperationData::new(self::reasonOf($exception));
 
         foreach (Project::findById($this->projectId) as $project) {
             foreach ($project->getRunningOperations([$this->operationId]) as $running) {
                 $commands->dispatch(new BreakOffStorageOperationCommand($project->id, $running->id, $data));
             }
         }
+    }
+
+    /**
+     * Why the job broke off; one the queue stopped names only itself, so its reason is given in words.
+     */
+    private static function reasonOf(Throwable $exception): string
+    {
+        if ($exception instanceof MaxAttemptsExceededException) {
+            return __('projects.storage_job.cut_off');
+        }
+
+        return $exception->getMessage();
     }
 
     /**

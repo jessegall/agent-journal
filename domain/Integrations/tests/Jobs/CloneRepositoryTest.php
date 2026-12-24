@@ -332,6 +332,15 @@ final class CloneRepositoryTest extends EngineTestCase
         $this->assertSame([], $this->docker->startedContainers);
     }
 
+    public function test_a_clone_waits_for_the_worker_of_long_jobs(): void
+    {
+        Queue::fake();
+
+        $this->app->make(Dispatcher::class)->dispatch(new CloneRepository('import'));
+
+        Queue::assertPushedOn('long', CloneRepository::class);
+    }
+
     /**
      * Runs the clone job of the import.
      */
@@ -491,6 +500,7 @@ final class CloneRepositoryTest extends EngineTestCase
         $address = "{$host}/{$repository}.git";
 
         Process::run(['git', 'clone', '--quiet', $address, $work])->throw();
+
         Process::path($work)->run(['git', 'checkout', '--quiet', '-b', $branch])->throw();
 
         File::put("{$work}/ONLY-HERE.md", 'A file of this branch alone.');
