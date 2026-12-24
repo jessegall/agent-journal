@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Screens;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Reflection\Reflector;
+use App\Http\Actions\PageActionAccess;
 use App\Http\Screens\Attributes\ChildPlace;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Attributes\SharedTab;
@@ -30,11 +32,16 @@ final readonly class ChildScreenRegistry implements Contracts\ChildScreenRegistr
 
     /**
      * @param  Journal  $journal
+     * @param  PageActionAccess  $access
+     * @param  CurrentActor  $current
      *
      * @throws ChildScreenRefused
      */
-    public function __construct(Journal $journal)
-    {
+    public function __construct(
+        Journal $journal,
+        private PageActionAccess $access,
+        private CurrentActor $current,
+    ) {
         $this->children = ChildrenByParent::withAttribute($journal, ChildScreen::class);
     }
 
@@ -58,15 +65,15 @@ final readonly class ChildScreenRegistry implements Contracts\ChildScreenRegistr
     #[Override]
     public function tabsOf(string $parent, array $parameters): array
     {
-        $tabs = [];
+        $tabs = array_filter(
+            $this->childrenOf($parent),
+            static fn (string $page): bool => Reflector::of($page)->attribute(ChildScreen::class)->isTab,
+        );
 
-        foreach ($this->childrenOf($parent) as $page) {
-            if (Reflector::of($page)->attribute(ChildScreen::class)->isTab) {
-                $tabs[] = ChildScreenTabData::ofPage($page, $parameters);
-            }
-        }
+        $viewer = $this->current->actor();
+        $allowed = array_filter($tabs, $this->access->allowsClass(?, $parameters, $viewer));
 
-        return $tabs;
+        return array_values(array_map(ChildScreenTabData::ofPage(?, $parameters), $allowed));
     }
 
     /**

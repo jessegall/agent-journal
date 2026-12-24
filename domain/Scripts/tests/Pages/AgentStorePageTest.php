@@ -56,4 +56,21 @@ final class AgentStorePageTest extends EngineTestCase
             ->where('store.items.0.whose', 'First')
             ->etc());
     }
+
+    public function test_the_store_is_a_tab_only_for_who_may_open_it(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentOn($this->codexAccount('Store'));
+        $store = route('agents.store', ['agent' => $agent->id]);
+        $address = route('agents.show', ['agent' => $agent->id]);
+
+        $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page->where('panel.tabs.0.href', $store));
+        $this->get($store)->assertOk();
+
+        $this->actor();
+
+        $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page->where('panel.tabs', []));
+        $this->get($store)->assertNotFound();
+    }
 }
