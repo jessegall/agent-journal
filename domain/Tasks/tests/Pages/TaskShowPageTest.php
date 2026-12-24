@@ -43,6 +43,7 @@ final class TaskShowPageTest extends EngineTestCase
         $this->get("/tasks/{$task->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('selectedKey', $task->id)
+            ->where('landing', null)
             ->where('detail.component.path', 'components/reader/TaskReader')
             ->where('reader.meta', __('tasks.from_task.with_meta', ['number' => $task->number]))
             ->where('reader.title', 'Fix the socket')

@@ -165,10 +165,10 @@ final class PluginCheckRunTest extends EngineTestCase
         $run = $this->queuedRun();
 
         $run->addFindings([['rule' => 'line-width', 'path' => 'a.php', 'line' => 3]]);
-        $this->anotherRunOf($run);
-
         $run->failQueued('timeout');
-        $this->pruneKeeping(PluginCheckRun::KEPT, 0);
+        $this->anotherRunOf($run)->failQueued('timeout');
+        $this->anotherRunOf($run);
+        $this->pruneKeeping(PluginCheckRun::KEPT, 1);
 
         $this->assertDatabaseCount('plugin_findings', 0);
     }

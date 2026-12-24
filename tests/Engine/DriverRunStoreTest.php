@@ -132,12 +132,12 @@ final class DriverRunStoreTest extends EngineTestCase
     {
         $actorId = $this->actor()->actorId();
 
-        $this->changeIn($this->startRun('chat', 'first'), 'notes.md');
+        $this->changeIn($this->startRunOf($actorId, 'chat', 'first'), 'notes.md');
         $this->travel(1)->hours();
 
         $since = now();
 
-        $this->changeIn($this->startRun('chat', 'second'), 'notes.md', 'docs/new.md');
+        $this->changeIn($this->startRunOf($actorId, 'chat', 'second'), 'notes.md', 'docs/new.md');
 
         $this->assertEqualsCanonicalizing(['notes.md', 'docs/new.md'], $this->runs()->changedPathsOfActor($actorId));
         $this->assertSame([], $this->runs()->changedPathsOfActor('another'));
@@ -297,8 +297,14 @@ final class DriverRunStoreTest extends EngineTestCase
      */
     private function startRun(string $inboxId, string $token): string
     {
-        $actorId = $this->actor()->actorId();
+        return $this->startRunOf($this->actor()->actorId(), $inboxId, $token);
+    }
 
+    /**
+     * Starts a run of the actor for the subject and gives its id.
+     */
+    private function startRunOf(string $actorId, string $inboxId, string $token): string
+    {
         return $this->dispatch(new CreateDriverRunCommand(
             $actorId,
             $inboxId,

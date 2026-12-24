@@ -408,7 +408,7 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     {
         $runs = DriverRun::query()->forActors([$actorId]);
 
-        return DriverRunFileChange::queryUnder($runs)->distinct()->pluck('path')->all();
+        return DriverRunFileChange::queryUnder($runs)->distinct()->pluck('path')->values()->all();
     }
 
     /**

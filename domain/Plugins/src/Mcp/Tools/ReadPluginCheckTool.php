@@ -128,6 +128,7 @@ final class ReadPluginCheckTool extends JournalTool
                 'file' => $rule->file->getOrElse(null),
                 'reason' => $rule->reason->getOrElse(null),
             ])
+            ->values()
             ->all();
     }
 

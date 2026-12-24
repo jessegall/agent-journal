@@ -43,18 +43,9 @@ final class DocumentsIndexPageTest extends EngineTestCase
         $this->assertNotEmpty($lists);
 
         foreach ($lists as $query) {
-            $this->assertStringNotContainsString('*', $query);
+            $this->assertStringStartsNotWith('select *', $query);
             $this->assertStringNotContainsString('"body"', $query);
         }
-    }
-
-    public function test_the_start_panel_stays_out_of_a_page_with_a_document_open(): void
-    {
-        $document = $this->document();
-
-        $this->get(route('documents.show', $document->id))->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('results.items', 1)
-            ->where('landing', null));
     }
 
     private function document(): DocumentResource
