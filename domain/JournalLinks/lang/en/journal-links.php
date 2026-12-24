@@ -51,6 +51,7 @@ return [
     // ----------[ Link ]----------
 
     'link.joined' => 'Joined :journal',
+    'link.left' => 'Left',
 
     // ----------[ Link Refused ]----------
 
@@ -68,9 +69,12 @@ return [
     'mcp.withdraw.done' => 'Withdrew an invite',
     'mcp.withdraw.invite' => 'The id of the invite.',
 
-    // ----------[ Settings ]----------
+    // ----------[ Messages ]----------
 
     'messages.file' => 'File: :name',
+
+    // ----------[ Settings ]----------
+
     'settings.invite_hours.description' => 'How long an invite for another journal works, 168 hours at most.',
     'settings.invite_hours.label' => 'An invite works',
     'settings.invite_hours.unit' => 'hours',

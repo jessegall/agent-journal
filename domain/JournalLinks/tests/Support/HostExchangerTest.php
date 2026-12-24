@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Tests\Support;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Some;
 use Closure;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\JournalLinks\Commands\LeaveJournalLink\LeaveJournalLinkCommand;
 use Domain\JournalLinks\Data\JoinJournalData;
 use Domain\JournalLinks\Enums\JournalLinkRole;
 use Domain\JournalLinks\Enums\JournalLinkState;
@@ -122,6 +124,66 @@ final class HostExchangerTest extends EngineTestCase
         $this->assertSame([], $this->bodiesIn($this->host));
     }
 
+    public function test_a_guest_that_leaves_tells_its_host_also_when_that_was_away(): void
+    {
+        $this->connect();
+
+        $this->write($this->guest, 'Goodbye.');
+        $this->broken = 1;
+        $this->leave($this->guest);
+
+        $this->assertTrue($this->guest->refresh()->state->is(JournalLinkState::Ended));
+        $this->assertTrue($this->guest->key_reference->isDefined());
+
+        $this->exchange();
+
+        $this->assertTrue($this->guest->refresh()->key_reference->isEmpty());
+        $this->assertTrue($this->host->refresh()->state->is(JournalLinkState::Ended));
+
+        $this->write($this->host, 'Only here.');
+
+        $this->assertSame(['Goodbye.'], $this->bodiesIn($this->guest));
+    }
+
+    public function test_a_host_that_leaves_is_heard_at_the_next_question(): void
+    {
+        $this->connect();
+
+        $this->leave($this->host);
+        $this->exchange();
+
+        $this->assertTrue($this->guest->refresh()->state->is(JournalLinkState::Ended));
+        $this->assertTrue($this->guest->key_reference->isEmpty());
+    }
+
+    public function test_a_deleted_chat_is_left_and_a_host_that_never_answers_is_told_for_a_day(): void
+    {
+        $this->connect();
+
+        $this->broken = 100;
+        $this->as($this->guest, fn () => $this->domain(InboxesApi::class)->delete($this->guest->inbox_id->get()));
+        dispatch_sync(new CheckQuietLinks());
+
+        $this->assertTrue($this->guest->refresh()->state->is(JournalLinkState::Ended));
+        $this->assertTrue($this->guest->key_reference->isDefined());
+
+        $this->travel(25)->hours();
+        $this->exchange();
+
+        $this->assertTrue($this->guest->refresh()->key_reference->isEmpty());
+    }
+
+    public function test_only_who_the_chat_is_for_leaves_it(): void
+    {
+        $this->withExceptionHandling();
+        $this->connect();
+
+        $this->actingAs($this->newUser());
+        $this->post(route('journal-links.leave', $this->guest->id))->assertNotFound();
+
+        $this->assertTrue($this->guest->refresh()->state->is(JournalLinkState::Active));
+    }
+
     /**
      * Opens a chat between the two journals.
      */
@@ -155,6 +217,14 @@ final class HostExchangerTest extends EngineTestCase
     private function as(JournalLink $link, Closure $work): mixed
     {
         return $this->app->make(CurrentActor::class)->actingAs($link->actor_id, $work);
+    }
+
+    /**
+     * Leaves the chat of the link on that side.
+     */
+    private function leave(JournalLink $link): void
+    {
+        $this->app->make(CommandBus::class)->dispatch(new LeaveJournalLinkCommand($link->id));
     }
 
     /**
