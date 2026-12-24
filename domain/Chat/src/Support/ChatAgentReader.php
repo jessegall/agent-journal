@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Engine\Options\Option;
-use App\Engine\Presence\Contracts\PresenceReader;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\Dto\AgentStatus;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 
 /**
@@ -17,10 +15,7 @@ use Domain\Core\Inboxes\Contracts\InboxContract;
  */
 final readonly class ChatAgentReader
 {
-    public function __construct(
-        private AgentsApi $agents,
-        private PresenceReader $presence,
-    ) {}
+    public function __construct(private AgentsApi $agents) {}
 
     /**
      * The chat's agent, the newest when it has several; none for a chat without one.
@@ -43,13 +38,5 @@ final readonly class ChatAgentReader
         return $this->agentOf($inbox)
             ->filter(fn (AgentContract $agent): bool => $this->agents->isAway($agent->actorId))
             ->isDefined();
-    }
-
-    /**
-     * Whether the agent runs in a place of its own and is offline.
-     */
-    public function isAway(AgentStatus $status): bool
-    {
-        return $status->runsElsewhere && ! $this->presence->isOnline($status->actorId);
     }
 }

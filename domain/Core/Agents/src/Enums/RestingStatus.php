@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Enums;
+namespace Domain\Core\Agents\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
 
@@ -19,15 +19,15 @@ enum RestingStatus
     case Offline;
 
     /**
-     * What the chat says of it.
+     * The word the user sees for it.
      */
     public function label(): string
     {
         return match ($this) {
-            self::Idle => __('chat.agent_bar.idle'),
-            self::Starting => __('chat.agent_bar.starting'),
-            self::Waiting => __('chat.agent_bar.waiting_label'),
-            self::Offline => __('chat.agent_bar.offline'),
+            self::Idle => __('agents.resting_status.idle'),
+            self::Starting => __('agents.resting_status.starting'),
+            self::Waiting => __('agents.resting_status.waiting'),
+            self::Offline => __('agents.resting_status.offline'),
         };
     }
 }

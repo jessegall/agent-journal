@@ -88,7 +88,6 @@ const conversation = {
 };
 
 const agentBar: ChatAgentBarData = {
-    isWorking: false,
     restingLabel: "Idle",
     agent: null,
     workingLabel: "Working",
@@ -191,7 +190,7 @@ it("opens a proposed automation without sending the draft, and still sends it as
         props: {
             ...chat,
             entries: list(),
-            automationChoices: { actions: ["notifications.create"], speakers: [] },
+            automationChoices: { actions: ["chat.send_message"], speakers: [] },
         },
     });
     const composer = page.findComponent(ChatComposer);
@@ -204,8 +203,8 @@ it("opens a proposed automation without sending the draft, and still sends it as
 
     expect(pendingAutomationDraft.value?.draft).toMatchObject({
         repeat: { type: "chosen_days", days: [5] },
-        actionKey: "notifications.create",
-        text: "What we shipped",
+        actionKey: "chat.send_message",
+        text: "Tell me what we shipped",
     });
     expect(visit).toHaveBeenCalledWith(expect.objectContaining({ url: href }), {
         preserveScroll: true,
@@ -454,7 +453,6 @@ it("lets go of a message the server took", async () => {
 it("says at once that the turn stops, before the server answers", async () => {
     const working = {
         ...agentBar,
-        isWorking: true,
         stop: { url: "/actions/StopDriverRunCommand/r1", label: "Stop", isRequested: false },
     };
     const page = shallowMount(ChatConversation, {

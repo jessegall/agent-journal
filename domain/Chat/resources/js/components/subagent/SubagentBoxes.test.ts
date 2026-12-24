@@ -130,14 +130,15 @@ describe("SubagentBoxes", () => {
         expect(boxes.get("[data-subagent-team]").attributes("data-new")).toBeUndefined();
     });
 
-    it("says at a message only that it was read or still waits for the subagent", () => {
+    it("says at a message only that it waits for a subagent that starts", () => {
         const waiting = [stateOf("wren", "starting", "Starting")];
-        const footer = (given: object) =>
+        const hasFooter = (given: object) =>
             boxesOf([entryOf("1", "message")], given)
-                .get("[data-subagent-footer] svg")
-                .html();
+                .find("[data-subagent-footer]")
+                .exists();
 
-        expect(footer({ newest: "1", states: waiting })).not.toBe(footer({ newest: "2", states: waiting }));
+        expect(hasFooter({ newest: "1", states: waiting })).toBe(true);
+        expect(hasFooter({ newest: "2", states: waiting })).toBe(false);
     });
 
     it("puts the messages with one subagent in one card, and every report in a card of its own", () => {
@@ -151,7 +152,7 @@ describe("SubagentBoxes", () => {
         expect(typesOf(reports)).toEqual(["report", "report"]);
     });
 
-    it("says at a question of a subagent that it waits for an answer, in place of whether it was read", () => {
+    it("says at a question of a subagent that it waits for an answer", () => {
         const entry = { ...entryOf("1", "message", "wren", true), requestsAnswer: true };
         const box = boxesOf([entry]).get("[data-subagent-box]");
 

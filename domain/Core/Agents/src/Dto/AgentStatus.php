@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\Option;
+use Domain\Core\Agents\Enums\RestingStatus;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
@@ -16,7 +17,8 @@ final class AgentStatus extends JournalDto
     /**
      * @param  string  $actorId  the actor the agent is
      * @param  bool  $owesReply  whether it owes the inbox a reply it does not work on yet
-     * @param  bool  $runsElsewhere  whether it runs in a place of its own, such as a terminal
+     * @param  bool  $isOnline  whether it is there to work
+     * @param  bool  $isAway  whether it runs in a place of its own, such as a terminal, and is not there
      * @param  Option<string>  $awaited  what it says it waits for
      * @param  Option<string>  $startLine  what its start does now; none once it reads its message
      * @param  bool  $hasFailedStart  whether it could not start and was not tried again
@@ -25,9 +27,31 @@ final class AgentStatus extends JournalDto
         #[Ulid]
         public readonly string $actorId,
         public readonly bool $owesReply,
-        public readonly bool $runsElsewhere,
+        public readonly bool $isOnline,
+        public readonly bool $isAway,
         public readonly Option $awaited,
         public readonly Option $startLine,
         public readonly bool $hasFailedStart,
     ) {}
+
+    /**
+     * How the agent is while it works on nothing: starting while it owes the inbox a reply it does not work on yet, which
+     * an agent that is away never does, and waiting once it could not start.
+     */
+    public function resting(): RestingStatus
+    {
+        if ($this->isAway) {
+            return RestingStatus::Offline;
+        }
+
+        if ($this->hasFailedStart) {
+            return RestingStatus::Waiting;
+        }
+
+        if ($this->owesReply || $this->startLine->isDefined()) {
+            return RestingStatus::Starting;
+        }
+
+        return $this->isOnline ? RestingStatus::Idle : RestingStatus::Offline;
+    }
 }

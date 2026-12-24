@@ -23,12 +23,11 @@ final class ChatAgentBarData extends JournalData
     use ChatAgentBarDataBuilder;
 
     /**
-     * @param  bool  $isWorking
      * @param  string  $restingLabel
      * @param  Option<ChatAgentData>  $agent  the chat's agent; none for a chat without one
      * @param  string  $workingLabel
      * @param  string  $thinkingLabel
-     * @param  Option<ChatStopData>  $stop  the way to stop the agent; none while it is idle
+     * @param  Option<ChatStopData>  $stop  the way to stop the agent, which also says that it works; none while it is idle
      * @param  string  $waitingLabel
      * @param  Option<string>  $waitingFor  what the agent says it waits for; none while it waits for nothing
      * @param  string  $stoppingLabel
@@ -38,7 +37,6 @@ final class ChatAgentBarData extends JournalData
      * @param  Option<string>  $branch  the Git branch the agent works on; none outside Git
      */
     public function __construct(
-        public readonly bool $isWorking,
         public readonly string $restingLabel,
         public readonly Option $agent,
         public readonly string $workingLabel,
