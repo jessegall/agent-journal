@@ -28,6 +28,11 @@ final readonly class SearchMarkReader
      */
     private const string JOURNAL = 'mcp__journal__search';
 
+    /**
+     * The most characters kept of a title: that of a memory is its whole text.
+     */
+    private const int TITLE_LIMIT = 160;
+
     public function __construct(private RecordAddressReader $addresses, private RecordTypeRegistry $records) {}
 
     /**
@@ -112,7 +117,7 @@ final readonly class SearchMarkReader
 
         $hits = [];
 
-        foreach (array_filter(array_slice($rows, 0, ChatSearchData::HIT_LIMIT), is_array(...)) as $row) {
+        foreach (array_filter($rows, is_array(?)) as $row) {
             $record = $row['record'] ?? '';
             $title = $row['title'] ?? $record;
 
@@ -127,7 +132,7 @@ final readonly class SearchMarkReader
             }
 
             $hits[] = ChatSearchHitData::from([
-                'title' => $title,
+                'title' => Str::limit($title, self::TITLE_LIMIT, '…'),
                 'href' => $href,
             ]);
         }

@@ -33,14 +33,18 @@ function listOf(view: VueWrapper): HTMLElement {
 }
 
 describe("ChatMarkGroup", () => {
-    it("counts grouped searches and opens each search and its remaining results separately", async () => {
+    it("counts grouped searches and opens each search to the list of all it found", async () => {
         const one = {
             ...mark("one"),
             search: {
                 words: "evening reminder",
                 place: "in tasks",
-                count: 8,
-                hits: [{ title: "Write the reminder", href: "/tasks/reminder" }],
+                count: 3,
+                hits: [
+                    { title: "Write the reminder", href: "/tasks/reminder" },
+                    { title: "Send the reminder", href: "/tasks/send" },
+                    { title: "Talk", href: null },
+                ],
             },
         } satisfies ChatMarkEntryData;
         const two = {
@@ -49,7 +53,7 @@ describe("ChatMarkGroup", () => {
         } satisfies ChatMarkEntryData;
         const view = mount(ChatMarkGroup, { props: { marks: [one, two] } });
 
-        expect(view.get("[data-chat-mark-group-toggle]").text()).toContain("2 searches · 8 results");
+        expect(view.get("[data-chat-mark-group-toggle]").text()).toContain("2 searches · 3 results");
         await view.get("[data-chat-mark-group-toggle]").trigger("click");
 
         const searches = view.findAll("[data-search-toggle]");
@@ -58,9 +62,12 @@ describe("ChatMarkGroup", () => {
         await searches[0].trigger("click");
         expect(searches[0].attributes("aria-expanded")).toBe("true");
         expect(searches[0].text()).toContain("in tasks");
-        expect(view.get("[data-search-hit]").attributes("href")).toBe("/tasks/reminder");
 
-        await view.get("[data-search-more]").trigger("click");
+        const hits = view.findAll("[data-search-hit]");
+        expect(hits.map((hit) => hit.text())).toEqual(["Write the reminder", "Send the reminder", "Talk"]);
+        expect(hits[0].attributes("href")).toBe("/tasks/reminder");
+
+        await hits[2].trigger("click");
 
         expect(view.emitted("open")?.[0]?.[0]).toMatchObject({ id: "one" });
     });
