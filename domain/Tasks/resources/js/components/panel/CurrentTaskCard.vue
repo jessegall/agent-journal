@@ -4,6 +4,7 @@ import { computed, onUnmounted, ref, watch } from "vue";
 import { runTime } from "@shared/format";
 import { translate } from "@shared/translate";
 import { useNow } from "@shared/useNow";
+import { isAgentWorking } from "@domain/chat/exports/shownAgentBar";
 import type { ChatShowPage } from "@generated/types/chat";
 import type { CurrentTaskData, CurrentTaskLineData } from "@generated/types/tasks";
 
@@ -23,8 +24,8 @@ const REST = 3000;
 
 // ----------[ State ]----------
 
-const page = usePage<Pick<ChatShowPage, "agentBar">>();
-const isWorking = computed(() => page.props.agentBar.isWorking);
+const page = usePage<Pick<ChatShowPage, "agentBar" | "agentStop">>();
+const isWorking = computed(() => isAgentWorking(page.props.agentBar, page.props.agentStop));
 const isAlive = ref(isWorking.value);
 
 let timer: number | undefined;

@@ -11,6 +11,7 @@ use Domain\Secrets\Http\Requests\SecretOpenRequest;
 use Domain\Secrets\Models\Secret;
 use Domain\Secrets\Support\SecretAccess;
 use Illuminate\Http\Response;
+use Illuminate\Support\Str;
 
 /**
  * Gives the value of a secret to the program that runs an agent's command, which fills it in and masks it. The token in
@@ -40,10 +41,12 @@ final readonly class OpenSecretController
     ) {}
 
     /**
-     * The value as plain text; refused, with what the agent can do about it, for one that was not given the token.
+     * The value as plain text; refused, with what the agent can do about it, for one that was not given the token. The
+     * id may come with the kind of its token in front.
      */
-    public function __invoke(SecretOpenRequest $request, string $secretId): Response
+    public function __invoke(SecretOpenRequest $request, string $name): Response
     {
+        $secretId = Str::afterLast($name, ':');
         $segmentId = (string) $request->header(self::SEGMENT_HEADER);
         $agentId = $this->segments->ownerOf($segmentId, (string) $request->bearerToken());
         $secrets = Secret::query()->whereKey($secretId)->option();
@@ -55,16 +58,6 @@ final readonly class OpenSecretController
         $refusal = __('secrets.prompts.closed', ['token' => "[[secret:{$secretId}]]"]);
 
         return new Response($refusal, Response::HTTP_FORBIDDEN, self::HEADERS);
-    }
-
-    /**
-     * The value for a wrapper of before, which put the kind of the token in front of the id.
-     *
-     * @deprecated until every terminal opened before 24 December 2026 is closed
-     */
-    public function ofNamedToken(SecretOpenRequest $request, string $kind, string $secretId): Response
-    {
-        return $this($request, $secretId);
     }
 
     /**
