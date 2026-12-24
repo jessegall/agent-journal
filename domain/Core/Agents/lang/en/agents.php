@@ -175,6 +175,7 @@ return [
 
     // ----------[ Messages ]----------
 
+    'messages.takeover_text.left_out' => '{1} One earlier message is left out: read it with messages_index.|[2,*] :count earlier messages are left out: read them with messages_index.',
     'messages.takeover_text.opening' => 'You worked with another driver until now, so this session does not hold what was said last in this conversation. You wrote the lines under your own name yourself. Go on from here:',
     'messages.text.about' => ', about=:records',
     'messages.text.answer_requested' => 'An answer is requested. Reply to this message in its inbox.',

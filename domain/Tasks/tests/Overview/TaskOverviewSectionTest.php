@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Overview;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Overview\Dto\OverviewText;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
@@ -54,7 +55,7 @@ final class TaskOverviewSectionTest extends EngineTestCase
 
     private function linesFor(Actor $actor): string
     {
-        return implode("\n", $this->app->make(TaskOverviewSection::class)->linesFor($actor));
+        return OverviewText::of($this->app->make(TaskOverviewSection::class), $actor)->text();
     }
 
     private function taskOf(Actor $actor, string $title): TaskResource

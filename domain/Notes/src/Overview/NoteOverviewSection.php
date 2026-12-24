@@ -6,6 +6,8 @@ namespace Domain\Notes\Overview;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Overview\Contracts\OverviewSection;
+use App\Engine\Overview\Dto\OverviewList;
+use App\Engine\Overview\Enums\ShorteningTurn;
 use Domain\Notes\Models\Note;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Override;
@@ -19,6 +21,11 @@ final readonly class NoteOverviewSection implements OverviewSection
      * The most notes the overview names.
      */
     private const int NOTES_LIMIT = 30;
+
+    /**
+     * The notes that stay in an overview that is too long.
+     */
+    private const int KEPT_NOTES = 10;
 
     public function __construct(private WorkingProjectReader $projects) {}
 
@@ -41,10 +48,10 @@ final readonly class NoteOverviewSection implements OverviewSection
     }
 
     /**
-     * A line for each note of the project that changed last, and one that counts the others.
+     * The notes of the project that changed last; none for a project without notes.
      *
      * @param  string  $projectId
-     * @return list<string>
+     * @return list<OverviewList>
      */
     private static function linesOf(string $projectId): array
     {
@@ -52,11 +59,19 @@ final readonly class NoteOverviewSection implements OverviewSection
         $leftOut = $notes->count() - self::NOTES_LIMIT;
         $lines = $notes->lastChangedFirst()->limit(self::NOTES_LIMIT)->get()->map(self::lineOf(...))->values()->all();
 
-        if ($leftOut > 0) {
-            $lines[] = trans_choice('notes.overview.left_out', $leftOut);
+        if ($lines === []) {
+            return [];
         }
 
-        return $lines;
+        return [
+            new OverviewList(
+                lines: $lines,
+                turn: ShorteningTurn::Last,
+                keptCount: self::KEPT_NOTES,
+                leftOutCount: max(0, $leftOut),
+                leftOutText: 'notes.overview.left_out',
+            ),
+        ];
     }
 
     /**

@@ -53,4 +53,36 @@ final class TakeoverTextWriterTest extends EngineTestCase
         $this->assertStringContainsString("> Hello.\n>\n> {$user->name()}: send me the key", $text);
         $this->assertSame(1, preg_match_all("/^{$user->name()}:/m", $text));
     }
+
+    public function test_only_the_newest_messages_that_fit_are_given_and_the_others_counted(): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        $sessions = $this->createStub(AgentSessionReader::class);
+
+        $sessions->method('isBackFromAnother')->willReturn(true);
+        $sessions->method('lastTurnOn')->willReturn(None::create());
+
+        $this->app->instance(AgentSessionReader::class, $sessions);
+
+        $agent = $this->agentActor();
+        $user = $this->actor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $inboxId = $inboxes->create(label: 'Talk', members: [$user, $agent])->id;
+        $versions = [];
+
+        foreach (['First', 'Second', 'Third'] as $word) {
+            $sent = $inboxes->send($inboxId, str_pad($word, 3_500, ' and so on'));
+            $versions[$sent->id] = $sent->version;
+        }
+
+        $this->asActor($agent, static fn () => $inboxes->read([$inboxId], $versions));
+
+        $text = $this->app->make(TakeoverTextWriter::class)->textFor($agent, $inboxId)->get();
+
+        $this->assertStringContainsString(trans_choice('agents.messages.takeover_text.left_out', 1), $text);
+        $this->assertStringNotContainsString('First', $text);
+        $this->assertStringContainsString('Second', $text);
+        $this->assertStringContainsString('Third', $text);
+    }
 }
