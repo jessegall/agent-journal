@@ -108,12 +108,12 @@ use Override;
  * @property ClearableOption<string> $origin_subject
  * @property ClearableOption<string> $native_key
  * @property ClearableOption<string> $branch
- * @property ClearableOption<CopyLagData> $copy_lag
  * @property ClearableOption<string> $role
  * @property bool $is_dismissed
  * @property ClearableOption<string> $owner_actor_id
  * @property int $compact_window
  * @property ClearableOption<UsedChoiceData> $used_choice
+ * @property-read mixed $copy_lag
  * @property-read Account $account
  * @property-read \App\Engine\Actors\Models\Actor $actor
  * @property-read AgentAssignment|null $assignment

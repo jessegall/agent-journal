@@ -28,6 +28,7 @@ final class TerminalSubagentStartDataBuilding extends ValueBuilding
         'effort',
         'skipFlag',
         'branch',
+        'startBranch',
         'previousRun',
     ];
 
@@ -117,6 +118,17 @@ final class TerminalSubagentStartDataBuilding extends ValueBuilding
     public function branch(string $branch): self
     {
         return $this->with('branch', $branch);
+    }
+
+    /**
+     * The builder with the start branch set.
+     *
+     * @param  string  $startBranch
+     * @return self
+     */
+    public function startBranch(string $startBranch): self
+    {
+        return $this->with('startBranch', $startBranch);
     }
 
     /**

@@ -125,6 +125,7 @@ readonly model: string,
 readonly effort: string,
 readonly skipFlag: string,
 readonly branch: string,
+readonly startBranch: string,
 readonly previousRun: string,
 readonly loginKey: string | null,
 };
