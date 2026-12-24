@@ -281,6 +281,8 @@ readonly name: string,
 readonly state: ChatConnectionState,
 readonly since: string | null,
 readonly waitingIds: string[],
+readonly held: ChatHeldMessageData | null,
+readonly workOptions: ChatWorkOptionData[],
 readonly ending: ChatEndingData | null,
 };
 export type ChatConnectionState = 'connected' | 'away' | 'ended';
@@ -387,6 +389,10 @@ connection: ChatConnectionData | null,
 conversation: ChatConversationData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
+};
+export type ChatHeldMessageData = {
+readonly messageId: string,
+readonly answer: PageActionData,
 };
 export type ChatLayoutData = {
 readonly title: string,
@@ -1192,6 +1198,10 @@ title: string,
 line: string,
 closeLabel: string,
 readonly users: ReaderSettingData[],
+};
+export type ChatWorkOptionData = {
+readonly action: PageActionData,
+readonly isChosen: boolean,
 };
 export type ChatsIndexPage = {
 results: ListResultsData,

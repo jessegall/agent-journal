@@ -86,6 +86,7 @@ use SensitiveParameter;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
+ * @method static \App\Engine\Domains\ModelQuery<static> onlyTalking()
  * @method static \App\Engine\Domains\ModelQuery<static> openAs(\Domain\JournalLinks\Enums\JournalLinkRole $role)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> unheardSince(\Domain\JournalLinks\Enums\JournalLinkState $state, \Carbon\CarbonInterface $time)

@@ -345,6 +345,7 @@ export type HeldNoticeData = {
 readonly text: string,
 readonly inboxId: string | null,
 readonly version: number | null,
+readonly needsOwnTurn: boolean,
 };
 export type HoldAgentNoticeData = {
 readonly source: string,

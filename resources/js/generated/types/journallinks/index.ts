@@ -24,6 +24,9 @@ readonly writer: any,
 readonly body: any,
 readonly repliesTo: any,
 };
+export type ChangeLinkWorkData = {
+readonly mayWork: boolean,
+};
 export type ChatHost = {
 readonly owner: undefined,
 readonly members: undefined[],
