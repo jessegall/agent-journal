@@ -162,6 +162,14 @@ readonly needsText: boolean,
 readonly fields: CreationFieldData[],
 readonly required: string[],
 };
+export type ChatAutomationChoicesData = {
+readonly actions: ChatAutomationActionData[],
+readonly speakers: ChatAutomationSpeakerData[],
+readonly events: ChatAutomationEventData[],
+readonly destinations: ChatAutomationPlaceData[],
+readonly sources: ChatAutomationPlaceData[],
+readonly checkTargets: CreationOptionData[],
+};
 export type ChatAutomationData = {
 readonly id: string,
 readonly title: string,
@@ -200,7 +208,7 @@ readonly value: string,
 readonly label: string,
 };
 export type ChatAutomationReaderData = {
-readonly choices: ChatAutomationsData,
+readonly automations: ChatAutomationsData,
 readonly automation: ChatAutomationData,
 readonly chat: string,
 readonly readerLabel: string,
@@ -241,15 +249,9 @@ readonly runsAsAgent: boolean,
 };
 export type ChatAutomationsData = {
 readonly items: ChatAutomationData[],
-readonly actions: ChatAutomationActionData[],
-readonly speakers: ChatAutomationSpeakerData[],
 readonly canChange: boolean,
 readonly place: string,
 readonly createHref: string,
-readonly destinations: ChatAutomationPlaceData[],
-readonly sources: ChatAutomationPlaceData[],
-readonly events: ChatAutomationEventData[],
-readonly checkTargets: CreationOptionData[],
 };
 export type CheckDisplayData = {
 readonly status: CheckStatus | null,
