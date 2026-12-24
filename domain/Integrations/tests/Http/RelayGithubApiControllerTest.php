@@ -185,7 +185,7 @@ final class RelayGithubApiControllerTest extends EngineTestCase
             && $sent->body() === 'the-file');
     }
 
-    public function test_a_login_github_no_longer_takes_is_said_as_such(): void
+    public function test_a_login_github_no_longer_takes_is_refused_by_its_name(): void
     {
         $this->chooseAccount();
 

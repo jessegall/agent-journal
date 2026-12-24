@@ -58,7 +58,7 @@ final class ChooseChatGithubAccountTest extends EngineTestCase
         $owner = $this->newActor();
         $chatId = $this->domain(InboxesApi::class)->createFor($owner, 'Work', [$owner, $member])->id;
 
-        $this->expectExceptionObject(IntegrationAccountRefused::notOwnChat());
+        $this->expectExceptionObject(IntegrationAccountRefused::notChatOwner());
 
         $this->asActor($member, fn () => $this->dispatch(new ChooseChatGithubAccountCommand($account->id, $chatId)));
     }

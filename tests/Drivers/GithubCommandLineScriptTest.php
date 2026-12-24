@@ -54,13 +54,13 @@ final class GithubCommandLineScriptTest extends EngineTestCase
         File::ensureDirectoryExists("{$this->folder}/git");
         File::put("{$this->folder}/origin", "http://journal:54700\n");
 
-        $programs = [
+        $scripts = [
             'socat' => sprintf(self::RELAY, PHP_BINARY),
             'gh' => self::COMMAND_LINE,
             'git/git' => "#!/bin/sh\n",
         ];
 
-        foreach ($programs as $name => $text) {
+        foreach ($scripts as $name => $text) {
             File::put("{$this->folder}/{$name}", $text);
             File::chmod("{$this->folder}/{$name}", 0755);
         }
@@ -117,7 +117,7 @@ final class GithubCommandLineScriptTest extends EngineTestCase
         return Process::env([
             ...$environment,
             'JOURNAL_TOKEN' => $token,
-            'JOURNAL_GH_PROGRAMS' => $this->folder,
+            'JOURNAL_GH_COMMANDS' => $this->folder,
             'JOURNAL_ORIGIN_FILE' => "{$this->folder}/origin",
             'TEST_FOLDER' => $this->folder,
             'PATH' => "{$this->folder}:".getenv('PATH'),

@@ -181,14 +181,14 @@ final readonly class ReplyTriggerResolver
         $assignments = AgentAssignment::query()->forInboxes($inboxIds)->get();
         $filters = MessageFilters::acrossInboxes()->only($messages->keys()->values()->all());
         $addressedIds = $this->inboxes->messageHeaders($filters->addressedTo($reader))->keys()->all();
-        $answerIds = $this->inboxes->messageHeaders($filters->replying())->keys()->values()->all();
+        $replyIds = $this->inboxes->messageHeaders($filters->replying())->keys()->values()->all();
         $writerIds = self::writerIdsOf($messages);
         $origins = $this->origins->originsOf($writerIds);
         $outsideAgents = array_filter($origins, static fn (ActorOrigin $origin): bool => $origin->isAgent);
         $agentIds = [...self::agentIdsAmong($writerIds), ...array_keys($outsideAgents)];
         $knownIds = [...$agentIds, ...$this->userIdsAmong($writerIds), ...array_keys($origins), JournalActor::ID];
 
-        if ($agentIds !== [] && $answerIds !== []) {
+        if ($agentIds !== [] && $replyIds !== []) {
             $followUpIds = $this->inboxes->messageHeaders($filters->followingUp())->keys()->all();
         } else {
             $followUpIds = [];
@@ -209,7 +209,7 @@ final readonly class ReplyTriggerResolver
             }
 
             $isTrigger = Option::fromValue($assignments->first(self::sharedBy($message, $reader)))
-                ->map($this->isTriggerOf(?, $message, $answerIds))
+                ->map($this->isTriggerOf(?, $message, $replyIds))
                 ->getOrElse($isAddressed);
 
             if ($isTrigger) {
@@ -277,16 +277,16 @@ final readonly class ReplyTriggerResolver
      *
      * @param  AgentAssignment  $work
      * @param  MessageHeader  $message
-     * @param  list<string>  $answerIds
+     * @param  list<string>  $replyIds
      * @return bool
      */
-    private function isTriggerOf(AgentAssignment $work, MessageHeader $message, array $answerIds): bool
+    private function isTriggerOf(AgentAssignment $work, MessageHeader $message, array $replyIds): bool
     {
         if ($work->isGivenBy($message->actorId)) {
             return $this->isActive($work);
         }
 
-        return in_array($message->id, $answerIds, true);
+        return in_array($message->id, $replyIds, true);
     }
 
     /**

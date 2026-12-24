@@ -79,6 +79,7 @@ final readonly class EndedCommandReader
      * @param  list<string>  $endedIds
      * @param  list<string>  $keptIds
      * @param  Carbon  $before
+     * @return bool
      */
     private static function isEnded(
         string $callId,

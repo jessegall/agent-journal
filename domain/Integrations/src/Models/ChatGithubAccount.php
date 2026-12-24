@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Models;
 
 use App\Engine\Domains\RootModel;
+use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Integrations\Resources\ChatGithubAccountResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -22,6 +23,7 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read IntegrationAccount $account
+ * @property-read Inbox $inbox
  *
  * @mixin \Eloquent
  */
@@ -45,6 +47,16 @@ final class ChatGithubAccount extends RootModel
     }
 
     // ----------[ Relations ]----------
+
+    /**
+     * The inbox of the chat.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function inbox(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class);
+    }
 
     /**
      * The account the chat uses.

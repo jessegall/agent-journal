@@ -61,6 +61,7 @@ final readonly class GithubResponseStream
     public function withinLimit(Closure $work): mixed
     {
         $limit = (int) ini_get('max_execution_time');
+
         set_time_limit(self::SECONDS_LIMIT);
 
         try {

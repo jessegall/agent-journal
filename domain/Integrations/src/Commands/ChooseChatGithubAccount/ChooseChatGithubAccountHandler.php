@@ -36,7 +36,7 @@ final readonly class ChooseChatGithubAccountHandler extends CommandHandler
         $ownerId = $this->inboxes->findOrFailById($command->inboxId)->ownerActorId;
 
         if ($ownerId->select($actor->actorId())->isEmpty()) {
-            throw IntegrationAccountRefused::notOwnChat();
+            throw IntegrationAccountRefused::notChatOwner();
         }
 
         return ChatGithubAccount::create($account, $command->inboxId);

@@ -21,7 +21,7 @@ use Override;
 
 /**
  * The messages of one inbox that came in while the agent works, until it was given them or its run ends. When it gets
- * them is said by the state that extends this one.
+ * them depends on the state that extends this one.
  */
 abstract class NewMessagesState extends ActorState
 {
@@ -101,7 +101,7 @@ abstract class NewMessagesState extends ActorState
     // ----------[ Internals ]----------
 
     /**
-     * Lets go of every message when the inbox is theirs.
+     * Lets go of every message of the inbox when this state is about it.
      */
     private function forgetInbox(string $inboxId): void
     {

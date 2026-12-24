@@ -46,7 +46,7 @@ final readonly class RelayGithubApiController
     }
 
     /**
-     * GitHub's response to the account; a login GitHub or the journal no longer takes is said as such.
+     * GitHub's response to the account; a login that GitHub or the journal no longer takes is refused by its name.
      */
     private function relayWith(IntegrationAccount $account, RelayGithubApiRequest $request): Response
     {
