@@ -70,7 +70,7 @@ final readonly class ChatEntryReader
     ) {}
 
     /**
-     * The entries of the page in their order, which opens its messages for the viewer.
+     * The entries of the page in their order.
      */
     public function listOf(InboxContract $inbox, ChatEntryPage $page): ChatEntryListData
     {
@@ -183,7 +183,7 @@ final readonly class ChatEntryReader
             $messages,
             $viewer->actorId(),
             $cursor->isAgentAway,
-            missedIds: $this->readShown($inbox, $viewer, $messages),
+            missedIds: $this->missedIdsOf($inbox, $viewer, $messages),
         );
 
         $items = [];
@@ -198,25 +198,24 @@ final readonly class ChatEntryReader
     }
 
     /**
-     * Records the version of each unread message on this page, but for the replies to the viewer: the browser says when
-     * one of those was on the screen.
+     * The replies to the viewer that were not on the screen yet.
      *
      * @param  InboxContract  $inbox
      * @param  Actor  $viewer
      * @param  Collection<string, covariant MessageContract>  $messages
-     * @return list<string> the ids of those replies
+     * @return list<string>
      */
-    private function readShown(InboxContract $inbox, Actor $viewer, Collection $messages): array
+    private function missedIdsOf(InboxContract $inbox, Actor $viewer, Collection $messages): array
     {
-        $versions = $messages->pluck('version', 'id')->all();
-        $filters = MessageFilters::inInbox($inbox->id)->only(array_keys($versions))->unreadBy($viewer);
-        $unread = $this->inboxes->messageHeaders($filters);
-        $missed = $messages->intersectByKeys($unread)->filter(self::isReplyTo(?, $viewer));
-        $shown = array_intersect_key($versions, $unread->diffKeys($missed)->all());
+        $replyIds = $messages->filter(self::isReplyTo(?, $viewer))->keys()->values()->all();
 
-        $this->inboxes->read([$inbox->id], $shown);
+        if ($replyIds === []) {
+            return [];
+        }
 
-        return $missed->keys()->values()->all();
+        $filters = MessageFilters::inInbox($inbox->id)->only($replyIds)->unreadBy($viewer);
+
+        return $this->inboxes->messageHeaders($filters)->keys()->values()->all();
     }
 
     /**
