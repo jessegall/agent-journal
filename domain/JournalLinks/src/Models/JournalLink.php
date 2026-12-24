@@ -531,6 +531,16 @@ final class JournalLink extends RootModel
     }
 
     /**
+     * The name of the first person of the other journal, else that of the journal itself.
+     */
+    public function personName(): string
+    {
+        return $this->firstPerson()
+            ->map(static fn (RemoteMember $member): string => $member->name)
+            ->getOrElse($this->journal_name);
+    }
+
+    /**
      * The messages whose words the other journal does not have yet.
      *
      * @return list<string>

@@ -23,8 +23,6 @@ use Domain\Projects\Data\ProjectRowData;
 use Domain\Projects\Data\ProjectSectionData;
 use Domain\Projects\Data\ProjectSwitchData;
 use Domain\Projects\Dto\WorkingAgent;
-use Domain\Projects\Enums\ProjectStorageStatus;
-use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Models\FolderDocker;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBackup;
@@ -461,10 +459,9 @@ final readonly class ProjectPageReader
      */
     private static function lossOf(Project $project): string
     {
-        $holdsFiles = $project->storages->contains(static fn (ProjectStorage $storage): bool => $storage->type->is(
-            StorageType::Volume,
-        )
-            && $storage->status->is(ProjectStorageStatus::Ready));
+        $holdsFiles = $project->storages->contains(
+            static fn (ProjectStorage $storage): bool => $storage->isReadyVolume(),
+        );
 
         if ($holdsFiles) {
             return __('projects.page.removal.files_lost');

@@ -49,6 +49,16 @@ final class Argument extends JournalDto
     }
 
     /**
+     * Whether the argument is written out and fits the pattern.
+     */
+    public function matches(string $pattern): bool
+    {
+        return $this->literal()
+            ->filter(static fn (string $text): bool => preg_match($pattern, $text) === 1)
+            ->isDefined();
+    }
+
+    /**
      * The values of this argument that run commands.
      *
      * @return list<ArgumentValue>

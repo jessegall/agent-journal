@@ -274,6 +274,15 @@ final class Account extends RootModel
     // ----------[ Predicates ]----------
 
     /**
+     * Whether the account has the model and the effort.
+     */
+    public function offers(string $model, string $effort): bool
+    {
+        return $this->provider->findModel($model)->isDefined()
+            && in_array($effort, $this->provider->effortKeys(), true);
+    }
+
+    /**
      * Whether the actor may run agents on the account: it is for everyone, belongs to the actor, or was shared with
      * them.
      */

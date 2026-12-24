@@ -358,6 +358,21 @@ final class TerminalChat extends RootModel
     // ----------[ Predicates ]----------
 
     /**
+     * Whether the chat is of a subagent that is offline, with a parent whose terminal can start it. One that is only
+     * quiet may still come back, and a second driver beside it would write in the same folder.
+     */
+    public function canStartAgain(): bool
+    {
+        if ($this->is_connected) {
+            return false;
+        }
+
+        return $this->parent_actor_id
+            ->filter(static fn (string $actorId): bool => self::query()->forAgent($actorId)->connected()->exists())
+            ->isDefined();
+    }
+
+    /**
      * Whether a terminal requested to take up the chat and its owner has not allowed it yet.
      */
     public function isWaitingForOwner(): bool

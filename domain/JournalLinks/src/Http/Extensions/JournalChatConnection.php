@@ -28,7 +28,6 @@ use Domain\JournalLinks\Enums\LinkEnding;
 use Domain\JournalLinks\Events\SharedChatEvent;
 use Domain\JournalLinks\Http\Dialogs\InviteJournalDialog;
 use Domain\JournalLinks\Models\JournalLink;
-use Domain\JournalLinks\Models\RemoteMember;
 use Domain\JournalLinks\Policies\JournalLinkPolicy;
 use Domain\JournalLinks\Support\LinkedJournalsCache;
 use Override;
@@ -193,23 +192,13 @@ final readonly class JournalChatConnection implements ChatConnectionSource
         return ChatEndingData::from([
             'text' => match ($why) {
                 LinkEnding::Here => __('journal-links.ending.here'),
-                LinkEnding::There => __('journal-links.ending.there', ['name' => self::nameOf($link)]),
+                LinkEnding::There => __('journal-links.ending.there', ['name' => $link->personName()]),
                 LinkEnding::Quiet => __('journal-links.ending.quiet'),
             },
             'at' => $link->ended_at->filter(static fn (): bool => $isTimeShown)->map(self::isoTime(...)),
             'actionLabel' => __('journal-links.ending.again'),
             'dialog' => DialogReferenceData::to(InviteJournalDialog::class),
         ]);
-    }
-
-    /**
-     * Who left: the first person of the other journal, else the journal itself.
-     */
-    private static function nameOf(JournalLink $link): string
-    {
-        return $link->firstPerson()
-            ->map(static fn (RemoteMember $member): string => $member->name)
-            ->getOrElse($link->journal_name);
     }
 
     /**
