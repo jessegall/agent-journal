@@ -76,10 +76,7 @@ final readonly class PendingChangeReader
         $action = $failure->flatMap(fn (StartFailureData $failure): Option => $this->actionOf($failure, $agent, $inboxId));
 
         return $this->words->changeOf($used, $choice, $state)->map(
-            static fn (AgentChangeData $change): AgentChangeData => clone ($change, [
-                'label' => $label,
-                'action' => $action,
-            ]),
+            static fn (AgentChangeData $change): AgentChangeData => $change->explainedBy($label, $action),
         );
     }
 

@@ -30,4 +30,16 @@ final class AgentChangeData extends JournalData
         public readonly Option $label = new None(),
         public readonly Option $action = new None(),
     ) {}
+
+    /**
+     * The change with its state in a word, and what helps.
+     *
+     * @param  Option<string>  $label
+     * @param  Option<PageActionData>  $action
+     * @return self
+     */
+    public function explainedBy(Option $label, Option $action): self
+    {
+        return clone ($this, ['label' => $label, 'action' => $action]);
+    }
 }
