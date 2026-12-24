@@ -235,6 +235,7 @@ final class CheckoutScriptTest extends EngineTestCase
         $script = "{$this->root}/prepare.sh";
 
         File::copy(base_path(self::SCRIPT), $script);
+        File::copyDirectory(dirname(base_path(self::SCRIPT)).'/lib', "{$this->root}/lib");
 
         File::chmod($script, 0755);
 
