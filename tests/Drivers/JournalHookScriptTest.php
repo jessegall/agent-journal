@@ -531,6 +531,38 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->assertArrayNotHasKey('journal_branch', File::json($received));
     }
 
+    public function test_a_copy_that_lies_behind_tells_how_far_at_the_start_of_a_turn(): void
+    {
+        $received = "{$this->checkout}/received.json";
+
+        File::ensureDirectoryExists($this->checkout);
+
+        Process::path($this->checkout)->run(implode(' && ', [
+            'git init -q -b main . && git config user.email a@b.c && git config user.name Ada',
+            'echo one > lamp.txt && echo one > door.txt && git add lamp.txt door.txt && git commit -q -m First',
+            'git checkout -q -b journal/ada-1 && echo mine > lamp.txt && git commit -q -a -m Mine',
+            'git checkout -q main && echo theirs > lamp.txt && echo theirs > door.txt && git commit -q -a -m Theirs',
+            'git checkout -q journal/ada-1',
+        ]))->throw();
+
+        $payload = json_encode(['hook_event_name' => 'UserPromptSubmit', 'prompt' => 'Go on', 'cwd' => $this->checkout]);
+
+        $this->relay(['exitCode' => 0], 'UserPromptSubmit', $payload, $received);
+
+        $this->assertArrayNotHasKey('journal_lag', File::json($received));
+
+        Process::path($this->checkout)->run('git config branch.journal/ada-1.journalBase main')->throw();
+
+        $this->relay(['exitCode' => 0], 'UserPromptSubmit', $payload, $received);
+
+        $this->assertSame([
+            'base' => 'main',
+            'commit' => trim(Process::path($this->checkout)->run('git rev-parse --short main')->output()),
+            'commits' => 1,
+            'files' => ['lamp.txt'],
+        ], File::json($received)['journal_lag']);
+    }
+
     public function test_the_manifests_of_the_project_are_sent_when_a_session_starts_and_at_no_other_moment(): void
     {
         $received = "{$this->checkout}/received.json";

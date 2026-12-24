@@ -107,7 +107,14 @@ final class HeadlessScriptTest extends EngineTestCase
         $result = Process::run(['sh', $script, $folder, base_path()]);
 
         $this->assertSame(
-            ['on journal/ada-1', 'guides copied', 'library kept', 'again on journal/ada-1'],
+            [
+                'on journal/ada-1',
+                'guides copied',
+                'library kept',
+                'from main and lamps',
+                'starts at its parent',
+                'again on journal/ada-1',
+            ],
             explode("\n", trim($result->output())),
             $result->errorOutput(),
         );
