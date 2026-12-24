@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\JournalLinks\Http\Extensions;
+
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Http\Data\DialogReferenceData;
+use Domain\Chat\ChatDomain;
+use Domain\Chat\Contracts\NewChatEntrySource;
+use Domain\Chat\Data\NewChatEntryData;
+use Domain\JournalLinks\Http\Dialogs\InviteJournalDialog;
+use Domain\JournalLinks\Http\Dialogs\JoinJournalDialog;
+use Override;
+
+/**
+ * Starts a chat with someone in another journal: by inviting it, or by joining it with its link.
+ */
+#[RequiresOptionalDomain(ChatDomain::class)]
+final readonly class NewSharedChatEntries implements NewChatEntrySource
+{
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function entries(): array
+    {
+        return [
+            new NewChatEntryData(
+                __('journal-links.invite.title'),
+                'users',
+                DialogReferenceData::to(InviteJournalDialog::class),
+            ),
+            new NewChatEntryData(
+                __('journal-links.join.title'),
+                'link',
+                DialogReferenceData::to(JoinJournalDialog::class),
+            ),
+        ];
+    }
+}

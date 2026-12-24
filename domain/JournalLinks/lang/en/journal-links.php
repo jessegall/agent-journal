@@ -8,9 +8,28 @@ return [
     'domain.description' => 'Share a chat with someone in another journal.',
     'domain.title' => 'Other journals',
 
+    // ----------[ Frontend ]----------
+
+    'frontend.invite.copy' => 'Copy link',
+    'frontend.invite.done' => 'Done',
+    'frontend.invite.kind' => 'Invite',
+    'frontend.invite.label' => 'Name of the chat',
+    'frontend.invite.link' => 'Link',
+    'frontend.invite.open' => 'Open invites',
+    'frontend.invite.rules' => 'Shown once · Works once',
+    'frontend.invite.send' => 'Invite',
+    'frontend.invite.unreachable' => 'Needs a public address',
+    'frontend.invite.withdraw' => 'Withdraw',
+    'frontend.join.chat' => 'Chat',
+    'frontend.join.journal' => 'Journal',
+    'frontend.join.paste' => 'Paste link',
+    'frontend.join.send' => 'Join',
+    'frontend.until' => 'Until :time',
+
     // ----------[ Invite ]----------
 
     'invite.created' => 'Invite made',
+    'invite.title' => 'Invite a journal',
     'invite.withdrawn' => 'Invite withdrawn',
 
     // ----------[ Invite Filter ]----------
@@ -30,6 +49,10 @@ return [
     'invite_refused.too_many' => 'You have :limit open invites. Withdraw one first.',
     'invite_refused.used' => 'Already used',
     'invite_refused.withdrawn' => 'Withdrawn',
+
+    // ----------[ Join ]----------
+
+    'join.title' => 'Join a journal',
 
     // ----------[ Join Refused ]----------
 

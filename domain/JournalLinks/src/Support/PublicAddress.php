@@ -43,6 +43,14 @@ final readonly class PublicAddress
     ) {}
 
     /**
+     * The address as it is set, also when no other journal can reach it.
+     */
+    public function written(): string
+    {
+        return $this->address;
+    }
+
+    /**
      * Whether another journal can reach this one.
      */
     public function isPublic(): bool
