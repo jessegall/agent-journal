@@ -9,6 +9,7 @@ use Domain\Core\Agents\Commands\RecordCopyLag\RecordCopyLagCommand;
 use Domain\Core\Agents\Events\AgentCopyLagChanged;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Illuminate\Support\Facades\Event;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
@@ -30,13 +31,12 @@ final class RecordCopyLagTest extends EngineTestCase
         $lag = $agent->refresh()->copy_lag->getOrThrow();
 
         $this->assertSame(['c3', 3], [$lag->commit, $lag->commits]);
-        $this->assertRaised(
-            AgentCopyLagChanged::class,
-            static fn (AgentCopyLagChanged $event): bool => $event->hasNewSharedFiles && $event->lag->commit === 'b2',
-        );
-        $this->assertNotRaised(
-            AgentCopyLagChanged::class,
-            static fn (AgentCopyLagChanged $event): bool => $event->hasNewSharedFiles && $event->lag->commit !== 'b2',
+        $this->assertSame(
+            [['a1', false], ['b2', true], ['c3', false]],
+            Event::dispatched(AgentCopyLagChanged::class)->map(static fn (array $raised): array => [
+                $raised[0]->lag->commit,
+                $raised[0]->hasNewSharedFiles,
+            ])->all(),
         );
     }
 }
