@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\Actor;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plugins\Commands\StartToolRun\StartToolRunCommand;
 use Domain\Plugins\Exceptions\PluginRefused;
-use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Resources\PluginCheckRunResource;
 use Domain\Plugins\Resources\ProjectPluginResource;
 use Domain\Plugins\Tests\Support\SeedsImportedReleases;
@@ -71,7 +70,8 @@ final class StartToolRunTest extends EngineTestCase
 
         $run = $this->startRun();
 
-        $this->assertSame($this->agent->actorId(), PluginCheckRun::query()->findOrFail($run->id)->actor_id);
+        $this->assertSame($this->agent->actorId(), $run->actorId);
+        $this->assertSame($this->choice->pluginId, $run->pluginId);
     }
 
     public function test_an_agent_of_another_project_is_refused(): void
