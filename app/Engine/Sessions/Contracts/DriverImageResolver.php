@@ -8,15 +8,18 @@ use App\Engine\Docker\Dto\ImageInspection;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Option;
+use App\Engine\Sessions;
 use App\Engine\Sessions\Dto\ImageDefinition;
 use App\Engine\Sessions\Dto\SourceImage;
 use App\Engine\Sessions\Exceptions\DriverImageInterrupted;
 use Carbon\CarbonImmutable;
 use Closure;
+use Illuminate\Container\Attributes\Bind;
 
 /**
  * Gives the images agents run on, each built once and then reused by its key.
  */
+#[Bind(Sessions\DriverImageResolver::class)]
 interface DriverImageResolver
 {
     /**

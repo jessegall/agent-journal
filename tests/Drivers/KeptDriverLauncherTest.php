@@ -156,7 +156,7 @@ final class KeptDriverLauncherTest extends EngineTestCase
             trap 'kill -s TERM -- "-$provider" 2>/dev/null || :' EXIT
             printf '%s\n' "$provider" > "$1/turn/provider.group"
             { printf 'part'; sleep 1.2; printf '%s\n' 'ial' '{"journal":"keep"}'; } |
-                bash "$2" "$1/turn" 3>&- 4>&- > "$1/opened"
+                sh "$2" "$1/turn" 3>&- 4>&- > "$1/opened"
             kill -0 "$provider"
             exec 3>&- 4>&-
             wait "$provider"
@@ -182,7 +182,7 @@ final class KeptDriverLauncherTest extends EngineTestCase
             provider=$!
             trap 'kill -s TERM -- "-$provider" 2>/dev/null || :' EXIT
             printf '%s\n' "$provider" > "$1/turn/provider.group"
-            bash "$2" "$1/turn" <&5 3>&- 4>&- 5>&- > "$1/opened" &
+            sh "$2" "$1/turn" <&5 3>&- 4>&- 5>&- > "$1/opened" &
             turn=$!
             exec 6< "$1/opened"
             IFS= read -r opened <&6

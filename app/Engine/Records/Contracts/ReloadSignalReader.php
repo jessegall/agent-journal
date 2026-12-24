@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace App\Engine\Records\Contracts;
 
+use App\Engine\Records;
+use Illuminate\Container\Attributes\Bind;
+
 /**
  * Reads the event groups classes name in their #[ReloadSignal].
  */
+#[Bind(Records\ReloadSignalReader::class)]
 interface ReloadSignalReader
 {
     /**

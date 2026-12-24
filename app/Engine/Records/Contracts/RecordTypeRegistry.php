@@ -7,13 +7,16 @@ namespace App\Engine\Records\Contracts;
 use App\Engine\Domains\DomainModel;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
+use App\Engine\Records;
 use App\Engine\Records\Exceptions\RecordNamedByNumber;
 use App\Engine\Records\RecordReference;
+use Illuminate\Container\Attributes\Bind;
 
 /**
  * The record types the listed domains offer, by the short name of each: Laravel's enforced morph map, filled by the
  * engine's service provider from the models each domain registers.
  */
+#[Bind(Records\RecordTypeRegistry::class)]
 interface RecordTypeRegistry
 {
     /**

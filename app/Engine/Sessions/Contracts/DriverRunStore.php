@@ -7,17 +7,20 @@ namespace App\Engine\Sessions\Contracts;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Sessions;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use Carbon\CarbonInterface;
+use Illuminate\Container\Attributes\Bind;
 
 /**
  * The way into the driver runs from outside the engine: the runs that work for one subject, and the tool calls and
  * file changes they hold, the newest first.
  */
+#[Bind(Sessions\DriverRunStore::class)]
 interface DriverRunStore
 {
     /**

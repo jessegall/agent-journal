@@ -6,11 +6,14 @@ namespace App\Engine\Records\Contracts;
 
 use App\Engine\Domains\DomainModel;
 use App\Engine\Domains\RootModel;
+use App\Engine\Records;
 use App\Engine\Records\RecordReference;
+use Illuminate\Container\Attributes\Bind;
 
 /**
  * The links between records: what a page or a tool reads.
  */
+#[Bind(Records\LinkReader::class)]
 interface LinkReader
 {
     /**
