@@ -437,7 +437,13 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         File::put("{$folder}/origin", "http://127.0.0.1:9\n");
 
         $waiter = $this->waiterIn($folder, 'codex');
-        $driver = 'sh "$0" codex "$1" "$2" & while [ ! -d "$1/wake.lock" ]; do sleep 0.1; done; rm -rf "$1"; wait';
+        // The waiter may write in the folder while it goes, which leaves it standing: it is taken away until it is gone.
+        $driver = <<<'SHELL'
+            sh "$0" codex "$1" "$2" &
+            while [ ! -d "$1/wake.lock" ]; do sleep 0.1; done
+            while [ -d "$1" ]; do rm -rf "$1"; done
+            wait
+            SHELL;
 
         $result = Process::env(['JOURNAL_ORIGIN_FILE' => "{$folder}/origin"])
             ->timeout(10)
