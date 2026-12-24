@@ -20,9 +20,12 @@ final readonly class GithubApiGuard
      */
     private const array WRITABLE_PATHS = [
         'issues(/.+)?',
-        'labels(/[^/]+)?',
+        'labels(/.+)?',
         'milestones(/\d+)?',
-        'pulls(/.+)?',
+        'pulls(/\d+)?',
+        'pulls/\d+/(comments|reviews)(/.+)?',
+        'pulls/\d+/(requested_reviewers|merge|update-branch)',
+        'pulls/comments/\d+(/reactions)?',
         'comments/\d+/reactions',
         'commits/[^/]+/comments',
         'merges',
@@ -49,8 +52,8 @@ final readonly class GithubApiGuard
     /**
      * What nobody reads through the journal: keys, secrets, and the addresses GitHub calls or writes to.
      */
-    private const string HIDDEN_PATHS = '#^(repos/[^/]+/[^/]+|orgs/[^/]+|user)/((actions|codespaces|dependabot)/'
-        .'(organization-)?secrets|environments/[^/]+/secrets|keys|hooks|gpg_keys|ssh_signing_keys|emails)(/|$)#i';
+    private const string HIDDEN_PATHS = '#^(repos/[^/]+/[^/]+|repositories/\d+|orgs/[^/]+|organizations/\d+|user)/'
+        .'((actions|codespaces|dependabot)/(organization-)?secrets|environments/[^/]+/secrets|keys|hooks|gpg_keys|ssh_signing_keys|emails)(/|$)#i';
 
     /**
      * The changes a GraphQL request may make.

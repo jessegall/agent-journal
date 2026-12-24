@@ -17,8 +17,13 @@ final class GraphqlDocument
     /**
      * Every token of the language: texts, comments, a spread, names, numbers, marks, and what separates them.
      */
-    private const string TOKEN = '/\G(?:"""(?:\\\\"""|[^\\\\]|\\\\)*?"""|"(?:\\\\.|[^"\\\\\r\n])*"|#[^\r\n]*|\.\.\.|[A-Za-z_]\w*'
+    private const string TOKEN = '/\G(?:"(?:\\\\.|[^"\\\\\r\n])*"|#[^\r\n]*|\.\.\.|[A-Za-z_]\w*'
         .'|-?\d[\w.+-]*|[{}()\[\]:!$@=|&]|[\s,]+)/u';
+
+    /**
+     * The mark around a text of several lines. How GitHub reads its end is not certain, so nothing with it goes on.
+     */
+    private const string LONG_TEXT = '"""';
 
     /**
      * The words that begin a definition which changes nothing.
@@ -58,6 +63,10 @@ final class GraphqlDocument
      */
     private static function tokensOf(string $text): Option
     {
+        if (str_contains($text, self::LONG_TEXT)) {
+            return new None();
+        }
+
         if (! preg_match_all(self::TOKEN, $text, $found) || implode($found[0]) !== $text) {
             return new None();
         }
