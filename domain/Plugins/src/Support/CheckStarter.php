@@ -11,7 +11,6 @@ use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\ProjectPlugin;
-use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\WorkingProjectReader;
 
 /**
@@ -46,7 +45,7 @@ final readonly class CheckStarter
     public function startByTool(ProjectPlugin $plugin, Actor $actor, RunReach $reach): PluginCheckRun
     {
         $isInProject = $this->working->projectOf($actor->actorId())
-            ->filter(static fn (ProjectContract $project): bool => $project->id === $plugin->project_id)
+            ->select($plugin->project_id)
             ->isDefined();
 
         if (! $isInProject || ! $plugin->isOn() || ! $plugin->hasCheckTool()) {

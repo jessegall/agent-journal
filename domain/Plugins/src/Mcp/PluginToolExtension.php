@@ -25,8 +25,8 @@ final readonly class PluginToolExtension implements ToolExtension
     {
         $tools = [];
 
-        foreach ($this->working->projectOf($this->current->actor()->actorId()) as $project) {
-            $plugins = ProjectPlugin::query()->forProject($project->id)->switchedOn()->with('release')->get();
+        foreach ($this->working->projectOf($this->current->actor()->actorId()) as $projectId) {
+            $plugins = ProjectPlugin::query()->forProject($projectId)->switchedOn()->with('release')->get();
 
             foreach ($plugins as $plugin) {
                 array_push($tools, ...array_map(DeclaredTool::of($plugin, ?), $plugin->tools()));
