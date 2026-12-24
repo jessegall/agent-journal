@@ -35,11 +35,14 @@ use Override;
  * @property Carbon|null $updated_at
  * @property-read JournalLink $root
  *
- * @method static \App\Engine\Domains\ModelQuery<static> withSubjectOf(\Domain\JournalLinks\Dto\NewLinkChange $new)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofWrittenMessages()
+ * @method static \App\Engine\Domains\ModelQuery<static> oldestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> upTo(int $number)
+ * @method static \App\Engine\Domains\ModelQuery<static> withSubjectOf(\Domain\JournalLinks\Dto\NewLinkChange $new)
  *
  * @mixin \Eloquent
  */

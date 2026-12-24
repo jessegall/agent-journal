@@ -92,10 +92,10 @@ use SensitiveParameter;
  * @method static \App\Engine\Domains\ModelQuery<static> onlyTalking()
  * @method static \App\Engine\Domains\ModelQuery<static> openAs(\Domain\JournalLinks\Enums\JournalLinkRole $role)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- * @method static \App\Engine\Domains\ModelQuery<static> withoutContactSince(\Domain\JournalLinks\Enums\JournalLinkStatus $state, \Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> withCode(string $code)
  * @method static \App\Engine\Domains\ModelQuery<static> withHostToReach()
  * @method static \App\Engine\Domains\ModelQuery<static> withoutChat()
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutContactSince(\Domain\JournalLinks\Enums\JournalLinkStatus $state, \Carbon\CarbonInterface $time)
  *
  * @mixin \Eloquent
  */
