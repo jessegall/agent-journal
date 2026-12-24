@@ -18,7 +18,7 @@ final class RequestUpdateControllerTest extends EngineTestCase
 
         config(['journal.updates.folder' => $folder]);
 
-        $this->actor();
+        $this->actingOwner();
 
         $this->from(route('settings'))
             ->post(route('settings.updates.request'))
@@ -35,7 +35,7 @@ final class RequestUpdateControllerTest extends EngineTestCase
         mkdir($folder, 0777, true);
         file_put_contents("{$folder}/status", "running=yes\nresult=running\nbeat=".time()."\n");
 
-        $this->actor();
+        $this->actingOwner();
 
         $this->expectException(UpdateRefused::class);
 

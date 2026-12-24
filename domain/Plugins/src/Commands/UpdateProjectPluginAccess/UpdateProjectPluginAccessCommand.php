@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Commands\UpdateProjectPluginAccess;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\Child;
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
@@ -20,6 +23,8 @@ use Domain\Plugins\Resources\ProjectPluginResource;
  *
  * @extends Command<ProjectPluginResource>
  */
+#[PageCommand]
+#[Policy(ProjectPlugin::class, Authorize::Update)]
 final readonly class UpdateProjectPluginAccessCommand extends Command implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

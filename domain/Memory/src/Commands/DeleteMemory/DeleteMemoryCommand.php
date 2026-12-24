@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Commands\DeleteMemory;
 
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
+use App\Engine\Bus\Enums\PageAccess;
 use Domain\Memory\Commands\MemoryCommand;
 use Domain\Memory\Models\Memory;
 
@@ -13,6 +15,7 @@ use Domain\Memory\Models\Memory;
  *
  * @extends MemoryCommand<void>
  */
+#[PageCommand(PageAccess::Everyone)]
 final readonly class DeleteMemoryCommand extends MemoryCommand
 {
     public function __construct(

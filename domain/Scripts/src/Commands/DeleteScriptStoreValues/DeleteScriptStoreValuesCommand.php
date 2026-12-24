@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Commands\DeleteScriptStoreValues;
 
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
+use App\Engine\Bus\Enums\PageAccess;
 use Domain\Scripts\Commands\ScriptCommand;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Resources\ScriptResource;
@@ -14,6 +16,7 @@ use Domain\Scripts\Resources\ScriptResource;
  *
  * @extends ScriptCommand<ScriptResource>
  */
+#[PageCommand(PageAccess::Everyone)]
 final readonly class DeleteScriptStoreValuesCommand extends ScriptCommand
 {
     public function __construct(

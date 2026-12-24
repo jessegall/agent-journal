@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\CreatePlan;
 
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
+use App\Engine\Bus\Enums\PageAccess;
 use Domain\Plans\Commands\PlanCommand;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Resources\PlanResource;
@@ -15,6 +17,7 @@ use Domain\Plans\Resources\PlanResource;
  *
  * @extends PlanCommand<PlanResource>
  */
+#[PageCommand(PageAccess::Everyone)]
 final readonly class CreatePlanCommand extends PlanCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

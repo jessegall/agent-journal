@@ -14,7 +14,7 @@ final class ResetSettingControllerTest extends TestDomainTestCase
 {
     public function test_a_post_sets_the_setting_back_to_its_default(): void
     {
-        $this->actor();
+        $this->actingOwner();
         $this->post('/settings/boxes.label_prefix', ['value' => 'Rack']);
 
         $this->from('/settings')->post('/settings/boxes.label_prefix/reset')->assertRedirect('/settings');

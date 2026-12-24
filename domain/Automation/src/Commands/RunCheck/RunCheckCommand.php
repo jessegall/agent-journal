@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Commands\RunCheck;
 
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
@@ -11,6 +12,7 @@ use Domain\Automation\Commands\AutomationCommand;
 use Domain\Automation\Models\Automation;
 
 /** Requests one check of the displayed definition. @extends AutomationCommand<void> */
+#[PageCommand]
 final readonly class RunCheckCommand extends AutomationCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

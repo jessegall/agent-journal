@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Commands\CreateProjectCheckout;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
@@ -20,6 +23,8 @@ use Domain\Projects\Resources\ProjectCheckoutResource;
  *
  * @extends ProjectCommand<ProjectCheckoutResource>
  */
+#[PageCommand]
+#[Policy(Project::class, Authorize::Use)]
 final readonly class CreateProjectCheckoutCommand extends ProjectCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

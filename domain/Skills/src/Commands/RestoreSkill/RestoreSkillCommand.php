@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Domain\Skills\Commands\RestoreSkill;
 
 use App\Engine\Bus\Attributes\Child;
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
+use App\Engine\Bus\Enums\PageAccess;
 use Domain\Skills\Commands\SkillCommand;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Models\SkillRevision;
@@ -18,6 +20,7 @@ use Domain\Skills\Resources\SkillResource;
  *
  * @extends SkillCommand<SkillResource>
  */
+#[PageCommand(PageAccess::Everyone)]
 final readonly class RestoreSkillCommand extends SkillCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

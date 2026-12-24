@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Instructions\Commands\DraftUserInstruction;
 
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
+use App\Engine\Bus\Enums\PageAccess;
 use Domain\Instructions\Commands\UserInstructionCommand;
 use Domain\Instructions\Resources\UserInstructionResource;
 
@@ -14,6 +16,7 @@ use Domain\Instructions\Resources\UserInstructionResource;
  *
  * @extends UserInstructionCommand<UserInstructionResource>
  */
+#[PageCommand(PageAccess::Everyone)]
 final readonly class DraftUserInstructionCommand extends UserInstructionCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

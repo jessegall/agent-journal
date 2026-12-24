@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\TestExtension\Commands\CreateNote;
 
+use App\Engine\Bus\Attributes\PageCommand;
+use App\Engine\Bus\Enums\PageAccess;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
@@ -15,6 +17,7 @@ use Domain\TestExtension\Resources\NoteResource;
  *
  * @extends Command<NoteResource>
  */
+#[PageCommand(PageAccess::Everyone)]
 final readonly class CreateNoteCommand extends Command implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

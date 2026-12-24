@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Commands\UpdateAutomation;
 
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
@@ -17,6 +18,7 @@ use Domain\Automation\Resources\AutomationResource;
  *
  * @extends AutomationCommand<AutomationResource>
  */
+#[PageCommand]
 final readonly class UpdateAutomationCommand extends AutomationCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

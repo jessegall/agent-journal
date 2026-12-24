@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\DeleteQuestion;
 
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
+use App\Engine\Bus\Enums\PageAccess;
 use Domain\Questions\Commands\QuestionCommand;
 use Domain\Questions\Models\Question;
 
@@ -13,6 +15,7 @@ use Domain\Questions\Models\Question;
  *
  * @extends QuestionCommand<null>
  */
+#[PageCommand(PageAccess::Everyone)]
 final readonly class DeleteQuestionCommand extends QuestionCommand
 {
     public function __construct(

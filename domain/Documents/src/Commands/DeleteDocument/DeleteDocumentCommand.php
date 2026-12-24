@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\DeleteDocument;
 
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
+use App\Engine\Bus\Enums\PageAccess;
 use Domain\Documents\Commands\DocumentCommand;
 use Domain\Documents\Models\Document;
 
@@ -13,6 +15,7 @@ use Domain\Documents\Models\Document;
  *
  * @extends DocumentCommand<null>
  */
+#[PageCommand(PageAccess::Everyone)]
 final readonly class DeleteDocumentCommand extends DocumentCommand
 {
     public function __construct(

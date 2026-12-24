@@ -14,7 +14,7 @@ final class UpdateSettingControllerTest extends TestDomainTestCase
 {
     public function test_a_post_gives_the_setting_its_value_and_goes_back(): void
     {
-        $this->actor();
+        $this->actingOwner();
 
         $response = $this->from('/settings')->post('/settings/boxes.label_prefix', ['value' => 'Rack']);
 

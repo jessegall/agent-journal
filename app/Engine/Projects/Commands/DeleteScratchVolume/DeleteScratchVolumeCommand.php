@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Projects\Commands\DeleteScratchVolume;
 
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Projects\Data\DeleteScratchVolumeData;
@@ -15,6 +16,7 @@ use App\Engine\Projects\Resources\ScratchVolumeResource;
  *
  * @extends Command<ScratchVolumeResource>
  */
+#[PageCommand]
 final readonly class DeleteScratchVolumeCommand extends Command
 {
     public function __construct(

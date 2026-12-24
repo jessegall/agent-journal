@@ -31,6 +31,15 @@ final readonly class ProjectPolicy
     }
 
     /**
+     * Whether the actor may work in the project, choose a folder for its work and make a backup: everyone may, as all
+     * users of the journal share its projects.
+     */
+    public function use(Actor $actor, Project $project): bool
+    {
+        return true;
+    }
+
+    /**
      * Whether the actor may delete the project.
      */
     public function delete(Actor $actor, Project $project): bool

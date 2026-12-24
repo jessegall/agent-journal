@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Commands\SwitchPluginOff;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
@@ -15,6 +18,8 @@ use Domain\Plugins\Models\Plugin;
  *
  * @extends Command<bool>
  */
+#[PageCommand]
+#[Policy(Plugin::class, Authorize::Update)]
 final readonly class SwitchPluginOffCommand extends Command implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

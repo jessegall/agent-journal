@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Commands\StopDriverRun;
 
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Options\None;
@@ -16,6 +17,7 @@ use App\Engine\Sessions\Models\DriverRun;
  *
  * @extends Command<null>
  */
+#[PageCommand]
 final readonly class StopDriverRunCommand extends Command
 {
     /**

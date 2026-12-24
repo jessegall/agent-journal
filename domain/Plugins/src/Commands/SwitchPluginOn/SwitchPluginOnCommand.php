@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Commands\SwitchPluginOn;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\Child;
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
@@ -21,6 +24,8 @@ use Domain\Plugins\Resources\ProjectPluginResource;
  *
  * @extends Command<ProjectPluginResource>
  */
+#[PageCommand]
+#[Policy(Plugin::class, Authorize::Update)]
 final readonly class SwitchPluginOnCommand extends Command implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

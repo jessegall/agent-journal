@@ -4,16 +4,14 @@ declare(strict_types=1);
 
 namespace App\Mcp;
 
-use App\Authorization\Authorize;
+use App\Authorization\CommandAuthorizer;
 use App\Authorization\Policy;
-use App\Engine\Bus\Attributes\Child;
-use App\Engine\Bus\Attributes\Target;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Data\JournalResource;
-use App\Engine\Domains\ChildModel;
 use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\Exceptions\RecordMissing;
@@ -25,8 +23,6 @@ use App\Mcp\Events\ToolRefused;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use JsonException;
 use Laravel\Mcp\Request;
@@ -111,8 +107,12 @@ abstract class CommandTool extends JournalTool
      */
     private function authorize(Command $command): void
     {
+        $app = Container::getInstance();
+        $authorizer = $app->make(CommandAuthorizer::class);
+        $actor = $app->make(CurrentActor::class)->actor();
+
         foreach (Reflector::of($this)->attributes(Policy::class) as $policy) {
-            $this->authorizeTargets($command, $policy);
+            $authorizer->authorize($command, $policy, $actor);
         }
     }
 
@@ -130,74 +130,6 @@ abstract class CommandTool extends JournalTool
         }
 
         return Response::error($failure->getMessage());
-    }
-
-    /**
-     * Refuses the call unless the policy allows the signed-in actor every record of its class the command names.
-     */
-    private function authorizeTargets(Command $command, Policy $policy): void
-    {
-        $gate = $this->gate();
-        $model = $policy->model;
-
-        if ($policy->ability->is(Authorize::Create)) {
-            $gate->authorize($policy->ability, $model);
-
-            return;
-        }
-
-        $idsByModel = self::recordIdsIn($command);
-        $ids = $idsByModel[$model] ?? [];
-
-        if ($ids === []) {
-            throw new ModelNotFoundException();
-        }
-
-        foreach (self::queryOf($model, $idsByModel)->findOrFail($ids) as $record) {
-            $gate->authorize($policy->ability, $record);
-        }
-    }
-
-    /**
-     * The ids of the records the command names, as a target or as a child, by their class.
-     *
-     * @param  Command  $command
-     * @return array<class-string<Model>, list<string>>
-     */
-    private static function recordIdsIn(Command $command): array
-    {
-        $ids = [];
-
-        foreach (Reflector::of($command)->properties() as $property) {
-            foreach ($property->findAttribute(Target::class) as $target) {
-                $ids[] = $target->rootIdsIn($command);
-            }
-
-            foreach ($property->findAttribute(Child::class) as $child) {
-                $ids[] = $child->childIdsIn($command);
-            }
-        }
-
-        return array_map(array_unique(...), array_merge_recursive([], ...$ids));
-    }
-
-    /**
-     * The records of the class the command may name: for a child, those of the roots it names.
-     *
-     * @param  class-string<Model>  $model
-     * @param  array<class-string<Model>, list<string>>  $idsByModel
-     * @return Builder<Model>
-     */
-    private static function queryOf(string $model, array $idsByModel): Builder
-    {
-        if (! is_subclass_of($model, ChildModel::class)) {
-            return $model::query();
-        }
-
-        $rootClass = $model::rootClass();
-        $roots = $rootClass::query()->whereKey($idsByModel[$rootClass] ?? []);
-
-        return $model::queryUnder($roots);
     }
 
     /**

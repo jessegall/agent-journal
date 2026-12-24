@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Commands\SwitchAgentAccount;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Drivers\Accounts\Models\Account;
 use Domain\Core\Agents\Commands\AgentCommand;
@@ -16,6 +19,8 @@ use Domain\Core\Agents\Resources\AgentResource;
  *
  * @extends AgentCommand<AgentResource>
  */
+#[PageCommand]
+#[Policy(Agent::class, Authorize::Update)]
 final readonly class SwitchAgentAccountCommand extends AgentCommand
 {
     public function __construct(

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\UndockChatItems;
 
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Chat\Commands\ChatCommand;
 use Domain\Chat\Data\UndockItemsData;
@@ -15,6 +16,7 @@ use Domain\Core\Inboxes\Models\Inbox;
  *
  * @extends ChatCommand<list<DockItemResource>>
  */
+#[PageCommand]
 final readonly class UndockChatItemsCommand extends ChatCommand
 {
     public function __construct(

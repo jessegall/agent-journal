@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\DraftDocument;
 
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
+use App\Engine\Bus\Enums\PageAccess;
 use Domain\Documents\Commands\DocumentCommand;
 use Domain\Documents\Resources\DocumentResource;
 
@@ -14,6 +16,7 @@ use Domain\Documents\Resources\DocumentResource;
  *
  * @extends DocumentCommand<DocumentResource>
  */
+#[PageCommand(PageAccess::Everyone)]
 final readonly class DraftDocumentCommand extends DocumentCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

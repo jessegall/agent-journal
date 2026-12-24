@@ -17,7 +17,6 @@ use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Controllers\RunReaderActionController;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
-use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
@@ -32,15 +31,11 @@ use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Models\Plan;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
-use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Enums\FolderMode;
-use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
 use Domain\Rules\Models\Rule;
-use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
-use Domain\Scripts\Models\Script;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
@@ -103,6 +98,8 @@ final class RunReaderActionControllerTest extends EngineTestCase
             ReaderActionAddress::of(EndDriverRunCommand::class, $run->id),
             ReaderActionAddress::of(StopDriverRunCommand::class, $run->id),
             ReaderActionAddress::of(DeleteAgentCommand::class, $agentId),
+            route('settings.update', $setting),
+            route('settings.reset', $setting),
         ];
 
         foreach ($refused as $address) {
@@ -152,13 +149,8 @@ final class RunReaderActionControllerTest extends EngineTestCase
 
     public function test_an_action_that_says_nothing_shows_no_notice(): void
     {
-        $this->actor();
-
-        $task = $this->dispatch(
-            new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.')),
-        );
-
-        $address = ReaderActionAddress::withoutRecord(UndockItemsCommand::class, ['record' => "task:{$task->id}"]);
+        $user = $this->actor();
+        $address = ReaderActionAddress::withoutRecord(MarkActorOfflineCommand::class, ['actor' => $user->actorId()]);
 
         $this->from('/chats')
             ->post($address)
@@ -328,8 +320,6 @@ final class RunReaderActionControllerTest extends EngineTestCase
      */
     public static function creations(): array
     {
-        $script = "ON Journal.Agents.Hooks.PromptSubmitted AS hook\n  SEND \"Read the diff.\"\nEND";
-
         return [
             'rule' => [CreateRuleCommand::class, Rule::class, ['text' => 'Write plain English.']],
             'task' => [
@@ -340,16 +330,6 @@ final class RunReaderActionControllerTest extends EngineTestCase
                     'brief' => 'It drops.',
                 ],
             ],
-            'memory' => [CreateMemoryCommand::class, Memory::class, ['text' => 'Small steps.']],
-            'script' => [
-                CreateScriptCommand::class,
-                Script::class,
-                [
-                    'name' => 'Review',
-                    'source' => $script,
-                ],
-            ],
-            'project' => [CreateProjectCommand::class, Project::class, ['name' => 'Atlas']],
         ];
     }
 

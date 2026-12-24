@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Commands\CreateMessage;
 
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Child;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
@@ -22,6 +23,7 @@ use Domain\Core\Inboxes\Resources\MessageResource;
  *
  * @extends MessageCommand<MessageResource>
  */
+#[PageCommand]
 final readonly class CreateMessageCommand extends MessageCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;
