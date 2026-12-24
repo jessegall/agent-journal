@@ -84,8 +84,12 @@ final class ProcessRunnerScriptTest extends EngineTestCase
             'REPORT_FILE' => "{$folder}/report.jsonl",
         ]);
 
-        // The container goes on with one program after its command ended, and this machine with two.
-        $command = "{$commandLine} & setsid {$commandLine} & docker exec app sh -c '{$commandLine} &'; exit 4";
+        $this->limitOrphansTo("{$folder}/bundle", $commandLine);
+
+        // The container goes on with two programs after its command ended, one of them with an empty environment, and
+        // this machine with two.
+        $inContainer = "trap \"\" TERM; {$commandLine} & (env -i {$commandLine} &)";
+        $command = "{$commandLine} & setsid {$commandLine} & docker exec app sh -c '{$inContainer}'; exit 4";
 
         $result = Process::env($environment)->timeout(30)->input(self::KEY."\n")->run([
             'sh',

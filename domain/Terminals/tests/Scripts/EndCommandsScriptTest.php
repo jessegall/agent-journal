@@ -260,10 +260,8 @@ final class EndCommandsScriptTest extends EngineTestCase
         $this->look('http://journal.test');
         $this->assertSame('', $this->containers());
 
-        $reported = File::get("{$this->folder}/requests");
-
-        $this->assertStringContainsString("run={$runId}&stopped=app&removed=\n", $reported);
-        $this->assertStringContainsString("run={$runId}&stopped=&removed=app\n", $reported);
+        $this->assertStringContainsString("run={$runId}&stopped=app&removed=\n", $this->requests());
+        $this->assertStringContainsString("run={$runId}&stopped=&removed=app\n", $this->requests());
 
         $launcher->signal(SIGKILL);
     }
@@ -343,6 +341,116 @@ final class EndCommandsScriptTest extends EngineTestCase
         return trim(Process::path($folder)->run(['git', ...$author, ...$words])->throw()->output());
     }
 
+    public function test_what_a_lost_command_left_in_a_container_ends_and_the_journal_gets_its_name(): void
+    {
+        $launcher = $this->openChat();
+        $runId = (string) Str::ulid();
+
+        $this->limitOrphansTo("{$this->folder}/bundle", $this->commandLine);
+        $this->sweepRecentStartsIn("{$this->folder}/bundle");
+        $this->startContainer($runId, 'x-web');
+
+        $left = $this->startSegment((string) Str::ulid(), "docker exec x-web sh -c '(env -i {$this->commandLine} &)'");
+        $left->wait();
+        $this->awaitCommands($this->commandLine, 1);
+
+        // The machine went down before the command could end, so nothing leads to what it left.
+        File::cleanDirectory("{$this->folder}/chats/one/commands");
+
+        $running = $this->startSegment((string) Str::ulid(), "docker exec x-web {$this->commandLine}0");
+        $this->awaitCommands("{$this->commandLine}0", 1);
+
+        $this->answerWith();
+        $this->look('http://journal.test');
+
+        $this->assertSame([], $this->runningCommands($this->commandLine));
+        $this->assertTrue($running->running());
+        $this->assertStringContainsString("sweptRun={$runId}&left=x-web|0:sleep\n", $this->requests());
+
+        $launcher->signal(SIGKILL);
+    }
+
+    public function test_the_containers_an_agent_at_rest_does_not_use_stop(): void
+    {
+        $launcher = $this->openChat();
+        $userAgentRunId = (string) Str::ulid();
+        $subagentRunId = (string) Str::ulid();
+
+        $this->startContainer($userAgentRunId, 'one-test-php');
+        $this->startContainer($userAgentRunId, 'one-web');
+        $this->startContainer($subagentRunId, 'two-web');
+        $this->startContainer($subagentRunId, 'two-db');
+
+        $this->startSegment((string) Str::ulid(), "docker exec two-db {$this->commandLine}");
+        $this->awaitCommands($this->commandLine, 1);
+
+        $this->answer(['idleTests' => [$userAgentRunId], 'idle' => [$subagentRunId]]);
+        $this->look('http://journal.test');
+
+        $this->assertSame(['one-web', 'two-db'], $this->runningContainers());
+        $this->assertStringContainsString("run={$userAgentRunId}&stopped=one-test-php&removed=\n", $this->requests());
+        $this->assertStringContainsString("run={$subagentRunId}&stopped=two-web&removed=\n", $this->requests());
+
+        $launcher->signal(SIGKILL);
+    }
+
+    public function test_the_journal_gets_the_compose_projects_that_run_from_copies_every_five_minutes(): void
+    {
+        $this->environment['HOME'] = $this->folder;
+
+        File::put("{$this->folder}/docker-projects", <<<TEXT
+            second-journal|{$this->folder}/.local/share/journal/worktrees/journal-ada-x1/project
+            second-journal|{$this->folder}/.local/share/journal/worktrees/journal-ada-x1/project
+            shop|{$this->folder}/projects/shop
+
+            TEXT);
+
+        $this->answerWith();
+        $this->look('http://journal.test');
+        $this->answerWith();
+        $this->look('http://journal.test');
+
+        $this->assertSame(1, substr_count($this->requests(), "projects=journal/ada-x1:second-journal\n"));
+    }
+
+    /**
+     * Starts a container that goes on by itself, as the agent of the run does.
+     */
+    private function startContainer(string $runId, string $name): void
+    {
+        $commands = "{$this->folder}/chats/{$runId}/commands";
+
+        File::ensureDirectoryExists($commands);
+
+        Process::env([...$this->environment, 'JOURNAL_COMMANDS_FOLDER' => $commands])
+            ->run(['journal-command-executor', (string) Str::ulid(), 'docker', 'run', '-d', $name])
+            ->throw();
+    }
+
+    /**
+     * The names of the containers that run, by the alphabet.
+     *
+     * @return list<string>
+     */
+    private function runningContainers(): array
+    {
+        return collect(File::glob("{$this->folder}/containers/*"))
+            ->map(File::get(...))
+            ->filter(static fn (string $container): bool => Str::contains($container, 'state=running'))
+            ->map(static fn (string $container): string => Str::match('/^name=(.*)$/m', $container))
+            ->sort()
+            ->values()
+            ->all();
+    }
+
+    /**
+     * What the terminal sent of its containers and copies.
+     */
+    private function requests(): string
+    {
+        return File::get("{$this->folder}/requests");
+    }
+
     /**
      * What the stand-in for Docker keeps of its containers.
      */
@@ -366,14 +474,24 @@ final class EndCommandsScriptTest extends EngineTestCase
      */
     private function answerWith(string ...$endedIds): void
     {
-        $answer = json_encode(['ended' => $endedIds], JSON_THROW_ON_ERROR);
+        $this->answer(['ended' => $endedIds]);
+    }
+
+    /**
+     * Has the journal give this answer from now on, and lets the next look go at once.
+     *
+     * @param  array<string, list<string>>  $lists
+     */
+    private function answer(array $lists): void
+    {
+        $answer = json_encode($lists, JSON_THROW_ON_ERROR);
 
         File::put("{$this->folder}/machine/curl", <<<SH
             #!/bin/sh
             cat > /dev/null
             for word; do
                 case "\$word" in
-                    run*=* | swept=* | copies=*) printf '%s\\n' "\$word" >> {$this->folder}/requests ;;
+                    run*=* | swept*=* | copies=* | projects=*) printf '%s\\n' "\$word" >> {$this->folder}/requests ;;
                 esac
             done
             printf '%s' '{$answer}'

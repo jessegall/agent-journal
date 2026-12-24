@@ -4,8 +4,9 @@
 # overtaken by a choice), esc (the person leaves), refused (a start the journal refuses once), unreachable (a start
 # the journal cannot be reached for), reachable (a journal that answers lets the start go on quietly), unreached_plain
 # (a journal that cannot be reached, without a person at the terminal, names the address and why) named_chat (the
-# chat named on the command line goes on with the session of its last run) and chosen_sessions (what a session chosen
-# under S goes on in: its chat, or a new one when it never had a chat or that chat is gone).
+# chat named on the command line goes on with the session of its last run), chosen_sessions (what a session chosen
+# under S goes on in: its chat, or a new one when it never had a chat or that chat is gone) and unreached_transfer (a
+# transfer of files the journal cannot be reached for, first with Try again and then left).
 set -u
 
 SCREEN_JSON='{"key":"start","title":"Start","refreshAddress":"/terminal/menus/v1/start","sections":[],"values":{"model":"old","revision":"first"}}'
@@ -57,6 +58,16 @@ mock_screens() {
     has_menu_terminal() { return 0; }
     refresh_screen() { :; }
     fetch_screen() { printf '%s\n' "$SCREEN_JSON" > "$4"; }
+}
+
+unreached_transfer() {
+    fetch_screen() { return 1; }
+    run_screen() {
+        basename "$1" .json >> "$HOME/screens"
+        [ "$(wc -l < "$HOME/screens")" -lt 2 ]
+    }
+    show_transfer http://127.0.0.1:1 key receive 01 "$HOME" 2> "$HOME/stderr"
+    printf '%s\n' "$?" > "$HOME/status"
 }
 
 esc() {

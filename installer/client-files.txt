@@ -39,6 +39,7 @@ lib/container-programs.sh	resources/terminal/lib/container-programs.sh
 lib/digest.sh	domain/Terminals/resources/terminal/lib/digest.sh
 lib/drivers/claude.sh	resources/terminal-drivers/claude/lib/drivers/claude.sh
 lib/drivers/codex.sh	resources/terminal-drivers/codex/lib/drivers/codex.sh
+lib/end-orphans.sh	resources/terminal/lib/end-orphans.sh
 lib/end-programs.sh	resources/terminal/lib/end-programs.sh
 lib/headless.sh	domain/Terminals/resources/terminal/lib/headless.sh
 lib/linked-folders.sh	domain/Projects/resources/terminal/lib/linked-folders.sh
@@ -53,6 +54,7 @@ lib/project-skills.sh	domain/Terminals/resources/terminal/lib/project-skills.sh
 lib/project-tools-commands.sh	domain/Projects/resources/terminal/lib/project-tools-commands.sh
 lib/run-locked.sh	domain/Projects/resources/terminal/lib/run-locked.sh
 lib/screen-requests.sh	domain/Terminals/resources/terminal/lib/screen-requests.sh
+lib/sweep-containers.sh	resources/terminal/lib/sweep-containers.sh
 lib/switch-key.sh	domain/Terminals/resources/terminal/lib/switch-key.sh
 lib/terminal-display.sh	domain/Terminals/resources/terminal/lib/terminal-display.sh
 lib/texts.sh	resources/terminal/lib/texts.sh

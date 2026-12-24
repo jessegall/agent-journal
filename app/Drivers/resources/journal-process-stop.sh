@@ -9,6 +9,7 @@ STOPPED_CODE=143
 JOURNAL_BUNDLE=${JOURNAL_BUNDLE:-/usr/local/share/journal}
 
 . "$JOURNAL_BUNDLE/lib/end-programs.sh"
+. "$JOURNAL_BUNDLE/lib/end-orphans.sh"
 . "$JOURNAL_BUNDLE/lib/container-programs.sh"
 
 main() {
@@ -56,7 +57,7 @@ stop_part() {
 end_rest() {
     local outcome=1
     mkdir -p "$3"
-    if "$1" "$2"; then
+    if "$1" "$2" && end_orphans_here "$3" "$2"; then
         outcome=0
         end_in_containers "$3/commands" "$2" || outcome=$?
     fi

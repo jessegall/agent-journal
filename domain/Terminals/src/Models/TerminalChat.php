@@ -597,6 +597,18 @@ final class TerminalChat extends RootModel
     }
 
     /**
+     * Keeps the chats of the subagents of the agent.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     */
+    #[Scope]
+    protected function ofSubagentsOf(Builder $query, string $actorId): void
+    {
+        $query->where('parent_actor_id', $actorId);
+    }
+
+    /**
      * Keeps the chats of subagents whose copy of the project is on one of the branches.
      *
      * @param  Builder<self>  $query

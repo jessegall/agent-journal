@@ -6,12 +6,15 @@ namespace Tests\Drivers;
 
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use Tests\Support\Terminal\LimitsOrphans;
 
 /**
  * Runs the scripts of the agent image for real, in a folder with mock programs on its path.
  */
 trait RunsAgentScripts
 {
+    use LimitsOrphans;
+
     /**
      * The scripts.
      */
@@ -37,6 +40,8 @@ trait RunsAgentScripts
 
         File::chmod("{$folder}/bin/curl", 0755);
         File::chmod("{$folder}/bin/journal-command-executor", 0755);
+
+        $this->limitOrphansTo($folder, 'a program no test runs');
 
         $this->beforeApplicationDestroyed(static fn () => File::deleteDirectory($folder));
 

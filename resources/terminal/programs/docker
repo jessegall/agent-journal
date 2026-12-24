@@ -11,6 +11,8 @@ LABEL=journal.segment
 # The folder of the chat whose agent started a container, and the folder it was started in.
 CHAT_LABEL=journal.chat
 FOLDER_LABEL=journal.folder
+# The machine it was started from, which on a server is the container of the agent.
+MACHINE_LABEL=journal.machine
 NEW_LINE='
 '
 
@@ -54,7 +56,7 @@ main() {
             docker:run)
                 add_client
                 keep_record containers "$CLIENT"
-                set -- "$@" "$word" --label "$LABEL=$JOURNAL_SEGMENT"
+                set -- "$@" "$word" --label "$LABEL=$JOURNAL_SEGMENT" --label "$MACHINE_LABEL=$(uname -n)"
                 [ ! -d "${JOURNAL_COMMANDS_FOLDER:-}" ] ||
                     set -- "$@" --label "$CHAT_LABEL=${JOURNAL_COMMANDS_FOLDER%/commands}" --label "$FOLDER_LABEL=$PWD"
                 place=other
@@ -78,6 +80,7 @@ main() {
                     keep_record containers "$CLIENT"
                     set -- "$@" --label "$LABEL=$JOURNAL_SEGMENT"
                 fi
+                set -- "$@" --label "$MACHINE_LABEL=$(uname -n)"
                 [ ! -d "${JOURNAL_COMMANDS_FOLDER:-}" ] ||
                     set -- "$@" --label "$CHAT_LABEL=${JOURNAL_COMMANDS_FOLDER%/commands}" --label "$FOLDER_LABEL=$PWD"
                 place=other

@@ -26,6 +26,7 @@ trait BundlesWaiter
         File::copy(base_path('resources/terminal/lib/texts.sh'), "{$bundle}/lib/texts.sh");
         File::copy(base_path('resources/terminal/texts.tsv'), "{$bundle}/texts.tsv");
         File::copy(base_path('resources/terminal/lib/end-programs.sh'), "{$bundle}/lib/end-programs.sh");
+        File::copy(base_path('resources/terminal/lib/end-orphans.sh'), "{$bundle}/lib/end-orphans.sh");
         File::copy(base_path('resources/terminal/lib/container-programs.sh'), "{$bundle}/lib/container-programs.sh");
         File::copy(base_path('resources/terminal/lib/command-times.sh'), "{$bundle}/lib/command-times.sh");
         File::copy(base_path('resources/terminal/end-commands.sh'), "{$bundle}/end-commands.sh");
