@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Support;
 
-use Domain\Comments\Contracts\RecordWorkers;
-use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Actors\Contracts\UserReader;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
+use Domain\Comments\Contracts\RecordWorkers;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
