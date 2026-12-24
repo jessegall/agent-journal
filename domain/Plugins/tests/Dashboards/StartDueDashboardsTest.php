@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Plugins\Tests\Dashboards;
 
 use Domain\Plugins\Commands\MakeDashboard\MakeDashboardCommand;
-use Domain\Plugins\Jobs\StartDueDashboards;
 use Domain\Plugins\Jobs\RunDashboard;
+use Domain\Plugins\Jobs\StartDueDashboards;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Domain\Plugins\Tests\Support\SeedsDashboards;
 use Illuminate\Support\Facades\Queue;

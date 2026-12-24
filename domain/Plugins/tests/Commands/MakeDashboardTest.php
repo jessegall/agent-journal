@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Tests\Commands;
 
 use Domain\Plugins\Commands\MakeDashboard\MakeDashboardCommand;
+use Domain\Plugins\Exceptions\DashboardRefused;
 use Domain\Plugins\Jobs\RunDashboard;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
@@ -59,7 +60,7 @@ final class MakeDashboardTest extends PluginPageTestCase
         $this->travel(1)->seconds();
         $this->dispatch(new MakeDashboardCommand($choice->pluginId, $choice->id));
 
-        $dashboard->failWith('Time ran out');
+        $dashboard->failWith(DashboardRefused::unavailable());
 
         $this->assertTrue($this->dashboardOf($choice)->hold());
     }
