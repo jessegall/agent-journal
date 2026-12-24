@@ -79,10 +79,10 @@ final class UpdateDomainSwitchTest extends EngineTestCase
     public function test_switching_a_domain_on_switches_on_every_domain_it_requires(): void
     {
         $this->switch('notifications', false);
-        $this->switch('chat', false);
-        $this->switch('autofill', false);
+        $this->switch('profiles', false);
+        $this->switch('terminals', false);
 
-        $this->switch('autofill', true);
+        $this->switch('terminals', true);
 
         $this->assertSame([], $this->switchedOff());
     }
