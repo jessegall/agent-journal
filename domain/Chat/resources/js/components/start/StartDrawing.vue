@@ -53,15 +53,21 @@ function statusOf(key: string): StartStepStatus {
             <path :d="backEdges" />
         </g>
         <g data-part="project" :data-status="statusOf('project')">
-            <g v-for="(paper, place) in papers" :key="place" data-piece :style="{ '--place': place }">
-                <StartDrawingFaces :faces="paper" />
-                <path v-if="place === papers.length - 1" :d="words" />
-            </g>
+            <template v-for="(paper, place) in papers" :key="place">
+                <g data-piece :style="{ '--place': place }">
+                    <StartDrawingFaces :faces="paper" />
+                    <template v-if="place === papers.length - 1">
+                        <path :d="words" />
+                    </template>
+                </g>
+            </template>
         </g>
         <g data-part="image" :data-status="statusOf('image')">
-            <g v-for="(program, place) in programs" :key="place" data-piece :style="{ '--place': place }">
-                <StartDrawingFaces :faces="program" />
-            </g>
+            <template v-for="(program, place) in programs" :key="place">
+                <g data-piece :style="{ '--place': place }">
+                    <StartDrawingFaces :faces="program" />
+                </g>
+            </template>
         </g>
         <g data-part="driver" :data-status="statusOf('driver')">
             <polygon :points="agentShadow" data-face="shadow" />

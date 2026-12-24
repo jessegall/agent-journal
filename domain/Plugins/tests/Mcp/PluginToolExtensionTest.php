@@ -11,13 +11,16 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Options\Some;
 use App\Mcp\Contracts\ToolIndex;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Plugins\Enums\RunReach;
 use Domain\Plugins\Mcp\PluginToolExtension;
 use Domain\Plugins\Support\PluginToolRunner;
 use Domain\Plugins\Tests\Support\SeedsImportedReleases;
+use Illuminate\Support\Facades\Queue;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Tool;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -46,7 +49,12 @@ final class PluginToolExtensionTest extends EngineTestCase
             'id' => 'check',
             'title' => 'Check',
             'description' => 'Checks the project.',
-            'input' => ['type' => 'object'],
+            'input' => [
+                'type' => 'object',
+                'properties' => [
+                    'reach' => ['type' => 'string', 'enum' => ['changes', 'project'], 'default' => 'changes'],
+                ],
+            ],
             'runs' => 'process',
             'command' => ['commandments', 'check', '{project}'],
         ],
@@ -112,6 +120,24 @@ final class PluginToolExtensionTest extends EngineTestCase
         $this->assertStringContainsString('two words', (string) $given->content());
         $this->assertSame(['sh', 'tools/count.sh', '/tmp/input.json'], $started[0]->command);
         $this->assertTrue($this->responseOf($tool, [])->isError());
+    }
+
+    /**
+     * @param  array<string, string>  $input
+     * @param  RunReach  $reach
+     */
+    #[TestWith([[], RunReach::Changes])]
+    #[TestWith([['reach' => 'project'], RunReach::Project])]
+    public function test_a_check_reads_what_the_agent_names_or_else_the_default_of_the_plugin(
+        array $input,
+        RunReach $reach,
+    ): void {
+        Queue::fake();
+
+        $tool = $this->toolsIn(self::PROJECT)[self::IMPORTED_KEY.'_check'];
+
+        $this->assertFalse($this->responseOf($tool, $input)->isError());
+        $this->assertDatabaseHas('plugin_check_runs', ['reach' => $reach->value]);
     }
 
     /**

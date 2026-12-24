@@ -81,7 +81,7 @@ function openSearch(): void {
                         size="lg"
                         icon="search"
                         :label="shell.searchLabel"
-                        :tooltip-text="searchHint"
+                        :shortcut="SEARCH_SHORTCUT"
                         haspopup="dialog"
                         data-search-button
                         @click="openSearch"

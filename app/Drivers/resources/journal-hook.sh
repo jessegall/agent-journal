@@ -6,11 +6,12 @@ set -eu
 . "${JOURNAL_BUNDLE:-/usr/local/share/journal}/lib/signed-request.sh"
 
 # What a driver's context reader found, as the hook names it: a number of tokens, or the tokens with the context's
-# window, the limits of the subscription, what the agent wrote and the prompts the driver sent itself on a schedule.
+# window, the effort, the limits of the subscription, what the agent wrote and the driver's own prompts on a schedule.
 CONTEXT_FACTS='if type == "object"
     then {
         journal_context_tokens: .tokens,
         journal_context_window: .window,
+        journal_effort: .effort,
         journal_subscription: .subscription,
         journal_usage_limits: .limits,
         journal_texts: .texts,
@@ -128,6 +129,7 @@ merge_facts() {
               journal_context_percent: .percent,
               journal_context_window: .window,
               journal_model: .model,
+              journal_effort: .effort,
               journal_usage_limits: .limits
           } | with_entries(select(.value != null)))
         + (if $branch == "" then {} else {journal_branch: $branch} end)' "$payload" "$@" > "$payload.merged" 2> /dev/null &&
@@ -279,8 +281,8 @@ add_facts() {
     printf '{"%s": %s}\n' "$1" "$2" > "$3.with-$1"
 }
 
-# A driver that reports its model, its context and its limits elsewhere, such as Claude in its status line, leaves them in a file
-# per session.
+# A driver that reports its model, its effort, its context and its limits elsewhere, such as Claude in its status line,
+# leaves them in a file per session.
 find_reported_window() {
     local window="${JOURNAL_CONTEXT_FOLDER:-$HOME/.journal-context}/$HOOK_SESSION.json"
     [ -z "$HOOK_SESSION" ] || [ ! -f "$window" ] || printf '%s\n' "$window"

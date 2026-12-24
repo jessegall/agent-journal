@@ -61,7 +61,7 @@ main() {
 
         # A waiting line leaves room only for process work and interrupts.
         takes_wake=yes
-        [ ! -s "${JOURNAL_DISPLAY_FOLDER:-}/wake-line" ] || takes_wake=no
+        ! has_line_to_type || takes_wake=no
         live=$(live_processes "$folder")
         interval=$FULL_POLL_SECONDS
         if [ "$poll_fast" = yes ] || [ "$takes_wake" = no ] || [ "$live" != ids= ]; then
@@ -399,6 +399,7 @@ post_with_token() {
         [ -z "${7:-}" ] || printf 'header = "Journal-Live-Commands: %s"\n' "$7"
         [ -z "${8:-}" ] || printf 'header = "Journal-Machine-Memory: %s"\n' "$8"
         printf 'header = "Journal-Takes-Interrupts: yes"\n'
+        ! types_settings || printf 'header = "Journal-Takes-Settings: yes"\n'
         [ -z "${client_digest:-}" ] || printf 'header = "Journal-Client-Digest: %s"\n' "$client_digest"
     } | send_signed_lines "${JOURNAL_TOKEN:-}" --max-time 30 --connect-timeout 10 --request POST \
         --dump-header "${3:-/dev/null}" --output "$2" --write-out '%{http_code}' "$1"
@@ -426,6 +427,7 @@ read_wake_way() {
         typing) is_behind_display && printf 'typing\n' || printf 'own\n' ;;
         channel) is_channel_open "$2" && printf 'channel\n' || printf 'own\n' ;;
         interrupt) is_behind_display && printf 'interrupt\n' || printf 'none\n' ;;
+        settings) types_settings && printf 'settings\n' || printf 'none\n' ;;
         *) printf 'own\n' ;;
     esac
 }
@@ -435,11 +437,23 @@ is_behind_display() {
     [ -d "${JOURNAL_DISPLAY_FOLDER:-}" ]
 }
 
+# The display around a driver of this client types the settings chosen in the journal; without a window nothing can.
+types_settings() {
+    is_behind_display && [ "${JOURNAL_DISPLAY_TYPES_SETTINGS:-}" = yes ] && [ "${JOURNAL_HEADLESS:-}" != yes ]
+}
+
+# A line the display has yet to type leaves no room for the next.
+has_line_to_type() {
+    is_behind_display || return 1
+    [ -s "$JOURNAL_DISPLAY_FOLDER/wake-line" ] || [ -s "$JOURNAL_DISPLAY_FOLDER/settings-line" ]
+}
+
 wake_driver() {
     case "$1" in
         typing) leave_line_for_display "$3" ;;
         channel) wake_by_channel "$2" "$3" ;;
         interrupt) leave_interrupt_for_display ;;
+        settings) leave_line_for_display "$3" settings-line ;;
         none) ;;
         *) start_turn_from_hook "$2" "$3" || type_behind_display "$3" ;;
     esac
@@ -450,10 +464,13 @@ type_behind_display() {
     is_behind_display && leave_line_for_display "$1"
 }
 
-# The display types the line once nobody types; it is written whole before the display can see it.
+# The display types the line once nobody types; it is written whole before the display can see it:
+# leave_line_for_display <file with the line> [name of the display's file]
 leave_line_for_display() {
-    cp "$1" "$JOURNAL_DISPLAY_FOLDER/wake-line.next"
-    mv "$JOURNAL_DISPLAY_FOLDER/wake-line.next" "$JOURNAL_DISPLAY_FOLDER/wake-line"
+    local target
+    target="$JOURNAL_DISPLAY_FOLDER/${2:-wake-line}"
+    cp "$1" "$target.next"
+    mv "$target.next" "$target"
 }
 
 # The display presses Escape in the driver, which stops its turn as a user's Escape would.

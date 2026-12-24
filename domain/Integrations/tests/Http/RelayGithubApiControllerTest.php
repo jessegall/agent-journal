@@ -9,7 +9,14 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Http\Contracts\DnsHostResolver;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Resources\DriverRunResource;
+use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
+use App\Engine\Shell\Contracts\ProcessLauncher;
+use App\Engine\Shell\Data\CreateBackgroundProcessData;
+use App\Engine\Shell\Segments\ShellSegmentCache;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -32,6 +39,8 @@ final class RelayGithubApiControllerTest extends EngineTestCase
 
     private const string TOKEN = 'a-run-token-of-forty-characters-for-the-test';
 
+    private const string PROCESS_TOKEN = 'a-process-token';
+
     private const string ISSUES = 'api.github.com/repos/octo-test/hello/issues';
 
     private Actor $owner;
@@ -41,6 +50,8 @@ final class RelayGithubApiControllerTest extends EngineTestCase
     private string $accountId = '';
 
     private string $chatId = '';
+
+    private DriverRunResource $run;
 
     protected function setUp(): void
     {
@@ -75,7 +86,7 @@ final class RelayGithubApiControllerTest extends EngineTestCase
         $this->accountId = $this->connectedAccount($this->owner)->id;
         $this->chatId = $this->domain(InboxesApi::class)->createFor($this->owner, 'Work', [$this->owner, $this->agent])->id;
 
-        $this->dispatch(new CreateDriverRunCommand(
+        $this->run = $this->dispatch(new CreateDriverRunCommand(
             $this->agent->actorId(),
             $this->chatId,
             DriverRun::hashOf(self::TOKEN),
@@ -117,6 +128,17 @@ final class RelayGithubApiControllerTest extends EngineTestCase
         $this->githubRequest('GET', self::ISSUES)->assertForbidden();
 
         $this->assertNothingReached('/issues');
+    }
+
+    public function test_a_background_process_keeps_the_account_of_the_chat_it_was_started_in_after_the_turn(): void
+    {
+        $this->chooseAccount();
+
+        $processId = $this->startProcess();
+
+        $this->dispatch(new EndDriverRunCommand($this->run->id));
+
+        $this->githubRequest('GET', self::ISSUES, token: self::PROCESS_TOKEN, name: $processId)->assertOk();
     }
 
     public function test_an_issue_is_answered_and_what_nobody_undoes_never_reaches_github(): void
@@ -212,6 +234,28 @@ final class RelayGithubApiControllerTest extends EngineTestCase
     }
 
     /**
+     * Starts a process of the agent in its run, and gives its id.
+     */
+    private function startProcess(): string
+    {
+        $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
+
+        $launcher->shouldReceive('refusalFor')->andReturn(None::create());
+        $launcher->shouldReceive('outputOf')->andReturn(None::create());
+        $launcher->shouldReceive('usedSecondsOf')->andReturn(None::create());
+
+        $this->app->make(CurrentRun::class)->enter($this->run);
+
+        $data = CreateBackgroundProcessData::new('watch', 'gh run watch 5');
+        $process = $this->asActor($this->agent, fn () => $this->dispatch(new CreateBackgroundProcessCommand($data)));
+
+        $this->app->make(ShellSegmentCache::class)
+            ->registerProcess($this->agent->actorId(), $process->id, $data->command, self::PROCESS_TOKEN);
+
+        return $process->id;
+    }
+
+    /**
      * Asserts that no request with this in its address went to GitHub.
      */
     private function assertNothingReached(string $path): void
@@ -227,9 +271,10 @@ final class RelayGithubApiControllerTest extends EngineTestCase
         string $address,
         string $body = '',
         string $token = self::TOKEN,
+        string $name = 'journal',
     ): TestResponse {
         return $this->call($method, "/git/github/{$address}", server: [
-            'HTTP_AUTHORIZATION' => "token journal:{$token}",
+            'HTTP_AUTHORIZATION' => "token {$name}:{$token}",
             'CONTENT_TYPE' => 'application/json; charset=utf-8',
         ], content: $body);
     }

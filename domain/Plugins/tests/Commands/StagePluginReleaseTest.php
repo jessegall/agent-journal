@@ -131,6 +131,33 @@ final class StagePluginReleaseTest extends EngineTestCase
         $this->assertContains('skills/code-commandments.md', $shipped->files);
     }
 
+    public function test_a_plugin_whose_tool_has_the_name_of_a_journal_tool_is_refused(): void
+    {
+        $folder = "{$this->root}/imports/tasks";
+
+        $this->disk->ensureDirectoryExists($folder);
+        $this->disk->put("{$folder}/".PluginPackage::MANIFEST, json_encode([
+            'key' => 'tasks',
+            'name' => 'Tasks',
+            'version' => '1.0.0',
+            'manifestVersion' => 2,
+            'protocolVersion' => 1,
+            'permissions' => ['tools.run'],
+            'tools' => [[
+                'id' => 'create',
+                'title' => 'Create a task',
+                'description' => 'Creates a task.',
+                'input' => ['type' => 'object'],
+                'runs' => 'now',
+                'command' => ['echo', 'done'],
+            ]],
+        ], JSON_THROW_ON_ERROR));
+
+        $this->expectExceptionObject(PluginRefused::invalidTool('create'));
+
+        $this->stage(StagePluginReleaseData::new(PluginSourceType::Folder, 'tasks'));
+    }
+
     public function test_a_git_source_is_fetched_without_a_login_or_a_mount_and_its_exact_commit_is_kept(): void
     {
         $this->containerPrints($this->printedShippedPackage()."result\tstaged\n");

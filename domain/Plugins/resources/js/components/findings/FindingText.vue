@@ -23,5 +23,5 @@ const lines = useColoredCode(
 <template>
     <pre
         class="m-0 overflow-x-auto font-mono text-small leading-5 text-text"
-    ><code><span v-for="(pieces, index) in lines" :key="index" class="block min-h-5"><span v-for="(piece, position) in pieces" :key="position" :class="piece.classes">{{ piece.text }}</span></span></code></pre>
+    ><code><template v-for="(pieces, index) in lines" :key="index"><span class="block min-h-5"><template v-for="(piece, position) in pieces" :key="position"><span :class="piece.classes">{{ piece.text }}</span></template></span></template></code></pre>
 </template>

@@ -7,6 +7,7 @@ namespace Domain\Integrations\Http\Middleware;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\CurrentActor;
 use Closure;
+use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Support\ContainerCallerReader;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -37,8 +38,10 @@ final readonly class ActAsGithubCaller
     {
         $login = Str::after((string) $request->header('Authorization'), self::SCHEME);
 
-        foreach ($this->callers->actorWith(Str::before($login, ':'), Str::after($login, ':')) as $actorId) {
-            $this->current->actAs($this->actors->actorOf($actorId));
+        foreach ($this->callers->callerWith(Str::before($login, ':'), Str::after($login, ':')) as $caller) {
+            $this->current->actAs($this->actors->actorOf($caller->actorId));
+
+            $request->attributes->set(ContainerCaller::class, $caller);
 
             return $next($request);
         }

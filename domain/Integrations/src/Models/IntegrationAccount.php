@@ -724,6 +724,20 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
+     * The address the actions of the account go to: that of its described service, or of the
+     * one it is connected under. The name of its service stands in when neither is left.
+     */
+    public function actionAddress(): string
+    {
+        return $this->findDescribedService()
+            ->map(static fn (DescribedService $service): string => $service->address())
+            ->orElse($this->approvedService()->map(
+                static fn (IntegrationManifestData $service): string => "https://{$service->host}",
+            ))
+            ->getOrElse($this->service_name);
+    }
+
+    /**
      * The name its owner gave the account; its service's name without one.
      */
     public function displayName(): string

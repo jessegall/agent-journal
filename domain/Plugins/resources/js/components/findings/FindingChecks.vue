@@ -32,23 +32,25 @@ const now = useNow();
             </h2>
         </header>
         <ul class="m-0 list-none p-0">
-            <li v-for="check in checks" :key="check.id">
-                <Link
-                    :href="check.href"
-                    :class="{ 'bg-sel': check.id === shownId }"
-                    :aria-current="check.id === shownId ? 'page' : undefined"
-                    class="mx-1.5 flex min-h-11 items-center gap-3 rounded-button px-2.5 text-body text-text outline-none hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:mx-3 sm:h-9 sm:min-h-0 sm:px-3"
-                >
-                    <Icon
-                        :name="check.count === 0 ? 'tick' : 'flag'"
-                        :size="14"
-                        class="flex-none"
-                        :class="check.count === 0 ? 'text-tone-good' : 'text-text-3'"
-                    />
-                    <span class="flex-1 tabular-nums">{{ dayTime(check.at, now) }}</span>
-                    <span class="font-medium tabular-nums">{{ numberText(check.count) }}</span>
-                </Link>
-            </li>
+            <template v-for="check in checks" :key="check.id">
+                <li>
+                    <Link
+                        :href="check.href"
+                        :class="{ 'bg-sel': check.id === shownId }"
+                        :aria-current="check.id === shownId ? 'page' : undefined"
+                        class="mx-1.5 flex min-h-11 items-center gap-3 rounded-button px-2.5 text-body text-text outline-none hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:mx-3 sm:h-9 sm:min-h-0 sm:px-3"
+                    >
+                        <Icon
+                            :name="check.count === 0 ? 'tick' : 'flag'"
+                            :size="14"
+                            class="flex-none"
+                            :class="check.count === 0 ? 'text-tone-good' : 'text-text-3'"
+                        />
+                        <span class="flex-1 tabular-nums">{{ dayTime(check.at, now) }}</span>
+                        <span class="font-medium tabular-nums">{{ numberText(check.count) }}</span>
+                    </Link>
+                </li>
+            </template>
         </ul>
     </section>
 </template>

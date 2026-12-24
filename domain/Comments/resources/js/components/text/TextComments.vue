@@ -114,6 +114,7 @@ onBeforeUnmount(() => {
     listenTo(null, props.text);
 
     if (openedTalk.value !== null) openedKey.value = null;
+    if (props.text !== null) clearMarks(props.text);
 
     keepKeys([]);
 });

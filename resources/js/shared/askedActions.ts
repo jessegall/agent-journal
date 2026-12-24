@@ -1,6 +1,7 @@
 import type { VisitOptions } from "@inertiajs/core";
 import { reactive } from "vue";
 import type { AddedItemData, PageActionData } from "@/generated/types/core";
+import { pathOf } from "@shared/pathOf";
 
 /** Each action that was chosen and that the server has not answered yet, with the path of its address. */
 const asked = reactive(new Map<string, { path: string; action: PageActionData }>());
@@ -45,8 +46,4 @@ function isDeleteCommand(path: string, id: string): boolean {
 
 function keyOf(action: PageActionData): string {
     return `${action.method} ${action.href}`;
-}
-
-function pathOf(href: string): string {
-    return new URL(href, window.location.origin).pathname;
 }

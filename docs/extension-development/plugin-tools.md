@@ -40,9 +40,15 @@ The agent calls it `words_count`: the key of the plugin, a line and the `id`.
 | `id` | small letters, numbers and `_`; with the key of the plugin at most 48 characters |
 | `title` | what the user sees, at most 80 characters |
 | `description` | what it does and when to use it, at most 1,000 characters |
-| `input` | the fields, as JSON Schema of an object |
+| `input` | the fields, as JSON Schema of an object, see below |
 | `runs` | `now` or `process` |
 | `command` | the program and its arguments, each a text of its own |
+
+The fields may use these words of JSON Schema: `type`, `description`, `enum`, `default`, `properties`, `required`,
+`items`, `additionalProperties`, `minimum`, `maximum`, `minLength`, `maxLength`, `minItems` and `maxItems`. Every field
+has one `type`, a list says what it holds with `items`, and a name starts with a letter or `_`. Anything else is refused,
+as one schema a model does not take would stop every agent of the project. A tool with the name of a tool of the journal
+is refused too.
 
 A plugin has at most 10 tools. `manifestVersion` 2 and the permission `tools.run` are both needed. The user sees "Add
 tools" and the list of tools before they approve the plugin.
@@ -59,8 +65,8 @@ tools" and the list of tools before they approve the plugin.
 **`process`** is for a check of the project. It gets a card in the chat, a place in the line and Stop.
 
 - The plugin needs a `checker`, and the command names `{project}`.
-- The journal runs the checker over the whole project, or over the changes when the agent gives the field `reach` with
-  `changes`.
+- The field `reach` says what the checker reads: `changes` or `project`. When the agent leaves it out, the `default` of
+  that field in your manifest counts, and without one the whole project.
 - The agent gets the number of the check at once, and reads its findings with `plugin_checks_read`.
 
 ## Good to know

@@ -38,14 +38,12 @@ defineProps<{
             />
         </div>
         <footer class="ml-auto flex flex-none items-center gap-3 text-meta text-text-3">
-            <IconText
-                v-if="message.changes"
-                class="[&_svg]:text-tone-good"
-                icon="tick"
-                :size="13"
-                :text="message.changes"
-            />
-            <AnswerRequested v-if="message.requestsAnswer" />
+            <template v-if="message.changes">
+                <IconText class="[&_svg]:text-tone-good" icon="tick" :size="13" :text="message.changes" />
+            </template>
+            <template v-if="message.requestsAnswer">
+                <AnswerRequested />
+            </template>
             <time class="tabular-nums" :datetime="message.at">{{ clockTime(message.at) }}</time>
         </footer>
     </article>

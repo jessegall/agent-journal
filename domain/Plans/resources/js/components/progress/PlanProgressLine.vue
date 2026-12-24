@@ -16,8 +16,10 @@ defineProps<{
 <template>
     <span>
         <span data-plan-progress-done-count>{{ line ?? progress.doneLine }}</span>
-        <span v-if="progress.testing > 0" class="ml-2 text-tone-work" data-plan-progress-testing-count>
-            {{ progress.testingLine }}
-        </span>
+        <template v-if="progress.testing > 0">
+            <span class="ml-2 text-tone-work" data-plan-progress-testing-count>
+                {{ progress.testingLine }}
+            </span>
+        </template>
     </span>
 </template>

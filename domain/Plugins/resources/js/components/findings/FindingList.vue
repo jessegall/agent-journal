@@ -79,24 +79,30 @@ watch(
             class="m-0 min-h-0 flex-1 list-none overflow-y-auto px-2 pb-4 max-sm:overflow-visible max-sm:pt-2"
             scroll-region
         >
-            <li v-for="file in files" :key="file.path" data-finding-list-file>
-                <Link
-                    :href="hrefOf(file.firstId)"
-                    preserve-state
-                    class="flex h-13 items-center gap-2 rounded-button pr-2 pl-1.5 outline-none hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:h-11.5"
-                    :aria-expanded="file.isOpen"
-                >
-                    <Icon :name="file.isOpen ? 'chevron-down' : 'chevron'" :size="12" class="flex-none text-text-3" />
-                    <span class="min-w-0 flex-1 leading-[1.4]" :title="file.path">
-                        <span class="block truncate text-body text-text">{{ file.name }}</span>
-                        <span class="block truncate text-small text-text-3">{{ file.above }}</span>
-                    </span>
-                    <span class="flex-none text-small text-text-2 tabular-nums">{{ numberText(file.count) }}</span>
-                </Link>
-                <template v-if="file.isOpen">
-                    <FindingListLines :list="list" :code="code" :href-of="hrefOf" />
-                </template>
-            </li>
+            <template v-for="file in files" :key="file.path">
+                <li data-finding-list-file>
+                    <Link
+                        :href="hrefOf(file.firstId)"
+                        preserve-state
+                        class="flex h-13 items-center gap-2 rounded-button pr-2 pl-1.5 outline-none hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:h-11.5"
+                        :aria-expanded="file.isOpen"
+                    >
+                        <Icon
+                            :name="file.isOpen ? 'chevron-down' : 'chevron'"
+                            :size="12"
+                            class="flex-none text-text-3"
+                        />
+                        <span class="min-w-0 flex-1 leading-[1.4]" :title="file.path">
+                            <span class="block truncate text-body text-text">{{ file.name }}</span>
+                            <span class="block truncate text-small text-text-3">{{ file.above }}</span>
+                        </span>
+                        <span class="flex-none text-small text-text-2 tabular-nums">{{ numberText(file.count) }}</span>
+                    </Link>
+                    <template v-if="file.isOpen">
+                        <FindingListLines :list="list" :code="code" :href-of="hrefOf" />
+                    </template>
+                </li>
+            </template>
             <template v-if="more > 0">
                 <li>
                     <Link

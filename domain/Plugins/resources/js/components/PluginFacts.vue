@@ -19,13 +19,9 @@ defineProps<{
     <FactList fixed-terms class="gap-y-2!">
         <template v-for="fact in facts" :key="fact.label">
             <FactItem :term="fact.label">
-                <span
-                    v-for="line in fact.lines"
-                    :key="line"
-                    class="block text-text"
-                    :class="{ 'font-mono text-small': code }"
-                    v-text="line"
-                />
+                <template v-for="line in fact.lines" :key="line">
+                    <span class="block text-text" :class="{ 'font-mono text-small': code }" v-text="line" />
+                </template>
             </FactItem>
         </template>
         <slot />

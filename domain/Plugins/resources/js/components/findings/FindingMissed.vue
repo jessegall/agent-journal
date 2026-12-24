@@ -44,15 +44,17 @@ const lines = computed(() => [
             </h2>
         </header>
         <ul class="m-0 list-none p-0">
-            <li v-for="(line, position) in lines" :key="position" class="flex h-11 items-center gap-3 px-4 sm:px-6">
-                <Icon :name="line.icon" :size="15" class="flex-none text-tone-warn" />
-                <span class="min-w-0 flex-1">
-                    <span class="block truncate text-body text-text" :title="line.names ?? line.title">
-                        {{ line.title }}
+            <template v-for="(line, position) in lines" :key="position">
+                <li class="flex h-11 items-center gap-3 px-4 sm:px-6">
+                    <Icon :name="line.icon" :size="15" class="flex-none text-tone-warn" />
+                    <span class="min-w-0 flex-1">
+                        <span class="block truncate text-body text-text" :title="line.names ?? line.title">
+                            {{ line.title }}
+                        </span>
+                        <span class="block truncate text-small text-text-3">{{ line.reason }}</span>
                     </span>
-                    <span class="block truncate text-small text-text-3">{{ line.reason }}</span>
-                </span>
-            </li>
+                </li>
+            </template>
         </ul>
     </section>
 </template>

@@ -90,17 +90,17 @@ function clear(setting: string): void {
         </PluginTop>
         <PluginRefusal :refusal="refusal ?? props.update.block" />
         <div class="flex flex-col gap-2 px-4 pb-4.5 empty:hidden @min-[700px]:px-6">
-            <PluginBand
-                v-for="setting in props.update.form.misfits"
-                :key="setting"
-                icon="alert"
-                tone="danger"
-                :title="translate('plugins.frontend.update.misfit', { setting, version: props.update.to })"
-            >
-                <SecondaryButton :pending="clearing.processing" data-plugin-clear @click="clear(setting)">
-                    {{ translate("plugins.frontend.update.clear") }}
-                </SecondaryButton>
-            </PluginBand>
+            <template v-for="setting in props.update.form.misfits" :key="setting">
+                <PluginBand
+                    icon="alert"
+                    tone="danger"
+                    :title="translate('plugins.frontend.update.misfit', { setting, version: props.update.to })"
+                >
+                    <SecondaryButton :pending="clearing.processing" data-plugin-clear @click="clear(setting)">
+                        {{ translate("plugins.frontend.update.clear") }}
+                    </SecondaryButton>
+                </PluginBand>
+            </template>
         </div>
         <PluginColumns has-line>
             <template #main><PluginChanges :changes="props.update.changes" /></template>

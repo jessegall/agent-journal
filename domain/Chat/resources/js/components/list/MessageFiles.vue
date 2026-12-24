@@ -73,10 +73,14 @@ const shownFiles = computed(() => {
                     >
                         <Icon name="attach" :size="12" />
                         <span class="max-w-[28ch] truncate">{{ file.name }}</span>
-                        <span v-if="file.size" class="text-text-3">{{ file.size }}</span>
+                        <template v-if="file.size">
+                            <span class="text-text-3">{{ file.size }}</span>
+                        </template>
                     </component>
                 </template>
-                <ItemMenuButton v-if="file.mark" :mark="file.mark" :subject="file.name" />
+                <template v-if="file.mark">
+                    <ItemMenuButton :mark="file.mark" :subject="file.name" />
+                </template>
             </li>
         </template>
     </ul>

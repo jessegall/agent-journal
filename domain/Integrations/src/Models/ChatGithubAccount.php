@@ -95,6 +95,18 @@ final class ChatGithubAccount extends RootModel
     }
 
     /**
+     * Keeps the accounts of the chats.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $inboxIds
+     */
+    #[Scope]
+    protected function forChats(Builder $query, array $inboxIds): void
+    {
+        $query->whereIn('inbox_id', $inboxIds);
+    }
+
+    /**
      * Keeps the choices of the account.
      *
      * @param  Builder<self>  $query
@@ -104,5 +116,17 @@ final class ChatGithubAccount extends RootModel
     protected function forAccount(Builder $query, string $accountId): void
     {
         $query->where('account_id', $accountId);
+    }
+
+    /**
+     * Keeps the choices of the actor's accounts.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $ownerActorId
+     */
+    #[Scope]
+    protected function forAccountOwner(Builder $query, string $ownerActorId): void
+    {
+        $query->whereHas('account', static fn (Builder $accounts) => $accounts->forOwners([$ownerActorId]));
     }
 }

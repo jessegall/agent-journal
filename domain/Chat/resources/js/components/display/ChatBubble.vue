@@ -25,12 +25,14 @@ withDefaults(
     <component
         :is="as"
         :class="[
-            isOwn
-                ? 'max-w-full self-end rounded-[10px_10px_4px_10px] bg-(--bubble) px-3 py-2'
-                : isPerson
-                  ? 'max-w-[78%] self-start rounded-[10px_10px_10px_4px] bg-(--bubble) px-3 py-2'
-                  : 'w-full max-w-[92%] self-start',
-            { 'opacity-60': faded },
+            isOwn ? 'max-w-full self-end' : 'self-start',
+            {
+                'bg-(--bubble) px-3 py-2': isOwn || isPerson,
+                'rounded-[10px_10px_4px_10px]': isOwn,
+                'max-w-[78%] rounded-[10px_10px_10px_4px]': isPerson && !isOwn,
+                'w-full max-w-[92%]': !isOwn && !isPerson,
+                'opacity-60': faded,
+            },
         ]"
         data-chat-bubble
     >

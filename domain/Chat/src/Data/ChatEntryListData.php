@@ -41,7 +41,7 @@ final class ChatEntryListData extends JournalData implements ScrollMetadataProvi
      * @param  Option<string>  $firstPosition  where the page begins, also when its first entry is gone since
      * @param  Option<string>  $lastPosition  where the page ends, also when its last entry is gone since
      * @param  string  $changeCursor  how far the page holds the chat, sent back to read what changed since
-     * @param  Option<string>  $firstUnreadKey  the first message the viewer had not read when it opened the chat with this page
+     * @param  Option<string>  $openedAtKey  the message the chat opens at, when its address names one
      */
     public function __construct(
         public readonly string $chatKey,
@@ -55,7 +55,7 @@ final class ChatEntryListData extends JournalData implements ScrollMetadataProvi
         #[Hidden]
         public readonly Option $lastPosition,
         public readonly string $changeCursor,
-        public readonly Option $firstUnreadKey = new None(),
+        public readonly Option $openedAtKey = new None(),
     ) {}
 
     /**
@@ -89,7 +89,7 @@ final class ChatEntryListData extends JournalData implements ScrollMetadataProvi
      */
     public function openedAt(string $messageId): self
     {
-        return clone ($this, ['firstUnreadKey' => new Some($messageId)]);
+        return clone ($this, ['openedAtKey' => new Some($messageId)]);
     }
 
     /**

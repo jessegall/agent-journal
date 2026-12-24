@@ -59,13 +59,14 @@ function waitForSteps(): void {
     <section class="flex flex-col text-text" data-agent-starts>
         <p class="sr-only" role="status">{{ spoken }}</p>
         <p class="flex min-h-6 items-center gap-2 text-card font-medium">
-            <span
-                v-if="only"
-                class="flex-none"
-                :class="{ 'start-waits': only.status === 'running', 'opacity-40': only.status === 'failed' }"
-            >
-                <DriverIcon :mark="only.mark" :size="14" />
-            </span>
+            <template v-if="only">
+                <span
+                    class="flex-none"
+                    :class="{ 'start-waits': only.status === 'running', 'opacity-40': only.status === 'failed' }"
+                >
+                    <DriverIcon :mark="only.mark" :size="14" />
+                </span>
+            </template>
             {{ starts.title }}
         </p>
         <div
@@ -73,22 +74,29 @@ function waitForSteps(): void {
             :class="{ 'invisible opacity-0': !areStepsShown }"
             data-start-details
         >
-            <p v-if="starts.description" class="mt-0.5 max-w-[60ch] text-body leading-[1.55] text-pretty text-text-2">
-                {{ starts.description }}
-            </p>
-            <div
-                v-if="only"
-                class="mt-3.5 grid max-w-140 grid-cols-[140px_minmax(0,1fr)] items-center gap-3.5 @min-[420px]:grid-cols-[168px_minmax(0,1fr)] @min-[420px]:gap-4.5 @min-[600px]:grid-cols-[212px_minmax(0,1fr)] @min-[600px]:gap-7"
-            >
-                <div class="rounded-card border border-line bg-bg-2 px-3 pt-3 pb-2">
-                    <StartDrawing :start="only" />
+            <template v-if="starts.description">
+                <p class="mt-0.5 max-w-[60ch] text-body leading-[1.55] text-pretty text-text-2">
+                    {{ starts.description }}
+                </p>
+            </template>
+            <template v-if="only">
+                <div
+                    class="mt-3.5 grid max-w-140 grid-cols-[140px_minmax(0,1fr)] items-center gap-3.5 @min-[420px]:grid-cols-[168px_minmax(0,1fr)] @min-[420px]:gap-4.5 @min-[600px]:grid-cols-[212px_minmax(0,1fr)] @min-[600px]:gap-7"
+                >
+                    <div class="rounded-card border border-line bg-bg-2 px-3 pt-3 pb-2">
+                        <StartDrawing :start="only" />
+                    </div>
+                    <StartSteps :steps="only.steps" />
                 </div>
-                <StartSteps :steps="only.steps" />
-            </div>
-            <StartList v-else :starts="starts.starts" />
+            </template>
+            <template v-else>
+                <StartList :starts="starts.starts" />
+            </template>
         </div>
         <template v-for="start in failures" :key="start.id">
-            <StartFailure v-if="start.failure" :failure="start.failure" :with-reason="only !== null" />
+            <template v-if="start.failure">
+                <StartFailure :failure="start.failure" :with-reason="only !== null" />
+            </template>
         </template>
     </section>
 </template>

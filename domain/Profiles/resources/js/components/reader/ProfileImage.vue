@@ -61,12 +61,18 @@ function pick(value: string): void {
                     <IconTile icon="layers" />
                     <span class="flex min-w-0 flex-1 flex-col">
                         <span class="truncate text-field font-medium text-text">{{ picked?.label }}</span>
-                        <span v-if="picked?.line" class="truncate text-small text-text-3">{{ picked.line }}</span>
+                        <template v-if="picked?.line">
+                            <span class="truncate text-small text-text-3">{{ picked.line }}</span>
+                        </template>
                     </span>
-                    <StateBadge v-if="picked?.state" :label="picked.state.label" :tone="picked.state.tone" is-still />
-                    <span v-else class="text-small text-text-3">
-                        {{ translate("profiles.frontend.profile_image.pick_image") }}
-                    </span>
+                    <template v-if="picked?.state">
+                        <StateBadge :label="picked.state.label" :tone="picked.state.tone" is-still />
+                    </template>
+                    <template v-else>
+                        <span class="text-small text-text-3">
+                            {{ translate("profiles.frontend.profile_image.pick_image") }}
+                        </span>
+                    </template>
                     <Icon name="caret" :size="12" class="text-text-3" />
                 </template>
                 <template v-for="option in image.options" :key="option.value">

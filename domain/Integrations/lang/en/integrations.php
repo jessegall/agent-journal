@@ -231,6 +231,11 @@ return [
 
     'github_menu.connect' => 'Connect another account',
 
+    // ----------[ Github Issue ]----------
+
+    'github_issue.description' => 'Creates an issue on GitHub with the account of the chat. Your user sees the exact title and text in a card first, and allows or refuses it there: do not ask in words too.',
+    'github_issue.label' => 'Create an issue',
+
     // ----------[ Github Repository ]----------
 
     'github_repository.from_array.updated' => 'updated :ago',

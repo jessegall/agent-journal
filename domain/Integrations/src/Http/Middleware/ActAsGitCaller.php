@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Closure;
+use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Enums\GitService;
 use Domain\Integrations\Support\ContainerCallerReader;
 use Domain\Integrations\Support\FetchKeyStore;
@@ -38,11 +39,13 @@ final readonly class ActAsGitCaller
     {
         $token = (string) $request->getPassword();
 
-        $actorId = $this->callers->actorWith((string) $request->getUser(), $token)
-            ->orElse($this->actorWithFetchKey($request, $token));
+        $found = $this->callers->callerWith((string) $request->getUser(), $token)
+            ->orElse($this->callerWithFetchKey($request, $token));
 
-        foreach ($actorId as $found) {
-            $this->current->actAs($this->actors->actorOf($found));
+        foreach ($found as $caller) {
+            $this->current->actAs($this->actors->actorOf($caller->actorId));
+
+            $request->attributes->set(ContainerCaller::class, $caller);
 
             return $next($request);
         }
@@ -54,14 +57,14 @@ final readonly class ActAsGitCaller
     }
 
     /**
-     * The id of the actor the key fetches for; none for a request that pushes. Only the list of branches names its
+     * The actor the key fetches for; none for a request that pushes. Only the list of branches names its
      * service in the query: any other request does what its address says.
      *
      * @param  Request  $request
      * @param  string  $key
-     * @return Option<string>
+     * @return Option<ContainerCaller>
      */
-    private function actorWithFetchKey(Request $request, #[SensitiveParameter] string $key): Option
+    private function callerWithFetchKey(Request $request, #[SensitiveParameter] string $key): Option
     {
         if ($request->isMethod(Request::METHOD_GET)) {
             $service = $request->query('service');
@@ -73,6 +76,7 @@ final readonly class ActAsGitCaller
             return new None();
         }
 
-        return $this->fetchKeys->actorWith($key);
+        return $this->fetchKeys->actorWith($key)
+            ->map(static fn (string $actorId): ContainerCaller => new ContainerCaller($actorId));
     }
 }

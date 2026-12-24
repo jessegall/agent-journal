@@ -4,8 +4,8 @@ import { WINDOW_EDGE } from "@/composables/fixedPosition";
 
 /**
  * A short label on hover (after a delay) and on keyboard focus, on the page's top layer so no container clips it; it
- * hides on leaving and on Escape, and never past the window's edge. A second line says more about it. The slot's trigger gets its id as describedBy: it
- * never holds a control's only name.
+ * hides on leaving and on Escape, and never past the window's edge. A shortcut stands fainter behind the label, and a
+ * second line says more about it. The slot's trigger gets its id as describedBy: it never holds a control's only name.
  */
 
 // ----------[ Setup ]----------
@@ -13,12 +13,14 @@ import { WINDOW_EDGE } from "@/composables/fixedPosition";
 const props = withDefaults(
     defineProps<{
         text: string;
+        shortcut?: string;
         line?: string;
         side?: "above" | "right" | "left" | "below";
         delay?: number;
         disabled?: boolean;
     }>(),
     {
+        shortcut: undefined,
         line: undefined,
         side: "above",
         delay: 300,
@@ -137,6 +139,9 @@ function hide(): void {
                     :style="coordinates"
                 >
                     <span>{{ text }}</span>
+                    <template v-if="shortcut">
+                        <span class="ml-2 text-text-3" data-shortcut>{{ shortcut }}</span>
+                    </template>
                     <template v-if="line">
                         <span class="block text-text-3">{{ line }}</span>
                     </template>

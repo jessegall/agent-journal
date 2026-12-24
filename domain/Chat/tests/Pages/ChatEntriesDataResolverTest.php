@@ -132,7 +132,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $this->assertCount(ChatEntryPager::PAGE_SIZE + 6, array_unique($ids));
     }
 
-    public function test_a_chat_opens_at_the_newest_reply_the_viewer_missed_and_takes_all_but_the_replies_as_read(): void
+    public function test_a_chat_opens_at_its_newest_and_takes_all_but_the_replies_the_viewer_missed_as_read(): void
     {
         $writer = $this->newActor();
         $viewer = $this->actor();
@@ -149,11 +149,9 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         });
 
         $entries = $this->entriesOf($chatId);
-        $missed = array_filter($entries['items'], static fn (array $entry): bool => $entry['isMissed']);
 
-        $this->assertSame($replies[1], $entries['firstUnreadKey']);
-        $this->assertFalse($entries['isAtEnd']);
-        $this->assertSame($replies, array_values(array_column($missed, 'id')));
+        $this->assertNull($entries['openedAtKey']);
+        $this->assertTrue($entries['isAtEnd']);
         $this->assertSame($replies, $this->unreadIdsOf($chatId, $viewer));
     }
 
@@ -176,7 +174,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $this->assertSame(['Answer', 'Answer'], array_column($missed, 'text'));
     }
 
-    public function test_a_missed_reply_among_the_newest_messages_opens_the_newest_page(): void
+    public function test_a_reply_among_the_newest_messages_stays_missed_when_the_chat_opens(): void
     {
         $writer = $this->newActor();
         $chatId = $this->chatWith($this->actor(), $writer);
@@ -185,8 +183,10 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
 
         $entries = $this->entriesOf($chatId);
 
-        $this->assertTrue($entries['isAtEnd']);
-        $this->assertSame($reply->id, $entries['firstUnreadKey']);
+        $missed = array_filter($entries['items'], static fn (array $entry): bool => $entry['isMissed']);
+
+        $this->assertNull($entries['openedAtKey']);
+        $this->assertSame([$reply->id], array_values(array_column($missed, 'id')));
     }
 
     public function test_an_open_page_that_reads_its_entries_again_gets_the_newest_also_with_a_missed_reply_above(): void
@@ -220,7 +220,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
 
         $this->assertTrue($first['isAtEnd']);
         $this->assertSame(end($lastUnread), end($first['items'])['text']);
-        $this->assertNull($first['firstUnreadKey']);
+        $this->assertNull($first['openedAtKey']);
         $this->assertCount(0, $inboxes->messageHeaders($filters));
     }
 
@@ -239,7 +239,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $around = $this->entriesOf($chatId, message: $old['id']);
 
         $this->assertContains($old['text'], array_column($around['items'], 'text'));
-        $this->assertSame($old['id'], $around['firstUnreadKey']);
+        $this->assertSame($old['id'], $around['openedAtKey']);
         $this->assertFalse($around['isAtEnd']);
         $this->assertSame([], $this->entriesOf($otherId, message: $old['id'])['items']);
     }

@@ -26,30 +26,34 @@ const { shown } = useShownPaths();
 </script>
 
 <template>
-    <SearchMarkLine v-if="mark.search" :search="mark.search" :author="mark.author.name" @open="emit('open')" />
-    <span v-else class="group/mark relative flex items-center gap-1 self-start">
-        <QuietLine
-            :icon="mark.icon"
-            :text="mark.text"
-            :data-context-menu="mark.contextMenu?.mark"
-            data-chat-mark
-            @click="emit('open')"
-        >
-            <template v-if="mark.details.length > 0">
+    <template v-if="mark.search">
+        <SearchMarkLine :search="mark.search" :author="mark.author.name" @open="emit('open')" />
+    </template>
+    <template v-else>
+        <span class="group/mark relative flex items-center gap-1 self-start">
+            <QuietLine
+                :icon="mark.icon"
+                :text="mark.text"
+                :data-context-menu="mark.contextMenu?.mark"
+                data-chat-mark
+                @click="emit('open')"
+            >
+                <template v-if="mark.details.length > 0">
+                    <span
+                        class="max-w-72 min-w-0 self-center truncate text-[10px] leading-4 text-text-4 opacity-80"
+                        data-chat-mark-detail
+                    >
+                        {{ shown(mark.details[0].value) }}
+                    </span>
+                </template>
+            </QuietLine>
+            <template v-if="mark.contextMenu">
                 <span
-                    class="max-w-72 min-w-0 self-center truncate text-[10px] leading-4 text-text-4 opacity-80"
-                    data-chat-mark-detail
+                    class="absolute top-1/2 left-full hidden -translate-y-1/2 group-focus-within/mark:inline-flex group-hover/mark:inline-flex pointer-coarse:inline-flex"
                 >
-                    {{ shown(mark.details[0].value) }}
+                    <ItemMenuButton :mark="mark.contextMenu.mark" :subject="mark.text" />
                 </span>
             </template>
-        </QuietLine>
-        <template v-if="mark.contextMenu">
-            <span
-                class="absolute top-1/2 left-full hidden -translate-y-1/2 group-focus-within/mark:inline-flex group-hover/mark:inline-flex pointer-coarse:inline-flex"
-            >
-                <ItemMenuButton :mark="mark.contextMenu.mark" :subject="mark.text" />
-            </span>
-        </template>
-    </span>
+        </span>
+    </template>
 </template>

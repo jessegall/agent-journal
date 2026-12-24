@@ -9,6 +9,7 @@ use App\Engine\Actors\Models\Actor;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Sessions\Models\DriverRun;
+use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Dto\OccurrenceChange;
 use Domain\Core\Agents\Enums\NativeStatus;
 use Domain\Core\Agents\Events\NativeOccurrenceChanged;
@@ -31,6 +32,7 @@ use Override;
  * @property string $occurrence
  * @property int $sequence
  * @property NativeStatus $status
+ * @property CarbonImmutable $started_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property ClearableOption<string> $child_id
@@ -61,6 +63,7 @@ final class NativeOccurrence extends ChildModel
     {
         return [
             'child_id' => ClearableOption::class,
+            'started_at' => 'immutable_datetime',
             'status' => NativeStatus::class,
         ];
     }
@@ -83,6 +86,7 @@ final class NativeOccurrence extends ChildModel
         $entry->setDriverRun($run);
 
         $entry->fillFromData($data);
+        $entry->started_at = CarbonImmutable::now();
 
         $entry->save();
 
@@ -104,6 +108,12 @@ final class NativeOccurrence extends ChildModel
 
         $this->fillFromData($change);
         $this->setDriverRun($run);
+
+        // A child that is called back takes up a new job.
+        if ($this->isRunning()) {
+            $this->started_at = CarbonImmutable::now();
+        }
+
         $this->save();
 
         $this->raiseChange($child);

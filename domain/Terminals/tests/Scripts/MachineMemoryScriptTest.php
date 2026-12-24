@@ -17,17 +17,29 @@ use Tests\Support\EngineTestCase;
 #[ScriptTest('domain/Terminals/resources/terminal/lib/machine-memory.sh')]
 final class MachineMemoryScriptTest extends EngineTestCase
 {
-    #[TestWith([1, 'no'])]
-    #[TestWith([2, 'yes'])]
-    #[TestWith([4, 'yes'])]
-    public function test_a_mac_says_itself_when_it_is_short_of_memory(int $level, string $isShort): void
-    {
+    #[TestWith([1, 20, 'no'])]
+    #[TestWith([2, 50, 'no'])]
+    #[TestWith([2, 20, 'yes'])]
+    #[TestWith([4, 50, 'yes'])]
+    public function test_a_mac_is_short_when_it_says_so_and_little_of_its_memory_is_free(
+        int $level,
+        int $freePercent,
+        string $isShort,
+    ): void {
         $folder = sys_get_temp_dir().'/machine-memory-'.Str::random(8);
 
         File::ensureDirectoryExists($folder);
         File::put(
             "{$folder}/sysctl",
-            "#!/bin/sh\ncase \"\$2\" in hw.memsize) echo 25769803776 ;; *) echo {$level} ;; esac\n",
+            <<<SH
+                #!/bin/sh
+                case "\$2" in
+                    hw.memsize) echo 25769803776 ;;
+                    kern.memorystatus_level) echo {$freePercent} ;;
+                    *) echo {$level} ;;
+                esac
+
+                SH,
         );
         File::chmod("{$folder}/sysctl", 0755);
 

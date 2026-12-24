@@ -79,16 +79,18 @@ function choose(key: keyof Choice, value: string): void {
             />
         </template>
         <div class="divide-y divide-line text-field text-text">
-            <div v-for="line in lines" :key="line.key" class="flex min-h-11.5 items-center gap-3">
-                <span class="min-w-0 flex-1">{{ line.label }}</span>
-                <QuietSelect
-                    :label="line.label"
-                    :options="line.options"
-                    :model-value="chosen[line.key]"
-                    :data-plugin-review-choice="line.key"
-                    @update:model-value="choose(line.key, $event)"
-                />
-            </div>
+            <template v-for="line in lines" :key="line.key">
+                <div class="flex min-h-11.5 items-center gap-3">
+                    <span class="min-w-0 flex-1">{{ line.label }}</span>
+                    <QuietSelect
+                        :label="line.label"
+                        :options="line.options"
+                        :model-value="chosen[line.key]"
+                        :data-plugin-review-choice="line.key"
+                        @update:model-value="choose(line.key, $event)"
+                    />
+                </div>
+            </template>
             <div class="flex min-h-11.5 items-center gap-3">
                 <span class="min-w-0 flex-1">{{ translate("plugins.frontend.plugin_review.sent") }}</span>
                 <span class="text-text-3">{{ translate("plugins.frontend.plugin_review.sent_data") }}</span>

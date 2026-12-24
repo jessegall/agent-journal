@@ -39,20 +39,22 @@ function start(): void {
 </script>
 
 <template>
-    <IconButton
-        v-if="isIcon"
-        icon="todos"
-        size="lg"
-        :label="translate('tasks.frontend.words.task')"
-        data-task-of-words
-        @mousedown.prevent
-        @click="start"
-    />
-    <ChosenWordsButton
-        v-else
-        icon="todos"
-        :label="translate('tasks.frontend.words.task')"
-        data-task-of-words
-        @choose="start"
-    />
+    <template v-if="isIcon">
+        <IconButton
+            icon="todos"
+            size="lg"
+            :label="translate('tasks.frontend.words.task')"
+            data-task-of-words
+            @mousedown.prevent
+            @click="start"
+        />
+    </template>
+    <template v-else>
+        <ChosenWordsButton
+            icon="todos"
+            :label="translate('tasks.frontend.words.task')"
+            data-task-of-words
+            @choose="start"
+        />
+    </template>
 </template>

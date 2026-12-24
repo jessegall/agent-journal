@@ -40,6 +40,24 @@ final class PluginToolDescriptionTest extends EngineTestCase
         $this->assertSame(self::COUNT['input'], $tools[0]->input);
     }
 
+    public function test_the_fields_of_a_tool_may_hold_lists_choices_and_other_fields(): void
+    {
+        $input = [
+            'type' => 'object',
+            'properties' => [
+                'paths' => ['type' => 'array', 'items' => ['type' => 'string'], 'maxItems' => 20],
+                'level' => ['type' => 'string', 'enum' => ['low', 'high'], 'default' => 'low'],
+                'range' => ['type' => 'object', 'properties' => ['from' => ['type' => 'integer', 'minimum' => 1]]],
+            ],
+            'required' => ['paths'],
+            'additionalProperties' => false,
+        ];
+
+        $tools = PluginManifest::fromJson(self::manifestWith([[...self::COUNT, 'input' => $input]]))->tools;
+
+        $this->assertSame($input, $tools[0]->input);
+    }
+
     /**
      * @return array<string, array{list<mixed>, array<string, mixed>}>
      */
@@ -51,6 +69,11 @@ final class PluginToolDescriptionTest extends EngineTestCase
             'a name that is too long' => [[[...self::COUNT, 'id' => 'a'.str_repeat('b', 39)]], ['key' => 'a-very-long-key']],
             'no words' => [[[...self::COUNT, 'description' => ' ']], []],
             'fields that are no object' => [[[...self::COUNT, 'input' => ['type' => 'string']]], []],
+            'a field with a number as its name' => [[self::withField(['type' => 'string'], '1')], []],
+            'a field that is no schema' => [[self::withField(['type' => 'object', 'properties' => ['deep' => true]])], []],
+            'a list that does not say what it holds' => [[self::withField(['type' => 'array'])], []],
+            'a list that holds anything' => [[self::withField(['type' => 'array', 'items' => true])], []],
+            'a word of JSON Schema that is not known' => [[self::withField(['type' => 'string', 'pattern' => '('])], []],
             'no command' => [[[...self::COUNT, 'command' => []]], []],
             'the project in a tool that runs now' => [[[...self::COUNT, 'command' => ['ls', '{project}']]], []],
             'a check that reads no project' => [[[...self::PROCESS, 'command' => ['ls']]], []],
@@ -71,6 +94,21 @@ final class PluginToolDescriptionTest extends EngineTestCase
         $this->expectException(PluginRefused::class);
 
         PluginManifest::fromJson(self::manifestWith($tools, $fields));
+    }
+
+    /**
+     * The tool with one field of this schema.
+     *
+     * @param  array<string, mixed>  $schema
+     * @param  string  $name
+     * @return array<string, mixed>
+     */
+    private static function withField(array $schema, string $name = 'field'): array
+    {
+        return [
+            ...self::COUNT,
+            'input' => ['type' => 'object', 'properties' => [$name => $schema]],
+        ];
     }
 
     /**

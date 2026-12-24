@@ -11,6 +11,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Agents\Events\AgentUpdated;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Plugins\PluginsDomain;
 use Domain\Profiles\ProfilesDomain;
@@ -22,6 +23,7 @@ use Domain\Terminals\Commands\DisconnectChatOfEndedRun\DisconnectChatOfEndedRunC
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Commands\EndQuietTerminalRun\EndQuietTerminalRunCommand;
 use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand;
+use Domain\Terminals\Commands\RecordTypedSettings\RecordTypedSettingsCommand;
 use Domain\Terminals\Commands\RenewTerminalChatConnection\RenewTerminalChatConnectionCommand;
 use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalChatContinuationCommand;
 use Domain\Terminals\Commands\StartLocalSubagent\StartLocalSubagentCommand;
@@ -39,6 +41,7 @@ use Domain\Terminals\Http\Extensions\TerminalWorkingProject;
 use Domain\Terminals\Http\TerminalChatCard;
 use Domain\Terminals\Jobs\EndQuietTerminalRun;
 use Domain\Terminals\Listeners\DisconnectChatOfEndedRun;
+use Domain\Terminals\Listeners\SignalChosenSettings;
 use Domain\Terminals\Menus\ConnectionMenu;
 use Domain\Terminals\Menus\DisconnectedMenu;
 use Domain\Terminals\Menus\DriverSessionsMenu;
@@ -77,6 +80,7 @@ use Override;
         RequestTerminalChatContinuationCommand::class,
         AllowTerminalChatContinuationCommand::class,
         ReconnectTerminalChatCommand::class,
+        RecordTypedSettingsCommand::class,
     ],
     states: [TerminalChatState::class, ClosingWordsState::class],
     pages: [ConnectionMenu::class, ProjectFilesMenu::class, ProfileMenu::class],
@@ -137,7 +141,10 @@ final readonly class TerminalsDomain implements Domain
     #[Override]
     public function listeners(): array
     {
-        return [DriverRunEnded::class => [DisconnectChatOfEndedRun::class]];
+        return [
+            DriverRunEnded::class => [DisconnectChatOfEndedRun::class],
+            AgentUpdated::class => [SignalChosenSettings::class],
+        ];
     }
 
     #[Override]

@@ -23,6 +23,7 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use App\Http\Enums\IconStatus;
 use App\Http\Enums\StateTone;
+use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
@@ -66,6 +67,28 @@ final class SubagentProgressReaderTest extends EngineTestCase
         $this->asActor($parent, fn (): string => $this->write($inboxId, 'Count again.'));
 
         $this->assertSame(SubagentStatus::Starting, $this->progressOf($child)->status);
+    }
+
+    public function test_a_subagent_counts_from_the_message_that_gave_it_the_job_it_is_on(): void
+    {
+        Queue::fake();
+
+        [$parent, $child, $inboxId] = $this->assignedFamily();
+
+        $this->travel(1)->hours();
+        $this->asActor($child, fn (): string => $this->write($inboxId, 'Halfway.'));
+
+        $this->assertSame(60, $this->progressOf($child)->minutes());
+
+        $this->travel(4)->hours();
+        $this->asActor($parent, fn (): string => $this->write($inboxId, 'Now count the pears.'));
+
+        $this->travel(10)->minutes();
+        $this->asActor($parent, fn (): string => $this->write($inboxId, 'And the plums.'));
+
+        $startedAt = $this->progressOf($child)->startedAt;
+
+        $this->assertSame(10, (int) $startedAt->diffInMinutes(CarbonImmutable::now()));
     }
 
     public function test_a_subagent_does_not_run_while_only_its_parent_works_in_their_inbox(): void

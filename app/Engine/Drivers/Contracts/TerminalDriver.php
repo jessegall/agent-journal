@@ -29,4 +29,14 @@ interface TerminalDriver extends Driver
      * machine.
      */
     public static function resumesSessions(): bool;
+
+    /**
+     * The line a user types in the driver to go on with the model.
+     */
+    public static function modelLine(string $model): string;
+
+    /**
+     * The line a user types in the driver to go on with the effort.
+     */
+    public static function effortLine(string $effort): string;
 }

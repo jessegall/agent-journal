@@ -41,12 +41,14 @@ const titled = computed(() => ({ ...props.reader, fields: [], sections: [] }));
                         data-integration-actions
                     >
                         <ul class="m-0 list-none p-0">
-                            <OverviewLine v-for="action in overview.actions" :key="action.key" :name="action.label">
-                                <p class="m-0 truncate font-mono text-small text-text-3">{{ action.request }}</p>
-                                <template #end>
-                                    <span class="flex-none text-small text-text-3">{{ action.permission }}</span>
-                                </template>
-                            </OverviewLine>
+                            <template v-for="action in overview.actions" :key="action.key">
+                                <OverviewLine :name="action.label">
+                                    <p class="m-0 truncate font-mono text-small text-text-3">{{ action.request }}</p>
+                                    <template #end>
+                                        <span class="flex-none text-small text-text-3">{{ action.permission }}</span>
+                                    </template>
+                                </OverviewLine>
+                            </template>
                         </ul>
                     </TitledSection>
                     <TitledSection
@@ -55,11 +57,9 @@ const titled = computed(() => ({ ...props.reader, fields: [], sections: [] }));
                         is-inset
                     >
                         <ul class="m-0 list-none p-0">
-                            <VersionLine
-                                v-for="version in overview.versions"
-                                :key="version.number"
-                                :version="version"
-                            />
+                            <template v-for="version in overview.versions" :key="version.number">
+                                <VersionLine :version="version" />
+                            </template>
                         </ul>
                     </TitledSection>
                     <template v-if="overview.callCount > 0">
@@ -74,7 +74,9 @@ const titled = computed(() => ({ ...props.reader, fields: [], sections: [] }));
                                 </GhostButton>
                             </template>
                             <ul class="m-0 list-none p-0">
-                                <CallLine v-for="call in overview.calls" :key="call.id" :call="call" />
+                                <template v-for="call in overview.calls" :key="call.id">
+                                    <CallLine :call="call" />
+                                </template>
                             </ul>
                         </TitledSection>
                     </template>

@@ -15,15 +15,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ChatSearchData extends JournalData
 {
     /**
-     * The most hits a search mark shows inline.
-     */
-    public const int HIT_LIMIT = 5;
-
-    /**
      * @param  string  $words
      * @param  string  $place
      * @param  int  $count
-     * @param  list<ChatSearchHitData>  $hits
+     * @param  list<ChatSearchHitData>  $hits  everything it found
      */
     public function __construct(
         public readonly string $words,

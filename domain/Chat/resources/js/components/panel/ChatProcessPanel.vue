@@ -58,7 +58,9 @@ function readWhileRunning(): void {
         </template>
         <template #main>
             <template v-if="card">
-                <p v-if="card.value" class="mt-1 px-6"><RecordCardValue :value="card.value" /></p>
+                <template v-if="card.value">
+                    <p class="mt-1 px-6"><RecordCardValue :value="card.value" /></p>
+                </template>
                 <div class="relative mt-4 min-h-80 flex-1" data-process-output>
                     <TerminalScreen class="absolute inset-0" :content="card.output">
                         <PrintedCommand :card="card" />

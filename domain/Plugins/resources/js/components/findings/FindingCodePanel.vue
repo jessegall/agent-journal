@@ -146,10 +146,12 @@ const keys = computed(() => [
             class="flex h-9 flex-none items-center gap-4.5 overflow-hidden border-t border-line px-5 text-small whitespace-nowrap text-text-3 max-sm:hidden"
             data-finding-keys
         >
-            <span v-for="{ key, does } in keys" :key="key" class="flex items-center gap-1.5">
-                <KeyboardKey variant="boxed">{{ key }}</KeyboardKey>
-                {{ does }}
-            </span>
+            <template v-for="{ key, does } in keys" :key="key">
+                <span class="flex items-center gap-1.5">
+                    <KeyboardKey variant="boxed">{{ key }}</KeyboardKey>
+                    {{ does }}
+                </span>
+            </template>
             <span class="flex-1" />
             <span class="flex items-center gap-1.5">
                 <KeyboardKey variant="boxed">{{ translate("plugins.frontend.findings.escape") }}</KeyboardKey>

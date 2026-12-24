@@ -40,25 +40,27 @@ withDefaults(
             </template>
         </header>
         <ul class="m-0 list-none p-0">
-            <li v-for="location in locations" :key="location.id">
-                <Link
-                    :href="hrefOf(location.id)"
-                    :class="{ 'sm:flex sm:h-8.5 sm:items-center sm:gap-3 sm:py-0': wide }"
-                    class="mx-1.5 block rounded-button px-2.5 py-1 outline-none hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:mx-3 sm:px-3"
-                    data-finding-location
-                >
-                    <span
-                        class="block truncate font-mono text-small text-text"
-                        :class="{ 'sm:min-w-0 sm:flex-1': wide }"
-                        :title="`${location.path}:${location.line}`"
+            <template v-for="location in locations" :key="location.id">
+                <li>
+                    <Link
+                        :href="hrefOf(location.id)"
+                        :class="{ 'sm:flex sm:h-8.5 sm:items-center sm:gap-3 sm:py-0': wide }"
+                        class="mx-1.5 block rounded-button px-2.5 py-1 outline-none hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:mx-3 sm:px-3"
+                        data-finding-location
                     >
-                        {{ location.path }}:{{ location.line }}
-                    </span>
-                    <span class="block truncate text-small text-text-3" :class="{ 'sm:w-30 sm:flex-none': wide }">
-                        {{ location.rule }}
-                    </span>
-                </Link>
-            </li>
+                        <span
+                            class="block truncate font-mono text-small text-text"
+                            :class="{ 'sm:min-w-0 sm:flex-1': wide }"
+                            :title="`${location.path}:${location.line}`"
+                        >
+                            {{ location.path }}:{{ location.line }}
+                        </span>
+                        <span class="block truncate text-small text-text-3" :class="{ 'sm:w-30 sm:flex-none': wide }">
+                            {{ location.rule }}
+                        </span>
+                    </Link>
+                </li>
+            </template>
         </ul>
     </section>
 </template>

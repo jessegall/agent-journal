@@ -83,8 +83,12 @@ const backHref = computed(() => overviewHref(props.list, { ...props.list.filter,
                     class="flex flex-col gap-2 text-[14px] leading-[1.6] text-text-2 sm:hidden"
                     data-finding-rule-short
                 >
-                    <p v-if="rule.meaning" class="m-0 mt-2">{{ rule.meaning }}</p>
-                    <p v-if="rule.repair" class="m-0">{{ rule.repair }}</p>
+                    <template v-if="rule.meaning">
+                        <p class="m-0 mt-2">{{ rule.meaning }}</p>
+                    </template>
+                    <template v-if="rule.repair">
+                        <p class="m-0">{{ rule.repair }}</p>
+                    </template>
                 </div>
                 <FindingRuleActions
                     :first-href="firstHref"

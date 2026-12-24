@@ -86,13 +86,16 @@ function momentsOf(entries: ChatMomentEntryData[]) {
 <template>
     <TypeCase :item="turn.entry">
         <template #card="{ item }">
-            <ChatCardBars
-                v-if="item.card.standsInChat"
-                :entries="alike(item)"
-                :places="cardPlaces ?? NO_PLACES"
-                @toggle="emit('toggleCard', $event)"
-            />
-            <RecordCard v-else :card="item.card" @changed="emit('readAgain', item)" />
+            <template v-if="item.card.standsInChat">
+                <ChatCardBars
+                    :entries="alike(item)"
+                    :places="cardPlaces ?? NO_PLACES"
+                    @toggle="emit('toggleCard', $event)"
+                />
+            </template>
+            <template v-else>
+                <RecordCard :card="item.card" @changed="emit('readAgain', item)" />
+            </template>
         </template>
         <template #moment="{ item }">
             <component :is="pageComponent(item.moment.component)" :entries="momentsOf(alike(item))" />
@@ -112,42 +115,53 @@ function momentsOf(entries: ChatMomentEntryData[]) {
             <AgentChangeLine :change="item.change" :data-context-menu="item.contextMenu?.mark" />
         </template>
         <template #mark="{ item }">
-            <ChatBoundary v-if="item.isBoundary" :text="item.text" :data-context-menu="item.contextMenu?.mark" />
-            <ChatMarkGroup v-else-if="turn.marks.length > 1" :marks="alike(item)" @open="emit('openMark', $event.id)" />
-            <ChatMarkLine v-else :mark="item" @open="emit('openMark', item.id)" />
+            <template v-if="item.isBoundary">
+                <ChatBoundary :text="item.text" :data-context-menu="item.contextMenu?.mark" />
+            </template>
+            <template v-else-if="turn.marks.length > 1">
+                <ChatMarkGroup :marks="alike(item)" @open="emit('openMark', $event.id)" />
+            </template>
+            <template v-else>
+                <ChatMarkLine :mark="item" @open="emit('openMark', item.id)" />
+            </template>
         </template>
         <template #message="{ item }">
-            <div v-if="item.isByViewer" class="flex max-w-[78%] flex-col items-end gap-[3px] self-end">
+            <template v-if="item.isByViewer">
+                <div class="flex max-w-[78%] flex-col items-end gap-[3px] self-end">
+                    <ChatMessage
+                        :message="item"
+                        :shows-name="false"
+                        :is-newest="turn.isNewest"
+                        :controls="conversation.messageControls"
+                        @reply="emit('replyTo', item)"
+                        @quote="emit('quote', item)"
+                        @edit="emit('edit', item)"
+                        @react="emit('react', item, $event)"
+                    />
+                    <template v-if="waitsElsewhere(item) || item.delivery.state === 'waiting'">
+                        <IconText
+                            icon="clock"
+                            :text="waitsElsewhere(item) ? WAITING : item.delivery.label"
+                            class="text-badge text-text-3"
+                            data-chat-waiting
+                        />
+                    </template>
+                </div>
+            </template>
+            <template v-else>
                 <ChatMessage
                     :message="item"
-                    :shows-name="false"
+                    :shows-name="turn.showsName"
                     :is-newest="turn.isNewest"
                     :controls="conversation.messageControls"
                     @reply="emit('replyTo', item)"
                     @quote="emit('quote', item)"
-                    @edit="emit('edit', item)"
                     @react="emit('react', item, $event)"
                 />
-                <template v-if="waitsElsewhere(item) || item.delivery.state === 'waiting'">
-                    <IconText
-                        icon="clock"
-                        :text="waitsElsewhere(item) ? WAITING : item.delivery.label"
-                        class="text-badge text-text-3"
-                        data-chat-waiting
-                    />
-                </template>
-            </div>
-            <ChatMessage
-                v-else
-                :message="item"
-                :shows-name="turn.showsName"
-                :is-newest="turn.isNewest"
-                :controls="conversation.messageControls"
-                @reply="emit('replyTo', item)"
-                @quote="emit('quote', item)"
-                @react="emit('react', item, $event)"
-            />
-            <HeldMessageLine v-if="held?.messageId === item.id" :held="held" />
+            </template>
+            <template v-if="held?.messageId === item.id">
+                <HeldMessageLine :held="held" />
+            </template>
         </template>
     </TypeCase>
 </template>

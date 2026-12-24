@@ -4,6 +4,7 @@ import { historyClaimRegistry } from "@/framework/historyClaims";
 import type { ChildScreenTabData, PagePanelData } from "@/generated/types/core";
 import { opensPage } from "@shared/childPage";
 import { keepReturn } from "@shared/panelReturns";
+import { pathOf } from "@shared/pathOf";
 import type { RecordPageVisit } from "@shared/recordPageVisit";
 
 const UNAVAILABLE = 503;
@@ -182,10 +183,6 @@ export function usePanelVisit(
     }
 
     return { shownPanel, isLoading, hasFailed, recordPageVisit, tryAgain, close };
-}
-
-function pathOf(href: string): string {
-    return new URL(href, window.location.origin).pathname;
 }
 
 /** The address of the record a page belongs to, given the address of the list the record stands in. */

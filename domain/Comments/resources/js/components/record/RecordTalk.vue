@@ -81,12 +81,9 @@ watch(
                         {{ translate("comments.frontend.section.more_answers", { count: hiddenCount }) }}
                     </BaseButton>
                 </template>
-                <CommentWords
-                    v-for="comment in answers"
-                    :key="comment.key"
-                    :comment="comment"
-                    :is-fresh="comment.key === freshKey"
-                />
+                <template v-for="comment in answers" :key="comment.key">
+                    <CommentWords :comment="comment" :is-fresh="comment.key === freshKey" />
+                </template>
             </div>
         </template>
         <template v-if="isAnswering">

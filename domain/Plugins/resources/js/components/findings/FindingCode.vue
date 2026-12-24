@@ -76,9 +76,7 @@ async function showLine(): Promise<void> {
             tabindex="0"
             :aria-label="open.path"
             class="m-0 min-h-0 min-w-0 flex-1 overflow-auto py-2 font-mono text-small leading-5 text-text outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
-        ><code class="block w-max min-w-full"><span
-            v-for="(pieces, index) in lines"
-            :key="index"
+        ><code class="block w-max min-w-full"><template v-for="(pieces, index) in lines" :key="index"><span
             class="relative block h-5 pr-6 pl-10 whitespace-pre sm:pl-13"
             :class="{ 'bg-tone-warn/20': index + firstLine === open.line }"
             :data-line="index + firstLine"
@@ -90,24 +88,22 @@ async function showLine(): Promise<void> {
             /></template><span
                 class="absolute top-0 left-0 w-8 text-right select-none sm:w-9.5"
                 :class="index + firstLine === open.line ? 'text-tone-warn' : 'text-text-3'"
-            >{{ index + firstLine }}</span><span
-                v-for="(piece, position) in pieces"
-                :key="position"
+            >{{ index + firstLine }}</span><template v-for="(piece, position) in pieces" :key="position"><span
                 :class="piece.classes"
-            >{{ piece.text }}</span></span></code></pre>
+            >{{ piece.text }}</span></template></span></template></code></pre>
         <template v-if="text">
             <div
                 aria-hidden="true"
                 class="relative w-3 flex-none border-l border-line max-sm:hidden"
                 data-finding-strip
             >
-                <span
-                    v-for="mark in strip"
-                    :key="mark.line"
-                    class="absolute inset-x-0.5 h-0.5 rounded-[1px] bg-tone-warn"
-                    :class="mark.line === open.line ? '-mt-px h-1!' : 'opacity-60'"
-                    :style="{ top: mark.top }"
-                />
+                <template v-for="mark in strip" :key="mark.line">
+                    <span
+                        class="absolute inset-x-0.5 h-0.5 rounded-[1px] bg-tone-warn"
+                        :class="mark.line === open.line ? '-mt-px h-1!' : 'opacity-60'"
+                        :style="{ top: mark.top }"
+                    />
+                </template>
             </div>
         </template>
     </div>

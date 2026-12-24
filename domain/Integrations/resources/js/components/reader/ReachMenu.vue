@@ -41,14 +41,10 @@ const { choose } = useHostedActions();
             <span class="truncate">{{ usedIn }}</span>
             <Icon name="caret" :size="12" class="text-text-3" />
         </template>
-        <MenuItem
-            v-for="reach in reaches"
-            :key="reach.label"
-            radio
-            :checked="reach.isCurrent"
-            @click="choose(reach.action)"
-        >
-            {{ reach.label }}
-        </MenuItem>
+        <template v-for="reach in reaches" :key="reach.label">
+            <MenuItem radio :checked="reach.isCurrent" @click="choose(reach.action)">
+                {{ reach.label }}
+            </MenuItem>
+        </template>
     </Menu>
 </template>

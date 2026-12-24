@@ -77,17 +77,21 @@ const rules = computed(() => props.file.rules.map((rule) => `${rule.label} ${num
                         {{ translate("plugins.frontend.findings.loading") }}
                     </li>
                 </template>
-                <li v-for="line in lines ?? []" :key="line.id">
-                    <Link
-                        :href="hrefOf(line.id)"
-                        class="mx-1.5 flex min-h-10 items-center gap-3 rounded-button pr-3 pl-6 text-field outline-none hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:mx-3 sm:h-8 sm:min-h-0 sm:pl-16.5"
-                        data-finding-line
-                    >
-                        <span class="w-8.5 flex-none text-right font-mono text-small text-text-3">{{ line.line }}</span>
-                        <span class="w-37.5 flex-none truncate text-text" :title="line.rule">{{ line.rule }}</span>
-                        <span class="min-w-0 truncate font-mono text-small text-text-3">{{ line.name }}</span>
-                    </Link>
-                </li>
+                <template v-for="line in lines ?? []" :key="line.id">
+                    <li>
+                        <Link
+                            :href="hrefOf(line.id)"
+                            class="mx-1.5 flex min-h-10 items-center gap-3 rounded-button pr-3 pl-6 text-field outline-none hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:mx-3 sm:h-8 sm:min-h-0 sm:pl-16.5"
+                            data-finding-line
+                        >
+                            <span class="w-8.5 flex-none text-right font-mono text-small text-text-3">
+                                {{ line.line }}
+                            </span>
+                            <span class="w-37.5 flex-none truncate text-text" :title="line.rule">{{ line.rule }}</span>
+                            <span class="min-w-0 truncate font-mono text-small text-text-3">{{ line.name }}</span>
+                        </Link>
+                    </li>
+                </template>
             </ul>
         </template>
     </li>

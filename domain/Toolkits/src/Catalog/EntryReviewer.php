@@ -51,7 +51,7 @@ final readonly class EntryReviewer
 
         $candidate = FrozenEntryData::at($creation->key, 1, $creation->name, EntryOrigin::Local, $definition);
 
-        return $this->review('create', $candidate, $creation->preview);
+        return $this->review('create', $candidate, preview: $creation->preview);
     }
 
     /**
@@ -72,7 +72,7 @@ final readonly class EntryReviewer
         $definition = $change->definition;
         $candidate = FrozenEntryData::at($entry->key, $nextVersion, $change->name, $entry->origin, $definition);
 
-        return $this->review('update', $candidate, $change->preview);
+        return $this->review('update', $candidate, preview: $change->preview);
     }
 
     /**
@@ -90,7 +90,7 @@ final readonly class EntryReviewer
         $definition = $this->copiedDefinition($source, $copy);
         $candidate = FrozenEntryData::at($copy->key, 1, $copy->name, EntryOrigin::Local, $definition);
 
-        return $this->review('copy', $candidate, $copy->preview);
+        return $this->review('copy', $candidate, preview: $copy->preview);
     }
 
     /**
@@ -104,7 +104,7 @@ final readonly class EntryReviewer
      */
     public function shipped(FrozenEntryData $candidate, array $saved): EntryReview
     {
-        return $this->review('release', $candidate, saved: $saved);
+        return $this->review('release', $candidate, $saved);
     }
 
     /**
@@ -199,8 +199,8 @@ final readonly class EntryReviewer
      *
      * @param  string  $operation
      * @param  FrozenEntryData  $candidate
-     * @param  Option<string>  $preview  the fingerprint its author saw; none for a review that stands as its own
      * @param  array<string, FrozenEntryData>  $saved
+     * @param  Option<string>  $preview  the fingerprint its author saw; none for a review that stands as its own
      * @return EntryReview
      *
      * @throws ToolkitRefused
@@ -208,8 +208,8 @@ final readonly class EntryReviewer
     private function review(
         string $operation,
         FrozenEntryData $candidate,
-        Option $preview = new None(),
         array $saved = [],
+        Option $preview = new None(),
     ): EntryReview {
         $closure = $this->resolver->closureOf($candidate, $this->entriesOf(?, $saved));
         $heads = ToolkitEntry::query()->available()->withKeys($closure->keys())->pluck('version', 'key')->all();
