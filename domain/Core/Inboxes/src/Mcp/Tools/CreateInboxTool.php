@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Actors\WorkerAccess;
 use App\Engine\Bus\Command;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Mcp\CommandTool;
@@ -25,6 +26,7 @@ final class CreateInboxTool extends CommandTool
     public function __construct(
         private readonly CurrentActor $current,
         private readonly RecordTypeRegistry $types,
+        private readonly WorkerAccess $workers,
     ) {}
 
     /**
@@ -44,14 +46,20 @@ final class CreateInboxTool extends CommandTool
     }
 
     /**
-     * Makes the command that creates the inbox with its members, the agent that calls the tool among them.
+     * Makes the command that creates the inbox with its members, the agent that calls the tool among them; refused
+     * with an agent of another user.
      */
     #[Override]
     protected function commandFor(Request $request): Command
     {
-        $actorId = $this->current->actor()->actorId();
+        $actor = $this->current->actor();
         $namedIds = array_map($this->types->actorIdOf(...), $request->array('members'));
-        $memberIds = array_values(array_unique([$actorId, ...$namedIds]));
+
+        foreach ($namedIds as $namedId) {
+            $this->workers->assertOpenTo($actor, $namedId);
+        }
+
+        $memberIds = array_values(array_unique([$actor->actorId(), ...$namedIds]));
 
         return new CreateInboxCommand(CreateInboxData::from($request), $memberIds);
     }

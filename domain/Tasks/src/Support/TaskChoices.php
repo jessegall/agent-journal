@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support;
 
+use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Actors\JournalOwners;
 use App\Http\Data\CreationOptionData;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -31,10 +33,13 @@ final readonly class TaskChoices
         private CurrentActor $current,
         private AgentsApi $agents,
         private ProjectsApi $projects,
+        private ActorUserReader $users,
+        private JournalOwners $owners,
     ) {}
 
     /**
-     * The user, anyone, and each agent no other agent started.
+     * The user, anyone, and each agent of the user no other agent started; for an owner of the journal those of every
+     * user.
      *
      * @return list<CreationOptionData>
      */
@@ -45,7 +50,7 @@ final readonly class TaskChoices
             self::optionOf(TaskReceivers::ANYONE, __('tasks.holder.anyone')),
         ];
 
-        foreach ($this->agents->findMany(AgentFilters::main()->listed()->limit(self::AGENT_MAXIMUM)) as $agent) {
+        foreach ($this->agents->findMany($this->offeredAgents()->limit(self::AGENT_MAXIMUM)) as $agent) {
             $options[] = self::optionOf($agent->actorId, $agent->name);
         }
 
@@ -74,6 +79,20 @@ final readonly class TaskChoices
     public function viewerId(): string
     {
         return $this->current->actor()->actorId();
+    }
+
+    /**
+     * The main agents the user may give a task to.
+     */
+    private function offeredAgents(): AgentFilters
+    {
+        $filters = AgentFilters::main()->listed();
+
+        if ($this->owners->includes($this->current->actor())) {
+            return $filters;
+        }
+
+        return $filters->ownedBy($this->users->userIdOf($this->viewerId()));
     }
 
     /**

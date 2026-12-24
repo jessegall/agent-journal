@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Actors\WorkerAccess;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use Domain\Core\Inboxes\Commands\OpenDirectInbox\OpenDirectInboxCommand;
@@ -28,6 +29,7 @@ final readonly class SharedInboxResolver
         private ActorNameReader $names,
         private RecordTypeRegistry $types,
         private OutsiderPlaces $places,
+        private WorkerAccess $workers,
     ) {}
 
     /**
@@ -74,7 +76,7 @@ final readonly class SharedInboxResolver
     }
 
     /**
-     * The actor the recipient names; refused when that is the sender.
+     * The actor the recipient names; refused when that is the sender, or an agent of another user.
      */
     private function recipientOf(string $recipient, Actor $sender): Actor
     {
@@ -83,6 +85,8 @@ final readonly class SharedInboxResolver
         if ($recipientId === $sender->actorId()) {
             throw InboxRefused::messageToOneself();
         }
+
+        $this->workers->assertOpenTo($sender, $recipientId);
 
         return $this->actors->actorOf($recipientId);
     }

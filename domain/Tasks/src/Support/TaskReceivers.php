@@ -7,6 +7,7 @@ namespace Domain\Tasks\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\UserActorType;
+use App\Engine\Actors\WorkerAccess;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -32,6 +33,7 @@ final readonly class TaskReceivers
         private ActorResolver $actors,
         private UserActorType $users,
         private AgentsApi $agents,
+        private WorkerAccess $workers,
     ) {}
 
     /**
@@ -52,12 +54,17 @@ final readonly class TaskReceivers
     }
 
     /**
-     * Refuses an actor that cannot do the task, and to an agent a subagent of another agent; anyone may keep a task itself.
+     * Refuses an actor that cannot do the task, an agent of another user, and to an agent a subagent of another agent;
+     * anyone may keep a task itself.
      */
     public function assertMayGet(Actor $receiver, Actor $giver): void
     {
         if ($receiver->actorId() === $giver->actorId() || $this->users->includes($receiver)) {
             return;
+        }
+
+        if (! $this->workers->isOpenTo($giver, $receiver->actorId())) {
+            throw TaskRefused::receiverGone();
         }
 
         $agent = $this->agents->findFirst(AgentFilters::forActors($receiver->actorId()))

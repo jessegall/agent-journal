@@ -6,6 +6,7 @@ namespace Domain\Core\Inboxes\Http;
 
 use App\Authorization\CommandRecords;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\WorkerAccess;
 use App\Engine\Bus\Command;
 use App\Http\Contracts\PageCommandGuard;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
@@ -46,7 +47,7 @@ final readonly class InboxCommandGuard implements PageCommandGuard
         ChangeInboxAccessCommand::class,
     ];
 
-    public function __construct(private InboxPolicy $policy) {}
+    public function __construct(private InboxPolicy $policy, private WorkerAccess $workers) {}
 
     /**
      * {@inheritDoc}
@@ -74,7 +75,7 @@ final readonly class InboxCommandGuard implements PageCommandGuard
         $inboxes = Inbox::query()->findMany($inboxIds);
 
         return $inboxes->count() === count($inboxIds)
-            && $inboxes->every(fn (Inbox $inbox): bool => $this->mayRunOn($inbox, $command, $user));
+            && $inboxes->every($this->mayRunOn(?, $command, $user));
     }
 
     /**
@@ -85,6 +86,8 @@ final readonly class InboxCommandGuard implements PageCommandGuard
         $isLeaving = $command instanceof RemoveInboxMemberCommand && $command->memberId === $user->actorId();
 
         return match (true) {
+            $command instanceof AddInboxMemberCommand => $this->policy->update($user, $inbox)
+                && $this->workers->isOpenTo($user, $command->memberId),
             $isLeaving, in_array($command::class, self::OWN, true) => $inbox->hasMember($user),
             in_array($command::class, self::SETTINGS, true) => $this->policy->update($user, $inbox),
             default => $inbox->mayWrite($user->actorId()),

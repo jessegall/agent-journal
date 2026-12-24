@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Mcp\Tools;
 
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Actors\WorkerAccess;
 use App\Engine\Bus\Command;
+use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Mcp\CommandTool;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -18,6 +21,12 @@ use Override;
 final class AddProfileAgentTool extends CommandTool
 {
     protected string $command = AddProfileAgentCommand::class;
+
+    public function __construct(
+        private readonly CurrentActor $current,
+        private readonly RecordTypeRegistry $types,
+        private readonly WorkerAccess $workers,
+    ) {}
 
     /**
      * The arguments the tool takes.
@@ -34,11 +43,16 @@ final class AddProfileAgentTool extends CommandTool
     }
 
     /**
-     * The command for the agent the call names as its actor, which is not the one that runs it.
+     * The command for the agent the call names as its actor, which is not the one that runs it; refused for an agent of
+     * another user.
      */
     #[Override]
     protected function commandFor(Request $request): Command
     {
-        return parent::commandFor($request->merge(['agentActor' => $request->get('actor')]));
+        $agentActorId = $this->types->actorIdOf($request->string('actor')->toString());
+
+        $this->workers->assertOpenTo($this->current->actor(), $agentActorId);
+
+        return parent::commandFor($request->merge(['agentActor' => $agentActorId]));
     }
 }

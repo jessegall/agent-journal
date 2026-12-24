@@ -19,6 +19,9 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Mcp\Tools\AddInboxMemberTool;
+use Domain\Core\Inboxes\Mcp\Tools\CreateInboxTool;
+use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
 use Domain\Core\Inboxes\Mcp\Tools\DeleteMessageTool;
 use Domain\Core\Inboxes\Mcp\Tools\IndexMessagesTool;
 use Domain\Core\Inboxes\Mcp\Tools\ReadMessageTool;
@@ -30,6 +33,8 @@ use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Mcp\Tools\DeleteMemoryTool;
 use Domain\Memory\Mcp\Tools\UpdateMemoryTool;
+use Domain\Profiles\Mcp\Tools\AddProfileAgentTool;
+use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Mcp\Tools\RestoreProjectBackupTool;
@@ -41,6 +46,9 @@ use Domain\Questions\Mcp\Tools\IndexQuestionsTool;
 use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
 use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Data\StoreValueData;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Mcp\Tools\AssignTaskTool;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -54,6 +62,7 @@ final class SecondUserAccessTest extends EngineTestCase
 {
     use SeedsAccounts;
     use SeedsInbox;
+    use SeedsProfiles;
     use StartsBackgroundProcesses;
 
     private const string WORDS = 'Lighthouse';
@@ -241,6 +250,45 @@ final class SecondUserAccessTest extends EngineTestCase
             'project' => $project->id,
             'backup' => $project->id,
         ]);
+    }
+
+    public function test_an_agent_is_put_to_work_by_its_user_and_an_owner_alone(): void
+    {
+        $agentId = $this->agent->actorId;
+
+        $this->actor();
+
+        $profile = $this->profile();
+        $inbox = $this->inboxWith($this->current()->actor());
+        $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(self::WORDS)));
+
+        $calls = [
+            AddProfileAgentTool::class => ['profile' => $profile->id, 'actor' => $agentId],
+            AddInboxMemberTool::class => ['inbox' => $inbox->id, 'member' => $agentId],
+            CreateInboxTool::class => ['label' => 'Talk', 'members' => [$agentId]],
+            CreateMessageTool::class => ['to' => $agentId, 'body' => 'Work for me'],
+            AssignTaskTool::class => ['task' => $task->id, 'holder' => $agentId],
+        ];
+
+        foreach ($calls as $tool => $arguments) {
+            JournalServer::tool($tool, $arguments)->assertHasErrors();
+        }
+
+        $this->withExceptionHandling()
+            ->post("/actions/AddInboxMemberCommand/{$inbox->id}", ['member' => $agentId])
+            ->assertNotFound();
+
+        $this->assertDatabaseMissing('agent_profiles', ['actor_id' => $agentId]);
+        $this->assertDatabaseMissing('inbox_members', ['inbox_id' => $inbox->id, 'actor_id' => $agentId]);
+        $this->assertDatabaseMissing('tasks', ['holder_actor_id' => $agentId]);
+
+        $this->actingOwner();
+
+        unset($calls[AddInboxMemberTool::class]);
+
+        foreach ($calls as $tool => $arguments) {
+            JournalServer::tool($tool, $arguments)->assertHasNoErrors();
+        }
     }
 
     public function test_files_are_not_published_for_an_agent_of_someone_else(): void
