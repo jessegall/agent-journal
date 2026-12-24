@@ -242,6 +242,17 @@ final class ContainerStart extends JournalDto
     }
 
     /**
+     * The same start with host names that resolve to the given addresses.
+     *
+     * @param  array<string, string>  $hosts
+     * @return self
+     */
+    public function withHosts(array $hosts): self
+    {
+        return clone ($this, ['hosts' => [...$this->hosts, ...$hosts]]);
+    }
+
+    /**
      * The same start with one more mount.
      */
     public function withMount(Mount $mount): self

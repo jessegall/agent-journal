@@ -7,6 +7,7 @@ namespace Domain\Integrations\Tests\Http;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Integrations\Http\Middleware\ActAsGitCaller;
+use Domain\Integrations\Support\FetchKeyStore;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
 use Override;
@@ -70,6 +71,30 @@ final class ActAsGitCallerTest extends EngineTestCase
         $this->segments->stop(self::PROCESS, microtime(true), 0);
 
         $this->listBranches(self::PROCESS, self::TOKEN)->assertUnauthorized();
+    }
+
+    public function test_a_fetch_key_reads_and_never_pushes(): void
+    {
+        $key = $this->app->make(FetchKeyStore::class)->issueFor($this->agentActor()->actorId());
+        $repository = '/git/github/octo-test/hello.git';
+
+        $this->listBranches('journal', $key)->assertOk();
+
+        $this->withBasicAuth('journal', $key)
+            ->get("{$repository}/info/refs?service=git-receive-pack")
+            ->assertUnauthorized();
+        $this->withBasicAuth('journal', $key)
+            ->post("{$repository}/git-receive-pack?service=git-upload-pack")
+            ->assertUnauthorized();
+    }
+
+    public function test_a_fetch_key_works_for_a_few_minutes(): void
+    {
+        $key = $this->app->make(FetchKeyStore::class)->issueFor($this->agentActor()->actorId());
+
+        $this->travel(5)->minutes();
+
+        $this->listBranches('journal', $key)->assertUnauthorized();
     }
 
     /**
