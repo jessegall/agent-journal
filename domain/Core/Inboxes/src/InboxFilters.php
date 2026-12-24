@@ -9,6 +9,7 @@ use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\ResourceFilters;
 use Domain\Core\Inboxes\Enums\ArchiveFilter;
 use Domain\Core\Inboxes\Models\Inbox;
+use Override;
 
 /**
  * Which inboxes to read, and which facts come with them.
@@ -18,11 +19,12 @@ use Domain\Core\Inboxes\Models\Inbox;
 final readonly class InboxFilters extends ResourceFilters
 {
     /**
-     * Every inbox, the newest first.
+     * The newest first.
      */
-    public static function all(): self
+    #[Override]
+    protected function inDefaultOrder(): static
     {
-        return new self()->inOrder(static fn (ModelQuery $query): ModelQuery => $query->newestFirst());
+        return $this->inOrder(static fn (ModelQuery $query): ModelQuery => $query->newestFirst());
     }
 
     /**

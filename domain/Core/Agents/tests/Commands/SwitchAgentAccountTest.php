@@ -189,7 +189,7 @@ final class SwitchAgentAccountTest extends EngineTestCase
     private function startOf(Actor $actor): string
     {
         $inboxId = $this->domain(InboxesApi::class)->findMessages(
-            MessageFilters::acrossInboxes()->forActor($actor)->first(1),
+            MessageFilters::all()->forActor($actor)->first(1),
             new MessageHeaders(),
         )
             ->firstOrFail()->inboxId;

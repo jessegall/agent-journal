@@ -54,7 +54,7 @@ final class StartChatToolTest extends EngineTestCase
 
         $started = Agent::query()->where('actor_id', '!=', $agent->actorId())->sole();
         $inboxes = $this->domain(InboxesApi::class);
-        $message = $inboxes->findMessages(MessageFilters::acrossInboxes()->last(5))->values()->firstOrFail();
+        $message = $inboxes->findMessages(MessageFilters::all()->last(5))->values()->firstOrFail();
         $filters = InboxFilters::all()->withMembers()->only($message->inboxId);
         $chat = $inboxes->findMany($filters)[$message->inboxId];
 

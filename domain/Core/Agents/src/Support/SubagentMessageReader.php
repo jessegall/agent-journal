@@ -81,7 +81,7 @@ final readonly class SubagentMessageReader
             return new Collection();
         }
 
-        $filters = MessageFilters::acrossInboxes()->only($messageIds);
+        $filters = MessageFilters::all()->only($messageIds);
 
         return $this->inboxes->findMessages($filters);
     }

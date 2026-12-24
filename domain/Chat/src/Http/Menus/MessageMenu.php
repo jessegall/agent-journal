@@ -68,7 +68,7 @@ final readonly class MessageMenu implements LazyMenu
     #[Override]
     public function open(MenuRequest $request): Option
     {
-        $filters = MessageFilters::acrossInboxes()->only($request->subject);
+        $filters = MessageFilters::all()->only($request->subject);
         $named = $this->inboxes->findMessages($filters, new MessageHeaders());
 
         return Option::fromValue($named->first())

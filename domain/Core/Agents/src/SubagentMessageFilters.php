@@ -7,6 +7,7 @@ namespace Domain\Core\Agents;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\ResourceFilters;
 use Domain\Core\Agents\Models\SubagentMessage;
+use Override;
 
 /**
  * Which messages between agents and their subagents to read.
@@ -16,11 +17,12 @@ use Domain\Core\Agents\Models\SubagentMessage;
 final readonly class SubagentMessageFilters extends ResourceFilters
 {
     /**
-     * Every message between an agent and a subagent, the first written first.
+     * The first written first.
      */
-    public static function all(): self
+    #[Override]
+    protected function inDefaultOrder(): static
     {
-        return new self()->inOrder(static fn (ModelQuery $query): ModelQuery => $query->oldest('id'));
+        return $this->inOrder(static fn (ModelQuery $query): ModelQuery => $query->oldest('id'));
     }
 
     /**

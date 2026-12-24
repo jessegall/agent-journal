@@ -9,6 +9,7 @@ use App\Engine\Domains\ResourceFilters;
 use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Enums\StartCause;
 use Domain\Core\Agents\Models\AgentStart;
+use Override;
 
 /**
  * Which starts of agents to read.
@@ -22,9 +23,16 @@ final readonly class AgentStartFilters extends ResourceFilters
      */
     public static function inInbox(string $inboxId): self
     {
-        return new self()
-            ->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->inInbox($inboxId))
-            ->inOrder(static fn (ModelQuery $query): ModelQuery => $query->oldest('id'));
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->inInbox($inboxId));
+    }
+
+    /**
+     * The first started first.
+     */
+    #[Override]
+    protected function inDefaultOrder(): static
+    {
+        return $this->inOrder(static fn (ModelQuery $query): ModelQuery => $query->oldest('id'));
     }
 
     /**

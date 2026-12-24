@@ -64,7 +64,7 @@ final readonly class NamedTaskReader
     private function namesGivenTo(string $actorId): array
     {
         $agent = $this->actors->actorOf($actorId);
-        $filters = MessageFilters::acrossInboxes()->forActor($agent)->last(self::MESSAGES_READ);
+        $filters = MessageFilters::all()->forActor($agent)->last(self::MESSAGES_READ);
 
         $received = $this->inboxes->findMessages($filters)
             ->reject(static fn (MessageContract $message): bool => $message->actorId === $actorId)

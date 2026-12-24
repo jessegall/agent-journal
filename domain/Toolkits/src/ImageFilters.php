@@ -7,6 +7,7 @@ namespace Domain\Toolkits;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\ResourceFilters;
 use Domain\Toolkits\Models\ToolkitImage;
+use Override;
 
 /**
  * Which of the images to read.
@@ -16,11 +17,12 @@ use Domain\Toolkits\Models\ToolkitImage;
 final readonly class ImageFilters extends ResourceFilters
 {
     /**
-     * Every image, by name.
+     * By name.
      */
-    public static function all(): self
+    #[Override]
+    protected function inDefaultOrder(): static
     {
-        return new self()->inOrder(static fn (ModelQuery $query): ModelQuery => $query->orderedByName());
+        return $this->inOrder(static fn (ModelQuery $query): ModelQuery => $query->orderedByName());
     }
 
     /**

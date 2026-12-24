@@ -7,6 +7,7 @@ namespace Domain\Core\Inboxes;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\ResourceFilters;
 use Domain\Core\Inboxes\Models\InboxMember;
+use Override;
 
 /**
  * Which members of which inbox to read.
@@ -16,12 +17,19 @@ use Domain\Core\Inboxes\Models\InboxMember;
 final readonly class InboxMemberFilters extends ResourceFilters
 {
     /**
-     * The members of the inbox, the one who joined first first.
+     * The members of the inbox.
      */
     public static function inInbox(string $inboxId): self
     {
-        return new self()
-            ->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->inInbox($inboxId))
-            ->inOrder(static fn (ModelQuery $query): ModelQuery => $query->joinedFirst());
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->inInbox($inboxId));
+    }
+
+    /**
+     * The one who joined first first.
+     */
+    #[Override]
+    protected function inDefaultOrder(): static
+    {
+        return $this->inOrder(static fn (ModelQuery $query): ModelQuery => $query->joinedFirst());
     }
 }

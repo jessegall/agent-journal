@@ -81,7 +81,7 @@ final readonly class ReplyTriggerResolver
      */
     public function isTrigger(string $messageId, Actor $reader): bool
     {
-        $filters = MessageFilters::acrossInboxes()->only($messageId);
+        $filters = MessageFilters::all()->only($messageId);
         $message = $this->inboxes->findMessages($filters, new MessageHeaders());
 
         return $this->triggersOn($message, $reader) !== [];
@@ -139,7 +139,7 @@ final readonly class ReplyTriggerResolver
      */
     private function waitingPagesFor(Actor $actor): Generator
     {
-        $filters = MessageFilters::acrossInboxes()->waitingFor($actor)->first(self::PAGE_SIZE);
+        $filters = MessageFilters::all()->waitingFor($actor)->first(self::PAGE_SIZE);
         $page = $this->inboxes->findMessages($filters, new MessageHeaders());
 
         while ($page->isNotEmpty()) {
@@ -184,7 +184,7 @@ final readonly class ReplyTriggerResolver
     {
         $inboxIds = $messages->pluck('inboxId')->unique()->values()->all();
         $assignments = AgentAssignment::query()->forInboxes($inboxIds)->get();
-        $filters = MessageFilters::acrossInboxes()->only($messages->keys()->values()->all());
+        $filters = MessageFilters::all()->only($messages->keys()->values()->all());
         $addressedIds = $this->inboxes->findMessages($filters->addressedTo($reader), new Ids());
         $replyIds = $this->inboxes->findMessages($filters->replying(), new Ids());
         $writerIds = self::writerIdsOf($messages);

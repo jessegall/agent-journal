@@ -191,7 +191,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
     #[Override]
     public function findMessageById(string $id): Option
     {
-        return Option::fromValue($this->findMessages(MessageFilters::acrossInboxes()->only($id))->first());
+        return Option::fromValue($this->findMessages(MessageFilters::all()->only($id))->first());
     }
 
     /**

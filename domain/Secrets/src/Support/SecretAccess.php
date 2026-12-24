@@ -29,7 +29,7 @@ final readonly class SecretAccess
             return true;
         }
 
-        $filters = MessageFilters::acrossInboxes()
+        $filters = MessageFilters::all()
             ->forActor($this->actors->actorOf($agentId))
             ->writtenWith($secret->actor_id, $secret->asResource()->token())
             ->first(1);

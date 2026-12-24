@@ -99,8 +99,8 @@ final readonly class OutsidePathReader
             ->map(static fn (AgentAssignment $work): string => $work->message_id)
             ->values()->all();
 
-        $briefFilters = MessageFilters::acrossInboxes()->only($briefIds);
-        $newestFilters = MessageFilters::acrossInboxes()
+        $briefFilters = MessageFilters::all()->only($briefIds);
+        $newestFilters = MessageFilters::all()
             ->forActor($this->actors->actorOf($actorId))
             ->last(self::MESSAGES_READ);
 

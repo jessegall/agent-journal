@@ -7,6 +7,7 @@ namespace Domain\Tasks;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\ResourceFilters;
 use Domain\Tasks\Models\Task;
+use Override;
 
 /**
  * Which tasks to read.
@@ -16,11 +17,12 @@ use Domain\Tasks\Models\Task;
 final readonly class TaskFilters extends ResourceFilters
 {
     /**
-     * Every task, the lowest number first.
+     * The lowest number first.
      */
-    public static function all(): self
+    #[Override]
+    protected function inDefaultOrder(): static
     {
-        return new self()->inOrder(static fn (ModelQuery $query): ModelQuery => $query->lowestNumberFirst());
+        return $this->inOrder(static fn (ModelQuery $query): ModelQuery => $query->lowestNumberFirst());
     }
 
     /**

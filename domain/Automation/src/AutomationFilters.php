@@ -8,6 +8,7 @@ use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\ResourceFilters;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Models\Automation;
+use Override;
 
 /**
  * Which automations to read.
@@ -17,11 +18,12 @@ use Domain\Automation\Models\Automation;
 final readonly class AutomationFilters extends ResourceFilters
 {
     /**
-     * Every automation, the newest first.
+     * The newest first.
      */
-    public static function all(): self
+    #[Override]
+    protected function inDefaultOrder(): static
     {
-        return new self()->inOrder(static fn (ModelQuery $query): ModelQuery => $query->latest('number'));
+        return $this->inOrder(static fn (ModelQuery $query): ModelQuery => $query->latest('number'));
     }
 
     /**

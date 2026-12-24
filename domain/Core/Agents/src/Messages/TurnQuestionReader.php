@@ -116,7 +116,7 @@ final readonly class TurnQuestionReader implements Contracts\TurnQuestionReader
      */
     private function startingMessages(string $actorId, array $givenMessageIds): MessageFilters
     {
-        $filters = MessageFilters::acrossInboxes()->withQuoteAndFiles();
+        $filters = MessageFilters::all()->withQuoteAndFiles();
 
         if ($givenMessageIds !== []) {
             return $filters->only($givenMessageIds);

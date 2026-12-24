@@ -9,6 +9,7 @@ use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\ResourceFilters;
 use Domain\Core\Inboxes\Enums\FileFilter;
 use Domain\Core\Inboxes\Models\Upload;
+use Override;
 
 /**
  * Which files to read, the newest first.
@@ -18,11 +19,12 @@ use Domain\Core\Inboxes\Models\Upload;
 final readonly class UploadFilters extends ResourceFilters
 {
     /**
-     * Every file.
+     * The newest first.
      */
-    public static function all(): self
+    #[Override]
+    protected function inDefaultOrder(): static
     {
-        return new self()->inOrder(static fn (ModelQuery $query): ModelQuery => $query->latest()->latest('id'));
+        return $this->inOrder(static fn (ModelQuery $query): ModelQuery => $query->latest()->latest('id'));
     }
 
     /**

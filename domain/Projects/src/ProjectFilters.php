@@ -10,6 +10,7 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Models\ProjectTransfer;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Override;
 
 /**
  * Which projects to read.
@@ -19,11 +20,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 final readonly class ProjectFilters extends ResourceFilters
 {
     /**
-     * Every project, the newest first.
+     * The newest first.
      */
-    public static function all(): self
+    #[Override]
+    protected function inDefaultOrder(): static
     {
-        return new self()->inOrder(static fn (ModelQuery $query): ModelQuery => $query->newestNumberFirst());
+        return $this->inOrder(static fn (ModelQuery $query): ModelQuery => $query->newestNumberFirst());
     }
 
     /**

@@ -10,6 +10,7 @@ use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\ResourceFilters;
 use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Models\Message;
+use Override;
 
 /**
  * Which messages to read, and what comes with them.
@@ -19,11 +20,12 @@ use Domain\Core\Inboxes\Models\Message;
 final readonly class MessageFilters extends ResourceFilters
 {
     /**
-     * The messages of every inbox, the oldest first.
+     * The oldest first.
      */
-    public static function acrossInboxes(): self
+    #[Override]
+    protected function inDefaultOrder(): static
     {
-        return new self()->inOrder(static fn (ModelQuery $query): ModelQuery => $query->oldestFirst());
+        return $this->inOrder(static fn (ModelQuery $query): ModelQuery => $query->oldestFirst());
     }
 
     /**
@@ -31,7 +33,7 @@ final readonly class MessageFilters extends ResourceFilters
      */
     public static function inInbox(string $inboxId): self
     {
-        return self::acrossInboxes()->whereBounded(
+        return self::all()->whereBounded(
             static fn (ModelQuery $query): ModelQuery => $query->inInbox($inboxId),
         );
     }

@@ -8,6 +8,7 @@ use App\Engine\Domains\ArgumentReader;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\ResourceFilters;
 use Domain\Core\Agents\Models\Agent;
+use Override;
 
 /**
  * Which agents to read.
@@ -17,11 +18,12 @@ use Domain\Core\Agents\Models\Agent;
 final readonly class AgentFilters extends ResourceFilters
 {
     /**
-     * Every agent, the newest first.
+     * The newest first.
      */
-    public static function all(): self
+    #[Override]
+    protected function inDefaultOrder(): static
     {
-        return new self()->inOrder(static fn (ModelQuery $query): ModelQuery => $query->newestNumberFirst());
+        return $this->inOrder(static fn (ModelQuery $query): ModelQuery => $query->newestNumberFirst());
     }
 
     /**

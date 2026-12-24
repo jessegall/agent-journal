@@ -103,7 +103,7 @@ final readonly class SendMessage implements ActsInHome, LinksReceipts
             return None::create();
         }
 
-        $filters = MessageFilters::acrossInboxes()->only($receipt->id);
+        $filters = MessageFilters::all()->only($receipt->id);
 
         foreach ($this->inboxes->findMessages($filters, new MessageHeaders()) as $message) {
             if ($this->chats->visibleChats($this->current->actor(), [$message->inboxId])->isNotEmpty()) {

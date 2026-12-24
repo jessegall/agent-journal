@@ -38,6 +38,19 @@ abstract readonly class ResourceFilters
     ) {}
 
     /**
+     * Every record, in the order its domain gives them.
+     */
+    final public static function all(): static
+    {
+        return new static()->inDefaultOrder();
+    }
+
+    /**
+     * The chain with the records in the order their domain gives them.
+     */
+    abstract protected function inDefaultOrder(): static;
+
+    /**
      * Keeps only the records with the ids; given again, only those named both times.
      *
      * @param  string|list<string>  ...$ids

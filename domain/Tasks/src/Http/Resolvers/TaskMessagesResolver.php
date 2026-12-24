@@ -50,7 +50,7 @@ final readonly class TaskMessagesResolver implements PageResolver
     {
         $task = RecordReference::to(Task::class, $this->request->record()->id);
         $messageIds = $this->links->idsWithSubject($task, Message::class);
-        $filters = MessageFilters::acrossInboxes()->only($messageIds)->forActor($this->current->actor());
+        $filters = MessageFilters::all()->only($messageIds)->forActor($this->current->actor());
 
         return ReaderSectionData::from([
             'title' => __('tasks.reader.messages'),

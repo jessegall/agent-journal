@@ -62,7 +62,7 @@ final class ReadOverviewTool extends JournalTool
      */
     private function waitingMessagesOf(Actor $actor): array
     {
-        $waiting = MessageFilters::acrossInboxes()->forActor($actor)->waitingFor($actor)->first(self::MESSAGE_LIMIT);
+        $waiting = MessageFilters::all()->forActor($actor)->waitingFor($actor)->first(self::MESSAGE_LIMIT);
 
         $lines = $this->inboxes->findMessages($waiting, new MessageHeaders())->map(self::lineOf(...))->values()->all();
 

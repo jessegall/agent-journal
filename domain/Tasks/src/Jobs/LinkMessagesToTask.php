@@ -36,7 +36,7 @@ final readonly class LinkMessagesToTask implements Job
         }
 
         $task = RecordReference::to(Task::class, $this->taskId);
-        $found = $inboxes->findMessages(MessageFilters::acrossInboxes()->only($this->messageIds), new MessageHeaders());
+        $found = $inboxes->findMessages(MessageFilters::all()->only($this->messageIds), new MessageHeaders());
 
         foreach ($found->keys() as $messageId) {
             $message = RecordReference::to(Message::class, $messageId);

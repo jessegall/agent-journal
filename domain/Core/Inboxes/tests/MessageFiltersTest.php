@@ -40,17 +40,17 @@ final class MessageFiltersTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
 
         $this->assertThrows(
-            fn () => $inboxes->findMessages(MessageFilters::acrossInboxes()->unreadBy($this->newActor())),
+            fn () => $inboxes->findMessages(MessageFilters::all()->unreadBy($this->newActor())),
             InvalidSelection::class,
         );
 
         $this->assertThrows(
-            fn () => $inboxes->findMessages(MessageFilters::acrossInboxes()->waitingFor($this->newActor()), new MessageHeaders()),
+            fn () => $inboxes->findMessages(MessageFilters::all()->waitingFor($this->newActor()), new MessageHeaders()),
             InvalidSelection::class,
         );
 
         $this->assertThrows(
-            fn () => $inboxes->findMessages(MessageFilters::acrossInboxes()),
+            fn () => $inboxes->findMessages(MessageFilters::all()),
             InvalidArgumentException::class,
         );
 
@@ -59,7 +59,7 @@ final class MessageFiltersTest extends EngineTestCase
             InvalidArgumentException::class,
         );
 
-        $this->assertCount(0, $inboxes->findMessages(MessageFilters::acrossInboxes()->only([])));
+        $this->assertCount(0, $inboxes->findMessages(MessageFilters::all()->only([])));
     }
 
     public function test_a_message_of_another_inbox_is_not_given_and_stays_unread(): void
@@ -90,7 +90,7 @@ final class MessageFiltersTest extends EngineTestCase
         $second = $inboxes->send($inbox->id, 'B');
 
         $found = $inboxes->findMessages(
-            MessageFilters::acrossInboxes()->only($second->id, 'gone', $first->id, $second->id),
+            MessageFilters::all()->only($second->id, 'gone', $first->id, $second->id),
         );
 
         $this->assertSame([$second->id, $first->id], $found->keys()->all());
@@ -104,7 +104,7 @@ final class MessageFiltersTest extends EngineTestCase
         $otherInbox = $this->inboxWith($this->actor(), $reader);
         $message = $inboxes->send($inbox->id, 'Hello');
         $other = $inboxes->send($otherInbox->id, 'Elsewhere');
-        $filters = MessageFilters::acrossInboxes()->only([$message->id, $other->id]);
+        $filters = MessageFilters::all()->only([$message->id, $other->id]);
 
         $this->recordEvents();
 
@@ -136,7 +136,7 @@ final class MessageFiltersTest extends EngineTestCase
         $message = $inboxes->send($inbox->id, 'Hello');
 
         $selected = Option::fromValue(
-            $inboxes->findMessages(MessageFilters::acrossInboxes()->withQuoteAndFiles()->only($message->id))->first(),
+            $inboxes->findMessages(MessageFilters::all()->withQuoteAndFiles()->only($message->id))->first(),
         )->get();
 
         $filters = InboxFilters::all()->withMembers();
@@ -297,7 +297,7 @@ final class MessageFiltersTest extends EngineTestCase
         $versions = [$older->id => $older->version, $newest->id => $newest->version];
         $this->asActor($reader, fn () => $inboxes->read([$first->id], $versions));
 
-        $filters = MessageFilters::acrossInboxes()->newestSeenPerInboxOf($reader)->last(10);
+        $filters = MessageFilters::all()->newestSeenPerInboxOf($reader)->last(10);
         $found = $inboxes->findMessages($filters)->keys()->all();
 
         $this->assertEqualsCanonicalizing([$newest->id, $written->id], $found);

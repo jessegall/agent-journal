@@ -90,7 +90,7 @@ final readonly class WorkAllowanceReader
 
         $runIds = [];
 
-        $filters = MessageFilters::acrossInboxes()->only($messageIds);
+        $filters = MessageFilters::all()->only($messageIds);
 
         foreach ($this->inboxes->findMessages($filters, new MessageHeaders()) as $message) {
             $receipt = RecordReference::to(Inbox::class, $message->inboxId)->toText();
