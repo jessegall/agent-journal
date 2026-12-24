@@ -7,6 +7,7 @@ namespace Domain\Integrations\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use Domain\Integrations\Enums\IntegrationSource;
+use Illuminate\Support\Arr;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
 /**
@@ -48,6 +49,40 @@ final class ServiceReadingData extends JournalData
             ),
             'needsGivenClient' => $needsGivenClient,
         ]);
+    }
+
+    /**
+     * The same service with only the actions, and the ways to sign in they use.
+     *
+     * @param  list<ReadActionData>  $actions
+     * @return self
+     */
+    public function withActions(array $actions): self
+    {
+        $used = array_merge(...array_column($actions, 'signIns'));
+
+        return self::from([
+            ...$this->all(),
+            'actions' => $actions,
+            'signIns' => array_values(array_filter(
+                $this->signIns,
+                static fn (SignInChoiceData $choice): bool => in_array($choice->key, $used, true),
+            )),
+        ]);
+    }
+
+    /**
+     * Every way to sign in, in words; that there is none for a public service.
+     */
+    public function signInWords(): string
+    {
+        $labels = array_map(static fn (SignInChoiceData $choice): string => $choice->label(), $this->signIns);
+
+        return Option::fromValue($labels)
+            ->map(static fn (array $given): string => __('integrations.proposal.sign_in', [
+                'ways' => Arr::join($given, ', ', ' '.__('integrations.sign_in_types.or').' '),
+            ]))
+            ->getOrElse(__('integrations.sign_in_types.none'));
     }
 
     /**

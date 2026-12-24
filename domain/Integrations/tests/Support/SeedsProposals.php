@@ -1,0 +1,75 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Tests\Support;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Mcp\JournalServer;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Integrations\Mcp\Tools\CreateIntegrationProposalTool;
+use Domain\Integrations\Models\IntegrationProposal;
+use Laravel\Mcp\Server\Testing\TestResponse;
+use Tests\Support\EngineTestCase;
+
+/**
+ * A user in a chat with an agent that proposes the weather service.
+ *
+ * @phpstan-require-extends EngineTestCase
+ */
+trait SeedsProposals
+{
+    use SeedsServices;
+
+    protected Actor $user;
+
+    protected Actor $agent;
+
+    protected string $chatId;
+
+    /**
+     * Seals nothing for real, and starts the chat in which the agent proposes.
+     */
+    protected function startProposing(): void
+    {
+        $this->fakeSecrets();
+
+        $this->user = $this->actor();
+        $this->agent = $this->newActor();
+
+        $this->chatId = $this->domain(InboxesApi::class)
+            ->create(label: 'Weather', members: [$this->user, $this->agent])
+            ->id;
+    }
+
+    /**
+     * What the agent is told when it proposes the weather service, with the given arguments in place of the usual ones.
+     *
+     * @param  array<string, mixed>  $arguments
+     * @return TestResponse
+     */
+    protected function propose(array $arguments = []): TestResponse
+    {
+        return $this->asActor($this->agent, function () use ($arguments): TestResponse {
+            $this->workInRun($this->agent, $this->chatId);
+
+            return JournalServer::tool(CreateIntegrationProposalTool::class, [
+                'openapi' => $this->weatherSpecification(),
+                'reason' => 'Look up the weather',
+                ...$arguments,
+            ]);
+        });
+    }
+
+    /**
+     * The weather service as the agent proposed it.
+     */
+    protected function proposal(): IntegrationProposal
+    {
+        $this->startProposing();
+
+        $this->propose()->assertHasNoErrors();
+
+        return IntegrationProposal::query()->sole();
+    }
+}

@@ -65,6 +65,60 @@ final class ReadActionData extends JournalData
     }
 
     /**
+     * The action itself, or as one the journal cannot do when it takes a value that signs in as an argument: whoever calls
+     * it would then have to hold the key.
+     *
+     * @param  list<SignInChoiceData>  $signIns  every way to sign in to its service
+     * @return self
+     */
+    public function withoutSignInArguments(array $signIns): self
+    {
+        $names = ['authorization'];
+
+        foreach (array_merge(...array_column($signIns, 'credentials')) as $credential) {
+            $names = [...$names, ...$credential->field->map(strtolower(...))];
+        }
+
+        $takesSignIn = $this->action
+            ->filter(static fn (IntegrationActionData $action): bool => $action->takesBesideBody($names))
+            ->isDefined();
+
+        if (! $takesSignIn) {
+            return $this;
+        }
+
+        return self::from([
+            ...$this->except('action')->all(),
+            'reason' => __('integrations.unavailable_action.key_argument'),
+        ]);
+    }
+
+    /**
+     * Whether agents do the action at once, as it only reads; any other asks the owner of the integration first.
+     */
+    public function runsAtOnce(): bool
+    {
+        return $this->action->filter(static fn (IntegrationActionData $action): bool => $action->isRead)->isDefined();
+    }
+
+    /**
+     * The action as the agent that proposed it reads it.
+     *
+     * @return array<string, mixed>
+     */
+    public function facts(): array
+    {
+        $runs = $this->runsAtOnce() ? 'at_once' : 'asks_owner';
+
+        return [
+            'key' => $this->key,
+            'request' => $this->detail,
+            'runs' => __("integrations.proposal.{$runs}"),
+            'signsIn' => $this->signIns !== [],
+        ];
+    }
+
+    /**
      * Whether the way to sign in is one the action accepts.
      */
     private function signsInWith(SignInChoiceData $choice): bool
