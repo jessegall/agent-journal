@@ -278,6 +278,21 @@ final class ReplyToMessageStateTest extends EngineTestCase
         $this->assertSame(1, $this->owedCountOf($this->agent));
     }
 
+    public function test_an_answer_to_a_later_message_covers_one_whose_reading_was_never_noted(): void
+    {
+        $first = $this->write();
+        $second = $this->write();
+
+        $this->read($first);
+        ActorFrame::query()->forActor($this->agent->actorId())->update(['data->isTaken' => false]);
+
+        $this->read($second);
+        $this->answer($second);
+        $this->listen(HookType::ToolFinished, ToolType::Shell);
+
+        $this->assertSame(0, $this->owedCountOf($this->agent));
+    }
+
     public function test_a_message_read_before_its_debt_was_noted_counts_as_taken(): void
     {
         $messageId = $this->write();
