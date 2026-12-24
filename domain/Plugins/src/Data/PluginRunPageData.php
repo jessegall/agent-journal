@@ -16,17 +16,32 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class PluginRunPageData extends JournalData
 {
     /**
+     * @param  string  $pluginId
+     * @param  string  $runId
      * @param  PluginOutcomeData  $outcome
      * @param  PluginRunTimesData  $times
+     * @param  Option<CheckProgressData>  $progress  none before its files are copied
+     * @param  CheckProgressData  $rules
+     * @param  CheckProgressData  $files
+     * @param  list<string>  $missedFolders
      * @param  Option<PluginCoverageData>  $coverage  none for a run without a report
+     * @param  list<PluginCheckLineData>  $lastChecks  only for a check that found nothing
      * @param  list<PluginFactData>  $facts
      * @param  list<PluginFactData>  $details
      * @param  PluginRunActionsData  $actions
      */
     public function __construct(
+        public readonly string $pluginId,
+        public readonly string $runId,
         public readonly PluginOutcomeData $outcome,
         public readonly PluginRunTimesData $times,
+        public readonly Option $progress,
+        public readonly CheckProgressData $rules,
+        public readonly CheckProgressData $files,
+        public readonly array $missedFolders,
         public readonly Option $coverage,
+        #[DataCollectionOf(PluginCheckLineData::class)]
+        public readonly array $lastChecks,
         #[DataCollectionOf(PluginFactData::class)]
         public readonly array $facts,
         #[DataCollectionOf(PluginFactData::class)]

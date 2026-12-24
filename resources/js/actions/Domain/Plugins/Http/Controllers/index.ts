@@ -4,6 +4,7 @@ import UpdateProjectPluginSettingsController from './UpdateProjectPluginSettings
 import UpdateProjectPluginController from './UpdateProjectPluginController'
 import StartPluginCheckController from './StartPluginCheckController'
 import RetryPluginCheckController from './RetryPluginCheckController'
+import GiveFindingsController from './GiveFindingsController'
 import ReceiveFolderFilesController from './ReceiveFolderFilesController'
 
 const Controllers = {
@@ -13,6 +14,7 @@ const Controllers = {
     UpdateProjectPluginController: Object.assign(UpdateProjectPluginController, UpdateProjectPluginController),
     StartPluginCheckController: Object.assign(StartPluginCheckController, StartPluginCheckController),
     RetryPluginCheckController: Object.assign(RetryPluginCheckController, RetryPluginCheckController),
+    GiveFindingsController: Object.assign(GiveFindingsController, GiveFindingsController),
     ReceiveFolderFilesController: Object.assign(ReceiveFolderFilesController, ReceiveFolderFilesController),
 }
 

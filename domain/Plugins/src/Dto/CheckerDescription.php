@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Dto;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Support\PluginPackage;
@@ -15,9 +16,9 @@ use Domain\Plugins\Support\PluginPackage;
 final readonly class CheckerDescription
 {
     /**
-     * The parts of a path that no settings file may lie in or be.
+     * The folders and files that no settings file may lie in or be.
      */
-    private const array PRIVATE_PARTS = ['', '.', '..', '.git', '.journal'];
+    private const array PRIVATE_NAMES = ['.', '..', '.git', '.journal'];
 
     /**
      * @param  string  $key
@@ -28,8 +29,8 @@ final readonly class CheckerDescription
     private function __construct(
         public string $key,
         public array $files,
-        public Option $settingsFile,
-        public Option $rulesFile,
+        public Option $settingsFile = new None(),
+        public Option $rulesFile = new None(),
     ) {}
 
     /**
@@ -43,16 +44,21 @@ final readonly class CheckerDescription
     public static function declared(mixed $declared, array $packageFiles): self
     {
         $fields = is_array($declared) ? $declared : [];
-        $key = $fields['key'] ?? '';
+        $key = $fields['key'] ?? null;
         $files = array_values((array) ($fields['files'] ?? []));
         $settingsFile = Option::fromArraysValue($fields, 'settings');
         $rulesFile = Option::fromArraysValue($fields, 'rules');
 
         $hasFiles = $files !== [] && array_all($files, PluginManifest::isPattern(...));
-        $isInPackage = static fn (mixed $file): bool => in_array($file, $packageFiles, true);
-        $misplaced = [...$settingsFile->filterNot(self::isSettingsFile(...)), ...$rulesFile->filterNot($isInPackage)];
 
-        if (! PluginPackage::isKey($key) || ! $hasFiles || $misplaced !== []) {
+        $misplaced = [
+            ...$settingsFile->filterNot(self::isSettingsFile(...)),
+            ...$rulesFile->filterNot(in_array(?, $packageFiles, true)),
+        ];
+
+        $isValid = PluginPackage::isKey($key) && $hasFiles && $misplaced === [];
+
+        if (! $isValid) {
             throw PluginRefused::invalidChecker();
         }
 
@@ -65,7 +71,7 @@ final readonly class CheckerDescription
     private static function isSettingsFile(mixed $path): bool
     {
         return is_string($path)
-            && preg_match('/[\\\\\x00-\x1f]/', $path) === 0
-            && array_intersect(explode('/', $path), self::PRIVATE_PARTS) === [];
+            && preg_match('#^/|//|/$|^$|[\\\\\x00-\x1f]#D', $path) === 0
+            && array_intersect(explode('/', $path), self::PRIVATE_NAMES) === [];
     }
 }

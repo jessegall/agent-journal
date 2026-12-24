@@ -30,7 +30,6 @@ use Domain\Plugins\Support\CodeCommandmentsChecker;
 use Domain\Plugins\Tests\Support\StagesPluginReleases;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
-use Illuminate\Support\Collection;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
@@ -75,8 +74,11 @@ final class PluginCheckRunsTest extends EngineTestCase
         $pluginId = $this->switchedOnPlugin(self::CAPTURED);
 
         $checker = $this->createMock(PluginChecker::class);
+
         $checker->method('key')->willReturn('another');
+
         $checker->expects($this->never())->method('reportOn');
+
         $this->app->instance(CodeCommandmentsChecker::class, $checker);
 
         $run = $this->dispatch(new StartPluginCheckCommand($pluginId, self::PROJECT));
@@ -94,7 +96,9 @@ final class PluginCheckRunsTest extends EngineTestCase
         $seen = [];
 
         $checker = $this->createStub(PluginChecker::class);
+
         $checker->method('key')->willReturn('code-commandments');
+
         $checker->method('reportOn')->willReturnCallback(
             static function (CheckerDescription $description, CheckoutSnapshot $copy, FilesToCheck $files) use (&$seen) {
                 foreach (['app/Order.php', 'domain/Order.php', 'app/notes.md'] as $path) {
@@ -104,6 +108,7 @@ final class PluginCheckRunsTest extends EngineTestCase
                 return new CheckReport(CheckRunState::Passed, [], []);
             },
         );
+
         $this->app->instance(CodeCommandmentsChecker::class, $checker);
 
         $this->dispatch(new UpdateProjectPluginSettingsCommand($pluginId, $choice->id, $data));
@@ -115,6 +120,7 @@ final class PluginCheckRunsTest extends EngineTestCase
     public function test_a_changing_checkout_or_no_report_fails_and_a_second_delivery_changes_nothing(): void
     {
         $pluginId = $this->switchedOnPlugin("head\tabc\nresult\tchanging\n");
+
         $this->checkerReports(new CheckReport(CheckRunState::Passed, [], []));
 
         $run = $this->dispatch(new StartPluginCheckCommand($pluginId, self::PROJECT));
@@ -130,6 +136,7 @@ final class PluginCheckRunsTest extends EngineTestCase
     public function test_an_ended_run_cannot_be_cancelled_and_is_retried_as_a_new_run(): void
     {
         $pluginId = $this->switchedOnPlugin(self::CAPTURED);
+
         $this->checkerReports(new CheckReport(CheckRunState::Passed, [], []));
 
         $run = $this->dispatch(new StartPluginCheckCommand($pluginId, self::PROJECT));
@@ -150,6 +157,7 @@ final class PluginCheckRunsTest extends EngineTestCase
             fn () => $this->dispatch(new StartPluginCheckCommand($pluginId, '01JOTHERPROJECTAAAAAAAAAAA')),
             PluginRefused::class,
         );
+
         $this->assertSame(0, Plugin::query()->findOrFail($pluginId)->checkRuns()->count());
     }
 
@@ -161,8 +169,10 @@ final class PluginCheckRunsTest extends EngineTestCase
     private function checkerReports(CheckReport $report): void
     {
         $checker = $this->createStub(PluginChecker::class);
+
         $checker->method('key')->willReturn('code-commandments');
         $checker->method('reportOn')->willReturn($report);
+
         $this->app->instance(CodeCommandmentsChecker::class, $checker);
     }
 
@@ -176,17 +186,22 @@ final class PluginCheckRunsTest extends EngineTestCase
         User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
 
         $projects = $this->createStub(ProjectsApi::class);
-        $projects->method('findMany')->willReturn(new Collection([$this->createStub(ProjectContract::class)]));
+
+        $projects->method('findFirst')->willReturn(new Some($this->createStub(ProjectContract::class)));
         $projects->method('checkoutSourceOf')->willReturn(new Some(MountSource::of('journal-project-checkout')));
+
         $this->app->instance(ProjectsApi::class, $projects);
 
         $containers = $this->createStub(ShortLivedContainerRunner::class);
+
         $containers->method('resultWithoutNetwork')->willReturn(new ContainerResult(new Some(0), $printed));
+
         $this->app->instance(ShortLivedContainerRunner::class, $containers);
 
         $release = $this->stageShipped();
 
         $this->dispatch(new ApprovePluginReleaseCommand($release->pluginId, $release->id, $release->digest));
+
         $this->dispatch(
             new SwitchPluginOnCommand($release->pluginId, $release->id, self::PROJECT, 0, new Some(self::CHECKOUT)),
         );

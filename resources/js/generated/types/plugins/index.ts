@@ -1,11 +1,166 @@
-import { BreadcrumbData, ListPagePagerData, Icon, StateTone } from '../core';
+import { DriverMarkData, BreadcrumbData, Icon, StateTone } from '../core';
+export type CheckProgressData = {
+readonly checked: number,
+readonly total: number,
+};
 export type CheckRunState = 'queued' | 'running' | 'passed' | 'findings' | 'incomplete' | 'failed' | 'cancelled';
 export type CheckRuns = 'manual' | 'after_edits';
 export type CheckTrigger = 'manual' | 'edits';
 export type CheckoutScope = 'own' | 'shared';
+export type FindingAgentData = {
+readonly value: string,
+readonly label: string,
+readonly mark: DriverMarkData,
+};
+export type FindingChoiceData = {
+readonly value: string,
+readonly label: string,
+readonly count: number,
+readonly skill: string | null,
+};
+export type FindingCodeData = {
+readonly path: string,
+readonly text: string | null,
+readonly names: string[],
+};
+export type FindingFileData = {
+readonly path: string,
+readonly folder: string,
+readonly count: number,
+readonly firstId: string,
+readonly rules: FindingChoiceData[],
+readonly task: FindingTaskData | null,
+};
+export type FindingFilterData = {
+readonly rules: string[],
+readonly folder: string | null,
+readonly name: string,
+readonly isNew: boolean,
+};
+export type FindingGroupData = {
+readonly value: string,
+readonly label: string,
+readonly count: number,
+readonly new: number,
+readonly gone: number | null,
+};
+export type FindingLineData = {
+readonly id: string,
+readonly line: number,
+readonly rule: string,
+readonly isNew: boolean,
+readonly name: string | null,
+};
+export type FindingListData = {
+readonly pluginId: string,
+readonly runId: string,
+readonly title: string,
+readonly count: number,
+readonly total: number,
+readonly filter: FindingFilterData,
+readonly rule: FindingRuleData | null,
+readonly files: FindingFileData[],
+readonly fileCount: number,
+readonly folders: FindingGroupData[],
+readonly firstId: string | null,
+readonly open: OpenFindingData | null,
+};
+export type FindingLocationData = {
+readonly id: string,
+readonly path: string,
+readonly line: number,
+readonly rule: string,
+};
+export type FindingMarkData = {
+readonly id: string,
+readonly line: number,
+readonly code: string,
+readonly rule: string,
+readonly isListed: boolean,
+readonly isNew: boolean,
+};
+export type FindingOverviewData = {
+readonly runId: string,
+readonly endedAt: string | null,
+readonly totals: FindingTotalsData,
+readonly filter: FindingFilterData,
+readonly listed: number,
+readonly listedFiles: number,
+readonly isByFile: boolean,
+readonly ruleChoices: FindingChoiceData[],
+readonly folderChoices: FindingChoiceData[],
+readonly byRule: FindingGroupData[],
+readonly byFolder: FindingGroupData[],
+readonly newest: FindingLocationData[],
+readonly all: FindingLocationData[],
+readonly files: FindingFileData[],
+};
+export type FindingRuleData = {
+readonly code: string,
+readonly name: string,
+readonly meaning: string | null,
+readonly repair: string | null,
+readonly skill: string | null,
+readonly wrong: string | null,
+readonly right: string | null,
+readonly count: number,
+readonly files: number,
+readonly new: number,
+readonly gone: number | null,
+};
+export type FindingTaskData = {
+readonly number: number,
+readonly holder: string | null,
+readonly href: string | null,
+};
+export type FindingTaskResource = {
+readonly id: string,
+readonly pluginId: string,
+readonly projectId: string,
+readonly taskId: string,
+readonly paths: string[],
+readonly createdAt: string,
+readonly updatedAt: string,
+};
+export type FindingTotalsData = {
+readonly findings: number,
+readonly files: number,
+readonly rules: number,
+readonly new: number | null,
+readonly gone: number | null,
+};
+export type GiveFindingsData = {
+readonly title: string,
+readonly agent: string,
+readonly isPerFile: boolean,
+readonly rules: string[],
+readonly folder: string | null,
+readonly name: string | null,
+readonly isNew: boolean,
+readonly paths: string[],
+readonly findings: string[],
+};
 export type ListChangeData = {
 readonly added: string[],
 readonly removed: string[],
+};
+export type OpenFindingData = {
+readonly id: string,
+readonly path: string,
+readonly line: number,
+readonly isNew: boolean,
+readonly text: string | null,
+readonly rule: FindingRuleData,
+readonly position: number,
+readonly count: number,
+readonly previousId: string | null,
+readonly nextId: string | null,
+readonly nextFileId: string | null,
+readonly marks: FindingMarkData[],
+};
+export type OpenedFindingFileData = {
+readonly path: string,
+readonly lines: FindingLineData[],
 };
 export type PluginAddFolderPage = {
 ways: PluginWayData[],
@@ -64,6 +219,12 @@ export type PluginCheckData = {
 readonly id: string,
 readonly paths: string[],
 };
+export type PluginCheckLineData = {
+readonly id: string,
+readonly at: string,
+readonly count: number,
+readonly href: string,
+};
 export type PluginCheckRunResource = {
 readonly id: string,
 readonly pluginId: string,
@@ -113,21 +274,6 @@ export type PluginFactData = {
 readonly label: string,
 readonly lines: string[],
 };
-export type PluginFindingCountData = {
-readonly label: string,
-readonly count: number,
-readonly href: string,
-readonly isChosen: boolean,
-};
-export type PluginFindingData = {
-readonly line: number,
-readonly rule: string | null,
-readonly text: string | null,
-};
-export type PluginFindingFileData = {
-readonly path: string,
-readonly findings: PluginFindingData[],
-};
 export type PluginFindingResource = {
 readonly id: string,
 readonly runId: string,
@@ -138,14 +284,14 @@ readonly line: number,
 readonly text: string,
 readonly folder: string,
 };
-export type PluginFindingsData = {
-readonly total: number,
-readonly listed: number,
-readonly rules: PluginFindingCountData[],
-readonly folders: PluginFindingCountData[],
-readonly changed: PluginFindingCountData,
-readonly files: PluginFindingFileData[],
-readonly pager: ListPagePagerData,
+export type PluginFindingsPage = {
+list: FindingListData,
+code?: FindingCodeData | null,
+canGive: boolean,
+agents?: FindingAgentData[],
+title: string,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
 };
 export type PluginGroupData = {
 readonly label: string,
@@ -186,7 +332,7 @@ export type PluginOutcomeData = {
 readonly state: CheckRunState,
 readonly isUnavailable: boolean,
 readonly label: string,
-readonly lines: string[],
+readonly isPartial: boolean,
 readonly reason: string | null,
 };
 export type PluginProjectData = {
@@ -307,6 +453,8 @@ readonly href: string,
 export type PluginRunActionsData = {
 readonly cancelHref: string | null,
 readonly retryHref: string | null,
+readonly projectHref: string | null,
+readonly canGive: boolean,
 readonly checkoutHref: string | null,
 };
 export type PluginRunLineData = {
@@ -318,15 +466,24 @@ readonly href: string,
 };
 export type PluginRunPage = {
 run: PluginRunPageData,
-findings: PluginFindingsData,
+findings: FindingOverviewData | null,
+opened?: OpenedFindingFileData | null,
+agents?: FindingAgentData[],
 title: string,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type PluginRunPageData = {
+readonly pluginId: string,
+readonly runId: string,
 readonly outcome: PluginOutcomeData,
 readonly times: PluginRunTimesData,
+readonly progress: CheckProgressData | null,
+readonly rules: CheckProgressData,
+readonly files: CheckProgressData,
+readonly missedFolders: string[],
 readonly coverage: PluginCoverageData | null,
+readonly lastChecks: PluginCheckLineData[],
 readonly facts: PluginFactData[],
 readonly details: PluginFactData[],
 readonly actions: PluginRunActionsData,

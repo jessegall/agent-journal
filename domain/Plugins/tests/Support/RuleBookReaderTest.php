@@ -107,7 +107,9 @@ final class RuleBookReaderTest extends EngineTestCase
     private function bookOf(array $rules): RuleBook
     {
         $release = new PluginRelease();
+
         $release->digest = 'sha256:kept';
+
         $release->manifest = [
             'files' => ['rules/rules.json'],
             'checker' => ['key' => 'example', 'files' => ['**'], 'rules' => 'rules/rules.json'],
@@ -117,6 +119,7 @@ final class RuleBookReaderTest extends EngineTestCase
         $disk = new Filesystem();
 
         $disk->ensureDirectoryExists("{$folder}/rules");
+
         $disk->put("{$folder}/rules/rules.json", (string) json_encode($rules));
 
         return $this->app->make(RuleBookReader::class)->bookOf($release);

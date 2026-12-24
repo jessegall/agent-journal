@@ -14,7 +14,7 @@ import { translate } from "@shared/translate";
 /**
  * A choice of one value: a field that opens a list as wide as itself, with a search field above more than SEARCH_FROM
  * options. The pointer and the keys move one highlight: the arrows wrap, Home and End jump, Enter chooses and Escape
- * closes.
+ * closes. The lead slot draws what stands before the name of an option, such as the mark of a program.
  */
 
 // ----------[ Types ]----------
@@ -55,6 +55,10 @@ const props = withDefaults(
 defineOptions({
     inheritAttrs: false,
 });
+
+defineSlots<{
+    lead?: (scope: { option: SelectChoice<Value> }) => unknown;
+}>();
 
 const value = defineModel<Value | null>({ default: null });
 
@@ -221,6 +225,7 @@ function passOrOpen(event: KeyboardEvent): void {
                     @keydown.enter.prevent="passOrOpen"
                     @keydown.space.prevent="passOrOpen"
                 >
+                    <template v-if="chosen"><slot name="lead" :option="chosen" /></template>
                     <template v-if="closedIcon">
                         <Icon :name="closedIcon" :size="14" class="text-text-3" />
                     </template>
@@ -273,7 +278,9 @@ function passOrOpen(event: KeyboardEvent): void {
                             :disabled="option.disabled"
                             @point="point(option)"
                             @choose="choose(option)"
-                        />
+                        >
+                            <template v-if="$slots.lead" #lead><slot name="lead" :option="option" /></template>
+                        </SelectOption>
                     </template>
                     <template v-if="shown.length === 0">
                         <p class="m-0 px-2.5 py-3.5 text-field text-text-3" data-select-no-match>

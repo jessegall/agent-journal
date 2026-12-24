@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Dto;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Support\PluginPackage;
@@ -22,16 +23,16 @@ final readonly class PluginManifest
     /**
      * @param  int  $protocolVersion
      * @param  list<string>  $files
-     * @param  Option<CheckerDescription>  $checker  none for a plugin that checks nothing
      * @param  array<string, list<string>>  $checks  the file patterns of each check, by its id
      * @param  array<string, PluginSettingField>  $settings  by their key
+     * @param  Option<CheckerDescription>  $checker  none for a plugin that checks nothing
      */
     private function __construct(
         public int $protocolVersion,
         public array $files,
-        public Option $checker,
         public array $checks,
         public array $settings,
+        public Option $checker = new None(),
     ) {}
 
     /**
@@ -59,7 +60,7 @@ final readonly class PluginManifest
         $checker = Option::fromArraysValue($manifest, 'checker')
             ->map(CheckerDescription::declared(?, $files));
 
-        return new self((int) ($manifest['protocolVersion'] ?? 0), $files, $checker, $checks, $settings);
+        return new self((int) ($manifest['protocolVersion'] ?? 0), $files, $checks, $settings, $checker);
     }
 
     /**

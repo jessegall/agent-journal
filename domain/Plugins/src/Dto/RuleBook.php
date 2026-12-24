@@ -6,7 +6,6 @@ namespace Domain\Plugins\Dto;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
 /**
@@ -56,12 +55,15 @@ final readonly class RuleBook
             return $undescribed;
         }
 
+        $name = self::textIn($written, 'name')->getOrElse($undescribed->name);
+        $skill = self::textIn($written, 'skill')->map($this->skillOf(...));
+
         return new RuleDescription(
             $code,
-            self::textIn($written, 'name')->getOrElse($undescribed->name),
+            $name,
             self::textIn($written, 'meaning'),
             self::textIn($written, 'repair'),
-            self::textIn($written, 'skill')->map($this->skillOf(...)),
+            $skill,
             self::textIn($written, 'wrong'),
             self::textIn($written, 'right'),
         );
@@ -92,9 +94,11 @@ final readonly class RuleBook
      */
     private static function listIn(mixed $written, string $name): array
     {
-        $list = is_array($written) ? Arr::get($written, $name) : [];
+        if (! is_array($written) || ! is_array($written[$name] ?? null)) {
+            return [];
+        }
 
-        return is_array($list) ? $list : [];
+        return $written[$name];
     }
 
     /**
@@ -106,9 +110,9 @@ final readonly class RuleBook
      */
     private static function textIn(array $written, string $name): Option
     {
-        $text = $written[$name] ?? '';
+        $text = $written[$name] ?? null;
 
-        if (! is_string($text) || $text === '') {
+        if (! is_string($text)) {
             return new None();
         }
 

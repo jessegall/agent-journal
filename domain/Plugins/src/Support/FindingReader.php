@@ -4,21 +4,25 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Support;
 
+use App\Engine\Options\Option;
+use Domain\Plugins\Dto\FindingFile;
 use Domain\Plugins\Dto\FindingFilter;
+use Domain\Plugins\Dto\FindingGroup;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginFinding;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
- * Reads the findings of a check run: a page of those a filter leaves, and how many there are by rule and by folder. The
- * database counts them, so no more findings are read than the page holds.
+ * Reads the findings of a check run: a page of those a filter leaves, how many there are by rule and by folder, and the
+ * files they are in. The database counts them, so no more findings are read than are shown.
  */
 final readonly class FindingReader
 {
     /**
      * The most rules or folders counted, those with the most findings.
      */
-    private const int COUNTS_LIMIT = 50;
+    private const int COUNTS_LIMIT = 250;
 
     /**
      * One page of the findings the filter leaves, by file and line.
@@ -35,43 +39,95 @@ final readonly class FindingReader
     }
 
     /**
-     * How many findings the filter leaves.
-     */
-    public function countOf(PluginCheckRun $run, FindingFilter $filter): int
-    {
-        return $run->findings()->fitting($filter)->count();
-    }
-
-    /**
-     * How many files have a finding.
-     */
-    public function filesIn(PluginCheckRun $run): int
-    {
-        return $run->findings()->distinct()->count('path');
-    }
-
-    /**
-     * How many findings each rule has in what the filter leaves, the most first.
+     * The first findings the filter leaves, by file and line, at most as many as the limit.
      *
      * @param  PluginCheckRun  $run
      * @param  FindingFilter  $filter
-     * @return array<array-key, int>
+     * @param  int  $limit
+     * @return Collection<int, PluginFinding>
      */
-    public function countsByRule(PluginCheckRun $run, FindingFilter $filter): array
+    public function firstOf(PluginCheckRun $run, FindingFilter $filter, int $limit): Collection
     {
-        return $this->countsBy('rule', $run, $filter);
+        return $run->findings()->fitting($filter)->byPlace()->limit($limit)->get();
     }
 
     /**
-     * How many findings each folder has in what the filter leaves, the most first.
+     * How many findings the filter leaves, and in how many files.
+     */
+    public function sumOf(PluginCheckRun $run, FindingFilter $filter): FindingGroup
+    {
+        $sum = $run->findings()->fitting($filter)->toBase()
+            ->selectRaw('count(*) as findings')
+            ->selectRaw('count(distinct path) as files')
+            ->selectRaw('count(*) filter (where is_new) as added')
+            ->first();
+
+        return FindingGroup::ofAll((int) $sum?->findings, (int) $sum?->files, (int) $sum?->added);
+    }
+
+    /**
+     * What the filter leaves by rule, the one with the most findings first.
      *
      * @param  PluginCheckRun  $run
      * @param  FindingFilter  $filter
-     * @return array<array-key, int>
+     * @return list<FindingGroup>
      */
-    public function countsByFolder(PluginCheckRun $run, FindingFilter $filter): array
+    public function byRule(PluginCheckRun $run, FindingFilter $filter): array
     {
-        return $this->countsBy('folder', $run, $filter);
+        return $this->groupsBy('rule', $run, $filter);
+    }
+
+    /**
+     * What the filter leaves by folder, the one with the most findings first.
+     *
+     * @param  PluginCheckRun  $run
+     * @param  FindingFilter  $filter
+     * @return list<FindingGroup>
+     */
+    public function byFolder(PluginCheckRun $run, FindingFilter $filter): array
+    {
+        return $this->groupsBy('folder', $run, $filter);
+    }
+
+    /**
+     * The files with the most findings the filter leaves, at most as many as the limit.
+     *
+     * @param  PluginCheckRun  $run
+     * @param  FindingFilter  $filter
+     * @param  int  $limit
+     * @return list<FindingFile>
+     */
+    public function fullestFiles(PluginCheckRun $run, FindingFilter $filter, int $limit): array
+    {
+        return $this->filesOf($run, $filter, $limit, 'count(*) desc, path');
+    }
+
+    /**
+     * The files the filter leaves findings in by folder, the fullest folder first and in it the fullest file, at most as
+     * many as the limit.
+     *
+     * @param  PluginCheckRun  $run
+     * @param  FindingFilter  $filter
+     * @param  int  $limit
+     * @return list<FindingFile>
+     */
+    public function filesByFolder(PluginCheckRun $run, FindingFilter $filter, int $limit): array
+    {
+        $order = 'sum(count(*)) over (partition by folder) desc, folder, count(*) desc, path';
+
+        return $this->filesOf($run, $filter, $limit, $order);
+    }
+
+    /**
+     * The finding of the run with the id; none when the run has no such one.
+     *
+     * @param  PluginCheckRun  $run
+     * @param  string  $findingId
+     * @return Option<PluginFinding>
+     */
+    public function findingOf(PluginCheckRun $run, string $findingId): Option
+    {
+        return $run->findings()->whereKey($findingId)->option();
     }
 
     /**
@@ -80,20 +136,95 @@ final readonly class FindingReader
      * @param  string  $column
      * @param  PluginCheckRun  $run
      * @param  FindingFilter  $filter
-     * @return array<array-key, int>
+     * @return list<FindingGroup>
      */
-    private function countsBy(string $column, PluginCheckRun $run, FindingFilter $filter): array
+    private function groupsBy(string $column, PluginCheckRun $run, FindingFilter $filter): array
     {
         return $run->findings()
             ->fitting($filter)
             ->toBase()
-            ->select($column)
+            ->select("{$column} as name")
             ->selectRaw('count(*) as findings')
+            ->selectRaw('count(distinct path) as files')
+            ->selectRaw('count(*) filter (where is_new) as added')
             ->groupBy($column)
             ->orderByDesc('findings')
             ->orderBy($column)
             ->limit(self::COUNTS_LIMIT)
-            ->pluck('findings', $column)
+            ->get()
+            ->map(static fn (object $group): FindingGroup => new FindingGroup(
+                (string) $group->name,
+                (int) $group->findings,
+                (int) $group->files,
+                (int) $group->added,
+            ))
+            ->values()
             ->all();
+    }
+
+    /**
+     * The files in the order, each with its findings counted by rule.
+     *
+     * @param  PluginCheckRun  $run
+     * @param  FindingFilter  $filter
+     * @param  int  $limit
+     * @param  literal-string  $order
+     * @return list<FindingFile>
+     */
+    private function filesOf(PluginCheckRun $run, FindingFilter $filter, int $limit, string $order): array
+    {
+        $files = $run->findings()
+            ->fitting($filter)
+            ->toBase()
+            ->select(['path', 'folder'])
+            ->selectRaw('count(*) as findings')
+            ->selectRaw('(array_agg(id order by line, position))[1] as first_id')
+            ->groupBy('path', 'folder')
+            ->orderByRaw($order)
+            ->limit($limit)
+            ->get();
+
+        $rules = $this->rulesIn($run, $filter, $files->pluck('path')->values()->all());
+
+        return $files
+            ->map(static fn (object $file): FindingFile => new FindingFile(
+                (string) $file->path,
+                (string) $file->folder,
+                (int) $file->findings,
+                $rules[$file->path] ?? [],
+                (string) $file->first_id,
+            ))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * How many findings of each rule the files have, by path.
+     *
+     * @param  PluginCheckRun  $run
+     * @param  FindingFilter  $filter
+     * @param  list<string>  $paths
+     * @return array<string, array<array-key, int>>
+     */
+    private function rulesIn(PluginCheckRun $run, FindingFilter $filter, array $paths): array
+    {
+        $counts = $run->findings()
+            ->fitting($filter)
+            ->whereIn('path', $paths)
+            ->toBase()
+            ->select(['path', 'rule'])
+            ->selectRaw('count(*) as findings')
+            ->groupBy('path', 'rule')
+            ->orderByDesc('findings')
+            ->orderBy('rule')
+            ->get();
+
+        $rules = [];
+
+        foreach ($counts as $count) {
+            $rules[(string) $count->path][(string) $count->rule] = (int) $count->findings;
+        }
+
+        return $rules;
     }
 }

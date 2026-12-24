@@ -14,7 +14,7 @@ final readonly class FilesToCheck
     /**
      * @param  list<list<string>>  $limits
      */
-    private function __construct(private array $limits) {}
+    private function __construct(public array $limits) {}
 
     /**
      * Every file.
@@ -44,8 +44,18 @@ final readonly class FilesToCheck
      */
     public function holds(string $path): bool
     {
-        $isMatch = static fn (string $pattern): bool => new PathPattern($pattern)->matches($path);
+        return array_all($this->limits, self::hasMatch(?, $path));
+    }
 
-        return array_all($this->limits, static fn (array $patterns): bool => array_any($patterns, $isMatch));
+    /**
+     * Whether one of the patterns fits the path.
+     *
+     * @param  list<string>  $patterns
+     * @param  string  $path
+     * @return bool
+     */
+    private static function hasMatch(array $patterns, string $path): bool
+    {
+        return array_any($patterns, static fn (string $pattern): bool => new PathPattern($pattern)->matches($path));
     }
 }

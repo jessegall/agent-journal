@@ -32,6 +32,7 @@ final class PluginPackageTest extends EngineTestCase
     public function test_an_unsafe_path_a_double_or_missing_file_an_unknown_permission_or_field_is_refused(): void
     {
         $disk = new Filesystem();
+
         $packages = [
             $this->packageWith(['../outside.md'], []),
             $this->packageWith(['/etc/passwd'], []),
@@ -82,6 +83,7 @@ final class PluginPackageTest extends EngineTestCase
         $manifest = ['key' => 'example', 'version' => '1.0.0', 'files' => $files, 'permissions' => $permissions];
 
         $disk->ensureDirectoryExists($folder);
+
         $disk->put("{$folder}/manifest.json", (string) json_encode([...$manifest, ...$fields]));
 
         foreach (array_diff($files, $leftOut) as $path) {
@@ -90,6 +92,7 @@ final class PluginPackageTest extends EngineTestCase
             }
 
             $disk->ensureDirectoryExists(dirname("{$folder}/{$path}"));
+
             $disk->put("{$folder}/{$path}", "contents of {$path}");
         }
 

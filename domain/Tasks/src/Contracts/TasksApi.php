@@ -19,6 +19,17 @@ use Illuminate\Container\Attributes\Bind;
 interface TasksApi extends ResourceApi
 {
     /**
+     * Creates an open task of the actor who works now; refused for a receiver or a project it cannot be given to.
+     *
+     * @param  string  $title
+     * @param  string  $brief
+     * @param  string  $holderActorId  who has to do it
+     * @param  string  $projectId
+     * @return TaskContract
+     */
+    public function create(string $title, string $brief, string $holderActorId, string $projectId): TaskContract;
+
+    /**
      * Chooses whether the journal starts an open task by itself or leaves that to somebody.
      */
     public function chooseStart(string $taskId, TaskStart $start): void;

@@ -20,7 +20,6 @@ use Domain\Plugins\Publishing\PluginSkillSource;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Contracts\WorkingProjectReader;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -48,18 +47,23 @@ final class PluginSkillSourceTest extends EngineTestCase
 
         $this->workingProject = new Some(self::PROJECT);
         $this->workingCheckout = new Some(self::CHECKOUT);
+
         $this->assertCount(1, $this->filesOf($agent));
         $this->assertStringContainsString('Code Commandments', $this->filesOf($agent)[0]->text);
 
         $this->workingCheckout = new Some('01JOTHERCHECKOUTAAAAAAAAAA');
+
         $this->assertSame([], $this->filesOf($agent));
 
         $this->workingProject = None::create();
+
         $this->assertSame([], $this->filesOf($agent));
 
         $this->workingProject = new Some(self::PROJECT);
         $this->workingCheckout = new Some(self::CHECKOUT);
+
         $this->dispatch(new RevokePluginReleaseCommand($pluginId, $releaseId));
+
         $this->assertSame([], $this->filesOf($agent));
     }
 
@@ -69,10 +73,12 @@ final class PluginSkillSourceTest extends EngineTestCase
 
         $this->workingProject = new Some('01JSECONDPROJECTAAAAAAAAAA');
         $this->workingCheckout = new Some('01JSECONDCHECKOUTAAAAAAAAA');
+
         $this->assertSame([], $this->filesOf($agent));
 
         $this->workingProject = new Some(self::PROJECT);
         $this->workingCheckout = new Some(self::CHECKOUT);
+
         $this->assertCount(1, $this->filesOf($agent));
     }
 
@@ -149,12 +155,16 @@ final class PluginSkillSourceTest extends EngineTestCase
         $this->workingCheckout = None::create();
 
         $projects = $this->createStub(ProjectsApi::class);
-        $projects->method('findMany')->willReturn(new Collection([$this->createStub(ProjectContract::class)]));
+
+        $projects->method('findFirst')->willReturn(new Some($this->createStub(ProjectContract::class)));
+
         $this->app->instance(ProjectsApi::class, $projects);
 
         $working = $this->createStub(WorkingProjectReader::class);
+
         $working->method('projectOf')->willReturnCallback(fn (): Option => $this->workingProject);
         $working->method('checkoutOf')->willReturnCallback(fn (): Option => $this->workingCheckout);
+
         $this->app->instance(WorkingProjectReader::class, $working);
 
         $release = $this->dispatch(new StagePluginReleaseCommand($source));

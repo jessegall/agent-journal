@@ -100,7 +100,7 @@ final class RunPluginCheck implements Job, ShouldQueue
         $advance = $run->advance($claim, ?, ?, self::CLAIM_SECONDS);
         $report = $checker->reportOn($run, $snapshot, $advance);
 
-        $run->endWith($claim, $report->state, $snapshot, $report->findings, $report->coverage)
+        $run->endWith($claim, $snapshot, $report)
             || $run->failWith($claim, PluginCheckRun::GRANT_CHANGED);
     }
 }

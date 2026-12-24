@@ -7,6 +7,7 @@ namespace Domain\Plugins\Dto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Plugins\Models\PluginFinding;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 
@@ -24,17 +25,37 @@ final readonly class CheckCoverage
     /**
      * @param  Collection<int, string>  $checkedRules
      * @param  Collection<int, SkippedRule>  $skipped
-     * @param  int  $checkedFiles
+     * @param  Collection<int, string>  $files  those it looked at
      * @param  bool  $isComplete
      * @param  Option<string>  $reason  why the check gave no report at all
      */
     private function __construct(
         public Collection $checkedRules,
         private Collection $skipped,
-        public int $checkedFiles,
+        private Collection $files,
         public bool $isComplete,
         public Option $reason = new None(),
     ) {}
+
+    /**
+     * How many files it looked at.
+     */
+    public function checkedFiles(): int
+    {
+        return $this->files->count();
+    }
+
+    /**
+     * The folders it meant to look in and looked at no file of.
+     *
+     * @return Collection<int, string>
+     */
+    public function missedFolders(): Collection
+    {
+        $checked = $this->files->map(PluginFinding::folderOf(...));
+
+        return $this->missedFiles()->flatten()->map(PluginFinding::folderOf(...))->unique()->diff($checked)->sort()->values();
+    }
 
     /**
      * The coverage a run keeps.
@@ -52,10 +73,10 @@ final readonly class CheckCoverage
             ->map(SkippedRule::fromStored(...))
             ->values();
 
-        $files = Arr::wrap(Arr::get($kept, 'files'));
+        $files = new Collection(Arr::wrap(Arr::get($kept, 'files')))->filter(is_string(?))->values();
         $reason = Option::fromValue(Arr::get($kept, 'reason'))->filter(is_string(...));
 
-        return new self($checked, $skipped, count($files), Arr::get($kept, 'isComplete') === true, $reason);
+        return new self($checked, $skipped, $files, Arr::get($kept, 'isComplete') === true, $reason);
     }
 
     /**

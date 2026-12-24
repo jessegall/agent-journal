@@ -8,6 +8,7 @@ use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Exceptions\PluginRefused;
@@ -55,7 +56,7 @@ final readonly class CheckoutSnapshotter
      * @param  Option<string>  $settingsFile
      * @return CheckoutSnapshot
      */
-    public function snapshotOf(string $projectId, string $checkoutId, Option $settingsFile): CheckoutSnapshot
+    public function snapshotOf(string $projectId, string $checkoutId, Option $settingsFile = new None()): CheckoutSnapshot
     {
         $source = $this->projects->checkoutSourceOf($projectId, $checkoutId)->getOrCall(
             static fn (): never => throw PluginRefused::checkoutElsewhere(),
@@ -72,7 +73,7 @@ final readonly class CheckoutSnapshotter
      * @param  Option<string>  $settingsFile
      * @return CheckoutSnapshot
      */
-    private function taken(MountSource $source, string $folder, Option $settingsFile): CheckoutSnapshot
+    private function taken(MountSource $source, string $folder, Option $settingsFile = new None()): CheckoutSnapshot
     {
         $environment = new EnvironmentVariableBag()
             ->with('FOLDER', '/folder')

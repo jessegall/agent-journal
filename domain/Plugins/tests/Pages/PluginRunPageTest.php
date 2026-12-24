@@ -4,15 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Tests\Pages;
 
-use App\Engine\Options\Some;
-use App\Engine\Sessions\Contracts\DriverRunStore;
 use Domain\Plugins\Dto\CheckReport;
 use Domain\Plugins\Http\Pages\PluginRunPage;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Resources\ProjectPluginResource;
-use Domain\Projects\Contracts\WorkingProjectReader;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -59,7 +55,7 @@ final class PluginRunPageTest extends PluginPageTestCase
             ->etc());
     }
 
-    public function test_findings_stand_by_file_with_the_words_the_checker_gave(): void
+    public function test_the_overview_counts_the_findings_by_rule_and_folder_and_names_a_few(): void
     {
         $run = $this->checkRunOf($this->choice, [
             'state' => 'findings',
@@ -74,42 +70,33 @@ final class PluginRunPageTest extends PluginPageTestCase
                 'isComplete' => true,
             ],
         ], [
-            [
-                'path' => 'app/A.php',
-                'line' => 3,
-                'rule' => 'line-width',
-                'text' => '<b>Too wide</b>',
-            ],
-            [
-                'path' => 'app/B.php',
-                'line' => 9,
-                'rule' => 'made-up',
-                'text' => '',
-            ],
-            [
-                'path' => 'app/A.php',
-                'line' => 12,
-                'rule' => 'line-width',
-                'text' => '',
-            ],
+            ['path' => 'app/A.php', 'line' => 3, 'rule' => 'line-width'],
+            ['path' => 'app/B.php', 'line' => 9, 'rule' => 'made-up'],
+            ['path' => 'app/A.php', 'line' => 12, 'rule' => 'line-width'],
         ]);
 
         $this->get($this->addressOf($run))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('run.outcome.label', trans_choice('plugins.states.findings', 3))
-            ->where('run.outcome.lines', [trans_choice('plugins.outcomes.in_files', 2)])
-            ->where('findings.files.0.path', 'app/A.php')
-            ->has('findings.files.0.findings', 2)
-            ->where('findings.files.0.findings.0.text', '<b>Too wide</b>')
-            ->where('findings.files.1.findings.0.rule', 'Made up')
+            ->where('run.outcome.isPartial', false)
+            ->where('run.rules', ['checked' => 2, 'total' => 2])
+            ->where('run.files', ['checked' => 2, 'total' => 2])
+            ->where('findings.totals', ['findings' => 3, 'files' => 2, 'rules' => 2, 'new' => null, 'gone' => null])
+            ->where('findings.byRule.0.label', 'Line width')
+            ->where('findings.byRule.0.count', 2)
+            ->where('findings.byRule.1.label', 'Made up')
+            ->where('findings.byFolder.0.label', 'app')
+            ->where('findings.byFolder.0.count', 3)
+            ->has('findings.all', 3)
+            ->where('findings.all.0.path', 'app/A.php')
+            ->where('findings.files', [])
             ->where('run.coverage.missed', 0)
             ->where('run.coverage.skipped', [])
             ->where('run.coverage.leftOut.0.reason', __('plugins.reasons.reads-beyond-one-file'))
             ->etc());
     }
 
-    public function test_five_thousand_findings_come_a_page_at_a_time_with_the_most_of_a_rule_and_a_folder_first(): void
+    public function test_thousands_of_findings_are_counted_by_the_database_and_none_is_sent_itself(): void
     {
-        $run = $this->checkRunOf($this->choice, ['state' => 'findings'], self::findingsIn(5000));
+        $run = $this->checkRunOf($this->choice, ['state' => 'findings'], self::findingsIn(6804));
 
         DB::enableQueryLog();
 
@@ -120,77 +107,106 @@ final class PluginRunPageTest extends PluginPageTestCase
             static fn (string $query): bool => str_contains($query, 'select * from "plugin_findings"'),
         );
 
-        $this->assertCount(1, $reads);
-        $this->assertStringContainsString('limit 50', (string) array_first($reads));
+        $this->assertSame([], $reads);
 
         $page->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('findings.total', 5000)
-            ->where('findings.listed', 5000)
-            ->where('findings.rules.0.label', 'Narrow')
-            ->where('findings.rules.0.count', 4000)
-            ->where('findings.rules.1.count', 1000)
-            ->where('findings.folders.0.label', 'app/Many')
-            ->where('findings.folders.0.count', 4500)
-            ->where('findings.pager.lastPage', 100)
+            ->where('findings.totals.findings', 6804)
+            ->where('findings.totals.files', 6804)
+            ->where('findings.byRule.0.label', 'Narrow')
+            ->where('findings.byRule.0.count', 5443)
+            ->where('findings.byRule.1.count', 1361)
+            ->where('findings.byFolder.0.label', 'app/Many')
+            ->where('findings.byFolder.0.count', 6123)
+            ->where('findings.all', [])
             ->etc());
 
-        $this->assertSame(50, self::linesOn($page));
-        $this->assertSame(50, self::linesOn($this->get($this->addressOf($run, ['page' => 100]))));
+        $this->assertCount(100, $this->get($this->addressOf($run, ['view' => 'files']))->inertiaProps('findings.files'));
     }
 
-    public function test_the_counts_narrow_the_findings_to_a_rule_and_a_folder_and_widen_them_again(): void
+    public function test_the_address_narrows_the_findings_to_rules_a_folder_and_a_part_of_the_file_name(): void
     {
         $run = $this->checkRunOf($this->choice, ['state' => 'findings'], self::findingsIn(100));
 
-        $rule = $this->get($this->addressOf($run, ['page' => 2]))->inertiaProps('findings.rules.1.href');
-
-        $this->assertStringNotContainsString('page=', $rule);
-
-        $ofRule = $this->follow($run, $rule);
+        $ofRule = $this->get($this->addressOf($run, ['rule' => ['wide'], 'view' => 'files']));
 
         $ofRule->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('findings.totals.findings', 100)
             ->where('findings.listed', 20)
-            ->has('findings.rules', 2)
-            ->where('findings.rules.1.isChosen', true)
-            ->where('findings.folders.0.count', 10)
+            ->where('findings.isByFile', true)
+            ->where('findings.filter.rules', ['wide'])
+            ->has('findings.ruleChoices', 2)
+            ->has('findings.byRule', 1)
+            ->has('findings.files', 20)
+            ->where('findings.files.0.rules.0.label', 'Wide')
             ->etc());
 
-        $ofBoth = $this->follow($run, $ofRule->inertiaProps('findings.folders.0.href'));
+        $ofAll = $this->addressOf($run, ['rule' => ['wide', 'narrow'], 'folder' => 'app/Few', 'name' => 'file1']);
 
-        $this->assertSame(10, $ofBoth->inertiaProps('findings.listed'));
-        $this->assertSame(10, self::linesOn($ofBoth));
-
-        $widened = $this->follow($run, $ofBoth->inertiaProps('findings.folders.0.href'));
-
-        $this->assertSame(20, $widened->inertiaProps('findings.listed'));
+        $this->assertSame(2, $this->get($ofAll)->inertiaProps('findings.listed'));
     }
 
-    public function test_the_findings_narrow_to_the_files_changed_since_the_check(): void
+    public function test_a_file_that_is_opened_lists_its_findings(): void
     {
-        $changed = $this->createStub(DriverRunStore::class);
-        $changed->method('changedPathsSince')->willReturn(['agent' => ['./app/Many/File0.php', 'app/Clean.php']]);
-        $this->app->instance(DriverRunStore::class, $changed);
+        $run = $this->checkRunOf($this->choice, ['state' => 'findings'], [
+            ['path' => 'app/A.php', 'line' => 12, 'rule' => 'line-width'],
+            ['path' => 'app/A.php', 'line' => 3, 'rule' => 'made-up'],
+            ['path' => 'app/B.php', 'line' => 9, 'rule' => 'made-up'],
+        ]);
 
-        $working = $this->createStub(WorkingProjectReader::class);
-        $working->method('projectOf')->willReturn(new Some($this->choice->projectId));
-        $working->method('checkoutOf')->willReturn($this->choice->checkoutId);
-        $this->app->instance(WorkingProjectReader::class, $working);
+        $page = $this->get($this->addressOf($run, ['view' => 'files', 'opened' => 'app/A.php']));
 
-        $run = $this->checkRunOf($this->choice, ['state' => 'findings', 'started_at' => now()], self::findingsIn(100));
-
-        $page = $this->get($this->addressOf($run));
-
-        $this->assertSame(1, $page->inertiaProps('findings.changed.count'));
-
-        $narrowed = $this->follow($run, $page->inertiaProps('findings.changed.href'));
-
-        $narrowed->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('findings.total', 100)
-            ->where('findings.listed', 1)
-            ->where('findings.changed.isChosen', true)
-            ->has('findings.files', 1)
-            ->where('findings.files.0.path', 'app/Many/File0.php')
+        $page->assertInertia(fn (AssertableInertia $page) => $page
+            ->missing('opened')
+            ->reloadOnly('opened', fn (AssertableInertia $opened) => $opened
+                ->where('opened.path', 'app/A.php')
+                ->where('opened.lines.0.line', 3)
+                ->where('opened.lines.0.rule', 'Made up')
+                ->where('opened.lines.1.line', 12)
+                ->has('opened.lines', 2)
+                ->etc())
             ->etc());
+    }
+
+    public function test_new_and_gone_show_for_a_check_that_was_compared(): void
+    {
+        $run = $this->checkRunOf($this->choice, ['state' => 'findings', 'gone' => ['wide' => 4]], [
+            ['path' => 'app/A.php', 'line' => 3, 'rule' => 'wide'],
+            ['path' => 'app/B.php', 'line' => 9, 'rule' => 'wide'],
+        ]);
+
+        $run->findings()->where('path', 'app/B.php')->update(['is_new' => true]);
+
+        $this->get($this->addressOf($run))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('findings.totals.new', 1)
+            ->where('findings.totals.gone', 4)
+            ->where('findings.byRule.0.new', 1)
+            ->where('findings.byRule.0.gone', 4)
+            ->has('findings.newest', 1)
+            ->where('findings.newest.0.path', 'app/B.php')
+            ->etc());
+
+        $this->assertSame(1, $this->get($this->addressOf($run, ['new' => 1]))->inertiaProps('findings.listed'));
+    }
+
+    public function test_a_check_that_goes_on_shows_the_findings_of_the_one_before_it(): void
+    {
+        $before = $this->checkRunOf($this->choice, ['state' => 'findings'], self::findingsIn(3));
+        $run = $this->checkRunOf($this->choice, ['state' => 'running', 'started_at' => now()]);
+
+        $this->assertSame($before->id, $this->get($this->addressOf($run))->inertiaProps('findings.runId'));
+        $this->assertNull($this->get($this->addressOf($before))->inertiaProps('run.progress'));
+    }
+
+    public function test_a_check_that_found_nothing_names_the_checks_before_it(): void
+    {
+        $this->checkRunOf($this->choice, ['state' => 'findings', 'findings_count' => 3], self::findingsIn(3));
+        $this->checkRunOf($this->choice, ['state' => 'failed']);
+
+        $run = $this->checkRunOf($this->choice, ['state' => 'passed']);
+        $checks = $this->get($this->addressOf($run))->inertiaProps('run.lastChecks');
+
+        $this->assertSame([0, 3], array_column($checks, 'count'));
+        $this->assertSame($run->id, $checks[0]['id']);
     }
 
     public function test_the_files_no_rule_reached_are_counted_by_reason_and_only_a_few_named(): void
@@ -244,10 +260,10 @@ final class PluginRunPageTest extends PluginPageTestCase
         ]);
 
         $this->get($this->addressOf($run))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('run.outcome.lines', [
-                trans_choice('plugins.outcomes.rules_missed', 1),
-                trans_choice('plugins.outcomes.files_missed', 1),
-            ])
+            ->where('run.outcome.isPartial', true)
+            ->where('run.rules', ['checked' => 1, 'total' => 2])
+            ->where('run.files', ['checked' => 0, 'total' => 1])
+            ->where('run.missedFolders', ['app'])
             ->where('run.coverage.missedFiles', 1)
             ->where('run.coverage.skippedFiles.0.reason', __('plugins.reasons.file-unreadable'))
             ->where('run.coverage.skippedFiles.0.files', ['app/A.php'])
@@ -260,7 +276,7 @@ final class PluginRunPageTest extends PluginPageTestCase
     {
         $run = $this->checkRunOf($this->choice, ['state' => 'running', 'started_at' => now()]);
 
-        $this->assertSame([], $this->get($this->addressOf($run))->inertiaProps('run.outcome.lines'));
+        $this->assertNull($this->get($this->addressOf($run))->inertiaProps('run.progress'));
 
         $run = $this->checkRunOf($this->choice, [
             'state' => 'running',
@@ -269,11 +285,9 @@ final class PluginRunPageTest extends PluginPageTestCase
             'files_total' => 11320,
         ]);
 
-        $lines = $this->get($this->addressOf($run))->inertiaProps('run.outcome.lines');
+        $progress = $this->get($this->addressOf($run))->inertiaProps('run.progress');
 
-        $this->assertCount(1, $lines);
-        $this->assertStringContainsString('3,000', $lines[0]);
-        $this->assertStringContainsString('11,320', $lines[0]);
+        $this->assertSame(['checked' => 3000, 'total' => 11320], $progress);
     }
 
     #[DataProvider('reasons')]
@@ -361,26 +375,10 @@ final class PluginRunPageTest extends PluginPageTestCase
     }
 
     /**
-     * How many findings the page was sent.
-     */
-    private static function linesOn(TestResponse $page): int
-    {
-        return count(array_merge(...array_column($page->inertiaProps('findings.files'), 'findings')));
-    }
-
-    /**
-     * Opens a link of the page of the run, which is a query alone.
-     */
-    private function follow(PluginCheckRun $run, string $href): TestResponse
-    {
-        return $this->get($this->addressOf($run).$href);
-    }
-
-    /**
      * The address of the page of the run.
      *
      * @param  PluginCheckRun  $run
-     * @param  array<string, int>  $asked  what the address asks of the list
+     * @param  array<string, mixed>  $asked  what the address asks of the list
      * @return string
      */
     private function addressOf(PluginCheckRun $run, array $asked = []): string

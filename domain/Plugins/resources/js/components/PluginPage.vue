@@ -7,7 +7,7 @@ import ScrollPane from "@components/layout/ScrollPane.vue";
 </script>
 
 <template>
-    <div class="flex h-full min-h-0 flex-col" data-plugin-page>
+    <div class="relative flex h-full min-h-0 flex-col" data-plugin-page>
         <slot name="bar" />
         <ScrollPane class="@container"><slot /></ScrollPane>
     </div>

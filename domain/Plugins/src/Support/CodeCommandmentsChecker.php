@@ -214,6 +214,7 @@ final readonly class CodeCommandmentsChecker implements PluginChecker
 
         $snapshots = MountSource::of(CheckoutSnapshotter::VOLUME)->readOnlyAt('/snapshots');
         $limit = ContainerLimit::of(cores: 2, memory: 1);
+
         $start = ContainerStart::shortLived(self::IMAGE, $environment, [$snapshots])
             ->isolatedWithin($limit)
             ->withLogOf(self::LOG_MEGABYTES);

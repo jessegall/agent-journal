@@ -2,6 +2,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefa
 import releases from './releases'
 import projects from './projects'
 import checks from './checks'
+import findings from './findings'
 import add from './add'
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
@@ -105,6 +106,7 @@ const plugins = {
     releases: Object.assign(releases, releases),
     projects: Object.assign(projects, projects),
     checks: Object.assign(checks, checks),
+    findings: Object.assign(findings, findings),
     index: Object.assign(index, index),
     add: Object.assign(add, add),
     show: Object.assign(show, show),

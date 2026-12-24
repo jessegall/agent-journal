@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Models;
 
 use App\Engine\Domains\ChildModel;
+use App\Engine\Options\Option;
 use Domain\Plugins\Dto\FindingFilter;
 use Domain\Plugins\Models\Concerns\Api\PluginFindingRelationApi;
 use Domain\Plugins\Resources\PluginFindingResource;
@@ -26,12 +27,15 @@ use Override;
  * @property int $line
  * @property string $text
  * @property string $folder
+ * @property string|null $identity
+ * @property bool|null $is_new
  * @property-read PluginCheckRun $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> byPlace()
  * @method static \App\Engine\Domains\ModelQuery<static> fitting(\Domain\Plugins\Dto\FindingFilter $filter)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> picked(list<string> $paths, list<string> $ids)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> within(list<string> $places)
  *
@@ -58,6 +62,7 @@ final class PluginFinding extends ChildModel
         return [
             'position' => 'integer',
             'line' => 'integer',
+            'is_new' => 'boolean',
         ];
     }
 
@@ -73,6 +78,16 @@ final class PluginFinding extends ChildModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The folder the findings of a file are counted by, as the database keeps it: the first two of its path.
+     */
+    public static function folderOf(string $path): string
+    {
+        $folders = array_slice(explode('/', $path), 0, -1);
+
+        return Option::fromValue(implode('/', array_slice($folders, 0, 2)))->getOrElse(self::NO_FOLDER);
+    }
 
     /**
      * {@inheritDoc}
@@ -94,8 +109,16 @@ final class PluginFinding extends ChildModel
     #[Scope]
     protected function fitting(Builder $query, FindingFilter $filter): void
     {
-        foreach ($filter->rule as $rule) {
-            $query->where('rule', $rule);
+        if ($filter->rules !== []) {
+            $query->whereIn('rule', $filter->rules);
+        }
+
+        if ($filter->isNew) {
+            $query->where('is_new', true);
+        }
+
+        foreach ($filter->name as $name) {
+            $query->whereLike('path', '%'.addcslashes($name, '\\%_').'%');
         }
 
         foreach ($filter->folder as $folder) {
@@ -131,6 +154,19 @@ final class PluginFinding extends ChildModel
                 $within->orWhere('folder', self::NO_FOLDER);
             }
         });
+    }
+
+    /**
+     * Keeps the findings in the files, and the ones with the ids.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $paths
+     * @param  list<string>  $ids
+     */
+    #[Scope]
+    protected function picked(Builder $query, array $paths, array $ids): void
+    {
+        $query->where(static fn (Builder $picked): Builder => $picked->whereIn('path', $paths)->orWhereIn('id', $ids));
     }
 
     /**

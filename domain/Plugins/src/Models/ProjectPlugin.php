@@ -378,7 +378,9 @@ final class ProjectPlugin extends ChildModel
      */
     public function comparisonWith(PluginRelease $candidate): ReleaseComparisonData
     {
-        return ReleaseComparisonData::of($this->release, $candidate, $this->permissions, $this->settings);
+        $permissions = array_values(array_filter($this->permissions, is_string(...)));
+
+        return ReleaseComparisonData::of($this->release, $candidate, $permissions, $this->settings);
     }
 
     /**
