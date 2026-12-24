@@ -9,10 +9,13 @@ use App\Http\Actions\ReaderActionAddress;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Tests\Support\EngineTestCase;
 
 final class AgentCommandsWithoutChatTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     public function test_an_agent_is_changed_by_who_it_works_for_and_by_nobody_else(): void
     {
         $owner = $this->actor();
