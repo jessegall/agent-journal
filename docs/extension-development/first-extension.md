@@ -202,7 +202,7 @@ use Domain\BoxLabels\BoxLabelsDomain;
 
     'domains' => [
         // …
-        PluginsDomain::class,
+        JournalLinksDomain::class,
         BoxLabelsDomain::class,
     ],
 ```

@@ -63,7 +63,7 @@ public function dependencies(): DependencyDeclaration
   your domain out too.
 - **`optional`**: you have something extra for it. Your domain runs without it.
 
-Name every domain whose classes you use. 
+Name every domain whose classes you use.
 
 You mark a class that only makes sense together with an optional domain:
 
@@ -108,7 +108,31 @@ Every icon is a case of `App\Enums\Icon`. A domain without a page gives `Navigat
 ## Values for every page
 
 Does each page of the journal need something from you, such as a number beside the bell? Let the domain class implement
-`App\Http\AppContext\Contracts\SharedPropsProvider` too. Use it with care: it costs time on every page.
+`App\Http\AppContext\Contracts\SharedPropsProvider` too:
+
+```php
+use App\Http\AppContext\Contracts\SharedPropsProvider;
+
+final readonly class BoxLabelsDomain implements Domain, SharedPropsProvider
+{
+    // …
+
+    #[Override]
+    public function sharedProps(): array
+    {
+        return [
+            'boxLabels' => static fn (): array => [
+                'label' => __('box_labels.title'),
+                'count' => BoxLabel::query()->count(),
+            ],
+        ];
+    }
+}
+```
+
+A Vue file reads it as `usePage().props.boxLabels`. Give a function, as here, so the journal asks for the value only when
+it sends a page. Use it with care: it costs time on every page. Start the name with that of your domain, as all domains
+share these names. While your domain is off, the value is not there.
 
 ## What the journal checks
 

@@ -200,7 +200,38 @@ Two Vue files are found by their name, and drawn as long as your domain runs:
 | `resources/js/layouts/FrameSection.vue` | in the frame around every page, such as a window that stays open while you go to another page |
 | `resources/js/layouts/ShellSection.vue` | among the actions of the bar at the top |
 
-`domain/Chat` has the first, `domain/Notifications` the second.
+`domain/Chat` has the first, `domain/Notifications` the second. This one puts the number of labels in the bar, with the
+way to them:
+
+**`resources/js/layouts/ShellSection.vue`**
+
+```vue
+<script setup lang="ts">
+import { usePage } from "@inertiajs/vue3";
+import IconButton from "@components/button/IconButton.vue";
+import CountBadge from "@components/display/CountBadge.vue";
+import { index } from "@generated/routes/box-labels";
+
+/**
+ * The number of labels, with the way to their page.
+ */
+
+// ----------[ Composables ]----------
+
+const page = usePage<{ boxLabels: { label: string; count: number } }>();
+</script>
+
+<template>
+    <IconButton dense icon="lines" :label="page.props.boxLabels.label" :href="index.url()" data-box-labels>
+        <template #badge>
+            <CountBadge class="pointer-events-none absolute -top-1 -right-1" :count="page.props.boxLabels.count" />
+        </template>
+    </IconButton>
+</template>
+```
+
+Neither file gets props. This one takes its values from `sharedProps()`, as in
+[Values for every page](domain-class.md#values-for-every-page). The bar is narrow: put one small button in it, not more.
 
 ## Use the journal's own parts
 

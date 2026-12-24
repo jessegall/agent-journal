@@ -10,7 +10,7 @@ Do you want to make an extension? Start with the guide,
 |---|---|
 | name everything the extension adds, and disable a domain | `src/TestExtensionDomain.php` |
 | make a table, a record and an event | `database/migrations`, `src/Models/Note.php`, `src/Events/NoteCreated.php` |
-| change something with a command | `src/Commands/CreateNote` |
+| change something with a command | `src/Commands/CreateTestNote` |
 | make a page with a list and a form | `src/Http/Pages/NotesIndexPage.php` |
 | draw something of your own above that list | `resources/js/components/NewestNote.vue` |
 | give every page a value | `sharedProps()` in `src/TestExtensionDomain.php` |
