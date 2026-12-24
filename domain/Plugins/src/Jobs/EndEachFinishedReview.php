@@ -17,7 +17,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
  * Ends the reviews whose time is over and those an owner no longer approves.
  */
 #[RunEvery(1)]
-final class PluginReviewSweeper implements BusMessage, ShouldQueue
+final class EndEachFinishedReview implements BusMessage, ShouldQueue
 {
     use Queueable;
 
@@ -32,7 +32,7 @@ final class PluginReviewSweeper implements BusMessage, ShouldQueue
     public function handle(CommandBus $commands): void
     {
         $reviews = PluginReview::queryUnder(Plugin::query())
-            ->goingOn()
+            ->running()
             ->oldest('id')
             ->limit(self::REVIEWS_LIMIT)
             ->get();

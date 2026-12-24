@@ -30,12 +30,14 @@ final readonly class EndPluginReviewHandler extends CommandHandler
      */
     public function handle(EndPluginReviewCommand $command, Plugin $plugin, PluginReview $review): Generator
     {
-        $isOver = $review->endWhenOver();
-
-        if ($isOver) {
-            yield from $this->stopper->stopOf($review);
+        if (! $review->isOver()) {
+            return false;
         }
 
-        return $isOver;
+        $review->endOver();
+
+        yield from $this->stopper->stopOf($review->inbox_id);
+
+        return true;
     }
 }

@@ -20,12 +20,17 @@ final readonly class StartPluginReviewHandler extends CommandHandler
 {
     public function __construct(private ReviewStarter $starter) {}
 
+    /**
+     * Has a new agent review the check, and keeps the review.
+     */
     public function handle(
         StartPluginReviewCommand $command,
         Plugin $plugin,
         PluginCheckRun $run,
         Actor $actor,
     ): PluginReview {
-        return $this->starter->start($run, $actor);
+        $started = $this->starter->start($run->asResource(), $actor, $run->reviewConsent());
+
+        return PluginReview::createFor($run, $started);
     }
 }

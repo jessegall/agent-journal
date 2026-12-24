@@ -14,20 +14,21 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
 use Domain\Chat\Data\FileActionsData;
+use Domain\Chat\Policies\ChatPolicy;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\UploadContract;
 use Override;
 
 /**
  * The menu of one file given in a chat: its actions, the same as on its preview, and copying its name; none for a file
- * that is gone.
+ * that is gone, or that stands in a chat the viewer may not see.
  */
 #[ContextMenu(self::KEY)]
 final readonly class FileMenu implements LazyMenu
 {
     public const string KEY = 'chat.file';
 
-    public function __construct(private InboxesApi $inboxes) {}
+    public function __construct(private InboxesApi $inboxes, private ChatPolicy $policy) {}
 
     /**
      * {@inheritDoc}
@@ -35,7 +36,9 @@ final readonly class FileMenu implements LazyMenu
     #[Override]
     public function open(MenuRequest $request): Option
     {
-        return $this->inboxes->findUploadById($request->subject)->map(self::menuOf(...));
+        return $this->inboxes->findUploadById($request->subject)
+            ->filter(fn (UploadContract $file): bool => $this->policy->isVisibleTo($request->actor, $file->inboxId))
+            ->map(self::menuOf(...));
     }
 
     /**

@@ -8,7 +8,7 @@ use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Options\Option;
 use App\Mcp\JournalTool;
-use Domain\Plugins\Mcp\Tools\Concerns\FindsCheckRun;
+use Domain\Plugins\Mcp\Tools\Concerns\FindsPluginRun;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Support\SnapshotFileReader;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -20,11 +20,11 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('plugin_files_read')]
-#[Description('plugins.mcp.tools.read_file.description')]
 #[Policy(PluginCheckRun::class, Authorize::Read)]
+#[Description('plugins.mcp.tools.read_file.description')]
 final class ReadPluginFileTool extends JournalTool
 {
-    use FindsCheckRun;
+    use FindsPluginRun;
 
     /**
      * The most lines one call gives.

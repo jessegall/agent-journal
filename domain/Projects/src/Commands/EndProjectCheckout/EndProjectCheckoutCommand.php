@@ -10,6 +10,7 @@ use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Projects\Commands\ProjectCommand;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Resources\ProjectCheckoutResource;
 
 /**
@@ -18,12 +19,13 @@ use Domain\Projects\Resources\ProjectCheckoutResource;
  * @extends ProjectCommand<ProjectCheckoutResource>
  */
 #[PageCommand]
-#[Policy(Project::class, Authorize::Use)]
+#[Policy(ProjectCheckout::class, Authorize::Update)]
 final readonly class EndProjectCheckoutCommand extends ProjectCommand
 {
     public function __construct(
         #[Target(Project::class)]
         public string $projectId,
+        #[Target(ProjectCheckout::class)]
         public string $checkoutId,
     ) {}
 }

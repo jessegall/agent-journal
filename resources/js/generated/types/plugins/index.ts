@@ -471,7 +471,7 @@ readonly agentActorId: string,
 readonly inboxId: string,
 readonly model: string,
 readonly minutes: ReviewTime,
-readonly state: ReviewState,
+readonly state: ReviewStatus,
 readonly remarks: ReviewRemarkData[],
 readonly summary: string | null,
 readonly endedAt: undefined | null,
@@ -526,7 +526,7 @@ readonly actions: PluginRunActionsData,
 };
 export type PluginRunReviewData = {
 readonly id: string,
-readonly state: ReviewState,
+readonly state: ReviewStatus,
 readonly label: StateLabelData,
 readonly agent: string,
 readonly model: string,
@@ -750,7 +750,7 @@ readonly line: number,
 readonly text: string,
 readonly weight: RemarkWeight,
 };
-export type ReviewState = 'running' | 'given' | 'cancelled' | 'late';
+export type ReviewStatus = 'running' | 'given' | 'cancelled' | 'late';
 export type ReviewTime = 5 | 15 | 30;
 export type RunReach = 'changes' | 'project';
 export type RunSchedule = 'never' | 'weekly' | 'daily';
@@ -773,6 +773,14 @@ readonly source: PluginSourceType,
 readonly location: string,
 readonly revision: string | null,
 readonly commit: string | null,
+};
+export type StartedReviewData = {
+readonly id: string,
+readonly actorId: string,
+readonly agentActorId: string,
+readonly inboxId: string,
+readonly model: string,
+readonly minutes: ReviewTime,
 };
 export type StateLabelData = {
 readonly label: string,

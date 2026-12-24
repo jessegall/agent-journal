@@ -218,6 +218,23 @@ final class LauncherScriptTest extends EngineTestCase
         ], array_slice($arguments, -5));
     }
 
+    #[DataProvider('driverNames')]
+    public function test_an_agent_kept_from_the_web_starts_without_the_web_tools_of_its_driver(string $driver): void
+    {
+        $webFlag = $this->app->make(AccountProviderRegistry::class)->of($driver)->withoutWebFlag();
+
+        $kept = $this->argumentsOf($driver, '', $webFlag);
+        $keptHome = $this->docker->home;
+        $free = $this->argumentsOf($driver, '');
+
+        $this->assertCount(1, array_keys($kept, $webFlag, true));
+
+        $this->assertSame(
+            str_replace($this->docker->home, $keptHome, $free),
+            array_values(array_diff($kept, [$webFlag])),
+        );
+    }
+
     #[DataProvider('drivers')]
     public function test_the_switch_off_leaves_out_the_flag_even_when_typed(string $driver, string $flag): void
     {
@@ -332,6 +349,7 @@ final class LauncherScriptTest extends EngineTestCase
 
         $this->assertSame('project', $values['project']);
         $this->assertSame(['newer', 'older'], array_column($values['sessions'], 'key'));
+
         $oneLinePrompt = str_replace("\n", ' ', self::SESSION_PROMPT);
 
         $this->assertSame(self::SESSION_TITLE, $values['sessions'][0]['title']);
@@ -399,13 +417,15 @@ final class LauncherScriptTest extends EngineTestCase
     }
 
     /**
-     * The arguments the driver got, one each, when started with the start screen's flag to skip permission questions.
+     * The arguments the driver got, one each, when started with the start screen's flag to skip permission questions and the
+     * flag of an agent that is kept from the web.
      *
      * @param  string  $driver
      * @param  string  $skipFlag
+     * @param  string  $webFlag
      * @return list<string>
      */
-    private function argumentsOf(string $driver, string $skipFlag): array
+    private function argumentsOf(string $driver, string $skipFlag, string $webFlag = ''): array
     {
         $this->docker = RecordedDocker::missing();
 
@@ -413,6 +433,7 @@ final class LauncherScriptTest extends EngineTestCase
             'RELEASE' => dirname(__DIR__, 4),
             'DRIVER' => $driver,
             'SKIP_FLAG' => $skipFlag,
+            'WEB_FLAG' => $webFlag,
         ]);
 
         return explode("\n", trim((string) file_get_contents("{$this->docker->home}/args"), "\n"));

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Scripts;
 
+use App\Drivers\Codex\CodexAccountProvider;
 use Domain\Terminals\Tests\Support\BundlesWaiter;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
@@ -52,6 +53,17 @@ final class HeadlessScriptTest extends EngineTestCase
     }
 
     #[TimeLimit(30, 'the script looks once a second, as it does for real')]
+    public function test_each_turn_of_a_subagent_kept_from_the_web_leaves_out_the_web_search(): void
+    {
+        $webFlag = new CodexAccountProvider()->withoutWebFlag();
+        $turns = $this->turnsOfSubagent(['JOURNAL_WEB_FLAG' => $webFlag]);
+        $flags = str_replace('--skip -', "{$webFlag} --skip -", self::FLAGS);
+
+        $this->assertSame("exec {$flags} < first line", $turns[0]);
+        $this->assertSame("exec resume thread-1 {$flags} < second line", $turns[1]);
+    }
+
+    #[TimeLimit(30, 'the script looks once a second, as it does for real')]
     public function test_a_turn_the_driver_fails_ends_the_subagent_with_the_error_of_the_driver(): void
     {
         $turns = $this->turnsOfSubagent(['AFTER' => 'failure']);
@@ -78,8 +90,10 @@ final class HeadlessScriptTest extends EngineTestCase
         $newest = "{$folder}/.local/share/journal/newest";
 
         File::ensureDirectoryExists("{$newest}/lib");
+
         File::copy(base_path('domain/Terminals/resources/terminal/lib/headless.sh'), "{$newest}/lib/headless.sh");
         File::copy(resource_path('terminal/lib/signed-request.sh'), "{$newest}/lib/signed-request.sh");
+
         File::put("{$newest}/launcher.sh", self::LAUNCHER);
 
         $isStarted = "test -s {$folder}/result && grep -q logins=1 {$folder}/report.jsonl";
@@ -126,6 +140,7 @@ final class HeadlessScriptTest extends EngineTestCase
     public function test_the_commands_left_beside_a_chat_end_with_it_and_one_that_did_not_start_never_does(): void
     {
         $folder = sys_get_temp_dir().'/subagent-left-'.Str::random(8);
+
         $script = <<<'SH'
             mkdir -p "$1/chat/processes" "$1/bundle/lib"
             cp "$2/resources/terminal/lib/end-programs.sh" "$1/bundle/lib/"

@@ -36,6 +36,14 @@ enum CheckRunState: string
     }
 
     /**
+     * Whether the run ended with a report of what it read.
+     */
+    public function hasReport(): bool
+    {
+        return $this->isOneOf(self::Passed, self::Findings, self::Incomplete);
+    }
+
+    /**
      * The code a program ends with that came to this end, zero for one that passed; none for a run that goes on.
      *
      * @return Option<int>

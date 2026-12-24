@@ -36,11 +36,11 @@ final class DockCardMenuTest extends EngineTestCase
         $this->assertSame(MenuGroupData::DELETE, end($groups)->key);
     }
 
-    public function test_a_card_of_a_chat_the_viewer_is_not_in_gives_its_menu_and_one_of_a_record_that_is_gone_none(): void
+    public function test_a_card_of_a_chat_the_viewer_is_not_in_and_one_of_a_record_that_is_gone_have_no_menu(): void
     {
         $item = $this->dockTask($this->dockChat());
 
-        $this->assertTrue($this->open($item->id, $this->newActor())->isDefined());
+        $this->assertTrue($this->open($item->id, $this->newActor())->isEmpty());
 
         $this->dispatch(new DeleteTaskCommand(explode(':', $item->record)[1]));
 

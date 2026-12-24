@@ -14,7 +14,7 @@ use App\Mcp\JournalTool;
 use Domain\Plugins\Data\SkippedRuleData;
 use Domain\Plugins\Dto\FindingFilter;
 use Domain\Plugins\Dto\FindingGroup;
-use Domain\Plugins\Mcp\Tools\Concerns\FindsCheckRun;
+use Domain\Plugins\Mcp\Tools\Concerns\FindsPluginRun;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginFinding;
 use Domain\Plugins\Support\ChangedFileReader;
@@ -33,7 +33,7 @@ use Override;
 #[Policy(PluginCheckRun::class, Authorize::Read)]
 final class ReadPluginCheckTool extends JournalTool
 {
-    use FindsCheckRun;
+    use FindsPluginRun;
 
     /**
      * How many findings a page holds when the agent names no size.

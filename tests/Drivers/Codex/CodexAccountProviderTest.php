@@ -52,4 +52,10 @@ final class CodexAccountProviderTest extends EngineTestCase
         $this->assertSame('--dangerously-bypass-approvals-and-sandbox', new CodexAccountProvider()->skipFlagWhen(true)->get());
         $this->assertTrue(new CodexAccountProvider()->skipFlagWhen(false)->isEmpty());
     }
+
+    public function test_it_names_its_own_flag_that_keeps_an_agent_from_the_web(): void
+    {
+        $this->assertSame('--config=web_search="disabled"', new CodexAccountProvider()->webFlagWhen(false)->get());
+        $this->assertTrue(new CodexAccountProvider()->webFlagWhen(true)->isEmpty());
+    }
 }

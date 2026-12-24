@@ -23,7 +23,7 @@ use Override;
 /**
  * Reads and changes the processes that do work of the journal itself.
  */
-final readonly class JournalProcessSupervisor implements Contracts\JournalProcesses
+final readonly class JournalProcessSupervisor implements Contracts\JournalProcessSupervisor
 {
     public function __construct(
         private Contracts\ProcessReader $processes,

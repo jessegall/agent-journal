@@ -14,7 +14,7 @@ use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
 use Domain\Chat\Http\Menus\Actions\SetExpandedMenuActionData;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Chat\Policies\ChatPolicy;
 use Override;
 
 /**
@@ -27,9 +27,9 @@ final readonly class ChangedFileMenu extends ChatItemMenu
 {
     public const string KEY = 'chat.changed-file';
 
-    public function __construct(InboxesApi $inboxes, private DriverRunStore $runs)
+    public function __construct(ChatPolicy $policy, private DriverRunStore $runs)
     {
-        parent::__construct($inboxes);
+        parent::__construct($policy);
     }
 
     /**

@@ -16,7 +16,7 @@ use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginReview;
 
 /**
- * An owner of the journal, or who asked for it, stops a review that goes on; whether it was stopped.
+ * An owner of the journal, or who started it, stops a review that goes on; whether it was stopped.
  *
  * @extends Command<bool>
  */

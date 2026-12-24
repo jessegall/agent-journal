@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Events;
 
-use Domain\Plugins\Enums\ReviewState;
+use Domain\Plugins\Enums\ReviewStatus;
 
 /**
  * A review of a check started or ended.
@@ -15,6 +15,6 @@ final readonly class PluginReviewChanged implements PluginEvent
         public string $pluginId,
         public string $runId,
         public string $reviewId,
-        public ReviewState $state,
+        public ReviewStatus $state,
     ) {}
 }

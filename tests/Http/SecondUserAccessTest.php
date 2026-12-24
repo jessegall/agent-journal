@@ -6,19 +6,27 @@ namespace Tests\Http;
 
 use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use App\Engine\Presence\Commands\MarkActorOffline\MarkActorOfflineCommand;
+use App\Http\Actions\ReaderActionAddress;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\ReadProcessTool;
 use App\Mcp\Tools\SearchTool;
 use App\Mcp\Tools\StopProcessTool;
 use App\Mcp\Tools\UpdateProcessTool;
 use App\Models\User;
+use Domain\Core\Agents\Mcp\Tools\UpdateAgentTool;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Mcp\Tools\AddInboxMemberTool;
+use Domain\Core\Inboxes\Mcp\Tools\CreateInboxTool;
+use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
 use Domain\Core\Inboxes\Mcp\Tools\DeleteMessageTool;
 use Domain\Core\Inboxes\Mcp\Tools\IndexMessagesTool;
 use Domain\Core\Inboxes\Mcp\Tools\ReadMessageTool;
@@ -26,13 +34,22 @@ use Domain\Core\Inboxes\Mcp\Tools\ReadUploadTool;
 use Domain\Core\Inboxes\Mcp\Tools\UpdateMessageTool;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Domain\JournalLinks\Enums\InviteRefusal;
+use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Mcp\Tools\DeleteMemoryTool;
 use Domain\Memory\Mcp\Tools\UpdateMemoryTool;
+use Domain\Profiles\Mcp\Tools\AddProfileAgentTool;
+use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
+use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Mcp\Tools\RestoreProjectBackupTool;
+use Domain\Projects\Tests\Support\SeedsStorage;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Mcp\Tools\AnswerQuestionTool;
@@ -41,6 +58,10 @@ use Domain\Questions\Mcp\Tools\IndexQuestionsTool;
 use Domain\Scripts\Commands\SetScriptStoreValue\SetScriptStoreValueCommand;
 use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Data\StoreValueData;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Mcp\Tools\AssignTaskTool;
+use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -54,6 +75,9 @@ final class SecondUserAccessTest extends EngineTestCase
 {
     use SeedsAccounts;
     use SeedsInbox;
+    use SeedsJournalLinks;
+    use SeedsProfiles;
+    use SeedsStorage;
     use StartsBackgroundProcesses;
 
     private const string WORDS = 'Lighthouse';
@@ -240,6 +264,142 @@ final class SecondUserAccessTest extends EngineTestCase
         $this->assertToolRefused(RestoreProjectBackupTool::class, [
             'project' => $project->id,
             'backup' => $project->id,
+        ]);
+    }
+
+    public function test_the_folder_an_agent_works_in_is_left_by_its_user_alone(): void
+    {
+        $project = $this->readyProject();
+        $command = new CreateProjectCheckoutCommand($project->id, new CreateProjectCheckoutData(FolderMode::ProjectFolder));
+        $checkoutId = $this->asActor($this->agent, fn (): string => $this->dispatch($command)->id);
+
+        foreach (['ChooseProjectCheckoutCommand', 'EndProjectCheckoutCommand'] as $name) {
+            $address = "/actions/{$name}/{$project->id}";
+
+            $this->assertRefused(fn () => $this->post($address, ['checkout' => $checkoutId]));
+        }
+
+        $this->enter($this->first);
+
+        $this->post("/actions/EndProjectCheckoutCommand/{$project->id}", ['checkout' => $checkoutId])->assertRedirect();
+    }
+
+    public function test_what_an_agent_makes_is_decided_by_its_user(): void
+    {
+        $profile = $this->asActor($this->agent, fn () => $this->profile());
+        $invite = $this->invite($this->app->make(ActorResolver::class)->actorOf($this->agent->actorId));
+        $managed = Profile::query()->findOrFail($profile->id);
+
+        $this->assertFalse($managed->isManagedBy($this->newActor()));
+        $this->assertTrue($managed->isManagedBy($this->first));
+
+        $address = "/journal-invites/{$invite->id}/withdraw";
+
+        $this->assertRefused(fn () => $this->post($address));
+
+        $this->enter($this->first);
+        $this->post($address)->assertRedirect();
+        $this->assertEquals(new Some(InviteRefusal::Cancelled), $invite->refresh()->refusal());
+    }
+
+    public function test_an_agent_is_put_to_work_by_its_user_and_an_owner_alone(): void
+    {
+        $agentId = $this->agent->actorId;
+
+        $this->actor();
+
+        $profile = $this->profile();
+        $inbox = $this->inboxWith($this->current()->actor());
+        $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(self::WORDS)));
+
+        $calls = [
+            AddProfileAgentTool::class => [
+                'profile' => $profile->id,
+                'actor' => $agentId,
+            ],
+            AddInboxMemberTool::class => [
+                'inbox' => $inbox->id,
+                'member' => $agentId,
+            ],
+            CreateInboxTool::class => [
+                'label' => 'Talk',
+                'members' => [$agentId],
+            ],
+            CreateMessageTool::class => [
+                'to' => $agentId,
+                'body' => 'Work for me',
+            ],
+            AssignTaskTool::class => [
+                'task' => $task->id,
+                'holder' => $agentId,
+            ],
+        ];
+
+        foreach ($calls as $tool => $arguments) {
+            JournalServer::tool($tool, $arguments)->assertHasErrors();
+        }
+
+        $this->withExceptionHandling()
+            ->post("/actions/AddInboxMemberCommand/{$inbox->id}", ['member' => $agentId])
+            ->assertNotFound();
+
+        $this->assertDatabaseMissing('agent_profiles', ['actor_id' => $agentId]);
+
+        $this->assertDatabaseMissing('inbox_members', [
+            'inbox_id' => $inbox->id,
+            'actor_id' => $agentId,
+        ]);
+
+        $this->assertDatabaseMissing('tasks', ['holder_actor_id' => $agentId]);
+
+        Queue::fake();
+
+        $this->actingOwner();
+
+        unset($calls[AddInboxMemberTool::class]);
+
+        foreach ($calls as $tool => $arguments) {
+            JournalServer::tool($tool, $arguments)->assertHasNoErrors();
+        }
+    }
+
+    public function test_an_agent_without_a_user_is_changed_by_an_owner_of_the_journal_alone(): void
+    {
+        $agent = $this->agent;
+
+        $values = [
+            'agent' => $agent->id,
+            'name' => 'Grace',
+        ];
+
+        Agent::query()->whereKey($agent->id)->update(['owner_actor_id' => null]);
+
+        $offline = ['actor' => $agent->actorId];
+
+        $addresses = [
+            route('agents.store.clear', $agent->id),
+            ReaderActionAddress::withoutRecord(MarkActorOfflineCommand::class, $offline),
+        ];
+
+        $this->keepValue();
+
+        foreach ($addresses as $address) {
+            $this->assertRefused(fn () => $this->post($address));
+        }
+
+        JournalServer::tool(UpdateAgentTool::class, $values)->assertHasErrors();
+
+        $this->actingOwner();
+
+        foreach ($addresses as $address) {
+            $this->post($address)->assertRedirect();
+        }
+
+        JournalServer::tool(UpdateAgentTool::class, $values)->assertHasNoErrors();
+
+        $this->assertDatabaseHas('agents', [
+            'id' => $agent->id,
+            'name' => 'Grace',
         ]);
     }
 

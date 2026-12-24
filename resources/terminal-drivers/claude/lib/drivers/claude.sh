@@ -41,7 +41,7 @@ run_provider() {
     # in the chat, as Claude takes what only a hook tells for the word of a stranger.
     run_shown env PATH="$JOURNAL_BUNDLE/bin:$PATH" CLAUDE_CONFIG_DIR="$config" CLAUDE_SECURESTORAGE_CONFIG_DIR= \
         claude --setting-sources user --strict-mcp-config --mcp-config "$config/journal-mcp.json" --model "$model" \
-        --effort "$effort" \
+        --effort "$effort" ${JOURNAL_WEB_FLAG:+"$JOURNAL_WEB_FLAG"} \
         --append-system-prompt "$(print_text launcher.chat_instructions)" "$@"
 }
 
@@ -55,7 +55,8 @@ run_turn() {
     [ -z "$session" ] || set -- --resume "$session" "$@"
     set -- claude --print --verbose --output-format stream-json \
         --setting-sources user --strict-mcp-config --mcp-config "$config/journal-mcp.json" --model "$model" \
-        --effort "$effort" --append-system-prompt "$(print_text launcher.chat_instructions)" "$@"
+        --effort "$effort" ${JOURNAL_WEB_FLAG:+"$JOURNAL_WEB_FLAG"} \
+        --append-system-prompt "$(print_text launcher.chat_instructions)" "$@"
     if [ -n "${SUBAGENT_LOGIN:-}" ]; then
         run_with_login "$config" "$@"
         return

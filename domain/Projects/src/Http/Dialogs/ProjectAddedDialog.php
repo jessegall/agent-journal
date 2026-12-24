@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Dialogs;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Attributes\StepComponent;
@@ -24,6 +26,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * another one and Done.
  */
 #[TypeScript]
+#[Policy(Project::class, Authorize::Use)]
 #[StepComponent('components/setups/ProjectsConnectedStep')]
 final class ProjectAddedDialog extends AddProjectStepDialog
 {

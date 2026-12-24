@@ -18,8 +18,8 @@ use Override;
 
 #[Name('plugin_reviews_give')]
 #[UseWords('plugins.mcp.tools.give_review.done')]
-#[Description('plugins.mcp.tools.give_review.description')]
 #[Policy(PluginReview::class, Authorize::Update)]
+#[Description('plugins.mcp.tools.give_review.description')]
 final class GivePluginReviewTool extends CommandTool
 {
     /**

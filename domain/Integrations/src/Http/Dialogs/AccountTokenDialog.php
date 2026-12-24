@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Dialogs;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Options\Some;
 use App\Http\Attributes\StepComponent;
 use App\Http\Dialogs\StepDialog;
@@ -23,6 +25,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * Connects an account that waits for its token.
  */
 #[TypeScript]
+#[Policy(IntegrationAccount::class, Authorize::Read)]
 #[StepComponent('components/account/IntegrationTokenForm')]
 final class AccountTokenDialog extends StepDialog
 {

@@ -30,6 +30,7 @@ final class TerminalSubagentStartData extends JournalData
      * @param  string  $startBranch  the branch its parent works on, from which a new copy starts; blank when nobody knows it
      * @param  string  $previousRun  the run whose session it goes on with; blank for a new one
      * @param  Option<string>  $loginKey  the key with which its launcher alone gets the login of its account
+     * @param  string  $webFlag  the driver's own flag to go without its web tools; blank when it opens web pages
      */
     public function __construct(
         public readonly string $session,
@@ -44,5 +45,14 @@ final class TerminalSubagentStartData extends JournalData
         public readonly string $previousRun,
         #[SensitiveParameter]
         public readonly Option $loginKey,
+        public readonly string $webFlag = '',
     ) {}
+
+    /**
+     * The same start with the driver's flag to go without its web tools.
+     */
+    public function withWebFlag(string $webFlag): self
+    {
+        return clone ($this, ['webFlag' => $webFlag]);
+    }
 }

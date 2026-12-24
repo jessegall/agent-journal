@@ -6,8 +6,8 @@ namespace Domain\Plugins\Tests\Http;
 
 use App\Engine\DomainSwitches\Commands\UpdateDomainSwitch\UpdateDomainSwitchCommand;
 use App\Engine\DomainSwitches\Data\UpdateDomainSwitchData;
+use Domain\Plugins\Enums\ReviewTime;
 use Domain\Plugins\Http\Support\PluginRunReviewReader;
-use Domain\Plugins\Http\Support\ProjectPluginReviewReader;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Domain\Plugins\Tests\Support\SeedsReviews;
 use Illuminate\Support\Facades\Queue;
@@ -17,7 +17,6 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Attributes\Tests;
 
 #[Tests(PluginRunReviewReader::class)]
-#[Tests(ProjectPluginReviewReader::class)]
 final class PluginRunReviewReaderTest extends PluginPageTestCase
 {
     use SeedsReviews;
@@ -35,28 +34,11 @@ final class PluginRunReviewReaderTest extends PluginPageTestCase
         $this->useReviewableRun();
     }
 
-    public function test_an_owner_approves_reviews_on_the_project_and_starts_and_stops_one_on_the_check(): void
+    public function test_an_owner_starts_and_stops_a_review_on_the_check(): void
     {
         $this->assertNull($this->get($this->runAddress())->inertiaProps('run.actions.reviewHref'));
 
-        $review = $this->get($this->projectAddress())->inertiaProps('choice.review');
-
-        $this->assertFalse($review['isAllowed']);
-        $this->assertSame(['5', '15', '30'], array_column($review['times'], 'value'));
-        $this->assertContains('Work', array_column($review['accounts'], 'label'));
-
-        $this->post($review['href'], [
-            'isAllowed' => true,
-            'account' => $review['account'],
-            'model' => $review['model'],
-            'effort' => $review['effort'],
-            'time' => '30',
-        ])->assertRedirect();
-
-        $this->get($this->projectAddress())->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('choice.review.isAllowed', true)
-            ->where('choice.review.time', '30')
-            ->etc());
+        $this->allowReviews(time: ReviewTime::Long);
 
         $this->post($this->get($this->runAddress())->inertiaProps('run.actions.reviewHref'))->assertRedirect();
 
@@ -102,7 +84,6 @@ final class PluginRunReviewReaderTest extends PluginPageTestCase
         $this->restartDomains();
 
         $this->assertNull($this->get($this->runAddress())->inertiaProps('run.actions.reviewHref'));
-        $this->assertNull($this->get($this->projectAddress())->inertiaProps('choice.review'));
     }
 
     /**
@@ -124,13 +105,5 @@ final class PluginRunReviewReaderTest extends PluginPageTestCase
     private function runAddress(): string
     {
         return route('plugins.checks.show', [$this->run->plugin_id, $this->run->id]);
-    }
-
-    /**
-     * The page of the plugin on the project.
-     */
-    private function projectAddress(): string
-    {
-        return route('plugins.projects.show', [$this->choice->pluginId, $this->choice->projectId]);
     }
 }

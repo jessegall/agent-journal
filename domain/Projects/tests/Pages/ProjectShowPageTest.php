@@ -522,7 +522,7 @@ final class ProjectShowPageTest extends EngineTestCase
 
     public function test_the_agents_working_here_show_their_folder_and_whether_they_write_and_review_reads_the_changes_of_one(): void
     {
-        $this->actor();
+        $this->actingOwner();
 
         $project = $this->readyProject();
         $writer = $this->newActor();

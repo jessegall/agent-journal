@@ -10,19 +10,20 @@ use App\Http\Menus\Contracts\LazyMenu;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Menus\MenuRequest;
+use Domain\Chat\Policies\ChatPolicy;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Str;
 use Override;
 
 /**
- * The menu of one item a chat shows, marked by its chat and its own key; none for an item or a chat that is gone.
+ * The menu of one item a chat shows, marked by its chat and its own key; none for an item or a chat that is gone,
+ * or for a chat the viewer may not see.
  *
  * @template TItem of object
  */
 abstract readonly class ChatItemMenu implements LazyMenu
 {
-    public function __construct(private InboxesApi $inboxes) {}
+    public function __construct(private ChatPolicy $policy) {}
 
     /**
      * The item the key names among those of the chat's runs, by the chat's subject.
@@ -51,14 +52,11 @@ abstract readonly class ChatItemMenu implements LazyMenu
         $inboxId = Str::before($request->subject, ':');
         $itemKey = Str::after($request->subject, ':');
 
-        foreach ($this->inboxes->findById($inboxId) as $inbox) {
-            $chatSubject = InboxSubject::of($inbox->id);
-
-            return $this->itemOf($chatSubject, $itemKey)
-                ->map($this->menuOf($request->subject, ?));
+        if (! $this->policy->isVisibleTo($request->actor, $inboxId)) {
+            return None::create();
         }
 
-        return None::create();
+        return $this->itemOf(InboxSubject::of($inboxId), $itemKey)->map($this->menuOf($request->subject, ?));
     }
 
     /**

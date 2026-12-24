@@ -36,7 +36,10 @@ final class ClaudeAccountProviderTest extends EngineTestCase
         string|null $refreshToken,
         string $expected,
     ): void {
-        $login = json_encode(['claudeAiOauth' => ['accessToken' => $token, 'refreshToken' => $refreshToken]]);
+        $login = json_encode(['claudeAiOauth' => [
+            'accessToken' => $token,
+            'refreshToken' => $refreshToken,
+        ]]);
 
         $this->assertSame($expected, new ClaudeAccountProvider()->setupTokenIn((string) $login)->getOrElse(''));
     }
@@ -63,5 +66,11 @@ final class ClaudeAccountProviderTest extends EngineTestCase
         $this->assertSame('--dangerously-skip-permissions', new ClaudeAccountProvider()->skipPermissionsFlag()->get());
         $this->assertSame('--dangerously-skip-permissions', new ClaudeAccountProvider()->skipFlagWhen(true)->get());
         $this->assertTrue(new ClaudeAccountProvider()->skipFlagWhen(false)->isEmpty());
+    }
+
+    public function test_it_names_its_own_flag_that_keeps_an_agent_from_the_web(): void
+    {
+        $this->assertSame('--disallowedTools=WebFetch,WebSearch', new ClaudeAccountProvider()->webFlagWhen(false)->get());
+        $this->assertTrue(new ClaudeAccountProvider()->webFlagWhen(true)->isEmpty());
     }
 }

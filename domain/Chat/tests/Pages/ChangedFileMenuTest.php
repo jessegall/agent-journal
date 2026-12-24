@@ -38,12 +38,12 @@ final class ChangedFileMenuTest extends EngineTestCase
         $this->assertSame([true, false], [$items[1]['action']['isExpanded'], $items[2]['action']['isExpanded']]);
     }
 
-    public function test_a_change_in_a_chat_the_viewer_is_not_in_gives_its_menu(): void
+    public function test_a_change_in_a_chat_the_viewer_is_not_in_has_no_menu(): void
     {
         $actor = $this->actor();
         [$chatId, $changeId] = $this->changeOf($actor, 2);
 
-        $this->assertTrue($this->open("{$chatId}:{$changeId}", $this->newActor())->isDefined());
+        $this->assertTrue($this->open("{$chatId}:{$changeId}", $this->newActor())->isEmpty());
     }
 
     /**

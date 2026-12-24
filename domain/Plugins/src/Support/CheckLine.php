@@ -10,7 +10,7 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\CreateJournalProcess\CreateJournalProcessCommand;
-use App\Engine\Shell\Contracts\JournalProcesses;
+use App\Engine\Shell\Contracts\JournalProcessSupervisor;
 use App\Engine\Shell\Data\CreateJournalProcessData;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Enums\CheckTrigger;
@@ -26,7 +26,7 @@ final readonly class CheckLine
     public function __construct(
         private ReceivedFileDisk $received,
         private DriverRunStore $runs,
-        private JournalProcesses $processes,
+        private JournalProcessSupervisor $processes,
     ) {}
 
     /**

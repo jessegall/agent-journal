@@ -119,6 +119,7 @@ final readonly class GrowingTableValidator extends CodeValidator
         'rows that go with the record they belong to, of which only the newest are kept' => [
             'AutomationRun',
             'PluginFinding',
+            'PluginReview',
         ],
         'rows that go by themselves once they are handled' => [
             'ActorFrame',

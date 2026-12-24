@@ -95,7 +95,7 @@ final class FileMenuTest extends EngineTestCase
         $this->assertSame([], $downloads);
     }
 
-    public function test_a_file_in_a_hidden_or_foreign_chat_gives_its_menu(): void
+    public function test_a_file_in_a_hidden_chat_gives_its_menu_and_one_in_a_chat_the_viewer_is_not_in_none(): void
     {
         $member = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$member]);
@@ -107,7 +107,7 @@ final class FileMenuTest extends EngineTestCase
             ),
         );
 
-        $this->assertTrue($this->open($upload->id, $this->newActor())->isDefined());
+        $this->assertTrue($this->open($upload->id, $this->newActor())->isEmpty());
 
         $this->dispatch(new HideInboxCommand($chat->id));
 

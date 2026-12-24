@@ -37,7 +37,7 @@ start_in_project() {
     . "$bundle/lib/drivers/$driver.sh"
     config=$(write_chat_config http://127.0.0.1:1 chatone) || exit 1
     printf '%s\n' "$config" > "$HOME/config-path"
-    (run_driver "$driver" "$config" token sonnet high '') || :
+    (run_driver "$driver" "$config" token sonnet high '' '') || :
 }
 
 start_in_project

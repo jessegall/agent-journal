@@ -13,7 +13,6 @@ use App\Http\Actions\ReaderActionAddress;
 use Domain\Plugins\Commands\UpdateProjectPluginReview\UpdateProjectPluginReviewCommand;
 use Domain\Plugins\Data\ProjectPluginReviewFormData;
 use Domain\Plugins\Data\ReviewAccountData;
-use Domain\Plugins\Data\ReviewChoiceData;
 use Domain\Plugins\Data\ReviewConsentData;
 use Domain\Plugins\Enums\ReviewTime;
 use Domain\Plugins\Models\ProjectPlugin;
@@ -47,16 +46,13 @@ final readonly class ProjectPluginReviewReader
             return new None();
         }
 
-        $accounts = $this->accounts->accountsFor($viewer->actorId())
-            ->map(ReviewAccountData::fromAccount(...))
-            ->values()
-            ->all();
+        $accounts = ReviewAccountData::collect($this->accounts->accountsFor($viewer->actorId())->all());
 
         if ($accounts === []) {
             return new None();
         }
 
-        return new Some($this->formOf($choice, $accounts));
+        return new Some($this->formOf($choice, array_values($accounts)));
     }
 
     /**
@@ -89,7 +85,7 @@ final readonly class ProjectPluginReviewReader
             'time' => (string) $kept->map(static fn (ReviewConsentData $consent): ReviewTime => $consent->time)
                 ->getOrElse(ReviewTime::Usual)->value,
             'accounts' => $accounts,
-            'times' => array_map(ReviewChoiceData::fromTime(...), ReviewTime::cases()),
+            'times' => ReviewTime::cases(),
         ]);
     }
 }

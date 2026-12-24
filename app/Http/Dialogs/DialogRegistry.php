@@ -18,27 +18,11 @@ final readonly class DialogRegistry
     public function __construct(private Journal $journal) {}
 
     /**
-     * The dialog with the key; not found when no page and no record names it.
-     *
-     * @param  string  $key
-     * @return class-string<PageDialog>
-     */
-    public function findOrFail(string $key): string
-    {
-        $dialog = array_find(
-            $this->dialogs(),
-            static fn (string $named): bool => DialogReferenceData::to($named)->key === $key,
-        );
-
-        return $dialog ?? abort(404);
-    }
-
-    /**
      * The dialogs that are named somewhere.
      *
      * @return list<class-string<PageDialog>>
      */
-    private function dialogs(): array
+    public function all(): array
     {
         $classes = [
             ...$this->journal->pages()->names(),
@@ -47,6 +31,22 @@ final readonly class DialogRegistry
         ];
 
         return array_values(array_unique(array_merge(...array_map(self::dialogsOf(...), $classes))));
+    }
+
+    /**
+     * The dialog with the key; not found when no page and no record names it.
+     *
+     * @param  string  $key
+     * @return class-string<PageDialog>
+     */
+    public function findOrFail(string $key): string
+    {
+        $dialog = array_find(
+            $this->all(),
+            static fn (string $named): bool => DialogReferenceData::to($named)->key === $key,
+        );
+
+        return $dialog ?? abort(404);
     }
 
     /**

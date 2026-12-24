@@ -6,13 +6,15 @@ namespace Domain\Plugins\Http\Support;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Plugins\Commands\CancelPluginReview\CancelPluginReviewCommand;
 use Domain\Plugins\Commands\StartPluginReview\StartPluginReviewCommand;
+use Domain\Plugins\Contracts\ReviewChatStarter;
 use Domain\Plugins\Data\PluginRunReviewData;
 use Domain\Plugins\Data\StateLabelData;
-use Domain\Plugins\Enums\ReviewState;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginReview;
 use Domain\Plugins\Policies\PluginReviewPolicy;
@@ -31,7 +33,7 @@ final readonly class PluginRunReviewReader
     ) {}
 
     /**
-     * The last review of the run; none while nobody asked for one.
+     * The last review of the run; none while nobody started one.
      *
      * @param  PluginCheckRun  $run
      * @return Option<PluginRunReviewData>
@@ -54,7 +56,10 @@ final readonly class PluginRunReviewReader
             ...ReaderActionAddress::QUIET,
         ]);
 
-        return Option::when($this->starter->isReadyFor($run, $this->current->actor()->actorId()), $address);
+        $viewerId = $this->current->actor()->actorId();
+        $isReady = $this->starter->isReadyFor($run->asResource(), $viewerId, $run->reviewConsent());
+
+        return Option::when($isReady, $address);
     }
 
     /**
@@ -62,29 +67,54 @@ final readonly class PluginRunReviewReader
      */
     private function shown(PluginReview $review): PluginRunReviewData
     {
-        $viewer = $this->current->actor();
-        $isStoppable = $review->state->is(ReviewState::Running) && $this->policy->delete($viewer, $review);
+        return PluginRunReviewData::builder()
+            ->id($review->id)
+            ->state($review->state)
+            ->label(StateLabelData::fromReviewStatus($review->state))
+            ->agent($this->names->nameOf($review->agent_actor_id))
+            ->model($review->model)
+            ->time($review->minutes->label())
+            ->at($review->asResource()->createdAt->toImmutable())
+            ->summary($review->summary)
+            ->remarks($review->remarks->all())
+            ->stopHref($this->stopHrefOf($review))
+            ->chatHref($this->chatHrefOf($review))
+            ->build();
+    }
 
-        $stopHref = ReaderActionAddress::of(CancelPluginReviewCommand::class, $review->plugin_id, [
+    /**
+     * Where the viewer stops the review; none once it ended, and for a viewer who may not stop it.
+     *
+     * @param  PluginReview  $review
+     * @return Option<string>
+     */
+    private function stopHrefOf(PluginReview $review): Option
+    {
+        if (! $review->isRunning() || ! $this->policy->delete($this->current->actor(), $review)) {
+            return new None();
+        }
+
+        $address = ReaderActionAddress::of(CancelPluginReviewCommand::class, $review->plugin_id, [
             'review' => $review->id,
             ...ReaderActionAddress::QUIET,
         ]);
 
-        return PluginRunReviewData::from([
-            'id' => $review->id,
-            'state' => $review->state,
-            'label' => StateLabelData::fromReviewState($review->state),
-            'agent' => $this->names->nameOf($review->agent_actor_id),
-            'model' => $review->model,
-            'time' => $review->minutes->label(),
-            'at' => $review->created_at?->toIso8601String(),
-            'summary' => $review->summary,
-            'remarks' => $review->remarks->all(),
-            'stopHref' => Option::when($isStoppable, $stopHref),
-            'chatHref' => Option::when(
-                $review->actor_id === $viewer->actorId() && $this->starter->chats()->isDefined(),
-                static fn (): string => route('chats.show', $review->inbox_id),
-            ),
-        ]);
+        return new Some($address);
+    }
+
+    /**
+     * The chat of the review; none for a viewer who did not start it, and while the chats are off.
+     *
+     * @param  PluginReview  $review
+     * @return Option<string>
+     */
+    private function chatHrefOf(PluginReview $review): Option
+    {
+        if ($review->actor_id !== $this->current->actor()->actorId()) {
+            return new None();
+        }
+
+        return $this->starter->chats()
+            ->map(static fn (ReviewChatStarter $chats): string => $chats->addressOf($review->inbox_id));
     }
 }

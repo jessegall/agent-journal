@@ -11,7 +11,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * Where the review of a check stands; the last three are ends it never leaves.
  */
 #[TypeScript]
-enum ReviewState: string
+enum ReviewStatus: string
 {
     use ComparesSelf;
 

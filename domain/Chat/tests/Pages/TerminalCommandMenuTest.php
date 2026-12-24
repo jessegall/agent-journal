@@ -66,14 +66,14 @@ final class TerminalCommandMenuTest extends EngineTestCase
         $this->assertSame($command, $groups[1]['items'][0]['action']['text']);
     }
 
-    public function test_a_line_in_a_chat_the_viewer_is_not_in_gives_its_menu(): void
+    public function test_a_line_in_a_chat_the_viewer_is_not_in_has_no_menu(): void
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
         $lineKey = $this->useTool($runId, 'Bash', ToolType::Shell, 'ls src');
 
-        $this->assertTrue($this->open("{$chat->id}:{$lineKey}", $this->newActor())->isDefined());
+        $this->assertTrue($this->open("{$chat->id}:{$lineKey}", $this->newActor())->isEmpty());
     }
 
     /**

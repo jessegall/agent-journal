@@ -47,6 +47,7 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
@@ -197,6 +198,19 @@ final class JournalInvite extends RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the query to the invites one of the actors made.
+     *
+     * @param  Builder<static>  $query
+     * @param  list<string>  $actorIds
+     * @return void
+     */
+    #[Scope]
+    protected function forActorIds(Builder $query, array $actorIds): void
+    {
+        $query->whereIn('actor_id', $actorIds);
+    }
 
     /**
      * Limits the query to the invites that still work.

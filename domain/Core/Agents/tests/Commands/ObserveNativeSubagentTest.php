@@ -46,6 +46,7 @@ final class ObserveNativeSubagentTest extends EngineTestCase
 
         $this->assertDatabaseHas('agents', [
             'parent_id' => $host->id,
+            'owner_actor_id' => $this->current()->actor()->actorId(),
             'subagent_type' => SubagentType::Native->value,
             'origin_subject' => InboxSubject::of('7'),
             'driver' => "{$driver}.native",

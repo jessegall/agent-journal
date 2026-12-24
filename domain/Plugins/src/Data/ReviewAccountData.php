@@ -44,8 +44,8 @@ final class ReviewAccountData extends JournalData
         return self::from([
             'value' => $account->id,
             'label' => $account->label,
-            'models' => array_map(ReviewChoiceData::fromModel(...), $provider->models()),
-            'efforts' => array_map(ReviewChoiceData::fromEffort(...), $provider->efforts()),
+            'models' => $provider->models(),
+            'efforts' => $provider->efforts(),
             'model' => $account->everydayModel()->key(),
             'effort' => $provider->defaultEffort()->key(),
         ]);

@@ -24,7 +24,7 @@ start_driver() {
         copy_previous_session "$config" "$(start_value "$values" previousRun)"
     fi
     run_driver "$driver" "$config" "$token" "$(start_value "$values" model)" "$(start_value "$values" effort)" \
-        "$(start_value "$values" skipFlag)" "$@"
+        "$(start_value "$values" skipFlag)" "$(start_value "$values" webFlag)" "$@"
 }
 
 # Opens the new chat's page in the browser, unless a page that waits on it, such as New chat, opens it itself.
@@ -111,13 +111,17 @@ print_chats_folder() {
     printf '%s/chats\n' "$JOURNAL_SERVER_FOLDER"
 }
 
+# Runs the driver until it ends. The web flag, blank for an agent that opens web pages, stays apart from the flags the
+# driver's file gets, as that one counts them:
+# run_driver <driver> <chat folder> <token> <model> <effort> <skip flag> <web flag> [the user's flags...]
 run_driver() {
     local driver=$1 config=$2 model=$4 effort=$5 skip_flag=$6 remaining argument status first
     local JOURNAL_TOKEN JOURNAL_ORIGIN_FILE JOURNAL_CONTEXT_USAGE_READER
     JOURNAL_TOKEN=$3
     JOURNAL_ORIGIN_FILE="$JOURNAL_SERVER_FOLDER/origin"
     JOURNAL_CONTEXT_USAGE_READER=$(print_usage_reader)
-    shift 6
+    JOURNAL_WEB_FLAG=$7
+    shift 7
     export JOURNAL_TOKEN JOURNAL_ORIGIN_FILE JOURNAL_CONTEXT_USAGE_READER
     # The commands of this chat are found by what they leave here; the driver itself is no part of a command.
     JOURNAL_COMMANDS_FOLDER="$config/commands"

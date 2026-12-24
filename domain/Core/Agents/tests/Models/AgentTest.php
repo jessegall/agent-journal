@@ -32,12 +32,48 @@ final class AgentTest extends EngineTestCase
         $this->assertSame($ofOne, $this->queriesForAgents(5));
     }
 
+    public function test_a_subagent_without_a_user_gets_the_user_of_the_agent_above_it(): void
+    {
+        $host = $this->host();
+        $userId = $this->current()->actor()->actorId();
+        $child = $this->startedChildOf($host, $this->runOf($host->actorId, 'claude'));
+        $grandchild = $this->host();
+        $worker = $this->host();
+        $alone = $this->host();
+
+        $changes = [
+            $child->id => ['owner_actor_id' => null],
+            $grandchild->id => [
+                'owner_actor_id' => null,
+                'parent_id' => $child->id,
+            ],
+            $worker->id => ['owner_actor_id' => $grandchild->actorId],
+            $alone->id => ['owner_actor_id' => null],
+        ];
+
+        foreach ($changes as $agentId => $values) {
+            DB::table('agents')->where('id', $agentId)->update($values);
+        }
+
+        $path = 'domain/Core/Agents/database/migrations/2027_01_21_100000_give_every_subagent_the_user_of_its_agent.php';
+        $migration = require base_path($path);
+
+        $migration->up();
+
+        foreach ([$host, $child, $grandchild, $worker] as $agent) {
+            $this->assertSame($userId, Agent::ownerIdOf($agent->actorId)->get());
+        }
+
+        $this->assertTrue(Agent::ownerIdOf($alone->actorId)->isEmpty());
+    }
+
     /**
      * How many queries the list of every agent takes, which holds the expected number of them.
      */
     private function queriesForAgents(int $expected): int
     {
         DB::flushQueryLog();
+
         DB::enableQueryLog();
 
         $agents = $this->domain(AgentsApi::class)->findMany(AgentFilters::all()->limit(10));
