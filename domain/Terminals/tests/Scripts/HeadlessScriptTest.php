@@ -82,6 +82,9 @@ final class HeadlessScriptTest extends EngineTestCase
         File::copy(resource_path('terminal/lib/signed-request.sh'), "{$newest}/lib/signed-request.sh");
         File::put("{$newest}/launcher.sh", self::LAUNCHER);
 
+        $isStarted = "test -s {$folder}/result && grep -q logins=1 {$folder}/report.jsonl";
+        $driver = "sh \"\$0\" codex \"\$1\" \"\$2\" & until {$isStarted}; do sleep 0.1; done";
+
         $result = Process::env([
             'HOME' => $folder,
             'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
@@ -90,7 +93,7 @@ final class HeadlessScriptTest extends EngineTestCase
             'RESULT' => "{$folder}/result",
         ])
             ->timeout(20)
-            ->run(['sh', '-c', 'sh "$0" codex "$1" "$2" & sleep 4', $waiter, "{$folder}/chat", $folder]);
+            ->run(['sh', '-c', $driver, $waiter, "{$folder}/chat", $folder]);
 
         $journal->stop();
 
