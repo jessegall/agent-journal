@@ -44,6 +44,14 @@ final class ContractRefused extends HttpException implements Responsable
     }
 
     /**
+     * A file the other journal cannot ask for; whether there is one is not said.
+     */
+    public static function unknownFile(): self
+    {
+        return new self(JsonResponse::HTTP_NOT_FOUND);
+    }
+
+    /**
      * An invite or a link that is over, for the reason the refusal names; or this journal has no room for another link,
      * so it may be asked again later.
      */

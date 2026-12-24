@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Support;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
+use Domain\Core\Inboxes\Contracts\UploadContract;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\JournalLinks\Data\Contract\ChangeData;
 use Domain\JournalLinks\Data\Contract\ExchangeData;
+use Domain\JournalLinks\Data\Contract\FileData;
 use Domain\JournalLinks\Data\Contract\JournalNameData;
 use Domain\JournalLinks\Enums\LinkChangeKind;
 use Domain\JournalLinks\Models\JournalLink;
@@ -90,11 +95,12 @@ final readonly class ExchangeWriter
         );
 
         $sharedIds = $this->sharedIdsOf($link, $changes->pluck('message_id')->concat($answeredIds));
+        $carried = $this->filesOf($link, $messages);
 
         return $changes
             ->map(static fn (LinkChange $change): ChangeData => match ($change->kind) {
                 LinkChangeKind::Written, LinkChangeKind::Deleted => $messages->has($change->message_id)
-                    ? self::written($change, $messages[$change->message_id], $sharedIds)
+                    ? self::written($change, $messages[$change->message_id], $sharedIds, $carried)
                     : ChangeData::deleted($change->number, $change->message_id),
                 LinkChangeKind::ReactionAdded, LinkChangeKind::ReactionRemoved, LinkChangeKind::Read =>
                     ChangeData::ofMember($change, $sharedIds[$change->message_id] ?? ''),
@@ -120,26 +126,60 @@ final readonly class ExchangeWriter
     }
 
     /**
+     * What is told of the files of the messages the other journal does not have yet, by the message; none when it takes no
+     * files.
+     *
+     * @param  JournalLink  $link
+     * @param  Collection<string, covariant MessageContract>  $messages
+     * @return Option<array<string, list<array<string, mixed>>>>
+     */
+    private function filesOf(JournalLink $link, Collection $messages): Option
+    {
+        if (! $link->takesFiles()) {
+            return new None();
+        }
+
+        $newIds = $link->linkedMessages()
+            ->notDelivered()
+            ->whereIn('message_id', $messages->keys()->all())
+            ->pluck('message_id')
+            ->all();
+
+        return new Some($messages->only($newIds)->map(
+            static fn (MessageContract $message): array => $message->attachedUploads()
+                ->map(static fn (UploadContract $file): array => FileData::of($file)->toArray())
+                ->values()
+                ->all(),
+        )->all());
+    }
+
+    /**
      * The message with the words it has now.
      *
      * @param  LinkChange  $change
      * @param  MessageContract  $message
      * @param  array<string, string>  $sharedIds
+     * @param  Option<array<string, list<array<string, mixed>>>>  $carried  the files that go along, by the message; none when none do
      * @return ChangeData
      */
-    private static function written(LinkChange $change, MessageContract $message, array $sharedIds): ChangeData
-    {
+    private static function written(
+        LinkChange $change,
+        MessageContract $message,
+        array $sharedIds,
+        Option $carried,
+    ): ChangeData {
         return new ChangeData(
             $change->number,
             $change->kind->value,
             $message->id,
             max($change->revision, $message->version),
             $message->actorId,
-            OutgoingText::of($message),
+            $carried->isDefined() ? OutgoingText::of($message) : OutgoingText::withFileNames($message),
             $message->repliesToMessageId
                 ->map(static fn (string $answeredId): string => $sharedIds[$answeredId] ?? '')
                 ->getOrElse(''),
             $message->requestsAnswer,
+            files: $carried->map(static fn (array $files): array => $files[$message->id] ?? [])->getOrElse([]),
         );
     }
 }

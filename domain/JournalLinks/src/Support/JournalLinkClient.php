@@ -10,11 +10,13 @@ use App\Engine\Http\Exceptions\PublicAddressRefused;
 use App\Engine\Http\ResponseSizeLimit;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Core\Inboxes\Contracts\UploadContract;
 use Domain\JournalLinks\Data\Contract\AcceptAnswerData;
 use Domain\JournalLinks\Data\Contract\AcceptRequestData;
 use Domain\JournalLinks\Data\Contract\ExchangeData;
 use Domain\JournalLinks\Data\Contract\PreviewAnswerData;
 use Domain\JournalLinks\Data\Contract\PreviewRequestData;
+use Domain\JournalLinks\Dto\LinkFile;
 use Domain\JournalLinks\Enums\ExchangeFailure;
 use Domain\JournalLinks\Enums\JoinRefusal;
 use Domain\JournalLinks\Models\JournalLink;
@@ -42,6 +44,11 @@ final readonly class JournalLinkClient
      * The seconds the other journal gets to answer.
      */
     private const int SECONDS = 8;
+
+    /**
+     * The seconds one file gets to cross.
+     */
+    private const int FILE_SECONDS = 40;
 
     public function __construct(private PrivateHttpClient $http, private UrlGenerator $urls) {}
 
@@ -107,6 +114,70 @@ final readonly class JournalLinkClient
         }
 
         return $response->map(self::exchangeAnswerOf(...))->getOrElse(ExchangeFailure::NotReached);
+    }
+
+    /**
+     * Gives the host of a link a file of a message it is about to hear of; says whether it took the file.
+     */
+    public function sendFile(JournalLink $link, #[SensitiveParameter] string $key, UploadContract $file): bool
+    {
+        $path = $this->urls->route('journal-links.files.store', ['link' => $link->host_link_id->get()], false);
+
+        foreach ($file->openStored() as $stream) {
+            return $this->carry($link, self::BYTES, static fn (PendingRequest $request): Response => $request
+                ->withToken($key)
+                ->attach('file', $stream, $file->id)
+                ->post($path, ['id' => $file->id]));
+        }
+
+        return false;
+    }
+
+    /**
+     * Writes a file of the host of a link to the path; says whether all of it came.
+     */
+    public function fetchFile(
+        JournalLink $link,
+        #[SensitiveParameter]
+        string $key,
+        LinkFile $file,
+        string $path,
+    ): bool {
+        $address = $this->urls->route(
+            'journal-links.files.show',
+            ['link' => $link->host_link_id->get(), 'file' => $file->id],
+            false,
+        );
+
+        $isTaken = $this->carry($link, LinkFile::MOST_BYTES, static fn (PendingRequest $request): Response => $request
+            ->withToken($key)
+            ->sink($path)
+            ->get($address));
+
+        clearstatcache(true, $path);
+
+        return $isTaken && filesize($path) === $file->size;
+    }
+
+    /**
+     * Whether the host of a link took part in bringing a file over.
+     *
+     * @param  JournalLink  $link
+     * @param  int  $bytes
+     * @param  callable(PendingRequest): Response  $call
+     * @return bool
+     */
+    private function carry(JournalLink $link, int $bytes, callable $call): bool
+    {
+        $limit = new ResponseSizeLimit($bytes);
+
+        try {
+            $request = $this->http->toPublicUrl($link->address->get(), $limit, self::FILE_SECONDS);
+
+            return $call($request->acceptJson())->successful() && ! $limit->wasExceeded();
+        } catch (PublicAddressRefused|ConnectionException|RequestException|TransferException) {
+            return false;
+        }
     }
 
     /**

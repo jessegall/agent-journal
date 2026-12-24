@@ -65,6 +65,14 @@ final class ExchangeData extends CommandData
     }
 
     /**
+     * The same, without its changes, for a line of which only the files did not come through.
+     */
+    public function withoutChanges(): self
+    {
+        return new self($this->journal, $this->members, $this->speaks, $this->knows, $this->received, [], true);
+    }
+
+    /**
      * The number of its newest change; 0 without any.
      */
     public function newestNumber(): int

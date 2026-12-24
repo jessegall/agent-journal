@@ -27,6 +27,7 @@ final class ChangeData extends JournalData
      * @param  mixed  $repliesTo  the shared id of the message it answers; empty when it answers none
      * @param  mixed  $requestsAnswer  whether its writer needs an answer
      * @param  mixed  $reaction  the emoji of a reaction; empty for any other change
+     * @param  mixed  $files  the files of the message, each with its id over there, its name, size and type
      */
     public function __construct(
         #[Min(1)]
@@ -40,6 +41,7 @@ final class ChangeData extends JournalData
         public readonly mixed $repliesTo = '',
         public readonly mixed $requestsAnswer = false,
         public readonly mixed $reaction = '',
+        public readonly mixed $files = [],
     ) {}
 
     /**

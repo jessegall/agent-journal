@@ -7,7 +7,9 @@ use App\Http\Middleware\SensitiveRoute;
 use Domain\JournalLinks\Http\Controllers\AcceptJournalInviteController;
 use Domain\JournalLinks\Http\Controllers\CreateJournalInviteController;
 use Domain\JournalLinks\Http\Controllers\ExchangeController;
+use Domain\JournalLinks\Http\Controllers\GiveLinkFileController;
 use Domain\JournalLinks\Http\Controllers\JoinJournalController;
+use Domain\JournalLinks\Http\Controllers\KeepLinkFileController;
 use Domain\JournalLinks\Http\Controllers\LeaveJournalLinkController;
 use Domain\JournalLinks\Http\Controllers\PreviewJournalController;
 use Domain\JournalLinks\Http\Controllers\PreviewJournalInviteController;
@@ -70,4 +72,19 @@ Route::withoutMiddleware([
             ])
             ->defaults(SensitiveRoute::DEFAULT, true)
             ->name('journal-links.exchange');
+
+        Route::middleware([
+            'throttle:600,1,journal-exchange',
+            ContractSizeMiddleware::class.':4096',
+            ActAsJournalLinkMiddleware::class,
+        ])
+            ->group(function (): void {
+                Route::post('/journal-links/{link}/files', KeepLinkFileController::class)
+                    ->defaults(SensitiveRoute::DEFAULT, true)
+                    ->name('journal-links.files.store');
+
+                Route::get('/journal-links/{link}/files/{file}', GiveLinkFileController::class)
+                    ->defaults(SensitiveRoute::DEFAULT, true)
+                    ->name('journal-links.files.show');
+            });
     });

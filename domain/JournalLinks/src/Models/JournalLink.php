@@ -36,6 +36,7 @@ use Domain\JournalLinks\Events\LinkWorkChanged;
 use Domain\JournalLinks\Exceptions\JournalLinkRefused;
 use Domain\JournalLinks\Models\Concerns\Api\JournalLinkRelationApi;
 use Domain\JournalLinks\Resources\JournalLinkResource;
+use Domain\JournalLinks\Support\ContractVersion;
 use Domain\JournalLinks\Support\LinkedJournalsCache;
 use Domain\JournalLinks\Support\LinkSecret;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -496,6 +497,14 @@ final class JournalLink extends RootModel
     public function chatId(): Option
     {
         return Option::fromValue($this->inbox_id->getOrElse(null));
+    }
+
+    /**
+     * Whether the other journal takes the files of a message.
+     */
+    public function takesFiles(): bool
+    {
+        return in_array(ContractVersion::FILES, $this->known_kinds, true);
     }
 
     /**

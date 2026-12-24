@@ -11,7 +11,9 @@ use Domain\JournalLinks\Commands\NoteFailedExchange\NoteFailedExchangeCommand;
 use Domain\JournalLinks\Commands\ReceiveExchange\ReceiveExchangeCommand;
 use Domain\JournalLinks\Data\Contract\ExchangeData;
 use Domain\JournalLinks\Enums\ExchangeFailure;
+use Domain\JournalLinks\Enums\FileCarriage;
 use Domain\JournalLinks\Models\JournalLink;
+use SensitiveParameter;
 
 /**
  * Asks the host of a link what is new there and tells it what is new here. It is no command, so nothing here waits in
@@ -24,6 +26,8 @@ final readonly class HostExchanger
         private ExchangeWriter $writer,
         private JournalLinkClient $client,
         private SecretStorage $secrets,
+        private LinkFileCarrier $files,
+        private HeldFiles $held,
     ) {}
 
     /**
@@ -40,7 +44,18 @@ final readonly class HostExchanger
             }
 
             $question = $this->writer->of($link);
-            $answer = $this->ask($link, $question);
+            $key = $this->keyOf($link);
+            $sent = $this->files->send($link, $key, $question->changes);
+
+            if ($sent->is(FileCarriage::Paused)) {
+                return true;
+            }
+
+            $answer = $this->client->exchange(
+                $link,
+                $key,
+                $sent->is(FileCarriage::Failed) ? $question->withoutChanges() : $question,
+            );
 
             if ($answer instanceof ExchangeFailure) {
                 $this->commands->dispatch($answer->is(ExchangeFailure::Ended)
@@ -50,12 +65,36 @@ final readonly class HostExchanger
                 return false;
             }
 
-            $this->commands->dispatch(new ReceiveExchangeCommand($link->id, $answer));
+            if ($sent->is(FileCarriage::Failed)) {
+                $this->files->countTries($link, $question->changes);
+            }
 
-            return $question->more || $answer->more;
+            return $this->take($link, $key, $answer) || $question->more || $sent->is(FileCarriage::Failed);
         }
 
         return false;
+    }
+
+    /**
+     * Takes in what the host answered, once the files that go with it are here; says whether there is more to ask for.
+     */
+    private function take(JournalLink $link, #[SensitiveParameter] string $key, ExchangeData $answer): bool
+    {
+        $new = $answer->changesAfter($link->received_number);
+        $fetched = $this->files->fetch($link, $key, $new);
+
+        if ($fetched->is(FileCarriage::Failed)) {
+            $this->files->countTries($link, $new);
+        }
+
+        if ($fetched->isNot(FileCarriage::Done)) {
+            return true;
+        }
+
+        $this->commands->dispatch(new ReceiveExchangeCommand($link->id, $answer));
+        $this->held->drop($link->id, $new);
+
+        return $answer->more;
     }
 
     /**
@@ -64,7 +103,7 @@ final readonly class HostExchanger
      */
     private function tellGoodbye(JournalLink $link): void
     {
-        $answer = $this->ask($link, $this->writer->goodbye($link));
+        $answer = $this->client->exchange($link, $this->keyOf($link), $this->writer->goodbye($link));
 
         if ($answer !== ExchangeFailure::NotReached || $link->isLeftLongAgo()) {
             $this->commands->dispatch(new EndJournalLinkCommand($link->id));
@@ -72,12 +111,10 @@ final readonly class HostExchanger
     }
 
     /**
-     * What the host answers, asked with the key of the link.
+     * The key this journal shows its host.
      */
-    private function ask(JournalLink $link, ExchangeData $question): ExchangeData|ExchangeFailure
+    private function keyOf(JournalLink $link): string
     {
-        $key = $this->secrets->open($link->key_reference->get(), $link->actor_id);
-
-        return $this->client->exchange($link, $key, $question);
+        return $this->secrets->open($link->key_reference->get(), $link->actor_id);
     }
 }
