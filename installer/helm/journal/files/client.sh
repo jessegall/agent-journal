@@ -3,23 +3,26 @@
 set -eu
 
 main() {
-    local address
-    address=$(cat /run/journal-network/web 2> /dev/null || getent ahostsv4 web | sed -n '1s/ .*//p')
-    [ -n "$address" ] || exit 1
-    export JOURNAL_DOCKER_JOURNAL_ADDRESS="$address"
-    wait_for_database
+    wait_for find_journal || exit 1
+    wait_for reach_database || true
     exec "$@"
 }
 
-# The database lets a new pod in a moment after it starts, once the cluster knows its address. Without an answer in half
-# a minute the service starts as it is, and says itself what fails.
-wait_for_database() {
+# A new pod gets its network a moment after it starts. What does not answer in half a minute is not waited for any more:
+# without its database a service starts as it is, and says itself what fails.
+wait_for() {
     local tries=0
-    until reach_database; do
+    until "$1"; do
         tries=$((tries + 1))
-        [ "$tries" -lt 30 ] || return 0
+        [ "$tries" -lt 30 ] || return 1
         sleep 1
     done
+}
+
+find_journal() {
+    JOURNAL_DOCKER_JOURNAL_ADDRESS=$(cat /run/journal-network/web 2> /dev/null || getent ahostsv4 web | sed -n '1s/ .*//p')
+    export JOURNAL_DOCKER_JOURNAL_ADDRESS
+    [ -n "$JOURNAL_DOCKER_JOURNAL_ADDRESS" ]
 }
 
 reach_database() {

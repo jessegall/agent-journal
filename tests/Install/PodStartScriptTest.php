@@ -43,6 +43,25 @@ final class PodStartScriptTest extends EngineTestCase
         $this->assertCount($tries, File::lines("{$folder}/tries")->filter());
     }
 
+    public function test_the_service_waits_until_the_cluster_knows_where_the_journal_is(): void
+    {
+        $folder = $this->scriptFolder();
+
+        $this->addProgram($folder, 'getent', <<<SH
+            echo try >> {$folder}/tries
+            [ "\$(grep -c try {$folder}/tries)" -ge 3 ] && echo "10.43.0.9 STREAM web"
+            SH);
+        $this->addProgram($folder, 'sleep', 'exit 0');
+        $this->addProgram($folder, 'php', 'exit 0');
+
+        $script = base_path('installer/helm/journal/files/client.sh');
+        $service = ['sh', '-c', 'echo "$JOURNAL_DOCKER_JOURNAL_ADDRESS"'];
+        $run = Process::env($this->environmentIn($folder))->run(['sh', $script, ...$service]);
+
+        $this->assertSame("10.43.0.9\n", $run->output(), $run->errorOutput());
+        $this->assertCount(3, File::lines("{$folder}/tries")->filter());
+    }
+
     /**
      * Puts a program of that name before those of the machine.
      */

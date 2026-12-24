@@ -22,6 +22,9 @@ spec:
       volumes:
         - {name: front, configMap: {name: journal-front}}
         - {name: signals-config, secret: {secretName: journal-signals, items: [{key: signals.conf, path: signals.conf}]}}
+      {{- else }}
+      volumes:
+        - {name: start, configMap: {name: journal-start}}
       {{- end }}
       containers:
         - name: {{ $name }}
@@ -56,12 +59,15 @@ spec:
           {{- else }}
           image: {{ $.Values.images.app | quote }}
           imagePullPolicy: {{ $.Values.pullPolicy }}
+          command: ["sh", "/opt/journal/client.sh"]
           args: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=54705"]
           resources: {{ $.Values.resources.reverb | toJson }}
           lifecycle: {preStop: {exec: {command: ["sleep", "5"]}}}
           {{- include "journal.php" $ | nindent 10 }}
           ports: [{containerPort: 54705}]
           readinessProbe: {tcpSocket: {port: 54705}}
+          volumeMounts:
+            - {name: start, mountPath: /opt/journal, readOnly: true}
           {{- end }}
 {{- end }}
 {{- end }}
