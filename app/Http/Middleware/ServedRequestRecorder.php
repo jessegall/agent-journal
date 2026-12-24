@@ -9,6 +9,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Health\TerminalRequestCounter;
 use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestCommand;
 use App\Engine\RequestLog\Data\RecordServedRequestData;
+use App\Engine\RequestLog\Enums\ServedRequestType;
 use App\Http\Support\ServedContentReader;
 use Closure;
 use Illuminate\Http\Request;
@@ -28,20 +29,14 @@ final readonly class ServedRequestRecorder
     private const array LEFT_OUT_PATHS = ['_boost/browser-logs', 'up'];
 
     /**
-     * The machine routes polled every few seconds, whose quick empty answers are left out so failures and slow ones
-     * stand out.
+     * What the live connection of an open page calls by itself, which holds nobody up.
      */
-    private const array POLL_PATHS = ['hooks/journal/*', 'shell-segments/*', 'terminal/sessions/sign'];
-
-    private const int SLOW_POLL_MS = 1000;
+    private const string LIVE_SIGN_IN_PATHS = 'broadcasting/*';
 
     /**
-     * What a terminal calls again and again to see whether work waits for it, and the one of them that is answered only
-     * once there is work.
+     * How long a poll may take. The quick empty answers to polls are left out, so failures and slow ones stand out.
      */
-    private const string TERMINAL_PATHS = 'hooks/journal/*';
-
-    private const string WAITING_PATH = 'hooks/journal/wake';
+    private const int SLOW_POLL_MS = 1000;
 
     /**
      * The most characters of a method and a path the log keeps.
@@ -107,7 +102,7 @@ final readonly class ServedRequestRecorder
      */
     private function countForTerminal(Request $request, int $durationMs): void
     {
-        if (! $request->is(self::TERMINAL_PATHS)) {
+        if (! PolledRoute::isOfTerminal($request)) {
             return;
         }
 
@@ -115,7 +110,7 @@ final readonly class ServedRequestRecorder
             $this->terminals->count($run->actor_id);
         }
 
-        if (! $request->is(self::WAITING_PATH)) {
+        if (! PolledRoute::waitsForWork($request)) {
             $this->terminals->countTime($durationMs);
         }
     }
@@ -131,7 +126,7 @@ final readonly class ServedRequestRecorder
         $isQuickEmptyAnswer = $response->getStatusCode() === HttpFoundation\Response::HTTP_NO_CONTENT
             && $data->durationMs < self::SLOW_POLL_MS;
 
-        return $isQuickEmptyAnswer && $request->is(...self::POLL_PATHS);
+        return $isQuickEmptyAnswer && PolledRoute::isReached($request);
     }
 
     /**
@@ -160,7 +155,30 @@ final readonly class ServedRequestRecorder
             requestBody: ServedContentReader::bodyOfRequest($request),
             responseHeaders: ServedContentReader::headersOf($response->headers),
             responseBody: ServedContentReader::bodyOfResponse($response),
+            type: self::typeOf($request),
         );
+    }
+
+    /**
+     * Who the request was for, as its route says.
+     */
+    private static function typeOf(Request $request): ServedRequestType
+    {
+        return match (true) {
+            PolledRoute::isReached($request) => ServedRequestType::Poll,
+            self::isMadeByProgram($request) => ServedRequestType::Program,
+            default => ServedRequestType::Page,
+        };
+    }
+
+    /**
+     * Whether a program made the request, or the live connection of a page.
+     */
+    private static function isMadeByProgram(Request $request): bool
+    {
+        return ToolRoute::isReached($request)
+            || MachineRoute::isReached($request)
+            || $request->is(self::LIVE_SIGN_IN_PATHS);
     }
 
     /**

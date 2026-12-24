@@ -7,6 +7,7 @@ namespace Tests\Engine\Health\Gauges;
 use App\Engine\Health\Gauges\AgentStepGauge;
 use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestCommand;
 use App\Engine\RequestLog\Data\RecordServedRequestData;
+use App\Engine\RequestLog\Enums\ServedRequestType;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
 
@@ -15,9 +16,10 @@ final class AgentStepGaugeTest extends EngineTestCase
 {
     public function test_it_reads_the_middle_time_of_the_steps_of_agents(): void
     {
-        $this->serve('/hooks/claude', 1000, 2000, 3000, 4000, 5000);
-        $this->serve('/hooks/journal/work', 9000, 9000, 9000, 9000, 9000);
-        $this->serve('/tasks', 9000, 9000, 9000, 9000, 9000);
+        $this->serve(ServedRequestType::Program, '/hooks/claude', 1000, 2000, 3000, 4000, 5000);
+        $this->serve(ServedRequestType::Poll, '/hooks/journal/work', 9000, 9000, 9000, 9000, 9000);
+        $this->serve(ServedRequestType::Program, '/run-texts', 9000, 9000, 9000, 9000, 9000);
+        $this->serve(ServedRequestType::Page, '/tasks', 9000, 9000, 9000, 9000, 9000);
 
         $reading = $this->app->make(AgentStepGauge::class)->read()->get();
 
@@ -28,10 +30,12 @@ final class AgentStepGaugeTest extends EngineTestCase
     /**
      * Records the requests to the address, each with how long it took.
      */
-    private function serve(string $path, int ...$durations): void
+    private function serve(ServedRequestType $type, string $path, int ...$durations): void
     {
         foreach ($durations as $duration) {
-            $this->dispatch(new RecordServedRequestCommand(RecordServedRequestData::new('GET', $path, 200, $duration)));
+            $data = RecordServedRequestData::new('GET', $path, 200, $duration, type: $type);
+
+            $this->dispatch(new RecordServedRequestCommand($data));
         }
     }
 }

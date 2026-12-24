@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\Health\TerminalRequestCounter;
+use App\Engine\RequestLog\Enums\ServedRequestType;
 use App\Engine\RequestLog\Models\RequestLogEntry;
+use App\Http\Middleware\PolledRoute;
 use App\Http\Middleware\ServedRequestRecorder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Route;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
 
@@ -96,36 +99,62 @@ final class ServedRequestRecorderTest extends EngineTestCase
 
     public function test_a_quick_empty_answer_to_a_machine_poll_is_left_out_and_a_failed_or_slow_one_is_kept(): void
     {
-        Route::middleware('web')->post('hooks/journal/a-poll', static fn () => response()->noContent());
-        Route::middleware('web')->post('hooks/journal/a-failing-poll', static fn () => response('', 503));
+        Route::middleware('web')->post('a-poll', static fn () => response()->noContent())
+            ->defaults(PolledRoute::DEFAULT, PolledRoute::BY_CONTAINER);
+
+        Route::middleware('web')->post('a-failing-poll', static fn () => response('', 503))
+            ->defaults(PolledRoute::DEFAULT, PolledRoute::BY_CONTAINER);
+
         Route::middleware('web')->post('a-page', static fn () => response()->noContent());
 
-        $this->post('hooks/journal/a-poll');
-        $this->post('hooks/journal/a-failing-poll');
+        $this->post('a-poll');
+        $this->post('a-failing-poll');
         $this->post('a-page');
 
         $paths = RequestLogEntry::query()->pluck('path')->sort()->values()->all();
 
-        $this->assertSame(['/a-page', '/hooks/journal/a-failing-poll'], $paths);
+        $this->assertSame(['/a-failing-poll', '/a-page'], $paths);
     }
 
     public function test_how_long_a_terminal_waits_is_counted_unless_it_waits_for_work(): void
     {
         $this->travelTo('2026-12-24 01:00:10');
 
-        Route::middleware('web')->post('hooks/journal/a-step', self::slowReply(...));
+        foreach ([PolledRoute::BY_TERMINAL => 'a-step', PolledRoute::UNTIL_WORK => 'a-wait'] as $poll => $path) {
+            Route::middleware('web')->post($path, self::slowReply(...))->defaults(PolledRoute::DEFAULT, $poll);
+        }
+
         Route::middleware('web')->post('a-page', self::slowReply(...));
 
         $this->post('a-page');
+        $this->post('a-wait');
 
         $counter = $this->app->make(TerminalRequestCounter::class);
 
         $this->travel(1)->minutes();
         $this->assertSame(0.0, $counter->secondsPerReply());
 
-        $this->post('hooks/journal/a-step');
+        $this->post('a-step');
         $this->travel(1)->minutes();
         $this->assertGreaterThan(0.0, $counter->secondsPerReply());
+    }
+
+    #[TestWith(['/tasks', ServedRequestType::Page])]
+    #[TestWith(['/settings', ServedRequestType::Page])]
+    #[TestWith(['/run-texts', ServedRequestType::Program])]
+    #[TestWith(['/file-changes', ServedRequestType::Program])]
+    #[TestWith(['/terminal/sessions', ServedRequestType::Program])]
+    #[TestWith(['/agent/mcp/v1', ServedRequestType::Program])]
+    #[TestWith(['/hooks/journal/wake', ServedRequestType::Poll])]
+    public function test_a_request_is_kept_with_who_it_was_for(string $path, ServedRequestType $type): void
+    {
+        $this->actingOwner();
+
+        $method = $type->is(ServedRequestType::Page) ? 'GET' : 'POST';
+
+        $this->call($method, $path);
+
+        $this->assertSame($type, RequestLogEntry::query()->where('path', $path)->sole()->type);
     }
 
     /**

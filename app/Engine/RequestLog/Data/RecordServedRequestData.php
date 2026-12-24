@@ -6,6 +6,7 @@ namespace App\Engine\RequestLog\Data;
 
 use App\Engine\Data\CommandData;
 use App\Engine\Options\Option;
+use App\Engine\RequestLog\Enums\ServedRequestType;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
 
@@ -23,6 +24,7 @@ final class RecordServedRequestData extends CommandData
      * @param  Option<string>  $requestBody
      * @param  Option<string>  $responseHeaders
      * @param  Option<string>  $responseBody
+     * @param  ServedRequestType  $type
      */
     public function __construct(
         #[Max(8)]
@@ -37,6 +39,7 @@ final class RecordServedRequestData extends CommandData
         public readonly Option $requestBody,
         public readonly Option $responseHeaders,
         public readonly Option $responseBody,
+        public readonly ServedRequestType $type = ServedRequestType::Page,
     ) {}
 
     /**
@@ -50,6 +53,7 @@ final class RecordServedRequestData extends CommandData
      * @param  string|Option<string>|null  $requestBody
      * @param  string|Option<string>|null  $responseHeaders
      * @param  string|Option<string>|null  $responseBody
+     * @param  ServedRequestType  $type
      * @return static
      */
     public static function new(
@@ -61,6 +65,7 @@ final class RecordServedRequestData extends CommandData
         string|Option|null $requestBody = null,
         string|Option|null $responseHeaders = null,
         string|Option|null $responseBody = null,
+        ServedRequestType $type = ServedRequestType::Page,
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }

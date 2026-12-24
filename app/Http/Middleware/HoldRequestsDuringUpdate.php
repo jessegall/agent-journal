@@ -24,12 +24,6 @@ use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
 {
     /**
-     * The address of the tools of agents. A tool that is refused fails for its agent, so its call goes back to the same
-     * address until the update is over.
-     */
-    private const string TOOL_PATHS = 'agent/mcp/*';
-
-    /**
      * How long, in milliseconds, a request waits between two looks at the hold.
      */
     private const int LOOK_INTERVAL = 250;
@@ -133,15 +127,16 @@ final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
      */
     private function goesBack(Request $request): bool
     {
-        return $this->hold->isHandedOver() || self::isToolCall($request);
+        return $this->hold->isHandedOver() || $this->isToolCall($request);
     }
 
     /**
-     * Whether an agent calls one of its tools with the request.
+     * Whether an agent calls one of its tools with the request. A tool that is refused fails for its agent, so its call
+     * goes back to the same address until the update is over.
      */
-    private static function isToolCall(Request $request): bool
+    private function isToolCall(Request $request): bool
     {
-        return $request->is(self::TOOL_PATHS);
+        return ToolRoute::isAheadOf($request, $this->router);
     }
 
     /**
@@ -160,7 +155,7 @@ final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
     {
         Sleep::for(self::HAND_OVER_DELAY)->milliseconds();
 
-        if (! self::isToolCall($request) && MachineRoute::isAheadOf($request, $this->router)) {
+        if (! $this->isToolCall($request) && MachineRoute::isAheadOf($request, $this->router)) {
             throw new ServiceUnavailableHttpException(self::SECONDS_UNTIL_RETRY);
         }
 

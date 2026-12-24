@@ -10,10 +10,10 @@ use App\Engine\Health\Dto\HealthReading;
 use App\Engine\Health\Enums\HealthMeasure;
 use App\Engine\Health\Enums\HealthUnit;
 use App\Engine\Health\Support\FrontDoorProbe;
-use App\Engine\Health\Support\MachinePath;
 use App\Engine\Health\Support\ServedTimeReader;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\RequestLog\Enums\ServedRequestType;
 use Override;
 
 /**
@@ -35,7 +35,7 @@ final readonly class PageGauge implements HealthGauge
     public function read(): Option
     {
         $door = $this->door->seconds()->getOrElse(0);
-        $pages = $this->times->read(['/'], MachinePath::ALL);
+        $pages = $this->times->read(ServedRequestType::Page);
 
         if ($door > max($pages->seconds, self::LIMIT_SECONDS)) {
             $causes = [self::causeOfDoor($door), ...$pages->slowest];

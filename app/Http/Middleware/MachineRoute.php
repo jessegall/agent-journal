@@ -33,6 +33,16 @@ final class MachineRoute
     ];
 
     /**
+     * Whether the request reached such a route.
+     */
+    public static function isReached(Request $request): bool
+    {
+        $route = $request->route();
+
+        return $route instanceof Route && self::isForProgram($route);
+    }
+
+    /**
      * Whether the request leads to such a route, for a request that is not routed yet.
      */
     public static function isAheadOf(Request $request, Router $router): bool

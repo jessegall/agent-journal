@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Http\Middleware\ActAsDriverRun;
 use App\Http\Middleware\MachineRoute;
+use App\Http\Middleware\PolledRoute;
 use Domain\Terminals\Http\Controllers\ChooseSettingsMenuController;
 use Domain\Terminals\Http\Controllers\ChooseStartMenuController;
 use Domain\Terminals\Http\Controllers\ChooseTransferMenuController;
@@ -100,9 +101,12 @@ Route::withoutMiddleware([
     PreventRequestForgery::class,
     ...MachineRoute::BROWSER_MIDDLEWARE,
 ])->middleware([StopWorkOfEndedRunMiddleware::class, ActAsDriverRun::class])->group(function (): void {
-    Route::post('/hooks/journal/wake', WakeTerminalDriverController::class)->name('terminals.wake');
+    Route::post('/hooks/journal/wake', WakeTerminalDriverController::class)
+        ->defaults(PolledRoute::DEFAULT, PolledRoute::UNTIL_WORK)
+        ->name('terminals.wake');
 
     Route::post('/hooks/journal/processes', TakeTerminalProcessWorkController::class)
+        ->defaults(PolledRoute::DEFAULT, PolledRoute::BY_TERMINAL)
         ->name('terminals.processes');
 });
 
@@ -114,18 +118,25 @@ Route::withoutMiddleware([
     /**
      * @deprecated Older terminal bundles keep using these addresses until their chats close.
      */
-    Route::post('/hooks/journal/terminal-wake', [WakeTerminalDriverController::class, 'once']);
-    Route::post('/hooks/journal/terminal-processes', [TakeTerminalProcessWorkController::class, 'legacy']);
+    Route::post('/hooks/journal/terminal-wake', [WakeTerminalDriverController::class, 'once'])
+        ->defaults(PolledRoute::DEFAULT, PolledRoute::BY_TERMINAL);
+
+    Route::post('/hooks/journal/terminal-processes', [TakeTerminalProcessWorkController::class, 'legacy'])
+        ->defaults(PolledRoute::DEFAULT, PolledRoute::BY_TERMINAL);
 
     Route::post('/hooks/journal/terminal-subagents', TakeWaitingSubagentsController::class)
+        ->defaults(PolledRoute::DEFAULT, PolledRoute::BY_TERMINAL)
         ->name('terminals.subagents');
 
     Route::post('/hooks/journal/terminal-commands', SweepTerminalCommandsController::class)
+        ->defaults(PolledRoute::DEFAULT, PolledRoute::BY_TERMINAL)
         ->name('terminals.commands');
 
     Route::post('/terminal/sessions/login', TakeSubagentLoginController::class)->name('terminals.login');
 
-    Route::post('/terminal/sessions/sign', SignTerminalChatController::class)->name('terminals.sign');
+    Route::post('/terminal/sessions/sign', SignTerminalChatController::class)
+        ->defaults(PolledRoute::DEFAULT, PolledRoute::BY_CONTAINER)
+        ->name('terminals.sign');
 
     Route::get('/terminal/menus/v1/settings', ShowSettingsMenuController::class)
         ->middleware([UndrawableScreenMiddleware::class, 'cache.headers:no_store'])

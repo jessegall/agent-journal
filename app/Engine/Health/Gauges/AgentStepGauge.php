@@ -7,10 +7,10 @@ namespace App\Engine\Health\Gauges;
 use App\Engine\Health\Contracts\HealthGauge;
 use App\Engine\Health\Dto\HealthReading;
 use App\Engine\Health\Enums\HealthMeasure;
-use App\Engine\Health\Support\MachinePath;
 use App\Engine\Health\Support\ServedTimeReader;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\RequestLog\Enums\ServedRequestType;
 use Override;
 
 /**
@@ -23,6 +23,11 @@ final readonly class AgentStepGauge implements HealthGauge
      */
     private const int LIMIT_SECONDS = 1;
 
+    /**
+     * What the driver of an agent calls at each step it takes.
+     */
+    private const string HOOKS = '/hooks/';
+
     public function __construct(private ServedTimeReader $times) {}
 
     /**
@@ -31,7 +36,7 @@ final readonly class AgentStepGauge implements HealthGauge
     #[Override]
     public function read(): Option
     {
-        $steps = $this->times->read([MachinePath::AGENT_STEPS], [MachinePath::TERMINALS]);
+        $steps = $this->times->read(ServedRequestType::Program, self::HOOKS);
 
         return new Some(
             new HealthReading(HealthMeasure::AgentSteps, $steps->seconds, self::LIMIT_SECONDS, $steps->slowest),

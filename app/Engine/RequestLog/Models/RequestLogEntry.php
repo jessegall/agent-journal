@@ -14,6 +14,7 @@ use App\Engine\Options\Option;
 use App\Engine\Pruning\Attributes\KeepsNewest;
 use App\Engine\Pruning\Contracts\Prunable;
 use App\Engine\RequestLog\Data\RecordServedRequestData;
+use App\Engine\RequestLog\Enums\ServedRequestType;
 use App\Engine\RequestLog\Resources\RequestLogEntryResource;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -30,6 +31,7 @@ use Override;
  * @property string $path
  * @property int $status
  * @property int $duration_ms
+ * @property ServedRequestType $type
  * @property Carbon $created_at
  * @property ClearableOption<string> $request_headers
  * @property ClearableOption<string> $request_body
@@ -42,11 +44,11 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofType(\App\Engine\RequestLog\Enums\ServedRequestType $type)
  * @method static \App\Engine\Domains\ModelQuery<static> onlyListedColumns()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> servedSince(\Carbon\CarbonImmutable $time)
- * @method static \App\Engine\Domains\ModelQuery<static> toPathsBeside(list<string> $starts)
- * @method static \App\Engine\Domains\ModelQuery<static> toPathsUnder(list<string> $starts)
+ * @method static \App\Engine\Domains\ModelQuery<static> toPathsUnder(string $start)
  * @method static \App\Engine\Domains\ModelQuery<static> withTimesOnly()
  *
  * @mixin \Eloquent
@@ -84,6 +86,7 @@ final class RequestLogEntry extends RootModel implements Prunable
         return [
             'status' => 'integer',
             'duration_ms' => 'integer',
+            'type' => ServedRequestType::class,
             'request_headers' => ClearableOption::class,
             'request_body' => ClearableOption::class,
             'response_headers' => ClearableOption::class,
@@ -175,33 +178,27 @@ final class RequestLogEntry extends RootModel implements Prunable
     }
 
     /**
-     * Limits the query to the requests whose path starts with one of the texts.
+     * Limits the query to the requests of the type.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $starts
+     * @param  ServedRequestType  $type
      */
     #[Scope]
-    protected function toPathsUnder(Builder $query, array $starts): void
+    protected function ofType(Builder $query, ServedRequestType $type): void
     {
-        $query->where(static function (Builder $paths) use ($starts): void {
-            foreach ($starts as $start) {
-                $paths->orWhere('path', 'like', "{$start}%");
-            }
-        });
+        $query->where('type', $type);
     }
 
     /**
-     * Limits the query to the requests whose path starts with none of the texts.
+     * Limits the query to the requests whose path starts with the text.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $starts
+     * @param  string  $start
      */
     #[Scope]
-    protected function toPathsBeside(Builder $query, array $starts): void
+    protected function toPathsUnder(Builder $query, string $start): void
     {
-        foreach ($starts as $start) {
-            $query->whereNot('path', 'like', "{$start}%");
-        }
+        $query->where('path', 'like', "{$start}%");
     }
 
     /**

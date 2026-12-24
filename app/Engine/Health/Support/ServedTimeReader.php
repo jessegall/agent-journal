@@ -8,6 +8,7 @@ use App\Engine\Health\Data\HealthCauseData;
 use App\Engine\Health\Dto\ServedTime;
 use App\Engine\Health\Enums\HealthUnit;
 use App\Engine\Options\Some;
+use App\Engine\RequestLog\Enums\ServedRequestType;
 use App\Engine\RequestLog\Models\RequestLogEntry;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -38,18 +39,14 @@ final readonly class ServedTimeReader
     private const string ID_PATTERN = '#/(?:[0-9a-hjkmnp-tv-z]{26}|\d+)(?=/|$)#i';
 
     /**
-     * The times of the requests to one of the paths, and to none of the others.
-     *
-     * @param  list<string>  $paths  each the start of an address
-     * @param  list<string>  $others
-     * @return ServedTime
+     * The times of the requests of the type, those to an address with the start alone.
      */
-    public function read(array $paths, array $others): ServedTime
+    public function read(ServedRequestType $type, string $start = '/'): ServedTime
     {
         $entries = RequestLogEntry::query()
             ->servedSince(CarbonImmutable::now()->subMinutes(self::MINUTES))
-            ->toPathsUnder($paths)
-            ->toPathsBeside($others)
+            ->ofType($type)
+            ->toPathsUnder($start)
             ->withTimesOnly()
             ->get();
 

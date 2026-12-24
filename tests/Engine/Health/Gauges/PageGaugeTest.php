@@ -8,6 +8,7 @@ use App\Engine\Health\Dto\HealthReading;
 use App\Engine\Health\Gauges\PageGauge;
 use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestCommand;
 use App\Engine\RequestLog\Data\RecordServedRequestData;
+use App\Engine\RequestLog\Enums\ServedRequestType;
 use Illuminate\Support\Facades\Process;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
@@ -19,10 +20,10 @@ final class PageGaugeTest extends EngineTestCase
     {
         Process::fake();
 
-        $this->serve('/chats/01mak9t9ngjp4gycrpspbv46cq', 1500, 2500);
-        $this->serve('/chats/01mak9tmvj8swyg946s5pmxg59', 3000);
-        $this->serve('/tasks', 100, 1200);
-        $this->serve('/hooks/claude', 9000, 9000, 9000);
+        $this->serve(ServedRequestType::Page, '/chats/01mak9t9ngjp4gycrpspbv46cq', 1500, 2500);
+        $this->serve(ServedRequestType::Page, '/chats/01mak9tmvj8swyg946s5pmxg59', 3000);
+        $this->serve(ServedRequestType::Page, '/tasks', 100, 1200);
+        $this->serve(ServedRequestType::Program, '/hooks/claude', 9000, 9000, 9000);
 
         $reading = $this->reading();
 
@@ -36,7 +37,7 @@ final class PageGaugeTest extends EngineTestCase
     {
         Process::fake();
 
-        $this->serve('/tasks', 9000, 9000);
+        $this->serve(ServedRequestType::Page, '/tasks', 9000, 9000);
 
         $this->assertSame(0.0, $this->reading()->value);
     }
@@ -45,7 +46,7 @@ final class PageGaugeTest extends EngineTestCase
     {
         Process::fake();
 
-        $this->serve('/tasks', 9000, 9000, 9000, 9000, 9000);
+        $this->serve(ServedRequestType::Page, '/tasks', 9000, 9000, 9000, 9000, 9000);
         $this->travel(6)->minutes();
 
         $this->assertSame(0.0, $this->reading()->value);
@@ -78,10 +79,12 @@ final class PageGaugeTest extends EngineTestCase
     /**
      * Records the requests to the address, each with how long it took.
      */
-    private function serve(string $path, int ...$durations): void
+    private function serve(ServedRequestType $type, string $path, int ...$durations): void
     {
         foreach ($durations as $duration) {
-            $this->dispatch(new RecordServedRequestCommand(RecordServedRequestData::new('GET', $path, 200, $duration)));
+            $data = RecordServedRequestData::new('GET', $path, 200, $duration, type: $type);
+
+            $this->dispatch(new RecordServedRequestCommand($data));
         }
     }
 }

@@ -48,6 +48,7 @@ use App\Http\Middleware\AnswerBeforeDisplays;
 use App\Http\Middleware\FirstAccountGuard;
 use App\Http\Middleware\MachineRoute;
 use App\Http\Middleware\OwnerGuard;
+use App\Http\Middleware\PolledRoute;
 use App\Http\Middleware\SensitiveRoute;
 use App\Http\Middleware\SignInThrottle;
 use App\Http\Middleware\TwoStepSetupGuard;
@@ -142,9 +143,18 @@ Route::withoutMiddleware([
             ->name('hooks');
 
         Route::post('/shell-lines', ShellLineController::class)->middleware(ActAsDriverRun::class)->name('shell-lines');
-        Route::post('/shell-segments/line', ShellLineReportController::class)->name('shell-segments.line');
-        Route::post('/shell-segments/{segment}', ShellSegmentController::class)->name('shell-segments');
-        Route::post('/shell-segments/{segment}/output', ShellSegmentOutputController::class)->name('shell-segments.output');
+        Route::post('/shell-segments/line', ShellLineReportController::class)
+            ->defaults(PolledRoute::DEFAULT, PolledRoute::BY_CONTAINER)
+            ->name('shell-segments.line');
+
+        Route::post('/shell-segments/{segment}', ShellSegmentController::class)
+            ->defaults(PolledRoute::DEFAULT, PolledRoute::BY_CONTAINER)
+            ->name('shell-segments');
+
+        Route::post('/shell-segments/{segment}/output', ShellSegmentOutputController::class)
+            ->defaults(PolledRoute::DEFAULT, PolledRoute::BY_CONTAINER)
+            ->name('shell-segments.output');
+
         Route::post('/file-changes', FileChangesController::class)->middleware(ActAsDriverRun::class)->name('file-changes');
         Route::post('/run-texts', RunTextController::class)->middleware(ActAsDriverRun::class)->name('run-texts');
     });
