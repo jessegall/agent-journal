@@ -20,7 +20,7 @@ use Domain\Scripts\Keywords\UseKeyword;
 /**
  * Puts a script in its order: every USE at the top, the GLOBAL SCOPE, the stores, then the blocks with each LOCAL SCOPE
  * directly above its ON, one blank line between two parts and two blocks. A comment stays with the line under it, a
- * line it does not know stays where the blocks are, and no line is ever lost.
+ * line that is no part of a script stays where the blocks are, and no line is ever lost.
  */
 final readonly class ScriptFormatter
 {

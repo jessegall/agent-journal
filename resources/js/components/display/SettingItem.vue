@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import HighlightedText from "@components/text/HighlightedText.vue";
-import { useMarkedWords } from "@/composables/markedWords";
+import { useSearchedWords } from "@/composables/searchedWords";
 
 /**
  * One setting in a SettingGroup: its title with its hint, and its control at the end of the line. A changed setting gets
@@ -18,7 +18,7 @@ defineProps<{
 
 // ----------[ Composables ]----------
 
-const markedWords = useMarkedWords();
+const markedWords = useSearchedWords();
 </script>
 
 <template>

@@ -270,6 +270,14 @@ final class ProjectLink extends ChildModel
     // ----------[ Predicates ]----------
 
     /**
+     * Whether it is linked to a folder.
+     */
+    public function isLinked(): bool
+    {
+        return $this->status->is(ProjectLinkStatus::Linked);
+    }
+
+    /**
      * Whether the choice was made on a page that showed this link, the one whose code ends at the time the page showed.
      */
     public function isShownAs(UpdateProjectLinkData $data): bool

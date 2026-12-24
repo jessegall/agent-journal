@@ -139,6 +139,9 @@ final class Automation extends RootModel implements ApiRecordProvider
      */
     private const int PRUNED_RUNS = 1000;
 
+    /** What the request key of a press on Run now starts with. */
+    private const string RUN_NOW = 'after:';
+
     /** After this many minutes a lost check worker can be replaced. */
     private const int CHECK_LEASE_MINUTES = 10;
 
@@ -486,7 +489,7 @@ final class Automation extends RootModel implements ApiRecordProvider
             $this->assertVersion($expected);
         }
 
-        if (str_starts_with($requestKey, 'after:') && $requestKey !== $this->runNowKey()) {
+        if (str_starts_with($requestKey, self::RUN_NOW) && $requestKey !== $this->runNowKey()) {
             $this->refuseChanged();
         }
 
@@ -811,7 +814,7 @@ final class Automation extends RootModel implements ApiRecordProvider
     {
         $newest = $this->runs()->latest('id')->value('id') ?? 'none';
 
-        return "after:{$this->version}:{$newest}";
+        return self::RUN_NOW."{$this->version}:{$newest}";
     }
 
     /** The start time of the currently reserved check. @return Option<string> */
