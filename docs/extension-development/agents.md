@@ -1,0 +1,374 @@
+# Tools and instructions for agents
+
+An agent is an AI program, such as Claude Code, that works through the journal. It does not see your pages. It gets:
+
+| What it gets | You write |
+|---|---|
+| something it can do | [a tool](#a-tool-that-changes-something) |
+| how and when to do it | [instructions](#instructions) |
+| what is there now, when it starts | [a part of the overview](#the-overview) |
+| a way of working it reads when needed | [a skill](#a-skill) |
+| a push at the right moment | [a state](#steer-an-agent) |
+
+Start with a tool. Add the rest when you see that agents need it.
+
+## A tool that changes something
+
+The tool names a command, and which of its values the agent may give. The journal does the rest: it checks the values,
+runs the command as the agent, and answers with the record or with the refusal.
+
+**`src/Mcp/Tools/UpdateBoxLabelTool.php`**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\BoxLabels\Mcp\Tools;
+
+use App\Mcp\CommandTool;
+use Domain\BoxLabels\Commands\UpdateBoxLabel\UpdateBoxLabelCommand;
+use Domain\BoxLabels\Enums\BoxLabelStatus;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
+use Override;
+
+#[Name('box_labels_update')]
+#[Description('box_labels.tools.update')]
+final class UpdateBoxLabelTool extends CommandTool
+{
+    protected string $command = UpdateBoxLabelCommand::class;
+
+    #[Override]
+    public function schema(JsonSchema $schema): array
+    {
+        return [
+            'label' => $schema->string()->description(__('box_labels.tools.label'))->required(),
+            'title' => $schema->string()->description(__('box_labels.tools.title')),
+            'note' => $schema->string()->description(__('box_labels.tools.note')),
+            'status' => $schema->string()->enum(BoxLabelStatus::class)->description(__('box_labels.tools.status')),
+        ];
+    }
+}
+```
+
+- **`#[Name]`** is unique in the whole journal: the name of your domain, and then what it does.
+- **`#[Description]`** is the key of a text in `lang/en`. The agent chooses its tools by these words, so say what the
+  tool does and what comes back.
+- **The names in `schema()`** are the names of the command's values. A record that the command calls `$labelId` is
+  `label` here, and the agent gives its id.
+- Name the tool under `tools:` in the domain class.
+
+A command that needs no record has the same tool without that first value:
+
+**`src/Mcp/Tools/CreateBoxLabelTool.php`**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\BoxLabels\Mcp\Tools;
+
+use App\Mcp\CommandTool;
+use Domain\BoxLabels\Commands\CreateBoxLabel\CreateBoxLabelCommand;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
+use Override;
+
+#[Name('box_labels_create')]
+#[Description('box_labels.tools.create')]
+final class CreateBoxLabelTool extends CommandTool
+{
+    protected string $command = CreateBoxLabelCommand::class;
+
+    #[Override]
+    public function schema(JsonSchema $schema): array
+    {
+        return [
+            'title' => $schema->string()->description(__('box_labels.tools.title'))->required(),
+            'note' => $schema->string()->description(__('box_labels.tools.note')),
+        ];
+    }
+}
+```
+
+Agents and pages run the same commands, so a rule you write in the model holds for both.
+
+## A tool that lists
+
+**`src/Mcp/Tools/IndexBoxLabelsTool.php`**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\BoxLabels\Mcp\Tools;
+
+use App\Mcp\IndexTool;
+use Domain\BoxLabels\Http\BoxLabelFilter;
+use Domain\BoxLabels\Models\BoxLabel;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Laravel\Mcp\Request;
+use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
+use Override;
+
+/**
+ * @extends IndexTool<BoxLabel>
+ */
+#[Name('box_labels_index')]
+#[Description('box_labels.tools.index')]
+final class IndexBoxLabelsTool extends IndexTool
+{
+    #[Override]
+    protected function query(Request $request): Builder
+    {
+        return BoxLabel::query()->latest('number');
+    }
+
+    #[Override]
+    protected function itemOf(Model $record): array
+    {
+        return [
+            'title' => $record->title,
+            'status' => $record->status->value,
+        ];
+    }
+
+    #[Override]
+    protected function filterType(): string
+    {
+        return BoxLabelFilter::class;
+    }
+}
+```
+
+Every item gets its id by itself, and its number when the record has one. The agent can ask for the next page, and for
+one of your filters. Keep an item short: an agent pays for every word it reads. Override `detailsOf()` for more about a
+record, which the agent gets when it asks for one by its id.
+
+## A tool that does something else
+
+Anything else is a class on `App\Mcp\JournalTool` with a method `handle()`, such as one that only reads. A class that
+changes something is always a `CommandTool`. A complete example is
+`domain/Scripts/src/Mcp/Tools/ReadScriptTool.php`.
+
+These attributes say more about a tool:
+
+| Attribute | When |
+|---|---|
+| `#[Policy(BoxLabel::class, Authorize::Update)]` | only who may change this record can use it |
+| `#[UseWords('box_labels.tools.done')]` | the words people see when an agent used it, if the name does not say it well |
+| `#[SensitiveTool]` | a key or a password goes through it, so the journal keeps nothing of the call |
+
+## Instructions
+
+Every Markdown file in `resources/instructions` of your package goes to every agent when it starts, and again after its
+memory was made shorter.
+
+**`resources/instructions/labels.md`**
+
+```md
+# Labels
+
+- Make one with `box_labels_create` when somebody packs a box. Say what is in it, in a few words.
+- Set it to `printed` with `box_labels_update` once its label came out of the printer.
+```
+
+Write what an agent cannot know from the descriptions of your tools: **when** to use them, and what your users expect.
+Every agent reads it each time, so keep it to a few lines.
+
+Users can read the text under **Instructions** in the journal, but not change it.
+
+## The overview
+
+The overview is what an agent reads first: its tasks, its rules, its memories. Your domain adds a part to it. Leave it
+empty when there is nothing to do, and the heading stays away.
+
+**`src/Overview/BoxLabelOverviewSection.php`**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\BoxLabels\Overview;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Overview\Contracts\OverviewSection;
+use Domain\BoxLabels\Enums\BoxLabelStatus;
+use Domain\BoxLabels\Models\BoxLabel;
+use Override;
+
+/**
+ * The labels that still have to be printed, in an agent's overview.
+ */
+final readonly class BoxLabelOverviewSection implements OverviewSection
+{
+    #[Override]
+    public function heading(): string
+    {
+        return __('box_labels.overview.heading');
+    }
+
+    #[Override]
+    public function linesFor(Actor $actor): array
+    {
+        return BoxLabel::query()
+            ->withStatuses(BoxLabelStatus::Open)
+            ->oldest('number')
+            ->limit(20)
+            ->get()
+            ->map(fn (BoxLabel $label): string => __('box_labels.overview.line', [
+                'number' => $label->number,
+                'id' => $label->id,
+                'title' => $label->title,
+            ]))
+            ->values()
+            ->all();
+    }
+}
+```
+
+Name it in `extensions:`. Give the id with each line, as tools take ids. Put a limit on the number of lines.
+
+## A skill
+
+Is it more than a few lines, and only needed sometimes? Write a skill. The agent sees its name and description, and
+opens it when the work asks for it.
+
+**`resources/skills/packing/SKILL.md`**
+
+```md
+---
+name: Packing boxes
+description: How a box is packed and labelled. Read it before you pack one.
+required: false
+---
+
+# Packing boxes
+
+1. Put the heavy things at the bottom.
+2. Make the label with `box_labels_create`, and name the room the box goes to.
+```
+
+The three lines at the top are all needed. With `required: true` every agent has to read the skill at the start of its
+work. The folder's name is the key of the skill: keep it when you change the name.
+
+## Steer an agent
+
+A state is a small object that watches one agent. It hears what the agent does, and what happens in the journal, and it
+can answer: allow, refuse with a reason, or add a line to what the agent reads. The journal keeps one for each agent.
+
+This one does not let an agent stop while labels it made are not printed. It asks once for each label:
+
+**`src/States/BoxLabelsRootState.php`**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\BoxLabels\States;
+
+use App\Engine\Drivers\HookCall;
+use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\ForActor;
+use App\Engine\States\Attributes\Hook;
+use App\Engine\States\Attributes\State;
+use App\Engine\States\Enums\HookType;
+use App\Engine\States\StateResponse;
+use Domain\BoxLabels\Enums\BoxLabelStatus;
+use Domain\BoxLabels\Events\BoxLabelCreated;
+use Domain\BoxLabels\Models\BoxLabel;
+use Domain\Core\Agents\AgentActorType;
+use Generator;
+
+/**
+ * Asks an agent that wants to stop to print the labels it made first, once for each label.
+ */
+#[State(AgentActorType::class, 'box_labels.root', isRoot: true)]
+final class BoxLabelsRootState extends ActorState
+{
+    /**
+     * The labels the agent made since it was asked last.
+     *
+     * @var list<string>
+     */
+    public array $newLabelIds = [];
+
+    /**
+     * Remembers a label the agent made.
+     *
+     * @return list<never>
+     */
+    #[ForActor('actorId')]
+    public function onBoxLabelCreated(BoxLabelCreated $event): array
+    {
+        $this->newLabelIds[] = $event->labelId;
+
+        return [];
+    }
+
+    /**
+     * Keeps the agent working while one of those labels is not printed.
+     *
+     * @return Generator<mixed, StateResponse>
+     */
+    #[Hook(HookType::StopRequested, includesSubagents: false)]
+    public function onStopRequested(HookCall $call): Generator
+    {
+        $labels = BoxLabel::query()->withStatuses(BoxLabelStatus::Open)->findMany($this->newLabelIds);
+
+        $this->newLabelIds = [];
+
+        if ($labels->isNotEmpty()) {
+            $numbers = $labels->implode('number', ', ');
+
+            yield StateResponse::refuseStop(__('box_labels.prompts.print_first', ['numbers' => $numbers]));
+        }
+    }
+}
+```
+
+Name it under `states:` in the domain class.
+
+- **`#[State]`** gives it a name that is unique in the whole journal. With `isRoot: true` every agent gets it.
+- **Public properties are kept** between two moments. Private ones and the constructor hold services.
+- **A method that begins with `on` and takes an event** hears that event. `#[ForActor('actorId')]` says which property
+  of the event names the agent it is about, so other agents do not hear it.
+- **A method with `#[Hook]`** hears the program of the agent:
+
+| `HookType` | When |
+|---|---|
+| `SessionStarted`, `SessionResumed`, `SessionEnded` | the agent starts, goes on or ends |
+| `PromptSubmitted` | somebody wrote to it |
+| `ToolRequested` | it wants to use a tool; you can refuse |
+| `ToolFinished` | it used a tool |
+| `StopRequested` | it wants to stop; you can refuse |
+| `SubagentStarted`, `SubagentStopped` | a helper it started itself |
+
+You answer with `yield`:
+
+| Answer | What it does |
+|---|---|
+| nothing | the agent goes on |
+| `StateResponse::deny('…')` | refuses the tool, with the reason the agent reads |
+| `StateResponse::refuseStop('…')` | keeps the agent at work, with what to do first |
+| `new ContextLine('…')` | adds a line to what the agent reads |
+| a command | runs it |
+
+Be careful with a refusal:
+
+- **Say what to do**, not only what is wrong.
+- **Never refuse the same thing for ever.** An agent that cannot do what you ask then never stops. The example forgets
+  the labels after it asked.
+- **Ask yourself whether an instruction is enough.** Every state costs time at every step of every agent.
+
+`domain/Skills/src/States/ReadSkillsState.php` is a larger example: it counts the tools an agent uses, and holds them
+after a few until it read its skills.

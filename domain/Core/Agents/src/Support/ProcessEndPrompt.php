@@ -18,6 +18,11 @@ use Domain\Core\Agents\Events\AgentProcessesStopped;
  */
 final readonly class ProcessEndPrompt
 {
+    /**
+     * The code a program ends with when it was killed, as happens to one that needs more memory than it may use.
+     */
+    private const int KILLED_EXIT_CODE = 137;
+
     public function __construct(private ActorNameReader $names) {}
 
     /**
@@ -86,6 +91,10 @@ final readonly class ProcessEndPrompt
             'name' => $event->name,
             'process' => $event->number->getOrElse($event->processId),
         ];
+
+        if ($event->exitCode->select(self::KILLED_EXIT_CODE)->isDefined()) {
+            return __('agents.prompts.process_killed', $values);
+        }
 
         foreach ($event->exitCode as $code) {
             return __('agents.prompts.process_ended', [

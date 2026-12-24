@@ -9,6 +9,7 @@ use Domain\Toolkits\Commands\CreateToolkitImage\CreateToolkitImageCommand;
 use Domain\Toolkits\Commands\UpdateToolkitImage\UpdateToolkitImageCommand;
 use Domain\Toolkits\Data\CreateToolkitImageData;
 use Domain\Toolkits\Data\UpdateToolkitImageData;
+use Domain\Toolkits\Enums\ImageStatus;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Models\ToolkitImage;
 use Domain\Toolkits\Resources\ToolkitImageResource;
@@ -48,6 +49,28 @@ trait SeedsToolkitImages
     protected function buildImage(ToolkitImageResource $image): void
     {
         $this->dispatch(new BuildToolkitImageCommand($image->id));
+    }
+
+    /**
+     * Makes an image whose build is ready, without building it.
+     */
+    protected function createBuiltImage(string $name): ToolkitImage
+    {
+        return $this->keepAsBuilt($this->createImage($name));
+    }
+
+    /**
+     * Stores the image as one whose build is ready.
+     */
+    protected function keepAsBuilt(ToolkitImageResource $image): ToolkitImage
+    {
+        $stored = $this->storedImage($image);
+
+        $stored->live_digest = str_repeat('a', 64);
+        $stored->status = ImageStatus::Ready;
+        $stored->save();
+
+        return $stored;
     }
 
     /**

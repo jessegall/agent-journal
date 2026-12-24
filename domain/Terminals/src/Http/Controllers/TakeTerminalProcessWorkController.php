@@ -101,6 +101,8 @@ final readonly class TakeTerminalProcessWorkController
         $this->times->record($run->actor_id, $request);
         $this->memory->record($run->actor_id, $request);
 
+        $headers = [...$headers, ...$this->memory->answerTo($request)];
+
         $takesWake = $request->header(self::WAKE_HEADER);
         $isWorking = ($takesWake === null || $takesWake === 'yes') && $run->isWorkingOnTurn();
 

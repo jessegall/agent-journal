@@ -304,6 +304,7 @@ abstract class OwedReplyState extends ActorState implements ReplyOwingState
      */
     private function isAnsweredWith(string $messageId): bool
     {
-        return $this->isOwedMessage($messageId) || ($this->isTaken && $messageId > $this->messageId);
+        return $this->isOwedMessage($messageId)
+            || ($messageId > $this->messageId && $this->hasTakenMessage());
     }
 }

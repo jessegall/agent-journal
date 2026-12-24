@@ -53,7 +53,7 @@ final class BackUpProjectStorage extends StorageJob
         ProjectBackupRunner $backups,
         SecretStorage $secrets,
     ): StorageStepResultData {
-        $backup = $operation->firstBackups()->getOrThrow(ProjectRefused::backupUnsaved());
+        $backup = $operation->firstBackup()->getOrThrow(ProjectRefused::backupUnsaved());
         $storage = $project->getStorage($operation->storage_id);
         $source = $folders->sourceOf($storage->asResource());
         $report = $backups->backUp($source, $backup->id);
@@ -80,7 +80,7 @@ final class BackUpProjectStorage extends StorageJob
         ProjectBackupRunner $backups,
         SecretStorage $secrets,
     ): StorageStepResultData {
-        $backup = $operation->firstBackups()->getOrThrow(ProjectRefused::backupUnsaved());
+        $backup = $operation->firstBackup()->getOrThrow(ProjectRefused::backupUnsaved());
         $fault = self::restoreFaultOf($project, $backup, $folders, $backups, $secrets);
 
         $tested = TestedRestoreData::from([

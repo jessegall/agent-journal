@@ -127,6 +127,21 @@ final class DockerProgramScriptTest extends EngineTestCase
         $this->assertSame($record, $this->recordedWords());
     }
 
+    public function test_a_new_container_gets_the_memory_the_journal_gave_unless_the_line_sets_its_own(): void
+    {
+        $environment = ['JOURNAL_SEGMENT' => self::COMMAND];
+
+        File::put("{$this->folder}/chat/container-memory", "6442450944\n");
+
+        $limited = $this->docker('run --rm image ls', $environment);
+        $chosen = $this->docker('run --rm --memory=2g image ls', $environment);
+
+        $this->assertStringContainsString(' --memory 6442450944 --memory-swap 6442450944 ', $limited);
+        $this->assertStringEndsWith(" --rm image ls\n", $limited);
+        $this->assertStringNotContainsString('6442450944', $chosen);
+        $this->assertStringNotContainsString('6442450944', $this->docker('ps -a', $environment));
+    }
+
     public function test_the_docker_of_another_version_of_the_journal_on_the_path_is_passed_over(): void
     {
         $other = "{$this->folder}/other";

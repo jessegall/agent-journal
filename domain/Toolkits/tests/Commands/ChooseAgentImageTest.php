@@ -6,9 +6,7 @@ namespace Domain\Toolkits\Tests\Commands;
 
 use Domain\Toolkits\Commands\ChooseAgentImage\ChooseAgentImageCommand;
 use Domain\Toolkits\Commands\DeleteToolkitImage\DeleteToolkitImageCommand;
-use Domain\Toolkits\Enums\ImageStatus;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
-use Domain\Toolkits\Models\ToolkitImage;
 use Domain\Toolkits\Support\ToolkitChoiceReader;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Tests\Support\Attributes\CommandTest;
@@ -24,8 +22,8 @@ final class ChooseAgentImageTest extends EngineTestCase
         $this->actor();
 
         $agentId = $this->newActor()->actorId();
-        $web = $this->createLiveImage('Web tools');
-        $data = $this->createLiveImage('Data tools');
+        $web = $this->createBuiltImage('Web tools');
+        $data = $this->createBuiltImage('Data tools');
 
         $this->dispatch(new ChooseAgentImageCommand($web->id, $agentId));
         $this->dispatch(new ChooseAgentImageCommand($data->id, $agentId));
@@ -52,20 +50,6 @@ final class ChooseAgentImageTest extends EngineTestCase
         );
 
         $this->assertDatabaseCount('toolkit_image_choices', 0);
-    }
-
-    /**
-     * Makes an image that had a good build.
-     */
-    private function createLiveImage(string $name): ToolkitImage
-    {
-        $image = $this->storedImage($this->createImage($name));
-
-        $image->live_digest = str_repeat('a', 64);
-        $image->status = ImageStatus::Ready;
-        $image->save();
-
-        return $image;
     }
 
     /**

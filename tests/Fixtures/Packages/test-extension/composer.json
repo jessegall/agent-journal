@@ -10,5 +10,10 @@
         "psr-4": {
             "Domain\\TestExtension\\": "src/"
         }
+    },
+    "extra": {
+        "journal": {
+            "commit": "05bb2cb1c7b"
+        }
     }
 }

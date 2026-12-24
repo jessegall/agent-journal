@@ -24,6 +24,7 @@ use App\Engine\Sessions\Dto\ObservedHookCall;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Models\Concerns\Api\DriverRunHookCallRelationApi;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
+use App\Engine\Sessions\RunSubagents;
 use App\Engine\States\Enums\HookType;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -153,6 +154,7 @@ final class DriverRunHookCall extends ChildModel implements Prunable
         $call = $observed->call;
 
         $toolType = $call->toolName->map(static fn (): ToolType => $hookCall->tool_type);
+        $subagents = RunSubagents::of($run);
 
         $event = new HookCalled(
             $run->id,
@@ -171,13 +173,13 @@ final class DriverRunHookCall extends ChildModel implements Prunable
             wasStopped: $run->is_stop_requested,
             isAfterCompaction: $call->isAfterCompaction(),
             turnId: new Some($data->turnId),
-            nativeSubagent: $run->nativeReportOf($hookCall, $call->payload),
+            nativeSubagent: $subagents->reportOf($hookCall, $call->payload),
             usageReport: $call->usageReport(),
             isSubagentTool: $call->isSubagentTool(),
             panicReason: $call->panicReason(),
             loadedSkill: $call->loadedSkill(),
             isSubagentRequest: $call->isSubagentRequest(),
-            subagentMessage: $run->subagentMessageOf($call->payload),
+            subagentMessage: $subagents->messageOf($call->payload),
             isMovedToBackground: $call->isMovedToBackground,
             backgroundEnds: $call->backgroundEnds,
             refusedCallIds: $call->refusedCallIds,

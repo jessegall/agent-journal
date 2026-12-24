@@ -168,10 +168,7 @@ final class CreateChatTest extends EngineTestCase
         $this->actor();
 
         $accountId = $this->codexAccount('Work');
-        $image = $this->storedImage($this->createImage('Web tools'));
-
-        $image->live_digest = str_repeat('a', 64);
-        $image->save();
+        $image = $this->createBuiltImage('Web tools');
 
         $data = CreateChatData::new(self::LABEL, 'gpt-6-luna', 'high');
 

@@ -14,10 +14,12 @@ use App\Engine\Sessions\Models\DriverRun;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Contracts\OutsiderReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Contracts\MessagePreparation;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Dto\MessageCopy;
+use Domain\Core\Inboxes\MessageFilters;
 use Domain\Terminals\Models\TerminalChat;
 use Override;
 
@@ -28,6 +30,11 @@ use Override;
  */
 final readonly class UnsentTextWriter implements MessagePreparation
 {
+    /**
+     * How many of the newest messages of the inbox are looked through for the newest one of the agent.
+     */
+    private const int SEARCHED_MESSAGES_LIMIT = 10;
+
     public function __construct(
         private CurrentActor $current,
         private RunTextLog $texts,
@@ -70,8 +77,8 @@ final readonly class UnsentTextWriter implements MessagePreparation
     }
 
     /**
-     * Writes the texts as one message of the agent, and says whether they fit in one. A text that reached the journal
-     * after a later message still stands where the agent wrote it.
+     * Writes the texts as one message of the agent, and says whether they stand in one now: they do not when they are
+     * too long. A text that reached the journal after a later message still stands where the agent wrote it.
      *
      * @param  RunOrigin  $origin
      * @param  string  $inboxId
@@ -93,6 +100,10 @@ final readonly class UnsentTextWriter implements MessagePreparation
             return false;
         }
 
+        if ($this->standsIn($inboxId, $origin->actorId, $body)) {
+            return true;
+        }
+
         // The text only grows, so the longer one is the newer version.
         $copy = new MessageCopy(new Some($key), strlen($body), $writtenAt);
 
@@ -102,5 +113,19 @@ final readonly class UnsentTextWriter implements MessagePreparation
         );
 
         return true;
+    }
+
+    /**
+     * Whether the newest message of the agent in the inbox holds these words already. A terminal shows the words of a
+     * turn again when it starts anew, and by then nothing else may remember that they were written.
+     */
+    private function standsIn(string $inboxId, string $actorId, string $words): bool
+    {
+        $newest = MessageFilters::inInbox($inboxId)->last(self::SEARCHED_MESSAGES_LIMIT);
+
+        return $this->inboxes->findMessages($newest)->values()
+            ->filter(static fn (MessageContract $message): bool => $message->actorId === $actorId)
+            ->take(-1)
+            ->contains(static fn (MessageContract $message): bool => trim($message->body) === trim($words));
     }
 }

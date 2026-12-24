@@ -9,6 +9,7 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use Domain\Projects\Data\BreakOffStorageOperationData;
 use Domain\Projects\Data\StorageContentsData;
+use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Dto\CreateStorageOperationData;
 use Domain\Projects\Enums\StorageOperationStatus;
@@ -26,6 +27,7 @@ use Domain\Projects\Resources\StorageOperationResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
@@ -196,6 +198,68 @@ final class StorageOperation extends ChildModel
         return true;
     }
 
+    /**
+     * Keeps what a step of the work gave where it belongs: on the storage, the backup or the checkout.
+     */
+    public function keepResult(Project $project, ProjectStorage $storage, StorageStepResultData $result): void
+    {
+        foreach ($result->volume as $volume) {
+            $storage->keepVolume($project, $volume);
+        }
+
+        foreach ($result->writtenBackup as $written) {
+            $this->firstBackup()->get()->markWritten($project, $written);
+        }
+
+        foreach ($result->testedRestore as $tested) {
+            $this->firstBackup()->get()->markTested($project, $tested);
+        }
+
+        foreach ($result->preparedCheckout as $prepared) {
+            foreach ($this->allCheckouts() as $checkout) {
+                $checkout->confirm($project, $prepared);
+            }
+        }
+    }
+
+    /**
+     * What follows once the work is done: the files are filled, gone or sent.
+     */
+    public function finish(Project $project, ProjectStorage $storage): void
+    {
+        match ($this->type) {
+            StorageOperationType::Fill => $storage->markFilled($project),
+            StorageOperationType::Unlink => $storage->deleteFor($project),
+            StorageOperationType::Delete => $storage->finishDeletion($project),
+            default => null,
+        };
+
+        foreach ($this->sentTransfers() as $transfer) {
+            $transfer->complete($project);
+        }
+    }
+
+    /**
+     * What follows once the work failed: files that were to go stay, and the transfer, the checkout or the filling of a
+     * volume that waited for it fails.
+     */
+    public function giveUp(Project $project, ProjectStorage $storage): void
+    {
+        match ($this->type) {
+            StorageOperationType::Delete => $storage->cancelDeletion($project),
+            StorageOperationType::PrepareVolume => $storage->failFills($project, $this->outcome),
+            default => null,
+        };
+
+        foreach ($this->sentTransfers() as $transfer) {
+            $transfer->fail($project);
+        }
+
+        foreach ($this->allCheckouts() as $checkout) {
+            $checkout->fail($project);
+        }
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -281,7 +345,29 @@ final class StorageOperation extends ChildModel
         return $this->type->is(StorageOperationType::Backup);
     }
 
+    /**
+     * Whether the files the work sends become the project's current ones, and do not go into a separate copy.
+     */
+    public function sendsCurrentFiles(): bool
+    {
+        return $this->sentTransfers()->contains(static fn (ProjectTransfer $sent): bool => ! $sent->is_separate_copy);
+    }
+
     // ----------[ Getters ]----------
+
+    /**
+     * The transfers whose files the work sends; none for work of another type.
+     *
+     * @return Collection<int, ProjectTransfer>
+     */
+    private function sentTransfers(): Collection
+    {
+        if (! $this->type->isTransfer()) {
+            return new Collection();
+        }
+
+        return $this->allTransfers();
+    }
 
     /**
      * What the backup waits for, or whether it is being written or tested.

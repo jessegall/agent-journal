@@ -6,7 +6,11 @@ namespace Tests\Architecture\Validators\Models;
 
 use Illuminate\Support\Str;
 use Override;
+use PhpParser\Node;
+use PhpParser\Node\Arg;
+use PhpParser\Node\Const_;
 use PhpParser\Node\Expr\ClassConstFetch;
+use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
 use Tests\Architecture\Engine\CodeValidator;
@@ -35,6 +39,7 @@ final readonly class GrowingTableValidator extends CodeValidator
             'Document',
             'DocumentRevision',
             'Draft',
+            'FindingTask',
             'Inbox',
             'InboxMember',
             'IntegrationVersion',
@@ -67,6 +72,7 @@ final readonly class GrowingTableValidator extends CodeValidator
         'a choice of a user, or what they set up' => [
             'Account',
             'AgentProfile',
+            'Automation',
             'ChatCardPlacement',
             'ChatPin',
             'ChatPinOpening',
@@ -108,6 +114,7 @@ final readonly class GrowingTableValidator extends CodeValidator
             'WorkScope',
         ],
         'rows that go with the record they belong to, of which only the newest are kept' => [
+            'AutomationRun',
             'PluginFinding',
         ],
         'rows that go by themselves once they are handled' => [
@@ -155,6 +162,11 @@ final readonly class GrowingTableValidator extends CodeValidator
     private const string REGISTERED = 'registered';
 
     /**
+     * The argument in which a registry names its extensions.
+     */
+    private const string EXTENSIONS = 'extensions';
+
+    /**
      * @param  array<string, list<string>>  $kept  the models that keep every row, by the reason they do
      */
     public function __construct(private array $kept = self::KEPT) {}
@@ -167,7 +179,7 @@ final readonly class GrowingTableValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'growing-tables:1';
+        return 'growing-tables:2';
     }
 
     /**
@@ -257,7 +269,8 @@ final readonly class GrowingTableValidator extends CodeValidator
     }
 
     /**
-     * The classes a registry names, in its attribute or in the lists it spreads there.
+     * The classes a registry adds as an extension, in its attribute or in the lists it spreads there. A class it names
+     * for anything else, such as a model, is not among them: only an extension that is Prunable is ever cleaned up.
      *
      * @param  Class_  $registry
      * @param  string  $file
@@ -267,13 +280,66 @@ final readonly class GrowingTableValidator extends CodeValidator
     {
         $registered = [];
 
-        foreach (NodeIndex::findInstanceOf([$registry], ClassConstFetch::class) as $fetch) {
-            if ($fetch->class instanceof Name) {
-                $registered[] = ['fact' => self::REGISTERED, 'name' => $fetch->class->getLast(), 'file' => $file];
-            }
+        foreach (self::namesIn($registry, self::extensionsOf($registry)) as $name) {
+            $registered[] = ['fact' => self::REGISTERED, 'name' => $name, 'file' => $file];
         }
 
         return $registered;
+    }
+
+    /**
+     * The values the registry's attribute gives as extensions.
+     *
+     * @return list<Arg>
+     */
+    private static function extensionsOf(Class_ $registry): array
+    {
+        return array_values(array_filter(
+            NodeIndex::findInstanceOf($registry->attrGroups, Arg::class),
+            static fn (Arg $argument): bool => $argument->name?->toString() === self::EXTENSIONS,
+        ));
+    }
+
+    /**
+     * The short names of the classes in the nodes, with those of each constant of the registry they spread.
+     *
+     * @param  Class_  $registry
+     * @param  list<Node>  $nodes
+     * @return list<string>
+     */
+    private static function namesIn(Class_ $registry, array $nodes): array
+    {
+        $names = [];
+
+        foreach (NodeIndex::findInstanceOf($nodes, ClassConstFetch::class) as $fetch) {
+            $constant = $fetch->name instanceof Identifier ? $fetch->name->toString() : '';
+
+            if ($constant !== 'class') {
+                $names = [...$names, ...self::namesIn($registry, self::valuesOf($registry, $constant))];
+            } elseif ($fetch->class instanceof Name) {
+                $names[] = $fetch->class->getLast();
+            }
+        }
+
+        return $names;
+    }
+
+    /**
+     * The value of the registry's constant of the name.
+     *
+     * @return list<Node>
+     */
+    private static function valuesOf(Class_ $registry, string $constant): array
+    {
+        $values = [];
+
+        foreach (NodeIndex::findInstanceOf($registry->stmts, Const_::class) as $declared) {
+            if ($declared->name->toString() === $constant) {
+                $values[] = $declared->value;
+            }
+        }
+
+        return $values;
     }
 
     /**
@@ -317,7 +383,7 @@ final readonly class GrowingTableValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a table nobody decided on and a Prunable model nobody registered are found',
+                        'a table nobody decided on and a Prunable model registered as anything but an extension are found',
                         ['tests/Fixtures/GrowingTables'],
                         [
                             "tests/Fixtures/GrowingTables/ForgottenLine.php\tis Prunable but not registered",

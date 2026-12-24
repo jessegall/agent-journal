@@ -161,8 +161,7 @@ final class DispatchAgentToolTest extends EngineTestCase
 
         $this->assertDatabaseCount('agents', 1);
 
-        $image->live_digest = str_repeat('a', 64);
-        $image->save();
+        $this->keepAsBuilt($created);
 
         $this->dispatchAs($host, $runId, $arguments)->assertHasNoErrors();
 

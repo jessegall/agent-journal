@@ -180,8 +180,10 @@ final class AgentsRootStateTest extends EngineTestCase
 
         $tests = $start('the tests');
         $server = $start('the server');
+        $build = $start('the build');
 
         $this->dispatch(new FinishProcessCommand($tests->id, FinishProcessData::new(exitCode: 3)));
+        $this->dispatch(new FinishProcessCommand($build->id, FinishProcessData::new(exitCode: 137)));
         $stopper = $this->newActor();
 
         $this->asActor($stopper, fn () => $this->dispatch(new StopProcessCommand($server->id)));
@@ -196,6 +198,9 @@ final class AgentsRootStateTest extends EngineTestCase
         ): bool => $job->actorId === $agent->actorId()
             && $job->inboxId === '01JBBBBBBBBBBBBBBBBBBBBBBB'
             && $job->notice === $ended);
+
+        $killed = __('agents.prompts.process_killed', ['name' => 'the build', 'process' => $build->number->get()]);
+        Queue::assertPushed(DeliverNotice::class, static fn (DeliverNotice $job): bool => $job->notice === $killed);
 
         $stopped = __('agents.prompts.process_stopped.by', [
             'name' => 'the server',
