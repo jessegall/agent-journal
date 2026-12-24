@@ -77,7 +77,7 @@ The package has the name of its domain.
 
 | Package | Namespace | Domain class |
 |---|---|---|
-| `acme/notes` | `Domain\Notes` | `Domain\Notes\NotesDomain` |
+| `acme/recipes` | `Domain\Recipes` | `Domain\Recipes\RecipesDomain` |
 | `acme/box-labels` | `Domain\BoxLabels` | `Domain\BoxLabels\BoxLabelsDomain` |
 
 The vendor name, here `acme`, is free. The rest is not:

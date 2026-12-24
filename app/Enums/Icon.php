@@ -71,4 +71,7 @@ enum Icon: string
     case Plug = 'plug';
     case Link = 'link';
     case Invite = 'userplus';
+    case Note = 'note';
+    case Edit = 'pencil';
+    case Delete = 'trash';
 }

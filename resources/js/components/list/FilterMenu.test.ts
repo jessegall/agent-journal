@@ -23,6 +23,28 @@ function menu(groups: unknown[]) {
     });
 }
 
+it("draws no line above the first group of a list with nothing else to choose", async () => {
+    const view = mount(FilterMenu, {
+        attachTo: document.body,
+        props: {
+            filters: {
+                choices: [],
+                groups: [
+                    { title: "Project", choices: [ALL] },
+                    { title: "Who has it", choices: [{ ...ALL, label: "Anyone", href: "?holder=" }] },
+                ],
+                clearHref: "/notes?",
+                filterLabel: "Filter",
+                removeLabel: "Remove filter",
+            } as never,
+        },
+    });
+
+    await view.get("button").trigger("click");
+
+    expect(document.querySelectorAll("[role=separator]")).toHaveLength(1);
+});
+
 it("names every filter that is on, and takes all of them off at once", async () => {
     const visit = vi.spyOn(router, "get").mockImplementation(() => undefined as never);
 

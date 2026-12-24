@@ -52,6 +52,7 @@ final class PageActionData extends JournalData
      * @param  bool  $isDangerous
      * @param  Option<string>  $disabledReason
      * @param  string|Optional  $confirmLine
+     * @param  string|Optional  $confirmLabel  the words of the button that confirms, when they differ from the action's
      * @param  PageActionMethod  $method
      * @param  Option<AddedItemData>  $adds  what the action adds to a list of the page, shown there while it is asked
      */
@@ -72,6 +73,7 @@ final class PageActionData extends JournalData
         public readonly string|Optional $confirmLine,
         public readonly PageActionMethod $method = PageActionMethod::Get,
         public readonly Option $adds = new None(),
+        public readonly string|Optional $confirmLabel = new Optional(),
     ) {}
 
     /**
@@ -226,6 +228,14 @@ final class PageActionData extends JournalData
     public function withConfirmLine(string $line): self
     {
         return clone ($this, ['confirmLine' => $line]);
+    }
+
+    /**
+     * The action with other words on the button that confirms it, where its own say what it is about.
+     */
+    public function withConfirmLabel(string $label): self
+    {
+        return clone ($this, ['confirmLabel' => $label]);
     }
 
     /**

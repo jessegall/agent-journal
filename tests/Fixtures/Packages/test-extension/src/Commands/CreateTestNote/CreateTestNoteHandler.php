@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\TestExtension\Commands\CreateNote;
+namespace Domain\TestExtension\Commands\CreateTestNote;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
@@ -10,8 +10,8 @@ use App\Engine\Bus\CommandHandler;
 use Domain\TestExtension\Data\CreateNoteData;
 use Domain\TestExtension\Models\Note;
 
-#[Handles(CreateNoteCommand::class)]
-final readonly class CreateNoteHandler extends CommandHandler
+#[Handles(CreateTestNoteCommand::class)]
+final readonly class CreateTestNoteHandler extends CommandHandler
 {
     /**
      * Creates the note.

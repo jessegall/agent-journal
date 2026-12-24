@@ -135,6 +135,17 @@ describe("PageActionHost", () => {
         expect(visit).not.toHaveBeenCalled();
     });
 
+    it.each([
+        ["its own words", { label: "Delete rule" }, "Delete rule"],
+        ["the shorter ones it was given", { label: "Delete rule", confirmLabel: "Delete" }, "Delete"],
+    ])("names the button that confirms with %s", async (_name, given, words) => {
+        await draw({ confirm: "Delete this rule?", ...given })
+            .get("button")
+            .trigger("click");
+
+        expect(document.querySelector("[data-action-confirm]")?.textContent?.trim()).toBe(words);
+    });
+
     it("opens the form the action was chosen with, also when the scope's forms change before the confirmation is answered", async () => {
         scopeForms.value = [editForm("Edit the first document")];
         await draw({

@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Notes\Mcp\Tools;
+
+use App\Mcp\CommandTool;
+use Domain\Notes\Commands\ReadNote\ReadNoteCommand;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
+use Override;
+
+/**
+ * Gives an agent a whole note.
+ */
+#[Name('notes_read')]
+#[Description('notes.mcp.tools.read.description')]
+final class ReadNoteTool extends CommandTool
+{
+    protected string $command = ReadNoteCommand::class;
+
+    /**
+     * The arguments the tool takes.
+     */
+    #[Override]
+    public function schema(JsonSchema $schema): array
+    {
+        return ['note' => $schema->string()->description(__('notes.mcp.tools.read.note.description'))->required()];
+    }
+}

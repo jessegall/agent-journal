@@ -1409,6 +1409,11 @@ readonly driver: string | null,
 readonly model: string | null,
 readonly effort: string | null,
 };
+export type NewChatEntryData = {
+readonly label: string,
+readonly icon: Icon,
+readonly dialog: DialogReferenceData,
+};
 export type NewChatFormData = {
 readonly name: string | null,
 readonly projects: ProjectChoiceData[],
@@ -1416,6 +1421,7 @@ readonly accounts: AgentAccountChoiceData[],
 readonly choices: NewAgentChoiceData[],
 readonly start: NewChatStartData,
 readonly startSection: NewChatStartSectionData | null,
+readonly entries: NewChatEntryData[],
 readonly accountDialog: DialogReferenceData,
 readonly sendHref: string,
 };
@@ -1698,6 +1704,7 @@ readonly hasFoldedBody: boolean,
 readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
+readonly titleLine?: string[],
 };
 export type SubagentStateData = {
 readonly agentId: string,

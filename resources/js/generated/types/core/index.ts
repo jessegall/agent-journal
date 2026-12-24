@@ -488,6 +488,7 @@ readonly chosen: string[],
 readonly hint: string | null,
 readonly parentName: string | null,
 readonly component: PageComponentData | null,
+readonly lineCount?: number,
 };
 export type CreationFieldType = 'text' | 'password' | 'multiline' | 'choice' | 'choices' | 'component' | 'files' | 'toggle' | 'time';
 export type CreationFormData = {
@@ -1021,7 +1022,7 @@ readonly PidsLimit?: number,
 readonly CapDrop?: string[],
 readonly Annotations?: Record<string, string>,
 };
-export type Icon = 'home' | 'speech' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'help' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'user' | 'id-card' | 'book' | 'folder' | 'github' | 'laptop' | 'file' | 'term' | 'toolbox' | 'layers' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal' | 'sun' | 'moon' | 'monitor' | 'wide' | 'branch' | 'lock' | 'pop-out' | 'pin' | 'plug';
+export type Icon = 'home' | 'speech' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'help' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'user' | 'id-card' | 'book' | 'folder' | 'github' | 'laptop' | 'file' | 'term' | 'toolbox' | 'layers' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal' | 'sun' | 'moon' | 'monitor' | 'wide' | 'branch' | 'lock' | 'pop-out' | 'pin' | 'plug' | 'link' | 'userplus' | 'note' | 'pencil' | 'trash';
 export type IconStatus = 'open' | 'working' | 'testing' | 'waiting' | 'resting' | 'done' | 'cancelled' | 'failed' | 'faint' | 'loading';
 export type ImageChange = {
 readonly operation: ImageOperation,
@@ -1653,6 +1654,7 @@ readonly disabledReason: string | null,
 readonly confirmLine?: string,
 readonly method: PageActionMethod,
 readonly adds: AddedItemData | null,
+readonly confirmLabel?: string,
 };
 export type PageActionMethod = 'get' | 'post';
 export type PageActionSetData = {
@@ -2081,6 +2083,7 @@ readonly hasFoldedBody: boolean,
 readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
+readonly titleLine?: string[],
 };
 export type RecordServedRequestData = {
 readonly method: string,

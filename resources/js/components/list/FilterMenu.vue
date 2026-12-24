@@ -62,8 +62,10 @@ function choose(href: string): void {
                     </template>
                 </MenuItem>
             </template>
-            <template v-for="group in filters.groups" :key="group.title">
-                <MenuSeparator />
+            <template v-for="(group, index) in filters.groups" :key="group.title">
+                <template v-if="index > 0 || filters.choices.length > 0">
+                    <MenuSeparator />
+                </template>
                 <MenuGroup :label="group.title">
                     <template v-for="filter in group.choices" :key="filter.href">
                         <MenuItem radio :checked="filter.isCurrent" @click="choose(filter.href)">

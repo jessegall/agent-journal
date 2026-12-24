@@ -1,3 +1,4 @@
+import { dateTime } from "@shared/format";
 import type { ReaderFieldData, RecordReaderData } from "@/generated/types/core";
 
 /**
@@ -14,8 +15,20 @@ export function hasFactsIn(reader: RecordReaderData): boolean {
 }
 
 /**
- * The fields a narrow reader lists apart: the times stand in the line under its title.
+ * The line a small reader has under its title: the fields the record chose, or else its times.
+ */
+export function titleLineOf(reader: RecordReaderData): string {
+    return reader.fields
+        .filter((field) => reader.titleLine?.includes(field.label) ?? field.isTime)
+        .map((field) => (field.isTime ? `${field.label} ${dateTime(field.value)}` : field.value))
+        .join(" · ");
+}
+
+/**
+ * The fields a small reader lists apart; none for a record that chose the ones for the line under its title.
  */
 export function shownFieldsOf(reader: RecordReaderData): ReaderFieldData[] {
+    if (reader.titleLine) return [];
+
     return reader.fields.filter((field) => !field.isTime);
 }

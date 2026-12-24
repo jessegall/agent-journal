@@ -1,0 +1,114 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    // ----------[ Actions ]----------
+
+    'actions.copy_text' => 'Copy text',
+    'actions.delete' => 'Delete note',
+    'actions.delete_question' => 'Delete this note?',
+    'actions.deleted' => 'Note deleted',
+    'actions.edit' => 'Edit note',
+    'actions.label' => 'New note',
+
+    // ----------[ Addressed Record ]----------
+
+    'addressed_record.open_label' => 'Open note',
+
+    // ----------[ Card ]----------
+
+    'card.label' => 'Note :number',
+
+    // ----------[ Chat Panel ]----------
+
+    'chat_panel.empty_notice.text' => 'Notes in this chat',
+    'chat_panel.empty_notice.title' => 'No notes here',
+    'chat_panel.label' => 'Notes',
+
+    // ----------[ Domain ]----------
+
+    'domain.description' => 'Keep the facts of a project where you and every agent there can find them.',
+    'domain.title' => 'Notes',
+
+    // ----------[ Empty Notice ]----------
+
+    'empty_notice.text' => 'Facts for every agent of a project',
+    'empty_notice.title' => 'No notes yet',
+
+    // ----------[ Fields ]----------
+
+    'fields.project' => 'Project',
+    'fields.text' => 'Text',
+    'fields.title' => 'Title',
+
+    // ----------[ Filters ]----------
+
+    'filters.list.label.all' => 'All',
+    'filters.list.label.without_project' => 'No project',
+
+    // ----------[ Mark ]----------
+
+    'mark.read' => 'Read a note',
+    'mark.read_group' => 'Read :count notes',
+
+    // ----------[ Mcp ]----------
+
+    'mcp.tools.create.description' => 'Keeps a fact with a project, such as the address of its server, where the user and every agent of that project find it. Look with notes_index first: change the note that says it already. Never put a key or a password in it.',
+    'mcp.tools.create.project.description' => 'The id of the project it is for. Leave it out for the project you work in.',
+    'mcp.tools.create.text.description' => 'The fact in Markdown, the most important part on the first line, as lists show that line.',
+    'mcp.tools.create.title.description' => 'What it is about, such as Test server.',
+    'mcp.tools.delete.description' => 'Deletes a note.',
+    'mcp.tools.delete.note.description' => 'The id of the note.',
+    'mcp.tools.index.description' => 'Lists the notes of a project a page at a time, by title, with their id, number, title, project and first line. With a number it gives that one note, whatever its project, with its text.',
+    'mcp.tools.index.project.description' => 'The id of the project. Leave it out for the project you work in.',
+    'mcp.tools.read.description' => 'Gives a note with its whole text.',
+    'mcp.tools.read.note.description' => 'The id of the note.',
+    'mcp.tools.update.description' => 'Changes a note; what is left out stays.',
+    'mcp.tools.update.note.description' => 'The id of the note.',
+    'mcp.tools.update.project.description' => 'The id of the project it goes to.',
+    'mcp.tools.update.text.description' => 'The whole new text, in Markdown.',
+    'mcp.tools.update.title.description' => 'The new title.',
+
+    // ----------[ Navigation ]----------
+
+    'navigation.label' => 'Notes',
+
+    // ----------[ Overview ]----------
+
+    'overview.heading' => 'Notes of this project',
+    'overview.left_out' => '{1} - One more note: find it with notes_index.|[2,*] - :count more notes: find them with notes_index.',
+    'overview.note' => '- Note :number (note::id) :title: :line',
+
+    // ----------[ Project ]----------
+
+    'project.none' => 'No project',
+
+    // ----------[ Project Records ]----------
+
+    'project_records.question' => '{1} Where its note goes|[2,*] Where its :count notes go',
+
+    // ----------[ Reader ]----------
+
+    'reader.added' => 'Added',
+    'reader.added_by' => 'Added by',
+    'reader.changed' => 'Changed',
+    'reader.changed_by' => 'Changed by',
+    'reader.meta' => 'Note :number',
+    'reader.project' => 'Project',
+
+    // ----------[ Refused ]----------
+
+    'refused.project_gone' => 'There is no such project.',
+    'refused.project_in_use' => '{1} This project still has a note. Only a user can delete it, and chooses where the note goes.|[2,*] This project still has :count notes. Only a user can delete it, and chooses where they go.',
+    'refused.without_project' => 'Choose a project for the note.',
+
+    // ----------[ Resource ]----------
+
+    'resource.action_notice' => 'Note saved',
+    'resource.created_notice' => 'Note created',
+
+    // ----------[ Title ]----------
+
+    'title' => 'Notes',
+];

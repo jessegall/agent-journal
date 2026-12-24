@@ -8,6 +8,7 @@ use App\Engine\Records\RecordReference;
 use Domain\Chat\Support\RecordPanelRegistry;
 use Domain\Documents\Models\Document;
 use Domain\Memory\Models\Memory;
+use Domain\Notes\Models\Note;
 use Domain\Plans\Models\Plan;
 use Domain\Questions\Models\Question;
 use Domain\Tasks\Models\Task;
@@ -28,6 +29,7 @@ final class RecordPanelRegistryTest extends EngineTestCase
     #[TestWith([Task::class, 'tasks.show'])]
     #[TestWith([Memory::class, 'memories.show'])]
     #[TestWith([Document::class, 'documents.show'])]
+    #[TestWith([Note::class, 'notes.show'])]
     #[TestWith([Question::class, 'questions.show'])]
     public function test_a_record_stands_beside_a_chat_at_the_end_of_its_own_address(string $model, string $route): void
     {
