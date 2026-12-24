@@ -331,9 +331,9 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
     #[Override]
     public function subagentActivityOf(string $agentId): SubagentActivity
     {
-        $agent = Agent::query()->findOrFail($agentId)->asResource();
+        $agent = Agent::query()->findOrFail($agentId);
 
-        return $this->subagents->activityOf($agent);
+        return $this->subagents->activityOf($agent->asResource());
     }
 
     /**
@@ -342,7 +342,9 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
     #[Override]
     public function subagentToolCallOf(string $agentId, string $requestId): Option
     {
-        return $this->subagents->toolCallOf(Agent::query()->findOrFail($agentId)->asResource(), $requestId);
+        $agent = Agent::query()->findOrFail($agentId);
+
+        return $this->subagents->toolCallOf($agent->asResource(), $requestId);
     }
 
     /**

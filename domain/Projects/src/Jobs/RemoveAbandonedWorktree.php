@@ -44,7 +44,8 @@ final class RemoveAbandonedWorktree implements BusMessage, ShouldBeUnique, Shoul
      */
     public function handle(StorageContentsReader $reader, CommandBus $commands): void
     {
-        $storage = Project::query()->findOrFail($this->projectId)->getStorage($this->storageId);
+        $project = Project::query()->findOrFail($this->projectId);
+        $storage = $project->getStorage($this->storageId);
 
         if (! $storage->isDeletable()) {
             return;

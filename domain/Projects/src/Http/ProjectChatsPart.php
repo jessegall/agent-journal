@@ -53,7 +53,8 @@ final readonly class ProjectChatsPart implements PlacedProjectPagePart
     #[Override]
     public function addTo(ProjectPageData $page, string $projectId): ProjectPageData
     {
-        $agents = $this->agents->agentsOf(Project::query()->findOrFail($projectId));
+        $project = Project::query()->findOrFail($projectId);
+        $agents = $this->agents->agentsOf($project);
         $names = array_column($agents, 'name', 'actorId');
 
         if ($names === []) {

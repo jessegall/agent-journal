@@ -58,9 +58,7 @@ final readonly class PlanPanelItemSource implements PanelItemSource
     #[Override]
     public function readerStateOf(string $recordId): Option
     {
-        $plan = Option::fromValue(Plan::query()->find($recordId));
-
-        return $plan->map(self::stateOf(...));
+        return Plan::findById($recordId)->map(self::stateOf(...));
     }
 
     /**

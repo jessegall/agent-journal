@@ -408,7 +408,9 @@ final readonly class SessionRunner implements Contracts\SessionRunner
             return true;
         }
 
-        return ! DriverRun::query()->findOrFail($origin->runId)->isActive();
+        $run = DriverRun::query()->findOrFail($origin->runId);
+
+        return ! $run->isActive();
     }
 
     /**
