@@ -22,7 +22,7 @@ const props = defineProps<{
 // ----------[ Computed ]----------
 
 const word = computed(() => {
-    const state = props.chat.displayState;
+    const state = props.chat.displayStatus;
 
     if (state === null || state === "idle") {
         return "";
@@ -35,7 +35,7 @@ const word = computed(() => {
 <template>
     <MenuItem :id="id" option radio :checked="isCurrent" :href="chat.href">
         <template v-if="chat.agent" #leading>
-            <DriverMark :mark="chat.agent.mark" :size="12" :state="chat.displayState ?? undefined" />
+            <DriverMark :mark="chat.agent.mark" :size="12" :state="chat.displayStatus ?? undefined" />
         </template>
         <span class="truncate">{{ chat.label }}</span>
         <template #trailing>

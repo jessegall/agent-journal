@@ -43,7 +43,7 @@ const layout: ChatLayoutData = {
             moveUrl: "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/move",
             count: 0,
             isWaiting: false,
-            displayState: null,
+            displayStatus: null,
             isPinned: false,
             contextMenu: null,
             openedRank: 0,

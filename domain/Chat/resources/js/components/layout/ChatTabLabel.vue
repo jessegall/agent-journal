@@ -19,7 +19,7 @@ defineProps<{
 
 <template>
     <template v-if="tab.agent">
-        <DriverMark :mark="tab.agent.mark" :size="12" :state="tab.displayState ?? undefined" />
+        <DriverMark :mark="tab.agent.mark" :size="12" :state="tab.displayStatus ?? undefined" />
     </template>
     <template v-else-if="!tab.closeUrl">
         <Icon name="plus" size="sm" class="text-text-3" />
