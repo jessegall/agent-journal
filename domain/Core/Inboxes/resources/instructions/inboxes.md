@@ -10,6 +10,8 @@
 - Your final answer goes to the message that started you. To answer another message as you finish, start a line with
   `![reply:inbox=INBOX_ID,message=MESSAGE_ID]` and a space, with the ids from its line; the words after it are the reply.
   Leave the command out for a message you already answered with `messages_create`.
+- Answered with `messages_create` in this turn? Your final answer shows in the chat below it: end with only what is new
+  since, in a line or two, or with just `Done.` when nothing is, which nobody sees.
 - One answer to the newest message also covers those before it. Reading and the journal's own tools do not count as
   tool uses.
 - What you write between two tools shows in the chat by itself, but of a longer text in a terminal only a summary does.

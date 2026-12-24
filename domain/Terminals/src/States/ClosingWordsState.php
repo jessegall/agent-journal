@@ -18,6 +18,7 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
+use App\Engine\States\StateResponse;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Contracts\OutsiderReader;
 use Domain\Core\Agents\Contracts\TurnQuestionReader;
@@ -29,6 +30,7 @@ use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Support\AnsweredMessageReader;
 use Domain\Terminals\Commands\CreateTerminalMessage\CreateTerminalMessageCommand;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Support\RepeatedWords;
 use Generator;
 
 /**
@@ -44,11 +46,24 @@ final class ClosingWordsState extends ActorState
     private const int SEARCHED_MESSAGES_LIMIT = 10;
 
     /**
+     * What an agent closes with when it has nothing to add to what it wrote in the chat; nobody sees it there.
+     */
+    public const string NOTHING_NEW = 'Done.';
+
+    /**
      * The closing words written in this turn, so a stop repeated in one turn writes them once.
      *
      * @var Option<string>
      */
     public Option $writtenWords;
+
+    /**
+     * The closing words of this turn that only repeated what stands in the chat, for which the agent was asked to write
+     * the news alone; none while it was not asked.
+     *
+     * @var Option<string>
+     */
+    public Option $repeatedWords;
 
     public function __construct(
         private readonly CurrentRun $run,
@@ -72,16 +87,18 @@ final class ClosingWordsState extends ActorState
     public function onPromptSubmitted(): array
     {
         $this->writtenWords = new None();
+        $this->repeatedWords = new None();
 
         return [];
     }
 
     /**
      * Writes the texts of the agent's turn, the closing words last, in the chat as the agent's message, once: the reply
-     * of its turn when the agent may stop. Words that only close an answer sent with a tool stay in the terminal.
+     * of its turn when the agent may stop. Words that only close an answer sent with a tool stay in the terminal, and
+     * those that repeat what stands in the chat are sent back once.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, OnDelivery|AtomicCommandBatch>
+     * @return Generator<mixed, OnDelivery|AtomicCommandBatch|StateResponse>
      */
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
@@ -91,20 +108,30 @@ final class ClosingWordsState extends ActorState
 
         $isEmpty = Option::fromValue($words)->isEmpty();
         $isRepeated = $this->writtenWords->select($words)->isDefined();
-        $isNothingNew = $isEmpty || $isRepeated;
+        $hasNothingToWrite = $isEmpty || $isRepeated || $this->isSilentAfterRepeat($call);
 
-        if ($isNothingNew) {
+        if ($hasNothingToWrite) {
             return;
         }
 
         foreach (TerminalChat::query()->forAgent($this->actorId)->option() as $chat) {
-            $this->writtenWords = new Some($words);
-
             $subject = InboxSubject::of($chat->inbox_id);
             $hasJustAnswered = $this->questions->onlyCloseReply($words, $subject, $origin);
+
+            if (! $hasJustAnswered && $this->isFirstRepeat($chat, $words)) {
+                $this->repeatedWords = new Some($words);
+
+                yield StateResponse::deny(__('terminals.closing_repeats', ['words' => self::NOTHING_NEW]));
+
+                return;
+            }
+
+            $this->writtenWords = new Some($words);
+
             $questions = $origin->flatMap($this->questions->questionFor(?, $chat->inbox_id));
             $inboxId = $questions->map(self::inboxOf(...))->getOrElse($chat->inbox_id);
-            $body = $this->bodyIn($inboxId, $chat, $words, $hasJustAnswered);
+            $closing = $this->isNothingNew($chat, $words) ? '' : $words;
+            $body = $this->bodyIn($inboxId, $chat, $closing, $hasJustAnswered);
 
             if (Option::fromValue($body)->isEmpty()) {
                 $this->closeTurn();
@@ -126,6 +153,79 @@ final class ClosingWordsState extends ActorState
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether the words only repeat what the agent wrote in the chat since somebody else last did, and it was not asked
+     * for the news in this turn yet.
+     */
+    private function isFirstRepeat(TerminalChat $chat, string $words): bool
+    {
+        return $this->repeatedWords->isEmpty() && RepeatedWords::areIn($words, $this->ownTextsIn($chat));
+    }
+
+    /**
+     * What the agent wrote in the chat since somebody else last did, the oldest first.
+     *
+     * @param  TerminalChat  $chat
+     * @return list<string>
+     */
+    private function ownTextsIn(TerminalChat $chat): array
+    {
+        $bodies = [];
+
+        foreach ($this->lastMessagesIn($chat) as $message) {
+            $bodies = $message->actorId === $this->actorId ? [...$bodies, $message->body] : [];
+        }
+
+        return $bodies;
+    }
+
+    /**
+     * The newest messages of the chat, the oldest of them first.
+     *
+     * @param  TerminalChat  $chat
+     * @return list<MessageContract>
+     */
+    private function lastMessagesIn(TerminalChat $chat): array
+    {
+        $newest = MessageFilters::inInbox($chat->inbox_id)->last(self::SEARCHED_MESSAGES_LIMIT);
+
+        return $this->inboxes->findMessages($newest)->values()->all();
+    }
+
+    /**
+     * Whether the words only say that the agent has nothing to add to what it wrote in the chat.
+     */
+    private function isNothingNew(TerminalChat $chat, string $words): bool
+    {
+        return trim($words) === self::NOTHING_NEW && $this->ownTextsIn($chat) !== [];
+    }
+
+    /**
+     * Whether the stop comes without words after the agent was asked for only the news, so there is none.
+     */
+    private function isSilentAfterRepeat(HookCall $call): bool
+    {
+        return $this->repeatedWords->isDefined() && Option::fromValue(trim((string) $call->closingWords()))->isEmpty();
+    }
+
+    /**
+     * The texts nobody saw yet, without what the agent was asked to shorten and without words that say nothing is new.
+     *
+     * @param  TerminalChat  $chat
+     * @param  list<string>  $texts
+     * @return list<string>
+     */
+    private function withoutRepeated(TerminalChat $chat, array $texts): array
+    {
+        $kept = array_filter(
+            $texts,
+            fn (string $text): bool => $this->repeatedWords->select(trim($text))->isEmpty()
+                && ! $this->isNothingNew($chat, $text),
+        );
+
+        return array_values($kept);
+    }
 
     /**
      * The words of the stop the journal refused just before; none when it refused none.
@@ -165,18 +265,14 @@ final class ClosingWordsState extends ActorState
             return $refused;
         }
 
-        $messages = $this->inboxes->findMessages(
-            MessageFilters::inInbox($chat->inbox_id)->last(self::SEARCHED_MESSAGES_LIMIT),
+        $own = array_filter(
+            $this->lastMessagesIn($chat),
+            fn (MessageContract $message): bool => $message->actorId === $this->actorId,
         );
 
-        $bodies = $messages->values()
-            ->filter(fn (MessageContract $message): bool => $message->actorId === $this->actorId)
-            ->map(static fn (MessageContract $message): string => $message->body)
-            ->all();
+        $known = [...array_column($own, 'body'), ...$texts];
 
-        return $refused->filterNot(
-            static fn (string $words): bool => array_any([...$bodies, ...$texts], str_contains(?, $words)),
-        );
+        return $refused->filterNot(static fn (string $words): bool => array_any($known, str_contains(?, $words)));
     }
 
     /**
@@ -228,7 +324,8 @@ final class ClosingWordsState extends ActorState
      */
     private function bodyOf(TerminalChat $chat, string $closingWords, bool $hasJustAnswered): string
     {
-        $texts = $this->run->origin()->map($this->texts->textsOf(...))->getOrElse([]);
+        $shown = $this->run->origin()->map($this->texts->textsOf(...))->getOrElse([]);
+        $texts = $this->withoutRepeated($chat, $shown);
 
         $closing = $this->run->origin()
             ->map($this->texts->unwrittenPartOf(?, $closingWords))
@@ -241,7 +338,7 @@ final class ClosingWordsState extends ActorState
             array_pop($texts);
         }
 
-        $lost = $this->lostWordsOf($chat, [...$texts, $closing]);
+        $lost = $this->lostWordsOf($chat, [...$shown, $closing]);
 
         if ($hasJustAnswered) {
             $texts = array_diff($texts, [$closingWords]);

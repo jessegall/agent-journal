@@ -54,6 +54,20 @@ final class ClosingWordsStateTest extends EngineTestCase
 
     private const string SAMPLE_CLOSING_WORDS = 'The folder is renamed.';
 
+    private const string SENT_ANSWER = <<<'TEXT'
+        You are right: the field "Material" is something one shop made up, so it does not belong in the defaults. I put it
+        there for the first test shop and take it out now. For a shop that has it, we add it in step 2, Confirm the
+        mapping, for that customer only. All of that already works.
+        TEXT;
+
+    /**
+     * The same as the answer in other words, as an agent closes its turn with.
+     */
+    private const string REPEATED_CLOSING = <<<'TEXT'
+        You are right: "Material" is something one shop made up, so I have taken it out of the defaults. For a shop that
+        has it, you and I add it in step 2, Confirm the mapping, for that customer only. It works already.
+        TEXT;
+
     public function test_the_closing_words_of_a_turn_become_the_agents_message_once(): void
     {
         $chat = $this->chat();
@@ -679,6 +693,45 @@ final class ClosingWordsStateTest extends EngineTestCase
         );
     }
 
+    public function test_closing_words_that_repeat_the_answer_in_the_chat_are_sent_back_once_for_only_the_news(): void
+    {
+        $chat = $this->answeredChat();
+
+        $this->assertSame(HookDecision::Deny, $this->stopWith($chat, self::REPEATED_CLOSING)->decision);
+        $this->assertSame([self::SENT_ANSWER], $this->bodiesOfAgentIn($chat));
+
+        $this->stopWith($chat, 'The upload is done too.');
+
+        $this->assertSame([self::SENT_ANSWER, 'The upload is done too.'], $this->bodiesOfAgentIn($chat));
+    }
+
+    #[TestWith([ClosingWordsState::NOTHING_NEW])]
+    #[TestWith([''])]
+    public function test_an_agent_with_nothing_new_leaves_no_message(string $words): void
+    {
+        $chat = $this->answeredChat();
+
+        $this->stopWith($chat, self::REPEATED_CLOSING);
+
+        $this->assertNotSame(HookDecision::Deny, $this->stopWith($chat, $words)->decision);
+        $this->assertSame([self::SENT_ANSWER], $this->bodiesOfAgentIn($chat));
+    }
+
+    public function test_nothing_new_leaves_no_message_below_an_answer_and_stands_where_there_is_none(): void
+    {
+        $chat = $this->answeredChat();
+
+        $this->stopWith($chat, ClosingWordsState::NOTHING_NEW);
+
+        $this->assertSame([self::SENT_ANSWER], $this->bodiesOfAgentIn($chat));
+
+        $silent = $this->chat();
+
+        $this->stopWith($silent, ClosingWordsState::NOTHING_NEW);
+
+        $this->assertSame([ClosingWordsState::NOTHING_NEW], $this->bodiesOfAgentIn($silent));
+    }
+
     public function test_closing_words_the_driver_tells_of_again_in_the_next_turn_are_not_written_twice(): void
     {
         $chat = $this->chat();
@@ -753,6 +806,42 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->hook($chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
 
         $this->assertCount(0, $this->messagesOf($chat));
+    }
+
+    /**
+     * A chat in which the agent answered already in this turn.
+     */
+    private function answeredChat(): TerminalChat
+    {
+        $chat = $this->chat();
+        $inboxes = $this->domain(InboxesApi::class);
+
+        $this->asActor($chat->agent_actor_id, static fn () => $inboxes->send($chat->inbox_id, self::SENT_ANSWER));
+
+        return $chat;
+    }
+
+    /**
+     * What the journal says to a stop with these closing words.
+     */
+    private function stopWith(TerminalChat $chat, string $words): HookResponse
+    {
+        return $this->receivedHook($chat->driver_run_id, $chat, 'Stop', ['last_assistant_message' => $words]);
+    }
+
+    /**
+     * The bodies of the messages of the agent, the oldest first.
+     *
+     * @return list<string>
+     */
+    private function bodiesOfAgentIn(TerminalChat $chat): array
+    {
+        $own = array_filter(
+            $this->messagesOf($chat),
+            static fn (MessageContract $message): bool => $message->actorId === $chat->agent_actor_id,
+        );
+
+        return array_column($own, 'body');
     }
 
     /**
