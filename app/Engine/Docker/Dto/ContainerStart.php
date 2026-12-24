@@ -228,6 +228,17 @@ final class ContainerStart extends JournalDto
     }
 
     /**
+     * The same start with at most the limit; without one it takes what the machine has.
+     *
+     * @param  Option<ContainerLimit>  $limit
+     * @return self
+     */
+    public function limitedTo(Option $limit): self
+    {
+        return clone ($this, ['limit' => $limit]);
+    }
+
+    /**
      * The same start for a program that reads what it is not to trust: no network, no rights, nothing to write to but a
      * small /tmp, a small log and at most the limit.
      */

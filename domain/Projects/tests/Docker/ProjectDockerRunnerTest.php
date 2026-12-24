@@ -97,6 +97,8 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $this->assertSame(['1000'], $agentStart->groups);
         $this->assertDirectoryExists($folder);
         $this->assertTrue($daemonStart->runsDocker);
+        $this->assertTrue($daemonStart->limit->isDefined());
+        $this->assertEquals($agentStart->limit, $daemonStart->limit);
         $this->assertEquals($this->startOf($agent)->mounts, array_slice($daemonStart->mounts, -2));
         $this->assertSame($agentId, $daemonStart->networkOf->get());
         $this->assertSame(1, $this->dockerStores()->heldBy($agentId)->count());

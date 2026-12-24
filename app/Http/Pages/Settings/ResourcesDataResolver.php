@@ -82,6 +82,7 @@ final readonly class ResourcesDataResolver implements PageResolver
             'isServer' => $this->shares->isOnServer,
             'computer' => $this->shares->computerBytes()->map(self::megabytes(...))->getOrElse(0),
             'cores' => $cores,
+            'containerCores' => $this->shares->coresPerContainer()->getOrElse(1),
             'current' => $this->shares->givenTotalBytes()->map(self::megabytes(...))->getOrElse(0),
             'calculated' => $this->shares->calculatedTotalBytes()->map(self::megabytes(...))->getOrElse(0),
             'comfortable' => $range->comfortableBytes->map(self::megabytes(...)),
