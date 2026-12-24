@@ -1,6 +1,6 @@
 #!/bin/sh
 # Divides the memory of this machine for a development journal, whose own updater runs inside Docker and so can not
-# restart it. Runs as a service on the machine; once runs a round:
+# restart it. Runs as a service on the machine, on macOS a file in ~/Library/LaunchAgents; once runs a round:
 #   sh scripts/machine.sh <folder of the journal> <updates folder> [once]
 set -eu
 

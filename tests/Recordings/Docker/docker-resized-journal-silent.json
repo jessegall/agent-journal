@@ -22,6 +22,8 @@
         "arguments": [
             "compose",
             "stop",
+            "--timeout",
+            "1890",
             "turns"
         ],
         "output": "",

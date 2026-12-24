@@ -6,6 +6,9 @@
 # How long the journal may take to answer after Docker restarted.
 JOURNAL_WAIT_SECONDS=${JOURNAL_WAIT_SECONDS:-300}
 
+# How long agents may take to finish their turns before Docker restarts, a little more than the longest turn.
+AGENTS_WAIT_SECONDS=1890
+
 # One round: divide_memory <folder of the journal> <updates folder>
 divide_memory() {
     ! is_cluster_folder "$1" || return 0
@@ -76,10 +79,10 @@ resize_docker() {
     write_resize "$updates" "$result" "" "$old" "$wanted" "$started" "$(date +%s)"
 }
 
-# Stops the service that starts turns, which ends once every turn is done; a cancel starts it again.
+# Stops the service that starts turns, which begins no new one and ends once every turn is done. A cancel starts it again.
 finish_agents() {
     local folder=$1 updates=$2 pid
-    (cd "$folder" && exec docker compose stop turns) >> "$updates/docker-resize.log" 2>&1 &
+    (cd "$folder" && exec docker compose stop --timeout "$AGENTS_WAIT_SECONDS" turns) >> "$updates/docker-resize.log" 2>&1 &
     pid=$!
     while kill -0 "$pid" 2> /dev/null; do
         if [ -f "$updates/docker-memory-cancel" ]; then

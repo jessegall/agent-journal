@@ -68,7 +68,7 @@ final class MachineScriptTest extends EngineTestCase
         $this->assertSame('', $this->updateFile('docker-memory'));
 
         $calls = $this->docker->calls();
-        $stopped = array_find_key($calls, static fn (string $call): bool => str_contains($call, 'compose stop turns'));
+        $stopped = array_find_key($calls, static fn (string $call): bool => str_contains($call, 'compose stop --timeout 1890 turns'));
         $started = array_find_key($calls, static fn (string $call): bool => str_contains($call, 'start 1a2b3c4d5e6f'));
 
         $this->assertNotNull($stopped);
