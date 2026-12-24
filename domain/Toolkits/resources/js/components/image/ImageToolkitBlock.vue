@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import BaseButton from "@components/button/BaseButton.vue";
 import IconButton from "@components/button/IconButton.vue";
 import CommandChips from "@components/display/CommandChips.vue";
 import Icon from "@components/icon/Icon.vue";
@@ -29,8 +30,7 @@ const isOpen = ref(false);
 <template>
     <div class="rounded-card border border-line" :data-image-toolkit="toolkit.key">
         <div class="flex items-center gap-3 px-3 py-2.5">
-            <button
-                type="button"
+            <BaseButton
                 class="flex min-w-0 flex-1 items-center gap-2 text-left"
                 :aria-expanded="isOpen"
                 @click="isOpen = !isOpen"
@@ -42,7 +42,7 @@ const isOpen = ref(false);
                         {{ translate("toolkits.frontend.image_editor.custom") }}
                     </span>
                 </template>
-            </button>
+            </BaseButton>
             <CommandChips :commands="toolkit.commands.split(/\s+/).filter(Boolean)" />
             <IconButton
                 icon="close"

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import BaseButton from "@components/button/BaseButton.vue";
 import SliderTrack from "@components/form/SliderTrack.vue";
 import Icon from "@components/icon/Icon.vue";
 import { translate } from "@shared/translate";
@@ -75,8 +76,7 @@ function take(text: string): void {
         <div class="flex h-5 items-center gap-2.5">
             <span class="min-w-0 flex-1 truncate text-text-3">{{ label }}</span>
             <template v-if="isOwn">
-                <button
-                    type="button"
+                <BaseButton
                     class="relative -mr-1 inline-flex h-5 cursor-pointer items-center gap-1.25 rounded-md px-1.5 text-small text-text-3 tabular-nums after:absolute after:inset-x-0 after:-inset-y-1.5 hover:bg-hover hover:text-text"
                     :title="translate('core.frontend.pages.settings.resources.back_to_calculated')"
                     :disabled="disabled"
@@ -89,7 +89,7 @@ function take(text: string): void {
                             value: writeCalculated(calculated),
                         })
                     }}
-                </button>
+                </BaseButton>
             </template>
             <template v-else>
                 <span class="text-small text-text-4">

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import BaseButton from "@components/button/BaseButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import Popover from "@components/menu/Popover.vue";
 import { messageTime } from "@shared/format";
@@ -86,8 +87,7 @@ function readAll(): void {
         class="pointer-events-auto inline-flex h-7 items-stretch divide-x divide-border-2 rounded-field border border-border-3 bg-bg text-small text-text shadow-pop max-[760px]:h-10"
         data-missed-replies
     >
-        <button
-            type="button"
+        <BaseButton
             :class="[SEGMENT, 'disabled:pointer-events-none disabled:opacity-40']"
             :aria-label="PREVIOUS"
             :title="PREVIOUS"
@@ -99,11 +99,10 @@ function readAll(): void {
             <template v-if="isOnBothSides">
                 <span>{{ above.length }}</span>
             </template>
-        </button>
+        </BaseButton>
         <Popover v-model:open="isOpen" :label="LABEL" side="above" :width="420" sheet-on-phone>
             <template #trigger="{ open, toggle, panelId }">
-                <button
-                    type="button"
+                <BaseButton
                     :class="[SEGMENT, 'font-medium', { 'bg-sel': open }]"
                     aria-haspopup="dialog"
                     :aria-expanded="open"
@@ -112,22 +111,21 @@ function readAll(): void {
                     @click="toggle"
                 >
                     {{ count }}
-                </button>
+                </BaseButton>
             </template>
             <div class="p-1.5" data-missed-list>
                 <div class="flex h-7 items-center gap-2 pr-1 pl-2 text-small text-text-3">
                     <span class="flex-1">{{ count }}</span>
-                    <button
-                        type="button"
+                    <BaseButton
                         class="h-6 rounded-field px-2 text-text-2 outline-none hover:bg-sel hover:text-text focus-visible:bg-sel max-[760px]:h-9"
                         data-read-all
                         @click="readAll"
                     >
                         {{ READ_ALL }}
-                    </button>
+                    </BaseButton>
                 </div>
                 <template v-for="reply in replies" :key="reply.id">
-                    <button type="button" :class="ROW" :data-missed-reply="reply.id" @click="choose(reply.id)">
+                    <BaseButton :class="ROW" :data-missed-reply="reply.id" @click="choose(reply.id)">
                         <time class="min-w-[34px] flex-none text-badge text-text-3 tabular-nums">
                             {{ messageTime(reply.at, new Date()) }}
                         </time>
@@ -138,20 +136,19 @@ function readAll(): void {
                             class="text-text-3"
                             :class="{ 'rotate-180': reply.place === 'above' }"
                         />
-                    </button>
+                    </BaseButton>
                 </template>
                 <template v-if="!isAtNewest">
                     <div class="-mx-1.5 my-1.5 h-px bg-line" role="separator" />
-                    <button type="button" :class="[ROW, 'text-text-2']" @click="goToNewest">
+                    <BaseButton :class="[ROW, 'text-text-2']" @click="goToNewest">
                         <span class="flex w-[34px] flex-none"><Icon name="chevron-down" :size="13" /></span>
                         {{ TO_NEWEST }}
-                    </button>
+                    </BaseButton>
                 </template>
             </div>
         </Popover>
         <template v-if="below.length > 0">
-            <button
-                type="button"
+            <BaseButton
                 :class="[SEGMENT, { 'bg-brand text-on-brand hover:bg-brand': hasArrived }]"
                 :aria-label="NEXT"
                 :title="NEXT"
@@ -162,13 +159,13 @@ function readAll(): void {
                 <template v-if="hasArrived || isOnBothSides">
                     <span>{{ hasArrived ? NEW : below.length }}</span>
                 </template>
-            </button>
+            </BaseButton>
         </template>
         <template v-else-if="!isAtNewest">
-            <button type="button" :class="SEGMENT" data-to-newest @click="goToNewest">
+            <BaseButton :class="SEGMENT" data-to-newest @click="goToNewest">
                 <Icon name="chevron-down" :size="13" />
                 {{ NEWEST }}
-            </button>
+            </BaseButton>
         </template>
     </div>
 </template>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import BaseButton from "@components/button/BaseButton.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import { translate } from "@shared/translate";
 import type { ImageToolkitData } from "@generated/types/toolkits";
@@ -38,10 +39,10 @@ function lift(event: DragEvent): void {
         @dragstart="lift"
     >
         <div class="flex items-center gap-2">
-            <button type="button" class="min-w-0 flex-1 text-left" :aria-expanded="isOpen" @click="isOpen = !isOpen">
+            <BaseButton class="min-w-0 flex-1 text-left" :aria-expanded="isOpen" @click="isOpen = !isOpen">
                 <span class="block truncate text-field text-text">{{ toolkit.name }}</span>
                 <span class="block truncate text-small text-text-3">{{ toolkit.commands }}</span>
-            </button>
+            </BaseButton>
             <template v-if="toolkit.isAdded">
                 <span class="text-small text-text-3">
                     {{ translate("toolkits.frontend.image_editor.added") }}

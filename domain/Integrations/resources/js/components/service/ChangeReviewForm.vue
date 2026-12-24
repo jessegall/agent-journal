@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useForm } from "@inertiajs/vue3";
 import { ref } from "vue";
+import BaseButton from "@components/button/BaseButton.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import Icon from "@components/icon/Icon.vue";
@@ -75,8 +76,7 @@ function refuse(): void {
                 </ActionList>
             </template>
             <template v-if="changeForm.unchanged.length > 0">
-                <button
-                    type="button"
+                <BaseButton
                     class="flex w-fit items-center gap-1.5 rounded-control px-1 text-small text-text-3 hover:text-text"
                     :aria-expanded="showsUnchanged"
                     data-unchanged-actions
@@ -84,7 +84,7 @@ function refuse(): void {
                 >
                     {{ changeForm.unchangedLabel }}
                     <Icon name="chevron" :size="12" :class="{ 'rotate-90': showsUnchanged }" />
-                </button>
+                </BaseButton>
                 <template v-if="showsUnchanged">
                     <ActionList>
                         <template v-for="action in changeForm.unchanged" :key="action.key">
