@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import type { ChatEntryData } from "@generated/types/chat";
+import type { AgentMessageEntryData } from "@generated/types/chat";
 
 const page = { url: "/chats/a" };
 
@@ -14,7 +14,7 @@ const { default: AgentMessageBoxes } = await import("./AgentMessageBoxes.vue");
 
 const author = (name: string) => ({ name, initials: name[0], mark: null });
 
-function box(id: string, isLast = true): ChatEntryData {
+function box(id: string, isLast = true): AgentMessageEntryData {
     return {
         id,
         type: "agent-message",
@@ -22,7 +22,7 @@ function box(id: string, isLast = true): ChatEntryData {
         text: "All but two.",
         at: "2026-12-21T03:41:00Z",
         href: "/chats/a/agent-messages/b",
-        agentMessage: {
+        box: {
             inboxId: "b",
             recipients: [author("Atlas")],
             previous: { id: "m1", authorName: "Atlas", text: "Do the tests pass?", isByViewer: false },
@@ -30,7 +30,7 @@ function box(id: string, isLast = true): ChatEntryData {
             fileNames: ["a.png", "b.png", "c.png"],
             isLast,
         },
-    } as unknown as ChatEntryData;
+    } as unknown as AgentMessageEntryData;
 }
 
 const states = [{ inboxId: "b", isWorking: true, label: "Hermes is working" }];

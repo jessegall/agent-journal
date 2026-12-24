@@ -18,6 +18,7 @@ use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
 
 /**
  * A row of a chat's entries in their order, without a gap: the entry just before it, and whether it reaches the newest.
@@ -45,6 +46,7 @@ final class ChatEntryListData extends JournalData implements ScrollMetadataProvi
     public function __construct(
         public readonly string $chatKey,
         #[DataCollectionOf(ChatEntryData::class)]
+        #[TypeScriptType('list<'.ChatEntryData::ANY_ENTRY.'>')]
         public readonly array $items,
         public readonly Option $previousPosition,
         public readonly bool $isAtEnd,

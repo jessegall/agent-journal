@@ -1,8 +1,8 @@
 import { watch } from "vue";
 import { visitAutomatically } from "@shared/automaticRequests";
 import { useMediaMatch } from "@shared/useMediaMatch";
-import type { ChatEntryData } from "@generated/types/chat";
 import type { PagePanelData } from "@generated/types/core";
+import type { ChatEntry } from "../chatEntries";
 
 /** Wide enough for the panel to stand beside the chat, instead of over it. */
 const BESIDE = "(min-width: 64rem)";
@@ -18,13 +18,13 @@ export function useArrivalPanel(
     chatKey: () => string,
     panel: () => PagePanelData,
 ): {
-    openArrival: (arrived: readonly ChatEntryData[]) => void;
+    openArrival: (arrived: readonly ChatEntry[]) => void;
     allowOpening: () => void;
 } {
     const isBeside = useMediaMatch(BESIDE);
 
-    function openArrival(arrived: readonly ChatEntryData[]): void {
-        const href = arrived.findLast((entry) => entry.panelHref !== null)?.panelHref;
+    function openArrival(arrived: readonly ChatEntry[]): void {
+        const href = arrived.map(panelHrefOf).findLast((address) => address !== null);
 
         if (!href || !isBeside.value || panel().openKey !== undefined || closedChats.has(chatKey())) return;
 
@@ -43,4 +43,9 @@ export function useArrivalPanel(
     );
 
     return { openArrival, allowOpening };
+}
+
+/** Where the entry opens a closed panel; null for one that opens nothing. */
+function panelHrefOf(entry: ChatEntry): string | null {
+    return "panelHref" in entry ? entry.panelHref : null;
 }

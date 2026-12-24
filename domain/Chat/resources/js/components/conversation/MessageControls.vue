@@ -5,7 +5,7 @@ import IconButton from "@components/button/IconButton.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import { messageTime } from "@shared/format";
 import MessageTicks from "./MessageTicks.vue";
-import type { ChatConversationData, ChatEntryData } from "@generated/types/chat";
+import type { ChatConversationData, ChatMessageEntryData } from "@generated/types/chat";
 
 /**
  * The line under a message with what can be done with it, its menu, its time and, for the viewer's own message, its
@@ -19,7 +19,7 @@ type MenuItemData = ChatConversationData["messageControls"][number];
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    message: ChatEntryData;
+    message: ChatMessageEntryData;
     controls: MenuItemData[];
     menuMark: string;
     isShown: boolean;

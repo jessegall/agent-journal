@@ -56,6 +56,7 @@ final class ShowAgentChangeTest extends EngineTestCase
 
         $this->accountId = $this->codexAccount('Agents');
         $this->agent = $this->agentOn($this->accountId);
+
         $this->chatId = $this
             ->domain(InboxesApi::class)
             ->create(label: 'Bike shop', members: [$user, $this->agent])
@@ -116,6 +117,7 @@ final class ShowAgentChangeTest extends EngineTestCase
     public function test_the_change_says_that_the_agent_starts_on_it_and_why_it_could_not(): void
     {
         $this->runTurn();
+
         $this->choose('gpt-6.2-sol', 'low');
 
         $starts = $this->app->make(StartRecorder::class);
@@ -124,7 +126,10 @@ final class ShowAgentChangeTest extends EngineTestCase
 
         $this->assertSame('starting', $this->shownChange()['state']);
 
-        $failure = StartFailureData::from(['reason' => 'The account is signed out.', 'isSignInNeeded' => true]);
+        $failure = StartFailureData::from([
+            'reason' => 'The account is signed out.',
+            'isSignInNeeded' => true,
+        ]);
 
         $starts->fail($this->agent->actorId, $this->chatId, $failure);
 
@@ -160,7 +165,7 @@ final class ShowAgentChangeTest extends EngineTestCase
             array_column($items, 'text'),
         );
 
-        $this->assertSame([true, 'ready'], [$items[1]['isBoundary'], $items[1]['agentChange']['state']]);
+        $this->assertSame(['agent-change', 'ready'], [$items[1]['type'], $items[1]['change']['state']]);
         $this->assertNull($this->shownChange());
     }
 

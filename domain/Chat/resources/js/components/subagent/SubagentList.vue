@@ -2,7 +2,7 @@
 import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
 import { translate } from "@shared/translate";
-import type { ChatEntryData } from "@generated/types/chat";
+import type { SubagentMessageEntryData } from "@generated/types/chat";
 import AnswerRequested from "../display/AnswerRequested.vue";
 import SubagentHead from "./SubagentHead.vue";
 import SubagentMark from "./SubagentMark.vue";
@@ -14,7 +14,7 @@ import SubagentMark from "./SubagentMark.vue";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    entries: ChatEntryData[];
+    entries: SubagentMessageEntryData[];
 }>();
 
 // ----------[ Computed ]----------
@@ -32,7 +32,7 @@ const several = computed(() => translate("chat.frontend.list.subagent.reports", 
         <ul class="mt-1.5">
             <li v-for="entry in entries" :key="entry.id" class="border-t border-line">
                 <Link
-                    :href="entry.href!"
+                    :href="entry.href"
                     preserve-scroll
                     preserve-state
                     class="flex min-h-9 items-center gap-2 px-3 py-1 text-field hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus pointer-coarse:min-h-11"
@@ -41,7 +41,7 @@ const several = computed(() => translate("chat.frontend.list.subagent.reports", 
                 >
                     <SubagentMark />
                     <span class="max-w-1/2 min-w-0 flex-none truncate font-medium text-text">
-                        {{ entry.subagentMessage!.name }}
+                        {{ entry.message.name }}
                     </span>
                     <span class="min-w-0 flex-1 truncate">{{ entry.text }}</span>
                     <AnswerRequested v-if="entry.requestsAnswer" class="flex-none" />

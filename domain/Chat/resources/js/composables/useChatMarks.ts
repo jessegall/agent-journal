@@ -2,13 +2,14 @@ import { router } from "@inertiajs/vue3";
 import { watch, type Ref } from "vue";
 import { AUTOMATIC, CAUSE_HEADER } from "@shared/automaticRequests";
 import { useDialog } from "@shared/useDialog";
-import type { ChatEntryData, ChatShowPage, DockItemData } from "@generated/types/chat";
+import type { ChatCardEntryData, ChatMarkEntryData, ChatShowPage, DockItemData } from "@generated/types/chat";
+import type { ChatEntry } from "../chatEntries";
 import { useConversationHost } from "../conversationHost";
 import { useCardPlaces } from "./useCardPlaces";
 
 type ChatMarkOptions = {
     props: Pick<ChatShowPage, "conversation" | "dock" | "newestEntries">;
-    entries: () => readonly ChatEntryData[];
+    entries: () => readonly ChatEntry[];
     isAtEnd: Ref<boolean>;
     messageLog: Ref<HTMLElement | null>;
     entriesBox: Ref<HTMLElement | null>;
@@ -31,11 +32,11 @@ export function useChatMarks({ props, entries, isAtEnd, messageLog, entriesBox }
     watch(() => props.newestEntries, readOpenMark);
     watch(() => props.dock, readOpenMark);
     // The broadcast of a step changes its line alone, without a read of the entries.
-    watch(openedEntry, (changed, before) => {
+    watch(openedMark, (changed, before) => {
         if (changed !== undefined && changed.id === before?.id) readOpenMark();
     });
 
-    function readAgain(entry: ChatEntryData): void {
+    function readAgain(entry: ChatCardEntryData): void {
         router.reload({
             only: [nameOf("entries")],
             data: { entries: `around:${entry.position}` },
@@ -61,7 +62,7 @@ export function useChatMarks({ props, entries, isAtEnd, messageLog, entriesBox }
     }
 
     function openMark(id: string): void {
-        const found = entries().find((entry) => entry.id === id);
+        const found = markOf(id);
 
         if (!found) return;
 
@@ -71,18 +72,20 @@ export function useChatMarks({ props, entries, isAtEnd, messageLog, entriesBox }
             return;
         }
 
-        const markOf = () => entries().find((entry) => entry.id === id) ?? found;
-
         dialog.open(
             { ...props.conversation.markDialog, recordId: id },
-            { title: found.text, props: () => ({ mark: markOf() }) },
+            { title: found.text, props: () => ({ mark: markOf(id) ?? found }) },
         );
     }
 
-    function openedEntry(): ChatEntryData | undefined {
-        const id = dialog.opened.value?.reference.recordId;
+    function openedMark(): ChatMarkEntryData | undefined {
+        return markOf(dialog.opened.value?.reference.recordId);
+    }
 
-        return entries().find((entry) => entry.id === id);
+    function markOf(id: string | null | undefined): ChatMarkEntryData | undefined {
+        return entries()
+            .filter((entry) => entry.type === "mark")
+            .find((entry) => entry.id === id);
     }
 
     function readOpenMark(): void {

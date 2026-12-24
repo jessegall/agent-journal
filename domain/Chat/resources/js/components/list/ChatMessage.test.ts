@@ -2,7 +2,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { defineComponent, h } from "vue";
-import type { ChatConversationData, ChatEntryData } from "@generated/types/chat";
+import type { ChatConversationData, ChatMessageEntryData } from "@generated/types/chat";
 import { shell } from "@shared/testing/shellTesting";
 
 type MenuItemData = ChatConversationData["messageControls"][number];
@@ -52,7 +52,7 @@ function draw(props: Record<string, unknown>) {
     }).findComponent(ChatMessage);
 }
 
-const agentMessage: ChatEntryData = {
+const agentMessage: ChatMessageEntryData = {
     id: "01JAAAAAAAAAAAAAAAAAAAAAAA",
     type: "message",
     contextMenu: { mark: "chat.message/m1" },
@@ -67,29 +67,16 @@ const agentMessage: ChatEntryData = {
     text: "**Done**",
     html: "<p><strong>Done</strong></p>",
     at: "2026-12-11T05:00:00+00:00",
-    icon: null,
-    details: [],
     replyTo: null,
     delivery: { state: "delivered", label: "Delivered", isRead: false },
     attachments: [],
-    card: null,
     position: "2026-12-11T10:00:00.000000Z,01JAAAAAAAAAAAAAAAAAAAAAAA",
     reactions: [],
-    isBoundary: false,
-    isInline: false,
-    groupLine: null,
-    panelHref: null,
-    agentMessage: null,
-    subagentMessage: null,
-    moment: null,
     isEdited: false,
     isMissed: false,
     requestsAnswer: false,
     records: [],
-    href: null,
     textBlocks: [],
-    agentChange: null,
-    dialogHeight: null,
 };
 
 describe("ChatMessage", () => {

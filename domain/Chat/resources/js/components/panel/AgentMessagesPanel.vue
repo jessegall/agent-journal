@@ -2,6 +2,7 @@
 import { computed, useTemplateRef } from "vue";
 import RecordReader from "@components/reader/RecordReader.vue";
 import type { AgentMessagesData } from "@generated/types/chat";
+import { isMessage } from "../../chatEntries";
 import { useOpenedMessage } from "../../composables/useOpenedMessage";
 import AgentTalk from "../talk/AgentTalk.vue";
 
@@ -26,7 +27,7 @@ const list = useTemplateRef<HTMLElement>("list");
 
 // ----------[ Computed ]----------
 
-const messages = computed(() => (props.agentMessages?.entries.items ?? []).filter(({ type }) => type === "message"));
+const messages = computed(() => (props.agentMessages?.entries.items ?? []).filter(isMessage));
 
 // ----------[ Composables ]----------
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import type { ChatEntryData } from "@generated/types/chat";
+import type { ChatMessageEntryData, SubagentMessageEntryData } from "@generated/types/chat";
 import { timeLineOf } from "../conversation/chatTimes";
 import ChatDivider from "../conversation/ChatDivider.vue";
 import ChatAvatar from "../display/ChatAvatar.vue";
@@ -14,13 +14,14 @@ import AgentTalkBubble from "./AgentTalkBubble.vue";
 
 // ----------[ Types ]----------
 
-type Run = { key: string; timeLine: string | null; isOwn: boolean; entries: ChatEntryData[] };
+type TalkEntry = ChatMessageEntryData | SubagentMessageEntryData;
+type Run = { key: string; timeLine: string | null; isOwn: boolean; entries: TalkEntry[] };
 
 // ----------[ Setup ]----------
 
 const props = withDefaults(
     defineProps<{
-        entries: ChatEntryData[];
+        entries: TalkEntry[];
         ownActorIds?: string[];
         litId: string | null;
     }>(),
@@ -51,8 +52,12 @@ const runs = computed(() => {
 
 // ----------[ Methods ]----------
 
-function isOwn(entry: ChatEntryData): boolean {
-    return entry.subagentMessage ? !entry.subagentMessage.isBySubagent : props.ownActorIds.includes(entry.actorId);
+function isOwn(entry: TalkEntry): boolean {
+    return entry.type === "subagent-message" ? !entry.message.isBySubagent : props.ownActorIds.includes(entry.actorId);
+}
+
+function isBySubagent(entry: TalkEntry): boolean {
+    return entry.type === "subagent-message" && entry.message.isBySubagent;
 }
 </script>
 
@@ -69,7 +74,7 @@ function isOwn(entry: ChatEntryData): boolean {
                     class="flex h-4.5 max-w-full items-center gap-1.5 text-small"
                     :class="{ 'flex-row-reverse': run.isOwn }"
                 >
-                    <template v-if="run.entries[0].subagentMessage?.isBySubagent"><SubagentMark /></template>
+                    <template v-if="isBySubagent(run.entries[0])"><SubagentMark /></template>
                     <template v-else><ChatAvatar :author="run.entries[0].author" /></template>
                     <span class="truncate font-medium text-text-2">{{ run.entries[0].author.name }}</span>
                 </header>

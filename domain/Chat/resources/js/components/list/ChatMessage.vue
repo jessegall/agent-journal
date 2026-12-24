@@ -11,7 +11,7 @@ import MessageControls from "../conversation/MessageControls.vue";
 import ChatMessageBody from "./ChatMessageBody.vue";
 import MessageRecords from "./MessageRecords.vue";
 import ChatBubble from "../display/ChatBubble.vue";
-import type { ChatConversationData, ChatEntryData } from "@generated/types/chat";
+import type { ChatConversationData, ChatMessageEntryData } from "@generated/types/chat";
 import { provideMenuCapability, type MenuPageActions } from "@shared/menuActions";
 import { translate } from "@shared/translate";
 import { useMenuHost, useMenuTarget } from "@shared/useContextMenu";
@@ -32,7 +32,7 @@ type MenuItemData = ChatConversationData["messageControls"][number];
 
 const props = withDefaults(
     defineProps<{
-        message: ChatEntryData;
+        message: ChatMessageEntryData;
         showsName: boolean;
         controls: MenuItemData[];
         isNewest?: boolean;

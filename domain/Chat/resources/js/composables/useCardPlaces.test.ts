@@ -2,7 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, nextTick, ref, shallowRef } from "vue";
-import type { ChatDockData, ChatEntryData, DockItemData, RecordCardData } from "@generated/types/chat";
+import type { ChatCardEntryData, ChatDockData, DockItemData, RecordCardData } from "@generated/types/chat";
 import { useCardPlaces } from "./useCardPlaces";
 
 const BAR = 36;
@@ -25,8 +25,8 @@ function itemOf(id: string, card: RecordCardData): DockItemData {
     return { key: `dock-${id}`, card, isPinned: false, isFinished: card === passed, place } as DockItemData;
 }
 
-function entryOf(id: string, card: RecordCardData): ChatEntryData {
-    return { id, position: id, type: "card", card } as ChatEntryData;
+function entryOf(id: string, card: RecordCardData): ChatCardEntryData {
+    return { id, position: id, type: "card", card } as ChatCardEntryData;
 }
 
 function boxOf(top: number, height: number): DOMRect {

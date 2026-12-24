@@ -106,7 +106,7 @@ final class NewestChatEntriesDataResolver implements PageResolver
             $events[] = DataResolver::broadcastNameAt(SubagentWorkEvent::class, $place);
         }
 
-        $records = ChatEntryReader::recordsOf($marks);
+        $records = $this->newestPage()->shownRecords();
         $all = [...$events, ...$this->cards->eventsOf($records), ...$this->moments->eventsOf($records)];
 
         return array_values(array_unique($all));

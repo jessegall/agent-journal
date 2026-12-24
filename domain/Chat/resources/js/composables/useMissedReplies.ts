@@ -1,7 +1,8 @@
 import { useHttp } from "@inertiajs/vue3";
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch, type Ref } from "vue";
-import type { ChatEntryData, MissedReplyData } from "@generated/types/chat";
+import type { MissedReplyData } from "@generated/types/chat";
 import { read as readMessages } from "@generated/routes/chats";
+import type { ChatEntry } from "../chatEntries";
 
 /** For how long a reply stands on the screen before it counts as seen, in milliseconds. */
 const SEEN_AFTER = 600;
@@ -11,7 +12,7 @@ const EDGE = 48;
 
 interface MissedReplyOptions {
     chatKey: () => string;
-    entries: () => readonly ChatEntryData[];
+    entries: () => readonly ChatEntry[];
     missedReplies: () => readonly MissedReplyData[];
     list: Ref<HTMLElement | null>;
 }

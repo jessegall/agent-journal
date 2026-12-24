@@ -4,7 +4,7 @@ import { computed } from "vue";
 import Icon, { type IconName } from "@components/icon/Icon.vue";
 import IconText from "@components/text/IconText.vue";
 import { translate } from "@shared/translate";
-import type { ChatEntryData, SubagentStateData } from "@generated/types/chat";
+import type { SubagentMessageEntryData, SubagentStateData } from "@generated/types/chat";
 import SubagentEarlier from "./SubagentEarlier.vue";
 import SubagentHead from "./SubagentHead.vue";
 import SubagentText from "./SubagentText.vue";
@@ -21,17 +21,16 @@ type Footer = { icon: IconName; size: number; text: string; look: string };
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    entries: ChatEntryData[];
+    entry: SubagentMessageEntryData;
+    earlier: SubagentMessageEntryData[];
     state: SubagentStateData | null;
 }>();
 
 // ----------[ Computed ]----------
 
-const entry = computed(() => props.entries.at(-1)!);
-const earlier = computed(() => props.entries.slice(0, -1));
-const message = computed(() => entry.value.subagentMessage!);
+const message = computed(() => props.entry.message);
 const isReport = computed(() => message.value.type === "report");
-const isQuestion = computed(() => entry.value.requestsAnswer === true);
+const isQuestion = computed(() => props.entry.requestsAnswer);
 
 const spokenName = computed(() => {
     const { type, name, isBySubagent } = message.value;
@@ -93,7 +92,7 @@ const footer = computed((): Footer | null => {
                 {{ translate("chat.frontend.list.message.answer_requested") }}
             </span>
             <Link
-                :href="entry.href!"
+                :href="entry.href"
                 preserve-scroll
                 preserve-state
                 class="-mr-1.5 ml-auto flex h-6 flex-none items-center gap-0.5 rounded-control pr-1 pl-1.5 text-text-2 hover:bg-hover hover:text-text focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:h-9"

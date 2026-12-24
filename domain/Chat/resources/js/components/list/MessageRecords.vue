@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
 import Icon from "@components/icon/Icon.vue";
-import type { ChatEntryData } from "@generated/types/chat";
+import type { ChatMessageEntryData } from "@generated/types/chat";
 
 /**
  * What was made of a message, such as a task: small links below it, each opening the record beside the chat.
@@ -10,7 +10,7 @@ import type { ChatEntryData } from "@generated/types/chat";
 // ----------[ Setup ]----------
 
 defineProps<{
-    records: ChatEntryData["records"];
+    records: ChatMessageEntryData["records"];
 }>();
 
 const ICON_SIZE = 13;

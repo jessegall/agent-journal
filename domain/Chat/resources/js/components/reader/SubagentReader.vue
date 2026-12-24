@@ -10,10 +10,10 @@ import { useRecordPageVisit } from "@shared/recordPageVisit";
 import { translate } from "@shared/translate";
 import type {
     ChatEditedFileData,
-    ChatEntryData,
     ChatSubagentData,
     ChatTerminalLineData,
     SubagentActivityData,
+    SubagentMessageEntryData,
     SubagentOverviewData,
 } from "@generated/types/chat";
 import type { ChildScreenTabData } from "@generated/types/core";
@@ -42,7 +42,7 @@ const props = withDefaults(
         tabs: ChildScreenTabData[];
         activeTab: string;
         overview?: SubagentOverviewData;
-        messages?: ChatEntryData[];
+        messages?: SubagentMessageEntryData[];
         activity?: SubagentActivityData[];
         files?: ChatEditedFileData[];
         commands?: ChatTerminalLineData[];

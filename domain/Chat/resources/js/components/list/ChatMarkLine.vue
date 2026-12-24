@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import QuietLine from "@components/list/QuietLine.vue";
-import type { ChatEntryData } from "@generated/types/chat";
+import type { ChatMarkEntryData } from "@generated/types/chat";
 import { useShownPaths } from "@shared/shownPath";
 import SearchMarkLine from "./SearchMarkLine.vue";
 
@@ -13,7 +13,7 @@ import SearchMarkLine from "./SearchMarkLine.vue";
 // ----------[ Setup ]----------
 
 defineProps<{
-    mark: ChatEntryData;
+    mark: ChatMarkEntryData;
 }>();
 
 const emit = defineEmits<{

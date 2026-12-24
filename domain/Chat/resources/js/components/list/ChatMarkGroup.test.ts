@@ -4,14 +4,14 @@ import { describe, expect, it, vi } from "vitest";
 import { shell } from "@shared/testing/shellTesting";
 import { translate } from "@shared/translate";
 import ChatMarkGroup from "./ChatMarkGroup.vue";
-import type { ChatEntryData } from "@generated/types/chat";
+import type { ChatMarkEntryData } from "@generated/types/chat";
 
 vi.mock("@inertiajs/vue3", async (load) => ({
     ...(await load<object>()),
     usePage: () => ({ props: { shell } }),
 }));
 
-function mark(id: string, text = "Searched", details: ChatEntryData["details"] = []): ChatEntryData {
+function mark(id: string, text = "Searched", details: ChatMarkEntryData["details"] = []): ChatMarkEntryData {
     return {
         id,
         type: "mark",
@@ -19,17 +19,12 @@ function mark(id: string, text = "Searched", details: ChatEntryData["details"] =
         author: { name: "Ada", mark: null, isAgent: true },
         isByViewer: false,
         text,
-        html: text,
         at: "2026-12-11T10:00:00+00:00",
         icon: "search",
         details,
-        replyTo: null,
-        delivery: { state: "read", label: "Read", isRead: true },
-        reactions: [],
-        card: null,
         groupLine: null,
         position: "2026-12-11T10:00:00.000000Z,01JAAAAAAAAAAAAAAAAAAAAAAA",
-    } as unknown as ChatEntryData;
+    } as unknown as ChatMarkEntryData;
 }
 
 /** The folding region around the group's list of marks. */
@@ -47,11 +42,11 @@ describe("ChatMarkGroup", () => {
                 count: 8,
                 hits: [{ title: "Write the reminder", href: "/tasks/reminder" }],
             },
-        } satisfies ChatEntryData;
+        } satisfies ChatMarkEntryData;
         const two = {
             ...mark("two"),
             search: { words: "translation", place: "in the journal", count: 0, hits: [] },
-        } satisfies ChatEntryData;
+        } satisfies ChatMarkEntryData;
         const view = mount(ChatMarkGroup, { props: { marks: [one, two] } });
 
         expect(view.get("[data-chat-mark-group-toggle]").text()).toContain("2 searches · 8 results");

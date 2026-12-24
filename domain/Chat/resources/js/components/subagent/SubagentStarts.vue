@@ -4,7 +4,7 @@ import { computed } from "vue";
 import Icon from "@components/icon/Icon.vue";
 import { translate } from "@shared/translate";
 import { useNow } from "@shared/useNow";
-import type { ChatEntryData, SubagentStateData } from "@generated/types/chat";
+import type { SubagentMessageEntryData, SubagentStateData } from "@generated/types/chat";
 import { useNewSubagents } from "../../composables/useNewSubagents";
 import SubagentCube from "./SubagentCube.vue";
 import SubagentStartWords from "./SubagentStartWords.vue";
@@ -20,7 +20,7 @@ import { jobBelow } from "./subagentTitle";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    entries: ChatEntryData[];
+    entries: SubagentMessageEntryData[];
     states: SubagentStateData[];
     arrivedIds: ReadonlySet<string>;
 }>();
@@ -43,7 +43,7 @@ const newIds = useNewSubagents(
 
 const starts = computed(() =>
     props.entries.flatMap((entry) => {
-        const message = entry.subagentMessage!;
+        const { message } = entry;
         const state = props.states.find(({ agentId }) => agentId === message.agentId) ?? message.state;
         if (state?.isDismissed) return [];
 
@@ -57,7 +57,7 @@ const starts = computed(() =>
 
 const only = computed(() => (starts.value.length === 1 ? starts.value[0] : null));
 const isFrameNew = computed(() => props.entries.every(({ id }) => newIds.value.has(id)));
-const parent = computed(() => props.entries[0].subagentMessage!.parent);
+const parent = computed(() => props.entries[0].message.parent);
 const frameInk = computed(() => ({ "--ink": inkOf(only.value ? only.value.mark : parent.value.mark) }));
 
 const spokenTeam = computed(() =>
@@ -88,7 +88,7 @@ function waitOf(place: number): Record<string, string> {
 <template>
     <Link
         v-if="only"
-        :href="only.entry.href!"
+        :href="only.entry.href"
         preserve-scroll
         preserve-state
         class="subagent-frame subagent-badge group/start flex w-full max-w-120 items-center gap-1.5 overflow-hidden rounded-[14px] border bg-bg py-2.5 pr-2.5 pl-1.5 @min-[520px]:gap-2 @min-[520px]:pr-3.5 @min-[520px]:pl-2"
@@ -145,7 +145,7 @@ function waitOf(place: number): Record<string, string> {
                 :data-new="newIds.has(entry.id) || undefined"
             >
                 <Link
-                    :href="entry.href!"
+                    :href="entry.href"
                     preserve-scroll
                     preserve-state
                     class="flex min-h-11 items-center gap-3 px-3.5 py-2 hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"

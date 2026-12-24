@@ -2,7 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { expect, it, vi } from "vitest";
 import { shell } from "@shared/testing/shellTesting";
-import type { ChatEntryData } from "@generated/types/chat";
+import type { ChatMessageEntryData, SubagentMessageEntryData } from "@generated/types/chat";
 
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ props: { shell }, url: "/chats/1" }),
@@ -12,7 +12,7 @@ vi.mock("@inertiajs/vue3", () => ({
 
 const { default: AgentTalk } = await import("./AgentTalk.vue");
 
-function message(id: string, name: string, more: Partial<ChatEntryData> = {}): ChatEntryData {
+function message(id: string, name: string, more: object = {}): ChatMessageEntryData {
     return {
         id,
         actorId: name,
@@ -24,7 +24,7 @@ function message(id: string, name: string, more: Partial<ChatEntryData> = {}): C
         attachments: [],
         at: "2026-12-23T20:39:00Z",
         ...more,
-    } as unknown as ChatEntryData;
+    } as unknown as ChatMessageEntryData;
 }
 
 it("puts the agent of the chat on one side and the other on the other, with one name above messages in a row", () => {
@@ -40,11 +40,11 @@ it("puts the agent of the chat on one side and the other on the other, with one 
 });
 
 it("puts a subagent on the other side, with what it changed and whether it waits for an answer", () => {
-    const written = (isBySubagent: boolean, changes: string | null) =>
-        ({ isBySubagent, changes, type: "message" }) as unknown as ChatEntryData["subagentMessage"];
+    const written = (id: string, name: string, more: object) =>
+        ({ ...message(id, name), type: "subagent-message", ...more }) as unknown as SubagentMessageEntryData;
     const entries = [
-        message("m1", "Wren", { subagentMessage: written(false, null) }),
-        message("m2", "Mei", { subagentMessage: written(true, "3 files"), requestsAnswer: true }),
+        written("m1", "Wren", { message: { isBySubagent: false, changes: null } }),
+        written("m2", "Mei", { message: { isBySubagent: true, changes: "3 files" }, requestsAnswer: true }),
     ];
     const talk = mount(AgentTalk, { props: { entries, litId: null } });
     const runs = talk.findAll("[data-side]");

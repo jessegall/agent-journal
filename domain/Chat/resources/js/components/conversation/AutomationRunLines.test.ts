@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { expect, it, vi } from "vitest";
-import type { ChatEntryData } from "@generated/types/chat";
+import type { ChatMomentEntryData } from "@generated/types/chat";
 import { conversationKey } from "../../conversationHost";
 import { openAutomationId } from "../../openAutomation";
 
@@ -11,10 +11,10 @@ vi.mock("@inertiajs/vue3", () => ({ router: { visit } }));
 
 const { default: AutomationRunLines } = await import("./AutomationRunLines.vue");
 
-function entryOf(id: string, outcome: string, reason: string | null): ChatEntryData {
+function entryOf(id: string, outcome: string, reason: string | null): ChatMomentEntryData {
     const run = { id, at: "2026-01-01T09:03:00+00:00", outcome, hasFailed: reason !== null, reason };
 
-    return { id, moment: { label: "Release watch", automationId: "a1", run } } as unknown as ChatEntryData;
+    return { id, moment: { label: "Release watch", automationId: "a1", run } } as unknown as ChatMomentEntryData;
 }
 
 it("draws each run as one line, and opens its automation in the card", async () => {

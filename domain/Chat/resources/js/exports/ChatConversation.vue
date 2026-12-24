@@ -12,7 +12,7 @@ import { useChatScroll } from "../composables/useChatScroll";
 import { useAgentText } from "../composables/useAgentText";
 import { useAgentActivity } from "../composables/useAgentActivity";
 import AgentChangeLine from "../components/conversation/AgentChangeLine.vue";
-import { standsInChat, turnToJoin } from "../components/conversation/turnEntries";
+import { turnToJoin } from "../components/conversation/turnEntries";
 import { useChatMarks } from "../composables/useChatMarks";
 import { useChatEntries } from "../composables/useChatEntries";
 import { useDraft } from "../composables/useDraft";
@@ -22,6 +22,7 @@ import { useSendQueue } from "../composables/useSendQueue";
 import { useMessageEdits } from "../composables/useMessageEdits";
 import { useMessageReactions } from "../composables/useMessageReactions";
 import { useMissedReplies } from "../composables/useMissedReplies";
+import { isMessage, isOthersMessage, standsInChat, type ChatEntry } from "../chatEntries";
 import { conversationKey, useConversationHost } from "../conversationHost";
 import { newReplies } from "../newReplies";
 import MissedReplies from "../components/conversation/MissedReplies.vue";
@@ -43,7 +44,7 @@ import { automations as automationsPage, open as openedChat } from "@generated/r
 import type {
     AgentStartsData,
     ChatAutomationChoicesData,
-    ChatEntryData,
+    ChatMessageEntryData,
     ChatReplyData,
     ChatShowPage,
 } from "@generated/types/chat";
@@ -57,8 +58,8 @@ import type {
 // ----------[ Types ]----------
 
 type Turn = {
-    entry: ChatEntryData;
-    marks: ChatEntryData[];
+    entry: ChatEntry;
+    marks: ChatEntry[];
     continuesRun: boolean;
     isNewest: boolean;
     showsName: boolean;
@@ -92,7 +93,7 @@ defineOptions({
 });
 
 const emit = defineEmits<{
-    arrive: [entries: ChatEntryData[]];
+    arrive: [entries: ChatEntry[]];
     send: [];
     startShow: [isAlone: boolean];
 }>();
@@ -115,14 +116,14 @@ const stopping = useForm({});
 // ----------[ Composables ]----------
 
 const { isWindow, nameOf } = useConversationHost();
-const { entries, generation, arrivedIds, isAtEnd, changeEntry } = useChatEntries(props);
+const { entries, generation, arrivedIds, isAtEnd, changeMessage } = useChatEntries(props);
 const shownEntries = computed(() => entries.value.filter((entry) => !isBeingDeleted(entry.id)));
 const { thought, reply, writtenIds } = useAgentText(props, newestOthersIdOf);
 const activity = useAgentActivity(props);
 const queue = useSendQueue({
     chatKey: () => props.conversation.key,
     entries: () => shownEntries.value,
-    changeEntry,
+    changeMessage,
     editingKey: () => editingKey.value,
     hasReply: () => reply.value.length > 0,
     onSend: () => emit("send"),
@@ -143,12 +144,12 @@ const {
 const { editingKey, isEditing, startEdit, editLast, saveChange, endEdit } = useMessageEdits({
     chatKey: () => props.conversation.key,
     entries: () => shownEntries.value,
-    changeEntry,
+    changeMessage,
     body: draftBody,
     focus: focusMessageBox,
     queue,
 });
-const { react } = useMessageReactions(() => props.conversation, changeEntry, focusMessageBox);
+const { react } = useMessageReactions(() => props.conversation, changeMessage, focusMessageBox);
 
 const {
     shown: shownStarts,
@@ -239,8 +240,8 @@ const suggestedAutomation = computed(() => {
 const turns = computed(() => {
     const folded: Turn[] = [];
     const now = new Date();
-    let previous: ChatEntryData | undefined;
-    let previousSpeaker: ChatEntryData | undefined;
+    let previous: ChatEntry | undefined;
+    let previousSpeaker: ChatEntry | undefined;
     const others = new Set(shownEntries.value.filter(isOthersMessage).map((entry) => entry.actorId));
     const hasSeveralOthers = others.size > 1;
 
@@ -275,9 +276,8 @@ const firstUntakenId = computed(() => {
 
     const agentId = props.agentBar.agent?.actorId;
 
-    return turns.value.find(
-        ({ entry }) => entry.type === "message" && entry.actorId !== agentId && !entry.delivery.isRead,
-    )?.entry.id;
+    return turns.value.find(({ entry }) => isMessage(entry) && entry.actorId !== agentId && !entry.delivery.isRead)
+        ?.entry.id;
 });
 
 /** Where the change stands when no message in the chat waits: above the one being sent, or else at the end. */
@@ -287,13 +287,15 @@ const changePlace = computed(() => {
     return pending.value !== null && !pending.value.isUnderReply ? "pending" : "end";
 });
 
-const cardGroups = computed(() => turns.value.filter(({ entry }) => standsInChat(entry)).map(({ marks }) => marks));
+const cardGroups = computed(() =>
+    turns.value.map(({ marks }) => marks.filter(standsInChat)).filter((group) => group.length > 0),
+);
 
 const newestSubagentIds = computed(() => {
     if (!isAtEnd.value) return new Set<string>();
 
-    const newest = shownEntries.value.flatMap(({ id, subagentMessage }): [string, string][] =>
-        subagentMessage ? [[subagentMessage.agentId, id]] : [],
+    const newest = shownEntries.value.flatMap((entry): [string, string][] =>
+        entry.type === "subagent-message" ? [[entry.message.agentId, entry.id]] : [],
     );
 
     return new Set(new Map(newest).values());
@@ -308,7 +310,7 @@ const pendingTimeLine = computed(() => {
 });
 
 const isBlank = computed(() => shownEntries.value.length === 0 && pending.value === null && refused.value.length === 0);
-const newestMessageId = computed(() => shownEntries.value.findLast(({ type }) => type === "message")?.id);
+const newestMessageId = computed(() => shownEntries.value.findLast(isMessage)?.id);
 
 // ----------[ Watchers ]----------
 
@@ -415,7 +417,7 @@ function stopTurn(): void {
     });
 }
 
-function replyTo(entry: ChatEntryData): void {
+function replyTo(entry: ChatMessageEntryData): void {
     replyingTo.value = {
         id: entry.id,
         authorName: entry.author.name,
@@ -425,12 +427,12 @@ function replyTo(entry: ChatEntryData): void {
     void nextTick(() => composer.value?.focus());
 }
 
-function quote(entry: ChatEntryData): void {
+function quote(entry: ChatMessageEntryData): void {
     addQuote(readableTextOf(entry));
 }
 
 /** The words of the message as the page shows them, without the marks of markdown; the viewer's own stay as typed. */
-function readableTextOf(entry: ChatEntryData): string {
+function readableTextOf(entry: ChatMessageEntryData): string {
     if (entry.isByViewer) return entry.text;
 
     const shown = document.querySelector<HTMLElement>(`#message-${entry.id} [data-message-text]`);
@@ -439,7 +441,7 @@ function readableTextOf(entry: ChatEntryData): string {
 }
 
 function quoteWords(messageId: string, words: string): void {
-    const entry = shownEntries.value.find(({ id }) => id === messageId);
+    const entry = messageOf(messageId);
 
     if (entry === undefined) return;
 
@@ -447,8 +449,12 @@ function quoteWords(messageId: string, words: string): void {
     replyTo(entry);
 }
 
+function messageOf(messageId: string): ChatMessageEntryData | undefined {
+    return shownEntries.value.filter(isMessage).find(({ id }) => id === messageId);
+}
+
 function automateWords(messageId: string, words: string): void {
-    const entry = shownEntries.value.find(({ id }) => id === messageId);
+    const entry = messageOf(messageId);
 
     if (entry !== undefined) openSaidDraft(words, entry.actorId);
 }
@@ -482,21 +488,13 @@ function addQuote(text: string): void {
     void nextTick(() => composer.value?.focus());
 }
 
-function isOthersMessage(entry: ChatEntryData): boolean {
-    return entry.type === "message" && !entry.isByViewer;
-}
-
-function isNewSpeaker(
-    previousSpeaker: ChatEntryData | undefined,
-    entry: ChatEntryData,
-    hasSeveralOthers: boolean,
-): boolean {
+function isNewSpeaker(previousSpeaker: ChatEntry | undefined, entry: ChatEntry, hasSeveralOthers: boolean): boolean {
     if (!isOthersMessage(entry)) return false;
 
     return previousSpeaker === undefined ? hasSeveralOthers : previousSpeaker.actorId !== entry.actorId;
 }
 
-function isSameAuthorMessage(previous: ChatEntryData | undefined, entry: ChatEntryData): boolean {
+function isSameAuthorMessage(previous: ChatEntry | undefined, entry: ChatEntry): boolean {
     return (
         previous !== undefined &&
         previous.type === "message" &&
@@ -505,9 +503,11 @@ function isSameAuthorMessage(previous: ChatEntryData | undefined, entry: ChatEnt
     );
 }
 
-function landsAnew({ id, subagentMessage }: ChatEntryData): boolean {
+function landsAnew(entry: ChatEntry): boolean {
     // A subagent that starts has a moment of its own.
-    return arrivedIds.value.has(id) && !writtenIds.value.has(id) && subagentMessage?.type !== "job";
+    const isStart = entry.type === "subagent-message" && entry.message.type === "job";
+
+    return arrivedIds.value.has(entry.id) && !writtenIds.value.has(entry.id) && !isStart;
 }
 
 function spaceBelow(index: number): string {

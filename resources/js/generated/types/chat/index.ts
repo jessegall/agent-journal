@@ -1,4 +1,4 @@
-import { DriverMarkData, PageActionData, Icon, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, PageComponentData, CreationFormData, ReaderSettingData, MenuReferenceData, TextBlockData, UsageData, AccountLimitsData, CreationFieldData, CreationOptionData, CardPlace, MenuItemData, DialogReferenceData, DialogHeight, FileChangeEntryData, IconStatus, PageNoticeData, ProcessListData, PanelListData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderStateData, PageLinkData, StateTone, BadgeData, PanelItemData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, DriverTextType } from '../core';
+import { DriverMarkData, PageActionData, MenuReferenceData, Icon, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, PageComponentData, CreationFormData, ReaderSettingData, TextBlockData, UsageData, AccountLimitsData, CreationFieldData, CreationOptionData, CardPlace, MenuItemData, DialogReferenceData, FileChangeEntryData, IconStatus, DialogHeight, PageNoticeData, ProcessListData, PanelListData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderStateData, PageLinkData, StateTone, BadgeData, PanelItemData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, DriverTextType } from '../core';
 import { AgentStartStatus, StartStepStatus, SubagentMessageType, SubagentStatus, SubagentMessageContent } from '../agents';
 import { Limit, CheckDisplayData, TriggerType, RepeatData } from '../automation';
 export type AgentAccountChoiceData = {
@@ -16,6 +16,18 @@ readonly state: AgentChangeState,
 readonly mark: DriverMarkData | null,
 readonly label: string | null,
 readonly action: PageActionData | null,
+};
+export type AgentChangeEntryData = {
+type: 'agent-change',
+contextMenu: MenuReferenceData | null,
+readonly change: AgentChangeData,
+readonly id: string,
+readonly position: string,
+readonly actorId: string,
+readonly author: ChatAuthorData,
+readonly text: string,
+readonly at: string,
+readonly isByViewer: boolean,
 };
 export type AgentChangeState = 'queued' | 'starting' | 'ready' | 'failed';
 export type AgentChoiceData = {
@@ -36,6 +48,19 @@ readonly previous: ChatReplyData | null,
 readonly count: number,
 readonly fileNames: string[],
 readonly isLast: boolean,
+};
+export type AgentMessageEntryData = {
+type: 'agent-message',
+readonly box: AgentMessageData,
+readonly href: string,
+contextMenu: MenuReferenceData | null,
+readonly id: string,
+readonly position: string,
+readonly actorId: string,
+readonly author: ChatAuthorData,
+readonly text: string,
+readonly at: string,
+readonly isByViewer: boolean,
 };
 export type AgentMessageStateData = {
 readonly inboxId: string,
@@ -346,6 +371,19 @@ readonly checkTargets: CreationOptionData[],
 export type ChatCard = {
 panel: ChatPanelData,
 };
+export type ChatCardEntryData = {
+type: 'card',
+readonly card: RecordCardData,
+readonly panelHref: string | null,
+contextMenu: MenuReferenceData | null,
+readonly id: string,
+readonly position: string,
+readonly actorId: string,
+readonly author: ChatAuthorData,
+readonly text: string,
+readonly at: string,
+readonly isByViewer: boolean,
+};
 export type ChatCardPlacementResource = {
 readonly id: string,
 readonly actorId: string,
@@ -384,50 +422,26 @@ readonly contextMenu: MenuReferenceData | null,
 };
 export type ChatEntryChangesData = {
 readonly chatKey: string,
-readonly items: ChatEntryData[],
+readonly items: (ChatMessageEntryData| ChatMarkEntryData| AgentChangeEntryData| ChatCardEntryData| ChatMomentEntryData| AgentMessageEntryData| SubagentMessageEntryData)[],
 readonly keptIds: string[],
 readonly previousPosition: string | null,
 readonly changeCursor: string,
 };
 export type ChatEntryData = {
+type: ChatEntryType,
 contextMenu: MenuReferenceData | null,
 readonly id: string,
 readonly position: string,
-readonly type: ChatEntryType,
 readonly actorId: string,
 readonly author: ChatAuthorData,
-readonly isByViewer: boolean,
 readonly text: string,
-readonly html: string,
 readonly at: string,
-readonly icon: Icon | null,
-readonly details: ChatMarkDetailData[],
-readonly replyTo: ChatReplyData | null,
-readonly delivery: MessageDeliveryData,
-readonly attachments: ChatAttachmentData[],
-readonly card: RecordCardData | null,
-readonly reactions: ChatReactionData[],
-readonly isBoundary: boolean,
-readonly textBlocks: TextBlockData[],
-readonly dialogHeight: DialogHeight | null,
-readonly isInline: boolean,
-readonly href: string | null,
-readonly groupLine: string | null,
-readonly agentMessage: AgentMessageData | null,
-readonly isEdited: boolean,
-readonly records: ChatMessageRecordData[],
-readonly panelHref: string | null,
-readonly subagentMessage: SubagentMessageData | null,
-readonly moment: RecordMomentData | null,
-readonly search?: ChatSearchData | null,
-readonly requestsAnswer?: boolean,
-readonly isMissed: boolean,
-readonly agentChange: AgentChangeData | null,
+readonly isByViewer: boolean,
 };
 export type ChatEntryDirection = 'older' | 'newer' | 'around';
 export type ChatEntryListData = {
 readonly chatKey: string,
-readonly items: ChatEntryData[],
+readonly items: (ChatMessageEntryData| ChatMarkEntryData| AgentChangeEntryData| ChatCardEntryData| ChatMomentEntryData| AgentMessageEntryData| SubagentMessageEntryData)[],
 readonly previousPosition: string | null,
 readonly isAtEnd: boolean,
 readonly changeCursor: string,
@@ -438,7 +452,7 @@ readonly records: (undefined | undefined)[],
 readonly previous: undefined | null,
 readonly hasNewer: boolean,
 };
-export type ChatEntryType = 'message' | 'mark' | 'card' | 'moment' | 'agent-message' | 'subagent-message';
+export type ChatEntryType = 'message' | 'mark' | 'agent-change' | 'card' | 'moment' | 'agent-message' | 'subagent-message';
 export type ChatFileEditData = {
 readonly key: string,
 readonly entries: FileChangeEntryData[],
@@ -541,6 +555,26 @@ export type ChatMarkDetailData = {
 readonly label: string,
 readonly value: string,
 };
+export type ChatMarkEntryData = {
+type: 'mark',
+contextMenu: MenuReferenceData | null,
+readonly icon: Icon,
+readonly details: ChatMarkDetailData[],
+readonly dialogHeight: DialogHeight,
+readonly isBoundary: boolean,
+readonly isInline: boolean,
+readonly href: string | null,
+readonly groupLine: string | null,
+readonly panelHref: string | null,
+readonly search: ChatSearchData | null,
+readonly id: string,
+readonly position: string,
+readonly actorId: string,
+readonly author: ChatAuthorData,
+readonly text: string,
+readonly at: string,
+readonly isByViewer: boolean,
+};
 export type ChatMarkResource = {
 readonly id: string,
 readonly inboxId: string,
@@ -567,11 +601,45 @@ readonly boxedInboxId: string | null,
 readonly subagentMessageId: string | null,
 };
 export type ChatMarkType = 'working' | 'using' | 'done' | 'failed' | 'activity' | 'stopped' | 'refused' | 'record' | 'agent-messages' | 'subagent-message' | 'agent-change';
+export type ChatMessageEntryData = {
+type: 'message',
+contextMenu: MenuReferenceData | null,
+readonly html: string,
+readonly textBlocks: TextBlockData[],
+readonly replyTo: ChatReplyData | null,
+readonly delivery: MessageDeliveryData,
+readonly attachments: ChatAttachmentData[],
+readonly reactions: ChatReactionData[],
+readonly records: ChatMessageRecordData[],
+readonly isEdited: boolean,
+readonly requestsAnswer: boolean,
+readonly isMissed: boolean,
+readonly id: string,
+readonly position: string,
+readonly actorId: string,
+readonly author: ChatAuthorData,
+readonly text: string,
+readonly at: string,
+readonly isByViewer: boolean,
+};
 export type ChatMessageRecordData = {
 readonly label: string,
 readonly title: string,
 readonly icon: Icon,
 readonly href: string,
+};
+export type ChatMomentEntryData = {
+type: 'moment',
+readonly moment: RecordMomentData,
+readonly href: string | null,
+contextMenu: MenuReferenceData | null,
+readonly id: string,
+readonly position: string,
+readonly actorId: string,
+readonly author: ChatAuthorData,
+readonly text: string,
+readonly at: string,
+readonly isByViewer: boolean,
 };
 export type ChatNameReply = {
 readonly name: string,
@@ -911,7 +979,7 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ChatSubagentChatPage = {
-subagentMessages: ChatEntryData[],
+subagentMessages: SubagentMessageEntryData[],
 subagent: ChatSubagentData,
 subagentTabs: ChildScreenTabData[],
 subagentTab: string,
@@ -1669,6 +1737,22 @@ readonly title: string | null,
 readonly mark: DriverMarkData | null,
 readonly changes: string | null,
 readonly state: SubagentStateData | null,
+};
+export type SubagentMessageEntryData = {
+type: 'subagent-message',
+readonly html: string,
+readonly textBlocks: TextBlockData[],
+readonly message: SubagentMessageData,
+readonly requestsAnswer: boolean,
+readonly href: string,
+contextMenu: MenuReferenceData | null,
+readonly id: string,
+readonly position: string,
+readonly actorId: string,
+readonly author: ChatAuthorData,
+readonly text: string,
+readonly at: string,
+readonly isByViewer: boolean,
 };
 export type SubagentNowData = {
 readonly status: SubagentStatus,

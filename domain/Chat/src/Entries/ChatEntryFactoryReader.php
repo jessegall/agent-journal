@@ -1,0 +1,119 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Entries;
+
+use Domain\Chat\Dto\SubagentTalk;
+use Domain\Chat\Entries\Dto\ChatEntryPage;
+use Domain\Chat\Entries\Dto\MessageBox;
+use Domain\Chat\Entries\Factories\AgentChangeEntryFactory;
+use Domain\Chat\Entries\Factories\AgentMessageEntryFactory;
+use Domain\Chat\Entries\Factories\CardEntryFactory;
+use Domain\Chat\Entries\Factories\LineEntryFactory;
+use Domain\Chat\Entries\Factories\MessageEntryFactory;
+use Domain\Chat\Entries\Factories\MomentEntryFactory;
+use Domain\Chat\Entries\Factories\SubagentMessageEntryFactory;
+use Domain\Chat\Support\InsertedTextNames;
+use Domain\Chat\Support\MarkRegistry;
+use Domain\Chat\Support\MarkSummary;
+use Domain\Chat\Support\RecordMomentRegistry;
+use Domain\Chat\Support\RecordNumberWriter;
+use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\MessageContract;
+use Illuminate\Support\Collection;
+
+/**
+ * Reads at once what the entries of a page of a chat are made with: their authors, records, texts and talks.
+ */
+final readonly class ChatEntryFactoryReader
+{
+    public function __construct(
+        private EntryAuthorReader $authors,
+        private EntryRecordReader $records,
+        private MessageBoxReader $boxes,
+        private SubagentTalkReader $talks,
+        private RecordMomentRegistry $moments,
+        private RecordNumberWriter $numbers,
+        private InsertedTextNames $insertedTexts,
+        private MarkSummary $summaries,
+        private MarkRegistry $marks,
+    ) {}
+
+    /**
+     * What makes the entries of the page as the viewer sees them.
+     *
+     * @param  InboxContract  $inbox
+     * @param  ChatEntryPage  $page
+     * @param  Collection<string, covariant MessageContract>  $messages
+     * @param  string  $viewerId
+     * @param  bool  $isAgentAway
+     * @param  list<string>  $missedIds  the replies to the viewer that were not on the screen yet
+     * @return ChatEntryFactory
+     */
+    public function factoryFor(
+        InboxContract $inbox,
+        ChatEntryPage $page,
+        Collection $messages,
+        string $viewerId,
+        bool $isAgentAway,
+        array $missedIds = [],
+    ): ChatEntryFactory {
+        $boxes = $this->boxes->boxesOf($page->marks());
+        $talks = $this->talks->talksOf($page->marks());
+
+        $shownRecords = $page->shownRecords();
+        $texts = $this->textsOf($messages, $talks);
+        $authors = $this->authors->authorsOf(self::actorIdsOf($page, $messages, $boxes, $talks), $viewerId);
+        $records = $this->records->recordsOf($inbox, $shownRecords, array_keys($messages->all()));
+
+        return new ChatEntryFactory(
+            new MessageEntryFactory($authors, $records, $texts, $isAgentAway, $missedIds),
+            new AgentMessageEntryFactory($authors, $boxes),
+            new SubagentMessageEntryFactory($authors, $talks, $texts),
+            new AgentChangeEntryFactory($authors),
+            new MomentEntryFactory($authors, $records, $this->moments->momentsOf($shownRecords)),
+            new CardEntryFactory($authors, $records),
+            new LineEntryFactory($authors, $records, $this->summaries, $this->marks),
+            in_array($viewerId, $inbox->memberActorIds(), true),
+        );
+    }
+
+    /**
+     * Everyone the entries of the page name, each once.
+     *
+     * @param  ChatEntryPage  $page
+     * @param  Collection<string, covariant MessageContract>  $messages
+     * @param  array<string, MessageBox>  $boxes
+     * @param  array<string, SubagentTalk>  $talks
+     * @return list<string>
+     */
+    private static function actorIdsOf(ChatEntryPage $page, Collection $messages, array $boxes, array $talks): array
+    {
+        $quotes = $messages->flatMap(static fn (MessageContract $message): array => [...$message->quotedMessage()]);
+        $subagentIds = array_map(static fn (SubagentTalk $talk): string => $talk->subagent->actorId, $talks);
+
+        return $messages->concat($quotes)->pluck('actorId')
+            ->concat($page->marks()->pluck('actor_id'))
+            ->concat(array_merge(...array_column($boxes, 'memberIds')))
+            ->concat($subagentIds)
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    /**
+     * The words of the messages and the talks as a user reads them, by the id of their message or mark.
+     *
+     * @param  Collection<string, covariant MessageContract>  $messages
+     * @param  array<string, SubagentTalk>  $talks
+     * @return array<string, string>
+     */
+    private function textsOf(Collection $messages, array $talks): array
+    {
+        $bodies = $messages->map(static fn (MessageContract $message): string => $message->body)->all();
+        $talkBodies = array_map(static fn (SubagentTalk $talk): string => $talk->content->text->getOrElse(''), $talks);
+
+        return $this->insertedTexts->textsOf($this->numbers->textsOf([...$bodies, ...$talkBodies]));
+    }
+}

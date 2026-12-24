@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import Icon from "@components/icon/Icon.vue";
 import { clockTime } from "@shared/format";
-import type { ChatEntryData } from "@generated/types/chat";
+import type { SubagentMessageEntryData } from "@generated/types/chat";
 import ChatAvatar from "../display/ChatAvatar.vue";
 import SubagentMark from "./SubagentMark.vue";
 
@@ -13,13 +13,13 @@ import SubagentMark from "./SubagentMark.vue";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    entry: ChatEntryData;
+    entry: SubagentMessageEntryData;
     several?: string;
 }>();
 
 // ----------[ Computed ]----------
 
-const message = computed(() => props.entry.subagentMessage!);
+const message = computed(() => props.entry.message);
 const time = computed(() => clockTime(props.entry.at));
 </script>
 

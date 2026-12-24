@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import type { ChatEntryData, SubagentStateData } from "@generated/types/chat";
+import type { SubagentMessageEntryData, SubagentStateData } from "@generated/types/chat";
 import SubagentBox from "./SubagentBox.vue";
 import SubagentList from "./SubagentList.vue";
 import SubagentStarts from "./SubagentStarts.vue";
@@ -13,7 +13,7 @@ import SubagentStarts from "./SubagentStarts.vue";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    entries: ChatEntryData[];
+    entries: SubagentMessageEntryData[];
     states: SubagentStateData[];
     newestIds: ReadonlySet<string>;
     arrivedIds: ReadonlySet<string>;
@@ -23,20 +23,20 @@ const REPORTS_IN_LIST = 4;
 
 // ----------[ Computed ]----------
 
-const type = computed(() => props.entries[0].subagentMessage!.type);
+const type = computed(() => props.entries[0].message.type);
 const isList = computed(() => type.value === "report" && props.entries.length >= REPORTS_IN_LIST);
-const boxes = computed(() => (type.value === "message" ? [props.entries] : props.entries.map((entry) => [entry])));
+const boxes = computed(() => {
+    if (type.value !== "message") return props.entries.map((entry) => ({ entry, earlier: [] }));
+
+    return props.entries.slice(-1).map((entry) => ({ entry, earlier: props.entries.slice(0, -1) }));
+});
 
 // ----------[ Methods ]----------
 
-function stateOf(entry: ChatEntryData): SubagentStateData | null {
-    return props.states.find((state) => state.agentId === entry.subagentMessage!.agentId) ?? null;
-}
+function stateOf({ id, message }: SubagentMessageEntryData): SubagentStateData | null {
+    if (!props.newestIds.has(id)) return null;
 
-function shownStateOf(entries: ChatEntryData[]): SubagentStateData | null {
-    const newest = entries.at(-1)!;
-
-    return props.newestIds.has(newest.id) ? stateOf(newest) : null;
+    return props.states.find((state) => state.agentId === message.agentId) ?? null;
 }
 </script>
 
@@ -44,6 +44,12 @@ function shownStateOf(entries: ChatEntryData[]): SubagentStateData | null {
     <SubagentStarts v-if="type === 'job'" :entries="entries" :states="states" :arrived-ids="arrivedIds" />
     <SubagentList v-else-if="isList" :entries="entries" />
     <div v-else class="flex w-full flex-col gap-4">
-        <SubagentBox v-for="box in boxes" :key="box[0].id" :entries="box" :state="shownStateOf(box)" />
+        <SubagentBox
+            v-for="{ entry, earlier } in boxes"
+            :key="entry.id"
+            :entry="entry"
+            :earlier="earlier"
+            :state="stateOf(entry)"
+        />
     </div>
 </template>

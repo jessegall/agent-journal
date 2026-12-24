@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import IconText from "@components/text/IconText.vue";
 import { clockTime } from "@shared/format";
-import type { ChatEntryData } from "@generated/types/chat";
+import type { ChatMessageEntryData, SubagentMessageEntryData } from "@generated/types/chat";
 import AnswerRequested from "../display/AnswerRequested.vue";
 import ChatMessageBody from "../list/ChatMessageBody.vue";
 
@@ -11,11 +12,16 @@ import ChatMessageBody from "../list/ChatMessageBody.vue";
 
 // ----------[ Setup ]----------
 
-defineProps<{
-    entry: ChatEntryData;
+const props = defineProps<{
+    entry: ChatMessageEntryData | SubagentMessageEntryData;
     isOwn: boolean;
     isLit: boolean;
 }>();
+
+// ----------[ Computed ]----------
+
+const attachments = computed(() => (props.entry.type === "message" ? props.entry.attachments : []));
+const changes = computed(() => (props.entry.type === "subagent-message" ? props.entry.message.changes : null));
 </script>
 
 <template>
@@ -33,17 +39,11 @@ defineProps<{
                 :text="entry.text"
                 :html="entry.html"
                 :blocks="entry.textBlocks"
-                :attachments="entry.attachments"
+                :attachments="attachments"
             />
         </div>
         <footer class="ml-auto flex flex-none items-center gap-3 text-meta text-text-3">
-            <IconText
-                v-if="entry.subagentMessage?.changes"
-                class="[&_svg]:text-tone-good"
-                icon="tick"
-                :size="13"
-                :text="entry.subagentMessage.changes"
-            />
+            <IconText v-if="changes" class="[&_svg]:text-tone-good" icon="tick" :size="13" :text="changes" />
             <AnswerRequested v-if="entry.requestsAnswer" />
             <time class="tabular-nums" :datetime="entry.at">{{ clockTime(entry.at) }}</time>
         </footer>

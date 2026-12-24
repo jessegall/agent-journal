@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import RichText from "@components/text/RichText.vue";
 import TextBlocks from "@components/reader/TextBlocks.vue";
-import type { ChatEntryData, ChatReplyData } from "@generated/types/chat";
+import type { ChatMessageEntryData, ChatReplyData } from "@generated/types/chat";
 import MessageReplyLine from "../conversation/MessageReplyLine.vue";
 import WrittenMessage from "../display/WrittenMessage.vue";
 import MessageFiles from "./MessageFiles.vue";
@@ -13,9 +13,9 @@ import MessageFiles from "./MessageFiles.vue";
 defineProps<{
     text: string;
     html?: string;
-    blocks?: ChatEntryData["textBlocks"];
+    blocks?: ChatMessageEntryData["textBlocks"];
     replyTo?: ChatReplyData | null;
-    attachments?: ChatEntryData["attachments"];
+    attachments?: ChatMessageEntryData["attachments"];
     files?: File[];
     isWritten?: boolean;
     removesFileMargin?: boolean;

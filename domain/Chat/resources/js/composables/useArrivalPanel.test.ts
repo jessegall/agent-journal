@@ -3,15 +3,15 @@ import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, ref } from "vue";
 import { useArrivalPanel } from "./useArrivalPanel";
-import type { ChatEntryData } from "@generated/types/chat";
 import type { PagePanelData } from "@generated/types/core";
+import type { ChatEntry } from "../chatEntries";
 
 const visit = vi.hoisted(() => vi.fn());
 
 vi.mock("@inertiajs/vue3", () => ({ router: { visit } }));
 
-const task = { id: "1", panelHref: "/chats/a/tasks/1" } as ChatEntryData;
-const message = { id: "2", panelHref: null } as ChatEntryData;
+const task = { id: "1", type: "card", panelHref: "/chats/a/tasks/1" } as ChatEntry;
+const message = { id: "2", type: "message" } as ChatEntry;
 
 function chatWith(chat: string, openKey?: string, isWide = true) {
     vi.stubGlobal("matchMedia", () => ({ matches: isWide, addEventListener: vi.fn(), removeEventListener: vi.fn() }));

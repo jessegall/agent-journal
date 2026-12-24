@@ -2,10 +2,10 @@
 import SubagentReader from "../reader/SubagentReader.vue";
 import type {
     ChatEditedFileData,
-    ChatEntryData,
     ChatSubagentData,
     ChatTerminalLineData,
     SubagentActivityData,
+    SubagentMessageEntryData,
     SubagentOverviewData,
 } from "@generated/types/chat";
 import type { ChildScreenTabData } from "@generated/types/core";
@@ -21,7 +21,7 @@ defineProps<{
     subagentTabs: ChildScreenTabData[];
     subagentTab: string;
     subagentOverview?: SubagentOverviewData;
-    subagentMessages?: ChatEntryData[];
+    subagentMessages?: SubagentMessageEntryData[];
     subagentActivity?: SubagentActivityData[];
     subagentFiles?: ChatEditedFileData[];
     subagentCommands?: ChatTerminalLineData[];

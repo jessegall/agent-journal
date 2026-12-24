@@ -9,7 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
 use App\Http\Pages\Contracts\PageResolver;
-use Domain\Chat\Data\ChatEntryData;
+use Domain\Chat\Data\SubagentMessageEntryData;
 use Domain\Chat\Entries\ChatEntryReader;
 use Domain\Chat\Entries\Dto\ChatEntryPage;
 use Domain\Chat\Events\ChatEvent;
@@ -24,12 +24,13 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
+use Illuminate\Support\Collection;
 use Override;
 
 /**
  * The conversation cards about this subagent that are visible in its chat.
  *
- * @implements PageResolver<list<ChatEntryData>>
+ * @implements PageResolver<list<SubagentMessageEntryData>>
  */
 final readonly class ChatSubagentConversationResolver implements PageResolver
 {
@@ -50,7 +51,7 @@ final readonly class ChatSubagentConversationResolver implements PageResolver
     /**
      * The message cards in the same order and form as the main chat.
      *
-     * @return list<ChatEntryData>
+     * @return list<SubagentMessageEntryData>
      */
     #[Override]
     public function resolve(): array
@@ -67,7 +68,9 @@ final readonly class ChatSubagentConversationResolver implements PageResolver
         $records = ChatMark::query()->readableBy($this->current->actor(), $inbox)->subagentMessages($ids)->get();
         $page = new ChatEntryPage($records, new None(), false);
 
-        return $this->entries->listOf($inbox, $page)->items;
+        $entries = new Collection($this->entries->listOf($inbox, $page)->items);
+
+        return $entries->whereInstanceOf(SubagentMessageEntryData::class)->values()->all();
     }
 
     /**

@@ -2,7 +2,7 @@
 import { router } from "@inertiajs/vue3";
 import { computed, inject } from "vue";
 import QuietLine from "@components/list/QuietLine.vue";
-import type { AutomationRunMomentData, ChatEntryData } from "@generated/types/chat";
+import type { AutomationRunMomentData, ChatMomentEntryData } from "@generated/types/chat";
 import { automations as automationsPage } from "@generated/routes/chats";
 import { messageTime } from "@shared/format";
 import { useNow } from "@shared/useNow";
@@ -17,7 +17,7 @@ import { openAutomationId } from "../../openAutomation";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    entries: Pick<ChatEntryData, "id" | "moment">[];
+    entries: Pick<ChatMomentEntryData, "id" | "moment">[];
 }>();
 
 // ----------[ Composables ]----------

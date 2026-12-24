@@ -4,7 +4,7 @@ import { computed } from "vue";
 import Icon from "@components/icon/Icon.vue";
 import { clockTime } from "@shared/format";
 import { translate } from "@shared/translate";
-import type { AgentMessageStateData, ChatEntryData } from "@generated/types/chat";
+import type { AgentMessageEntryData, AgentMessageStateData } from "@generated/types/chat";
 import ChatAvatar from "../display/ChatAvatar.vue";
 
 /**
@@ -15,7 +15,7 @@ import ChatAvatar from "../display/ChatAvatar.vue";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    entry: ChatEntryData;
+    entry: AgentMessageEntryData;
     state?: AgentMessageStateData;
     compact?: boolean;
 }>();
@@ -25,11 +25,11 @@ const page = usePage();
 // ----------[ Computed ]----------
 
 const isOpen = computed(() => {
-    const { pathname, search } = new URL(props.entry.href!, window.location.origin);
+    const { pathname, search } = new URL(props.entry.href, window.location.origin);
 
     return page.url === `${pathname}${search}`;
 });
-const box = computed(() => props.entry.agentMessage!);
+const box = computed(() => props.entry.box);
 const recipients = computed(() => andMore(box.value.recipients.map((recipient) => recipient.name)));
 const files = computed(() => andMore(box.value.fileNames));
 const time = computed(() => clockTime(props.entry.at));
@@ -51,7 +51,7 @@ function andMore(names: string[]): string {
 
 <template>
     <Link
-        :href="entry.href!"
+        :href="entry.href"
         preserve-scroll
         preserve-state
         class="relative flex flex-col px-3 py-[9px] text-text-3 first:rounded-t-field last:rounded-b-field hover:bg-hover focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-focus not-first:border-t not-first:border-line"
