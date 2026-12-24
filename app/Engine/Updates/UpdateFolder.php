@@ -6,6 +6,7 @@ namespace App\Engine\Updates;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Updates\Dto\ContainerUsage;
 use App\Engine\Updates\Dto\ReportedContainer;
@@ -338,10 +339,8 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
             return new None();
         }
 
-        return rescue(
-            static fn (): Option => Option::fromValue($read($path), noneValue: false),
-            new None(),
-            report: false,
-        );
+        $found = rescue(static fn (): mixed => $read($path), false, report: false);
+
+        return $found === false ? new None() : new Some($found);
     }
 }

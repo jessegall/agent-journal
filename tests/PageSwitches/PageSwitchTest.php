@@ -8,6 +8,7 @@ use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Health\Enums\HealthMeasure;
 use App\Engine\Records\RecordReference;
 use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestCommand;
 use App\Engine\RequestLog\Data\RecordServedRequestData;
@@ -38,6 +39,8 @@ use Domain\Instructions\Data\CreateUserInstructionData;
 use Domain\Instructions\Data\UpdateUserInstructionData;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
+use Domain\Notes\Commands\CreateNote\CreateNoteCommand;
+use Domain\Notes\Data\CreateNoteData;
 use Domain\Notifications\Tests\Support\SeedsNotifications;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Data\CreatePlanData;
@@ -163,6 +166,7 @@ final class PageSwitchTest extends PageSwitchTestCase
             'chats/{inbox}/terminal/{record}' => $this->commandIn($records['chats/{inbox}'], "call-{$this->made}"),
             'chats/{inbox}/documents/{record}', 'documents/{document}' => $this->document(),
             'chats/{inbox}/memories/{record}', 'memories/{memory}' => $this->memory(),
+            'chats/{inbox}/notes/{record}', 'notes/{note}' => $this->note(),
             'chats/{inbox}/plans/{record}', 'plans/{plan}' => $this->plan(),
             'chats/{inbox}/questions/{record}', 'questions/{question}' => $this->question(),
             'chats/{inbox}/tasks/{record}', 'tasks/{task}' => $this->task(),
@@ -182,6 +186,7 @@ final class PageSwitchTest extends PageSwitchTestCase
             'scripts/{script}/chat/{inbox}' => $this->scriptChat($records['scripts/{script}']),
             'secrets/{secret}' => $this->secret(),
             'settings/domains/{domain}' => $this->made === 1 ? 'scripts' : 'memory',
+            'settings/health/{measure}' => HealthMeasure::cases()[$this->made % 2]->value,
             'settings/processes/{process}' => $this->backgroundProcess(),
             'settings/request-log/{entry}' => $this->servedRequest(),
             'settings/services/{container}' => "journal-fake-app-{$this->made}",
@@ -328,6 +333,13 @@ final class PageSwitchTest extends PageSwitchTestCase
         $data = CreateMemoryData::new(text: "Run the tests {$this->made}.", weight: 9);
 
         return $this->dispatch(new CreateMemoryCommand($data))->id;
+    }
+
+    private function note(): string
+    {
+        $data = CreateNoteData::new(title: "Address {$this->made}", text: 'The server is 203.0.113.7.');
+
+        return $this->dispatch(new CreateNoteCommand($data))->id;
     }
 
     private function plan(): string
