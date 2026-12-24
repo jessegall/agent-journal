@@ -36,8 +36,10 @@ return [
         'texts' => [
             'driver' => 'local',
             'root' => env('JOURNAL_UPLOADS_ROOT', '/srv/journal/uploads').'/texts',
-            // Readable by the agent containers' own user, which runs under another id than the app.
+            // Readable by the agent containers' own user, which runs under another id than the app. It opens a file by the
+            // address a text gives it, and cannot list whose files there are.
             'visibility' => 'public',
+            'permissions' => ['dir' => ['public' => 0711]],
             'throw' => true,
         ],
         'process-output' => [

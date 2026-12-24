@@ -25,7 +25,10 @@ final readonly class TextFilesMount implements ContainerExtension
     {
         $disk = $this->files->disk();
 
-        $disk->makeDirectory('.');
+        // Making a folder that is there gives it the rights of the disk, also one from before those held.
+        foreach (['.', ...$disk->directories()] as $folder) {
+            $disk->makeDirectory($folder);
+        }
 
         return $container->withMount(Mount::readOnly(rtrim($disk->path('.'), '/.'), TextFileDisk::ADDRESS));
     }
