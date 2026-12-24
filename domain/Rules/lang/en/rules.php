@@ -65,8 +65,7 @@ return [
     'mcp.tools.delete.description' => 'Deletes a rule that does not hold yet; only a user deletes an active one.',
     'mcp.tools.delete.rule.description' => 'The id of the rule.',
     'mcp.tools.index.description' => 'Lists the rules a page at a time, newest first, with their id, number, text and status.',
-    'mcp.tools.update.description' => 'Changes a proposed rule; what is left out stays. Only a user approves one or changes '
-        .'an active one.',
+    'mcp.tools.update.description' => 'Changes a proposed rule; what is left out stays. Only a user approves one or changes an active one.',
     'mcp.tools.update.rule.description' => 'The id of the rule.',
     'mcp.tools.update.status.description' => 'The new status.',
     'mcp.tools.update.text.description' => 'The instruction, in plain words.',
