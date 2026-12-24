@@ -43,6 +43,8 @@ use Override;
  * @property Carbon|null $updated_at
  * @property-read Collection<int, PluginCheckRun> $checkRuns
  * @property-read int|null $check_runs_count
+ * @property-read Collection<int, PluginDashboard> $dashboards
+ * @property-read int|null $dashboards_count
  * @property-read Collection<int, FindingTask> $findingTasks
  * @property-read int|null $finding_tasks_count
  * @property-read PluginCheckRun|null $newestCheckRun

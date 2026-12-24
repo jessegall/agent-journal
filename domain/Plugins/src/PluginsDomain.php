@@ -53,7 +53,7 @@ use Domain\Plugins\Http\Pages\PluginShowPage;
 use Domain\Plugins\Http\Pages\PluginsIndexPage;
 use Domain\Plugins\Http\Pages\PluginUpdatePage;
 use Domain\Plugins\Jobs\EndEachFinishedReview;
-use Domain\Plugins\Jobs\MakeDueDashboards;
+use Domain\Plugins\Jobs\StartDueDashboards;
 use Domain\Plugins\Jobs\RecoverPluginCheckRuns;
 use Domain\Plugins\Jobs\WholeRunStarter;
 use Domain\Plugins\Mcp\PluginToolExtension;
@@ -155,7 +155,7 @@ use Override;
         JournalTaskWriter::class,
         JournalReviewChatStarter::class,
         EndEachFinishedReview::class,
-        MakeDueDashboards::class,
+        StartDueDashboards::class,
         CheckWork::class,
     ],
     states: [PluginRootState::class, PluginCheckState::class],

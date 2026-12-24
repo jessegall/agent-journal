@@ -14,15 +14,14 @@ use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Exceptions\DashboardRefused;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\PluginCheckRun;
-use Domain\Plugins\Models\PluginDashboard;
 use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Plugins\Support\PluginToolContainer;
 use Illuminate\Support\Str;
 
 /**
- * Runs the command of a plugin that prints its dashboard, and keeps what it printed or why that failed.
+ * Runs the command of a plugin that prints its dashboard, and reads what it printed.
  */
-final readonly class DashboardMaker
+final readonly class DashboardCommandRunner
 {
     /**
      * The most characters of a command's own errors that are kept.
@@ -36,22 +35,25 @@ final readonly class DashboardMaker
     ) {}
 
     /**
-     * Makes the dashboard anew. The last good one stays when it fails.
+     * The dashboard the plugin prints for the project now.
+     *
+     * @param  ProjectPlugin  $choice
+     * @return Dashboard
+     *
+     * @throws DashboardRefused
      */
-    public function make(PluginDashboard $dashboard): void
+    public function run(ProjectPlugin $choice): Dashboard
     {
-        $choice = $dashboard->projectPlugin;
+        $description = PluginManifest::of($choice->release->manifest)->dashboard
+            ->filter($choice->isOn(...))
+            ->getOrThrow(DashboardRefused::unavailable());
 
         try {
-            $description = PluginManifest::of($choice->release->manifest)->dashboard
-                ->filter($choice->isOn(...))
-                ->getOrThrow(DashboardRefused::unavailable());
-
-            $dashboard->keep($this->reader->read($this->printedBy($description, $choice)));
-        } catch (DashboardRefused|PluginRefused $refused) {
-            $dashboard->failWith($refused->getMessage());
+            return $this->reader->read($this->printedBy($description, $choice));
+        } catch (PluginRefused $refused) {
+            throw DashboardRefused::refusedWith($refused);
         } catch (ImageBuildFailed) {
-            $dashboard->failWith(__('plugins.dashboard.refused.not_started'));
+            throw DashboardRefused::notStarted();
         }
     }
 
@@ -83,7 +85,7 @@ final readonly class DashboardMaker
      * @param  Option<PluginCheckRun>  $run
      * @return Option<string>
      */
-    private function copyFor(DashboardDescription $description, Option $run): Option
+    private function copyFor(DashboardDescription $description, Option $run = new None()): Option
     {
         if (! $description->readsProject()) {
             return new None();

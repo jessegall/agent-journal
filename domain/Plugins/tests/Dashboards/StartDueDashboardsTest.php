@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace Domain\Plugins\Tests\Dashboards;
 
 use Domain\Plugins\Commands\MakeDashboard\MakeDashboardCommand;
-use Domain\Plugins\Jobs\MakeDueDashboards;
+use Domain\Plugins\Jobs\StartDueDashboards;
 use Domain\Plugins\Jobs\RunDashboard;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Domain\Plugins\Tests\Support\SeedsDashboards;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\Tests;
 
-#[Tests(MakeDueDashboards::class)]
-final class MakeDueDashboardsTest extends PluginPageTestCase
+#[Tests(StartDueDashboards::class)]
+final class StartDueDashboardsTest extends PluginPageTestCase
 {
     use SeedsDashboards;
 
@@ -60,6 +60,6 @@ final class MakeDueDashboardsTest extends PluginPageTestCase
      */
     private function makeDue(): void
     {
-        $this->app->call([new MakeDueDashboards(), 'handle']);
+        $this->app->call([new StartDueDashboards(), 'handle']);
     }
 }

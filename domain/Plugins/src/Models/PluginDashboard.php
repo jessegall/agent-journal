@@ -9,20 +9,47 @@ use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
 use Domain\Plugins\Dashboards\Dashboard;
 use Domain\Plugins\Dashboards\DashboardPage;
+use Domain\Plugins\Exceptions\DashboardRefused;
+use Domain\Plugins\Models\Concerns\Api\PluginDashboardRelationApi;
 use Domain\Plugins\Resources\PluginDashboardResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Override;
 
 /**
  * The dashboard of a plugin for one project: the last good one with the time it was made, whether a new one is wanted
  * or being made, and what went wrong with the last try.
+ *
+ * @property string $id
+ * @property string $plugin_id
+ * @property string $project_plugin_id
+ * @property string|null $start
+ * @property array<array-key, mixed>|null $pages
+ * @property CarbonImmutable|null $made_at
+ * @property CarbonImmutable|null $requested_at
+ * @property CarbonImmutable|null $started_at
+ * @property string|null $failure
+ * @property CarbonImmutable|null $failed_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read ProjectPlugin $projectPlugin
+ * @property-read Plugin $root
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> wantedAndFree(\Carbon\CarbonImmutable $now)
+ *
+ * @mixin \Eloquent
  */
 #[Table('plugin_dashboards')]
 final class PluginDashboard extends ChildModel
 {
+    use PluginDashboardRelationApi;
+
     /**
      * The seconds a worker holds a dashboard before another may make it. Building the image can take most of them.
      */
@@ -46,18 +73,14 @@ final class PluginDashboard extends ChildModel
     // ----------[ Constructors ]----------
 
     /**
-     * The dashboard of the choice, with a new one wanted now.
+     * The dashboard of the choice, before the first one is made.
      */
-    public static function requestedFor(ProjectPlugin $choice): self
+    public static function createFor(ProjectPlugin $choice): self
     {
-        $dashboard = self::queryUnder(Plugin::query())
-            ->where('project_plugin_id', $choice->id)
-            ->option()
-            ->getOrCall(static fn (): self => new self());
+        $dashboard = new self();
 
         $dashboard->plugin_id = $choice->plugin_id;
         $dashboard->project_plugin_id = $choice->id;
-        $dashboard->requested_at = CarbonImmutable::now();
 
         $dashboard->save();
 
@@ -65,6 +88,16 @@ final class PluginDashboard extends ChildModel
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Records that a new one is wanted now.
+     */
+    public function request(): void
+    {
+        $this->requested_at = CarbonImmutable::now();
+
+        $this->save();
+    }
 
     /**
      * Holds the dashboard to make it; false when none is wanted, or while another worker makes it.
@@ -75,7 +108,7 @@ final class PluginDashboard extends ChildModel
 
         $held = self::queryUnder(Plugin::query())
             ->whereKey($this->id)
-            ->where(static fn (Builder $dashboards): Builder => $dashboards->wantedAndFree($now))
+            ->wantedAndFree($now)
             ->update(['started_at' => $now]);
 
         $this->refresh();
@@ -100,9 +133,9 @@ final class PluginDashboard extends ChildModel
     /**
      * Keeps why no new one was made; the last good one stays.
      */
-    public function failWith(string $reason): void
+    public function failWith(DashboardRefused $refused): void
     {
-        $this->failure = $reason;
+        $this->failure = $refused->getMessage();
         $this->failed_at = CarbonImmutable::now();
 
         $this->letGo();

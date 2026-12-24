@@ -252,14 +252,23 @@ return [
     'run_status.succeeded' => 'Done',
     'run_status.waiting' => 'Running',
 
-    // ----------[ Integrations ]----------
+    // ----------[ Change Permission ]----------
 
     'change_permission.allow' => 'Allow all',
     'change_permission.ask' => 'Ask you',
+
+    // ----------[ Service Gone ]----------
+
     'service_gone' => 'Integration',
+
+    // ----------[ Service Obstacle ]----------
+
     'service_obstacle.elsewhere' => ':name is not used in this chat',
     'service_obstacle.gone' => 'An integration is gone',
     'service_obstacle.no_sign_in' => ':name has no sign-in',
+
+    // ----------[ Service State ]----------
+
     'service_state.connected' => 'Connected',
     'service_state.elsewhere' => 'Not in this chat',
     'service_state.gone' => 'Gone',

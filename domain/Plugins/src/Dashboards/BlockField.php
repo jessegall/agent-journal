@@ -123,11 +123,9 @@ final readonly class BlockField
      */
     public static function choice(string $enum): self
     {
-        return self::fitting(static fn (mixed $value): bool => in_array(
-            $value,
-            array_column($enum::cases(), 'value'),
-            true,
-        ));
+        $values = array_column($enum::cases(), 'value');
+
+        return self::fitting(static fn (mixed $value): bool => in_array($value, $values, true));
     }
 
     /**

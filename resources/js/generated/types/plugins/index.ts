@@ -16,6 +16,10 @@ export type CheckRunState = 'queued' | 'running' | 'passed' | 'findings' | 'inco
 export type CheckRuns = 'manual' | 'after_edits';
 export type CheckTrigger = 'manual' | 'edits' | 'schedule';
 export type CheckoutScope = 'own' | 'shared';
+export type DashboardBarOrder = 'value' | 'given';
+export type DashboardBlockType = 'row' | 'card' | 'heading' | 'text' | 'number' | 'bars' | 'progress' | 'table' | 'list' | 'facts' | 'code' | 'file' | 'unsupported';
+export type DashboardTone = 'neutral' | 'good' | 'warn' | 'danger';
+export type DashboardValueType = 'text' | 'number' | 'date' | 'path';
 export type FindingAgentData = {
 readonly value: string,
 readonly label: string,
@@ -273,6 +277,7 @@ export type PluginContentsData = {
 readonly rights: PluginRightData[],
 readonly checks: PluginCheckData[],
 readonly skills: string[],
+readonly tools: PluginToolData[],
 readonly details: PluginFactData[],
 };
 export type PluginCoverageData = {
@@ -282,6 +287,13 @@ readonly missedFiles: number,
 readonly skippedFiles: PluginMissedFilesData[],
 readonly skipped: PluginSkippedRuleData[],
 readonly leftOut: PluginSkippedRuleData[],
+};
+export type PluginDashboardResource = {
+readonly id: string,
+readonly pluginId: string,
+readonly projectPluginId: string,
+readonly createdAt: string,
+readonly updatedAt: string,
 };
 export type PluginFactData = {
 readonly label: string,
@@ -568,6 +580,12 @@ export type PluginStepData = {
 readonly label: string,
 readonly href: string,
 };
+export type PluginToolData = {
+readonly name: string,
+readonly title: string,
+readonly description: string,
+};
+export type PluginToolRun = 'now' | 'process';
 export type PluginUpdateData = {
 readonly meta: string[],
 readonly from: string,

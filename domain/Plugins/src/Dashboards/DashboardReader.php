@@ -35,6 +35,9 @@ final readonly class DashboardReader
     /**
      * The dashboard in the JSON.
      *
+     * @param  string  $json
+     * @return Dashboard
+     *
      * @throws DashboardRefused
      */
     public function read(string $json): Dashboard
@@ -57,14 +60,17 @@ final readonly class DashboardReader
         self::shape()->assertFits($declared, $position);
         self::assertPageKeys($keys, $position->at('pages'));
 
-        return new Dashboard(
-            $declared['start'],
-            array_map(
-                fn (string $key): DashboardPage => $this->pageOf($key, $pages[$key], $position->at('pages')->at($key)),
-                $keys,
-            ),
-            $declared['keep'] ?? [],
-        );
+        $read = [];
+
+        foreach ($keys as $key) {
+            $read[] = $this->pageOf($key, $pages[$key], $position->at('pages')->at($key));
+        }
+
+        if ($read === []) {
+            throw DashboardRefused::wrongAt($position->at('pages'));
+        }
+
+        return new Dashboard($declared['start'], $read, $declared['keep'] ?? []);
     }
 
     /**
@@ -80,12 +86,10 @@ final readonly class DashboardReader
 
         $shape->assertFits($declared, $position);
 
-        return new DashboardPage(
-            $key,
-            $declared['title'],
-            $this->blocks->read($declared['blocks'], $position->at('blocks')),
-            Option::fromValue($declared['parent'] ?? null),
-        );
+        $blocks = $this->blocks->read($declared['blocks'], $position->at('blocks'));
+        $parent = Option::fromValue($declared['parent'] ?? null);
+
+        return new DashboardPage($key, $declared['title'], $blocks, $parent);
     }
 
     /**

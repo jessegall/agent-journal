@@ -29,7 +29,7 @@ final readonly class DashboardInputBuilder
      * @param  Option<PluginCheckRun>  $run  none for a project that was never checked
      * @return array<string, mixed>
      */
-    public function inputFor(ProjectPlugin $choice, Option $run): array
+    public function inputFor(ProjectPlugin $choice, Option $run = new None()): array
     {
         $project = $this->projects->findById($choice->project_id);
 

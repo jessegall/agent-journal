@@ -57,6 +57,22 @@ final class DashboardRefused extends DomainRefusal
     }
 
     /**
+     * That the image the command runs on could not be built.
+     */
+    public static function notStarted(): self
+    {
+        return new self('dashboard.not_started', __('plugins.dashboard.refused.not_started'));
+    }
+
+    /**
+     * That the plugin itself was refused, for the same reason.
+     */
+    public static function refusedWith(PluginRefused $refused): self
+    {
+        return new self('dashboard.refused', $refused->getMessage());
+    }
+
+    /**
      * That the command did not end in time.
      */
     public static function outOfTime(): self

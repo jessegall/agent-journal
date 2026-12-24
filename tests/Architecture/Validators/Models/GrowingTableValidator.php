@@ -88,6 +88,7 @@ final readonly class GrowingTableValidator extends CodeValidator
             'JournalTunnel',
             'LearnedClassification',
             'Plugin',
+            'PluginDashboard',
             'PluginRelease',
             'Profile',
             'Project',

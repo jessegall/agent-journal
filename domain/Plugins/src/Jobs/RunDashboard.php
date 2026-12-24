@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Domain\Plugins\Jobs;
 
 use App\Engine\Bus\Contracts\Job;
-use Domain\Plugins\Dashboards\DashboardMaker;
+use Domain\Plugins\Dashboards\DashboardCommandRunner;
+use Domain\Plugins\Exceptions\DashboardRefused;
 use Domain\Plugins\Models\Plugin;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
@@ -22,14 +23,18 @@ final class RunDashboard implements Job, ShouldQueue
     public function __construct(public string $pluginId, public string $dashboardId) {}
 
     /**
-     * Makes it, unless another worker does so already.
+     * Makes it, unless another worker does so already. The last good one stays when it fails.
      */
-    public function handle(DashboardMaker $maker): void
+    public function handle(DashboardCommandRunner $runner): void
     {
         $dashboard = Plugin::query()->findOrFail($this->pluginId)->dashboards()->findOrFail($this->dashboardId);
 
         while ($dashboard->hold()) {
-            $maker->make($dashboard);
+            try {
+                $dashboard->keep($runner->run($dashboard->projectPlugin));
+            } catch (DashboardRefused $refused) {
+                $dashboard->failWith($refused);
+            }
         }
     }
 }

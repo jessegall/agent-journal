@@ -48,9 +48,12 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> in(\App\Engine\Records\RecordReference $place)
+ * @method static \App\Engine\Domains\ModelQuery<static> inAnyOf(list<string> $places)
+ * @method static \App\Engine\Domains\ModelQuery<static> lastChangedFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> startedWith(string $place, string $requestKey)
  *
  * @mixin \Eloquent
  */

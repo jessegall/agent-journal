@@ -16,8 +16,8 @@ use Domain\Plugins\Data\RestoreProjectPluginData;
 use Domain\Plugins\Data\ReviewConsentData;
 use Domain\Plugins\Data\UpdateProjectPluginData;
 use Domain\Plugins\Data\UpdateProjectPluginSettingsData;
-use Domain\Plugins\Dto\FilesToCheck;
 use Domain\Plugins\Dto\DashboardDescription;
+use Domain\Plugins\Dto\FilesToCheck;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Dto\PluginSettingField;
 use Domain\Plugins\Dto\PluginToolDescription;
@@ -65,6 +65,7 @@ use Override;
  * @property CheckRuns $check_runs
  * @property RunSchedule $whole_runs
  * @property ClearableOption<ReviewConsentData> $review_consent
+ * @property-read PluginDashboard|null $dashboard
  * @property-read PluginRelease|null $previousRelease
  * @property-read PluginRelease $release
  * @property-read Plugin $root

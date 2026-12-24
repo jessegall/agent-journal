@@ -129,9 +129,12 @@ final readonly class BlockReader
      */
     private static function countOf(array $blocks): int
     {
-        return count($blocks) + array_sum(array_map(
-            static fn (array $block): int => self::countOf($block['blocks'] ?? []),
-            $blocks,
-        ));
+        $count = count($blocks);
+
+        foreach (array_column($blocks, 'blocks') as $inner) {
+            $count += self::countOf($inner);
+        }
+
+        return $count;
     }
 }

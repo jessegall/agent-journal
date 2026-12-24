@@ -55,7 +55,10 @@ final readonly class DashboardDescription
             throw PluginRefused::invalidDashboard();
         }
 
-        return new self($fields['title'], $fields['command'], $everyMinutes);
+        /** @var non-empty-list<string> $command */
+        $command = $fields['command'];
+
+        return new self($fields['title'], $command, $everyMinutes);
     }
 
     /**

@@ -52,7 +52,10 @@ final readonly class BlockShape
 
         $fields = match ($type) {
             DashboardBlockType::SideBySide => ['blocks' => BlockField::anything()],
-            DashboardBlockType::Card => [...$title, 'blocks' => BlockField::anything()],
+            DashboardBlockType::Card => [
+                ...$title,
+                'blocks' => BlockField::anything(),
+            ],
             DashboardBlockType::Heading => ['text' => BlockField::text(self::LABEL_LIMIT)],
             DashboardBlockType::Text => ['text' => BlockField::text(self::TEXT_LIMIT)],
             DashboardBlockType::Number => [
@@ -116,7 +119,10 @@ final readonly class BlockShape
             DashboardBlockType::Unsupported => [],
         };
 
-        return new self(['type' => BlockField::anything(), ...$fields]);
+        return new self([
+            'type' => BlockField::anything(),
+            ...$fields,
+        ]);
     }
 
     /**

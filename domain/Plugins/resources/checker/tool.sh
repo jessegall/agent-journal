@@ -3,8 +3,16 @@
 # the pieces of its input, both as JSON packed with gzip and base64; WORK_FOLDER is where they go.
 set -eu
 
-FOLDER=${WORK_FOLDER:-/tmp}
-UNPACK=$(cd "$(dirname "$0")" && pwd)/unpack.php
+main() {
+    local folder=${WORK_FOLDER:-/tmp} unpack
+    unpack=$(cd "$(dirname "$0")" && pwd)/unpack.php
+
+    print_input | base64 -d | gunzip > "$folder/input.json"
+    mkdir -p "$folder/plugin"
+    cd "$folder/plugin"
+    printf '%s' "${FILES:?}" | base64 -d | gunzip | php "$unpack"
+    exec "$@"
+}
 
 # Prints the pieces of the input after each other.
 print_input() {
@@ -17,8 +25,4 @@ print_input() {
     done
 }
 
-print_input | base64 -d | gunzip > "$FOLDER/input.json"
-mkdir -p "$FOLDER/plugin"
-cd "$FOLDER/plugin"
-printf '%s' "${FILES:?}" | base64 -d | gunzip | php "$UNPACK"
-exec "$@"
+main "$@"

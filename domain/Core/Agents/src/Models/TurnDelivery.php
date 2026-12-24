@@ -50,8 +50,8 @@ use Override;
  * @property-read Inbox $inbox
  *
  * @method static \App\Engine\Domains\ModelQuery<static> accepted()
- * @method static \App\Engine\Domains\ModelQuery<static> containingAny(list<string> $messageIds)
  * @method static \App\Engine\Domains\ModelQuery<static> changedSince(\Carbon\CarbonInterface $time)
+ * @method static \App\Engine\Domains\ModelQuery<static> containingAny(list<string> $messageIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forCause(string $causeKey)

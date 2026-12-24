@@ -132,7 +132,8 @@ final readonly class PluginToolContainer
     /**
      * The values as pieces of text that each fit in an environment variable; refused when there are too many.
      *
-     * @return non-empty-list<string>
+     * @param  object  $values
+     * @return list<string>
      */
     private static function piecesOf(object $values): array
     {

@@ -11,11 +11,12 @@ use App\Engine\Options\Some;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginDashboard;
 use Domain\Plugins\Resources\ProjectPluginResource;
+use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 
 /**
  * Switches on a plugin with a dashboard, and has its command print what a test gives.
  *
- * @phpstan-require-extends \Domain\Plugins\Tests\Pages\PluginPageTestCase
+ * @phpstan-require-extends PluginPageTestCase
  */
 trait SeedsDashboards
 {

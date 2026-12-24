@@ -394,18 +394,23 @@ final readonly class PluginManifest
     private function assertDashboard(): void
     {
         foreach ($this->dashboard as $dashboard) {
-            $needed = $dashboard->readsProject()
-                ? [self::DASHBOARD_PERMISSION, self::READ_PERMISSION]
-                : [self::DASHBOARD_PERMISSION];
-
-            $isAllowed = $this->manifestVersion === self::TOOLS_VERSION
-                && array_diff($needed, $this->permissions) === []
-                && ($this->checker->isDefined() || ! $dashboard->readsProject());
-
-            if (! $isAllowed) {
+            if (! $this->allowsDashboard($dashboard)) {
                 throw PluginRefused::invalidDashboard();
             }
         }
+    }
+
+    /**
+     * Whether the format, the permissions and the checker of the manifest let it add the dashboard.
+     */
+    private function allowsDashboard(DashboardDescription $dashboard): bool
+    {
+        $readsProject = $dashboard->readsProject();
+        $needed = [self::DASHBOARD_PERMISSION, ...($readsProject ? [self::READ_PERMISSION] : [])];
+
+        return $this->manifestVersion === self::TOOLS_VERSION
+            && array_diff($needed, $this->permissions) === []
+            && ($this->checker->isDefined() || ! $readsProject);
     }
 
     /**

@@ -13,6 +13,7 @@ use App\Engine\Attributes\Generated;
 trait PluginRelationApi
 {
     use PluginCheckRunsApi;
+    use PluginDashboardsApi;
     use PluginFindingTasksApi;
     use PluginNewestCheckRunApi;
     use PluginProjectPluginsApi;

@@ -18,13 +18,17 @@ use Generator;
 final readonly class MakeDashboardHandler extends CommandHandler
 {
     /**
+     * Requests the dashboard of the choice, the first time as a new one.
+     *
      * @param  MakeDashboardCommand  $command
      * @param  ProjectPlugin  $projectPlugin
      * @return Generator<int, RunDashboard, mixed, PluginDashboard>
      */
     public function handle(MakeDashboardCommand $command, ProjectPlugin $projectPlugin): Generator
     {
-        $dashboard = PluginDashboard::requestedFor($projectPlugin);
+        $dashboard = $projectPlugin->dashboard ?? PluginDashboard::createFor($projectPlugin);
+
+        $dashboard->request();
 
         yield new RunDashboard($dashboard->plugin_id, $dashboard->id);
 

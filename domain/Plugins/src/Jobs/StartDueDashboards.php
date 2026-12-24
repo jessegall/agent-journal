@@ -18,10 +18,13 @@ use Illuminate\Foundation\Queue\Queueable;
  * Makes each dashboard whose plugin wants a new one after so many minutes, and one that a stopped worker left behind.
  */
 #[RunEvery(5)]
-final class MakeDueDashboards implements BusMessage, ShouldQueue
+final class StartDueDashboards implements BusMessage, ShouldQueue
 {
     use Queueable;
 
+    /**
+     * Has each dashboard that is due made anew.
+     */
     public function handle(CommandBus $commands): void
     {
         $now = CarbonImmutable::now();

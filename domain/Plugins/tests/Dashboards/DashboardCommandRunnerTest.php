@@ -8,9 +8,10 @@ use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use Domain\Plugins\Commands\MakeDashboard\MakeDashboardCommand;
-use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
 use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
-use Domain\Plugins\Dashboards\DashboardMaker;
+use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
+use Domain\Plugins\Contracts\PluginChecker;
+use Domain\Plugins\Dashboards\DashboardCommandRunner;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Models\PluginDashboard;
 use Domain\Plugins\Resources\ProjectPluginResource;
@@ -19,8 +20,8 @@ use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Domain\Plugins\Tests\Support\SeedsDashboards;
 use Tests\Support\Attributes\Tests;
 
-#[Tests(DashboardMaker::class)]
-final class DashboardMakerTest extends PluginPageTestCase
+#[Tests(DashboardCommandRunner::class)]
+final class DashboardCommandRunnerTest extends PluginPageTestCase
 {
     use SeedsDashboards;
 
@@ -77,7 +78,7 @@ final class DashboardMakerTest extends PluginPageTestCase
         $this->assertCount(1, $this->started);
         $this->assertSame(['cat', '/project/coverage.json'], $this->started[0]->command);
         $this->assertSame('/project', $this->started[0]->mounts[0]->target);
-        $this->assertSame(['kept'], [...$this->started[0]->mounts[0]->innerFolder]);
+        $this->assertSame('kept', $this->started[0]->mounts[0]->subpath->get());
         $this->assertTrue($this->started[0]->mounts[0]->isReadOnly);
     }
 
@@ -99,14 +100,14 @@ final class DashboardMakerTest extends PluginPageTestCase
     public function test_it_is_made_again_when_a_check_ends(): void
     {
         $choice = $this->choiceWithDashboard();
-        $checker = $this->createStub(PluginChecker::class);
+        $commandments = $this->createStub(PluginChecker::class);
 
-        $checker->method('key')->willReturn('code-commandments');
+        $commandments->method('key')->willReturn('code-commandments');
 
-        $checker->method('reportOn')
+        $commandments->method('reportOn')
             ->willReturn(new CheckReport(CheckRunState::Passed, [], CheckCoverageData::from([])));
 
-        $this->app->instance(CodeCommandmentsChecker::class, $checker);
+        $this->app->instance(CodeCommandmentsChecker::class, $commandments);
 
         $this->commandPrints('After the check');
         $this->dispatch(new StartPluginCheckCommand($choice->pluginId, $choice->projectId));
