@@ -117,19 +117,19 @@ final class PluginToolsTest extends EngineTestCase
         $this->app->instance(ShortLivedContainerRunner::class, $containers);
 
         $tool = $this->toolsIn(self::PROJECT)[self::IMPORTED_KEY.'_count'];
-        $given = $this->call($tool, ['text' => 'two words']);
+        $given = $this->responseOf($tool, ['text' => 'two words']);
 
         $this->assertFalse($given->isError());
         $this->assertStringContainsString('two words', (string) $given->content());
         $this->assertSame(['sh', 'tools/count.sh', '/tmp/input.json'], $started[0]->command);
-        $this->assertTrue($this->call($tool, [])->isError());
+        $this->assertTrue($this->responseOf($tool, [])->isError());
     }
 
     public function test_an_agent_starts_the_check_of_its_own_project_alone(): void
     {
         $tool = $this->toolsIn(self::PROJECT)[self::IMPORTED_KEY.'_check'];
 
-        $this->assertFalse($this->call($tool, [])->isError());
+        $this->assertFalse($this->responseOf($tool, [])->isError());
 
         $run = PluginCheckRun::query()->firstOrFail();
 
@@ -137,7 +137,7 @@ final class PluginToolsTest extends EngineTestCase
 
         $this->workIn(self::OTHER_PROJECT);
 
-        $this->assertTrue($this->call($tool, [])->isError());
+        $this->assertTrue($this->responseOf($tool, [])->isError());
         $this->assertSame(1, PluginCheckRun::query()->count());
     }
 
@@ -162,7 +162,7 @@ final class PluginToolsTest extends EngineTestCase
      * @param  array<string, mixed>  $fields
      * @return Response
      */
-    private function call(Tool $tool, array $fields): Response
+    private function responseOf(Tool $tool, array $fields): Response
     {
         $runner = $this->app->make(PluginToolRunner::class);
 
