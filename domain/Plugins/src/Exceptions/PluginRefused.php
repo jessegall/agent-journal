@@ -187,6 +187,8 @@ final class PluginRefused extends DomainRefusal
 
     /**
      * The refusal for an address that is not plain https, or that carries a login.
+     *
+     * @param  Option<Throwable>|Throwable  $cause
      */
     public static function notHttps(Option|Throwable $cause = new None()): self
     {
@@ -203,6 +205,8 @@ final class PluginRefused extends DomainRefusal
 
     /**
      * The refusal for a source that could not be reached.
+     *
+     * @param  Option<Throwable>|Throwable  $cause
      */
     public static function unreachable(Option|Throwable $cause = new None()): self
     {
@@ -239,6 +243,14 @@ final class PluginRefused extends DomainRefusal
     public static function invalidCheck(): self
     {
         return new self('plugin.invalid_check', __('plugins.refused.invalid_check'));
+    }
+
+    /**
+     * The refusal for a checker a manifest declares without a key or files, or with a path that leads outside.
+     */
+    public static function invalidChecker(): self
+    {
+        return new self('plugin.invalid_checker', __('plugins.refused.invalid_checker'));
     }
 
     /**
@@ -296,6 +308,30 @@ final class PluginRefused extends DomainRefusal
     public static function invalidPaths(): self
     {
         return new self('plugin.invalid_paths', __('plugins.refused.invalid_paths'));
+    }
+
+    /**
+     * The refusal for giving findings to an agent when none are left to give.
+     */
+    public static function noFindings(): self
+    {
+        return new self('plugin.no_findings', __('plugins.refused.no_findings'));
+    }
+
+    /**
+     * The refusal for a task of its own for each of more files than the limit.
+     */
+    public static function tooManyTasks(int $limit): self
+    {
+        return new self('plugin.too_many_tasks', __('plugins.refused.too_many_tasks', ['limit' => $limit]));
+    }
+
+    /**
+     * The refusal for giving findings to an agent while the journal has no tasks.
+     */
+    public static function tasksOff(): self
+    {
+        return new self('plugin.tasks_off', __('plugins.refused.tasks_off'));
     }
 
     /**

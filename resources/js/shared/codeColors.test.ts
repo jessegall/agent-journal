@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from "vitest";
-import { colorCode } from "./codeColors";
+import { colorCode, coloredLines, plainLines } from "./codeColors";
 
 function renderedText(html: string): HTMLElement {
     const root = document.createElement("div");
@@ -15,7 +15,7 @@ describe("colorCode", () => {
         ["php", "<?php\n// note\n$a = 'x';", "tok-comment"],
         ["ts", "const a: number = 1;", "tok-keyword"],
         ["vue", "<template><b>x</b></template>", "tok-typeName"],
-        ["sh", "echo \"hi\" # note", "tok-comment"],
+        ["sh", 'echo "hi" # note', "tok-comment"],
         ["sql", "SELECT 1 FROM t", "tok-keyword"],
         ["json", '{"a": 1}', "tok-number"],
         ["yaml", "a: 1 # note", "tok-comment"],
@@ -47,5 +47,20 @@ describe("colorCode", () => {
         await colorCode(root);
 
         expect(root.querySelector("code")!.innerHTML).toBe(first);
+    });
+});
+
+describe("coloredLines", () => {
+    it("gives each line its pieces by the ending of the file, with every word kept", async () => {
+        const code = "<?php\n\n/** The\n * note. */\nfinal class A {}";
+        const lines = await coloredLines(code, "src/A.php");
+
+        expect(lines.map((pieces) => pieces.map((piece) => piece.text).join("")).join("\n")).toBe(code);
+        expect(lines[3]!.some((piece) => piece.classes.includes("tok-comment"))).toBe(true);
+        expect(lines[4]!.some((piece) => piece.classes.includes("tok-keyword"))).toBe(true);
+    });
+
+    it("leaves a file it has no grammar for plain", async () => {
+        expect(await coloredLines("a\nb", "notes.txt")).toEqual(plainLines("a\nb"));
     });
 });

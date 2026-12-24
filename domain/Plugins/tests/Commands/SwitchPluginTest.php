@@ -78,16 +78,19 @@ final class SwitchPluginTest extends EngineTestCase
 
         $this->assertSame(ProjectPluginState::Off, $choice->state);
         $this->assertSame(2, $choice->grant_revision);
+
         $this->assertThrows(
             fn () => $this->dispatch(new SwitchPluginOffCommand($pluginId, self::PROJECT, 1)),
             PluginRefused::class,
         );
+
         $this->assertThrows(
             fn () => $this->dispatch(
                 new SwitchPluginOnCommand($pluginId, $releaseId, self::PROJECT, 2, new Some(self::CHECKOUT)),
             ),
             PluginRefused::class,
         );
+
         $this->assertThrows(
             fn () => $this->dispatch(new ApprovePluginReleaseCommand($pluginId, $releaseId, self::DIGEST)),
             PluginRefused::class,
@@ -98,7 +101,9 @@ final class SwitchPluginTest extends EngineTestCase
     {
         [$pluginId, $releaseId] = $this->approvedRelease();
         $projects = $this->createStub(ProjectsApi::class);
+
         $projects->method('findMany')->willReturn(new Collection());
+
         $this->app->instance(ProjectsApi::class, $projects);
 
         $this->assertThrows(
@@ -109,8 +114,11 @@ final class SwitchPluginTest extends EngineTestCase
         );
 
         DB::table('plugin_releases')->where('id', $releaseId)->update(['approved_at' => null]);
+
         $found = $this->createStub(ProjectsApi::class);
+
         $found->method('findMany')->willReturn(new Collection([$this->createStub(ProjectContract::class)]));
+
         $this->app->instance(ProjectsApi::class, $found);
 
         $this->assertThrows(
@@ -148,10 +156,13 @@ final class SwitchPluginTest extends EngineTestCase
     private function useProjectLinkedTo(Option $folder): void
     {
         $project = $this->createStub(ProjectContract::class);
+
         $project->method('linkedFolder')->willReturn($folder);
 
         $projects = $this->createStub(ProjectsApi::class);
+
         $projects->method('findMany')->willReturn(new Collection([$project]));
+
         $this->app->instance(ProjectsApi::class, $projects);
     }
 
@@ -167,7 +178,9 @@ final class SwitchPluginTest extends EngineTestCase
         User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
 
         $projects = $this->createStub(ProjectsApi::class);
+
         $projects->method('findMany')->willReturn(new Collection([$this->createStub(ProjectContract::class)]));
+
         $this->app->instance(ProjectsApi::class, $projects);
 
         $pluginId = (string) Str::ulid();
@@ -178,6 +191,7 @@ final class SwitchPluginTest extends EngineTestCase
             'id' => $pluginId, 'actor_id' => $owner->actorId(), 'key' => 'code-commandments',
             'source' => 'built-in', 'status' => 'installed', 'created_at' => $now, 'updated_at' => $now,
         ]);
+
         DB::table('plugin_releases')->insert([
             'id' => $releaseId, 'plugin_id' => $pluginId, 'version' => '1.0.0', 'manifest_version' => 1,
             'protocol_version' => 1, 'digest' => self::DIGEST, 'manifest' => '{}', 'capabilities' => '[]',

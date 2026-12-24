@@ -35,6 +35,11 @@ trait SeedsImportedReleases
      */
     private const string IMPORTED_KEY = 'imported';
 
+    /**
+     * What every imported release says of its checker, unless a test names another.
+     */
+    private const array CHECKER = ['key' => 'code-commandments', 'files' => ['**']];
+
     protected string $importsRoot;
 
     /**
@@ -58,12 +63,15 @@ trait SeedsImportedReleases
         $this->useImportFolders();
 
         $project = $this->createStub(ProjectContract::class);
+
         $project->method(PropertyHook::get('actorId'))->willReturn($projectOwnerId);
         $project->method('linkedFolder')->willReturn(new Some('/Users/someone/journal'));
 
         $projects = $this->createStub(ProjectsApi::class);
+
         $projects->method('findMany')->willReturn(new Collection([$project]));
         $projects->method('findById')->willReturn(new Some($project));
+
         $this->app->instance(ProjectsApi::class, $projects);
     }
 
@@ -119,6 +127,7 @@ trait SeedsImportedReleases
     ): PluginReleaseResource {
         $folder = "{$this->importsRoot}/imports/{$version}";
         $disk = new Filesystem();
+
         $manifest = [
             'key' => self::IMPORTED_KEY,
             'version' => $version,
@@ -126,10 +135,12 @@ trait SeedsImportedReleases
             'protocolVersion' => 1,
             'files' => ['skills/imported.md'],
             'permissions' => $permissions,
+            'checker' => self::CHECKER,
             ...$fields,
         ];
 
         $disk->ensureDirectoryExists("{$folder}/skills");
+
         $disk->put("{$folder}/manifest.json", (string) json_encode($manifest));
         $disk->put("{$folder}/skills/imported.md", "The skill of {$version}");
 

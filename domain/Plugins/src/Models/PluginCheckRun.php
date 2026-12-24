@@ -13,6 +13,7 @@ use App\Engine\Pruning\Contracts\Prunable;
 use Carbon\CarbonImmutable;
 use Domain\Plugins\Data\ScheduleAdvisoryCheckData;
 use Domain\Plugins\Dto\CheckoutSnapshot;
+use Domain\Plugins\Dto\CheckReport;
 use Domain\Plugins\Enums\CheckoutScope;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\CheckTrigger;
@@ -21,6 +22,7 @@ use Domain\Plugins\Enums\WaitReason;
 use Domain\Plugins\Events\PluginCheckEnded;
 use Domain\Plugins\Events\PluginCheckQueued;
 use Domain\Plugins\Models\Concerns\Api\PluginCheckRunRelationApi;
+use Domain\Plugins\Models\Concerns\ComparesFindings;
 use Domain\Plugins\Models\Concerns\WorksInFolder;
 use Domain\Plugins\Resources\PluginCheckRunResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -62,6 +64,8 @@ use Override;
  * @property CarbonImmutable|null $started_at
  * @property int $files_checked
  * @property int $files_total
+ * @property string|null $scope
+ * @property array<string, int>|null $gone
  * @property-read int|null $findings_count
  * @property-read Collection<int, PluginFinding> $findings
  * @property-read PluginRelease $release
@@ -85,6 +89,7 @@ use Override;
 #[Table('plugin_check_runs')]
 final class PluginCheckRun extends ChildModel implements Prunable
 {
+    use ComparesFindings;
     use PluginCheckRunRelationApi;
     use WorksInFolder;
 
@@ -136,6 +141,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
             'ended_at' => 'immutable_datetime',
             'findings_count' => 'integer',
             'coverage' => 'array',
+            'gone' => 'array',
             'trigger' => CheckTrigger::class,
             'checkout_scope' => CheckoutScope::class,
         ];
@@ -239,29 +245,23 @@ final class PluginCheckRun extends ChildModel implements Prunable
      * for the project under the grant revision the run started with; whether it ended.
      *
      * @param  string  $claim
-     * @param  CheckRunState  $state
      * @param  CheckoutSnapshot  $snapshot
-     * @param  list<array{rule: string, path: string, line: int, text?: string}>  $findings
-     * @param  array<string, mixed>  $coverage
+     * @param  CheckReport  $report
      * @return bool
      */
-    public function endWith(
-        string $claim,
-        CheckRunState $state,
-        CheckoutSnapshot $snapshot,
-        array $findings,
-        array $coverage,
-    ): bool {
+    public function endWith(string $claim, CheckoutSnapshot $snapshot, CheckReport $report): bool
+    {
         $outcome = [
-            'state' => $state,
+            'state' => $report->state,
             'snapshot_folder' => $snapshot->folder,
             'snapshot_digest' => $snapshot->digest(),
             'head' => $snapshot->head,
-            'coverage' => json_encode($coverage),
+            'coverage' => json_encode($report->coverage),
+            'scope' => $report->scope->getOrElse(null),
         ];
 
         return $this->isStillGranted()
-            && $this->getConnection()->transaction(fn (): bool => $this->endHeldWith($claim, $outcome, $findings));
+            && $this->getConnection()->transaction(fn (): bool => $this->endHeldWith($claim, $outcome, $report));
     }
 
     /**
@@ -271,10 +271,10 @@ final class PluginCheckRun extends ChildModel implements Prunable
      */
     public function addFindings(array $findings): void
     {
-        foreach (array_chunk($findings, self::FINDINGS_PER_WRITE, true) as $chunk) {
-            $rows = array_map($this->findingRowOf(...), array_keys($chunk), $chunk);
+        $values = array_map($this->findingValuesOf(...), array_keys($findings), $findings, self::identitiesOf($findings));
 
-            $this->findings()->insert($rows);
+        foreach (array_chunk($values, self::FINDINGS_PER_WRITE) as $chunk) {
+            $this->findings()->insert($chunk);
         }
 
         self::queryUnder(Plugin::query())->whereKey($this->id)->update(['findings_count' => count($findings)]);
@@ -534,20 +534,25 @@ final class PluginCheckRun extends ChildModel implements Prunable
     // ----------[ Internals ]----------
 
     /**
-     * Ends the running run the claim holds with its outcome and its findings; whether it did.
+     * Ends the running run the claim holds with its outcome and its findings, those compared with the ones of the check
+     * before it; whether it did.
      *
      * @param  string  $claim
      * @param  array<string, mixed>  $outcome
-     * @param  list<array{rule: string, path: string, line: int, text?: string}>  $findings
+     * @param  CheckReport  $report
      * @return bool
      */
-    private function endHeldWith(string $claim, array $outcome, array $findings): bool
+    private function endHeldWith(string $claim, array $outcome, CheckReport $report): bool
     {
         if (! $this->endHeld($claim, $outcome)) {
             return false;
         }
 
-        $this->addFindings($findings);
+        $this->addFindings($report->findings);
+
+        foreach ($report->scope as $scope) {
+            $this->compareWithin($scope);
+        }
 
         return true;
     }
@@ -557,9 +562,10 @@ final class PluginCheckRun extends ChildModel implements Prunable
      *
      * @param  int  $position
      * @param  array{rule: string, path: string, line: int, text?: string}  $finding
+     * @param  string  $identity
      * @return array<string, int|string>
      */
-    private function findingRowOf(int $position, array $finding): array
+    private function findingValuesOf(int $position, array $finding, string $identity): array
     {
         return [
             'id' => strtolower((string) Str::ulid()),
@@ -569,6 +575,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
             'path' => $finding['path'],
             'line' => max(0, $finding['line']),
             'text' => $finding['text'] ?? '',
+            'identity' => $identity,
         ];
     }
 

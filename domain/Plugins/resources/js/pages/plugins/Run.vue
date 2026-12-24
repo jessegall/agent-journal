@@ -1,32 +1,38 @@
 <script setup lang="ts">
-import { computed, watch } from "vue";
-import { useForm, usePoll } from "@inertiajs/vue3";
-import PrimaryButton from "@components/button/PrimaryButton.vue";
-import SecondaryButton from "@components/button/SecondaryButton.vue";
-import FactItem from "@components/list/FactItem.vue";
-import type { PluginRunPage } from "@generated/types/plugins";
-import { dayTime, runTime } from "@shared/format";
+import { computed, ref, watch } from "vue";
+import { router, useForm, usePoll } from "@inertiajs/vue3";
+import SwitchCase from "@components/tabs/SwitchCase.vue";
+import type { FindingFilterData, PluginRunPage } from "@generated/types/plugins";
 import { translate } from "@shared/translate";
-import { useNow } from "@shared/useNow";
+import FindingClean from "../../components/findings/FindingClean.vue";
+import FindingDetails from "../../components/findings/FindingDetails.vue";
+import FindingFiles from "../../components/findings/FindingFiles.vue";
+import FindingFilters, { type FindingView } from "../../components/findings/FindingFilters.vue";
+import FindingHead from "../../components/findings/FindingHead.vue";
+import FindingLastCheck from "../../components/findings/FindingLastCheck.vue";
+import FindingMissed from "../../components/findings/FindingMissed.vue";
+import FindingOverview from "../../components/findings/FindingOverview.vue";
+import FindingRunActions from "../../components/findings/FindingRunActions.vue";
+import FindingSelectionBar from "../../components/findings/FindingSelectionBar.vue";
+import GiveFindingsDialog from "../../components/findings/GiveFindingsDialog.vue";
 import PluginBar from "../../components/PluginBar.vue";
-import PluginColumns from "../../components/PluginColumns.vue";
-import PluginCoverage from "../../components/PluginCoverage.vue";
-import PluginCoverageBar from "../../components/PluginCoverageBar.vue";
-import PluginDetails from "../../components/PluginDetails.vue";
-import PluginFacts from "../../components/PluginFacts.vue";
-import PluginFindings from "../../components/PluginFindings.vue";
-import PluginMissed from "../../components/PluginMissed.vue";
-import PluginOutcome from "../../components/PluginOutcome.vue";
 import PluginPage from "../../components/PluginPage.vue";
-import PluginProgress from "../../components/PluginProgress.vue";
 import PluginRefusal from "../../components/PluginRefusal.vue";
-import PluginRunReason from "../../components/PluginRunReason.vue";
-import PluginSection from "../../components/PluginSection.vue";
+import {
+    findingsHref,
+    isNarrowed,
+    NO_FILTER,
+    overviewHref,
+    type FindingPosition,
+} from "../../composables/findingLinks";
+import { useFindingSelection } from "../../composables/findingSelection";
+import { fileFindings, pickedFindings, type GivenFindings } from "../../composables/givenFindings";
 import { usePluginRefusal } from "../../composables/pluginRefusal";
 
 /**
- * One check of a project: how it stands, what it found, which rules it looked at and which not, and what exactly was
- * checked. It reads again while the check has not ended, since the start of a check is no event.
+ * One check of a project: how it stands and what it found, counted by rule and folder or listed by file. While it goes on
+ * or when it came to no result, the findings of the check before it stay below. It reads again until the check has ended,
+ * since the start of a check is no event.
  */
 
 // ----------[ Setup ]----------
@@ -34,39 +40,53 @@ import { usePluginRefusal } from "../../composables/pluginRefusal";
 const props = defineProps<PluginRunPage>();
 
 const POLL_MS = 2000;
+const FILES_STEP = 200;
 
 // ----------[ State ]----------
 
+const hasDetails = ref(false);
+const given = ref<GivenFindings | null>(null);
+const openedPath = ref<string | null>(null);
 const action = useForm({});
 
 // ----------[ Composables ]----------
 
-const now = useNow();
 const refusal = usePluginRefusal();
 const poll = usePoll(POLL_MS, { only: ["run", "findings"] }, { autoStart: false });
+
+const selection = useFindingSelection(
+    () => props.findings?.runId ?? props.run.runId,
+    () => props.findings?.filter ?? NO_FILTER,
+);
 
 // ----------[ Computed ]----------
 
 const state = computed(() => props.run.outcome.state);
 const isOpen = computed(() => state.value === "queued" || state.value === "running");
-const isClean = computed(() => state.value === "passed" || state.value === "findings");
-const isMissing = computed(() => {
-    const coverage = props.run.coverage;
+const isLast = computed(() => props.findings !== null && props.findings.runId !== props.run.runId);
+const isClean = computed(() => props.findings?.totals.findings === 0);
 
-    return coverage !== null && coverage.missedFiles + coverage.skipped.length > 0;
+const missed = computed(() => {
+    const report = props.findings === null ? props.run.coverage : null;
+
+    return report !== null && report.missedFiles + report.skipped.length > 0 ? report : null;
 });
 
-const time = computed(() => {
-    const { queuedAt, startedAt, endedAt } = props.run.times;
-    const began = dayTime(startedAt ?? queuedAt, now.value);
-    if (!startedAt || !endedAt) return began;
+const content = computed<FindingView | "none">(() => {
+    if (props.findings?.listed === 0 && isNarrowed(props.findings.filter)) return "none";
 
-    return `${began} · ${runTime(Date.parse(endedAt) - Date.parse(startedAt))}`;
+    return view.value;
 });
 
-const emptyText = computed(() =>
-    translate(isClean.value ? "plugins.frontend.run.none" : "plugins.frontend.run.not_checked"),
-);
+const run = computed(() => ({
+    pluginId: props.run.pluginId,
+    runId: props.findings?.runId ?? props.run.runId,
+}));
+
+const view = computed<FindingView>({
+    get: () => (props.findings?.isByFile ? "files" : "rules"),
+    set: (chosen) => visit(props.findings?.filter ?? NO_FILTER, chosen),
+});
 
 // ----------[ Watchers ]----------
 
@@ -77,56 +97,92 @@ watch(isOpen, (goesOn) => (goesOn ? poll.start() : poll.stop()), { immediate: tr
 function send(href: string): void {
     action.post(href, { preserveScroll: true });
 }
+
+function hrefOf(filter: FindingFilterData, shown: FindingView, position: FindingPosition = {}): string {
+    return overviewHref(props.run, filter, { ...position, ...(shown === "files" && { view: "files" }) });
+}
+
+function visit(filter: FindingFilterData, shown: FindingView = view.value): void {
+    openedPath.value = null;
+    router.visit(hrefOf(filter, shown), {
+        preserveScroll: true,
+        preserveState: true,
+        replace: true,
+        only: ["findings"],
+    });
+}
+
+function open(path: string | null): void {
+    openedPath.value = path;
+    if (path === null || props.findings === null) return;
+
+    router.reload({ data: { opened: path }, only: ["opened"], preserveUrl: true, preserveErrors: true });
+}
+
+function fileHref(id: string): string {
+    return findingsHref(run.value, props.findings?.filter ?? NO_FILTER, { at: id });
+}
+
+function finishGiving(): void {
+    given.value = null;
+    selection.clear();
+}
 </script>
 
 <template>
     <PluginPage>
         <template #bar>
-            <PluginBar :steps="breadcrumbs" :title="title">
-                <template v-if="run.actions.cancelHref">
-                    <SecondaryButton
-                        :pending="action.processing"
-                        data-plugin-cancel
-                        @click="send(run.actions.cancelHref)"
-                    >
-                        {{ translate("plugins.frontend.run.cancel") }}
-                    </SecondaryButton>
-                </template>
-                <template v-if="run.actions.retryHref">
-                    <component
-                        :is="isClean ? SecondaryButton : PrimaryButton"
-                        :pending="action.processing"
-                        data-plugin-retry
-                        @click="send(run.actions.retryHref)"
-                    >
-                        {{ translate(isClean ? "plugins.frontend.run.again" : "plugins.frontend.run.retry") }}
-                    </component>
-                </template>
+            <PluginBar :steps="breadcrumbs" :title="title" named>
+                <FindingRunActions
+                    :run="props.run"
+                    :pending="action.processing"
+                    @send="send"
+                    @details="hasDetails = true"
+                />
             </PluginBar>
         </template>
-        <PluginRefusal :refusal="refusal" />
-        <PluginOutcome :outcome="run.outcome" :started-at="run.times.startedAt" />
-        <template v-if="run.coverage"><PluginCoverageBar :coverage="run.coverage" /></template>
-        <PluginColumns has-line>
-            <template #main>
-                <template v-if="isOpen"><PluginProgress :times="run.times" /></template>
-                <template v-if="!isClean && run.outcome.reason">
-                    <PluginRunReason :reason="run.outcome.reason" :checkout-href="run.actions.checkoutHref" />
+        <template v-if="!given"><PluginRefusal :refusal="refusal" /></template>
+        <FindingHead :run="props.run" :findings="isLast ? null : findings" />
+        <template v-if="findings && isLast"><FindingLastCheck :findings="findings" /></template>
+        <template v-if="findings && !isClean">
+            <FindingFilters v-model:view="view" :findings="findings" @filter="visit($event)" />
+            <SwitchCase :value="content">
+                <template #none>
+                    <p class="m-0 border-t border-line px-4 py-4 text-body text-text-3 sm:px-6" data-finding-no-match>
+                        {{ translate("plugins.frontend.findings.no_match") }}
+                    </p>
                 </template>
-                <template v-if="run.coverage && isMissing"><PluginMissed :coverage="run.coverage" /></template>
-                <template v-if="!isOpen"><PluginFindings :findings="findings" :empty-text="emptyText" /></template>
-                <template v-if="run.coverage"><PluginCoverage :coverage="run.coverage" /></template>
-            </template>
-            <template #side>
-                <PluginSection
-                    :title="translate(isOpen ? 'plugins.frontend.run.checking' : 'plugins.frontend.run.checked')"
-                >
-                    <PluginFacts :facts="run.facts" class="mt-1">
-                        <FactItem :term="translate('plugins.frontend.run.time')">{{ time }}</FactItem>
-                    </PluginFacts>
-                </PluginSection>
-                <PluginDetails :details="run.details" />
-            </template>
-        </PluginColumns>
+                <template #files>
+                    <FindingFiles
+                        :files="findings.files"
+                        :file-count="findings.listedFiles"
+                        :opened="opened ?? null"
+                        :opened-path="openedPath"
+                        :selection="selection"
+                        :can-give="props.run.actions.canGive"
+                        :href-of="fileHref"
+                        :more-href="hrefOf(findings.filter, 'files', { shown: findings.files.length + FILES_STEP })"
+                        @open="open"
+                        @give="given = fileFindings(findings.filter, $event)"
+                    />
+                    <FindingSelectionBar
+                        :selection="selection"
+                        :can-give="props.run.actions.canGive"
+                        @give="given = pickedFindings(findings.filter, selection.picked.value)"
+                    />
+                </template>
+                <template #rules>
+                    <FindingOverview :run="props.run" :findings="findings" :is-last="isLast" />
+                </template>
+            </SwitchCase>
+        </template>
+        <template v-if="findings && isClean && !isLast"><FindingClean :run="props.run" /></template>
+        <template v-if="missed">
+            <div class="border-t border-line pt-4 pb-6"><FindingMissed :coverage="missed" /></div>
+        </template>
+        <template v-if="hasDetails"><FindingDetails :run="props.run" @close="hasDetails = false" /></template>
+        <template v-if="given">
+            <GiveFindingsDialog :run="run" :given="given" :agents="agents" @close="given = null" @done="finishGiving" />
+        </template>
     </PluginPage>
 </template>

@@ -8,7 +8,6 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Plugins\Enums\SnapshotResult;
-use Domain\Plugins\Support\PathPattern;
 use Illuminate\Support\Str;
 
 /**
@@ -109,20 +108,19 @@ final readonly class CheckoutSnapshot
     }
 
     /**
-     * The PHP files a check reads, those that fit a pattern when there are any: each changed one with its changed
-     * lines, or every one when nothing changed. A changed file that was not copied is named too, so the check says it
-     * could not look at it.
+     * Those of the files a check reads that are in the copy: each changed one with its changed lines, or every one when
+     * nothing changed. A changed file that was not copied is named too, so the check says it could not look at it.
      *
-     * @param  list<string>  $patterns
+     * @param  FilesToCheck  $wanted
      * @return list<array{path: string, lines?: list<array{int, int}>}>
      */
-    public function filesToCheck(array $patterns): array
+    public function filesToCheck(FilesToCheck $wanted): array
     {
         $paths = $this->changes === [] ? array_keys($this->files) : $this->presentChanges();
         $files = [];
 
         foreach ($paths as $path) {
-            if (self::isPhpWithin((string) $path, $patterns)) {
+            if ($wanted->holds((string) $path)) {
                 $files[] = [
                     'path' => (string) $path,
                     ...$this->linesOf((string) $path),
@@ -175,19 +173,5 @@ final readonly class CheckoutSnapshot
         }
 
         return [];
-    }
-
-    /**
-     * Whether the path is a PHP file that fits one of the patterns; every PHP file does without any.
-     *
-     * @param  string  $path
-     * @param  list<string>  $patterns
-     * @return bool
-     */
-    private static function isPhpWithin(string $path, array $patterns): bool
-    {
-        $matches = static fn (string $pattern): bool => new PathPattern($pattern)->matches($path);
-
-        return str_ends_with($path, '.php') && ($patterns === [] || array_any($patterns, $matches));
     }
 }

@@ -7822,6 +7822,63 @@ RenderPageController3b43478886e80f0c27d7877ff60cdb99.head = (args: { plugin: str
 })
 
 /**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/plugins/{plugin}/checks/{run}/findings'
+*/
+const RenderPageController3c77e10cec0b925dce621dec3e479621 = (args: { plugin: string | number, run: string | number } | [plugin: string | number, run: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController3c77e10cec0b925dce621dec3e479621.url(args, options),
+    method: 'get',
+})
+
+RenderPageController3c77e10cec0b925dce621dec3e479621.definition = {
+    methods: ["get","head"],
+    url: '/plugins/{plugin}/checks/{run}/findings',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/plugins/{plugin}/checks/{run}/findings'
+*/
+RenderPageController3c77e10cec0b925dce621dec3e479621.url = (args: { plugin: string | number, run: string | number } | [plugin: string | number, run: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            plugin: args[0],
+            run: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        plugin: args.plugin,
+        run: args.run,
+    }
+
+    return RenderPageController3c77e10cec0b925dce621dec3e479621.definition.url
+            .replace('{plugin}', parsedArgs.plugin.toString())
+            .replace('{run}', parsedArgs.run.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/plugins/{plugin}/checks/{run}/findings'
+*/
+RenderPageController3c77e10cec0b925dce621dec3e479621.get = (args: { plugin: string | number, run: string | number } | [plugin: string | number, run: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController3c77e10cec0b925dce621dec3e479621.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/plugins/{plugin}/checks/{run}/findings'
+*/
+RenderPageController3c77e10cec0b925dce621dec3e479621.head = (args: { plugin: string | number, run: string | number } | [plugin: string | number, run: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController3c77e10cec0b925dce621dec3e479621.url(args, options),
+    method: 'head',
+})
+
+/**
 * Multiple routes resolve to \App\Http\Controllers\RenderPageController::RenderPageController, so this export is a
 * dictionary keyed by URI rather than a callable, with the verbs prefixed where two routes share a URI.
 * Call a specific route with `RenderPageController['<key>'](...)`, or import the route by name from your
@@ -7984,6 +8041,7 @@ const RenderPageController = {
     '/plugins/{plugin}/projects/{project}': RenderPageController6a9fb45903f214b3de513dcc7b445ec5,
     '/plugins/{plugin}/projects/{project}/update/{release}': RenderPageControllerb9b1fac3c0168f94e46014b13fbf719e,
     '/plugins/{plugin}/checks/{run}': RenderPageController3b43478886e80f0c27d7877ff60cdb99,
+    '/plugins/{plugin}/checks/{run}/findings': RenderPageController3c77e10cec0b925dce621dec3e479621,
 }
 
 export default RenderPageController

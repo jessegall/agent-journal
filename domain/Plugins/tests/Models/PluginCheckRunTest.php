@@ -11,6 +11,7 @@ use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Commands\RevokePluginRelease\RevokePluginReleaseCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
 use Domain\Plugins\Dto\CheckoutSnapshot;
+use Domain\Plugins\Dto\CheckReport;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
@@ -44,10 +45,13 @@ final class PluginCheckRunTest extends EngineTestCase
         $claim = $run->claimFor(60)->get();
 
         $this->assertTrue($run->claimFor(60)->isEmpty());
-        $this->assertTrue($run->endWith($claim, CheckRunState::Findings, $this->snapshot(), [
+
+        $report = new CheckReport(CheckRunState::Findings, [
             ['rule' => 'line-width', 'path' => 'a.php', 'line' => 3],
-        ], ['checked' => ['line-width'], 'skipped' => []]));
-        $this->assertFalse($run->endWith($claim, CheckRunState::Passed, $this->snapshot(), [], []));
+        ], ['checked' => ['line-width'], 'skipped' => []]);
+
+        $this->assertTrue($run->endWith($claim, $this->snapshot(), $report));
+        $this->assertFalse($run->endWith($claim, $this->snapshot(), new CheckReport(CheckRunState::Passed, [], [])));
         $this->assertFalse($run->cancel());
 
         $ended = $run->fresh();
@@ -125,10 +129,41 @@ final class PluginCheckRunTest extends EngineTestCase
 
         $this->dispatch(new RevokePluginReleaseCommand($run->plugin_id, $run->release_id));
 
-        $this->assertFalse($run->endWith($claim, CheckRunState::Findings, $this->snapshot(), [], []));
+        $this->assertFalse($run->endWith($claim, $this->snapshot(), new CheckReport(CheckRunState::Findings, [], [])));
         $this->assertSame(CheckRunState::Running, $run->fresh()->state);
         $this->assertSame(0, $run->fresh()->findings_count);
         $this->assertDatabaseCount('plugin_findings', 0);
+    }
+
+    public function test_a_run_of_the_same_scope_marks_what_is_new_and_counts_what_is_gone_whatever_line_it_moved_to(): void
+    {
+        $first = $this->queuedRun();
+
+        $this->endWithin($first, 'all', [['wide', 'a.php', 3], ['wide', 'a.php', 9], ['deep', 'b.php', 1]]);
+
+        $this->assertFalse($first->fresh()->isCompared());
+
+        $second = $this->anotherRunOf($first);
+
+        $this->endWithin($second, 'all', [['wide', 'a.php', 40], ['narrow', 'c.php', 5]]);
+
+        $this->assertSame(['deep' => 1, 'wide' => 1], collect($second->fresh()->gone)->sortKeys()->all());
+        $this->assertSame(['narrow'], $second->findings()->where('is_new', true)->pluck('rule')->all());
+        $this->assertSame(['wide'], $second->findings()->where('is_new', false)->pluck('rule')->all());
+    }
+
+    public function test_a_run_of_another_scope_is_not_compared(): void
+    {
+        $first = $this->queuedRun();
+
+        $this->endWithin($first, 'all', [['wide', 'a.php', 3]]);
+
+        $second = $this->anotherRunOf($first);
+
+        $this->endWithin($second, 'narrower', [['deep', 'a.php', 3]]);
+
+        $this->assertFalse($second->fresh()->isCompared());
+        $this->assertNull($second->findings()->sole()->is_new);
     }
 
     public function test_the_findings_a_run_held_as_one_text_become_rows_on_upgrade(): void
@@ -137,8 +172,10 @@ final class PluginCheckRunTest extends EngineTestCase
         $without = $this->anotherRunOf($run);
 
         Schema::drop('plugin_findings');
+
         Schema::table('plugin_check_runs', static function (Blueprint $table): void {
             $table->dropColumn('findings_count');
+
             $table->json('findings')->nullable();
         });
 
@@ -148,6 +185,7 @@ final class PluginCheckRunTest extends EngineTestCase
         ])]);
 
         $migration = require base_path('domain/Plugins/database/migrations/2027_01_09_180000_create_plugin_findings_table.php');
+
         $migration->up();
 
         $findings = $run->findings()->orderBy('position')->get();
@@ -165,9 +203,12 @@ final class PluginCheckRunTest extends EngineTestCase
         $run = $this->queuedRun();
 
         $run->addFindings([['rule' => 'line-width', 'path' => 'a.php', 'line' => 3]]);
+
         $run->failQueued('timeout');
+
         $this->anotherRunOf($run)->failQueued('timeout');
         $this->anotherRunOf($run);
+
         $this->pruneKeeping(PluginCheckRun::KEPT, 1);
 
         $this->assertDatabaseCount('plugin_findings', 0);
@@ -176,6 +217,25 @@ final class PluginCheckRunTest extends EngineTestCase
     private function snapshot(): CheckoutSnapshot
     {
         return CheckoutSnapshot::fromPrinted('folder', self::CAPTURED);
+    }
+
+    /**
+     * Ends the run with the findings of a check that read the scope.
+     *
+     * @param  PluginCheckRun  $run
+     * @param  string  $scope
+     * @param  list<array{string, string, int}>  $findings  the rule, the path and the line of each
+     */
+    private function endWithin(PluginCheckRun $run, string $scope, array $findings): void
+    {
+        $reported = array_map(
+            static fn (array $finding): array => array_combine(['rule', 'path', 'line'], $finding),
+            $findings,
+        );
+
+        $report = new CheckReport(CheckRunState::Findings, $reported, ['checked' => []], new Some($scope));
+
+        $this->assertTrue($run->endWith($run->claimFor(60)->get(), $this->snapshot(), $report));
     }
 
     /**
@@ -198,7 +258,9 @@ final class PluginCheckRunTest extends EngineTestCase
         User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
 
         $projects = $this->createStub(ProjectsApi::class);
+
         $projects->method('findMany')->willReturn(new Collection([$this->createStub(ProjectContract::class)]));
+
         $this->app->instance(ProjectsApi::class, $projects);
 
         $release = $this->stageShipped();

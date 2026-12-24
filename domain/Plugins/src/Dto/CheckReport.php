@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Dto;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use Closure;
 use Domain\Plugins\Enums\CheckRunState;
 use Illuminate\Support\Arr;
 
@@ -28,8 +31,14 @@ final readonly class CheckReport
      * @param  CheckRunState  $state
      * @param  list<array{rule: string, path: string, line: int, text?: string}>  $findings
      * @param  array<string, mixed>  $coverage
+     * @param  Option<string>  $scope  one digest over all the files and rules it read; none when it read a part of them
      */
-    public function __construct(public CheckRunState $state, public array $findings, public array $coverage) {}
+    public function __construct(
+        public CheckRunState $state,
+        public array $findings,
+        public array $coverage,
+        public Option $scope = new None(),
+    ) {}
 
     /**
      * The report of a check that could not look at every promised rule or file, for the reason.
@@ -102,27 +111,35 @@ final readonly class CheckReport
     }
 
     /**
-     * The same report without what the project turned off: its findings and the rule among those that were checked.
+     * The same report without the rules the closure says are off: their findings, and the rules among those that were
+     * checked.
+     *
+     * @param  Closure(string): bool  $isOff
+     * @return self
      */
-    public function followingConfig(CommandmentsConfig $config): self
+    public function withoutRules(Closure $isOff): self
     {
-        $isOn = static fn (string $rule): bool => ! $config->isDisabled($rule);
-        $findings = array_values(array_filter($this->findings, static fn (array $row): bool => $isOn($row['rule'])));
-        $isComplete = $this->coverage['isComplete'] ?? false;
+        $rules = [...$this->coverage['checked'], ...array_column($this->findings, 'rule')];
+        $offRules = array_filter($rules, $isOff);
+        $checked = array_values(array_diff($this->coverage['checked'], $offRules));
+        $findings = array_values(array_filter(
+            $this->findings,
+            static fn (array $finding): bool => ! in_array($finding['rule'], $offRules, true),
+        ));
 
-        return new self(self::stateOf($findings, $isComplete), $findings, [
+        return new self(self::stateOf($findings, $this->isComplete()), $findings, [
             ...$this->coverage,
-            'checked' => array_values(array_filter($this->coverage['checked'], $isOn)),
+            'checked' => $checked,
         ]);
     }
 
     /**
-     * The same report, which also says that the project's own settings could not be read and were not followed.
+     * The same report, which also says that the project's own settings in the file could not be read and were not followed.
      */
-    public function withUnreadableConfig(): self
+    public function withUnreadableSettings(string $file): self
     {
         $skipped = [
-            'file' => '.commandments/config.json',
+            'file' => $file,
             'rule' => self::EVERY_RULE,
             'reason' => 'config-unreadable',
         ];
@@ -131,6 +148,33 @@ final readonly class CheckReport
             ...$this->coverage,
             'skipped' => [$skipped, ...$this->coverage['skipped']],
         ]);
+    }
+
+    /**
+     * The same report, with what it read when that was every file and rule the check is for: only two such reports of the
+     * same scope can be compared.
+     */
+    public function on(CheckoutSnapshot $snapshot, FilesToCheck $files): self
+    {
+        if (! $this->isComplete() || $snapshot->changes !== []) {
+            return $this;
+        }
+
+        $rules = $this->coverage['checked'];
+
+        sort($rules);
+
+        $scope = hash('sha256', (string) json_encode([$files->limits, [...$snapshot->config], $rules]));
+
+        return clone ($this, ['scope' => new Some($scope)]);
+    }
+
+    /**
+     * Whether it read every file with every rule it had to.
+     */
+    private function isComplete(): bool
+    {
+        return $this->coverage['isComplete'] ?? false;
     }
 
     /**

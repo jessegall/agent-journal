@@ -1,0 +1,68 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plugins\Support;
+
+use App\Engine\Domains\Journal;
+use Closure;
+use Domain\Plugins\Contracts\PluginChecker;
+use Domain\Plugins\Dto\CheckerDescription;
+use Domain\Plugins\Dto\CheckoutSnapshot;
+use Domain\Plugins\Dto\CheckReport;
+use Domain\Plugins\Dto\PluginManifest;
+use Domain\Plugins\Models\PluginCheckRun;
+use Domain\Plugins\Models\ProjectPlugin;
+
+/**
+ * Checks a snapshot with the checker the release of a run names, among those the journal has, within the paths its project
+ * set for the plugin.
+ */
+final readonly class ReleaseChecker
+{
+    public function __construct(private Journal $journal) {}
+
+    /**
+     * The report of the run's check on the snapshot, incomplete when its release names no checker the journal has. The
+     * closure is given how many files were checked so far and how many there are, and says whether the check goes on.
+     *
+     * @param  PluginCheckRun  $run
+     * @param  CheckoutSnapshot  $snapshot
+     * @param  Closure(int, int): bool  $advance
+     * @return CheckReport
+     */
+    public function reportOn(PluginCheckRun $run, CheckoutSnapshot $snapshot, Closure $advance): CheckReport
+    {
+        $manifest = PluginManifest::of($run->release->manifest);
+        $files = $this->choiceOf($run)->filesToCheck($manifest, $run->check_key);
+
+        foreach ($manifest->checker as $description) {
+            foreach ($this->checkersOf($description) as $checker) {
+                return $checker->reportOn($description, $snapshot, $files, $advance)->on($snapshot, $files);
+            }
+        }
+
+        return CheckReport::incomplete('checker-unknown');
+    }
+
+    /**
+     * How the project of the run set the plugin, which is as it was when the run started: a change of it ends the run.
+     */
+    private function choiceOf(PluginCheckRun $run): ProjectPlugin
+    {
+        return $run->root->projectPlugins()->forProject($run->project_id)->firstOrFail();
+    }
+
+    /**
+     * The checkers with the key the description names.
+     *
+     * @param  CheckerDescription  $description
+     * @return array<array-key, PluginChecker>
+     */
+    private function checkersOf(CheckerDescription $description): array
+    {
+        $checkers = $this->journal->extensions()->implementing(PluginChecker::class)->make();
+
+        return array_filter($checkers, static fn (PluginChecker $checker): bool => $checker->key() === $description->key);
+    }
+}

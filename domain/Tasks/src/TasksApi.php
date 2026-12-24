@@ -9,6 +9,9 @@ use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Domains\ModelQuery;
 use Domain\Tasks\Commands\ChooseTaskStart\ChooseTaskStartCommand;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Contracts\TaskContract;
+use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Enums\TaskStart;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
@@ -25,6 +28,17 @@ final readonly class TasksApi implements Contracts\TasksApi, DomainApi
     use AccessesResources;
 
     public function __construct(private CommandBus $commands) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function create(string $title, string $brief, string $holderActorId, string $projectId): TaskContract
+    {
+        $data = CreateTaskData::new($title, $brief, holder: $holderActorId, project: $projectId);
+
+        return $this->commands->dispatch(new CreateTaskCommand($data));
+    }
 
     /**
      * {@inheritDoc}

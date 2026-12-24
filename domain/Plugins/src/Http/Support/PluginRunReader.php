@@ -7,12 +7,12 @@ namespace Domain\Plugins\Http\Support;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\JournalOwners;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Actions\ReaderActionAddress;
 use Carbon\CarbonImmutable;
 use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
-use Domain\Plugins\Data\PluginCoverageData;
+use Domain\Plugins\Data\CheckProgressData;
+use Domain\Plugins\Data\PluginCheckLineData;
 use Domain\Plugins\Data\PluginFactData;
 use Domain\Plugins\Data\PluginOutcomeData;
 use Domain\Plugins\Data\PluginRunActionsData;
@@ -21,12 +21,11 @@ use Domain\Plugins\Data\StateLabelData;
 use Domain\Plugins\Enums\CheckoutScope;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Models\PluginCheckRun;
-use Domain\Plugins\Support\FindingReader;
+use Domain\Plugins\Support\FindingTaskReader;
 use Domain\Projects\Contracts\ProjectCheckoutContract;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\ProjectFilters;
-use Illuminate\Support\Number;
 use Illuminate\Support\Str;
 
 /**
@@ -39,9 +38,14 @@ final readonly class PluginRunReader
      */
     private const int SHORT_COMMIT = 7;
 
+    /**
+     * How many of the last checks are named.
+     */
+    private const int RUNS_NAMED = 4;
+
     public function __construct(
         private RunReportReader $reports,
-        private FindingReader $findings,
+        private FindingTaskReader $tasks,
         private CurrentActor $current,
         private JournalOwners $owners,
         private ActorNameReader $names,
@@ -53,16 +57,24 @@ final readonly class PluginRunReader
      */
     public function read(PluginCheckRun $run): PluginRunPageData
     {
-        $coverage = $this->reports->coverageOf($run);
-
         return PluginRunPageData::from([
-            'outcome' => $this->outcomeOf($run, $coverage),
+            'pluginId' => $run->plugin_id,
+            'runId' => $run->id,
+            'outcome' => $this->outcomeOf($run),
             'times' => [
                 'queuedAt' => $run->created_at,
                 'startedAt' => $run->startedAt()->map(self::momentOf(...)),
                 'endedAt' => Option::fromValue($run->ended_at)->map(self::momentOf(...)),
             ],
-            'coverage' => $coverage,
+            'progress' => Option::when(
+                $run->files_total > 0,
+                static fn (): CheckProgressData => CheckProgressData::of($run->files_checked, $run->files_total),
+            ),
+            'rules' => $this->reports->rulesOf($run),
+            'files' => $this->reports->filesOf($run),
+            'missedFolders' => $this->reports->missedFoldersOf($run),
+            'coverage' => $this->reports->coverageOf($run),
+            'lastChecks' => $this->lastRunsOf($run),
             'facts' => $this->factsOf($run),
             'details' => [
                 ...PluginFactData::listOf(__('plugins.facts.snapshot'), Option::fromValue($run->snapshot_digest)),
@@ -75,63 +87,47 @@ final readonly class PluginRunReader
     }
 
     /**
-     * How the run stands, with the few words under it.
+     * The run and those before it in its project that ended with a result, the newest first; empty for a run that did
+     * not pass.
      *
      * @param  PluginCheckRun  $run
-     * @param  Option<PluginCoverageData>  $coverage
-     * @return PluginOutcomeData
+     * @return list<PluginCheckLineData>
      */
-    private function outcomeOf(PluginCheckRun $run, Option $coverage = new None()): PluginOutcomeData
+    private function lastRunsOf(PluginCheckRun $run): array
     {
-        $reason = $this->reports->reasonOf($run);
-        $missed = $coverage->map(self::missedOf(...))->getOrElse([]);
+        if (! $run->state->is(CheckRunState::Passed)) {
+            return [];
+        }
 
-        $lines = match ($run->state) {
-            CheckRunState::Queued => [$reason->getOrElse(__('plugins.outcomes.starts_soon'))],
-            CheckRunState::Passed => [__('plugins.outcomes.no_findings')],
-            CheckRunState::Findings => [$this->filesOf($run), ...$missed],
-            CheckRunState::Incomplete => [...$reason, ...$missed],
-            CheckRunState::Failed => [...$reason],
-            CheckRunState::Running => self::progressOf($run),
-            CheckRunState::Cancelled => [],
-        };
+        return $run->root->checkRuns()
+            ->newestOfProject($run->project_id)
+            ->whereIn('state', [CheckRunState::Passed, CheckRunState::Findings])
+            ->where('id', '<=', $run->id)
+            ->limit(self::RUNS_NAMED)
+            ->get()
+            ->toBase()
+            ->map(static fn (PluginCheckRun $ended): PluginCheckLineData => PluginCheckLineData::from([
+                'id' => $ended->id,
+                'at' => $ended->ended_at ?? $ended->created_at,
+                'count' => $ended->findings_count,
+                'href' => route('plugins.checks.show', [$ended->plugin_id, $ended->id]),
+            ]))
+            ->values()
+            ->all();
+    }
 
+    /**
+     * How the run stands, with why it fell short.
+     */
+    private function outcomeOf(PluginCheckRun $run): PluginOutcomeData
+    {
         return PluginOutcomeData::from([
             'state' => $run->state,
             'isUnavailable' => $run->isUnavailable(),
             'label' => StateLabelData::fromPluginCheckRun($run)->label,
-            'lines' => $lines,
-            'reason' => $reason,
+            'isPartial' => $this->reports->isPartial($run),
+            'reason' => $this->reports->reasonOf($run),
         ]);
-    }
-
-    /**
-     * How many files have a finding, in words.
-     */
-    private function filesOf(PluginCheckRun $run): string
-    {
-        return trans_choice('plugins.outcomes.in_files', $this->findings->filesIn($run));
-    }
-
-    /**
-     * How many of its files the running check looked at, in words; empty while its files are still copied.
-     *
-     * @param  PluginCheckRun  $run
-     * @return list<string>
-     */
-    private static function progressOf(PluginCheckRun $run): array
-    {
-        if ($run->files_total === 0) {
-            return [];
-        }
-
-        $checked = Number::format($run->files_checked);
-        $total = Number::format($run->files_total);
-
-        return [trans_choice('plugins.outcomes.files_checked', $run->files_total, [
-            'checked' => $checked,
-            'total' => $total,
-        ])];
     }
 
     /**
@@ -140,27 +136,6 @@ final readonly class PluginRunReader
     private static function momentOf(CarbonImmutable $moment): string
     {
         return $moment->toIso8601String();
-    }
-
-    /**
-     * How many rules and files the check could not look at, in words; empty when it saw all it meant to.
-     *
-     * @param  PluginCoverageData  $coverage
-     * @return list<string>
-     */
-    private static function missedOf(PluginCoverageData $coverage): array
-    {
-        $lines = [];
-
-        if ($coverage->missed > 0) {
-            $lines[] = trans_choice('plugins.outcomes.rules_missed', $coverage->missed);
-        }
-
-        if ($coverage->missedFiles > 0) {
-            $lines[] = trans_choice('plugins.outcomes.files_missed', $coverage->missedFiles);
-        }
-
-        return $lines;
     }
 
     /**
@@ -229,6 +204,11 @@ final readonly class PluginRunReader
                 $isOwner && $hasEnded,
                 static fn (): string => route('plugins.checks.retry', [$run->plugin_id, $run->id]),
             ),
+            'projectHref' => Option::when(
+                $isOwner,
+                static fn (): string => route('plugins.projects.show', [$run->plugin_id, $run->project_id]),
+            ),
+            'canGive' => $isOwner && $this->tasks->writer()->isDefined(),
             'checkoutHref' => Option::when(
                 $isOwner && $run->isUnavailable(),
                 static fn (): string => route('plugins.projects.show', [$run->plugin_id, $run->project_id]),

@@ -32,6 +32,7 @@ final class PluginPackageTest extends EngineTestCase
     public function test_an_unsafe_path_a_double_or_missing_file_an_unknown_permission_or_field_is_refused(): void
     {
         $disk = new Filesystem();
+
         $packages = [
             $this->packageWith(['../outside.md'], []),
             $this->packageWith(['/etc/passwd'], []),
@@ -42,11 +43,29 @@ final class PluginPackageTest extends EngineTestCase
             $this->packageWith(['skills/a.md'], [], [], ['install' => 'curl example | sh']),
             $this->packageWith(['skills/a.md'], [], [], ['key' => '../escape']),
             $this->packageWith(['skills/a.md'], [], [], ['version' => '']),
+            ...array_map($this->packageWithChecker(...), [
+                ['files' => ['**/*.php']],
+                ['key' => 'example', 'files' => []],
+                ['key' => 'example', 'files' => ['../*.php']],
+                ['key' => 'example', 'files' => ['**/*.php'], 'settings' => '../config.json'],
+                ['key' => 'example', 'files' => ['**/*.php'], 'settings' => '.git/config'],
+                ['key' => 'example', 'files' => ['**/*.php'], 'rules' => 'rules/rules.json'],
+            ]),
         ];
 
         foreach ($packages as $folder) {
             $this->assertThrows(static fn () => PluginPackage::of($folder, $disk), PluginRefused::class);
         }
+    }
+
+    /**
+     * A folder with a package that declares the checker.
+     *
+     * @param  array<string, mixed>  $checker
+     */
+    private function packageWithChecker(array $checker): string
+    {
+        return $this->packageWith(['skills/a.md'], [], [], ['checker' => $checker]);
     }
 
     /**
@@ -64,6 +83,7 @@ final class PluginPackageTest extends EngineTestCase
         $manifest = ['key' => 'example', 'version' => '1.0.0', 'files' => $files, 'permissions' => $permissions];
 
         $disk->ensureDirectoryExists($folder);
+
         $disk->put("{$folder}/manifest.json", (string) json_encode([...$manifest, ...$fields]));
 
         foreach (array_diff($files, $leftOut) as $path) {
@@ -72,6 +92,7 @@ final class PluginPackageTest extends EngineTestCase
             }
 
             $disk->ensureDirectoryExists(dirname("{$folder}/{$path}"));
+
             $disk->put("{$folder}/{$path}", "contents of {$path}");
         }
 

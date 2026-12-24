@@ -6,10 +6,11 @@ namespace Domain\Plugins\Tests\Support;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
+use Domain\Plugins\Dto\CheckerDescription;
 use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\CheckReport;
+use Domain\Plugins\Dto\FilesToCheck;
 use Domain\Plugins\Enums\CheckRunState;
-use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Support\CodeCommandmentsChecker;
 use Illuminate\Support\Facades\Log;
 use Tests\Drivers\SeenDocker;
@@ -64,6 +65,7 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
         $this->assertTrue($start->hasBoundedLogs);
         $this->assertTrue($start->limit->isDefined());
         $this->assertTrue($start->mounts[0]->isReadOnly);
+
         $this->assertSame([
             ['path' => 'src/Order.php', 'lines' => [[3, 9], [20, 20]]],
             ['path' => 'src/New.php'],
@@ -84,6 +86,7 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
     public function test_the_projects_own_settings_leave_out_files_and_rules(): void
     {
         $finding = ['path' => 'src/Order.php', 'line' => 3, 'text' => ''];
+
         $docker = $this->dockerPrints(0, [...self::REPORT, 'findings' => [
             ['rule' => 'inline-argument', ...$finding],
             ['rule' => 'ternary-work', ...$finding],
@@ -112,6 +115,7 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
             ['path' => 'app/Order.php'],
             ['path' => 'domain/Shop/src/Cart.php'],
         ], self::filesHandedTo($docker->startedContainers[0]->environmentEntries()));
+
         $this->assertSame(['ternary-work'], array_column($report->findings, 'rule'));
         $this->assertSame([], $report->coverage['checked']);
     }
@@ -123,6 +127,7 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
         $report = $this->reportOn("head\tabc\nconfig\t".base64_encode('{')."\nfile\tf00\t3\ta.php\nresult\tcaptured\n");
 
         $this->assertSame('config-unreadable', $report->coverage['skipped'][0]['reason']);
+        $this->assertSame('.commandments/config.json', $report->coverage['skipped'][0]['file']);
     }
 
     public function test_only_a_complete_report_without_findings_has_passed(): void
@@ -131,9 +136,11 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
         $unchecked = ['checked' => [], 'unchecked' => [['path' => 'src/New.php', 'reason' => 'file-missing']]];
 
         $this->dockerPrints(0, [...self::REPORT, 'findings' => [$finding]]);
+
         $found = $this->reportOn(self::SNAPSHOT);
 
         $this->dockerPrints(3, [...self::REPORT, 'complete' => false, 'files' => $unchecked]);
+
         $incomplete = $this->reportOn(self::SNAPSHOT);
 
         $this->assertSame(CheckRunState::Findings, $found->state);
@@ -152,9 +159,10 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
         $this->assertSame('unreadable-report', $this->reportOn(self::SNAPSHOT)->coverage['reason']);
 
         $this->dockerPrints(0, self::REPORT)->isStillRunning = true;
+
         $this->assertSame('checker-timeout', $this->reportOn(self::SNAPSHOT)->coverage['reason']);
 
-        $this->assertSame('no-php-files', $this->reportOn("head\tabc\nresult\tcaptured\n")->coverage['reason']);
+        $this->assertSame('no-files', $this->reportOn("head\tabc\nresult\tcaptured\n")->coverage['reason']);
     }
 
     public function test_a_large_project_is_checked_in_batches_and_a_batch_without_a_report_leaves_the_others(): void
@@ -165,9 +173,11 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
         ];
 
         $docker = $this->dockerPrints(0, self::REPORT);
+
         $docker->containerExitCodes = [0, 137, 0];
         $docker->containersOutOfMemory = [1];
         $docker->errors = "one\ntwo";
+
         $docker->containerOutputs = array_map(
             static fn (array $found): string => (string) json_encode([...self::REPORT, 'findings' => $found]),
             [[$findings[0]], [], [$findings[1]]],
@@ -200,9 +210,11 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
     {
         $log = Log::spy();
         $docker = $this->dockerPrints(0, self::REPORT);
+
         $docker->errors = implode("\n", range(1, 30));
 
         $this->assertSame(CheckRunState::Passed, $this->reportOn(self::SNAPSHOT)->state);
+
         $log->shouldNotHaveReceived('warning');
 
         $docker->exitCode = 1;
@@ -241,12 +253,17 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
 
     private function reportOn(string $printed): CheckReport
     {
-        $release = new PluginRelease();
-        $release->manifest = ['protocolVersion' => 1];
+        $description = CheckerDescription::declared([
+            'key' => 'code-commandments',
+            'files' => ['**/*.php'],
+            'settings' => '.commandments/config.json',
+        ], []);
+
         $snapshot = CheckoutSnapshot::fromPrinted('copy', $printed);
+        $files = FilesToCheck::every()->narrowedTo($description->files);
 
         return $this->app->make(CodeCommandmentsChecker::class)
-            ->reportOn($release, '', $snapshot, $this->advance(...));
+            ->reportOn($description, $snapshot, $files, $this->advance(...));
     }
 
     /**

@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Dto;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Support\PluginPackage;
 
 /**
- * What a release's manifest brings, read once and checked: its files and skills, its checks with the file patterns
- * each may report on, and the settings it declares.
+ * What a release's manifest brings, read once and checked: its files and skills, its checker, its checks with the file
+ * patterns each may report on, and the settings it declares.
  */
 final readonly class PluginManifest
 {
@@ -23,16 +25,18 @@ final readonly class PluginManifest
      * @param  list<string>  $files
      * @param  array<string, list<string>>  $checks  the file patterns of each check, by its id
      * @param  array<string, PluginSettingField>  $settings  by their key
+     * @param  Option<CheckerDescription>  $checker  none for a plugin that checks nothing
      */
     private function __construct(
         public int $protocolVersion,
         public array $files,
         public array $checks,
         public array $settings,
+        public Option $checker = new None(),
     ) {}
 
     /**
-     * The manifest as written; refused for a check or a setting of an unknown shape.
+     * The manifest as written; refused for a checker, a check or a setting of an unknown shape.
      *
      * @param  array<array-key, mixed>  $manifest
      * @return self
@@ -53,7 +57,10 @@ final readonly class PluginManifest
             $settings[(string) $key] = PluginSettingField::declared((string) $key, $declaration);
         }
 
-        return new self((int) ($manifest['protocolVersion'] ?? 0), $files, $checks, $settings);
+        $checker = Option::fromArraysValue($manifest, 'checker')
+            ->map(CheckerDescription::declared(?, $files));
+
+        return new self((int) ($manifest['protocolVersion'] ?? 0), $files, $checks, $settings, $checker);
     }
 
     /**
@@ -101,14 +108,26 @@ final readonly class PluginManifest
     }
 
     /**
-     * The file patterns of the check; those of every check for an empty key.
-     *
-     * @param  string  $checkId
-     * @return list<string>
+     * The files the check reads: those its checker needs that fit its own patterns, or those of any check for an empty
+     * key.
      */
-    public function pathsOf(string $checkId): array
+    public function filesToCheck(string $checkId): FilesToCheck
     {
-        return $this->checks[$checkId] ?? $this->paths();
+        $needed = $this->checker->map(static fn (CheckerDescription $checker): array => $checker->files);
+
+        return FilesToCheck::every()
+            ->narrowedTo($needed->getOrElse([]))
+            ->narrowedTo($this->checks[$checkId] ?? $this->paths());
+    }
+
+    /**
+     * The file in the project that holds the settings of the checker.
+     *
+     * @return Option<string>
+     */
+    public function settingsFile(): Option
+    {
+        return $this->checker->flatMap(static fn (CheckerDescription $checker): Option => $checker->settingsFile);
     }
 
     /**
@@ -157,7 +176,7 @@ final readonly class PluginManifest
     /**
      * Whether the value is a file pattern that stays inside the project.
      */
-    private static function isPattern(mixed $value): bool
+    public static function isPattern(mixed $value): bool
     {
         return is_string($value) && PluginPackage::isSafe($value);
     }

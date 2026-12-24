@@ -6,31 +6,38 @@ namespace Domain\Plugins\Http\Pages;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
-use App\Http\AppContext\BreadcrumbData;
+use App\Engine\Options\Option;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
-use Domain\Plugins\Data\PluginFindingsData;
+use Domain\Plugins\Data\FindingAgentData;
+use Domain\Plugins\Data\FindingOverviewData;
+use Domain\Plugins\Data\OpenedFindingFileData;
 use Domain\Plugins\Data\PluginRunPageData;
 use Domain\Plugins\Events\PluginEvent;
 use Domain\Plugins\Http\Layouts\PluginsPageLayout;
 use Domain\Plugins\Http\Pages\Concerns\HasPluginSteps;
 use Domain\Plugins\Http\Requests\PluginCheckRunRequest;
 use Domain\Plugins\Http\Requests\PluginCheckShowRequest;
+use Domain\Plugins\Http\Support\FindingAgentReader;
+use Domain\Plugins\Http\Support\FindingOverviewReader;
 use Domain\Plugins\Http\Support\PluginRunReader;
-use Domain\Plugins\Http\Support\RunFindingsReader;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
+use Inertia\Inertia;
 use Inertia\LiveProp;
+use Inertia\OptionalProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One check run of a plugin on a project: how it stands, what it found and how far it came.
+ * What a check of a plugin found on a project, counted by rule and folder or by file, with how the check stands. While it
+ * goes on, the findings are those of the check before it.
  */
 #[TypeScript]
 #[Policy(PluginCheckRun::class, Authorize::Read)]
@@ -46,8 +53,11 @@ final class PluginRunPage extends PluginsPageLayout
     #[Hidden, FromContainer(PluginRunReader::class)]
     public PluginRunReader $runs;
 
-    #[Hidden, FromContainer(RunFindingsReader::class)]
-    public RunFindingsReader $findingsReader;
+    #[Hidden, FromContainer(FindingOverviewReader::class)]
+    public FindingOverviewReader $overview;
+
+    #[Hidden, FromContainer(FindingAgentReader::class)]
+    public FindingAgentReader $agentReader;
 
     #[Hidden, FromContainer(ProjectsApi::class)]
     public ProjectsApi $projects;
@@ -64,14 +74,34 @@ final class PluginRunPage extends PluginsPageLayout
     }
 
     /**
-     * What it found, narrowed and paged by the address.
+     * What it found, narrowed by the address; null before any check of the project came to a result.
      */
     #[Computed]
-    public LiveProp|PluginFindingsData $findings {
+    public LiveProp|FindingOverviewData|null $findings {
         get => DataResolver::liveReadOf(
-            fn (): PluginFindingsData => $this->findingsReader->read($this->request->record()),
+            fn (): Option => $this->overview->read($this->request->record()),
             [PluginEvent::class],
         );
+    }
+
+    /**
+     * The findings of the file that is opened in the list of files.
+     */
+    #[Computed]
+    public OptionalProp|OpenedFindingFileData|null $opened {
+        get => Inertia::optional(
+            fn (): mixed => Option::plainValueOf($this->overview->openedFile($this->request->record())),
+        );
+    }
+
+    /**
+     * The agents findings can be given to, read when they are.
+     *
+     * @var OptionalProp|list<FindingAgentData>
+     */
+    #[Computed, DataCollectionOf(FindingAgentData::class)]
+    public OptionalProp|array $agents {
+        get => Inertia::optional($this->agentReader->read(...));
     }
 
     /**
@@ -89,7 +119,9 @@ final class PluginRunPage extends PluginsPageLayout
     #[Override]
     public function title(): string
     {
-        return __('plugins.run.title');
+        return $this->projects->findById($this->request->record()->project_id)
+            ->map(static fn (ProjectContract $project): string => $project->name)
+            ->getOrElse(__('plugins.run.title'));
     }
 
     /**
@@ -98,19 +130,6 @@ final class PluginRunPage extends PluginsPageLayout
     #[Override]
     protected function stepsAbove(): array
     {
-        $run = $this->request->record();
-        $steps = $this->stepsTo($this->request->plugin());
-
-        if ($steps === []) {
-            return [];
-        }
-
-        $project = $this->projects->findById($run->project_id)
-            ->map(static fn (ProjectContract $project): BreadcrumbData => BreadcrumbData::to(
-                $project->name,
-                route('plugins.projects.show', [$run->plugin_id, $run->project_id]),
-            ));
-
-        return [...$steps, ...$project];
+        return $this->stepsTo($this->request->plugin());
     }
 }

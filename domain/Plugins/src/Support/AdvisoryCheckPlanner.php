@@ -101,14 +101,15 @@ final readonly class AdvisoryCheckPlanner
             return [];
         }
 
+        $manifest = PluginManifest::of($choice->release->manifest);
         $planned = [];
 
-        foreach (PluginManifest::of($choice->release->manifest)->checks as $checkKey => $patterns) {
-            if (self::isAnyEligible($choice, $patterns, $paths)) {
+        foreach ($manifest->checkIds() as $checkKey) {
+            if (array_any($paths, $choice->filesToCheck($manifest, $checkKey)->holds(...))) {
                 $planned[] = new PlannedCheck(
                     $choice->plugin_id,
                     $choice->workingFolder(),
-                    (string) $checkKey,
+                    $checkKey,
                     $choice->grant_revision,
                     $scope,
                 );
@@ -116,25 +117,6 @@ final readonly class AdvisoryCheckPlanner
         }
 
         return $planned;
-    }
-
-    /**
-     * Whether the check reads one of the paths in the choice's project.
-     *
-     * @param  ProjectPlugin  $choice
-     * @param  list<string>  $patterns
-     * @param  list<string>  $paths
-     * @return bool
-     */
-    private static function isAnyEligible(ProjectPlugin $choice, array $patterns, array $paths): bool
-    {
-        foreach ($paths as $path) {
-            if ($choice->isEligible($patterns, $path)) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /**

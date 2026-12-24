@@ -13,6 +13,7 @@ use App\Engine\Options\Some;
 use App\Mcp\JournalTool;
 use Domain\Plugins\Dto\CheckCoverage;
 use Domain\Plugins\Dto\FindingFilter;
+use Domain\Plugins\Dto\FindingGroup;
 use Domain\Plugins\Dto\SkippedRule;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
@@ -107,7 +108,7 @@ final class ReadPluginCheckTool extends JournalTool
         return [
             'isComplete' => $coverage->isComplete,
             'reason' => $coverage->reason->getOrElse(null),
-            'filesChecked' => $coverage->checkedFiles,
+            'filesChecked' => $coverage->checkedFiles(),
             'filesNotChecked' => $missedFiles,
             'rulesChecked' => $coverage->checkedRules->all(),
             'rulesNotChecked' => self::rulesOf($coverage->missedRules()),
@@ -157,8 +158,8 @@ final class ReadPluginCheckTool extends JournalTool
         return [
             'total' => $run->findings_count,
             'listed' => $found->total(),
-            'byRule' => self::countsOf('rule', $this->findings->countsByRule($run, $filter)),
-            'byFolder' => self::countsOf('folder', $this->findings->countsByFolder($run, $filter)),
+            'byRule' => self::countsOf('rule', $this->findings->byRule($run, $filter)),
+            'byFolder' => self::countsOf('folder', $this->findings->byFolder($run, $filter)),
             'page' => $found->currentPage(),
             'pageSize' => $found->perPage(),
             'items' => $found->getCollection()->map(self::itemOf(...))->all(),
@@ -175,7 +176,7 @@ final class ReadPluginCheckTool extends JournalTool
         $paths = array_filter($request->array('paths'), is_string(...));
         $places = array_values(array_map(self::placeOf(...), $paths));
 
-        return new FindingFilter($rule, places: Option::fromValue($places))
+        return new FindingFilter([...$rule], places: Option::fromValue($places))
             ->withFiles($this->changedFilesFor($run, $request, $actorId));
     }
 
@@ -218,21 +219,15 @@ final class ReadPluginCheckTool extends JournalTool
      * The counts, each with what it is of.
      *
      * @param  string  $name
-     * @param  array<array-key, int>  $counts
+     * @param  list<FindingGroup>  $groups
      * @return list<array<string, int|string>>
      */
-    private static function countsOf(string $name, array $counts): array
+    private static function countsOf(string $name, array $groups): array
     {
-        $lines = [];
-
-        foreach ($counts as $value => $count) {
-            $lines[] = [
-                $name => (string) $value,
-                'count' => $count,
-            ];
-        }
-
-        return $lines;
+        return array_map(static fn (FindingGroup $group): array => [
+            $name => $group->name,
+            'count' => $group->findings,
+        ], $groups);
     }
 
     /**

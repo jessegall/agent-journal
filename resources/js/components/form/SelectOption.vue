@@ -67,6 +67,7 @@ const emit = defineEmits<{
         @mousedown.prevent
         @click="emit('choose')"
     >
+        <slot name="lead" />
         <template v-if="icon">
             <span
                 class="flex size-7 shrink-0 items-center justify-center rounded-[7px]"

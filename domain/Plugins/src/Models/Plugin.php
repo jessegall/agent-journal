@@ -43,6 +43,8 @@ use Override;
  * @property Carbon|null $updated_at
  * @property-read Collection<int, PluginCheckRun> $checkRuns
  * @property-read int|null $check_runs_count
+ * @property-read Collection<int, FindingTask> $findingTasks
+ * @property-read int|null $finding_tasks_count
  * @property-read PluginCheckRun|null $newestCheckRun
  * @property-read Collection<int, ProjectPlugin> $projectPlugins
  * @property-read int|null $project_plugins_count
@@ -254,6 +256,16 @@ final class Plugin extends RootModel
     public function checkRuns(): HasMany
     {
         return $this->hasMany(PluginCheckRun::class, 'plugin_id');
+    }
+
+    /**
+     * The tasks that were made of findings of its checks.
+     *
+     * @return HasMany<FindingTask, $this>
+     */
+    public function findingTasks(): HasMany
+    {
+        return $this->hasMany(FindingTask::class, 'plugin_id');
     }
 
     /**

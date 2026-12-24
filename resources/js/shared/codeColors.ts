@@ -25,6 +25,36 @@ export async function colorCode(root: HTMLElement): Promise<void> {
     }
 }
 
+/** A piece of a coloured line: its text, and the classes its colour hangs on, empty for a plain one. */
+export type CodePiece = { text: string; classes: string };
+
+/**
+ * The lines of a file in coloured pieces, by the grammar of the ending of its name; plain ones without a grammar.
+ */
+export async function coloredLines(code: string, fileName: string): Promise<CodePiece[][]> {
+    const { codeGrammars } = await import("./codeGrammars");
+    const parser = codeGrammars[fileName.slice(fileName.lastIndexOf(".") + 1).toLowerCase()];
+
+    if (parser === undefined) return plainLines(code);
+
+    const lines: CodePiece[][] = [[]];
+
+    highlightCode(
+        code,
+        parser.parse(code),
+        classHighlighter,
+        (text, classes) => lines.at(-1)?.push({ text, classes }),
+        () => lines.push([]),
+    );
+
+    return lines;
+}
+
+/** The lines of a code without any colour. */
+export function plainLines(code: string): CodePiece[][] {
+    return code.split("\n").map((text) => [{ text, classes: "" }]);
+}
+
 function languageOf(block: HTMLElement): string {
     const named = [...block.classList].find((name) => name.startsWith("language-")) ?? "";
 

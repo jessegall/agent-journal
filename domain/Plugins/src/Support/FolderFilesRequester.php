@@ -10,6 +10,7 @@ use App\Engine\Files\JournalFilesystem;
 use App\Engine\Options\Option;
 use Domain\Plugins\Contracts\LinkedFolderShell;
 use Domain\Plugins\Dto\LinkedFolderScript;
+use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Enums\SnapshotResult;
 use Domain\Plugins\Enums\WaitReason;
 use Domain\Plugins\Models\PluginCheckRun;
@@ -131,6 +132,7 @@ final readonly class FolderFilesRequester
             'PROCESS' => $processId,
             'KEY' => $key,
             'FOLDER' => $folder,
+            'SETTINGS_FILE' => PluginManifest::of($run->release->manifest)->settingsFile()->getOrElse(''),
             'PRIVATE_FILES' => implode("\n", $this->providers->privateFiles()),
             'CAPTURE' => $this->files->get(base_path(self::CAPTURE_SCRIPT)),
         ];

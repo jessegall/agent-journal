@@ -7,7 +7,6 @@ set -eu
 NEWLINE='
 '
 
-CONFIG=.commandments/config.json
 CONFIG_BYTES_MOST=65536
 
 main() {
@@ -103,17 +102,22 @@ print_changed_lines() {
     done
 }
 
-# The project's own settings for the checker, packed on one line. Git ignores the file in most projects, and a worktree
-# has none, so it uses the one of the folder its repository stands in.
-print_config() {
-    local file common
-    file=$CONFIG
-    if [ ! -f "$file" ]; then
+# The project's own settings for the checker, which SETTINGS_FILE names. Git ignores the file in most projects, and a
+# worktree has none, so it uses the one of the folder its repository stands in, which only this function enters.
+print_config() (
+    local name=${SETTINGS_FILE:-} common
+    [ -n "$name" ] && ! is_private "$name" || return 0
+    if [ ! -f "$name" ]; then
         common=$(git_plainly rev-parse --path-format=absolute --git-common-dir 2> /dev/null) || return 0
-        file=${common%/.git}/$CONFIG
+        cd "${common%/.git}" 2> /dev/null || return 0
     fi
-    [ -f "$file" ] && [ ! -L "$file" ] && [ "$(wc -c < "$file")" -le "$CONFIG_BYTES_MOST" ] || return 0
-    printf 'config\t%s\n' "$(base64 < "$file" | tr -d '\n')"
+    print_packed_config "$name"
+)
+
+# The file packed on one line; nothing for one that is missing, too large or lies behind a link.
+print_packed_config() {
+    [ -f "$1" ] && ! is_linked "$1" && [ "$(wc -c < "$1")" -le "$CONFIG_BYTES_MOST" ] || return 0
+    printf 'config\t%s\n' "$(base64 < "$1" | tr -d '\n')"
 }
 
 print_lines() {

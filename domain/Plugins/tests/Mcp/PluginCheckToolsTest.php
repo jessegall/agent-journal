@@ -39,6 +39,7 @@ final class PluginCheckToolsTest extends EngineTestCase
         $pluginId = $this->switchedOnPlugin();
 
         JournalServer::tool(IndexPluginsTool::class, [])->assertSee('code-commandments');
+
         JournalServer::tool(StartPluginCheckTool::class, [
             'plugin' => $pluginId,
             'project' => self::PROJECT,
@@ -49,6 +50,7 @@ final class PluginCheckToolsTest extends EngineTestCase
         JournalServer::tool(ReadPluginCheckTool::class, ['plugin' => $pluginId, 'run' => $run->id])
             ->assertHasNoErrors()
             ->assertSee('checker-failed');
+
         JournalServer::tool(ReadPluginCheckTool::class, ['plugin' => $pluginId, 'run' => 'missing'])
             ->assertHasErrors();
     }
@@ -65,6 +67,7 @@ final class PluginCheckToolsTest extends EngineTestCase
         $this->asActor($this->agentActor(), static function () use ($pluginId, $run): void {
             JournalServer::tool(StartPluginCheckTool::class, ['plugin' => $pluginId, 'project' => self::PROJECT])
                 ->assertHasErrors();
+
             JournalServer::tool(ReadPluginCheckTool::class, ['plugin' => $pluginId, 'run' => $run->id])
                 ->assertHasErrors();
         });
@@ -80,19 +83,25 @@ final class PluginCheckToolsTest extends EngineTestCase
         User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
 
         $projects = $this->createStub(ProjectsApi::class);
+
         $projects->method('findMany')->willReturn(new Collection([$this->createStub(ProjectContract::class)]));
         $projects->method('checkoutSourceOf')->willReturn(new Some(MountSource::of('journal-project-checkout')));
+
         $this->app->instance(ProjectsApi::class, $projects);
 
         $containers = $this->createStub(ShortLivedContainerRunner::class);
+
         $containers->method('resultWithoutNetwork')
             ->willReturn(new ContainerResult(new Some(0), "head\tabc\nfile\tf00\t3\ta.php\nresult\tcaptured\n"));
+
         $containers->method('resultOfBuild')->willReturn(new ContainerResult(new Some(1), ''));
+
         $this->app->instance(ShortLivedContainerRunner::class, $containers);
 
         $release = $this->stageShipped();
 
         $this->dispatch(new ApprovePluginReleaseCommand($release->pluginId, $release->id, $release->digest));
+
         $this->dispatch(new SwitchPluginOnCommand(
             $release->pluginId,
             $release->id,

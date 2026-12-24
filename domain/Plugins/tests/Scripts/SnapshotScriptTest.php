@@ -38,10 +38,12 @@ final class SnapshotScriptTest extends EngineTestCase
 
         File::ensureDirectoryExists("{$this->root}/checkout");
         File::ensureDirectoryExists("{$this->root}/copy");
+
         File::put("{$this->root}/checkout/kept.php", 'kept');
         File::put("{$this->root}/checkout/renamed.php", 'renamed');
         File::put("{$this->root}/checkout/deleted.php", 'deleted');
         File::put("{$this->root}/checkout/edited.php", 'one');
+
         $this->git(['init', '-q', '-b', 'main']);
         $this->git(['add', '-A']);
         $this->git(['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'one']);
@@ -67,6 +69,7 @@ final class SnapshotScriptTest extends EngineTestCase
         File::put("{$checkout}/untracked.php", 'untracked');
         File::put("{$checkout}/.env", 'SECRET=1');
         File::put("{$checkout}/big.bin", str_repeat('x', 2048));
+
         $this->git(['add', 'staged.php']);
         $this->git(['mv', 'renamed.php', 'moved.php']);
         $this->git(['rm', '-q', 'deleted.php']);
@@ -94,18 +97,37 @@ final class SnapshotScriptTest extends EngineTestCase
     public function test_the_projects_own_settings_go_along_though_git_ignores_them_also_from_a_worktree(): void
     {
         $line = "config\t".base64_encode('{"paths":["app"]}');
+        $settings = ['SETTINGS_FILE' => '.commandments/config.json'];
 
-        $this->assertNotContains($line, $this->capture([]));
+        $this->assertNotContains($line, $this->capture($settings));
 
         File::ensureDirectoryExists("{$this->root}/checkout/.commandments");
+
         File::put("{$this->root}/checkout/.commandments/config.json", '{"paths":["app"]}');
         File::put("{$this->root}/checkout/.git/info/exclude", ".commandments\n");
 
-        $this->assertContains($line, $this->capture([]));
+        $this->assertContains($line, $this->capture($settings));
+        $this->assertNotContains($line, $this->capture([]));
 
         $this->git(['worktree', 'add', '-q', "{$this->root}/worktree"]);
 
-        $this->assertContains($line, $this->capture(['FOLDER' => "{$this->root}/worktree"]));
+        $this->assertContains($line, $this->capture([...$settings, 'FOLDER' => "{$this->root}/worktree"]));
+    }
+
+    public function test_settings_that_are_private_or_lie_behind_a_link_do_not_go_along(): void
+    {
+        File::ensureDirectoryExists("{$this->root}/elsewhere");
+
+        File::put("{$this->root}/elsewhere/config.json", '{}');
+        File::put("{$this->root}/checkout/.env", 'KEY=1');
+
+        File::link("{$this->root}/elsewhere", "{$this->root}/checkout/linked");
+
+        foreach (['.env', '.git/config', 'linked/config.json'] as $file) {
+            $lines = $this->capture(['SETTINGS_FILE' => $file, 'PRIVATE_FILES' => '.env']);
+
+            $this->assertSame([], preg_grep('/^config/', $lines));
+        }
     }
 
     public function test_a_file_edited_while_it_is_copied_empties_the_copy_and_reports_changing(): void

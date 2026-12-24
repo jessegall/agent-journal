@@ -16,6 +16,7 @@ use App\Enums\Icon;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
+use Domain\Plugins\Commands\GiveFindings\GiveFindingsCommand;
 use Domain\Plugins\Commands\RestoreProjectPlugin\RestoreProjectPluginCommand;
 use Domain\Plugins\Commands\RetryPluginCheck\RetryPluginCheckCommand;
 use Domain\Plugins\Commands\RevokePluginRelease\RevokePluginReleaseCommand;
@@ -34,6 +35,7 @@ use Domain\Plugins\Http\Pages\PluginAddFolderPage;
 use Domain\Plugins\Http\Pages\PluginAddGitPage;
 use Domain\Plugins\Http\Pages\PluginAddIncludedPage;
 use Domain\Plugins\Http\Pages\PluginAddListPage;
+use Domain\Plugins\Http\Pages\PluginFindingsPage;
 use Domain\Plugins\Http\Pages\PluginProjectPage;
 use Domain\Plugins\Http\Pages\PluginReviewPage;
 use Domain\Plugins\Http\Pages\PluginRunPage;
@@ -53,6 +55,7 @@ use Domain\Plugins\Mcp\Tools\StartPluginCheckTool;
 use Domain\Plugins\Mcp\Tools\UpdateProjectPluginAccessTool;
 use Domain\Plugins\Mcp\Tools\UpdateProjectPluginSettingsTool;
 use Domain\Plugins\Mcp\Tools\UpdateProjectPluginTool;
+use Domain\Plugins\Models\FindingTask;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginFinding;
@@ -61,7 +64,10 @@ use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Plugins\Publishing\PluginSkillSource;
 use Domain\Plugins\States\PluginCheckState;
 use Domain\Plugins\States\PluginRootState;
+use Domain\Plugins\Support\CodeCommandmentsChecker;
+use Domain\Plugins\Support\JournalTaskWriter;
 use Domain\Projects\ProjectsDomain;
+use Domain\Tasks\TasksDomain;
 use Override;
 
 /**
@@ -76,6 +82,7 @@ use Override;
         'project-plugin' => ProjectPlugin::class,
         'plugin-check-run' => PluginCheckRun::class,
         'plugin-finding' => PluginFinding::class,
+        'finding-task' => FindingTask::class,
     ],
     commands: [
         StagePluginReleaseCommand::class,
@@ -91,6 +98,7 @@ use Override;
         RestoreProjectPluginCommand::class,
         ScheduleAdvisoryCheckCommand::class,
         UpdateProjectPluginSettingsCommand::class,
+        GiveFindingsCommand::class,
     ],
     pages: [
         PluginsIndexPage::class,
@@ -103,8 +111,15 @@ use Override;
         PluginProjectPage::class,
         PluginUpdatePage::class,
         PluginRunPage::class,
+        PluginFindingsPage::class,
     ],
-    extensions: [PluginCheckRun::class, PluginSkillSource::class, RecoverPluginCheckRuns::class],
+    extensions: [
+        PluginCheckRun::class,
+        PluginSkillSource::class,
+        RecoverPluginCheckRuns::class,
+        CodeCommandmentsChecker::class,
+        JournalTaskWriter::class,
+    ],
     states: [PluginRootState::class, PluginCheckState::class],
     tools: [
         IndexPluginsTool::class,
@@ -138,7 +153,10 @@ final readonly class PluginsDomain implements Domain
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
-        return new DependencyDeclaration(required: [ProjectsDomain::class, AgentsDomain::class]);
+        return new DependencyDeclaration(
+            required: [ProjectsDomain::class, AgentsDomain::class],
+            optional: [TasksDomain::class],
+        );
     }
 
     #[Override]
