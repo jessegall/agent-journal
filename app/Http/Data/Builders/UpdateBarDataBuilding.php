@@ -112,6 +112,17 @@ final class UpdateBarDataBuilding extends ValueBuilding
     }
 
     /**
+     * The builder with the action set.
+     *
+     * @param  Option<PageActionData>|PageActionData  $action
+     * @return self
+     */
+    public function action(mixed $action): self
+    {
+        return $this->with('action', $action);
+    }
+
+    /**
      * The builder with the reload label set.
      *
      * @param  string  $reloadLabel

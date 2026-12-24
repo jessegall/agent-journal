@@ -606,6 +606,15 @@ readonly endedAt: string,
 };
 export type DisposableAttemptStatus = 'started' | 'answered' | 'unusable';
 export type DockerImage = object;
+export type DockerResize = {
+readonly state: UpdateBarStatus,
+readonly step: DockerResizeStep,
+readonly fromMegabytes: number,
+readonly toMegabytes: number,
+readonly startedAt: string,
+readonly reportedAt: string,
+};
+export type DockerResizeStep = 'agents' | 'docker' | 'journal';
 export type DomainSettingsPage = {
 domainSwitch: DomainSwitchData,
 title: string,
@@ -2283,6 +2292,8 @@ readonly divisions: ResourceDivisionData[],
 readonly counts: ResourceCountsData[],
 readonly servicesInUse: number | null,
 readonly agentsInUse: number | null,
+readonly canResizeDocker: boolean,
+readonly projects: string[],
 };
 export type ResourcesSettingsPage = {
 resources: string | null | ResourcesData,
@@ -2935,6 +2946,7 @@ readonly stepNumber: number,
 readonly stepLabel: string | null,
 readonly startedAt: string | null,
 readonly logAction: PageActionData | null,
+readonly action: PageActionData | null,
 readonly reloadLabel: string,
 readonly closeLabel: string,
 };
