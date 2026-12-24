@@ -6,7 +6,7 @@ import type { PlacedReply, ReplyPlace } from "../../composables/useMissedReplies
 import MissedReplies from "./MissedReplies.vue";
 
 function reply(id: string, place: ReplyPlace): PlacedReply {
-    return { id, at: "2026-12-23T12:00:00Z", text: `Reply ${id}`, place };
+    return { id, position: id, at: "2026-12-23T12:00:00Z", text: `Reply ${id}`, place };
 }
 
 function controlWith(replies: PlacedReply[], { hasArrived = false, isAtNewest = false } = {}) {

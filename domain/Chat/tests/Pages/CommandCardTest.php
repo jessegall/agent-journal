@@ -161,11 +161,16 @@ final class CommandCardTest extends EngineTestCase
         $reason = __('core.engine.shell.memory_wait.computer');
         $holder = new QueueSlotHolder('Ada', 'suite', 12, 9);
 
-        $alone = new ProcessObservation($queued->process, $queued->requestId, 2, [], new Some($reason));
-        $behind = new ProcessObservation($queued->process, $queued->requestId, 2, [$holder], new Some($reason));
+        $observationWith = static fn (array $holders): ProcessObservation => new ProcessObservation(
+            $queued->process,
+            $queued->requestId,
+            2,
+            $holders,
+            memoryReason: new Some($reason),
+        );
 
-        $card = CommandCardData::ofObservation($alone, '/chats', CarbonImmutable::now());
-        $cardBehind = CommandCardData::ofObservation($behind, '/chats', CarbonImmutable::now());
+        $card = CommandCardData::ofObservation($observationWith([]), '/chats', CarbonImmutable::now());
+        $cardBehind = CommandCardData::ofObservation($observationWith([$holder]), '/chats', CarbonImmutable::now());
 
         $this->assertSame('Queued · 2nd', $card->value?->text->get());
         $this->assertSame($reason, $card->emptyText);
