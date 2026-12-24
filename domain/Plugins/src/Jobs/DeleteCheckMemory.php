@@ -32,7 +32,7 @@ final class DeleteCheckMemory implements BusMessage, ShouldQueue
     {
         $memory = WholeProjectChecker::memoryOf($this->projectId);
 
-        foreach ($docker->inspectVolume($memory->source) as $volume) {
+        foreach ($docker->inspectVolume($memory->name) as $volume) {
             $docker->removeVolume(new VolumeRemoval(VolumeInspectionData::fromVolumeInspection($volume)));
         }
     }
