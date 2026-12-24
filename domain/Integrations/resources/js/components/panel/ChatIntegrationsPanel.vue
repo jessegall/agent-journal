@@ -17,7 +17,8 @@ type PanelText = TextKey extends infer Key
 
 /**
  * The integrations of the chat's owner, which its agents may use: the owner flips "Allow all" on one to let the agents
- * do everything with it without asking; anyone else sees the same list read only.
+ * do everything with it without asking, or "Use here" on the GitHub account they work with; anyone else sees the same
+ * list read only.
  */
 
 // ----------[ Setup ]----------
@@ -114,8 +115,8 @@ function t(key: PanelText, replace: Record<string, string | number> = {}): strin
                             <BaseButton
                                 class="flex flex-none items-center gap-2 rounded-control px-1 py-2 text-meta text-text-3 outline-none focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-60 pointer-coarse:min-h-11"
                                 role="switch"
-                                :aria-checked="item.allowsAll"
-                                :aria-label="t('allow_all')"
+                                :aria-checked="item.isOn"
+                                :aria-label="item.switch.label"
                                 :disabled="item.switch.disabledReason !== null"
                                 :title="item.switch.disabledReason ?? undefined"
                                 data-chat-integration-switch
@@ -125,9 +126,9 @@ function t(key: PanelText, replace: Record<string, string | number> = {}): strin
                                     <span>{{ item.switch.disabledReason }}</span>
                                 </template>
                                 <template v-else>
-                                    <span>{{ t("allow_all") }}</span>
+                                    <span>{{ item.switch.label }}</span>
                                 </template>
-                                <SwitchMark :checked="item.allowsAll" />
+                                <SwitchMark :checked="item.isOn" />
                             </BaseButton>
                         </template>
                     </div>
@@ -136,10 +137,16 @@ function t(key: PanelText, replace: Record<string, string | number> = {}): strin
                             class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 px-4 pb-3 pl-15 text-small"
                             data-chat-integration-details
                         >
-                            <dt class="text-text-3">{{ t("reads", { count: item.reads }) }}</dt>
-                            <dd class="text-text-2">{{ t("at_once") }}</dd>
-                            <dt class="text-text-3">{{ t("changes", { count: item.changes }) }}</dt>
-                            <dd class="text-text-2">{{ item.allowsAll ? t("allowed") : t("ask_owner") }}</dd>
+                            <template v-if="item.isBuiltIn">
+                                <dt class="text-text-3">{{ t("github_work") }}</dt>
+                                <dd class="text-text-2">{{ item.isOn ? t("allowed") : t("off") }}</dd>
+                            </template>
+                            <template v-else>
+                                <dt class="text-text-3">{{ t("reads", { count: item.reads }) }}</dt>
+                                <dd class="text-text-2">{{ t("at_once") }}</dd>
+                                <dt class="text-text-3">{{ t("changes", { count: item.changes }) }}</dt>
+                                <dd class="text-text-2">{{ item.isOn ? t("allowed") : t("ask_owner") }}</dd>
+                            </template>
                         </dl>
                         <template v-if="item.needsSignIn && integrations.isOwner">
                             <div class="px-4 pb-3 pl-15">

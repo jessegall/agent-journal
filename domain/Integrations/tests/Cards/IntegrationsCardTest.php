@@ -35,7 +35,7 @@ final class IntegrationsCardTest extends EngineTestCase
         $this->assertSame($owner->name(), $shown['ownerName']);
         $this->assertTrue($shown['isOwner']);
         $this->assertSame($account->id, $shown['items'][0]['key']);
-        $this->assertFalse($shown['items'][0]['allowsAll']);
+        $this->assertFalse($shown['items'][0]['isOn']);
         $this->assertNull($shown['items'][0]['switch']['disabledReason']);
         $this->assertSame([IntegrationsCard::valueName('integrations')], $shown['items'][0]['switch']['only']);
 
