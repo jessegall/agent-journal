@@ -27,6 +27,14 @@ start_waiting_subagents() {
         }
 }
 
+# Forgets what each driver says of the session it runs in, by the driver's own script.
+forget_driver_sessions() {
+    local script
+    for script in "$JOURNAL_BUNDLE"/lib/sessions/*.sh; do
+        [ ! -f "$script" ] || . "$script"
+    done
+}
+
 print_parent_of() {
     if [ -r "/proc/$1/status" ]; then
         sed -n 's/^PPid:[[:space:]]*//p' "/proc/$1/status"
@@ -41,12 +49,8 @@ start_apart() (
     export JOURNAL_PARENT_PID
     unset JOURNAL_SEGMENT JOURNAL_COMMANDS_FOLDER
     unset JOURNAL_TOKEN JOURNAL_ORIGIN_FILE JOURNAL_DISPLAY_FOLDER JOURNAL_SESSION_FILE JOURNAL_CONTEXT_USAGE_READER \
-        JOURNAL_MENU_FOLDER JOURNAL_MENU_OWNER CLAUDECODE CLAUDE_CONFIG_DIR CLAUDE_PID CLAUDE_EFFORT \
-        CLAUDE_CODE_SESSION_ID CLAUDE_CODE_CHILD_SESSION CLAUDE_CODE_CHILD_NOTES_DIR CLAUDE_CODE_ENTRYPOINT \
-        CLAUDE_CODE_EXECPATH CLAUDE_CODE_MESSAGING_SOCKET CLAUDE_CODE_MESSAGING_TOKEN CLAUDE_CODE_SESSION_ATTENDED \
-        CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS
-    # A driver that runs in a chat folder has its home there, which is not the user's own.
-    case "${CODEX_HOME:-}" in "$JOURNAL_SERVER_FOLDER"/*) unset CODEX_HOME ;; esac
+        JOURNAL_MENU_FOLDER JOURNAL_MENU_OWNER
+    forget_driver_sessions
     # A Mac has no setsid; its shell makes the process group itself.
     if command -v setsid > /dev/null 2>&1; then
         printf '%s' "$2" | setsid sh "$JOURNAL_BUNDLE/launcher.sh" subagent >> "$JOURNAL_SERVER_FOLDER/subagents.log" 2>&1 &

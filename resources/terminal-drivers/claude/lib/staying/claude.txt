@@ -1,0 +1,3 @@
+(^|[ /])claude(:| |$)
+/claude/versions/
+/claude-code/

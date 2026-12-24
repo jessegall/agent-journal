@@ -148,11 +148,23 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
             $contents[basename($file)] = $this->files->get($path);
         }
 
+        $contents['staying.txt'] = $this->stayingProgramsOf($provider);
+
         $dockerfile = $this->dockerfileFor($base, $providerFolder);
 
         $contents['Dockerfile'] = str_replace(self::BASE_MARKER, $this->locks->base($platform), $dockerfile);
 
         return $contents;
+    }
+
+    /**
+     * The patterns of the driver's own programs, which stay when a command ends; nothing for a driver that names none.
+     */
+    private function stayingProgramsOf(AccountProvider $provider): string
+    {
+        $path = "{$provider->terminalFolder()}/lib/staying/{$provider->key()}.txt";
+
+        return $this->files->exists($path) ? $this->files->get($path) : '';
     }
 
     /**

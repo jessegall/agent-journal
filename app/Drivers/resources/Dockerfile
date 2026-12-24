@@ -53,6 +53,7 @@ RUN chmod 0755 /usr/local/bin/journal-process
 # it uses there.
 COPY end-programs.sh end-orphans.sh container-programs.sh sweep-containers.sh command-times.sh mark-line.sh \
     /usr/local/share/journal/lib/
+COPY staying.txt /usr/local/share/journal/lib/staying/driver.txt
 COPY end-commands.sh /usr/local/share/journal/end-commands.sh
 # Stands before the real docker for the commands of the agent and marks what they start in a container.
 COPY docker /usr/local/share/journal/programs/docker

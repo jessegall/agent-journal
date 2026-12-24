@@ -10,14 +10,18 @@ END_PAUSE=0.3
 # none stays.
 IN_CONTAINER=no
 
-# The programs that stay when a part ends: agents, the scripts that run them, and programs that keep terminals open.
-STAYING='(^|[ /])(claude|codex|tmux|screen|zellij|journal|launcher\.sh|wait-for-work\.sh|run-provider\.sh)(:| |$)'
+# The programs that stay when a part ends: the scripts that run agents, and programs that keep terminals open.
+STAYING='(^|[ /])(tmux|screen|zellij|journal|launcher\.sh|wait-for-work\.sh|run-provider\.sh)(:| |$)'
 STAYING="$STAYING|(^|[ /])(run-subagents\.sh|run-process\.sh|journal-provider[a-z-]*(\.sh)?)( |\$)"
-STAYING="$STAYING|/claude/versions/|/claude-code/"
 # Programs one command starts for every other on the machine, such as the machine Docker itself runs in.
 STAYING="$STAYING|(^|[ /])(colima|limactl|qemu-system[^ ]*|vfkit|gvproxy|krunkit)( |\$)"
 STAYING="$STAYING|(^|[ /])(podman|dockerd|containerd|orbstack)( |\$)"
 STAYING="$STAYING|(^|[ /])(adb|watchman|sccache|ssh-agent|gpg-agent|git-credential-cache--daemon|launchd)( |\$)"
+# The agents themselves, as each driver names its own program, a pattern on each line.
+for driver_programs in "${JOURNAL_BUNDLE:-}"/lib/staying/*.txt; do
+    # An empty pattern would let every program stay.
+    [ ! -s "$driver_programs" ] || STAYING="$STAYING|$(sed '/^$/d' "$driver_programs" | paste -sd '|' -)"
+done
 
 # The command line of the journal's command executor, or of the setsid that becomes it. The last group but one is the id
 # of its part.

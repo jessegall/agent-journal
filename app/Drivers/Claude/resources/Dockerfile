@@ -9,7 +9,7 @@ RUN cd /opt/provider \
     && rm -rf cache tarballs \
     && ln -s /opt/provider/node_modules/.bin/claude /usr/local/bin/claude
 COPY managed-settings.json managed-mcp.json /etc/claude-code/
-COPY context-usage.jq /etc/journal/
+COPY context-usage.jq hook-facts.sh /etc/journal/
 # Its own folder, where it keeps its native sessions and the account's login is mounted, belongs to the agent.
 RUN install -d -o agent -g agent /home/agent/.claude
 # The journal's published instructions, when a start brings them, are mounted at /journal/instructions; Claude reads
