@@ -14,6 +14,7 @@ return [
 
     // ----------[ Access ]----------
 
+    'access.not_owner' => 'Only the owner of this chat can do this',
     'access.reads_along' => 'Read only',
 
     // ----------[ Actions ]----------

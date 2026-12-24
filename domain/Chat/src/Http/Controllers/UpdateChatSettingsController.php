@@ -12,7 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
 /**
- * Changes the settings of a chat, for a user who may write in it.
+ * Changes the settings of a chat, for its owner.
  */
 final readonly class UpdateChatSettingsController
 {

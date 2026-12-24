@@ -84,6 +84,21 @@ final class ChatMenuTest extends EngineTestCase
         $this->assertDatabaseHas('chat_pins', ['inbox_id' => $chatId, 'text' => 'The new page']);
     }
 
+    public function test_a_member_of_the_chat_of_another_is_offered_no_rename_and_no_delete(): void
+    {
+        $member = $this->newActor();
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Shared', members: [$this->actor(), $member]);
+
+        $this->current()->actAs($member);
+
+        $groups = $this->open($chat->id)->get()->toArray()['groups'];
+        $labels = collect($groups)->pluck('items')->collapse()->pluck('label')->all();
+
+        $this->assertContains(__('chat.pin_form.label'), $labels);
+        $this->assertNotContains(__('core.frontend.words.rename'), $labels);
+        $this->assertNotContains(__('core.frontend.words.delete'), $labels);
+    }
+
     public function test_an_archived_chat_offers_to_come_back(): void
     {
         $inboxes = $this->domain(InboxesApi::class);
