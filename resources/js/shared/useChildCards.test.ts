@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { beforeEach, expect, it, vi } from "vitest";
-import { defineComponent, h, nextTick, reactive } from "vue";
+import { defineComponent, h, nextTick, reactive, ref, unref, type Ref } from "vue";
 import type { CardPlace, ChildCardData } from "@/generated/types/core";
 
 type Asked = { detail: { visit: object }; preventDefault: () => void };
@@ -36,23 +36,27 @@ function cardOf(key: string, opensWithPage = false, place: CardPlace = "button")
 }
 
 /** The cards of a page as the page draws them: the keys of the open ones, and what opens and closes one. */
-function cardsOf(cards: ChildCardData[]) {
+function cardsOf(given: ChildCardData[] | Ref<ChildCardData[]>) {
+    const cards = () => unref(given);
     let opened!: ReturnType<typeof useChildCards>;
 
     mount(
         defineComponent({
             setup() {
-                opened = useChildCards(
-                    () => cards,
-                    () => "/pages/1",
-                );
+                opened = useChildCards(cards, () => "/pages/1");
 
                 return () => h("div");
             },
         }),
     );
 
-    return { ...opened, openKeys: () => cards.filter(opened.isOpen).map(({ key }) => key) };
+    return {
+        ...opened,
+        openKeys: () =>
+            cards()
+                .filter(opened.isOpen)
+                .map(({ key }) => key),
+    };
 }
 
 function ask(path: string, given: object = {}): boolean {
@@ -70,7 +74,7 @@ beforeEach(() => {
     page.url = "/pages/1";
     page.props = {};
     router.visit.mockClear();
-    router.replace.mockClear();
+    router.replace.mockReset();
 });
 
 it("opens a card over the page for a visit to its address, one at a time, and closes it for any other visit", () => {
@@ -110,6 +114,23 @@ it("opens the card the address names, and takes it out of the address once it cl
     await nextTick();
 
     expect(router.replace).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ url: "/pages/1" }));
+});
+
+it("opens a window the address named only once, also when the page reads its cards again or draws them anew", async () => {
+    page.url = "/pages/1?card=agents";
+    router.replace.mockImplementation(({ url }: { url: string }) => (page.url = url));
+
+    const cards = ref([cardOf("agents", true, "window")]);
+    const shown = cardsOf(cards);
+
+    expect(shown.openKeys()).toEqual(["agents"]);
+
+    shown.setOpen(cardOf("agents", true, "window"), false);
+    cards.value = [cardOf("agents", true, "window")];
+    await nextTick();
+
+    expect(shown.openKeys()).toEqual([]);
+    expect(cardsOf(cards).openKeys()).toEqual([]);
 });
 
 it("keeps a card that is a window open for any other visit, and beside a card under its button", () => {
