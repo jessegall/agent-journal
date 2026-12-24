@@ -98,14 +98,14 @@ final readonly class ChatAutomationReader
         $viewer = $this->current->actor();
         $memberIds = $this->inboxes->findMemberIds($place->id);
 
-        return new ChatAutomationChoicesData(
-            actions: self::actionChoices($this->actions->descriptions(), $this->actions->forms()),
-            speakers: ChatAutomationSpeakerData::listOf($memberIds, $this->names->namesOf($memberIds)),
-            events: self::eventChoices($this->triggers->labels()),
-            destinations: $this->placeChoices(InboxFilters::writableBy($viewer), $place->id),
-            sources: $this->placeChoices(InboxFilters::forActor($viewer), $place->id),
-            checkTargets: $this->runners->choices($viewer, $place),
-        );
+        return ChatAutomationChoicesData::from([
+            'actions' => self::actionChoices($this->actions->descriptions(), $this->actions->forms()),
+            'speakers' => ChatAutomationSpeakerData::listOf($memberIds, $this->names->namesOf($memberIds)),
+            'events' => self::eventChoices($this->triggers->labels()),
+            'destinations' => $this->placeChoices(InboxFilters::writableBy($viewer), $place->id),
+            'sources' => $this->placeChoices(InboxFilters::forActor($viewer), $place->id),
+            'checkTargets' => $this->runners->choices($viewer, $place),
+        ]);
     }
 
     /**

@@ -9,6 +9,8 @@ use App\Engine\Updates\Enums\UpdateBarStatus;
 use App\Engine\Updates\Enums\VersionStatus;
 use App\Engine\Updates\UpdateFolder;
 use Carbon\CarbonImmutable;
+use Illuminate\Filesystem\Filesystem;
+use Override;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
 
@@ -101,6 +103,29 @@ final class UpdateStatusTest extends EngineTestCase
         $this->assertTrue($status->step->isEmpty());
         $this->assertSame($status->requested->get()->getTimestamp(), $status->started->get()->getTimestamp());
         $this->assertTrue($status->target->isEmpty());
+    }
+
+    public function test_a_file_the_updater_replaces_just_while_it_is_read_counts_as_not_there(): void
+    {
+        $this->writeStatus('running=yes');
+
+        unlink(config('journal.updates.folder').'/status');
+
+        // Finds every file, as the look just before the updater took it away did.
+        $this->app->instance(Filesystem::class, new class extends Filesystem
+        {
+            #[Override]
+            public function exists($path): bool
+            {
+                return true;
+            }
+        });
+
+        $folder = $this->app->make(UpdateFolder::class);
+
+        $this->assertTrue($folder->status()->step->isEmpty());
+        $this->assertTrue($folder->status()->requested->isEmpty());
+        $this->assertTrue($folder->lastLog()->isEmpty());
     }
 
     private function writeStatus(string $lines): void
