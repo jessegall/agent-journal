@@ -6,13 +6,17 @@ namespace Domain\Projects\Support;
 
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
+use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use Domain\Projects\Contracts\RemoteSettingsSource;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Dto\CheckoutStart;
 use Domain\Projects\Dto\GitFolder;
 use Domain\Projects\Exceptions\ProjectRefused;
+use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 
 /**
@@ -25,6 +29,11 @@ final readonly class CheckoutGitRunner
     private const string DOCKERFILE = 'domain/Projects/resources/checkout/Dockerfile';
 
     private const string COPY_FOLDER = '/copy';
+
+    /**
+     * The name under which the container reaches the journal.
+     */
+    private const string JOURNAL_HOST = 'journal';
 
     private const int SECONDS_LIMIT = 900;
 
@@ -43,6 +52,9 @@ final readonly class CheckoutGitRunner
         private ShortLivedContainerRunner $containers,
         private AccountProviderRegistry $providers,
         private Filesystem $files,
+        private Journal $journal,
+        #[Config('journal.docker.journal_address')]
+        private string $journalAddress,
     ) {}
 
     /**
@@ -57,21 +69,42 @@ final readonly class CheckoutGitRunner
     }
 
     /**
-     * The newest commit of the branch the repository stands on, read from its remote when that is open to everyone. A
-     * remote that does not answer leaves the commit the repository has.
+     * The newest commit of the branch the repository stands on, read from its remote as the agent may read it. A remote
+     * that does not answer leaves the commit the repository has.
      */
-    public function newestOf(GitFolder $repository): CheckoutStart
+    public function newestOf(GitFolder $repository, string $actorId): CheckoutStart
     {
         $folder = $repository->writable();
-        $environment = $folder->environment()->with('MODE', 'newest');
+        $environment = $folder->environment()->merge($this->remoteSettingsFor($actorId))->with('MODE', 'newest');
 
-        return self::reportOf($this->containers->result(
-            self::IMAGE,
-            self::DOCKERFILE,
-            $environment,
-            $folder->mounts,
-            self::NEWEST_SECONDS_LIMIT,
-        ));
+        $start = ContainerStart::shortLived(self::IMAGE, $environment, $folder->mounts)
+            ->withHosts([self::JOURNAL_HOST => $this->journalAddress]);
+
+        $result = $this->containers->resultOfBuild(self::DOCKERFILE, $start, self::NEWEST_SECONDS_LIMIT);
+
+        return self::reportOf($result);
+    }
+
+    /**
+     * The settings of Git to read a remote for the agent, in the variables Git reads settings from.
+     */
+    private function remoteSettingsFor(string $actorId): EnvironmentVariableBag
+    {
+        $settings = [];
+
+        foreach ($this->journal->extensions()->implementing(RemoteSettingsSource::class)->make() as $source) {
+            $settings = [...$settings, ...$source->settingsFor($actorId)];
+        }
+
+        $environment = new EnvironmentVariableBag()->with('GIT_CONFIG_COUNT', (string) count($settings));
+
+        foreach (array_keys($settings) as $number => $name) {
+            $environment = $environment
+                ->with("GIT_CONFIG_KEY_{$number}", $name)
+                ->with("GIT_CONFIG_VALUE_{$number}", $settings[$name]);
+        }
+
+        return $environment;
     }
 
     /**

@@ -133,6 +133,8 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
 
         $this->assertSame('newest', $newest->environment->valueOf('MODE')->get());
         $this->assertFalse($newest->mounts[0]->isReadOnly);
+        $this->assertSame('https://github.com/', $newest->environment->valueOf('GIT_CONFIG_VALUE_0')->get());
+        $this->assertSame(['journal'], array_keys($newest->hosts));
         $this->assertSame(self::COMMIT, $added->environment->valueOf('BASE')->get());
     }
 

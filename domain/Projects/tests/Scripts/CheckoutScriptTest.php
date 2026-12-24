@@ -227,6 +227,21 @@ final class CheckoutScriptTest extends EngineTestCase
         $this->assertSame($this->base, trim($this->git(['rev-parse', 'HEAD'])->output()));
     }
 
+    public function test_the_remote_is_read_where_the_settings_of_the_journal_say(): void
+    {
+        $newest = $this->remoteWithNewerCommit('https://github.example/octo-test/project.git');
+
+        $this->assertStringContainsString("commit {$this->base}\n", $this->newest()->output());
+
+        $result = $this->newest([
+            'GIT_CONFIG_COUNT' => '1',
+            'GIT_CONFIG_KEY_0' => "url.{$this->root}/remote.insteadOf",
+            'GIT_CONFIG_VALUE_0' => 'https://github.example/octo-test/project.git',
+        ]);
+
+        $this->assertStringContainsString("commit {$newest}\nbranch main\n", $result->output());
+    }
+
     public function test_a_copy_starts_from_what_the_repository_has_when_its_remote_does_not_answer(): void
     {
         $this->git(['remote', 'add', 'origin', 'https://127.0.0.1:9/project.git']);
@@ -271,11 +286,15 @@ final class CheckoutScriptTest extends EngineTestCase
     }
 
     /**
-     * What the script says of the newest commit of the project.
+     * What the script says of the newest commit of the project, with the settings the journal gives Git.
+     *
+     * @param  array<string, string>  $settings
+     * @return ProcessResult
      */
-    private function newest(): ProcessResult
+    private function newest(array $settings = []): ProcessResult
     {
         return Process::env([
+            ...$settings,
             'MODE' => 'newest',
             'SOURCE' => "{$this->root}/project",
             'AGENT_OWNER' => '0:0',

@@ -16,7 +16,8 @@ print_newest() {
     echo "branch $branch"
 }
 
-# Reads the branch from a remote that is open to everyone; no login is asked for or used.
+# Reads the branch from the remote, through the journal where the settings in GIT_CONFIG_* say so, which signs in itself.
+# No login is asked for or used here.
 fetch_branch() {
     local address
     address=$(git -C "$SOURCE" config --get remote.origin.url) || return 0

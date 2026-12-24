@@ -92,6 +92,7 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationCall;
 use Domain\Integrations\Models\IntegrationChange;
 use Domain\Integrations\Models\IntegrationProposal;
+use Domain\Integrations\Support\GithubRemoteSettings;
 use Domain\Integrations\Support\OwnerGithubKeyReader;
 use Domain\Integrations\Support\RunningCloneWork;
 use Domain\Integrations\Support\SecretKeySource;
@@ -179,6 +180,7 @@ use Override;
         RunningCloneWork::class,
         GithubSetupOption::class,
         GithubRepositoriesMenu::class,
+        GithubRemoteSettings::class,
         ServiceFileValidator::class,
         RecloneMenuExtension::class,
         PublishProjectMenuExtension::class,
