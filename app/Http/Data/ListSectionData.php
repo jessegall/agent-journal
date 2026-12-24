@@ -9,8 +9,9 @@ use BackedEnum;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One of the lists on a list page: its key, the name in its heading, how many items it holds on all pages together, and
- * whether it holds the rest, which needs no heading when it stands alone.
+ * One of the lists on a list page: its key, the name in its heading, how many items it holds on all pages together,
+ * whether it holds the rest, which needs no heading when it stands alone, whether a user can fold it, and whether it
+ * starts folded.
  */
 #[TypeScript]
 final class ListSectionData extends JournalData
@@ -20,6 +21,8 @@ final class ListSectionData extends JournalData
         public readonly string $label,
         public readonly int $total,
         public readonly bool $isRest,
+        public readonly bool $isFolding = false,
+        public readonly bool $isFolded = false,
     ) {}
 
     /**
@@ -36,6 +39,21 @@ final class ListSectionData extends JournalData
     public static function ofRest(BackedEnum $section, string $label, int $total): self
     {
         return new self((string) $section->value, $label, $total, true);
+    }
+
+    /**
+     * The list of the records in the group, which folds as the group does in a panel.
+     */
+    public static function ofGroup(ListItemGroupData $group, int $total): self
+    {
+        return self::from([
+            'key' => $group->key,
+            'label' => $group->label,
+            'total' => $total,
+            'isRest' => false,
+            'isFolding' => true,
+            'isFolded' => $group->isFolded,
+        ]);
     }
 
     /**

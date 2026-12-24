@@ -304,6 +304,7 @@ return [
 
     // ----------[ Status ]----------
 
+    'status.group.ended' => 'Done',
     'status.label.blocked' => 'Blocked',
     'status.label.cancelled' => 'Cancelled',
     'status.label.completed' => 'Completed',

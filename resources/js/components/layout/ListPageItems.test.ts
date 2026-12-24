@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { mount, type VueWrapper } from "@vue/test-utils";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { shell } from "@shared/testing/shellTesting";
 import { h } from "vue";
 import type { ListPageItemData, ListResultsData, ListSectionData } from "@/generated/types/core";
@@ -35,7 +35,19 @@ function row(key: string, section: string | null): ListPageItemData {
 }
 
 function section(key: string, total: number, isRest: boolean): ListSectionData {
-    return { key, label: key, total, isRest };
+    return { key, label: key, total, isRest, isFolding: false, isFolded: false };
+}
+
+/** The results of a list whose sections fold, with the done rows folded from the start. */
+function foldingResults(open: string[], done: string[]): ListResultsData {
+    const items = [...open.map((key) => row(key, "open")), ...done.map((key) => row(key, "done"))];
+
+    const sections = [
+        { ...section("open", open.length, false), isFolding: true },
+        { ...section("done", done.length, false), isFolding: true, isFolded: true },
+    ].filter(({ total }) => total > 0);
+
+    return listPageLayout({ items, sections }).results;
 }
 
 /** The results of a list with starred rows above the others. */
@@ -70,9 +82,12 @@ function linesOf(view: VueWrapper): string[] {
 }
 
 describe("ListPageItems", () => {
+    beforeEach(() => vi.stubGlobal("matchMedia", () => ({ matches: true })));
+
     afterEach(() => {
         vi.restoreAllMocks();
         document.body.innerHTML = "";
+        localStorage.clear();
     });
 
     it("draws no heading on a page that names no sections", () => {
@@ -128,5 +143,50 @@ describe("ListPageItems", () => {
         await view.setProps({ results: results(["first", "fifth"], ["second", "third", "fourth"]) });
 
         expect(scroller.scrollTop).toBe(5 * ROW_HEIGHT);
+    });
+
+    it("shows a section that starts folded by its heading and full count alone", () => {
+        const view = drawn(foldingResults(["first"], ["second", "third"]));
+
+        expect(linesOf(view)).toEqual(["open1", "first", "done2"]);
+        expect(view.findAll("[role='heading']")).toHaveLength(2);
+    });
+
+    it("remembers which section a user folded or opened", async () => {
+        const [open, done] = drawn(foldingResults(["first"], ["second"])).findAll("[data-list-group]");
+
+        await open.trigger("click");
+        await done.trigger("click");
+
+        const again = drawn(foldingResults(["first"], ["second"]));
+
+        await again.vm.$nextTick();
+
+        expect(linesOf(again)).toEqual(["open1", "done1", "second"]);
+    });
+
+    it("keeps a section that stands alone open, with nothing to fold it", () => {
+        const view = drawn(foldingResults([], ["first"]));
+
+        expect(linesOf(view)).toEqual(["done1", "first"]);
+        expect(view.find("button[data-list-group]").exists()).toBe(false);
+    });
+
+    it("says on a folded section how many of all its items wait for somebody", async () => {
+        const shown = foldingResults(["first"], ["second"]);
+        const items = shown.items.map((item) =>
+            item.key === "first" ? { ...item, iconStatus: "waiting" as const } : item,
+        );
+        const sections = shown.sections.map((found) => (found.key === "open" ? { ...found, total: 60 } : found));
+        const view = drawn({ ...shown, items, sections });
+
+        expect(view.find("[data-list-group-waiting]").exists()).toBe(false);
+
+        await view.get("[data-list-group]").trigger("click");
+
+        const counts = view.findAll("[data-list-group-waiting]");
+
+        expect(counts).toHaveLength(1);
+        expect(counts[0].text()).toMatch(/^!\s*60$/);
     });
 });

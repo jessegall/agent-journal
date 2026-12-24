@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Pages;
 
+use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
+use Domain\Questions\Data\AnswerQuestionData;
 use Domain\Questions\Data\CreateQuestionData;
+use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Http\Pages\QuestionsIndexPage;
 use Domain\Questions\Resources\QuestionResource;
+use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
@@ -68,5 +72,23 @@ final class QuestionsIndexPageTest extends EngineTestCase
                 CreateQuestionData::new(title: 'Which database?', context: 'Postgres or SQLite.'),
             ),
         );
+    }
+
+    public function test_the_open_questions_stand_above_the_answered_ones(): void
+    {
+        $this->actor();
+
+        $open = $this->question();
+        $answered = $this->question();
+
+        $this->dispatch(new AnswerQuestionCommand($answered->id, AnswerQuestionData::new('Postgres.')));
+
+        $this->get('/questions')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('results.items.0.key', $open->id)
+            ->where('results.items.1.key', $answered->id)
+            ->where('results.sections', fn (Collection $sections): bool => $sections->pluck('total', 'key')->all() === [
+                QuestionStatus::Open->value => 1,
+                QuestionStatus::Answered->value => 1,
+            ]));
     }
 }

@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace Domain\Tasks\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
+use App\Http\Data\ListItemGroupData;
 use App\Http\Enums\IconStatus;
 use App\Http\Enums\StateTone;
+use App\Http\Pages\Contracts\ListedStatus;
+use Override;
 
 /**
  * The status of a task. Completed and Cancelled end it.
  */
-enum TaskStatus: string
+enum TaskStatus: string implements ListedStatus
 {
     use ComparesSelf;
     case Open = 'open';
@@ -20,6 +23,17 @@ enum TaskStatus: string
     case Testing = 'testing';
     case Completed = 'completed';
     case Cancelled = 'cancelled';
+
+    /**
+     * The statuses in the order their groups stand; a cancelled task stands among the completed ones.
+     */
+    private const array GROUP_ORDER = [
+        self::Started,
+        self::Testing,
+        self::Blocked,
+        self::Open,
+        self::Completed,
+    ];
 
     /**
      * The statuses a task ends in.
@@ -47,6 +61,19 @@ enum TaskStatus: string
             self::Completed => __('tasks.status.label.completed'),
             self::Cancelled => __('tasks.status.label.cancelled'),
         };
+    }
+
+    /**
+     * The group a task of the status stands in, those that ended folded.
+     */
+    #[Override]
+    public function group(): ListItemGroupData
+    {
+        if ($this->isEnded()) {
+            return ListItemGroupData::ofStatus(self::Completed, __('tasks.status.group.ended'), self::GROUP_ORDER, true);
+        }
+
+        return ListItemGroupData::ofStatus($this, $this->label(), self::GROUP_ORDER, false);
     }
 
     /**

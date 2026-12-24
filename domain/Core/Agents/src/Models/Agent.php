@@ -58,6 +58,7 @@ use Domain\Core\Agents\Data\UsedChoiceData;
 use Domain\Core\Agents\Dto\FamilyLink;
 use Domain\Core\Agents\Dto\OccurrenceChange;
 use Domain\Core\Agents\Dto\SubagentProgress;
+use Domain\Core\Agents\Enums\AgentActivity;
 use Domain\Core\Agents\Enums\SubagentType;
 use Domain\Core\Agents\Events\AgentBranchChanged;
 use Domain\Core\Agents\Events\AgentChoiceTaken;
@@ -128,7 +129,6 @@ use Override;
  * @property-read int|null $runs_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> above(string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> nativeGiversOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> below(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> countedByAccount()
@@ -143,6 +143,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> main()
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> native()
+ * @method static \App\Engine\Domains\ModelQuery<static> nativeGiversOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
@@ -157,8 +158,10 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> subagents()
  * @method static \App\Engine\Domains\ModelQuery<static> underSubject(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> undismissed()
+ * @method static \App\Engine\Domains\ModelQuery<static> withActivity(list<string> $containerDriverKeys)
  * @method static \App\Engine\Domains\ModelQuery<static> withNativeKey(string $nativeKey)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutParent()
  * @method static \App\Engine\Domains\ModelQuery<static> working()
  * @method static \App\Engine\Domains\ModelQuery<static> workingOn(list<string> $driverKeys)
  * @method static \App\Engine\Domains\ModelQuery<static> workingOrAmong(list<string> $waitingActorIds)
@@ -584,17 +587,6 @@ final class Agent extends RootModel implements
     public function account(): BelongsTo
     {
         return $this->belongsTo(Account::class);
-    }
-
-    /**
-     * The newest subagents of the agent, at most the limit.
-     *
-     * @param  int  $limit
-     * @return HasMany<Agent, $this>
-     */
-    public function newestChildren(int $limit): HasMany
-    {
-        return $this->hasMany(self::class, 'parent_id')->newestNumberFirst()->limit($limit);
     }
 
     /**
@@ -1047,6 +1039,29 @@ final class Agent extends RootModel implements
         return $occurrences->running();
     }
 
+    /**
+     * Keeps the runs that are in a turn.
+     *
+     * @param  Builder<DriverRun>  $runs
+     * @return Builder<DriverRun>
+     */
+    private static function inTurn(Builder $runs): Builder
+    {
+        return $runs->working();
+    }
+
+    /**
+     * Keeps the accounts whose agents run in a container of the journal, which are those on one of the drivers.
+     *
+     * @param  Builder<Account>  $accounts
+     * @param  list<string>  $driverKeys
+     * @return Builder<Account>
+     */
+    private static function inContainer(Builder $accounts, array $driverKeys): Builder
+    {
+        return $accounts->held()->whereIn('agents.driver', $driverKeys);
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -1232,12 +1247,24 @@ final class Agent extends RootModel implements
     }
 
     /**
-     * Limits the query to the agents no other agent started.
+     * Limits the query to the agents no other agent started; one whose parent was deleted stays a subagent.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function main(Builder $query): void
+    {
+        $query->whereNull('subagent_type');
+    }
+
+    /**
+     * Limits the query to the agents with no agent above them: the main agents, and the subagents whose parent was
+     * deleted.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withoutParent(Builder $query): void
     {
         $query->whereNull('parent_id');
     }
@@ -1378,6 +1405,39 @@ final class Agent extends RootModel implements
     protected function working(Builder $query): void
     {
         $query->whereHas('openRuns', static fn (Builder $runs): Builder => $runs->working());
+    }
+
+    /**
+     * Gives the agents with what each does now as their status: at work in a turn, there to work, or away. One is there
+     * in its container, which no local account has, or while its terminal is connected.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $containerDriverKeys
+     */
+    #[Scope]
+    protected function withActivity(Builder $query, array $containerDriverKeys): void
+    {
+        $states = self::query()->select('agents.id as agent_id')->withExists([
+            'openRuns as is_working' => self::inTurn(...),
+            'openRuns as is_connected',
+            'account as is_in_container' => self::inContainer(?, $containerDriverKeys),
+        ]);
+
+        $status = <<<'SQL'
+            case
+                when states.is_working then ?
+                when states.is_connected or states.is_in_container then ?
+                else ?
+            end as status
+            SQL;
+
+        $query->joinSub($states, 'states', 'states.agent_id', '=', 'agents.id')
+            ->select('agents.*')
+            ->selectRaw($status, [
+                AgentActivity::Working->value,
+                AgentActivity::Idle->value,
+                AgentActivity::Offline->value,
+            ]);
     }
 
     /**

@@ -6,6 +6,8 @@ namespace Domain\Rules\Http\Layouts;
 
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
@@ -15,6 +17,7 @@ use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
+use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Models\Rule;
 use Override;
 
@@ -41,6 +44,15 @@ abstract class RulesPageLayout extends ListPageLayout
     final protected function query(): ListSource
     {
         return new ListQuery(Rule::query()->newestNumberFirst());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function statusType(): Option
+    {
+        return new Some(RuleStatus::class);
     }
 
     /**

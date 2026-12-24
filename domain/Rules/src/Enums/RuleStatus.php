@@ -6,13 +6,16 @@ namespace Domain\Rules\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Engine\Domains\Concerns\StaysEnded;
+use App\Http\Data\ListItemGroupData;
 use App\Http\Enums\IconStatus;
 use App\Http\Enums\StateTone;
+use App\Http\Pages\Contracts\ListedStatus;
+use Override;
 
 /**
  * The status of a rule. Refused end it.
  */
-enum RuleStatus: string
+enum RuleStatus: string implements ListedStatus
 {
     use ComparesSelf;
     use StaysEnded;
@@ -31,6 +34,15 @@ enum RuleStatus: string
             self::Active => __('rules.status.label.active'),
             self::Refused => __('rules.status.label.denied'),
         };
+    }
+
+    /**
+     * The group a rule of the status stands in, the denied ones folded.
+     */
+    #[Override]
+    public function group(): ListItemGroupData
+    {
+        return ListItemGroupData::ofStatus($this, $this->label(), self::cases(), $this->isEnded());
     }
 
     /**

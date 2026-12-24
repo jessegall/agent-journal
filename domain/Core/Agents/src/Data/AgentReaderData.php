@@ -36,11 +36,6 @@ use Domain\Core\Agents\Support\AgentFacts;
 final class AgentReaderData extends RecordReaderData
 {
     /**
-     * The most subagents the reader lists.
-     */
-    private const int CHILDREN_LIMIT = 25;
-
-    /**
      * The agent with a line on how to give it work, the model and the effort it runs on, and the version of its
      * instructions and skills.
      */
@@ -324,44 +319,41 @@ final class AgentReaderData extends RecordReaderData
     }
 
     /**
-     * The agent's parent, or that it was deleted, and its newest subagents with how many more it has.
+     * The way back from a subagent: its parent, or that it was deleted, and the main agent above that one; none for a main
+     * agent.
      *
      * @param  Agent  $agent
      * @return list<ReaderLineData>
      */
     private static function familyLinesOf(Agent $agent): array
     {
-        $lines = [];
-
-        foreach ($agent->findParent() as $parent) {
-            $lines[] = ReaderLineData::linkingTo(
-                $parent->familyLabel(),
-                __('agents.reader.parent'),
-                $parent->address(),
-            );
+        if ($agent->subagent_type->isEmpty()) {
+            return [];
         }
 
-        $isOrphan = $agent->subagent_type->isDefined() && $agent->findParent()->isEmpty();
+        $parent = $agent->findParent();
 
-        if ($isOrphan) {
-            $lines[] = ReaderLineData::withLineUnder(__('agents.reader.parent'), __('agents.reader.parent_removed'));
+        if ($parent->isEmpty()) {
+            return [
+                ReaderLineData::withLineUnder(__('agents.reader.parent'), __('agents.reader.parent_removed')),
+            ];
         }
 
-        $children = $agent->getNewestChildren(self::CHILDREN_LIMIT);
+        $mainAgent = Agent::query()->above($agent->actor_id)->main()->option()
+            ->filterNot(static fn (Agent $main): bool => $main->id === $agent->parent_id->getOrElse(''));
 
-        foreach ($children as $child) {
-            $lines[] = ReaderLineData::linkingTo($child->familyLabel(), __('agents.reader.child'), $child->address());
-        }
+        return [
+            ...$parent->map(static fn (Agent $found): ReaderLineData => self::wayTo($found, 'agents.reader.parent')),
+            ...$mainAgent->map(static fn (Agent $main): ReaderLineData => self::wayTo($main, 'agents.reader.main_agent')),
+        ];
+    }
 
-        $more = $agent->countChildren() - $children->count();
-
-        if ($more > 0) {
-            $text = trans_choice('agents.reader.more_children', $more, ['count' => $more]);
-
-            $lines[] = ReaderLineData::from(['text' => $text]);
-        }
-
-        return $lines;
+    /**
+     * The agent as a line that opens it, with what it is to the subagent under its name.
+     */
+    private static function wayTo(Agent $agent, string $relation): ReaderLineData
+    {
+        return ReaderLineData::linkingTo($agent->familyLabel(), __($relation), $agent->address());
     }
 
     /**

@@ -6,13 +6,16 @@ namespace Domain\Questions\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Engine\Domains\Concerns\StaysEnded;
+use App\Http\Data\ListItemGroupData;
 use App\Http\Enums\IconStatus;
 use App\Http\Enums\StateTone;
+use App\Http\Pages\Contracts\ListedStatus;
+use Override;
 
 /**
  * The status of a question. Answered and Cancelled end it.
  */
-enum QuestionStatus: string
+enum QuestionStatus: string implements ListedStatus
 {
     use ComparesSelf;
     use StaysEnded;
@@ -20,6 +23,11 @@ enum QuestionStatus: string
     case Open = 'open';
     case Answered = 'answered';
     case Revoked = 'withdrawn';
+
+    /**
+     * The statuses in the order their groups stand; a revoked question stands among the answered ones.
+     */
+    private const array GROUP_ORDER = [self::Open, self::Answered];
 
     /**
      * The word a question's status is shown by.
@@ -31,6 +39,17 @@ enum QuestionStatus: string
             self::Answered => __('questions.status.label.answered'),
             self::Revoked => __('questions.status.label.withdrawn'),
         };
+    }
+
+    /**
+     * The group a question of the status stands in, those that ended folded.
+     */
+    #[Override]
+    public function group(): ListItemGroupData
+    {
+        $group = $this->isEnded() ? self::Answered : $this;
+
+        return ListItemGroupData::ofStatus($group, $group->label(), self::GROUP_ORDER, $this->isEnded());
     }
 
     /**

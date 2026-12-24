@@ -12,23 +12,23 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 
 /**
- * Finds the main agent of a chat from any agent that works under it: the one no other agent started.
+ * Finds the main agent of a chat from any agent that works under it: the one with no agent above it.
  */
 final readonly class MainAgentReader
 {
     public function __construct(private DriverRunStore $runs) {}
 
     /**
-     * The actor of the main agent above the actor, or itself when nobody started it; none when it is no agent.
+     * The actor of the main agent above the actor, or itself when no agent is above it; none when it is no agent.
      *
      * @param  string  $actorId
      * @return Option<string>
      */
     public function mainActorIdOf(string $actorId): Option
     {
-        $itself = Agent::query()->forActorId($actorId)->main()->option();
+        $itself = Agent::query()->forActorId($actorId)->withoutParent()->option();
 
-        return $itself->orElse(Agent::query()->above($actorId)->main()->option())
+        return $itself->orElse(Agent::query()->above($actorId)->withoutParent()->option())
             ->map(static fn (Agent $agent): string => $agent->actor_id);
     }
 

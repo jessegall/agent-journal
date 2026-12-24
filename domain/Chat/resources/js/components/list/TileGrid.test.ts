@@ -57,8 +57,8 @@ describe("TileGrid", () => {
     it("draws a grid under the heading of each section, and the keys go on from one to the next", async () => {
         visits.length = 0;
         const sections = [
-            { key: "images", label: "Images", total: 1, isRest: false },
-            { key: "documents", label: "Documents", total: 2, isRest: false },
+            { key: "images", label: "Images", total: 1, isRest: false, isFolding: false, isFolded: false },
+            { key: "documents", label: "Documents", total: 2, isRest: false, isFolding: false, isFolded: false },
         ];
         const tiles = [
             fileTile("first", { section: "images" }),

@@ -6,7 +6,6 @@ namespace Domain\Memory\Data;
 
 use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
-use App\Http\Data\ListItemGroupData;
 use App\Http\Data\PanelItemData;
 use App\Http\Menus\RecordMenu;
 use Domain\Memory\Enums\MemoryStatus;
@@ -18,11 +17,6 @@ use Domain\Memory\Models\Memory;
 final class MemoryPanelItemData extends PanelItemData
 {
     /**
-     * The statuses in the order their groups stand.
-     */
-    private const array GROUP_ORDER = [MemoryStatus::Permanent, MemoryStatus::Active, MemoryStatus::Faded];
-
-    /**
      * The memory in the group of its status, with its number, and its weight below its text unless it is permanent.
      */
     public static function fromMemory(Memory $memory): PanelItemData
@@ -31,7 +25,7 @@ final class MemoryPanelItemData extends PanelItemData
 
         $item = self::atRoute($memory->id, $memory->text, Icon::Bulb, 'memories.show')
             ->withContextMenu(RecordMenu::referenceTo(RecordReference::of($memory)))
-            ->inGroup(self::groupOf($status))
+            ->inGroup($status->group())
             ->withNumber($memory->number);
 
         if ($status->is(MemoryStatus::Permanent)) {
@@ -39,18 +33,5 @@ final class MemoryPanelItemData extends PanelItemData
         }
 
         return $item->withLine(__('memory.standing.weight', ['weight' => $memory->weight]));
-    }
-
-    /**
-     * The group a memory of the status stands in.
-     */
-    public static function groupOf(MemoryStatus $status): ListItemGroupData
-    {
-        return ListItemGroupData::ofStatus(
-            $status,
-            $status->label(),
-            self::GROUP_ORDER,
-            $status->is(MemoryStatus::Faded),
-        );
     }
 }
