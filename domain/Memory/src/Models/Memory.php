@@ -183,7 +183,7 @@ final class Memory extends RootModel implements
     {
         $deleted = (bool) parent::delete();
 
-        $this->raise(new MemoryDeleted($this->id, $this->number));
+        $this->raise(new MemoryDeleted($this->id, $this->number, $this->actor_id));
 
         return $deleted;
     }

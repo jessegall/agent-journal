@@ -174,15 +174,25 @@ final class Comment extends RootModel implements
     // ----------[ Mutations ]----------
 
     /**
-     * Changes the comment's text and record that were given.
+     * Changes the comment's text and record that were given, and resolves or reopens it when that was given and differs.
      */
     public function updateWith(UpdateCommentData $data): void
     {
+        $wasResolved = $this->is_resolved;
+
         $this->fillFromData($data, $this->allowedValueOf(...));
 
         $this->save();
         $this->moveRepliesToRecord();
         $this->raise(new CommentUpdated($this->id, $this->number, $this->parent_comment_id));
+
+        if ($this->is_resolved && ! $wasResolved) {
+            $this->resolve();
+        }
+
+        if (! $this->is_resolved && $wasResolved) {
+            $this->reopen();
+        }
     }
 
     /**

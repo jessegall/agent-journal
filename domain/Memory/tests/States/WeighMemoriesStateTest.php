@@ -15,6 +15,7 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
+use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Data\UpdateMemoryData;
@@ -58,6 +59,26 @@ final class WeighMemoriesStateTest extends EngineTestCase
 
         $this->assertSame(HookDecision::Deny, $afterPartial);
         $this->assertNotSame(HookDecision::Deny, $afterRest);
+    }
+
+    public function test_deleting_the_last_memory_that_was_not_weighed_ends_the_hold_and_one_of_two_does_not(): void
+    {
+        $agent = $this->agent();
+        $first = $this->remember($agent, 'First one.', 5);
+        $second = $this->remember($agent, 'Second one.', 5);
+
+        $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 55]);
+
+        $this->asActor($agent, fn () => $this->dispatch(new DeleteMemoryCommand($first->id)));
+
+        $withOneLeft = $this->hook($agent, 'Stop')->decision;
+
+        $this->asActor($agent, fn () => $this->dispatch(new DeleteMemoryCommand($second->id)));
+
+        $withNoneLeft = $this->hook($agent, 'Stop')->decision;
+
+        $this->assertSame(HookDecision::Deny, $withOneLeft);
+        $this->assertNotSame(HookDecision::Deny, $withNoneLeft);
     }
 
     public function test_a_permanent_memory_needs_no_weighing(): void

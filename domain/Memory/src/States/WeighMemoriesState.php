@@ -15,6 +15,7 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\StopReminder;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Memory\Events\MemoriesWeighed;
+use Domain\Memory\Events\MemoryDeleted;
 use Domain\Memory\Models\Memory;
 use Override;
 
@@ -103,12 +104,35 @@ final class WeighMemoriesState extends ActorState implements RemindsAtStop
             $weighed = array_unique([...$this->weighedIds, ...$event->memoryIds]);
 
             $this->weighedIds = array_values($weighed);
-
-            $unweighed = Memory::query()->forActor($this->actorId)->active()->outsideIds($this->weighedIds);
-
-            $this->isDone = $unweighed->doesntExist();
+            $this->isDone = $this->hasNothingToWeigh();
         }
 
         return [];
+    }
+
+    /**
+     * Ends the weighing when the last memory that still had to be weighed is deleted.
+     *
+     * @param  MemoryDeleted  $event
+     * @return list<never>
+     */
+    #[ForActor('actorId')]
+    public function onMemoryDeleted(MemoryDeleted $event): array
+    {
+        if ($event->actorId === $this->actorId) {
+            $this->isDone = $this->hasNothingToWeigh();
+        }
+
+        return [];
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Whether no active memory of the agent is left that it did not weigh.
+     */
+    private function hasNothingToWeigh(): bool
+    {
+        return Memory::query()->forActor($this->actorId)->active()->outsideIds($this->weighedIds)->doesntExist();
     }
 }

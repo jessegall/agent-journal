@@ -14,7 +14,9 @@ use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Commands\DeleteComment\DeleteCommentCommand;
 use Domain\Comments\Commands\ReadComment\ReadCommentCommand;
 use Domain\Comments\Commands\ResolveComment\ResolveCommentCommand;
+use Domain\Comments\Commands\UpdateComment\UpdateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
+use Domain\Comments\Data\UpdateCommentData;
 use Domain\Comments\Resources\CommentResource;
 use Domain\Comments\States\AnswerCommentsState;
 use Domain\Comments\Tests\Support\CommentsOnTask;
@@ -82,6 +84,17 @@ final class AnswerCommentsStateTest extends EngineTestCase
         $this->read();
 
         $this->dispatch(new ResolveCommentCommand($this->comment->id));
+
+        $this->assertFalse($this->isRemindedAtStop());
+    }
+
+    public function test_a_talk_the_agent_resolves_with_its_tool_holds_no_stop(): void
+    {
+        $this->read();
+
+        $data = UpdateCommentData::new(isResolved: true);
+
+        $this->asActor($this->agent, fn () => $this->dispatch(new UpdateCommentCommand($this->comment->id, $data)));
 
         $this->assertFalse($this->isRemindedAtStop());
     }
