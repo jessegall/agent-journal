@@ -17,13 +17,13 @@ use Domain\Automation\Support\CheckRunners;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\Middleware\WithoutOverlapping;
 
 /** Runs one reserved check outside the automation transaction. */
 final class PerformCheck implements Job, ShouldBeUnique, ShouldQueue
 {
-    use Queueable;
+    use InteractsWithQueue;
 
     /** Its first run builds an image, which takes minutes on a small server, so it never holds the short jobs. */
     public string $connection = 'long';
