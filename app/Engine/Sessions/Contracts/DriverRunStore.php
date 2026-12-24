@@ -234,6 +234,14 @@ interface DriverRunStore
     public function wordsOfRefusedStop(RunOrigin $origin): Option;
 
     /**
+     * The prompt that started the newest turn of the run; none when the journal never saw one.
+     *
+     * @param  RunOrigin  $origin
+     * @return Option<DriverRunHookCallResource>
+     */
+    public function newestPromptOf(RunOrigin $origin): Option;
+
+    /**
      * Whether the origin names a run of that actor in that subject that nobody requested to stop, ended or not.
      */
     public function isUnstoppedRun(RunOrigin $origin): bool;

@@ -561,6 +561,17 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     }
 
     /**
+     * Limits the query to the prompts, each of which starts a turn.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function prompts(Builder $query): void
+    {
+        $query->where('event', HookType::PromptSubmitted->value);
+    }
+
+    /**
      * Limits the query to the calls whose stop the journal refused, in their order.
      *
      * @param  Builder<self>  $query

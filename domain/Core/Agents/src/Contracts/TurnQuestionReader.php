@@ -41,26 +41,17 @@ interface TurnQuestionReader
      *
      * @param  HookCall  $call
      * @param  RunOrigin  $origin
-     * @param  bool  $isTyped
-     * @param  list<string>  $givenMessageIds
      * @return Option<MessageContract>
      */
-    public function questionAnsweredBy(
-        HookCall $call,
-        RunOrigin $origin,
-        bool $isTyped,
-        array $givenMessageIds,
-    ): Option;
+    public function questionAnsweredBy(HookCall $call, RunOrigin $origin): Option;
 
     /**
      * The last message the journal gave the agent to start the turn, or else the last it read. None when the agent wrote
      * it, when it stands in the agent's own chat, when it replies to another message or when a user typed the prompt.
      *
-     * @param  string  $actorId
+     * @param  RunOrigin  $origin
      * @param  string  $chatInboxId
-     * @param  bool  $isTyped
-     * @param  list<string>  $givenMessageIds
      * @return Option<MessageContract>
      */
-    public function questionFor(string $actorId, string $chatInboxId, bool $isTyped, array $givenMessageIds): Option;
+    public function questionFor(RunOrigin $origin, string $chatInboxId): Option;
 }

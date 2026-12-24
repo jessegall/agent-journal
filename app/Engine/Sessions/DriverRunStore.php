@@ -335,6 +335,17 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
      * {@inheritDoc}
      */
     #[Override]
+    public function newestPromptOf(RunOrigin $origin): Option
+    {
+        return DriverRun::findById($origin->runId)
+            ->flatMap(static fn (DriverRun $run): Option => $run->newestPrompt())
+            ->map(static fn (DriverRunHookCall $prompt): DriverRunHookCallResource => $prompt->asResource());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function isUnstoppedRun(RunOrigin $origin): bool
     {
         return DriverRun::query()

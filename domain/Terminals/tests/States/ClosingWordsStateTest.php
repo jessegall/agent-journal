@@ -766,9 +766,7 @@ final class ClosingWordsStateTest extends EngineTestCase
      */
     private function hook(TerminalChat $chat, string $event, array $payload): void
     {
-        $call = new HookCall($event, $payload, ToolType::Other, shellCall: None::create(), toolSummary: None::create());
-
-        $this->dispatch(new ListenHookCommand($chat->agent_actor_id, $call));
+        $this->receivedHook($chat->driver_run_id, $chat, $event, $payload);
     }
 
     /**

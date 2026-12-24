@@ -755,6 +755,16 @@ final class DriverRun extends RootModel
     }
 
     /**
+     * The prompt that started the newest turn of the run, with what its driver sent; none when the journal saw none.
+     *
+     * @return Option<DriverRunHookCall>
+     */
+    public function newestPrompt(): Option
+    {
+        return $this->newestHookCalls()->prompts()->option();
+    }
+
+    /**
      * When the run last showed that its driver lives: a change of its own, or the newest hook call it reported.
      */
     public function lastActiveAt(): CarbonImmutable

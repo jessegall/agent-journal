@@ -22,8 +22,6 @@ use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Contracts\OutsiderReader;
 use Domain\Core\Agents\Contracts\TurnQuestionReader;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Agents\Messages\MessageTextWriter;
-use Domain\Core\Agents\Messages\TypedPromptReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Data\CreateMessageData;
@@ -52,22 +50,9 @@ final class ClosingWordsState extends ActorState
      */
     public Option $writtenWords;
 
-    /**
-     * Whether a user typed what the turn answers; the journal started it otherwise, such as for another agent's message.
-     */
-    public bool $isTyped = true;
-
-    /**
-     * The messages the journal gave the agent to start this turn, in their order; none for a typed prompt.
-     *
-     * @var list<string>
-     */
-    public array $givenMessageIds = [];
-
     public function __construct(
         private readonly CurrentRun $run,
         private readonly RunTextLog $texts,
-        private readonly TypedPromptReader $prompts,
         private readonly InboxesApi $inboxes,
         private readonly TurnQuestionReader $questions,
         private readonly DriverRunStore $runs,
@@ -81,15 +66,12 @@ final class ClosingWordsState extends ActorState
     /**
      * Starts a new turn, which may close with the same words.
      *
-     * @param  HookCall  $call
      * @return list<never>
      */
     #[Hook(HookType::PromptSubmitted)]
-    public function onPromptSubmitted(HookCall $call): array
+    public function onPromptSubmitted(): array
     {
         $this->writtenWords = new None();
-        $this->isTyped = $this->prompts->isTyped(trim((string) $call->promptText()), $this->actorId);
-        $this->givenMessageIds = $this->messageIdsGivenBy($call);
 
         return [];
     }
@@ -120,12 +102,7 @@ final class ClosingWordsState extends ActorState
 
             $subject = InboxSubject::of($chat->inbox_id);
             $hasJustAnswered = $this->questions->onlyCloseReply($words, $subject, $origin);
-            $questions = $this->questions->questionFor(
-                $this->actorId,
-                $chat->inbox_id,
-                $this->isTyped,
-                $this->givenMessageIds,
-            );
+            $questions = $origin->flatMap($this->questions->questionFor(?, $chat->inbox_id));
             $inboxId = $questions->map(self::inboxOf(...))->getOrElse($chat->inbox_id);
             $body = $this->bodyIn($inboxId, $chat, $words, $hasJustAnswered);
 
@@ -149,21 +126,6 @@ final class ClosingWordsState extends ActorState
     }
 
     // ----------[ Internals ]----------
-
-    /**
-     * The messages the prompt gives the agent; none for a prompt a user typed.
-     *
-     * @param  HookCall  $call
-     * @return list<string>
-     */
-    private function messageIdsGivenBy(HookCall $call): array
-    {
-        if ($this->isTyped) {
-            return [];
-        }
-
-        return MessageTextWriter::messageIdsIn((string) $call->promptText());
-    }
 
     /**
      * The words of the stop the journal refused just before; empty when it refused none.

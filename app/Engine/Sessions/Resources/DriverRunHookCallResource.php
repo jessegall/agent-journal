@@ -34,6 +34,11 @@ final class DriverRunHookCallResource extends JournalResource
     private const string SESSION_ID_KEY = 'session_id';
 
     /**
+     * The payload field that holds the text of a prompt.
+     */
+    private const string PROMPT_KEY = 'prompt';
+
+    /**
      * @param  string  $id
      * @param  string  $driverRunId
      * @param  Option<string>  $driverCallId
@@ -81,6 +86,14 @@ final class DriverRunHookCallResource extends JournalResource
     public function closingWords(): Option
     {
         return $this->textAt(self::CLOSING_WORDS_KEY);
+    }
+
+    /**
+     * The text of the prompt the call gives the agent; empty for a call that gives none.
+     */
+    public function promptText(): string
+    {
+        return trim($this->textAt(self::PROMPT_KEY)->getOrElse(''));
     }
 
     /**
