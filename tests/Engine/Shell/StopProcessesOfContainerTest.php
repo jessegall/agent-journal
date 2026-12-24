@@ -43,9 +43,9 @@ final class StopProcessesOfContainerTest extends AgentContainerTestCase
 
     public function test_a_command_that_did_not_begin_yet_starts_in_the_next_container(): void
     {
-        $actorId = $this->workingAgent();
-
         Queue::fake([StartProcess::class]);
+
+        $actorId = $this->workingAgent();
         $this->docker->detachedRunner = static fn (): never => throw new ConnectionException('cURL error 7');
         $process = $this->startProcess();
         $this->docker->detachedRunner = null;

@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Command;
 use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Dto\ProcessObservation;
+use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\Core\Agents\Commands\StopAgentProcesses\StopAgentProcessesCommand;
 use Domain\Core\Agents\Models\Agent;
@@ -18,6 +19,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('processes_stop_all')]
+#[UseWords('agents.mcp.tools.stop_agent_processes.done')]
 #[Description('agents.mcp.tools.stop_agent_processes.description')]
 final class StopAgentProcessesTool extends CommandTool
 {

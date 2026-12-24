@@ -77,12 +77,10 @@ final class MessagesState extends ActorState
             yield $this->turnMessageOf($event);
         }
 
-        foreach ($this->assignmentReportedBy($event) as $assignment) {
-            yield $this->subagentResultOf($event, $assignment);
-        }
-
-        foreach ($this->assignmentBriefedBy($event) as $assignment) {
-            yield $this->assignmentWith($event, $assignment);
+        foreach ($this->assignmentWithWriterOf($event) as $assignment) {
+            yield $assignment->isGivenBy($this->actorId)
+                ? $this->subagentResultOf($event, $assignment)
+                : $this->assignmentWith($event, $assignment);
         }
 
         if ($this->triggers->isTrigger($event->messageId, $this->actors->actorOf($this->actorId))) {
@@ -266,25 +264,15 @@ final class MessagesState extends ActorState
     }
 
     /**
-     * The assignment the agent gave whose subagent wrote the message in its inbox; none for any other message.
+     * The assignment between the agent and the writer of the message, whichever of the two gave it; none for any other
+     * message.
      *
      * @param  MessageCreated  $event
      * @return Option<AgentAssignment>
      */
-    private function assignmentReportedBy(MessageCreated $event): Option
+    private function assignmentWithWriterOf(MessageCreated $event): Option
     {
-        return $this->assignments->activeBetween($event->inboxId, $this->actorId, $event->writerId);
-    }
-
-    /**
-     * The agent's own assignment whose parent wrote the message in its inbox; none for any other message.
-     *
-     * @param  MessageCreated  $event
-     * @return Option<AgentAssignment>
-     */
-    private function assignmentBriefedBy(MessageCreated $event): Option
-    {
-        return $this->assignments->activeBetween($event->inboxId, $event->writerId, $this->actorId);
+        return $this->assignments->activeBetween($event->inboxId, [$this->actorId, $event->writerId]);
     }
 
     /**

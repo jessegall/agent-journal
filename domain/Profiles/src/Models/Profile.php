@@ -118,6 +118,7 @@ use Spatie\LaravelData\Optional;
  * @method static \App\Engine\Domains\ModelQuery<static> orderedByName()
  * @method static \App\Engine\Domains\ModelQuery<static> pickingImage(string $imageId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> selectAgentActorIds()
  * @method static \App\Engine\Domains\ModelQuery<static> shippedAs(string $key)
  * @method static \App\Engine\Domains\ModelQuery<static> shippedOutside(list<string> $keys)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
@@ -926,6 +927,18 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     protected function hidden(Builder $query): void
     {
         $query->whereNotNull('key');
+    }
+
+    /**
+     * Gives the ids of the actors of their agents in place of the profiles, to stand inside another query.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function selectAgentActorIds(Builder $query): void
+    {
+        $query->join('agent_profiles', 'agent_profiles.profile_id', '=', 'profiles.id')
+            ->select('agent_profiles.actor_id');
     }
 
     /**

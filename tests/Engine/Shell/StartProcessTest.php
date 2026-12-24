@@ -47,7 +47,6 @@ final class StartProcessTest extends AgentContainerTestCase
 
     public function test_a_start_docker_did_not_take_is_tried_again_on_the_queue(): void
     {
-        $this->workingAgent();
         $process = $this->startWithoutDocker();
 
         Queue::assertPushed(
@@ -66,7 +65,6 @@ final class StartProcessTest extends AgentContainerTestCase
 
     public function test_a_start_that_did_reach_the_container_is_not_given_a_second_time(): void
     {
-        $this->workingAgent();
         $process = $this->startWithoutDocker();
 
         $this->markStarted($process);
@@ -101,6 +99,7 @@ final class StartProcessTest extends AgentContainerTestCase
     {
         Queue::fake([StartProcess::class]);
 
+        $this->workingAgent();
         $this->breakDocker();
 
         return $this->startProcess();
