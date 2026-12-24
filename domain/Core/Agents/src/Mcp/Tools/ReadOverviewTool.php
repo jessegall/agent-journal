@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Overview\OverviewReader;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\JournalTool;
 use Domain\Core\Agents\Contracts\CurrentInbox;
@@ -46,12 +47,10 @@ final class ReadOverviewTool extends JournalTool
     public function handle(): Response
     {
         $actor = $this->current->actor();
+        $closing = [...$this->waitingMessagesOf($actor), __('agents.overview.next')];
+        $texts = $this->overview->textsFor($actor, $this->inbox->id(), $closing);
 
-        return Response::text(implode("\n\n", [
-            ...$this->overview->textsFor($actor, $this->inbox->id()),
-            ...$this->waitingMessagesOf($actor),
-            __('agents.overview.next'),
-        ]));
+        return Response::text(implode(OverviewReader::SEPARATOR, [...$texts, ...$closing]));
     }
 
     /**

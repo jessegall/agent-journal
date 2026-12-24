@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Support;
 
+use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\Codex\AppServerDriver;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Actors\Contracts\Actor;
@@ -62,6 +63,19 @@ trait SeedsAccounts
     protected function agentActor(): Actor
     {
         return $this->agentOn($this->codexAccount('Agent'));
+    }
+
+    /**
+     * An agent whose driver runs in a terminal on the user's machine.
+     */
+    private function terminalAgent(): AgentResource
+    {
+        return $this->dispatch(
+            new CreateAgentCommand(
+                $this->accountId(),
+                CreateAgentData::new(driver: TerminalDriver::class, model: 'haiku', effort: 'low'),
+            ),
+        );
     }
 
     /**

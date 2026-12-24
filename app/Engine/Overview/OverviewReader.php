@@ -7,42 +7,84 @@ namespace App\Engine\Overview;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Overview\Contracts\OverviewSection;
+use App\Engine\Overview\Dto\OverviewText;
+use App\Engine\Overview\Enums\ShorteningTurn;
 
 /**
  * Puts together what an agent has to know when it starts or lost its context: the sections of every domain.
  */
 final readonly class OverviewReader
 {
+    /**
+     * How long a whole overview may be. Every driver gives its agent an answer of this size in one piece: Codex leaves
+     * out what is over 10,000 tokens of 4 bytes, and Claude Code what is over 50,000 characters.
+     */
+    public const int BYTES_LIMIT = 32_000;
+
+    /**
+     * What stands between two texts of an overview.
+     */
+    public const string SEPARATOR = "\n\n";
+
     public function __construct(private Journal $journal) {}
 
     /**
-     * The sections that hold something for the actor, each under its heading.
+     * The sections that hold something for the actor, each under its heading, with their lists as short as it takes to
+     * stay within the limit.
      *
      * @param  Actor  $actor
+     * @param  list<string>  $otherTexts  what the same overview holds beside the sections
      * @return list<string>
      */
-    public function textsFor(Actor $actor): array
+    public function textsFor(Actor $actor, array $otherTexts = []): array
     {
-        return $this->journal->extensions()
+        $texts = $this->journal->extensions()
             ->implementing(OverviewSection::class)
             ->gather(self::textsOf(?, $actor));
+
+        foreach (ShorteningTurn::cases() as $turn) {
+            foreach ($texts as $position => $text) {
+                $excess = self::bytesOf([...self::written($texts), ...$otherTexts]) - self::BYTES_LIMIT;
+                $texts[$position] = $text->shortenedBy($turn, $excess);
+            }
+        }
+
+        return self::written($texts);
     }
 
     /**
-     * The section as one text; none when it holds nothing for the actor.
+     * The text of the section; none when it holds nothing for the actor.
      *
      * @param  OverviewSection  $section
      * @param  Actor  $actor
-     * @return list<string>
+     * @return list<OverviewText>
      */
     private static function textsOf(OverviewSection $section, Actor $actor): array
     {
-        $lines = $section->linesFor($actor);
+        $text = OverviewText::of($section, $actor);
 
-        if ($lines === []) {
-            return [];
-        }
+        return $text->isEmpty() ? [] : [$text];
+    }
 
-        return [implode("\n", ["## {$section->heading()}", '', ...$lines])];
+    /**
+     * The sections as they are read.
+     *
+     * @param  list<OverviewText>  $texts
+     * @return list<string>
+     */
+    private static function written(array $texts): array
+    {
+        return array_map(static fn (OverviewText $text): string => $text->text(), $texts);
+    }
+
+    /**
+     * How long the texts are in one overview.
+     *
+     * @param  list<string>  $texts
+     * @return int
+     */
+    private static function bytesOf(array $texts): int
+    {
+        return strlen(implode(self::SEPARATOR, $texts));
     }
 }

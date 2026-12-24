@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Domain\Tasks\Overview;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\Option;
 use App\Engine\Overview\Contracts\OverviewSection;
+use App\Engine\Overview\Dto\OverviewList;
+use App\Engine\Overview\Enums\ShorteningTurn;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
@@ -23,6 +26,16 @@ final readonly class TaskOverviewSection implements OverviewSection
      * The most tasks of one status the overview names.
      */
     private const int TASKS_PER_STATUS_LIMIT = 50;
+
+    /**
+     * The tasks of one status that stay in an overview that is too long.
+     */
+    private const int KEPT_TASKS = 10;
+
+    /**
+     * The tasks in testing that stay in an overview that is too long.
+     */
+    private const int KEPT_TESTING_TASKS = 3;
 
     /**
      * The most tasks of its parent a subagent reads.
@@ -52,19 +65,10 @@ final readonly class TaskOverviewSection implements OverviewSection
         $owned = Task::query()->heldBy($actor->actorId())->notOfOtherProjects($projectId);
 
         foreach ([TaskStatus::Started, TaskStatus::Blocked, TaskStatus::Testing, TaskStatus::Open] as $status) {
-            $ofStatus = $owned->clone()->withStatuses($status);
-            $leftOut = $ofStatus->count() - self::TASKS_PER_STATUS_LIMIT;
-            $tasks = $ofStatus->nextFirst()->limit(self::TASKS_PER_STATUS_LIMIT)->get();
+            $list = self::listOf($owned->clone()->withStatuses($status), $status);
 
-            foreach ($tasks as $task) {
-                $lines[] = self::lineOf($task);
-            }
-
-            if ($leftOut > 0) {
-                $lines[] = __('tasks.overview.left_out', [
-                    'count' => $leftOut,
-                    'status' => $status->label(),
-                ]);
+            if (filled($list->lines)) {
+                $lines[] = $list;
             }
         }
 
@@ -110,6 +114,40 @@ final readonly class TaskOverviewSection implements OverviewSection
         }
 
         return $lines;
+    }
+
+    /**
+     * The tasks of the status, the next to do first.
+     *
+     * @param  ModelQuery<Task>  $ofStatus
+     * @param  TaskStatus  $status
+     * @return OverviewList
+     */
+    private static function listOf(ModelQuery $ofStatus, TaskStatus $status): OverviewList
+    {
+        $leftOut = $ofStatus->count() - self::TASKS_PER_STATUS_LIMIT;
+        $tasks = $ofStatus->nextFirst()->limit(self::TASKS_PER_STATUS_LIMIT)->get();
+
+        return new OverviewList(
+            lines: $tasks->map(self::lineOf(...))->values()->all(),
+            turn: self::turnOf($status),
+            keptCount: $status->is(TaskStatus::Testing) ? self::KEPT_TESTING_TASKS : self::KEPT_TASKS,
+            leftOutCount: max(0, $leftOut),
+            leftOutText: 'tasks.overview.left_out',
+            leftOutValues: ['status' => $status->label()],
+        );
+    }
+
+    /**
+     * When the tasks of the status become fewer: those in testing first, then those not started.
+     */
+    private static function turnOf(TaskStatus $status): ShorteningTurn
+    {
+        return match ($status) {
+            TaskStatus::Testing => ShorteningTurn::First,
+            TaskStatus::Open => ShorteningTurn::Second,
+            default => ShorteningTurn::Last,
+        };
     }
 
     /**
