@@ -170,9 +170,10 @@ final readonly class MarkToolUse
 
         $requestId = $mark->tool_call_id->get();
         $tool = $this->runs->toolCallOf($call->subject, ToolType::cases(), $requestId);
-        $output = $call->response->getOrElse('');
 
-        return $tool->flatMap($this->searches->read(?, $output))->getOrCall(Optional::create(...));
+        return $tool
+            ->flatMap($this->searches->read(?, $call->response))
+            ->getOrCall(Optional::create(...));
     }
 
     /**

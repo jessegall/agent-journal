@@ -47,10 +47,10 @@ final readonly class SearchMarkReader
      * What the tool searched for and the hits in the text it returned; none when they are unavailable.
      *
      * @param  DriverRunToolCall  $call
-     * @param  string  $output
+     * @param  Option<string>  $output  none for a tool that printed nothing
      * @return Option<ChatSearchData>
      */
-    public function read(DriverRunToolCall $call, string $output): Option
+    public function read(DriverRunToolCall $call, Option $output): Option
     {
         $input = json_decode($call->input, true);
         $words = $input['words'] ?? '';
@@ -64,10 +64,13 @@ final readonly class SearchMarkReader
             return new None();
         }
 
-        $hits = json_decode($output, true);
         $place = $this->placeOf($input);
 
-        return $this->journalSearch($words, $place, $hits);
+        return $output->flatMap(fn (string $json): Option => $this->journalSearch(
+            $words,
+            $place,
+            json_decode($json, true),
+        ));
     }
 
     /**
@@ -106,26 +109,26 @@ final readonly class SearchMarkReader
      *
      * @param  string  $words
      * @param  string  $place
-     * @param  mixed  $rows
+     * @param  mixed  $results
      * @return Option<ChatSearchData>
      */
-    private function journalSearch(string $words, string $place, mixed $rows): Option
+    private function journalSearch(string $words, string $place, mixed $results): Option
     {
-        if (! is_array($rows) || ! array_is_list($rows)) {
+        if (! is_array($results) || ! array_is_list($results)) {
             return new None();
         }
 
         $hits = [];
 
-        foreach (array_filter($rows, is_array(?)) as $row) {
-            $record = $row['record'] ?? '';
-            $title = $row['title'] ?? $record;
+        foreach (array_filter($results, is_array(?)) as $result) {
+            $record = $result['record'] ?? '';
+            $title = $result['title'] ?? $record;
 
             if (! is_string($record) || ! is_string($title) || Option::fromValue($title)->isEmpty()) {
                 continue;
             }
 
-            $href = Option::fromArraysValue($row, 'href')->filter(self::isLocalAddress(...));
+            $href = Option::fromValue($result['href'] ?? null)->filter(self::isLocalAddress(...));
 
             if ($href->isEmpty()) {
                 $href = $this->addressOf($record);
@@ -140,7 +143,7 @@ final readonly class SearchMarkReader
         $search = ChatSearchData::from([
             'words' => $words,
             'place' => $place,
-            'count' => count($rows),
+            'count' => count($results),
             'hits' => $hits,
         ]);
 
