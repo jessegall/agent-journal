@@ -107,6 +107,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> awaitingStart()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
+ * @method static \App\Engine\Domains\ModelQuery<static> endedLastFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> endedLastFirstWithAndWithoutName()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -119,6 +120,8 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> inIdOrderAfter(string $id)
  * @method static \App\Engine\Domains\ModelQuery<static> inLineWithRuns()
  * @method static \App\Engine\Domains\ModelQuery<static> inRunsFor(string $subject)
+ * @method static \App\Engine\Domains\ModelQuery<static> inRunsForOrOfActors(string $subject, list<string> $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> inTurnOrder()
  * @method static \App\Engine\Domains\ModelQuery<static> inWorkScope(string $workScopeId)
  * @method static \App\Engine\Domains\ModelQuery<static> movedToBackgroundAs(string $runId, string $backgroundId)
  * @method static \App\Engine\Domains\ModelQuery<static> movedToBackgroundBy(string $runId, string $driverCallId)
@@ -155,6 +158,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> withReference(string $reference)
  * @method static \App\Engine\Domains\ModelQuery<static> withToolCall(string $runId, string $toolCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> withoutNumberOrEndedBefore(\Carbon\CarbonInterface $time)
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutOutput()
  *
  * @mixin \Eloquent
  */
@@ -208,6 +212,33 @@ final class Process extends RootModel implements
      * The seconds a command has to start after it got its place in the line, before its start counts as lost.
      */
     private const int START_SECONDS = 180;
+
+    /**
+     * The columns a reader shows of a process, without its output.
+     */
+    private const array SHOWN_COLUMNS = [
+        'id',
+        'actor_id',
+        'run_id',
+        'tool_call_id',
+        'command',
+        'status',
+        'started_at',
+        'queue_order',
+        'name',
+        'number',
+        'exit_code',
+        'working_folder',
+        'type',
+        'driver',
+        'stop_requested_at',
+        'idle_minutes',
+        'stop_reason',
+        'stopper_actor_id',
+        'is_short',
+        'created_at',
+        'updated_at',
+    ];
 
     /**
      * The values a new row starts with.
@@ -913,6 +944,31 @@ final class Process extends RootModel implements
         return self::query()->queuedInBackground()->aheadOf($this)->count() + 1;
     }
 
+    /**
+     * The place in the shared queue of every process that waits in it, by its id, read at once.
+     *
+     * @return array<string, int>
+     */
+    public static function queuePositions(): array
+    {
+        $waiting = self::query()->queuedInBackground()->oldest('queue_order')->get(['id', 'is_short']);
+        $positions = [];
+        $count = 0;
+        $shortCount = 0;
+
+        foreach ($waiting as $process) {
+            $count++;
+
+            if ($process->is_short) {
+                $shortCount++;
+            }
+
+            $positions[$process->id] = $process->is_short ? $shortCount : $count;
+        }
+
+        return $positions;
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -1286,30 +1342,55 @@ final class Process extends RootModel implements
     #[Scope]
     protected function withOutputEnd(Builder $query): void
     {
-        $query->select([
-            'id',
-            'actor_id',
-            'run_id',
-            'tool_call_id',
-            'command',
-            'status',
-            'started_at',
-            'queue_order',
-            'name',
-            'number',
-            'exit_code',
-            'working_folder',
-            'type',
-            'driver',
-            'stop_requested_at',
-            'idle_minutes',
-            'stop_reason',
-            'stopper_actor_id',
-            'is_short',
-            'created_at',
-            'updated_at',
-            ProcessOutputColumn::end(),
-        ]);
+        $query->select([...self::SHOWN_COLUMNS, ProcessOutputColumn::end()]);
+    }
+
+    /**
+     * The processes without their output, for a list that shows none.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withoutOutput(Builder $query): void
+    {
+        $query->select([...self::SHOWN_COLUMNS, ProcessOutputColumn::none()]);
+    }
+
+    /**
+     * Orders the processes as they get their turn: those that run first, then those that wait, each in the order of the
+     * line.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inTurnOrder(Builder $query): void
+    {
+        $query->latest('status')->oldest('queue_order');
+    }
+
+    /**
+     * Limits the processes to those that ended, the one that ended last first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function endedLastFirst(Builder $query): void
+    {
+        $query->ended()->latest('updated_at')->latest('id');
+    }
+
+    /**
+     * Limits the processes to those of the runs for the subject and those of the actors, wherever these worked.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $subject
+     * @param  list<string>  $actorIds
+     */
+    #[Scope]
+    protected function inRunsForOrOfActors(Builder $query, string $subject, array $actorIds): void
+    {
+        $query->where(static fn (Builder $found): Builder => $found->inRunsFor($subject)
+            ->orWhereIn('actor_id', $actorIds));
     }
 
     /**

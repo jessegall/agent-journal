@@ -1,0 +1,389 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Http;
+
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Options\Option;
+use App\Engine\Presence\Events\PresenceEvent;
+use App\Engine\Records\RecordReference;
+use App\Engine\Sessions\Events\DriverRunShownEvent;
+use App\Http\Attributes\DataResolver;
+use App\Http\Data\DialogReferenceData;
+use App\Http\Pages\Contracts\PageResolver;
+use Domain\Chat\Broadcasts\ChatAgentTurnShown;
+use Domain\Chat\Broadcasts\ChatAgentUsageShown;
+use Domain\Chat\Contracts\ConversationChat;
+use Domain\Chat\Data\ChatAgentMenuData;
+use Domain\Chat\Data\ChatAgentUsageData;
+use Domain\Chat\Data\ChatConversationData;
+use Domain\Chat\Data\ChatEntryListData;
+use Domain\Chat\Events\ChatEvent;
+use Domain\Chat\Events\DockItemEvent;
+use Domain\Chat\Events\SubagentWorkEvent;
+use Domain\Chat\Http\Dialogs\MarkDialog;
+use Domain\Chat\Http\Menus\MessageMenu;
+use Domain\Chat\Http\Resolvers\AgentMessageStatesResolver;
+use Domain\Chat\Http\Resolvers\AgentStartsDataResolver;
+use Domain\Chat\Http\Resolvers\ChatAgentActivityDataResolver;
+use Domain\Chat\Http\Resolvers\ChatAgentBarDataResolver;
+use Domain\Chat\Http\Resolvers\ChatAgentTextResolver;
+use Domain\Chat\Http\Resolvers\ChatDockDataResolver;
+use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
+use Domain\Chat\Http\Resolvers\MissedRepliesResolver;
+use Domain\Chat\Http\Resolvers\NewestChatEntriesDataResolver;
+use Domain\Chat\Http\Resolvers\SubagentStatesResolver;
+use Domain\Chat\Policies\ChatPolicy;
+use Domain\Chat\Support\ChatAgentUsageReader;
+use Domain\Chat\Support\RecordCardRegistry;
+use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Contracts\AgentWaitChangeEvent;
+use Domain\Core\Agents\Events\AgentEvent;
+use Domain\Core\Agents\Events\AgentStartEvent;
+use Domain\Core\Inboxes\Enums\Reaction;
+use Domain\Core\Inboxes\Events\InboxEvent;
+use Domain\Core\Inboxes\Events\MessageEvent;
+use Illuminate\Contracts\Container\Container;
+use Inertia\LiveProp;
+use Inertia\ScrollProp;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
+
+/**
+ * The conversation of one chat: every value that is shown of it, each read only when it is sent. Several can stand in one
+ * request, each of a chat of its own.
+ */
+final class Conversation
+{
+    /**
+     * The resolvers of this conversation, each made at its first use.
+     *
+     * @var array<class-string<PageResolver<mixed>>, PageResolver<mixed>>
+     */
+    private array $resolvers = [];
+
+    public function __construct(
+        private readonly ConversationChat $chat,
+        private readonly Container $container,
+        private readonly CurrentActor $current,
+        private readonly ChatPolicy $policy,
+        private readonly RecordCardRegistry $recordCards,
+        private readonly ChatAgentUsageReader $agentUsages,
+    ) {}
+
+    /**
+     * What the agent of the chat is doing.
+     */
+    public function agentBar(): LiveProp
+    {
+        return DataResolver::liveReadOfNamedEvents($this->agentBars()->resolve(...), $this->agentBarEvents(...));
+    }
+
+    /**
+     * The action that stops the current turn, sent with the broadcast when the turn changes.
+     */
+    public function agentStop(): LiveProp
+    {
+        return DataResolver::liveReadOfNamedEvents($this->agentBars()->stopInChat(...), $this->agentStopEvents(...));
+    }
+
+    /**
+     * The agents that get ready for the first time or could not start, read again at each step.
+     */
+    public function agentStarts(): LiveProp
+    {
+        return $this->liveRead(AgentStartsDataResolver::class, AgentStartEvent::class);
+    }
+
+    /**
+     * The messages and marks of the chat, a page at a time.
+     *
+     * @return ScrollProp<ChatEntryListData>
+     */
+    public function entries(): ScrollProp
+    {
+        return DataResolver::scrolledReadOf($this->resolver(ChatEntriesDataResolver::class)->resolve(...));
+    }
+
+    /**
+     * What changed among the newest entries, read again as something happens in the chat or in a record they show.
+     */
+    public function newestEntries(): LiveProp
+    {
+        $newest = $this->resolver(NewestChatEntriesDataResolver::class);
+
+        return DataResolver::liveReadOfNamedEvents($newest->resolve(...), $newest->reloadEvents(...));
+    }
+
+    /**
+     * The replies to the viewer that were not on the screen yet, read again as messages come and go.
+     */
+    public function missedReplies(): LiveProp
+    {
+        return $this->liveRead(MissedRepliesResolver::class, MessageEvent::class);
+    }
+
+    /**
+     * What the agents do that the agent of the chat writes with, read again as their runs start and end.
+     */
+    public function agentMessageStates(): LiveProp
+    {
+        $states = $this->resolver(AgentMessageStatesResolver::class);
+
+        return DataResolver::liveReadOfNamedEvents($states->resolve(...), $states->reloadEvents(...));
+    }
+
+    /**
+     * How the subagents are doing that the agent of the chat wrote with last, read again as they start, write and stop.
+     */
+    public function subagentStates(): LiveProp
+    {
+        return $this->liveRead(SubagentStatesResolver::class, SubagentWorkEvent::class);
+    }
+
+    /**
+     * The agent's latest commands.
+     */
+    public function agentActivity(): ClosureLazy
+    {
+        return Lazy::closure($this->resolver(ChatAgentActivityDataResolver::class)->resolve(...));
+    }
+
+    /**
+     * What the agent is thinking or answering, read again as its turn starts and ends.
+     */
+    public function agentText(): LiveProp
+    {
+        return $this->liveRead(ChatAgentTextResolver::class, DriverRunShownEvent::class);
+    }
+
+    /**
+     * The cards docked above the message box, read again when a card is docked, pinned or closed, or its record changes.
+     */
+    public function dock(): LiveProp
+    {
+        return DataResolver::liveReadOfNamedEvents($this->docks()->resolve(...), $this->dockEvents(...));
+    }
+
+    /**
+     * The menu of the chat's agent, read again when the agent, its runs or the chat's members change.
+     */
+    public function agentMenu(): LiveProp
+    {
+        return DataResolver::liveReadOfNamedEvents($this->agentMenuOf(...), $this->agentMenuEvents(...));
+    }
+
+    /**
+     * What the chat's agent has in use, sent with each broadcast of it.
+     */
+    public function agentUsage(): LiveProp
+    {
+        return DataResolver::liveReadOfNamedEvents($this->agentUsageOf(...), $this->agentUsageEvents(...));
+    }
+
+    /**
+     * Which chat the conversation is, and its texts.
+     */
+    public function texts(): ClosureLazy
+    {
+        return Lazy::closure($this->textsOf(...));
+    }
+
+    /**
+     * The value of a resolver, read again whenever one of the event groups changes in this chat.
+     *
+     * @param  class-string<PageResolver<mixed>>  $resolver
+     * @param  class-string  ...$reloadSignals
+     * @return LiveProp
+     */
+    private function liveRead(string $resolver, string ...$reloadSignals): LiveProp
+    {
+        $read = $this->resolver($resolver)->resolve(...);
+
+        return DataResolver::liveReadAt($read, array_values($reloadSignals), $this->chat->place());
+    }
+
+    /**
+     * The resolver of this conversation, made for its chat.
+     *
+     * @template TResolver of PageResolver<mixed>
+     *
+     * @param  class-string<TResolver>  $class
+     * @return TResolver
+     */
+    private function resolver(string $class): PageResolver
+    {
+        /** @var TResolver */
+        return $this->resolvers[$class] ??= $this->container->make($class, ['chat' => $this->chat]);
+    }
+
+    /**
+     * The resolver of what the chat's agent does, shared by its bar, its menu and their events.
+     */
+    private function agentBars(): ChatAgentBarDataResolver
+    {
+        return $this->resolver(ChatAgentBarDataResolver::class);
+    }
+
+    /**
+     * The resolver of the docked cards, shared by the cards and their events.
+     */
+    private function docks(): ChatDockDataResolver
+    {
+        return $this->resolver(ChatDockDataResolver::class);
+    }
+
+    /**
+     * Builds the menu of the chat's agent, or none for a chat without an agent.
+     *
+     * @return Option<ChatAgentMenuData>
+     */
+    private function agentMenuOf(): Option
+    {
+        // Someone who reads along has nothing to choose for the agent.
+        return $this->agentBars()->menu()->filter(fn (): bool => $this->policy->write($this->chat->recordId()));
+    }
+
+    /**
+     * What the chat's agent has in use; none for someone who reads along, or for a chat without an agent.
+     *
+     * @return Option<ChatAgentUsageData>
+     */
+    private function agentUsageOf(): Option
+    {
+        return $this->agentBars()->agentInChat()
+            ->filter(fn (): bool => $this->policy->write($this->chat->recordId()))
+            ->flatMap($this->agentUsages->usageOf(...));
+    }
+
+    /**
+     * The usage payload, and the signals of another agent in the chat or another account of the agent.
+     *
+     * @return list<string>
+     */
+    private function agentUsageEvents(): array
+    {
+        return [
+            '.'.ChatAgentUsageShown::nameAt($this->chat->runSubject()),
+            DataResolver::broadcastNameAt(InboxEvent::class, $this->chat->place()),
+            ...$this->agentEvents(AgentEvent::class),
+        ];
+    }
+
+    /**
+     * Changes to this dock and to the records it displays.
+     *
+     * @return list<string>
+     */
+    private function dockEvents(): array
+    {
+        $dock = DataResolver::broadcastNameAt(DockItemEvent::class, $this->chat->place());
+
+        return [$dock, ...$this->recordCards->eventsOf($this->docks()->dockedRecords())];
+    }
+
+    /**
+     * Changes to the bar's resting status and the agent's details.
+     *
+     * @return list<string>
+     */
+    private function agentBarEvents(): array
+    {
+        $ofChat = [ChatEvent::class, InboxEvent::class, MessageEvent::class, AgentStartEvent::class];
+        $ofAgent = [AgentEvent::class, AgentWaitChangeEvent::class, PresenceEvent::class];
+
+        return [
+            ...DataResolver::broadcastNamesAt($ofChat, [$this->chat->place()]),
+            ...$this->agentEvents(...$ofAgent),
+        ];
+    }
+
+    /**
+     * The turn payload for chat members and the signals that can make its snapshot stale.
+     *
+     * @return list<string>
+     */
+    private function agentStopEvents(): array
+    {
+        $inbox = $this->chat->record();
+        $place = $this->chat->place();
+        $viewer = $this->current->actor();
+
+        $events = [
+            DataResolver::broadcastNameAt(InboxEvent::class, $place),
+            ...$this->agentEvents(PresenceEvent::class),
+        ];
+
+        if (! in_array($viewer->actorId(), $inbox->memberActorIds(), true)) {
+            $events[] = DataResolver::broadcastNameAt(DriverRunShownEvent::class, $place);
+
+            return $events;
+        }
+
+        $events[] = '.'.ChatAgentTurnShown::nameAt($this->chat->runSubject());
+
+        $local = $this->agentBars()->agentInChat()
+            ->filterNot(static fn (AgentContract $agent): bool => $agent->worksInAgentContainer);
+
+        if ($local->isDefined()) {
+            $events[] = DataResolver::broadcastNameAt(ChatEvent::class, $place);
+        }
+
+        return $events;
+    }
+
+    /**
+     * The menu of the agent changes with the agent itself, its runs in the chat and who is in it.
+     *
+     * @return list<string>
+     */
+    private function agentMenuEvents(): array
+    {
+        $ofChat = [InboxEvent::class, DriverRunShownEvent::class];
+
+        return [
+            ...DataResolver::broadcastNamesAt($ofChat, [$this->chat->place()]),
+            ...$this->agentEvents(AgentEvent::class),
+        ];
+    }
+
+    /**
+     * The event groups as they happen to the agent of the chat; none in a chat without one.
+     *
+     * @param  class-string  ...$groups
+     * @return list<string>
+     */
+    private function agentEvents(string ...$groups): array
+    {
+        $events = [];
+
+        foreach ($this->agentBars()->agentInChat() as $agent) {
+            $actor = new RecordReference('actor', $agent->actorId);
+            $events = DataResolver::broadcastNamesAt(array_values($groups), [$actor]);
+        }
+
+        return $events;
+    }
+
+    /**
+     * Builds which chat the conversation is, and its texts.
+     */
+    private function textsOf(): ChatConversationData
+    {
+        $inbox = $this->chat->record();
+        $mayWrite = $this->policy->write($inbox->id);
+
+        return ChatConversationData::builder()
+            ->key($inbox->id)
+            ->title($inbox->label)
+            ->reactions(array_column(Reaction::cases(), 'value'))
+            ->messageControls(MessageMenu::controls($mayWrite))
+            ->emptyText(__('chat.has_conversation.conversation_of.empty_text'))
+            ->composerPlaceholder(__('chat.has_conversation.conversation_of.composer_placeholder'))
+            ->sendLabel(__('chat.has_conversation.conversation_of.send_label'))
+            ->markDialog(DialogReferenceData::to(MarkDialog::class))
+            ->mayWrite($mayWrite)
+            ->build();
+    }
+}

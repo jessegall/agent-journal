@@ -24,4 +24,12 @@ final readonly class ProcessOutputColumn
     {
         return DB::raw('right(output, 32768) as output');
     }
+
+    /**
+     * The output column left empty, for a list that shows no output.
+     */
+    public static function none(): Expression
+    {
+        return DB::raw('null as output');
+    }
 }

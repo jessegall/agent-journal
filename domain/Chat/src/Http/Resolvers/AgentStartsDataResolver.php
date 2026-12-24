@@ -11,11 +11,11 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\PageActionData;
 use App\Http\Pages\Contracts\PageResolver;
+use Domain\Chat\Contracts\ConversationChat;
 use Domain\Chat\Data\AgentStartData;
 use Domain\Chat\Data\AgentStartFailureData;
 use Domain\Chat\Data\AgentStartsData;
 use Domain\Chat\Data\AgentStartStepData;
-use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\AgentStartFilters;
 use Domain\Core\Agents\Commands\ResumeTurnDelivery\ResumeTurnDeliveryCommand;
@@ -40,7 +40,7 @@ use Override;
 final readonly class AgentStartsDataResolver implements PageResolver
 {
     public function __construct(
-        private ChatRequest $request,
+        private ConversationChat $chat,
         private AgentsApi $agents,
         private DriverRegistry $drivers,
     ) {}
@@ -51,7 +51,7 @@ final readonly class AgentStartsDataResolver implements PageResolver
     #[Override]
     public function resolve(): Option
     {
-        $inboxId = $this->request->recordId();
+        $inboxId = $this->chat->recordId();
 
         $filters = AgentStartFilters::inInbox($inboxId)
             ->exceptCauseUnlessStatus(StartCause::Again, AgentStartStatus::Failed)

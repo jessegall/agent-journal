@@ -1,0 +1,233 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Http;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
+use App\Engine\Settings\Enums\SettingGroup;
+use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
+use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Enums\StopReason;
+use App\Engine\Shell\Models\Process;
+use App\Engine\Shell\ProcessQueue;
+use App\Http\Data\PageActionData;
+use App\Http\Data\ProcessListData;
+use App\Http\Enums\StateTone;
+use App\Http\Pages\Settings\ProcessesSettingsPage;
+use App\Http\Requests\PanelListRequest;
+use App\Http\Support\ProcessListReader;
+use App\Models\User;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Inertia\Testing\AssertableInertia;
+use Override;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\CountsDatabaseQueries;
+use Tests\Support\EngineTestCase;
+use Tests\Support\MovesCommandsToBackground;
+
+#[PageTest(ProcessesSettingsPage::class)]
+final class ProcessesSettingsPageTest extends EngineTestCase
+{
+    use CountsDatabaseQueries;
+    use MovesCommandsToBackground;
+    use SeedsAccounts;
+    use StartsBackgroundProcesses;
+
+    private Actor $agent;
+
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $owner = $this->actor();
+
+        User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
+
+        $this->agent = $this->agentActor();
+
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
+    }
+
+    public function test_what_runs_stands_above_the_line_in_its_order_with_the_places_taken(): void
+    {
+        $running = $this->start('running');
+        $next = $this->start('next');
+        $last = $this->start('last');
+
+        $stop = PageActionData::ofCommand('', StopProcessCommand::class, $next)->href->get();
+
+        $this->get(route('settings.processes'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('settings/Index')
+            ->where('section.key', SettingGroup::Processes->value)
+            ->where('processes.items', static fn (Collection $items): bool => $items->pluck('id')->all() === [
+                $running,
+                $next,
+                $last,
+            ])
+            ->where('processes.slots', __('core.process.slots', ['used' => 1, 'limit' => 1]))
+            ->where('processes.items.1.state.words', __('core.engine.shell.process_observation.queued', ['place' => '1st']))
+            ->where('processes.items.2.state.words', __('core.engine.shell.process_observation.queued', ['place' => '2nd']))
+            ->where('processes.items.1.stop.href', $stop)
+            ->where('processes.items.1.href', route('settings.processes.show', $next))
+            ->where('processes.hasOlder', false)
+            ->etc());
+    }
+
+    public function test_what_ended_last_stands_first_below_it_with_its_exit_code_and_no_stop(): void
+    {
+        $failed = $this->start('failed');
+        $this->end($failed, 2, 5);
+        $passed = $this->start('passed');
+        $this->end($passed, 0, 1);
+
+        $this->get(route('settings.processes'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('processes.items', 2)
+            ->where('processes.items.0.id', $passed)
+            ->where('processes.items.0.state.tone', StateTone::Good->value)
+            ->where('processes.items.0.stop', null)
+            ->where('processes.items.1.id', $failed)
+            ->where('processes.items.1.state.words', __('core.process.states.failed', ['code' => 2]))
+            ->etc());
+    }
+
+    public function test_a_stopped_process_names_who_stopped_it(): void
+    {
+        $user = $this->current()->actor();
+
+        DB::table('processes')->where('id', $this->start('stopped'))->update([
+            'status' => ProcessStatus::Stopped->value,
+            'stop_reason' => StopReason::Requested->value,
+            'stopper_actor_id' => $user->actorId(),
+        ]);
+
+        $words = __('core.engine.shell.stop_reason.requested', ['name' => $this->current()->actor()->name()]);
+
+        $this->get(route('settings.processes'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('processes.items', 1)
+            ->where('processes.items.0.state.words', $words)
+            ->etc());
+    }
+
+    public function test_a_shell_command_moved_to_the_background_is_left_out(): void
+    {
+        $listed = $this->start('listed');
+
+        $this->moveCommandToBackground(DriverRun::query()->sole()->id);
+
+        $this->get(route('settings.processes'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('processes.items', 1)
+            ->where('processes.items.0.id', $listed)
+            ->etc());
+    }
+
+    public function test_who_does_not_own_the_journal_sees_no_process_of_an_agent(): void
+    {
+        $this->start('running');
+        $this->actor();
+
+        $this->get(route('settings.processes'))
+            ->assertInertia(fn (AssertableInertia $page) => $page->has('processes.items', 0)->etc());
+    }
+
+    public function test_what_ended_is_shown_a_page_at_a_time(): void
+    {
+        $this->addCopies($this->startEnded(), 24);
+
+        $this->get(route('settings.processes'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('processes.items', 20)
+            ->where('processes.hasOlder', true)
+            ->etc());
+
+        $this->withHeaders([PanelListRequest::PAGE_COUNTS => json_encode([ProcessListData::ENDED => 2])])
+            ->get(route('settings.processes'))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->has('processes.items', 25)
+                ->where('processes.hasOlder', false)
+                ->etc());
+    }
+
+    public function test_more_processes_take_no_more_queries(): void
+    {
+        $processId = $this->startEnded();
+        $few = $this->countReads();
+
+        $this->addCopies($processId, 15);
+
+        $this->assertSame($few, $this->countReads());
+    }
+
+    /**
+     * How many queries on processes, their runs and their agents the list does.
+     */
+    private function countReads(): int
+    {
+        $list = $this->app->make(ProcessListReader::class);
+
+        $read = static fn () => $list->listOf(Process::query(), static fn (string $id): string => $id);
+        $tables = ['processes', 'driver_runs', 'users', 'agents'];
+
+        return array_sum(array_map(fn (string $table): int => count($this->queriesOn($table, $read)), $tables));
+    }
+
+    /**
+     * Starts a process that ended, and gives its id.
+     */
+    private function startEnded(): string
+    {
+        $processId = $this->start('ended');
+
+        $this->end($processId, 0, 1);
+
+        return $processId;
+    }
+
+    /**
+     * Adds this many copies of the process.
+     */
+    #[WritesRecords('a history of more than a page, which is only read and takes seconds to run process by process')]
+    private function addCopies(string $processId, int $count): void
+    {
+        $record = (array) DB::table('processes')->find($processId);
+        $records = [];
+
+        for ($made = 1; $made <= $count; $made++) {
+            $records[] = [
+                ...$record,
+                'id' => (string) Str::ulid(),
+                'tool_call_id' => (string) Str::ulid(),
+                'number' => $record['number'] + $made,
+            ];
+        }
+
+        DB::table('processes')->insert($records);
+    }
+
+    /**
+     * Marks the process as ended with the code, this many minutes ago.
+     */
+    private function end(string $processId, int $exitCode, int $minutesAgo): void
+    {
+        DB::table('processes')->where('id', $processId)->update([
+            'status' => ProcessStatus::Finished->value,
+            'exit_code' => $exitCode,
+            'updated_at' => now()->subMinutes($minutesAgo),
+        ]);
+    }
+
+    /**
+     * Starts a process of the agent, and gives its id.
+     */
+    private function start(string $name): string
+    {
+        return $this->backgroundProcessOf($this->agent, 'chat', $name, 'make');
+    }
+}

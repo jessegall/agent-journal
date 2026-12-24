@@ -23,7 +23,7 @@ class SecretRequest extends RecordRequest
     #[Override]
     public function record(): Secret
     {
-        return Secret::query()->forActor($this->viewer())->findOrFail($this->recordId());
+        return once(fn (): Secret => Secret::query()->forActor($this->viewer())->findOrFail($this->recordId()));
     }
 
     /**

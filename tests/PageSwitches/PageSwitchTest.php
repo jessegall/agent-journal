@@ -22,6 +22,7 @@ use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
+use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\CreateUploadData;
@@ -83,6 +84,7 @@ final class PageSwitchTest extends PageSwitchTestCase
     use SeedsSystemLog;
     use SeedsToolCalls;
     use SeedsToolkitImages;
+    use StartsBackgroundProcesses;
     use UsesTestCatalogs;
 
     /**
@@ -157,6 +159,7 @@ final class PageSwitchTest extends PageSwitchTestCase
             'chats/{inbox}', 'inboxes/{inbox}' => $this->chat(),
             'chats/{inbox}/agent-messages/{record}' => $this->conversationOfAgents($records['chats/{inbox}']),
             'chats/{inbox}/subagents/{record}' => $this->subagentIn($records['chats/{inbox}']),
+            'chats/{inbox}/processes/{record}',
             'chats/{inbox}/terminal/{record}' => $this->commandIn($records['chats/{inbox}'], "call-{$this->made}"),
             'chats/{inbox}/documents/{record}', 'documents/{document}' => $this->document(),
             'chats/{inbox}/memories/{record}', 'memories/{memory}' => $this->memory(),
@@ -179,6 +182,7 @@ final class PageSwitchTest extends PageSwitchTestCase
             'scripts/{script}/chat/{inbox}' => $this->scriptChat($records['scripts/{script}']),
             'secrets/{secret}' => $this->secret(),
             'settings/domains/{domain}' => $this->made === 1 ? 'scripts' : 'memory',
+            'settings/processes/{process}' => $this->backgroundProcess(),
             'settings/request-log/{entry}' => $this->servedRequest(),
             'settings/services/{container}' => "journal-fake-app-{$this->made}",
             'settings/system-log/{entry}' => $this->loggedError("broken {$this->made}"),
@@ -195,6 +199,16 @@ final class PageSwitchTest extends PageSwitchTestCase
     private function viewer(): Actor
     {
         return $this->current()->actor();
+    }
+
+    /**
+     * A process an agent started with its tool for it, by its id.
+     */
+    private function backgroundProcess(): string
+    {
+        $agent = $this->agentOn($this->codexAccount("Worker {$this->made}"));
+
+        return $this->backgroundProcessOf($agent, 'chat', "tests {$this->made}", 'make');
     }
 
     /**

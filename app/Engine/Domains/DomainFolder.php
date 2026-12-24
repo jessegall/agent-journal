@@ -67,6 +67,14 @@ final class DomainFolder
     }
 
     /**
+     * Whether the domain comes from a package, so it stands outside the journal's own domain folder.
+     */
+    public static function isPackage(Domain $domain): bool
+    {
+        return ! str_starts_with(self::pathOf($domain), base_path('domain').'/');
+    }
+
+    /**
      * The path of the domain's folder on the disk, which holds its code, pages, texts and instructions.
      */
     public static function pathOf(Domain $domain): string

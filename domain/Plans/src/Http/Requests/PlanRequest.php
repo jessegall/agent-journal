@@ -21,7 +21,7 @@ class PlanRequest extends RecordRequest
     #[Override]
     public function record(): Plan
     {
-        return Plan::query()->findOrFail($this->recordId());
+        return once(fn (): Plan => Plan::query()->findOrFail($this->recordId()));
     }
 
     /**

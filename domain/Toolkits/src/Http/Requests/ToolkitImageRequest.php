@@ -21,7 +21,7 @@ class ToolkitImageRequest extends RecordRequest
     #[Override]
     public function record(): ToolkitImage
     {
-        return ToolkitImage::query()->findOrFail($this->recordId());
+        return once(fn (): ToolkitImage => ToolkitImage::query()->findOrFail($this->recordId()));
     }
 
     /**

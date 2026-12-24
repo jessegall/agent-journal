@@ -1,9 +1,9 @@
 #!/bin/sh
-# Checks the PHP types with four processes, printing how far it is and each find on a line of its own, and exits with
+# Checks the PHP types with one process, printing how far it is and each find on a line of its own, and exits with
 # PHPStan's own status, so a find or a failure to start stops the chain it runs in.
 
 write_settings() {
-    printf 'includes:\n    - /app/phpstan.neon\nparameters:\n    parallel:\n        maximumNumberOfProcesses: 4\n' > "$1"
+    printf 'includes:\n    - /app/phpstan.neon\nparameters:\n    parallel:\n        maximumNumberOfProcesses: 1\n' > "$1"
 }
 
 # Runs PHPStan and writes its exit status to the file, as a pipe would hide it.
@@ -17,8 +17,8 @@ show_lines() {
 }
 
 main() {
-    settings=/tmp/phpstan-four.neon
-    status_file=/tmp/phpstan-four.status
+    settings=/tmp/phpstan-progress.neon
+    status_file=/tmp/phpstan-progress.status
     write_settings "$settings"
     run_phpstan "$settings" "$status_file" | show_lines
     status=$(cat "$status_file")

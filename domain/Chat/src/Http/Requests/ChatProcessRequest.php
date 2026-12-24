@@ -41,9 +41,11 @@ final class ChatProcessRequest extends RecordRequest
      */
     public function observation(): Option
     {
-        $subject = $this->shownSubject()->getOrElse(InboxSubject::of($this->inboxId()));
+        return once(function (): Option {
+            $subject = $this->shownSubject()->getOrElse(InboxSubject::of($this->inboxId()));
 
-        return $this->makeApi(ProcessReader::class)->wholeObservationOf($subject, $this->recordId());
+            return $this->makeApi(ProcessReader::class)->wholeObservationOf($subject, $this->recordId());
+        });
     }
 
     /**

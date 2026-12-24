@@ -47,23 +47,43 @@ final readonly class RecordReader implements InjectsPropertyValue
     ): mixed {
         $request = Container::getInstance()->make($this->request);
 
+        return DataResolver::liveReadOfLate(
+            static fn (): RecordReaderData => self::readerOf(self::recordOf($request)),
+            static fn (): array => self::reloadSignalsOf(self::recordOf($request)),
+        );
+    }
+
+    /**
+     * The record the request names, which shows itself in the record reader.
+     */
+    private static function recordOf(RecordRequest $request): ReadableRecord&RootModel
+    {
         /**
          * @var ReadableRecord&RootModel $record
          */
         $record = $request->record();
 
+        return $record;
+    }
+
+    /**
+     * The event groups that change the record or what a domain adds to it.
+     *
+     * @param  RootModel  $record
+     * @return list<class-string>
+     */
+    private static function reloadSignalsOf(RootModel $record): array
+    {
         $signals = Container::getInstance()->make(ReloadSignalReader::class)->signalsOf($record::class);
         $added = Container::getInstance()->make(ReaderDecorator::class)->reloadSignals($record);
-        $unique = array_unique([...$signals, ...$added]);
-        $events = array_values($unique);
 
-        return DataResolver::liveReadOf(fn (): RecordReaderData => $this->readerOf($record), $events);
+        return array_values(array_unique([...$signals, ...$added]));
     }
 
     /**
      * The record's reader with what the domains add to it.
      */
-    private function readerOf(ReadableRecord&RootModel $record): RecordReaderData
+    private static function readerOf(ReadableRecord&RootModel $record): RecordReaderData
     {
         return Container::getInstance()->make(ReaderDecorator::class)->applyTo($record->toRecordReader(), $record);
     }
