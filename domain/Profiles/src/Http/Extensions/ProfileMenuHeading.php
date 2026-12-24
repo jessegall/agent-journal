@@ -2,59 +2,74 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Support;
+namespace Domain\Profiles\Http\Extensions;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use Domain\Chat\Data\ChatAgentProfileData;
+use App\Enums\Icon;
+use Domain\Chat\ChatDomain;
+use Domain\Chat\Contracts\AgentMenuHeading;
+use Domain\Chat\Data\AgentMenuHeadingData;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Profiles\Attributes\GrantKey;
-use Domain\Profiles\Contracts\ProfileContract;
 use Domain\Profiles\Contracts\ProfileGrant;
-use Domain\Profiles\Contracts\ProfilesApi;
-use Domain\Profiles\ProfileFilters;
+use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Resources\ProfileResource;
 use Domain\Toolkits\Contracts\ToolkitImageContract;
 use Domain\Toolkits\Contracts\ToolkitsApi;
+use Override;
 
 /**
- * Reads the profile an agent works by, with what it gives the agent in one line.
+ * Shows the profile an agent works by at the top of its menu, with what it gives the agent in one line.
  */
-final readonly class AgentProfileReader
+#[RequiresOptionalDomain(ChatDomain::class)]
+final readonly class ProfileMenuHeading implements AgentMenuHeading
 {
     public function __construct(
-        private ProfilesApi $profiles,
         private ToolkitsApi $images,
         private Journal $journal,
     ) {}
 
     /**
-     * The profile of the agent, or that it has none.
+     * {@inheritDoc}
      */
-    public function profileOf(AgentContract $agent): ChatAgentProfileData
+    #[Override]
+    public function headingOf(AgentContract $agent): AgentMenuHeadingData
     {
-        $profiles = $this->profiles->findMany(ProfileFilters::forAgent($agent->actorId));
+        $label = __('profiles.menu_heading.label');
 
-        foreach ($profiles as $profile) {
-            return new ChatAgentProfileData(
+        foreach (Profile::query()->offered()->forAgent($agent->actorId)->option() as $found) {
+            $profile = $found->asResource();
+
+            return new AgentMenuHeadingData(
+                Icon::IdCard,
+                $label,
                 $profile->name,
                 $this->lineOf($agent, $profile),
                 new Some(route('profiles.show', $profile->id)),
             );
         }
 
-        return new ChatAgentProfileData(__('chat.agent_profile.none'), new None(), new None());
+        return new AgentMenuHeadingData(
+            Icon::IdCard,
+            $label,
+            __('profiles.menu_heading.none'),
+            new None(),
+            new None(),
+        );
     }
 
     /**
      * What the profile gives the agent, in one line; none when it gives nothing of its own.
      *
      * @param  AgentContract  $agent
-     * @param  ProfileContract  $profile
+     * @param  ProfileResource  $profile
      * @return Option<string>
      */
-    private function lineOf(AgentContract $agent, ProfileContract $profile): Option
+    private function lineOf(AgentContract $agent, ProfileResource $profile): Option
     {
         $facts = [...$this->placeFactsOf($agent, $profile), ...$this->grantFactsOf($profile)];
 
@@ -66,10 +81,10 @@ final readonly class AgentProfileReader
      * image and reaches what that machine reaches.
      *
      * @param  AgentContract  $agent
-     * @param  ProfileContract  $profile
+     * @param  ProfileResource  $profile
      * @return list<string>
      */
-    private function placeFactsOf(AgentContract $agent, ProfileContract $profile): array
+    private function placeFactsOf(AgentContract $agent, ProfileResource $profile): array
     {
         if (! $agent->worksInAgentContainer) {
             return [];
@@ -85,16 +100,16 @@ final readonly class AgentProfileReader
             return [...$image];
         }
 
-        return [...$image, self::countOf(__('chat.agent_profile.addresses'), $addresses)];
+        return [...$image, self::countOf(__('profiles.menu_heading.addresses'), $addresses)];
     }
 
     /**
      * How much it has of each part of the journal that lets a profile allow things one by one, such as secrets.
      *
-     * @param  ProfileContract  $profile
+     * @param  ProfileResource  $profile
      * @return list<string>
      */
-    private function grantFactsOf(ProfileContract $profile): array
+    private function grantFactsOf(ProfileResource $profile): array
     {
         $facts = [];
 
@@ -118,7 +133,7 @@ final readonly class AgentProfileReader
      */
     private static function countOf(string $label, array $values): string
     {
-        return __('chat.agent_profile.count', [
+        return __('profiles.menu_heading.count', [
             'label' => $label,
             'count' => count($values),
         ]);

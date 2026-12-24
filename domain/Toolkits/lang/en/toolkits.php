@@ -307,7 +307,7 @@ return [
     'refused.empty_image' => 'Add a toolkit before you build this image.',
     'refused.exports' => 'Give every program of the tool a new name, and only those.',
     'refused.image_in_use' => '{1} The profile :names starts on this image. Pick another image there first.|[2,*] The profiles :names start on this image. Pick another image there first.',
-    'refused.image_not_built' => 'The image :name has no good build yet. Build it with toolkit_images_build, or choose another image.',
+    'refused.image_not_built' => 'The image :name has no good build yet. Build it, or choose another image.',
     'refused.in_use' => '{1} :names still uses this entry. Remove it there first.|[2,*] :count kits and tools still use this entry, such as :names. Remove it there first.',
     'refused.key_taken' => 'The key :key is taken. Choose another key.',
     'refused.missing' => ':path is not in the catalogue. Pick a version that exists.',
@@ -384,4 +384,9 @@ return [
     'views.images' => 'Images',
     'views.toolkits' => 'Toolkits',
     'views.tools' => 'Tools',
+
+    // ----------[ New Agent Image ]----------
+
+    'new_agent_image.empty' => 'From the profile',
+    'new_agent_image.label' => 'Image',
 ];

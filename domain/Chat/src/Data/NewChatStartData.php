@@ -16,14 +16,12 @@ final class NewChatStartData extends JournalData
      * @param  Option<string>  $account  none while there is no account
      * @param  Option<string>  $model
      * @param  Option<string>  $effort
-     * @param  Option<string>  $profile
      * @param  Option<string>  $project  none to start without a project
      */
     public function __construct(
         public readonly Option $account,
         public readonly Option $model,
         public readonly Option $effort,
-        public readonly Option $profile,
         public readonly Option $project,
     ) {}
 }

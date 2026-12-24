@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import AddressDecisionButtons from "@domain/profiles/exports/AddressDecisionButtons.vue";
-import type { AddressRequestCardData } from "@generated/types/chat";
+import AddressDecisionButtons from "./AddressDecisionButtons.vue";
+import type { AddressRequestCardData } from "@generated/types/profiles";
 
 /**
  * What stands under the addresses an agent requested on their card: why it needs them, with Deny and Allow for a user

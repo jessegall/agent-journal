@@ -517,7 +517,7 @@ return [
     'refused.link_code_refused' => 'This link has expired or was already used. Create a new one on the project page.',
     'refused.loss_needs_user' => 'This project has unsaved work that would be lost. Review and confirm the delete on the project page.',
     'refused.machine_offline' => 'The computer with this folder is offline. Turn it on and try again.',
-    'refused.no_checkout' => 'A subagent works in your project folder, and this turn has none. Choose a project with project_checkouts_create, then dispatch in your next turn.',
+    'refused.no_checkout' => 'A subagent works in the project folder of its agent, and this turn has none.',
     'refused.no_git' => 'This folder is not a Git repository, so it cannot be copied separately. Run git init and make a first commit, or use the project folder.',
     'refused.no_repository' => 'This project has no repository that can be cloned over HTTPS. Send the files instead.',
     'refused.not_linked' => 'No folder on your machine is linked yet.',
@@ -537,7 +537,7 @@ return [
     'refused.transfer_path_unknown' => ':path is not in the list. Choose a file from the list.',
     'refused.transfer_remote_unreachable' => 'Could not get the project from its repository. Make the repository public over HTTPS, or send all files.',
     'refused.transfer_server_changed' => 'The files in the journal changed. Check them again before you send.',
-    'refused.unknown_folder_work' => 'There is no such command. Use the id folder_run gave you.',
+    'refused.unknown_folder_work' => 'There is no such command.',
     'refused.worktree_not_removed' => 'This worktree has changed since it was checked. Look at it again before you delete it.',
 
     // ----------[ Resource ]----------

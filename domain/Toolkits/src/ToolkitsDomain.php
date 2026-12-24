@@ -11,6 +11,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Enums\Icon;
+use Domain\Chat\ChatDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Toolkits\Commands\ArchiveToolkitEntry\ArchiveToolkitEntryCommand;
 use Domain\Toolkits\Commands\BuildToolkitImage\BuildToolkitImageCommand;
@@ -32,6 +33,7 @@ use Domain\Toolkits\Commands\SaveCustomTool\SaveCustomToolCommand;
 use Domain\Toolkits\Commands\TestCustomTool\TestCustomToolCommand;
 use Domain\Toolkits\Commands\UpdateToolkitEntry\UpdateToolkitEntryCommand;
 use Domain\Toolkits\Commands\UpdateToolkitImage\UpdateToolkitImageCommand;
+use Domain\Toolkits\Http\Extensions\NewAgentImage;
 use Domain\Toolkits\Http\Pages\ImageShowPage;
 use Domain\Toolkits\Http\Pages\ImagesIndexPage;
 use Domain\Toolkits\Http\Pages\ToolkitEntryShowPage;
@@ -115,6 +117,7 @@ use Override;
         ToolkitImageSource::class,
         ToolkitCatalogueRefresh::class,
         ToolkitBuildRecovery::class,
+        NewAgentImage::class,
     ],
 )]
 final readonly class ToolkitsDomain implements Domain
@@ -143,7 +146,7 @@ final readonly class ToolkitsDomain implements Domain
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
-        return new DependencyDeclaration(required: [InboxesDomain::class]);
+        return new DependencyDeclaration(required: [InboxesDomain::class], optional: [ChatDomain::class]);
     }
 
     /**

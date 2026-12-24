@@ -5,6 +5,7 @@ declare(strict_types=1);
 return [
     // ----------[ Actions ]----------
 
+    'actions.delete_question' => 'Delete :name?',
     'actions.deleted' => 'Profile deleted',
     'actions.duplicate' => 'Duplicate',
     'actions.duplicated' => 'Profile duplicated',
@@ -269,7 +270,7 @@ return [
     'refused.agent_of_hidden' => 'This agent\'s profile cannot be changed.',
     'refused.chosen_once' => 'This agent works by :name and keeps that profile. Start a new chat for another one.',
     'refused.hidden' => 'There is no such profile.',
-    'refused.moved_by_agent' => 'A user gave :name addresses, secrets or integrations, so only a user puts a working agent on it. Start a subagent on it with agents_dispatch, or ask your user.',
+    'refused.moved_by_agent' => 'A user gave :name addresses, secrets or integrations, so only a user puts a working agent on it.',
     'refused.shipped' => ':name comes with the journal and cannot be changed or deleted. Duplicate it to make your own.',
     'refused.journal_required' => 'Native subagents need Journal subagents on as well.',
 
@@ -284,4 +285,19 @@ return [
     // ----------[ Profile Page ]----------
 
     'profile_page.agents' => '{0} No agents|{1} 1 agent|[2,*] :count agents',
+
+    // ----------[ Address Request Card ]----------
+
+    'address_request_card.label' => 'Address · :profile',
+
+    // ----------[ Menu Heading ]----------
+
+    'menu_heading.addresses' => 'Addresses',
+    'menu_heading.count' => ':label :count',
+    'menu_heading.label' => 'Profile',
+    'menu_heading.none' => 'None',
+
+    // ----------[ New Agent Profile ]----------
+
+    'new_agent_profile.empty' => 'No profile',
 ];

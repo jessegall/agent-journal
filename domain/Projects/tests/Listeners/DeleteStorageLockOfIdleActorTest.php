@@ -46,6 +46,7 @@ final class DeleteStorageLockOfIdleActorTest extends EngineTestCase
 
         $launcher->shouldReceive('refusalFor')->andReturn(None::create());
         $launcher->shouldReceive('outputOf')->andReturn(None::create());
+        $launcher->shouldReceive('usedSecondsOf')->andReturn(None::create());
 
         $launcher->shouldReceive('start')->andReturnTrue();
 

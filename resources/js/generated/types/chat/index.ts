@@ -1,23 +1,6 @@
-import { AddressRequestData } from '../profiles';
-import { Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageActionData, PageLinkData, DriverMarkData, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, CreationFormData, ReaderSettingData, TextBlockData, UsageData, AccountLimitsData, CreationFieldData, CreationOptionData, CardPlace, MenuItemData, DialogReferenceData, DialogHeight, RecordMomentData, FileChangeEntryData, PageNoticeData, ProcessListData, PanelListData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, StateTone, BadgeData, PanelItemData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, DriverTextType } from '../core';
+import { DriverMarkData, Icon, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, PageActionData, PageComponentData, CreationFormData, ReaderSettingData, MenuReferenceData, TextBlockData, UsageData, AccountLimitsData, CreationFieldData, CreationOptionData, CardPlace, MenuItemData, DialogReferenceData, DialogHeight, RecordMomentData, FileChangeEntryData, IconStatus, PageNoticeData, ProcessListData, PanelListData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderStateData, PageLinkData, StateTone, BadgeData, PanelItemData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, DriverTextType } from '../core';
 import { AgentStartStatus, StartStepStatus, SubagentMessageType, SubagentStatus, SubagentMessageContent } from '../agents';
 import { Limit, CheckDisplayData, TriggerType, RepeatData } from '../automation';
-export type AddressRequestCardData = {
-readonly request: AddressRequestData,
-readonly label: string,
-readonly title: string,
-readonly icon: Icon,
-readonly badge: ReaderStateData,
-readonly status: RecordCardStatus,
-readonly href: string,
-readonly body?: PageComponentData,
-readonly contextMenu: MenuReferenceData | null,
-readonly value?: RecordCardValueData,
-readonly iconStatus: IconStatus | null,
-readonly action: PageActionData | null,
-readonly standsInChat?: boolean,
-readonly author?: PageLinkData,
-};
 export type AgentAccountChoiceData = {
 readonly id: string,
 readonly label: string,
@@ -30,6 +13,13 @@ readonly defaultEffort: string,
 export type AgentChoiceData = {
 readonly key: string,
 readonly label: string,
+};
+export type AgentMenuHeadingData = {
+readonly icon: Icon,
+readonly label: string,
+readonly name: string,
+readonly line: string | null,
+readonly href: string | null,
 };
 export type AgentMessageData = {
 readonly inboxId: string,
@@ -217,12 +207,7 @@ readonly line: string,
 export type ChatAgentMenuData = {
 label: string,
 readonly agent: ChatAgentData,
-readonly profile: ChatAgentProfileData,
-};
-export type ChatAgentProfileData = {
-readonly name: string,
-readonly line: string | null,
-readonly href: string | null,
+readonly headings: AgentMenuHeadingData[],
 };
 export type ChatAgentStatus = 'working' | 'idle' | 'offline';
 export type ChatAgentTextData = {
@@ -1450,33 +1435,34 @@ readonly id: string,
 readonly at: string,
 readonly text: string,
 };
+export type NewAgentChoiceData = {
+readonly key: string,
+readonly label: string,
+readonly emptyLabel: string,
+readonly options: NewAgentOptionData[],
+readonly start: string | null,
+};
+export type NewAgentOptionData = {
+readonly value: string,
+readonly label: string,
+readonly driver: string | null,
+readonly model: string | null,
+readonly effort: string | null,
+};
 export type NewChatFormData = {
 readonly name: string | null,
 readonly projects: ProjectChoiceData[],
 readonly accounts: AgentAccountChoiceData[],
-readonly profiles: NewChatProfileData[],
-readonly images: NewChatImageData[],
+readonly choices: NewAgentChoiceData[],
 readonly start: NewChatStartData,
 readonly startSection: NewChatStartSectionData | null,
 readonly accountDialog: DialogReferenceData,
 readonly sendHref: string,
 };
-export type NewChatImageData = {
-readonly value: string,
-readonly label: string,
-};
-export type NewChatProfileData = {
-readonly value: string,
-readonly label: string,
-readonly driver: string,
-readonly model: string,
-readonly effort: string,
-};
 export type NewChatStartData = {
 readonly account: string | null,
 readonly model: string | null,
 readonly effort: string | null,
-readonly profile: string | null,
 readonly project: string | null,
 };
 export type NewChatStartSectionData = {

@@ -21,7 +21,7 @@ defineProps<{
 
 <template>
     <template v-if="menu.agent.choices">
-        <ChatAgentChoices :agent="menu.agent" :profile="menu.profile" :usage="usage" :choices="menu.agent.choices" />
+        <ChatAgentChoices :agent="menu.agent" :headings="menu.headings" :usage="usage" :choices="menu.agent.choices" />
     </template>
     <template v-else>
         <Popover :label="menu.label" align="right" side="above" :width="300" sheet-on-phone>
@@ -37,7 +37,7 @@ defineProps<{
                 </ComposerButton>
             </template>
             <div data-agent-menu>
-                <ChatAgentMenuHead :agent="menu.agent" :profile="menu.profile" :usage="usage" />
+                <ChatAgentMenuHead :agent="menu.agent" :headings="menu.headings" :usage="usage" />
                 <template v-if="menu.agent.settingsNote">
                     <p class="m-0 px-3 py-2.5 text-small text-text-3" data-agent-settings-note>
                         {{ menu.agent.settingsNote }}

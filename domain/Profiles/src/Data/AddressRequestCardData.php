@@ -2,21 +2,25 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Data;
+namespace Domain\Profiles\Data;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\ReaderStateData;
+use Domain\Chat\ChatDomain;
+use Domain\Chat\Data\RecordCardData;
+use Domain\Chat\Data\RecordCardValueData;
 use Domain\Chat\Enums\RecordCardStatus;
-use Domain\Profiles\Data\AddressRequestData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The card of addresses an agent requested: the profile, the addresses, why, and the buttons that decide it.
  */
 #[TypeScript]
+#[RequiresOptionalDomain(ChatDomain::class)]
 final class AddressRequestCardData extends RecordCardData
 {
     /**
@@ -53,7 +57,7 @@ final class AddressRequestCardData extends RecordCardData
     public static function fromRequest(AddressRequestData $request): self
     {
         $card = new self(
-            __('chat.address_request_card.label', ['profile' => $request->profileName]),
+            __('profiles.address_request_card.label', ['profile' => $request->profileName]),
             implode(', ', $request->addresses),
             $request->badge(),
             self::cardStatusOf($request),

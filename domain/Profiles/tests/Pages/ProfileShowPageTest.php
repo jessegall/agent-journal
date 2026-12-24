@@ -18,6 +18,7 @@ use App\Http\Publishing\PublicationReviewDialog;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
+use Domain\Profiles\Commands\WriteShippedProfile\WriteShippedProfileCommand;
 use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\ProfileAccessData;
@@ -26,6 +27,7 @@ use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Http\Dialogs\ProfilePreviewDialog;
 use Domain\Profiles\Http\Dialogs\ProfileReviewDialog;
 use Domain\Profiles\Http\Pages\ProfileShowPage;
+use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Profiles\Tests\Support\SeedsAddressRequests;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
@@ -129,7 +131,7 @@ final class ProfileShowPageTest extends EngineTestCase
             ->etc());
     }
 
-    public function test_no_setting_of_the_profile_opens_a_dialog(): void
+    public function test_the_menu_of_the_profile_deletes_it_and_opens_no_dialog_for_a_setting(): void
     {
         $profile = $this->profile();
 
@@ -139,7 +141,7 @@ final class ProfileShowPageTest extends EngineTestCase
         $forms = array_column($response->inertiaProps('reader.menu.forms'), 'url');
 
         $this->assertNotContains(route('profiles.update', $profile->id), $forms);
-        $this->assertNotContains(__('core.page_action.delete'), array_column($items, 'label'));
+        $this->assertContains(__('core.page_action.delete'), array_column($items, 'label'));
     }
 
     public function test_the_preview_shows_what_the_first_agent_would_read_without_the_pieces_left_out(): void
@@ -247,6 +249,26 @@ final class ProfileShowPageTest extends EngineTestCase
         $this->from("/profiles/{$profile->id}")->post($duplicate['action']['page']['href']);
 
         $this->assertDatabaseHas('profiles', ['name' => __('profiles.duplicate.name', ['name' => 'Worker'])]);
+    }
+
+    public function test_only_a_profile_of_a_user_offers_delete_in_its_menu(): void
+    {
+        $profile = $this->profile();
+        $question = __('profiles.actions.delete_question', ['name' => $profile->name]);
+        $menuOf = fn (string $id): string => json_encode(
+            $this->get("/profiles/{$id}")->inertiaProps('reader.menu'),
+            JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
+        );
+
+        $this->assertStringContainsString($question, $menuOf($profile->id));
+
+        $shippedData = CreateProfileData::new(...[...$this->values(), 'name' => 'Coordinator']);
+
+        $this->dispatch(new WriteShippedProfileCommand('coordinator', $shippedData));
+
+        $shipped = Profile::query()->where('name', 'Coordinator')->sole();
+
+        $this->assertStringNotContainsString('DeleteProfileCommand', $menuOf($shipped->id));
     }
 
     public function test_an_unknown_profile_is_not_found(): void

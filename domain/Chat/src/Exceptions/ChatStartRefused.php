@@ -29,4 +29,12 @@ final class ChatStartRefused extends DomainRefusal
             __('chat.chat_start_refused.without_held_account', ['provider' => $provider]),
         );
     }
+
+    /**
+     * The refusal for a choice nobody offers, as its part of the journal is off.
+     */
+    public static function unknownChoice(string $key): self
+    {
+        return new self('chat_start.unknown_choice', __('chat.chat_start_refused.unknown_choice', ['choice' => $key]));
+    }
 }

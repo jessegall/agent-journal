@@ -127,7 +127,7 @@ abstract class CommandTool extends JournalTool
             $events->dispatch(new ToolRefused($this->name(), $origin, $this->keptReasonOf($failure)));
         }
 
-        return Response::error($failure->getMessage());
+        return Response::error($failure->messageForAgent());
     }
 
     /**

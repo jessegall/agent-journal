@@ -29,7 +29,9 @@ final readonly class RefusalResponder
     public function responseTo(DomainRefusal $refusal, Request $request): HttpFoundation\Response
     {
         if ($this->isFromDriver($request)) {
-            return new Response($refusal->getMessage(), Response::HTTP_FORBIDDEN, ['Content-Type' => 'text/plain']);
+            return new Response($refusal->messageForAgent(), Response::HTTP_FORBIDDEN, [
+                'Content-Type' => 'text/plain',
+            ]);
         }
 
         $field = $refusal->field()->getOrElse(self::NO_FIELD);

@@ -7,7 +7,9 @@ namespace Domain\Tasks\Support;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Tasks\Contracts\TaskStartGuard;
+use Domain\Tasks\Dto\TaskHold;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Models\Task;
 
@@ -23,8 +25,8 @@ final readonly class TaskStartHolds
      */
     public function assertMayStart(Task $task): void
     {
-        foreach ($this->holdOf($task) as $reason) {
-            throw TaskRefused::heldBack($reason);
+        foreach ($this->holdOf($task) as $hold) {
+            throw TaskRefused::heldBack($hold);
         }
     }
 
@@ -37,16 +39,16 @@ final readonly class TaskStartHolds
     }
 
     /**
-     * The first reason that holds the task back; none when nothing does.
+     * What holds the task back first; none when nothing does.
      *
      * @param  Task  $task
-     * @return Option<string>
+     * @return Option<TaskHold>
      */
     private function holdOf(Task $task): Option
     {
         foreach ($this->journal->extensions()->implementing(TaskStartGuard::class)->make() as $guard) {
-            foreach ($guard->holdOf($task->id) as $reason) {
-                return Option::fromValue($reason);
+            foreach ($guard->holdOf($task->id) as $hold) {
+                return new Some($hold);
             }
         }
 

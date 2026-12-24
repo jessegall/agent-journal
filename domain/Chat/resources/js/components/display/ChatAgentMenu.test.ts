@@ -51,10 +51,10 @@ const choices = {
     saveHref: "/chats/1/agent",
 };
 
-const coordinator = { name: "Coordinator", line: "Development · Addresses 2", href: "/profiles/p1" };
+const coordinator = { icon: "id-card", label: "Profile", name: "Coordinator", line: "Development · Addresses 2", href: "/profiles/p1" };
 
 function openMenu(shown: object, profile: object = coordinator) {
-    const menu = { label: "Agent menu", agent: { ...agent, ...shown }, profile };
+    const menu = { label: "Agent menu", agent: { ...agent, ...shown }, headings: [profile] };
     const page = mount(hosted(ChatAgentMenu), { props: { menu, usage: null }, attachTo: document.body });
 
     void page.get("[data-agent-menu-trigger]").trigger("click");
@@ -104,7 +104,7 @@ it.each([
 
     await vi.advanceTimersByTimeAsync(10);
 
-    const profile = document.querySelector("[data-agent-profile]");
+    const profile = document.querySelector("[data-agent-heading]");
 
     expect(profile?.textContent).toContain("Coordinator");
     expect(profile?.textContent).toContain("Development · Addresses 2");
@@ -117,7 +117,7 @@ it("shows that an agent has no profile, without a link", async () => {
 
     await vi.advanceTimersByTimeAsync(10);
 
-    const profile = document.querySelector("[data-agent-profile]");
+    const profile = document.querySelector("[data-agent-heading]");
 
     expect(profile?.textContent).toContain("None");
     expect(profile?.querySelector("a")).toBeNull();

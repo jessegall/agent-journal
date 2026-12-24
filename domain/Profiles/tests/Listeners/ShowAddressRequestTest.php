@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Tests\Listeners;
+namespace Domain\Profiles\Tests\Listeners;
 
 use App\Engine\Records\RecordReference;
-use Domain\Chat\Listeners\ShowAddressRequest;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\DockItem;
+use Domain\Profiles\Listeners\ShowAddressRequest;
 use Domain\Profiles\Tests\Support\SeedsAddressRequests;
 use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\EngineTestCase;

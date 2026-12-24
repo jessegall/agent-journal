@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Tests\Listeners;
+namespace Domain\Profiles\Tests\Listeners;
 
 use App\Engine\Records\RecordReference;
-use Domain\Chat\Listeners\UndockAddressRequest;
 use Domain\Chat\Models\DockItem;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Profiles\Commands\DenyAddressRequest\DenyAddressRequestCommand;
+use Domain\Profiles\Listeners\UndockAddressRequest;
 use Domain\Profiles\Tests\Support\SeedsAddressRequests;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\ListenerTest;

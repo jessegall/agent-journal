@@ -14,7 +14,7 @@ use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Scripts\Http\Requests\StartScriptChatRequest;
-use Domain\Scripts\Support\ScriptEditorProfile;
+use Domain\Scripts\Support\ScriptEditorSetup;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -26,6 +26,7 @@ final readonly class StartScriptChatController
         private ChatApi $chat,
         private Redirector $redirect,
         private CurrentActor $current,
+        private ScriptEditorSetup $setup,
     ) {}
 
     /**
@@ -40,7 +41,6 @@ final readonly class StartScriptChatController
         )->newestFirst()->firstOrFail();
 
         $subject = RecordReference::of($script);
-        $profile = new ScriptEditorProfile();
         $message = Option::fromValue($request->body());
 
         $conversation = $this->chat->createChat(
@@ -49,7 +49,7 @@ final readonly class StartScriptChatController
             $account->everydayModel()->key(),
             $account->lowestEffort()->key(),
             subject: new Some($subject),
-            hiddenProfile: new Some($profile),
+            setup: new Some($this->setup),
             message: $message,
             files: $request->files(),
         );

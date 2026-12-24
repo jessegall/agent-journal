@@ -29,19 +29,18 @@ final readonly class AssignmentReader
     ) {}
 
     /**
-     * The work in the inbox between the actors, while it still stands; none for another inbox or pair.
+     * The work in the inbox between the actors, whichever of them gave it, while it still stands; none for another inbox
+     * or pair.
      *
      * @param  string  $inboxId
-     * @param  string  $parentActorId
-     * @param  string  $childActorId
+     * @param  list<string>  $actorIds  the two actors
      * @return Option<AgentAssignment>
      */
-    public function activeBetween(string $inboxId, string $parentActorId, string $childActorId): Option
+    public function activeBetween(string $inboxId, array $actorIds): Option
     {
         return AgentAssignment::query()
             ->forInbox($inboxId)
-            ->forParentActor($parentActorId)
-            ->forChildActor($childActorId)
+            ->betweenActors($actorIds)
             ->option()
             ->filter(fn (AgentAssignment $found): bool => $this->isActive($found->asResource()));
     }

@@ -6,11 +6,11 @@ namespace Domain\Core\Agents\Messages;
 
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\HookCall;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\Sessions\RunDeliveries;
 use Domain\Core\Agents\Contracts;
 use Domain\Core\Agents\InboxSubject;
@@ -31,6 +31,7 @@ final readonly class TurnQuestionReader implements Contracts\TurnQuestionReader
         private DriverRunStore $runs,
         private RunDeliveries $deliveries,
         private OutsiderReader $outsiders,
+        private TypedPromptReader $prompts,
     ) {}
 
     /**
@@ -59,30 +60,39 @@ final readonly class TurnQuestionReader implements Contracts\TurnQuestionReader
      * {@inheritDoc}
      */
     #[Override]
-    public function questionAnsweredBy(
-        HookCall $call,
-        RunOrigin $origin,
-        bool $isTyped,
-        array $givenMessageIds,
-    ): Option {
+    public function questionAnsweredBy(HookCall $call, RunOrigin $origin): Option
+    {
         $run = new Some($origin);
 
         return $this->closingWordsOf($call, $run)
             ->filter(fn (string $words): bool => ! $this->onlyCloseReply($words, $origin->subject, $run))
             ->flatMap(static fn (): Option => InboxSubject::inboxIdOf($origin->subject))
-            ->flatMap($this->questionFor($origin->actorId, ?, $isTyped, $givenMessageIds));
+            ->flatMap($this->questionFor($origin, ?));
     }
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function questionFor(string $actorId, string $chatInboxId, bool $isTyped, array $givenMessageIds): Option
+    public function questionFor(RunOrigin $origin, string $chatInboxId): Option
     {
-        if ($isTyped) {
-            return new None();
-        }
+        return $this->runs->newestPromptOf($origin)
+            ->map(static fn (DriverRunHookCallResource $call): string => $call->promptText())
+            ->filterNot(fn (string $prompt): bool => $this->prompts->isTyped($prompt, $origin->actorId))
+            ->flatMap($this->questionStartedBy(?, $origin->actorId, $chatInboxId));
+    }
 
+    /**
+     * The question the journal's own prompt started the turn for.
+     *
+     * @param  string  $prompt
+     * @param  string  $actorId
+     * @param  string  $chatInboxId
+     * @return Option<MessageContract>
+     */
+    private function questionStartedBy(string $prompt, string $actorId, string $chatInboxId): Option
+    {
+        $givenMessageIds = MessageTextWriter::messageIdsIn($prompt);
         $filters = $this->startingMessages($actorId, $givenMessageIds);
 
         $questions = $this->inboxes->findMessages($filters)->values()->filter(

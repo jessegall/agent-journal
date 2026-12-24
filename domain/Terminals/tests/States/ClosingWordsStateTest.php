@@ -10,7 +10,6 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\JournalPrompt;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
@@ -766,9 +765,7 @@ final class ClosingWordsStateTest extends EngineTestCase
      */
     private function hook(TerminalChat $chat, string $event, array $payload): void
     {
-        $call = new HookCall($event, $payload, ToolType::Other, shellCall: None::create(), toolSummary: None::create());
-
-        $this->dispatch(new ListenHookCommand($chat->agent_actor_id, $call));
+        $this->receivedHook($chat->driver_run_id, $chat, $event, $payload);
     }
 
     /**

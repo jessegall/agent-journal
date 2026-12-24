@@ -1,4 +1,21 @@
-import { PageActionData, ToolType, CreationFormData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, ReaderStateData, Icon, IconStatus, MenuReferenceData, RecordReaderData, PagePanelData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData } from '../core';
+import { Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageActionData, PageLinkData, ToolType, CreationFormData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, RecordReaderData, PagePanelData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData } from '../core';
+import { RecordCardStatus, RecordCardValueData } from '../chat';
+export type AddressRequestCardData = {
+readonly request: AddressRequestData,
+readonly label: string,
+readonly title: string,
+readonly icon: Icon,
+readonly badge: ReaderStateData,
+readonly status: RecordCardStatus,
+readonly href: string,
+readonly body?: PageComponentData,
+readonly contextMenu: MenuReferenceData | null,
+readonly value?: RecordCardValueData,
+readonly iconStatus: IconStatus | null,
+readonly action: PageActionData | null,
+readonly standsInChat?: boolean,
+readonly author?: PageLinkData,
+};
 export type AddressRequestData = {
 readonly id: string,
 readonly profileName: string,

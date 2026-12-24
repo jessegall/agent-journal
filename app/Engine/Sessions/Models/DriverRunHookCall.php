@@ -73,6 +73,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestOfSubagents(list<string> $keys, \App\Engine\States\Enums\HookType $event)
  * @method static \App\Engine\Domains\ModelQuery<static> newestToolRequestOfRuns(list<string> $runIds)
  * @method static \App\Engine\Domains\ModelQuery<static> overBy(\Illuminate\Support\Carbon $time)
+ * @method static \App\Engine\Domains\ModelQuery<static> prompts()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> refusedStops()
  * @method static \App\Engine\Domains\ModelQuery<static> requestedSince(\Illuminate\Support\Carbon $time)
@@ -558,6 +559,17 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     protected function turnBounds(Builder $query): void
     {
         $query->whereIn('event', [HookType::PromptSubmitted->value, HookType::StopRequested->value]);
+    }
+
+    /**
+     * Limits the query to the prompts, each of which starts a turn.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function prompts(Builder $query): void
+    {
+        $query->where('event', HookType::PromptSubmitted->value);
     }
 
     /**

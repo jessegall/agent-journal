@@ -23,16 +23,12 @@ use Domain\Chat\Data\ProjectLocationData;
 use Domain\Chat\Http\Requests\NewChatRequest;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\ChatTabReader;
+use Domain\Chat\Support\NewAgentChoices;
 use Domain\Chat\Support\ProjectChoiceReader;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Http\Dialogs\AddAccountDialog;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
-use Domain\Profiles\Contracts\ProfileContract;
-use Domain\Profiles\Contracts\ProfilesApi;
-use Domain\Profiles\ProfileFilters;
-use Domain\Toolkits\Contracts\ToolkitsApi;
-use Domain\Toolkits\ImageFilters;
 use Illuminate\Support\Collection;
 use Inertia\LiveProp;
 use Override;
@@ -51,21 +47,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[PageRequest(NewChatRequest::class)]
 final class ChatNewPage extends PageObject implements Screen
 {
-    /**
-     * The most profiles to choose from.
-     */
-    private const int PROFILE_LIMIT = 100;
-
-    /**
-     * The most images to choose from.
-     */
-    private const int IMAGE_LIMIT = 100;
-
-    #[Hidden, FromContainer(ProfilesApi::class)]
-    public ProfilesApi $profiles;
-
-    #[Hidden, FromContainer(ToolkitsApi::class)]
-    public ToolkitsApi $toolkits;
+    #[Hidden, FromContainer(NewAgentChoices::class)]
+    public NewAgentChoices $choices;
 
     #[Hidden, FromContainer(ProjectChoiceReader::class)]
     public ProjectChoiceReader $projectChoices;
@@ -224,8 +207,6 @@ final class ChatNewPage extends PageObject implements Screen
      */
     private function formOf(): NewChatFormData
     {
-        $profiles = $this->profiles->findMany(ProfileFilters::all()->limit(self::PROFILE_LIMIT))->values();
-        $images = $this->toolkits->findMany(ImageFilters::live()->limit(self::IMAGE_LIMIT))->values();
         $projects = $this->projectOptions();
         $accounts = Account::query()->held()->allowedFor($this->current->actor()->actorId())->newestFirst()->get();
 
@@ -233,9 +214,8 @@ final class ChatNewPage extends PageObject implements Screen
             ->name($this->request->requestedName())
             ->projects($projects)
             ->accounts($accounts->values()->all())
-            ->profiles($profiles->all())
-            ->images($images->all())
-            ->start($this->startOf($projects, $accounts, $profiles))
+            ->choices($this->choices->offers())
+            ->start($this->startOf($projects, $accounts))
             ->startSection($this->projectChoices->startSection($this->request))
             ->accountDialog(DialogReferenceData::to(AddAccountDialog::class))
             ->sendHref(route('chats.store'))
@@ -248,10 +228,9 @@ final class ChatNewPage extends PageObject implements Screen
      *
      * @param  list<ProjectChoiceData>  $projects
      * @param  Collection<int, Account>  $accounts
-     * @param  Collection<int, ProfileContract>  $profiles
      * @return NewChatStartData
      */
-    private function startOf(array $projects, Collection $accounts, Collection $profiles): NewChatStartData
+    private function startOf(array $projects, Collection $accounts): NewChatStartData
     {
         $newest = $this->inboxes->findMany(InboxFilters::shownTo($this->current->actor())->withMembers()->limit(1))->first();
         $agent = Option::fromValue($newest)->flatMap($this->chatAgents->agentOf(...));
@@ -262,7 +241,6 @@ final class ChatNewPage extends PageObject implements Screen
 
         $account = $usedAccount->orElse(Option::fromValue($accounts->first()));
         $usedAgent = $agent->filter(static fn (): bool => $usedAccount->isDefined());
-        $shipped = $profiles->first(static fn (ProfileContract $profile): bool => $profile->isShippedDefault());
 
         $usedProject = $agent
             ->flatMap(fn (AgentContract $agent): Option => $this->projectChoices->locationOf($agent->actorId))
@@ -277,7 +255,6 @@ final class ChatNewPage extends PageObject implements Screen
             'effort' => $usedAgent->map(static fn (AgentContract $agent): string => $agent->effort->key())->orElse(
                 $account->map(static fn (Account $account): string => $account->defaultEffortKey()),
             ),
-            'profile' => Option::fromValue($shipped)->map(static fn (ProfileContract $profile): string => $profile->id),
             'project' => $this->defaultProjectOf($projects)->orElse($usedProject),
         ]);
     }

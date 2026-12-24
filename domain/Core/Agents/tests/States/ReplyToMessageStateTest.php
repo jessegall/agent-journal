@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\States;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\HookDecision;
@@ -14,6 +15,7 @@ use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Settings;
@@ -21,7 +23,9 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
+use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Resources\AgentResource;
@@ -451,7 +455,7 @@ final class ReplyToMessageStateTest extends EngineTestCase
         $prompt = JournalPrompt::of("[inbox={$this->inboxId}, message={$startedId}, from=Ada]\n\nWhich one?");
 
         $this->startTurnElsewhere(DriverRunType::Terminal);
-        $this->listen(HookType::PromptSubmitted, ToolType::Other, ['prompt' => $prompt]);
+        $this->receivePrompt($prompt);
         $this->read($startedId);
 
         $words = ['last_assistant_message' => 'The blue one.'];
@@ -468,6 +472,27 @@ final class ReplyToMessageStateTest extends EngineTestCase
         $refused = $this->listen(HookType::StopRequested, ToolType::Other, $words);
 
         $this->assertStringContainsString($secondId, $refused->reason->getOrElse(''));
+    }
+
+    public function test_a_message_that_comes_in_during_a_turn_the_driver_started_is_left_for_its_closing_words(): void
+    {
+        $this->agent = $this->dispatch(new CreateAgentCommand(
+            $this->heldAccount(new ClaudeAccountProvider(), 'Claude'),
+            CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low'),
+        ));
+
+        $members = [$this->current()->actor(), $this->agent];
+
+        $this->inboxId = $this->inboxes()->create(label: 'Talk', members: $members)->id;
+
+        $this->startTurnElsewhere(DriverRunType::Terminal);
+        $this->receivePrompt('<task-notification>done</task-notification>');
+        $this->read($this->write());
+
+        $words = ['last_assistant_message' => 'The blue one.'];
+        $response = $this->listen(HookType::StopRequested, ToolType::Other, $words);
+
+        $this->assertNotSame(HookDecision::Deny, $response->decision);
     }
 
     public function test_a_message_of_a_deleted_agent_refuses_no_stop_and_one_of_a_user_still_does(): void
@@ -602,6 +627,17 @@ final class ReplyToMessageStateTest extends EngineTestCase
             $this->agent,
             fn (): mixed => $this->dispatch(new ListenHookCommand($this->agent->actorId(), $call)),
         );
+    }
+
+    /**
+     * Gives the agent a prompt through its open run, which keeps it.
+     */
+    private function receivePrompt(string $prompt): void
+    {
+        $call = new HookCall(HookType::PromptSubmitted->value, ['prompt' => $prompt], ToolType::Other);
+        $runId = DriverRun::query()->forActors([$this->agent->actorId()])->sole()->id;
+
+        $this->asActor($this->agent, fn (): mixed => $this->dispatch(new ReceiveHookCallCommand($runId, $call)));
     }
 
     /**

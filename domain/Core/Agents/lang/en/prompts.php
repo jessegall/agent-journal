@@ -104,7 +104,7 @@ return [
 
     // ----------[ Process Idle ]----------
 
-    'process_idle' => 'Your process ":name" (process :process) used no processor time and printed nothing for :minutes min, so the journal stopped it as stuck. Read what it printed with processes_read. When it has to wait that long, start it again with the type wait.',
+    'process_idle' => 'Your process ":name" (process :process) did nothing for :minutes min, so the journal stopped it as stuck. Read its output with processes_read. When it has to wait that long, start it again with the type wait.',
 
     // ----------[ Process Stop Failed ]----------
 
@@ -180,7 +180,7 @@ return [
 
     // ----------[ Secret Not Filled ]----------
 
-    'secret_not_filled' => 'This command did not run: :secrets would stay a token there. The value is filled in only in an argument of a program, outside a loop, a subshell, a variable and a here-document. To put it in a file, use printf with the token in quotes as its argument.',
+    'secret_not_filled' => 'This command did not run: :secrets would stay a token there. Put it in an argument of a program, outside a loop, a subshell, a variable and a here-document. For a file, use printf with the token in quotes.',
 
     // ----------[ Start As Process ]----------
 
@@ -221,4 +221,10 @@ return [
     // ----------[ Unnamed Subagent Words ]----------
 
     'unnamed_subagent_words' => "Your subagent wrote this while it works, not as its answer [inbox=:inbox, message=:message]:\n\n:body",
+
+    // ----------[ Refused ]----------
+
+    'refused.command_argument' => 'Start the command with processes_start and pass the id it gives as process.',
+    'refused.wait_of_native_subagent' => 'When you stop, your result goes to the agent that started you. Read the process with processes_read until it ended, then go on.',
+    'refused.process_not_running' => 'Pass the id processes_start gave you.',
 ];

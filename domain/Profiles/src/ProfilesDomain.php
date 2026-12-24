@@ -14,6 +14,7 @@ use App\Engine\Publishing\Attributes\Publishes;
 use App\Enums\Icon;
 use App\Events\UserCreated;
 use Domain\Automation\AutomationDomain;
+use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
@@ -30,9 +31,14 @@ use Domain\Profiles\Commands\RemoveShippedProfile\RemoveShippedProfileCommand;
 use Domain\Profiles\Commands\SwitchProfileInstruction\SwitchProfileInstructionCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Commands\WriteShippedProfile\WriteShippedProfileCommand;
+use Domain\Profiles\Events\AddressesRequested;
+use Domain\Profiles\Events\AddressRequestDecided;
 use Domain\Profiles\Events\ProfileAgentAdded;
 use Domain\Profiles\Events\ProfileHiddenValuesUpdated;
 use Domain\Profiles\Events\ProfileUpdated;
+use Domain\Profiles\Http\AddressRequestCard;
+use Domain\Profiles\Http\Extensions\NewAgentProfile;
+use Domain\Profiles\Http\Extensions\ProfileMenuHeading;
 use Domain\Profiles\Http\Pages\ProfileAgentsPage;
 use Domain\Profiles\Http\Pages\ProfileNewPage;
 use Domain\Profiles\Http\Pages\ProfileShowPage;
@@ -45,6 +51,8 @@ use Domain\Profiles\Instructions\ProfileNamePlaceholder;
 use Domain\Profiles\Instructions\ProfileToolsPlaceholder;
 use Domain\Profiles\Jobs\WriteShippedProfiles;
 use Domain\Profiles\Listeners\ShippedProfileCreator;
+use Domain\Profiles\Listeners\ShowAddressRequest;
+use Domain\Profiles\Listeners\UndockAddressRequest;
 use Domain\Profiles\Mcp\Tools\AddProfileAgentTool;
 use Domain\Profiles\Mcp\Tools\CreateProfileTool;
 use Domain\Profiles\Mcp\Tools\DeleteProfileTool;
@@ -109,6 +117,9 @@ use Override;
         ProfileInstructionFilter::class,
         ProfileInstructionAudience::class,
         ProfileToolkitChoiceSource::class,
+        AddressRequestCard::class,
+        NewAgentProfile::class,
+        ProfileMenuHeading::class,
     ],
 )]
 final readonly class ProfilesDomain implements Domain
@@ -139,7 +150,7 @@ final readonly class ProfilesDomain implements Domain
     {
         return new DependencyDeclaration(
             required: [InboxesDomain::class, ToolkitsDomain::class, AgentsDomain::class, NotificationsDomain::class],
-            optional: [AutomationDomain::class, CommentsDomain::class, InstructionsDomain::class],
+            optional: [AutomationDomain::class, ChatDomain::class, CommentsDomain::class, InstructionsDomain::class],
         );
     }
 
@@ -149,7 +160,11 @@ final readonly class ProfilesDomain implements Domain
     #[Override]
     public function listeners(): array
     {
-        return [UserCreated::class => [ShippedProfileCreator::class]];
+        return [
+            AddressesRequested::class => [ShowAddressRequest::class],
+            AddressRequestDecided::class => [UndockAddressRequest::class],
+            UserCreated::class => [ShippedProfileCreator::class],
+        ];
     }
 
     /**

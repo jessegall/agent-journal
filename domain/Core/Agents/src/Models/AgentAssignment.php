@@ -62,6 +62,7 @@ use Override;
  * @property-read Agent $parent
  * @property-read Actor $parentActor
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> betweenActors(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> childIds()
  * @method static \App\Engine\Domains\ModelQuery<static> existingForAgents()
  * @method static \App\Engine\Domains\ModelQuery<static> forChildActor(string $actorId)
@@ -393,6 +394,18 @@ final class AgentAssignment extends RootModel
     protected function forParentActor(Builder $query, string $actorId): void
     {
         $query->where('parent_actor_id', $actorId);
+    }
+
+    /**
+     * Limits the query to the receipts whose parent and child are both among the actors.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $actorIds
+     */
+    #[Scope]
+    protected function betweenActors(Builder $query, array $actorIds): void
+    {
+        $query->whereIn('parent_actor_id', $actorIds)->whereIn('child_actor_id', $actorIds);
     }
 
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Comments\Commands\TellAgentsOfComments;
 
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Records\RecordReference;
@@ -18,7 +19,11 @@ use Generator;
 #[Handles(TellAgentsOfCommentsCommand::class)]
 final readonly class TellAgentsOfCommentsHandler extends CommandHandler
 {
-    public function __construct(private CommentAudienceReader $audience, private ActorResolver $actors) {}
+    public function __construct(
+        private CommentAudienceReader $audience,
+        private ActorResolver $actors,
+        private UserReader $users,
+    ) {}
 
     /**
      * Tells the agents of the newest comment of each open talk, unless an agent wrote it or somebody was told of it already.
@@ -47,7 +52,7 @@ final readonly class TellAgentsOfCommentsHandler extends CommandHandler
                 continue;
             }
 
-            foreach ($agentIds as $agentId) {
+            foreach ($this->toldOf($newest, $agentIds) as $agentId) {
                 $agent = $this->actors->actorOf($agentId);
 
                 yield new PushRootStatesCommand($agentId);
@@ -55,5 +60,21 @@ final readonly class TellAgentsOfCommentsHandler extends CommandHandler
                 $newest->tell($agent);
             }
         }
+    }
+
+    /**
+     * Those that hear of the comment: the agents it is for, and of what a user writes their main agents too.
+     *
+     * @param  Comment  $comment
+     * @param  list<string>  $agentIds
+     * @return list<string>
+     */
+    private function toldOf(Comment $comment, array $agentIds): array
+    {
+        if ($this->users->among([$comment->actor_id]) === []) {
+            return $agentIds;
+        }
+
+        return $this->audience->withMainAgents($agentIds);
     }
 }

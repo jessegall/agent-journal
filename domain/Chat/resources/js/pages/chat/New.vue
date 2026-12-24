@@ -101,15 +101,12 @@ function addAccount(): void {
                         <AgentMenu
                             :accounts="form.accounts"
                             :chosen="values"
-                            :profiles="form.profiles"
-                            :profile="values.profile"
-                            :images="form.images"
-                            :image="values.image"
+                            :choices="form.choices"
+                            :chosen-options="values.choices"
                             :disabled="values.processing"
                             @choose-model="chat.chooseModel"
                             @choose-effort="chat.chooseEffort"
-                            @choose-profile="chat.chooseProfile"
-                            @choose-image="values.image = $event"
+                            @choose-option="chat.chooseOption"
                             @add-account="addAccount"
                         />
                     </NewChatComposer>

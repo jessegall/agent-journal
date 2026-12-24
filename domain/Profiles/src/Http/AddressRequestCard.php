@@ -2,27 +2,30 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Http;
+namespace Domain\Profiles\Http;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\Attributes\ReloadSignal;
 use Domain\Chat\Attributes\CardOf;
+use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\RecordCard;
-use Domain\Chat\Data\AddressRequestCardData;
-use Domain\Profiles\Contracts\ProfilesApi;
+use Domain\Profiles\Data\AddressRequestCardData;
 use Domain\Profiles\Data\AddressRequestData;
 use Domain\Profiles\Events\AddressRequestEvent;
 use Domain\Profiles\Models\AddressRequest;
+use Domain\Profiles\Support\AddressRequestReader;
 use Override;
 
 /**
  * The card of addresses an agent requested, on which a user allows or denies them.
  */
 #[ReloadSignal(AddressRequestEvent::class)]
+#[RequiresOptionalDomain(ChatDomain::class)]
 #[CardOf(AddressRequest::class, AddressRequestCardData::class, showsOnlyWhereMarked: true)]
 final readonly class AddressRequestCard extends RecordCard
 {
-    public function __construct(private ProfilesApi $profiles, private CurrentActor $current) {}
+    public function __construct(private AddressRequestReader $requests, private CurrentActor $current) {}
 
     /**
      * {@inheritDoc}
@@ -53,6 +56,8 @@ final readonly class AddressRequestCard extends RecordCard
      */
     private function requestsOf(array $requestIds): array
     {
-        return $this->profiles->addressRequestsFor($this->current->actor(), $requestIds);
+        $requests = AddressRequest::query()->findMany($requestIds);
+
+        return array_column($this->requests->read($this->current->actor(), $requests), null, 'id');
     }
 }

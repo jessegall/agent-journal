@@ -3,20 +3,20 @@ import DriverMark from "@components/icon/DriverMark.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import ReaderSettingSelect from "@components/reader/ReaderSettingSelect.vue";
 import NameBlock from "@components/text/NameBlock.vue";
-import type { ChatAgentData, ChatAgentProfileData, ChatAgentUsageData } from "@generated/types/chat";
-import ChatAgentProfile from "./ChatAgentProfile.vue";
+import type { AgentMenuHeadingData, ChatAgentData, ChatAgentUsageData } from "@generated/types/chat";
+import ChatAgentHeading from "./ChatAgentHeading.vue";
 import ChatAgentUsage from "./ChatAgentUsage.vue";
 
 /**
- * The head of a chat's agent menu: the agent with its own menu, its profile, how full it is, and what other domains let
- * you set.
+ * The head of a chat's agent menu: the agent with its own menu, what other domains say of it, how full it is, and what
+ * they let you set.
  */
 
 // ----------[ Setup ]----------
 
 defineProps<{
     agent: ChatAgentData;
-    profile: ChatAgentProfileData;
+    headings: AgentMenuHeadingData[];
     usage: ChatAgentUsageData | null;
 }>();
 </script>
@@ -34,7 +34,9 @@ defineProps<{
             <ItemMenuButton :mark="agent.contextMenu.mark" :subject="agent.name" />
         </template>
     </div>
-    <ChatAgentProfile :profile="profile" />
+    <template v-for="heading in headings" :key="heading.label">
+        <ChatAgentHeading :heading="heading" />
+    </template>
     <template v-if="usage">
         <ChatAgentUsage :context="usage.context" :account-limits="usage.accountLimits" />
     </template>

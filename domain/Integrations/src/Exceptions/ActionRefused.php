@@ -64,7 +64,11 @@ final class ActionRefused extends DomainRefusal
      */
     public static function unavailable(): self
     {
-        return new self('action.unavailable', __('integrations.action_refused.unavailable'));
+        return new self(
+            'action.unavailable',
+            __('integrations.action_refused.unavailable'),
+            nextStep: __('integrations.prompts.action_refused.unavailable'),
+        );
     }
 
     /**
@@ -75,7 +79,11 @@ final class ActionRefused extends DomainRefusal
      */
     public static function argument(array $path): self
     {
-        return new self('action.argument', __('integrations.action_refused.argument', ['name' => implode('.', $path)]));
+        return new self(
+            'action.argument',
+            __('integrations.action_refused.argument', ['name' => implode('.', $path)]),
+            nextStep: __('integrations.prompts.action_refused.argument'),
+        );
     }
 
     /**

@@ -66,7 +66,6 @@ use Domain\Chat\Commands\WriteChatMark\WriteChatMarkCommand;
 use Domain\Chat\Data\ComposerPropsData;
 use Domain\Chat\Data\FloatingDockItemsPropsData;
 use Domain\Chat\Data\OpenChatsPropsData;
-use Domain\Chat\Http\AddressRequestCard;
 use Domain\Chat\Http\AgentCompactionSetting;
 use Domain\Chat\Http\AutomationRunMoments;
 use Domain\Chat\Http\Cards\AutomationsCard;
@@ -129,7 +128,6 @@ use Domain\Chat\Listeners\MarkTurnDone;
 use Domain\Chat\Listeners\NameChatByFirstMessage;
 use Domain\Chat\Listeners\PinMessageLinks;
 use Domain\Chat\Listeners\RemovePrunedAutomationRuns;
-use Domain\Chat\Listeners\ShowAddressRequest;
 use Domain\Chat\Listeners\ShowAgentTurn;
 use Domain\Chat\Listeners\ShowAgentUsage;
 use Domain\Chat\Listeners\ShowAutomationRun;
@@ -138,7 +136,6 @@ use Domain\Chat\Listeners\ShowMoment;
 use Domain\Chat\Listeners\ShowSubagentMessage;
 use Domain\Chat\Listeners\ShowSubagentStep;
 use Domain\Chat\Listeners\ShowSubagentWork;
-use Domain\Chat\Listeners\UndockAddressRequest;
 use Domain\Chat\Listeners\UndockPrunedProcess;
 use Domain\Chat\Marks\SearchMark;
 use Domain\Chat\Marks\StartedChatMark;
@@ -169,10 +166,6 @@ use Domain\Core\Inboxes\Events\InboxMemberRemoved;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Domain\Core\Inboxes\InboxesDomain;
-use Domain\Profiles\Events\AddressesRequested;
-use Domain\Profiles\Events\AddressRequestDecided;
-use Domain\Profiles\ProfilesDomain;
-use Domain\Toolkits\ToolkitsDomain;
 use Override;
 
 /**
@@ -253,7 +246,6 @@ use Override;
         AgentCompactionSetting::class,
         ChatAgentCommandGuard::class,
         ChatReachRule::class,
-        AddressRequestCard::class,
         CommandCard::class,
         Http\ChatProcessAddress::class,
         Http\ChatMessageAddress::class,
@@ -312,7 +304,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [InboxesDomain::class, AgentsDomain::class, ProfilesDomain::class, ToolkitsDomain::class],
+            required: [InboxesDomain::class, AgentsDomain::class],
             optional: [AutomationDomain::class],
         );
     }
@@ -351,8 +343,6 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
             BackgroundProcessCreated::class => [ShowBackgroundProcess::class],
             ProcessFinished::class => [ExpireEndedProcessDock::class],
             ProcessesPruned::class => [UndockPrunedProcess::class],
-            AddressesRequested::class => [ShowAddressRequest::class],
-            AddressRequestDecided::class => [UndockAddressRequest::class],
             AutomationRunEnded::class => [ShowAutomationRun::class],
             AutomationHistoryPruned::class => [RemovePrunedAutomationRuns::class],
             InboxDeleted::class => [ForgetChatMembership::class],

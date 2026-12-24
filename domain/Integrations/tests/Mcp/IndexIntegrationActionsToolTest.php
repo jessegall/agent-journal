@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Mcp;
 
+use App\Engine\Domains\DomainRegistry;
+use App\Engine\DomainSwitches\Commands\UpdateDomainSwitch\UpdateDomainSwitchCommand;
+use App\Engine\DomainSwitches\Data\UpdateDomainSwitchData;
 use App\Mcp\JournalServer;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Actions\OfferedAction;
@@ -11,6 +14,7 @@ use Domain\Integrations\Actions\OfferedActionReader;
 use Domain\Integrations\Mcp\Tools\IndexIntegrationActionsTool;
 use Domain\Integrations\Mcp\Tools\IndexIntegrationsTool;
 use Domain\Integrations\Tests\Support\SeedsServices;
+use Domain\Profiles\ProfilesDomain;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
 
@@ -72,6 +76,23 @@ final class IndexIntegrationActionsToolTest extends EngineTestCase
             static fn (OfferedAction $offer): string => $offer->accountId,
             $offered,
         ))));
+    }
+
+    public function test_the_services_of_its_chats_owner_stay_while_profiles_are_off(): void
+    {
+        $this->fakeSecrets();
+
+        $starter = $this->newActor();
+        $agent = $this->newActor();
+
+        $this->weatherAccount($starter);
+        $this->domain(InboxesApi::class)->createFor($starter, 'Weather', [$agent, $starter]);
+        $this->dispatch(new UpdateDomainSwitchCommand('profiles', UpdateDomainSwitchData::new(false)));
+        $this->restartDomains();
+
+        $this->assertFalse($this->app->make(DomainRegistry::class)->runs(ProfilesDomain::class));
+
+        $this->asActor($agent, fn () => JournalServer::tool(IndexIntegrationActionsTool::class)->assertSee('forecast'));
     }
 
     public function test_an_agent_without_a_profile_or_with_the_tool_refused_finds_nothing(): void

@@ -15,6 +15,7 @@ use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskRefused;
+use Domain\Tasks\Mcp\Tools\CreateTaskTool;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -78,6 +79,23 @@ final class RefusalResponderTest extends EngineTestCase
         $this->withToken('a-token')->post($address)
             ->assertForbidden()
             ->assertContent($refused->getMessage());
+    }
+
+    public function test_only_an_agent_reads_the_next_step_that_names_a_tool(): void
+    {
+        $this->actor();
+
+        $task = [
+            'title' => 'Fix the socket',
+            'brief' => 'It drops.',
+            'project' => '01JZZZZZZZZZZZZZZZZZZZZZZZ',
+        ];
+        $refused = TaskRefused::projectGone();
+
+        $this->assertStringNotContainsString('projects_index', $refused->getMessage());
+
+        JournalServer::tool(CreateTaskTool::class, $task)
+            ->assertHasErrors([$refused->getMessage().' '.__('tasks.prompts.refused.project_gone')]);
     }
 
     public function test_an_agent_reads_the_refusal_from_its_tool(): void

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type {
+    AgentMenuHeadingData,
     ChatAgentChoicesData,
     ChatAgentData,
-    ChatAgentProfileData,
     ChatAgentUsageData,
 } from "@generated/types/chat";
 import { useAgentChoices } from "../../composables/useAgentChoices";
@@ -17,7 +17,7 @@ import ChatAgentMenuHead from "./ChatAgentMenuHead.vue";
 
 const props = defineProps<{
     agent: ChatAgentData;
-    profile: ChatAgentProfileData;
+    headings: AgentMenuHeadingData[];
     usage: ChatAgentUsageData | null;
     choices: ChatAgentChoicesData;
 }>();
@@ -37,6 +37,6 @@ const { values, chooseModel, chooseEffort } = useAgentChoices(() => props.choice
         @choose-model="chooseModel"
         @choose-effort="chooseEffort"
     >
-        <template #head><ChatAgentMenuHead :agent="agent" :profile="profile" :usage="usage" /></template>
+        <template #head><ChatAgentMenuHead :agent="agent" :headings="headings" :usage="usage" /></template>
     </AgentMenu>
 </template>

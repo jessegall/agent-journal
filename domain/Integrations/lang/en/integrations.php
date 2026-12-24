@@ -64,12 +64,12 @@ return [
 
     // ----------[ Action Refused ]----------
 
-    'action_refused.argument' => 'The argument :name is missing, unknown or does not fit. Read what the action takes with integration_actions_read.',
+    'action_refused.argument' => 'The argument :name is missing, unknown or does not fit.',
     'action_refused.not_public' => 'The address of the service does not lead to the public internet, so nothing was sent.',
     'action_refused.sign_in_missing' => 'The service wants a sign-in, and this integration has none. Ask its owner to read the service again and sign in.',
     'action_refused.signed_out' => 'The service no longer accepts the saved sign-in. Ask the owner of the integration to sign in again.',
     'action_refused.throttled' => 'The service wants you to wait. Try again later.',
-    'action_refused.unavailable' => 'This action is not offered to you, or it changed. Look for it with integration_actions_index.',
+    'action_refused.unavailable' => 'This action is not offered, or it changed.',
     'action_refused.unreachable' => 'The service did not answer in time. A read can be tried again.',
     'action_refused.unsafe_output' => 'The answer is held back: it is too large, no text, or holds something that looks like a key.',
 

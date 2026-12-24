@@ -6,6 +6,8 @@ namespace Domain\Integrations\Tests\Commands;
 
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Integrations\Actions\ActionApprovalGrant;
+use Domain\Integrations\Actions\ReadActionsGrant;
 use Domain\Integrations\Commands\AllowIntegrationChange\AllowIntegrationChangeCommand;
 use Domain\Integrations\Enums\CallOutcome;
 use Domain\Integrations\Enums\IntegrationChangeStatus;
@@ -17,6 +19,7 @@ use Domain\Integrations\Tests\Support\SeedsChanges;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\UpdateProfileData;
+use Domain\Profiles\Models\Profile;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
@@ -108,9 +111,7 @@ final class AllowIntegrationChangeTest extends EngineTestCase
 
         $change = $this->preparedChange();
 
-        $noGrants = UpdateProfileData::new(access: ProfileAccessData::from(['grants' => []]));
-
-        $this->dispatch(new UpdateProfileCommand($this->profileId, $noGrants, changesGrants: true));
+        $this->takeActionsAway();
         $this->domain(InboxesApi::class)->delete($this->chatId);
         $this->dispatch(new AllowIntegrationChangeCommand($change->id));
 
@@ -150,5 +151,17 @@ final class AllowIntegrationChangeTest extends EngineTestCase
         }
 
         $this->fail('The change was allowed.');
+    }
+
+    /**
+     * Has the profile of the agent give it no action any more.
+     */
+    private function takeActionsAway(): void
+    {
+        $profile = Profile::query()->forAgent($this->agent->actorId())->sole();
+        $nothing = [ReadActionsGrant::KEY => [], ActionApprovalGrant::KEY => []];
+        $data = UpdateProfileData::new(access: ProfileAccessData::from(['grants' => $nothing]));
+
+        $this->dispatch(new UpdateProfileCommand($profile->id, $data, changesGrants: true));
     }
 }
