@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { usePoll } from "@inertiajs/vue3";
+import { usePage, usePoll } from "@inertiajs/vue3";
 import { computed, watch } from "vue";
 import WayCards from "@components/list/WayCards.vue";
 import RecordReader from "@components/reader/RecordReader.vue";
+import PageTabs from "@components/tabs/PageTabs.vue";
 import ProjectFacts from "../section/ProjectFacts.vue";
 import ProjectFiles from "../section/ProjectFiles.vue";
 import ProjectMoments from "../section/ProjectMoments.vue";
 import ProjectNotice from "../section/ProjectNotice.vue";
 import ProjectSection from "../section/ProjectSection.vue";
 import { reloadProps } from "@shared/partialReloads";
+import { translate } from "@shared/translate";
 import type { RecordReaderData } from "@generated/types/core";
 import type { ProjectShowPage } from "@generated/types/projects";
 
@@ -29,6 +31,7 @@ const PRESENCE_INTERVAL = 15_000;
 
 // ----------[ Composables ]----------
 
+const page = usePage();
 const presence = usePoll(PRESENCE_INTERVAL, { only: ["isMachineOnline"] }, { autoStart: false, background: "pause" });
 
 // ----------[ Computed ]----------
@@ -46,6 +49,11 @@ const mainSections = computed(() =>
 const sideSections = computed(() =>
     [props.sections.docker, props.sections.backups].filter((section) => section !== undefined),
 );
+
+const tabs = computed(() => [
+    { label: translate("projects.frontend.reader.project_tab"), href: page.url, isOpen: true },
+    ...props.sections.tabs,
+]);
 
 const hasMain = computed(() => props.sections.files !== undefined || mainSections.value.length > 0);
 
@@ -70,6 +78,9 @@ function showPresence(): void {
     <RecordReader :reader="titled" is-main-first>
         <template #main>
             <div class="pt-4 pb-7" data-project-sections>
+                <template v-if="sections.tabs.length > 0">
+                    <PageTabs class="px-6 pb-4" :tabs="tabs" :label="translate('projects.frontend.reader.pages')" />
+                </template>
                 <template v-if="sections.notices.length > 0">
                     <div class="flex flex-col gap-3 px-6 pb-4">
                         <template v-for="notice in sections.notices" :key="`${notice.title} ${notice.text}`">

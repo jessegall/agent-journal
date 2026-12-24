@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
 use Domain\Plugins\Dashboards\Dashboard;
 use Domain\Plugins\Dashboards\DashboardPage;
+use Domain\Plugins\Events\PluginDashboardChanged;
 use Domain\Plugins\Exceptions\DashboardRefused;
 use Domain\Plugins\Models\Concerns\Api\PluginDashboardRelationApi;
 use Domain\Plugins\Resources\PluginDashboardResource;
@@ -97,6 +98,8 @@ final class PluginDashboard extends ChildModel
         $this->requested_at = CarbonImmutable::now();
 
         $this->save();
+
+        $this->raise($this->changedEvent());
     }
 
     /**
@@ -172,7 +175,23 @@ final class PluginDashboard extends ChildModel
         return $this->requested_at !== null && $this->requested_at < $now->subSeconds(self::HELD_SECONDS);
     }
 
+    /**
+     * Whether a check with a result ended after it was made.
+     */
+    public function isOlderThan(PluginCheckRun $run): bool
+    {
+        return $this->made_at !== null && $run->ended_at !== null && $this->made_at < $run->ended_at;
+    }
+
     // ----------[ Getters ]----------
+
+    /**
+     * What tells the pages that show it to read it again.
+     */
+    public function changedEvent(): PluginDashboardChanged
+    {
+        return new PluginDashboardChanged($this->plugin_id, $this->id);
+    }
 
     /**
      * When one was last made or failed; none before the first.

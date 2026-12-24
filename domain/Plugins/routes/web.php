@@ -6,6 +6,7 @@ use App\Http\Middleware\SensitiveRoute;
 use Domain\Plugins\Http\Controllers\ApprovePluginReleaseController;
 use Domain\Plugins\Http\Controllers\GiveFindingsController;
 use Domain\Plugins\Http\Controllers\ReceiveFolderFilesController;
+use Domain\Plugins\Http\Controllers\RefreshDashboardController;
 use Domain\Plugins\Http\Controllers\RetryPluginCheckController;
 use Domain\Plugins\Http\Controllers\StagePluginReleaseController;
 use Domain\Plugins\Http\Controllers\StartPluginCheckController;
@@ -23,6 +24,8 @@ Route::post('/plugins/{plugin}/projects/{project}/update/{release}', UpdateProje
     ->name('plugins.projects.apply');
 Route::post('/plugins/{plugin}/projects/{project}/checks', StartPluginCheckController::class)
     ->name('plugins.checks.store');
+Route::post('/plugins/{plugin}/projects/{project}/dashboard', RefreshDashboardController::class)
+    ->name('plugins.dashboards.store');
 Route::post('/plugins/{plugin}/checks/{run}/retry', RetryPluginCheckController::class)->name('plugins.checks.retry');
 Route::post('/plugins/{plugin}/checks/{run}/findings', GiveFindingsController::class)->name('plugins.findings.give');
 

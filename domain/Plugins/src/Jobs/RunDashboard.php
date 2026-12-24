@@ -8,6 +8,7 @@ use App\Engine\Bus\Contracts\Job;
 use Domain\Plugins\Dashboards\DashboardCommandRunner;
 use Domain\Plugins\Exceptions\DashboardRefused;
 use Domain\Plugins\Models\Plugin;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -25,7 +26,7 @@ final class RunDashboard implements Job, ShouldQueue
     /**
      * Makes it, unless another worker does so already. The last good one stays when it fails.
      */
-    public function handle(DashboardCommandRunner $runner): void
+    public function handle(DashboardCommandRunner $runner, Dispatcher $events): void
     {
         $dashboard = Plugin::query()->findOrFail($this->pluginId)->dashboards()->findOrFail($this->dashboardId);
 
@@ -35,6 +36,8 @@ final class RunDashboard implements Job, ShouldQueue
             } catch (DashboardRefused $refused) {
                 $dashboard->failWith($refused);
             }
+
+            $events->dispatch($dashboard->changedEvent());
         }
     }
 }

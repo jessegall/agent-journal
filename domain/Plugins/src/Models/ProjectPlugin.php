@@ -421,6 +421,14 @@ final class ProjectPlugin extends ChildModel
     }
 
     /**
+     * Whether the plugin is on for the project and its release shows a dashboard.
+     */
+    public function hasDashboard(): bool
+    {
+        return $this->isOn() && PluginManifest::of($this->release->manifest)->dashboard->isDefined();
+    }
+
+    /**
      * Whether a new dashboard has to be made now: its plugin wants one after so many minutes, or a worker stopped.
      */
     public function isDashboardDue(CarbonImmutable $now): bool

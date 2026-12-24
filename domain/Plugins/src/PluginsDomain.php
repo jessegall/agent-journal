@@ -52,6 +52,8 @@ use Domain\Plugins\Http\Pages\PluginRunPage;
 use Domain\Plugins\Http\Pages\PluginShowPage;
 use Domain\Plugins\Http\Pages\PluginsIndexPage;
 use Domain\Plugins\Http\Pages\PluginUpdatePage;
+use Domain\Plugins\Http\Pages\ProjectDashboardPage;
+use Domain\Plugins\Http\ProjectDashboardsPart;
 use Domain\Plugins\Jobs\EndEachFinishedReview;
 use Domain\Plugins\Jobs\RecoverPluginCheckRuns;
 use Domain\Plugins\Jobs\StartDueDashboards;
@@ -142,6 +144,7 @@ use Override;
         PluginShowPage::class,
         PluginProjectPage::class,
         PluginUpdatePage::class,
+        ProjectDashboardPage::class,
         PluginRunPage::class,
         PluginFindingsPage::class,
     ],
@@ -156,6 +159,7 @@ use Override;
         JournalReviewChatStarter::class,
         EndEachFinishedReview::class,
         StartDueDashboards::class,
+        ProjectDashboardsPart::class,
         CheckWork::class,
     ],
     states: [PluginRootState::class, PluginCheckState::class],

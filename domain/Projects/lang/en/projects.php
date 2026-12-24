@@ -220,6 +220,8 @@ return [
 
     // ----------[ Frontend ]----------
 
+    'frontend.reader.pages' => 'Pages of the project',
+    'frontend.reader.project_tab' => 'Project',
     'frontend.checkout.checkout_changes_dialog.nothing_changed' => 'No changes since last commit',
     'frontend.checkout.checkout_changes_dialog.title' => 'Changed files',
     'frontend.docker.project_docker_dialog.title' => 'Docker',

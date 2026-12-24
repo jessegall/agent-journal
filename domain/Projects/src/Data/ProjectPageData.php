@@ -50,6 +50,7 @@ final class ProjectPageData extends JournalData implements ActionOffer
      * @param  list<ReaderFieldData>  $fields
      * @param  ProjectSectionData|Optional  $removal
      * @param  bool  $hasWatchedComputer
+     * @param  list<ProjectTabData>  $tabs
      */
     public function __construct(
         public readonly ReaderStateData $state,
@@ -72,6 +73,8 @@ final class ProjectPageData extends JournalData implements ActionOffer
         public readonly array $fields,
         public readonly ProjectSectionData|Optional $removal,
         public readonly bool $hasWatchedComputer,
+        #[DataCollectionOf(ProjectTabData::class)]
+        public readonly array $tabs = [],
     ) {}
 
     /**
@@ -162,6 +165,19 @@ final class ProjectPageData extends JournalData implements ActionOffer
             'notices' => [$notice, ...$this->notices],
             'ways' => [],
         ]);
+    }
+
+    /**
+     * The page with one more tab, which opens a page about the project.
+     */
+    public function withTab(string $label, string $href): self
+    {
+        $tab = ProjectTabData::from([
+            'label' => $label,
+            'href' => $href,
+        ]);
+
+        return clone ($this, ['tabs' => [...$this->tabs, $tab]]);
     }
 
     /**

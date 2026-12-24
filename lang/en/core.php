@@ -667,6 +667,7 @@ return [
     'frontend.shell.keyboard_help.keyboard_shortcuts' => 'Keyboard shortcuts',
     'frontend.shell.navigation_list.more_pages' => 'More pages',
     'frontend.shell.navigation_list.pages' => 'Pages',
+    'frontend.tabs.more' => ':count more',
     'frontend.tabs.close' => 'Close :label',
     'frontend.text.folded_text.show_all' => 'Show all',
     'frontend.text.folded_text.show_less' => 'Show less',
