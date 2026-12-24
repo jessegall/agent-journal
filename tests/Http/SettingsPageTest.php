@@ -104,7 +104,7 @@ final class SettingsPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->get(route('settings'))->assertInertia(fn (AssertableInertia $page) => $page->has('version.fields', 3));
+        $this->get(route('settings'))->assertInertia(fn (AssertableInertia $page) => $page->has('version.fields', 5));
 
         config(['app.env' => 'local']);
 
