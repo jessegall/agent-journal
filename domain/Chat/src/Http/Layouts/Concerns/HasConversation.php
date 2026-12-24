@@ -38,7 +38,7 @@ trait HasConversation
     /**
      * The conversation the values are of: that of the chat the address names, unless it is given.
      */
-    #[Hidden, FromContainer(Conversation::class)]
+    #[Hidden, FromContainer(Conversation::class, replaceWhenPresentInPayload: false)]
     public Conversation $shownConversation;
 
     #[Computed]

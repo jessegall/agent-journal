@@ -65,6 +65,7 @@ use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Commands\WriteChatMark\WriteChatMarkCommand;
 use Domain\Chat\Data\ComposerPropsData;
 use Domain\Chat\Data\FloatingDockItemsPropsData;
+use Domain\Chat\Data\OpenChatsPropsData;
 use Domain\Chat\Http\AddressRequestCard;
 use Domain\Chat\Http\AgentCompactionSetting;
 use Domain\Chat\Http\AutomationRunMoments;
@@ -85,6 +86,7 @@ use Domain\Chat\Http\Menus\FileMenu;
 use Domain\Chat\Http\Menus\FloatingCardMenu;
 use Domain\Chat\Http\Menus\MarkMenu;
 use Domain\Chat\Http\Menus\MessageMenu;
+use Domain\Chat\Http\Menus\OpenChatMenuExtension;
 use Domain\Chat\Http\Menus\PinMenuExtension;
 use Domain\Chat\Http\Menus\ProcessMenuExtension;
 use Domain\Chat\Http\Menus\TerminalCommandMenu;
@@ -266,6 +268,7 @@ use Override;
         FloatingCardMenu::class,
         AgentChatMenuExtension::class,
         AutomationMessageMenuExtension::class,
+        OpenChatMenuExtension::class,
         DockMenuExtension::class,
         DockedProcessMenuExtension::class,
         PinMenuExtension::class,
@@ -431,6 +434,6 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
     #[Override]
     public function sharedProps(): array
     {
-        return [FloatingDockItemsPropsData::class, ComposerPropsData::class];
+        return [FloatingDockItemsPropsData::class, ComposerPropsData::class, OpenChatsPropsData::class];
     }
 }

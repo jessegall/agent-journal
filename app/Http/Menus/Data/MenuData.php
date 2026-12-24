@@ -128,6 +128,23 @@ final class MenuData extends JournalData
     }
 
     /**
+     * The menu with the item as the last one of the group; a menu without that group stays as it is.
+     */
+    public function withItemIn(string $groupKey, MenuItemData $item): self
+    {
+        $groups = $this->groups;
+        $index = array_find_key($groups, static fn (MenuGroupData $group): bool => $group->key === $groupKey);
+
+        if ($index === null) {
+            return $this;
+        }
+
+        $groups[$index] = $groups[$index]->withItem($item);
+
+        return clone ($this, ['groups' => $groups]);
+    }
+
+    /**
      * The menu with a group in front of every other.
      */
     public function withFirstGroup(MenuGroupData $group): self

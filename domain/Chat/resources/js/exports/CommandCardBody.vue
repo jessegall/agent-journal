@@ -6,6 +6,7 @@ import { AUTOMATIC, CAUSE_HEADER } from "@shared/automaticRequests";
 import { translate } from "@shared/translate";
 import type { CommandCardData } from "@generated/types/chat";
 import PrintedCommand from "../components/display/PrintedCommand.vue";
+import { useConversationHost } from "../conversationHost";
 import { recordCardOpenKey } from "../components/display/recordCardOpen";
 
 /**
@@ -30,9 +31,10 @@ const READ_AGAIN_MILLISECONDS = 3000;
 // ----------[ Composables ]----------
 
 const isOpen = inject(recordCardOpenKey, ref(false));
+const { nameOf } = useConversationHost();
 const { start, stop } = usePoll(
     READ_AGAIN_MILLISECONDS,
-    { only: ["dock", "newestEntries"], headers: { [CAUSE_HEADER]: AUTOMATIC } },
+    { only: [nameOf("dock"), nameOf("newestEntries")], headers: { [CAUSE_HEADER]: AUTOMATIC } },
     { autoStart: false, mode: "rest" },
 );
 

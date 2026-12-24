@@ -5,6 +5,7 @@ import { requestedNames } from "@shared/automaticRequests";
 import { gatherLiveProps } from "@shared/liveReloadQueue";
 import { useViewerEvent } from "@shared/useViewerEvent";
 import { joinChanges, joinEntries, joinStep, joinSteps, lacksEntries } from "../chatEntries";
+import { useConversationHost } from "../conversationHost";
 import type { ChatEntryChangesData, ChatEntryData, ChatEntryListData } from "@generated/types/chat";
 
 /** What a page of a chat sends of its entries: the pages read so far, and what changed among the newest ones. */
@@ -13,10 +14,12 @@ interface ChatEntryProps {
     newestEntries?: ChatEntryChangesData | null;
 }
 
-/** The header in which a read of the newest entries says how far the page holds them, so only what changed comes. */
+/**
+ * The header in which a read of the newest entries says how far the page holds them, so only what changed comes. A read
+ * for several chats holds one for each, as each names its chat.
+ */
 export const CHANGE_CURSOR_HEADER = "Journal-Chat-Change-Cursor";
 
-const NEWEST_ENTRIES = "newestEntries";
 const STEP_SHOWN = ".ChatStepShown";
 
 /** A step an agent took, with its line; none when it was too big to send. */
@@ -37,6 +40,7 @@ export function useChatEntries(props: ChatEntryProps): {
     isAtEnd: Ref<boolean>;
     changeEntry: (id: string, changed: Partial<ChatEntryData>) => void;
 } {
+    const newestName = useConversationHost().nameOf("newestEntries");
     const entries = shallowRef<ChatEntryData[]>([]);
     const generation = ref(0);
     const arrivedIds = shallowRef<ReadonlySet<string>>(new Set());
@@ -107,7 +111,7 @@ export function useChatEntries(props: ChatEntryProps): {
         if (inboxId !== chatKey || !isAtEnd.value) return;
 
         if (entry === undefined) {
-            gatherLiveProps([NEWEST_ENTRIES]);
+            gatherLiveProps([newestName]);
 
             return;
         }
@@ -119,17 +123,19 @@ export function useChatEntries(props: ChatEntryProps): {
     // Without a cursor the server sends the whole newest page.
     function readWhole(): void {
         changeCursor = null;
-        router.reload({ only: [NEWEST_ENTRIES], preserveErrors: true });
+        router.reload({ only: [newestName], preserveErrors: true });
     }
 
     function withChangeCursor(config: HttpRequestConfig): HttpRequestConfig {
-        if (!requestedNames(config).includes(NEWEST_ENTRIES)) return config;
+        if (!requestedNames(config).includes(newestName)) return config;
 
         newSteps = [];
 
         if (changeCursor === null) return config;
 
-        return { ...config, headers: { ...config.headers, [CHANGE_CURSOR_HEADER]: changeCursor } };
+        const cursors = [config.headers?.[CHANGE_CURSOR_HEADER], changeCursor].filter(Boolean).join(",");
+
+        return { ...config, headers: { ...config.headers, [CHANGE_CURSOR_HEADER]: cursors } };
     }
 
     function changeEntry(id: string, changed: Partial<ChatEntryData>): void {
@@ -140,10 +146,10 @@ export function useChatEntries(props: ChatEntryProps): {
     function followEnd(): void {
         if (!isAtEnd.value && props.newestEntries !== undefined) {
             isWaiting = true;
-            router.replaceProp(NEWEST_ENTRIES, undefined);
+            router.replaceProp(newestName, undefined);
         } else if (isAtEnd.value && isWaiting) {
             isWaiting = false;
-            router.reload({ only: [NEWEST_ENTRIES], preserveErrors: true });
+            router.reload({ only: [newestName], preserveErrors: true });
         }
     }
 

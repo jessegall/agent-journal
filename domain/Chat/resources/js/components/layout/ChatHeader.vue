@@ -4,6 +4,7 @@ import PagesButton from "@components/layout/PagesButton.vue";
 import PageBar from "@components/layout/PageBar.vue";
 import type { ChatLayoutData } from "@generated/types/chat";
 import type { PagePanelData } from "@generated/types/core";
+import FloatChatButton from "../open/FloatChatButton.vue";
 import ChatPanelButton from "./ChatPanelButton.vue";
 import ChatTabs from "./ChatTabs.vue";
 
@@ -37,6 +38,7 @@ const emit = defineEmits<{
         />
         <slot />
         <template v-if="layout.contextMenu">
+            <FloatChatButton :chat-key="layout.currentKey" />
             <ItemMenuButton :mark="layout.contextMenu.mark" :subject="layout.menuSubject" data-chat-toolbar-menu />
         </template>
         <ChatPanelButton :panel="panel" />

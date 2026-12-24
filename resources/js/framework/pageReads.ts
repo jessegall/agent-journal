@@ -1,6 +1,7 @@
 import type { ActiveVisit, CancelToken, VisitOptions } from "@inertiajs/core";
 import { isAutomaticVisit, isBackgroundReload, reloadAutomatically } from "@shared/automaticRequests";
 import { opensPage } from "@shared/childPage";
+import { readsTab } from "@shared/tabProps";
 import {
     addressOfCall,
     shownAddress,
@@ -32,7 +33,8 @@ interface WaitingRead {
  * journal starts by itself until the other page shows. The same read never runs twice at once: a read the user asks for
  * takes the place of the one under way, and one the journal starts by itself waits for it. Only reads are cancelled; what
  * is being saved always goes on. The page the viewer is on the way to always comes: only another page they open takes its
- * place, never one the journal opens by itself, nor something saved meanwhile. A read that is not sent ends for whoever asked for it, as a clock may wait for that end.
+ * place, never one the journal opens by itself, nor something saved meanwhile. A read that is not sent ends for whoever asked
+ * for it, as a clock may wait for that end. What belongs to the browser tab is read on whichever page comes.
  */
 export class PageReadsMiddleware implements RouterMiddleware {
     private readonly reads = new Map<string, PageRead>();
@@ -137,14 +139,15 @@ export class PageReadsMiddleware implements RouterMiddleware {
         const { href, options } = call;
         const { only } = partsOf(options);
         const isAutomatic = isOwnRead(options);
+        const isOfPage = !readsTab(only);
 
-        if (isAutomatic && this.opening) {
+        if (isAutomatic && isOfPage && this.opening) {
             only.forEach((name) => this.unread.add(name));
 
             return endUnsent(call);
         }
 
-        if (isAutomatic) this.overtaking.forEach((names) => only.forEach((name) => names.add(name)));
+        if (isAutomatic && isOfPage) this.overtaking.forEach((names) => only.forEach((name) => names.add(name)));
 
         const key = keyOf(call);
 
@@ -190,6 +193,8 @@ export class PageReadsMiddleware implements RouterMiddleware {
 
     private cancelReads(): void {
         [...this.reads].forEach(([key, { names }]) => {
+            if (readsTab(names)) return;
+
             names.forEach((name) => this.unread.add(name));
             this.cancel(key);
         });

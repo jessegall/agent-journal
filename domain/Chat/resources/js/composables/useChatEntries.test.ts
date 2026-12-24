@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
-import { effectScope, nextTick, reactive } from "vue";
+import { createApp, effectScope, nextTick, reactive } from "vue";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { HttpRequestConfig } from "@inertiajs/core";
 import type { ChatEntryChangesData, ChatEntryData, ChatEntryListData } from "@generated/types/chat";
+import type { ConversationHost } from "../conversationHost";
 
 const reload = vi.fn();
 const replaceProp = vi.fn();
@@ -27,7 +28,8 @@ vi.mock("@shared/useViewerEvent", () => ({
     },
 }));
 
-const { useChatEntries } = await import("./useChatEntries");
+const { CHANGE_CURSOR_HEADER, useChatEntries } = await import("./useChatEntries");
+const { conversationHost } = await import("../conversationHost");
 
 function entry(number: number, text = `Entry ${number}`): ChatEntryData {
     return { id: `e${number}`, position: `p${number}`, text } as ChatEntryData;
@@ -53,13 +55,22 @@ function changes(
     return { chatKey: "c1", items, keptIds, previousPosition: null, changeCursor: "next", ...given };
 }
 
-function used(entries: ChatEntryListData, newestEntries?: null) {
+/** The place of a chat in a window over a page. */
+function windowOf(chat: string): ConversationHost {
+    return { isWindow: true, nameOf: (value) => `openConversations.${chat}.${value}`, holds: () => true };
+}
+
+function used(entries: ChatEntryListData, newestEntries?: null, place?: ConversationHost) {
     const props = reactive<{ entries: ChatEntryListData; newestEntries?: ChatEntryChangesData | null }>({
         entries,
         newestEntries,
     });
     const scope = effectScope();
-    const made = scope.run(() => useChatEntries(props))!;
+    const app = createApp({});
+
+    if (place !== undefined) app.provide(conversationHost, place);
+
+    const made = app.runWithContext(() => scope.run(() => useChatEntries(props)))!;
 
     return { props, scope, ids: () => made.entries.value.map((shown) => shown.id), ...made };
 }
@@ -119,6 +130,17 @@ describe("useChatEntries", () => {
         await nextTick();
 
         expect(reload).toHaveBeenCalledWith({ only: ["newestEntries"], preserveErrors: true });
+    });
+
+    it("reads the chats of several windows apart, and says of each how far the page holds it", async () => {
+        used(list([entry(1)], { changeCursor: "c1:1" }), undefined, windowOf("c1"));
+        used(list([entry(2)], { chatKey: "c2", changeCursor: "c2:5" }), undefined, windowOf("c2"));
+
+        const both = "openConversations.c1.newestEntries,openConversations.c2.newestEntries";
+
+        expect(headersOfRead(both)?.[CHANGE_CURSOR_HEADER]).toBe("c1:1,c2:5");
+        expect(headersOfRead("openConversations.c2.newestEntries")?.[CHANGE_CURSOR_HEADER]).toBe("c2:5");
+        expect(headersOfRead("newestEntries")?.[CHANGE_CURSOR_HEADER]).toBeUndefined();
     });
 
     it("starts again from a page that does not join the ones shown", async () => {

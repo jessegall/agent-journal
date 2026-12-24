@@ -10,6 +10,7 @@ use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
 use Domain\Chat\Commands\AddFavoriteChat\AddFavoriteChatCommand;
 use Domain\Chat\Commands\PinChat\PinChatCommand;
+use Domain\Chat\Http\Menus\Actions\OpenChatMenuActionData;
 use Domain\Chat\Http\Menus\ChatMenu;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Tests\Support\Attributes\Tests;
@@ -22,9 +23,10 @@ final class ChatMenuTest extends EngineTestCase
     {
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()]);
 
-        [$related, $tab, $cards, $delete] = $this->open($chat->id)->get()->toArray()['groups'];
+        [$open, $related, $tab, $cards, $delete] = $this->open($chat->id)->get()->toArray()['groups'];
 
         $page = $delete['items'][0]['action']['page'];
+        $opening = $open['items'][0]['action'];
         $expected = [
             __('chat.chat_actions.add_to_favorites'),
             __('chat.users.label'),
@@ -39,6 +41,7 @@ final class ChatMenuTest extends EngineTestCase
             $actual,
         );
 
+        $this->assertSame(['chat' => $chat->id, 'type' => OpenChatMenuActionData::TYPENAME], $opening);
         $this->assertSame(route('chats.favorite', $chat->id), $related['items'][0]['action']['page']['href']);
         $this->assertSame(route('chats.archive', $chat->id), $related['items'][4]['action']['page']['href']);
 
@@ -85,7 +88,7 @@ final class ChatMenuTest extends EngineTestCase
 
         $inboxes->archive($chat->id);
 
-        [$related] = $this->open($chat->id)->get()->toArray()['groups'];
+        [, $related] = $this->open($chat->id)->get()->toArray()['groups'];
 
         $this->assertSame(route('chats.unarchive', $chat->id), $related['items'][4]['action']['page']['href']);
     }
@@ -99,7 +102,7 @@ final class ChatMenuTest extends EngineTestCase
         $this->dispatch(new AddFavoriteChatCommand($chat->id));
 
         $request = new MenuRequest(ChatMenu::KEY, $chat->id, $actor);
-        [$related] = $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'];
+        [, $related] = $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'];
 
         $this->assertSame(__('chat.chat_actions.remove_from_favorites'), $related['items'][0]['label']);
         $this->assertSame(route('chats.unfavorite', $chat->id), $related['items'][0]['action']['page']['href']);
@@ -114,7 +117,7 @@ final class ChatMenuTest extends EngineTestCase
         $this->dispatch(new PinChatCommand($chat->id));
 
         $request = new MenuRequest(ChatMenu::KEY, $chat->id, $actor);
-        [, $tab] = $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'];
+        [, , $tab] = $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'];
 
         $this->assertSame(__('chat.chat_actions.unpin_tab'), $tab['items'][0]['label']);
         $this->assertSame(route('chats.unpin', $chat->id), $tab['items'][0]['action']['page']['href']);

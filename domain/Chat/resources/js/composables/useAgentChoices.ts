@@ -1,6 +1,7 @@
 import { useForm } from "@inertiajs/vue3";
 import { onBeforeUnmount, watch } from "vue";
 import type { ChatAgentChoicesData } from "@generated/types/chat";
+import { useConversationHost } from "../conversationHost";
 
 const SAVE_DELAY = 300;
 
@@ -8,6 +9,7 @@ const SAVE_DELAY = 300;
  * What the agent of an open chat runs on, saved for its next turn a moment after the last choice.
  */
 export function useAgentChoices(choices: () => ChatAgentChoicesData) {
+    const { isWindow, nameOf } = useConversationHost();
     const values = useForm(savedValues());
     let saving: number | undefined;
 
@@ -45,7 +47,8 @@ export function useAgentChoices(choices: () => ChatAgentChoicesData) {
         saving = undefined;
 
         values.post(choices().saveHref, {
-            only: ["agentBar", "agentMenu", "agentUsage"],
+            only: [nameOf("agentBar"), nameOf("agentMenu"), nameOf("agentUsage")],
+            async: isWindow,
             preserveScroll: true,
             preserveState: true,
             onError: () => Object.assign(values, savedValues()),

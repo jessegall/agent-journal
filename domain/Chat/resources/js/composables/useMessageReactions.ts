@@ -2,6 +2,7 @@ import { useForm } from "@inertiajs/vue3";
 import { nextTick } from "vue";
 import { addReaction, removeReaction } from "@generated/routes/chats/messages";
 import type { ChatConversationData, ChatEntryData } from "@generated/types/chat";
+import { useConversationHost } from "../conversationHost";
 import { isReactionGiven, pressReaction } from "../chatReactions";
 
 /** Updates reactions immediately and restores them if the server refuses the change. */
@@ -10,6 +11,8 @@ export function useMessageReactions(
     changeEntry: (id: string, changes: Partial<ChatEntryData>) => void,
     focus: () => void,
 ) {
+    const { isWindow, nameOf } = useConversationHost();
+
     function react(entry: ChatEntryData, reaction: string): void {
         if (!conversation().mayWrite) return;
 
@@ -21,7 +24,8 @@ export function useMessageReactions(
             preserveScroll: true,
             preserveState: true,
             preserveUrl: true,
-            only: ["entries"],
+            only: [nameOf("entries")],
+            async: isWindow,
             onError: restore,
             onHttpException: restore,
             onNetworkError: restore,
