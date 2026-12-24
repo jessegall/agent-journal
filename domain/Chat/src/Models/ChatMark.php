@@ -83,7 +83,7 @@ use Override;
  * @property bool $is_inline
  * @property ClearableOption<string> $opened_record
  * @property ClearableOption<ChatSearchData> $search
- * @property-read mixed $agent_change
+ * @property ClearableOption<AgentChangeData> $agent_change
  * @property-read Inbox $inbox
  * @property-read Process|null $process
  * @property-read Message|null $replyMessage

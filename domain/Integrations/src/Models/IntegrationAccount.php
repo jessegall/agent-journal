@@ -103,9 +103,9 @@ use Override;
  * @property ClearableOption<string> $name
  * @property ClearableOption<IntegrationDefinitionData> $definition
  * @property array<array-key, mixed> $allowed_chats
- * @property-read mixed $inbox_id
- * @property-read mixed $key_token
- * @property-read mixed $sign_in_refused_at
+ * @property ClearableOption<string> $inbox_id
+ * @property ClearableOption<string> $sign_in_refused_at
+ * @property ClearableOption<string> $key_token
  * @property-read Option<string> $connect_command
  * @property-read Collection<int, RepositoryImport> $imports
  * @property-read int|null $imports_count
