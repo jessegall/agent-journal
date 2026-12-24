@@ -66,10 +66,14 @@ go_on_as_agent() {
     HOME=/tmp exec setpriv --reuid="${AGENT_OWNER%:*}" --regid="${AGENT_OWNER#*:}" --clear-groups "$0"
 }
 
-# What a repository's settings would run: a watcher of its files and its hooks.
+# What a repository's settings would run: a watcher of its files and its hooks. These go after the settings the journal
+# gives, so they always hold.
 turn_off_repository_hooks() {
-    export GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0=core.fsmonitor GIT_CONFIG_VALUE_0=false
-    export GIT_CONFIG_KEY_1=core.hooksPath GIT_CONFIG_VALUE_1=/dev/null
+    local count=${GIT_CONFIG_COUNT:-0}
+    export "GIT_CONFIG_KEY_$count=core.fsmonitor" "GIT_CONFIG_VALUE_$count=false"
+    count=$((count + 1))
+    export "GIT_CONFIG_KEY_$count=core.hooksPath" "GIT_CONFIG_VALUE_$count=/dev/null"
+    export GIT_CONFIG_COUNT=$((count + 1))
 }
 
 # A separate copy needs a repository with at least one commit.
