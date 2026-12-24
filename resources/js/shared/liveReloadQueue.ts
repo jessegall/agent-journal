@@ -1,5 +1,5 @@
 import { router } from "@inertiajs/vue3";
-import { reloadAutomatically } from "./automaticRequests";
+import { forgetStaleNames, reloadAutomatically } from "./automaticRequests";
 import { belongsToTab } from "./tabProps";
 
 /** How long the queue gathers the updates that come close together before it reads them, in milliseconds. */
@@ -7,6 +7,9 @@ const GATHER_MS = 250;
 
 /** The least time between two gathered reads, in milliseconds. */
 const SPACING_MS = 1000;
+
+/** How many answered actions the queue knows, as the live update of one may come after its answer. */
+const ANSWERED_LIMIT = 20;
 
 /**
  * Keeps one reload per prop on its way and at most one waiting: a live update for a prop that is still loading only
@@ -20,6 +23,12 @@ export class LiveReloadQueue {
 
     /** The props live updates made stale, read together at the next gathered read. */
     private readonly gathered = new Set<string>();
+
+    /** The actions of this tab on their way, each with the props its live updates made stale. */
+    private readonly actions = new Map<string, Set<string>>();
+
+    /** The actions whose answer held what they changed of the page, the last ones. */
+    private answered: string[] = [];
 
     private gatherTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -77,8 +86,35 @@ export class LiveReloadQueue {
             return false;
         }
 
-        this.gather(props);
+        this.gather(this.unansweredOf(props, causeOf(payload)));
         return true;
+    }
+
+    /**
+     * Notes that an action of this tab is on its way: its answer brings what it changed of the page, so a live update
+     * it causes reads that no second time.
+     */
+    begin(id: string): void {
+        this.actions.set(id, new Set());
+    }
+
+    /**
+     * Notes that the action was answered. What its live updates made stale is read after all when the answer did not
+     * hold it, and what stands beside the page at once.
+     */
+    end(id: string, holdsChanges: boolean): void {
+        const stale = [...(this.actions.get(id) ?? [])];
+
+        this.actions.delete(id);
+
+        if (holdsChanges) {
+            this.answered = [...this.answered, id].slice(-ANSWERED_LIMIT);
+            forgetStaleNames(stale);
+        } else {
+            this.gather(stale);
+        }
+
+        if (this.gathered.size > 0) this.readGathered();
     }
 
     /**
@@ -141,6 +177,23 @@ export class LiveReloadQueue {
         this.scheduleRead();
     }
 
+    /**
+     * The props an action's answer does not bring: all of them for an update no action of this tab caused, else those
+     * that stand beside the page, such as in a window over it or in an open card.
+     */
+    private unansweredOf(props: string[], cause: string | undefined): string[] {
+        const held = cause === undefined ? undefined : this.actions.get(cause);
+
+        if (cause === undefined || (held === undefined && !this.answered.includes(cause))) return props;
+
+        const ofPage = props.filter(isOfPage);
+
+        if (held) ofPage.forEach((name) => held.add(name));
+        else forgetStaleNames(ofPage);
+
+        return props.filter((name) => !isOfPage(name));
+    }
+
     private hasReloadInFlight(props: string[]): boolean {
         return props.some((prop) => this.loading.has(prop));
     }
@@ -162,6 +215,16 @@ export class LiveReloadQueue {
 
 /** The queue of this tab. */
 export const liveReloads = new LiveReloadQueue();
+
+/** Whether the prop is a value of the page itself. */
+function isOfPage(name: string): boolean {
+    return !name.includes(".") && !belongsToTab(name);
+}
+
+/** The id of the action that caused the update; none for one that came another way. */
+function causeOf(payload: unknown): string | undefined {
+    return (payload as { cause?: string } | null)?.cause;
+}
 
 function bringsValues(payload: unknown): boolean {
     const values = (payload as { __inertia?: { props?: unknown } } | null)?.__inertia?.props;

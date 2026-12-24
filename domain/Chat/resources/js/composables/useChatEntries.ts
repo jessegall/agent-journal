@@ -1,6 +1,7 @@
 import { http, router } from "@inertiajs/vue3";
 import { onScopeDispose, ref, shallowRef, toRaw, watch, type Ref, type ShallowRef } from "vue";
 import type { HttpRequestConfig } from "@inertiajs/core";
+import { CHANGES } from "@shared/actionChanges";
 import { requestedNames } from "@shared/automaticRequests";
 import { liveReloads } from "@shared/liveReloadQueue";
 import { useViewerEvent } from "@shared/useViewerEvent";
@@ -40,7 +41,8 @@ export function useChatEntries(props: ChatEntryProps): {
     isAtEnd: Ref<boolean>;
     changeMessage: (id: string, changed: Partial<ChatMessageEntryData>) => void;
 } {
-    const newestName = useConversationHost().nameOf("newestEntries");
+    const { isWindow, nameOf } = useConversationHost();
+    const newestName = nameOf("newestEntries");
     const entries = shallowRef<ChatEntry[]>([]);
     const generation = ref(0);
     const arrivedIds = shallowRef<ReadonlySet<string>>(new Set());
@@ -126,8 +128,15 @@ export function useChatEntries(props: ChatEntryProps): {
         router.reload({ only: [newestName], preserveErrors: true });
     }
 
+    // The answer to an action holds the newest entries of the page when it changed them.
+    function readsNewest(config: HttpRequestConfig): boolean {
+        const names = requestedNames(config);
+
+        return names.includes(newestName) || (!isWindow && names.includes(CHANGES));
+    }
+
     function withChangeCursor(config: HttpRequestConfig): HttpRequestConfig {
-        if (!requestedNames(config).includes(newestName)) return config;
+        if (!readsNewest(config)) return config;
 
         newSteps = [];
 

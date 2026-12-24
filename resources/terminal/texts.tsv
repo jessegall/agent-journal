@@ -224,6 +224,20 @@ menu.proxy_to_port	Send your proxy to port :port on this server.
 menu.quit	Nothing was installed. What you typed is kept for the next time you run the line.
 menu.reach_note_proxy	Point your proxy for :domain at {field.address}.
 menu.reach_note_served	The journal serves :domain on ports 80 and 443. Point the domain's DNS at {field.address.host}.
+menu.requirement_checking	Checking
+menu.requirement_found	Found
+menu.requirement_free	Free
+menu.requirement_in_use	In use
+menu.requirement_installed	Installed
+menu.requirement_little_space	Only :space GB
+menu.requirement_none	None
+menu.requirement_not_installed	Not installed
+menu.requirement_not_supported	Not supported
+menu.requirement_space	:space GB
+menu.requirement_space_unknown	Unknown
+menu.requirement_supported	Supported
+menu.requirement_waiting	Waiting
+menu.requirement_yes	Yes
 menu.see_details	Press D to see the details.
 menu.show_details	show details
 menu.ssh_tunnel	Over SSH, first run on your own machine: ssh -L :port:localhost::port :user@:server

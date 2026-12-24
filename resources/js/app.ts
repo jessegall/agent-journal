@@ -3,6 +3,7 @@ import type { DefineComponent } from "vue";
 import { echoLive } from "@inertiajs/core/echo";
 import { journalEcho } from "@shared/echo";
 import { resolvePage } from "@/framework/pages";
+import { ActionAnswerMiddleware } from "@/framework/actionAnswers";
 import { ChildPageMiddleware } from "@/framework/childPage";
 import { MissingReloadMiddleware } from "@/framework/missingPages";
 import { OpenCardMiddleware } from "@/framework/openCard";
@@ -54,6 +55,7 @@ useRouterMiddleware([
         () => journalEcho().connectionStatus() === "connected",
         () => pageReads.takeUnread(),
     ),
+    new ActionAnswerMiddleware(() => journalEcho().connectionStatus() === "connected", liveReloads),
     pageReads,
     new OpenDialogMiddleware(),
     new OpenCardMiddleware(),

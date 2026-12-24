@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Http\Dialogs\OpenDialogReader;
+use App\Http\Live\ActionChanges;
+use App\Http\Live\ChangedPropReader;
+use App\Http\Middleware\AnswerWithChanges;
 use App\Http\Middleware\LoadChildPage;
 use App\Http\Pages\Contracts\RedirectingPage;
 use App\Http\Pages\PageObject;
@@ -14,6 +17,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Response;
 use Inertia\ResponseFactory;
+use Inertia\Support\Header;
 
 /**
  * Renders the page object a route names: the one way a page is drawn.
@@ -31,6 +35,7 @@ final readonly class RenderPageController
         private ResponseFactory $inertia,
         private EndpointRequestReader $requests,
         private Container $app,
+        private ChangedPropReader $changedProps,
     ) {}
 
     /**
@@ -55,7 +60,46 @@ final readonly class RenderPageController
             }
         }
 
-        return $this->inertia->render($page->component(), $this->propsOf($page, $request, $dialogs));
+        $props = $this->propsOf($page, $request, $dialogs);
+
+        foreach (AnswerWithChanges::changesIn($request) as $changes) {
+            return $this->answerWithChanges($request, $page->component(), $this->valuesOf($props), $changes);
+        }
+
+        return $this->inertia->render($page->component(), $props);
+    }
+
+    /**
+     * The props by their names, as Inertia takes them from the page.
+     *
+     * @param  PageObject|array<string, mixed>  $props
+     * @return array<string, mixed>
+     */
+    private function valuesOf(PageObject|array $props): array
+    {
+        return is_array($props) ? $props : $props->toArray();
+    }
+
+    /**
+     * The page with only the props the action changed, as the answer to a reload that named them.
+     *
+     * @param  Request  $request
+     * @param  string  $component
+     * @param  array<string, mixed>  $props
+     * @param  ActionChanges  $changes
+     * @return Response
+     */
+    private function answerWithChanges(
+        Request $request,
+        string $component,
+        array $props,
+        ActionChanges $changes,
+    ): Response {
+        $names = $this->changedProps->changedNamesOf($component, $props, $changes);
+
+        $request->headers->set(Header::PARTIAL_ONLY, implode(',', $names));
+
+        return $this->inertia->render($component, $props);
     }
 
     /**

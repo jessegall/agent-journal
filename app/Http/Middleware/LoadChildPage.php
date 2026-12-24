@@ -90,7 +90,12 @@ final readonly class LoadChildPage
         $destination = $this->destinationOf($request);
 
         foreach ($this->addresses->pageAt($from) as $shown) {
-            return new Some($this->childPageBetween($from, $shown, $destination));
+            // An action may have changed what the browser has, so the page it goes to is sent whole.
+            $kept = $request->hasHeader(AnswerWithChanges::ACTION_HEADER)
+                ? []
+                : $this->pages->keptNamesBetween($shown, $destination);
+
+            return new Some($this->childPageBetween($from, $shown, $destination, $kept));
         }
 
         return new None();
@@ -98,12 +103,22 @@ final readonly class LoadChildPage
 
     /**
      * What the browser keeps and drops of the page shown, as another one opens.
+     *
+     * @param  string  $from
+     * @param  PageAddress  $shown
+     * @param  PageAddress  $destination
+     * @param  list<string>  $kept
+     * @return ChildPageData
      */
-    private function childPageBetween(string $from, PageAddress $shown, PageAddress $destination): ChildPageData
-    {
+    private function childPageBetween(
+        string $from,
+        PageAddress $shown,
+        PageAddress $destination,
+        array $kept,
+    ): ChildPageData {
         return ChildPageData::from([
             'from' => $from,
-            'kept' => $this->pages->keptNamesBetween($shown, $destination),
+            'kept' => $kept,
             'dropped' => $this->pages->droppedNamesBetween($shown, $destination),
         ]);
     }

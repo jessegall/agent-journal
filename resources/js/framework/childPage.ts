@@ -78,13 +78,11 @@ export class ChildPageMiddleware implements RouterMiddleware {
      * Drops what only the page shown had, and gives the kept props to read again: those a reload was reading, as it was
      * cancelled or its answer for the page before is thrown away, those the page shown had let go of, and those nothing kept up to date there.
      */
-    private namesToRead(page: Page, { kept, dropped }: ChildPageData): string[] {
+    private namesToRead(page: Page, { kept }: ChildPageData): string[] {
         const unread = [...this.readNames.values()].flat().concat(this.takeUnread());
         const beingRead = new Set(unread.map((name) => name.split(".")[0]));
 
-        delete page.props.childPage;
-        dropped.forEach((name) => drop(page, name));
-        stopFollowing(page, kept);
+        dropUnkept(page);
 
         return kept.filter((name) => beingRead.has(name) || page.props[name] === undefined || !isFollowed(page, name));
     }
@@ -115,9 +113,20 @@ function fits(page: Page, childPage: ChildPageData | undefined): boolean {
 }
 
 /**
- * Has the page shown stay as it is, until the whole page came.
+ * Drops what only the page shown had from the page that takes its place.
  */
-function keepShown(page: Page): void {
+export function dropUnkept(page: Page): void {
+    const { kept, dropped } = page.props.childPage as ChildPageData;
+
+    delete page.props.childPage;
+    dropped.forEach((name) => drop(page, name));
+    stopFollowing(page, kept);
+}
+
+/**
+ * Has the page shown stay as it is, in place of an answer that does not belong to it.
+ */
+export function keepShown(page: Page): void {
     const { component, props, url, liveProps, scrollProps } = usePage();
 
     Object.assign(page, { component, props, url, liveProps, scrollProps, deferredProps: undefined });

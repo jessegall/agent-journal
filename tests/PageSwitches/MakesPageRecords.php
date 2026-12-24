@@ -1,0 +1,441 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\PageSwitches;
+
+use App\Drivers\Claude\TerminalDriver;
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Health\Enums\HealthMeasure;
+use App\Engine\Records\RecordReference;
+use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestCommand;
+use App\Engine\RequestLog\Data\RecordServedRequestData;
+use App\Engine\RequestLog\Models\RequestLogEntry;
+use App\Models\User;
+use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
+use Domain\Automation\Commands\CreateAutomationDraft\CreateAutomationDraftCommand;
+use Domain\Automation\Data\ChosenActionData;
+use Domain\Automation\Data\CreateAutomationData;
+use Domain\Automation\Data\CreateAutomationDraftData;
+use Domain\Automation\Data\SaidTriggerData;
+use Domain\Chat\Tests\Support\SeedsDockItems;
+use Domain\Chat\Tests\Support\SeedsToolCalls;
+use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
+use Domain\Comments\Data\CreateCommentData;
+use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
+use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
+use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Data\CreateUploadData;
+use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
+use Domain\Documents\Data\CreateDocumentData;
+use Domain\Documents\Data\UpdateDocumentData;
+use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
+use Domain\Instructions\Commands\UpdateUserInstruction\UpdateUserInstructionCommand;
+use Domain\Instructions\Data\CreateUserInstructionData;
+use Domain\Instructions\Data\UpdateUserInstructionData;
+use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
+use Domain\Memory\Data\CreateMemoryData;
+use Domain\Notes\Commands\CreateNote\CreateNoteCommand;
+use Domain\Notes\Data\CreateNoteData;
+use Domain\Notifications\Tests\Support\SeedsNotifications;
+use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
+use Domain\Plans\Data\CreatePlanData;
+use Domain\Profiles\Tests\Support\SeedsProfiles;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Data\CreateProjectData;
+use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
+use Domain\Questions\Data\CreateQuestionData;
+use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
+use Domain\Rules\Data\CreateRuleData;
+use Domain\Scripts\Tests\Support\SeedsScripts;
+use Domain\Secrets\Commands\CreateSecret\CreateSecretCommand;
+use Domain\Secrets\Data\CreateSecretData;
+use Domain\Secrets\Data\SecretValueData;
+use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
+use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
+use Domain\Skills\Data\CreateSkillData;
+use Domain\Skills\Data\UpdateSkillData;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
+use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
+use Domain\Toolkits\Models\ToolkitEntry;
+use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
+use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
+use Tests\Drivers\SeenDocker;
+use Tests\Support\RecordsHealth;
+use Tests\Support\SeedsSystemLog;
+
+/**
+ * Makes a record for each sort of address a page of the journal has, for a test that opens every page.
+ */
+trait MakesPageRecords
+{
+    use RecordsHealth;
+    use RecordsNativeChildren;
+    use SeedsDockItems;
+    use SeedsNotifications;
+    use SeedsProfiles;
+    use SeedsScripts;
+    use SeedsSystemLog;
+    use SeedsToolCalls;
+    use SeedsToolkitImages;
+    use StartsBackgroundProcesses;
+    use UsesTestCatalogs;
+
+    /**
+     * How many records were made, so each has a name of its own.
+     */
+    private int $made = 0;
+
+    /**
+     * Signs in an owner of the journal, with what the pages need beside the records in their addresses.
+     */
+    protected function openJournal(string $address): void
+    {
+        config([
+            'app.env' => 'local',
+            'projects.host_folder' => '/Users/someone/projects',
+        ]);
+
+        $this->fakeSecrets();
+
+        $this->app->instance(DockerService::class, new SeenDocker());
+
+        $user = $this->actor();
+
+        User::query()->whereKey($user->actorId())->update(['is_owner' => true]);
+    }
+
+    /**
+     * Makes a record for the last part of the address, which holds the values of the parts before it.
+     *
+     * @param  string  $address  up to and with the part, such as documents/{document}
+     * @param  array<string, string>  $records  what was made for the parts before it, by their address
+     * @return string
+     */
+    protected function recordAt(string $address, array $records): string
+    {
+        $this->made++;
+
+        return match ($address) {
+            'accounts/{account}' => $this->codexAccount("Account {$this->made}"),
+            'agents/{agent}' => $this->agentOn($this->codexAccount("Agent {$this->made}"))->id,
+            'automations/{automation}' => $this->automation(),
+            'automations/{draft}' => $this->automationDraft(),
+            'chats/{inbox}', 'inboxes/{inbox}' => $this->chat(),
+            'chats/{inbox}/agent-messages/{record}' => $this->conversationOfAgents($records['chats/{inbox}']),
+            'chats/{inbox}/subagents/{record}' => $this->subagentIn($records['chats/{inbox}']),
+            'chats/{inbox}/processes/{record}',
+            'chats/{inbox}/terminal/{record}' => $this->commandIn($records['chats/{inbox}'], "call-{$this->made}"),
+            'chats/{inbox}/documents/{record}', 'documents/{document}' => $this->document(),
+            'chats/{inbox}/memories/{record}', 'memories/{memory}' => $this->memory(),
+            'chats/{inbox}/notes/{record}', 'notes/{note}' => $this->note(),
+            'chats/{inbox}/plans/{record}', 'plans/{plan}' => $this->plan(),
+            'chats/{inbox}/questions/{record}', 'questions/{question}' => $this->question(),
+            'chats/{inbox}/tasks/{record}', 'tasks/{task}' => $this->task(),
+            'comments/{comment}' => $this->comment(),
+            'documents/{document}/revisions/{revision}',
+            'instructions/{instruction}/revisions/{revision}',
+            'skills/{skill}/revisions/{revision}' => '1',
+            'files/{upload}' => $this->file(),
+            'images/{image}' => $this->image(),
+            'instructions/built-in/{piece}' => $this->made % 2 === 0 ? 'access' : 'journal',
+            'instructions/{instruction}' => $this->instruction(),
+            'notifications/{notification}' => $this->notificationFor($this->viewer()->actorId())->id,
+            'profiles/{profile}' => $this->profile()->id,
+            'projects/{project}', 'tasks/projects/{project}' => $this->project(),
+            'rules/{rule}' => $this->rule(),
+            'scripts/{script}' => $this->script()->id,
+            'scripts/{script}/chat/{inbox}' => $this->scriptChat($records['scripts/{script}']),
+            'secrets/{secret}' => $this->secret(),
+            'settings/domains/{domain}' => $this->made === 1 ? 'scripts' : 'memory',
+            'settings/health/{measure}' => $this->healthMeasure(),
+            'settings/processes/{process}' => $this->backgroundProcess(),
+            'settings/request-log/{entry}' => $this->servedRequest(),
+            'settings/services/{container}' => "journal-fake-app-{$this->made}",
+            'settings/system-log/{entry}' => $this->loggedError("broken {$this->made}"),
+            'skills/{skill}' => $this->skill(),
+            'tasks/actors/{actor}' => $this->agentOn($this->codexAccount("Actor {$this->made}"))->actorId,
+            'toolkits/tools/{entry}' => $this->toolkitEntry($this->made % 2 === 0 ? 'python' : 'php'),
+            'toolkits/{entry}' => $this->toolkitEntry($this->made % 2 === 0 ? 'python-toolkit' : 'php-toolkit'),
+        };
+    }
+
+    /**
+     * Who is signed in.
+     */
+    private function viewer(): Actor
+    {
+        return $this->current()->actor();
+    }
+
+    /**
+     * A process an agent started with its tool for it, by its id.
+     */
+    private function backgroundProcess(): string
+    {
+        $agent = $this->agentOn($this->codexAccount("Worker {$this->made}"));
+
+        return $this->backgroundProcessOf($agent, 'chat', "tests {$this->made}", 'make');
+    }
+
+    /**
+     * An automation in a chat of the viewer, by its id.
+     */
+    private function automation(): string
+    {
+        $chat = $this->domain(InboxesApi::class)->create("Release {$this->made}", $this->viewer());
+        $place = RecordReference::to(Inbox::class, $chat->id);
+        $action = new ChosenActionData('chat.send_message', ['text' => 'Summary']);
+        $data = CreateAutomationData::new('Release watch', $place->toText(), SaidTriggerData::word('Ready'), $action);
+
+        return $this->dispatch(new CreateAutomationCommand($data))->id;
+    }
+
+    /**
+     * A draft of an automation in a chat of the viewer, by its id.
+     */
+    private function automationDraft(): string
+    {
+        $chat = $this->domain(InboxesApi::class)->create("Draft {$this->made}", $this->viewer());
+        $place = RecordReference::to(Inbox::class, $chat->id);
+        $data = CreateAutomationDraftData::new($place->toText(), ['title' => 'Release watch']);
+
+        return $this->dispatch(new CreateAutomationDraftCommand($data))->id;
+    }
+
+    /**
+     * A chat of the viewer with an agent that started a subagent, by its id.
+     */
+    private function chat(): string
+    {
+        $host = $this->agentOn($this->codexAccount("Host {$this->made}"));
+        $chat = $this->domain(InboxesApi::class)->create(label: "Talk {$this->made}", members: [$this->viewer(), $host]);
+
+        $runId = $this->startChatRun($host, $chat->id, "token {$this->made}", TerminalDriver::class);
+
+        $this->play($runId, 'claude', 'subagent start', "child-{$this->made}");
+
+        $this->domain(InboxesApi::class)->send($chat->id, "Hello {$this->made}");
+
+        return $chat->id;
+    }
+
+    private function subagentIn(string $chatId): string
+    {
+        return $this->newestSubagentIn($chatId)->id;
+    }
+
+    /**
+     * What the agent of the chat and another one wrote each other, by its inbox.
+     */
+    private function conversationOfAgents(string $chatId): string
+    {
+        $members = $this->domain(InboxesApi::class)
+            ->findMany(InboxFilters::all()->withMembers()->only([$chatId]))
+            ->sole()
+            ->members
+            ->getOrElse(new Collection());
+
+        $agentId = $members->pluck('actorId')->reject($this->viewer()->actorId())->first();
+        $agent = $this->app->make(ActorResolver::class)->actorOf($agentId);
+        $other = $this->agentOn($this->codexAccount("Other {$this->made}"));
+
+        $shared = $this->domain(InboxesApi::class)->create(label: 'Tests', members: [$agent, $other])->id;
+
+        $this->asActor($agent, fn () => $this->domain(InboxesApi::class)->send($shared, 'Do the tests pass?'));
+
+        return $shared;
+    }
+
+    /**
+     * A secret with a name of its own.
+     */
+    private function secret(): string
+    {
+        $data = CreateSecretData::new("Build server {$this->made}", SecretValueData::new('secret words'));
+
+        return $this->dispatch(new CreateSecretCommand($data))->id;
+    }
+
+    /**
+     * A document with an earlier version.
+     */
+    private function document(): string
+    {
+        $data = CreateDocumentData::new(title: "Guide {$this->made}", abstract: 'What it says.', body: 'First.');
+        $id = $this->dispatch(new CreateDocumentCommand($data))->id;
+
+        $this->travel(1)->hours();
+
+        $this->dispatch(new UpdateDocumentCommand($id, UpdateDocumentData::new(body: 'Second.')));
+
+        return $id;
+    }
+
+    /**
+     * A skill with an earlier version.
+     */
+    private function skill(): string
+    {
+        $data = CreateSkillData::new(name: "Releases {$this->made}", description: 'Before a release.', body: 'First.');
+        $id = $this->dispatch(new CreateSkillCommand($data))->id;
+
+        $this->travel(1)->hours();
+
+        $this->dispatch(new UpdateSkillCommand($id, UpdateSkillData::new(body: 'Second.')));
+
+        return $id;
+    }
+
+    /**
+     * A piece of instructions with an earlier version.
+     */
+    private function instruction(): string
+    {
+        $data = CreateUserInstructionData::new("Tone {$this->made}", 'First.');
+        $id = $this->dispatch(new CreateUserInstructionCommand($data))->id;
+
+        $this->travel(1)->hours();
+
+        $this->dispatch(new UpdateUserInstructionCommand($id, UpdateUserInstructionData::new(body: 'Second.')));
+
+        return $id;
+    }
+
+    private function memory(): string
+    {
+        $data = CreateMemoryData::new(text: "Run the tests {$this->made}.", weight: 9);
+
+        return $this->dispatch(new CreateMemoryCommand($data))->id;
+    }
+
+    private function note(): string
+    {
+        $data = CreateNoteData::new("Address {$this->made}", 'The server is 203.0.113.7.', $this->project());
+
+        return $this->dispatch(new CreateNoteCommand($data))->id;
+    }
+
+    /**
+     * A measure the journal keeps, which has a page once it was measured.
+     */
+    private function healthMeasure(): string
+    {
+        $measure = HealthMeasure::cases()[$this->made % 2];
+
+        $this->measure($measure, 50);
+
+        return $measure->value;
+    }
+
+    private function plan(): string
+    {
+        $data = CreatePlanData::new(title: "Ship it {$this->made}", brief: 'Release 6.');
+
+        return $this->dispatch(new CreatePlanCommand($data))->id;
+    }
+
+    private function question(): string
+    {
+        $data = CreateQuestionData::new(title: "Which database {$this->made}?", context: 'Postgres or SQLite.');
+
+        return $this->dispatch(new CreateQuestionCommand($data))->id;
+    }
+
+    private function task(): string
+    {
+        $data = CreateTaskData::new(title: "Fix the socket {$this->made}", brief: 'It drops.');
+
+        return $this->dispatch(new CreateTaskCommand($data))->id;
+    }
+
+    private function comment(): string
+    {
+        $data = CreateCommentData::new(text: "This needs a test {$this->made}.", record: "task:{$this->task()}");
+
+        return $this->dispatch(new CreateCommentCommand($data))->id;
+    }
+
+    private function rule(): string
+    {
+        $data = CreateRuleData::new(text: "Write plain English {$this->made}.");
+
+        return $this->dispatch(new CreateRuleCommand($data))->id;
+    }
+
+    private function project(): string
+    {
+        $folder = "/Users/someone/projects/project-{$this->made}";
+        $data = CreateProjectData::new(name: "Project {$this->made}", folder: $folder);
+
+        return $this->dispatch(new CreateProjectCommand($data))->id;
+    }
+
+    /**
+     * A file given in a chat.
+     */
+    private function file(): string
+    {
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Files', members: [$this->viewer()]);
+        $file = UploadedFile::fake()->createWithContent("notes-{$this->made}.md", '# Notes');
+
+        return $this->dispatch(new CreateUploadCommand($chat->id, CreateUploadData::new($file)))->id;
+    }
+
+    /**
+     * A chat that was started about the script.
+     */
+    private function scriptChat(string $scriptId): string
+    {
+        $this->codexAccount("Work {$this->made}");
+
+        $this->post(route('scripts.chat.store', $scriptId), ['body' => 'Hello']);
+
+        $chats = $this->domain(InboxesApi::class)->findMany(InboxFilters::forActor($this->viewer()));
+
+        return $chats->sortByDesc('id')->firstOrFail()->id;
+    }
+
+    /**
+     * A request the journal logged.
+     */
+    private function servedRequest(): string
+    {
+        $data = RecordServedRequestData::new('GET', "/tasks/{$this->made}", status: 200, durationMs: 5);
+
+        $this->dispatch(new RecordServedRequestCommand($data));
+
+        return RequestLogEntry::query()->newestFirst()->firstOrFail()->id;
+    }
+
+    /**
+     * An image with one toolkit.
+     */
+    private function image(): string
+    {
+        $this->toolkitEntry('php-toolkit');
+
+        return $this->createImage("Image {$this->made}", ['php-toolkit'])->id;
+    }
+
+    /**
+     * The entry of the shipped catalogue, which is read the first time one is needed.
+     */
+    private function toolkitEntry(string $key): string
+    {
+        if (! ToolkitEntry::query()->exists()) {
+            $this->dispatch(new ImportToolkitCatalogueCommand());
+        }
+
+        return $this->entryWithKey($key)->id;
+    }
+}

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use App\Http\Middleware\AnswerWithChanges;
 use App\Http\Middleware\LoadChildPage;
 use Illuminate\Testing\TestResponse;
 use Inertia\Support\Header;
@@ -64,6 +65,56 @@ trait SwitchesPages
         $this->flushHeaders();
 
         return $response;
+    }
+
+    /**
+     * The answer to an action pressed on the page shown, which asks for what it changed: the page the action goes back
+     * to, or the refusal of the action itself.
+     *
+     * @param  array<string, mixed>  $shown
+     * @param  string  $method
+     * @param  string  $address
+     * @param  array<string, mixed>  $values
+     * @return TestResponse<Response>
+     */
+    protected function press(array $shown, string $method, string $address, array $values = []): TestResponse
+    {
+        return $this->follow($shown, $method, $address, $values, [
+            Header::PARTIAL_COMPONENT => $shown['component'],
+            Header::PARTIAL_ONLY => AnswerWithChanges::CHANGES,
+            AnswerWithChanges::ACTION_HEADER => 'pressed-action',
+            LoadChildPage::SHOWN_PAGE_HEADER => $shown['url'],
+        ]);
+    }
+
+    /**
+     * The answer to what the browser sends to the address with the headers, which it sends again with the redirect.
+     *
+     * @param  array<string, mixed>  $shown
+     * @param  string  $method
+     * @param  string  $address
+     * @param  array<string, mixed>  $values
+     * @param  array<string, string>  $asked
+     * @return TestResponse<Response>
+     */
+    protected function follow(array $shown, string $method, string $address, array $values, array $asked): TestResponse
+    {
+        $headers = [
+            Header::INERTIA => 'true',
+            Header::VERSION => $shown['version'],
+            'Referer' => url($shown['url']),
+            ...$asked,
+        ];
+
+        $sent = $this->withHeaders($headers)->call(strtoupper($method), $address, $values);
+
+        if ($sent->isRedirect()) {
+            $sent = $this->withHeaders($headers)->get((string) $sent->headers->get('Location'));
+        }
+
+        $this->flushHeaders();
+
+        return $sent;
     }
 
     /**

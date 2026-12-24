@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Routes;
 
-use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Http\Controllers\ChatReactionController;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\Reaction;
@@ -24,8 +23,7 @@ final class ChatReactionControllerTest extends EngineTestCase
         $address = "/chats/{$chat->id}/messages/{$message->id}/reactions";
         $reaction = ['reaction' => Reaction::Party->value];
 
-        $this->from("/chats/{$chat->id}")->post($address, $reaction)
-            ->assertRedirectContains(ChatEntryListData::PAGE_NAME.'=');
+        $this->from("/chats/{$chat->id}")->post($address, $reaction)->assertRedirect("/chats/{$chat->id}");
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('entries.items.0.reactions.0.reaction', Reaction::Party->value)
