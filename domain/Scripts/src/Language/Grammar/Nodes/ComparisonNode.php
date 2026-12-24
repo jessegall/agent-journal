@@ -126,7 +126,7 @@ final class ComparisonNode extends ConditionNode
     }
 
     /**
-     * Whether it is type test.
+     * Whether it asks what type of actor something is.
      */
     private function isTypeTest(): bool
     {
@@ -134,7 +134,7 @@ final class ComparisonNode extends ConditionNode
     }
 
     /**
-     * Whether it is actor type.
+     * Whether its left side is the type of the actor.
      */
     private function isActorType(): bool
     {

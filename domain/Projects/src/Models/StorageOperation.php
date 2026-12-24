@@ -285,7 +285,7 @@ final class StorageOperation extends ChildModel
     // ----------[ Internals ]----------
 
     /**
-     * Whether it is same end.
+     * Whether the operation has already ended this way.
      */
     private function isSameEnd(UpdateStorageOperationData $data): bool
     {

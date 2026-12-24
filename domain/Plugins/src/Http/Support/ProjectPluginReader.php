@@ -14,10 +14,10 @@ use Domain\Plugins\Data\ProjectPluginPageData;
 use Domain\Plugins\Data\ProjectPluginReleaseData;
 use Domain\Plugins\Data\ProjectPluginSettingsFormData;
 use Domain\Plugins\Data\StateLabelData;
+use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\ProjectPlugin;
-use Domain\Plugins\Support\PluginPackage;
 use Domain\Projects\Contracts\ProjectContract;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -52,7 +52,7 @@ final readonly class ProjectPluginReader
         $runs = Option::when($isOwner, fn (): array => $this->runsOf($plugin, $project));
 
         return ProjectPluginPageData::from([
-            'name' => PluginPackage::nameIn($release->manifest),
+            'name' => PluginManifest::nameIn($release->manifest),
             'project' => $project->name,
             'isOn' => $isOn,
             'switchHref' => PluginSwitches::addressOf($choice, $project, $plugin)

@@ -16,7 +16,6 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
@@ -357,15 +356,7 @@ final class Task extends RootModel implements
     }
 
     /**
-     * Puts the task in the project that holds the folder of its own, where the work goes on as it was.
-     */
-    public function joinProject(string $holdingProjectId): void
-    {
-        $this->putIn(new Some($holdingProjectId));
-    }
-
-    /**
-     * Writes down the project a user chose for a task from before tasks had one; work on it goes on as it was.
+     * Writes down which project the task belongs to; work on it goes on as it was.
      *
      * @param  Option<string>  $projectId  none for a task outside every project
      */

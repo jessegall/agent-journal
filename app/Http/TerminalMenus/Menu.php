@@ -362,7 +362,7 @@ final class Menu
     }
 
     /**
-     * A button.
+     * A button that its key presses too.
      */
     public static function button(string $key, string $label): MenuButtonData
     {

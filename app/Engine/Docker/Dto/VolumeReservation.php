@@ -70,7 +70,7 @@ final class VolumeReservation extends JournalDto
     }
 
     /**
-     * Whether it is made.
+     * Whether the volume was made for this reservation, by its name and labels.
      */
     private function isMade(VolumeInspection $volume): bool
     {

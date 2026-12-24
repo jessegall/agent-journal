@@ -291,7 +291,7 @@ final class ProfileAccessData extends JournalData
     }
 
     /**
-     * Whether it is outside list.
+     * Whether the profile names its tools of the journal and this is none of them.
      */
     private function isOutsideList(string $name): bool
     {
@@ -335,7 +335,7 @@ final class ProfileAccessData extends JournalData
     }
 
     /**
-     * Whether it is allowed.
+     * Whether the profile may use tools of this type; one that names none may use all.
      */
     private function isAllowed(ToolType $type): bool
     {

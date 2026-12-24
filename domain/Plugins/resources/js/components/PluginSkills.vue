@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import SectionLine from "@components/list/SectionLine.vue";
 import { translate } from "@shared/translate";
-import PluginLine from "./PluginLine.vue";
 import PluginSection from "./PluginSection.vue";
 
 /**
@@ -19,7 +19,7 @@ defineProps<{
         <PluginSection :title="translate('plugins.frontend.plugin_skills.title')" :count="skills.length">
             <ul>
                 <template v-for="skill in skills" :key="skill">
-                    <PluginLine icon="book" :name="skill" />
+                    <SectionLine icon="book" :name="skill" />
                 </template>
             </ul>
         </PluginSection>

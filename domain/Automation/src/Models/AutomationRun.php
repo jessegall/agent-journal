@@ -313,7 +313,7 @@ final class AutomationRun extends RootModel
     }
 
     /**
-     * Whether it is late.
+     * Whether the run started more than a minute after its time.
      */
     private function isLate(): bool
     {

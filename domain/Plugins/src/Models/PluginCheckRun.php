@@ -11,9 +11,11 @@ use App\Engine\Options\Option;
 use App\Engine\Pruning\Attributes\KeepsNewest;
 use App\Engine\Pruning\Contracts\Prunable;
 use Carbon\CarbonImmutable;
+use Domain\Plugins\Data\CheckCoverageData;
 use Domain\Plugins\Data\ScheduleAdvisoryCheckData;
 use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\CheckReport;
+use Domain\Plugins\Dto\ReportedFinding;
 use Domain\Plugins\Enums\CheckoutScope;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\CheckTrigger;
@@ -53,7 +55,7 @@ use Override;
  * @property string|null $snapshot_folder
  * @property string|null $snapshot_digest
  * @property string|null $head
- * @property array<array-key, mixed>|null $coverage
+ * @property CheckCoverageData $coverage
  * @property string|null $reason
  * @property CarbonImmutable|null $ended_at
  * @property Carbon|null $created_at
@@ -139,7 +141,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
             'files_total' => 'integer',
             'ended_at' => 'immutable_datetime',
             'findings_count' => 'integer',
-            'coverage' => 'array',
+            'coverage' => CheckCoverageData::class.':default',
             'gone' => 'array',
             'trigger' => CheckTrigger::class,
             'checkout_scope' => CheckoutScope::class,
@@ -255,7 +257,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
             'snapshot_folder' => $snapshot->folder,
             'snapshot_digest' => $snapshot->digest(),
             'head' => $snapshot->head,
-            'coverage' => json_encode($report->coverage),
+            'coverage' => $report->coverage->toJson(),
             'scope' => $report->scope->getOrElse(null),
         ];
 
@@ -266,7 +268,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
     /**
      * Adds the findings of the ended run, in the order of the report.
      *
-     * @param  list<array{rule: string, path: string, line: int, text?: string}>  $findings
+     * @param  list<ReportedFinding>  $findings
      */
     public function addFindings(array $findings): void
     {
@@ -560,20 +562,20 @@ final class PluginCheckRun extends ChildModel implements Prunable
      * The finding as it is stored, at its place in the report.
      *
      * @param  int  $position
-     * @param  array{rule: string, path: string, line: int, text?: string}  $finding
+     * @param  ReportedFinding  $finding
      * @param  string  $identity
      * @return array<string, int|string>
      */
-    private function findingValuesOf(int $position, array $finding, string $identity): array
+    private function findingValuesOf(int $position, ReportedFinding $finding, string $identity): array
     {
         return [
             'id' => strtolower((string) Str::ulid()),
             'run_id' => $this->id,
             'position' => $position,
-            'rule' => $finding['rule'],
-            'path' => $finding['path'],
-            'line' => max(0, $finding['line']),
-            'text' => $finding['text'] ?? '',
+            'rule' => $finding->rule,
+            'path' => $finding->path,
+            'line' => max(0, $finding->line),
+            'text' => $finding->text,
             'identity' => $identity,
         ];
     }

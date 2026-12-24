@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import SecondaryButton from "@components/button/SecondaryButton.vue";
+import SectionLine from "@components/list/SectionLine.vue";
 import type { PluginLineData } from "@generated/types/plugins";
 import { translate } from "@shared/translate";
-import PluginLine from "./PluginLine.vue";
 import PluginSection from "./PluginSection.vue";
 
 /**
@@ -20,11 +20,11 @@ defineProps<{
     <PluginSection :title="translate('plugins.frontend.plugin_add_frame.to_review')" :count="releases.length">
         <ul>
             <template v-for="release in releases" :key="release.href">
-                <PluginLine icon="plug" :name="release.name" :line="release.line">
+                <SectionLine icon="plug" :name="release.name" :line="release.line">
                     <SecondaryButton size="touch" :href="release.href">
                         {{ translate("plugins.frontend.plugin_add_frame.review") }}
                     </SecondaryButton>
-                </PluginLine>
+                </SectionLine>
             </template>
         </ul>
         <template v-if="releases.length === 0">

@@ -8,6 +8,8 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Closure;
+use Domain\Plugins\Data\CheckCoverageData;
+use Domain\Plugins\Data\SkippedRuleData;
 use Domain\Plugins\Enums\CheckRunState;
 use Illuminate\Support\Arr;
 
@@ -23,20 +25,15 @@ final readonly class CheckReport
     private const int VERSION = 1;
 
     /**
-     * The rule that stands for all of them, on a file none of them looked at.
-     */
-    public const string EVERY_RULE = 'every-rule';
-
-    /**
      * @param  CheckRunState  $state
-     * @param  list<array{rule: string, path: string, line: int, text?: string}>  $findings
-     * @param  array<string, mixed>  $coverage
+     * @param  list<ReportedFinding>  $findings
+     * @param  CheckCoverageData  $coverage
      * @param  Option<string>  $scope  one digest over all the files and rules it read; none when it read a part of them
      */
     public function __construct(
         public CheckRunState $state,
         public array $findings,
-        public array $coverage,
+        public CheckCoverageData $coverage,
         public Option $scope = new None(),
     ) {}
 
@@ -45,11 +42,7 @@ final readonly class CheckReport
      */
     public static function incomplete(string $reason): self
     {
-        return new self(CheckRunState::Incomplete, [], [
-            'checked' => [],
-            'skipped' => [],
-            'reason' => $reason,
-        ]);
+        return new self(CheckRunState::Incomplete, [], CheckCoverageData::withoutReport($reason));
     }
 
     /**
@@ -61,21 +54,9 @@ final readonly class CheckReport
      */
     public static function withoutFiles(array $files, string $reason): self
     {
-        $skipped = [];
+        $coverage = CheckCoverageData::withoutReport($reason, array_column($files, 'path'));
 
-        foreach ($files as $file) {
-            $skipped[] = [
-                'file' => $file['path'],
-                'rule' => self::EVERY_RULE,
-                'reason' => $reason,
-            ];
-        }
-
-        return new self(CheckRunState::Incomplete, [], [
-            'checked' => [],
-            'skipped' => $skipped,
-            'reason' => $reason,
-        ]);
+        return new self(CheckRunState::Incomplete, [], $coverage);
     }
 
     /**
@@ -87,27 +68,16 @@ final readonly class CheckReport
      */
     public static function joined(array $batches): self
     {
-        $coverages = array_column($batches, 'coverage');
-        $reasons = array_column($coverages, 'reason');
+        $reasons = array_map(static fn (self $batch): Option => $batch->reason(), $batches);
 
-        if (count($reasons) === count($batches)) {
-            return self::incomplete($reasons[0]);
+        if (array_all($reasons, static fn (Option $reason): bool => $reason->isDefined())) {
+            return self::incomplete($reasons[0]->get());
         }
 
         $findings = array_merge(...array_column($batches, 'findings'));
-        $isComplete = array_all($coverages, static fn (array $coverage): bool => $coverage['isComplete'] ?? false);
-        $checked = array_merge(...array_column($coverages, 'checked'));
+        $coverage = CheckCoverageData::joined(array_column($batches, 'coverage'));
 
-        /** @var list<array{file: string, rule: string, reason: string}> $skipped */
-        $skipped = array_merge(...array_column($coverages, 'skipped'));
-
-        return new self(self::stateOf($findings, $isComplete), $findings, [
-            ...Arr::except(array_merge(...$coverages), 'reason'),
-            'checked' => array_values(array_unique($checked)),
-            'skipped' => self::distinct($skipped),
-            'files' => array_merge(...array_column($coverages, 'files')),
-            'isComplete' => $isComplete,
-        ]);
+        return new self(self::stateOf($findings, $coverage->isComplete), $findings, $coverage);
     }
 
     /**
@@ -119,18 +89,16 @@ final readonly class CheckReport
      */
     public function withoutRules(Closure $isOff): self
     {
-        $rules = [...$this->coverage['checked'], ...array_column($this->findings, 'rule')];
-        $offRules = array_filter($rules, $isOff);
-        $checked = array_values(array_diff($this->coverage['checked'], $offRules));
+        $rules = [...$this->coverage->checked, ...array_column($this->findings, 'rule')];
+        $offRules = array_values(array_filter($rules, $isOff));
+        $coverage = $this->coverage->withoutRules($offRules);
+
         $findings = array_values(array_filter(
             $this->findings,
-            static fn (array $finding): bool => ! in_array($finding['rule'], $offRules, true),
+            static fn (ReportedFinding $finding): bool => ! in_array($finding->rule, $offRules, true),
         ));
 
-        return new self(self::stateOf($findings, $this->isComplete()), $findings, [
-            ...$this->coverage,
-            'checked' => $checked,
-        ]);
+        return new self(self::stateOf($findings, $coverage->isComplete), $findings, $coverage);
     }
 
     /**
@@ -138,16 +106,9 @@ final readonly class CheckReport
      */
     public function withUnreadableSettings(string $file): self
     {
-        $skipped = [
-            'file' => $file,
-            'rule' => self::EVERY_RULE,
-            'reason' => 'config-unreadable',
-        ];
+        $skipped = SkippedRuleData::ofFile($file, 'config-unreadable');
 
-        return new self($this->state, $this->findings, [
-            ...$this->coverage,
-            'skipped' => [$skipped, ...$this->coverage['skipped']],
-        ]);
+        return clone ($this, ['coverage' => $this->coverage->withSkipped($skipped)]);
     }
 
     /**
@@ -156,11 +117,11 @@ final readonly class CheckReport
      */
     public function on(CheckoutSnapshot $snapshot, FilesToCheck $files): self
     {
-        if (! $this->isComplete() || $snapshot->changes !== []) {
+        if (! $this->coverage->isComplete || $snapshot->changes !== []) {
             return $this;
         }
 
-        $rules = $this->coverage['checked'];
+        $rules = $this->coverage->checked;
 
         sort($rules);
 
@@ -170,21 +131,13 @@ final readonly class CheckReport
     }
 
     /**
-     * Whether it read every file with every rule it had to.
-     */
-    private function isComplete(): bool
-    {
-        return $this->coverage['isComplete'] ?? false;
-    }
-
-    /**
      * Why the check gave no report at all; none when it gave one.
      *
      * @return Option<string>
      */
     public function reason(): Option
     {
-        return Option::fromArraysValue($this->coverage, 'reason');
+        return $this->coverage->reason;
     }
 
     /**
@@ -208,7 +161,7 @@ final readonly class CheckReport
     /**
      * The outcome of a check with the findings.
      *
-     * @param  list<array<string, mixed>>  $findings
+     * @param  list<ReportedFinding>  $findings
      * @param  bool  $isComplete
      * @return CheckRunState
      */
@@ -222,88 +175,79 @@ final readonly class CheckReport
     }
 
     /**
-     * The files and rules left out, each once: every batch names the rules it left out for all files.
-     *
-     * @param  list<array{file: string, rule: string, reason: string}>  $skipped
-     * @return list<array{file: string, rule: string, reason: string}>
-     */
-    private static function distinct(array $skipped): array
-    {
-        $distinct = [];
-
-        foreach ($skipped as $item) {
-            $distinct[implode("\n", $item)] = $item;
-        }
-
-        return array_values($distinct);
-    }
-
-    /**
      * Which rules and files the check looked at, those it left out and why, and which build of the checker it was.
      *
      * @param  array<array-key, mixed>  $report
      * @param  bool  $isComplete
-     * @return array<string, mixed>
+     * @return CheckCoverageData
      */
-    private static function coverageOf(array $report, bool $isComplete): array
+    private static function coverageOf(array $report, bool $isComplete): CheckCoverageData
     {
         $unchecked = array_map(self::uncheckedOf(...), self::rowsOf($report, 'files.unchecked'));
         $skipped = array_map(self::skippedOf(...), self::rowsOf($report, 'rules.skipped'));
 
-        return [
+        return CheckCoverageData::from([
             'checked' => self::textsOf($report, 'rules.checked'),
             'skipped' => [...$unchecked, ...$skipped],
             'files' => self::textsOf($report, 'files.checked'),
             'isComplete' => $isComplete,
             'checker' => self::textOf($report, 'checker'),
             'revision' => self::textOf($report, 'revision'),
-        ];
+        ]);
     }
 
     /**
      * One finding of the report.
      *
      * @param  array<array-key, mixed>  $row
-     * @return array{rule: string, path: string, line: int, text: string}
+     * @return ReportedFinding
      */
-    private static function findingOf(array $row): array
+    private static function findingOf(array $row): ReportedFinding
     {
-        return [
-            'rule' => self::textOf($row, 'rule'),
-            'path' => self::textOf($row, 'path'),
-            'line' => is_int($row['line'] ?? null) ? $row['line'] : 0,
-            'text' => self::textOf($row, 'text'),
-        ];
+        $rule = self::textOf($row, 'rule');
+        $path = self::textOf($row, 'path');
+        $text = self::textOf($row, 'text');
+
+        return new ReportedFinding($rule, $path, self::lineOf($row), $text);
+    }
+
+    /**
+     * The line of the finding, or 0 without a number.
+     *
+     * @param  array<array-key, mixed>  $row
+     * @return int
+     */
+    private static function lineOf(array $row): int
+    {
+        $line = $row['line'] ?? 0;
+
+        if (! is_int($line)) {
+            return 0;
+        }
+
+        return $line;
     }
 
     /**
      * One file the check could not look at.
      *
      * @param  array<array-key, mixed>  $row
-     * @return array{file: string, rule: string, reason: string}
+     * @return SkippedRuleData
      */
-    private static function uncheckedOf(array $row): array
+    private static function uncheckedOf(array $row): SkippedRuleData
     {
-        return [
-            'file' => self::textOf($row, 'path'),
-            'rule' => self::EVERY_RULE,
-            'reason' => self::textOf($row, 'reason'),
-        ];
+        return SkippedRuleData::ofFile(self::textOf($row, 'path'), self::textOf($row, 'reason'));
     }
 
     /**
      * One rule the check left out for every file.
      *
      * @param  array<array-key, mixed>  $row
-     * @return array{file: string, rule: string, reason: string}
+     * @return SkippedRuleData
      */
-    private static function skippedOf(array $row): array
+    private static function skippedOf(array $row): SkippedRuleData
     {
-        return [
-            'file' => '',
-            'rule' => self::textOf($row, 'rule'),
-            'reason' => self::textOf($row, 'reason'),
-        ];
+        return SkippedRuleData::ofRule(self::textOf($row, 'rule'), self::textOf($row, 'reason'));
     }
 
     /**

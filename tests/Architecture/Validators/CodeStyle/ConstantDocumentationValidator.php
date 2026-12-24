@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\CodeStyle;
 
 use Override;
-use PhpParser\Node;
 use PhpParser\Node\Stmt\ClassConst;
 use PhpParser\Node\Stmt\ClassLike;
 use Tests\Architecture\Engine\CodeValidator;
@@ -14,16 +13,20 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\RefactorTool;
-use Tools\Refactoring\PHP\Tools\CodeStyle\ConstantDocumentationWriter;
+use Tools\Refactoring\PHP\Tools\CodeStyle\ConstantDocumentationCleaner;
 
 /**
- * Finds a class with a doc comment anywhere, on itself or on one of its members, and a constant without one. Each finding
- * is "<line><TAB><constant>", the first constant without one.
+ * Finds a constant whose doc comment only repeats its name, such as "The status file." above STATUS_FILE. Each finding is
+ * "<line><TAB><constant>", the first such constant of a class.
  *
  * @extends CodeValidator<string>
  */
 final readonly class ConstantDocumentationValidator extends CodeValidator
 {
+    /**
+     * The words of a comment that say nothing of their own.
+     */
+    private const array EMPTY_WORDS = ['the', 'a', 'an', 'of', 'its'];
 
     // ----------[ Rule ]----------
 
@@ -33,7 +36,7 @@ final readonly class ConstantDocumentationValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'constant-doc-block:1';
+        return 'constant-doc-block:2';
     }
 
     /**
@@ -45,10 +48,8 @@ final readonly class ConstantDocumentationValidator extends CodeValidator
         $faults = [];
 
         foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $class) {
-            $bare = self::bareConstantsOf($class);
-
-            if ($bare !== [] && self::isDocumented($class)) {
-                $faults[] = "{$bare[0]->getStartLine()}\t{$bare[0]->consts[0]->name->toString()}";
+            foreach (array_slice(self::repeatedConstantsOf($class), 0, 1) as $constant) {
+                $faults[] = "{$constant->getStartLine()}\t{$constant->consts[0]->name->toString()}";
             }
         }
 
@@ -61,7 +62,7 @@ final readonly class ConstantDocumentationValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'Once anything in a class has a doc comment, every constant has one too. Write them with php tools/refactor constant-doc-blocks --apply';
+        return 'The comment of a constant says what its name does not, or it is left out. Remove the others with php tools/refactor constant-doc-blocks --apply';
     }
 
     /**
@@ -70,30 +71,36 @@ final readonly class ConstantDocumentationValidator extends CodeValidator
     #[Override]
     public function fixingTool(): RefactorTool
     {
-        return new ConstantDocumentationWriter();
+        return new ConstantDocumentationCleaner();
     }
 
     /**
-     * The constant declarations of the class without a doc comment, in their order.
+     * The constant declarations of the class whose comment only repeats their name, in their order.
      *
      * @param  ClassLike  $class
      * @return list<ClassConst>
      */
-    public static function bareConstantsOf(ClassLike $class): array
+    public static function repeatedConstantsOf(ClassLike $class): array
     {
-        $isBare = static fn (ClassConst $constant): bool => $constant->getDocComment() === null;
-
-        return array_values(array_filter($class->getConstants(), $isBare));
+        return array_values(array_filter($class->getConstants(), self::repeatsName(...)));
     }
 
     /**
-     * Whether the class or any of its members has a doc comment.
+     * Whether every word of the constant's comment stands in its name already.
      */
-    public static function isDocumented(ClassLike $class): bool
+    private static function repeatsName(ClassConst $constant): bool
     {
-        $hasComment = static fn (Node $node): bool => $node->getDocComment() !== null;
+        $comment = $constant->getDocComment();
 
-        return $class->getDocComment() !== null || array_any($class->stmts, $hasComment);
+        if ($comment === null) {
+            return false;
+        }
+
+        preg_match_all('/[a-z0-9@]+/', strtolower($comment->getText()), $said);
+
+        $name = explode('_', strtolower($constant->consts[0]->name->toString()));
+
+        return array_diff($said[0], $name, self::EMPTY_WORDS) === [];
     }
 
     // ----------[ Tests ]----------
@@ -114,9 +121,9 @@ final readonly class ConstantDocumentationValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a documented class with a bare constant is found, a class with no doc comment at all is not',
+                        'a comment that only repeats the name is found, one that says more and a constant without one are not',
                         ['tests/Fixtures/ConstantDocBlocks/Lamps.php'],
-                        ["16\tSTATUS_FILE", "31\tWATTS"],
+                        ["20\tSTATUS_FILE"],
                     ),
                 ];
             }

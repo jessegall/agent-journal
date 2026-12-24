@@ -188,7 +188,7 @@ final class ProjectBackup extends ChildModel
     // ----------[ Internals ]----------
 
     /**
-     * Whether it is written.
+     * Whether the backup has a file and the key that opens it.
      */
     private function isWritten(): bool
     {

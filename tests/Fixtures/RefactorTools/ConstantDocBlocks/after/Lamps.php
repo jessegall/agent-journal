@@ -14,9 +14,6 @@ final class DeskLamp
      */
     private const string ON_COMMAND = 'lamp on';
 
-    /**
-     * The status file.
-     */
     private const string STATUS_FILE = 'lamp.json';
 }
 
@@ -32,9 +29,6 @@ final class FloorLamp
 
 final class WallLamp
 {
-    /**
-     * The watts.
-     */
     private const int WATTS = 40;
 
     /**

@@ -6,6 +6,7 @@ namespace Domain\Plugins\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RootModel;
 use Domain\Plugins\Data\RestoreProjectPluginData;
 use Domain\Plugins\Data\ScheduleAdvisoryCheckData;
@@ -19,7 +20,6 @@ use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Concerns\Api\PluginRelationApi;
 use Domain\Plugins\Resources\PluginResource;
-use Domain\Plugins\Support\PluginPackage;
 use Domain\Plugins\Support\ReleaseStanding;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -51,14 +51,21 @@ use Override;
  * @property-read Collection<int, PluginRelease> $releases
  * @property-read int|null $releases_count
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> inUse()
  * @method static \App\Engine\Domains\ModelQuery<static> listed()
  * @method static \App\Engine\Domains\ModelQuery<static> named(string $keys)
+ * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> startingWith(string $encodedIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> unused()
  * @method static \App\Engine\Domains\ModelQuery<static> withReleaseToReview()
+ * @method static \App\Engine\Domains\ModelQuery<static> withStanding()
  *
  * @mixin \Eloquent
  */
@@ -66,7 +73,13 @@ use Override;
 final class Plugin extends RootModel
 {
     use BelongsToOneActor;
+    use MatchesWords;
     use PluginRelationApi;
+
+    /**
+     * The column a search finds a plugin by, beside the name its releases give it.
+     */
+    private const string WORDS_COLUMN = 'key';
 
     /**
      * The most stale checks of one project cancelled at once; a run beyond it still cannot end under the old grant.
@@ -106,22 +119,22 @@ final class Plugin extends RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * Stages the exact copy of the package from the source as a release, not approved; the same copy staged again is
+     * Stages the exact copy of a package from the source as a release, not approved; the same copy staged again is
      * the same release, another copy under a version that is there already is refused.
      */
-    public function stage(StagePluginReleaseData $source, PluginPackage $package, string $digest): PluginRelease
+    public function stage(StagePluginReleaseData $source, PluginManifest $manifest, string $digest): PluginRelease
     {
-        $known = $this->releases()->where('version', $package->version())->first();
+        $known = $this->releases()->where('version', $manifest->version)->first();
 
         if ($known !== null) {
             if ($known->digest === $digest) {
                 return $known;
             }
 
-            throw PluginRefused::digestChanged($package->version());
+            throw PluginRefused::digestChanged($manifest->version);
         }
 
-        return PluginRelease::stagedFor($this, $source, $package, $digest);
+        return PluginRelease::stagedFor($this, $source, $manifest, $digest);
     }
 
     /**
@@ -281,14 +294,71 @@ final class Plugin extends RootModel
     // ----------[ Scopes ]----------
 
     /**
-     * Keeps the plugins with a release, by their key, with all their rows on the list read.
+     * Keeps the plugins with a release, with what shows where each stands.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withStanding(Builder $query): void
+    {
+        $query->with(['releases', 'projectPlugins'])->whereHas('releases');
+    }
+
+    /**
+     * Keeps the plugins with a release, by their key, with all the list shows of them.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function listed(Builder $query): void
     {
-        $query->with(['releases', 'projectPlugins', 'newestCheckRun'])->whereHas('releases')->orderBy('key');
+        $query->withStanding()->with('newestCheckRun')->orderBy('key');
+    }
+
+    /**
+     * Puts the plugins with the ids, a JSON list, before the others.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $encodedIds
+     */
+    #[Scope]
+    protected function startingWith(Builder $query, string $encodedIds): void
+    {
+        $query->orderByRaw('(plugins.id in (select jsonb_array_elements_text(?::jsonb))) desc', [$encodedIds]);
+    }
+
+    /**
+     * Keeps the plugins of which the key, or the name a release gives it, holds the words.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $words
+     */
+    #[Scope]
+    protected function containingWords(Builder $query, string $words): void
+    {
+        $query->holdingWordsIn([self::WORDS_COLUMN, 'releases.manifest->name'], $words);
+    }
+
+    /**
+     * Keeps the plugins that are on for a project.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inUse(Builder $query): void
+    {
+        $query->whereHas('projectPlugins', static fn (Builder $choices): Builder => $choices->switchedOn());
+    }
+
+    /**
+     * Keeps the plugins that are on for no project.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unused(Builder $query): void
+    {
+        $query->whereDoesntHave('projectPlugins', static fn (Builder $choices): Builder => $choices->switchedOn());
     }
 
     /**
@@ -325,7 +395,7 @@ final class Plugin extends RootModel
      */
     public function displayName(): string
     {
-        return PluginPackage::nameIn(ReleaseStanding::of($this)->current()->manifest);
+        return PluginManifest::nameIn(ReleaseStanding::of($this)->current()->manifest);
     }
 
     /**

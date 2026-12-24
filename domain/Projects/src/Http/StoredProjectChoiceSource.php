@@ -142,7 +142,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     }
 
     /**
-     * The project the checkout is of.
+     * The project the checkout was made from.
      */
     private static function projectOfCheckout(ProjectCheckout $checkout): Project
     {

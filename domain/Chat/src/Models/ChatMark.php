@@ -734,7 +734,7 @@ final class ChatMark extends RootModel implements Prunable
     }
 
     /**
-     * Whether it is keyed.
+     * Whether an action of a run wrote the mark, so it can hold sealed content.
      */
     private function isKeyed(): bool
     {
@@ -745,7 +745,7 @@ final class ChatMark extends RootModel implements Prunable
     }
 
     /**
-     * Whether it is same source.
+     * Whether the same action of the same actor wrote this mark in this chat.
      */
     private function isSameSource(Actor $actor, InboxContract $inbox, MarkWrite $write): bool
     {

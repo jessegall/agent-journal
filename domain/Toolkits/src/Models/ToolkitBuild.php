@@ -528,7 +528,7 @@ final class ToolkitBuild extends RootModel
     }
 
     /**
-     * Whether it is queued.
+     * Whether the build still waits for this claim.
      */
     private function isQueued(AttemptObservation $claim): bool
     {

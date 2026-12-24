@@ -16,11 +16,13 @@ use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
 use Domain\Plugins\Commands\UpdateProjectPluginSettings\UpdateProjectPluginSettingsCommand;
 use Domain\Plugins\Contracts\PluginChecker;
+use Domain\Plugins\Data\CheckCoverageData;
 use Domain\Plugins\Data\UpdateProjectPluginSettingsData;
 use Domain\Plugins\Dto\CheckerDescription;
 use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\CheckReport;
 use Domain\Plugins\Dto\FilesToCheck;
+use Domain\Plugins\Dto\ReportedFinding;
 use Domain\Plugins\Enums\CheckRuns;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Exceptions\PluginRefused;
@@ -47,16 +49,14 @@ final class PluginCheckRunsTest extends EngineTestCase
 
     private const string CAPTURED = "head\tabc\nfile\tf00\t3\ta.php\nresult\tcaptured\n";
 
-    private const array FINDING = ['rule' => 'line-width', 'path' => 'a.php', 'line' => 3];
-
     public function test_each_report_gives_its_one_outcome_tied_to_the_exact_snapshot(): void
     {
         $pluginId = $this->switchedOnPlugin(self::CAPTURED);
 
         foreach ([
-            [new CheckReport(CheckRunState::Passed, [], ['checked' => ['line-width']]), CheckRunState::Passed],
-            [new CheckReport(CheckRunState::Findings, [self::FINDING], []), CheckRunState::Findings],
-            [self::incompleteWithFinding(), CheckRunState::Incomplete],
+            [self::passed(), CheckRunState::Passed],
+            [self::reportWithFinding(CheckRunState::Findings), CheckRunState::Findings],
+            [self::reportWithFinding(CheckRunState::Incomplete), CheckRunState::Incomplete],
         ] as [$report, $state]) {
             $this->checkerReports($report);
 
@@ -86,7 +86,7 @@ final class PluginCheckRunsTest extends EngineTestCase
         $ended = Plugin::query()->findOrFail($pluginId)->checkRuns()->findOrFail($run->id);
 
         $this->assertSame(CheckRunState::Incomplete, $ended->state);
-        $this->assertSame('checker-unknown', $ended->coverage['reason'] ?? '');
+        $this->assertSame('checker-unknown', $ended->coverage->reason->get());
     }
 
     public function test_a_check_by_hand_reads_only_the_paths_the_project_set_for_the_plugin(): void
@@ -106,7 +106,7 @@ final class PluginCheckRunsTest extends EngineTestCase
                     $seen[$path] = $files->holds($path);
                 }
 
-                return new CheckReport(CheckRunState::Passed, [], []);
+                return self::passed();
             },
         );
 
@@ -122,7 +122,7 @@ final class PluginCheckRunsTest extends EngineTestCase
     {
         $pluginId = $this->switchedOnPlugin("head\tabc\nresult\tchanging\n");
 
-        $this->checkerReports(new CheckReport(CheckRunState::Passed, [], []));
+        $this->checkerReports(self::passed());
 
         $run = $this->dispatch(new StartPluginCheckCommand($pluginId, self::PROJECT));
 
@@ -138,7 +138,7 @@ final class PluginCheckRunsTest extends EngineTestCase
     {
         $pluginId = $this->switchedOnPlugin(self::CAPTURED);
 
-        $this->checkerReports(new CheckReport(CheckRunState::Passed, [], []));
+        $this->checkerReports(self::passed());
 
         $run = $this->dispatch(new StartPluginCheckCommand($pluginId, self::PROJECT));
 
@@ -162,9 +162,14 @@ final class PluginCheckRunsTest extends EngineTestCase
         $this->assertSame(0, Plugin::query()->findOrFail($pluginId)->checkRuns()->count());
     }
 
-    private static function incompleteWithFinding(): CheckReport
+    private static function passed(): CheckReport
     {
-        return new CheckReport(CheckRunState::Incomplete, [self::FINDING], ['skipped' => ['x']]);
+        return new CheckReport(CheckRunState::Passed, [], CheckCoverageData::from([]));
+    }
+
+    private static function reportWithFinding(CheckRunState $state): CheckReport
+    {
+        return new CheckReport($state, [new ReportedFinding('line-width', 'a.php', 3)], CheckCoverageData::from([]));
     }
 
     private function checkerReports(CheckReport $report): void

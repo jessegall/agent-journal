@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import IconButton from "@components/button/IconButton.vue";
+import SectionLine from "@components/list/SectionLine.vue";
 import { translate } from "@shared/translate";
-import PluginLine from "./PluginLine.vue";
 import PluginPathEntry from "./PluginPathEntry.vue";
 
 /**
@@ -38,7 +38,7 @@ function remove(path: string): void {
 <template>
     <ul>
         <template v-for="path in paths" :key="path">
-            <PluginLine icon="folder" :name="path" code>
+            <SectionLine icon="folder" :name="path" code>
                 <template v-if="!disabled && !(keepsLast && paths.length === 1)">
                     <IconButton
                         icon="close"
@@ -47,7 +47,7 @@ function remove(path: string): void {
                         @click="remove(path)"
                     />
                 </template>
-            </PluginLine>
+            </SectionLine>
         </template>
     </ul>
     <template v-if="!disabled"><PluginPathEntry @add="add" /></template>

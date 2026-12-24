@@ -33,7 +33,7 @@ final readonly class CheckReasonTranslator
     }
 
     /**
-     * Whether it is known.
+     * Whether there is a text for the reason of a check.
      */
     private function isKnown(string $code, string $key): bool
     {

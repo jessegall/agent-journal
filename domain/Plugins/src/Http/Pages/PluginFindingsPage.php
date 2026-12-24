@@ -32,6 +32,8 @@ use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Lazy;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -81,8 +83,8 @@ final class PluginFindingsPage extends PluginsPageLayout
      * Whether the viewer may give findings to an agent.
      */
     #[Computed]
-    public bool $canGive {
-        get => $this->journalOwners->includes($this->viewer->actor()) && $this->tasks->writer()->isDefined();
+    public ClosureLazy|bool $canGive {
+        get => Lazy::closure($this->canViewerGive(...));
     }
 
     /**
@@ -122,5 +124,13 @@ final class PluginFindingsPage extends PluginsPageLayout
     protected function stepsAbove(): array
     {
         return $this->stepsTo($this->request->plugin());
+    }
+
+    /**
+     * Whether the viewer is an owner of the journal and there are tasks to give the findings in.
+     */
+    private function canViewerGive(): bool
+    {
+        return $this->journalOwners->includes($this->viewer->actor()) && $this->tasks->writer()->isDefined();
     }
 }

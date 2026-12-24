@@ -89,7 +89,7 @@ final class GitFolder extends JournalDto
     }
 
     /**
-     * The mount, writable.
+     * The mount in the same place, now writable.
      */
     private static function writableMountOf(Mount $mount): Mount
     {

@@ -521,7 +521,7 @@ final class ProjectStorage extends ChildModel
     // ----------[ Internals ]----------
 
     /**
-     * Whether it is ignored.
+     * Whether a report about the storage comes too late to count.
      */
     private function isIgnored(bool $isOfAnotherGeneration): bool
     {

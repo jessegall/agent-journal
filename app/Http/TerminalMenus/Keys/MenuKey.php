@@ -16,7 +16,7 @@ final readonly class MenuKey
     private function __construct(private string $name, private array $input) {}
 
     /**
-     * Backspace.
+     * The key that deletes a character or goes back.
      */
     public static function backspace(): self
     {
@@ -40,7 +40,7 @@ final readonly class MenuKey
     }
 
     /**
-     * Enter.
+     * The key that chooses.
      */
     public static function enter(): self
     {
@@ -96,7 +96,7 @@ final readonly class MenuKey
     }
 
     /**
-     * Tab.
+     * The key that goes to the next part.
      */
     public static function tab(): self
     {

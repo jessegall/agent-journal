@@ -11,10 +11,9 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Mcp\JournalTool;
-use Domain\Plugins\Dto\CheckCoverage;
+use Domain\Plugins\Data\SkippedRuleData;
 use Domain\Plugins\Dto\FindingFilter;
 use Domain\Plugins\Dto\FindingGroup;
-use Domain\Plugins\Dto\SkippedRule;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginFinding;
@@ -94,7 +93,7 @@ final class ReadPluginCheckTool extends JournalTool
      */
     private static function coverageOf(PluginCheckRun $run): array
     {
-        $coverage = CheckCoverage::fromStored($run->coverage);
+        $coverage = $run->coverage;
         $missedFiles = [];
 
         foreach ($coverage->missedFiles() as $reason => $files) {
@@ -108,9 +107,9 @@ final class ReadPluginCheckTool extends JournalTool
         return [
             'isComplete' => $coverage->isComplete,
             'reason' => $coverage->reason->getOrElse(null),
-            'filesChecked' => $coverage->checkedFiles(),
+            'filesChecked' => count($coverage->files),
             'filesNotChecked' => $missedFiles,
-            'rulesChecked' => $coverage->checkedRules->all(),
+            'rulesChecked' => $coverage->checked,
             'rulesNotChecked' => self::rulesOf($coverage->missedRules()),
             'rulesNotForThisProject' => self::rulesOf($coverage->leftOutRules()),
         ];
@@ -119,16 +118,16 @@ final class ReadPluginCheckTool extends JournalTool
     /**
      * Each rule with the file it did not look at and why.
      *
-     * @param  Collection<int, SkippedRule>  $skipped
+     * @param  Collection<int, SkippedRuleData>  $skipped
      * @return list<array<string, string|null>>
      */
     private static function rulesOf(Collection $skipped): array
     {
         return $skipped
-            ->map(static fn (SkippedRule $rule): array => [
-                'rule' => $rule->rule->getOrElse(null),
-                'file' => $rule->file->getOrElse(null),
-                'reason' => $rule->reason->getOrElse(null),
+            ->map(static fn (SkippedRuleData $skipped): array => [
+                'rule' => $skipped->rule->getOrElse(null),
+                'file' => $skipped->file->getOrElse(null),
+                'reason' => $skipped->reason->getOrElse(null),
             ])
             ->values()
             ->all();

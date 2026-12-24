@@ -101,7 +101,7 @@ final readonly class DockerFilePublisher implements FilePublisher
     }
 
     /**
-     * Whether it is moved.
+     * Moves the new link in place, and says whether it then leads to the target.
      */
     private function isMoved(string $next, string $current, string $target): bool
     {

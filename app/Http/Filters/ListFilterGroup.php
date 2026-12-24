@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace App\Http\Filters;
 
+use App\Http\Filters\Contracts\ListFilter;
+use App\Http\Support\ListPageAddress;
+use BackedEnum;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * One more property a list is narrowed by beside its own filter, such as who has a task: a title and its choices, of
- * which one is on at a time.
+ * One property a list is narrowed by, such as who has a task: a title and its choices, of which one is on at a time. The
+ * first choice is on while the address names none, and leaves the address.
  */
 final readonly class ListFilterGroup
 {
@@ -18,12 +21,58 @@ final readonly class ListFilterGroup
      * @param  string  $name  the value of the address that holds the choice
      * @param  string  $title
      * @param  array<string, string>  $choices  what each choice is called, by its value
-     * @param  Closure(Builder<covariant Model>, string): void  $narrow  narrows the list to the choice with the value
+     * @param  Closure(Builder<covariant Model>, string): void  $narrow  narrows the list to the choice with the value,
+     *                                                                   also to the first
+     * @param  bool  $isCounted  whether each choice says how many records it leaves
      */
     public function __construct(
         public string $name,
         public string $title,
         public array $choices,
         public Closure $narrow,
+        public bool $isCounted = false,
     ) {}
+
+    /**
+     * The filters of an enum: a counted choice per case.
+     *
+     * @param  class-string<ListFilter&BackedEnum>  $type
+     * @return self
+     */
+    public static function ofFilters(string $type): self
+    {
+        $choices = [];
+
+        foreach ($type::cases() as $filter) {
+            $choices[$filter->value] = $filter->label();
+        }
+
+        return new self(
+            ListPageAddress::FILTER,
+            __('core.list.filter_menu.filter'),
+            $choices,
+            static function (Builder $query, string $value) use ($type): void {
+                $type::from($value)->filter($query);
+            },
+            true,
+        );
+    }
+
+    /**
+     * The value of the choice that is on while the address names none.
+     */
+    public function firstValue(): string
+    {
+        return (string) array_key_first($this->choices);
+    }
+
+    /**
+     * The value of the choice the address names; the first one when it names none of the group.
+     */
+    public function chosenIn(ListPageAddress $address): string
+    {
+        $value = $address->groupValue($this->name);
+
+        return array_key_exists($value, $this->choices) ? $value : $this->firstValue();
+    }
 }

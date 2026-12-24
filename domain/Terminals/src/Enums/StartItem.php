@@ -38,7 +38,7 @@ enum StartItem: string
     }
 
     /**
-     * The title of its list.
+     * What stands above the choices of this item.
      */
     public function listTitle(): string
     {

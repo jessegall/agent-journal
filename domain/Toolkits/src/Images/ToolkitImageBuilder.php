@@ -316,7 +316,7 @@ final readonly class ToolkitImageBuilder
     }
 
     /**
-     * Whether it is intact.
+     * Whether the file on the disk is still what was written, with its rights.
      */
     private function isIntact(StagedFile $file, string $target): bool
     {

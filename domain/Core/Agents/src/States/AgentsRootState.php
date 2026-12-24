@@ -7,7 +7,6 @@ namespace Domain\Core\Agents\States;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\HookCall;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
@@ -29,6 +28,7 @@ use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Commands\RecordAgentBranch\RecordAgentBranchCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Contracts\CurrentInbox;
+use Domain\Core\Agents\Data\HeldNoticeData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Agents\Events\AgentProcessesStopped;
@@ -211,13 +211,7 @@ final class AgentsRootState extends ActorState
     public function onAgentNoticeHeld(AgentNoticeHeld $event): Generator
     {
         if ($event->actorId === $this->actorId) {
-            $values = [
-                'heldNotices' => [$event->source => $event->text],
-                'heldInboxIds' => self::bySource($event->source, $event->inboxId),
-                'heldVersions' => self::bySource($event->source, $event->version),
-            ];
-
-            yield $this->states->build(HeldNoticesState::class, $values, $this->actorId);
+            yield $this->holding($event->source, new HeldNoticeData($event->text, $event->inboxId, $event->version));
         }
     }
 
@@ -234,9 +228,7 @@ final class AgentsRootState extends ActorState
         if ($event->writerId === $this->actorId) {
             $text = __('agents.prompts.reply_dropped', ['message' => $event->messageId]);
 
-            $values = ['heldNotices' => ["reply-dropped:{$event->messageId}" => $text]];
-
-            yield $this->states->build(HeldNoticesState::class, $values, $this->actorId);
+            yield $this->holding("reply-dropped:{$event->messageId}", new HeldNoticeData($text));
         }
     }
 
@@ -499,16 +491,12 @@ final class AgentsRootState extends ActorState
     }
 
     /**
-     * The value under the source of its notice; an empty list when there is none.
-     *
-     * @template TValue
-     *
-     * @param  string  $source
-     * @param  Option<TValue>  $value
-     * @return array<string, TValue>
+     * The state that holds the notice for the agent, beside those it holds already.
      */
-    private static function bySource(string $source, Option $value = new None()): array
+    private function holding(string $source, HeldNoticeData $notice): ActorState
     {
-        return $value->map(static fn (mixed $held): array => [$source => $held])->getOrElse([]);
+        $values = ['heldNotices' => [$source => $notice->toArray()]];
+
+        return $this->states->build(HeldNoticesState::class, $values, $this->actorId);
     }
 }

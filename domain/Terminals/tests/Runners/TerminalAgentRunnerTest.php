@@ -331,7 +331,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         Queue::assertNotPushed(ReplyToNotice::class);
 
-        $this->assertSame($notices, array_values($held->data['heldNotices']));
+        $this->assertSame($notices, array_column($held->data['heldNotices'], 'text'));
     }
 
     public function test_a_version_published_to_a_terminal_agent_gives_it_only_what_changed_once(): void

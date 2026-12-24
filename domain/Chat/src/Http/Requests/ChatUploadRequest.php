@@ -31,7 +31,7 @@ final class ChatUploadRequest extends ChatRequest
     }
 
     /**
-     * The id of the upload.
+     * The file the address names.
      */
     public function uploadId(): string
     {

@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use Domain\Plugins\Commands\GiveFindings\GiveFindingsCommand;
 use Domain\Plugins\Data\GiveFindingsData;
 use Domain\Plugins\Dto\FindingFilter;
+use Domain\Plugins\Dto\ReportedFinding;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Support\GivenFindingReader;
@@ -86,7 +87,7 @@ final class GiveFindingsTest extends PluginPageTestCase
         $this->assertThrows(fn () => $this->give(new FindingFilter(['unknown'])), PluginRefused::class);
 
         $this->run->addFindings(array_map(
-            static fn (int $number): array => ['path' => "src/File{$number}.php", 'line' => 1, 'rule' => 'inline-note'],
+            static fn (int $number): ReportedFinding => new ReportedFinding('inline-note', "src/File{$number}.php", 1),
             range(0, GivenFindingReader::TASKS_LIMIT),
         ));
 

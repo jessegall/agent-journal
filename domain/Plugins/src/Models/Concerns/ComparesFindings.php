@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Models\Concerns;
 
 use App\Engine\Options\Option;
+use Domain\Plugins\Dto\ReportedFinding;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 
@@ -72,7 +73,7 @@ trait ComparesFindings
      * What each finding is known by in another run: its rule, its file, its text and which of equal ones it is. The line
      * is left out, as it moves with every change above it.
      *
-     * @param  list<array{rule: string, path: string, line: int, text?: string}>  $findings
+     * @param  list<ReportedFinding>  $findings
      * @return list<string>
      */
     private static function identitiesOf(array $findings): array
@@ -81,10 +82,8 @@ trait ComparesFindings
         $identities = [];
 
         foreach ($findings as $finding) {
-            $text = trim($finding['text'] ?? '');
-
             $words = json_encode(
-                [$finding['rule'], $finding['path'], $text],
+                [$finding->rule, $finding->path, trim($finding->text)],
                 JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR,
             );
 

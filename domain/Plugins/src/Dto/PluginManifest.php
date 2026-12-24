@@ -7,28 +7,77 @@ namespace Domain\Plugins\Dto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Plugins\Exceptions\PluginRefused;
-use Domain\Plugins\Support\PluginPackage;
+use Domain\Plugins\Support\PackagePath;
+use Illuminate\Support\Str;
 
 /**
- * What a release's manifest brings, read once and checked: its files and skills, its checker, its checks with the file
- * patterns each may report on, and the settings it declares.
+ * What a plugin says of itself, read and checked in this one place: its key, name and version, its files and skills, the
+ * permissions it asks for, its checker, its checks with the file patterns each may report on, and its settings.
  */
 final readonly class PluginManifest
 {
+    /**
+     * The most files a package may name.
+     */
+    public const int FILES_LIMIT = 200;
+
+    /**
+     * The fields a manifest may hold; any other is refused.
+     */
+    private const array KNOWN_FIELDS = [
+        'key',
+        'name',
+        'version',
+        'manifestVersion',
+        'protocolVersion',
+        'files',
+        'permissions',
+        'checker',
+        'checks',
+        'settings',
+    ];
+
+    /**
+     * The permissions a release may request.
+     */
+    private const array KNOWN_PERMISSIONS = ['project.read', 'checks.run', 'skills.publish'];
+
+    /**
+     * The most characters of a plugin's name that are shown.
+     */
+    private const int NAME_LIMIT = 80;
+
+    /**
+     * The shape of the key of a plugin, which also names its folders, and of a checker.
+     */
+    private const string KEY_PATTERN = '/^[a-z0-9][a-z0-9-]{0,119}$/';
+
     /**
      * The shape of a check's id.
      */
     private const string CHECK_PATTERN = '/^[a-z][a-z0-9-]{0,63}$/';
 
     /**
-     * @param  int  $protocolVersion
+     * @param  array<array-key, mixed>  $fields  as written
+     * @param  string  $key  the stable key of the plugin
+     * @param  string  $name
+     * @param  string  $version  that of the release
+     * @param  int  $manifestVersion  the version of the manifest's own format
+     * @param  int  $protocolVersion  the version of the protocol the plugin speaks with the journal
+     * @param  list<string>  $permissions
      * @param  list<string>  $files
      * @param  array<string, list<string>>  $checks  the file patterns of each check, by its id
      * @param  array<string, PluginSettingField>  $settings  by their key
      * @param  Option<CheckerDescription>  $checker  none for a plugin that checks nothing
      */
     private function __construct(
+        public array $fields,
+        public string $key,
+        public string $name,
+        public string $version,
+        public int $manifestVersion,
         public int $protocolVersion,
+        public array $permissions,
         public array $files,
         public array $checks,
         public array $settings,
@@ -36,14 +85,29 @@ final readonly class PluginManifest
     ) {}
 
     /**
-     * The manifest as written; refused for a checker, a check or a setting of an unknown shape.
+     * The manifest of a package, from its JSON: refused with a field or permission the journal does not know, without a
+     * key of the right shape or a version, and with a file that is unsafe or named twice.
+     */
+    public static function fromJson(string $json): self
+    {
+        $fields = json_decode($json, true);
+        $manifest = self::of(is_array($fields) ? $fields : []);
+
+        $manifest->assertFields();
+        $manifest->assertFiles();
+
+        return $manifest;
+    }
+
+    /**
+     * The manifest from its fields; refused for a checker, a check or a setting of an unknown shape.
      *
      * @param  array<array-key, mixed>  $manifest
      * @return self
      */
     public static function of(array $manifest): self
     {
-        $files = array_values(array_filter((array) ($manifest['files'] ?? []), is_string(...)));
+        $files = self::textsOf($manifest['files'] ?? []);
         $checks = [];
         $settings = [];
 
@@ -60,7 +124,45 @@ final readonly class PluginManifest
         $checker = Option::fromArraysValue($manifest, 'checker')
             ->map(CheckerDescription::declared(?, $files));
 
-        return new self((int) ($manifest['protocolVersion'] ?? 0), $files, $checks, $settings, $checker);
+        return new self(
+            fields: $manifest,
+            key: self::textOf($manifest['key'] ?? ''),
+            name: self::nameIn($manifest),
+            version: self::textOf($manifest['version'] ?? ''),
+            manifestVersion: (int) ($manifest['manifestVersion'] ?? 0),
+            protocolVersion: (int) ($manifest['protocolVersion'] ?? 0),
+            permissions: self::textsOf($manifest['permissions'] ?? []),
+            files: $files,
+            checks: $checks,
+            settings: $settings,
+            checker: $checker,
+        );
+    }
+
+    /**
+     * The name a manifest gives its plugin, cut to a short line of text, or else its key. A list of plugins reads only
+     * this of each.
+     *
+     * @param  array<array-key, mixed>  $manifest
+     * @return string
+     */
+    public static function nameIn(array $manifest): string
+    {
+        $name = Str::squish(self::textOf($manifest['name'] ?? ''));
+
+        if ($name === '') {
+            return Str::limit(self::textOf($manifest['key'] ?? ''), self::NAME_LIMIT);
+        }
+
+        return Str::limit($name, self::NAME_LIMIT);
+    }
+
+    /**
+     * Whether the value has the shape of a plugin's or a checker's key.
+     */
+    public static function isKey(mixed $value): bool
+    {
+        return is_string($value) && preg_match(self::KEY_PATTERN, $value) === 1;
     }
 
     /**
@@ -164,7 +266,7 @@ final readonly class PluginManifest
         $paths = $fields['paths'] ?? [];
 
         $isDeclared = is_string($id) && preg_match(self::CHECK_PATTERN, $id) === 1 && is_array($paths)
-            && array_is_list($paths) && array_filter($paths, self::isPattern(...)) === $paths;
+            && array_is_list($paths) && array_all($paths, PackagePath::isPattern(...));
 
         if (! $isDeclared) {
             throw PluginRefused::invalidCheck();
@@ -174,11 +276,66 @@ final readonly class PluginManifest
     }
 
     /**
-     * Whether the value is a file pattern that stays inside the project.
+     * Refuses a field or a permission the journal does not know, and a manifest without a key or a version.
      */
-    public static function isPattern(mixed $value): bool
+    private function assertFields(): void
     {
-        return is_string($value) && PluginPackage::isSafe($value);
+        foreach (array_diff(array_keys($this->fields), self::KNOWN_FIELDS) as $field) {
+            throw PluginRefused::unknownField((string) $field);
+        }
+
+        if (! self::isKey($this->key) || $this->version === '') {
+            throw PluginRefused::invalidManifest();
+        }
+
+        foreach ((array) ($this->fields['permissions'] ?? []) as $permission) {
+            if (! in_array($permission, self::KNOWN_PERMISSIONS, true)) {
+                throw PluginRefused::unknownPermission(self::textOf($permission));
+            }
+        }
+    }
+
+    /**
+     * Refuses too many files, and a file that is unsafe or named twice, also when only the case differs.
+     */
+    private function assertFiles(): void
+    {
+        if (count($this->files) > self::FILES_LIMIT) {
+            throw PluginRefused::tooLarge();
+        }
+
+        $seen = [];
+
+        foreach ($this->files as $path) {
+            if (! PackagePath::isSafe($path)) {
+                throw PluginRefused::unsafePath($path);
+            }
+
+            if (isset($seen[strtolower($path)])) {
+                throw PluginRefused::duplicateFile($path);
+            }
+
+            $seen[strtolower($path)] = true;
+        }
+    }
+
+    /**
+     * The text, or none for a value of another type.
+     */
+    private static function textOf(mixed $value): string
+    {
+        return is_string($value) ? $value : '';
+    }
+
+    /**
+     * The texts of a list, without values of another type.
+     *
+     * @param  mixed  $values
+     * @return list<string>
+     */
+    private static function textsOf(mixed $values): array
+    {
+        return array_values(array_filter((array) $values, is_string(...)));
     }
 
     /**

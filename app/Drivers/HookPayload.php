@@ -216,7 +216,7 @@ final readonly class HookPayload
     }
 
     /**
-     * Whether it is resume.
+     * Whether the driver starts an earlier session again.
      */
     private function isResume(): bool
     {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Support;
 
 use Domain\Plugins\Data\StagePluginReleaseData;
+use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Dto\StagedPackage;
 use Domain\Plugins\Enums\PluginSourceType;
 use Domain\Plugins\Exceptions\PluginRefused;
@@ -93,28 +94,18 @@ final readonly class PackageStager
     {
         $this->copyFile($folder, PluginPackage::MANIFEST, $staging);
 
-        $manifest = json_decode((string) $this->disk->get("{$staging}/".PluginPackage::MANIFEST), true);
-        $files = array_values(array_filter((array) ($manifest['files'] ?? []), is_string(...)));
+        $manifest = PluginManifest::fromJson((string) $this->disk->get("{$staging}/".PluginPackage::MANIFEST));
 
-        if (count($files) > PluginPackage::FILES_LIMIT) {
-            throw PluginRefused::tooLarge();
-        }
-
-        foreach ($files as $path) {
+        foreach ($manifest->files as $path) {
             $this->copyFile($folder, $path, $staging);
         }
     }
 
     /**
-     * Copies one file of the folder; refused when its path leads outside, it is missing, a link, no plain file, or too
-     * large.
+     * Copies one file of the folder; refused when it is missing, a link, no plain file, or too large.
      */
     private function copyFile(string $folder, string $path, string $staging): void
     {
-        if (! PluginPackage::isSafe($path)) {
-            throw PluginRefused::unsafePath($path);
-        }
-
         $this->assertPlainFile($folder, $path);
 
         if ($this->disk->size("{$folder}/{$path}") > PluginPackage::FILE_BYTES_LIMIT) {

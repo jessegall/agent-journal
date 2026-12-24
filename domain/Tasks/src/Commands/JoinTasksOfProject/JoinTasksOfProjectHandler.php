@@ -6,6 +6,7 @@ namespace Domain\Tasks\Commands\JoinTasksOfProject;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\Some;
 use Domain\Tasks\Jobs\WithdrawTaskNotice;
 use Domain\Tasks\Models\Task;
 use Generator;
@@ -22,7 +23,7 @@ final readonly class JoinTasksOfProjectHandler extends CommandHandler
     public function handle(JoinTasksOfProjectCommand $command): Generator
     {
         foreach (Task::query()->ofProject($command->projectId)->lowestNumberFirst()->lockForUpdate()->get() as $task) {
-            $task->joinProject($command->holdingProjectId);
+            $task->chooseProject(new Some($command->holdingProjectId));
 
             yield from WithdrawTaskNotice::whenStarted($task);
         }

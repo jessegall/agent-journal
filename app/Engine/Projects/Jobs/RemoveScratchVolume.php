@@ -36,7 +36,7 @@ final class RemoveScratchVolume implements BusMessage, ShouldQueue
     }
 
     /**
-     * Whether it is kept.
+     * Whether there is nothing to remove: the volume is gone, or a container uses it.
      */
     private function isKept(DockerService $docker): bool
     {

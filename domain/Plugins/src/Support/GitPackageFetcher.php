@@ -7,6 +7,7 @@ namespace Domain\Plugins\Support;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use Domain\Plugins\Data\StagePluginReleaseData;
+use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Illuminate\Filesystem\Filesystem;
 
@@ -50,7 +51,7 @@ final readonly class GitPackageFetcher
             ->with('REPOSITORY', $source->location)
             ->with('REVISION', $source->revision->getOrElse(''))
             ->with('COMMIT', $source->commit->getOrElse(''))
-            ->with('MAX_FILES', (string) (PluginPackage::FILES_LIMIT + 1))
+            ->with('MAX_FILES', (string) (PluginManifest::FILES_LIMIT + 1))
             ->with('MAX_FILE_BYTES', (string) PluginPackage::FILE_BYTES_LIMIT)
             ->with('MAX_TOTAL_BYTES', (string) PluginPackage::TOTAL_BYTES_LIMIT);
 
@@ -117,7 +118,7 @@ final readonly class GitPackageFetcher
         foreach ($files as $path => $encoded) {
             $bytes = base64_decode($encoded, true);
 
-            if (! PluginPackage::isSafe($path) || $bytes === false) {
+            if (! PackagePath::isSafe($path) || $bytes === false) {
                 throw PluginRefused::unsafePath($path);
             }
 

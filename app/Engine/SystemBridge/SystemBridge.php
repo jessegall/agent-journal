@@ -205,7 +205,7 @@ final readonly class SystemBridge implements Contracts\SystemBridge
     }
 
     /**
-     * Whether it is reachable.
+     * Whether the bridge is on and its folder is mounted.
      */
     private function isReachable(): bool
     {

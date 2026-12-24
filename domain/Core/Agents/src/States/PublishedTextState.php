@@ -168,7 +168,7 @@ final class PublishedTextState extends ActorState
     }
 
     /**
-     * Whether the agent works outside its container.
+     * Whether the agent works on the user's own machine.
      */
     private static function worksOutsideAgentContainer(Agent $agent): bool
     {

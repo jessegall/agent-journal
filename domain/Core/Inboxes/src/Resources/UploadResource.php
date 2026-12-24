@@ -222,7 +222,7 @@ final class UploadResource extends JournalResource implements UploadContract
     }
 
     /**
-     * Whether it is small.
+     * Whether an agent can be given the file itself.
      */
     private function isSmall(): bool
     {
@@ -230,7 +230,7 @@ final class UploadResource extends JournalResource implements UploadContract
     }
 
     /**
-     * Whether it is given.
+     * Whether an agent is given the file itself, as a picture or a PDF.
      */
     private function isGiven(bool $isSmall): bool
     {
@@ -238,7 +238,7 @@ final class UploadResource extends JournalResource implements UploadContract
     }
 
     /**
-     * Whether it is media.
+     * Whether it is of a type an agent can look at.
      */
     private function isMedia(): bool
     {
@@ -246,7 +246,7 @@ final class UploadResource extends JournalResource implements UploadContract
     }
 
     /**
-     * Whether it is readable.
+     * Whether its text can be read here.
      */
     private function isReadable(): bool
     {
@@ -262,7 +262,7 @@ final class UploadResource extends JournalResource implements UploadContract
     }
 
     /**
-     * Whether it is shown inline.
+     * Whether the browser shows it itself.
      */
     private function isShownInline(): bool
     {

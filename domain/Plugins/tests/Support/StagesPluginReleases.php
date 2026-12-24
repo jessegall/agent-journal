@@ -42,7 +42,7 @@ trait StagesPluginReleases
         $package = PluginPackage::of($folder, $disk);
         $printed = "commit\t0123456789abcdef0123456789abcdef01234567\n";
 
-        foreach ([PluginPackage::MANIFEST, ...$package->files] as $path) {
+        foreach ([PluginPackage::MANIFEST, ...$package->manifest->files] as $path) {
             $bytes = base64_encode((string) $disk->get("{$folder}/{$path}"));
             $printed .= "file\t{$path}\t{$bytes}\n";
         }

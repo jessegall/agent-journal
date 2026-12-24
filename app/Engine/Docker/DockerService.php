@@ -104,7 +104,7 @@ final readonly class DockerService implements Contracts\DockerService
     }
 
     /**
-     * Whether it is built.
+     * Whether the image and all it needs stand on the Docker host.
      */
     private function isBuilt(DockerImage $image, bool $isComplete): bool
     {

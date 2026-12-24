@@ -24,7 +24,7 @@ final class PluginPackageTest extends EngineTestCase
 
         file_put_contents("{$folder}/rules/rules.json", '{"changed": true}');
 
-        $this->assertSame(['skills/commandments.md', 'rules/rules.json'], $package->files);
+        $this->assertSame(['skills/commandments.md', 'rules/rules.json'], $package->manifest->files);
         $this->assertStringStartsWith('sha256:', $digest);
         $this->assertNotSame($digest, $package->digest($disk));
     }
@@ -40,6 +40,7 @@ final class PluginPackageTest extends EngineTestCase
             $this->packageWith(['skills/a.md', 'Skills/A.md'], []),
             $this->packageWith(['skills/absent.md'], [], ['skills/absent.md']),
             $this->packageWith(['skills/a.md'], ['journal.everything']),
+            $this->packageWith(['skills/a.md'], [], [], ['permissions' => [7]]),
             $this->packageWith(['skills/a.md'], [], [], ['install' => 'curl example | sh']),
             $this->packageWith(['skills/a.md'], [], [], ['key' => '../escape']),
             $this->packageWith(['skills/a.md'], [], [], ['version' => '']),

@@ -7,7 +7,7 @@ namespace Domain\Plugins\Dto;
 use App\Engine\Options\Option;
 use Domain\Plugins\Enums\PluginSettingType;
 use Domain\Plugins\Exceptions\PluginRefused;
-use Domain\Plugins\Support\PluginPackage;
+use Domain\Plugins\Support\PackagePath;
 
 /**
  * One setting a release declares: its type, its default and, for a choice, the values it allows. It answers whether a
@@ -84,16 +84,9 @@ final readonly class PluginSettingField
      */
     public static function isPathList(mixed $value): bool
     {
-        if (! is_array($value) || ! array_is_list($value) || count($value) > self::PATHS_LIMIT) {
-            return false;
-        }
-
-        foreach ($value as $pattern) {
-            if (! is_string($pattern) || ! PluginPackage::isSafe($pattern)) {
-                return false;
-            }
-        }
-
-        return true;
+        return is_array($value)
+            && array_is_list($value)
+            && count($value) <= self::PATHS_LIMIT
+            && array_all($value, PackagePath::isPattern(...));
     }
 }

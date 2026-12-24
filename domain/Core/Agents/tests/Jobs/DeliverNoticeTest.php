@@ -71,7 +71,7 @@ final class DeliverNoticeTest extends EngineTestCase
 
         Queue::assertNotPushed(ReplyToNotice::class);
 
-        $this->assertContains('The tests ended.', $held->data['heldNotices']);
+        $this->assertContains('The tests ended.', array_column($held->data['heldNotices'], 'text'));
     }
 
     /**

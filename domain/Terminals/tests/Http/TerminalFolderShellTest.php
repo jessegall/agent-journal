@@ -14,6 +14,7 @@ use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
 use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
 use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
 use Domain\Plugins\Contracts\PluginChecker;
+use Domain\Plugins\Data\CheckCoverageData;
 use Domain\Plugins\Dto\CheckerDescription;
 use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\CheckReport;
@@ -317,7 +318,7 @@ final class TerminalFolderShellTest extends EngineTestCase
     {
         $this->snapshots[] = $snapshot;
 
-        return new CheckReport(CheckRunState::Passed, [], []);
+        return new CheckReport(CheckRunState::Passed, [], CheckCoverageData::from([]));
     }
 
     /**

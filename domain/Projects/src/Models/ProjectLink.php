@@ -399,7 +399,7 @@ final class ProjectLink extends ChildModel
     // ----------[ Internals ]----------
 
     /**
-     * Whether it is refused.
+     * Whether the code opens nothing: another one, or none is waited for.
      */
     private function isRefused(string $code): bool
     {

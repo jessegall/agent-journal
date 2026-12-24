@@ -1332,7 +1332,7 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * Whether it is connected.
+     * Whether the account can be used: connected, with its key kept.
      */
     private function isConnected(): bool
     {

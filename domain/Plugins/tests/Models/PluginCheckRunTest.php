@@ -10,8 +10,10 @@ use Carbon\CarbonImmutable;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Commands\RevokePluginRelease\RevokePluginReleaseCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
+use Domain\Plugins\Data\CheckCoverageData;
 use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\CheckReport;
+use Domain\Plugins\Dto\ReportedFinding;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
@@ -47,11 +49,11 @@ final class PluginCheckRunTest extends EngineTestCase
         $this->assertTrue($run->claimFor(60)->isEmpty());
 
         $report = new CheckReport(CheckRunState::Findings, [
-            ['rule' => 'line-width', 'path' => 'a.php', 'line' => 3],
-        ], ['checked' => ['line-width'], 'skipped' => []]);
+            new ReportedFinding('line-width', 'a.php', 3),
+        ], CheckCoverageData::from(['checked' => ['line-width']]));
 
         $this->assertTrue($run->endWith($claim, $this->snapshot(), $report));
-        $this->assertFalse($run->endWith($claim, $this->snapshot(), new CheckReport(CheckRunState::Passed, [], [])));
+        $this->assertFalse($run->endWith($claim, $this->snapshot(), new CheckReport(CheckRunState::Passed, [], CheckCoverageData::from([]))));
         $this->assertFalse($run->cancel());
 
         $ended = $run->fresh();
@@ -129,7 +131,7 @@ final class PluginCheckRunTest extends EngineTestCase
 
         $this->dispatch(new RevokePluginReleaseCommand($run->plugin_id, $run->release_id));
 
-        $this->assertFalse($run->endWith($claim, $this->snapshot(), new CheckReport(CheckRunState::Findings, [], [])));
+        $this->assertFalse($run->endWith($claim, $this->snapshot(), new CheckReport(CheckRunState::Findings, [], CheckCoverageData::from([]))));
         $this->assertSame(CheckRunState::Running, $run->fresh()->state);
         $this->assertSame(0, $run->fresh()->findings_count);
         $this->assertDatabaseCount('plugin_findings', 0);
@@ -202,7 +204,7 @@ final class PluginCheckRunTest extends EngineTestCase
     {
         $run = $this->queuedRun();
 
-        $run->addFindings([['rule' => 'line-width', 'path' => 'a.php', 'line' => 3]]);
+        $run->addFindings([new ReportedFinding('line-width', 'a.php', 3)]);
 
         $run->failQueued('timeout');
 
@@ -229,11 +231,11 @@ final class PluginCheckRunTest extends EngineTestCase
     private function endWithin(PluginCheckRun $run, string $scope, array $findings): void
     {
         $reported = array_map(
-            static fn (array $finding): array => array_combine(['rule', 'path', 'line'], $finding),
+            static fn (array $finding): ReportedFinding => new ReportedFinding(...$finding),
             $findings,
         );
 
-        $report = new CheckReport(CheckRunState::Findings, $reported, ['checked' => []], new Some($scope));
+        $report = new CheckReport(CheckRunState::Findings, $reported, CheckCoverageData::from([]), new Some($scope));
 
         $this->assertTrue($run->endWith($run->claimFor(60)->get(), $this->snapshot(), $report));
     }

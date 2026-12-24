@@ -734,7 +734,7 @@ final class Agent extends RootModel implements
     }
 
     /**
-     * The name users see: a subagent's name with its number, as subagents of one type share a name.
+     * The name users see: with what the agent is there for behind it, when it has such a role.
      */
     public function familyLabel(): string
     {

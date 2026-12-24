@@ -169,7 +169,7 @@ final class LexingCursor extends SourceCursor
     }
 
     /**
-     * Whether it is escape.
+     * Whether a backslash stands here that takes the meaning of the next character away.
      */
     private function isEscape(bool $hasEscapes): bool
     {
