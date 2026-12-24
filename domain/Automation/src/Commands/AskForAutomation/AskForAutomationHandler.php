@@ -25,13 +25,14 @@ final readonly class AskForAutomationHandler extends CommandHandler
     ) {}
 
     /**
-     * The new draft. The agent is told of it before it gets the words, so both reach it in the same turn.
+     * The new draft. The agent gets its notice before the words, so both reach it in the same turn.
      */
     public function handle(Actor $actor, AskForAutomationData $data): AutomationDraft
     {
         $draft = AutomationDraft::create($actor, $data->place, new DraftDefinition(), new None(), $this->access);
 
         $this->handover->give($draft, 'automation.prompts.asked', $data->timezone);
+
         $this->inboxes->send($draft->homeReference()->id, $data->body, files: $data->files);
 
         return $draft;

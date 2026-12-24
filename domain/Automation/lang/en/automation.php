@@ -50,7 +50,7 @@ return [
     'draft.new' => 'New automation',
     'draft.turn_on' => 'Turn on',
 
-    // ----------[ Examples ]----------
+    // ----------[ Example ]----------
 
     'example.errors.name' => 'New errors to tasks',
     'example.errors.line' => 'Makes a task for each new error',
@@ -59,6 +59,7 @@ return [
     'example.tests.name' => 'Fix failing tests',
     'example.tests.line' => 'Runs the tests and repairs what fails',
     'example.tests.when' => 'Check fails',
+    'example.tests.command' => 'npm test',
     'example.tests.explanation' => 'Runs the tests. Changes nothing.',
     'example.tests.text' => "The tests fail. Find out why and repair it.\nRun them again before you stop.\nIs the test itself wrong? Then ask first.",
     'example.plan.name' => 'Morning plan',
@@ -74,7 +75,7 @@ return [
     'example.notes.name' => 'Release notes',
     'example.notes.line' => 'Writes down what changed this week',
     'example.notes.when' => 'Fridays',
-    'example.notes.text' => "Read the tasks completed this week.\nWrite release notes in a new document, for people who use the app.",
+    'example.notes.text' => "Read the tasks completed this week.\nWrite release notes in a new document, for the users of the app.",
     'example.blocked.name' => 'Agent is blocked',
     'example.blocked.line' => 'Tells you when an agent needs help',
     'example.blocked.when' => '“blocked”',
@@ -101,16 +102,13 @@ return [
     'example.branches.role' => 'Developer',
     'example.branches.work' => "Remove local branches that are merged.\nList what you removed.",
 
+    // ----------[ Example Tab ]----------
+
     'example_tab.alerts' => 'Alerts',
     'example_tab.all' => 'All',
     'example_tab.code' => 'Code',
     'example_tab.reports' => 'Reports',
     'example_tab.tasks' => 'Tasks',
-
-    // ----------[ Prompts ]----------
-
-    'prompts.asked' => 'The next message of your user asks for an automation. Its draft is open beside this chat, with the id :draft, and still empty. Read the skill or instruction "automations", then fill in that draft with automation_drafts_update, one part at a time, so your user sees it grow. Start no other draft. Times are in :timezone.',
-    'prompts.handed' => 'Your user started an automation and asks you to help with it. Its draft is open beside this chat, with the id :draft. Read it with automation_drafts_index and the skill or instruction "automations", keep what is in it, and fill in what is left with automation_drafts_update. Start no other draft. Times are in :timezone.',
 
     // ----------[ Frontend ]----------
 
@@ -122,7 +120,6 @@ return [
     'frontend.chat.when_this_is_said' => 'When someone says…',
     'frontend.chat.in' => 'In',
     'frontend.chat.name' => 'Name',
-    'frontend.chat.new' => 'New',
     'frontend.chat.new_title' => 'New automation',
     'frontend.chat.note' => 'Text (optional)',
     'frontend.chat.phrase' => 'Word or phrase',

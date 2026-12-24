@@ -43,7 +43,7 @@ final readonly class DraftEditorReader
     public function isWriting(AutomationDraft $draft): bool
     {
         return $draft->agent_actor_id
-            ->filter(fn (string $id): bool => $this->runs->hasActiveRunIn($id, $draft->place))
+            ->filter($this->runs->hasActiveRunIn(?, $draft->place))
             ->isDefined();
     }
 }

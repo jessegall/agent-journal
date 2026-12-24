@@ -34,10 +34,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[RequiresOptionalDomain(ChatDomain::class)]
+#[PageRequest(ChatAutomationsRequest::class)]
 #[PanelComponent('components/panel/ChatAutomationsPanel')]
 #[EmptyNotice('automation.chat.empty_notice.title', 'automation.chat.empty_notice.text')]
 #[ChildCard('automations', 'chats.automations', 'automation.chat.label', Icon::Effort, 20)]
-#[PageRequest(ChatAutomationsRequest::class)]
 final class AutomationsCard extends ChatCard
 {
     #[Hidden, FromContainer(ChatAutomationsResolver::class)]

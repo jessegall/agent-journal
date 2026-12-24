@@ -9,7 +9,7 @@ use App\Engine\Records\Attributes\RecordReferenceText;
 use Illuminate\Http\UploadedFile;
 
 /**
- * What someone asks the agent of a chat to make an automation of.
+ * The wish of a user for an automation, for the agent of a chat.
  */
 final class AskForAutomationData extends CommandData
 {

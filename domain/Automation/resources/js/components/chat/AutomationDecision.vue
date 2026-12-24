@@ -3,7 +3,7 @@ import PageActionButton from "@components/button/PageActionButton.vue";
 import type { ChatAutomationData } from "@generated/types/automation";
 
 /**
- * The buttons that approve or decline an automation, for who may decide on it.
+ * The buttons that settle whether an automation may run, for who may decide on it.
  */
 
 // ----------[ Setup ]----------

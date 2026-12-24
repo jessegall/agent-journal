@@ -32,12 +32,6 @@ const missed = computed(() => {
         ? translate("automation.frontend.repeat.missed_times_only_last")
         : translate("automation.frontend.repeat.missed_times_every_one");
 });
-
-const schedule = computed(() => {
-    const { trigger, when } = props.automation;
-
-    return trigger.type === "time" ? [when, missed.value].filter(Boolean).join(" · ") : "";
-});
 </script>
 
 <template>
@@ -47,8 +41,11 @@ const schedule = computed(() => {
                 {{ automation.madeBy }}
             </p>
         </template>
-        <template v-if="schedule">
-            <p class="m-0 text-text-2">{{ schedule }}</p>
+        <template v-if="automation.when && automation.trigger.type === 'time'">
+            <p class="m-0 text-text-2">{{ automation.when }}</p>
+        </template>
+        <template v-if="missed">
+            <p class="m-0 text-text-2">{{ translate("automation.frontend.repeat.missed_times") }} · {{ missed }}</p>
         </template>
         <template v-if="automation.check">
             <CheckOutput :output="automation.check.output" :reason="automation.check.reason" />

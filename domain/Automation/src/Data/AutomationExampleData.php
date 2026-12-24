@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Data;
 
+use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
+use Domain\Automation\Data\Builders\AutomationExampleDataBuilder;
 use Domain\Automation\Enums\ExampleTab;
 use Domain\Automation\Enums\ExampleTone;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -14,9 +16,12 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * The card of an example: its name, what it is for, when it runs and what it does.
  */
+#[Buildable]
 #[TypeScript]
 final class AutomationExampleData extends JournalData
 {
+    use AutomationExampleDataBuilder;
+
     /**
      * @param  string  $key
      * @param  Icon  $icon

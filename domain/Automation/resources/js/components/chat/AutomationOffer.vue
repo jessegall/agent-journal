@@ -48,7 +48,7 @@ function take(): void {
 
 <template>
     <template v-if="draft">
-        <template v-if="message === null">
+        <template v-if="!message">
             <QuietLine
                 icon="bolt"
                 :text="translate('automation.frontend.chat.make')"

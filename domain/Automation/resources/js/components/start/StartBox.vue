@@ -23,7 +23,10 @@ const props = defineProps<{
 
 // ----------[ State ]----------
 
-const form = useForm({ body: "", files: [] as File[] });
+const form = useForm({
+    body: "",
+    files: [] as File[],
+});
 
 // ----------[ Composables ]----------
 

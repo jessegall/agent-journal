@@ -41,7 +41,7 @@ final readonly class AutomationStartReader
             'tabs' => ExampleTabData::listed(),
             'examples' => $this->examples(),
             'createHref' => ReaderActionAddress::withoutRecord(CreateAutomationDraftCommand::class),
-            'askHref' => route('automations.ask'),
+            'askHref' => route('automation_wishes.store'),
         ]);
     }
 
@@ -62,19 +62,19 @@ final readonly class AutomationStartReader
     {
         $action = $this->actions->actionOf($example->actionKey)->describe();
 
-        return AutomationExampleData::from([
-            'key' => $example->key,
-            'icon' => $example->icon,
-            'tone' => $example->tone,
-            'tabs' => $example->tabs,
-            'name' => $example->text('name'),
-            'line' => $example->text('line'),
-            'whenIcon' => $this->whenIconOf($example),
-            'when' => $example->text('when'),
-            'actionIcon' => $action->icon,
-            'action' => $action->label,
-            'service' => $example->services[0] ?? null,
-        ]);
+        return AutomationExampleData::builder()
+            ->key($example->key)
+            ->icon($example->icon)
+            ->tone($example->tone)
+            ->tabs($example->tabs)
+            ->name($example->text('name'))
+            ->line($example->text('line'))
+            ->whenIcon($this->whenIconOf($example))
+            ->when($example->text('when'))
+            ->actionIcon($action->icon)
+            ->action($action->label)
+            ->service($example->shownService())
+            ->build();
     }
 
     /**

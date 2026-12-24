@@ -16,7 +16,9 @@ defineProps<{
     start: AutomationStartData;
 }>();
 
-defineOptions({ inheritAttrs: false });
+defineOptions({
+    inheritAttrs: false,
+});
 </script>
 
 <template>

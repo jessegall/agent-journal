@@ -22,8 +22,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The start of a new automation, beside the list; on a phone in its place.
  */
 #[TypeScript]
-#[Route('/automations/new', 'automations.new')]
 #[PageRequest(AutomationIndexRequest::class)]
+#[Route('/automations/new', 'automations.new')]
 final class AutomationNewPage extends AutomationsPageLayout
 {
     #[Hidden, FromContainer(AutomationIndexRequest::class)]

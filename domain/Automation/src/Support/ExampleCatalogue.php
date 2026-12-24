@@ -29,11 +29,6 @@ final readonly class ExampleCatalogue
 
     private const string NOTIFY = 'notifications.create';
 
-    /**
-     * The command that runs the tests of a project.
-     */
-    private const string RUN_TESTS = 'npm test';
-
     private const int MONDAY = 1;
 
     private const int FRIDAY = 5;
@@ -105,16 +100,16 @@ final readonly class ExampleCatalogue
      */
     private static function newErrors(): AutomationExample
     {
-        return AutomationExample::from([
-            'key' => 'errors',
-            'icon' => Icon::Activity,
-            'tone' => ExampleTone::Red,
-            'tabs' => [ExampleTab::Tasks],
-            'trigger' => self::dailyAt('09:00', RepeatType::Weekdays),
-            'actionKey' => self::SEND_MESSAGE,
-            'texts' => ['text'],
-            'services' => ['Sentry', 'GitHub'],
-        ]);
+        return new AutomationExample(
+            key: 'errors',
+            icon: Icon::Activity,
+            tone: ExampleTone::Red,
+            tabs: [ExampleTab::Tasks],
+            trigger: self::dailyAt('09:00', RepeatType::Weekdays),
+            actionKey: self::SEND_MESSAGE,
+            texts: ['text'],
+            services: ['Sentry', 'GitHub'],
+        );
     }
 
     /**
@@ -122,15 +117,19 @@ final readonly class ExampleCatalogue
      */
     private static function failingTests(): AutomationExample
     {
-        return AutomationExample::from([
-            'key' => 'tests',
-            'icon' => Icon::Terminal,
-            'tone' => ExampleTone::Orange,
-            'tabs' => [ExampleTab::Code],
-            'trigger' => self::check(self::RUN_TESTS, 30, __('automation.example.tests.explanation')),
-            'actionKey' => self::SEND_MESSAGE,
-            'texts' => ['text'],
-        ]);
+        return new AutomationExample(
+            key: 'tests',
+            icon: Icon::Terminal,
+            tone: ExampleTone::Orange,
+            tabs: [ExampleTab::Code],
+            trigger: self::check(
+                __('automation.example.tests.command'),
+                30,
+                __('automation.example.tests.explanation'),
+            ),
+            actionKey: self::SEND_MESSAGE,
+            texts: ['text'],
+        );
     }
 
     /**
@@ -138,15 +137,15 @@ final readonly class ExampleCatalogue
      */
     private static function morningPlan(): AutomationExample
     {
-        return AutomationExample::from([
-            'key' => 'plan',
-            'icon' => Icon::Sun,
-            'tone' => ExampleTone::Yellow,
-            'tabs' => [ExampleTab::Reports],
-            'trigger' => self::dailyAt('08:30', RepeatType::Weekdays),
-            'actionKey' => self::SEND_MESSAGE,
-            'texts' => ['text'],
-        ]);
+        return new AutomationExample(
+            key: 'plan',
+            icon: Icon::Sun,
+            tone: ExampleTone::Yellow,
+            tabs: [ExampleTab::Reports],
+            trigger: self::dailyAt('08:30', RepeatType::Weekdays),
+            actionKey: self::SEND_MESSAGE,
+            texts: ['text'],
+        );
     }
 
     /**
@@ -154,15 +153,15 @@ final readonly class ExampleCatalogue
      */
     private static function finishedTasks(): AutomationExample
     {
-        return AutomationExample::from([
-            'key' => 'review',
-            'icon' => Icon::Agents,
-            'tone' => ExampleTone::Blue,
-            'tabs' => [ExampleTab::Code, ExampleTab::Tasks],
-            'trigger' => self::event('tasks.completed'),
-            'actionKey' => self::START_SUBAGENT,
-            'texts' => ['profile', 'role', 'work'],
-        ]);
+        return new AutomationExample(
+            key: 'review',
+            icon: Icon::Agents,
+            tone: ExampleTone::Blue,
+            tabs: [ExampleTab::Code, ExampleTab::Tasks],
+            trigger: self::event('tasks.completed'),
+            actionKey: self::START_SUBAGENT,
+            texts: ['profile', 'role', 'work'],
+        );
     }
 
     /**
@@ -170,15 +169,15 @@ final readonly class ExampleCatalogue
      */
     private static function releaseNotes(): AutomationExample
     {
-        return AutomationExample::from([
-            'key' => 'notes',
-            'icon' => Icon::Documents,
-            'tone' => ExampleTone::Cyan,
-            'tabs' => [ExampleTab::Reports],
-            'trigger' => self::weeklyOn(self::FRIDAY, '16:00'),
-            'actionKey' => self::SEND_MESSAGE,
-            'texts' => ['text'],
-        ]);
+        return new AutomationExample(
+            key: 'notes',
+            icon: Icon::Documents,
+            tone: ExampleTone::Cyan,
+            tabs: [ExampleTab::Reports],
+            trigger: self::weeklyOn(self::FRIDAY, '16:00'),
+            actionKey: self::SEND_MESSAGE,
+            texts: ['text'],
+        );
     }
 
     /**
@@ -186,15 +185,15 @@ final readonly class ExampleCatalogue
      */
     private static function blockedAgent(): AutomationExample
     {
-        return AutomationExample::from([
-            'key' => 'blocked',
-            'icon' => Icon::Bell,
-            'tone' => ExampleTone::Orange,
-            'tabs' => [ExampleTab::Alerts],
-            'trigger' => self::said(__('automation.example.blocked.phrase')),
-            'actionKey' => self::NOTIFY,
-            'texts' => ['text'],
-        ]);
+        return new AutomationExample(
+            key: 'blocked',
+            icon: Icon::Bell,
+            tone: ExampleTone::Orange,
+            tabs: [ExampleTab::Alerts],
+            trigger: self::phrase(__('automation.example.blocked.phrase')),
+            actionKey: self::NOTIFY,
+            texts: ['text'],
+        );
     }
 
     /**
@@ -202,15 +201,15 @@ final readonly class ExampleCatalogue
      */
     private static function oldPackages(): AutomationExample
     {
-        return AutomationExample::from([
-            'key' => 'packages',
-            'icon' => Icon::Layers,
-            'tone' => ExampleTone::Violet,
-            'tabs' => [ExampleTab::Code, ExampleTab::Tasks],
-            'trigger' => self::monthlyAt('09:00'),
-            'actionKey' => self::MAKE_TASK,
-            'texts' => ['title', 'brief'],
-        ]);
+        return new AutomationExample(
+            key: 'packages',
+            icon: Icon::Layers,
+            tone: ExampleTone::Violet,
+            tabs: [ExampleTab::Code, ExampleTab::Tasks],
+            trigger: self::monthlyAt('09:00'),
+            actionKey: self::MAKE_TASK,
+            texts: ['title', 'brief'],
+        );
     }
 
     /**
@@ -218,15 +217,15 @@ final readonly class ExampleCatalogue
      */
     private static function siteDown(): AutomationExample
     {
-        return AutomationExample::from([
-            'key' => 'site',
-            'icon' => Icon::Power,
-            'tone' => ExampleTone::Red,
-            'tabs' => [ExampleTab::Alerts],
-            'trigger' => self::check('curl -fsS https://site.example', 5, __('automation.example.site.explanation')),
-            'actionKey' => self::NOTIFY,
-            'texts' => ['text'],
-        ]);
+        return new AutomationExample(
+            key: 'site',
+            icon: Icon::Power,
+            tone: ExampleTone::Red,
+            tabs: [ExampleTab::Alerts],
+            trigger: self::check('curl -fsS https://site.example', 5, __('automation.example.site.explanation')),
+            actionKey: self::NOTIFY,
+            texts: ['text'],
+        );
     }
 
     /**
@@ -234,15 +233,15 @@ final readonly class ExampleCatalogue
      */
     private static function keptDecisions(): AutomationExample
     {
-        return AutomationExample::from([
-            'key' => 'decisions',
-            'icon' => Icon::Book,
-            'tone' => ExampleTone::Teal,
-            'tabs' => [ExampleTab::Reports],
-            'trigger' => self::event('questions.answered'),
-            'actionKey' => self::SEND_MESSAGE,
-            'texts' => ['text'],
-        ]);
+        return new AutomationExample(
+            key: 'decisions',
+            icon: Icon::Book,
+            tone: ExampleTone::Teal,
+            tabs: [ExampleTab::Reports],
+            trigger: self::event('questions.answered'),
+            actionKey: self::SEND_MESSAGE,
+            texts: ['text'],
+        );
     }
 
     /**
@@ -250,15 +249,15 @@ final readonly class ExampleCatalogue
      */
     private static function oldBranches(): AutomationExample
     {
-        return AutomationExample::from([
-            'key' => 'branches',
-            'icon' => Icon::Branch,
-            'tone' => ExampleTone::Green,
-            'tabs' => [ExampleTab::Code],
-            'trigger' => self::weeklyOn(self::MONDAY, '07:00'),
-            'actionKey' => self::START_SUBAGENT,
-            'texts' => ['profile', 'role', 'work'],
-        ]);
+        return new AutomationExample(
+            key: 'branches',
+            icon: Icon::Branch,
+            tone: ExampleTone::Green,
+            tabs: [ExampleTab::Code],
+            trigger: self::weeklyOn(self::MONDAY, '07:00'),
+            actionKey: self::START_SUBAGENT,
+            texts: ['profile', 'role', 'work'],
+        );
     }
 
     /**
@@ -282,12 +281,10 @@ final readonly class ExampleCatalogue
      */
     private static function weeklyOn(int $day, string $time): array
     {
-        $repeat = [
+        return self::repeatedFrom(Carbon::now(), $time, [
             'type' => RepeatType::ChosenDays->value,
             'days' => [$day],
-        ];
-
-        return self::repeatedFrom(Carbon::now(), $time, $repeat);
+        ]);
     }
 
     /**
@@ -340,7 +337,7 @@ final readonly class ExampleCatalogue
      * @param  string  $phrase
      * @return array<string, mixed>
      */
-    private static function said(string $phrase): array
+    private static function phrase(string $phrase): array
     {
         return [
             'type' => TriggerType::Said->value,

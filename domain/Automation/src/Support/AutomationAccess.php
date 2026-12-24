@@ -53,7 +53,7 @@ final readonly class AutomationAccess
 
         $isAllowed = array_all(
             $this->editorWithApprovers($editor),
-            fn (Actor $actor): bool => $reach->isAllowedFor($actor, $this->places),
+            $reach->isAllowedFor(?, $this->places),
         );
 
         if ($isAllowed) {

@@ -66,7 +66,10 @@ final readonly class ExampleDraftFactory
         }
 
         foreach ($this->runners->choices($actor, $place) as $folder) {
-            return [...$example->trigger, 'target' => $folder->value];
+            return [
+                ...$example->trigger,
+                'target' => $folder->value,
+            ];
         }
 
         return $example->trigger;

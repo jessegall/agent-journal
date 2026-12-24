@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { AutomationListItemData } from "@generated/types/automation";
 import { translate } from "@shared/translate";
-import PanelItem from "./PanelItem.vue";
+import PanelItem from "../display/PanelItem.vue";
 
 /**
  * A draft on one line of the panel of a chat: its name, what is known of it and how much is left.

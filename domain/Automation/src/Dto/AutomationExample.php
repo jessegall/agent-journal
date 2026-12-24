@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Automation\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use Domain\Automation\Enums\ExampleTab;
 use Domain\Automation\Enums\ExampleTone;
@@ -43,6 +44,16 @@ final class AutomationExample extends JournalDto
     public function triggerType(): TriggerType
     {
         return TriggerType::from($this->trigger['type']);
+    }
+
+    /**
+     * The integration its card names: the first one it uses.
+     *
+     * @return Option<string>
+     */
+    public function shownService(): Option
+    {
+        return Option::fromArraysValue($this->services, 0);
     }
 
     /**

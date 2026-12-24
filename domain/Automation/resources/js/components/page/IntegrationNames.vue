@@ -11,14 +11,14 @@ defineProps<{
     integrations: AutomationIntegrationData[];
 }>();
 
-const WORKING: ReadonlySet<ServiceState> = new Set(["connected", "no_answer"]);
+const WORKING: ServiceState[] = ["connected", "no_answer"];
 </script>
 
 <template>
     <span>
         <template v-for="({ key, name, state, stateLabel }, index) in integrations" :key="key">
             <span class="whitespace-pre-wrap" v-text="index === 0 ? name : `, ${name}`" />
-            <template v-if="!WORKING.has(state)">
+            <template v-if="!WORKING.includes(state)">
                 <span class="whitespace-pre-wrap text-tone-warn" v-text="` · ${stateLabel}`" />
             </template>
         </template>

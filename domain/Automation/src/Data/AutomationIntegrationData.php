@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Data;
 
+use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\PageActionData;
+use Domain\Automation\Data\Builders\AutomationIntegrationDataBuilder;
 use Domain\Automation\Dto\ServiceStanding;
 use Domain\Automation\Enums\ChangePermission;
 use Domain\Automation\Enums\ServiceState;
@@ -18,9 +20,12 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * An integration as the form and the page of an automation show it.
  */
+#[Buildable]
 #[TypeScript]
 final class AutomationIntegrationData extends JournalData
 {
+    use AutomationIntegrationDataBuilder;
+
     /**
      * @param  string  $key  the reference the automation names it by
      * @param  string  $reference  the record that stands for it now, such as the account a proposal became
@@ -92,19 +97,19 @@ final class AutomationIntegrationData extends JournalData
     ): self {
         $canManage = $standing->ownerActorId === $viewerId;
 
-        return self::from([
-            'key' => $key,
-            'reference' => $standing->reference,
-            'name' => $standing->name,
-            'icon' => $standing->icon,
-            'state' => $standing->state,
-            'stateLabel' => $standing->state->label(),
-            'hasChanges' => $standing->hasChanges,
-            'changes' => $changes,
-            'canManage' => $canManage,
-            'href' => $standing->href,
-            'action' => $standing->action->filter(static fn (): bool => $canManage),
-        ]);
+        return self::builder()
+            ->key($key)
+            ->reference($standing->reference)
+            ->name($standing->name)
+            ->icon($standing->icon)
+            ->state($standing->state)
+            ->stateLabel($standing->state->label())
+            ->hasChanges($standing->hasChanges)
+            ->changes($changes)
+            ->canManage($canManage)
+            ->href($standing->href)
+            ->action($standing->action->filter(static fn (): bool => $canManage))
+            ->build();
     }
 
     /**

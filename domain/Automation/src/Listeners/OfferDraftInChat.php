@@ -34,6 +34,7 @@ final readonly class OfferDraftInChat
     public function handle(AutomationDraftEvent $event): void
     {
         $place = RecordReference::fromText($event->place);
+
         $draft = AutomationDraft::findById($event->draftId)
             ->filter($this->access->isDraftOfAgent(...))
             ->filter($this->gaps->waitsForUser(...));

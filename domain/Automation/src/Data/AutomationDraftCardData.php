@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Automation\Data;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\PageActionData;
@@ -39,28 +42,27 @@ final class AutomationDraftCardData extends RecordCardData
      * @param  Icon  $icon
      * @param  string  $badge  how far the draft is
      * @param  string  $href
-     * @param  string  $line  what holds it up; empty when nothing does
      * @param  list<PageActionData>  $actions  the last one is what the viewer most likely wants
      * @param  list<AutomationApprovalData>  $approvals  what the viewer approves by turning it on
+     * @param  Option<string>  $line  what holds it up
      */
     private function __construct(
         string $title,
         Icon $icon,
         string $badge,
         string $href,
-        public readonly string $line = '',
         #[DataCollectionOf(PageActionData::class)]
         public readonly array $actions = [],
         #[DataCollectionOf(AutomationApprovalData::class)]
         public readonly array $approvals = [],
+        public readonly Option $line = new None(),
     ) {
         $isWaiting = $actions !== [];
         $tone = $isWaiting ? StateTone::Waiting : StateTone::Quiet;
         $state = ReaderStateData::of($badge, $tone);
         $status = $isWaiting ? RecordCardStatus::Waiting : RecordCardStatus::Open;
-        $body = $isWaiting ? PageComponentData::ofPage(self::class, self::BODY) : new Optional();
 
-        parent::__construct(__('automation.draft.label'), $title, $icon, $state, $status, $href, $body);
+        parent::__construct(__('automation.draft.label'), $title, $icon, $state, $status, $href, self::bodyOf($isWaiting));
     }
 
     /**
@@ -90,9 +92,9 @@ final class AutomationDraftCardData extends RecordCardData
             Icon::Effort,
             $draft->name,
             $href,
-            $draft->name,
             [$draft->run, $draft->turnOn->staying()],
             $draft->approvals,
+            new Some($draft->name),
         ));
     }
 
@@ -101,11 +103,13 @@ final class AutomationDraftCardData extends RecordCardData
      */
     public static function hidden(AutomationDraft $draft): self
     {
-        return new self(__('automation.restricted'), Icon::Effort, '', self::hrefOf($draft->id));
+        $badge = __('automation.status.draft');
+
+        return new self(__('automation.restricted'), Icon::Effort, $badge, self::hrefOf($draft->id));
     }
 
     /**
-     * The card that asks for what the integration needs, such as its sign-in, or to do without it.
+     * The card with what the integration needs, such as its sign-in, or to do without it.
      */
     private static function needOf(AutomationDraftData $draft, AutomationIntegrationData $integration): self
     {
@@ -126,8 +130,8 @@ final class AutomationDraftCardData extends RecordCardData
             $integration->icon,
             $integration->stateLabel,
             self::hrefOf($draft->id),
-            $integration->stateLabel,
             $actions,
+            line: new Some($integration->stateLabel),
         );
     }
 
@@ -137,6 +141,18 @@ final class AutomationDraftCardData extends RecordCardData
     private static function waiting(self $card): self
     {
         return $card->withValue(RecordCardValueData::waitsForViewer())->withIconStatus(IconStatus::Waiting);
+    }
+
+    /**
+     * What stands under the title: the buttons of a draft that waits, nothing for another.
+     */
+    private static function bodyOf(bool $isWaiting): PageComponentData|Optional
+    {
+        if (! $isWaiting) {
+            return new Optional();
+        }
+
+        return PageComponentData::ofPage(self::class, self::BODY);
     }
 
     /**

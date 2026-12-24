@@ -17,6 +17,8 @@ use Generator;
 final readonly class StartDueCheckHandler extends CommandHandler
 {
     /**
+     * The run of its command, when it is due.
+     *
      * @param  Automation  $automation
      * @return Generator<int, PerformCheck, mixed, void>
      */

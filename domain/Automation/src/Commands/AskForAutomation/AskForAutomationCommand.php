@@ -12,7 +12,7 @@ use Domain\Automation\Data\AskForAutomationData;
 use Domain\Automation\Resources\AutomationDraftResource;
 
 /**
- * Asks the agent of a chat to make an automation: a new draft there, and the words of the user in the chat.
+ * Gives the agent of a chat the wish for an automation: a new draft there, and the words of the user in the chat.
  *
  * @extends AutomationCommand<AutomationDraftResource>
  */

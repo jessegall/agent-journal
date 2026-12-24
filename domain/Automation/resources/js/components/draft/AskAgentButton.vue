@@ -20,7 +20,9 @@ const props = defineProps<{
 
 // ----------[ State ]----------
 
-const form = useForm({ timezone: viewerZone() });
+const form = useForm({
+    timezone: viewerZone(),
+});
 
 // ----------[ Methods ]----------
 
