@@ -26,10 +26,11 @@ final class ProcessRoundTest extends AgentContainerTestCase
 
         $row = [...(array) DB::table('processes')->where('id', $first->id)->first(), 'number' => null];
 
-        $copies = array_map(
-            static fn (): array => [...$row, 'id' => Str::lower((string) Str::ulid())],
-            range(1, 200),
-        );
+        $copies = array_map(static fn (int $number): array => [
+            ...$row,
+            'id' => Str::lower((string) Str::ulid()),
+            'tool_call_id' => "call-{$number}",
+        ], range(1, 200));
 
         DB::table('processes')->insert($copies);
 
