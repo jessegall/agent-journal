@@ -55,6 +55,7 @@ use Override;
  * @property Carbon|null $updated_at
  * @property bool $is_connected
  * @property Carbon $connected_until
+ * @property ClearableOption<string> $offline_since
  * @property int $version
  * @property ClearableOption<string> $continue_code
  * @property ClearableOption<string> $continue_secret_digest
@@ -137,6 +138,7 @@ final class TerminalChat extends RootModel
     /**
      * {@inheritDoc}
      *
+     * @column offline_since \App\Engine\Options\ClearableOption<string>
      * @column continue_code \App\Engine\Options\ClearableOption<string>
      * @column continue_secret_digest \App\Engine\Options\ClearableOption<string>
      * @column continue_machine \App\Engine\Options\ClearableOption<string>
@@ -150,6 +152,7 @@ final class TerminalChat extends RootModel
         return [
             'is_connected' => 'boolean',
             'connected_until' => 'datetime',
+            'offline_since' => ClearableOption::class,
             'version' => 'integer',
             'continue_code' => ClearableOption::class,
             'continue_secret_digest' => ClearableOption::class,
@@ -238,6 +241,7 @@ final class TerminalChat extends RootModel
     public function disconnect(): void
     {
         $this->is_connected = false;
+        $this->offline_since = now()->toIso8601String();
 
         $this->save();
 
@@ -290,6 +294,7 @@ final class TerminalChat extends RootModel
         $this->setDriverRun($run);
 
         $this->is_connected = true;
+        $this->offline_since->clear();
         $this->connected_until = now()->addMinutes(self::QUIET_MINUTES);
         $this->version += 1;
 
@@ -317,6 +322,7 @@ final class TerminalChat extends RootModel
         $this->setDriverRun($run);
 
         $this->is_connected = true;
+        $this->offline_since->clear();
         $this->connected_until = now()->addMinutes(self::QUIET_MINUTES);
         $this->version += 1;
 
@@ -692,7 +698,7 @@ final class TerminalChat extends RootModel
     #[Scope]
     protected function offlineAfter(Builder $query, CarbonInterface $time): void
     {
-        $query->where('is_connected', false)->where('updated_at', '>', $time);
+        $query->where('is_connected', false)->where('offline_since', '>', $time);
     }
 
     /**
@@ -716,7 +722,7 @@ final class TerminalChat extends RootModel
     #[Scope]
     protected function subagentsGoneSince(Builder $query, CarbonInterface $time): void
     {
-        $query->whereNotNull('parent_actor_id')->where('is_connected', false)->where('updated_at', '<=', $time);
+        $query->whereNotNull('parent_actor_id')->where('is_connected', false)->where('offline_since', '<=', $time);
     }
 
     /**

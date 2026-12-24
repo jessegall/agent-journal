@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Notes\Models;
 
-use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
@@ -16,6 +15,8 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ListedByOwner;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Records\Concerns\TransfersToActor;
+use App\Engine\Records\Contracts\TransferableRecord;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
@@ -94,11 +95,12 @@ final class Note extends RootModel implements
     AddressedRecord,
     ListedRecord,
     ReadableRecord,
-    SearchableRecord
+    SearchableRecord,
+    TransferableRecord
 {
-    use BelongsToOneActor;
     use MatchesNumber;
     use MatchesWords;
+    use TransfersToActor;
 
     /**
      * The most characters a title holds.

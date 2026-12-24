@@ -6,6 +6,8 @@
   `whose` set to `all` before you write a new one.
 - Another agent needs a document, note, plan or task of yours? Share it with `records_share`: with that agent, or with
   `project` for all of your project. They read it and can comment on it, and it stays yours. `records_unshare` ends it.
+- Somebody else goes on with it? `records_hand_over` gives a document, note or plan away, a plan with its open tasks.
+  A task goes with `tasks_assign`.
 - Write guidance that will be revised with `documents_create`. When a document covers it already, revise that one.
 - A next version of a document is a revision of it, never a new document. Every `documents_update` that changes the text
   is a revision of its own, and the journal keeps the earlier ones. The scope `revisions` of `documents_read` lists them;

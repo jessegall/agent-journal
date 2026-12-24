@@ -17,6 +17,7 @@ use App\Engine\Drivers\DisposableAgents\DisposableAgentSettings;
 use App\Engine\Drivers\Events\AgentContainerStarted;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Records\Events\RecordShared;
+use App\Engine\Records\Events\RecordTransferred;
 use App\Engine\Sessions\Events\DriverImageBuildFailed;
 use App\Engine\Sessions\Events\DriverRunCutOff;
 use App\Engine\Sessions\Events\DriverRunEnded;
@@ -126,6 +127,7 @@ use Domain\Core\Agents\States\TurnMessagesState;
 use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\Support\AgentDriverSource;
 use Domain\Core\Agents\Support\AgentRunWork;
+use Domain\Core\Agents\Support\AgentSubagents;
 use Domain\Core\Agents\Support\AgentUsers;
 use Domain\Core\Agents\Support\NativeAgentRunner;
 use Domain\Core\Agents\Support\NativeParticipantSource;
@@ -227,6 +229,7 @@ use Override;
         FirstWordsReceiver::class,
         AssignmentAnswer::class,
         NativeParticipantSource::class,
+        AgentSubagents::class,
         NativeAgentRunner::class,
         AgentUsers::class,
         AgentCommandGuard::class,
@@ -294,6 +297,7 @@ final readonly class AgentsDomain implements Domain
             DriverRunStopRequested::class => [KeepStoppedText::class],
             DriverRunCutOff::class => [FollowCutOffTurn::class],
             RecordShared::class => [NoticeSharedRecord::class],
+            RecordTransferred::class => [NoticeSharedRecord::class],
         ];
     }
 

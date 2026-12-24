@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Support;
 
+use App\Engine\Options\Some;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Models\Agent;
@@ -39,6 +40,24 @@ final class EndedSubagentReaderTest extends EngineTestCase
 
         $this->travel(6)->minutes();
         $this->assertSame([$chat->driver_run_id], $reader->endedAmong($runIds));
+    }
+
+    public function test_a_later_change_of_the_chat_does_not_count_as_its_end(): void
+    {
+        $parent = $this->startedParent();
+
+        $this->dispatchedBy($parent);
+
+        $chat = TerminalChat::query()->whereKeyNot($parent->id)->sole();
+
+        $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
+        $this->travel(6)->minutes();
+
+        $chat->refresh()->recordTypedSettings(new Some('opus'));
+
+        $ended = $this->app->make(EndedSubagentReader::class)->endedAmong([$chat->driver_run_id]);
+
+        $this->assertSame([$chat->driver_run_id], $ended);
     }
 
     public function test_a_copy_is_needed_until_its_subagent_is_dismissed_or_deleted(): void

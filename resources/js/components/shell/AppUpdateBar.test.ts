@@ -75,6 +75,21 @@ describe("the update bar above every page", () => {
         versionReloader.isWaiting.value = false;
     });
 
+    it("stays closed until the update says something else", async () => {
+        props.updateBar = bar("done");
+
+        const shown = mount(AppUpdateBar);
+
+        await shown.get("[aria-label='Hide']").trigger("click");
+
+        expect(shown.find("[data-app-update-bar]").exists()).toBe(false);
+
+        props.updateBar = bar("working");
+        await nextTick();
+
+        expect(shown.find("[data-app-update-bar]").exists()).toBe(true);
+    });
+
     it("loads the page anew from the bar of a finished update", async () => {
         props.updateBar = bar("working");
 

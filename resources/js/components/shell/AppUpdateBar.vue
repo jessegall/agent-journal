@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { usePage, usePoll } from "@inertiajs/vue3";
-import { computed, watchEffect } from "vue";
+import { computed, ref, watchEffect } from "vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import NoticeBar from "@components/feedback/NoticeBar.vue";
 import UpdateBar from "@components/feedback/UpdateBar.vue";
+import SlidingBar from "@components/layout/SlidingBar.vue";
 import { versionReloader } from "@/framework/versionReloader";
 import { useHealth } from "@shared/health";
 import { translate } from "@shared/translate";
+import type { UpdateBarData } from "@/generated/types/core";
 
 /**
  * The update the journal works on, above every page: it reads the update again while it runs, through the restart that
@@ -17,6 +19,10 @@ import { translate } from "@shared/translate";
 // ----------[ Setup ]----------
 
 const POLL_INTERVAL = 2000;
+
+// ----------[ State ]----------
+
+const closedState = ref<string | null>(null);
 
 // ----------[ Composables ]----------
 
@@ -32,12 +38,19 @@ const HEADLINE_AT_LOAD = bar.value?.headline;
 const isPageOlder = computed(() => bar.value?.headline !== HEADLINE_AT_LOAD);
 const isCovered = computed(() => bar.value?.status !== "working" && Boolean(health.value?.alerts.length));
 const isReloadWaiting = computed(() => versionReloader.isWaiting.value);
+const isClosed = computed(() => Boolean(bar.value) && stateOf(bar.value) === closedState.value);
+const isUpdateShown = computed(() => Boolean(bar.value) && !isCovered.value && !isClosed.value);
 
 // ----------[ Watchers ]----------
 
 watchEffect(followUpdate);
 
 // ----------[ Methods ]----------
+
+/** What the update says now; a bar closed at it opens again once that changes. */
+function stateOf(update: UpdateBarData | null): string {
+    return `${update?.status} ${update?.headline}`;
+}
 
 function followUpdate(): void {
     if (bar.value?.status === "working") {
@@ -49,14 +62,22 @@ function followUpdate(): void {
 </script>
 
 <template>
-    <template v-if="isReloadWaiting">
-        <NoticeBar :text="translate('core.frontend.shell.app_update_bar.reload_notice')" data-reload-notice>
-            <SecondaryButton size="small" @click="versionReloader.reload()">
-                {{ translate("core.frontend.shell.app_update_bar.reload") }}
-            </SecondaryButton>
-        </NoticeBar>
-    </template>
-    <template v-else-if="bar && !isCovered">
-        <UpdateBar :bar="bar" :is-page-older="isPageOlder" data-app-update-bar @reload="versionReloader.reload()" />
-    </template>
+    <SlidingBar :is-shown="isReloadWaiting || isUpdateShown">
+        <template v-if="isReloadWaiting">
+            <NoticeBar :text="translate('core.frontend.shell.app_update_bar.reload_notice')" data-reload-notice>
+                <SecondaryButton size="small" @click="versionReloader.reload()">
+                    {{ translate("core.frontend.shell.app_update_bar.reload") }}
+                </SecondaryButton>
+            </NoticeBar>
+        </template>
+        <template v-else-if="bar">
+            <UpdateBar
+                :bar="bar"
+                :is-page-older="isPageOlder"
+                data-app-update-bar
+                @close="closedState = stateOf(bar)"
+                @reload="versionReloader.reload()"
+            />
+        </template>
+    </SlidingBar>
 </template>
