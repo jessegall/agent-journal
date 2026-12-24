@@ -46,11 +46,14 @@ trait SeedsDashboards
     }
 
     /**
-     * Has every container started from now on end as this one.
+     * Has every container a dashboard is made in end as this one from now on. A check finds one file in the project.
      */
     protected function commandEnds(ContainerResult $result): void
     {
         $containers = $this->createStub(ShortLivedContainerRunner::class);
+        $copied = new ContainerResult(new Some(0), "head\tabc\nfile\tf00\t3\ta.php\nresult\tcaptured\n");
+
+        $containers->method('resultWithoutNetwork')->willReturn($copied);
 
         $containers->method('resultOfBuild')->willReturnCallback(
             function (string $dockerfile, ContainerStart $start) use ($result): ContainerResult {

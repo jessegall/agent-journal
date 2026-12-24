@@ -25,7 +25,13 @@ final class DashboardReaderTest extends EngineTestCase
             ['key' => 'by', 'label' => 'By'],
         ],
         'rows' => [
-            ['file' => 'app/Orders/OrderTotals.php', 'sins' => 3, 'changed' => '2026-12-22', 'by' => '', 'open' => 'rule/twin'],
+            [
+                'file' => 'app/Orders/OrderTotals.php',
+                'sins' => 3,
+                'changed' => '2026-12-22',
+                'by' => '',
+                'open' => 'rule/twin',
+            ],
             ['file' => 'app/Checkout/CartTotals.php', 'sins' => null],
         ],
         'sortable' => false,
@@ -37,8 +43,12 @@ final class DashboardReaderTest extends EngineTestCase
     public static function blocks(): array
     {
         return [
-            'a number' => [['type' => 'number', 'label' => 'Sins', 'value' => 1511, 'tone' => 'danger', 'note' => '84 rules']],
-            'a number that counts from a day' => [['type' => 'number', 'label' => 'New', 'value' => 14, 'since' => '2026-12-23']],
+            'a number' => [
+                ['type' => 'number', 'label' => 'Sins', 'value' => 1511, 'tone' => 'danger', 'note' => '84 rules'],
+            ],
+            'a number that counts from a day' => [
+                ['type' => 'number', 'label' => 'New', 'value' => 14, 'since' => '2026-12-23'],
+            ],
             'a number without a value' => [['type' => 'number', 'label' => 'Oldest']],
             'bars' => [['type' => 'bars', 'title' => 'Most common', 'order' => 'given', 'items' => [
                 ['label' => 'divergent-twin', 'value' => 130, 'note' => '88 files', 'open' => 'rule/twin'],
@@ -56,7 +66,9 @@ final class DashboardReaderTest extends EngineTestCase
                 ['label' => 'Meaning', 'value' => 'Same steps, grown apart'],
                 ['label' => 'First seen', 'value' => '2026-11-03', 'type' => 'date'],
             ]]],
-            'code' => [['type' => 'code', 'title' => 'OrderTotals.php', 'text' => "}\n", 'firstLine' => 46, 'marked' => [46]]],
+            'code' => [
+                ['type' => 'code', 'title' => 'OrderTotals.php', 'text' => "}\n", 'firstLine' => 46, 'marked' => [46]],
+            ],
             'a file' => [['type' => 'file', 'path' => 'app/Orders/OrderTotals.php', 'line' => 42]],
             'a heading' => [['type' => 'heading', 'text' => 'Line 42']],
             'a text' => [['type' => 'text', 'text' => '- Keep one, call it twice']],
@@ -106,7 +118,10 @@ final class DashboardReaderTest extends EngineTestCase
         $table = static fn (array $entry): array => [...self::TABLE, 'rows' => [$entry]];
 
         return [
-            'an unknown field' => [['type' => 'heading', 'text' => 'Hi', 'html' => '<b>'], 'heading · pages.overview.blocks.0.html'],
+            'an unknown field' => [
+                ['type' => 'heading', 'text' => 'Hi', 'html' => '<b>'],
+                'heading · pages.overview.blocks.0.html',
+            ],
             'a field that is missing' => [['type' => 'heading'], 'heading · pages.overview.blocks.0.text'],
             'a number written as text' => [
                 ['type' => 'bars', 'items' => [$bar, [...$bar, 'value' => '3']]],
@@ -132,9 +147,18 @@ final class DashboardReaderTest extends EngineTestCase
                 ['type' => 'number', 'label' => 'Sins', 'since' => '2026-02-30'],
                 'number · pages.overview.blocks.0.since',
             ],
-            'a file outside the project' => [['type' => 'file', 'path' => '../.env'], 'file · pages.overview.blocks.0.path'],
-            'a value in a column that is not there' => [$table(['size' => 3]), 'table · pages.overview.blocks.0.rows.0.size'],
-            'a value of another type than its column' => [$table(['sins' => 'three']), 'table · pages.overview.blocks.0.rows.0.sins'],
+            'a file outside the project' => [
+                ['type' => 'file', 'path' => '../.env'],
+                'file · pages.overview.blocks.0.path',
+            ],
+            'a value in a column that is not there' => [
+                $table(['size' => 3]),
+                'table · pages.overview.blocks.0.rows.0.size',
+            ],
+            'a value of another type than its column' => [
+                $table(['sins' => 'three']),
+                'table · pages.overview.blocks.0.rows.0.sins',
+            ],
             'a column named as the field that opens a page' => [
                 ['type' => 'table', 'columns' => [['key' => 'open', 'label' => 'Open']], 'rows' => []],
                 'table · pages.overview.blocks.0.columns.0.key',

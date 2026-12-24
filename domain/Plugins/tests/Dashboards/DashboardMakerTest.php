@@ -9,9 +9,12 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use Domain\Plugins\Commands\MakeDashboard\MakeDashboardCommand;
 use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
+use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
 use Domain\Plugins\Dashboards\DashboardMaker;
+use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Models\PluginDashboard;
 use Domain\Plugins\Resources\ProjectPluginResource;
+use Domain\Plugins\Support\CodeCommandmentsChecker;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Domain\Plugins\Tests\Support\SeedsDashboards;
 use Tests\Support\Attributes\Tests;
@@ -55,7 +58,7 @@ final class DashboardMakerTest extends PluginPageTestCase
         $this->assertSame('Time ran out', $this->madeFor($choice)->failure);
 
         $this->commandEnds(new ContainerResult(new Some(0), 'Overview'));
-        $this->assertSame('No JSON', $this->madeFor($choice)->failure);
+        $this->assertSame('Not JSON', $this->madeFor($choice)->failure);
 
         $this->commandPrints('Again');
         $this->assertNull($this->madeFor($choice)->failure);
@@ -91,6 +94,25 @@ final class DashboardMakerTest extends PluginPageTestCase
 
         $this->assertSame('No dashboard', $this->madeFor($choice)->failure);
         $this->assertCount(1, $this->started);
+    }
+
+    public function test_it_is_made_again_when_a_check_ends(): void
+    {
+        $choice = $this->choiceWithDashboard();
+        $checker = $this->createStub(PluginChecker::class);
+
+        $checker->method('key')->willReturn('code-commandments');
+
+        $checker->method('reportOn')
+            ->willReturn(new CheckReport(CheckRunState::Passed, [], CheckCoverageData::from([])));
+
+        $this->app->instance(CodeCommandmentsChecker::class, $checker);
+
+        $this->commandPrints('After the check');
+        $this->dispatch(new StartPluginCheckCommand($choice->pluginId, $choice->projectId));
+
+        $this->assertCount(1, $this->started);
+        $this->assertSame('After the check', $this->dashboardOf($choice)->pages[0]['title']);
     }
 
     /**

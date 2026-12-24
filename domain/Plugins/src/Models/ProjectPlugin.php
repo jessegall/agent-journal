@@ -424,13 +424,12 @@ final class ProjectPlugin extends ChildModel
      */
     public function isDashboardDue(CarbonImmutable $now): bool
     {
-        $made = Option::fromValue($this->dashboard);
-
-        if ($made->filter(static fn (PluginDashboard $dashboard): bool => $dashboard->isLeftBehind($now))->isDefined()) {
+        if ($this->dashboard?->isLeftBehind($now) === true) {
             return true;
         }
 
-        $lastTry = $made->flatMap(static fn (PluginDashboard $dashboard): Option => $dashboard->lastTriedAt());
+        $lastTry = Option::fromValue($this->dashboard)
+            ->flatMap(static fn (PluginDashboard $dashboard): Option => $dashboard->lastTriedAt());
 
         return PluginManifest::of($this->release->manifest)->dashboard
             ->flatMap(static fn (DashboardDescription $dashboard): Option => $dashboard->everyMinutes)
