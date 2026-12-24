@@ -21,7 +21,7 @@ const props = defineProps<{
 
 const STEP_MILLISECONDS = 5 * 60_000;
 const AXIS_HOURS = 2;
-const AXIS_EDGE = { start: 4, end: 88 };
+const AXIS_EDGE = { start: 7, end: 76 };
 const LOWEST_CAPTION = 88;
 
 // ----------[ State ]----------
@@ -137,7 +137,7 @@ function pointAt(event: PointerEvent): void {
                 </span>
             </template>
         </div>
-        <div class="relative h-4.5 text-[11px] text-text-4 tabular-nums" aria-hidden="true">
+        <div class="relative h-4.5 text-[11px] text-text-4 tabular-nums" aria-hidden="true" data-health-axis>
             <template v-for="time in axisTimes" :key="time.position">
                 <span class="absolute top-1 -translate-x-1/2" :style="{ left: `${time.position}%` }">
                     {{ time.text }}

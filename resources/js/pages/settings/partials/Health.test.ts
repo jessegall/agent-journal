@@ -218,4 +218,26 @@ describe("one measure in the panel", () => {
 
         expect(view.find("[data-health-point]").exists()).toBe(false);
     });
+
+    it("draws no chart of a measure without a value", () => {
+        const view = mount(HealthMeasurePanel, {
+            props: { healthMeasure: panel({ measure: { ...memory, points: [null, null] } }) },
+        });
+
+        expect(view.find("[data-health-axis]").exists()).toBe(false);
+    });
+
+    it("leaves out the hour that would touch the time at the end", () => {
+        vi.setSystemTime(new Date(2026, 11, 24, 8, 49));
+
+        const points = Array.from({ length: 73 }, () => 14);
+        const view = mount(HealthMeasurePanel, {
+            props: { healthMeasure: panel({ measure: { ...memory, points }, sharePoints: [] }) },
+        });
+        const times = view.findAll("[data-health-axis] > span").map((time) => time.text());
+
+        expect(times).toHaveLength(3);
+        expect(times.map((time) => Number.parseInt(time, 10))).toEqual([4, 6, 8]);
+        expect(times.at(-1)).toContain("49");
+    });
 });
