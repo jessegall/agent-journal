@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Http\Extensions;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Enums\Icon;
 use App\Http\Data\DialogReferenceData;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\NewChatEntrySource;
@@ -28,12 +29,12 @@ final readonly class NewSharedChatEntries implements NewChatEntrySource
         return [
             new NewChatEntryData(
                 __('journal-links.invite.title'),
-                'users',
+                Icon::Invite,
                 DialogReferenceData::to(InviteJournalDialog::class),
             ),
             new NewChatEntryData(
                 __('journal-links.join.title'),
-                'link',
+                Icon::Link,
                 DialogReferenceData::to(JoinJournalDialog::class),
             ),
         ];

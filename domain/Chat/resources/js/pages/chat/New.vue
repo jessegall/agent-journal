@@ -10,6 +10,7 @@ import AgentMenu from "../../components/menu/AgentMenu.vue";
 import ProjectMenu from "../../components/menu/ProjectMenu.vue";
 import { useNewChat } from "../../composables/useNewChat";
 import ChatPageLayout from "../../layouts/ChatPageLayout.vue";
+import NewChatEntries from "./partials/NewChatEntries.vue";
 import NewChatLine from "./partials/NewChatLine.vue";
 
 /**
@@ -123,6 +124,9 @@ function addAccount(): void {
                     </div>
                 </template>
             </component>
+            <template v-if="form.entries.length > 0">
+                <NewChatEntries :entries="form.entries" />
+            </template>
         </div>
     </ChatPageLayout>
 </template>

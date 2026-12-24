@@ -30,9 +30,10 @@ final class JournalInviteControllersTest extends EngineTestCase
 
         $this->post('/journal-invites', ['label' => 'Website'])->assertRedirect();
 
-        $link = session(SessionKey::FLASH_DATA)['journalInviteLink'];
+        $made = session(SessionKey::FLASH_DATA)[CreateJournalInviteController::MADE];
 
-        $this->assertTrue(JournalInvite::query()->withCode(basename($link))->exists());
+        $this->assertSame('Website', $made['label']);
+        $this->assertTrue(JournalInvite::query()->withCode(basename($made['link']))->exists());
         $this->assertSame(0, RequestLogEntry::query()->count());
     }
 

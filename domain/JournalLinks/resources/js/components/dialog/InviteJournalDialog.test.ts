@@ -1,0 +1,100 @@
+// @vitest-environment happy-dom
+import type { VueWrapper } from "@vue/test-utils";
+import { flushPromises } from "@vue/test-utils";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { closeOpenedDialog, mountOpenedDialog } from "@shared/testing/openedDialog";
+import { standInForm, type SubmittedForm } from "@shared/testing/inertiaForms";
+import { resetInertiaPage, visits } from "@shared/testing/inertiaPage";
+import type { InviteJournalContentData, MadeInviteData } from "@generated/types/journallinks";
+import InviteJournalDialog from "./InviteJournalDialog.vue";
+
+const submitted: SubmittedForm[] = vi.hoisted(() => []);
+
+vi.mock("@inertiajs/vue3", async () => {
+    const { standInInertia } = await import("@shared/testing/inertiaPage");
+
+    return standInInertia({ useForm: standInForm(submitted) });
+});
+
+const TOMORROW = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+
+const content: InviteJournalContentData = {
+    title: "Invite a journal",
+    address: "https://journal.example",
+    isPublic: true,
+    invites: [{ id: "01invite", label: "Release planning", expiresAt: TOMORROW, closed: null }],
+};
+
+const made: MadeInviteData = {
+    id: "01made",
+    label: "Website",
+    link: "https://journal.example/journal-invites/secret",
+    expiresAt: TOMORROW,
+};
+
+let view: VueWrapper;
+
+function button(text: string): HTMLButtonElement {
+    const all = [...document.body.querySelectorAll<HTMLButtonElement>("button")];
+
+    return all.find((found) => found.textContent?.trim() === text)!;
+}
+
+async function write(label: string): Promise<void> {
+    const field = document.body.querySelector<HTMLInputElement>("[data-invite-journal] input, input")!;
+
+    field.value = label;
+    field.dispatchEvent(new Event("input"));
+    await flushPromises();
+}
+
+describe("inviting a journal", () => {
+    beforeEach(() => {
+        submitted.length = 0;
+        resetInertiaPage();
+    });
+
+    afterEach(() => closeOpenedDialog(view));
+
+    it("makes an invite with the name of the chat and shows its link", async () => {
+        view = await mountOpenedDialog(InviteJournalDialog, content);
+
+        expect(button("Invite").disabled).toBe(true);
+
+        await write("Website");
+        button("Invite").click();
+
+        expect(submitted[0].url).toBe("/journal-invites");
+
+        submitted[0].options.onSuccess!({ flash: { madeJournalInvite: made } });
+        await flushPromises();
+
+        const link = document.body.querySelector<HTMLInputElement>("input")!;
+
+        expect(link.value).toBe(made.link);
+        expect(document.body.textContent).toContain("Shown once · Works once · Until tomorrow");
+    });
+
+    it("takes back an invite that is still open", async () => {
+        view = await mountOpenedDialog(InviteJournalDialog, content);
+
+        expect(document.body.textContent).toContain("Release planning");
+
+        button("Withdraw").click();
+
+        expect(visits[0].href).toBe("/journal-invites/01invite/withdraw");
+    });
+
+    it("offers no invite while nobody outside can reach the journal", async () => {
+        view = await mountOpenedDialog(InviteJournalDialog, {
+            ...content,
+            address: "http://localhost",
+            isPublic: false,
+            invites: [],
+        });
+
+        expect(document.body.textContent).toContain("Needs a public address");
+        expect(document.body.textContent).toContain("http://localhost");
+        expect(button("Invite")).toBeUndefined();
+    });
+});

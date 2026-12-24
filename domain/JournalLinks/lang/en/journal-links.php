@@ -24,7 +24,9 @@ return [
     'frontend.join.journal' => 'Journal',
     'frontend.join.paste' => 'Paste link',
     'frontend.join.send' => 'Join',
-    'frontend.until' => 'Until :time',
+    'frontend.until.later' => 'Until :time',
+    'frontend.until.today' => 'Until today :time',
+    'frontend.until.tomorrow' => 'Until tomorrow :time',
 
     // ----------[ Invite ]----------
 

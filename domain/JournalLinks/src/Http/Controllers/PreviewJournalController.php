@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Http\Controllers;
 
+use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\JournalLinks\Http\Requests\JournalLinkStoreRequest;
 use Domain\JournalLinks\Support\InvitePreviewer;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Routing\Redirector;
-use Inertia\ResponseFactory;
 
 /**
  * Shows the signed-in user which chat a pasted link opens.
@@ -16,23 +15,20 @@ use Inertia\ResponseFactory;
 final readonly class PreviewJournalController
 {
     /**
-     * The name the invite is flashed under, for the page to show.
+     * What the page reads the invite by, once.
      */
-    public const string READ = 'journalInvite';
+    public const string READ = 'readJournalInvite';
 
-    public function __construct(
-        private InvitePreviewer $invites,
-        private Redirector $redirect,
-        private ResponseFactory $inertia,
-    ) {}
+    public function __construct(private InvitePreviewer $invites, private PageActionResponder $responses) {}
 
     /**
      * Asks the other journal and goes back to the page with what it said.
      */
     public function __invoke(JournalLinkStoreRequest $request): RedirectResponse
     {
-        $this->inertia->flash(self::READ, $this->invites->preview($request->joining())->toArray());
-
-        return $this->redirect->back();
+        return $this->responses->backWithValue(
+            self::READ,
+            $this->invites->preview($request->joining())->toArray(),
+        );
     }
 }
