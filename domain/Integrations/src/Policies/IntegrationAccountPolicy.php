@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Policies;
 
+use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\JournalOwners;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -14,14 +15,19 @@ use Domain\Integrations\Support\ChatOwnerAccounts;
  */
 final class IntegrationAccountPolicy
 {
-    public function __construct(private ChatOwnerAccounts $accounts, private JournalOwners $owners) {}
+    public function __construct(
+        private ChatOwnerAccounts $accounts,
+        private JournalOwners $owners,
+        private ActorUserReader $users,
+    ) {}
 
     /**
-     * Whether the actor may read what the service gives with the account.
+     * Whether the actor may read what the service gives with the account: the one it is for, the user that one works for,
+     * who connects it, and its owner.
      */
     public function view(Actor $actor, IntegrationAccount $account): bool
     {
-        return $account->actor_id === $actor->actorId()
+        return in_array($account->actor_id, $this->users->idsUnder($actor->actorId()), true)
             || $account->isOwnedBy($actor)
             || $this->owners->includes($actor);
     }

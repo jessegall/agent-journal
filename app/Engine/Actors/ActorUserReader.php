@@ -49,11 +49,21 @@ final readonly class ActorUserReader
      */
     public function idsBeside(Actor $actor): array
     {
-        $userId = $this->userIdOf($actor->actorId());
-        $ids = [$userId];
+        return $this->idsUnder($this->userIdOf($actor->actorId()));
+    }
+
+    /**
+     * The actor itself, with every actor that works for it: the agents of a user, and nobody for an agent.
+     *
+     * @param  string  $actorId
+     * @return list<string>
+     */
+    public function idsUnder(string $actorId): array
+    {
+        $ids = [$actorId];
 
         foreach ($this->sources() as $source) {
-            $ids = [...$ids, ...$source->actorIdsOf($userId)];
+            $ids = [...$ids, ...$source->actorIdsOf($actorId)];
         }
 
         return $ids;

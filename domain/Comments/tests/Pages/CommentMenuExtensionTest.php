@@ -137,7 +137,7 @@ final class CommentMenuExtensionTest extends EngineTestCase
      */
     private function groupsOf(string $subject): array
     {
-        $request = new MenuRequest(RecordMenu::KEY, $subject, $this->actor());
+        $request = new MenuRequest(RecordMenu::KEY, $subject, $this->current()->actor());
 
         return $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'];
     }
