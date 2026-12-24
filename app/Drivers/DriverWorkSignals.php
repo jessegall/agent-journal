@@ -38,6 +38,12 @@ final readonly class DriverWorkSignals
     public function offerFor(DriverRun $run): Option
     {
         try {
+            $offered = $this->offeredSignalOf($run);
+
+            if ($offered->isDefined()) {
+                return $offered;
+            }
+
             return $this->signalFor($run->id, offer: true);
         } catch (Throwable $failure) {
             $this->recordFailure($failure);
@@ -138,6 +144,24 @@ final readonly class DriverWorkSignals
 
             return $run->flatMap(fn (DriverRun $found): Option => $this->writeSignal($found, $offer));
         });
+    }
+
+    /**
+     * The file name and revision the waiter was offered before, read without a lock as a file is only ever replaced
+     * whole; none before the first.
+     *
+     * @return Option<string>
+     */
+    private function offeredSignalOf(DriverRun $run): Option
+    {
+        $name = self::nameOf($run);
+        $path = $this->folder.'/'.$name;
+
+        if (! $this->files->isFile($path)) {
+            return new None();
+        }
+
+        return new Some($name.':'.$this->files->get($path));
     }
 
     /**

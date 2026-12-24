@@ -40,6 +40,13 @@ final class PublishedTextState extends ActorState
     public Option $sentTextDigest;
 
     /**
+     * The version of the agent's files whose text was last compared; none before the first.
+     *
+     * @var Option<string>
+     */
+    public Option $comparedVersion;
+
+    /**
      * The digest of each piece of that text by its name; empty when the agent was given none since they are kept.
      *
      * @var array<string, string>
@@ -81,16 +88,24 @@ final class PublishedTextState extends ActorState
     #[Hook(HookType::ToolRequested, includesSubagents: false)]
     public function onToolRequested(HookCall $call): array
     {
-        if ($this->runsOutsideContainer()) {
-            $pinned = $this->publishedText->pinnedTextOf($this->actorId);
+        if (! $this->runsOutsideContainer()) {
+            return [];
+        }
 
-            foreach ($pinned->filter($this->isNewer(...)) as $text) {
-                $effects = $this->changesIn(InstructionPieces::ofText($text));
+        $version = $this->publishedText->versionOf($this->actorId);
 
-                $this->keepSent($text);
+        if ($version->isSameAs($this->comparedVersion)) {
+            return [];
+        }
 
-                return $effects;
-            }
+        $this->comparedVersion = $version;
+
+        foreach ($this->publishedText->pinnedTextOf($this->actorId)->filter($this->isNewer(...)) as $text) {
+            $effects = $this->changesIn(InstructionPieces::ofText($text));
+
+            $this->keepSent($text);
+
+            return $effects;
         }
 
         return [];

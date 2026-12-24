@@ -6,12 +6,14 @@ namespace Domain\Core\Agents\Support;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Contracts\CurrentWalk;
 use Domain\Core\Agents\Models\Agent;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
- * Reads an agent once for all states of one walk, under the lock of its stack. The next walk reads it again, as its
+ * Reads an agent and its open run once for all states of one walk, under the lock of its stack. The next walk reads it again, as its
  * driver, account and parent can change, and what it may do depends on them.
  */
 #[Scoped]
@@ -25,13 +27,20 @@ final class WalkedAgentReader
     private array $agents = [];
 
     /**
+     * The open runs read in the walk, by actor id.
+     *
+     * @var array<string, Option<DriverRun>>
+     */
+    private array $runs = [];
+
+    /**
      * The number of the walk they were read in.
      *
      * @var Option<int>
      */
     private Option $walkNumber;
 
-    public function __construct(private readonly CurrentWalk $walk)
+    public function __construct(private readonly CurrentWalk $walk, private readonly DriverRunStore $store)
     {
         $this->walkNumber = new None();
     }
@@ -44,18 +53,38 @@ final class WalkedAgentReader
      */
     public function agentOf(string $actorId): Option
     {
-        $number = $this->walk->number();
-
-        if ($number->isEmpty()) {
-            return self::read($actorId);
-        }
-
-        if (! $number->isSameAs($this->walkNumber)) {
-            $this->agents = [];
-            $this->walkNumber = $number;
-        }
+        $this->forgetEarlierWalk();
 
         return $this->agents[$actorId] ??= self::read($actorId);
+    }
+
+    /**
+     * The open run of the actor; none while it has none.
+     *
+     * @param  string  $actorId
+     * @return Option<DriverRun>
+     */
+    public function openRunOf(string $actorId): Option
+    {
+        $this->forgetEarlierWalk();
+
+        return $this->runs[$actorId] ??= $this->store->openRunOfActor($actorId);
+    }
+
+    /**
+     * Lets go of what was read in another walk, and between walks of everything.
+     */
+    private function forgetEarlierWalk(): void
+    {
+        $number = $this->walk->number();
+
+        if ($number->isDefined() && $number->isSameAs($this->walkNumber)) {
+            return;
+        }
+
+        $this->agents = [];
+        $this->runs = [];
+        $this->walkNumber = $number;
     }
 
     /**
