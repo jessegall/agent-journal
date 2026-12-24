@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Secrets\Support;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Records\RecordReference;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use Domain\Automation\AutomationDomain;
 use Domain\Automation\Contracts\CheckSecrets;
@@ -29,7 +30,10 @@ final readonly class AgentCheckSecrets implements CheckSecrets
     #[Override]
     public function tokensIn(string $command): array
     {
-        return $this->tokens->tokensIn($command);
+        return array_map(
+            static fn (string $name): string => RecordReference::fromText($name)->id,
+            $this->tokens->tokensIn($command),
+        );
     }
 
     /**
