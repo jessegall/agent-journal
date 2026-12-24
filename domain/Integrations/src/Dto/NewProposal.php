@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Integrations\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Integrations\Data\ServiceReadingData;
 
 /**
@@ -18,6 +20,7 @@ final class NewProposal extends JournalDto
      * @param  string  $name
      * @param  string  $reason
      * @param  ServiceReadingData  $reading
+     * @param  Option<ProposedChange>  $change  none for a new integration
      */
     public function __construct(
         public readonly string $deciderActorId,
@@ -25,5 +28,6 @@ final class NewProposal extends JournalDto
         public readonly string $name,
         public readonly string $reason,
         public readonly ServiceReadingData $reading,
+        public readonly Option $change = new None(),
     ) {}
 }

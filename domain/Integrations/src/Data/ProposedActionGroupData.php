@@ -9,7 +9,7 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The actions of a proposed integration that agents do at once, or those that ask the user first.
+ * The actions of a proposed integration that agents do at once, or those that wait for the user first.
  */
 #[TypeScript]
 final class ProposedActionGroupData extends JournalData

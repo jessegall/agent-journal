@@ -247,12 +247,62 @@ approve.post = (args: { draft: string | number } | [draft: string | number ] | s
     method: 'post',
 })
 
+/**
+* @see \Domain\Integrations\Http\Controllers\ApproveChangeController::__invoke
+* @route '/integrations/services/{draft}/approve-change'
+*/
+export const approveChange = (args: { draft: string | number } | [draft: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: approveChange.url(args, options),
+    method: 'post',
+})
+
+approveChange.definition = {
+    methods: ["post"],
+    url: '/integrations/services/{draft}/approve-change',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Integrations\Http\Controllers\ApproveChangeController::__invoke
+* @route '/integrations/services/{draft}/approve-change'
+*/
+approveChange.url = (args: { draft: string | number } | [draft: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { draft: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            draft: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        draft: args.draft,
+    }
+
+    return approveChange.definition.url
+            .replace('{draft}', parsedArgs.draft.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Integrations\Http\Controllers\ApproveChangeController::__invoke
+* @route '/integrations/services/{draft}/approve-change'
+*/
+approveChange.post = (args: { draft: string | number } | [draft: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: approveChange.url(args, options),
+    method: 'post',
+})
+
 const services = {
     read: Object.assign(read, read),
     signIn: Object.assign(signIn, signIn),
     remoteSignIn: Object.assign(remoteSignIn, remoteSignIn),
     save: Object.assign(save, save),
     approve: Object.assign(approve, approve),
+    approveChange: Object.assign(approveChange, approveChange),
 }
 
 export default services

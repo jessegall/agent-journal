@@ -52,6 +52,16 @@ final class SignInCredentialData extends JournalData
     }
 
     /**
+     * Where a request carries the value: its kind, with the header or the query value of a key.
+     */
+    public function place(): string
+    {
+        return $this->field->map(strtolower(...))
+            ->map(fn (string $field): string => "{$this->type->value}:{$field}")
+            ->getOrElse($this->type->value);
+    }
+
+    /**
      * The headers that sign in with the value; empty for a credential that stands in the query.
      *
      * @param  string  $value

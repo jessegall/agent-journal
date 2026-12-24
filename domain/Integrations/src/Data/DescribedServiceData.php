@@ -25,6 +25,8 @@ final class DescribedServiceData extends CommandData
      * @param  Option<SavedSignInData>  $signIn  none for a public service, and for one that keeps the sign-in it has
      * @param  int  $version  the version of the account it replaces
      * @param  Option<string>  $inboxId  the one chat a new account is used in; none for every chat of its owner
+     * @param  Option<string>  $proposerActorId  the agent that proposed it; none for what its owner made
+     * @param  Option<int>  $restoredNumber  the version it brings back
      */
     public function __construct(
         #[Ulid]
@@ -36,7 +38,20 @@ final class DescribedServiceData extends CommandData
         public readonly Option $signIn,
         public readonly int $version = 1,
         public readonly Option $inboxId = new None(),
+        public readonly Option $proposerActorId = new None(),
+        public readonly Option $restoredNumber = new None(),
     ) {}
+
+    /**
+     * The same service as one the agent proposed.
+     */
+    public function proposedBy(string $actorId): self
+    {
+        return self::from([
+            ...$this->all(),
+            'proposerActorId' => $actorId,
+        ]);
+    }
 
     /**
      * Whether a request to the service needs a sign-in.

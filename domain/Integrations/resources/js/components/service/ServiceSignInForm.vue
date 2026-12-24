@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ReplacedText from "./ReplacedText.vue";
 import ServiceForm from "./ServiceForm.vue";
 import StepButtons from "@components/layout/StepButtons.vue";
 import { useForm } from "@inertiajs/vue3";
@@ -10,6 +11,8 @@ import CopyableText from "@components/display/CopyableText.vue";
 import Field from "@components/form/Field.vue";
 import FieldNote from "@components/form/FieldNote.vue";
 import Select from "@components/form/Select.vue";
+import { translate } from "@shared/translate";
+import { useDialog } from "@shared/useDialog";
 import type { ServiceSignInFormData } from "@generated/types/integrations";
 
 /**
@@ -39,6 +42,12 @@ const page = useForm({
     scopes: "",
 }).dontRemember("secret");
 
+const refusal = useForm({});
+
+// ----------[ Composables ]----------
+
+const { close } = useDialog();
+
 // ----------[ Computed ]----------
 
 const ways = computed(() => props.signInForm.ways.map((offered) => ({ value: offered.key, label: offered.label })));
@@ -65,6 +74,10 @@ function skip(): void {
     });
 }
 
+function refuse(): void {
+    refusal.post(props.signInForm.refuseHref!, { preserveScroll: true, preserveState: true, onSuccess: close });
+}
+
 function openPage(): void {
     page.post(props.signInForm.pageHref, {
         preserveState: true,
@@ -75,7 +88,7 @@ function openPage(): void {
 
 <template>
     <ServiceForm class="p-4" data-service-sign-in-form @submit="store">
-        <Field :model-value="signInForm.address" :label="signInForm.addressLabel" readonly />
+        <ReplacedText :label="signInForm.addressLabel" :replaced="signInForm.address" />
         <template v-if="signInForm.givenClient">
             <Field v-slot="{ id }" :label="signInForm.givenClient.returnLabel">
                 <CopyableText :id="id" :text="signInForm.givenClient.returnAddress" />
@@ -117,6 +130,11 @@ function openPage(): void {
             <FieldNote tone="error" role="alert">{{ form.errors.values }}</FieldNote>
         </template>
         <StepButtons class="ml-auto">
+            <template v-if="signInForm.refuseHref">
+                <GhostButton :disabled="refusal.processing" data-service-sign-in-refuse @click="refuse">
+                    {{ translate("integrations.frontend.proposal_review.refuse") }}
+                </GhostButton>
+            </template>
             <template v-if="signInForm.skipLabel">
                 <GhostButton data-service-sign-in-skip @click="skip">{{ signInForm.skipLabel }}</GhostButton>
             </template>

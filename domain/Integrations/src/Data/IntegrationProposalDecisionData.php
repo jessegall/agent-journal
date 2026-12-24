@@ -41,17 +41,42 @@ final class IntegrationProposalDecisionData extends JournalData
         return self::from([
             'address' => $integrationProposal->reading->destination,
             'reason' => $integrationProposal->reason,
-            'facts' => self::factsOf($integrationProposal->reading),
+            'facts' => implode(' · ', self::factsOf($integrationProposal)),
             'review' => Option::fromArraysValue($actions, 0),
             'refuse' => Option::fromArraysValue($actions, 1),
         ]);
     }
 
     /**
-     * The facts of the service on one line, without a part that counts nothing.
+     * What the user has to know before the review, without anything that counts nothing.
+     *
+     * @param  IntegrationProposal  $proposal
+     * @return list<string>
      */
-    private static function factsOf(ServiceReadingData $reading): string
+    private static function factsOf(IntegrationProposal $proposal): array
     {
+        $facts = self::serviceFactsOf($proposal->reading);
+
+        foreach ($proposal->replacedDefinition() as $replaced) {
+            $facts = self::changeFactsOf($proposal, $replaced);
+        }
+
+        if ($proposal->needsKey()) {
+            $facts[] = __('integrations.proposal.key_needed');
+        }
+
+        return $facts;
+    }
+
+    /**
+     * How many actions of a new integration run at once, and how many wait for the user.
+     *
+     * @param  ServiceReadingData  $reading
+     * @return list<string>
+     */
+    private static function serviceFactsOf(ServiceReadingData $reading): array
+    {
+        $facts = [];
         $atOnce = count(array_filter(
             $reading->actions,
             static fn (ReadActionData $action): bool => $action->runsAtOnce(),
@@ -59,10 +84,36 @@ final class IntegrationProposalDecisionData extends JournalData
 
         $asking = count($reading->actions) - $atOnce;
 
-        return implode(' · ', array_filter([
-            $atOnce > 0 ? __('integrations.proposal.count_at_once', ['count' => $atOnce]) : '',
-            $asking > 0 ? trans_choice('integrations.proposal.count_asking', $asking) : '',
-            $reading->signIns !== [] ? __('integrations.proposal.key_needed') : '',
-        ]));
+        if ($atOnce > 0) {
+            $facts[] = __('integrations.proposal.count_at_once', ['count' => $atOnce]);
+        }
+
+        if ($asking > 0) {
+            $facts[] = trans_choice('integrations.proposal.count_asking', $asking);
+        }
+
+        return $facts;
+    }
+
+    /**
+     * What a change gives the integration.
+     *
+     * @param  IntegrationProposal  $proposal
+     * @param  IntegrationDefinitionData  $replaced
+     * @return list<string>
+     */
+    private static function changeFactsOf(IntegrationProposal $proposal, IntegrationDefinitionData $replaced): array
+    {
+        $facts = $proposal->difference()->facts();
+
+        if ($proposal->reading->destination !== $replaced->destination) {
+            array_unshift($facts, __('integrations.proposal.new_address'));
+        }
+
+        if ($facts === []) {
+            return [__('integrations.proposal.new_name')];
+        }
+
+        return $facts;
     }
 }

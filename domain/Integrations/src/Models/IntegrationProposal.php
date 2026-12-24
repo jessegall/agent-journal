@@ -10,6 +10,9 @@ use App\Engine\Actors\Models;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Pruning\Attributes\KeepsNewest;
 use App\Engine\Pruning\Contracts\Prunable;
 use App\Engine\Records\Attributes\ReloadSignal;
@@ -17,10 +20,12 @@ use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use Domain\Integrations\Data\IntegrationDefinitionData;
 use Domain\Integrations\Data\IntegrationProposalActionsData;
 use Domain\Integrations\Data\IntegrationProposalReaderData;
 use Domain\Integrations\Data\ServiceReadingData;
 use Domain\Integrations\Dto\NewProposal;
+use Domain\Integrations\Dto\ServiceDifference;
 use Domain\Integrations\Enums\IntegrationProposalStatus;
 use Domain\Integrations\Events\IntegrationProposalCreated;
 use Domain\Integrations\Events\IntegrationProposalDecided;
@@ -55,6 +60,7 @@ use Override;
  * @property Carbon|null $updated_at
  * @property-read IntegrationAccount|null $account
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> changing(\Domain\Integrations\Models\IntegrationAccount $account)
  * @method static \App\Engine\Domains\ModelQuery<static> endedWithoutIntegration()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -140,6 +146,12 @@ final class IntegrationProposal extends RootModel implements ActionableRecord, P
         $proposal->name = $new->name;
         $proposal->reason = $new->reason;
         $proposal->reading = $new->reading;
+
+        foreach ($new->change as $change) {
+            $proposal->account_id = $change->accountId;
+            $proposal->base_version = $change->baseVersion;
+        }
+
         $proposal->expires_at = now()->addDays(self::DECISION_DAYS);
 
         $proposal->save();
@@ -178,7 +190,7 @@ final class IntegrationProposal extends RootModel implements ActionableRecord, P
      */
     private function makePlaceFor(NewProposal $new): void
     {
-        if ($this->name === $new->name || $this->reading->destination === $new->reading->destination) {
+        if ($this->isAboutSameAs($new)) {
             $this->end(IntegrationProposalStatus::Replaced);
         }
     }
@@ -205,6 +217,40 @@ final class IntegrationProposal extends RootModel implements ActionableRecord, P
         return $this->currentStatus()->is(IntegrationProposalStatus::Waiting);
     }
 
+    /**
+     * Whether it changes an integration there is, in place of adding one.
+     */
+    public function isChange(): bool
+    {
+        return $this->base_version->isDefined();
+    }
+
+    /**
+     * Whether the user fills in a key before it can be approved.
+     */
+    public function needsKey(): bool
+    {
+        return $this->replacedDefinition()
+            ->map(fn (IntegrationDefinitionData $replaced): bool => ! $this->reading->keepsSignInOf($replaced))
+            ->getOrElse($this->reading->signIns !== []);
+    }
+
+    /**
+     * Whether the new one changes the same integration, or adds the same service.
+     */
+    private function isAboutSameAs(NewProposal $new): bool
+    {
+        foreach ($new->change as $change) {
+            return $this->isChange() && $this->account_id->isSameAs(new Some($change->accountId));
+        }
+
+        if ($this->isChange()) {
+            return false;
+        }
+
+        return $this->name === $new->name || $this->reading->destination === $new->reading->destination;
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -217,6 +263,46 @@ final class IntegrationProposal extends RootModel implements ActionableRecord, P
         }
 
         return $this->status;
+    }
+
+    /**
+     * What the integration offered in the version the agent read; none for a new integration.
+     *
+     * @return Option<IntegrationDefinitionData>
+     */
+    public function replacedDefinition(): Option
+    {
+        return Option::fromOption($this->base_version)->flatMap(
+            fn (int $number): Option => $this->findAccount()->flatMap(
+                static fn (IntegrationAccount $account): Option => $account->definitionAt($number),
+            ),
+        );
+    }
+
+    /**
+     * What became of each action; every one is new in a new integration.
+     */
+    public function difference(): ServiceDifference
+    {
+        $before = $this->replacedDefinition()
+            ->map(static fn (IntegrationDefinitionData $replaced): array => $replaced->actions)
+            ->getOrElse([]);
+
+        return ServiceDifference::between($before, $this->reading->offeredActions());
+    }
+
+    /**
+     * The newest proposal that changes the same integration and still waits, once this one was replaced.
+     *
+     * @return Option<self>
+     */
+    public function newerChange(): Option
+    {
+        if ($this->status->isNot(IntegrationProposalStatus::Replaced)) {
+            return new None();
+        }
+
+        return self::query()->waiting()->changing($this->getAccount())->newestFirst()->option();
     }
 
     /**
@@ -309,7 +395,19 @@ final class IntegrationProposal extends RootModel implements ActionableRecord, P
     }
 
     /**
-     * Limits the query to the proposals that were denied, replaced or not decided in time.
+     * Limits the query to the proposals that change the integration.
+     *
+     * @param  Builder<self>  $query
+     * @param  IntegrationAccount  $account
+     */
+    #[Scope]
+    protected function changing(Builder $query, IntegrationAccount $account): void
+    {
+        $query->whereNotNull('base_version')->where('account_id', $account->id);
+    }
+
+    /**
+     * Limits the query to the proposals that were refused, replaced or not decided in time.
      *
      * @param  Builder<self>  $query
      */

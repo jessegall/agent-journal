@@ -27,7 +27,7 @@ final class ActionFieldLineData extends JournalData
     /**
      * The argument with its type and its lowest and highest number.
      */
-    public static function fromActionField(ActionFieldData $field): self
+    public static function fromActionFieldData(ActionFieldData $field): self
     {
         $words = [self::typeOf($field)];
 

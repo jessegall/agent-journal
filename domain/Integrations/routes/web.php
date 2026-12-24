@@ -3,6 +3,7 @@
 declare(strict_types=1);
 use App\Http\Middleware\SensitiveRoute;
 use Domain\Integrations\Http\Controllers\AllowAllActionsInChatController;
+use Domain\Integrations\Http\Controllers\ApproveChangeController;
 use Domain\Integrations\Http\Controllers\ApproveServiceController;
 use Domain\Integrations\Http\Controllers\ChooseGithubAccountSetupController;
 use Domain\Integrations\Http\Controllers\ChooseGithubRepositorySetupController;
@@ -102,6 +103,8 @@ Route::post('/integrations/services/{draft}/save', SaveServiceController::class)
     ->name('integrations.services.save');
 Route::post('/integrations/services/{draft}/approve', ApproveServiceController::class)
     ->name('integrations.services.approve');
+Route::post('/integrations/services/{draft}/approve-change', ApproveChangeController::class)
+    ->name('integrations.services.approve-change');
 Route::post('/integrations/proposals/{proposal}/review', ReviewProposalController::class)
     ->middleware('throttle:30,1')
     ->name('integrations.proposals.review');

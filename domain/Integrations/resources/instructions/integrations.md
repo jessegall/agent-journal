@@ -6,6 +6,9 @@ Outside services your user connected. Look in `integration_actions_index` for an
 - **Missing one you need more than once?** Propose it with `integration_proposals_create`: a small OpenAPI 3 spec with
   only the actions the work needs, each with a summary that says when to use it. Read the documentation of the service
   first and never guess an address or a field. Your user reviews it, fills in the key and approves it.
+- **One you use is wrong or lacks an action?** Read it with `integration_definitions_read`, then propose what differs with
+  its id as `integration`: a spec with only the new and changed actions, and in `removeActions` what has to go. What you
+  leave out stays as it is. Your user sees the old beside the new. Changed meanwhile? Read it again and propose anew.
 - **Never put a key in a proposal**, and never ask for one in the chat. Name only the kind of sign-in under
   `securitySchemes`.
 - **After it is approved**, try an action that only reads before you say that it works. The outcome stands in your chat,

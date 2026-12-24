@@ -11,6 +11,7 @@ use App\Http\Dialogs\StepDialog;
 use App\Http\Requests\DialogRequest;
 use Domain\Integrations\Data\ServiceDraftData;
 use Domain\Integrations\Data\ServiceSignInFormData;
+use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\RemoteMcp\RemoteSignIn;
 use Domain\Integrations\Support\ServiceDraftCache;
 use Override;
@@ -68,7 +69,15 @@ final class ServiceSignInDialog extends StepDialog
     #[Override]
     protected function title(): string
     {
-        return __('integrations.service_sign_in.title', ['name' => $this->draft()->reading->name]);
+        $draft = $this->draft();
+
+        if ($draft->isChange()) {
+            $account = IntegrationAccount::query()->findOrFail($draft->accountId);
+
+            return __('integrations.change_review.title', ['name' => $account->displayName()]);
+        }
+
+        return __('integrations.service_sign_in.title', ['name' => $draft->reading->name]);
     }
 
     /**

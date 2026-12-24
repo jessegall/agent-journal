@@ -526,6 +526,8 @@ export const texts = {
     "core.frontend.users.submit": "Add",
     "core.frontend.users.waiting": "{1} :joined can sign in · 1 pending|[2,*] :joined can sign in · :count pending",
     "core.frontend.users.you": "You",
+    "integrations.frontend.change_review.close": "Close",
+    "integrations.frontend.change_review.ends_allow_all": "Turns off Allow all",
     "integrations.frontend.chat_panel.allow_all": "Allow all",
     "integrations.frontend.chat_panel.allowed": "Allowed",
     "integrations.frontend.chat_panel.ask_owner": "Ask owner",

@@ -49,6 +49,17 @@ final class IntegrationDefinitionData extends JournalData
     }
 
     /**
+     * Whether an action that does more than read is new or changed in the version.
+     */
+    public function changesWritesIn(int $version): bool
+    {
+        return array_any(
+            $this->actions,
+            static fn (IntegrationActionData $action): bool => ! $action->isRead && $action->version === $version,
+        );
+    }
+
+    /**
      * The action with the key in exactly the version; none when it changed since or is no longer offered.
      *
      * @param  string  $key

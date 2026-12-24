@@ -49,7 +49,7 @@ final class ProposedActionData extends JournalData
             $action->label,
             $action->detail,
             $action->action->flatMap(static fn (IntegrationActionData $read): Option => $read->description),
-            array_map(ActionFieldLineData::fromActionField(...), $fields),
+            ActionFieldLineData::collect($fields),
             $action->reasonWith($choice),
         );
     }

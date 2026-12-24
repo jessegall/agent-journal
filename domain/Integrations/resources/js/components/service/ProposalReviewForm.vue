@@ -9,6 +9,7 @@ import StepButtons from "@components/layout/StepButtons.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
 import { translate } from "@shared/translate";
 import { useDialog } from "@shared/useDialog";
+import ActionList from "./ActionList.vue";
 import ProposedActionItem from "./ProposedActionItem.vue";
 import ServiceForm from "./ServiceForm.vue";
 import { useActionTicks } from "./useActionTicks";
@@ -88,7 +89,7 @@ function refuse(): void {
                     {{ group.title }}
                     <span class="text-small font-normal text-text-3">{{ group.actions.length }}</span>
                 </h3>
-                <ul class="m-0 flex list-none flex-col divide-y divide-border rounded-card border border-border p-0">
+                <ActionList>
                     <template v-for="action in group.actions" :key="action.key">
                         <ProposedActionItem
                             :action="action"
@@ -96,7 +97,7 @@ function refuse(): void {
                             @tick="tick(action.key)"
                         />
                     </template>
-                </ul>
+                </ActionList>
             </section>
         </template>
         <template v-if="form.errors.chosen">

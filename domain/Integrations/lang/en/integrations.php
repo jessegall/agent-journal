@@ -50,6 +50,17 @@ return [
     'account_status.label.connected' => 'Connected',
     'account_status.label.waiting_for_its' => 'Waiting for token',
 
+    // ----------[ Action Change ]----------
+
+    'action_change.changed' => 'Changed',
+    'action_change.count_changed' => ':count changed',
+    'action_change.count_new' => ':count new',
+    'action_change.count_removed' => ':count removed',
+    'action_change.count_unchanged' => ':count unchanged',
+    'action_change.new' => 'New',
+    'action_change.removed' => 'Removed',
+    'action_change.unchanged' => 'Unchanged',
+
     // ----------[ Action Refused ]----------
 
     'action_refused.argument' => 'The argument :name is missing, unknown or does not fit. Read what the action takes with integration_actions_read.',
@@ -89,8 +100,17 @@ return [
     'change.refuse' => 'Deny',
     'change.service' => 'Service',
 
+    // ----------[ Change Review ]----------
+
+    'change_review.changed_by' => 'Changed by :name',
+    'change_review.show_new' => 'Show new',
+    'change_review.title' => 'Change :name',
+    'change_review.you_changed' => 'You changed :name',
+
     // ----------[ Frontend ]----------
 
+    'frontend.change_review.close' => 'Close',
+    'frontend.change_review.ends_allow_all' => 'Turns off Allow all',
     'frontend.exports.card_body.request' => 'Request',
     'frontend.chat_panel.owner' => 'Owner',
     'frontend.chat_panel.you' => 'You',
@@ -251,10 +271,12 @@ return [
     'mcp.tools.create_account.provider.description' => 'The service. GitHub when left out.',
     'mcp.tools.create_proposal.actions.description' => 'The keys of the actions to offer; all of them when left out.',
     'mcp.tools.create_proposal.address.description' => 'The https address of the service, when the spec names none.',
-    'mcp.tools.create_proposal.description' => 'Proposes a new integration for your user to approve. Describe the service as a small OpenAPI 3 spec with only the actions you need. Give each action an operationId, a summary and a description that says when to use it. Name the kind of sign-in under securitySchemes and never put a key anywhere: the user fills it in. Nothing works until the user approves.',
+    'mcp.tools.create_proposal.description' => 'Proposes a new integration, or a change to one, for your user to approve. Describe the service as a small OpenAPI 3 spec with only the actions you need. Give each action an operationId, a summary and a description that says when to use it. To change an integration, name it and give only the actions that are new or different; the others stay. Name the kind of sign-in under securitySchemes and never put a key anywhere: the user fills it in. Nothing works until the user approves.',
+    'mcp.tools.create_proposal.integration.description' => 'The id of the integration to change; left out for a new one.',
     'mcp.tools.create_proposal.name.description' => 'What the integration is called; the title of the spec when left out.',
-    'mcp.tools.create_proposal.openapi.description' => 'The text of the spec, as JSON or YAML, at most 200 KB.',
+    'mcp.tools.create_proposal.openapi.description' => 'The text of the spec, as JSON or YAML, at most 200 KB; left out for a change that only removes actions or gives another name.',
     'mcp.tools.create_proposal.reason.description' => 'One line for the user: what you want to do with it.',
+    'mcp.tools.create_proposal.remove_actions.description' => 'The keys of the actions to take away from the integration you change.',
     'mcp.tools.create_repository_import.account.description' => 'The id of the connected integration account.',
     'mcp.tools.create_repository_import.branch.description' => 'The name of the branch to clone, such as develop. Leave it out for the default branch of the repository.',
     'mcp.tools.create_repository_import.description' => 'Clones a repository the connected account can read, and makes a project of it once it is cloned.',
@@ -373,6 +395,8 @@ return [
     'proposal.count_at_once' => ':count at once',
     'proposal.key_needed' => 'Key needed',
     'proposal.label' => 'Integration',
+    'proposal.new_address' => 'New address',
+    'proposal.new_name' => 'New name',
     'proposal.proposed_by' => 'Proposed by',
     'proposal.refuse' => 'Deny',
     'proposal.review' => 'Review',
@@ -387,11 +411,16 @@ return [
 
     'proposal_refused.actions' => 'None of the actions can be offered. :reasons',
     'proposal_refused.ended' => 'This proposal changed. Open it again.',
+    'proposal_refused.integration' => 'Your user has no integration with this id. Find it with integrations_index.',
     'proposal_refused.key' => 'Leave the key out. The user fills it in.',
+    'proposal_refused.no_change' => 'Nothing changes. Give an action that is new or different, or one to remove.',
+    'proposal_refused.no_service' => 'Describe the service as an OpenAPI spec.',
     'proposal_refused.no_user' => 'No user can approve this here.',
     'proposal_refused.size' => 'The spec is larger than 200 KB. Describe only the actions you need.',
+    'proposal_refused.source' => 'This integration is an MCP server, so a spec cannot change it.',
     'proposal_refused.switched_off' => 'The user sets up integrations here. Say what you need.',
     'proposal_refused.unknown_actions' => 'The spec has no action :keys. Name an action by its operationId.',
+    'proposal_refused.unknown_removed' => 'The integration has no action :keys. Read its keys with integration_definitions_read.',
 
     // ----------[ Proposal Review ]----------
 

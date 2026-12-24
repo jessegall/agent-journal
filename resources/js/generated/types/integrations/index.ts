@@ -7,9 +7,15 @@ step: PageComponentData,
 shownStep: StepProgressData | null,
 closeValues: Record<string, string>,
 };
+export type ActionChange = 'changed' | 'new' | 'removed' | 'unchanged';
 export type ActionChoiceData = {
 readonly isAll: boolean,
 readonly except: string[],
+};
+export type ActionDifference = {
+readonly change: ActionChange,
+readonly action: IntegrationActionData,
+readonly previous: IntegrationActionData | null,
 };
 export type ActionFieldData = {
 readonly name: string,
@@ -54,6 +60,45 @@ readonly branches: RepositoryBranchData[],
 export type CallIntegrationActionData = {
 readonly action: string,
 readonly arguments: Record<string | number, any>,
+};
+export type ChangeNoticeData = {
+readonly text: string,
+readonly time: string | null,
+readonly next: PageActionData | null,
+};
+export type ChangeReviewDialog = {
+changeForm: ChangeReviewFormData,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
+};
+export type ChangeReviewFormData = {
+readonly name: ReplacedTextData,
+readonly address: ReplacedTextData,
+readonly changes: ChangedActionData[],
+readonly unchanged: ChangedActionData[],
+readonly unchangedLabel: string,
+readonly endsAllowAll: boolean,
+readonly notice: ChangeNoticeData | null,
+readonly canApprove: boolean,
+readonly approveHref: string,
+readonly refuseHref: string,
+};
+export type ChangedActionData = {
+readonly key: string,
+readonly label: string,
+readonly request: string,
+readonly runs: string | null,
+readonly change: string | null,
+readonly isRemoved: boolean,
+readonly isOpen: boolean,
+readonly lines: ChangedLineData[],
+};
+export type ChangedLineData = {
+readonly text: string,
+readonly change: LineChange,
+readonly name: string | null,
 };
 export type ChatIntegrationData = {
 readonly key: string,
@@ -100,10 +145,12 @@ readonly inboxId: string | null,
 };
 export type CreateIntegrationProposalData = {
 readonly reason: string,
-readonly openapi: string,
+readonly openapi: string | null,
+readonly integration: string | null,
 readonly name: string | null,
 readonly address: string | null,
 readonly actions: string[],
+readonly removeActions: string[],
 };
 export type CreateRepositoryImportData = {
 readonly repository: string,
@@ -121,6 +168,8 @@ readonly definition: IntegrationDefinitionData,
 readonly signIn: SavedSignInData | null,
 readonly version: number,
 readonly inboxId: string | null,
+readonly proposerActorId: string | null,
+readonly restoredNumber: number | null,
 };
 export type FinishIntegrationChangeData = {
 readonly outcome: IntegrationChangeStatus,
@@ -680,6 +729,18 @@ readonly source: string,
 readonly title: string,
 readonly detail: string,
 };
+export type IntegrationVersionResource = {
+readonly id: string,
+readonly accountId: string,
+readonly number: number,
+readonly approverActorId: string,
+readonly proposerActorId: string | null,
+readonly restoredNumber: number | null,
+readonly name: string,
+readonly definition: IntegrationDefinitionData,
+readonly createdAt: string,
+readonly root: IntegrationAccountResource | null,
+};
 export type IntegrationsCard = {
 integrations: ChatIntegrationsData,
 panel: ChatPanelData,
@@ -712,6 +773,7 @@ export type LeftOutAction = {
 readonly key: string,
 readonly reason: string,
 };
+export type LineChange = 'added' | 'removed' | 'kept';
 export type ManifestDiagnostic = {
 readonly file: string,
 readonly field: string,
@@ -728,6 +790,7 @@ readonly inboxId: string,
 readonly name: string,
 readonly reason: string,
 readonly reading: ServiceReadingData,
+readonly change: ProposedChange | null,
 };
 export type OAuthGrantData = {
 readonly clientId: string,
@@ -790,6 +853,10 @@ export type ProposedActionGroupData = {
 readonly title: string,
 readonly actions: ProposedActionData[],
 };
+export type ProposedChange = {
+readonly accountId: string,
+readonly baseVersion: number,
+};
 export type ProposedService = {
 readonly reading: ServiceReadingData,
 readonly leftOut: LeftOutAction[],
@@ -835,6 +902,10 @@ readonly previous: string,
 export type RenewSignInData = {
 readonly previousReference: string,
 readonly reference: string,
+};
+export type ReplacedTextData = {
+readonly text: string,
+readonly previous: string | null,
 };
 export type RepositoryBranchData = {
 line: string,
@@ -911,6 +982,9 @@ export type SealedIntegrationToken = {
 readonly identity: IntegrationIdentity,
 readonly reference: string,
 };
+export type ServiceDifference = {
+readonly actions: ActionDifference[],
+};
 export type ServiceDraftData = {
 readonly id: string,
 readonly reading: ServiceReadingData,
@@ -964,7 +1038,7 @@ closeValues: Record<string, string>,
 };
 export type ServiceSignInFormData = {
 readonly addressLabel: string,
-readonly address: string,
+readonly address: ReplacedTextData,
 readonly note: string,
 readonly wayLabel: string,
 readonly ways: SignInWayData[],
@@ -972,6 +1046,7 @@ readonly storeHref: string,
 readonly submit: string,
 readonly pageHref: string,
 readonly skipLabel: string | null,
+readonly refuseHref: string | null,
 readonly pageLabel: string | null,
 readonly givenClient: GivenClientFormData | null,
 };

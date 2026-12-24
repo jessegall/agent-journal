@@ -75,7 +75,31 @@ final class IntegrationActionData extends JournalData
      */
     public function isSameAs(self $other): bool
     {
-        return $this->fingerprint() === $other->fingerprint();
+        $labels = ['label', 'description', 'version'];
+
+        return $this->fingerprintWithout($labels) === $other->fingerprintWithout($labels);
+    }
+
+    /**
+     * Whether both read the same to a user and take the same: everything but how they sign in and their versions.
+     */
+    public function readsAs(self $other): bool
+    {
+        $unread = ['signIn', 'version'];
+
+        return $this->fingerprintWithout($unread) === $other->fingerprintWithout($unread);
+    }
+
+    /**
+     * What its request does, such as GET /items; the name of a remote tool.
+     */
+    public function request(): string
+    {
+        if ($this->method->is(ActionMethod::Tool)) {
+            return $this->target;
+        }
+
+        return "{$this->method->value} {$this->target}";
     }
 
     /**
@@ -110,11 +134,14 @@ final class IntegrationActionData extends JournalData
     }
 
     /**
-     * A digest of everything that decides what the action does.
+     * A digest of everything about the action but the named values.
+     *
+     * @param  list<string>  $names
+     * @return string
      */
-    private function fingerprint(): string
+    private function fingerprintWithout(array $names): string
     {
-        $shape = array_diff_key($this->toArray(), array_flip(['label', 'description', 'version']));
+        $shape = array_diff_key($this->toArray(), array_flip($names));
 
         return hash('sha256', json_encode(self::inKeyOrder($shape), JSON_THROW_ON_ERROR));
     }

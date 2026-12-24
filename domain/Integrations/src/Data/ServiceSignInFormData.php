@@ -7,6 +7,9 @@ namespace Domain\Integrations\Data;
 use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
+use App\Http\Actions\ReaderActionAddress;
+use Domain\Integrations\Commands\RefuseIntegrationProposal\RefuseIntegrationProposalCommand;
+use Domain\Integrations\Models\IntegrationAccount;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -20,7 +23,7 @@ final class ServiceSignInFormData extends JournalData
 {
     /**
      * @param  string  $addressLabel
-     * @param  string  $address
+     * @param  ReplacedTextData  $address
      * @param  string  $note  where the values go and who sees them
      * @param  string  $wayLabel
      * @param  list<SignInWayData>  $ways
@@ -28,12 +31,13 @@ final class ServiceSignInFormData extends JournalData
      * @param  string  $submit
      * @param  string  $pageHref  where the browser is sent to that page
      * @param  Option<string>  $skipLabel  none when the service needs a new sign-in
+     * @param  Option<string>  $refuseHref  where the change of an agent is refused; none for any other service
      * @param  Option<string>  $pageLabel  none for a service without a sign-in page
      * @param  Option<GivenClientFormData>  $givenClient  none when the page needs no client of the user's
      */
     public function __construct(
         public readonly string $addressLabel,
-        public readonly string $address,
+        public readonly ReplacedTextData $address,
         public readonly string $note,
         public readonly string $wayLabel,
         #[DataCollectionOf(SignInWayData::class)]
@@ -42,6 +46,7 @@ final class ServiceSignInFormData extends JournalData
         public readonly string $submit,
         public readonly string $pageHref,
         public readonly Option $skipLabel,
+        public readonly Option $refuseHref,
         public readonly Option $pageLabel,
         #[WithCastAndTransformer(OptionCast::class, GivenClientFormData::class)]
         public readonly Option $givenClient,
@@ -56,7 +61,7 @@ final class ServiceSignInFormData extends JournalData
 
         return self::from([
             'addressLabel' => __('integrations.service_sign_in.address'),
-            'address' => $draft->destination(),
+            'address' => self::addressOf($draft),
             'note' => __('integrations.service_sign_in.note', ['host' => $host]),
             'wayLabel' => __('integrations.service_sign_in.way'),
             'ways' => SignInWayData::collect($draft->reading->signIns),
@@ -73,13 +78,35 @@ final class ServiceSignInFormData extends JournalData
     }
 
     /**
-     * Keep for a service that is signed in already, and going on without a sign-in for one with public actions.
+     * Where the values go, beside the address the integration has when a change gives it another.
+     */
+    private static function addressOf(ServiceDraftData $draft): ReplacedTextData
+    {
+        $address = $draft->destination();
+
+        if (! $draft->isChange()) {
+            return ReplacedTextData::between($address, $address);
+        }
+
+        $account = IntegrationAccount::query()->findOrFail($draft->accountId);
+
+        return ReplacedTextData::between($account->describedAddress(), $address);
+    }
+
+    /**
+     * Refusing the change of an agent; keep for a service that is signed in already, and going on without a sign-in for one with public actions.
      *
      * @param  ServiceDraftData  $draft
      * @return array<string, string>
      */
     private static function skipOf(ServiceDraftData $draft): array
     {
+        if ($draft->isChange()) {
+            $proposalId = $draft->proposalId->get();
+
+            return ['refuseHref' => ReaderActionAddress::of(RefuseIntegrationProposalCommand::class, $proposalId)];
+        }
+
         if ($draft->isReplacement) {
             return ['skipLabel' => __('integrations.service_sign_in.keep')];
         }

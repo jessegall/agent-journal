@@ -72,19 +72,30 @@ final class ServiceDraftData extends JournalData
     }
 
     /**
-     * The draft with which the user reviews what an agent proposed.
+     * The draft with which the user reviews what an agent proposed; a change goes on with the sign-in of its integration
+     * when that still fits.
      */
     public static function ofProposal(IntegrationProposal $proposal): self
     {
         $id = Str::lower((string) Str::ulid());
+        $change = $proposal->base_version->map(static fn (int $version): array => [
+            'accountId' => $proposal->account_id->get(),
+            'isReplacement' => true,
+            'version' => $version,
+        ]);
 
-        return self::from([
+        $draft = self::from([
             'id' => $id,
             'reading' => $proposal->reading->named($proposal->name),
-            'accountId' => $id,
-            'isReplacement' => false,
+            ...$change->getOrElse(['accountId' => $id]),
             'proposalId' => $proposal->id,
         ]);
+
+        if (! $proposal->isChange() || $proposal->needsKey()) {
+            return $draft;
+        }
+
+        return $proposal->replacedDefinition()->map($draft->keepingSignInOf(...))->getOrElse($draft);
     }
 
     /**
@@ -128,10 +139,16 @@ final class ServiceDraftData extends JournalData
             throw ServiceDraftRefused::signInMissing();
         }
 
-        return self::from([
+        $kept = self::from([
             ...$this->withoutSignIn()->all(),
             'signInKey' => SignInChoiceData::of($replaced->signIn)->key,
         ]);
+
+        if ($this->isChange() && $kept->choice()->isEmpty()) {
+            throw ServiceDraftRefused::signInMissing();
+        }
+
+        return $kept;
     }
 
     /**
@@ -148,6 +165,22 @@ final class ServiceDraftData extends JournalData
     public function destination(): string
     {
         return $this->reading->destination;
+    }
+
+    /**
+     * Whether it is the review of a change an agent proposes to an integration there is.
+     */
+    public function isChange(): bool
+    {
+        return $this->isReplacement && $this->proposalId->isDefined();
+    }
+
+    /**
+     * Whether the user has no sign-in to fill in: the service needs none, or it is there.
+     */
+    public function isReadyForReview(): bool
+    {
+        return $this->reading->signIns === [] || $this->signInKey->isDefined();
     }
 
     /**

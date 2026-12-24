@@ -318,6 +318,8 @@ final class IntegrationAccount extends RootModel implements
 
         $account->save();
 
+        IntegrationVersion::create($account, $actor, $service);
+
         $account->raise(new IntegrationAccountCreated($account->id, $account->number, $account->actor_id));
 
         return $account;
@@ -327,7 +329,8 @@ final class IntegrationAccount extends RootModel implements
 
     /**
      * Gives the described service what its owner reviewed anew, with a new sign-in when it has one, and gives back the
-     * reference it no longer uses. An action that did not change keeps its version.
+     * reference it no longer uses. An action that did not change keeps its version, and no chat allows everything any
+     * more once an action that does more than read is new or changed.
      *
      * @param  Actor  $actor
      * @param  SealedIntegration  $sealed
@@ -350,9 +353,15 @@ final class IntegrationAccount extends RootModel implements
         $this->name = $service->name;
         $this->definition = $service->definition->replacing($previous, $this->version);
 
+        if ($this->describedDefinition()->changesWritesIn($this->version)) {
+            $this->allowed_chats = [];
+        }
+
         $unused = $this->replaceSignIn($sealed);
 
         $this->save();
+
+        $this->createVersion($actor, $service);
 
         $this->raise(new IntegrationAccountReviewed($this->id, $this->number, $this->actor_id));
 
@@ -568,6 +577,16 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
+     * Every version of the described service.
+     *
+     * @return HasMany<IntegrationVersion, $this>
+     */
+    public function versions(): HasMany
+    {
+        return $this->hasMany(IntegrationVersion::class, 'account_id');
+    }
+
+    /**
      * The owner actor of the integration account.
      *
      * @return BelongsTo<Models\Actor, $this>
@@ -706,6 +725,19 @@ final class IntegrationAccount extends RootModel implements
     public function describedDefinition(): IntegrationDefinitionData
     {
         return $this->definition->getOrThrow(IntegrationAccountRefused::unavailable());
+    }
+
+    /**
+     * What the service offered in the version; none when there is no such version.
+     *
+     * @param  int  $number
+     * @return Option<IntegrationDefinitionData>
+     */
+    public function definitionAt(int $number): Option
+    {
+        return $this->versions()->withNumber($number)->option()->map(
+            static fn (IntegrationVersion $version): IntegrationDefinitionData => $version->definition,
+        );
     }
 
     /**
