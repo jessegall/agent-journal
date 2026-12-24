@@ -35,22 +35,24 @@ use Override;
  * @property string $id
  * @property string $project_id
  * @property ProjectLinkStatus $status
- * @property \App\Engine\Options\ClearableOption<string> $code_digest
+ * @property ClearableOption<string> $code_digest
  * @property Carbon $code_expires_at
- * @property \App\Engine\Options\ClearableOption<string> $folder
- * @property \App\Engine\Options\ClearableOption<string> $remote
+ * @property ClearableOption<string> $folder
+ * @property ClearableOption<string> $remote
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property \App\Engine\Options\ClearableOption<string> $key_digest
- * @property \App\Engine\Options\ClearableOption<string> $key_issued_at
- * @property \App\Engine\Options\ClearableOption<string> $machine
+ * @property ClearableOption<string> $key_digest
+ * @property ClearableOption<string> $key_issued_at
+ * @property ClearableOption<string> $machine
  * @property bool $keeps_files
- * @property \App\Engine\Options\ClearableOption<string> $agents_key_digest
- * @property \App\Engine\Options\ClearableOption<string> $agents_key_issued_at
- * @property-read \Domain\Projects\Models\Project $root
+ * @property ClearableOption<string> $agents_key_digest
+ * @property ClearableOption<string> $agents_key_issued_at
+ * @property-read Project $root
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
  * @mixin \Eloquent
  */
 #[Table('project_links')]

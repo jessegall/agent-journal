@@ -23,10 +23,12 @@ use Override;
  * @property string|int|bool|list<int> $value
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withKey(string $key)
+ *
  * @mixin \Eloquent
  */
 #[Table('setting_values')]

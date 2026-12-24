@@ -86,30 +86,31 @@ use Override;
  * @property int $number
  * @property string $provider
  * @property IntegrationAccountStatus $status
- * @property \App\Engine\Options\ClearableOption<string> $code_digest
+ * @property ClearableOption<string> $code_digest
  * @property Carbon $code_expires_at
- * @property \App\Engine\Options\ClearableOption<string> $login
- * @property \App\Engine\Options\ClearableOption<string> $remote_id
- * @property \App\Engine\Options\ClearableOption<string> $secret_reference
+ * @property ClearableOption<string> $login
+ * @property ClearableOption<string> $remote_id
+ * @property ClearableOption<string> $secret_reference
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property \App\Engine\Options\ClearableOption<string> $connection_hash
- * @property \App\Engine\Options\ClearableOption<string> $reads_hash
+ * @property ClearableOption<string> $connection_hash
+ * @property ClearableOption<string> $reads_hash
  * @property string $owner_actor_id
  * @property int $version
- * @property \App\Engine\Options\ClearableOption<string> $name
- * @property \App\Engine\Options\ClearableOption<\Domain\Integrations\Data\IntegrationDefinitionData> $definition
+ * @property ClearableOption<string> $name
+ * @property ClearableOption<IntegrationDefinitionData> $definition
  * @property array<array-key, mixed> $allowed_chats
  * @property-read Option<string> $connect_command
- * @property-read Collection<int, \Domain\Integrations\Models\RepositoryImport> $imports
+ * @property-read Collection<int, RepositoryImport> $imports
  * @property-read int|null $imports_count
- * @property-read Collection<int, \Domain\Integrations\Models\RepositoryImport> $newestImports
+ * @property-read Collection<int, RepositoryImport> $newestImports
  * @property-read int|null $newest_imports_count
- * @property-read \App\Engine\Actors\Models\Actor $ownerActor
+ * @property-read Models\Actor $ownerActor
  * @property-read string $recipient_name
  * @property-read string $service_name
- * @property-read Collection<int, \Domain\Integrations\Models\RepositoryImport> $waitingImports
+ * @property-read Collection<int, RepositoryImport> $waitingImports
  * @property-read int|null $waiting_imports_count
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> approvedFor(\Domain\Integrations\Data\IntegrationManifestData $service)
  * @method static \App\Engine\Domains\ModelQuery<static> connectedToGithub(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
@@ -128,6 +129,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> waitingOnCode(string $code)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withStatus(\Domain\Integrations\Enums\IntegrationAccountStatus $status)
+ *
  * @mixin \Eloquent
  */
 #[Searchable('login')]

@@ -30,10 +30,11 @@ use Override;
  * @property string $actor_id
  * @property string $holder_name
  * @property string $location
- * @property \App\Engine\Options\ClearableOption<string> $identity
+ * @property ClearableOption<string> $identity
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read \Domain\Projects\Models\Project $root
+ * @property-read Project $root
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> heldByOthersThan(string $actorId)
@@ -42,6 +43,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> onStorage(string $storageId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
  * @mixin \Eloquent
  */
 #[Table('storage_locks')]

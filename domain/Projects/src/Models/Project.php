@@ -113,6 +113,7 @@ use Override;
  * A codebase the journal works in: its name and the folder it lives in on the host. The root of the Projects domain.
  *
  * @implements ApiRecordProvider<ProjectResource>
+ *
  * @property string $id
  * @property string $actor_id
  * @property int $number
@@ -121,55 +122,56 @@ use Override;
  * @property Carbon|null $updated_at
  * @property bool $is_docker_allowed
  * @property string|null $joined_project_id
- * @property \App\Engine\Options\ClearableOption<string> $remote
+ * @property ClearableOption<string> $remote
  * @property string $short_name
- * @property \App\Engine\Options\ClearableOption<string> $branch
- * @property-read Collection<int, \Domain\Projects\Models\ProjectBackup> $backups
+ * @property ClearableOption<string> $branch
+ * @property-read Collection<int, ProjectBackup> $backups
  * @property-read int|null $backups_count
- * @property-read Collection<int, \Domain\Projects\Models\ProjectCheckout> $checkouts
+ * @property-read Collection<int, ProjectCheckout> $checkouts
  * @property-read int|null $checkouts_count
- * @property-read Collection<int, \Domain\Projects\Models\FolderDocker> $dockerStores
+ * @property-read Collection<int, FolderDocker> $dockerStores
  * @property-read int|null $docker_stores_count
- * @property-read Collection<int, \Domain\Projects\Models\ProjectFolderAgent> $folderAgents
+ * @property-read Collection<int, ProjectFolderAgent> $folderAgents
  * @property-read int|null $folder_agents_count
- * @property-read \Domain\Projects\Models\ProjectStorage|null $folderStorage
- * @property-read Collection<int, \Domain\Projects\Models\ProjectStorage> $folderStorages
+ * @property-read ProjectStorage|null $folderStorage
+ * @property-read Collection<int, ProjectStorage> $folderStorages
  * @property-read int|null $folder_storages_count
- * @property-read Collection<int, \Domain\Projects\Models\ProjectStorage> $foldersAwaitingAccess
+ * @property-read Collection<int, ProjectStorage> $foldersAwaitingAccess
  * @property-read int|null $folders_awaiting_access_count
  * @property-read Project|null $joinedProject
- * @property-read \Domain\Projects\Models\ProjectBackup|null $lastBackup
- * @property-read \Domain\Projects\Models\StorageOperation|null $lastOperation
- * @property-read \Domain\Projects\Models\ProjectLink|null $link
- * @property-read \Domain\Projects\Models\ProjectStorage|null $newestVolumeStorage
- * @property-read Collection<int, \Domain\Projects\Models\StorageOperation> $operations
+ * @property-read ProjectBackup|null $lastBackup
+ * @property-read StorageOperation|null $lastOperation
+ * @property-read ProjectLink|null $link
+ * @property-read ProjectStorage|null $newestVolumeStorage
+ * @property-read Collection<int, StorageOperation> $operations
  * @property-read int|null $operations_count
- * @property-read \Domain\Projects\Models\StorageOperation|null $preparingOperation
- * @property-read Collection<int, \Domain\Projects\Models\ProjectStorage> $readySources
+ * @property-read StorageOperation|null $preparingOperation
+ * @property-read Collection<int, ProjectStorage> $readySources
  * @property-read int|null $ready_sources_count
- * @property-read Collection<int, \Domain\Projects\Models\ProjectBackup> $recentBackups
+ * @property-read Collection<int, ProjectBackup> $recentBackups
  * @property-read int|null $recent_backups_count
- * @property-read Collection<int, \Domain\Projects\Models\ProjectCheckout> $recentCopies
+ * @property-read Collection<int, ProjectCheckout> $recentCopies
  * @property-read int|null $recent_copies_count
- * @property-read Collection<int, \Domain\Projects\Models\StorageOperation> $recentMoves
+ * @property-read Collection<int, StorageOperation> $recentMoves
  * @property-read int|null $recent_moves_count
- * @property-read Collection<int, \Domain\Projects\Models\ProjectTransfer> $recentTransfers
+ * @property-read Collection<int, ProjectTransfer> $recentTransfers
  * @property-read int|null $recent_transfers_count
- * @property-read \Domain\Projects\Models\StorageOperation|null $runningBackup
- * @property-read Collection<int, \Domain\Projects\Models\StorageOperation> $runningOperations
+ * @property-read StorageOperation|null $runningBackup
+ * @property-read Collection<int, StorageOperation> $runningOperations
  * @property-read int|null $running_operations_count
- * @property-read Collection<int, \Domain\Projects\Models\StorageLock> $storageLocks
+ * @property-read Collection<int, StorageLock> $storageLocks
  * @property-read int|null $storage_locks_count
- * @property-read Collection<int, \Domain\Projects\Models\ProjectStorage> $storages
+ * @property-read Collection<int, ProjectStorage> $storages
  * @property-read int|null $storages_count
- * @property-read Collection<int, \Domain\Projects\Models\ProjectTransfer> $transfers
+ * @property-read Collection<int, ProjectTransfer> $transfers
  * @property-read int|null $transfers_count
- * @property-read Collection<int, \Domain\Projects\Models\ProjectStorage> $volumeStorages
+ * @property-read Collection<int, ProjectStorage> $volumeStorages
  * @property-read int|null $volume_storages_count
- * @property-read Collection<int, \Domain\Projects\Models\ProjectCheckout> $workingCheckouts
+ * @property-read Collection<int, ProjectCheckout> $workingCheckouts
  * @property-read int|null $working_checkouts_count
- * @property-read Collection<int, \Domain\Projects\Models\ProjectBackup> $writtenBackups
+ * @property-read Collection<int, ProjectBackup> $writtenBackups
  * @property-read int|null $written_backups_count
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> allowingFolderAgents()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -199,6 +201,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withReadySource()
  * @method static \App\Engine\Domains\ModelQuery<static> withStorage(string $storageId)
+ *
  * @mixin \Eloquent
  */
 #[TakesComments]

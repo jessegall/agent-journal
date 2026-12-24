@@ -32,17 +32,19 @@ use Override;
  * @property string $actor_id
  * @property AccountProvider $provider
  * @property AccountLoginStatus $status
- * @property \App\Engine\Options\ClearableOption<string> $challenge_url
- * @property \App\Engine\Options\ClearableOption<string> $challenge_code
- * @property \App\Engine\Options\ClearableOption<string> $failure
+ * @property ClearableOption<string> $challenge_url
+ * @property ClearableOption<string> $challenge_code
+ * @property ClearableOption<string> $failure
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorNewestFirst(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
  * @mixin \Eloquent
  */
 #[Table('account_logins')]

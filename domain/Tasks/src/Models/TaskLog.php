@@ -31,7 +31,8 @@ use Override;
  * @property bool $is_important
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read \Domain\Tasks\Models\Task $root
+ * @property-read Task $root
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> important()
@@ -41,6 +42,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> shownIn(\Domain\Tasks\Dto\TaskLogView $view)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenBy(string $actorId)
+ *
  * @mixin \Eloquent
  */
 #[Table('task_logs')]

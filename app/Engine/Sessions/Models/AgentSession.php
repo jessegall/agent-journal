@@ -28,12 +28,13 @@ use Override;
  *
  * @property string $id
  * @property string $actor_id
- * @property class-string<\App\Engine\Drivers\Contracts\Driver> $driver
+ * @property class-string<Driver> $driver
  * @property string $provider_session_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property \App\Engine\Options\ClearableOption<\App\Engine\Drivers\Data\DriverImageData> $driver_image
+ * @property ClearableOption<DriverImageData> $driver_image
  * @property int $version
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
@@ -44,6 +45,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> onExtendedImage()
  * @method static \App\Engine\Domains\ModelQuery<static> onImages(list<string> $digests)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
  * @mixin \Eloquent
  */
 #[Table('agent_sessions')]

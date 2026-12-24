@@ -35,6 +35,7 @@ use Override;
  * @property ClearableOption<float> $pinned_position
  * @property ClearableOption<float> $tab_position
  * @property-read Inbox $inbox
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> favorites()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -43,6 +44,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
  * @mixin \Eloquent
  */
 #[Table('chat_preferences')]

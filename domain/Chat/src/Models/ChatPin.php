@@ -42,8 +42,9 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Inbox $inbox
- * @property-read Collection<int, \Domain\Chat\Models\ChatPinOpening> $openings
+ * @property-read Collection<int, ChatPinOpening> $openings
  * @property-read int|null $openings_count
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
@@ -52,6 +53,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> opening(string $inboxId, string $destination)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
  * @mixin \Eloquent
  */
 #[Table('chat_pins')]

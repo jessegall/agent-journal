@@ -29,20 +29,22 @@ use Override;
  * @property string $tool
  * @property string $alias
  * @property string $expected_path
- * @property \App\Engine\Options\ClearableOption<string> $resolved_path
- * @property \Domain\Toolkits\Enums\ProbeStatus $status
- * @property \App\Engine\Options\ClearableOption<int> $exit_code
+ * @property ClearableOption<string> $resolved_path
+ * @property ProbeStatus $status
+ * @property ClearableOption<int> $exit_code
  * @property int $elapsed_ms
- * @property \App\Engine\Options\ClearableOption<string> $tail
+ * @property ClearableOption<string> $tail
  * @property int $dropped_bytes
  * @property int $dropped_lines
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read \Domain\Toolkits\Models\ToolkitBuild $root
+ * @property-read ToolkitBuild $root
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withAttemptNumber(int $attemptNumber)
+ *
  * @mixin \Eloquent
  */
 #[Table('toolkit_probes')]

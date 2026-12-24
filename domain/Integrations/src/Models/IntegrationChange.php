@@ -42,17 +42,18 @@ use Override;
  * @property string $id
  * @property string $account_id
  * @property string $actor_id
- * @property \App\Engine\Options\ClearableOption<string> $inbox_id
+ * @property ClearableOption<string> $inbox_id
  * @property string $title
  * @property string $action
- * @property \Domain\Integrations\Data\PreparedRequestData $request
+ * @property PreparedRequestData $request
  * @property IntegrationChangeStatus $status
- * @property \App\Engine\Options\ClearableOption<string> $output
+ * @property ClearableOption<string> $output
  * @property Carbon $expires_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read \Domain\Integrations\Models\IntegrationAccount $account
+ * @property-read IntegrationAccount $account
  * @property-read Inbox|null $inbox
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -62,6 +63,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> sending()
  * @method static \App\Engine\Domains\ModelQuery<static> sendingInTime()
  * @method static \App\Engine\Domains\ModelQuery<static> waiting()
+ *
  * @mixin \Eloquent
  */
 #[Table('integration_changes')]

@@ -131,7 +131,7 @@ final class ProfileShowPageTest extends EngineTestCase
             ->etc());
     }
 
-    public function test_no_setting_of_the_profile_opens_a_dialog(): void
+    public function test_the_menu_of_the_profile_deletes_it_and_opens_no_dialog_for_a_setting(): void
     {
         $profile = $this->profile();
 
@@ -141,7 +141,7 @@ final class ProfileShowPageTest extends EngineTestCase
         $forms = array_column($response->inertiaProps('reader.menu.forms'), 'url');
 
         $this->assertNotContains(route('profiles.update', $profile->id), $forms);
-        $this->assertNotContains(__('core.page_action.delete'), array_column($items, 'label'));
+        $this->assertContains(__('core.page_action.delete'), array_column($items, 'label'));
     }
 
     public function test_the_preview_shows_what_the_first_agent_would_read_without_the_pieces_left_out(): void

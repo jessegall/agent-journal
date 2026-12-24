@@ -25,12 +25,14 @@ use Override;
  * @property bool $is_on
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> forDomain(string $domain)
  * @method static \App\Engine\Domains\ModelQuery<static> forDomains(list<string> $domains)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> switchedOff()
+ *
  * @mixin \Eloquent
  */
 #[Table('domain_switches')]

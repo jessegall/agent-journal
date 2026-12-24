@@ -27,14 +27,16 @@ use Override;
  * @property string $publication_id
  * @property int $number
  * @property string $digest
- * @property \App\Engine\Data\DataCollection<int, \App\Engine\Publishing\Data\PublishedFileData> $files
+ * @property DataCollection<int, PublishedFileData> $files
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read \App\Engine\Publishing\Models\AgentPublication $root
+ * @property-read AgentPublication $root
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withDigest(string $digest)
+ *
  * @mixin \Eloquent
  */
 #[SequenceNumber('number')]
