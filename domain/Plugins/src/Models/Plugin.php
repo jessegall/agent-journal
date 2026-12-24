@@ -48,10 +48,10 @@ use Override;
  * @property-read PluginCheckRun|null $newestCheckRun
  * @property-read Collection<int, ProjectPlugin> $projectPlugins
  * @property-read int|null $project_plugins_count
- * @property-read Collection<int, PluginReview> $reviews
- * @property-read int|null $reviews_count
  * @property-read Collection<int, PluginRelease> $releases
  * @property-read int|null $releases_count
+ * @property-read Collection<int, PluginReview> $reviews
+ * @property-read int|null $reviews_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
