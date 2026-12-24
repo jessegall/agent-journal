@@ -72,10 +72,10 @@ final class CheckTriggerData extends TriggerData
     public static function intervalLabel(int $minutes): string
     {
         return match (true) {
-            $minutes === 0 => __('automation.check.by_hand'),
-            $minutes % self::DAY === 0 => trans_choice('automation.check.every_days', intdiv($minutes, self::DAY)),
-            $minutes % self::HOUR === 0 => trans_choice('automation.check.every_hours', intdiv($minutes, self::HOUR)),
-            default => trans_choice('automation.check.every_minutes', $minutes),
+            $minutes === 0 => __('automation.frontend.check.hand'),
+            $minutes % self::DAY === 0 => trans_choice('automation.frontend.repeat.every_days', intdiv($minutes, self::DAY)),
+            $minutes % self::HOUR === 0 => trans_choice('automation.frontend.repeat.every_hours', intdiv($minutes, self::HOUR)),
+            default => trans_choice('automation.frontend.repeat.every_minutes', $minutes),
         };
     }
 

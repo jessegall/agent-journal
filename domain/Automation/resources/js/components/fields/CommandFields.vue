@@ -84,10 +84,10 @@ const outcomeTone = computed(() => {
 
 function intervalLabel(minutes: number): string {
     if (minutes === 0) return translate("automation.frontend.check.hand");
-    if (minutes === DAY) return translate("automation.frontend.repeat.type.every_day");
-    if (minutes % HOUR === 0) return translate("automation.frontend.chat.interval", { hours: minutes / HOUR });
+    if (minutes % DAY === 0) return translate("automation.frontend.repeat.every_days", { count: minutes / DAY });
+    if (minutes % HOUR === 0) return translate("automation.frontend.repeat.every_hours", { count: minutes / HOUR });
 
-    return translate("automation.frontend.check.interval", { minutes });
+    return translate("automation.frontend.repeat.every_minutes", { count: minutes });
 }
 </script>
 

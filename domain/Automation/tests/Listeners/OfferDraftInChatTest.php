@@ -38,7 +38,7 @@ final class OfferDraftInChatTest extends EngineTestCase
             ->where('dock.items.0.card.title', __('automation.draft.turn_it_on'))
             ->where('dock.items.0.card.line', 'Good morning')
             ->where('dock.items.0.card.actions.0.label', __('automation.run.now'))
-            ->where('dock.items.0.card.actions.1.label', __('automation.chat.turn_on')));
+            ->where('dock.items.0.card.actions.1.label', __('automation.draft.turn_on')));
 
     }
 

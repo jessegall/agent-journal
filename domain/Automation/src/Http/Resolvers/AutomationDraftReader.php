@@ -236,7 +236,7 @@ final readonly class AutomationDraftReader
      */
     private static function turnOnActionOf(AutomationDraft $draft, bool $isApproval): PageActionData
     {
-        $label = $isApproval ? __('automation.chat.approve') : __('automation.chat.turn_on');
+        $label = $isApproval ? __('automation.chat.approve') : __('automation.draft.turn_on');
 
         return PageActionData::ofCommand(
             $label,

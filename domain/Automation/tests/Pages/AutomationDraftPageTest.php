@@ -61,7 +61,7 @@ final class AutomationDraftPageTest extends EngineTestCase
             ->where('breadcrumbs.0.href', route('automations.index'))
             ->where('draft.name', 'Good morning')
             ->where('draft.approvals', [])
-            ->where('draft.turnOn.label', __('automation.chat.turn_on'))
+            ->where('draft.turnOn.label', __('automation.draft.turn_on'))
             ->where('draft.trigger.localTime', '2027-02-01T10:00')
             ->where('draft.left', [])
             ->where('draft.canChange', true));

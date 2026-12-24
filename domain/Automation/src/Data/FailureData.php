@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Data;
 
-use App\Engine\Bus\Data\ChainData;
 use App\Engine\Data\JournalData;
 use Illuminate\Support\Str;
 
@@ -41,6 +40,6 @@ final class FailureData extends JournalData
      */
     public static function chainTooLong(): self
     {
-        return new self(__('automation.run.chain_too_long', ['count' => ChainData::LIMIT]));
+        return new self(__('automation.run.chain_too_long'));
     }
 }

@@ -1,7 +1,7 @@
 import { computed, ref } from "vue";
 import type { AutomationStartPlaceData } from "@generated/types/automation";
 
-/** The chat chosen for the next automation, which the box, the examples and Start fresh share. */
+/** The chat chosen for the next automation, which the box, the examples and Blank share. */
 const chosen = ref<string | null>(null);
 
 /**

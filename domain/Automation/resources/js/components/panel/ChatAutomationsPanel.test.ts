@@ -56,7 +56,7 @@ const TIME: ChatAutomationTriggerData = {
     runsAsAgent: false,
 };
 
-const SWITCH = { label: "Turn off", disabledReason: null };
+const SWITCH = { label: "Pause", disabledReason: null };
 
 function automationOf(values: Partial<ChatAutomationData> = {}): ChatAutomationData {
     return {
@@ -175,12 +175,12 @@ it("opens a draft of an example, and keeps the list while another draft comes in
 });
 
 it("shows who made the automation in its details", async () => {
-    const shown = draw([automationOf({ madeBy: "Made by Bruno" })]);
+    const shown = draw([automationOf({ madeBy: "Created by Bruno" })]);
 
     expect(shown.find("[data-automation-maker]").exists()).toBe(false);
     await shown.get('[data-automation="a1"] button').trigger("click");
 
-    expect(shown.get("[data-automation-maker]").text()).toBe("Made by Bruno");
+    expect(shown.get("[data-automation-maker]").text()).toBe("Created by Bruno");
 });
 
 it("says in its row what an automation waits for", () => {
