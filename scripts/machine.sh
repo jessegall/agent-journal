@@ -1,13 +1,32 @@
 #!/bin/sh
-# Divides the memory of this machine for a development journal, whose own updater runs inside Docker and so can not
-# restart it. Runs as a service on the machine, on macOS a file in ~/Library/LaunchAgents; once runs a round:
+# Does on this machine what a development journal can not do from inside Docker, where its own updater runs: divides the
+# memory and reports what the services do. Runs as a service, on macOS a file in ~/Library/LaunchAgents; once runs a round:
 #   sh scripts/machine.sh <folder of the journal> <updates folder> [once]
 set -eu
 
 . "$(dirname "$0")/lib/docker-memory.sh"
+. "$(dirname "$0")/lib/service-report.sh"
 
-while :; do
-    divide_memory "$1" "$2"
-    [ "${3:-}" != once ] || exit 0
-    sleep 10
-done
+# The rounds of ten seconds between two reports: often enough for the journal, which calls one of a minute ago old.
+ROUNDS_PER_REPORT=3
+
+main() {
+    local round=0 digest
+    digest=$(print_digest)
+    while :; do
+        divide_memory "$1" "$2"
+        [ $((round % ROUNDS_PER_REPORT)) -ne 0 ] || write_service_report "$1" "$2"
+        [ "${3:-}" != once ] || return 0
+        round=$((round + 1))
+        sleep 10
+        # An update replaced the script: the new one goes on.
+        [ "$(print_digest)" = "$digest" ] || exec sh "$0" "$@"
+    done
+}
+
+# What the script and the parts it uses hold, as one number.
+print_digest() {
+    cat "$0" "$(dirname "$0")/lib/docker-memory.sh" "$(dirname "$0")/lib/service-report.sh" 2> /dev/null | cksum
+}
+
+main "$@"

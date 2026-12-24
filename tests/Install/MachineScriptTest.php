@@ -43,6 +43,19 @@ final class MachineScriptTest extends EngineTestCase
         $this->assertSame('', $this->updateFile('docker-resize'));
     }
 
+    public function test_a_round_reports_what_the_services_do_for_a_journal_whose_updater_has_no_docker(): void
+    {
+        $this->openMachine('services-reported', hasApp: false);
+
+        $run = $this->round();
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertStringContainsString('/journal-fake-web-1', $this->updateFile('services'));
+        $this->assertStringContainsString("journal-fake-app-1\t13.02%", $this->updateFile('usage'));
+        $this->assertStringContainsString('/up', $this->updateFile('logs/journal-fake-app-1'));
+        $this->assertNotSame('', $this->updateFile('reported'));
+    }
+
     public function test_without_an_app_that_takes_an_amount_nothing_is_reported_and_a_request_does_nothing(): void
     {
         $this->openMachine('docker-resized', hasApp: false);

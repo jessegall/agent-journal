@@ -3,7 +3,7 @@ import { usePoll } from "@inertiajs/vue3";
 import NoteBox from "@components/feedback/NoteBox.vue";
 import Tabs from "@components/tabs/Tabs.vue";
 import type { TabItem } from "@components/display/tabs";
-import { clockTime } from "@shared/format";
+import { messageTime } from "@shared/format";
 import type { ServiceLogData, ServicesData } from "@/generated/types/core";
 import { computed, ref } from "vue";
 import ServicesAgentList from "./ServicesAgentList.vue";
@@ -41,7 +41,7 @@ const tabs = computed<TabItem[]>(() => [
 const reportedText = computed(() => {
     const reportedAt = props.services.reportedAt;
 
-    return reportedAt === null ? "" : `${props.services.labels.reported} ${clockTime(reportedAt)}`;
+    return reportedAt === null ? "" : `${props.services.labels.reported} ${messageTime(reportedAt, new Date())}`;
 });
 
 const chosenName = computed(() => props.serviceLog?.container ?? null);

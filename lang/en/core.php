@@ -369,7 +369,7 @@ return [
     'engine.settings.group.request_log.label' => 'Request log',
     'engine.settings.group.request_log.line' => 'Recent requests with their status and time.',
     'engine.settings.group.services.label' => 'Services',
-    'engine.settings.group.services.line' => 'The journal\'s services and agent containers, updated every 10 seconds.',
+    'engine.settings.group.services.line' => 'The journal\'s services and agent containers.',
     'engine.settings.group.health.label' => 'Health',
     'engine.settings.group.health.line' => 'Speed, work and machine',
     'engine.settings.group.resources.label' => 'Resources',

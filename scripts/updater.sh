@@ -9,6 +9,7 @@ set -eu
 . "$(dirname "$0")/lib/cluster-updates.sh"
 . "$(dirname "$0")/lib/github-key.sh"
 . "$(dirname "$0")/lib/docker-memory.sh"
+. "$(dirname "$0")/lib/service-report.sh"
 . "$(dirname "$0")/../installer/lib/cluster.sh"
 
 main() {
@@ -112,13 +113,6 @@ print_reference_request() {
 # One line as git sends it: its length in four hexadecimal digits, these and the line end included, then the line.
 print_git_line() {
     printf '%04x%s\n' $((${#1} + 5)) "$1"
-}
-
-# A value of the installation's settings, or the default when it has none.
-read_installation_setting() {
-    local value
-    value=$(sed -n "s/^$2=//p" "$1/.env" 2> /dev/null | tail -n 1)
-    printf '%s\n' "${value:-$3}"
 }
 
 is_automatic() {
@@ -231,72 +225,13 @@ tip_of_phase() {
     esac
 }
 
-# Writes the state of each container of the installation, one tab-separated line each, and the last lines of its log,
-# for the Services page; leaves what it wrote before when Docker does not answer.
+# Writes what the services of the journal do, for its Services page and its health.
 write_services() {
-    local folder=$1 updates=$2 containers
-    if runs_in_cluster "$folder"; then
-        write_cluster_services "$folder" "$updates"
-        return 0
+    if runs_in_cluster "$1"; then
+        write_cluster_services "$1" "$2"
+    else
+        write_service_report "$1" "$2"
     fi
-    containers=$(cd "$folder" && docker compose ps --all --quiet 2> /dev/null) || return 0
-    [ -n "$containers" ] || return 0
-    # The container ids are words of their digest.
-    # shellcheck disable=SC2086
-    docker inspect --format "$(print_container_format)" $containers > "$updates/services.new" 2> /dev/null || return 0
-    mv -f "$updates/services.new" "$updates/services"
-    write_usage "$updates" "$containers"
-    write_second_journals "$folder" "$updates"
-    write_logs "$updates"
-    date +%s > "$updates/reported"
-}
-
-# The container's name, service, number, state, health, start and restarts, as docker inspect writes them.
-print_container_format() {
-    local tab
-    tab=$(printf '\t')
-    printf '%s' "{{.Name}}${tab}{{index .Config.Labels \"com.docker.compose.service\"}}${tab}"
-    printf '%s' "{{index .Config.Labels \"com.docker.compose.container-number\"}}${tab}{{.State.Status}}${tab}"
-    printf '%s' "{{if .State.Health}}{{.State.Health.Status}}{{end}}${tab}{{.State.StartedAt}}${tab}{{.RestartCount}}"
-}
-
-# What each container uses now, one tab-separated line each: its name, its CPU and its memory; the last report stays
-# when Docker does not answer.
-write_usage() {
-    # The container ids are words of their digest.
-    # shellcheck disable=SC2086
-    docker stats --no-stream --format "{{.Name}}	{{.CPUPerc}}	{{.MemUsage}}" $2 > "$1/usage.new" 2> /dev/null || return 0
-    mv -f "$1/usage.new" "$1/usage"
-}
-
-# Every other complete journal that runs on this machine, one tab-separated line each: its name in Docker, its folder and
-# how long it runs. A journal is complete once its web app runs.
-write_second_journals() {
-    local folder=$1 updates=$2 own tab
-    own=$(read_installation_setting "$folder" COMPOSE_PROJECT_NAME "$(basename "$folder")")
-    tab=$(printf '\t')
-    docker ps --filter "label=journal.role=Web app" --format "$(print_journal_format)" > "$updates/second-journals.new" 2> /dev/null \
-        || return 0
-    grep -v "^$own$tab" "$updates/second-journals.new" > "$updates/second-journals" || :
-    rm -f -- "$updates/second-journals.new"
-}
-
-# The name of the journal, its folder and how long it runs, as docker ps writes them.
-print_journal_format() {
-    local tab
-    tab=$(printf '\t')
-    printf '%s' "{{.Label \"com.docker.compose.project\"}}${tab}{{.Label \"com.docker.compose.project.working_dir\"}}${tab}"
-    printf '%s' "{{.RunningFor}}"
-}
-
-# The last thousand lines of each container's log, one file each, named after the container.
-write_logs() {
-    local updates=$1 name
-    mkdir -p "$updates/logs"
-    for name in $(cut -f1 "$updates/services" | sed 's#^/##'); do
-        docker logs --timestamps --tail 1000 "$name" > "$updates/logs/$name.new" 2>&1 || :
-        mv -f "$updates/logs/$name.new" "$updates/logs/$name"
-    done
 }
 
 main "$@"
