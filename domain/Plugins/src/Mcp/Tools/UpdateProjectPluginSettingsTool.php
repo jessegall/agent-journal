@@ -9,6 +9,7 @@ use App\Authorization\Policy;
 use App\Mcp\CommandTool;
 use Domain\Plugins\Commands\UpdateProjectPluginSettings\UpdateProjectPluginSettingsCommand;
 use Domain\Plugins\Enums\CheckRuns;
+use Domain\Plugins\Enums\WholeChecks;
 use Domain\Plugins\Models\ProjectPlugin;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -39,6 +40,8 @@ final class UpdateProjectPluginSettingsTool extends CommandTool
                 ->description(__('plugins.mcp.tools.update_settings.eligible_paths.description'))->required(),
             'checkRuns' => $schema->string()->enum(CheckRuns::class)
                 ->description(__('plugins.mcp.tools.update_settings.check_runs.description'))->required(),
+            'wholeChecks' => $schema->string()->enum(WholeChecks::class)
+                ->description(__('plugins.mcp.tools.update_settings.whole_checks.description')),
             'seenRevision' => $schema->integer()
                 ->description(__('plugins.mcp.tools.update_settings.seen_revision.description'))->required(),
         ];

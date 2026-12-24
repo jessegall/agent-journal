@@ -206,6 +206,28 @@ final class PluginCheckRun extends ChildModel implements Prunable
         return $run;
     }
 
+    /**
+     * A queued run over the whole project that the clock starts for the actor.
+     */
+    public static function onScheduleFor(ProjectPlugin $choice, string $actorId): self
+    {
+        $run = new self();
+        $run->plugin_id = $choice->plugin_id;
+        $run->release_id = $choice->release_id;
+        $run->project_id = $choice->project_id;
+        $run->checkout_id = $choice->checkout_id;
+        $run->actor_id = $actorId;
+        $run->grant_revision = $choice->grant_revision;
+        $run->trigger = CheckTrigger::Schedule;
+        $run->reach = CheckReach::Project;
+
+        $run->save();
+
+        $run->raise(new PluginCheckQueued($run->plugin_id, $run->id));
+
+        return $run;
+    }
+
     // ----------[ Queries ]----------
 
     /**

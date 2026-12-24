@@ -159,6 +159,7 @@ return [
     // ----------[ Runs ]----------
 
     'runs.after_edits' => 'After edits',
+    'runs.on_schedule' => 'On schedule',
     'runs.by_hand' => 'By hand',
 
     // ----------[ Checkouts ]----------
@@ -399,7 +400,13 @@ return [
     'frontend.project.off' => 'Off',
     'frontend.project.on' => 'On',
     'frontend.project.on_for' => 'On for :project',
-    'frontend.project.run' => 'Run check',
+    'frontend.project.check_changes' => 'Check changes',
+    'frontend.project.check_whole' => 'Check whole project',
+    'frontend.project.daily' => 'Daily',
+    'frontend.project.more_checks' => 'More checks',
+    'frontend.project.never' => 'Never',
+    'frontend.project.weekly' => 'Weekly',
+    'frontend.project.whole' => 'Check whole project',
     'frontend.project.when' => 'When checks run',
     'frontend.review.approve' => 'Approve',
     'frontend.review.origin' => 'Source',
@@ -477,6 +484,8 @@ return [
     'mcp.tools.update_access.project_plugin.description' => 'The id of the project\'s choice of the plugin.',
     'mcp.tools.update_access.seen_revision.description' => 'The revision of the project\'s access you saw.',
     'mcp.tools.update_settings.check_runs.description' => 'When the checks run.',
+    'mcp.tools.update_settings.whole_checks.description' => 'How often the whole project is checked by itself, at '
+        .'night; weekly when left out.',
     'mcp.tools.update_settings.description' => 'Sets a project\'s plugin settings: its values, the files its checks read and when they run.',
     'mcp.tools.update_settings.eligible_paths.description' => 'File patterns the checks are narrowed to.',
     'mcp.tools.update_settings.plugin.description' => 'The id of the plugin.',

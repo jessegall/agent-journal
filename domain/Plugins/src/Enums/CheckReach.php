@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Enums;
 
-use App\Engine\Utils\ComparesSelf;
+use App\Engine\Domains\Concerns\ComparesSelf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -14,6 +14,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 enum CheckReach: string
 {
     use ComparesSelf;
+
     case Changes = 'changes';
     case Project = 'project';
 

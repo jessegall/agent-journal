@@ -1,11 +1,12 @@
 import { inject, provide, ref, type InjectionKey, type Ref } from "vue";
-import type { CheckRuns, PluginRefusalData, PluginSettingData } from "@generated/types/plugins";
+import type { CheckRuns, PluginRefusalData, PluginSettingData, WholeChecks } from "@generated/types/plugins";
 import { createChangeQueue, useSaveStatus, type SaveStatus } from "@shared/savedChange";
 import { refusalIn } from "./pluginRefusal";
 
 /** What a project can change of a plugin; only what is in it is saved. */
 export type ProjectChange = {
     checkRuns?: CheckRuns;
+    wholeChecks?: WholeChecks;
     paths?: string[];
     settings?: Record<string, PluginSettingData["value"]>;
 };

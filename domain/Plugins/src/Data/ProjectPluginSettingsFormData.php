@@ -8,6 +8,7 @@ use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Enums\CheckRuns;
+use Domain\Plugins\Enums\WholeChecks;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Models\ProjectPlugin;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -22,6 +23,7 @@ final class ProjectPluginSettingsFormData extends JournalData
 {
     /**
      * @param  CheckRuns  $checkRuns
+     * @param  WholeChecks  $wholeChecks
      * @param  list<string>  $paths  empty for every file the checks read
      * @param  list<PluginSettingData>  $fields
      * @param  int  $seenRevision
@@ -29,6 +31,7 @@ final class ProjectPluginSettingsFormData extends JournalData
      */
     public function __construct(
         public readonly CheckRuns $checkRuns,
+        public readonly WholeChecks $wholeChecks,
         public readonly array $paths,
         #[DataCollectionOf(PluginSettingData::class)]
         public readonly array $fields,
@@ -54,6 +57,7 @@ final class ProjectPluginSettingsFormData extends JournalData
 
         return self::from([
             'checkRuns' => $choice->check_runs,
+            'wholeChecks' => $choice->whole_checks,
             'paths' => $choice->eligible_paths,
             'fields' => $fields,
             'seenRevision' => $choice->grant_revision,

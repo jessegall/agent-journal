@@ -87,7 +87,7 @@ final readonly class PluginRunReader
     }
 
     /**
-     * The run and those before it in its project that ended with a result, the newest first; empty for a run that did
+     * The run and those before it in its project that read as much and ended with a result, the newest first; empty for a run that did
      * not pass.
      *
      * @param  PluginCheckRun  $run
@@ -101,6 +101,7 @@ final readonly class PluginRunReader
 
         return $run->root->checkRuns()
             ->newestOfProject($run->project_id)
+            ->where('reach', $run->reach)
             ->whereIn('state', [CheckRunState::Passed, CheckRunState::Findings])
             ->where('id', '<=', $run->id)
             ->limit(self::RUNS_NAMED)

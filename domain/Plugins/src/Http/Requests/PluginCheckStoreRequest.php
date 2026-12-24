@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Http\Requests;
 
-use App\Engine\Http\Attributes\Scoped;
 use Domain\Plugins\Enums\CheckReach;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Validation\Rule;
 
 /**

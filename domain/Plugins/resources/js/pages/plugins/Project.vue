@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useForm } from "@inertiajs/vue3";
-import PrimaryButton from "@components/button/PrimaryButton.vue";
+import SplitButton from "@components/button/SplitButton.vue";
 import SaveMark from "@components/feedback/SaveMark.vue";
 import Toggle from "@components/form/Toggle.vue";
+import MenuItem from "@components/menu/MenuItem.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
-import type { CheckRuns, PluginProjectPage } from "@generated/types/plugins";
+import type { CheckReach, CheckRuns, PluginProjectPage, WholeChecks } from "@generated/types/plugins";
 import { translate } from "@shared/translate";
 import PluginAccess from "../../components/PluginAccess.vue";
 import PluginBar from "../../components/PluginBar.vue";
@@ -36,9 +37,15 @@ const RUNS: readonly { value: CheckRuns; label: string }[] = [
     { value: "after_edits", label: translate("plugins.frontend.project.after_edits") },
 ];
 
+const WHOLE_CHECKS: readonly { value: WholeChecks; label: string }[] = [
+    { value: "never", label: translate("plugins.frontend.project.never") },
+    { value: "weekly", label: translate("plugins.frontend.project.weekly") },
+    { value: "daily", label: translate("plugins.frontend.project.daily") },
+];
+
 // ----------[ State ]----------
 
-const start = useForm({});
+const start = useForm<{ reach: CheckReach }>({ reach: "changes" });
 
 // ----------[ Composables ]----------
 
@@ -57,8 +64,11 @@ function flip(): void {
     if (props.choice.switchHref) send(props.choice.switchHref);
 }
 
-function check(): void {
-    if (props.choice.startHref) start.post(props.choice.startHref);
+function check(reach: CheckReach): void {
+    if (!props.choice.startHref) return;
+
+    start.reach = reach;
+    start.post(props.choice.startHref);
 }
 </script>
 
@@ -68,9 +78,18 @@ function check(): void {
             <PluginBar :steps="breadcrumbs" :title="title">
                 <SaveMark :status="status" />
                 <template v-if="choice.startHref">
-                    <PrimaryButton :pending="start.processing" data-plugin-start @click="check">
-                        {{ translate("plugins.frontend.project.run") }}
-                    </PrimaryButton>
+                    <SplitButton
+                        :label="translate('plugins.frontend.project.check_changes')"
+                        :menu-label="translate('plugins.frontend.project.more_checks')"
+                        :disabled="start.processing"
+                        is-call-to-action
+                        data-plugin-start
+                        @create="check('changes')"
+                    >
+                        <MenuItem data-plugin-start-whole @click="check('project')">
+                            {{ translate("plugins.frontend.project.check_whole") }}
+                        </MenuItem>
+                    </SplitButton>
                 </template>
             </PluginBar>
         </template>
@@ -99,6 +118,16 @@ function check(): void {
                         :model-value="choice.settings.checkRuns"
                         :disabled="isLocked"
                         @update:model-value="save({ checkRuns: $event })"
+                    />
+                </PluginSection>
+                <PluginSection :title="translate('plugins.frontend.project.whole')">
+                    <SegmentedControl
+                        class="mt-1 self-start"
+                        :label="translate('plugins.frontend.project.whole')"
+                        :items="WHOLE_CHECKS"
+                        :model-value="choice.settings.wholeChecks"
+                        :disabled="isLocked"
+                        @update:model-value="save({ wholeChecks: $event })"
                     />
                 </PluginSection>
                 <PluginCheckedFiles :paths="choice.settings.paths" :disabled="isLocked" />

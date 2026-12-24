@@ -71,7 +71,7 @@ final class SnapshotScriptTest extends EngineTestCase
         $this->git(['mv', 'renamed.php', 'moved.php']);
         $this->git(['rm', '-q', 'deleted.php']);
 
-        $lines = $this->capture(['PRIVATE_FILES' => '.env', 'MAX_FILE_BYTES' => '1024']);
+        $lines = $this->capture(['REACH' => 'changes', 'PRIVATE_FILES' => '.env', 'MAX_FILE_BYTES' => '1024']);
 
         $this->assertContains("change\tA \tstaged.php", $lines);
         $this->assertContains("change\t M\tedited.php", $lines);
@@ -89,6 +89,44 @@ final class SnapshotScriptTest extends EngineTestCase
         $this->assertFileDoesNotExist("{$this->root}/copy/.env");
         $this->assertFileDoesNotExist("{$this->root}/copy/.git");
         $this->assertContains("file\t".hash('sha256', 'two')."\t3\tedited.php", $lines);
+    }
+
+    public function test_the_changes_count_from_where_the_branch_left_the_main_branch(): void
+    {
+        $this->git(['checkout', '-q', '-b', 'work']);
+        $this->commit('edited.php', "one\ntwo");
+        File::put("{$this->root}/checkout/untracked.php", 'untracked');
+
+        $lines = $this->capture(['REACH' => 'changes', 'MAIN_BRANCH' => 'main']);
+
+        $this->assertContains("reach\tchanges", $lines);
+        $this->assertContains("change\tM \tedited.php", $lines);
+        $this->assertContains("lines\t1\t2\tedited.php", $lines);
+        $this->assertContains("change\t??\tuntracked.php", $lines);
+        $this->assertSame([], preg_grep('/^change\t.*kept\.php$/', $lines));
+    }
+
+    public function test_on_the_main_branch_the_changes_count_from_the_last_check_of_the_whole_project(): void
+    {
+        $checked = trim($this->git(['rev-parse', 'HEAD'])->output());
+
+        $this->commit('edited.php', 'two');
+
+        $since = $this->capture(['REACH' => 'changes', 'SINCE' => $checked]);
+        $unknown = $this->capture(['REACH' => 'changes', 'SINCE' => str_repeat('a', 40)]);
+
+        $this->assertContains("change\tM \tedited.php", $since);
+        $this->assertSame([], preg_grep('/^change/', $unknown));
+    }
+
+    public function test_a_check_of_the_whole_project_names_no_changes(): void
+    {
+        File::put("{$this->root}/checkout/edited.php", 'two');
+
+        $lines = $this->capture(['REACH' => 'project']);
+
+        $this->assertContains("reach\tproject", $lines);
+        $this->assertSame([], preg_grep('/^(change|lines)/', $lines));
     }
 
     public function test_the_projects_own_settings_go_along_though_git_ignores_them_also_from_a_worktree(): void
@@ -182,5 +220,15 @@ final class SnapshotScriptTest extends EngineTestCase
     private function git(array $arguments): ProcessResult
     {
         return Process::path("{$this->root}/checkout")->run(['git', ...$arguments])->throw();
+    }
+
+    /**
+     * Commits the file with the text on the branch the checkout is on.
+     */
+    private function commit(string $file, string $text): void
+    {
+        File::put("{$this->root}/checkout/{$file}", $text);
+
+        $this->git(['-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qam', 'two']);
     }
 }

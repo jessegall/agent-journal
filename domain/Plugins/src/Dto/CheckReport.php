@@ -10,6 +10,7 @@ use App\Engine\Options\Some;
 use Closure;
 use Domain\Plugins\Data\CheckCoverageData;
 use Domain\Plugins\Data\SkippedRuleData;
+use Domain\Plugins\Enums\CheckReach;
 use Domain\Plugins\Enums\CheckRunState;
 use Illuminate\Support\Arr;
 
@@ -125,7 +126,7 @@ final readonly class CheckReport
      */
     public function on(CheckoutSnapshot $snapshot, FilesToCheck $files): self
     {
-        if (! $this->coverage->isComplete || $snapshot->changes !== []) {
+        if (! $this->coverage->isComplete || $snapshot->reach->is(CheckReach::Changes)) {
             return $this;
         }
 

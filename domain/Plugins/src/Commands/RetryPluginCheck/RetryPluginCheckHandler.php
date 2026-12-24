@@ -30,6 +30,6 @@ final readonly class RetryPluginCheckHandler extends CommandHandler
             throw PluginRefused::runNotEnded();
         }
 
-        return $this->starter->start($plugin, $run->project_id, $actor);
+        return $this->starter->start($plugin, $run->project_id, $actor, $run->reach);
     }
 }
