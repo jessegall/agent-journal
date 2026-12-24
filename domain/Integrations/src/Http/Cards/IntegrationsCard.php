@@ -39,7 +39,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
     'integrations.chat_panel.label',
     Icon::Connections,
     30,
-    staysOnPhone: false,
+    isInMenu: true,
 )]
 #[PageRequest(ChatIntegrationsRequest::class)]
 final class IntegrationsCard extends ChatCard

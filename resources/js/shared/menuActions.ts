@@ -15,6 +15,7 @@ import type {
 } from "@/generated/types/core";
 import { chooseAppearance, isAppearanceChosen, type Appearance } from "./useAppearance";
 import { useShellOverlays } from "@/composables/useShellOverlays";
+import { PHONE_WIDTH } from "@/composables/useSidebar";
 import { editText } from "@shared/textEdits";
 import { chooseStored } from "@shared/useStoredChoice";
 import { useCopy } from "@shared/useCopy";
@@ -138,9 +139,10 @@ export type ExpandableControls = { isExpanded: boolean; toggle: () => void };
 /** The capability of a component that shows all or fewer lines. */
 export const expandable = menuCapability<ExpandableControls>("expandable");
 
-/** Whether an item shows for the binding: one with a display condition only while the bound component matches it. */
+/** Whether an item shows for the binding: one with a display condition only while the window or the bound component matches it. */
 export function isItemShown(item: MenuItemData, binding: MenuBinding): boolean {
     if (!item.display) return true;
+    if (item.display === "wide-window") return !window.matchMedia(PHONE_WIDTH).matches;
     if (!binding.lends(expandable)) return false;
 
     return binding.require(expandable).isExpanded === (item.display === "expanded");

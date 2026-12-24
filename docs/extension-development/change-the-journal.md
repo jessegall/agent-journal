@@ -193,28 +193,35 @@ A tool goes the same way: disable the journal's, and give yours the same name.
 
 ## Something on every page
 
-Two Vue files are found by their name, and drawn as long as your domain runs:
+Three Vue files are found by their name, and drawn as long as your domain runs:
 
 | File | Where it is drawn |
 |---|---|
 | `resources/js/layouts/FrameSection.vue` | in the frame around every page, such as a window that stays open while you go to another page |
-| `resources/js/layouts/ShellSection.vue` | among the actions of the bar at the top |
+| `resources/js/layouts/ShellSection.vue` | as a row above the pages in the sidebar |
+| `resources/js/layouts/ShellFooterSection.vue` | as a row at the foot of the sidebar |
 
-`domain/Chat` has the first, `domain/Notifications` the second. This one puts the number of labels in the bar, with the
-way to them:
+`domain/Chat` has the first and the last, `domain/Notifications` the second. This one puts the number of labels in the
+sidebar, with the way to them:
 
 **`resources/js/layouts/ShellSection.vue`**
 
 ```vue
 <script setup lang="ts">
 import { usePage } from "@inertiajs/vue3";
-import IconButton from "@components/button/IconButton.vue";
 import CountBadge from "@components/display/CountBadge.vue";
+import SidebarRow from "@components/shell/SidebarRow.vue";
 import { index } from "@generated/routes/box-labels";
 
 /**
  * The number of labels, with the way to their page.
  */
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    isMini?: boolean;
+}>();
 
 // ----------[ Composables ]----------
 
@@ -222,16 +229,24 @@ const page = usePage<{ boxLabels: { label: string; count: number } }>();
 </script>
 
 <template>
-    <IconButton dense icon="lines" :label="page.props.boxLabels.label" :href="index.url()" data-box-labels>
-        <template #badge>
-            <CountBadge class="pointer-events-none absolute -top-1 -right-1" :count="page.props.boxLabels.count" />
-        </template>
-    </IconButton>
+    <SidebarRow
+        icon="lines"
+        :label="page.props.boxLabels.label"
+        :href="index.url()"
+        :is-mini="isMini"
+        data-box-labels
+    >
+        <CountBadge
+            :count="page.props.boxLabels.count"
+            :class="{ 'pointer-events-none absolute -top-[3px] -right-[5px]': isMini }"
+        />
+    </SidebarRow>
 </template>
 ```
 
-Neither file gets props. This one takes its values from `sharedProps()`, as in
-[Values for every page](domain-class.md#values-for-every-page). The bar is narrow: put one small button in it, not more.
+The two of the sidebar get `isMini`: true while it is folded to icons. They may emit `opened`, which closes the sheet the
+sidebar is in on a phone. This one takes its values from `sharedProps()`, as in
+[Values for every page](domain-class.md#values-for-every-page). Put one row in each, not more.
 
 ## Use the journal's own parts
 

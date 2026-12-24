@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Pages;
 
 use App\Http\Menus\Actions\OpenSearchMenuActionData;
+use App\Http\Menus\Enums\MenuItemDisplay;
 use Domain\Chat\Http\Menus\Actions\OpenChatMenuActionData;
 use Domain\Chat\Http\Menus\ChatMenu;
 use Domain\Chat\Http\Menus\OpenChatMenuExtension;
@@ -28,7 +29,7 @@ final class OpenChatMenuExtensionTest extends EngineTestCase
         );
     }
 
-    public function test_the_page_of_a_chat_does_not_offer_to_open_that_chat_over_itself(): void
+    public function test_the_page_of_a_chat_offers_to_undock_that_chat(): void
     {
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()]);
         $mark = rawurlencode(ChatMenu::KEY).'/'.$chat->id;
@@ -37,7 +38,9 @@ final class OpenChatMenuExtensionTest extends EngineTestCase
         $this->get("{$address}?menuTarget={$mark}&menuOpening=first")->assertInertia(
             fn (AssertableInertia $page) => $page->reloadOnly('menuReply', fn (AssertableInertia $reload) => $reload
                 ->where('menuReply.menu.groups.0.key', 'open')
-                ->where('menuReply.menu.groups.0.items', [])),
+                ->where('menuReply.menu.groups.0.items.0.label', __('chat.frontend.open_chat.undock'))
+                ->where('menuReply.menu.groups.0.items.0.action.chat', $chat->id)
+                ->where('menuReply.menu.groups.0.items.0.display', MenuItemDisplay::WideWindow->value)),
         );
     }
 

@@ -23,7 +23,7 @@ final class ChatMenuTest extends EngineTestCase
     {
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()]);
 
-        [$open, $related, $tab, $cards, $delete] = $this->open($chat->id)->get()->toArray()['groups'];
+        [$open, $cards, $related, $tab, $delete] = $this->open($chat->id)->get()->toArray()['groups'];
 
         $page = $delete['items'][0]['action']['page'];
         $opening = $open['items'][0]['action'];
@@ -88,7 +88,7 @@ final class ChatMenuTest extends EngineTestCase
 
         $inboxes->archive($chat->id);
 
-        [, $related] = $this->open($chat->id)->get()->toArray()['groups'];
+        [, , $related] = $this->open($chat->id)->get()->toArray()['groups'];
 
         $this->assertSame(route('chats.unarchive', $chat->id), $related['items'][4]['action']['page']['href']);
     }
@@ -102,7 +102,7 @@ final class ChatMenuTest extends EngineTestCase
         $this->dispatch(new AddFavoriteChatCommand($chat->id));
 
         $request = new MenuRequest(ChatMenu::KEY, $chat->id, $actor);
-        [, $related] = $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'];
+        [, , $related] = $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'];
 
         $this->assertSame(__('chat.chat_actions.remove_from_favorites'), $related['items'][0]['label']);
         $this->assertSame(route('chats.unfavorite', $chat->id), $related['items'][0]['action']['page']['href']);
@@ -117,7 +117,7 @@ final class ChatMenuTest extends EngineTestCase
         $this->dispatch(new PinChatCommand($chat->id));
 
         $request = new MenuRequest(ChatMenu::KEY, $chat->id, $actor);
-        [, , $tab] = $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'];
+        [, , , $tab] = $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'];
 
         $this->assertSame(__('chat.chat_actions.unpin_tab'), $tab['items'][0]['label']);
         $this->assertSame(route('chats.unpin', $chat->id), $tab['items'][0]['action']['page']['href']);

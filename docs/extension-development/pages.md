@@ -841,7 +841,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[PanelComponent('components/BoxLabelsPanel')]
 #[EmptyNotice('box_labels.sheet.empty_title', 'box_labels.sheet.empty_text')]
-#[ChildCard('box-labels', 'chats.box-labels-card', 'box_labels.title', Icon::Lines, 60, staysOnPhone: false)]
+#[ChildCard('box-labels', 'chats.box-labels-card', 'box_labels.title', Icon::Lines, 60, isInMenu: true)]
 final class BoxLabelsCard extends ChatCard
 {
     /**
