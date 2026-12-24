@@ -20,15 +20,21 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Override;
 
 /**
  * A call an agent made of an action of an integration: when, where and what came of it, never what was sent or answered.
  *
- * @property-read mixed $inbox_id
- * @property-read mixed $outcome
+ * @property string $id
+ * @property string $account_id
+ * @property string $actor_id
+ * @property ClearableOption<string> $inbox_id
+ * @property string $action
+ * @property CallOutcome $outcome
+ * @property Carbon $created_at
  * @property-read IntegrationAccount $account
- * @property-read Inbox $inbox
+ * @property-read Inbox|null $inbox
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forAccount(string $accountId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)

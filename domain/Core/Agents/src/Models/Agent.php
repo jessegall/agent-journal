@@ -110,7 +110,7 @@ use Override;
  * @property bool $is_dismissed
  * @property ClearableOption<string> $owner_actor_id
  * @property int $compact_window
- * @property-read mixed $used_choice
+ * @property ClearableOption<UsedChoiceData> $used_choice
  * @property-read Account $account
  * @property-read \App\Engine\Actors\Models\Actor $actor
  * @property-read AgentAssignment|null $assignment
