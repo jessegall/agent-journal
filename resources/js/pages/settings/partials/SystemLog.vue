@@ -77,7 +77,7 @@ function search(searched: string): void {
 
 <template>
     <section data-system-log>
-        <div class="flex items-center gap-2 px-4 @2xl/page:px-8 py-2.5">
+        <div class="flex items-center gap-2 px-settings py-2.5">
             <SearchField
                 v-model="words"
                 inset
@@ -103,7 +103,7 @@ function search(searched: string): void {
             </DataTable>
         </template>
         <template v-else>
-            <QuietLine :icon="null" :text="systemLog.emptyText" class="px-4 @2xl/page:px-8 py-3" />
+            <QuietLine :icon="null" :text="systemLog.emptyText" class="px-settings py-3" />
         </template>
     </section>
 </template>

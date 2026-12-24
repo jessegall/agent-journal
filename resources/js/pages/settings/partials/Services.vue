@@ -63,7 +63,7 @@ function firstTab(): string {
 <template>
     <section class="flex min-h-0 flex-1 flex-col" data-services>
         <template v-if="services.staleNotice">
-            <div class="px-4 @2xl/page:px-8 py-3">
+            <div class="px-settings py-3">
                 <NoteBox role="status">{{ services.staleNotice }}</NoteBox>
             </div>
         </template>

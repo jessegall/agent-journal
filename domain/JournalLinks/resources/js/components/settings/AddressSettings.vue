@@ -41,7 +41,7 @@ function choose(value: string): void {
 
 <template>
     <template v-if="settingsBlock">
-        <div class="flex max-w-190 flex-col px-4 pb-10 @2xl/page:px-8" data-address-settings>
+        <div class="flex flex-col pb-10" data-address-settings>
             <SettingGroup :title="translate('journal-links.frontend.address.title')">
                 <AddressLine :block="settingsBlock" :pending="choice.processing" @open="choose(settingsBlock.chosen)" />
                 <SettingItem

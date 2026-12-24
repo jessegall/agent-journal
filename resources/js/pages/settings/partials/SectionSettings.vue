@@ -17,7 +17,7 @@ defineProps<{
 </script>
 
 <template>
-    <div class="flex max-w-190 flex-col gap-6 px-4 @2xl/page:px-8 pt-6 pb-10" :data-setting-group="section.key">
+    <div class="flex flex-col gap-6 pt-6 pb-10" :data-setting-group="section.key">
         <template v-if="section.settings.length > 0">
             <SettingGroup :title="section.settingsLabel">
                 <template v-for="setting in section.settings" :key="setting.key">
@@ -26,7 +26,7 @@ defineProps<{
             </SettingGroup>
         </template>
         <template v-else>
-            <p class="px-0.5 text-field text-text-3" data-settings-empty>{{ emptyText }}</p>
+            <p class="px-settings text-field text-text-3" data-settings-empty>{{ emptyText }}</p>
         </template>
         <template v-for="group in section.groups" :key="group.key">
             <SettingGroup :title="group.title" :line="group.line">

@@ -33,16 +33,19 @@ const look = computed(() => {
 </script>
 
 <template>
-    <div class="group/setting relative flex min-h-8.5 justify-between border-b border-line px-2 py-2" :class="look">
+    <div
+        class="group/setting relative flex min-h-8.5 justify-between border-b border-line px-settings py-2"
+        :class="look"
+    >
         <template v-if="changeLabel">
-            <span class="absolute top-4 -left-1 size-1.5 rounded-full bg-brand" data-setting-changed>
+            <span class="absolute top-4 left-1.25 size-1.5 @2xl/page:left-5 rounded-full bg-brand" data-setting-changed>
                 <span class="sr-only">{{ changeLabel }}</span>
             </span>
         </template>
         <div class="flex min-w-0 flex-col gap-0.75 pt-px">
             <p class="text-field text-text"><HighlightedText :text="title" :words="markedWords" /></p>
             <template v-if="hint">
-                <p class="max-w-105 text-small text-text-3"><HighlightedText :text="hint" :words="markedWords" /></p>
+                <p class="max-w-160 text-small text-text-3"><HighlightedText :text="hint" :words="markedWords" /></p>
             </template>
         </div>
         <div

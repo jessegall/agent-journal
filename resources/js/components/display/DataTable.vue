@@ -46,7 +46,7 @@ function itemClass(item: Item): string[] {
                 <template v-for="column in columns" :key="column.key">
                     <th
                         scope="col"
-                        class="h-8 px-3 first:pl-8 last:pr-8 text-small font-medium whitespace-nowrap text-text-3"
+                        class="h-8 px-3 first:pl-4 last:pr-4 @2xl/page:first:pl-8 @2xl/page:last:pr-8 text-small font-medium whitespace-nowrap text-text-3"
                         :class="column.isNumeric ? 'text-right' : 'text-left'"
                     >
                         {{ column.label }}
