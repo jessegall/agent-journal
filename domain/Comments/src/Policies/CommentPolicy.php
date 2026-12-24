@@ -13,6 +13,14 @@ use Domain\Comments\Models\Comment;
 final readonly class CommentPolicy
 {
     /**
+     * Whether the actor may write comments at all; who may write one on a record is decided with that record.
+     */
+    public function create(): bool
+    {
+        return true;
+    }
+
+    /**
      * Whether the actor may read the comment.
      */
     public function view(Actor $actor, Comment $comment): bool

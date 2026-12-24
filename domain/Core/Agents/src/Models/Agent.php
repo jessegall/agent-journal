@@ -338,9 +338,12 @@ final class Agent extends RootModel implements
     {
         $this->assertNotNative();
 
+        // Read before the account changes, as an agent that stays on its account keeps its driver.
+        $driver = $this->driverOn($account, $data);
+
         $this->setAccount($account);
 
-        $this->driver = $this->driverOn($account, $data);
+        $this->driver = $driver;
         $this->model = $account->provider->modelOf($data->model);
         $this->effort = $account->provider->effortOf($data->effort);
 
