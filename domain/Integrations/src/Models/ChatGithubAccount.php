@@ -80,4 +80,16 @@ final class ChatGithubAccount extends RootModel
     {
         $query->where('inbox_id', $inboxId);
     }
+
+    /**
+     * Keeps the choices of the account.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $accountId
+     */
+    #[Scope]
+    protected function forAccount(Builder $query, string $accountId): void
+    {
+        $query->where('account_id', $accountId);
+    }
 }
