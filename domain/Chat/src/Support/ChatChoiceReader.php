@@ -13,6 +13,7 @@ use App\Engine\Options\Some;
 use Domain\Chat\Data\ChatChoiceGroupData;
 use Domain\Chat\Data\ChatSwitcherData;
 use Domain\Chat\Data\ChatTabData;
+use Domain\Chat\Models\ChatPreference;
 use Domain\Chat\Models\DockItem;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -207,9 +208,9 @@ final readonly class ChatChoiceReader
     /**
      * Whether the viewer pinned the tab of the chat.
      */
-    private static function isPinned(ChatPreferences $preferences): bool
+    private static function isPinned(ChatPreference $preference): bool
     {
-        return $preferences->isPinned();
+        return $preference->isPinned();
     }
 
     /**

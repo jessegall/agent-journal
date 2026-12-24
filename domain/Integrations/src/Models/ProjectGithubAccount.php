@@ -15,13 +15,19 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Override;
 
 /**
  * The GitHub account a project fetches and pushes its repository with; without an account once it was disconnected.
  *
- * @property-read mixed $account_id
- * @property-read IntegrationAccount $account
+ * @property string $id
+ * @property string $project_id
+ * @property ClearableOption<string> $account_id
+ * @property string $repository
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read IntegrationAccount|null $account
  * @property-read Project $project
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forProject(string $projectId)

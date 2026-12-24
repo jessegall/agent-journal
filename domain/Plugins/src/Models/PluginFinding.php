@@ -18,9 +18,15 @@ use Override;
  * One finding of a check run: the rule, the place in a file and what the checker says about it. The database keeps the
  * folder it is counted by.
  *
+ * @property string $id
+ * @property string $run_id
+ * @property int $position
+ * @property string $rule
+ * @property string $path
+ * @property int $line
+ * @property string $text
+ * @property string $folder
  * @property-read PluginCheckRun $root
- * @property-read int $position
- * @property-read int $line
  *
  * @method static \App\Engine\Domains\ModelQuery<static> byPlace()
  * @method static \App\Engine\Domains\ModelQuery<static> fitting(\Domain\Plugins\Dto\FindingFilter $filter)

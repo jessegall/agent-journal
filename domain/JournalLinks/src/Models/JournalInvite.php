@@ -27,16 +27,23 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Override;
 
 /**
  * An invite that opens one chat with one other journal, once. Its code is given to the actor who makes it and only its
  * digest is kept.
  *
- * @property-read mixed $journal_link_id
- * @property-read mixed $withdrawn_at
- * @property-read JournalLink $journalLink
- * @property-read mixed $expires_at
+ * @property string $id
+ * @property string $actor_id
+ * @property ClearableOption<string> $journal_link_id
+ * @property string $label
+ * @property string $code_digest
+ * @property Carbon $expires_at
+ * @property ClearableOption<string> $withdrawn_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read JournalLink|null $journalLink
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
