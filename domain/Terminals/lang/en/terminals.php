@@ -178,6 +178,7 @@ return [
     'subagent.account_not_allowed' => ':account is not shared with you. Choose another account.',
     'subagent.signed_out' => ':account is signed out. Sign in again.',
     'subagent.stopped' => 'I had to stop: :reason',
+    'subagent.cut_off' => 'The terminal of your main agent closed and cut off your turn. It is open again. Your last step may not have run: check that first, then go on.',
     'subagent.never_started' => 'the terminal of its parent never said it started it, after three tries.',
     'subagent.terminal_too_old' => 'the journal command on this computer is older than the journal. Run journal in a new terminal and choose Update.',
 
