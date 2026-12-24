@@ -81,11 +81,13 @@ final class ShowSubagentMessageTest extends EngineTestCase
         $this->workId = $inboxes->create(label: 'Texts', members: [$this->parent, $this->child])->id;
 
         $data = AssignmentReceiptData::new(InboxSubject::of($this->chatId), hash('sha256', 'a'), hash('sha256', 'b'));
-        $assign = new AssignSubagentCommand($this->parent
-            ->id, $this
-            ->child
-            ->id, $this
-            ->workId, 'Write the texts.', $data);
+        $assign = new AssignSubagentCommand(
+            $this->parent->id,
+            $this->child->id,
+            $this->workId,
+            'Write the texts.',
+            $data,
+        );
 
         $this->asActor($this->parent, fn (): mixed => $this->dispatch($assign));
     }

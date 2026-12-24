@@ -51,9 +51,7 @@ final readonly class AgentAccountForm
 
         $accounts = Account::query()->held()->newestFirst()->get()
             ->filter(static fn (Account $account): bool => $account->id === $agent->account_id
-                || $account->isAllowedFor(
-                    $viewerId,
-                ))
+                || $account->isAllowedFor($viewerId))
             ->filter(self::canMoveTo($agent, ?))
             ->values();
 
