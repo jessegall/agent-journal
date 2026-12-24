@@ -44,18 +44,17 @@ use Override;
  * @property array<array-key, mixed> $payload
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property ClearableOption<string> $tool_name
+ * @property \App\Engine\Options\ClearableOption<string> $tool_name
  * @property ToolType $tool_type
- * @property ClearableOption<string> $detail
- * @property ClearableOption<string> $refusal
- * @property ClearableOption<string> $driver_call_id
+ * @property \App\Engine\Options\ClearableOption<string> $detail
+ * @property \App\Engine\Options\ClearableOption<string> $refusal
+ * @property \App\Engine\Options\ClearableOption<string> $driver_call_id
  * @property HookDecision|null $decision
- * @property ClearableOption<string> $turn_id
- * @property ClearableOption<string> $native_subagent_key
- * @property ClearableOption<string> $dispatched_subagent_key
+ * @property \App\Engine\Options\ClearableOption<string> $turn_id
+ * @property \App\Engine\Options\ClearableOption<string> $native_subagent_key
+ * @property \App\Engine\Options\ClearableOption<string> $dispatched_subagent_key
  * @property string|null $delivery_subject
- * @property-read DriverRun $root
- *
+ * @property-read \App\Engine\Sessions\Models\DriverRun $root
  * @method static \App\Engine\Domains\ModelQuery<static> after(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> awaitingSubagent()
  * @method static \App\Engine\Domains\ModelQuery<static> beyondReplyIn(string $subject, list<\App\Engine\Drivers\Enums\ToolType> $workTypes)
@@ -90,7 +89,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> withDriverCall(string $toolName, string $driverCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> withDriverCallIds(list<string> $driverCallIds)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
- *
  * @mixin \Eloquent
  */
 #[KeepsNewest(self::KEPT)]

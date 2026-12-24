@@ -30,12 +30,11 @@ use Override;
  * @property float $value
  * @property float $peak
  * @property float $limit
- * @property ClearableOption<string> $total
- * @property ClearableOption<string> $journal_share
+ * @property \App\Engine\Options\ClearableOption<string> $total
+ * @property \App\Engine\Options\ClearableOption<string> $journal_share
  * @property array<array-key, mixed> $causes
- * @property ClearableOption<string> $near_since
+ * @property \App\Engine\Options\ClearableOption<string> $near_since
  * @property Carbon $measured_at
- *
  * @method static \App\Engine\Domains\ModelQuery<static> forMeasure(\App\Engine\Health\Enums\HealthMeasure $measure)
  * @method static \App\Engine\Domains\ModelQuery<static> inOrder()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -44,7 +43,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> startedBefore(\Carbon\CarbonImmutable $time)
  * @method static \App\Engine\Domains\ModelQuery<static> startedSince(\Carbon\CarbonImmutable $time)
- *
  * @mixin \Eloquent
  */
 #[Table('health_points')]

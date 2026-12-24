@@ -92,41 +92,39 @@ use Override;
  * The named, numbered profile of one actor: the root of the Agents domain.
  *
  * @implements ApiRecordProvider<AgentResource>
- *
  * @property string $id
  * @property string $actor_id
  * @property int $number
  * @property string $name
- * @property class-string<Driver> $driver
- * @property DriverModel $model
+ * @property class-string<\App\Engine\Drivers\Contracts\Driver> $driver
+ * @property \App\Engine\Drivers\Contracts\DriverModel $model
  * @property string $account_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property DriverEffort $effort
- * @property ClearableOption<string> $parent_id
- * @property ClearableOption<SubagentType> $subagent_type
- * @property ClearableOption<string> $origin_subject
- * @property ClearableOption<string> $native_key
- * @property ClearableOption<string> $branch
- * @property ClearableOption<string> $role
+ * @property \App\Engine\Drivers\Contracts\DriverEffort $effort
+ * @property \App\Engine\Options\ClearableOption<string> $parent_id
+ * @property \App\Engine\Options\ClearableOption<\Domain\Core\Agents\Enums\SubagentType> $subagent_type
+ * @property \App\Engine\Options\ClearableOption<string> $origin_subject
+ * @property \App\Engine\Options\ClearableOption<string> $native_key
+ * @property \App\Engine\Options\ClearableOption<string> $branch
+ * @property \App\Engine\Options\ClearableOption<string> $role
  * @property bool $is_dismissed
- * @property ClearableOption<string> $owner_actor_id
+ * @property \App\Engine\Options\ClearableOption<string> $owner_actor_id
  * @property int $compact_window
- * @property ClearableOption<UsedChoiceData> $used_choice
- * @property ClearableOption<CopyLagData> $copy_lag
+ * @property \App\Engine\Options\ClearableOption<\Domain\Core\Agents\Data\UsedChoiceData> $used_choice
+ * @property \App\Engine\Options\ClearableOption<\App\Engine\Drivers\Data\CopyLagData> $copy_lag
  * @property-read Account $account
  * @property-read \App\Engine\Actors\Models\Actor $actor
- * @property-read AgentAssignment|null $assignment
+ * @property-read \Domain\Core\Agents\Models\AgentAssignment|null $assignment
  * @property-read Collection<int, Agent> $children
  * @property-read int|null $children_count
- * @property-read NativeOccurrence|null $nativeOccurrence
+ * @property-read \Domain\Core\Agents\Models\NativeOccurrence|null $nativeOccurrence
  * @property-read Collection<int, DriverRun> $openRuns
  * @property-read int|null $open_runs_count
  * @property-read Agent|null $parent
  * @property-read AgentPublication|null $publication
  * @property-read Collection<int, DriverRun> $runs
  * @property-read int|null $runs_count
- *
  * @method static \App\Engine\Domains\ModelQuery<static> above(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> below(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
@@ -160,7 +158,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> working()
  * @method static \App\Engine\Domains\ModelQuery<static> workingOn(list<string> $driverKeys)
- *
  * @mixin \Eloquent
  */
 #[Table('agents')]

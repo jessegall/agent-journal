@@ -25,13 +25,11 @@ use Override;
  * @property CarbonImmutable $expires_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read DriverImage $root
- *
+ * @property-read \App\Engine\Sessions\Models\DriverImage $root
  * @method static \App\Engine\Domains\ModelQuery<static> forKey(string $reservationKey)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- *
  * @mixin \Eloquent
  */
 #[Table('driver_image_uses')]

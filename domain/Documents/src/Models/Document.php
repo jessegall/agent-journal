@@ -63,16 +63,15 @@ use Override;
  * @property string $actor_id
  * @property int $number
  * @property string $title
- * @property ClearableOption<string> $abstract
- * @property ClearableOption<string> $body
+ * @property \App\Engine\Options\ClearableOption<string> $abstract
+ * @property \App\Engine\Options\ClearableOption<string> $body
  * @property DocumentStatus $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property ClearableOption<string> $drafter_id
+ * @property \App\Engine\Options\ClearableOption<string> $drafter_id
  * @property int $text_version
- * @property-read Collection<int, DocumentRevision> $revisions
+ * @property-read Collection<int, \Domain\Documents\Models\DocumentRevision> $revisions
  * @property-read int|null $revisions_count
- *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> draftedBy(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -94,7 +93,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> withoutText()
  * @method static \App\Engine\Domains\ModelQuery<static> written()
  * @method static \App\Engine\Domains\ModelQuery<static> writtenBy(list<string> $actorIds)
- *
  * @mixin \Eloquent
  */
 #[Table('documents')]

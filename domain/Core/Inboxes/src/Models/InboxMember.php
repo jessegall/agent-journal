@@ -29,8 +29,7 @@ use Override;
  * @property bool $is_hidden
  * @property Carbon $opened_at
  * @property InboxAccess $access
- * @property-read Inbox $root
- *
+ * @property-read \Domain\Core\Inboxes\Models\Inbox $root
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -38,7 +37,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> notReadersFor(\App\Engine\Actors\Contracts\Actor $viewer)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withFullAccess()
- *
  * @mixin \Eloquent
  */
 #[Table('inbox_members')]

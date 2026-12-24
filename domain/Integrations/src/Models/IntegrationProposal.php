@@ -48,18 +48,17 @@ use Override;
  * @property string $actor_id
  * @property string $decider_actor_id
  * @property string $inbox_id
- * @property ClearableOption<int> $base_version
+ * @property \App\Engine\Options\ClearableOption<int> $base_version
  * @property string $name
  * @property string $reason
- * @property ServiceReadingData $reading
+ * @property \Domain\Integrations\Data\ServiceReadingData $reading
  * @property IntegrationProposalStatus $status
  * @property Carbon $expires_at
- * @property ClearableOption<string> $decided_at
+ * @property \App\Engine\Options\ClearableOption<string> $decided_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property ClearableOption<string> $service_id
- * @property-read DescribedService|null $service
- *
+ * @property \App\Engine\Options\ClearableOption<string> $service_id
+ * @property-read \Domain\Integrations\Models\DescribedService|null $service
  * @method static \App\Engine\Domains\ModelQuery<static> approved()
  * @method static \App\Engine\Domains\ModelQuery<static> changing(DescribedService $service)
  * @method static \App\Engine\Domains\ModelQuery<static> endedWithoutIntegration()
@@ -70,7 +69,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> waiting()
- *
  * @mixin \Eloquent
  */
 #[KeepsNewest(self::KEPT)]

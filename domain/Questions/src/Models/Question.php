@@ -66,16 +66,15 @@ use Override;
  * @property int $number
  * @property string $title
  * @property string $context
- * @property ClearableOption<string> $answer
+ * @property \App\Engine\Options\ClearableOption<string> $answer
  * @property QuestionStatus $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property ClearableOption<string> $inbox_id
- * @property DataCollection<int, QuestionChoiceData> $choices
+ * @property \App\Engine\Options\ClearableOption<string> $inbox_id
+ * @property \App\Engine\Data\DataCollection<int, \Domain\Questions\Data\QuestionChoiceData> $choices
  * @property bool $takes_several
- * @property ClearableOption<string> $shown_inbox_id
+ * @property \App\Engine\Options\ClearableOption<string> $shown_inbox_id
  * @property-read Inbox|null $inbox
- *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -92,7 +91,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> visibleTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
- *
  * @mixin \Eloquent
  */
 #[TakesComments]

@@ -28,10 +28,9 @@ use Override;
  * @property string $id
  * @property HealthMeasure $measure
  * @property Carbon $started_at
- * @property ClearableOption<string> $shown_at
- * @property ClearableOption<string> $ended_at
- * @property ClearableOption<string> $ignored_until
- *
+ * @property \App\Engine\Options\ClearableOption<string> $shown_at
+ * @property \App\Engine\Options\ClearableOption<string> $ended_at
+ * @property \App\Engine\Options\ClearableOption<string> $ignored_until
  * @method static \App\Engine\Domains\ModelQuery<static> endedBefore(\Carbon\CarbonImmutable $time)
  * @method static \App\Engine\Domains\ModelQuery<static> forMeasure(\App\Engine\Health\Enums\HealthMeasure $measure)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -42,7 +41,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> showing()
  * @method static \App\Engine\Domains\ModelQuery<static> solved()
  * @method static \App\Engine\Domains\ModelQuery<static> solvedSince(\Carbon\CarbonImmutable $time)
- *
  * @mixin \Eloquent
  */
 #[Table('health_alerts')]

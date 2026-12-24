@@ -71,39 +71,38 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property bool $is_ended
- * @property class-string<Driver> $driver
+ * @property class-string<\App\Engine\Drivers\Contracts\Driver> $driver
  * @property DriverRunType $type
- * @property ClearableOption<string> $working_folder
+ * @property \App\Engine\Options\ClearableOption<string> $working_folder
  * @property bool $is_stop_requested
- * @property ClearableOption<DriverImageData> $driver_image
- * @property ClearableOption<string> $current_turn_id
- * @property ClearableOption<int> $context_percent
- * @property ClearableOption<string> $folder_key
- * @property ClearableOption<string> $reused_token_hash
- * @property ClearableOption<string> $work_scope_id
- * @property ClearableOption<string> $host_run_id
- * @property ClearableOption<string> $native_key
+ * @property \App\Engine\Options\ClearableOption<\App\Engine\Drivers\Data\DriverImageData> $driver_image
+ * @property \App\Engine\Options\ClearableOption<string> $current_turn_id
+ * @property \App\Engine\Options\ClearableOption<int> $context_percent
+ * @property \App\Engine\Options\ClearableOption<string> $folder_key
+ * @property \App\Engine\Options\ClearableOption<string> $reused_token_hash
+ * @property \App\Engine\Options\ClearableOption<string> $work_scope_id
+ * @property \App\Engine\Options\ClearableOption<string> $host_run_id
+ * @property \App\Engine\Options\ClearableOption<string> $native_key
  * @property int $times_cut_off
  * @property bool $is_to_go_on
  * @property bool $is_in_turn
- * @property-read Collection<int, DriverRunHookCall> $awaitingSubagentRequests
+ * @property-read Collection<int, \App\Engine\Sessions\Models\DriverRunHookCall> $awaitingSubagentRequests
  * @property-read int|null $awaiting_subagent_requests_count
- * @property-read Collection<int, DriverRunFileChange> $fileChanges
+ * @property-read Collection<int, \App\Engine\Sessions\Models\DriverRunFileChange> $fileChanges
  * @property-read int|null $file_changes_count
- * @property-read Collection<int, DriverRunFileChange> $fileChangesInOrder
+ * @property-read Collection<int, \App\Engine\Sessions\Models\DriverRunFileChange> $fileChangesInOrder
  * @property-read int|null $file_changes_in_order_count
- * @property-read Collection<int, DriverRunHookCall> $hookCalls
+ * @property-read Collection<int, \App\Engine\Sessions\Models\DriverRunHookCall> $hookCalls
  * @property-read int|null $hook_calls_count
  * @property-read DriverRun|null $hostRun
- * @property-read Collection<int, DriverRunHookCall> $newestHookCalls
+ * @property-read Collection<int, \App\Engine\Sessions\Models\DriverRunHookCall> $newestHookCalls
  * @property-read int|null $newest_hook_calls_count
- * @property-read Collection<int, DriverRunHookCall> $newestTurnBounds
+ * @property-read Collection<int, \App\Engine\Sessions\Models\DriverRunHookCall> $newestTurnBounds
  * @property-read int|null $newest_turn_bounds_count
  * @property-read Collection<int, DriverRun> $observedRuns
  * @property-read int|null $observed_runs_count
- * @property-read Collection<int, DriverRunHookCall> $refusedStops
+ * @property-read Collection<int, \App\Engine\Sessions\Models\DriverRunHookCall> $refusedStops
  * @property-read int|null $refused_stops_count
- *
  * @method static \App\Engine\Domains\ModelQuery<static> active()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -136,7 +135,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> withSubjects(list<string> $subjects)
  * @method static \App\Engine\Domains\ModelQuery<static> withToken(string $token)
  * @method static \App\Engine\Domains\ModelQuery<static> working()
- *
  * @mixin \Eloquent
  */
 #[Table('driver_runs')]

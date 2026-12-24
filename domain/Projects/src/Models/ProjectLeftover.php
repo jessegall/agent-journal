@@ -33,14 +33,13 @@ use Override;
  * @property string $project_name
  * @property int $project_number
  * @property string $actor_id
- * @property DataCollection<int, LeftoverBackupData> $backups
- * @property DataCollection<int, LeftoverVolumeData> $volumes
+ * @property \App\Engine\Data\DataCollection<int, \Domain\Projects\Data\LeftoverBackupData> $backups
+ * @property \App\Engine\Data\DataCollection<int, \Domain\Projects\Data\LeftoverVolumeData> $volumes
  * @property list<string> $folder_grants
  * @property bool $is_cleaned
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Project $project
- *
+ * @property-read \Domain\Projects\Models\Project $project
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -51,7 +50,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> uncleaned()
  * @method static \App\Engine\Domains\ModelQuery<static> withBackups()
- *
  * @mixin \Eloquent
  */
 #[Table('project_leftovers')]

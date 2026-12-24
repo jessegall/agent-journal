@@ -41,22 +41,21 @@ use Override;
  * @property int $version
  * @property RunStatus $status
  * @property CarbonImmutable $scheduled_at
- * @property ClearableOption<string> $receipt
- * @property ClearableOption<string> $reason
- * @property ClearableOption<string> $finished_at
+ * @property \App\Engine\Options\ClearableOption<string> $receipt
+ * @property \App\Engine\Options\ClearableOption<string> $reason
+ * @property \App\Engine\Options\ClearableOption<string> $finished_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property int $times
- * @property ClearableOption<string> $scheduled_until
+ * @property \App\Engine\Options\ClearableOption<string> $scheduled_until
  * @property RunCause $cause
- * @property ClearableOption<string> $action_key
- * @property ClearableOption<ChainData> $chain
- * @property ClearableOption<string> $source_place
- * @property ClearableOption<string> $destination_place
- * @property ClearableOption<string> $event_subject
- * @property ClearableOption<string> $check_output
- * @property-read Automation $automation
- *
+ * @property \App\Engine\Options\ClearableOption<string> $action_key
+ * @property \App\Engine\Options\ClearableOption<\App\Engine\Bus\Data\ChainData> $chain
+ * @property \App\Engine\Options\ClearableOption<string> $source_place
+ * @property \App\Engine\Options\ClearableOption<string> $destination_place
+ * @property \App\Engine\Options\ClearableOption<string> $event_subject
+ * @property \App\Engine\Options\ClearableOption<string> $check_output
+ * @property-read \Domain\Automation\Models\Automation $automation
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
  * @method static \App\Engine\Domains\ModelQuery<static> failed()
  * @method static \App\Engine\Domains\ModelQuery<static> forOccurrence(string $key)
@@ -67,7 +66,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> waiting()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> withAutomation()
- *
  * @mixin \Eloquent
  */
 #[Table('automation_runs')]

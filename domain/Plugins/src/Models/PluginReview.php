@@ -39,22 +39,20 @@ use Override;
  * @property string $model
  * @property ReviewTime $minutes
  * @property ReviewStatus $state
- * @property DataCollection<int, ReviewRemarkData> $remarks
- * @property ClearableOption<string> $summary
+ * @property \App\Engine\Data\DataCollection<int, \Domain\Plugins\Data\ReviewRemarkData> $remarks
+ * @property \App\Engine\Options\ClearableOption<string> $summary
  * @property CarbonImmutable|null $ended_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Inbox $inbox
- * @property-read Plugin $root
- * @property-read PluginCheckRun $run
- *
+ * @property-read \Domain\Plugins\Models\Plugin $root
+ * @property-read \Domain\Plugins\Models\PluginCheckRun $run
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestOfRun(string $runId)
  * @method static \App\Engine\Domains\ModelQuery<static> openTo(string $agentActorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> running()
- *
  * @mixin \Eloquent
  */
 #[Table('plugin_reviews')]

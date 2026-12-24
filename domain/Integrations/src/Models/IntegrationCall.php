@@ -29,13 +29,12 @@ use Override;
  * @property string $id
  * @property string $account_id
  * @property string $actor_id
- * @property ClearableOption<string> $inbox_id
+ * @property \App\Engine\Options\ClearableOption<string> $inbox_id
  * @property string $action
  * @property CallOutcome $outcome
  * @property Carbon $created_at
- * @property-read IntegrationAccount $account
+ * @property-read \Domain\Integrations\Models\IntegrationAccount $account
  * @property-read Inbox|null $inbox
- *
  * @method static \App\Engine\Domains\ModelQuery<static> forAccount(string $accountId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -44,7 +43,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withOutcome(\Domain\Integrations\Enums\CallOutcome $outcome)
- *
  * @mixin \Eloquent
  */
 #[KeepsNewest(self::KEPT)]

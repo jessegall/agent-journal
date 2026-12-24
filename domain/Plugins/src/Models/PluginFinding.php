@@ -29,8 +29,7 @@ use Override;
  * @property string $folder
  * @property string|null $identity
  * @property bool|null $is_new
- * @property-read PluginCheckRun $root
- *
+ * @property-read \Domain\Plugins\Models\PluginCheckRun $root
  * @method static \App\Engine\Domains\ModelQuery<static> byPlace()
  * @method static \App\Engine\Domains\ModelQuery<static> fitting(\Domain\Plugins\Dto\FindingFilter $filter)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -38,7 +37,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> picked(list<string> $paths, list<string> $ids)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> within(list<string> $places)
- *
  * @mixin \Eloquent
  */
 #[Table('plugin_findings')]

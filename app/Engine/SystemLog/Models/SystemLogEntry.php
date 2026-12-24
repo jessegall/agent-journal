@@ -27,14 +27,13 @@ use Override;
  * @property string $id
  * @property LogSeverity $severity
  * @property string $message
- * @property ClearableOption<string> $source
- * @property ClearableOption<string> $data
- * @property ClearableOption<LoggedExceptionData> $exception
+ * @property \App\Engine\Options\ClearableOption<string> $source
+ * @property \App\Engine\Options\ClearableOption<string> $data
+ * @property \App\Engine\Options\ClearableOption<\App\Engine\SystemLog\Data\LoggedExceptionData> $exception
  * @property string $fingerprint
  * @property int $times_logged
  * @property Carbon $last_logged_at
  * @property Carbon $created_at
- *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
@@ -44,7 +43,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withFingerprint(string $fingerprint)
  * @method static \App\Engine\Domains\ModelQuery<static> withSeverity(\App\Engine\SystemLog\Enums\LogSeverity $severity)
- *
  * @mixin \Eloquent
  */
 #[KeepsNewest(self::KEPT)]

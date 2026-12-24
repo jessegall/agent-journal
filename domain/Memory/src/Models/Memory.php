@@ -57,7 +57,6 @@ use Override;
  * @property MemoryStatus $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- *
  * @method static \App\Engine\Domains\ModelQuery<static> active()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> faded()
@@ -77,7 +76,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> visibleTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
- *
  * @mixin \Eloquent
  */
 #[TakesComments]

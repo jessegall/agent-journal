@@ -30,7 +30,6 @@ use Override;
  * @property string $target_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- *
  * @method static \App\Engine\Domains\ModelQuery<static> between(\App\Engine\Records\RecordReference $one, \App\Engine\Records\RecordReference $different)
  * @method static \App\Engine\Domains\ModelQuery<static> endingAt(\App\Engine\Records\RecordReference $record, string $type)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -43,7 +42,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> startingAt(\App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> startingAtAny(string $type, list<string> $ids)
- *
  * @mixin \Eloquent
  */
 #[Table('record_links')]

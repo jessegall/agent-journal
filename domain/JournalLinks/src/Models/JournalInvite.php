@@ -36,15 +36,14 @@ use Override;
  *
  * @property string $id
  * @property string $actor_id
- * @property ClearableOption<string> $journal_link_id
+ * @property \App\Engine\Options\ClearableOption<string> $journal_link_id
  * @property string $label
  * @property string $code_digest
  * @property Carbon $expires_at
- * @property ClearableOption<string> $cancelled_at
+ * @property \App\Engine\Options\ClearableOption<string> $cancelled_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read JournalLink|null $journalLink
- *
+ * @property-read \Domain\JournalLinks\Models\JournalLink|null $journalLink
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
@@ -54,7 +53,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> open()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withCode(string $code)
- *
  * @mixin \Eloquent
  */
 #[Table('journal_invites')]

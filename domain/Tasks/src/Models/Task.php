@@ -74,36 +74,34 @@ use ValueError;
  * One unit of work: the root of the Tasks domain.
  *
  * @implements ApiRecordProvider<TaskResource>
- *
  * @property string $id
  * @property string $actor_id
  * @property int $number
  * @property string $title
- * @property ClearableOption<string> $brief
+ * @property \App\Engine\Options\ClearableOption<string> $brief
  * @property TaskStatus $status
- * @property ClearableOption<string> $outcome
+ * @property \App\Engine\Options\ClearableOption<string> $outcome
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property int $priority
- * @property ClearableOption<int> $complexity
- * @property ClearableOption<string> $holder_actor_id
- * @property ClearableOption<string> $started_at
- * @property ClearableOption<string> $project_id
+ * @property \App\Engine\Options\ClearableOption<int> $complexity
+ * @property \App\Engine\Options\ClearableOption<string> $holder_actor_id
+ * @property \App\Engine\Options\ClearableOption<string> $started_at
+ * @property \App\Engine\Options\ClearableOption<string> $project_id
  * @property int $project_changes
- * @property ClearableOption<string> $giver_actor_id
+ * @property \App\Engine\Options\ClearableOption<string> $giver_actor_id
  * @property int $holder_revision
  * @property TaskStart $start
  * @property TaskHolding $holding
  * @property TaskPlace $place
- * @property-read Models\Actor|null $holder
- * @property-read Collection<int, TaskLog> $importantLogs
+ * @property-read \App\Engine\Actors\Models\Actor|null $holder
+ * @property-read Collection<int, \Domain\Tasks\Models\TaskLog> $importantLogs
  * @property-read int|null $important_logs_count
- * @property-read TaskLog|null $lastLog
- * @property-read Collection<int, TaskLog> $logs
+ * @property-read \Domain\Tasks\Models\TaskLog|null $lastLog
+ * @property-read Collection<int, \Domain\Tasks\Models\TaskLog> $logs
  * @property-read int|null $logs_count
- * @property-read Collection<int, TaskLog> $logsInOrder
+ * @property-read Collection<int, \Domain\Tasks\Models\TaskLog> $logsInOrder
  * @property-read int|null $logs_in_order_count
- *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -142,7 +140,6 @@ use ValueError;
  * @method static \App\Engine\Domains\ModelQuery<static> withProject()
  * @method static \App\Engine\Domains\ModelQuery<static> withStatuses(\Domain\Tasks\Enums\TaskStatus ...$statuses)
  * @method static \App\Engine\Domains\ModelQuery<static> workableIn(\App\Engine\Options\Option<string> $projectId)
- *
  * @mixin \Eloquent
  */
 #[TakesComments]

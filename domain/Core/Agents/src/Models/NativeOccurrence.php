@@ -33,11 +33,10 @@ use Override;
  * @property NativeStatus $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property ClearableOption<string> $child_id
+ * @property \App\Engine\Options\ClearableOption<string> $child_id
  * @property-read DriverRun $driverRun
  * @property-read Actor $hostActor
- * @property-read Agent|null $root
- *
+ * @property-read \Domain\Core\Agents\Models\Agent|null $root
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -45,7 +44,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> runningIn(list<string> $runIds)
  * @method static \App\Engine\Domains\ModelQuery<static> withIdentity(string $sessionDigest, string $occurrence)
  * @method static \App\Engine\Domains\ModelQuery<static> withoutChild()
- *
  * @mixin \Eloquent
  */
 #[Table('native_occurrences')]

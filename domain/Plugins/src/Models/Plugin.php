@@ -41,18 +41,17 @@ use Override;
  * @property PluginStatus $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Collection<int, PluginCheckRun> $checkRuns
+ * @property-read Collection<int, \Domain\Plugins\Models\PluginCheckRun> $checkRuns
  * @property-read int|null $check_runs_count
- * @property-read Collection<int, FindingTask> $findingTasks
+ * @property-read Collection<int, \Domain\Plugins\Models\FindingTask> $findingTasks
  * @property-read int|null $finding_tasks_count
- * @property-read PluginCheckRun|null $newestCheckRun
- * @property-read Collection<int, ProjectPlugin> $projectPlugins
+ * @property-read \Domain\Plugins\Models\PluginCheckRun|null $newestCheckRun
+ * @property-read Collection<int, \Domain\Plugins\Models\ProjectPlugin> $projectPlugins
  * @property-read int|null $project_plugins_count
- * @property-read Collection<int, PluginRelease> $releases
+ * @property-read Collection<int, \Domain\Plugins\Models\PluginRelease> $releases
  * @property-read int|null $releases_count
- * @property-read Collection<int, PluginReview> $reviews
+ * @property-read Collection<int, \Domain\Plugins\Models\PluginReview> $reviews
  * @property-read int|null $reviews_count
- *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -69,7 +68,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> unused()
  * @method static \App\Engine\Domains\ModelQuery<static> withReleaseToReview()
  * @method static \App\Engine\Domains\ModelQuery<static> withStanding()
- *
  * @mixin \Eloquent
  */
 #[Table('plugins')]
