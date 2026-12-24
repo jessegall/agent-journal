@@ -43,6 +43,34 @@ final class FillProcessLineTest extends AgentContainerTestCase
         $this->assertSame(ProcessStatus::Queued, $this->statusOf($third));
     }
 
+    public function test_one_whose_work_runs_elsewhere_and_one_that_only_waits_start_at_once_and_hold_no_place(): void
+    {
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
+        $this->workingAgent();
+
+        $external = CreateBackgroundProcessData::new(
+            'Tests on the server',
+            'ssh box ./test',
+            ProcessType::Test,
+            isExternal: true,
+        );
+        $waiting = CreateBackgroundProcessData::new('Wait for the release', 'gh run watch', ProcessType::Wait);
+
+        foreach ([$external, $waiting] as $data) {
+            $started = $this->dispatch(new CreateBackgroundProcessCommand($data));
+
+            $this->assertSame(ProcessStatus::Running, $this->statusOf($started));
+        }
+
+        $this->assertSame(ProcessStatus::Running, $this->statusOf($this->startProcess()));
+
+        $queued = $this->startProcess();
+        $late = $this->dispatch(new CreateBackgroundProcessCommand($external));
+
+        $this->assertSame(ProcessStatus::Queued, $this->statusOf($queued));
+        $this->assertSame(ProcessStatus::Running, $this->statusOf($late));
+    }
+
     public function test_a_process_reports_that_it_moved_up_when_one_before_it_starts(): void
     {
         $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));

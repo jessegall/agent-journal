@@ -84,7 +84,7 @@ final readonly class GitAccountReader
     }
 
     /**
-     * The accounts of the users the agent shares a chat with, the newest first after those a project uses for the
+     * The accounts of the users who write in a chat with the agent, the newest first after those a project uses for the
      * repository.
      *
      * @param  Actor  $agent
@@ -105,11 +105,11 @@ final readonly class GitAccountReader
     }
 
     /**
-     * Whether the agent is in a chat with the user.
+     * Whether the agent is in a chat the user may write in; one who only reads along lends no account.
      */
     private function sharesChat(Actor $agent, string $userId): bool
     {
-        $filters = InboxFilters::forActor($agent)->alsoWith($this->actors->actorOf($userId))->limit(1);
+        $filters = InboxFilters::writableBy($this->actors->actorOf($userId))->alsoWith($agent)->limit(1);
 
         return $this->inboxes->exists($filters);
     }

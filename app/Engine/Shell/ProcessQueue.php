@@ -46,16 +46,16 @@ final readonly class ProcessQueue
     ) {}
 
     /**
-     * Starts every server that waits, as one needs no slot, fills the slot for a short one and then the free slots with
-     * the others, inside a transaction serialized by Process.
+     * Starts every process that needs no slot, such as a server or one whose work runs on another machine, fills the slot
+     * for a short one and then the free slots with the others, inside a transaction serialized by Process.
      *
      * @return Generator<int, StartProcess>
      */
     public function fill(): Generator
     {
-        $servers = Process::query()->queuedInBackground()->servers()->get();
+        $slotless = Process::query()->queuedInBackground()->startingAtOnce()->get();
 
-        yield from $this->startAll($servers);
+        yield from $this->startAll($slotless);
 
         yield from $this->fillShortSlot();
 
