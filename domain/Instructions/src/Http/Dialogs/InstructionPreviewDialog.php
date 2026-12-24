@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Instructions\Http\Dialogs;
 
-use App\Engine\Domains\Paginated;
+use App\Engine\Actors\ActorUserReader;
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Actors\JournalOwners;
+use App\Engine\Domains\ActorIds;
 use App\Http\Data\InstructionPreviewData;
 use App\Http\Dialogs\PreviewDialog;
 use App\Http\Instructions\Contracts\InstructionPreviewReader;
 use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Override;
 
@@ -23,7 +25,13 @@ final readonly class InstructionPreviewDialog extends PreviewDialog
      */
     private const int AGENT_LIMIT = 100;
 
-    public function __construct(private AgentsApi $agents, private InstructionPreviewReader $previews) {}
+    public function __construct(
+        private AgentsApi $agents,
+        private InstructionPreviewReader $previews,
+        private CurrentActor $current,
+        private JournalOwners $owners,
+        private ActorUserReader $users,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -31,12 +39,26 @@ final readonly class InstructionPreviewDialog extends PreviewDialog
     #[Override]
     public function content(): InstructionPreviewData
     {
-        $agents = $this->agents->findMany(AgentFilters::all()->listed(), new Paginated(self::AGENT_LIMIT));
-
-        $actorIds = $agents->map(static fn (AgentContract $agent): string => $agent->actorId)->values()->all();
+        $readable = $this->readableAgents()->limit(self::AGENT_LIMIT);
+        $actorIds = $this->agents->findMany($readable, new ActorIds());
 
         return $this->previews
             ->previewAmong($actorIds)
             ->getOrCall(InstructionPreviewData::withoutAgent(...));
+    }
+
+    /**
+     * The agents the viewer may read: their own, and every one for an owner of the journal.
+     */
+    private function readableAgents(): AgentFilters
+    {
+        $viewer = $this->current->actor();
+        $agents = AgentFilters::all()->listed();
+
+        if ($this->owners->includes($viewer)) {
+            return $agents;
+        }
+
+        return $agents->ownedBy($this->users->userIdOf($viewer->actorId()));
     }
 }

@@ -47,6 +47,29 @@ final class DeleteScriptStoreValuesTest extends EngineTestCase
         $this->assertDatabaseHas('script_store_values', ['script_id' => $kept]);
     }
 
+    public function test_what_the_script_keeps_for_somebody_else_stays_when_another_user_clears_it(): void
+    {
+        $other = $this->newActor();
+        $viewer = $this->actor();
+        $scriptId = $this->createScript('Counts');
+
+        foreach ([$other, $viewer] as $kept) {
+            $this->dispatch(
+                new SetScriptStoreValueCommand(
+                    new Some($scriptId),
+                    new Some($kept->actorId()),
+                    None::create(),
+                    self::valueOf('stops'),
+                ),
+            );
+        }
+
+        $this->dispatch(new DeleteScriptStoreValuesCommand($scriptId));
+
+        $this->assertDatabaseCount('script_store_values', 1);
+        $this->assertDatabaseHas('script_store_values', ['script_id' => $scriptId, 'actor_id' => $other->actorId()]);
+    }
+
     /**
      * Saves a script of the name and gives its id.
      */

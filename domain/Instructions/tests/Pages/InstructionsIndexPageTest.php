@@ -67,6 +67,27 @@ final class InstructionsIndexPageTest extends EngineTestCase
         $this->assertNotSame($ada->actorId(), $grace->actorId());
     }
 
+    public function test_the_preview_offers_only_agents_of_the_viewer_and_refuses_one_of_another_user(): void
+    {
+        $this->actor();
+
+        $other = $this->agentNamed('Ada');
+
+        $this->actor();
+
+        $own = $this->agentNamed('Grace');
+
+        $this->assertDialog(
+            '/instructions',
+            DialogReferenceData::to(InstructionPreviewDialog::class),
+            fn (AssertableInertia $dialog) => $dialog
+                ->where('dialog.agentId', $own->actorId())
+                ->has('dialog.agents', 1)
+                ->where('dialog.agents.0.label', 'Grace'),
+            ['agent' => $other->actorId()],
+        );
+    }
+
     /**
      * A new agent of the name.
      */
