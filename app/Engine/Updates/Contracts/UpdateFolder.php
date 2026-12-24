@@ -8,6 +8,7 @@ use App\Engine\Options\Option;
 use App\Engine\Updates;
 use App\Engine\Updates\Dto\ContainerUsage;
 use App\Engine\Updates\Dto\ReportedContainer;
+use App\Engine\Updates\Dto\SecondJournal;
 use App\Engine\Updates\Dto\UpdateStatus;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Bind;
@@ -81,6 +82,13 @@ interface UpdateFolder
      * @return array<string, ContainerUsage>
      */
     public function usages(): array;
+
+    /**
+     * Every other complete journal that runs on this machine, as the updater last reported them.
+     *
+     * @return list<SecondJournal>
+     */
+    public function secondJournals(): array;
 
     /**
      * When the updater last reported the containers; none before its first report.

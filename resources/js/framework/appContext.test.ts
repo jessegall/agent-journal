@@ -27,6 +27,7 @@ const page = reactive<{
         navigationCurrent: ["tasks"],
         system: { version: "012345678", isUpdating: false },
         updateBar: null,
+        health: null,
     },
 });
 

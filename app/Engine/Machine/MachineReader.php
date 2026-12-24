@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Machine;
 
 use App\Engine\Machine\Dto\MachineMemory;
+use App\Engine\Machine\Dto\ProcessorTime;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -29,7 +30,7 @@ final readonly class MachineReader
     ) {}
 
     /**
-     * The memory of the machine now; none where the system does not tell it.
+     * The memory of the machine now; none where the system does not say it.
      *
      * @return Option<MachineMemory>
      */
@@ -47,7 +48,7 @@ final readonly class MachineReader
     }
 
     /**
-     * How many processors the machine has; none where the system does not tell it.
+     * How many processors the machine has; none where the system does not say it.
      *
      * @return Option<int>
      */
@@ -56,6 +57,16 @@ final readonly class MachineReader
         $processors = preg_grep('/^processor\s*:/', $this->linesOf('cpuinfo')) ?: [];
 
         return Option::when($processors !== [], count($processors));
+    }
+
+    /**
+     * What the processors did since the machine started; none where the system does not say it.
+     *
+     * @return Option<ProcessorTime>
+     */
+    public function processorTimes(): Option
+    {
+        return Option::fromArraysValue($this->linesOf('stat'), 0)->flatMap(ProcessorTime::ofLine(...));
     }
 
     /**

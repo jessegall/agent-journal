@@ -15,6 +15,7 @@ use App\Engine\Pruning\Attributes\KeepsNewest;
 use App\Engine\Pruning\Contracts\Prunable;
 use App\Engine\RequestLog\Data\RecordServedRequestData;
 use App\Engine\RequestLog\Resources\RequestLogEntryResource;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -43,6 +44,10 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> onlyListedColumns()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> servedSince(\Carbon\CarbonImmutable $time)
+ * @method static \App\Engine\Domains\ModelQuery<static> toPathsBeside(list<string> $starts)
+ * @method static \App\Engine\Domains\ModelQuery<static> toPathsUnder(list<string> $starts)
+ * @method static \App\Engine\Domains\ModelQuery<static> withTimesOnly()
  *
  * @mixin \Eloquent
  */
@@ -155,5 +160,58 @@ final class RequestLogEntry extends RootModel implements Prunable
     protected function newestFirst(Builder $query): void
     {
         $query->orderByDesc('created_at')->orderByDesc('id');
+    }
+
+    /**
+     * Limits the query to what was served at or after the time.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonImmutable  $time
+     */
+    #[Scope]
+    protected function servedSince(Builder $query, CarbonImmutable $time): void
+    {
+        $query->where('created_at', '>=', $time);
+    }
+
+    /**
+     * Limits the query to the requests whose path starts with one of the texts.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $starts
+     */
+    #[Scope]
+    protected function toPathsUnder(Builder $query, array $starts): void
+    {
+        $query->where(static function (Builder $paths) use ($starts): void {
+            foreach ($starts as $start) {
+                $paths->orWhere('path', 'like', "{$start}%");
+            }
+        });
+    }
+
+    /**
+     * Limits the query to the requests whose path starts with none of the texts.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $starts
+     */
+    #[Scope]
+    protected function toPathsBeside(Builder $query, array $starts): void
+    {
+        foreach ($starts as $start) {
+            $query->whereNot('path', 'like', "{$start}%");
+        }
+    }
+
+    /**
+     * The entries with only their path and how long they took.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withTimesOnly(Builder $query): void
+    {
+        $query->select(['id', 'path', 'duration_ms']);
     }
 }

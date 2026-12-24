@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
+use App\Engine\Health\TerminalRequestCounter;
 use App\Engine\RequestLog\Models\RequestLogEntry;
 use App\Http\Middleware\ServedRequestRecorder;
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Route;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
@@ -65,7 +68,10 @@ final class ServedRequestRecorderTest extends EngineTestCase
             'jsonrpc' => '2.0',
             'id' => 1,
             'method' => 'tools/call',
-            'params' => ['name' => 'tasks_index', 'arguments' => []],
+            'params' => [
+                'name' => 'tasks_index',
+                'arguments' => [],
+            ],
         ]);
 
         $this->assertSame('/mcp#tasks_index', RequestLogEntry::query()->newestFirst()->firstOrFail()->path);
@@ -99,6 +105,36 @@ final class ServedRequestRecorderTest extends EngineTestCase
         $this->post('a-page');
 
         $paths = RequestLogEntry::query()->pluck('path')->sort()->values()->all();
+
         $this->assertSame(['/a-page', '/hooks/journal/a-failing-poll'], $paths);
+    }
+
+    public function test_how_long_a_terminal_waits_is_counted_unless_it_waits_for_work(): void
+    {
+        $this->travelTo('2026-12-24 01:00:10');
+
+        Route::middleware('web')->post('hooks/journal/a-step', self::slowReply(...));
+        Route::middleware('web')->post('a-page', self::slowReply(...));
+
+        $this->post('a-page');
+
+        $counter = $this->app->make(TerminalRequestCounter::class);
+
+        $this->travel(1)->minutes();
+        $this->assertSame(0.0, $counter->secondsPerReply());
+
+        $this->post('hooks/journal/a-step');
+        $this->travel(1)->minutes();
+        $this->assertGreaterThan(0.0, $counter->secondsPerReply());
+    }
+
+    /**
+     * An answer to a request that came in a second before.
+     */
+    private static function slowReply(Request $request): Response
+    {
+        $request->attributes->set(ServedRequestRecorder::class, microtime(true) - 1);
+
+        return response()->noContent();
     }
 }

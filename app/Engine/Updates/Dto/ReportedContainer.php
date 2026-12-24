@@ -26,6 +26,26 @@ final class ReportedContainer extends JournalDto
     private const int FIELD_COUNT = 7;
 
     /**
+     * What each service of the journal does, by the key of its text.
+     */
+    private const array ROLES = [
+        'app' => 'core.pages.settings.services.roles.app',
+        'web' => 'core.pages.settings.services.roles.web',
+        'reverb' => 'core.pages.settings.services.roles.reverb',
+        'scheduler' => 'core.pages.settings.services.roles.scheduler',
+        'queue' => 'core.pages.settings.services.roles.queue',
+        'turns' => 'core.pages.settings.services.roles.turns',
+        'images' => 'core.pages.settings.services.roles.images',
+        'signins' => 'core.pages.settings.services.roles.signins',
+        'long' => 'core.pages.settings.services.roles.long',
+        'background' => 'core.pages.settings.services.roles.background',
+        'credentials' => 'core.pages.settings.services.roles.credentials',
+        'postgres' => 'core.pages.settings.services.roles.postgres',
+        'redis' => 'core.pages.settings.services.roles.redis',
+        'agent-docker' => 'core.pages.settings.services.roles.agent_docker',
+    ];
+
+    /**
      * @param  string  $name
      * @param  string  $service
      * @param  int  $number
@@ -71,6 +91,16 @@ final class ReportedContainer extends JournalDto
         );
 
         return new Some($container);
+    }
+
+    /**
+     * What the service of the container does; none for a service the journal does not know.
+     *
+     * @return Option<string>
+     */
+    public function role(): Option
+    {
+        return Option::fromArraysValue(self::ROLES, $this->service)->map(static fn (string $label): string => (string) __($label));
     }
 
     /**

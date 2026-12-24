@@ -64,4 +64,12 @@ final class ContainerUsage extends JournalDto
 
         return (int) ((float) $found[1] * 1024 ** $power);
     }
+
+    /**
+     * How much of the processor it uses, in percent of one core; zero for a report that names no amount.
+     */
+    public function processorPercent(): float
+    {
+        return (float) rtrim($this->cpu, '%');
+    }
 }

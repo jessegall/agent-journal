@@ -23,6 +23,7 @@ const page = reactive({
             groups: { key: string; label: string }[];
         },
         navigationCurrent: [] as string[],
+        health: null as object | null,
     },
 });
 
@@ -123,6 +124,31 @@ describe("the sidebar", () => {
         expect(view.findAll("nav a").every((link) => link.attributes("prefetch") !== undefined)).toBe(true);
         expect(view.find('nav[aria-label="More pages"]').text()).toContain("Help");
         expect(view.find('nav[aria-label="Pages"]').text()).not.toContain("Help");
+    });
+
+    it("counts the alerts on the journal's health beside the page that holds them", () => {
+        page.props.navigation = {
+            items: [
+                item({ key: "boards.list", label: "Boards", url: "/boards" }),
+                item({ key: "settings", label: "Settings", url: "/settings" }),
+            ],
+            groups: [],
+        };
+
+        page.props.health = {
+            alerts: [{}, {}],
+            near: [{}],
+            solved: null,
+            href: "http://localhost:54700/settings/health",
+        };
+
+        const view = mount(menuHosted(AppSidebar), { props: { shell } });
+
+        expect(view.get('a[href="/settings"] [data-health-count="over"]').text()).toContain("2");
+        expect(view.get('a[href="/settings"] [data-health-count="near"]').text()).toContain("1");
+        expect(view.find('a[href="/boards"] [data-health-count="over"]').exists()).toBe(false);
+
+        page.props.health = null;
     });
 
     it("leaves out a page kept for the command palette alone", () => {

@@ -6,14 +6,15 @@ namespace App\Http\Layouts\Settings;
 
 use App\Engine\Settings\AppEnvironment;
 use App\Engine\Settings\Enums\SettingGroup;
+use App\Http\Support\OwnerCheck;
 
 /**
- * The journal's own sections of the settings, in the order they show, by the name of their page's route: the
- * Developer section only while the journal is developed.
+ * The journal's own sections of the settings, in the order they show, by the name of their page's route: Health only for
+ * an owner, and Developer only while the journal is developed.
  */
 final readonly class JournalSectionRegistry
 {
-    public function __construct(private AppEnvironment $environment) {}
+    public function __construct(private AppEnvironment $environment, private OwnerCheck $owner) {}
 
     /**
      * Every section the journal shows now.
@@ -22,17 +23,19 @@ final readonly class JournalSectionRegistry
      */
     public function all(): array
     {
-        if (! $this->environment->isDevelopment()) {
-            return [
-                'settings' => SettingGroup::System,
-                'settings.resources' => SettingGroup::Resources,
-            ];
-        }
-
-        return [
+        $sections = [
             'settings' => SettingGroup::System,
             'settings.resources' => SettingGroup::Resources,
-            'settings.developer' => SettingGroup::Developer,
         ];
+
+        if ($this->owner->passes()) {
+            $sections['settings.health'] = SettingGroup::Health;
+        }
+
+        if ($this->environment->isDevelopment()) {
+            $sections['settings.developer'] = SettingGroup::Developer;
+        }
+
+        return $sections;
     }
 }

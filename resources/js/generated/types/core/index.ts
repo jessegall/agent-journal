@@ -137,6 +137,7 @@ navigation: NavigationData,
 navigationCurrent: string[],
 system: SystemData,
 updateBar: UpdateBarData | null,
+health: HealthSummaryData | null,
 searchResults?: SearchResultData[],
 menuReply?: MenuReplyData,
 };
@@ -351,6 +352,13 @@ Annotations?: Record<string, string>,
 };
 export type ContainerLimit = {
 readonly nanoCpus: number,
+readonly memoryBytes: number,
+};
+export type ContainerLoad = {
+readonly name: string,
+readonly container: string,
+readonly holdsAgents: boolean,
+readonly processorPercent: number,
 readonly memoryBytes: number,
 };
 export type ContainerResult = {
@@ -882,6 +890,12 @@ layout: SetupStepLayoutData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type EndedLeftCommandData = {
+readonly name: string,
+readonly container: string,
+readonly agent: string,
+readonly endedAt: number,
+};
 export type EngineServiceItemData = {
 readonly container: string,
 readonly name: string,
@@ -939,6 +953,9 @@ hasTopBar: boolean,
 export type FailAccountLoginData = {
 readonly failure: string | null,
 };
+export type FailedJobPayload = {
+readonly displayName: string | null,
+};
 export type FileChangeData = {
 readonly path: string,
 readonly type: FileChangeType,
@@ -974,6 +991,167 @@ readonly depth: number,
 };
 export type FullScreenMenuActionData = {
 type: string,
+};
+export type HealthAlertItemData = {
+readonly measure: HealthMeasure,
+readonly title: string,
+readonly value: string,
+readonly valueOfTotal: string,
+readonly cause: string | null,
+readonly since: string | null,
+readonly href: string,
+readonly ignoreHref: string | null,
+};
+export type HealthAlertResource = {
+readonly id: string,
+readonly measure: HealthMeasure,
+readonly startedAt: string,
+readonly shownAt: string | null,
+readonly endedAt: string | null,
+readonly ignoredUntil: string | null,
+};
+export type HealthCauseData = {
+readonly name: string,
+readonly value: string,
+readonly facts: HealthFactData[],
+readonly href: string | null,
+};
+export type HealthData = {
+readonly measuredAt: string | null,
+readonly isWell: boolean,
+readonly groups: HealthMeasureGroupData[],
+readonly solved: SolvedAlertData[],
+};
+export type HealthFactData = {
+readonly label: string,
+readonly value: string,
+};
+export type HealthMeasure = 'memory' | 'blocked' | 'queue' | 'failed-jobs' | 'left-commands' | 'processor' | 'second-journal' | 'pages' | 'agent-steps' | 'terminal-hooks' | 'terminal-requests' | 'command-wait';
+export type HealthMeasureData = {
+readonly measure: HealthMeasure,
+readonly name: string,
+readonly state: HealthStatus,
+readonly isLed: boolean,
+readonly value: string,
+readonly limit: string,
+readonly share: string | null,
+readonly since: string | null,
+readonly ignoredUntil: string | null,
+readonly points: (number| null)[],
+readonly limitPoint: number,
+readonly nearPoint: number,
+readonly href: string,
+readonly isOpen: boolean,
+};
+export type HealthMeasureGroupData = {
+readonly state: HealthStatus,
+readonly label: string,
+readonly count: number,
+readonly measures: HealthMeasureData[],
+};
+export type HealthMeasurePage = {
+healthMeasure: HealthMeasurePanelData,
+healthMeasures: HealthData,
+title: string,
+section: SettingGroupData,
+sectionGroups: SectionLinkGroupData[],
+sectionComponent: PageComponentData | null,
+sectionFooterComponent: PageComponentData | null,
+changedLabel: string,
+savingLabel: string,
+savedLabel: string,
+searchLabel: string,
+clearSearchLabel: string,
+openSectionLabel: string,
+searchSections?: SettingSearchSectionData[],
+emptyText: string,
+panel: PagePanelData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type HealthMeasurePanelData = {
+readonly measure: HealthMeasureData,
+readonly valueOfTotal: string,
+readonly top: number,
+readonly pointValues: string[],
+readonly sharePoints: (number| null)[],
+readonly causes: HealthCauseData[],
+readonly lead: HealthRelatedData | null,
+readonly slowed: HealthRelatedData[],
+readonly ignoreHref: string | null,
+readonly resumeHref: string | null,
+};
+export type HealthPageLayout = {
+healthMeasures: HealthData,
+title: string,
+section: SettingGroupData,
+sectionGroups: SectionLinkGroupData[],
+sectionComponent: PageComponentData | null,
+sectionFooterComponent: PageComponentData | null,
+changedLabel: string,
+savingLabel: string,
+savedLabel: string,
+searchLabel: string,
+clearSearchLabel: string,
+openSectionLabel: string,
+searchSections?: SettingSearchSectionData[],
+emptyText: string,
+panel: PagePanelData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type HealthPointResource = {
+readonly id: string,
+readonly measure: HealthMeasure,
+readonly startsAt: string,
+readonly value: number,
+readonly peak: number,
+readonly limit: number,
+readonly total: number | null,
+readonly journalShare: number | null,
+readonly causes: Record<string, any>[],
+readonly nearSince: string | null,
+readonly measuredAt: string,
+};
+export type HealthReading = {
+readonly measure: HealthMeasure,
+readonly value: number,
+readonly limit: number,
+readonly causes: HealthCauseData[],
+readonly total: number | null,
+readonly journalShare: number | null,
+};
+export type HealthRelatedData = {
+readonly name: string,
+readonly value: string,
+readonly since: string | null,
+readonly href: string,
+};
+export type HealthSettingsPage = {
+healthMeasures: HealthData,
+title: string,
+section: SettingGroupData,
+sectionGroups: SectionLinkGroupData[],
+sectionComponent: PageComponentData | null,
+sectionFooterComponent: PageComponentData | null,
+changedLabel: string,
+savingLabel: string,
+savedLabel: string,
+searchLabel: string,
+clearSearchLabel: string,
+openSectionLabel: string,
+searchSections?: SettingSearchSectionData[],
+emptyText: string,
+panel: PagePanelData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type HealthStatus = 'over' | 'near' | 'ignored' | 'fine';
+export type HealthSummaryData = {
+readonly alerts: HealthAlertItemData[],
+readonly near: HealthAlertItemData[],
+readonly solved: SolvedAlertData | null,
+readonly href: string,
 };
 export type HereDocument = {
 readonly delimiter: string,
@@ -1355,6 +1533,13 @@ export type MarkdownBlock = {
 readonly html: string | null,
 readonly code: string | null,
 readonly language: string,
+};
+export type MeasureState = {
+readonly point: undefined,
+readonly state: HealthStatus,
+readonly alert: undefined | null,
+readonly lead: HealthMeasure | null,
+readonly causes: HealthCauseData[],
 };
 export type MemoryShortage = {
 readonly neededBytes: number,
@@ -1898,6 +2083,10 @@ panel: PagePanelData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type ProcessorTime = {
+readonly total: number,
+readonly idle: number,
+};
 export type ProcessorUse = 'working' | 'idle' | 'unknown';
 export type ProgramRuleSet = {
 readonly spellings: string[],
@@ -2396,6 +2585,11 @@ export type SearchToolHit = {
 readonly record: string | null,
 readonly title: string | null,
 };
+export type SecondJournal = {
+readonly name: string,
+readonly folder: string,
+readonly runningFor: string,
+};
 export type SectionLinkData = {
 readonly label: string,
 readonly href: string,
@@ -2411,6 +2605,10 @@ readonly actions: Action[],
 readonly unresolved: UnresolvedReason[],
 readonly tools: string[],
 readonly onlyReads: ReadOnlyProof,
+};
+export type ServedTime = {
+readonly seconds: number,
+readonly slowest: HealthCauseData[],
 };
 export type ServiceLogData = {
 readonly container: string,
@@ -2522,7 +2720,7 @@ readonly unit: string | null,
 readonly isChanged: boolean,
 readonly choices: SettingChoiceData[],
 };
-export type SettingGroup = 'system' | 'resources' | 'system-log' | 'request-log' | 'processes' | 'services' | 'domain' | 'disposable-agents' | 'developer';
+export type SettingGroup = 'system' | 'resources' | 'health' | 'system-log' | 'request-log' | 'processes' | 'services' | 'domain' | 'disposable-agents' | 'developer';
 export type SettingGroupData = {
 readonly key: string,
 readonly title: string,
@@ -2727,6 +2925,12 @@ readonly at: string,
 export type SimpleCommandNode = {
 readonly segment: CommandSegment,
 readonly substitutions: CommandListNode[],
+};
+export type SolvedAlertData = {
+readonly id: string,
+readonly title: string,
+readonly startedAt: string,
+readonly endedAt: string,
 };
 export type SourceImage = {
 readonly key: string,
