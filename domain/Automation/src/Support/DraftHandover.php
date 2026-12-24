@@ -32,7 +32,8 @@ final readonly class DraftHandover
             throw AutomationRefused::noAgent();
         }
 
-        $filters = AgentFilters::forActors($this->inboxes->findMembers(InboxMemberFilters::inInbox($home->id), new ActorIds()))->undismissed();
+        $members = $this->inboxes->findMembers(InboxMemberFilters::inInbox($home->id), new ActorIds());
+        $filters = AgentFilters::forActors($members)->undismissed();
         $agent = $this->agents->findFirst($filters)->getOrThrow(AutomationRefused::noAgent());
 
         $draft->handTo($agent->actorId);
