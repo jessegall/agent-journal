@@ -8,8 +8,8 @@ import type { GithubTokenData } from "@generated/types/integrations";
 import { provideSetupSubmission } from "@shared/setupSubmission";
 
 /**
- * The personal access token form, in the setup and in the add project dialog: Connect checks the token with GitHub and
- * goes on to the repositories.
+ * The personal access token form, in the setup and in the add project dialog: the name the connection goes by and its
+ * token. Connect checks the token with GitHub and goes on to the repositories.
  */
 
 // ----------[ Setup ]----------
@@ -28,6 +28,7 @@ defineOptions({
 // ----------[ State ]----------
 
 const form = useForm({
+    name: "",
     token: "",
 }).dontRemember("token");
 
@@ -48,6 +49,13 @@ function connect(): void {
 
 <template>
     <SetupStepBody :layout="layout" is-form @primary="connect">
+        <Field
+            v-model="form.name"
+            :label="token.nameLabel"
+            :hint="token.nameHint"
+            :error="form.errors.name"
+            data-github-token-name
+        />
         <Field
             v-model="form.token"
             :label="token.tokenLabel"

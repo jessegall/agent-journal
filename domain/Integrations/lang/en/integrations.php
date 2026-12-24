@@ -26,7 +26,10 @@ return [
 
     'account_refused.already_exists' => 'A :provider account is already connected. Delete it first.',
     'account_refused.approval_changed' => 'What this account may read changed since this page opened. Open it again.',
+    'account_refused.cannot_push' => 'The GitHub connection :account cannot push to :repository. Its token may have expired, or may not write to it. Replace the token, or choose another connection for the project.',
+    'account_refused.cannot_read' => 'The GitHub connection :account cannot read :repository. Its token may have expired. Replace the token, or choose another connection for the project.',
     'account_refused.code_refused' => 'The code is invalid, already used or expired.',
+    'account_refused.none_reaches' => 'No GitHub connection reaches :repository. Connect a GitHub account that does.',
     'account_refused.not_answering' => ':provider is not answering right now. Try again in a moment.',
     'account_refused.not_connected' => 'Integration :number is not connected.',
     'account_refused.not_public' => 'The journal only talks to :provider at a public address, and its host leads elsewhere.',
@@ -153,6 +156,7 @@ return [
     'form.clone_form.submit' => 'Clone',
     'form.disconnect' => 'Disconnect',
     'form.disconnect.with_confirm' => 'Disconnect :label :number for :recipient? The saved token will be deleted.',
+    'form.rename' => 'Rename',
 
     // ----------[ Github Menu ]----------
 
@@ -254,6 +258,12 @@ return [
 
     'navigation.label' => 'Integrations',
 
+    // ----------[ New Token ]----------
+
+    'new_token.line' => 'A new token of :login for :name, in the place of the saved one. Agents and pages may read these lists:',
+    'new_token.submit' => 'Replace',
+    'new_token.title' => 'Replace token',
+
     // ----------[ Not Ready ]----------
 
     'not_ready.approval_needed' => 'Open this account and approve its reads first.',
@@ -267,9 +277,8 @@ return [
 
     'pages.add_integration.line' => 'Available to agents once connected',
     'pages.add_integration.question' => 'Which service do you want to connect?',
-    'pages.add_project.github_accounts.account_line' => 'Connected',
-    'pages.add_project.github_accounts.account_title' => 'GitHub account',
-    'pages.add_project.github_accounts.connect_line' => 'Sign in to another GitHub account',
+    'pages.add_project.github_accounts.account_line' => 'Signed in as :login',
+    'pages.add_project.github_accounts.connect_line' => 'Another account, or a token for one repository',
     'pages.add_project.github_accounts.connect_title' => 'Connect another account',
     'pages.add_project.github_accounts.line' => 'Choose an account for the repository',
     'pages.add_project.github_accounts.title' => 'Choose a GitHub account',
@@ -307,10 +316,22 @@ return [
     'pages.setups.github_repository_preview.title' => 'Clone :repository?',
     'pages.setups.github_token.connecting_label' => 'Connecting',
     'pages.setups.github_token.line' => 'Paste a token from GitHub.',
+    'pages.setups.github_token.name_hint' => 'Such as Build checker',
+    'pages.setups.github_token.name_label' => 'Name (optional)',
     'pages.setups.github_token.primary.label' => 'Connect',
     'pages.setups.github_token.title' => 'Personal access token',
-    'pages.setups.github_token.token_hint' => 'A token with the repo scope, from GitHub > Settings > Developer settings.',
+    'pages.setups.github_token.token_hint' => 'From GitHub > Settings > Developer settings. Fine-grained: Contents, read, or read and write to push. Classic: the repo scope.',
     'pages.setups.github_token.token_label' => 'Token',
+
+    // ----------[ Project Account ]----------
+
+    'project_account.choose' => 'Choose another',
+    'project_account.gone_text' => 'Choose another connection for :repository',
+    'project_account.gone_title' => 'GitHub connection removed',
+    'project_account.label' => 'GitHub connection',
+    'project_account.notice' => 'GitHub connection saved',
+    'project_account.submit' => 'Save',
+    'project_account.title' => 'GitHub connection for :repository',
 
     // ----------[ Provider ]----------
 
@@ -373,6 +394,7 @@ return [
     'repository_import_refused.empty' => ':repository has no commit yet, so there is nothing to clone.',
     'repository_import_refused.listing_failed' => 'GitHub did not answer. Try again.',
     'repository_import_refused.not_allowed' => 'Import :number cannot be changed to :status.',
+    'repository_import_refused.token_expired' => 'GitHub no longer accepts the token. Replace it on the page of the connection.',
     'repository_import_refused.unreadable' => 'The account has no access to :repository.',
 
     // ----------[ Repository Import Resource ]----------
@@ -384,6 +406,7 @@ return [
     'repository_publication_refused.ended' => 'This publication has ended.',
     'repository_publication_refused.going_on' => 'This project is being published already.',
     'repository_publication_refused.name_taken' => 'You have a repository named :name already. Choose another name.',
+    'repository_publication_refused.not_allowed' => 'This GitHub connection cannot make a repository. Choose another one.',
     'repository_publication_refused.not_publishable' => 'This project has a repository already, or its files are on your machine.',
 
     // ----------[ Repository Visibility ]----------

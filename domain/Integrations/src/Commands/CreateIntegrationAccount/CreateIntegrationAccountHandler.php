@@ -28,7 +28,7 @@ final readonly class CreateIntegrationAccountHandler extends CommandHandler
     public function handle(Actor $actor, CreateIntegrationAccountData $data): IntegrationAccount
     {
         $service = $this->services->get($data->provider);
-        $account = IntegrationAccount::create($actor, $service);
+        $account = IntegrationAccount::create($actor, $data->name, $service);
 
         foreach ($data->token as $token) {
             $sealed = $this->sealer->seal($service, $token, $account->secretOwner());

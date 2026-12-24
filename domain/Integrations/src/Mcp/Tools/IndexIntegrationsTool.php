@@ -6,6 +6,9 @@ namespace Domain\Integrations\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Mcp\Attributes\SensitiveTool;
 use App\Mcp\JournalTool;
 use Domain\Integrations\Data\IntegrationManifestData;
@@ -30,7 +33,7 @@ final class IndexIntegrationsTool extends JournalTool
     public function __construct(
         private readonly IntegrationRegistry $services,
         private readonly InstallationAddress $address,
-        private readonly ChatOwnerAccounts $ownerAccounts,
+        private readonly ChatOwnerAccounts $connectederAccounts,
         private readonly ActorResolver $actors,
     ) {}
 
@@ -40,11 +43,11 @@ final class IndexIntegrationsTool extends JournalTool
     public function handle(CurrentActor $current): Response
     {
         $actorId = $current->actor()->actorId();
-        $accounts = IntegrationAccount::query()->forActor($actorId)->get()->keyBy('provider');
+        $accounts = IntegrationAccount::query()->forActor($actorId)->newestNumberFirst()->get()->groupBy('provider');
         $offers = [];
 
         foreach ($this->services->all() as $service) {
-            $offers[] = $this->offerOf($service, $accounts);
+            array_push($offers, ...$this->offersOf($service, $accounts->get($service->key, new Collection())));
         }
 
         foreach ($this->ownerAccounts->usableBy($current->actor()) as $account) {
@@ -64,16 +67,32 @@ final class IndexIntegrationsTool extends JournalTool
     }
 
     /**
-     * The service as the agent sees it, with its own account of the service when it has one.
+     * The service as the agent sees it: once for each account of its own, or once without any.
      *
      * @param  IntegrationManifestData  $service
      * @param  Collection<array-key, IntegrationAccount>  $accounts
+     * @return list<IntegrationOffer>
+     */
+    private function offersOf(IntegrationManifestData $service, Collection $accounts): array
+    {
+        if ($accounts->isEmpty()) {
+            return [$this->offerOf($service)];
+        }
+
+        return $accounts->map(
+            fn (IntegrationAccount $account): IntegrationOffer => $this->offerOf($service, new Some($account)),
+        )->values()->all();
+    }
+
+    /**
+     * The service with the agent's account of it, when it has one.
+     *
+     * @param  IntegrationManifestData  $service
+     * @param  Option<IntegrationAccount>  $connected
      * @return IntegrationOffer
      */
-    private function offerOf(IntegrationManifestData $service, Collection $accounts): IntegrationOffer
+    private function offerOf(IntegrationManifestData $service, Option $connected = new None()): IntegrationOffer
     {
-        $account = $accounts->get($service->key);
-
         $values = [
             'provider' => $service->key,
             'name' => $service->name,
@@ -83,7 +102,8 @@ final class IndexIntegrationsTool extends JournalTool
             'reads' => $service->operations(),
         ];
 
-        if ($account instanceof IntegrationAccount) {
+        foreach ($connected as $account) {
+            $values['name'] = $account->title();
             $values['state'] = $account->readiness()->value;
             $values['account'] = $account->id;
             $values['accountHref'] = $this->address->route('integrations.show', ['integration' => $account->id]);
@@ -97,13 +117,13 @@ final class IndexIntegrationsTool extends JournalTool
      */
     private function ownerOfferOf(IntegrationAccount $account): IntegrationOffer
     {
-        $owner = $this->actors->actorOf($account->owner_actor_id)->name();
+        $connecteder = $this->actors->actorOf($account->owner_actor_id)->name();
 
         return new IntegrationOffer(
             provider: $account->provider,
             name: __('integrations.mcp.tools.index.for_owner', [
                 'service' => $account->service_name,
-                'owner' => $owner,
+                'owner' => $connecteder,
             ]),
             state: $account->readiness()->value,
             account: $account->id,

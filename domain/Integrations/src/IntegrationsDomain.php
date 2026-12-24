@@ -21,6 +21,7 @@ use Domain\Integrations\Actions\ReadActionsGrant;
 use Domain\Integrations\Commands\AllowAllActionsInChat\AllowAllActionsInChatCommand;
 use Domain\Integrations\Commands\AllowIntegrationChange\AllowIntegrationChangeCommand;
 use Domain\Integrations\Commands\CallIntegrationAction\CallIntegrationActionCommand;
+use Domain\Integrations\Commands\ChooseProjectGithubAccount\ChooseProjectGithubAccountCommand;
 use Domain\Integrations\Commands\CreateDescribedAccount\CreateDescribedAccountCommand;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Commands\CreateIntegrationChange\CreateIntegrationChangeCommand;
@@ -30,6 +31,7 @@ use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccou
 use Domain\Integrations\Commands\DeleteOutdatedIntegrationChange\DeleteOutdatedIntegrationChangeCommand;
 use Domain\Integrations\Commands\FinishIntegrationChange\FinishIntegrationChangeCommand;
 use Domain\Integrations\Commands\RefuseIntegrationChange\RefuseIntegrationChangeCommand;
+use Domain\Integrations\Commands\RenameIntegrationAccount\RenameIntegrationAccountCommand;
 use Domain\Integrations\Commands\RenewConnectCode\RenewConnectCodeCommand;
 use Domain\Integrations\Commands\RenewIntegrationAccount\RenewIntegrationAccountCommand;
 use Domain\Integrations\Commands\RenewSignIn\RenewSignInCommand;
@@ -45,6 +47,7 @@ use Domain\Integrations\Http\AccountRecipientReaderExtension;
 use Domain\Integrations\Http\Cards\IntegrationsCard;
 use Domain\Integrations\Http\IntegrationChangeCard;
 use Domain\Integrations\Http\Menus\GithubRepositoriesMenu;
+use Domain\Integrations\Http\Menus\ProjectGithubAccountMenuExtension;
 use Domain\Integrations\Http\Menus\PublishProjectMenuExtension;
 use Domain\Integrations\Http\Menus\RecloneMenuExtension;
 use Domain\Integrations\Http\Pages\IntegrationChangePage;
@@ -95,6 +98,7 @@ use Override;
         StopAllowingAllActionsInChatCommand::class,
         CreateIntegrationAccountCommand::class,
         UpdateIntegrationAccountCommand::class,
+        RenameIntegrationAccountCommand::class,
         RenewConnectCodeCommand::class,
         RenewIntegrationAccountCommand::class,
         DeleteIntegrationAccountCommand::class,
@@ -114,6 +118,7 @@ use Override;
         CreateRepositoryPublicationCommand::class,
         UpdateRepositoryPublicationCommand::class,
         StartPushAttemptCommand::class,
+        ChooseProjectGithubAccountCommand::class,
     ],
     tools: [
         CreateIntegrationAccountTool::class,
@@ -146,6 +151,7 @@ use Override;
         ServiceFileValidator::class,
         RecloneMenuExtension::class,
         PublishProjectMenuExtension::class,
+        ProjectGithubAccountMenuExtension::class,
         RepositoryImportReaderExtension::class,
         ProjectRepositoryPart::class,
         AccountRecipientReaderExtension::class,

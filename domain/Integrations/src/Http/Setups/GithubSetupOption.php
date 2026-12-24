@@ -12,8 +12,6 @@ use App\Enums\Icon;
 use App\Http\Attributes\Dialog;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Menus\Data\MenuReferenceData;
-use Domain\Integrations\Data\IntegrationManifestData;
-use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Http\Dialogs\GithubAccountsDialog;
 use Domain\Integrations\Http\Dialogs\GithubCommandDialog;
 use Domain\Integrations\Http\Dialogs\GithubConnectingDialog;
@@ -73,7 +71,7 @@ final readonly class GithubSetupOption extends SetupOption
     public function menu(): Option
     {
         return Option::when(
-            $this->hasConnectedAccount(),
+            $this->countAccounts() > 0,
             static fn (): MenuReferenceData => MenuReferenceData::to(
                 GithubRepositoriesMenu::class,
                 GithubRepositoriesMenu::SUBJECT,
@@ -105,9 +103,11 @@ final readonly class GithubSetupOption extends SetupOption
     #[Override]
     protected function dialog(): DialogReferenceData
     {
-        $dialog = $this->hasConnectedAccount() ? GithubAccountsDialog::class : GithubProjectDialog::class;
-
-        return DialogReferenceData::to($dialog);
+        return DialogReferenceData::to(match ($this->countAccounts()) {
+            0 => GithubProjectDialog::class,
+            1 => GithubRepositoriesDialog::class,
+            default => GithubAccountsDialog::class,
+        });
     }
 
     /**
@@ -129,19 +129,19 @@ final readonly class GithubSetupOption extends SetupOption
     }
 
     /**
-     * Whether the viewer has a GitHub account connected, so adding a project opens on choosing it.
+     * How many GitHub accounts the viewer connected: with one, adding a project opens on its repositories, and with more
+     * on the choice of the account.
      */
-    private function hasConnectedAccount(): bool
+    private function countAccounts(): int
     {
-        return $this->current->acting()->filter(self::ownsConnectedAccount(...))->isDefined();
+        return $this->current->acting()->map(self::countAccountsOf(...))->getOrElse(0);
     }
 
     /**
-     * Whether the actor has a connected GitHub account.
+     * How many GitHub accounts the actor connected.
      */
-    private static function ownsConnectedAccount(Actor $actor): bool
+    private static function countAccountsOf(Actor $actor): int
     {
-        return IntegrationAccount::query()->forActor($actor->actorId())->forProvider(IntegrationManifestData::GITHUB)
-            ->withStatus(IntegrationAccountStatus::Connected)->exists();
+        return IntegrationAccount::query()->connectedToGithub($actor)->count();
     }
 }

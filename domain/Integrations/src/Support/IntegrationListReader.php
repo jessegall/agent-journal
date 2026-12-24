@@ -10,6 +10,7 @@ use App\Engine\Options\Option;
 use Domain\Integrations\Data\IntegrationToolData;
 use Domain\Integrations\Dto\IntegrationItem;
 use Domain\Integrations\Dto\IntegrationReadAccess;
+use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -26,9 +27,9 @@ final readonly class IntegrationListReader
     ) {}
 
     /**
-     * The items of the service's list that hold the words, or all of them without words, read with the actor's own
-     * account; refused before any token is opened when the service or the list is not offered or the account is missing
-     * or not ready.
+     * The items of the service's list that hold the words, or all of them without words, read with the actor's
+     * newest account that is ready; refused before any token is opened when the service or the list is not offered, or
+     * the account is missing or not ready.
      *
      * @param  Actor  $actor
      * @param  string  $provider
@@ -42,8 +43,17 @@ final readonly class IntegrationListReader
         $tool = $service->tool($key);
         $missing = IntegrationAccountRefused::missing($service->name);
 
-        $account = IntegrationAccount::query()->forActor($actor->actorId())->forProvider($provider)->option()
-            ->getOrThrow($missing);
+        $accounts = IntegrationAccount::query()
+            ->forActor($actor->actorId())
+            ->forProvider($provider)
+            ->newestNumberFirst()
+            ->get();
+
+        $ready = $accounts->first(static fn (IntegrationAccount $found): bool => $found->readiness()->is(
+            IntegrationReadiness::Ready,
+        ));
+
+        $account = Option::fromValue($ready ?? $accounts->first())->getOrThrow($missing);
 
         return $this->itemsOf(IntegrationReadAccess::of($account), $tool, $words);
     }

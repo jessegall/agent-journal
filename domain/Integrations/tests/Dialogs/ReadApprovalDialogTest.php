@@ -44,10 +44,28 @@ final class ReadApprovalDialogTest extends EngineTestCase
 
         $this->assertSame(IntegrationReadiness::Ready, $readiness);
 
-        $this->assertDialogNotFound(
-            route('integrations.index'),
-            DialogReferenceData::forRecord(ReadApprovalDialog::class, $account->id),
-        );
+    }
+
+    public function test_an_account_in_use_takes_a_new_token_in_the_place_of_the_saved_one(): void
+    {
+        $secrets = $this->fakeSecrets();
+
+        $this->fakeGithub();
+
+        $account = $this->connectedAccount($this->actor());
+        $before = IntegrationAccount::query()->findOrFail($account->id)->secret_reference->get();
+        $dialog = DialogReferenceData::forRecord(ReadApprovalDialog::class, $account->id);
+
+        $shown = $this->assertDialog(route('integrations.index'), $dialog, fn (AssertableInertia $page) => $page
+            ->where('dialog.dialogTitle', __('integrations.new_token.title')));
+
+        $this->post($shown['tokenForm']['storeHref'], ['token' => 'a-new-fake-token'])
+            ->assertRedirect(route('integrations.show', $account->id));
+
+        $after = IntegrationAccount::query()->findOrFail($account->id)->secret_reference->get();
+
+        $this->assertNotSame($before, $after);
+        $this->assertSame(1, $secrets->count());
     }
 
     public function test_an_address_without_its_signature_approves_nothing(): void

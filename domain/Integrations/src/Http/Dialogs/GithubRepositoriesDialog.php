@@ -71,7 +71,7 @@ final class GithubRepositoriesDialog extends GithubStepDialog
     #[Override]
     protected function stepLine(): string
     {
-        return RepositoryPickerData::lineOf($this->setup->account());
+        return RepositoryPickerData::lineOf($this->setup->connectedAccount());
     }
 
     /**

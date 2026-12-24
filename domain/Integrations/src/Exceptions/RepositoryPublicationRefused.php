@@ -36,6 +36,18 @@ final class RepositoryPublicationRefused extends DomainRefusal
     }
 
     /**
+     * The refusal of an account whose token may not make a repository.
+     */
+    public static function notAllowed(): self
+    {
+        return new self(
+            'publication.not_allowed',
+            __('integrations.repository_publication_refused.not_allowed'),
+            'account',
+        );
+    }
+
+    /**
      * The refusal of a project that is being published now.
      */
     public static function running(): self

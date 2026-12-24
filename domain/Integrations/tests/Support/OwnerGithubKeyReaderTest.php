@@ -10,6 +10,8 @@ use App\Engine\DomainSwitches\Data\UpdateDomainSwitchData;
 use App\Models\User;
 use Domain\Integrations\IntegrationsDomain;
 use Domain\Integrations\Support\OwnerGithubKeyReader;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -37,6 +39,23 @@ final class OwnerGithubKeyReaderTest extends EngineTestCase
         User::query()->update(['is_owner' => false]);
 
         $this->artisan('journal:github-key')->assertFailed();
+    }
+
+    public function test_of_several_accounts_it_takes_the_one_that_reads_the_journals_repository(): void
+    {
+        $this->fakeSecrets();
+
+        config(['journal.release.repository' => 'https://github.com/octo-test/journal']);
+
+        Http::fake(['api.github.com/repos/octo-test/journal' => static fn (Request $request) => Http::response(
+            ['full_name' => 'octo-test/journal'],
+            $request->hasHeader('Authorization', 'Bearer a-second-fake-token') ? 200 : 404,
+        )]);
+
+        $this->connectOwner();
+        $this->namedAccount($this->current()->actor(), 'Journal', 'a-second-fake-token');
+
+        $this->artisan('journal:github-key')->expectsOutput('a-second-fake-token')->assertSuccessful();
     }
 
     public function test_the_key_is_there_while_integrations_is_off(): void

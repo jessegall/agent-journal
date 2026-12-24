@@ -9,8 +9,6 @@ use App\Enums\Icon;
 use App\Http\Attributes\StepComponent;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Pages\Setups\Data\SetupOptionData;
-use Domain\Integrations\Data\IntegrationManifestData;
-use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Models\IntegrationAccount;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -52,10 +50,11 @@ final class GithubAccountsDialog extends GithubStepDialog
     #[Override]
     protected function stepOptions(): array
     {
-        $actorId = $this->current->actor()->actorId();
-
-        $accounts = IntegrationAccount::query()->forActor($actorId)->forProvider(IntegrationManifestData::GITHUB)
-            ->withStatus(IntegrationAccountStatus::Connected)->get()->all();
+        $accounts = IntegrationAccount::query()
+            ->connectedToGithub($this->current->actor())
+            ->newestNumberFirst()
+            ->get()
+            ->all();
 
         $connect = DialogReferenceData::to(GithubProjectDialog::class);
         $connectTitle = __('integrations.pages.add_project.github_accounts.connect_title');
@@ -68,13 +67,14 @@ final class GithubAccountsDialog extends GithubStepDialog
     }
 
     /**
-     * The card that goes on to the account's repositories.
+     * The card that goes on to the account's repositories: its name, with its login under it.
      */
     private static function accountOptionOf(IntegrationAccount $account): SetupOptionData
     {
-        $title = $account->login->getOrElse(__('integrations.pages.add_project.github_accounts.account_title'));
-        $line = __('integrations.pages.add_project.github_accounts.account_line');
+        $line = __('integrations.pages.add_project.github_accounts.account_line', [
+            'login' => $account->connectedLogin(),
+        ]);
 
-        return SetupOptionData::forChoice($account->id, Icon::Github, $title, $line);
+        return SetupOptionData::forChoice($account->id, Icon::Github, $account->shortName(), $line);
     }
 }

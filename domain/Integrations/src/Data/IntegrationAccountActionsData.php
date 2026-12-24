@@ -14,6 +14,7 @@ use App\Http\Data\RecordActionsData;
 use App\Http\Dialogs\Contracts\PageDialog;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
+use Domain\Integrations\Commands\RenameIntegrationAccount\RenameIntegrationAccountCommand;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Http\Dialogs\AccountTokenDialog;
 use Domain\Integrations\Http\Dialogs\ReadApprovalDialog;
@@ -50,7 +51,8 @@ final class IntegrationAccountActionsData extends RecordActionsData
     }
 
     /**
-     * What only the owner of the account can do: end its connection, and approve what it offers; nothing for anyone else.
+     * What only the owner of the account can do: name it, end its connection, and approve what it offers or give it a
+     * new token; nothing for anyone else.
      */
     private static function ofOwner(IntegrationAccount $integrationAccount): self
     {
@@ -60,7 +62,9 @@ final class IntegrationAccountActionsData extends RecordActionsData
             return self::of([]);
         }
 
-        $actions = self::of([])->withDeleteAction(self::disconnectOf($integrationAccount));
+        $actions = self::of([])
+            ->withForm(__('integrations.form.rename'), self::renameForm($integrationAccount))
+            ->withDeleteAction(self::disconnectOf($integrationAccount));
 
         if ($integrationAccount->definition->isDefined()) {
             $replace = self::openingOf(__('integrations.source.replace'), ServiceSourceDialog::class, $integrationAccount);
@@ -74,7 +78,26 @@ final class IntegrationAccountActionsData extends RecordActionsData
             return $actions->withPrimaryAction($approve);
         }
 
+        if ($integrationAccount->takesNewToken()) {
+            $replace = self::openingOf(__('integrations.new_token.title'), ReadApprovalDialog::class, $integrationAccount);
+
+            return $actions->withAction($replace);
+        }
+
         return $actions;
+    }
+
+    /**
+     * The form that gives the account another name, filled with the one it goes by.
+     */
+    private static function renameForm(IntegrationAccount $integrationAccount): CreationFormData
+    {
+        return CreationFormData::renameThrough(
+            $integrationAccount->shortName(),
+            'name',
+            RenameIntegrationAccountCommand::class,
+            $integrationAccount->id,
+        );
     }
 
     /**
@@ -96,7 +119,7 @@ final class IntegrationAccountActionsData extends RecordActionsData
         $values = ['notice' => $resource->disconnectedNotice()];
 
         $confirm = __('integrations.form.disconnect.with_confirm', [
-            'label' => $resource->serviceName,
+            'label' => $integrationAccount->displayName(),
             'number' => $resource->number,
             'recipient' => $integrationAccount->recipient_name,
         ]);

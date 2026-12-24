@@ -86,6 +86,7 @@ export type CreateIntegrationAccountData = {
 readonly provider: string,
 readonly token: string | null,
 readonly approval?: string,
+readonly name: string | null,
 };
 export type CreateIntegrationChangeData = {
 readonly title: string,
@@ -112,6 +113,10 @@ readonly version: number,
 export type FinishIntegrationChangeData = {
 readonly outcome: IntegrationChangeStatus,
 readonly output: string,
+};
+export type GitAccountChoice = {
+readonly accounts: undefined[],
+readonly ofProject: undefined | null,
 };
 export type GitService = 'git-upload-pack' | 'git-receive-pack';
 export type GithubAccountsDialog = {
@@ -252,6 +257,8 @@ shownStep: StepProgressData | null,
 closeValues: Record<string, string>,
 };
 export type GithubTokenData = {
+nameLabel: string,
+nameHint: string,
 tokenLabel: string,
 tokenHint: string,
 connectingLabel: string,
@@ -629,6 +636,15 @@ readonly query: string[],
 readonly headers: Record<string, string>,
 readonly body: Record<string | number, any>,
 };
+export type ProjectGithubAccountResource = {
+readonly id: string,
+readonly projectId: string,
+readonly accountId: string | null,
+readonly repository: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly account: IntegrationAccountResource | null,
+};
 export type PushAttempt = {
 readonly containerName: string,
 readonly repository: string,
@@ -658,6 +674,9 @@ readonly method: string | null,
 export type RemoteToolResult = {
 readonly text: string,
 readonly isFailure: boolean,
+};
+export type RenameIntegrationAccountData = {
+readonly name: string,
 };
 export type RenewIntegrationAccountData = {
 readonly token: string,

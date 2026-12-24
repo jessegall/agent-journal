@@ -90,7 +90,7 @@ final class PublishProjectMenuExtensionTest extends EngineTestCase
         Queue::assertPushed(PublishRepository::class);
     }
 
-    public function test_a_project_with_a_repository_or_no_github_account_offers_no_publish(): void
+    public function test_a_project_with_a_repository_or_no_github_account_offers_no_publish_nor_the_account_of_another_user(): void
     {
         $actor = $this->actor();
 
@@ -105,6 +105,13 @@ final class PublishProjectMenuExtensionTest extends EngineTestCase
             $needle,
             $haystack,
         );
+
+        $this->connectedAccount($this->actor());
+
+        $this->asActor($actor, fn () => $this->assertNotContains(
+            DialogReferenceData::to(CreateRepositoryPublicationCommand::class)->key,
+            array_column($this->menuOf($project->id)['groups'], 'key'),
+        ));
 
         $this->connectedAccount($actor);
 

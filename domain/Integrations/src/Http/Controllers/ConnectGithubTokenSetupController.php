@@ -13,6 +13,7 @@ use Domain\Integrations\Commands\RenewConnectCode\RenewConnectCodeCommand;
 use Domain\Integrations\Data\CreateIntegrationAccountData;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\SetupGithubData;
+use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Http\Requests\GithubTokenRequest;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resources\IntegrationAccountResource;
@@ -30,12 +31,14 @@ final readonly class ConnectGithubTokenSetupController
     ) {}
 
     /**
-     * Creates the account, or for the command way takes the one made on an earlier try, keeps it for the next steps, or
-     * goes back with why GitHub refused the token.
+     * Creates the account, or for the command way takes the one that still waits from an earlier try, keeps it for the
+     * next steps, or goes back with why GitHub refused the token.
      */
     public function __invoke(GithubTokenRequest $request): RedirectResponse
     {
-        $account = $this->accountFor($request->token());
+        $account = $this->waitingAccount($request)->getOrCall(
+            fn (): IntegrationAccountResource => $this->newAccount($request),
+        );
 
         SetupGithubData::from(['accountId' => $account->id])->keepIn($request->session());
 
@@ -43,48 +46,41 @@ final readonly class ConnectGithubTokenSetupController
     }
 
     /**
-     * The account the step goes on with: the earlier one for the command way, or a new one.
+     * The actor's GitHub account that still waits for the command of an earlier try, with a command that works; none with
+     * a token, which connects an account of its own.
      *
-     * @param  Option<string>  $token
-     * @return IntegrationAccountResource
-     */
-    private function accountFor(Option $token = new None()): IntegrationAccountResource
-    {
-        return $this->previousAccount($token)->getOrCall(
-            fn (): IntegrationAccountResource => $this->newAccount($token),
-        );
-    }
-
-    /**
-     * The actor's GitHub account from an earlier try with a command that works, for the command way; none with a token,
-     * which makes its own.
-     *
-     * @param  Option<string>  $token
+     * @param  GithubTokenRequest  $request
      * @return Option<IntegrationAccountResource>
      */
-    private function previousAccount(Option $token = new None()): Option
+    private function waitingAccount(GithubTokenRequest $request): Option
     {
-        if ($token->isDefined()) {
+        if ($request->token()->isDefined()) {
             return None::create();
         }
 
         $actorId = $this->current->actor()->actorId();
 
-        return IntegrationAccount::query()->forActor($actorId)->forProvider(IntegrationManifestData::GITHUB)->option()
+        return IntegrationAccount::query()
+            ->forActor($actorId)
+            ->forProvider(IntegrationManifestData::GITHUB)
+            ->withStatus(IntegrationAccountStatus::Waiting)
+            ->newestNumberFirst()
+            ->option()
             ->map(fn (IntegrationAccount $account): IntegrationAccountResource => $this->commands->dispatch(
                 new RenewConnectCodeCommand($account->id),
             ));
     }
 
     /**
-     * Creates the GitHub account, connected with the token when one is given.
-     *
-     * @param  Option<string>  $token
-     * @return IntegrationAccountResource
+     * Creates one more GitHub account, connected with the token when one is given.
      */
-    private function newAccount(Option $token = new None()): IntegrationAccountResource
+    private function newAccount(GithubTokenRequest $request): IntegrationAccountResource
     {
-        $data = CreateIntegrationAccountData::new(IntegrationManifestData::GITHUB, $token);
+        $data = CreateIntegrationAccountData::new(
+            IntegrationManifestData::GITHUB,
+            $request->token(),
+            name: $request->name(),
+        );
 
         return $this->commands->dispatch(new CreateIntegrationAccountCommand($data));
     }

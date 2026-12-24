@@ -59,6 +59,24 @@ final class GithubRepositoriesMenuTest extends EngineTestCase
         );
     }
 
+    public function test_several_accounts_each_hold_their_repositories_behind_their_name(): void
+    {
+        $this->fakeSecrets();
+        $this->fakeGithub();
+
+        $actor = $this->actor();
+
+        $this->connectedAccount($actor);
+        $this->namedAccount($actor, 'Build checker', 'a-second-fake-token');
+
+        $items = $this->menuReply(
+            MenuReferenceData::to(GithubRepositoriesMenu::class, GithubRepositoriesMenu::SUBJECT)->mark,
+        )['menu']['groups'][0]['items'];
+
+        $this->assertSame(['Build checker', self::FAKE_LOGIN], array_column($items, 'label'));
+        $this->assertSame(self::READABLE_REPOSITORY, $items[0]['items'][0]['label']);
+    }
+
     public function test_without_an_account_it_stays_closed(): void
     {
         $this->actor();

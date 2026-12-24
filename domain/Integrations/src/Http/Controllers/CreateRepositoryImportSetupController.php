@@ -9,6 +9,7 @@ use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCo
 use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Data\SetupGithubData;
 use Domain\Integrations\Http\Requests\ConfirmRepositoryRequest;
+use Domain\Integrations\Http\Resolvers\SetupGithubAccountResolver;
 use Domain\Integrations\Resources\RepositoryImportResource;
 use Illuminate\Http\RedirectResponse;
 
@@ -20,6 +21,7 @@ final readonly class CreateRepositoryImportSetupController
 {
     public function __construct(
         private CommandBus $commands,
+        private SetupGithubAccountResolver $setup,
     ) {}
 
     /**
@@ -27,11 +29,10 @@ final readonly class CreateRepositoryImportSetupController
      */
     public function __invoke(ConfirmRepositoryRequest $request): RedirectResponse
     {
-        $setupGithub = SetupGithubData::fromSession($request->session())->getOrCall(static fn (): never => abort(404));
+        $accountId = $this->setup->connectedAccount()->id;
+        $import = $this->createImport($accountId, $request);
 
-        $import = $this->createImport($setupGithub->accountId, $request);
-
-        $setupGithub->withImport($import->id)->keepIn($request->session());
+        SetupGithubData::from(['accountId' => $accountId])->withImport($import->id)->keepIn($request->session());
 
         return $request->redirectToNext();
     }

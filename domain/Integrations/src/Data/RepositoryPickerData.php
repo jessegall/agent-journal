@@ -45,12 +45,12 @@ final class RepositoryPickerData extends JournalData
     }
 
     /**
-     * The line under the step's title: who the account is signed in as.
+     * The line under the step's title: the account's name, when it has one, and who it is signed in as.
      */
     public static function lineOf(IntegrationAccount $account): string
     {
-        $login = $account->connectedLogin();
+        $line = __('integrations.pages.setups.github_repositories.line', ['login' => $account->connectedLogin()]);
 
-        return __('integrations.pages.setups.github_repositories.line', ['login' => $login]);
+        return $account->name->map(static fn (string $name): string => "{$name} · {$line}")->getOrElse($line);
     }
 }

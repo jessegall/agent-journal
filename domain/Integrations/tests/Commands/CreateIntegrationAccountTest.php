@@ -58,18 +58,35 @@ final class CreateIntegrationAccountTest extends EngineTestCase
         $this->assertDatabaseMissing('integration_accounts', ['code_digest' => $code]);
     }
 
-    public function test_an_actor_holds_one_account_with_a_service(): void
+    public function test_an_actor_holds_one_account_with_a_service_that_is_not_github(): void
     {
-        $actor = $this->actor();
+        $this->offerLinearToo();
 
-        $this->waitingAccount($actor);
+        $this->actor();
 
-        $command = new CreateIntegrationAccountCommand(
-            CreateIntegrationAccountData::new(IntegrationManifestData::GITHUB),
-        );
+        $command = new CreateIntegrationAccountCommand(CreateIntegrationAccountData::new('linear'));
+
+        $this->dispatch($command);
 
         $this->assertThrows(fn () => $this->dispatch($command), IntegrationAccountRefused::class);
         $this->assertDatabaseCount('integration_accounts', 1);
+    }
+
+    public function test_an_actor_holds_several_github_accounts_told_apart_by_their_names(): void
+    {
+        $this->fakeSecrets();
+        $this->fakeGithub();
+
+        $actor = $this->actor();
+        $first = $this->connectedAccount($actor);
+        $second = $this->namedAccount($actor, 'Build checker', 'a-second-fake-token');
+
+        $titles = IntegrationAccount::query()->connectedToGithub($actor)->get()->keyBy('id')->map(
+            static fn (IntegrationAccount $account): string => $account->shortName(),
+        );
+
+        $this->assertSame(self::FAKE_LOGIN, $titles[$first->id]);
+        $this->assertSame('Build checker', $titles[$second->id]);
     }
 
     public function test_an_account_from_before_managers_is_owned_by_its_receiver(): void

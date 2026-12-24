@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
+use App\Engine\Records\Exceptions\RecordMissing;
 use Domain\Integrations\Commands\CreateRepositoryPublication\CreateRepositoryPublicationCommand;
 use Domain\Integrations\Data\CreateRepositoryPublicationData;
 use Domain\Integrations\Enums\RepositoryPublicationStatus;
@@ -85,6 +86,22 @@ final class CreateRepositoryPublicationTest extends EngineTestCase
         );
 
         Queue::assertPushedTimes(PublishRepository::class, 1);
+    }
+
+    public function test_the_account_of_another_user_is_refused(): void
+    {
+        $this->fakeSecrets();
+        $this->fakeGithubRepositories();
+
+        $account = $this->connectedAccount($this->actor());
+
+        $this->actor();
+
+        $project = $this->publishableProject();
+
+        $this->expectException(RecordMissing::class);
+
+        $this->dispatch(new CreateRepositoryPublicationCommand($account->id, $project->id, $this->data()));
     }
 
     /**

@@ -43,7 +43,7 @@ final readonly class PublishProjectMenuExtension implements MenuExtension
     {
         $reference = RecordReference::findInText($request->subject)->filter(self::isProject(...));
         $project = $reference->flatMap($this->projectOf(...));
-        $accounts = $this->projects->githubAccounts();
+        $accounts = $this->projects->githubAccountsOf($request->actor);
 
         foreach ($project as $publishable) {
             if ($accounts !== []) {

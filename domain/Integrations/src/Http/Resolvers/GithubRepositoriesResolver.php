@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Resolvers;
 
-use App\Engine\Secrets\Exceptions\SecretUnreadable;
+use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Integrations\Data\GithubRepositoryData;
-use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Domain\Integrations\Http\Requests\GithubRepositoriesRequest;
 use Domain\Integrations\Support\GithubRepositoryReader;
 use Override;
@@ -38,21 +37,20 @@ final readonly class GithubRepositoriesResolver implements PageResolver
     #[Override]
     public function resolve(): array
     {
-        $account = $this->setup->account();
-        $words = $this->request->words();
+        $account = $this->setup->connectedAccount();
 
         try {
             $repositories = $this->repositories->repositoriesOf(
                 $account->githubReference(),
                 $account->secretOwner(),
-                $words,
+                $this->request->words(),
             );
 
             return [
                 'repositories' => $repositories,
                 'failure' => null,
             ];
-        } catch (RepositoryImportRefused|SecretUnreadable $refusal) {
+        } catch (DomainRefusal $refusal) {
             return [
                 'repositories' => [],
                 'failure' => $refusal->getMessage(),

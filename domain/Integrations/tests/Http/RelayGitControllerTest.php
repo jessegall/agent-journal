@@ -7,6 +7,7 @@ namespace Domain\Integrations\Tests\Http;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -16,7 +17,12 @@ use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Http\Controllers\RelayGitController;
+use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\ProjectGithubAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Contracts\WorkingProjectReader;
+use Domain\Projects\Data\CreateProjectData;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\Middleware\ValidatePostSize;
 use Illuminate\Routing\Router;
@@ -24,6 +30,7 @@ use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -49,6 +56,16 @@ final class RelayGitControllerTest extends EngineTestCase
      * What GitHub gives back.
      */
     private const string RESPONSE = '001e# service=git-upload-pack';
+
+    /**
+     * The token of a second account.
+     */
+    private const string SECOND_TOKEN = 'a-second-fake-token';
+
+    /**
+     * A token GitHub no longer accepts.
+     */
+    private const string EXPIRED_TOKEN = 'an-expired-fake-token';
 
     private string $accountId = '';
 
@@ -267,7 +284,93 @@ final class RelayGitControllerTest extends EngineTestCase
             repository: 'closed.git',
         );
 
-        $response->assertNotFound()->assertHeaderMissing('WWW-Authenticate');
+        $response->assertNotFound()->assertHeaderMissing('WWW-Authenticate')->assertSeeText(__(
+            'integrations.account_refused.none_reaches',
+            ['repository' => 'octo-test/closed'],
+        ));
+    }
+
+    public function test_the_project_s_own_connection_is_used_before_a_newer_one(): void
+    {
+        $agent = $this->agentOfConnectedOwner();
+
+        $this->workInProjectOf($this->accountId);
+        $this->namedAccount($this->current()->actor(), 'Newer', self::SECOND_TOKEN);
+
+        $this->gitRequest($agent, 'GET', self::DISCOVERY.'?service=git-upload-pack')->assertOk();
+
+        $this->assertSame([self::FAKE_TOKEN], $this->tokensGithubGot());
+    }
+
+    public function test_a_project_s_expired_connection_is_named_and_no_other_is_used_in_its_place(): void
+    {
+        $agent = $this->agentOfConnectedOwner();
+        $owner = $this->current()->actor();
+        $expired = $this->namedAccount($owner, 'Build checker', self::EXPIRED_TOKEN);
+
+        $this->workInProjectOf($expired->id, 'octo-test/private');
+
+        $read = $this->gitRequest(
+            $agent,
+            'GET',
+            self::DISCOVERY.'?service=git-upload-pack',
+            repository: 'private.git',
+        );
+
+        $push = $this->gitRequest(
+            $agent,
+            'GET',
+            self::DISCOVERY.'?service=git-receive-pack',
+            repository: 'private.git',
+        );
+
+        $words = [
+            'account' => 'Build checker',
+            'repository' => 'octo-test/private',
+        ];
+
+        $read->assertNotFound()->assertSeeText(__('integrations.account_refused.cannot_read', $words));
+        $push->assertNotFound()->assertSeeText(__('integrations.account_refused.cannot_push', $words));
+
+        $this->assertStringStartsWith('text/plain', (string) $read->headers->get('Content-Type'));
+        $this->assertNotContains(self::FAKE_TOKEN, $this->tokensGithubGot());
+    }
+
+    public function test_a_project_s_connection_that_waits_for_approval_is_not_replaced_by_another(): void
+    {
+        $agent = $this->agentOfConnectedOwner();
+        $waiting = $this->namedAccount($this->current()->actor(), 'Build checker', self::SECOND_TOKEN);
+
+        $this->workInProjectOf($waiting->id, 'octo-test/private');
+
+        IntegrationAccount::query()->whereKey($waiting->id)->update(['reads_hash' => null]);
+
+        $this->gitRequest(
+            $agent,
+            'GET',
+            self::DISCOVERY.'?service=git-upload-pack',
+            repository: 'private.git',
+        )->assertNotFound();
+
+        $this->assertSame([''], $this->tokensGithubGot());
+    }
+
+    public function test_without_a_connection_of_the_project_the_one_that_reaches_the_repository_serves_the_push(): void
+    {
+        $agent = $this->agentOfConnectedOwner();
+
+        $this->namedAccount($this->current()->actor(), 'Newer', self::EXPIRED_TOKEN);
+
+        $this->gitRequest(
+            $agent,
+            'GET',
+            self::DISCOVERY.'?service=git-receive-pack',
+            repository: 'private.git',
+        )->assertOk();
+
+        $this->gitRequest($agent, 'POST', 'git-receive-pack', 'the-commits', 'private.git')->assertOk();
+
+        $this->assertSame([self::EXPIRED_TOKEN, self::FAKE_TOKEN, self::FAKE_TOKEN], $this->tokensGithubGot());
     }
 
     public function test_a_request_without_the_token_of_an_open_run_is_refused(): void
@@ -296,6 +399,10 @@ final class RelayGitControllerTest extends EngineTestCase
 
         Http::fake([
             'github.com/octo-test/closed.git/*' => Http::response('', 401),
+            'github.com/octo-test/private.git/*' => static fn (Request $sent) => Http::response(
+                self::RESPONSE,
+                in_array(self::tokenIn($sent), [self::FAKE_TOKEN, self::SECOND_TOKEN], true) ? 200 : 401,
+            ),
             'github.com/octo-test/moved.git/*' => Http::response('', 302, ['Location' => 'https://elsewhere.example/']),
             'github.com/octo-test/silent.git/git-receive-pack' => Http::failedConnection(),
             'github.com/*' => Http::response(
@@ -315,6 +422,49 @@ final class RelayGitControllerTest extends EngineTestCase
         $this->startRun($agent);
 
         return $agent;
+    }
+
+    /**
+     * Lets every agent work in a project that was given the account for the repository.
+     */
+    private function workInProjectOf(string $accountId, string $repository = 'octo-test/hello'): void
+    {
+        $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Garden planner')));
+
+        ProjectGithubAccount::create(
+            IntegrationAccount::query()->findOrFail($accountId),
+            $project->id,
+            $repository,
+        );
+
+        $working = $this->createStub(WorkingProjectReader::class);
+
+        $working->method('projectOf')->willReturn(new Some($project->id));
+
+        $this->app->instance(WorkingProjectReader::class, $working);
+    }
+
+    /**
+     * The tokens Git's requests reached GitHub with, in their order; empty for a request as anyone.
+     *
+     * @return list<string>
+     */
+    private function tokensGithubGot(): array
+    {
+        return Http::recorded(static fn (Request $sent): bool => str_starts_with($sent->url(), 'https://github.com/'))
+            ->map(static fn (array $exchange): string => self::tokenIn($exchange[0]))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * The token the request signs in with; empty for a request as anyone.
+     */
+    private static function tokenIn(Request $sent): string
+    {
+        $login = base64_decode(Str::after($sent->header('Authorization')[0] ?? '', 'Basic '), true);
+
+        return Str::after((string) $login, ':');
     }
 
     /**

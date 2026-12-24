@@ -1,0 +1,144 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Models;
+
+use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
+use App\Engine\Options\Some;
+use Domain\Integrations\Events\ProjectGithubAccountChosen;
+use Domain\Integrations\Models\Concerns\Api\ProjectGithubAccountRelationApi;
+use Domain\Integrations\Resources\ProjectGithubAccountResource;
+use Domain\Projects\Models\Project;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+use Override;
+
+/**
+ * The GitHub account a project fetches and pushes its repository with; without an account once it was disconnected.
+ *
+ * @property string $id
+ * @property string $project_id
+ * @property ClearableOption<string> $account_id
+ * @property string $repository
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read IntegrationAccount|null $account
+ * @property-read Project $project
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> forProject(string $projectId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forRepository(string $repository)
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
+ * @mixin \Eloquent
+ */
+#[Table('project_github_accounts')]
+final class ProjectGithubAccount extends RootModel
+{
+    use ProjectGithubAccountRelationApi;
+
+    /**
+     * @return array<string, mixed>
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return ['account_id' => ClearableOption::class];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * Gives the project the account for its repository, in the place of the one it had.
+     */
+    public static function create(IntegrationAccount $account, string $projectId, string $repository): self
+    {
+        $chosen = self::query()->forProject($projectId)->option()->getOrCall(static fn (): self => new self());
+
+        $chosen->project_id = $projectId;
+        $chosen->repository = $repository;
+
+        $chosen->setAccount($account);
+
+        $chosen->save();
+
+        $chosen->raise(new ProjectGithubAccountChosen($account->id, $account->number, $account->actor_id));
+
+        return $chosen;
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The account the project uses.
+     *
+     * @return BelongsTo<IntegrationAccount, $this>
+     */
+    public function account(): BelongsTo
+    {
+        return $this->belongsTo(IntegrationAccount::class, 'account_id');
+    }
+
+    /**
+     * The project that uses the account.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the project uses the account.
+     */
+    public function isOf(IntegrationAccount $account): bool
+    {
+        return $this->account_id->isSameAs(new Some($account->id));
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): ProjectGithubAccountResource
+    {
+        return ProjectGithubAccountResource::from($this);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the account of the project.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $projectId
+     */
+    #[Scope]
+    protected function forProject(Builder $query, string $projectId): void
+    {
+        $query->where('project_id', $projectId);
+    }
+
+    /**
+     * Keeps the accounts of the projects at the repository, written owner/name in any case, as GitHub reads it.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $repository
+     */
+    #[Scope]
+    protected function forRepository(Builder $query, string $repository): void
+    {
+        $query->whereRaw('lower(repository) = ?', [mb_strtolower($repository)]);
+    }
+}

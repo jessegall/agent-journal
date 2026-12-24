@@ -11,11 +11,21 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The step that connects GitHub with a pasted personal access token, in the setup and in the add project dialog: the
- * texts of its field.
+ * texts of its fields.
  */
 #[TypeScript]
 final class GithubTokenData extends JournalData
 {
+    #[Computed]
+    public string $nameLabel {
+        get => __('integrations.pages.setups.github_token.name_label');
+    }
+
+    #[Computed]
+    public string $nameHint {
+        get => __('integrations.pages.setups.github_token.name_hint');
+    }
+
     #[Computed]
     public string $tokenLabel {
         get => __('integrations.pages.setups.github_token.token_label');

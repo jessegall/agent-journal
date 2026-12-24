@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\IntegrationRegistry;
@@ -33,24 +34,34 @@ final readonly class PublishableProjectReader
     }
 
     /**
-     * The connected GitHub accounts that give Git access, newest first.
+     * The connected GitHub accounts of the actor that give Git access, newest first.
      *
+     * @param  Actor  $actor
      * @return list<IntegrationAccount>
      */
-    public function githubAccounts(): array
+    public function githubAccountsOf(Actor $actor): array
     {
-        return $this->services->find(IntegrationManifestData::GITHUB)->map(self::accountsOf(...))->getOrElse([]);
+        return $this->services->find(IntegrationManifestData::GITHUB)
+            ->map(self::accountsOf($actor, ?))
+            ->getOrElse([]);
     }
 
     /**
-     * The connected accounts the service's file grants, newest first.
+     * The connected accounts of the actor the service's file grants, newest first.
      *
+     * @param  Actor  $actor
      * @param  IntegrationManifestData  $service
      * @return list<IntegrationAccount>
      */
-    private static function accountsOf(IntegrationManifestData $service): array
+    private static function accountsOf(Actor $actor, IntegrationManifestData $service): array
     {
-        return IntegrationAccount::query()->approvedFor($service)->latest()->get()->values()->all();
+        return IntegrationAccount::query()
+            ->forActor($actor->actorId())
+            ->approvedFor($service)
+            ->newestNumberFirst()
+            ->get()
+            ->values()
+            ->all();
     }
 
     /**

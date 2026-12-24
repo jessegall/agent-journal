@@ -108,6 +108,11 @@ final class DeleteIntegrationAccountTest extends EngineTestCase
         $this->assertSame(StorageOperationStatus::Failed, $fill->status);
         $this->assertSame(__('integrations.clone.disconnected'), $fill->outcome->get());
         $this->assertDatabaseCount('repository_imports', 0);
+        $this->assertDatabaseHas('project_github_accounts', [
+            'project_id' => $project->id,
+            'account_id' => null,
+            'repository' => self::READABLE_REPOSITORY,
+        ]);
     }
 
     public function test_a_waiting_account_goes_with_no_secret_to_erase(): void

@@ -42,6 +42,7 @@ use Domain\Integrations\Data\IntegrationAccountReaderData;
 use Domain\Integrations\Data\IntegrationActionData;
 use Domain\Integrations\Data\IntegrationDefinitionData;
 use Domain\Integrations\Data\IntegrationManifestData;
+use Domain\Integrations\Data\RenameIntegrationAccountData;
 use Domain\Integrations\Data\RenewIntegrationAccountData;
 use Domain\Integrations\Data\RenewSignInData;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
@@ -54,6 +55,7 @@ use Domain\Integrations\Events\ConnectCodeRenewed;
 use Domain\Integrations\Events\IntegrationAccountCreated;
 use Domain\Integrations\Events\IntegrationAccountDeleted;
 use Domain\Integrations\Events\IntegrationAccountEvent;
+use Domain\Integrations\Events\IntegrationAccountRenamed;
 use Domain\Integrations\Events\IntegrationAccountRenewed;
 use Domain\Integrations\Events\IntegrationAccountReviewed;
 use Domain\Integrations\Events\IntegrationAccountUpdated;
@@ -110,6 +112,7 @@ use Override;
  * @property-read int|null $waiting_imports_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> approvedFor(\Domain\Integrations\Data\IntegrationManifestData $service)
+ * @method static \App\Engine\Domains\ModelQuery<static> connectedToGithub(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> described()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
@@ -157,7 +160,7 @@ final class IntegrationAccount extends RootModel implements
     private const int CODE_MINUTES = 10;
 
     /**
-     * The unique key that keeps one account per actor and service.
+     * The unique key that keeps one account per actor and service, of every service but GitHub.
      */
     private const string ONE_PER_SERVICE = 'integration_accounts_actor_id_provider_unique';
 
@@ -247,10 +250,15 @@ final class IntegrationAccount extends RootModel implements
     // ----------[ Constructors ]----------
 
     /**
-     * A waiting account of the service with the next account number, a one-time code valid for ten minutes, and the
-     * fingerprint of what the service's file lets it connect to.
+     * A waiting account of the service with the next account number, a one-time code valid for ten minutes, the
+     * fingerprint of what the service's file lets it connect to, and the name its owner gives it.
+     *
+     * @param  Actor  $actor
+     * @param  Option<string>  $name
+     * @param  IntegrationManifestData  $service
+     * @return self
      */
-    public static function create(Actor $actor, IntegrationManifestData $service): self
+    public static function create(Actor $actor, Option $name, IntegrationManifestData $service): self
     {
         $account = new self();
 
@@ -265,7 +273,11 @@ final class IntegrationAccount extends RootModel implements
 
         $account->giveNewCode();
 
-        $account->saveAsTheOnlyOne($service);
+        foreach ($name as $given) {
+            $account->name = $given;
+        }
+
+        $account->saveUnlessTaken($service);
 
         $account->raise(new IntegrationAccountCreated($account->id, $account->number, $account->actor_id));
 
@@ -337,6 +349,20 @@ final class IntegrationAccount extends RootModel implements
         $this->raise(new IntegrationAccountReviewed($this->id, $this->number, $this->actor_id));
 
         return $unused;
+    }
+
+    /**
+     * Gives the account another name; only the owner may.
+     */
+    public function rename(RenameIntegrationAccountData $data, Actor $actor): void
+    {
+        $this->assertHeldBy($this->owner_actor_id, $actor);
+
+        $this->fillFromData($data);
+
+        $this->save();
+
+        $this->raise(new IntegrationAccountRenamed($this->id, $this->number, $this->actor_id));
     }
 
     /**
@@ -437,12 +463,12 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * Approves the account's reads with the fresh token's sealed copy and gives back the reference of the token it held
-     * before.
+     * Puts the fresh token's sealed copy in the place of the token it held, approves the account's reads with it, and
+     * gives back the reference of the token it held before.
      */
     public function renew(RenewIntegrationAccountData $data, SealedIntegrationToken $sealed): string
     {
-        $this->assertAwaitsApproval($data);
+        $this->assertTakesToken($data);
         $this->assertSameIdentity($sealed->identity);
 
         $previous = $this->secretReference();
@@ -557,6 +583,16 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
+     * Whether the owner may put a new token in the place of the saved one: the account is connected and its reads are
+     * approved, or wait for that.
+     */
+    public function takesNewToken(): bool
+    {
+        return $this->definition->isEmpty()
+            && $this->readiness()->isOneOf(IntegrationReadiness::ApprovalNeeded, IntegrationReadiness::Ready);
+    }
+
+    /**
      * Whether the actor manages the account, and so may change and remove it.
      */
     public function isOwnedBy(Actor $actor): bool
@@ -611,12 +647,12 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * The service whose reads the user approves; refused unless the account still waits for the approval the page
-     * showed.
+     * The service whose reads the user approves with a new token; refused unless the account still holds the reads the
+     * page showed.
      */
-    public function awaitingApproval(RenewIntegrationAccountData $data): IntegrationManifestData
+    public function takingToken(RenewIntegrationAccountData $data): IntegrationManifestData
     {
-        $this->assertAwaitsApproval($data);
+        $this->assertTakesToken($data);
 
         return $this->service();
     }
@@ -752,11 +788,28 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * The account as a user names it: its number, its service and its login once connected.
+     * The name its owner gave the account; its service's name without one.
+     */
+    public function displayName(): string
+    {
+        return $this->name->getOrElse($this->service_name);
+    }
+
+    /**
+     * What sets the account apart from others of its service: the name its owner gave it, or else its login; its service's
+     * name before it is connected.
+     */
+    public function shortName(): string
+    {
+        return $this->name->getOrCall(fn (): string => $this->login->getOrElse($this->service_name));
+    }
+
+    /**
+     * The account as a user names it: its own name or its service, and its login once connected.
      */
     public function title(): string
     {
-        $values = ['service' => $this->service_name];
+        $values = ['service' => $this->displayName()];
 
         foreach ($this->login as $login) {
             return __('integrations.account.title_with_login', [
@@ -817,6 +870,16 @@ final class IntegrationAccount extends RootModel implements
         $this->assertReadable();
 
         return $this->secretReference();
+    }
+
+    /**
+     * The reference of the sealed GitHub token, for its own user; refused for anyone else, as if there is no such account.
+     */
+    public function githubReferenceFor(Actor $actor): string
+    {
+        $this->assertUsedBy($actor);
+
+        return $this->githubReference();
     }
 
     /**
@@ -893,6 +956,14 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
+     * Refuses an actor the account is not for, as if there is no such account.
+     */
+    public function assertUsedBy(Actor $actor): void
+    {
+        $this->assertHeldBy($this->actor_id, $actor);
+    }
+
+    /**
      * Refuses an account that is not connected yet.
      */
     public function assertConnected(): void
@@ -928,9 +999,9 @@ final class IntegrationAccount extends RootModel implements
      * Refuses an approval made for other reads than the service declares now, or for reads the account no longer
      * holds as the page showed them.
      */
-    public function assertAwaitsApproval(RenewIntegrationAccountData $data): void
+    public function assertTakesToken(RenewIntegrationAccountData $data): void
     {
-        if (! $this->isAwaiting($data)) {
+        if (! $this->isTakingToken($data)) {
             throw IntegrationAccountRefused::approvalChanged();
         }
     }
@@ -1046,20 +1117,20 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * Whether it is awaiting.
+     * Whether the account takes the new token for the reads the page showed.
      */
-    private function isAwaiting(RenewIntegrationAccountData $data): bool
+    private function isTakingToken(RenewIntegrationAccountData $data): bool
     {
-        return $this->readiness()->is(IntegrationReadiness::ApprovalNeeded)
+        return $this->takesNewToken()
             && $this->reads_hash->getOrElse(self::NO_READS) === $data->previous
             && $this->service()->readsHash() === $data->approval;
     }
 
     /**
-     * Saves the new account, refused when the actor already has one of the service; the database's unique key decides,
-     * so two requests at once still make one account.
+     * Saves the new account, refused when the actor already has one of a service it may have one of; the database's
+     * unique key decides, so two requests at once still make one account.
      */
-    private function saveAsTheOnlyOne(IntegrationManifestData $service): void
+    private function saveUnlessTaken(IntegrationManifestData $service): void
     {
         try {
             $this->getConnection()->transaction(fn (): bool => $this->save());
@@ -1131,12 +1202,12 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * The service's name, or its key when no checked file offers it now.
+     * The service's name, the one its owner gave a described one, or its key when no checked file offers it now.
      */
     private function nameOfService(): string
     {
-        foreach ($this->name as $name) {
-            return $name;
+        if ($this->definition->isDefined()) {
+            return $this->name->getOrElse($this->provider);
         }
 
         $services = Container::getInstance()->make(IntegrationRegistry::class);
@@ -1264,6 +1335,20 @@ final class IntegrationAccount extends RootModel implements
             ->where('status', IntegrationAccountStatus::Connected)
             ->where('connection_hash', $service->connectionHash())
             ->whereNotNull('secret_reference');
+    }
+
+    /**
+     * Limits the query to the connected GitHub accounts of the actor.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     */
+    #[Scope]
+    protected function connectedToGithub(Builder $query, Actor $actor): void
+    {
+        $query->forActor($actor->actorId())
+            ->forProvider(IntegrationManifestData::GITHUB)
+            ->withStatus(IntegrationAccountStatus::Connected);
     }
 
     /**

@@ -316,6 +316,16 @@ trait SeedsIntegrations
     }
 
     /**
+     * One more GitHub account of the actor, connected with a token of its own under the name.
+     */
+    protected function namedAccount(Actor $actor, string $name, string $token): IntegrationAccountResource
+    {
+        $data = CreateIntegrationAccountData::new(IntegrationManifestData::GITHUB, $token, name: $name);
+
+        return $this->asActor($actor, fn () => $this->dispatch(new CreateIntegrationAccountCommand($data)));
+    }
+
+    /**
      * A connected account of the actor whose reads wait for approval, as after its service declared other reads.
      */
     protected function accountAwaitingApproval(Actor $actor): IntegrationAccountResource

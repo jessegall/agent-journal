@@ -10,6 +10,7 @@ use App\Engine\Bus\CommandHandler;
 use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Jobs\CloneRepository;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\ProjectGithubAccount;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Support\RepositoryPreviewReader;
 use Domain\Projects\Contracts\ProjectsApi;
@@ -24,8 +25,8 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
     ) {}
 
     /**
-     * Makes, in one transaction, the project with its volume and the import of the branch and commit the preview showed,
-     * and yields the job that clones it; the same branch and commit confirmed again gives the import it made before.
+     * Makes, in one transaction, the project with its volume and its GitHub account, and the import of the branch and
+     * commit the preview showed, and yields the job that clones it; the same branch and commit confirmed again gives the import it made before.
      *
      * @param  CreateRepositoryImportCommand  $command
      * @param  IntegrationAccount  $account
@@ -53,6 +54,8 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
 
         $fill = $this->projects->startImport($preview->remote(), $preview->branch);
         $import = RepositoryImport::create($account, $actor, $fill, $preview);
+
+        ProjectGithubAccount::create($account, $fill->projectId, $preview->repository);
 
         yield new CloneRepository($import->id);
 
