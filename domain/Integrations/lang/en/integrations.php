@@ -511,9 +511,6 @@ return [
     'publish_form.submit_label' => 'Publish',
     'publish_form.visibility_label' => 'Visibility',
 
-    // ----------[ Reader Extension ]----------
-
-
     // ----------[ Reach ]----------
 
     'reach.all_chats' => 'All my chats',

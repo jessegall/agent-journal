@@ -1,4 +1,4 @@
-import { DialogChoiceData, PageComponentData, StepProgressData, SetupStepLayoutData, ReaderLineData, SetupHeaderData, BreadcrumbData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, NextStepData, Mount, VolumeInspectionData, CreationOptionData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconStatus, PageLinkData, StateTone, WayData, ReaderFieldData, UsageData, MenuData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, RecordReaderData } from '../core';
+import { DialogChoiceData, PageComponentData, StepProgressData, SetupStepLayoutData, ReaderLineData, SetupHeaderData, BreadcrumbData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, NextStepData, Mount, VolumeInspectionData, CreationOptionData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconStatus, PageLinkData, StateTone, WayData, ReaderFieldData, UsageData, BadgeData, RecordReaderData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 export type AddProjectDialog = {
 choice: DialogChoiceData,
@@ -594,34 +594,6 @@ readonly commit?: ProjectCommitData,
 readonly space?: UsageData,
 readonly moves?: ProjectMovesData,
 readonly actions: PageActionData[],
-};
-export type ProjectReaderData = {
-readonly title: string,
-readonly icon?: Icon,
-readonly meta?: string,
-readonly subtitle?: string,
-readonly facts: string[],
-readonly contextMenu: MenuReferenceData | null,
-readonly menu: MenuData | null,
-readonly fields: ReaderFieldData[],
-readonly settings: ReaderSettingData[],
-readonly body?: string,
-readonly bodyHtml?: string,
-readonly textBlocks: TextBlockData[],
-readonly sections: ReaderSectionData[],
-readonly factSections: ReaderSectionData[],
-readonly notices: ReaderNoticeData[],
-readonly outline?: ReaderOutlineData,
-readonly emptyText?: string,
-readonly foldedFacts?: string,
-readonly iconStatus?: IconStatus,
-readonly state?: ReaderStateData,
-readonly bodyTitle?: string,
-readonly leadingSection?: ReaderSectionData,
-readonly hasFoldedBody: boolean,
-readonly textPart?: ReaderTextPartData,
-readonly sectionPart?: ReaderSectionPartData,
-readonly badge: BadgeData | null,
 };
 export type ProjectResource = {
 readonly id: string,
