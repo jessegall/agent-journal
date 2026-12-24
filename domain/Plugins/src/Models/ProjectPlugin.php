@@ -12,6 +12,7 @@ use Domain\Plugins\Data\ReleaseComparisonData;
 use Domain\Plugins\Data\RestoreProjectPluginData;
 use Domain\Plugins\Data\UpdateProjectPluginData;
 use Domain\Plugins\Data\UpdateProjectPluginSettingsData;
+use Domain\Plugins\Dto\FilesToCheck;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Dto\PluginSettingField;
 use Domain\Plugins\Dto\WorkingFolder;
@@ -23,7 +24,6 @@ use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Concerns\Api\ProjectPluginRelationApi;
 use Domain\Plugins\Models\Concerns\WorksInFolder;
 use Domain\Plugins\Resources\ProjectPluginResource;
-use Domain\Plugins\Support\PathPattern;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -360,23 +360,18 @@ final class ProjectPlugin extends ChildModel
         return $this->state->is(ProjectPluginState::On);
     }
 
-    /**
-     * Whether a check of the release reads the path in this project: its pattern fits, and so does one of the patterns
-     * the project narrowed it to, when it set any.
-     *
-     * @param  list<string>  $patterns  the patterns of the check
-     * @param  string  $path
-     * @return bool
-     */
-    public function isEligible(array $patterns, string $path): bool
-    {
-        $fitsCheck = self::fitsAny($patterns, $path);
-        $fitsProject = $this->eligible_paths === [] || self::fitsAny($this->eligible_paths, $path);
-
-        return $fitsCheck && $fitsProject;
-    }
-
     // ----------[ Getters ]----------
+
+    /**
+     * The files a check of a release with the manifest reads in this project: those of the check, within the paths the
+     * project narrowed it to when it set any. An empty key stands for every check.
+     */
+    public function filesToCheck(PluginManifest $manifest, string $checkKey): FilesToCheck
+    {
+        $paths = array_values(array_filter($this->eligible_paths, is_string(...)));
+
+        return $manifest->filesToCheck($checkKey)->narrowedTo($paths);
+    }
 
     /**
      * What changes when the project moves from its release to the candidate.
@@ -427,23 +422,5 @@ final class ProjectPlugin extends ChildModel
         $this->raise(
             new ProjectPluginUpdated($this->plugin_id, $this->project_id, $this->release_id, $this->grant_revision),
         );
-    }
-
-    /**
-     * Whether the path fits one of the patterns.
-     *
-     * @param  list<string>  $patterns
-     * @param  string  $path
-     * @return bool
-     */
-    private static function fitsAny(array $patterns, string $path): bool
-    {
-        foreach ($patterns as $pattern) {
-            if (new PathPattern($pattern)->matches($path)) {
-                return true;
-            }
-        }
-
-        return false;
     }
 }

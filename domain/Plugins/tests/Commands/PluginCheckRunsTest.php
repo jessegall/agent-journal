@@ -14,8 +14,14 @@ use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
 use Domain\Plugins\Commands\RetryPluginCheck\RetryPluginCheckCommand;
 use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
+use Domain\Plugins\Commands\UpdateProjectPluginSettings\UpdateProjectPluginSettingsCommand;
 use Domain\Plugins\Contracts\PluginChecker;
+use Domain\Plugins\Data\UpdateProjectPluginSettingsData;
+use Domain\Plugins\Dto\CheckerDescription;
+use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\CheckReport;
+use Domain\Plugins\Dto\FilesToCheck;
+use Domain\Plugins\Enums\CheckRuns;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Jobs\RunPluginCheck;
@@ -78,6 +84,32 @@ final class PluginCheckRunsTest extends EngineTestCase
 
         $this->assertSame(CheckRunState::Incomplete, $ended->state);
         $this->assertSame('checker-unknown', $ended->coverage['reason'] ?? '');
+    }
+
+    public function test_a_check_by_hand_reads_only_the_paths_the_project_set_for_the_plugin(): void
+    {
+        $pluginId = $this->switchedOnPlugin(self::CAPTURED);
+        $choice = Plugin::query()->findOrFail($pluginId)->projectPlugins()->firstOrFail();
+        $data = UpdateProjectPluginSettingsData::new([], ['app/**'], CheckRuns::Manual, $choice->grant_revision);
+        $seen = [];
+
+        $checker = $this->createStub(PluginChecker::class);
+        $checker->method('key')->willReturn('code-commandments');
+        $checker->method('reportOn')->willReturnCallback(
+            static function (CheckerDescription $description, CheckoutSnapshot $copy, FilesToCheck $files) use (&$seen) {
+                foreach (['app/Order.php', 'domain/Order.php', 'app/notes.md'] as $path) {
+                    $seen[$path] = $files->holds($path);
+                }
+
+                return new CheckReport(CheckRunState::Passed, [], []);
+            },
+        );
+        $this->app->instance(CodeCommandmentsChecker::class, $checker);
+
+        $this->dispatch(new UpdateProjectPluginSettingsCommand($pluginId, $choice->id, $data));
+        $this->dispatch(new StartPluginCheckCommand($pluginId, self::PROJECT));
+
+        $this->assertSame(['app/Order.php' => true, 'domain/Order.php' => false, 'app/notes.md' => false], $seen);
     }
 
     public function test_a_changing_checkout_or_no_report_fails_and_a_second_delivery_changes_nothing(): void

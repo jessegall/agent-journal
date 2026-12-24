@@ -12,9 +12,11 @@ use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\CheckReport;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Models\PluginCheckRun;
+use Domain\Plugins\Models\ProjectPlugin;
 
 /**
- * Checks a snapshot with the checker the release of a run names, among those the journal has.
+ * Checks a snapshot with the checker the release of a run names, among those the journal has, within the paths its project
+ * set for the plugin.
  */
 final readonly class ReleaseChecker
 {
@@ -32,7 +34,7 @@ final readonly class ReleaseChecker
     public function reportOn(PluginCheckRun $run, CheckoutSnapshot $snapshot, Closure $advance): CheckReport
     {
         $manifest = PluginManifest::of($run->release->manifest);
-        $files = $manifest->filesToCheck($run->check_key);
+        $files = $this->choiceOf($run)->filesToCheck($manifest, $run->check_key);
 
         foreach ($manifest->checker as $description) {
             foreach ($this->checkersOf($description) as $checker) {
@@ -41,6 +43,14 @@ final readonly class ReleaseChecker
         }
 
         return CheckReport::incomplete('checker-unknown');
+    }
+
+    /**
+     * How the project of the run set the plugin, which is as it was when the run started: a change of it ends the run.
+     */
+    private function choiceOf(PluginCheckRun $run): ProjectPlugin
+    {
+        return $run->root->projectPlugins()->forProject($run->project_id)->firstOrFail();
     }
 
     /**
