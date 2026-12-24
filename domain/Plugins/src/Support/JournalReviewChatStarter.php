@@ -35,7 +35,7 @@ final readonly class JournalReviewChatStarter implements NewAgentSetup, ReviewCh
      */
     #[Override]
     public function start(
-        PluginCheckRun $run,
+        string $runId,
         ReviewConsentData $consent,
         string $label,
         string $message,
@@ -43,10 +43,19 @@ final readonly class JournalReviewChatStarter implements NewAgentSetup, ReviewCh
         return $this->chats->createChat(
             $consent->accountId,
             CreateChatData::new($label, $consent->model, $consent->effort),
-            new Some(RecordReference::to(PluginCheckRun::class, $run->id)),
+            new Some(RecordReference::to(PluginCheckRun::class, $runId)),
             new Some($this),
             new Some(FirstMessageData::new($message)),
         );
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function addressOf(string $inboxId): string
+    {
+        return route('chats.show', $inboxId);
     }
 
     /**

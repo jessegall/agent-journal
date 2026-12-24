@@ -15,6 +15,9 @@ use Domain\Plugins\Models\PluginReview;
 #[Handles(GivePluginReviewCommand::class)]
 final readonly class GivePluginReviewHandler extends CommandHandler
 {
+    /**
+     * Keeps what the agent wrote.
+     */
     public function handle(GivePluginReviewCommand $command, Plugin $plugin, PluginReview $review): PluginReview
     {
         $review->give($command->data);

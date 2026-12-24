@@ -6,7 +6,6 @@ namespace Domain\Plugins\Contracts;
 
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Plugins\Data\ReviewConsentData;
-use Domain\Plugins\Models\PluginCheckRun;
 
 /**
  * Starts the chat with the agent that reviews a check. Without one, as with the chats or the profiles switched off, no
@@ -19,9 +18,14 @@ interface ReviewChatStarter
      * it the message.
      */
     public function start(
-        PluginCheckRun $run,
+        string $runId,
         ReviewConsentData $consent,
         string $label,
         string $message,
     ): StartedConversationData;
+
+    /**
+     * The address of the chat.
+     */
+    public function addressOf(string $inboxId): string;
 }

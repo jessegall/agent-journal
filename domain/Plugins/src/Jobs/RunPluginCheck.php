@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Jobs;
 
 use App\Engine\Bus\Contracts\Job;
-use App\Engine\Shell\Contracts\JournalProcesses;
+use App\Engine\Shell\Contracts\JournalProcessSupervisor;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Support\CheckLine;
@@ -44,7 +44,7 @@ final class RunPluginCheck implements Job, ShouldQueue
         FolderFilesRequester $requester,
         ReceivedFileDisk $received,
         Dispatcher $events,
-        JournalProcesses $processes,
+        JournalProcessSupervisor $processes,
     ): void {
         $run = Plugin::query()->findOrFail($this->pluginId)->checkRuns()->findOrFail($this->runId);
 

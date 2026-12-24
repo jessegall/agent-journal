@@ -9,7 +9,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\JournalOwners;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Shell\Contracts\JournalProcesses;
+use App\Engine\Shell\Contracts\JournalProcessSupervisor;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Enums\ProcessStage;
 use App\Http\Actions\ReaderActionAddress;
@@ -55,7 +55,7 @@ final readonly class PluginRunReader
         private JournalOwners $owners,
         private ActorNameReader $names,
         private ProjectsApi $projects,
-        private JournalProcesses $processes,
+        private JournalProcessSupervisor $processes,
         private PluginRunReviewReader $reviews,
     ) {}
 

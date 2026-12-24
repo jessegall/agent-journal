@@ -21,7 +21,7 @@ final readonly class CancelPluginReviewHandler extends CommandHandler
     public function __construct(private ReviewStopper $stopper) {}
 
     /**
-     * Cancels the review.
+     * Cancels the review while it runs.
      *
      * @param  CancelPluginReviewCommand  $command
      * @param  Plugin  $plugin
@@ -30,12 +30,14 @@ final readonly class CancelPluginReviewHandler extends CommandHandler
      */
     public function handle(CancelPluginReviewCommand $command, Plugin $plugin, PluginReview $review): Generator
     {
-        $isCancelled = $review->cancel();
-
-        if ($isCancelled) {
-            yield from $this->stopper->stopOf($review);
+        if (! $review->isRunning()) {
+            return false;
         }
 
-        return $isCancelled;
+        $review->cancel();
+
+        yield from $this->stopper->stopOf($review->inbox_id);
+
+        return true;
     }
 }

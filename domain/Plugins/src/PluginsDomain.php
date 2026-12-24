@@ -15,6 +15,7 @@ use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
 use Domain\Plugins\Commands\CancelPluginReview\CancelPluginReviewCommand;
@@ -49,7 +50,7 @@ use Domain\Plugins\Http\Pages\PluginRunPage;
 use Domain\Plugins\Http\Pages\PluginShowPage;
 use Domain\Plugins\Http\Pages\PluginsIndexPage;
 use Domain\Plugins\Http\Pages\PluginUpdatePage;
-use Domain\Plugins\Jobs\PluginReviewSweeper;
+use Domain\Plugins\Jobs\EndEachFinishedReview;
 use Domain\Plugins\Jobs\RecoverPluginCheckRuns;
 use Domain\Plugins\Jobs\WholeRunStarter;
 use Domain\Plugins\Mcp\Tools\ApprovePluginReleaseTool;
@@ -144,7 +145,7 @@ use Override;
         CodeCommandmentsChecker::class,
         JournalTaskWriter::class,
         JournalReviewChatStarter::class,
-        PluginReviewSweeper::class,
+        EndEachFinishedReview::class,
         CheckWork::class,
     ],
     states: [PluginRootState::class, PluginCheckState::class],
@@ -184,7 +185,7 @@ final readonly class PluginsDomain implements Domain
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [ProjectsDomain::class, AgentsDomain::class],
+            required: [ProjectsDomain::class, AgentsDomain::class, InboxesDomain::class],
             optional: [TasksDomain::class, ChatDomain::class, ProfilesDomain::class],
         );
     }

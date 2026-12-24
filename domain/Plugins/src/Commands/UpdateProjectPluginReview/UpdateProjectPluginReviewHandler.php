@@ -7,10 +7,9 @@ namespace Domain\Plugins\Commands\UpdateProjectPluginReview;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\Plugins\Jobs\PluginReviewSweeper;
+use Domain\Plugins\Jobs\EndEachFinishedReview;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\ProjectPlugin;
-use Domain\Plugins\Support\OwnerOnly;
 use Domain\Plugins\Support\ReviewAccountReader;
 use Generator;
 
@@ -29,7 +28,7 @@ final readonly class UpdateProjectPluginReviewHandler extends CommandHandler
      * @param  Plugin  $plugin
      * @param  ProjectPlugin  $projectPlugin
      * @param  Actor  $actor
-     * @return Generator<int, PluginReviewSweeper, mixed, ProjectPlugin>
+     * @return Generator<int, EndEachFinishedReview, mixed, ProjectPlugin>
      */
     public function handle(
         UpdateProjectPluginReviewCommand $command,
@@ -37,17 +36,15 @@ final readonly class UpdateProjectPluginReviewHandler extends CommandHandler
         ProjectPlugin $projectPlugin,
         Actor $actor,
     ): Generator {
-        OwnerOnly::assert($actor);
-
         if ($command->data->isAllowed) {
             $projectPlugin->allowReviews($this->accounts->consentOf($command->data, $actor));
 
             return $projectPlugin;
         }
 
-        $projectPlugin->refuseReviews($command->data->seenRevision);
+        $projectPlugin->refuseReviews($actor, $command->data->seenRevision);
 
-        yield new PluginReviewSweeper();
+        yield new EndEachFinishedReview();
 
         return $projectPlugin;
     }

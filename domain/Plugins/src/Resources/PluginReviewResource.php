@@ -9,7 +9,7 @@ use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
 use Domain\Plugins\Data\ReviewRemarkData;
-use Domain\Plugins\Enums\ReviewState;
+use Domain\Plugins\Enums\ReviewStatus;
 use Domain\Plugins\Enums\ReviewTime;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -29,7 +29,7 @@ final class PluginReviewResource extends JournalResource
      * @param  string  $inboxId
      * @param  string  $model
      * @param  ReviewTime  $minutes
-     * @param  ReviewState  $state
+     * @param  ReviewStatus  $state
      * @param  list<ReviewRemarkData>  $remarks
      * @param  Option<string>  $summary
      * @param  Option<CarbonImmutable>  $endedAt
@@ -45,7 +45,7 @@ final class PluginReviewResource extends JournalResource
         public readonly string $inboxId,
         public readonly string $model,
         public readonly ReviewTime $minutes,
-        public readonly ReviewState $state,
+        public readonly ReviewStatus $state,
         #[DataCollectionOf(ReviewRemarkData::class)]
         public readonly array $remarks,
         public readonly Option $summary,

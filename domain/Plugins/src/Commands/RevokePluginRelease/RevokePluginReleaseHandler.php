@@ -7,8 +7,8 @@ namespace Domain\Plugins\Commands\RevokePluginRelease;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use Domain\Plugins\Jobs\EndEachFinishedReview;
 use Domain\Plugins\Jobs\ForgetRetiredReleases;
-use Domain\Plugins\Jobs\PluginReviewSweeper;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Support\OwnerOnly;
@@ -26,7 +26,7 @@ final readonly class RevokePluginReleaseHandler extends CommandHandler
      * @param  Plugin  $plugin
      * @param  PluginRelease  $release
      * @param  Actor  $actor
-     * @return Generator<int, ForgetRetiredReleases|PluginReviewSweeper, mixed, bool>
+     * @return Generator<int, ForgetRetiredReleases|EndEachFinishedReview, mixed, bool>
      */
     public function handle(
         RevokePluginReleaseCommand $command,
@@ -39,7 +39,7 @@ final readonly class RevokePluginReleaseHandler extends CommandHandler
         $plugin->revoke($release);
 
         yield new ForgetRetiredReleases($command->pluginId);
-        yield new PluginReviewSweeper();
+        yield new EndEachFinishedReview();
 
         return true;
     }

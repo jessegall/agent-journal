@@ -16,8 +16,8 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('plugin_reviews_give')]
-#[Description('plugins.mcp.tools.give_review.description')]
 #[Policy(PluginReview::class, Authorize::Update)]
+#[Description('plugins.mcp.tools.give_review.description')]
 final class GivePluginReviewTool extends CommandTool
 {
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Models;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
@@ -29,6 +30,7 @@ use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Concerns\Api\ProjectPluginRelationApi;
 use Domain\Plugins\Models\Concerns\WorksInFolder;
 use Domain\Plugins\Resources\ProjectPluginResource;
+use Domain\Plugins\Support\OwnerOnly;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -304,10 +306,12 @@ final class ProjectPlugin extends ChildModel
     }
 
     /**
-     * Takes back that its checks may be reviewed.
+     * Takes back that its checks may be reviewed; refused for anyone but an owner of the journal.
      */
-    public function refuseReviews(int $seenRevision): void
+    public function refuseReviews(Actor $actor, int $seenRevision): void
     {
+        OwnerOnly::assert($actor);
+
         $this->assertRevision($seenRevision);
 
         $this->review_consent->clear();

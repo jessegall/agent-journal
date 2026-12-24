@@ -11,7 +11,7 @@ use Domain\Plugins\Support\ResultRecipients;
 
 /**
  * A review is read by who may read its check, written by its own agent alone, and stopped by an owner of the journal or
- * who asked for it.
+ * who started it.
  */
 final class PluginReviewPolicy
 {

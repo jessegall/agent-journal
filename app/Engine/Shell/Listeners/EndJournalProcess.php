@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Listeners;
 
-use App\Engine\Shell\Contracts\JournalProcesses;
+use App\Engine\Shell\Contracts\JournalProcessSupervisor;
 use App\Engine\Shell\Events\JournalWorkEnded;
 
 /**
@@ -12,7 +12,7 @@ use App\Engine\Shell\Events\JournalWorkEnded;
  */
 final readonly class EndJournalProcess
 {
-    public function __construct(private JournalProcesses $processes) {}
+    public function __construct(private JournalProcessSupervisor $processes) {}
 
     public function handle(JournalWorkEnded $ended): void
     {

@@ -7,7 +7,7 @@ namespace Domain\Plugins\Commands\SwitchPluginOff;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\Plugins\Jobs\PluginReviewSweeper;
+use Domain\Plugins\Jobs\EndEachFinishedReview;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Support\OwnerOnly;
 use Generator;
@@ -24,7 +24,7 @@ final readonly class SwitchPluginOffHandler extends CommandHandler
      * @param  SwitchPluginOffCommand  $command
      * @param  Plugin  $plugin
      * @param  Actor  $actor
-     * @return Generator<int, PluginReviewSweeper, mixed, bool>
+     * @return Generator<int, EndEachFinishedReview, mixed, bool>
      */
     public function handle(SwitchPluginOffCommand $command, Plugin $plugin, Actor $actor): Generator
     {
@@ -32,7 +32,7 @@ final readonly class SwitchPluginOffHandler extends CommandHandler
 
         $plugin->switchOffFor($command->projectId, $command->seenRevision);
 
-        yield new PluginReviewSweeper();
+        yield new EndEachFinishedReview();
 
         return true;
     }

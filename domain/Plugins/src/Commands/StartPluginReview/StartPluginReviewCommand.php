@@ -22,8 +22,8 @@ use Domain\Plugins\Resources\PluginReviewResource;
  *
  * @extends Command<PluginReviewResource>
  */
-#[PageCommand]
 #[Atomic]
+#[PageCommand]
 #[Policy(PluginCheckRun::class, Authorize::Read)]
 final readonly class StartPluginReviewCommand extends Command implements AuthenticatedCommand
 {

@@ -12,16 +12,18 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Plugins\Contracts\ReviewChatStarter;
 use Domain\Plugins\Data\ReviewConsentData;
-use Domain\Plugins\Dto\PluginManifest;
+use Domain\Plugins\Data\StartedReviewData;
 use Domain\Plugins\Exceptions\PluginRefused;
-use Domain\Plugins\Models\PluginCheckRun;
+use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginReview;
+use Domain\Plugins\Resources\PluginCheckRunResource;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
 use Illuminate\Support\Str;
 
 /**
- * Starts the review of a check, as an owner of the journal approved for its project, and says when that is possible.
+ * Starts the agent that reviews a check, as an owner of the journal approved for its project, and says when that is
+ * possible.
  */
 final readonly class ReviewStarter
 {
@@ -49,84 +51,113 @@ final readonly class ReviewStarter
     }
 
     /**
-     * Whether the actor can start a review of the run now.
+     * Whether the actor can start a review of the run now, with what an owner approved for it.
+     *
+     * @param  PluginCheckRunResource  $run
+     * @param  string  $actorId
+     * @param  Option<ReviewConsentData>  $consent
+     * @return bool
      */
-    public function isReadyFor(PluginCheckRun $run, string $actorId): bool
+    public function isReadyFor(PluginCheckRunResource $run, string $actorId, Option $consent = new None()): bool
     {
-        return $run->isReviewable()
-            && $this->consentFor($run, $actorId)->isDefined()
-            && ! $this->isGoingOn($run);
+        return $run->state->hasReport()
+            && $this->usableConsent($actorId, $consent)->isDefined()
+            && ! self::isReviewed($run->id);
     }
 
     /**
-     * The new review of the run, asked for by the actor; refused for a run without a report, while another review of it
-     * goes on, and unless an owner approved it.
+     * Gives a new agent the review of the run for the actor, with what an owner approved for it; refused for a run
+     * without a report, while another review of it runs, and without the approval.
+     *
+     * @param  PluginCheckRunResource  $run
+     * @param  Actor  $actor
+     * @param  Option<ReviewConsentData>  $consent
+     * @return StartedReviewData
      */
-    public function start(PluginCheckRun $run, Actor $actor): PluginReview
+    public function start(PluginCheckRunResource $run, Actor $actor, Option $consent = new None()): StartedReviewData
     {
-        if (! $run->isReviewable()) {
+        if (! $run->state->hasReport()) {
             throw PluginRefused::nothingToReview();
         }
 
-        if ($this->isGoingOn($run)) {
+        if (self::isReviewed($run->id)) {
             throw PluginRefused::reviewGoesOn();
         }
 
-        $id = strtolower((string) Str::ulid());
+        $approved = $this->usableConsent($actor->actorId(), $consent)
+            ->getOrThrow(PluginRefused::reviewNotApproved());
 
-        $consent = $this->consentFor($run, $actor->actorId())
-            ->getOrCall(static fn (): never => throw PluginRefused::reviewNotApproved());
-
-        $conversation = $this->chats()->get()->start($run, $consent, $this->labelOf($run), self::messageOf($run, $id));
-
-        return PluginReview::createFor($run, $consent, $conversation, $id, $actor->actorId(), $this->modelOf($consent));
+        return $this->startChat($run, $actor->actorId(), $approved);
     }
 
     /**
-     * What an owner approved for the run, with an account the actor may use; none while no chat can be started.
+     * Starts the chat of the review with its agent.
+     */
+    private function startChat(
+        PluginCheckRunResource $run,
+        string $actorId,
+        ReviewConsentData $consent,
+    ): StartedReviewData {
+        $id = strtolower((string) Str::ulid());
+
+        $conversation = $this->chats()->get()
+            ->start($run->id, $consent, $this->labelOf($run->projectId), self::promptFor($run, $id));
+
+        return StartedReviewData::from([
+            'id' => $id,
+            'actorId' => $actorId,
+            'agentActorId' => $conversation->agentActorId,
+            'inboxId' => $conversation->inbox->id,
+            'model' => self::modelOf($consent),
+            'minutes' => $consent->time,
+        ]);
+    }
+
+    /**
+     * What an owner approved, on an account the actor may use; none while no chat can be started.
      *
-     * @param  PluginCheckRun  $run
      * @param  string  $actorId
+     * @param  Option<ReviewConsentData>  $consent
      * @return Option<ReviewConsentData>
      */
-    private function consentFor(PluginCheckRun $run, string $actorId): Option
+    private function usableConsent(string $actorId, Option $consent = new None()): Option
     {
         if ($this->chats()->isEmpty()) {
             return new None();
         }
 
-        return $run->reviewConsent()->filter(
-            fn (ReviewConsentData $consent): bool => $this->accounts->accountFor($consent->accountId, $actorId)->isDefined(),
+        return $consent->filter(
+            fn (ReviewConsentData $given): bool => $this->accounts->accountFor($given->accountId, $actorId)->isDefined(),
         );
     }
 
     /**
      * Whether an agent reviews the run now.
      */
-    private function isGoingOn(PluginCheckRun $run): bool
+    private static function isReviewed(string $runId): bool
     {
-        return $run->root->reviews()->newestOfRun($run->id)->goingOn()->exists();
+        return PluginReview::queryUnder(Plugin::query())->newestOfRun($runId)->running()->exists();
     }
 
     /**
-     * The name of the chat.
+     * The name of the chat, after the project the check read.
      */
-    private function labelOf(PluginCheckRun $run): string
+    private function labelOf(string $projectId): string
     {
-        $project = $this->projects->findById($run->project_id)
+        $project = $this->projects->findById($projectId)
             ->map(static fn (ProjectContract $project): string => $project->name)
-            ->getOrElse(PluginManifest::nameIn($run->release->manifest));
+            ->getOrElse(__('plugins.run.title'));
 
-        return Str::limit(__('plugins.review_chat.label', ['project' => $project]), self::LABEL_LENGTH, '');
+        return Str::substr(__('plugins.review_chat.label', ['project' => $project]), 0, self::LABEL_LENGTH);
     }
 
     /**
      * What the agent is given to do.
      */
-    private static function messageOf(PluginCheckRun $run, string $reviewId): string
+    private static function promptFor(PluginCheckRunResource $run, string $reviewId): string
     {
         return __('plugins.prompts.review.message', [
-            'plugin' => $run->plugin_id,
+            'plugin' => $run->pluginId,
             'run' => $run->id,
             'review' => $reviewId,
         ]);
@@ -135,9 +166,9 @@ final readonly class ReviewStarter
     /**
      * What the approved model is called.
      */
-    private function modelOf(ReviewConsentData $consent): string
+    private static function modelOf(ReviewConsentData $consent): string
     {
-        return Account::query()->whereKey($consent->accountId)->option()
+        return Account::findById($consent->accountId)
             ->flatMap(static fn (Account $account): Option => $account->provider->findModel($consent->model))
             ->map(static fn (DriverModel $model): string => $model->label())
             ->getOrElse($consent->model);

@@ -21,8 +21,8 @@ final class GivePluginReviewData extends CommandData
     public function __construct(
         #[Filled, Max(2000)]
         public readonly string $summary,
-        #[DataCollectionOf(ReviewRemarkData::class)]
         #[Max(100)]
+        #[DataCollectionOf(ReviewRemarkData::class)]
         public readonly array $remarks = [],
     ) {}
 

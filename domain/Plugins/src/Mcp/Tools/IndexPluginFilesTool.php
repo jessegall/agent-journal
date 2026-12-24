@@ -6,9 +6,10 @@ namespace Domain\Plugins\Mcp\Tools;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Mcp\JournalTool;
-use Domain\Plugins\Mcp\Tools\Concerns\FindsCheckRun;
+use Domain\Plugins\Mcp\Tools\Concerns\FindsPluginRun;
 use Domain\Plugins\Models\PluginCheckRun;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Collection;
@@ -19,11 +20,11 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('plugin_files_index')]
-#[Description('plugins.mcp.tools.index_files.description')]
 #[Policy(PluginCheckRun::class, Authorize::Read)]
+#[Description('plugins.mcp.tools.index_files.description')]
 final class IndexPluginFilesTool extends JournalTool
 {
-    use FindsCheckRun;
+    use FindsPluginRun;
 
     /**
      * How many files a page holds.
@@ -56,7 +57,7 @@ final class IndexPluginFilesTool extends JournalTool
      * @param  Option<string>  $folder
      * @return Collection<int, string>
      */
-    private static function filesOf(PluginCheckRun $run, Option $folder): Collection
+    private static function filesOf(PluginCheckRun $run, Option $folder = new None()): Collection
     {
         $files = new Collection($run->coverage->files);
 

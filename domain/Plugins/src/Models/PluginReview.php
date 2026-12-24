@@ -9,11 +9,11 @@ use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
-use Domain\Core\Agents\Data\StartedConversationData;
+use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Plugins\Data\GivePluginReviewData;
-use Domain\Plugins\Data\ReviewConsentData;
 use Domain\Plugins\Data\ReviewRemarkData;
-use Domain\Plugins\Enums\ReviewState;
+use Domain\Plugins\Data\StartedReviewData;
+use Domain\Plugins\Enums\ReviewStatus;
 use Domain\Plugins\Enums\ReviewTime;
 use Domain\Plugins\Events\PluginReviewChanged;
 use Domain\Plugins\Exceptions\PluginRefused;
@@ -38,21 +38,22 @@ use Override;
  * @property string $inbox_id
  * @property string $model
  * @property ReviewTime $minutes
- * @property ReviewState $state
+ * @property ReviewStatus $state
  * @property DataCollection<int, ReviewRemarkData> $remarks
  * @property ClearableOption<string> $summary
  * @property CarbonImmutable|null $ended_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Inbox $inbox
  * @property-read Plugin $root
  * @property-read PluginCheckRun $run
  *
- * @method static \App\Engine\Domains\ModelQuery<static> goingOn()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestOfRun(string $runId)
  * @method static \App\Engine\Domains\ModelQuery<static> openTo(string $agentActorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> running()
  *
  * @mixin \Eloquent
  */
@@ -62,7 +63,7 @@ final class PluginReview extends ChildModel
     use PluginReviewRelationApi;
 
     protected $attributes = [
-        'state' => ReviewState::Running,
+        'state' => ReviewStatus::Running,
         'remarks' => '[]',
     ];
 
@@ -74,7 +75,7 @@ final class PluginReview extends ChildModel
     {
         return [
             'minutes' => ReviewTime::class,
-            'state' => ReviewState::class,
+            'state' => ReviewStatus::class,
             'remarks' => DataCollection::asCast(ReviewRemarkData::class),
             'summary' => ClearableOption::class,
             'ended_at' => 'immutable_datetime',
@@ -84,28 +85,17 @@ final class PluginReview extends ChildModel
     // ----------[ Constructors ]----------
 
     /**
-     * A review of the run that starts now, by the agent of the conversation, in the time of the consent.
+     * A review of the run that starts now, by the agent that was given it.
      */
-    public static function createFor(
-        PluginCheckRun $run,
-        ReviewConsentData $consent,
-        StartedConversationData $conversation,
-        string $id,
-        string $actorId,
-        string $model,
-    ): self {
+    public static function createFor(PluginCheckRun $run, StartedReviewData $data): self
+    {
         $review = new self();
-
-        $review->id = $id;
-        $review->plugin_id = $run->plugin_id;
 
         $review->setRun($run);
 
-        $review->actor_id = $actorId;
-        $review->agent_actor_id = $conversation->agentActorId;
-        $review->inbox_id = $conversation->inbox->id;
-        $review->model = $model;
-        $review->minutes = $consent->time;
+        $review->fillFromData($data);
+
+        $review->plugin_id = $run->plugin_id;
 
         $review->save();
 
@@ -126,39 +116,37 @@ final class PluginReview extends ChildModel
         $this->remarks = DataCollection::of(ReviewRemarkData::class, $data->remarks);
         $this->summary = Option::fromValue($data->summary);
 
-        $this->endAs(ReviewState::Given);
+        $this->endAs(ReviewStatus::Given);
     }
 
     /**
-     * Cancels the review while it goes on; whether it was cancelled.
+     * Cancels the review; one that ended stays as it is.
      */
-    public function cancel(): bool
+    public function cancel(): void
     {
-        if ($this->state->isNot(ReviewState::Running)) {
-            return false;
+        if (! $this->isRunning()) {
+            return;
         }
 
-        $this->endAs(ReviewState::Cancelled);
-
-        return true;
+        $this->endAs(ReviewStatus::Cancelled);
     }
 
     /**
-     * Ends the review when its time is over or it is no longer approved; whether it ended.
+     * Ends the review that is over: late when its time is, and cancelled when an owner no longer approves it.
      */
-    public function endWhenOver(): bool
+    public function endOver(): void
     {
+        if (! $this->isOver()) {
+            return;
+        }
+
         if ($this->isInTime()) {
-            return ! $this->isStillApproved() && $this->cancel();
+            $this->endAs(ReviewStatus::Cancelled);
+
+            return;
         }
 
-        if ($this->state->isNot(ReviewState::Running)) {
-            return false;
-        }
-
-        $this->endAs(ReviewState::Late);
-
-        return true;
+        $this->endAs(ReviewStatus::Late);
     }
 
     // ----------[ Relations ]----------
@@ -182,44 +170,33 @@ final class PluginReview extends ChildModel
         return $this->belongsTo(PluginCheckRun::class, 'run_id');
     }
 
-    // ----------[ Scopes ]----------
-
     /**
-     * Keeps the reviews that did not end yet.
+     * The chat its agent works in.
      *
-     * @param  Builder<self>  $query
+     * @return BelongsTo<Inbox, $this>
      */
-    #[Scope]
-    protected function goingOn(Builder $query): void
+    public function inbox(): BelongsTo
     {
-        $query->where('state', ReviewState::Running);
-    }
-
-    /**
-     * Keeps the reviews of the run, the newest first.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $runId
-     */
-    #[Scope]
-    protected function newestOfRun(Builder $query, string $runId): void
-    {
-        $query->where('run_id', $runId)->latest('id');
-    }
-
-    /**
-     * Keeps the reviews the agent works on or gave.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $agentActorId
-     */
-    #[Scope]
-    protected function openTo(Builder $query, string $agentActorId): void
-    {
-        $query->where('agent_actor_id', $agentActorId)->whereIn('state', [ReviewState::Running, ReviewState::Given]);
+        return $this->belongsTo(Inbox::class);
     }
 
     // ----------[ Predicates ]----------
+
+    /**
+     * Whether its agent still works on it.
+     */
+    public function isRunning(): bool
+    {
+        return $this->state->is(ReviewStatus::Running);
+    }
+
+    /**
+     * Whether it still runs while its time is over or an owner no longer approves it.
+     */
+    public function isOver(): bool
+    {
+        return $this->isRunning() && (! $this->isInTime() || ! $this->isStillApproved());
+    }
 
     /**
      * Whether the time an owner approved is not over yet.
@@ -243,7 +220,44 @@ final class PluginReview extends ChildModel
      */
     public function isReadable(): bool
     {
-        return ($this->state->is(ReviewState::Given) || $this->isInTime()) && $this->isStillApproved();
+        return ($this->state->is(ReviewStatus::Given) || $this->isInTime()) && $this->isStillApproved();
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the reviews an agent still works on.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function running(Builder $query): void
+    {
+        $query->where('state', ReviewStatus::Running);
+    }
+
+    /**
+     * Keeps the reviews of the run, the newest first.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $runId
+     */
+    #[Scope]
+    protected function newestOfRun(Builder $query, string $runId): void
+    {
+        $query->where('run_id', $runId)->latest('id');
+    }
+
+    /**
+     * Keeps the reviews the agent works on or gave.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $agentActorId
+     */
+    #[Scope]
+    protected function openTo(Builder $query, string $agentActorId): void
+    {
+        $query->where('agent_actor_id', $agentActorId)->whereIn('state', [ReviewStatus::Running, ReviewStatus::Given]);
     }
 
     // ----------[ Getters ]----------
@@ -264,15 +278,15 @@ final class PluginReview extends ChildModel
      */
     private function assertOpen(): void
     {
-        if ($this->state->is(ReviewState::Given)) {
+        if ($this->state->is(ReviewStatus::Given)) {
             throw PluginRefused::reviewGiven();
         }
 
-        if ($this->state->is(ReviewState::Late) || ! $this->isInTime()) {
+        if ($this->state->is(ReviewStatus::Late) || ! $this->isInTime()) {
             throw PluginRefused::reviewLate();
         }
 
-        if ($this->state->is(ReviewState::Cancelled) || ! $this->isStillApproved()) {
+        if ($this->state->is(ReviewStatus::Cancelled) || ! $this->isStillApproved()) {
             throw PluginRefused::reviewCancelled();
         }
     }
@@ -282,7 +296,7 @@ final class PluginReview extends ChildModel
     /**
      * Ends the review in the state, now.
      */
-    private function endAs(ReviewState $state): void
+    private function endAs(ReviewStatus $state): void
     {
         $this->state = $state;
         $this->ended_at = CarbonImmutable::now();

@@ -563,14 +563,6 @@ final class PluginCheckRun extends ChildModel implements Prunable
     }
 
     /**
-     * Whether the run ended with a report an agent can review.
-     */
-    public function isReviewable(): bool
-    {
-        return $this->state->isOneOf(CheckRunState::Passed, CheckRunState::Findings, CheckRunState::Incomplete);
-    }
-
-    /**
      * Whether the run failed because its checkout could not be read at all, such as one without Git.
      */
     public function isUnavailable(): bool

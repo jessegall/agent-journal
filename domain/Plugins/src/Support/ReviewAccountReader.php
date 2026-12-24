@@ -41,10 +41,13 @@ final readonly class ReviewAccountReader
     }
 
     /**
-     * What the actor approves; refused for an account they may not use, or a model or effort it does not offer.
+     * What an owner of the journal approves; refused for anyone else, for an account they may not use, and for a model or
+     * effort it does not offer.
      */
     public function consentOf(ProjectPluginReviewData $data, Actor $actor): ReviewConsentData
     {
+        OwnerOnly::assert($actor);
+
         $isOffered = $this->accountFor($data->account, $actor->actorId())
             ->map(static fn (Account $account): bool => $account->provider->findModel($data->model)->isDefined()
                 && in_array($data->effort, $account->provider->effortKeys(), true))

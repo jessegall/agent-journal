@@ -12,7 +12,7 @@ use Laravel\Mcp\Request;
 /**
  * Finds the check run a call names by its plugin and its id.
  */
-trait FindsCheckRun
+trait FindsPluginRun
 {
     /**
      * The run, as long as the actor may read it now.
@@ -22,10 +22,11 @@ trait FindsCheckRun
      */
     private function runIn(Request $request): Option
     {
-        $runId = $request->string('run')->toString();
+        $plugin = Plugin::query()->whereKey($request->string('plugin')->toString());
 
-        return Plugin::query()->whereKey($request->string('plugin')->toString())->option()
-            ->flatMap(static fn (Plugin $plugin): Option => $plugin->checkRuns()->whereKey($runId)->option())
+        return PluginCheckRun::queryUnder($plugin)
+            ->whereKey($request->string('run')->toString())
+            ->option()
             ->filter($this->allows(...));
     }
 }
