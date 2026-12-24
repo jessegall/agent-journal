@@ -62,66 +62,6 @@ final class DelegationRefused extends DomainRefusal
     }
 
     /**
-     * Refuses a provider the journal does not have.
-     *
-     * @param  string  $provider
-     * @param  list<string>  $providers
-     * @return self
-     */
-    public static function unknownProvider(string $provider, array $providers): self
-    {
-        return new self('delegation.provider', __('delegation.refused.provider', [
-            'provider' => $provider,
-            'providers' => implode(', ', $providers),
-        ]));
-    }
-
-    /**
-     * Refuses a model that more than one provider runs, as the parent has to say which.
-     *
-     * @param  string  $model
-     * @param  list<string>  $providers
-     * @return self
-     */
-    public static function ambiguousModel(string $model, array $providers): self
-    {
-        return new self('delegation.ambiguous_model', __('delegation.refused.ambiguous_model', [
-            'model' => $model,
-            'providers' => implode(', ', $providers),
-        ]));
-    }
-
-    /**
-     * Refuses a model that no driver runs.
-     *
-     * @param  string  $model
-     * @param  list<string>  $models
-     * @return self
-     */
-    public static function unknownModel(string $model, array $models): self
-    {
-        return new self('delegation.model', __('delegation.refused.model', [
-            'model' => $model,
-            'models' => implode(', ', $models),
-        ]));
-    }
-
-    /**
-     * Refuses an effort the chosen model's driver does not have.
-     *
-     * @param  string  $effort
-     * @param  list<string>  $efforts
-     * @return self
-     */
-    public static function unknownEffort(string $effort, array $efforts): self
-    {
-        return new self('delegation.effort', __('delegation.refused.effort', [
-            'effort' => $effort,
-            'efforts' => implode(', ', $efforts),
-        ]));
-    }
-
-    /**
      * Refuses a repeated request whose subagent was deleted.
      */
     public static function assignmentGone(): self

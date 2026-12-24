@@ -72,6 +72,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> offeredTo(\App\Engine\Drivers\Accounts\Providers\AccountProvider $provider, list<string> $actorIds, \App\Engine\Options\Option<string> $currentId = new None())
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> usableBy(string $actorId, \App\Engine\Drivers\Accounts\Providers\AccountProvider $provider)
  *
@@ -584,6 +585,29 @@ final class Account extends RootModel
     protected function heldFor(Builder $query, AccountProvider $provider): void
     {
         $query->held()->where('provider', $provider->key());
+    }
+
+    /**
+     * Limits the accounts to those an agent of the actors may run on: the provider's the journal holds that all of them
+     * may use, beside the one the agent has already. The newest comes first, which a new agent starts on.
+     *
+     * @param  Builder<self>  $query
+     * @param  AccountProvider  $provider
+     * @param  list<string>  $actorIds
+     * @param  Option<string>  $currentId
+     */
+    #[Scope]
+    protected function offeredTo(
+        Builder $query,
+        AccountProvider $provider,
+        array $actorIds,
+        Option $currentId = new None(),
+    ): void {
+        $query->heldFor($provider)
+            ->where(static fn (Builder $offered) => $offered
+                ->allowedFor(...$actorIds)
+                ->when($currentId->isDefined(), static fn (Builder $any) => $any->orWhere('id', $currentId->get())))
+            ->newestFirst();
     }
 
     /**

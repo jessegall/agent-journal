@@ -13,7 +13,6 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Models\Agent;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
@@ -48,17 +47,13 @@ final readonly class AgentAccountAccess
      */
     public function usableAccounts(string $actorId, AccountProvider $provider): ModelQuery
     {
-        $accounts = Account::query()->heldFor($provider)->newestFirst();
+        $agent = Agent::query()->forActorId($actorId)->option();
 
-        foreach (Agent::query()->forActorId($actorId)->option() as $agent) {
-            $userIds = $this->userIdsOf($agent);
-
-            return $accounts->where(static fn (Builder $usable) => $usable
-                ->where('id', $agent->account_id)
-                ->orWhere->allowedFor(...$userIds));
-        }
-
-        return $accounts->allowedFor($actorId);
+        return Account::query()->offeredTo(
+            $provider,
+            $agent->map($this->userIdsOf(...))->getOrElse([$actorId]),
+            $agent->map(static fn (Agent $found): string => $found->account_id),
+        );
     }
 
     /**

@@ -84,6 +84,13 @@ return [
 
     'addressed_record.open_label' => 'Open agent',
 
+    // ----------[ Choice Refused ]----------
+
+    'choice_refused.ambiguous_model' => 'More than one provider runs the model :model. Name one as provider: :providers.',
+    'choice_refused.effort' => 'The effort :effort does not exist for this model. Choose one of: :efforts.',
+    'choice_refused.model' => 'No account runs the model :model. Choose one of: :models.',
+    'choice_refused.provider' => 'There is no provider :provider. Choose one of: :providers.',
+
     // ----------[ Domain ]----------
 
     'domain.description' => 'The agents that work for you, each with its own name, memory and work.',

@@ -18,6 +18,8 @@ use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
 use Domain\Core\Agents\Data\AddAccountDialogData;
 use Domain\Core\Agents\Http\Menus\Actions\RenameAccountMenuActionData;
+use Domain\Core\Agents\Models\Agent;
+use Illuminate\Support\Collection;
 use Override;
 
 /**
@@ -93,15 +95,27 @@ final readonly class AccountMenu implements LazyMenu
     }
 
     /**
-     * What the agents on the account do once it is deleted: they go on with the newest other account of the provider.
+     * What the agents on the account do once it is deleted: those of each owner go on with the newest other account the
+     * owner may use, or wait for one.
      */
     private static function consequenceOf(Account $account): string
     {
-        $accounts = Account::query()->heldFor($account->provider)->allowedFor(
-            $account->owner_actor_id,
-        )->newestFirst()->get();
+        $ownerIds = Agent::query()->onAccount($account->id)->whereNotNull('owner_actor_id')->distinct()
+            ->pluck('owner_actor_id')
+            ->whenEmpty(static fn (Collection $none): Collection => $none->push($account->owner_actor_id));
 
-        return Option::fromValue($accounts->reject($account->is(...))->first())
+        return $ownerIds
+            ->map(static fn (string $ownerId): string => self::consequenceFor($ownerId, $account))
+            ->unique()
+            ->implode('. ');
+    }
+
+    /**
+     * What the owner's agents on the account do once it is deleted.
+     */
+    private static function consequenceFor(string $ownerId, Account $account): string
+    {
+        return Account::query()->offeredTo($account->provider, [$ownerId])->whereKeyNot($account->id)->option()
             ->map(static fn (Account $next): string => __('agents.account.consequence_of', ['label' => $next->label]))
             ->getOrElse(__('agents.account.consequence_of.get_or_else', ['label' => $account->provider->label()]));
     }

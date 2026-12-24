@@ -37,7 +37,7 @@ final readonly class LocalSubagentAccountChooser
      */
     public function idFor(string $ownerId, AccountProvider $provider): string
     {
-        $held = Account::query()->heldFor($provider)->allowedFor($ownerId)->newestFirst()->get();
+        $held = Account::query()->offeredTo($provider, [$ownerId])->get();
 
         foreach ($held as $account) {
             if ($this->logins->setupTokenOf($account->id, $provider)->isDefined()) {
