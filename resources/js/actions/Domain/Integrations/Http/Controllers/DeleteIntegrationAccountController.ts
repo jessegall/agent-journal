@@ -3,7 +3,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefa
 * @see \Domain\Integrations\Http\Controllers\DeleteIntegrationAccountController::__invoke
 * @route '/actions/DeleteIntegrationAccountCommand/{target}'
 */
-const DeleteIntegrationAccountController = (args: { target: string | number | { id: string | number } } | [target: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+const DeleteIntegrationAccountController = (args: { target: string | { id: string } } | [target: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: DeleteIntegrationAccountController.url(args, options),
     method: 'post',
 })
@@ -17,7 +17,7 @@ DeleteIntegrationAccountController.definition = {
 * @see \Domain\Integrations\Http\Controllers\DeleteIntegrationAccountController::__invoke
 * @route '/actions/DeleteIntegrationAccountCommand/{target}'
 */
-DeleteIntegrationAccountController.url = (args: { target: string | number | { id: string | number } } | [target: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
+DeleteIntegrationAccountController.url = (args: { target: string | { id: string } } | [target: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { target: args }
     }
@@ -49,7 +49,7 @@ DeleteIntegrationAccountController.url = (args: { target: string | number | { id
 * @see \Domain\Integrations\Http\Controllers\DeleteIntegrationAccountController::__invoke
 * @route '/actions/DeleteIntegrationAccountCommand/{target}'
 */
-DeleteIntegrationAccountController.post = (args: { target: string | number | { id: string | number } } | [target: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+DeleteIntegrationAccountController.post = (args: { target: string | { id: string } } | [target: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: DeleteIntegrationAccountController.url(args, options),
     method: 'post',
 })

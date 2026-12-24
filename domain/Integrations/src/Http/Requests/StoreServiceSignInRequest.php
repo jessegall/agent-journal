@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Requests;
 
+use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Domain\Integrations\Data\LinkedKeyData;
 use Domain\Integrations\Data\SavedSignInData;
 use Domain\Integrations\Data\SignInChoiceData;
@@ -19,6 +20,8 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class StoreServiceSignInRequest extends IntegrationRequest
 {
+    use ParsesOptionalInput;
+
     /**
      * Without a way the service is used without a new sign-in.
      *

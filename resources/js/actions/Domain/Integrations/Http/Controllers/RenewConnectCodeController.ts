@@ -3,7 +3,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefa
 * @see \Domain\Integrations\Http\Controllers\RenewConnectCodeController::__invoke
 * @route '/actions/RenewConnectCodeCommand/{target}'
 */
-const RenewConnectCodeController = (args: { target: string | number | { id: string | number } } | [target: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+const RenewConnectCodeController = (args: { target: string | { id: string } } | [target: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: RenewConnectCodeController.url(args, options),
     method: 'post',
 })
@@ -17,7 +17,7 @@ RenewConnectCodeController.definition = {
 * @see \Domain\Integrations\Http\Controllers\RenewConnectCodeController::__invoke
 * @route '/actions/RenewConnectCodeCommand/{target}'
 */
-RenewConnectCodeController.url = (args: { target: string | number | { id: string | number } } | [target: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
+RenewConnectCodeController.url = (args: { target: string | { id: string } } | [target: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { target: args }
     }
@@ -49,7 +49,7 @@ RenewConnectCodeController.url = (args: { target: string | number | { id: string
 * @see \Domain\Integrations\Http\Controllers\RenewConnectCodeController::__invoke
 * @route '/actions/RenewConnectCodeCommand/{target}'
 */
-RenewConnectCodeController.post = (args: { target: string | number | { id: string | number } } | [target: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+RenewConnectCodeController.post = (args: { target: string | { id: string } } | [target: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: RenewConnectCodeController.url(args, options),
     method: 'post',
 })
