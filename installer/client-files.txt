@@ -39,6 +39,7 @@ lib/container-programs.sh	resources/terminal/lib/container-programs.sh
 lib/digest.sh	domain/Terminals/resources/terminal/lib/digest.sh
 lib/drivers/claude.sh	resources/terminal-drivers/claude/lib/drivers/claude.sh
 lib/drivers/codex.sh	resources/terminal-drivers/codex/lib/drivers/codex.sh
+lib/end-orphans.sh	resources/terminal/lib/end-orphans.sh
 lib/end-programs.sh	resources/terminal/lib/end-programs.sh
 lib/headless.sh	domain/Terminals/resources/terminal/lib/headless.sh
 lib/linked-folders.sh	domain/Projects/resources/terminal/lib/linked-folders.sh

@@ -97,8 +97,9 @@ end_leftovers() {
         marked=$(marked_with "$marks" "$processes" "$1")
         [ -n "$marked" ] || return 0
         if [ "$IN_CONTAINER" = yes ]; then
-            # shellcheck disable=SC2086
-            marked=$(print_sessions_of $marked)
+            # shellcheck disable=SC2046,SC2086
+            marked=$(print_endable $(print_sessions_of $marked))
+            [ -n "$marked" ] || return 0
             others=
         else
             are_leftovers "$processes" "$marked" || return 0
@@ -120,6 +121,24 @@ tell_leftovers() {
     elif reads_every_mark; then
         echo journal-left=no
     fi
+}
+
+# Those of the processes that may end in this container. A Postgres that is its main program takes the end of one it did
+# not start for a crash and breaks off every connection, so there what lost its parent stays.
+print_endable() {
+    local pid
+    if ! is_in_postgres; then
+        printf '%s\n' "$@"
+        return
+    fi
+    for pid in "$@"; do
+        grep -Eqx 'PPid:[[:space:]]*1' "/proc/$pid/status" 2> /dev/null || printf '%s\n' "$pid"
+    done
+}
+
+# Whether the main program of this container is a Postgres.
+is_in_postgres() {
+    [ "$(cat /proc/1/comm 2> /dev/null)" = postgres ]
 }
 
 # These processes and all others in their sessions. Docker gives each exec a session of its own, so a program of it is
@@ -163,12 +182,16 @@ list_marks() {
 # The marks in the environments of processes on a Linux machine.
 #   print_marks <environ file>...
 print_marks() {
-    local marks files tries=0
+    local marks files pid tries=0
     marks=$(read_marks "$@")
     # A process shows no environment for a moment while another program takes its place, as when setsid becomes what it
     # starts: it is read again. One without memory is over or belongs to the kernel.
     while [ "$tries" -lt 3 ]; do
-        files=$(printf '%s\n' "$marks" | sed -n 's#^\([0-9]*\) ?$#/proc/\1/statm#p')
+        files=
+        for pid in $(printf '%s\n' "$marks" | sed -n 's/^\([0-9]*\) ?$/\1/p'); do
+            # One of another user never shows it here.
+            [ ! -r "/proc/$pid/environ" ] || files="$files /proc/$pid/statm"
+        done
         # shellcheck disable=SC2086
         [ -z "$files" ] || files=$(LC_ALL=C grep -ls '^[1-9]' $files | sed 's/statm$/environ/')
         [ -n "$files" ] || break

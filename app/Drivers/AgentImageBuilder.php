@@ -43,6 +43,7 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
         'lib/texts.sh',
         'texts.tsv',
         'lib/end-programs.sh',
+        'lib/end-orphans.sh',
         'lib/container-programs.sh',
         'lib/mark-line.sh',
         'lib/command-times.sh',

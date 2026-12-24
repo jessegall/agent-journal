@@ -2,7 +2,8 @@
 # Stands in for docker with containers. A program of exec runs as another user, apart from this client, so it goes on
 # when the client is ended, as in a real container; it has only the variables exec names. While the file DOCKER_DOWN
 # names is there no Docker answers, and while that of DOCKER_BLIND is, a shell in the container may not read what programs
-# of others have in their environment. The containers of run are files in DOCKER_CONTAINERS, with whether run waits for
+# of others have in their environment. DOCKER_OWNER is the command that started the container of exec, when an agent did.
+# The containers of run are files in DOCKER_CONTAINERS, with whether run waits for
 # them.
 [ ! -e "${DOCKER_DOWN:-/nowhere}" ] || { echo 'failed to connect to the docker API' >&2; exit 1; }
 
@@ -27,7 +28,9 @@ case "$way" in
             # The programs of the machine are in the list as well here; in a real container every mark can be read. The
             # client is none of them there, so the shell takes its place.
             script=$(mktemp)
-            sed -e '$i\' -e 'reads_every_mark() { :; }' > "$script"
+            # The main program of the machine is one of root, which this shell may not look at.
+            sed -e '$i\' -e 'reads_every_mark() { :; }; print_main_frame() { echo 1; }' \
+                -e '$i\' -e 'print_given_names() { echo DOCKER_CONTAINERS; }' > "$script"
             exec 3< "$script"
             rm -- "$script"
             exec env -u JOURNAL_SEGMENT setpriv --reuid=65534 --clear-groups sh -s <&3 3<&-
@@ -71,7 +74,10 @@ case "$way" in
         ;;
     inspect)
         for id; do :; done
-        sed -n 's/^attached=//p' "$DOCKER_CONTAINERS/$id"
+        case "$*" in
+            *'{{.Id}}'*) echo "$(printf '%s' "$id" | sha256sum | cut -d ' ' -f 1) ${DOCKER_OWNER:-<no value>}" ;;
+            *) sed -n 's/^attached=//p' "$DOCKER_CONTAINERS/$id" ;;
+        esac
         ;;
     stop)
         for id; do :; done

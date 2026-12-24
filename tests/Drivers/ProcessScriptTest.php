@@ -11,6 +11,7 @@ use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\ScriptTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\Terminal\RunsContainerCommands;
 
 /**
  * The script in the agent image that runs a process for DockerProcessLauncher, run for real beside the segment script.
@@ -21,6 +22,7 @@ use Tests\Support\EngineTestCase;
 final class ProcessScriptTest extends EngineTestCase
 {
     use RunsAgentScripts;
+    use RunsContainerCommands;
 
     /**
      * The printed.
@@ -114,6 +116,23 @@ final class ProcessScriptTest extends EngineTestCase
         $this->assertMatchesRegularExpression('/^\d+\n$/', File::get($file));
 
         $this->stop($folder, $processId);
+    }
+
+    public function test_a_process_that_ends_leaves_nothing_running_that_lost_its_mark_and_its_parent(): void
+    {
+        $folder = $this->scriptFolder();
+        $commandLine = 'sleep '.random_int(100_000, 999_999);
+
+        $this->limitOrphansTo($folder, $commandLine);
+
+        $this->runCommand($folder, "trap '' TERM; (env -i {$commandLine} &)");
+
+        $left = $this->runningCommands($commandLine);
+
+        $this->killCommands($commandLine);
+
+        $this->assertSame([], $left);
+        $this->assertSame("0\n", File::get("{$folder}/processes/process-1.code"));
     }
 
     public function test_a_process_that_ends_by_itself_leaves_nothing_running(): void

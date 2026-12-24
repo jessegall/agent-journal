@@ -202,8 +202,10 @@ end_what_is_left() (
     JOURNAL_BUNDLE=${JOURNAL_BUNDLE:-/usr/local/share/journal}
     [ -r "$JOURNAL_BUNDLE/lib/container-programs.sh" ] || return 0
     . "$JOURNAL_BUNDLE/lib/end-programs.sh"
+    . "$JOURNAL_BUNDLE/lib/end-orphans.sh"
     . "$JOURNAL_BUNDLE/lib/container-programs.sh"
     end_until_gone "${JOURNAL_COMMANDS_FOLDER:-/nowhere}" "$SEGMENT_ID"
+    end_orphans_here "${JOURNAL_COMMANDS_FOLDER%/commands}" "$SEGMENT_ID"
 )
 
 # Runs the command with its output through the mask, and ends once all of it was shown.

@@ -13,11 +13,14 @@ use Illuminate\Support\Sleep;
  */
 trait RunsContainerCommands
 {
+    use LimitsOrphans;
+
     /**
      * The files of the bundle and the mock, by where each stands in the folder of a test.
      */
     private const array CONTAINER_FILES = [
         'bundle/lib/end-programs.sh' => 'resources/terminal/lib/end-programs.sh',
+        'bundle/lib/end-orphans.sh' => 'resources/terminal/lib/end-orphans.sh',
         'bundle/lib/container-programs.sh' => 'resources/terminal/lib/container-programs.sh',
         'bundle/lib/mark-line.sh' => 'resources/terminal/lib/mark-line.sh',
         'bundle/lib/command-times.sh' => 'resources/terminal/lib/command-times.sh',
@@ -43,6 +46,8 @@ trait RunsContainerCommands
             File::copy(base_path($source), $path);
             File::chmod($path, 0755);
         }
+
+        $this->limitOrphansTo("{$folder}/bundle", 'a program no test runs');
 
         File::ensureDirectoryExists("{$folder}/containers");
         File::ensureDirectoryExists("{$chat}/commands");
