@@ -279,7 +279,6 @@ export const texts = {
     "chat.frontend.reader.subagent_reader.overview": "Overview",
     "chat.frontend.reader.subagent_reader.terminal": "Terminal",
     "chat.frontend.search.group": ":searches searches · :results",
-    "chat.frontend.search.more": ":count more",
     "chat.frontend.search.results": "{0} No results|{1} 1 result|[2,*] :count results",
     "comments.frontend.chat.about": "Comment on :record",
     "comments.frontend.chat.comment_on": "Comment on",
