@@ -26,6 +26,7 @@ use Domain\Automation\Contracts\CheckAddresses;
 use Domain\Automation\Contracts\CheckRunner;
 use Domain\Automation\Contracts\CheckSecrets;
 use Domain\Automation\Data\CheckResultData;
+use Domain\Automation\Dto\BoundedCheck;
 use Domain\Automation\Enums\CheckStatus;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
@@ -35,7 +36,6 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\Client\HttpClientException;
-use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -44,11 +44,6 @@ use Override;
  */
 final readonly class AgentCheckRunner implements CheckRunner
 {
-    /**
-     * How long, in seconds, the command may run.
-     */
-    private const int SECONDS = 30;
-
     /**
      * The most agents offered to choose from.
      */
@@ -150,7 +145,7 @@ final readonly class AgentCheckRunner implements CheckRunner
      */
     private function resultIn(Actor $agent, AccountProvider $provider, CheckScript $script, array $values): CheckResultData
     {
-        $name = 'journal-check-'.Str::lower((string) Str::ulid());
+        $name = BoundedCheck::containerName();
         $folder = "{$this->sharedRoot}/{$name}";
 
         if ($values !== [] && ! $this->files->isWritable($this->sharedRoot)) {
@@ -163,7 +158,7 @@ final readonly class AgentCheckRunner implements CheckRunner
             $image = $this->images->resolve($agent, $provider)->imageDigest;
             $mounts = $values === [] ? [] : [Mount::readOnly($folder, CheckScript::FOLDER)];
             $start = $this->startOf($agent, $image, $name, $script, $mounts);
-            $result = $this->containers->answerOfStart($start, self::SECONDS + 10);
+            $result = $this->containers->answerOfStart($start, BoundedCheck::SECONDS + 10);
         } catch (StartNotReady) {
             return new CheckResultData(CheckStatus::Waiting);
         } catch (DomainRefusal $refusal) {
@@ -179,7 +174,7 @@ final readonly class AgentCheckRunner implements CheckRunner
         $output = $script->masked($result->output, $values);
 
         return $result->exitCode
-            ->map(static fn (int $code): CheckResultData => self::endedWith($code, $output))
+            ->map(static fn (int $code): CheckResultData => BoundedCheck::resultOf($code, $output))
             ->getOrCall(static fn (): CheckResultData => CheckResultData::timedOut($output));
     }
 
@@ -195,12 +190,12 @@ final readonly class AgentCheckRunner implements CheckRunner
      */
     private function startOf(Actor $agent, string $image, string $name, CheckScript $script, array $mounts): ContainerStart
     {
-        $words = 'exec timeout --kill-after=2s '.self::SECONDS.'s sh -c "$0" 2>&1';
+        $check = new BoundedCheck('"$0" 2>&1');
 
         $start = new ContainerStart(
             image: $image,
             name: $name,
-            command: ['sh', '-c', $words, $script->source()],
+            command: ['sh', '-c', $check->line(), $script->source()],
             environment: new EnvironmentVariableBag()->with('HOME', '/tmp'),
             mounts: $mounts,
             workingFolder: new Some('/tmp'),
@@ -323,14 +318,6 @@ final readonly class AgentCheckRunner implements CheckRunner
         }
 
         return $values;
-    }
-
-    /**
-     * How the bounded shell ended.
-     */
-    private static function endedWith(int $code, string $output): CheckResultData
-    {
-        return $code === 124 ? CheckResultData::timedOut($output) : CheckResultData::exited($code, $output);
     }
 
     /**

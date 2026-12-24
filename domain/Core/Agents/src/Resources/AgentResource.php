@@ -54,7 +54,6 @@ final class AgentResource extends JournalResource implements ActionNotice, Agent
      * @param  Option<Collection<int, AgentResource>>  $children
      * @param  Option<NativeOccurrenceResource>  $nativeOccurrence
      * @param  Option<AgentResource>  $parent
-     * @param  string  $familyLabel
      * @param  bool  $isNative
      * @param  bool  $worksInAgentContainer
      */
@@ -85,7 +84,6 @@ final class AgentResource extends JournalResource implements ActionNotice, Agent
         public readonly Option $nativeOccurrence,
         #[RelatedResourceOf(Agent::class)]
         public readonly Option $parent,
-        public readonly string $familyLabel,
         public readonly bool $isNative = false,
         public readonly bool $worksInAgentContainer = false,
     ) {}

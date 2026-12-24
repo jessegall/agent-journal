@@ -54,18 +54,6 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
     }
 
     /**
-     * How many frames came from each frame of the actor's stack, whichever domain they belong to, by the frame's id; 0 for
-     * a frame no other came from.
-     *
-     * @param  Actor  $actor
-     * @return array<string, int>
-     */
-    public function childCountsOf(Actor $actor): array
-    {
-        return self::childCountsAmong(ActorFrame::query()->forActor($actor->actorId())->get()->all());
-    }
-
-    /**
      * The depth below the bottom frame of the actor's stack, whichever domain it came from; 0 for an empty stack.
      */
     public function positionUnder(Actor $actor): FramePosition

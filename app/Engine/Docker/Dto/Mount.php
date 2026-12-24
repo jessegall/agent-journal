@@ -183,17 +183,6 @@ final class Mount extends JournalDto
     }
 
     /**
-     * The folder of one generation of a session's driver, where the provider's stdio is served on a socket. It is a
-     * folder of its own under the root every generation shares, so no agent sees another session's socket.
-     */
-    public static function driverStdioOf(string $root, string $sessionId, string $generation): self
-    {
-        $folder = "{$root}/{$sessionId}/{$generation}";
-
-        return self::writable($folder, self::DRIVER_STDIO_FOLDER);
-    }
-
-    /**
      * The volume seen as the container's temporary folder.
      */
     public static function temporary(string $volume): self

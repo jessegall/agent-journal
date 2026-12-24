@@ -110,17 +110,6 @@ final class ContainerInspection extends JournalDto
     }
 
     /**
-     * Whether the container is still what it was started with when it was made: the digest it carries matches what
-     * Docker reports of it now.
-     */
-    public function isUnchangedSinceStart(): bool
-    {
-        $digest = $this->config->labels[ContainerDescriptor::LABEL] ?? null;
-
-        return $digest !== null && $this->matchesStart($digest);
-    }
-
-    /**
      * Whether the container runs the exact image the start names and is still what the start describes; a label that
      * matches on other bytes is no match.
      */

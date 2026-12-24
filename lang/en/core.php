@@ -452,8 +452,6 @@ return [
     'frontend.button.favorite_button.remove' => 'Remove from Favorites',
     'frontend.button.favorite_button.remove_subject' => 'Remove :subject from Favorites',
     'frontend.button.favorite_button.removed' => 'Removed from Favorites',
-    'frontend.dialog.leave_confirmation.leave' => 'Leave',
-    'frontend.dialog.leave_confirmation.stay' => 'Stay',
     'frontend.dialog.page_action_host.cancel' => 'Cancel',
     'frontend.dialog.reading.failed' => 'Loading failed',
     'frontend.dialog.reading.try_again' => 'Try again',

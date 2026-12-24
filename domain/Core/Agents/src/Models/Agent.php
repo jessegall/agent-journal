@@ -11,6 +11,7 @@ use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
+use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Models\Account;
@@ -621,9 +622,15 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
 
     /**
      * Whether the agent was given work, for one read with how it stands.
+     *
+     * @throws RelationNotSelected for an agent read without how it stands
      */
-    public function isReadWithWork(): bool
+    public function hasAssignment(): bool
     {
+        if (! $this->hasAttribute('has_assignment')) {
+            throw RelationNotSelected::named('has_assignment');
+        }
+
         return (bool) $this->getAttribute('has_assignment');
     }
 

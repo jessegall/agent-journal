@@ -8,7 +8,6 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Delegation\Data\DispatchAgentData;
-use Domain\Delegation\Exceptions\DelegationRefused;
 
 /**
  * What recognises a dispatch when a parent sends it again: the same key, or the same values without one, in the same
@@ -29,20 +28,15 @@ final class DispatchRequest extends JournalDto
     ) {}
 
     /**
-     * The request the parent's run made for a subagent on the profile; refused when the parent's own profile allows none.
+     * The request the parent's run made for a subagent on the profile.
      *
      * @param  RunOrigin  $origin
      * @param  string  $profileId
      * @param  DispatchAgentData  $data
-     * @param  Option<string>  $refusal  why the parent's profile allows no subagent
      * @return self
      */
-    public static function of(RunOrigin $origin, string $profileId, DispatchAgentData $data, Option $refusal): self
+    public static function of(RunOrigin $origin, string $profileId, DispatchAgentData $data): self
     {
-        foreach ($refusal as $reason) {
-            throw DelegationRefused::byProfile($reason);
-        }
-
         $inputDigest = self::digestOf([
             $profileId,
             $data->role,

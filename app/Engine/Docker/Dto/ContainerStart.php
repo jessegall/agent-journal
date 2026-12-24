@@ -251,16 +251,6 @@ final class ContainerStart extends JournalDto
     }
 
     /**
-     * Throws when the container's mounts differ from the ones the start names.
-     */
-    public function assertMounts(Container $container, ContainerInspection $inspection): void
-    {
-        if (! $this->hasMatchingMounts($inspection)) {
-            throw MountsRefused::forContainer($container->name);
-        }
-    }
-
-    /**
      * Each environment variable as NAME=value.
      *
      * @return list<string>
