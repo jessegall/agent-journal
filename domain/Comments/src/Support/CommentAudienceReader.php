@@ -55,8 +55,8 @@ final readonly class CommentAudienceReader
     }
 
     /**
-     * The actor ids of the agents a comment on the record is for: the one it belongs to first, then those that work on it
-     * and those of the chats it is linked to; none for a record of users alone.
+     * The actor ids of the agents a comment on the record is for: the one it belongs to first, then those that work on
+     * it and those of the chats it is linked to; none for a record of users alone.
      *
      * @param  RecordReference  $record
      * @return list<string>
@@ -88,26 +88,26 @@ final readonly class CommentAudienceReader
     }
 
     /**
-     * The agents, and behind them those they work for at any depth, each once: what a user says of the work of a subagent
-     * is for its main agent as well.
+     * The one agent that hears what a user writes: the first of these, or the main agent it works for at any depth. A
+     * comment never starts two agents, and a subagent only works on what its main agent gives it.
      *
      * @param  list<string>  $agentIds
-     * @return list<string>
+     * @return Option<string>
      */
-    public function withMainAgents(array $agentIds): array
+    public function mainAgentOf(array $agentIds): Option
     {
-        $mainIds = [];
+        return Option::fromArraysValue($agentIds, 0)->map(function (string $agentId): string {
+            $mains = $this->agents->findMany(AgentFilters::above($agentId))
+                ->filter(static fn (AgentContract $agent): bool => $agent->parentId->isEmpty());
 
-        foreach ($agentIds as $agentId) {
-            $above = $this->agents->findMany(AgentFilters::above($agentId));
-            $mainIds = [...$mainIds, ...$above->map(static fn (AgentContract $agent): string => $agent->actorId)];
-        }
-
-        return array_values(array_unique([...$agentIds, ...$mainIds]));
+            return Option::fromValue($mains->first())
+                ->map(static fn (AgentContract $main): string => $main->actorId)
+                ->getOrElse($agentId);
+        });
     }
 
     /**
-     * The name of the subagent of the agent that the comment is for as well; none when there is none.
+     * The name of the subagent of the agent whose work the comment is on; none when there is none.
      *
      * @param  Comment  $comment
      * @param  string  $agentId
@@ -115,10 +115,10 @@ final readonly class CommentAudienceReader
      */
     public function subagentFor(Comment $comment, string $agentId): Option
     {
-        $notified = $this->agents->findMany(AgentFilters::below($agentId))
+        $workers = $this->agents->findMany(AgentFilters::below($agentId))
             ->whereIn('actorId', $this->agentsFor($comment));
 
-        return Option::fromValue($notified->first())->map(static fn (AgentContract $agent): string => $agent->name);
+        return Option::fromValue($workers->first())->map(static fn (AgentContract $agent): string => $agent->name);
     }
 
     /**

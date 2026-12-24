@@ -7,6 +7,6 @@ return [
     'answer' => 'Answer it with comments_create and this comment as parentComment. Read the rest of the talk with comments_index.',
     'on_message' => 'It is on message :message of that chat. Read that message with messages_read.',
     'still_waiting' => 'Still waiting for you: :comments. Answer each with comments_create as its parentComment, or set isResolved with comments_update when nothing is left to do or say.',
-    'subagent' => 'It is on work of your subagent :name, who hears of it too. See to it that one of you does what it says.',
+    'subagent' => 'It is on work of your subagent :name, who does not hear of it. Do what it says yourself, or give it to them with messages_create.',
     'written' => ':name wrote :comment on :record: “:text”.',
 ];
