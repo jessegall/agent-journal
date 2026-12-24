@@ -1,4 +1,5 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
+import files from './files'
 /**
 * @see \Domain\JournalLinks\Http\Controllers\JoinJournalController::__invoke
 * @route '/journal-links'
@@ -164,6 +165,7 @@ const journalLinks = {
     preview: Object.assign(preview, preview),
     leave: Object.assign(leave, leave),
     exchange: Object.assign(exchange, exchange),
+    files: Object.assign(files, files),
 }
 
 export default journalLinks
