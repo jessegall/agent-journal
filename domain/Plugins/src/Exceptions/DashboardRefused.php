@@ -41,6 +41,38 @@ final class DashboardRefused extends DomainRefusal
     }
 
     /**
+     * That the plugin is off, or its release shows no dashboard.
+     */
+    public static function unavailable(): self
+    {
+        return new self('dashboard.unavailable', __('plugins.dashboard.refused.unavailable'));
+    }
+
+    /**
+     * That the command reads the project, and no check copied the project yet.
+     */
+    public static function notChecked(): self
+    {
+        return new self('dashboard.not_checked', __('plugins.dashboard.refused.not_checked'));
+    }
+
+    /**
+     * That the command did not end in time.
+     */
+    public static function outOfTime(): self
+    {
+        return new self('dashboard.out_of_time', __('plugins.dashboard.refused.out_of_time'));
+    }
+
+    /**
+     * That the command failed, with its own last errors.
+     */
+    public static function failed(string $errors): self
+    {
+        return new self('dashboard.failed', __('plugins.dashboard.refused.failed', ['errors' => $errors]));
+    }
+
+    /**
      * That a value has another shape than the journal can show.
      */
     public static function wrongAt(DashboardPosition $position): self

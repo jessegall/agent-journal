@@ -61,6 +61,8 @@ final class PluginToolScriptTest extends EngineTestCase
      */
     private function resultOf(array $command): ProcessResult
     {
+        $input = self::packed(['text' => 'two words']);
+
         $environment = [
             'WORK_FOLDER' => $this->folder,
             'INPUT_0' => substr($input, 0, 10),

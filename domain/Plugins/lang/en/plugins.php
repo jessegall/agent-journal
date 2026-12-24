@@ -16,10 +16,15 @@ return [
 
     // ----------[ Dashboard ]----------
 
+    'dashboard.refused.failed' => 'Stopped · :errors',
     'dashboard.refused.newer' => 'Needs a newer journal',
+    'dashboard.refused.not_checked' => 'No check yet',
     'dashboard.refused.not_json' => 'Not JSON',
+    'dashboard.refused.not_started' => 'Could not start',
+    'dashboard.refused.out_of_time' => 'Time ran out',
     'dashboard.refused.too_large' => 'Too large · :size of :limit',
     'dashboard.refused.too_many' => 'Too much in :block · :path · :count of :limit',
+    'dashboard.refused.unavailable' => 'No dashboard',
     'dashboard.refused.wrong_value' => 'Wrong value in :block · :path',
 
     // ----------[ Reach ]----------

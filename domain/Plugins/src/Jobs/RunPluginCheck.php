@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Jobs;
 
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Shell\Contracts\JournalProcessSupervisor;
+use Domain\Plugins\Commands\MakeDashboard\MakeDashboardCommand;
+use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Support\CheckLine;
@@ -45,6 +48,7 @@ final class RunPluginCheck implements Job, ShouldQueue
         ReceivedFileDisk $received,
         Dispatcher $events,
         JournalProcessSupervisor $processes,
+        CommandBus $commands,
     ): void {
         $plugin = Plugin::query()->findOrFail($this->pluginId);
         $run = $plugin->checkRuns()->findOrFail($this->runId);
@@ -63,6 +67,7 @@ final class RunPluginCheck implements Job, ShouldQueue
             $this->runHeld($run, $claim, $snapshotter, $checker);
 
             $this->tellEnd($run->refresh(), $events);
+            $this->renewDashboard($run, $commands);
         }
 
         $this->forgetFilesOnceEnded($run->refresh(), $received);
@@ -85,6 +90,20 @@ final class RunPluginCheck implements Job, ShouldQueue
     {
         if ($run->state->isEnded()) {
             $events->dispatch($run->endedEvent());
+        }
+    }
+
+    /**
+     * Makes the dashboard of the plugin anew from the result, when it shows one.
+     */
+    private function renewDashboard(PluginCheckRun $run, CommandBus $commands): void
+    {
+        if (! $run->state->isEnded() || PluginManifest::of($run->release->manifest)->dashboard->isEmpty()) {
+            return;
+        }
+
+        foreach ($run->root->projectPlugins()->switchedOn()->forProject($run->project_id)->option() as $choice) {
+            $commands->dispatch(new MakeDashboardCommand($choice->plugin_id, $choice->id));
         }
     }
 

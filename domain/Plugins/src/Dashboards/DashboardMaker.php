@@ -8,6 +8,7 @@ use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Plugins\Dto\DashboardDescription;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Exceptions\DashboardRefused;
@@ -91,9 +92,11 @@ final readonly class DashboardMaker
             return new None();
         }
 
-        $folder = $run->flatMap(static fn (PluginCheckRun $newest): Option => Option::fromValue($newest->snapshot_folder));
+        $folder = $run->flatMap(
+            static fn (PluginCheckRun $newest): Option => Option::fromValue($newest->snapshot_folder),
+        );
 
-        return $folder->orThrow(DashboardRefused::notChecked());
+        return new Some($folder->getOrThrow(DashboardRefused::notChecked()));
     }
 
     /**

@@ -17,6 +17,7 @@ use Domain\Plugins\Data\ReviewConsentData;
 use Domain\Plugins\Data\UpdateProjectPluginData;
 use Domain\Plugins\Data\UpdateProjectPluginSettingsData;
 use Domain\Plugins\Dto\FilesToCheck;
+use Domain\Plugins\Dto\DashboardDescription;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Dto\PluginSettingField;
 use Domain\Plugins\Dto\PluginToolDescription;
@@ -37,6 +38,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -323,6 +325,16 @@ final class ProjectPlugin extends ChildModel
     }
 
     /**
+     * The dashboard of the plugin for this project; none before the first was requested.
+     *
+     * @return HasOne<PluginDashboard, $this>
+     */
+    public function dashboard(): HasOne
+    {
+        return $this->hasOne(PluginDashboard::class, 'project_plugin_id');
+    }
+
+    /**
      * The release the project used before its last update, to restore; none while there is none.
      *
      * @return BelongsTo<PluginRelease, $this>
@@ -405,6 +417,27 @@ final class ProjectPlugin extends ChildModel
             $this->tools(),
             static fn (PluginToolDescription $tool): bool => $tool->runs->is(PluginToolRun::Process),
         );
+    }
+
+    /**
+     * Whether a new dashboard has to be made now: its plugin wants one after so many minutes, or a worker stopped.
+     */
+    public function isDashboardDue(CarbonImmutable $now): bool
+    {
+        $made = Option::fromValue($this->dashboard);
+
+        if ($made->filter(static fn (PluginDashboard $dashboard): bool => $dashboard->isLeftBehind($now))->isDefined()) {
+            return true;
+        }
+
+        $lastTry = $made->flatMap(static fn (PluginDashboard $dashboard): Option => $dashboard->lastTriedAt());
+
+        return PluginManifest::of($this->release->manifest)->dashboard
+            ->flatMap(static fn (DashboardDescription $dashboard): Option => $dashboard->everyMinutes)
+            ->filter(static fn (int $minutes): bool => $lastTry->forAll(
+                static fn (CarbonImmutable $tried): bool => $tried <= $now->subMinutes($minutes),
+            ))
+            ->isDefined();
     }
 
     /**

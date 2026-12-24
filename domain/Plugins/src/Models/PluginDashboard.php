@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Models;
 
 use App\Engine\Domains\ChildModel;
+use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
 use Domain\Plugins\Dashboards\Dashboard;
 use Domain\Plugins\Dashboards\DashboardPage;
@@ -128,7 +129,27 @@ final class PluginDashboard extends ChildModel
         return $this->belongsTo(ProjectPlugin::class, 'project_plugin_id');
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether a new one is wanted for longer than a worker takes, as when the worker stopped.
+     */
+    public function isLeftBehind(CarbonImmutable $now): bool
+    {
+        return $this->requested_at !== null && $this->requested_at < $now->subSeconds(self::HELD_SECONDS);
+    }
+
     // ----------[ Getters ]----------
+
+    /**
+     * When one was last made or failed; none before the first.
+     *
+     * @return Option<CarbonImmutable>
+     */
+    public function lastTriedAt(): Option
+    {
+        return Option::fromValue(max($this->made_at, $this->failed_at));
+    }
 
     /**
      * {@inheritDoc}
