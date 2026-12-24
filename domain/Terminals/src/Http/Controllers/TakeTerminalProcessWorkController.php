@@ -96,6 +96,7 @@ final readonly class TakeTerminalProcessWorkController
         }
 
         $hasWork = $this->queue->hasWork($run->id);
+
         if ($hasWork) {
             $work = $this->processesFor($run, $request);
         } else {

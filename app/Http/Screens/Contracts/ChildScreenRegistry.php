@@ -25,7 +25,8 @@ interface ChildScreenRegistry
     public function childrenOf(string $parent): array;
 
     /**
-     * The child screens of a parent page as its tabs, each at its address for the parent's route values.
+     * The child screens of a parent page as its tabs, each at its address for the parent's route values. One the viewer may
+     * not open is left out.
      *
      * @param  class-string  $parent
      * @param  array<string, string>  $parameters

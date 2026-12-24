@@ -20,7 +20,7 @@ final readonly class UpdateProjectPluginAccessHandler extends CommandHandler
         UpdateProjectPluginAccessCommand $command,
         ProjectPlugin $projectPlugin,
         Actor $actor,
-    ): ProjectPlugin  {
+    ): ProjectPlugin {
         OwnerOnly::assert($actor);
 
         $projectPlugin->changeAccess($command->data);

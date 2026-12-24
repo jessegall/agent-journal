@@ -64,6 +64,7 @@ final readonly class JournalToolWords
     {
         $action = Str::afterLast($name, '_');
         $subject = str_replace('_', ' ', Str::beforeLast($name, '_'));
+
         if ($action === 'index') {
             $object = $subject;
         } else {

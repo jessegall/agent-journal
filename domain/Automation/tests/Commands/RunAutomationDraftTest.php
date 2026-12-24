@@ -1,0 +1,100 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Automation\Tests\Commands;
+
+use Domain\Automation\Commands\RunAutomationDraft\RunAutomationDraftCommand;
+use Domain\Automation\Data\DraftRunData;
+use Domain\Automation\Data\RunNowData;
+use Domain\Automation\Enums\AutomationStatus;
+use Domain\Automation\Enums\RunStatus;
+use Domain\Automation\Models\Automation;
+use Domain\Automation\Models\AutomationDraft;
+use Domain\Automation\Models\AutomationRun;
+use Domain\Automation\Tests\Support\MakesAutomations;
+use Domain\Automation\Tests\Support\MakesDrafts;
+use Domain\Automation\Tests\Support\UsesAutomationTools;
+use Illuminate\Validation\ValidationException;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
+
+#[CommandTest(RunAutomationDraftCommand::class)]
+final class RunAutomationDraftTest extends EngineTestCase
+{
+    use MakesAutomations;
+    use MakesDrafts;
+    use UsesAutomationTools;
+
+    public function test_a_complete_draft_runs_once_and_stays_a_draft(): void
+    {
+        $draft = $this->draftIn($this->deskOf($this->actor()), self::deskFields());
+
+        $first = $this->ran($draft, 'press');
+        $again = $this->ran($draft, 'press');
+
+        $this->assertSame(RunStatus::Succeeded, AutomationRun::query()->sole()->status);
+        $this->assertSame($first->at, $again->at);
+        $this->assertDatabaseCount('notifications', 1);
+        $this->assertDatabaseCount('automation_runs', 1);
+        $this->assertSame(1, AutomationDraft::query()->count());
+
+        $trial = Automation::query()->sole();
+
+        $this->assertSame(AutomationStatus::Draft, $trial->status);
+        $this->assertTrue($trial->next_at->isEmpty());
+        $this->assertSame(0, Automation::offeredQuery()->count());
+    }
+
+    public function test_a_try_does_not_use_the_one_run_of_the_automation_it_becomes(): void
+    {
+        $fields = [
+            ...self::deskFields(),
+            'limit' => 'once',
+        ];
+
+        $draft = $this->draftIn($this->deskOf($this->actor()), $fields);
+
+        $this->ran($draft, 'first');
+        $this->ran($draft, 'second');
+
+        $automation = $this->turnedOn($this->storedDraft($draft->id));
+
+        $this->assertSame(AutomationStatus::On, $automation->status);
+        $this->assertTrue($automation->last_run_at->isEmpty());
+        $this->assertSame(2, $automation->runs()->count());
+        $this->assertSame(1, Automation::query()->count());
+    }
+
+    public function test_a_draft_with_something_left_does_not_run(): void
+    {
+        $draft = $this->draftIn($this->deskOf($this->actor()));
+
+        $this->assertThrows(fn () => $this->ran($draft, 'press'), ValidationException::class);
+        $this->assertDatabaseCount('automation_runs', 0);
+    }
+
+    /**
+     * The run of the draft for the press.
+     */
+    private function ran(AutomationDraft $draft, string $press): DraftRunData
+    {
+        return $this->dispatch(new RunAutomationDraftCommand($draft->id, $draft->version, RunNowData::new($press)));
+    }
+
+    /**
+     * A complete draft that writes a note at a desk.
+     *
+     * @return array<string, mixed>
+     */
+    private static function deskFields(): array
+    {
+        return [
+            ...self::completeFields(),
+            'action' => [
+                'key' => 'desks.note',
+                'input' => ['text' => 'What is missing?'],
+            ],
+        ];
+    }
+}

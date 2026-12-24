@@ -1,0 +1,204 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Tests\Automation;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Records\RecordReference;
+use Domain\Automation\Data\AutomationIntegrationData;
+use Domain\Automation\Dto\ServiceStanding;
+use Domain\Automation\Enums\ChangePermission;
+use Domain\Automation\Enums\ServiceState;
+use Domain\Automation\Support\AutomationServices;
+use Domain\Automation\Support\DraftGaps;
+use Domain\Automation\Tests\Support\MakesDrafts;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Integrations\Automation\AccountServices;
+use Domain\Integrations\Commands\AcceptIntegrationProposal\AcceptIntegrationProposalCommand;
+use Domain\Integrations\Commands\ChooseIntegrationReach\ChooseIntegrationReachCommand;
+use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
+use Domain\Integrations\Data\ActionChoiceData;
+use Domain\Integrations\Data\ChooseIntegrationReachData;
+use Domain\Integrations\Data\ServiceDraftData;
+use Domain\Integrations\Enums\IntegrationReach;
+use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\IntegrationProposal;
+use Domain\Integrations\Tests\Support\SeedsProposals;
+use Illuminate\Validation\ValidationException;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+
+#[Tests(AccountServices::class)]
+final class AccountServicesTest extends EngineTestCase
+{
+    use MakesDrafts;
+    use SeedsProposals;
+
+    public function test_an_automation_uses_a_service_of_the_owner_of_its_chat_and_of_nobody_else(): void
+    {
+        $this->startProposing();
+
+        $own = self::reference($this->weatherAccount($this->user));
+        $foreign = self::reference($this->weatherAccount($this->newActor()));
+        $draft = $this->draftIn($this->chat()->toText(), ['integrations' => [$own => []]]);
+
+        $this->assertSame([$own], $draft->definition()->services()->references());
+
+        $this->assertThrows(
+            fn () => $this->changed($draft, ['integrations' => [$foreign => []]]),
+            ValidationException::class,
+        );
+
+        $offered = $this->services()->offeredIn($this->chat());
+
+        $this->assertSame([$own], array_map(static fn (ServiceStanding $one): string => $one->reference, $offered));
+        $this->assertTrue($offered[0]->hasChanges);
+        $this->assertSame(ServiceState::Connected, $offered[0]->state);
+    }
+
+    public function test_only_the_owner_of_a_service_allows_all_of_its_changes(): void
+    {
+        $this->startProposing();
+
+        $service = self::reference($this->weatherAccount($this->user));
+        $other = $this->newActor();
+        $draft = $this->draftIn($this->chat()->toText(), ['integrations' => [$service => []]]);
+        $allow = ['integrations' => [$service => ['changes' => 'allow']]];
+
+        $this->assertThrows(
+            fn () => $this->asActor($other, fn () => $this->changed($draft, $allow)),
+            ValidationException::class,
+        );
+
+        $services = $this->changed($draft, $allow)->definition()->services();
+
+        $this->assertSame(ChangePermission::Allow, $services->permissionOf($service));
+        $this->assertSame($this->user->actorId(), $services->allowances()[0]->allowedBy);
+
+        $asked = $this->changed($draft, ['integrations' => [$service => ['changes' => 'ask']]]);
+
+        $this->assertFalse($asked->definition()->services()->allowsChanges());
+    }
+
+    public function test_nobody_can_say_who_allowed_the_changes(): void
+    {
+        $this->startProposing();
+
+        $service = self::reference($this->weatherAccount($this->user));
+
+        $forged = [
+            'changes' => 'ask',
+            'allowedBy' => $this->user->actorId(),
+        ];
+
+        $this->assertThrows(
+            fn () => $this->draftIn($this->chat()->toText(), ['integrations' => [$service => $forged]]),
+            ValidationException::class,
+        );
+    }
+
+    public function test_a_service_an_agent_proposed_is_left_until_its_owner_signs_in(): void
+    {
+        $proposal = $this->proposal();
+        $reference = RecordReference::to(IntegrationProposal::class, $proposal->id)->toText();
+
+        $draft = $this->draftIn($this->chat()->toText(), [
+            ...self::completeFields(),
+            'integrations' => [$reference => []],
+        ]);
+
+        $gaps = $this->app->make(DraftGaps::class);
+
+        $this->assertSame(["integrations.{$reference}"], $gaps->in($draft->definition(), $this->chat()));
+
+        $read = ServiceDraftData::ofProposal($proposal);
+
+        $service = $read->withSignIn($read->reading->signIns[0]->key, $this->weatherSignIn())
+            ->toService('Weather', ActionChoiceData::from(['isAll' => true]));
+
+        $this->dispatch(new AcceptIntegrationProposalCommand($proposal->id, $service));
+
+        $this->assertSame([], $gaps->in($draft->definition(), $this->chat()));
+
+        $standing = $this->services()->standingsOf($draft->definition()->services(), $this->chat())[$reference];
+
+        $this->assertSame(self::reference(IntegrationAccount::query()->sole()), $standing->reference);
+    }
+
+    public function test_a_service_of_one_chat_is_not_ready_in_another(): void
+    {
+        $account = $this->approvedIntegration(IntegrationReach::OneChat);
+        $elsewhere = $this->chatWith($this->user);
+        $service = self::reference($account);
+        $draft = $this->draftIn($elsewhere->toText(), ['integrations' => [$service => []]]);
+        $services = $draft->definition()->services();
+
+        $this->assertSame(
+            [$service => 'Weather is not used in this chat'],
+            $this->services()->obstaclesOf($services, $elsewhere),
+        );
+
+        $this->dispatch(new ChooseIntegrationReachCommand(
+            $this->serviceOf($account)->id,
+            ChooseIntegrationReachData::new(IntegrationReach::AllChats),
+        ));
+
+        $this->assertSame([], $this->services()->obstaclesOf($services, $elsewhere));
+    }
+
+    public function test_a_service_that_is_gone_shows_without_its_name(): void
+    {
+        $this->startProposing();
+
+        $account = $this->weatherAccount($this->user);
+        $draft = $this->draftIn($this->chat()->toText(), ['integrations' => [self::reference($account) => []]]);
+
+        $this->dispatch(new DeleteIntegrationAccountCommand($account->id));
+
+        $services = $draft->definition()->services();
+        $standings = $this->services()->standingsOf($services, $this->chat());
+        $shown = AutomationIntegrationData::listOf($services, $standings, $this->user->actorId());
+
+        $this->assertSame([ServiceState::Gone, 'Integration'], [$shown[0]->state, $shown[0]->name]);
+        $this->assertCount(1, $this->services()->obstaclesOf($services, $this->chat()));
+    }
+
+    /**
+     * What the automations of a chat can use.
+     */
+    private function services(): AutomationServices
+    {
+        return $this->app->make(AutomationServices::class);
+    }
+
+    /**
+     * The chat the agent works in.
+     */
+    private function chat(): RecordReference
+    {
+        return RecordReference::to(Inbox::class, $this->chatId);
+    }
+
+    /**
+     * Another chat of the actor.
+     */
+    private function chatWith(Actor $actor): RecordReference
+    {
+        $chat = $this->asActor(
+            $actor,
+            fn () => $this->domain(InboxesApi::class)->create('Other', $actor),
+        );
+
+        return RecordReference::to(Inbox::class, $chat->id);
+    }
+
+    /**
+     * What an automation names the account by.
+     */
+    private static function reference(IntegrationAccount $account): string
+    {
+        return RecordReference::to(IntegrationAccount::class, $account->id)->toText();
+    }
+}

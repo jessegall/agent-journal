@@ -22,7 +22,7 @@ final readonly class UpdateProjectPluginSettingsHandler extends CommandHandler
         UpdateProjectPluginSettingsCommand $command,
         ProjectPlugin $projectPlugin,
         Actor $actor,
-    ): ProjectPlugin  {
+    ): ProjectPlugin {
         $this->access->assertMayManage($actor, $projectPlugin);
 
         $projectPlugin->changeSettings($command->data);

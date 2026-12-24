@@ -71,6 +71,25 @@ final readonly class PageActionAccess
     }
 
     /**
+     * Whether the viewer may use the page or the controller on the record its address names.
+     *
+     * @param  class-string  $class
+     * @param  array<string, mixed>  $parameters
+     * @param  Actor  $viewer
+     * @return bool
+     */
+    public function allowsClass(string $class, array $parameters, Actor $viewer): bool
+    {
+        $recordIds = array_filter($parameters, is_string(...));
+
+        if (count($recordIds) !== 1) {
+            return true;
+        }
+
+        return $this->allowsRecord($class, array_first($recordIds), $viewer);
+    }
+
+    /**
      * Whether the viewer may open the dialog; one that names no record is open.
      */
     private function allowsDialog(DialogReferenceData $dialog, Actor $viewer): bool
@@ -97,7 +116,7 @@ final readonly class PageActionAccess
             }
 
             return RouteClass::of($route)
-                ->map($this->allowsEntry(?, $route, $viewer))
+                ->map($this->allowsClass(?, $route->parameters(), $viewer))
                 ->getOrElse(true);
         }
 
@@ -185,25 +204,6 @@ final readonly class PageActionAccess
         }
 
         return new None();
-    }
-
-    /**
-     * Whether the viewer may use the controller on the record its address names.
-     *
-     * @param  class-string  $entry
-     * @param  Route  $route
-     * @param  Actor  $viewer
-     * @return bool
-     */
-    private function allowsEntry(string $entry, Route $route, Actor $viewer): bool
-    {
-        $recordIds = array_filter($route->parameters(), is_string(...));
-
-        if (count($recordIds) !== 1) {
-            return true;
-        }
-
-        return $this->allowsRecord($entry, array_first($recordIds), $viewer);
     }
 
     /**

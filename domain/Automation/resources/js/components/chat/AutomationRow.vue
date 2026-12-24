@@ -14,7 +14,7 @@ import { useNow } from "@shared/useNow";
 import RunHistory from "../history/RunHistory.vue";
 
 /**
- * The automation's trigger, switch, actions and history in its card or reader.
+ * The automation's trigger, switch, actions and history in the panel of its chat.
  */
 
 // ----------[ Setup ]----------
@@ -23,7 +23,6 @@ const props = defineProps<{
     automation: ChatAutomationData;
     canChange: boolean;
     isOpen: boolean;
-    inReader?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -105,15 +104,8 @@ function flip(): void {
 
 <template>
     <li :data-automation="automation.id">
-        <div
-            class="flex min-h-12 items-center gap-3 px-4 pointer-coarse:min-h-14"
-            :class="{ 'hover:bg-hover': !inReader }"
-        >
-            <span v-if="inReader" class="min-w-0 flex-1 wrap-anywhere text-small text-text-2">
-                {{ line }}
-            </span>
+        <div class="flex min-h-12 items-center gap-3 px-4 hover:bg-hover pointer-coarse:min-h-14">
             <BaseButton
-                v-else
                 class="min-w-0 flex-1 py-2 text-left outline-none focus-visible:outline-2 focus-visible:outline-focus"
                 :aria-expanded="isOpen"
                 @click="emit('toggle')"
@@ -153,7 +145,7 @@ function flip(): void {
         <template v-if="isOpen">
             <div class="grid gap-3 px-4 pt-1 pb-4 text-small" data-automation-details>
                 <p
-                    v-if="automation.madeBy && !inReader && !(automation.trigger.command && automation.hasReview)"
+                    v-if="automation.madeBy && !(automation.trigger.command && automation.hasReview)"
                     class="m-0 text-text-2"
                     data-automation-maker
                 >
@@ -197,15 +189,12 @@ function flip(): void {
                     <PageActionButton v-if="automation.decline" :action="automation.decline" data-automation-decline />
                 </div>
                 <template v-if="!automation.restricted">
-                    <h2 v-if="inReader" class="m-0 pt-3 font-medium text-text">
-                        {{ translate("automation.frontend.history.label") }}
-                    </h2>
                     <RunHistory
                         :automation-id="automation.id"
                         :stamp="`${automation.version}:${automation.historyVersion}`"
                     />
                 </template>
-                <template v-if="canChange && !inReader">
+                <template v-if="canChange">
                     <div class="flex gap-2">
                         <SecondaryButton size="touch" data-automation-edit @click="emit('edit')">
                             {{ translate("core.frontend.words.edit") }}

@@ -19,7 +19,9 @@ final readonly class PluginToolDescription
      * file with the fields the agent gave.
      */
     public const string PROJECT = '{project}';
+
     public const string CHANGES = '{changes}';
+
     public const string INPUT = '{input}';
 
     /**

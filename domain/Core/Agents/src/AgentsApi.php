@@ -53,6 +53,7 @@ use Domain\Core\Agents\Support\AgentStartsReader;
 use Domain\Core\Agents\Support\SubagentMessageReader;
 use Domain\Core\Agents\Support\SubagentProgressReader;
 use Domain\Core\Agents\Support\SubagentStandingReader;
+use Domain\Core\Agents\Support\TurnMessageReader;
 use Domain\Core\Agents\Support\WalkedAgentReader;
 use Illuminate\Support\Collection;
 use Override;
@@ -81,6 +82,7 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
         private AgentStartsReader $starts,
         private SubagentMessageReader $subagentMessages,
         private WalkedAgentReader $walkedAgents,
+        private TurnMessageReader $turnMessages,
     ) {}
 
     // ----------[ Agents ]----------
@@ -380,6 +382,15 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
     private function unfiltered(): AgentFilters
     {
         return AgentFilters::all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function messagesOfTurn(string $actorId): array
+    {
+        return $this->turnMessages->idsOf($actorId);
     }
 
     /**

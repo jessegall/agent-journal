@@ -1,0 +1,122 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Automation\Support;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Records\RecordReference;
+use Domain\Automation\Dto\ServiceStanding;
+use Domain\Automation\Enums\ChangePermission;
+use Illuminate\Contracts\Validation\Factory;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Checks a change of the integrations of an automation, and keeps with each allowance who gave it and what it was given
+ * for.
+ */
+final readonly class ServiceChoices
+{
+    /**
+     * What a change of the integrations takes.
+     *
+     * @var array<string, list<string>>
+     */
+    public const array RULES = [
+        'integrations' => ['array', 'max:30'],
+        'integrations.*' => ['nullable', 'array:changes'],
+        'integrations.*.changes' => ['nullable', 'in:ask,allow'],
+    ];
+
+    /**
+     * An integration whose changes ask first.
+     */
+    private const array ASKS_FIRST = [
+        'changes' => ChangePermission::Ask->value,
+        'version' => null,
+        'allowedBy' => null,
+    ];
+
+    public function __construct(
+        private Factory $validation,
+        private AutomationServices $services,
+        private AutomationAccess $access,
+    ) {}
+
+    /**
+     * The change as it is stored. Refused for an integration that is not one of the owner of the record, and for
+     * changes that are all allowed by anyone but the owner of the integration.
+     *
+     * @param  Actor  $editor
+     * @param  RecordReference  $home
+     * @param  ServiceUses  $before
+     * @param  array<string, array<string, mixed>|null>  $change
+     * @return array<string, array<string, mixed>|null>
+     *
+     * @throws ValidationException
+     */
+    public function checked(Actor $editor, RecordReference $home, ServiceUses $before, array $change): array
+    {
+        $this->validation->make(['integrations' => $change], self::RULES)->validate();
+
+        $chosen = array_filter($change, is_array(...));
+        $standings = $this->services->standingsOf(new ServiceUses($chosen), $home);
+        $checked = array_filter($change, is_null(...));
+
+        foreach ($chosen as $reference => $choice) {
+            $isUsed = $before->includes($reference);
+
+            if (! $isUsed && ! array_key_exists($reference, $standings)) {
+                self::refuse($reference, __('automation.refused.service_unavailable'));
+            }
+
+            $permission = ChangePermission::tryFrom($choice['changes'] ?? $before->permissionOf($reference)->value);
+
+            if ($isUsed && $permission === $before->permissionOf($reference)) {
+                continue;
+            }
+
+            $checked[$reference] = $permission === ChangePermission::Allow
+                ? $this->allowanceBy($editor, $reference, $standings)
+                : self::ASKS_FIRST;
+        }
+
+        return $checked;
+    }
+
+    /**
+     * That the editor allows all changes of its own integration.
+     *
+     * @param  Actor  $editor
+     * @param  string  $reference
+     * @param  array<string, ServiceStanding>  $standings
+     * @return array<string, mixed>
+     *
+     * @throws ValidationException
+     */
+    private function allowanceBy(Actor $editor, string $reference, array $standings): array
+    {
+        $standing = $standings[$reference] ?? null;
+        $isOwner = $standing?->ownerActorId === $editor->actorId() && ! $this->access->isAgent($editor);
+
+        if ($standing === null || ! $isOwner) {
+            self::refuse($reference, __('automation.refused.service_owner_only'));
+        }
+
+        return [
+            'changes' => ChangePermission::Allow->value,
+            'version' => $standing->version,
+            'allowedBy' => $editor->actorId(),
+        ];
+    }
+
+    /**
+     * Refuses the change at the integration it is about.
+     *
+     * @throws ValidationException
+     */
+    private static function refuse(string $reference, string $reason): never
+    {
+        throw ValidationException::withMessages(["integrations.{$reference}" => $reason]);
+    }
+}

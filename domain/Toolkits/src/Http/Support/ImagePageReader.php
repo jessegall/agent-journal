@@ -118,6 +118,7 @@ final readonly class ImagePageReader
     private static function toolOf(FrozenEntryData $tool, EntryTree $tree): ImageToolData
     {
         $definition = $tool->definition->typed();
+
         if ($definition instanceof ToolDefinitionData) {
             $commands = array_keys($definition->programs);
         } else {

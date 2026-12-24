@@ -13,21 +13,27 @@ use App\Engine\Domains\NavigationSection;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
 use Domain\Automation\Actions\SendMessage;
+use Domain\Automation\Commands\ChangeAutomationDraft\ChangeAutomationDraftCommand;
 use Domain\Automation\Commands\CheckAutomationReach\CheckAutomationReachCommand;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
+use Domain\Automation\Commands\CreateAutomationDraft\CreateAutomationDraftCommand;
 use Domain\Automation\Commands\DecideAutomationReach\DecideAutomationReachCommand;
 use Domain\Automation\Commands\DeleteAutomation\DeleteAutomationCommand;
+use Domain\Automation\Commands\DeleteAutomationDraft\DeleteAutomationDraftCommand;
 use Domain\Automation\Commands\FailAutomationRun\FailAutomationRunCommand;
 use Domain\Automation\Commands\FinishCheck\FinishCheckCommand;
+use Domain\Automation\Commands\MoveAutomationDraft\MoveAutomationDraftCommand;
 use Domain\Automation\Commands\PerformAutomationRun\PerformAutomationRunCommand;
 use Domain\Automation\Commands\PruneAutomationHistory\PruneAutomationHistoryCommand;
 use Domain\Automation\Commands\ResumeAutomationRun\ResumeAutomationRunCommand;
 use Domain\Automation\Commands\RunAutomation\RunAutomationCommand;
+use Domain\Automation\Commands\RunAutomationDraft\RunAutomationDraftCommand;
 use Domain\Automation\Commands\RunAutomationNow\RunAutomationNowCommand;
 use Domain\Automation\Commands\RunCheck\RunCheckCommand;
 use Domain\Automation\Commands\StartDueCheck\StartDueCheckCommand;
 use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
 use Domain\Automation\Commands\TryAutomationRunAgain\TryAutomationRunAgainCommand;
+use Domain\Automation\Commands\TurnOnAutomationDraft\TurnOnAutomationDraftCommand;
 use Domain\Automation\Commands\UpdateAutomation\UpdateAutomationCommand;
 use Domain\Automation\Events\AutomationHistoryPruned;
 use Domain\Automation\Events\AutomationRunEnded;
@@ -37,22 +43,31 @@ use Domain\Automation\Http\AutomationRunMomentReader;
 use Domain\Automation\Http\Cards\AutomationsCard;
 use Domain\Automation\Http\ChatAutomationPage;
 use Domain\Automation\Http\Menus\AutomationMessageMenuExtension;
+use Domain\Automation\Http\Pages\AutomationDraftPage;
 use Domain\Automation\Http\Pages\AutomationShowPage;
 use Domain\Automation\Http\Pages\AutomationsIndexPage;
 use Domain\Automation\Jobs\PruneAutomationHistories;
 use Domain\Automation\Jobs\StartDueAutomations;
 use Domain\Automation\Jobs\StartDueChecks;
 use Domain\Automation\Listeners\CheckChangedInbox;
+use Domain\Automation\Listeners\DeleteDraftsOfInbox;
 use Domain\Automation\Listeners\RemovePrunedAutomationRuns;
 use Domain\Automation\Listeners\ShowAutomationRun;
+use Domain\Automation\Mcp\Tools\CreateAutomationDraftTool;
 use Domain\Automation\Mcp\Tools\CreateAutomationTool;
+use Domain\Automation\Mcp\Tools\DeleteAutomationDraftTool;
 use Domain\Automation\Mcp\Tools\DeleteAutomationTool;
+use Domain\Automation\Mcp\Tools\IndexAutomationDraftsTool;
 use Domain\Automation\Mcp\Tools\IndexAutomationsTool;
 use Domain\Automation\Mcp\Tools\ReadAutomationTool;
+use Domain\Automation\Mcp\Tools\RunAutomationDraftTool;
 use Domain\Automation\Mcp\Tools\RunAutomationTool;
 use Domain\Automation\Mcp\Tools\SwitchAutomationTool;
+use Domain\Automation\Mcp\Tools\TurnOnAutomationDraftTool;
+use Domain\Automation\Mcp\Tools\UpdateAutomationDraftTool;
 use Domain\Automation\Mcp\Tools\UpdateAutomationTool;
 use Domain\Automation\Models\Automation;
+use Domain\Automation\Models\AutomationDraft;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Support\AgentCheckRunner;
 use Domain\Automation\Support\CatchUpPacer;
@@ -76,6 +91,7 @@ use Override;
     models: [
         'automation' => Automation::class,
         'automation_run' => AutomationRun::class,
+        'automation_draft' => AutomationDraft::class,
     ],
     commands: [
         CreateAutomationCommand::class,
@@ -94,6 +110,12 @@ use Override;
         ResumeAutomationRunCommand::class,
         FailAutomationRunCommand::class,
         PruneAutomationHistoryCommand::class,
+        CreateAutomationDraftCommand::class,
+        ChangeAutomationDraftCommand::class,
+        MoveAutomationDraftCommand::class,
+        RunAutomationDraftCommand::class,
+        TurnOnAutomationDraftCommand::class,
+        DeleteAutomationDraftCommand::class,
     ],
     tools: [
         IndexAutomationsTool::class,
@@ -103,8 +125,14 @@ use Override;
         SwitchAutomationTool::class,
         RunAutomationTool::class,
         DeleteAutomationTool::class,
+        IndexAutomationDraftsTool::class,
+        CreateAutomationDraftTool::class,
+        UpdateAutomationDraftTool::class,
+        RunAutomationDraftTool::class,
+        TurnOnAutomationDraftTool::class,
+        DeleteAutomationDraftTool::class,
     ],
-    pages: [AutomationsIndexPage::class, AutomationShowPage::class, AutomationsCard::class],
+    pages: [AutomationsIndexPage::class, AutomationShowPage::class, AutomationDraftPage::class, AutomationsCard::class],
     extensions: [
         AgentCheckRunner::class,
         AutomationCommandGuard::class,
@@ -147,7 +175,7 @@ final readonly class AutomationDomain implements Domain
     public function listeners(): array
     {
         return [
-            InboxDeleted::class => [CheckChangedInbox::class],
+            InboxDeleted::class => [CheckChangedInbox::class, DeleteDraftsOfInbox::class],
             InboxMemberRemoved::class => [CheckChangedInbox::class],
             InboxMemberUpdated::class => [CheckChangedInbox::class],
             AutomationRunEnded::class => [ShowAutomationRun::class],

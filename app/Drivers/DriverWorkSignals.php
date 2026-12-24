@@ -173,6 +173,7 @@ final readonly class DriverWorkSignals
     {
         $name = self::nameOf($run);
         $path = $this->folder.'/'.$name;
+
         if ($this->files->isFile($path)) {
             $previous = $this->files->get($path);
         } else {

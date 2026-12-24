@@ -29,6 +29,7 @@ final class AutomationRunItemData extends JournalData
      * @param  string  $cause
      * @param  string  $outcome
      * @param  bool  $hasFailed
+     * @param  bool  $hasSucceeded
      * @param  Option<string>  $reason  why it failed
      * @param  Option<string>  $href  the address of what it did
      * @param  Option<PageActionData>  $tryAgain  none unless it failed and the viewer may change the automation
@@ -43,6 +44,7 @@ final class AutomationRunItemData extends JournalData
         public readonly string $cause,
         public readonly string $outcome,
         public readonly bool $hasFailed,
+        public readonly bool $hasSucceeded,
         public readonly Option $reason,
         public readonly Option $href,
         public readonly Option $tryAgain,
@@ -77,6 +79,7 @@ final class AutomationRunItemData extends JournalData
             cause: $run->cause->label(),
             outcome: $outcome,
             hasFailed: $run->status->is(RunStatus::Failed),
+            hasSucceeded: $run->status->is(RunStatus::Succeeded),
             reason: $run->reason,
             href: $href,
             tryAgain: $tryAgain,

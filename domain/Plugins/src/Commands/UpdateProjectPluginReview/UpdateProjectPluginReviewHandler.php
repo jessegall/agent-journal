@@ -32,7 +32,7 @@ final readonly class UpdateProjectPluginReviewHandler extends CommandHandler
         UpdateProjectPluginReviewCommand $command,
         ProjectPlugin $projectPlugin,
         Actor $actor,
-    ): Generator  {
+    ): Generator {
         if ($command->data->isAllowed) {
             $projectPlugin->allowReviews($this->accounts->consentOf($command->data, $actor));
 

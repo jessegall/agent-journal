@@ -7,7 +7,6 @@ namespace App\Engine\Updates;
 use App\Engine\Machine\MachineShares;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Updates\Dto\DockerResize;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;

@@ -7,6 +7,7 @@ namespace Domain\Automation\Data;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Enums\Icon;
 use Domain\Automation\Enums\TriggerType;
 use Override;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -49,6 +50,15 @@ final class EventTriggerData extends TriggerData
     public function sourceInbox(): Option
     {
         return $this->source;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function icon(array $events): Icon
+    {
+        return $events[$this->key] ?? $this->type->icon();
     }
 
     /**

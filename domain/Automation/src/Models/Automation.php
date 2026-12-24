@@ -11,6 +11,7 @@ use App\Engine\Bus\Data\EventRouteData;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Domains\TransactionLock;
 use App\Engine\Options\ClearableOption;
@@ -36,6 +37,7 @@ use Domain\Automation\Data\SwitchAutomationData;
 use Domain\Automation\Data\TimeTriggerData;
 use Domain\Automation\Data\TriggerData;
 use Domain\Automation\Data\UpdateAutomationData;
+use Domain\Automation\Dto\DraftedAutomation;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\CatchUp;
 use Domain\Automation\Enums\CheckStatus;
@@ -56,6 +58,7 @@ use Domain\Automation\Resources\AutomationResource;
 use Domain\Automation\Support\AutomationAccess;
 use Domain\Automation\Support\Reach;
 use Domain\Automation\Support\SaidWordsCache;
+use Domain\Automation\Support\ServiceUses;
 use Domain\Automation\Support\SpokenWords;
 use Domain\Automation\Support\Timetable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -103,6 +106,7 @@ use Override;
  * @property ClearableOption<string> $check_attempt
  * @property ClearableOption<CheckStateData> $check_state
  * @property ClearableOption<string> $set_from
+ * @property array<string, array<string, mixed>> $integrations
  * @property-read Collection<int, AutomationRun> $runs
  * @property-read int|null $runs_count
  * @property-read Collection<int, AutomationRun> $runsWaiting
@@ -162,6 +166,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         'edited_version' => 1,
         'history_version' => 0,
         'decision' => ReachDecision::None,
+        'integrations' => '{}',
     ];
 
     /**
@@ -200,6 +205,7 @@ final class Automation extends RootModel implements ApiRecordProvider
      * @column check_at \App\Engine\Options\ClearableOption<string>
      * @column check_attempt \App\Engine\Options\ClearableOption<string>
      * @column check_state \App\Engine\Options\ClearableOption<\Domain\Automation\Data\CheckStateData>
+     * @column integrations array<string, array<string, mixed>>
      *
      * @return array<string, string>
      */
@@ -230,6 +236,7 @@ final class Automation extends RootModel implements ApiRecordProvider
             'check_at' => ClearableOption::class,
             'check_attempt' => ClearableOption::class,
             'check_state' => ClearableOption::asCast(CheckStateData::class),
+            'integrations' => 'array',
         ];
     }
 
@@ -254,6 +261,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         ActionData $action,
         CreateAutomationData $data,
         AutomationAccess $access,
+        ServiceUses $services = new ServiceUses(),
     ): self {
         foreach ($data->requestKey as $key) {
             $actorId = $actor->actorId();
@@ -276,9 +284,9 @@ final class Automation extends RootModel implements ApiRecordProvider
         $automation->setActor($actor);
 
         $automation->fillFromData($data);
-        $automation->nameCheck();
 
         $automation->action = $action;
+        $automation->integrations = $services->uses;
 
         $access->assertMayCreate($actor, $automation->homeReference());
 
@@ -297,7 +305,82 @@ final class Automation extends RootModel implements ApiRecordProvider
         return $automation;
     }
 
+    /**
+     * A hidden automation of who made the draft, to try the draft with; it runs only when someone asks for it.
+     */
+    public static function forDraft(Actor $maker): self
+    {
+        $automation = new self();
+
+        $automation->setActor($maker);
+
+        $automation->status = AutomationStatus::Draft;
+
+        return $automation;
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @return ModelQuery<static>
+     */
+    #[Override]
+    public static function offeredQuery(): ModelQuery
+    {
+        return self::query()->whereNot('status', AutomationStatus::Draft);
+    }
+
     // ----------[ Mutations ]----------
+
+    /**
+     * Takes over the draft it is tried with, as if it never ran before. It is approved at once when who pressed is the
+     * one to approve it.
+     */
+    public function takeDraft(DraftedAutomation $drafted, AutomationAccess $access): void
+    {
+        $this->assertNothingRuns();
+
+        $this->fillFromData($drafted->data);
+
+        $this->action = $drafted->action;
+        $this->set_from = $drafted->setFrom;
+        $this->integrations = $drafted->services->uses;
+
+        $this->last_run_at->clear();
+        $this->check_state->clear();
+
+        $this->indexTrigger();
+        $this->clearTimes();
+        $this->keepReach($drafted->editor, $access);
+
+        $this->status = AutomationStatus::Draft;
+
+        if ($access->mayApprove($drafted->presser, $this)) {
+            $this->approveAs($drafted->presser);
+        }
+
+        $this->edited_version = $this->version + 1;
+
+        $this->saveNextVersion();
+    }
+
+    /**
+     * Turns on what was a draft until now, or has it wait for the one who is to approve it.
+     */
+    public function leaveDraft(): void
+    {
+        $this->last_run_at->clear();
+
+        if ($this->decision->permitsWork()) {
+            $this->turnOn();
+        } else {
+            $this->status = AutomationStatus::NeedsYou;
+        }
+
+        $this->saveNextVersion();
+
+        $this->raise(new AutomationCreated($this->id, $this->place));
+    }
 
     /**
      * Takes over what the form sends, from the version it was opened on. The same action stays for the same person, and
@@ -309,6 +392,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         ActionData $action,
         UpdateAutomationData $data,
         AutomationAccess $access,
+        ServiceUses $services,
     ): void {
         $this->assertVersion($data->version);
 
@@ -317,6 +401,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         $changed = $this->trigger->toArray() !== $data->trigger->toArray()
             || $this->limit !== $data->limit
             || ! $this->action->isSameAs($action)
+            || ! $this->services()->equals($services)
             || $this->isNewlySetFromElsewhere($editor, $access);
 
         $keepsTime = $this->waitsForTimeOf($data->trigger);
@@ -337,14 +422,17 @@ final class Automation extends RootModel implements ApiRecordProvider
 
         $this->fillFromData($data);
 
-        $this->nameCheck();
-
         $this->action = $action;
+        $this->integrations = $services->uses;
 
         $this->indexTrigger();
 
         if ($changed) {
             $this->keepReach($editor, $access);
+        }
+
+        if ($changed && $access->mayApprove($editor, $this)) {
+            $this->approveAs($editor);
         }
 
         if (! $this->decision->permitsWork()) {
@@ -405,8 +493,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         $this->assertVersion($version);
 
         if ($approved) {
-            $this->approver_actor_id = $actor->actorId();
-            $this->decision = ReachDecision::Approved;
+            $this->approveAs($actor);
 
             $this->turnOn();
         } else {
@@ -430,7 +517,9 @@ final class Automation extends RootModel implements ApiRecordProvider
             $this->approver_actor_id->clear();
         }
 
-        $this->status = AutomationStatus::NeedsYou;
+        if ($this->status->isNot(AutomationStatus::Draft)) {
+            $this->status = AutomationStatus::NeedsYou;
+        }
 
         $this->clearTimes();
         $this->scheduleCheck();
@@ -693,7 +782,9 @@ final class Automation extends RootModel implements ApiRecordProvider
     {
         $run->fail($failure);
 
-        if ($this->stillAsksFor($run) && $this->status->isNot(AutomationStatus::Off)) {
+        $neverRunsByItself = $this->status->isOneOf(AutomationStatus::Off, AutomationStatus::Draft);
+
+        if ($this->stillAsksFor($run) && ! $neverRunsByItself) {
             $this->settle($run, AutomationStatus::NeedsYou);
 
             return;
@@ -776,6 +867,14 @@ final class Automation extends RootModel implements ApiRecordProvider
     }
 
     /**
+     * Whether it is only the hidden automation a draft is tried with.
+     */
+    public function isTrial(): bool
+    {
+        return $this->status->is(AutomationStatus::Draft);
+    }
+
+    /**
      * Whether an agent set it while it worked in another chat, which leaves its user responsible for it.
      */
     public function isSetFromElsewhere(): bool
@@ -825,6 +924,14 @@ final class Automation extends RootModel implements ApiRecordProvider
     }
 
     /**
+     * The integrations it uses, each with whether its changes ask first.
+     */
+    public function services(): ServiceUses
+    {
+        return new ServiceUses($this->integrations);
+    }
+
+    /**
      * The record the automation stands in.
      */
     public function homeReference(): RecordReference
@@ -840,6 +947,18 @@ final class Automation extends RootModel implements ApiRecordProvider
         $newest = $this->runs()->latest('id')->value('id') ?? 'none';
 
         return self::RUN_NOW."{$this->version}:{$newest}";
+    }
+
+    /**
+     * The run that was started with the request; none for a request that is new.
+     *
+     * @return Option<AutomationRun>
+     */
+    public function runOfRequest(string $requestKey): Option
+    {
+        $occurrence = OccurrenceData::ofRequest($requestKey, $this->version, new None());
+
+        return $this->runs()->forOccurrence($occurrence->key)->option();
     }
 
     /**
@@ -926,6 +1045,15 @@ final class Automation extends RootModel implements ApiRecordProvider
     // ----------[ Internals ]----------
 
     /**
+     * Keeps who approved the definition as it is now.
+     */
+    private function approveAs(Actor $actor): void
+    {
+        $this->approver_actor_id = $actor->actorId();
+        $this->decision = ReachDecision::Approved;
+    }
+
+    /**
      * Whether an agent changes it from another chat while no user decided on it yet.
      */
     private function isNewlySetFromElsewhere(Actor $editor, AutomationAccess $access): bool
@@ -1002,18 +1130,6 @@ final class Automation extends RootModel implements ApiRecordProvider
 
             if ($minutes > 0) {
                 $this->check_at = now('UTC')->addMinutes($minutes);
-            }
-        }
-    }
-
-    /**
-     * Names a check with its command if no custom name was supplied.
-     */
-    private function nameCheck(): void
-    {
-        foreach ($this->trigger->check() as $check) {
-            if (trim($this->title) === '') {
-                $this->title = $check->defaultTitle();
             }
         }
     }
@@ -1308,7 +1424,8 @@ final class Automation extends RootModel implements ApiRecordProvider
 
         if ($occurrence->cause->isEvent()) {
             $admitted = $this->listensForEvents()
-                || ($occurrence->manualCheck && $this->status->is(AutomationStatus::Off));
+                || ($occurrence->manualCheck
+                    && $this->status->isOneOf(AutomationStatus::Off, AutomationStatus::Draft));
 
             return $admitted && $this->runs()->forOccurrence($occurrence->key)->doesntExist();
         }

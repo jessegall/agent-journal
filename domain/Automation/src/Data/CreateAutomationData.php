@@ -12,6 +12,7 @@ use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\RecordReferenceText;
 use Domain\Automation\Enums\Limit;
 use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Present;
 
 /**
  * What a new automation is made with: its name, the record it stands in, when it runs, what it does and how
@@ -19,7 +20,7 @@ use Spatie\LaravelData\Attributes\Validation\Max;
  */
 final class CreateAutomationData extends CommandData
 {
-    use NamesCheck;
+    use NamedByWork;
 
     /**
      * @param  string  $title
@@ -28,8 +29,10 @@ final class CreateAutomationData extends CommandData
      * @param  ChosenActionData  $action
      * @param  Limit  $limit
      * @param  Option<string>  $requestKey
+     * @param  array<string, array<string, mixed>|null>  $integrations  the integrations it uses, by their reference
      */
     public function __construct(
+        #[Present]
         #[Trimmed]
         #[Max(120)]
         public readonly string $title,
@@ -41,6 +44,7 @@ final class CreateAutomationData extends CommandData
         public readonly Limit $limit = Limit::None,
         #[Max(100)]
         public readonly Option $requestKey = new None(),
+        public readonly array $integrations = [],
     ) {}
 
     /**

@@ -10,6 +10,7 @@ use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Domain\Automation\Enums\RepeatType;
 use Domain\Automation\Enums\TriggerType;
+use Illuminate\Support\Str;
 use Override;
 use Spatie\LaravelData\Attributes\Validation\DateFormat;
 use Spatie\LaravelData\Attributes\Validation\Rule;
@@ -72,10 +73,30 @@ final class TimeTriggerData extends TriggerData
 
         $frequency = $this->repeatLabel();
 
+        if ($this->repeat->type->is(RepeatType::Hours)) {
+            return $frequency;
+        }
+
         return __('automation.page.repeating', [
             'frequency' => $frequency,
             'time' => substr($this->localTime, 11),
         ]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function pageLabel(array $names, array $events): string
+    {
+        $city = Str::of($this->timezone)->afterLast('/')->replace('_', ' ')->toString();
+        $parts = [$this->listLabel($names, $events), $city];
+
+        foreach ($this->repeat->until as $until) {
+            $parts[] = __('automation.page.until', ['day' => CarbonImmutable::parse($until)->isoFormat('D MMM YYYY')]);
+        }
+
+        return implode(' · ', $parts);
     }
 
     /**
@@ -96,13 +117,14 @@ final class TimeTriggerData extends TriggerData
     private function chosenDaysLabel(): string
     {
         $monday = $this->moment()->startOfWeek(CarbonInterface::MONDAY);
+        $format = count($this->repeat->days) === 1 ? 'dddd' : 'ddd';
 
         $days = array_map(
-            static fn (int $day): string => $monday->addDays($day - 1)->isoFormat('ddd'),
+            static fn (int $day): string => $monday->addDays($day - 1)->isoFormat($format),
             $this->repeat->days,
         );
 
-        return implode(', ', $days);
+        return trans_choice('automation.page.on_days', count($days), ['days' => implode(', ', $days)]);
     }
 
     /**

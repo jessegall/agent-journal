@@ -8,7 +8,6 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Enums\Icon;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\AgentMenuHeading;

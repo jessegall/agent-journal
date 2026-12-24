@@ -20,6 +20,16 @@ use Spatie\LaravelData\Attributes\Validation\Required;
  */
 final class CheckTriggerData extends TriggerData
 {
+    /**
+     * The minutes in an hour.
+     */
+    private const int HOUR = 60;
+
+    /**
+     * The minutes in a day.
+     */
+    private const int DAY = 1440;
+
     public function __construct(
         #[RecordReferenceText]
         public readonly string $target,
@@ -53,7 +63,18 @@ final class CheckTriggerData extends TriggerData
     #[Override]
     public function listLabel(array $names, array $events = []): string
     {
-        return __('automation.check.label');
+        return match (true) {
+            $this->everyMinutes === 0 => __('automation.check.by_hand'),
+            $this->everyMinutes % self::DAY === 0 => trans_choice(
+                'automation.check.every_days',
+                intdiv($this->everyMinutes, self::DAY),
+            ),
+            $this->everyMinutes % self::HOUR === 0 => trans_choice(
+                'automation.check.every_hours',
+                intdiv($this->everyMinutes, self::HOUR),
+            ),
+            default => trans_choice('automation.check.every_minutes', $this->everyMinutes),
+        };
     }
 
     /**
@@ -65,19 +86,11 @@ final class CheckTriggerData extends TriggerData
     }
 
     /**
-     * The default name derived from a check's command.
+     * The name of a check nobody named, with room for the translated words around its command.
      */
     public function defaultTitle(): string
     {
-        return self::titleOf($this->command);
-    }
-
-    /**
-     * A check's fallback title, with room for the translated words around it.
-     */
-    public static function titleOf(string $text): string
-    {
-        $command = str($text)->squish()->limit(100)->toString();
+        $command = str($this->command)->squish()->limit(100)->toString();
 
         return __('automation.check.default_title', ['command' => $command]);
     }
