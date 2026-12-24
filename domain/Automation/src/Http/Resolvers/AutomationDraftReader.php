@@ -55,13 +55,32 @@ final readonly class AutomationDraftReader
     ) {}
 
     /**
-     * The draft, without its fields when it names a chat or a folder the viewer may not see.
+     * The draft for its page, which is not found for who may not see its chat.
      */
     public function dataOf(AutomationDraft $draft): AutomationDraftData
     {
+        return $this->findData($draft)->getOrThrow(new NotFoundHttpException());
+    }
+
+    /**
+     * The draft for the viewer; none for who may not see its chat.
+     *
+     * @param  AutomationDraft  $draft
+     * @return Option<AutomationDraftData>
+     */
+    public function findData(AutomationDraft $draft): Option
+    {
+        $labels = $this->homes->visiblePlaces($this->current->actor(), [$draft->place]);
+
+        return Option::fromArraysValue($labels, $draft->place)->map($this->dataIn($draft, ?));
+    }
+
+    /**
+     * The draft in the chat, without its fields when it names a chat or a folder the viewer may not see.
+     */
+    private function dataIn(AutomationDraft $draft, string $chat): AutomationDraftData
+    {
         $viewer = $this->current->actor();
-        $labels = $this->homes->visiblePlaces($viewer, [$draft->place]);
-        $chat = Option::fromArraysValue($labels, $draft->place)->getOrThrow(new NotFoundHttpException());
         $definition = $draft->definition();
         $home = $draft->homeReference();
         $left = $this->gaps->in($definition, $home);

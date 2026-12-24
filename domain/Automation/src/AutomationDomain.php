@@ -37,9 +37,13 @@ use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
 use Domain\Automation\Commands\TryAutomationRunAgain\TryAutomationRunAgainCommand;
 use Domain\Automation\Commands\TurnOnAutomationDraft\TurnOnAutomationDraftCommand;
 use Domain\Automation\Commands\UpdateAutomation\UpdateAutomationCommand;
+use Domain\Automation\Events\AutomationDraftChanged;
+use Domain\Automation\Events\AutomationDraftCreated;
+use Domain\Automation\Events\AutomationDraftDeleted;
 use Domain\Automation\Events\AutomationHistoryPruned;
 use Domain\Automation\Events\AutomationRunEnded;
 use Domain\Automation\Http\AutomationCommandGuard;
+use Domain\Automation\Http\AutomationDraftCard;
 use Domain\Automation\Http\AutomationOffer;
 use Domain\Automation\Http\AutomationRunMomentReader;
 use Domain\Automation\Http\Cards\AutomationsCard;
@@ -53,7 +57,9 @@ use Domain\Automation\Jobs\PruneAutomationHistories;
 use Domain\Automation\Jobs\StartDueAutomations;
 use Domain\Automation\Jobs\StartDueChecks;
 use Domain\Automation\Listeners\CheckChangedInbox;
+use Domain\Automation\Listeners\CloseCardOfDraft;
 use Domain\Automation\Listeners\DeleteDraftsOfInbox;
+use Domain\Automation\Listeners\OfferDraftInChat;
 use Domain\Automation\Listeners\RemovePrunedAutomationRuns;
 use Domain\Automation\Listeners\ShowAutomationRun;
 use Domain\Automation\Mcp\Tools\CreateAutomationDraftTool;
@@ -157,6 +163,7 @@ use Override;
         ChatAutomationPage::class,
         AutomationRunMomentReader::class,
         AutomationOffer::class,
+        AutomationDraftCard::class,
         AutomationMessageMenuExtension::class,
     ],
 )]
@@ -190,6 +197,9 @@ final readonly class AutomationDomain implements Domain
             InboxMemberRemoved::class => [CheckChangedInbox::class],
             InboxMemberUpdated::class => [CheckChangedInbox::class],
             AutomationRunEnded::class => [ShowAutomationRun::class],
+            AutomationDraftCreated::class => [OfferDraftInChat::class],
+            AutomationDraftChanged::class => [OfferDraftInChat::class],
+            AutomationDraftDeleted::class => [CloseCardOfDraft::class],
             AutomationHistoryPruned::class => [RemovePrunedAutomationRuns::class],
         ];
     }

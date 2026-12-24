@@ -76,6 +76,24 @@ final class AutomationDraftPageTest extends EngineTestCase
         $this->assertSame('Good morning', $changed->definition()->textOf('action.input.text'));
     }
 
+    public function test_the_page_says_which_agent_changed_it_last_and_that_one_writes_in_it_now(): void
+    {
+        [$agent, $home] = $this->workingHome();
+
+        $draft = $this->asActor($agent, fn () => $this->draftIn(self::chat($home), ['title' => 'Errors']));
+        $address = "/automations/{$draft->id}/draft";
+
+        $this->get($address)->assertInertia(static fn (AssertableInertia $page) => $page
+            ->has('draft.editorMark.markUrl')
+            ->where('draft.isWriting', true));
+
+        $this->changed($draft, self::completeFields());
+
+        $this->get($address)->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('draft.isWriting', false)
+            ->where('draft.editorMark', null));
+    }
+
     public function test_nobody_else_sees_or_changes_the_draft_of_a_private_chat(): void
     {
         [, $home] = $this->workingHome();

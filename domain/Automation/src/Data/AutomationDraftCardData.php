@@ -1,0 +1,146 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Automation\Data;
+
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Enums\Icon;
+use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\PageActionData;
+use App\Http\Data\PageComponentData;
+use App\Http\Data\ReaderStateData;
+use App\Http\Enums\IconStatus;
+use App\Http\Enums\StateTone;
+use Domain\Automation\Commands\ChangeAutomationDraft\ChangeAutomationDraftCommand;
+use Domain\Automation\Models\AutomationDraft;
+use Domain\Chat\ChatDomain;
+use Domain\Chat\Data\RecordCardData;
+use Domain\Chat\Data\RecordCardValueData;
+use Domain\Chat\Enums\RecordCardStatus;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Optional;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * The card of a draft in its chat: the integration that waits for its sign-in, or else whether to turn it on.
+ */
+#[TypeScript]
+#[RequiresOptionalDomain(ChatDomain::class)]
+final class AutomationDraftCardData extends RecordCardData
+{
+    /**
+     * The component that draws the buttons under the title, by its path from the domain's resources/js folder.
+     */
+    private const string BODY = 'exports/DraftCardBody';
+
+    /**
+     * @param  string  $title
+     * @param  Icon  $icon
+     * @param  string  $badge  how far the draft is
+     * @param  string  $href
+     * @param  string  $line  what holds it up; empty when nothing does
+     * @param  list<PageActionData>  $actions  the last one is what the viewer most likely wants
+     * @param  list<AutomationApprovalData>  $approvals  what the viewer approves by turning it on
+     */
+    private function __construct(
+        string $title,
+        Icon $icon,
+        string $badge,
+        string $href,
+        public readonly string $line = '',
+        #[DataCollectionOf(PageActionData::class)]
+        public readonly array $actions = [],
+        #[DataCollectionOf(AutomationApprovalData::class)]
+        public readonly array $approvals = [],
+    ) {
+        $isWaiting = $actions !== [];
+        $tone = $isWaiting ? StateTone::Waiting : StateTone::Quiet;
+        $state = ReaderStateData::of($badge, $tone);
+        $status = $isWaiting ? RecordCardStatus::Waiting : RecordCardStatus::Open;
+        $body = $isWaiting ? PageComponentData::ofPage(self::class, self::BODY) : new Optional();
+
+        parent::__construct(__('automation.draft.label'), $title, $icon, $state, $status, $href, $body);
+    }
+
+    /**
+     * The card of the draft for someone who sees it.
+     */
+    public static function of(AutomationDraftData $draft): self
+    {
+        $href = self::hrefOf($draft->id);
+
+        if (! $draft->canChange) {
+            return new self($draft->name, Icon::Effort, $draft->leftLabel, $href);
+        }
+
+        foreach ($draft->integrations as $integration) {
+            if (! $integration->state->permitsWork()) {
+                return self::waiting(self::needOf($draft, $integration));
+            }
+        }
+
+        if ($draft->left !== []) {
+            return new self($draft->name, Icon::Effort, $draft->leftLabel, $href)
+                ->withValue(RecordCardValueData::text($draft->leftLabel));
+        }
+
+        return self::waiting(new self(
+            __('automation.draft.turn_it_on'),
+            Icon::Effort,
+            $draft->name,
+            $href,
+            $draft->name,
+            [$draft->run, $draft->turnOn],
+            $draft->approvals,
+        ));
+    }
+
+    /**
+     * The card of the draft for someone who may not see what it is.
+     */
+    public static function hidden(AutomationDraft $draft): self
+    {
+        return new self(__('automation.restricted'), Icon::Effort, '', self::hrefOf($draft->id));
+    }
+
+    /**
+     * The card that asks for what the integration needs, such as its sign-in, or to do without it.
+     */
+    private static function needOf(AutomationDraftData $draft, AutomationIntegrationData $integration): self
+    {
+        $address = route(ReaderActionAddress::ROUTE, [
+            'command' => class_basename(ChangeAutomationDraftCommand::class),
+            'target' => $draft->id,
+            'fields' => ['integrations' => [$integration->key => '']],
+        ]);
+
+        $leaveOut = PageActionData::post(__('automation.draft.leave_out'), $address);
+        $actions = [$leaveOut, ...$integration->action->toArray()];
+
+        return new self(
+            $integration->name,
+            $integration->icon,
+            $integration->stateLabel,
+            self::hrefOf($draft->id),
+            $integration->stateLabel,
+            $actions,
+        );
+    }
+
+    /**
+     * The card as one that waits for the viewer.
+     */
+    private static function waiting(self $card): self
+    {
+        return $card->withValue(RecordCardValueData::waitsForViewer())->withIconStatus(IconStatus::Waiting);
+    }
+
+    /**
+     * The page of the draft.
+     */
+    private static function hrefOf(string $draftId): string
+    {
+        return route('automation_drafts.show', $draftId);
+    }
+}

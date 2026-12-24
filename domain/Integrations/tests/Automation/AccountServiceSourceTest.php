@@ -6,13 +6,16 @@ namespace Domain\Integrations\Tests\Automation;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Records\RecordReference;
+use Domain\Automation\Data\AutomationDraftCardData;
 use Domain\Automation\Data\AutomationIntegrationData;
 use Domain\Automation\Dto\ServiceStanding;
 use Domain\Automation\Enums\ChangePermission;
 use Domain\Automation\Enums\ServiceState;
+use Domain\Automation\Models\AutomationDraft;
 use Domain\Automation\Support\DraftGapFinder;
 use Domain\Automation\Support\ServiceRegistry;
 use Domain\Automation\Tests\Support\MakesDrafts;
+use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Integrations\Automation\AccountServiceSource;
@@ -95,6 +98,28 @@ final class AccountServiceSourceTest extends EngineTestCase
             fn () => $this->draftIn($this->chat()->toText(), ['integrations' => [$service => $forged]]),
             ValidationException::class,
         );
+    }
+
+    public function test_the_card_of_a_draft_asks_for_the_sign_in_and_can_leave_the_service_out(): void
+    {
+        $proposal = $this->proposal();
+        $reference = RecordReference::to(IntegrationProposal::class, $proposal->id)->toText();
+
+        $draft = $this->draftIn($this->chat()->toText(), [
+            ...self::completeFields(),
+            'integrations' => [$reference => []],
+        ]);
+
+        $record = RecordReference::to(AutomationDraft::class, $draft->id);
+        $card = $this->domain(RecordCardRegistry::class)->cardsOf([$record])[$record->toText()];
+
+        $this->assertInstanceOf(AutomationDraftCardData::class, $card);
+        $this->assertSame($proposal->name, $card->title);
+        $this->assertSame([__('automation.draft.leave_out'), 'Sign in'], array_column($card->actions, 'label'));
+
+        $this->post($card->actions[0]->href->get());
+
+        $this->assertSame([], $this->storedDraft($draft->id)->definition()->services()->references());
     }
 
     public function test_a_service_an_agent_proposed_is_left_until_its_owner_signs_in(): void
