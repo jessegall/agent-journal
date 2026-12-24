@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { useForm } from "@inertiajs/vue3";
-import { computed, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
+import Icon from "@components/icon/Icon.vue";
 import { translate } from "@shared/translate";
 import { apply } from "@/routes/settings/resources";
 import type { ResourcesData } from "@/generated/types/core";
 import ResourceBar, { type ResourcePart } from "./ResourceBar.vue";
+import ResourceRestartDialog from "./ResourceRestartDialog.vue";
 import ResourceSlider from "./ResourceSlider.vue";
 import { countsOf, divisionOf, gigabytes, numbersBetween, stopsBetween } from "./resourceDivision";
 
@@ -38,6 +40,8 @@ defineOptions({
 
 const form = useForm<Choices>(storedChoices());
 
+const isAsking = ref(false);
+
 // ----------[ Computed ]----------
 
 const total = computed(() => form.total ?? props.resources.calculated);
@@ -60,6 +64,8 @@ const isTight = computed(() => {
 
     return comfortable !== null && total.value > comfortable;
 });
+
+const restartsDocker = computed(() => props.resources.canResizeDocker && total.value !== props.resources.current);
 
 const parts = computed<ResourcePart[]>(() => [
     {
@@ -123,7 +129,16 @@ function cancel(): void {
     form.reset();
 }
 
+function applyChoices(): void {
+    if (restartsDocker.value) {
+        isAsking.value = true;
+    } else {
+        send();
+    }
+}
+
 function send(): void {
+    isAsking.value = false;
     form.post(apply.url(), { preserveScroll: true, preserveState: true });
 }
 
@@ -201,15 +216,35 @@ function writeMemory(value: number): string {
         </div>
         <template v-if="form.isDirty">
             <div class="sticky bottom-0 border-t border-line bg-bg-2" data-resources-apply>
-                <div class="flex min-h-13 max-w-190 items-center justify-end gap-2 px-4 py-2 @2xl/page:px-8">
+                <div class="flex min-h-13 max-w-190 items-center gap-2 px-4 py-2 text-small text-text-2 @2xl/page:px-8">
+                    <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-4.5 gap-y-0.5">
+                        <template v-if="restartsDocker">
+                            <span class="inline-flex items-center gap-1.5" data-resources-restart>
+                                <Icon name="refresh" :size="14" class="text-text-3" />
+                                {{ translate("core.frontend.pages.settings.resources.restart.note") }}
+                            </span>
+                            <span class="inline-flex items-center gap-1.5">
+                                <Icon name="agents" :size="14" class="text-text-3" />
+                                {{ translate("core.frontend.pages.settings.resources.restart.note_agents") }}
+                            </span>
+                        </template>
+                    </div>
                     <SecondaryButton size="small" :disabled="form.processing" @click="cancel">
                         {{ translate("core.frontend.pages.settings.resources.cancel") }}
                     </SecondaryButton>
-                    <PrimaryButton size="small" :disabled="form.processing" @click="send">
+                    <PrimaryButton size="small" :disabled="form.processing" @click="applyChoices">
                         {{ translate("core.frontend.pages.settings.resources.apply") }}
                     </PrimaryButton>
                 </div>
             </div>
         </template>
+        <ResourceRestartDialog
+            :open="isAsking"
+            :from="resources.current"
+            :to="total"
+            :projects="resources.projects"
+            @close="isAsking = false"
+            @confirm="send"
+        />
     </div>
 </template>

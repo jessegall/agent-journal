@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Pages\Settings;
 
 use App\Engine\Machine\Dto\MachineDivision;
-use App\Engine\Machine\Dto\MachineMemory;
 use App\Engine\Machine\Dto\TotalRange;
 use App\Engine\Machine\MachineReader;
 use App\Engine\Machine\MachineShares;
@@ -14,6 +13,7 @@ use App\Engine\Settings\Models\SettingValue;
 use App\Engine\Settings\StoredSettingValues;
 use App\Engine\Shell\ProcessQueue;
 use App\Engine\Updates\Contracts\UpdateFolder;
+use App\Engine\Updates\DockerMemoryFolder;
 use App\Engine\Updates\Dto\ContainerUsage;
 use App\Http\Data\ResourceChoiceData;
 use App\Http\Data\ResourceCountsData;
@@ -49,6 +49,7 @@ final readonly class ResourcesDataResolver implements PageResolver
         private MachineShares $shares,
         private StoredSettingValues $chosen,
         private UpdateFolder $updates,
+        private DockerMemoryFolder $docker,
     ) {}
 
     /**
@@ -58,8 +59,9 @@ final readonly class ResourcesDataResolver implements PageResolver
     public function resolve(): Option
     {
         return $this->shares->totalRange()->flatMap(
-            fn (TotalRange $range): Option => $this->machine->memory()->map(
-                fn (MachineMemory $docker): ResourcesData => $this->resourcesOf($range, $docker),
+            fn (TotalRange $range): Option => Option::when(
+                $this->machine->cores()->isDefined(),
+                fn (): ResourcesData => $this->resourcesOf($range),
             ),
         );
     }
@@ -67,7 +69,7 @@ final readonly class ResourcesDataResolver implements PageResolver
     /**
      * Everything the sliders need.
      */
-    private function resourcesOf(TotalRange $range, MachineMemory $docker): ResourcesData
+    private function resourcesOf(TotalRange $range): ResourcesData
     {
         $divisions = $this->divisionsWithin($range);
         $mostAgentMemory = max(self::AGENT_MEMORY_LEAST, ...array_column($divisions, 'agents'));
@@ -79,7 +81,7 @@ final readonly class ResourcesDataResolver implements PageResolver
             'isServer' => $this->shares->isOnServer,
             'computer' => $this->shares->computerBytes()->map(self::megabytes(...))->getOrElse(0),
             'cores' => $cores,
-            'current' => self::wholeSteps($docker->totalBytes),
+            'current' => $this->shares->givenTotalBytes()->map(self::megabytes(...))->getOrElse(0),
             'calculated' => $this->shares->calculatedTotalBytes()->map(self::megabytes(...))->getOrElse(0),
             'comfortable' => $range->comfortableBytes->map(self::megabytes(...)),
             'total' => $this->choiceOf(
@@ -100,6 +102,8 @@ final readonly class ResourcesDataResolver implements PageResolver
             'counts' => $counts,
             'servicesInUse' => $this->inUse(isOfAgents: false),
             'agentsInUse' => $this->inUse(isOfAgents: true),
+            'canResizeDocker' => $this->docker->canResizeDocker(),
+            'projects' => $this->docker->projects(),
         ]);
     }
 
@@ -187,13 +191,5 @@ final readonly class ResourcesDataResolver implements PageResolver
     private static function megabytes(int $bytes): int
     {
         return intdiv($bytes, MachineShares::MEGABYTE);
-    }
-
-    /**
-     * What Docker's machine was given, in megabytes: it tells a little less than that, as its system keeps some.
-     */
-    private static function wholeSteps(int $bytes): int
-    {
-        return (int) ceil($bytes / MachineShares::TOTAL_STEP_BYTES) * self::megabytes(MachineShares::TOTAL_STEP_BYTES);
     }
 }

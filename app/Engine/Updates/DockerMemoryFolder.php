@@ -82,7 +82,7 @@ final readonly class DockerMemoryFolder
     }
 
     /**
-     * The restart that runs or ended a moment ago.
+     * The restart that runs or ended a moment ago; a request the script did not take yet is one that begins.
      *
      * @return Option<DockerResize>
      */
@@ -90,8 +90,13 @@ final readonly class DockerMemoryFolder
     {
         $now = CarbonImmutable::now();
 
-        return $this->textOf('docker-resize')
-            ->flatMap(DockerResize::ofFile(...))
+        return $this->textOf('docker-memory')
+            ->map(fn (string $megabytes): DockerResize => DockerResize::requested(
+                intdiv($this->shares->givenTotalBytes()->getOrElse(0), MachineShares::MEGABYTE),
+                (int) $megabytes,
+                CarbonImmutable::createFromTimestamp($this->files->lastModified("{$this->folder}/docker-memory")),
+            ))
+            ->orElse($this->textOf('docker-resize')->flatMap(DockerResize::ofFile(...)))
             ->filter(static fn (DockerResize $resize): bool => $resize->isShownAt($now));
     }
 

@@ -1,0 +1,81 @@
+[
+    {
+        "arguments": [
+            "ps",
+            "--format",
+            "{{.Label \"com.docker.compose.project\"}}"
+        ],
+        "output": "journal-fake\n\nwebshop\njournal-fake\n",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "ps",
+            "--quiet"
+        ],
+        "output": "1a2b3c4d5e6f\n2b3c4d5e6f7a\n",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "compose",
+            "stop",
+            "turns"
+        ],
+        "output": "",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "compose",
+            "start",
+            "turns"
+        ],
+        "output": "",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "info"
+        ],
+        "output": "Server Version: 29.4.0\n",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "start",
+            "1a2b3c4d5e6f",
+            "2b3c4d5e6f7a"
+        ],
+        "output": "1a2b3c4d5e6f\n2b3c4d5e6f7a\n",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "compose",
+            "ps",
+            "--quiet",
+            "web"
+        ],
+        "output": "4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e\n",
+        "error": "",
+        "exit": 0
+    },
+    {
+        "arguments": [
+            "inspect",
+            "--format",
+            "{{.State.Health.Status}}",
+            "4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e"
+        ],
+        "output": "healthy\n",
+        "error": "",
+        "exit": 0
+    }
+]

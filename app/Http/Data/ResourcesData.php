@@ -31,6 +31,8 @@ final class ResourcesData extends JournalData
      * @param  list<ResourceCountsData>  $counts  from low to high, each from its memory on
      * @param  Option<int>  $servicesInUse  none when nothing reports it
      * @param  Option<int>  $agentsInUse  none when nothing reports it
+     * @param  bool  $canResizeDocker  whether Docker can get another amount of memory, for which it restarts
+     * @param  list<string>  $projects  the projects that stop while Docker restarts
      */
     public function __construct(
         public readonly bool $isServer,
@@ -49,5 +51,7 @@ final class ResourcesData extends JournalData
         public readonly array $counts,
         public readonly Option $servicesInUse,
         public readonly Option $agentsInUse,
+        public readonly bool $canResizeDocker,
+        public readonly array $projects,
     ) {}
 }

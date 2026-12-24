@@ -128,6 +128,9 @@ function barClass(number: number): string {
             <template v-if="bar.logAction">
                 <PageActionButton :action="bar.logAction" class="flex-none" />
             </template>
+            <template v-if="bar.action">
+                <PageActionButton :action="bar.action" class="flex-none" data-update-action />
+            </template>
             <template v-if="isReloadOffered">
                 <GhostButton size="small" class="flex-none" data-update-reload @click="emit('reload')">
                     {{ bar.reloadLabel }}

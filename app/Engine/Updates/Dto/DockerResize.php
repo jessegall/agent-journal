@@ -45,6 +45,14 @@ final class DockerResize extends JournalDto
     ) {}
 
     /**
+     * The restart a user requested at the time, before the script on the machine took it.
+     */
+    public static function requested(int $fromMegabytes, int $toMegabytes, CarbonImmutable $at): self
+    {
+        return new self(UpdateBarStatus::Working, DockerResizeStep::Agents, $fromMegabytes, $toMegabytes, $at, $at);
+    }
+
+    /**
      * The restart in the file, one name=value line each; none for a file that is not whole.
      *
      * @param  string  $text

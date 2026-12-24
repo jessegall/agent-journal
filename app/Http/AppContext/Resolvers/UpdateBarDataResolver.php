@@ -24,10 +24,13 @@ use Override;
  */
 final readonly class UpdateBarDataResolver implements PageResolver
 {
-    public function __construct(private UpdateFolder $folder) {}
+    public function __construct(
+        private UpdateFolder $folder,
+        private ResizeBarReader $resizes,
+    ) {}
 
     /**
-     * The bar for the update that works or ended lately; none when there is none.
+     * The bar for the update that works or ended lately, or else for a restart of Docker; none when there is none.
      *
      * @return Option<UpdateBarData>
      */
@@ -36,7 +39,9 @@ final readonly class UpdateBarDataResolver implements PageResolver
     {
         $status = $this->folder->status();
 
-        return $status->barStatus(CarbonImmutable::now())->map($this->barOf($status, ?));
+        return $status->barStatus(CarbonImmutable::now())
+            ->map($this->barOf($status, ?))
+            ->orElse($this->resizes->read());
     }
 
     /**
@@ -62,6 +67,7 @@ final readonly class UpdateBarDataResolver implements PageResolver
             ->stepLabel($stepLabel)
             ->startedAt($startedAt)
             ->logAction($logAction)
+            ->action(new None())
             ->reloadLabel(__('core.pages.settings.update_bar.reload_label'))
             ->closeLabel(__('core.pages.settings.update_bar.close_label'))
             ->build();

@@ -118,6 +118,54 @@ final class ResourcesSettingsPageTest extends EngineTestCase
         $this->assertSame(0, $this->storedChoices());
     }
 
+    public function test_a_new_total_restarts_docker_once_the_machine_can_and_the_bar_follows_it_until_it_is_cancelled(): void
+    {
+        $this->actingOwner();
+        $this->writeUpdate('docker-app', 'orbstack');
+        $this->writeUpdate('docker-projects', "journal\nwebshop");
+
+        $this->get(self::PAGE)->assertInertia(
+            fn (AssertableInertia $page) => $page
+                ->where('resources.canResizeDocker', true)
+                ->where('resources.projects', ['journal', 'webshop'])
+                ->where('updateBar', null)
+                ->etc(),
+        );
+
+        $this->from(self::PAGE)
+            ->post(route('settings.resources.apply'), self::CALCULATED)
+            ->assertRedirect(self::PAGE);
+
+        $this->assertSame('10240', trim((string) file_get_contents("{$this->updates}/docker-memory")));
+
+        $bar = $this->get(self::PAGE)->inertiaProps('updateBar');
+
+        $this->assertSame('working', $bar['status']);
+        $this->assertSame('14 → 10 GB', $bar['detail']);
+
+        $this->from(self::PAGE)->post($bar['action']['href'])->assertRedirect(self::PAGE);
+
+        $this->assertFileDoesNotExist("{$this->updates}/docker-memory");
+        $this->assertFileExists("{$this->updates}/docker-memory-cancel");
+    }
+
+    public function test_a_restart_that_failed_says_what_docker_still_has_and_can_be_tried_again(): void
+    {
+        $this->actingOwner();
+        $this->writeUpdate('docker-app', 'orbstack');
+
+        $now = time();
+        $this->writeUpdate('docker-resize', "state=failed\nfrom=14336\nto=10240\nstarted={$now}\nbeat={$now}");
+
+        $bar = $this->get(self::PAGE)->inertiaProps('updateBar');
+
+        $this->assertSame(['failed', 'Still 14 GB'], [$bar['status'], $bar['detail']]);
+
+        $this->from(self::PAGE)->post($bar['action']['href'])->assertRedirect(self::PAGE);
+
+        $this->assertFileExists("{$this->updates}/docker-memory");
+    }
+
     public function test_only_an_owner_applies_and_no_number_is_out_of_reach(): void
     {
         $this->withExceptionHandling();
@@ -129,6 +177,17 @@ final class ResourcesSettingsPageTest extends EngineTestCase
 
         $this->actingOwner();
         $this->from(self::PAGE)->post($address, [...self::CALCULATED, 'agents' => 0])->assertSessionHasErrors('agents');
+    }
+
+    /**
+     * Writes a file of the updates folder, as the script on the machine does.
+     */
+    private function writeUpdate(string $name, string $text): void
+    {
+        $files = $this->app->make(Filesystem::class);
+
+        $files->ensureDirectoryExists($this->updates);
+        $files->put("{$this->updates}/{$name}", $text.PHP_EOL);
     }
 
     /**

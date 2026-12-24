@@ -24,6 +24,7 @@ function bar(status: UpdateBarData["status"]): UpdateBarData {
         stepLabel: null,
         startedAt: null,
         logAction: null,
+        action: null,
         reloadLabel: "Reload",
         closeLabel: "Hide",
     };
