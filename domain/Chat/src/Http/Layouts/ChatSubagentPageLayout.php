@@ -110,7 +110,9 @@ abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
         get => Inertia::optional($this->openedCall->resolve(...));
     }
 
-    /** @var list<string> */
+    /**
+     * @var list<string>
+     */
     private array $runEvents;
 
     /**
@@ -166,7 +168,9 @@ abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
         return DataResolver::broadcastNamesAt(self::SUBAGENT_EVENTS, $actors);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final protected function openPanelPage(): Option
     {

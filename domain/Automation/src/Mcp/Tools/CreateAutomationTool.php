@@ -19,7 +19,9 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
-/** Creates an automation in the verified home. */
+/**
+ * Creates an automation in the verified home.
+ */
 #[Name('automations_create')]
 #[Policy(Automation::class, Authorize::Create)]
 #[Description('automation.mcp.tools.create.description')]

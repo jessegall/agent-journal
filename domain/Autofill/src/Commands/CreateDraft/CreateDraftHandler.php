@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Autofill\Commands\CreateDraft;
 
-use Domain\Chat\Data\CreateChatData;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
@@ -12,6 +11,7 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\Option;
 use Domain\Autofill\Models\Draft;
 use Domain\Chat\Contracts\ChatApi;
+use Domain\Chat\Data\CreateChatData;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;

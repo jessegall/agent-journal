@@ -39,11 +39,15 @@ use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Sleep;
 use Override;
 
-/** Runs check commands in the same project sources used for project work. */
+/**
+ * Runs check commands in the same project sources used for project work.
+ */
 #[RequiresOptionalDomain(AutomationDomain::class)]
 final readonly class ProjectCheckRunner implements CheckRunner
 {
-    /** The image of the existing linked-folder command runner. */
+    /**
+     * The image of the existing linked-folder command runner.
+     */
     private const string IMAGE = 'journal-folder-work';
 
     public function __construct(
@@ -151,13 +155,17 @@ final readonly class ProjectCheckRunner implements CheckRunner
         }
     }
 
-    /** The project and the project that owns its folder must both allow the command. */
+    /**
+     * The project and the project that owns its folder must both allow the command.
+     */
     private function mayRun(Actor $actor, Project $project): bool
     {
         return $this->policy->update($actor, $project) && $this->policy->update($actor, $project->holdingProject());
     }
 
-    /** The project as a check target. */
+    /**
+     * The project as a check target.
+     */
     private static function choice(Project $project): CreationOptionData
     {
         $target = RecordReference::to(Project::class, $project->id);
@@ -165,7 +173,9 @@ final readonly class ProjectCheckRunner implements CheckRunner
         return new CreationOptionData($target->toText(), $project->name, new None());
     }
 
-    /** Enqueues work on the linked machine and follows it until it ends or the machine drops out. */
+    /**
+     * Enqueues work on the linked machine and follows it until it ends or the machine drops out.
+     */
     private function onMachine(Actor $actor, Project $project, string $command): CheckResultData
     {
         $digest = $project->findLink()->flatMap(static fn (ProjectLink $link) => $link->agents_key_digest);
@@ -205,7 +215,9 @@ final readonly class ProjectCheckRunner implements CheckRunner
         return self::waiting();
     }
 
-    /** Runs in a temporary container with the project's current source mounted. */
+    /**
+     * Runs in a temporary container with the project's current source mounted.
+     */
     private function inContainer(Project $project, string $command): CheckResultData
     {
         $storage = $project->checkoutSource();
@@ -245,13 +257,17 @@ final readonly class ProjectCheckRunner implements CheckRunner
             ?, $output))->getOrCall(static fn (): CheckResultData => CheckResultData::timedOut($output));
     }
 
-    /** The folder is temporarily unreachable. */
+    /**
+     * The folder is temporarily unreachable.
+     */
     private static function waiting(): CheckResultData
     {
         return new CheckResultData(CheckStatus::Waiting);
     }
 
-    /** A reachable machine has lost or replaced the folder. */
+    /**
+     * A reachable machine has lost or replaced the folder.
+     */
     private static function missingFolder(): CheckResultData
     {
         return new CheckResultData(CheckStatus::CouldNotRun, reason: __('automation.check.reason.folder_missing'));

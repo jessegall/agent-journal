@@ -23,7 +23,9 @@ use RuntimeException;
  */
 final class ModelSectionReader
 {
-    /** The sections a method is placed in by what it is, never kept in because it sits there. */
+    /**
+     * The sections a method is placed in by what it is, never kept in because it sits there.
+     */
     public const array BY_VALIDATIONS = ['Predicates', 'Getters', 'Accessors', 'Asserts'];
 
     public const array SECTIONS = [

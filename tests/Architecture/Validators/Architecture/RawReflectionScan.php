@@ -495,7 +495,9 @@ Use a private native handle and a public answer that names no native reflector.'
                 $this->assertNoResults($found, implode("\n", $found));
             }
 
-            /** @return list<string> */
+            /**
+             * @return list<string>
+             */
             private static function projectPaths(): array
             {
                 $roots = [app_path(), base_path('tests'), ...DomainFileReader::domainCode()];

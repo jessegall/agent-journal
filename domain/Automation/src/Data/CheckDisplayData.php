@@ -10,7 +10,9 @@ use App\Http\Data\PageActionData;
 use Domain\Automation\Enums\CheckStatus;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
-/** A check's result and the action valid for the viewer. */
+/**
+ * A check's result and the action valid for the viewer.
+ */
 #[TypeScript]
 final class CheckDisplayData extends JournalData
 {

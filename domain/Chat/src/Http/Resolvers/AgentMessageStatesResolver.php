@@ -29,7 +29,9 @@ final class AgentMessageStatesResolver implements PageResolver
      */
     private const int BOXES_READ = 20;
 
-    /** @var list<string> */
+    /**
+     * @var list<string>
+     */
     private array $inboxIds;
 
     public function __construct(

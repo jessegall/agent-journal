@@ -11,7 +11,9 @@ use Domain\Projects\Dto\FolderFile;
 use Domain\Projects\Exceptions\FolderFileRefused;
 use Domain\Projects\Support\MachineFileDisk;
 
-/** Writes a file through the machine that owns the agent's folder. */
+/**
+ * Writes a file through the machine that owns the agent's folder.
+ */
 #[Handles(WriteFolderFileCommand::class)]
 final readonly class WriteFolderFileHandler extends CommandHandler
 {
@@ -40,7 +42,9 @@ final readonly class WriteFolderFileHandler extends CommandHandler
         return ['version' => $written];
     }
 
-    /** Replaces a piece that occurs exactly once in the file. */
+    /**
+     * Replaces a piece that occurs exactly once in the file.
+     */
     private static function replaceIn(FolderFile $file, string $piece, string $text, string $path): string
     {
         if ($piece === '' || substr_count($file->text, $piece) !== 1) {

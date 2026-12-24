@@ -8,7 +8,9 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\CreationFieldData;
 
-/** An action that fixes its own fields when saved. */
+/**
+ * An action that fixes its own fields when saved.
+ */
 interface ConfiguresAction extends Action
 {
     /**

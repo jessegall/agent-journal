@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Support;
 
-use App\Engine\Actors\JournalOwners;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\JournalOwners;
 use Domain\Plugins\Exceptions\PluginRefused;
 
 /**

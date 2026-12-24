@@ -204,7 +204,9 @@ final readonly class TableScan extends CodeValidator
         return [new TableUse($file->path, $call->getStartLine(), $table, TableType::ForeignKey)];
     }
 
-    /** A Data class's factory()->...->from() builds a Data object; it reads no table. */
+    /**
+     * A Data class's factory()->...->from() builds a Data object; it reads no table.
+     */
     private static function startsAtDataFactory(MethodCall $call): bool
     {
         $receiver = $call->var;

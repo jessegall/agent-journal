@@ -35,15 +35,21 @@ use Domain\Profiles\ProfileFilters;
 use Illuminate\Contracts\Validation\Factory;
 use Override;
 
-/** Starts a subagent on the chosen parent's stack with the work saved in the automation. */
+/**
+ * Starts a subagent on the chosen parent's stack with the work saved in the automation.
+ */
 #[ActionKey(self::KEY)]
 #[RequiresOptionalDomain(AutomationDomain::class)]
 final readonly class StartSubagent implements ConfiguresAction, DeferredAction
 {
-    /** The key a saved automation uses for this action. */
+    /**
+     * The key a saved automation uses for this action.
+     */
     public const string KEY = 'delegation.start_child';
 
-    /** The most recent agents and profiles offered by the form. */
+    /**
+     * The most recent agents and profiles offered by the form.
+     */
     private const int CHOICES = 200;
 
     public function __construct(
@@ -176,7 +182,9 @@ final readonly class StartSubagent implements ConfiguresAction, DeferredAction
         return OutcomeData::completed($receipt);
     }
 
-    /** The saved work while its parent and profile can still be used. */
+    /**
+     * The saved work while its parent and profile can still be used.
+     */
     private function checkedFor(Execution $execution): StartSubagentData
     {
         $data = StartSubagentData::read($execution->action->input, $this->validators);
@@ -187,7 +195,9 @@ final readonly class StartSubagent implements ConfiguresAction, DeferredAction
         return $data;
     }
 
-    /** Refuses a parent outside the maker's ownership or unable to write in the automation's home. */
+    /**
+     * Refuses a parent outside the maker's ownership or unable to write in the automation's home.
+     */
     private function assertAvailable(StartSubagentData $data, RecordReference $place, Actor $maker): void
     {
         if (! $place->isOf(Inbox::class)) {
@@ -208,7 +218,9 @@ final readonly class StartSubagent implements ConfiguresAction, DeferredAction
         $this->profiles->findById($data->profile)->getOrThrow(DelegationRefused::profileUnavailable());
     }
 
-    /** The user who can choose agents for the maker. */
+    /**
+     * The user who can choose agents for the maker.
+     */
     private function ownerOf(Actor $maker): string
     {
         $id = $maker->actorId();

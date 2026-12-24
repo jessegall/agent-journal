@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Pages;
 
-use Domain\Tasks\Enums\TaskHolding;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Some;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
@@ -21,6 +20,7 @@ use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Resources\ProjectResource;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Enums\TaskHolding;
 use Domain\Tasks\Http\Dialogs\GiveTaskDialog;
 use Domain\Tasks\Http\Dialogs\MoveTaskDialog;
 use Domain\Tasks\Models\Task;

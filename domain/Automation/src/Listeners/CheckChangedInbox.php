@@ -16,12 +16,16 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
-/** Rechecks automations that depend on an inbox when access may have been lost. */
+/**
+ * Rechecks automations that depend on an inbox when access may have been lost.
+ */
 final readonly class CheckChangedInbox
 {
     public function __construct(private CommandBus $bus) {}
 
-    /** Stops affected automations with reach outside their home, or set from another chat. */
+    /**
+     * Stops affected automations with reach outside their home, or set from another chat.
+     */
     public function handle(InboxDeleted|InboxMemberRemoved|InboxMemberUpdated $event): void
     {
         $place = RecordReference::to(Inbox::class, $event->inboxId)->toText();

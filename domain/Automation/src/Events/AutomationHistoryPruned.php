@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Events;
 
-/** Names the runs removed from an automation's history. */
+/**
+ * Names the runs removed from an automation's history.
+ */
 final readonly class AutomationHistoryPruned implements AutomationEvent
 {
-    /** @param list<string> $runIds */
+    /**
+     * @param  list<string>  $runIds
+     */
     public function __construct(
         public string $automationId,
         public string $place,

@@ -19,7 +19,9 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
-/** Runs an automation in the verified home immediately. */
+/**
+ * Runs an automation in the verified home immediately.
+ */
 #[Name('automations_run')]
 #[UseWords('automation.mcp.tools.run.done')]
 #[Policy(Automation::class, Authorize::Update)]

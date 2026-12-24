@@ -159,7 +159,9 @@ final class ValueFlowTracer
      */
     public static function argumentFor(array $arguments, Param $parameter, int $position): Arg|null
     {
-        /** @var Variable $variable */
+        /**
+         * @var Variable $variable
+         */
         $variable = $parameter->var;
 
         foreach ($arguments as $index => $argument) {

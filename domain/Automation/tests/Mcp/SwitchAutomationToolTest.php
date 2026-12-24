@@ -79,7 +79,9 @@ final class SwitchAutomationToolTest extends EngineTestCase
         $this->assertSame(AutomationStatus::On, $automation->refresh()->status);
     }
 
-    /** The answer to the agent that switches the automation on in the chat. */
+    /**
+     * The answer to the agent that switches the automation on in the chat.
+     */
     private function switchOn(Automation $automation, Actor $agent, string $chat): TestResponse
     {
         return $this->asActor($agent, static fn (): TestResponse => JournalServer::tool(SwitchAutomationTool::class, [

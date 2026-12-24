@@ -89,7 +89,9 @@ final readonly class PerformAutomationRunCommand extends AutomationCommand imple
         );
     }
 
-    /** The inbox id in a stored reach address. */
+    /**
+     * The inbox id in a stored reach address.
+     */
     private static function inboxId(string $reference): string
     {
         return RecordReference::fromText($reference)->id;

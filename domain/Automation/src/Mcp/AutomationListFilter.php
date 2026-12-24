@@ -10,7 +10,9 @@ use Domain\Automation\Enums\AutomationStatus;
 use Illuminate\Database\Eloquent\Builder;
 use Override;
 
-/** Filters automation history by the state of the automation. */
+/**
+ * Filters automation history by the state of the automation.
+ */
 enum AutomationListFilter: string implements ListFilter
 {
     use ComparesSelf;

@@ -25,7 +25,9 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
-/** @extends CodeValidator<int> */
+/**
+ * @extends CodeValidator<int>
+ */
 final readonly class NullableOptionScan extends CodeValidator
 {
 
@@ -109,7 +111,9 @@ final readonly class NullableOptionScan extends CodeValidator
         return self::validatesNull($condition, new Standard()->prettyPrintExpr($value), $isNull);
     }
 
-    /** @phpstan-assert-if-true StaticCall|New_ $expression */
+    /**
+     * @phpstan-assert-if-true StaticCall|New_ $expression
+     */
     private static function isSome(Expr|null $expression = null): bool
     {
         $isFactory = $expression instanceof StaticCall && self::callsFactory($expression, Some::class);
@@ -166,7 +170,9 @@ final readonly class NullableOptionScan extends CodeValidator
         return $expression instanceof ConstFetch && $expression->name->toLowerString() === 'null';
     }
 
-    /** @param array<Stmt> $statements */
+    /**
+     * @param  array<Stmt>  $statements
+     */
     private static function returned(array $statements): Expr|null
     {
         $statement = reset($statements);

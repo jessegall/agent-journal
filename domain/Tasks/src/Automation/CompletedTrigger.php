@@ -14,7 +14,9 @@ use Domain\Automation\Data\OccurrenceData;
 use Domain\Tasks\Support\TaskEndedSource;
 use Override;
 
-/** A task completed in a chat linked to it. */
+/**
+ * A task completed in a chat linked to it.
+ */
 #[RequiresOptionalDomain(AutomationDomain::class)]
 #[TriggeredOn('tasks.completed', TaskEndedSource::class)]
 final readonly class CompletedTrigger implements Trigger

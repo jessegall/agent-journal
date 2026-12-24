@@ -7,7 +7,9 @@ namespace Domain\Automation\Data;
 use App\Engine\Data\JournalData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
-/** One event trigger choice on the chat automation form. */
+/**
+ * One event trigger choice on the chat automation form.
+ */
 #[TypeScript]
 final class ChatAutomationEventData extends JournalData
 {

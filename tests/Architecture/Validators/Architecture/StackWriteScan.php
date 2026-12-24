@@ -134,7 +134,9 @@ final readonly class StackWriteScan extends CodeValidator
             return 'writes '.self::identifier($node->var->name);
         }
 
-        /** @var Expr\MethodCall|Expr\StaticCall|Expr\NullsafeMethodCall $node */
+        /**
+         * @var Expr\MethodCall|Expr\StaticCall|Expr\NullsafeMethodCall $node
+         */
         return 'calls '.self::identifier($node->name);
     }
 

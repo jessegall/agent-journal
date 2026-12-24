@@ -75,7 +75,9 @@ final readonly class SingleUseIfConditionScan extends CodeValidator
      */
     private static function statementListsIn(FunctionLike $function): array
     {
-        /** @var list<StatementHolder> $holders */
+        /**
+         * @var list<StatementHolder> $holders
+         */
         $holders = NodeIndex::find($function->getStmts() ?? [], self::holdsStatements(...));
         $lists = [array_values($function->getStmts() ?? [])];
 

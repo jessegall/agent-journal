@@ -12,7 +12,9 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
-/** Gives an agent part of a published document and records the link. */
+/**
+ * Gives an agent part of a published document and records the link.
+ */
 #[Name('documents_read')]
 #[Description('documents.mcp.tools.read.description')]
 final class ReadDocumentTool extends CommandTool

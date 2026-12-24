@@ -14,7 +14,9 @@ use Override;
 #[ParentPage(ChatSubagentPage::class)]
 abstract class ChatSubagentTabPageLayout extends ChatSubagentPageLayout
 {
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final protected function tabPage(): string
     {

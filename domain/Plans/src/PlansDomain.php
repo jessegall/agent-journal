@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plans;
 
-use Domain\Plans\Support\PlanWorkers;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
@@ -48,6 +47,7 @@ use Domain\Plans\Models\Plan;
 use Domain\Plans\Scripting\PlanCompletedTrigger;
 use Domain\Plans\States\PlansRootState;
 use Domain\Plans\Support\PlanTaskGuard;
+use Domain\Plans\Support\PlanWorkers;
 use Domain\Scripts\ScriptsDomain;
 use Domain\Tasks\Events\TaskDeleted;
 use Domain\Tasks\Events\TaskEnded;

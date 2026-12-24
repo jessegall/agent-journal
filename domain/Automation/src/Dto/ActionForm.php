@@ -18,7 +18,9 @@ final readonly class ActionForm
      */
     public function __construct(public array $fields = [], public array $required = []) {}
 
-    /** The form the action asks for. */
+    /**
+     * The form the action asks for.
+     */
     public static function of(ConfiguresAction $action): self
     {
         return new self($action->fields(), array_keys(array_filter($action->inputFields())));

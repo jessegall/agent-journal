@@ -13,11 +13,15 @@ use Domain\Automation\Enums\TriggerType;
 use Domain\Automation\Models\Automation;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
-/** Queues a bounded round of checks whose interval or recovery time has arrived. */
+/**
+ * Queues a bounded round of checks whose interval or recovery time has arrived.
+ */
 #[RunEvery(1)]
 final class StartDueChecks implements BusMessage, ShouldQueue
 {
-    /** Starts each due check independently. */
+    /**
+     * Starts each due check independently.
+     */
     public function handle(CommandBus $commands): void
     {
         $checks = Automation::query()

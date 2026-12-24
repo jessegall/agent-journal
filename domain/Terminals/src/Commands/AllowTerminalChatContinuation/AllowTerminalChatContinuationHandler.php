@@ -10,7 +10,9 @@ use Domain\Terminals\Jobs\UndockAllowedTerminal;
 use Domain\Terminals\Models\TerminalChat;
 use Generator;
 
-/** Allows a terminal to continue its chat and undocks its card. */
+/**
+ * Allows a terminal to continue its chat and undocks its card.
+ */
 #[Handles(AllowTerminalChatContinuationCommand::class)]
 final readonly class AllowTerminalChatContinuationHandler extends CommandHandler
 {

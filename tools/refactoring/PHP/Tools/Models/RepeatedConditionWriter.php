@@ -86,7 +86,9 @@ final class RepeatedConditionWriter extends RefactorTool
      */
     private function callRepeatedScope(TreeFile $file, RepeatedCondition $repeat): void
     {
-        /** @var list<Arg> $arguments */
+        /**
+         * @var list<Arg> $arguments
+         */
         $arguments = self::argumentsOf($repeat);
         $scope = $repeat->scope->scope;
 

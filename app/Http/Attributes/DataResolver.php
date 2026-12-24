@@ -188,7 +188,9 @@ final readonly class DataResolver implements InjectsPropertyValue
      */
     public static function scrolledReadOf(Closure $read): ScrollProp
     {
-        /** @var ScrollProp<TList> */
+        /**
+         * @var ScrollProp<TList>
+         */
         return new ScrollProp($read, self::SCROLLED_ITEMS, self::scrollOf(...));
     }
 

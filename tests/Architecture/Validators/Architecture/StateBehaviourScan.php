@@ -19,7 +19,9 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
-/** @extends CodeValidator<string> */
+/**
+ * @extends CodeValidator<string>
+ */
 final readonly class StateBehaviourScan extends CodeValidator
 {
     public const string FRESH_DECLARATION = 'behaviours must return a list of fresh named behaviours';
@@ -73,7 +75,9 @@ final readonly class StateBehaviourScan extends CodeValidator
         return $findings;
     }
 
-    /** @return list<string> */
+    /**
+     * @return list<string>
+     */
     private function declarationFindings(Stmt\ClassMethod $method): array
     {
         $findings = [];
@@ -89,7 +93,9 @@ final readonly class StateBehaviourScan extends CodeValidator
         return $findings;
     }
 
-    /** @return list<string> */
+    /**
+     * @return list<string>
+     */
     private function participantFindings(Stmt\Class_ $class, bool $isBehaviour): array
     {
         $findings = [];
@@ -155,7 +161,9 @@ final readonly class StateBehaviourScan extends CodeValidator
         return $receiver instanceof Expr\Variable && $receiver->name === 'this';
     }
 
-    /** @param array<Expr\Assign> $assignments */
+    /**
+     * @param  array<Expr\Assign>  $assignments
+     */
     private function isList(Expr|null $expression, array $assignments): bool
     {
         if ($expression instanceof Expr\Array_) {
@@ -173,7 +181,9 @@ final readonly class StateBehaviourScan extends CodeValidator
         return $this->isLocalList($expression->name, $assignments);
     }
 
-    /** @param array<Expr\Assign> $assignments */
+    /**
+     * @param  array<Expr\Assign>  $assignments
+     */
     private function isLocalList(string $local, array $assignments): bool
     {
         $initialized = false;

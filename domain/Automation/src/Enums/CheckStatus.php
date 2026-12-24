@@ -6,7 +6,9 @@ namespace Domain\Automation\Enums;
 
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
-/** The latest known state of a command check. */
+/**
+ * The latest known state of a command check.
+ */
 #[TypeScript]
 enum CheckStatus: string
 {
@@ -16,13 +18,17 @@ enum CheckStatus: string
     case CouldNotRun = 'could_not_run';
     case Waiting = 'waiting';
 
-    /** Whether this result starts or continues a failure. */
+    /**
+     * Whether this result starts or continues a failure.
+     */
     public function isFailure(): bool
     {
         return $this === self::Failing || $this === self::CouldNotRun;
     }
 
-    /** The status as the dashboard shows it. */
+    /**
+     * The status as the dashboard shows it.
+     */
     public function label(): string
     {
         return __("automation.check.status.{$this->value}");

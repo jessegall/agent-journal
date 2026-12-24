@@ -353,7 +353,9 @@ final class AutomationsCardTest extends EngineTestCase
         ]);
     }
 
-    /** @return array{string, string, string} */
+    /**
+     * @return array{string, string, string}
+     */
     private function askToSendElsewhere(): array
     {
         $user = $this->actor();

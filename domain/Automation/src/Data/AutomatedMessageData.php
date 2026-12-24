@@ -17,7 +17,9 @@ use Spatie\LaravelData\Attributes\Validation\Rule;
  */
 final class AutomatedMessageData extends CommandData
 {
-    /** @param Option<string> $to */
+    /**
+     * @param  Option<string>  $to
+     */
     public function __construct(
         #[Trimmed]
         #[Max(CreateMessageData::BODY_LENGTH_LIMIT)]

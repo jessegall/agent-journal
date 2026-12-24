@@ -71,7 +71,9 @@ final readonly class BlankDefault extends FlowParameter
      */
     public function literal(): String_
     {
-        /** @var String_ $literal */
+        /**
+         * @var String_ $literal
+         */
         $literal = $this->passed ?? $this->parameter->default;
 
         return $literal;

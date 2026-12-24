@@ -28,10 +28,14 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class EndpointSources
 {
-    /** @var array<string, array{TreeFile, Class_}> */
+    /**
+     * @var array<string, array{TreeFile, Class_}>
+     */
     private array $classes = [];
 
-    /** @var array<string, true> */
+    /**
+     * @var array<string, true>
+     */
     private array $parents = [];
 
     public function __construct(CodebaseTree $tree)

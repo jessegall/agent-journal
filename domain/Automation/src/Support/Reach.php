@@ -13,7 +13,9 @@ use Domain\Automation\Data\CheckTriggerData;
 use Domain\Automation\Data\TriggerData;
 use Domain\Core\Inboxes\Models\Inbox;
 
-/** The records a definition reads and writes beyond its home. */
+/**
+ * The records a definition reads and writes beyond its home.
+ */
 final readonly class Reach
 {
     /**
@@ -29,7 +31,9 @@ final readonly class Reach
         public Option $check = new None(),
     ) {}
 
-    /** The additional records named by the definition. */
+    /**
+     * The additional records named by the definition.
+     */
     public static function of(TriggerData $trigger, ActionData $action, RecordReference $home): self
     {
         $source = $trigger->sourceInbox();
@@ -41,26 +45,34 @@ final readonly class Reach
         return new self($home, $source, $destination, $trigger->check());
     }
 
-    /** Whether the definition names any additional record. */
+    /**
+     * Whether the definition names any additional record.
+     */
     public function leavesHome(): bool
     {
         return $this->source->isDefined() || $this->destination->isDefined();
     }
 
-    /** The place where the trigger listens. */
+    /**
+     * The place where the trigger listens.
+     */
     public function listeningPlace(): RecordReference
     {
         return $this->source->getOrElse($this->home);
     }
 
-    /** Whether the actor can see the sources and destinations. */
+    /**
+     * Whether the actor can see the sources and destinations.
+     */
     public function isReadableBy(Actor $actor, PlaceAccessRegistry $places): bool
     {
         return $this->source->filterNot($places->mayRead($actor, ?))->isEmpty()
             && $this->destination->filterNot($places->mayRead($actor, ?))->isEmpty();
     }
 
-    /** Whether the actor can read the source and write in the destination. */
+    /**
+     * Whether the actor can read the source and write in the destination.
+     */
     public function isAllowedFor(Actor $actor, PlaceAccessRegistry $places): bool
     {
         return $places->mayWrite($actor, $this->home)

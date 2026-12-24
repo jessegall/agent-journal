@@ -18,10 +18,14 @@ final class PageReadOwnershipScan implements DependentFileScan
 {
     private const string SCANNER = 'tools/refactoring/page-read-ownership.ts';
 
-    /** @var array<string, list<array{line: int, fault: string}>> */
+    /**
+     * @var array<string, list<array{line: int, fault: string}>>
+     */
     private array $findings;
 
-    /** @param list<string> $files */
+    /**
+     * @param  list<string>  $files
+     */
     public function __construct(private readonly array $files) {}
 
     /**
@@ -53,7 +57,9 @@ final class PageReadOwnershipScan implements DependentFileScan
         return array_map(fn (array $finding) => $finding['line']."\t".$finding['fault'], $this->findings[$file->path]);
     }
 
-    /** @return array<string, list<array{line: int, fault: string}>> */
+    /**
+     * @return array<string, list<array{line: int, fault: string}>>
+     */
     private function scan(): array
     {
         $process = new Process(['node', '--experimental-strip-types', self::SCANNER], base_path());

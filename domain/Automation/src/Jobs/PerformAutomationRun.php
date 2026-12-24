@@ -57,7 +57,9 @@ final class PerformAutomationRun implements Job, ShouldBeUnique, ShouldQueue
         public readonly Option $caller = new None(),
     ) {}
 
-    /** Continues the same attempt synchronously in the turn that requested it. */
+    /**
+     * Continues the same attempt synchronously in the turn that requested it.
+     */
     public static function inTurn(string $runId, RunOrigin $origin, int $version): self
     {
         $job = new self($runId);

@@ -10,7 +10,9 @@ use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
-/** An automation list row with the time of its visible check status. */
+/**
+ * An automation list row with the time of its visible check status.
+ */
 #[TypeScript]
 final class AutomationListItemData extends ListPageItemData
 {

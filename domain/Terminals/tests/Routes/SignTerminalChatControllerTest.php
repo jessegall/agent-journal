@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Routes;
 
 use App\Engine\Options\Option;
+use Domain\Chat\Dto\ChatNotice;
 use Domain\Terminals\Files\TerminalBundle;
 use Domain\Terminals\Http\Controllers\SignTerminalChatController;
-use Domain\Chat\Dto\ChatNotice;
 use Domain\Terminals\Http\Extensions\TerminalChatNotice;
 use Domain\Terminals\Http\Requests\TerminalSignRequest;
 use Domain\Terminals\Models\TerminalChat;

@@ -24,7 +24,9 @@ final readonly class DeclaredName
         $this->wordList = implode(' ', NameWordSplitter::of($name));
     }
 
-    /** @return list<string> */
+    /**
+     * @return list<string>
+     */
     public function words(): array
     {
         if ($this->wordList === '') {

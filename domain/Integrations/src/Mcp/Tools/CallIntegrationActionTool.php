@@ -14,7 +14,9 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
-/** Calls an offered integration action or prepares the change for its owner. */
+/**
+ * Calls an offered integration action or prepares the change for its owner.
+ */
 #[SensitiveTool]
 #[Name(OfferedActionReader::TOOL)]
 #[Description('integrations.mcp.tools.call_action.description')]

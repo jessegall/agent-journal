@@ -617,7 +617,9 @@ final readonly class DataFeatureScan implements FileScan
         return $parameter->type()->map(fn (DeclaredType $type) => $type->names())->getOrElse([]);
     }
 
-    /** @phpstan-assert-if-true class-string $class */
+    /**
+     * @phpstan-assert-if-true class-string $class
+     */
     private static function isData(string|null $class = null): bool
     {
         return $class !== null && ParsedFile::isExistingClass($class)

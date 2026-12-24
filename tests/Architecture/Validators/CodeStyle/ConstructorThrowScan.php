@@ -76,7 +76,9 @@ final readonly class ConstructorThrowScan extends CodeValidator
             return true;
         }
 
-        /** @var list<MethodCall|StaticCall> $selfCalls */
+        /**
+         * @var list<MethodCall|StaticCall> $selfCalls
+         */
         $selfCalls = NodeIndex::find($body, self::isSelfCall(...));
 
         foreach ($selfCalls as $call) {

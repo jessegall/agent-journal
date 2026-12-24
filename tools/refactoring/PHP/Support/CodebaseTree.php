@@ -268,7 +268,9 @@ final class CodebaseTree
 
         $file = $this->declaringFileOf($class);
 
-        /** @var ClassLike|null $declaration */
+        /**
+         * @var ClassLike|null $declaration
+         */
         $declaration = $this->finder->findFirst(
             $file->statements,
             static fn (Node $node): bool => $node instanceof ClassLike && $node->namespacedName?->toString() === $class,
@@ -614,7 +616,9 @@ final class CodebaseTree
         $resolver = new NameResolver(null, ['replaceNodes' => false]);
         $traverser = new NodeTraverser(new CloningVisitor(), $resolver, new ParentConnectingVisitor());
 
-        /** @var list<Stmt> $statements the visitors clone and annotate each node, so every statement stays one */
+        /**
+         * @var list<Stmt> $statements the visitors clone and annotate each node, so every statement stays one
+         */
         $statements = array_values($traverser->traverse($original));
 
         return new TreeFile($path, $original, $statements, new Some($code));

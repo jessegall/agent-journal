@@ -86,7 +86,9 @@ final readonly class ComposeAgentDaemonIdRangeValidator extends CodeValidator
      */
     private static function missingMountsOf(ParsedFile $file): array
     {
-        /** @var array{services: array<string, array{volumes?: list<string>}>} $compose */
+        /**
+         * @var array{services: array<string, array{volumes?: list<string>}>} $compose
+         */
         $compose = Yaml::parse($file->code);
         $volumes = $compose['services']['agent-docker']['volumes'] ?? [];
         $missing = array_diff(self::RANGE_MOUNTS, $volumes);

@@ -10,11 +10,15 @@ use Domain\Automation\Jobs\PerformCheck;
 use Domain\Automation\Models\Automation;
 use Generator;
 
-/** Reserves the due check under its automation lock. */
+/**
+ * Reserves the due check under its automation lock.
+ */
 #[Handles(StartDueCheckCommand::class)]
 final readonly class StartDueCheckHandler extends CommandHandler
 {
-    /** @return Generator<int, PerformCheck, mixed, void> */
+    /**
+     * @return Generator<int, PerformCheck, mixed, void>
+     */
     public function handle(StartDueCheckCommand $command, Automation $automation): Generator
     {
         foreach ($automation->startCheck(manual: false) as $attempt) {

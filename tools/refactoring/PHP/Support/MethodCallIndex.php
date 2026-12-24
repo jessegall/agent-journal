@@ -315,7 +315,9 @@ final class MethodCallIndex
      */
     private function methodCallTargetOf(MethodCall $site, ClassLike $class, string $className): string|null
     {
-        /** @var Identifier $name */
+        /**
+         * @var Identifier $name
+         */
         $name = $site->name;
         $isInstanceCall = $site->var instanceof Variable && $site->var->name === 'this';
 

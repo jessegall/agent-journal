@@ -74,9 +74,13 @@ final readonly class TreeVariable
      */
     public function name(): string
     {
-        /** @var Variable $variable a parameter, or the plain local ofLocal() accepted */
+        /**
+         * @var Variable $variable a parameter, or the plain local ofLocal() accepted
+         */
         $variable = $this->source->var;
-        /** @var string $name a parameter and a plain local are named in the code itself */
+        /**
+         * @var string $name a parameter and a plain local are named in the code itself
+         */
         $name = $variable->name;
 
         return $name;

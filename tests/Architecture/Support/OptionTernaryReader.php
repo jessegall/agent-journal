@@ -114,7 +114,9 @@ final class OptionTernaryReader
             return new None();
         }
 
-        /** @var New_|StaticCall $made */
+        /**
+         * @var New_|StaticCall $made
+         */
         $argument = $made->args[0] ?? null;
 
         if (! $argument instanceof Arg) {

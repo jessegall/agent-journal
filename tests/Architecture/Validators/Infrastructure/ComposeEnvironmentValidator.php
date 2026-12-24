@@ -58,7 +58,9 @@ final readonly class ComposeEnvironmentValidator extends CodeValidator
     #[Override]
     public function collect(ParsedFile $file): array
     {
-        /** @var array<string, mixed> $compose */
+        /**
+         * @var array<string, mixed> $compose
+         */
         $compose = Yaml::parse($file->code);
         $shared = $compose[self::SHARED_ENVIRONMENT] ?? [];
         $services = $compose['services'];

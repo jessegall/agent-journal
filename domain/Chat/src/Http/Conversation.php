@@ -252,7 +252,9 @@ final class Conversation
      */
     private function resolver(string $class): PageResolver
     {
-        /** @var TResolver */
+        /**
+         * @var TResolver
+         */
         return $this->resolvers[$class] ??= $this->container->make($class, ['chat' => $this->chat]);
     }
 

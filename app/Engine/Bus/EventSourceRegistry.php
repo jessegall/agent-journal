@@ -23,7 +23,9 @@ final readonly class EventSourceRegistry
 {
     public function __construct(private Journal $journal) {}
 
-    /** Whether the source supplies original words that may set something off. */
+    /**
+     * Whether the source supplies original words that may set something off.
+     */
     public function carriesWords(BusMessage $event): bool
     {
         $entry = Option::fromArraysValue($this->classes(), $event::class);

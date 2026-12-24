@@ -229,7 +229,9 @@ final class StartChildStateTest extends EngineTestCase
         $this->assertSame([$agent->actorId()], array_column($parents, 'value'));
     }
 
-    /** Sends the prompt hook from the chosen test driver run. */
+    /**
+     * Sends the prompt hook from the chosen test driver run.
+     */
     private function prompt(Actor $actor, DriverRun $turn): void
     {
         $call = HookCall::ofHookType(HookType::PromptSubmitted);
@@ -237,13 +239,17 @@ final class StartChildStateTest extends EngineTestCase
         $this->asActor($actor, fn () => $this->dispatch($command));
     }
 
-    /** The state of the saved run after any synchronous hook or queue work. */
+    /**
+     * The state of the saved run after any synchronous hook or queue work.
+     */
     private function runStatus(string $runId): RunStatus
     {
         return AutomationRun::query()->findOrFail($runId)->status;
     }
 
-    /** A scheduled automation with a fixed parent, profile and job. */
+    /**
+     * A scheduled automation with a fixed parent, profile and job.
+     */
     private function definition(Actor $parent, string $inboxId): CreateAutomationData
     {
         $place = RecordReference::to(Inbox::class, $inboxId);

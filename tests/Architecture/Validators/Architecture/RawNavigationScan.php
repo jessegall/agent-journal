@@ -13,7 +13,9 @@ use Tests\Architecture\Support\FrontendFileList;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\TimeLimits\TimeLimit;
 
-/** @extends CodeValidator<int> */
+/**
+ * @extends CodeValidator<int>
+ */
 final readonly class RawNavigationScan extends CodeValidator
 {
     private const string NAVIGATION = <<<'PATTERN'

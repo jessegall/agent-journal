@@ -8,7 +8,9 @@ use App\Engine\Data\CommandData;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Optional;
 
-/** The text to write at the given version, whole or in place of one piece. */
+/**
+ * The text to write at the given version, whole or in place of one piece.
+ */
 final class WriteFolderFileData extends CommandData
 {
     public function __construct(
