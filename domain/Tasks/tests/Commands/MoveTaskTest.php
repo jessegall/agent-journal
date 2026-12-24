@@ -198,10 +198,14 @@ final class MoveTaskTest extends EngineTestCase
     {
         $task = $this->taskOf($this->actor());
 
-        $migration = require base_path('domain/Tasks/database/migrations/2026_12_31_470000_give_tasks_a_project.php');
+        $folder = base_path('domain/Tasks/database/migrations');
+        $projects = require "{$folder}/2026_12_31_470000_give_tasks_a_project.php";
+        $answers = require "{$folder}/2027_01_13_100000_say_in_one_column_who_has_a_task_and_where_it_belongs.php";
 
-        $migration->down();
-        $migration->up();
+        $answers->down();
+        $projects->down();
+        $projects->up();
+        $answers->up();
 
         $this->assertSame(TaskPlace::Unknown, $task->fresh()?->place);
         $this->assertTrue($task->fresh()->project_id->isEmpty());

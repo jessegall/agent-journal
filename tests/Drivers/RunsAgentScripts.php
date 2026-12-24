@@ -36,6 +36,10 @@ trait RunsAgentScripts
         File::copyDirectory(base_path('resources/terminal/lib'), "{$folder}/lib");
         File::copy(base_path('resources/terminal/end-commands.sh'), "{$folder}/end-commands.sh");
 
+        foreach (File::directories(resource_path('terminal-drivers')) as $driver) {
+            File::copyDirectory("{$driver}/lib/staying", "{$folder}/lib/staying");
+        }
+
         File::copy(base_path(self::SCRIPTS.'/journal-line-reporter.sh'), "{$folder}/bin/journal-line-reporter");
 
         File::chmod("{$folder}/bin/curl", 0755);

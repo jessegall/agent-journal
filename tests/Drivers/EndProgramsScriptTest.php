@@ -179,11 +179,12 @@ final class EndProgramsScriptTest extends EngineTestCase
 
     public function test_nothing_a_command_left_ends_while_an_agent_it_started_works(): void
     {
-        File::put("{$this->folder}/bin/claude", "#!/bin/sh\nsleep 63\nexit\n");
-        chmod("{$this->folder}/bin/claude", 0755);
+        File::put("{$this->folder}/lib/staying/made-up.txt", "(^|[ /])made-up-agent(:| |$)\n");
+        File::put("{$this->folder}/bin/made-up-agent", "#!/bin/sh\nsleep 63\nexit\n");
+        chmod("{$this->folder}/bin/made-up-agent", 0755);
 
         $left = $this->leaveRunning('sleep 63');
-        $agent = $this->leaveRunning('claude');
+        $agent = $this->leaveRunning('made-up-agent');
 
         $this->assertNothingEnds([$left, $agent, ...$this->programsUnder($agent, 1)]);
     }
