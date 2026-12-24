@@ -22,10 +22,7 @@ const unnamed = computed(() => (props.count ?? 0) - props.files.length);
 </script>
 
 <template>
-    <li
-        class="flex min-h-12 flex-wrap items-center gap-x-2.5 gap-y-0.5 py-1.5 text-field"
-        data-plugin-missed
-    >
+    <li class="flex min-h-12 flex-wrap items-center gap-x-2.5 gap-y-0.5 py-1.5 text-field" data-plugin-missed>
         <Icon name="alert" :size="15" class="flex-none text-tone-warn" />
         <span class="min-w-40 flex-1 wrap-anywhere">
             <template v-if="title">
