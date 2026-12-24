@@ -656,6 +656,7 @@ return [
     'pages.settings.domain_switch.confirm_title' => 'Switch off :label?',
     'pages.settings.domain_switch.off_line' => '{0} |[1,*] Needed by :names.',
     'pages.settings.domain_switch.on_line' => '{0} |[1,*] Needs :names.',
+    'pages.settings.domain_switch.package_line' => 'Words, colours and replaced pages stay until the package is removed.',
     'pages.settings.domain_switch.switched_off' => ':label is off.',
     'pages.settings.domain_switch.switched_on' => ':label is on.',
     'pages.settings.empty_text' => 'No settings yet',
