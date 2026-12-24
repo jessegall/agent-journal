@@ -153,6 +153,7 @@ final class AppServerDriverTest extends EngineTestCase
     {
         $lines = File::lines(base_path('tests/Recordings/Drivers/codex-app-server.jsonl'))->filter()->values()->collect();
         $isOf = static fn (string $method): Closure => static fn (string $line): bool => str_contains($line, $method);
+
         $answer = $lines->first(static fn (string $line): bool => str_contains($line, 'item/completed')
             && str_contains($line, 'agentMessage'));
 
@@ -164,9 +165,11 @@ final class AppServerDriverTest extends EngineTestCase
         $path = storage_path('framework/testing/codex-subagent-'.uniqid());
 
         File::put($path, $lines->implode("\n"));
+
         $this->beforeApplicationDestroyed(static fn () => File::delete($path));
 
         $events = new EventRecorder();
+
         $run = new AppServerDriver(RecordedDriver::fromFile($path))->start(
             new DriverStartOptions(
                 '01JACTORAAAAAAAAAAAAAAAAAA',
@@ -244,9 +247,18 @@ final class AppServerDriverTest extends EngineTestCase
         $this->freezeTime();
 
         $burst = [
-            ['method' => 'item/reasoning/summaryPartAdded', 'params' => ['summaryIndex' => 0]],
-            ['method' => 'item/reasoning/summaryTextDelta', 'params' => ['delta' => '**Plan']],
-            ['method' => 'item/reasoning/summaryTextDelta', 'params' => ['delta' => 'ning the count']],
+            [
+                'method' => 'item/reasoning/summaryPartAdded',
+                'params' => ['summaryIndex' => 0],
+            ],
+            [
+                'method' => 'item/reasoning/summaryTextDelta',
+                'params' => ['delta' => '**Plan'],
+            ],
+            [
+                'method' => 'item/reasoning/summaryTextDelta',
+                'params' => ['delta' => 'ning the count'],
+            ],
         ];
 
         $this->assertSame("\n\n**Planning the count", $this->thoughtPassedOnFrom($burst, []));
@@ -288,7 +300,9 @@ final class AppServerDriverTest extends EngineTestCase
             #[Override]
             public function withdraw(RunOrigin $origin): void {}
         };
+
         $collector = new TurnCollector();
+
         $prompts = [
             'Reply with exactly the word: apple',
             'Reply with exactly the word: banana',
@@ -327,7 +341,10 @@ final class AppServerDriverTest extends EngineTestCase
                 $message['params']['item']['summary'] = $summary;
 
                 foreach ([...$messages, $message] as $line) {
-                    $lines[] = RecordedLine::ofJson(json_encode([...$entry, 'line' => json_encode($line)]));
+                    $lines[] = RecordedLine::ofJson(json_encode([
+                        ...$entry,
+                        'line' => json_encode($line),
+                    ]));
                 }
 
                 continue;
@@ -352,6 +369,13 @@ final class AppServerDriverTest extends EngineTestCase
 
         $this->assertContains('features.shell_tool=false', $arguments);
         $this->assertContains('features.unified_exec=false', $arguments);
+    }
+
+    public function test_an_agent_kept_from_the_web_starts_without_the_search_of_codex(): void
+    {
+        $start = new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Luna, 'fake-cwd', 'unused', hasWebTools: false);
+
+        $this->assertSame(['--config', 'web_search="disabled"'], HookProtocol::webArguments($start));
     }
 
     public function test_an_effort_is_passed_to_the_app_server_as_its_reasoning_effort(): void

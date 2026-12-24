@@ -992,7 +992,7 @@ final class ChatShowPageTest extends EngineTestCase
             'url' => 'https://vite.dev/blog',
         ]]]]];
 
-        $this->finishTool($runId, 'toolu_1', ['query' => 'Vite news'], $response, 'WebSearch', ToolType::Read);
+        $this->finishTool($runId, 'toolu_1', ['query' => 'Vite news'], $response, 'WebSearch', ToolType::Web);
 
         $mark = ChatMark::query()->inInbox($chat->id)->firstOrFail();
         $dialog = DialogReferenceData::forRecord(MarkDialog::class, $mark->id);
@@ -1162,10 +1162,12 @@ final class ChatShowPageTest extends EngineTestCase
     public function test_a_chat_whose_agents_driver_needs_a_run_says_it_is_offline_until_a_run_is_active(): void
     {
         $terminalChat = $this->chatWithAgentOn(TerminalDriver::class);
+
         $headlessChat = $this->chatWithAgentOn(
             StreamJsonDriver::class,
             $this->heldAccount(new ClaudeAccountProvider(), 'Claude'),
         );
+
         $notice = __('terminals.chat_notice.offline');
 
         $command = __('terminals.chat_notice.command', ['chat' => $terminalChat['chat']]);
@@ -1216,10 +1218,12 @@ final class ChatShowPageTest extends EngineTestCase
     public function test_a_chat_whose_driver_keeps_its_model_says_where_to_change_it_in_place_of_the_choices(): void
     {
         $terminalChat = $this->chatWithAgentOn(TerminalDriver::class);
+
         $headlessChat = $this->chatWithAgentOn(
             StreamJsonDriver::class,
             $this->heldAccount(new ClaudeAccountProvider(), 'Main'),
         );
+
         $note = TerminalDriver::settingsNote()->get();
 
         $this->get("/chats/{$terminalChat['chat']}")->assertInertia(fn (AssertableInertia $page) => $page

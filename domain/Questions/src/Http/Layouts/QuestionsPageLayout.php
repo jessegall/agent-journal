@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Http\Layouts;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
@@ -16,6 +18,8 @@ use App\Http\Data\ReaderSectionData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Questions\Models\Question;
 use Override;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * Every question, newest number first: the list every question page shows.
@@ -28,6 +32,9 @@ abstract class QuestionsPageLayout extends ListPageLayout
      * The most questions the landing page lists.
      */
     private const int LANDING_MAXIMUM = 5;
+
+    #[Hidden, FromContainer(CurrentActor::class)]
+    public CurrentActor $current;
 
     /**
      * {@inheritDoc}
@@ -44,7 +51,7 @@ abstract class QuestionsPageLayout extends ListPageLayout
     #[Override]
     final protected function query(): ListSource
     {
-        return new ListQuery(Question::query()->newestNumberFirst());
+        return new ListQuery($this->questions()->newestNumberFirst());
     }
 
     /**
@@ -75,7 +82,7 @@ abstract class QuestionsPageLayout extends ListPageLayout
     #[Override]
     final protected function landingLine(): Option
     {
-        $count = Question::query()->open()->count();
+        $count = $this->questions()->open()->count();
 
         return new Some(trans_choice('questions.landing.line', $count, ['count' => $count]));
     }
@@ -86,11 +93,21 @@ abstract class QuestionsPageLayout extends ListPageLayout
     #[Override]
     final protected function landingSections(): array
     {
-        $total = Question::query()->open()->count();
-        $open = Question::query()->newestOpenFirst(self::LANDING_MAXIMUM)->get();
+        $total = $this->questions()->open()->count();
+        $open = $this->questions()->newestOpenFirst(self::LANDING_MAXIMUM)->get();
         $lines = $open->map(self::openLineOf(...))->values()->all();
 
         return [ReaderSectionData::withTotal(__('questions.landing.waiting'), $lines, $total)];
+    }
+
+    /**
+     * The questions the viewer may see.
+     *
+     * @return ModelQuery<Question>
+     */
+    private function questions(): ModelQuery
+    {
+        return Question::query()->visibleTo($this->current->actor());
     }
 
     /**

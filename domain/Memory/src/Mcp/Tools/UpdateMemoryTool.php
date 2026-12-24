@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Mcp\Tools;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Mcp\CommandTool;
 use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
 use Domain\Memory\Enums\MemoryStatus;
+use Domain\Memory\Models\Memory;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -14,6 +17,7 @@ use Override;
 
 #[Name('memories_update')]
 #[Description('memory.mcp.tools.update.description')]
+#[Policy(Memory::class, Authorize::Update)]
 final class UpdateMemoryTool extends CommandTool
 {
     protected string $command = UpdateMemoryCommand::class;

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Pages;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Options\Option;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\RecordReader;
@@ -17,6 +19,7 @@ use Domain\Integrations\Events\IntegrationChangeEvent;
 use Domain\Integrations\Http\Layouts\IntegrationsPageLayout;
 use Domain\Integrations\Http\Requests\IntegrationChangeRequest;
 use Domain\Integrations\Http\Resolvers\IntegrationChangeResolver;
+use Domain\Integrations\Models\IntegrationChange;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -29,6 +32,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 #[Route('/integrations/changes/{change}', 'integrations.changes.show')]
 #[PageRequest(IntegrationChangeRequest::class)]
+#[Policy(IntegrationChange::class, Authorize::Read)]
 final class IntegrationChangePage extends IntegrationsPageLayout
 {
     use HasRecordReader;

@@ -190,6 +190,14 @@ final class StreamJsonDriverTest extends EngineTestCase
         $this->assertContains('Read', $tools);
     }
 
+    public function test_an_agent_kept_from_the_web_starts_without_the_tools_that_open_pages(): void
+    {
+        $start = new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Haiku, '/work', self::SESSION, hasWebTools: false);
+
+        $this->assertContains('--disallowedTools=WebFetch,WebSearch', ClaudeArgumentBuilder::opening($start, self::SESSION));
+        $this->assertContains('--disallowedTools=WebFetch,WebSearch', ClaudeArgumentBuilder::resuming($start, self::SESSION));
+    }
+
     public function test_an_effort_is_passed_to_claude(): void
     {
         $launcher = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-effort.jsonl'));
@@ -255,7 +263,10 @@ final class StreamJsonDriverTest extends EngineTestCase
 
     public function test_claude_compacts_at_the_percent_the_start_names(): void
     {
-        foreach ([0 => [], 500_000 => ['500000']] as $window => $given) {
+        foreach ([
+            0 => [],
+            500_000 => ['500000'],
+        ] as $window => $given) {
             $launcher = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-effort.jsonl'));
 
             $start = new DriverStartOptions(

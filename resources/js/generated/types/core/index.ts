@@ -3145,7 +3145,7 @@ readonly version: string,
 readonly toolVersions: Record<string, string>,
 readonly descriptions: Record<string, ToolDescriptionData>,
 };
-export type ToolType = 'read' | 'write' | 'shell' | 'journal' | 'subagent' | 'skill' | 'other';
+export type ToolType = 'read' | 'web' | 'write' | 'shell' | 'journal' | 'subagent' | 'skill' | 'other';
 export type TotalRange = {
 readonly leastBytes: number,
 readonly mostBytes: number,

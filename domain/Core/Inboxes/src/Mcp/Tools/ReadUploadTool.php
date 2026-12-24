@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Mcp\Tools;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\JournalTool;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -22,6 +24,7 @@ use Override;
 #[Name('uploads_read')]
 #[UseWords('inboxes.mcp.tools.read_upload.done')]
 #[Description('inboxes.mcp.tools.read_upload.description')]
+#[Policy(Inbox::class, Authorize::Read)]
 final class ReadUploadTool extends JournalTool
 {
     /**
@@ -30,12 +33,25 @@ final class ReadUploadTool extends JournalTool
     private const string AUDIO_MIME_PREFIX = 'audio/';
 
     /**
-     * Gives the file, or says that a file of its type cannot be given.
+     * Gives the file of an inbox the agent may read.
      */
     public function handle(Request $request): Response
     {
-        $upload = self::uploadOf($request);
+        $inbox = Inbox::query()->whereKey($request->string('inbox')->toString())->option()
+            ->filter($this->allows(...));
 
+        foreach ($inbox as $found) {
+            return $this->contentOf(self::uploadOf($found, $request));
+        }
+
+        return Response::error(__('core.policy.unavailable'));
+    }
+
+    /**
+     * What the file holds, or that a file of its type cannot be given.
+     */
+    private function contentOf(UploadResource $upload): Response
+    {
         foreach ($upload->readableText() as $text) {
             return Response::text($text);
         }
@@ -50,11 +66,10 @@ final class ReadUploadTool extends JournalTool
     }
 
     /**
-     * The file the arguments name, in the inbox they name.
+     * The file of the inbox the arguments name.
      */
-    private static function uploadOf(Request $request): UploadResource
+    private static function uploadOf(Inbox $inbox, Request $request): UploadResource
     {
-        $inbox = Inbox::query()->findOrFail($request->string('inbox')->toString());
         $uploadId = $request->string('upload')->toString();
 
         return $inbox->getUpload($uploadId)->asResource();

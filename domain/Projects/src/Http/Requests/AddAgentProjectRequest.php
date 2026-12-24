@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Requests;
 
-use Domain\Core\Agents\Contracts\AgentContract;
-use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Enums\FolderMode;
 use Illuminate\Container\Attributes\Scoped;
@@ -30,16 +28,6 @@ final class AddAgentProjectRequest extends ProjectRequest
             'project' => ['required', 'ulid'],
             'folder' => ['required', Rule::in(array_column(FolderMode::chosen(), 'value'))],
         ];
-    }
-
-    /**
-     * The agent receiving the checkout.
-     */
-    public function agent(): AgentContract
-    {
-        $agent = (string) $this->route('agent');
-
-        return $this->makeApi(AgentsApi::class)->findOrFailById($agent);
     }
 
     /**

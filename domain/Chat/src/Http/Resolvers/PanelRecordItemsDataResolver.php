@@ -9,6 +9,7 @@ use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ForRecord;
+use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\Events\LinkEvent;
 use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
@@ -53,6 +54,7 @@ final class PanelRecordItemsDataResolver implements PageResolver
         private readonly Journal $journal,
         private readonly PanelListReader $lists,
         private readonly RecordCardRegistry $cards,
+        private readonly RecordTypeRegistry $types,
     ) {}
 
     /**
@@ -133,14 +135,27 @@ final class PanelRecordItemsDataResolver implements PageResolver
 
     /**
      * The records of the class the chat's tab lists: those with an open card in the order the dock shows them, or, where
-     * their domain says which ones the chat used, those and every one that was ever docked, the newest first.
+     * their domain says which ones the chat used, those and every one that was ever docked, the newest first. A private
+     * record the viewer may not see is left out.
      *
      * @param  class-string<RootModel>  $recordClass
      * @return list<RecordReference>
      */
     private function recordsOf(string $recordClass): array
     {
-        return $this->records ??= $this->recordsIn($this->chat->recordId(), $recordClass);
+        return $this->records ??= $this->shownRecordsIn($this->chat->recordId(), $recordClass);
+    }
+
+    /**
+     * Those records, without the private ones the viewer may not see.
+     *
+     * @param  string  $inboxId
+     * @param  class-string<RootModel>  $recordClass
+     * @return list<RecordReference>
+     */
+    private function shownRecordsIn(string $inboxId, string $recordClass): array
+    {
+        return $this->types->withoutHidden($recordClass, $this->recordsIn($inboxId, $recordClass));
     }
 
     /**

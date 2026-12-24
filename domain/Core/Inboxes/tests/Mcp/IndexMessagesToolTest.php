@@ -54,17 +54,20 @@ final class IndexMessagesToolTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
 
         $inboxes->send($inbox->id, 'Read 1');
+
         $this->asActor($writer, fn () => $inboxes->send($inbox->id, 'Unread 2'));
+
         $inboxes->send($inbox->id, 'Read 3');
 
         foreach ([4, 5] as $number) {
             $this->travel(1)->seconds();
+
             $this->asActor($writer, fn () => $inboxes->send($inbox->id, "Unread {$number}"));
         }
 
         $inboxes->send($inbox->id, 'Read 6');
 
-        $pages = array_map(fn (int $page): array => $this->numbersOn($inbox->id, $page, 2), [1, 2, 3, 4]);
+        $pages = array_map($this->numbersOn($inbox->id, ?, 2), [1, 2, 3, 4]);
 
         $this->assertSame([[2, 4], [5, 6], [3, 1], []], $pages);
     }
@@ -77,6 +80,7 @@ final class IndexMessagesToolTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
 
         $this->fillInbox($inbox->id, $viewer, 30);
+
         $this->asActor($writer, fn () => $inboxes->send($inbox->id, 'Waiting'));
 
         $read = $this->recordsReadFrom('messages', fn () => $this->numbersOn($inbox->id, 1, 5));
@@ -85,7 +89,7 @@ final class IndexMessagesToolTest extends EngineTestCase
         $this->assertLessThanOrEqual(2 * 31 + 1 + 6, $read);
     }
 
-    public function test_the_messages_of_an_inbox_you_are_not_a_member_of_are_listed(): void
+    public function test_the_messages_of_a_chat_of_someone_else_are_refused(): void
     {
         $this->actor();
 
@@ -94,7 +98,9 @@ final class IndexMessagesToolTest extends EngineTestCase
 
         $this->asActor($writer, fn () => $this->domain(InboxesApi::class)->send($inbox->id, 'Open'));
 
-        JournalServer::tool(IndexMessagesTool::class, ['inbox' => $inbox->id])->assertSee('"body":"Open"');
+        JournalServer::tool(IndexMessagesTool::class, ['inbox' => $inbox->id])
+            ->assertHasErrors()
+            ->assertDontSee('Open');
     }
 
     public function test_a_message_from_another_journal_says_so_in_the_list(): void
@@ -105,6 +111,7 @@ final class IndexMessagesToolTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
 
         $inboxes->send($inbox->id, 'Mine');
+
         $this->asActor($outsider, static fn () => $inboxes->send($inbox->id, 'Theirs'));
 
         $response = $this->app->make(IndexMessagesTool::class)->handle(new Request(['inbox' => $inbox->id]));

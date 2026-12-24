@@ -24,7 +24,7 @@ final class RequestLogEntryPageTest extends EngineTestCase
 
     public function test_a_request_opens_its_details_in_the_panel_beside_the_log(): void
     {
-        $actor = $this->actor();
+        $actor = $this->actingOwner();
 
         $this->get(route('settings.domains.show', 'memory'));
 
@@ -54,7 +54,8 @@ final class RequestLogEntryPageTest extends EngineTestCase
 
     public function test_a_request_without_an_actor_says_so(): void
     {
-        $this->actor();
+        $this->actingOwner();
+
         $data = RecordServedRequestData::new('GET', '/old', 200, 1);
         $entry = $this->dispatch(new RecordServedRequestCommand($data));
 
@@ -66,7 +67,8 @@ final class RequestLogEntryPageTest extends EngineTestCase
 
     public function test_a_request_of_an_agent_links_to_the_agent(): void
     {
-        $this->actor();
+        $this->actingOwner();
+
         $actor = $this->agentActor();
         $agent = Agent::query()->forActorId($actor->actorId())->firstOrFail();
         $data = RecordServedRequestData::new('POST', '/hooks', 200, 1);
@@ -81,14 +83,18 @@ final class RequestLogEntryPageTest extends EngineTestCase
 
     public function test_a_driver_request_is_recorded_as_its_subagent(): void
     {
-        $this->actor();
+        $this->actingOwner();
+
         [, $subagent, $inbox] = $this->assignedFamily();
+
         $this->openRun($subagent, $inbox);
+
         $recording = File::json(base_path('tests/Recordings/Hooks/codex-hooks.json'));
 
         $this->withToken('token-'.$inbox)->postJson('/hooks/codex', $recording['payloads']['session start'])->assertOk();
 
         $entry = RequestLogEntry::query()->newestFirst()->firstOrFail();
+
         $this->assertSame($subagent->actorId(), $entry->actor_id->get());
 
         $this->get(route('settings.request-log.show', $entry->id))->assertInertia(fn (AssertableInertia $page) => $page
@@ -100,7 +106,8 @@ final class RequestLogEntryPageTest extends EngineTestCase
 
     public function test_a_request_that_is_not_there_opens_the_log(): void
     {
-        $this->actor();
+        $this->actingOwner();
+
         $this->withExceptionHandling();
 
         $this->get(route('settings.request-log.show', '01JZZZZZZZZZZZZZZZZZZZZZZZ'))

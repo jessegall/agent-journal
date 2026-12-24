@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Http\Pages;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Options\Option;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\RecordReader;
@@ -18,6 +20,7 @@ use Domain\Questions\Http\Layouts\QuestionsPageLayout;
 use Domain\Questions\Http\Requests\QuestionRequest;
 use Domain\Questions\Http\Requests\QuestionShowRequest;
 use Domain\Questions\Http\Resolvers\QuestionAnswerResolver;
+use Domain\Questions\Models\Question;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -30,6 +33,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 #[Route('/questions/{question}', 'questions.show')]
 #[PageRequest(QuestionShowRequest::class)]
+#[Policy(Question::class, Authorize::Read)]
 final class QuestionShowPage extends QuestionsPageLayout
 {
     use HasRecordReader;

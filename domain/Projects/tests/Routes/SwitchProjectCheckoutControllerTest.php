@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Routes;
 
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Enums\FolderMode;
@@ -17,6 +18,7 @@ use Tests\Support\EngineTestCase;
 #[Tests(SwitchProjectCheckoutController::class)]
 final class SwitchProjectCheckoutControllerTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsStorage;
 
     public function test_an_agent_s_project_folder_switches_to_a_separate_copy_as_that_agent(): void
@@ -24,7 +26,7 @@ final class SwitchProjectCheckoutControllerTest extends EngineTestCase
         $this->actor();
 
         $project = $this->readyProject();
-        $agent = $this->newActor();
+        $agent = $this->agentActor();
         $data = CreateProjectCheckoutData::fromFolderMode(FolderMode::ProjectFolder);
 
         $folder = $this->asActor(

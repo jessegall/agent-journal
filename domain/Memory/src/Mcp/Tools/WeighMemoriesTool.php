@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Mcp\Tools;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Command;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
 use Domain\Memory\Data\WeighMemoriesData;
+use Domain\Memory\Models\Memory;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -18,6 +21,7 @@ use Override;
 #[Name('memory_weigh')]
 #[UseWords('memory.mcp.tools.weigh_memories.done')]
 #[Description('memory.mcp.tools.weigh_memories.description')]
+#[Policy(Memory::class, Authorize::Update)]
 final class WeighMemoriesTool extends CommandTool
 {
     protected string $command = WeighMemoriesCommand::class;

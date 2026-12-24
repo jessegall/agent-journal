@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Records;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -13,6 +15,7 @@ use App\Engine\Records\Contracts\NumberedReference;
 use App\Engine\Records\Exceptions\RecordNamedByNumber;
 use App\Engine\Records\Exceptions\RecordTypeUnknown;
 use App\Engine\Reflection\Reflector;
+use App\Engine\Search\Contracts\PrivateRecord;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Str;
 use Override;
@@ -23,6 +26,8 @@ use Override;
  */
 final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
 {
+    public function __construct(private CurrentActor $current) {}
+
     /**
      * The type name that stands for the record's class.
      */
@@ -65,8 +70,57 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
     public function findShownRecord(RecordReference $reference): Option
     {
         return $this->findClassOf($reference->type)->flatMap(
-            static fn (string $class): Option => $class::shownQuery()->whereKey($reference->id)->option(),
+            fn (string $class): Option => $this->shownQueryOf($class)->whereKey($reference->id)->option(),
         );
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function withoutHidden(string $class, array $references): array
+    {
+        if (! Reflector::isStrictSubtype($class, PrivateRecord::class)) {
+            return $references;
+        }
+
+        $shownIds = $this->shownQueryOf($class)->whereKey(array_column($references, 'id'))->textsOf('id');
+
+        return array_values(array_filter($references, self::isAmong(?, $shownIds)));
+    }
+
+    /**
+     * Whether the reference names a record with one of the ids.
+     *
+     * @param  RecordReference  $reference
+     * @param  list<string>  $ids
+     * @return bool
+     */
+    private static function isAmong(RecordReference $reference, array $ids): bool
+    {
+        return in_array($reference->id, $ids, true);
+    }
+
+    /**
+     * The records of the class the actor who acts now is shown: of private ones only those that actor may see.
+     *
+     * @param  class-string<RootModel>  $class
+     * @return ModelQuery<covariant RootModel>
+     */
+    private function shownQueryOf(string $class): ModelQuery
+    {
+        $query = $class::shownQuery();
+
+        if (Reflector::isStrictSubtype($class, PrivateRecord::class)) {
+            /**
+             * @var ModelQuery<PrivateRecord&RootModel> $private
+             */
+            $private = $query;
+
+            $this->current->acting()->forAll($class::limitToViewer($private, ?));
+        }
+
+        return $query;
     }
 
     /**

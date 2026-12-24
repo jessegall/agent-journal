@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Mcp\Tools;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Mcp\IndexTool;
 use Domain\Questions\Http\Filters\QuestionListFilter;
 use Domain\Questions\Models\Question;
@@ -21,10 +22,12 @@ use Override;
 #[Description('questions.mcp.tools.index.description')]
 final class IndexQuestionsTool extends IndexTool
 {
+    public function __construct(private readonly CurrentActor $current) {}
+
     #[Override]
     protected function query(Request $request): Builder
     {
-        return Question::query()->newestNumberFirst();
+        return Question::query()->visibleTo($this->current->actor())->newestNumberFirst();
     }
 
     #[Override]

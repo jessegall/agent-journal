@@ -600,6 +600,7 @@ return [
     'pages.subagents.now.shell' => 'Runs a command',
     'pages.subagents.now.skill' => 'Reads a skill',
     'pages.subagents.now.subagent' => 'Starts an agent',
+    'pages.subagents.now.web' => 'Opens a web page',
     'pages.subagents.now.write' => 'Changes files',
     'pages.subagents.numbered' => 'Agent :number',
     'pages.subagents.started_by' => 'Started by :parent',

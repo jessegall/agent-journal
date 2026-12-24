@@ -9,7 +9,8 @@ use App\Engine\Drivers\Enums\ToolType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The sign a line of the chat's terminal starts with: a shell command, a journal command or a file the agent read.
+ * The sign a line of the chat's terminal starts with: a shell command, a journal command, or a file or web page the
+ * agent read.
  */
 #[TypeScript]
 enum ChatTerminalPrompt: string
@@ -24,7 +25,7 @@ enum ChatTerminalPrompt: string
      */
     public static function of(ToolType $type, string $text): self
     {
-        if ($type->is(ToolType::Read)) {
+        if ($type->isOneOf(ToolType::Read, ToolType::Web)) {
             return self::File;
         }
 

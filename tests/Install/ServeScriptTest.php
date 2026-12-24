@@ -39,6 +39,11 @@ final class ServeScriptTest extends EngineTestCase
         $this->assertContains('--max-requests=5000', $lines);
     }
 
+    public function test_the_server_leaves_compiled_code_off_the_disk_as_its_threads_crash_while_they_write_it(): void
+    {
+        $this->assertStringContainsString('php_ini opcache.file_cache ""', File::get(base_path('.docker/app/Caddyfile')));
+    }
+
     /**
      * How many processors a machine has, and the workers it starts with.
      *

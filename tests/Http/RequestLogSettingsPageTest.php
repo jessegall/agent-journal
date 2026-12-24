@@ -17,7 +17,7 @@ final class RequestLogSettingsPageTest extends EngineTestCase
 {
     public function test_the_section_lists_the_requests_the_journal_served_newest_first(): void
     {
-        $this->actor();
+        $this->actingOwner();
 
         $this->get(route('settings'));
         $this->get(route('settings.domains.show', 'memory'));
@@ -41,7 +41,7 @@ final class RequestLogSettingsPageTest extends EngineTestCase
 
     public function test_the_sidebar_shows_the_request_log_under_diagnostics(): void
     {
-        $this->actor();
+        $this->actingOwner();
 
         $this->get(route('settings.request-log'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('sectionGroups.2.label', __('core.pages.settings.groups.diagnostics'))

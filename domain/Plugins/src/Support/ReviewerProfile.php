@@ -12,7 +12,8 @@ use Override;
 
 /**
  * The hidden profile of the agent that reviews a check: it reads the check, its files and the skills of the plugin, and
- * gives its result. It writes nothing and starts no other agent.
+ * gives its result. It writes nothing, opens no web page and starts no other
+ * agent.
  */
 #[RequiresOptionalDomain(ProfilesDomain::class)]
 final readonly class ReviewerProfile implements HiddenProfile

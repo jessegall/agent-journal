@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Engine\Actors\ActorUserReader;
+use App\Engine\Actors\Contracts\CurrentActor;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -12,6 +14,18 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class PublishAgentFilesRequest extends PublicationRequest
 {
+    /**
+     * Whether the viewer may publish for every one of the actors: their own agents, or any for an owner of the journal.
+     */
+    public function authorize(CurrentActor $current, ActorUserReader $users): bool
+    {
+        $viewer = $current->actor();
+
+        return $this->collect('actors')->every(
+            static fn (mixed $actorId): bool => is_string($actorId) && $users->manages($viewer, $actorId),
+        );
+    }
+
     /**
      * The agents must be a list of actor ids.
      *

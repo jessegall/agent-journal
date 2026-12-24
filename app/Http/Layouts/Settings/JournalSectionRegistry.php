@@ -38,4 +38,26 @@ final readonly class JournalSectionRegistry
 
         return $sections;
     }
+
+    /**
+     * The sections that show what the journal is doing: all of them for an owner, and the processes of their own agents
+     * for anyone else.
+     *
+     * @return array<string, SettingGroup>
+     */
+    public function diagnostics(): array
+    {
+        $processes = ['settings.processes' => SettingGroup::Processes];
+
+        if (! $this->owner->passes()) {
+            return $processes;
+        }
+
+        return [
+            'settings.system-log' => SettingGroup::SystemLog,
+            'settings.request-log' => SettingGroup::RequestLog,
+            'settings.services' => SettingGroup::Services,
+            ...$processes,
+        ];
+    }
 }

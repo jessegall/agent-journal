@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Mcp\Tools;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Mcp\Attributes\AlwaysAvailable;
 use App\Mcp\CommandTool;
 use App\Mcp\ToolReceipt;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
+use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Core\Inboxes\Support\OutsiderLabels;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -18,6 +21,7 @@ use Override;
 #[AlwaysAvailable]
 #[Name('messages_read')]
 #[Description('inboxes.mcp.tools.read_message.description.opens_a_message')]
+#[Policy(Inbox::class, Authorize::Read)]
 final class ReadMessageTool extends CommandTool
 {
     protected string $command = ReadMessageCommand::class;

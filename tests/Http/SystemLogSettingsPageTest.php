@@ -19,7 +19,7 @@ final class SystemLogSettingsPageTest extends EngineTestCase
 
     public function test_the_section_lists_what_was_logged_newest_first(): void
     {
-        $this->actor();
+        $this->actingOwner();
 
         $first = $this->loggedWarning('first');
 
@@ -40,7 +40,7 @@ final class SystemLogSettingsPageTest extends EngineTestCase
 
     public function test_the_filter_and_the_search_limit_the_log(): void
     {
-        $this->actor();
+        $this->actingOwner();
 
         $warning = $this->loggedWarning('slow answer');
         $error = $this->loggedError('broken answer');

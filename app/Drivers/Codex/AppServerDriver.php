@@ -161,6 +161,7 @@ final readonly class AppServerDriver implements LaunchableDriver
             ...HookProtocol::REASONING_SUMMARY_ARGUMENTS,
             ...HookProtocol::instructionArguments($start),
             ...HookProtocol::toolArguments($start),
+            ...HookProtocol::webArguments($start),
         ];
     }
 }

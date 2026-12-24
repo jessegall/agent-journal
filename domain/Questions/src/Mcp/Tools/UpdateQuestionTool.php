@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Mcp\Tools;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Mcp\CommandTool;
 use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
 use Domain\Questions\Enums\QuestionStatus;
+use Domain\Questions\Models\Question;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -14,6 +17,7 @@ use Override;
 
 #[Name('questions_update')]
 #[Description('questions.mcp.tools.update.description')]
+#[Policy(Question::class, Authorize::Update)]
 final class UpdateQuestionTool extends CommandTool
 {
     protected string $command = UpdateQuestionCommand::class;

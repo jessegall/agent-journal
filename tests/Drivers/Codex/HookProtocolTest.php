@@ -22,10 +22,12 @@ final class HookProtocolTest extends EngineTestCase
     public function test_claude_notices_and_answers_are_not_background_work_in_codex(): void
     {
         $hooks = new HookProtocol();
+
         $notice = $hooks->callOf([
             'hook_event_name' => 'UserPromptSubmit',
             'prompt' => '<task-notification><tool-use-id>abc</tool-use-id><summary>Done</summary></task-notification>',
         ]);
+
         $response = $hooks->callOf([
             'hook_event_name' => 'PostToolUse',
             'tool_name' => 'Bash',
@@ -39,10 +41,18 @@ final class HookProtocolTest extends EngineTestCase
     public function test_only_a_used_tool_of_the_journal_shows_what_the_agent_loaded(): void
     {
         $hooks = new HookProtocol();
-        $use = ['hook_event_name' => 'PostToolUse', 'tool_name' => 'mcp__journal__tasks_create'];
+
+        $use = [
+            'hook_event_name' => 'PostToolUse',
+            'tool_name' => 'mcp__journal__tasks_create',
+        ];
 
         $this->assertSame(['tasks_create'], $hooks->callOf($use)->loadedTools);
-        $this->assertSame([], $hooks->callOf([...$use, 'tool_name' => 'Bash'])->loadedTools);
+
+        $this->assertSame([], $hooks->callOf([
+            ...$use,
+            'tool_name' => 'Bash',
+        ])->loadedTools);
     }
 
     public function test_a_resumed_session_is_read_as_a_resume_and_every_other_start_as_a_start(): void
@@ -88,13 +98,23 @@ final class HookProtocolTest extends EngineTestCase
         $stop = new HookResponse(HookDecision::Stop, new Some('Stop working now.'));
 
         $replyAt = static fn (string $event): array => $hooks->replyOf(
-            $hooks->callOf(['hook_event_name' => $event, 'tool_name' => 'Bash'], None::create()),
+            $hooks->callOf([
+                'hook_event_name' => $event,
+                'tool_name' => 'Bash',
+            ], None::create()),
             $stop,
         );
 
-        $this->assertSame(['stderr' => 'Stop working now.', 'exitCode' => 2], $replyAt('PreToolUse'));
+        $this->assertSame([
+            'stderr' => 'Stop working now.',
+            'exitCode' => 2,
+        ], $replyAt('PreToolUse'));
+
         $this->assertSame(
-            ['stdout' => '{"continue":false,"stopReason":"Stop working now."}', 'exitCode' => 0],
+            [
+                'stdout' => '{"continue":false,"stopReason":"Stop working now."}',
+                'exitCode' => 0,
+            ],
             $replyAt('PostToolUse'),
         );
     }
@@ -134,7 +154,7 @@ final class HookProtocolTest extends EngineTestCase
             'apply_patch' => ToolType::Write,
             'Bash' => ToolType::Shell,
             'mcp__journal__memory_weigh' => ToolType::Journal,
-            'web_search' => ToolType::Other,
+            'web_search' => ToolType::Web,
         ], $types);
     }
 

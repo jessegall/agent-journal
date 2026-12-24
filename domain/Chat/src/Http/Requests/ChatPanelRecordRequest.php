@@ -27,7 +27,8 @@ final class ChatPanelRecordRequest extends RecordRequest
     private RootModel $openedRecord;
 
     /**
-     * The record the address names, of the type of its tab; not found when it does not exist.
+     * The record the address names, of the type of its tab; not found when it does not exist or the viewer may not
+     * see it.
      */
     #[Override]
     public function record(): RootModel
@@ -60,6 +61,6 @@ final class ChatPanelRecordRequest extends RecordRequest
     {
         $reference = RecordReference::to(ListsRecords::of($page)->model, $this->recordId());
 
-        return $this->makeApi(RecordTypeRegistry::class)->findRecord($reference);
+        return $this->makeApi(RecordTypeRegistry::class)->findShownRecord($reference);
     }
 }

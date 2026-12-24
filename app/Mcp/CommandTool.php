@@ -15,7 +15,6 @@ use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\Exceptions\RecordMissing;
-use App\Engine\Records\Exceptions\RecordNamedByNumber;
 use App\Engine\Reflection\Reflector;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Mcp\Attributes\SensitiveTool;
@@ -62,7 +61,7 @@ abstract class CommandTool extends JournalTool
             $this->authorize($command);
 
             $output = $this->outputOf($commands->dispatch($command));
-        } catch (RecordNamedByNumber|RecordMissing|ModelNotFoundException|AuthorizationException $failure) {
+        } catch (RecordMissing|ModelNotFoundException|AuthorizationException $failure) {
             return $this->missingResponseOf($failure, $run, $events);
         } catch (DomainRefusal $refusal) {
             return $this->refusalOf($refusal, $run, $events);

@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Pages;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\PanelComponent;
 use Domain\Core\Agents\Http\Layouts\AgentPanelPageLayout;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Scripts\Data\ScriptStorePanelData;
 use Domain\Scripts\Events\ScriptEvent;
 use Domain\Scripts\Events\ScriptStoreValueEvent;
@@ -25,6 +28,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[PanelComponent('components/reader/ScriptStorePanel')]
 #[ChildScreen('store', 'agents.store', 'scripts.pages.store.label', Icon::Records, 10)]
 #[PageRequest(AgentStoreRequest::class)]
+#[Policy(Agent::class, Authorize::Read)]
 final class AgentStorePage extends AgentPanelPageLayout
 {
     /**

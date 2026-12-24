@@ -227,6 +227,7 @@ return [
     'engine.drivers.tool_type.label.subagents' => 'subagents',
     'engine.drivers.tool_type.label.the_journals_tools' => 'the journal\'s tools',
     'engine.drivers.tool_type.label.the_shell' => 'the shell',
+    'engine.drivers.tool_type.label.web' => 'web',
     'engine.health.alert.agent_steps' => 'Agent steps slow',
     'engine.health.alert.blocked' => 'Work blocked',
     'engine.health.alert.command_wait' => 'Commands wait',
