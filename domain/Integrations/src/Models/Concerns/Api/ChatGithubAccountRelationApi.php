@@ -13,4 +13,5 @@ use App\Engine\Attributes\Generated;
 trait ChatGithubAccountRelationApi
 {
     use ChatGithubAccountAccountApi;
+    use ChatGithubAccountInboxApi;
 }

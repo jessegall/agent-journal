@@ -47,7 +47,7 @@ final class ToolListHistoryTest extends EngineTestCase
         $history->rememberReadBy('run');
 
         $read = $history->versionReadBy('run')->get();
-        $added = new class() extends Tool
+        $added = new class extends Tool
         {
             protected string $name = 'plugin_count';
 
