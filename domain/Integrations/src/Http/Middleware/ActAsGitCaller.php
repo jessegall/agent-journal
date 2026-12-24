@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Closure;
+use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Enums\GitService;
 use Domain\Integrations\Support\ContainerCallerReader;
 use Domain\Integrations\Support\FetchKeyStore;
@@ -38,7 +39,8 @@ final readonly class ActAsGitCaller
     {
         $token = (string) $request->getPassword();
 
-        $actorId = $this->callers->actorWith((string) $request->getUser(), $token)
+        $actorId = $this->callers->callerWith((string) $request->getUser(), $token)
+            ->map(static fn (ContainerCaller $caller): string => $caller->actorId)
             ->orElse($this->actorWithFetchKey($request, $token));
 
         foreach ($actorId as $found) {

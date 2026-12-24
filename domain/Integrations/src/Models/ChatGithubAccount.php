@@ -105,4 +105,16 @@ final class ChatGithubAccount extends RootModel
     {
         $query->where('account_id', $accountId);
     }
+
+    /**
+     * Keeps the choices of an account the actor owns.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $ownerActorId
+     */
+    #[Scope]
+    protected function forAccountOwner(Builder $query, string $ownerActorId): void
+    {
+        $query->whereIn('account_id', IntegrationAccount::query()->forOwners([$ownerActorId])->select('id'));
+    }
 }

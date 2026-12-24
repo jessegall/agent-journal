@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Requests;
 
 use App\Engine\Options\Option;
+use Domain\Integrations\Dto\ContainerCaller;
+use Domain\Integrations\Http\Middleware\ActAsGithubCaller;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -52,6 +54,14 @@ class RelayGithubApiRequest extends GitRequest
     public function rules(): array
     {
         return [];
+    }
+
+    /**
+     * Who the request comes from, as the middleware found it.
+     */
+    public function caller(): ContainerCaller
+    {
+        return $this->attributes->get(ActAsGithubCaller::CALLER);
     }
 
     /**
