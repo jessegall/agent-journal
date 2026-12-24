@@ -12,6 +12,7 @@ use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Pages\Contracts\PageResolver;
+use Closure;
 use Domain\Chat\Broadcasts\ChatAgentTurnShown;
 use Domain\Chat\Broadcasts\ChatAgentUsageShown;
 use Domain\Chat\Contracts\ConversationChat;
@@ -79,7 +80,10 @@ final class Conversation
      */
     public function agentBar(): LiveProp
     {
-        return DataResolver::liveReadOfNamedEvents($this->agentBars()->resolve(...), $this->agentBarEvents(...));
+        return DataResolver::liveReadOfNamedEvents(
+            $this->valueOf(ChatAgentBarDataResolver::class),
+            $this->agentBarEvents(...),
+        );
     }
 
     /**
@@ -87,7 +91,10 @@ final class Conversation
      */
     public function agentStop(): LiveProp
     {
-        return DataResolver::liveReadOfNamedEvents($this->agentBars()->stopInChat(...), $this->agentStopEvents(...));
+        return DataResolver::liveReadOfNamedEvents(
+            fn (): Option => $this->agentBars()->stopInChat(),
+            $this->agentStopEvents(...),
+        );
     }
 
     /**
@@ -105,7 +112,9 @@ final class Conversation
      */
     public function entries(): ScrollProp
     {
-        return DataResolver::scrolledReadOf($this->resolver(ChatEntriesDataResolver::class)->resolve(...));
+        return DataResolver::scrolledReadOf(
+            fn (): ChatEntryListData => $this->resolver(ChatEntriesDataResolver::class)->resolve(),
+        );
     }
 
     /**
@@ -113,9 +122,10 @@ final class Conversation
      */
     public function newestEntries(): LiveProp
     {
-        $newest = $this->resolver(NewestChatEntriesDataResolver::class);
-
-        return DataResolver::liveReadOfNamedEvents($newest->resolve(...), $newest->reloadEvents(...));
+        return DataResolver::liveReadOfNamedEvents(
+            $this->valueOf(NewestChatEntriesDataResolver::class),
+            fn (): array => $this->resolver(NewestChatEntriesDataResolver::class)->reloadEvents(),
+        );
     }
 
     /**
@@ -131,9 +141,10 @@ final class Conversation
      */
     public function agentMessageStates(): LiveProp
     {
-        $states = $this->resolver(AgentMessageStatesResolver::class);
-
-        return DataResolver::liveReadOfNamedEvents($states->resolve(...), $states->reloadEvents(...));
+        return DataResolver::liveReadOfNamedEvents(
+            $this->valueOf(AgentMessageStatesResolver::class),
+            fn (): array => $this->resolver(AgentMessageStatesResolver::class)->reloadEvents(),
+        );
     }
 
     /**
@@ -149,7 +160,7 @@ final class Conversation
      */
     public function agentActivity(): ClosureLazy
     {
-        return Lazy::closure($this->resolver(ChatAgentActivityDataResolver::class)->resolve(...));
+        return Lazy::closure($this->valueOf(ChatAgentActivityDataResolver::class));
     }
 
     /**
@@ -165,7 +176,7 @@ final class Conversation
      */
     public function dock(): LiveProp
     {
-        return DataResolver::liveReadOfNamedEvents($this->docks()->resolve(...), $this->dockEvents(...));
+        return DataResolver::liveReadOfNamedEvents($this->valueOf(ChatDockDataResolver::class), $this->dockEvents(...));
     }
 
     /**
@@ -215,9 +226,20 @@ final class Conversation
      */
     private function liveRead(string $resolver, string ...$reloadSignals): LiveProp
     {
-        $read = $this->resolver($resolver)->resolve(...);
+        $read = $this->valueOf($resolver);
 
         return DataResolver::liveReadAt($read, array_values($reloadSignals), $this->chat->place());
+    }
+
+    /**
+     * Reads the value of a resolver, which is made only then: most requests to a chat name one value of many.
+     *
+     * @param  class-string<PageResolver<mixed>>  $resolver
+     * @return Closure(): mixed
+     */
+    private function valueOf(string $resolver): Closure
+    {
+        return fn (): mixed => $this->resolver($resolver)->resolve();
     }
 
     /**

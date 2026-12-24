@@ -70,7 +70,7 @@ abstract class CardObject extends JournalData
     }
 
     /**
-     * The event groups that change the number or the mark. Every request to the page asks for them, so they come from the
+     * The event groups that change the number or the mark. Every request to the page reads them, so they come from the
      * class: a card is only made when something of it is shown.
      *
      * @return list<class-string<BusMessage>>

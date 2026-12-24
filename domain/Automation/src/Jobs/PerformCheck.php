@@ -91,13 +91,16 @@ final class PerformCheck implements Job, ShouldBeUnique, ShouldQueue
     /** Ends the attempt when the job failed for good, so the check never seems to run on. */
     public function failed(): void
     {
-        $reason = __('automation.check.reason.cannot_start');
+        $result = CheckResultData::from([
+            'status' => CheckStatus::CouldNotRun,
+            'reason' => __('automation.check.reason.cannot_start'),
+        ]);
 
         app(CommandBus::class)->dispatch(new FinishCheckCommand(
             $this->automationId,
             $this->attempt,
             $this->version,
-            new CheckResultData(CheckStatus::CouldNotRun, reason: $reason),
+            $result,
             $this->manual,
         ));
     }

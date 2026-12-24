@@ -136,11 +136,11 @@ final readonly class ProjectCheckRunner implements CheckRunner
         } catch (ImageBuildFailed $failure) {
             report($failure);
 
-            return new CheckResultData(
-                CheckStatus::CouldNotRun,
-                $failure->getMessage(),
-                __('automation.check.reason.cannot_start'),
-            );
+            return CheckResultData::from([
+                'status' => CheckStatus::CouldNotRun,
+                'output' => $failure->getMessage(),
+                'reason' => __('automation.check.reason.cannot_start'),
+            ]);
         } catch (RequestException $failure) {
             report($failure);
 

@@ -102,7 +102,7 @@ final readonly class LocalSubagentQueue
                 'told_at' => Date::now(),
             ]);
 
-            return $waiting->filter($this->isAwaited(...))->map($this->handedOver(...))->values()->all();
+            return $this->handedOver($waiting->filter($this->isAwaited(...)));
         });
     }
 
@@ -201,16 +201,22 @@ final readonly class LocalSubagentQueue
     }
 
     /**
-     * What the row starts, without the web when the profile of its agent leaves that out. It is read here, as a new
-     * subagent gets its profile only after it was put in line.
+     * What the rows start, each without the web when the profile of its agent leaves that out. It is read here, as a
+     * new subagent gets its profile only after it was put in line.
+     *
+     * @param  Collection<int, stdClass>  $rows
+     * @return list<TerminalSubagentStartData>
      */
-    private function handedOver(stdClass $row): TerminalSubagentStartData
+    private function handedOver(Collection $rows): array
     {
-        $start = $this->startOf($row);
-        $agentId = DriverRun::query()->whereKey($row->run_id)->firstOrFail()->actor_id;
-        $webFlag = $this->providers->of($start->driver)->webFlagWhen($this->webAccess->allowsWeb($agentId));
+        $agentIds = DriverRun::query()->whereKey($rows->pluck('run_id'))->pluck('actor_id', 'id');
 
-        return $webFlag->map($start->withWebFlag(...))->getOrElse($start);
+        return $rows->map(function (stdClass $row) use ($agentIds): TerminalSubagentStartData {
+            $start = $this->startOf($row);
+            $opensWeb = $this->webAccess->allowsWeb($agentIds[$row->run_id]);
+
+            return $start->withWebFlag($this->providers->of($start->driver)->webFlagWhen($opensWeb));
+        })->values()->all();
     }
 
     /**
