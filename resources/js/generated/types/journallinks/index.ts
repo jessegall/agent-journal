@@ -136,6 +136,7 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly root: JournalLinkResource | null,
 };
+export type LinkEnding = 'here' | 'there' | 'quiet';
 export type LinkedMessageResource = {
 readonly id: string,
 readonly journalLinkId: string,
