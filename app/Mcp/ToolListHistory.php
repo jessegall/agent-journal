@@ -29,7 +29,7 @@ final class ToolListHistory
 
     public function __construct(
         private readonly Repository $cache,
-        private readonly ToolIndex $index,
+        private readonly Contracts\ToolIndex $index,
         private readonly ToolInputReader $inputs,
         private readonly ToolSnapshotRegistry $snapshots,
     ) {}
