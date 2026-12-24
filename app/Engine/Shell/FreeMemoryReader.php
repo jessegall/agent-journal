@@ -22,7 +22,7 @@ final readonly class FreeMemoryReader
     /**
      * The seconds after its start in which a command has not taken its memory yet, so what it needs still counts.
      */
-    private const int GROWING_SECONDS = 60;
+    public const int GROWING_SECONDS = 60;
 
     public function __construct(
         private MachineReader $machine,
@@ -59,11 +59,12 @@ final readonly class FreeMemoryReader
     }
 
     /**
-     * Whether the machine the journal runs on has the bytes free, or tells nothing about its memory.
+     * Whether the machine the journal runs on has the bytes free beside what new commands will still take, or tells nothing
+     * about its memory.
      */
     public function hasRoomFor(int $bytes): bool
     {
-        return $this->serverShortageFor($bytes)->isEmpty();
+        return $this->serverShortageFor($bytes + self::growingBytes())->isEmpty();
     }
 
     /**

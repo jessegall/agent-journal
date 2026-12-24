@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Engine\Machine\MachineShares;
-use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Sessions\TurnDispatcher;
 use App\Engine\Sessions\TurnLock;
 use App\Engine\Sessions\WaitingTurnLine;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Updates\Contracts\UpdateFolder;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
@@ -222,7 +222,7 @@ final class TurnDispatcherTest extends EngineTestCase
         Process::assertRanTimes(self::isTurnWorker(...), 40);
     }
 
-    public function test_a_turn_waits_while_the_machine_is_short_of_memory_but_one_always_runs(): void
+    public function test_one_turn_runs_on_a_machine_without_free_memory(): void
     {
         Process::fake(['*' => Process::describe()->runsFor(self::LONG_RUN)]);
 
@@ -230,17 +230,31 @@ final class TurnDispatcherTest extends EngineTestCase
 
         $this->turns->pending = 5;
 
-        $dispatcher = $this->dispatcher();
-
-        $dispatcher->dispatch(self::ignoreOutput(...));
+        $this->dispatcher()->dispatch(self::ignoreOutput(...));
 
         Process::assertRanTimes(self::isTurnWorker(...), 1);
+    }
+
+    public function test_a_turn_waits_until_there_is_memory_beside_the_agents_that_just_started(): void
+    {
+        Process::fake(['*' => Process::describe()->runsFor(self::LONG_RUN)]);
 
         $this->writeMachine(16, 1.6);
 
+        $this->turns->pending = 5;
+
+        $dispatcher = $this->dispatcher();
+
+        $dispatcher->dispatch(self::ignoreOutput(...));
         $dispatcher->dispatch(self::ignoreOutput(...));
 
-        Process::assertRanTimes(self::isTurnWorker(...), 3);
+        Process::assertRanTimes(self::isTurnWorker(...), 2);
+
+        $this->travel(2)->minutes();
+
+        $dispatcher->dispatch(self::ignoreOutput(...));
+
+        Process::assertRanTimes(self::isTurnWorker(...), 4);
     }
 
     public function test_a_turn_whose_delay_is_over_starts_a_worker_while_no_other_turn_is_ready(): void

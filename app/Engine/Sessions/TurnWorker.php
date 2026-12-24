@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions;
 
+use App\Engine\Shell\FreeMemoryReader;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Process\InvokedProcess;
 
 /**
@@ -16,7 +18,11 @@ final readonly class TurnWorker
      */
     public const int CLAIMING_ROUNDS = 4;
 
-    public function __construct(private InvokedProcess $process, private int $startedRound) {}
+    public function __construct(
+        private InvokedProcess $process,
+        private int $startedRound,
+        private CarbonImmutable $startedAt,
+    ) {}
 
     /**
      * Whether the worker still runs.
@@ -32,6 +38,14 @@ final readonly class TurnWorker
     public function isClaiming(int $round): bool
     {
         return $round - $this->startedRound < self::CLAIMING_ROUNDS;
+    }
+
+    /**
+     * Whether the worker started so recently that its agent has not taken its memory yet.
+     */
+    public function isGrowing(): bool
+    {
+        return $this->startedAt->isAfter(CarbonImmutable::now()->subSeconds(FreeMemoryReader::GROWING_SECONDS));
     }
 
     /**

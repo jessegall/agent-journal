@@ -128,15 +128,13 @@ final class TurnDispatcher
         $most = $this->mostAtOnce();
 
         for ($started = 0; $started < $ready && count($this->workers) < $most; $started++) {
-            $isFirst = $this->workers === [];
-
-            if (! $isFirst && ! $this->memory->hasRoomFor(($started + 1) * MachineShares::AGENT_BYTES)) {
+            if (! $this->hasRoomForAgent()) {
                 return;
             }
 
             $process = $this->processes->newPendingProcess()->start(self::WORKER_COMMAND, $writeOutput);
 
-            $this->workers[] = new TurnWorker($process, $this->round);
+            $this->workers[] = new TurnWorker($process, $this->round, CarbonImmutable::now());
         }
     }
 
@@ -213,6 +211,20 @@ final class TurnDispatcher
     private function claimingWorkers(): int
     {
         return count(array_filter($this->workers, $this->isClaiming(...)));
+    }
+
+    /**
+     * Whether the machine has memory for one more agent beside those that just started; always for the only one.
+     */
+    private function hasRoomForAgent(): bool
+    {
+        if ($this->workers === []) {
+            return true;
+        }
+
+        $growing = array_filter($this->workers, static fn (TurnWorker $worker): bool => $worker->isGrowing());
+
+        return $this->memory->hasRoomFor((count($growing) + 1) * MachineShares::AGENT_BYTES);
     }
 
     /**
