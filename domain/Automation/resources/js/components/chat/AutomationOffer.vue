@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import SecondaryButton from "@components/button/SecondaryButton.vue";
 import QuietLine from "@components/list/QuietLine.vue";
+import ChosenWordsButton from "@components/text/ChosenWordsButton.vue";
 import type { AutomationOfferData } from "@generated/types/automation";
 import { translate } from "@shared/translate";
 import { openDraft } from "../../openAutomation";
@@ -56,15 +56,12 @@ function take(): void {
             data-make-automation
             @click="take"
         />
-        <SecondaryButton
+        <ChosenWordsButton
             v-else
-            size="small"
-            class="shadow-pop pointer-coarse:h-11"
+            icon="bolt"
+            :label="translate('automation.frontend.chat.when_this_is_said')"
             data-automate-selection
-            @mousedown.prevent
-            @click="take"
-        >
-            {{ translate("automation.frontend.chat.when_this_is_said") }}
-        </SecondaryButton>
+            @choose="take"
+        />
     </template>
 </template>

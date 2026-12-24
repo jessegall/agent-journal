@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import SecondaryButton from "@components/button/SecondaryButton.vue";
+import GhostButton from "@components/button/GhostButton.vue";
 import Icon, { type IconName } from "@components/icon/Icon.vue";
 
 /**
@@ -19,8 +19,8 @@ const emit = defineEmits<{
 </script>
 
 <template>
-    <SecondaryButton size="small" class="shadow-pop pointer-coarse:h-11" @mousedown.prevent @click="emit('choose')">
+    <GhostButton size="small" class="pointer-coarse:h-11" @mousedown.prevent @click="emit('choose')">
         <Icon :name="icon" :size="14" />
         {{ label }}
-    </SecondaryButton>
+    </GhostButton>
 </template>
