@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plugins\Exceptions;
+
+use App\Engine\Bus\Exceptions\DomainRefusal;
+use Domain\Plugins\Dashboards\DashboardPosition;
+use Illuminate\Support\Number;
+
+/**
+ * Thrown when what a plugin printed is no dashboard the journal can show.
+ */
+final class DashboardRefused extends DomainRefusal
+{
+    /**
+     * That the plugin printed no JSON.
+     */
+    public static function notJson(): self
+    {
+        return new self('dashboard.not_json', __('plugins.dashboard.refused.not_json'));
+    }
+
+    /**
+     * That the dashboard has a version that came after this journal.
+     */
+    public static function newer(): self
+    {
+        return new self('dashboard.newer', __('plugins.dashboard.refused.newer'));
+    }
+
+    /**
+     * That the dashboard is larger than the journal keeps.
+     */
+    public static function tooLarge(int $bytes, int $limit): self
+    {
+        return new self('dashboard.too_large', __('plugins.dashboard.refused.too_large', [
+            'size' => Number::fileSize($bytes, maxPrecision: 1),
+            'limit' => Number::fileSize($limit, maxPrecision: 1),
+        ]));
+    }
+
+    /**
+     * That a value has another shape than the journal can show.
+     */
+    public static function wrongAt(DashboardPosition $position): self
+    {
+        return new self('dashboard.wrong_value', __('plugins.dashboard.refused.wrong_value', [
+            'block' => $position->block,
+            'path' => $position->path(),
+        ]));
+    }
+
+    /**
+     * That a list or a text holds more than the journal shows.
+     */
+    public static function tooManyAt(DashboardPosition $position, int $count, int $limit): self
+    {
+        return new self('dashboard.too_many', __('plugins.dashboard.refused.too_many', [
+            'block' => $position->block,
+            'path' => $position->path(),
+            'count' => Number::format($count),
+            'limit' => Number::format($limit),
+        ]));
+    }
+}

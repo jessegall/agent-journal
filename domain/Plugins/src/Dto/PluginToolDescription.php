@@ -7,6 +7,7 @@ namespace Domain\Plugins\Dto;
 use App\Engine\Options\Option;
 use Domain\Plugins\Enums\PluginToolRun;
 use Domain\Plugins\Exceptions\PluginRefused;
+use Domain\Plugins\Support\DeclaredValue;
 use Domain\Plugins\Support\ToolFieldSchema;
 
 /**
@@ -38,8 +39,6 @@ final readonly class PluginToolDescription
      * The most bytes of the fields as JSON, as every agent of the project reads them.
      */
     private const int INPUT_BYTES_LIMIT = 10_000;
-
-    private const int COMMAND_LIMIT = 20;
 
     /**
      * What stands in a refusal for a tool without an id, which no id can be.
@@ -86,8 +85,8 @@ final readonly class PluginToolDescription
         $isDeclared = array_diff(array_keys($fields), self::KNOWN_FIELDS) === []
             && preg_match(self::ID_PATTERN, $id) === 1
             && strlen($name) <= self::NAME_LIMIT
-            && self::isText($fields['title'] ?? null, self::TITLE_LIMIT)
-            && self::isText($fields['description'] ?? null, self::DESCRIPTION_LIMIT)
+            && DeclaredValue::isText($fields['title'] ?? null, self::TITLE_LIMIT)
+            && DeclaredValue::isText($fields['description'] ?? null, self::DESCRIPTION_LIMIT)
             && self::isInput($fields['input'] ?? null)
             && $run->filter(self::isCommand($fields['command'] ?? null, ?))->isDefined();
 
@@ -107,14 +106,6 @@ final readonly class PluginToolDescription
     }
 
     /**
-     * Whether the value is a text of at most so many characters.
-     */
-    private static function isText(mixed $value, int $limit): bool
-    {
-        return is_string($value) && filled($value) && mb_strlen($value) <= $limit;
-    }
-
-    /**
      * Whether the value describes the fields of an object, in no more bytes than every agent can read.
      */
     private static function isInput(mixed $value): bool
@@ -129,13 +120,7 @@ final readonly class PluginToolDescription
      */
     private static function isCommand(mixed $value, PluginToolRun $run): bool
     {
-        $isList = is_array($value)
-            && $value !== []
-            && array_is_list($value)
-            && count($value) <= self::COMMAND_LIMIT
-            && array_all($value, self::isText(?, self::TITLE_LIMIT));
-
-        if (! $isList || str_contains($value[0], '{')) {
+        if (! DeclaredValue::isCommand($value)) {
             return false;
         }
 

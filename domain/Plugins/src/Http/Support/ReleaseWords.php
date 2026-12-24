@@ -93,6 +93,11 @@ final readonly class ReleaseWords
                 'line' => __('plugins.rights.tools_line'),
                 'icon' => Icon::Toolbox,
             ]),
+            'dashboard.show' => PluginRightData::from([
+                'label' => __('plugins.rights.dashboard'),
+                'line' => __('plugins.rights.dashboard_line'),
+                'icon' => Icon::Records,
+            ]),
             default => PluginRightData::from([
                 'label' => $permission,
                 'icon' => Icon::Lock,

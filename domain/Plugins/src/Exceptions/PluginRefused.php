@@ -262,6 +262,14 @@ final class PluginRefused extends DomainRefusal
     }
 
     /**
+     * For a dashboard the manifest declares in a way the journal does not know, or may not declare.
+     */
+    public static function invalidDashboard(): self
+    {
+        return new self('plugin.invalid_dashboard', __('plugins.refused.invalid_dashboard'));
+    }
+
+    /**
      * For a tool whose files or fields do not fit in its container.
      */
     public static function toolTooLarge(): self

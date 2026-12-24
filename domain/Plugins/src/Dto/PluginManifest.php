@@ -37,10 +37,11 @@ final readonly class PluginManifest
         'checks',
         'settings',
         'tools',
+        'dashboard',
     ];
 
     /**
-     * The newest version of the manifest's own format, the first that declares tools.
+     * The newest version of the manifest's own format, the first that declares tools and a dashboard.
      */
     private const int TOOLS_VERSION = 2;
 
@@ -50,6 +51,16 @@ final readonly class PluginManifest
     private const string TOOLS_PERMISSION = 'tools.run';
 
     /**
+     * The permission of a release that shows a dashboard on the page of a project.
+     */
+    private const string DASHBOARD_PERMISSION = 'dashboard.show';
+
+    /**
+     * The permission of a release that reads the files of a project.
+     */
+    private const string READ_PERMISSION = 'project.read';
+
+    /**
      * The most tools of one plugin, as every agent of the project reads them all.
      */
     private const int TOOLS_LIMIT = 10;
@@ -57,7 +68,13 @@ final readonly class PluginManifest
     /**
      * The permissions a release may request.
      */
-    private const array KNOWN_PERMISSIONS = ['project.read', 'checks.run', 'skills.publish', self::TOOLS_PERMISSION];
+    private const array KNOWN_PERMISSIONS = [
+        self::READ_PERMISSION,
+        'checks.run',
+        'skills.publish',
+        self::TOOLS_PERMISSION,
+        self::DASHBOARD_PERMISSION,
+    ];
 
     /**
      * The most characters of a plugin's name that are shown.
@@ -87,6 +104,7 @@ final readonly class PluginManifest
      * @param  array<string, PluginSettingField>  $settings  by their key
      * @param  list<PluginToolDescription>  $tools
      * @param  Option<CheckerDescription>  $checker  none for a plugin that checks nothing
+     * @param  Option<DashboardDescription>  $dashboard  none for a plugin that shows none
      */
     private function __construct(
         public array $fields,
@@ -101,6 +119,7 @@ final readonly class PluginManifest
         public array $settings,
         public array $tools,
         public Option $checker = new None(),
+        public Option $dashboard = new None(),
     ) {}
 
     /**
@@ -115,12 +134,14 @@ final readonly class PluginManifest
         $manifest->assertFields();
         $manifest->assertFiles();
         $manifest->assertTools();
+        $manifest->assertDashboard();
 
         return $manifest;
     }
 
     /**
-     * The manifest from its fields; refused for a checker, a check, a setting or a tool of an unknown shape.
+     * The manifest from its fields; refused for a checker, a check, a setting, a tool or a dashboard of an unknown
+     * shape.
      *
      * @param  array<array-key, mixed>  $manifest
      * @return self
@@ -168,6 +189,7 @@ final readonly class PluginManifest
             settings: $settings,
             tools: $tools,
             checker: $checker,
+            dashboard: Option::fromArraysValue($manifest, 'dashboard')->map(DashboardDescription::declared(...)),
         );
     }
 
@@ -361,6 +383,26 @@ final readonly class PluginManifest
 
             if (! $this->allowsTools() || ! $this->isRunnable($tool) || ! $isFirst) {
                 throw PluginRefused::invalidTool($tool->id);
+            }
+        }
+    }
+
+    /**
+     * Refuses a dashboard of a manifest in the older format or without the permission, and one that reads the project
+     * without the permission for that.
+     */
+    private function assertDashboard(): void
+    {
+        foreach ($this->dashboard as $dashboard) {
+            $needed = $dashboard->readsProject()
+                ? [self::DASHBOARD_PERMISSION, self::READ_PERMISSION]
+                : [self::DASHBOARD_PERMISSION];
+
+            $isAllowed = $this->manifestVersion === self::TOOLS_VERSION
+                && array_diff($needed, $this->permissions) === [];
+
+            if (! $isAllowed) {
+                throw PluginRefused::invalidDashboard();
             }
         }
     }

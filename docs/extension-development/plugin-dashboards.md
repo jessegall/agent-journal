@@ -1,0 +1,102 @@
+# Dashboard of a plugin
+
+A plugin can show a dashboard on the page of each project it is on for. It prints JSON, and the journal draws that in its
+own style. No code of the plugin runs in the journal or in the browser.
+
+## Declare it
+
+```json
+{
+    "key": "words",
+    "version": "1.0.0",
+    "manifestVersion": 2,
+    "protocolVersion": 1,
+    "permissions": ["dashboard.show"],
+    "files": ["tools/dashboard.sh"],
+    "dashboard": {
+        "title": "Words",
+        "command": ["sh", "tools/dashboard.sh", "{input}"],
+        "everyMinutes": 60
+    }
+}
+```
+
+| Field | What it is |
+|---|---|
+| `title` | the name on the tab, at most 40 characters |
+| `command` | the program and its arguments, each a text of its own |
+| `everyMinutes` | how often it is made by itself, from 15 minutes to a week; leave it out for never |
+
+`{project}` in the command becomes the folder of the project, read only. That needs the permission `project.read` too.
+The user sees "Show a dashboard" before they approve the plugin.
+
+## Print it
+
+```json
+{
+    "version": 1,
+    "start": "overview",
+    "keep": {"words": 1511},
+    "pages": {
+        "overview": {
+            "title": "Overview",
+            "blocks": [
+                {"type": "row", "blocks": [
+                    {"type": "number", "label": "Words", "value": 1511, "tone": "warn", "note": "84 files"},
+                    {"type": "number", "label": "New", "value": 14, "since": "2026-12-23"}
+                ]},
+                {"type": "bars", "title": "Longest", "items": [
+                    {"label": "docs/start.md", "value": 130, "note": "12 lines", "open": "file/start"}
+                ]}
+            ]
+        },
+        "file/start": {
+            "title": "docs/start.md",
+            "parent": "overview",
+            "blocks": [
+                {"type": "table", "title": "Lines", "columns": [
+                    {"key": "line", "label": "Line", "type": "number"},
+                    {"key": "text", "label": "Text"},
+                    {"key": "changed", "label": "Changed", "type": "date"}
+                ], "rows": [
+                    {"line": 4, "text": "A long line", "changed": "2026-12-22"}
+                ]}
+            ]
+        }
+    }
+}
+```
+
+A dashboard has pages, each with a key of its own such as `file/start`. `open` goes to a page, and `parent` is where the
+way back leads. `keep` names numbers the journal keeps with the date, at most 20.
+
+| Block | Fields |
+|---|---|
+| `row` | `blocks`: stand beside each other |
+| `card` | `title`, `blocks`: stand together under the title |
+| `heading` | `text` |
+| `text` | `text`: simple Markdown, without pictures or HTML; only `https` addresses open |
+| `number` | `label`, `value`, `note`, `since`, `tone`, `open` |
+| `bars` | `title`, `order`, `items` with `label`, `value`, `note`, `open` |
+| `progress` | `title`, `items` with `label`, `value`, `of`, `tone`, `open` |
+| `table` | `title`, `columns` with `key`, `label`, `type`; `rows` with a value for each key, and `open`; `sortable` |
+| `list` | `title`, `items` with `title`, `note`, `tone`, `open` |
+| `facts` | `title`, `items` with `label`, `value`, `type` |
+| `code` | `title`, `text`, `firstLine`, `marked`: the numbers of the lines that matter |
+| `file` | `path`, `line`: a file of the project, which opens in the journal |
+
+- **`type`** of a column or a fact is `text`, `number`, `date` or `path`; text when it is left out.
+- **`tone`** is `neutral`, `good`, `warn` or `danger`, and shows as a small sign. There are no colours to choose.
+- **`order`** is `value` for the highest first, which it is when left out, or `given` for your own order.
+- **A date** is a day, such as `2026-12-24`. The journal writes it out, so never print "today": tomorrow that is wrong.
+
+## Limits
+
+- 1 MB of JSON and 500 pages.
+- 200 blocks on a page, at most four deep in each other.
+- 1,000 rows in a table, with at most 12 columns, and 1,000 items in any other list.
+- 120 characters in a title or a label, 200 in a note, 500 in a value, 20,000 in a text and 100,000 in code.
+
+A block of a type the journal does not know shows as "Not supported", and the others still show. Anything else that is
+wrong refuses the whole dashboard, and the last good one stays. The refusal names the block and where it stands, such as
+`Wrong value in bars · pages.overview.blocks.2.items.0.value`.

@@ -14,6 +14,14 @@ return [
     'checkout.own' => 'Checkout :checkout',
     'checkout.shared' => 'Shared checkout',
 
+    // ----------[ Dashboard ]----------
+
+    'dashboard.refused.newer' => 'Needs a newer journal',
+    'dashboard.refused.not_json' => 'Not JSON',
+    'dashboard.refused.too_large' => 'Too large · :size of :limit',
+    'dashboard.refused.too_many' => 'Too much in :block · :path · :count of :limit',
+    'dashboard.refused.wrong_value' => 'Wrong value in :block · :path',
+
     // ----------[ Reach ]----------
 
     'reach.changes' => 'Changes',
@@ -65,6 +73,7 @@ return [
     'refused.incompatible' => '{0} The journal cannot run these checks.|[1,*] Settings that do not fit: :keys.',
     'refused.invalid_check' => 'The manifest declares a check without an id or with a path outside the project.',
     'refused.invalid_checker' => 'The manifest declares a checker without a key or files, or with a path outside the project.',
+    'refused.invalid_dashboard' => 'The manifest declares a dashboard in a way the journal does not know.',
     'refused.invalid_list' => 'This list is not a list of plugins.',
     'refused.invalid_manifest' => 'The manifest needs a key and a version.',
     'refused.invalid_paths' => 'Use at most 50 file patterns inside the project.',
@@ -228,6 +237,8 @@ return [
 
     'rights.check' => 'Run checks',
     'rights.check_line' => 'On a copy of the files',
+    'rights.dashboard' => 'Show a dashboard',
+    'rights.dashboard_line' => 'On the page of the project',
     'rights.read' => 'Read files',
     'rights.read_line' => 'Projects it is on for',
     'rights.share' => 'Share skills',
