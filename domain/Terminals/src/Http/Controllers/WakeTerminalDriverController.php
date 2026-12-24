@@ -9,6 +9,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Contracts\KnownFrameReader;
 use App\Engine\States\Enums\HookType;
 use App\Http\Middleware\ActAsDriverRun;
 use Domain\Terminals\Http\Requests\TerminalWakeRequest;
@@ -49,6 +50,7 @@ final readonly class WakeTerminalDriverController
         private LostProcesses $lost,
         private ProcessorTimeRecorder $times,
         private TurnInterrupts $interrupts,
+        private KnownFrameReader $frames,
     ) {}
 
     /**
@@ -116,10 +118,15 @@ final readonly class WakeTerminalDriverController
     }
 
     /**
-     * The wake line that can be delivered now.
+     * The wake line that can be delivered now. An agent none of whose states can give one is not asked, as asking locks
+     * its stack.
      */
     public function lineFor(DriverRun $run): Response
     {
+        if (! $this->frames->canAnswer($run->actor_id, HookType::WakeRequested)) {
+            return self::noLine();
+        }
+
         $call = HookCall::ofHookType(HookType::WakeRequested);
         $reply = $this->commands->dispatch(new ListenHookCommand($run->actor_id, $call));
 

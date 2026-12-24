@@ -32,7 +32,7 @@ class TaskRequest extends RecordRequest
     #[Override]
     public function record(): Task
     {
-        return Task::query()->findOrFail($this->recordId());
+        return once(fn (): Task => Task::query()->findOrFail($this->recordId()));
     }
 
     /**

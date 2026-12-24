@@ -12,6 +12,7 @@ use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Engine\Shell\Signals\SignalListener;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Override;
@@ -112,6 +113,26 @@ final class SignalListenerTest extends EngineTestCase
         $this->redis->xAdd('signals', '*', ['token' => 'line-token', 'report' => $report]);
         $this->listen();
         $this->assertRaised(ShellSegmentStopped::class, static fn (ShellSegmentStopped $event): bool => $event->exitCode === 3);
+    }
+
+    public function test_the_service_ends_after_a_restart_of_the_workers_and_leaves_no_signal_behind(): void
+    {
+        $actorId = $this->actor()->actorId();
+
+        $this->app->make(ShellSegmentCache::class)->registerProcess($actorId, 'process_1', 'npm', 'process-token');
+
+        // One round reads a hundred, so the signal that restarts the workers comes in the second.
+        foreach (range(1, 100) as $number) {
+            $this->addSignal('wrong', 'stopped', exitCode: $number);
+        }
+
+        $this->addSignal('process-token', 'stopped', exitCode: 3);
+
+        Event::listen(ShellSegmentStopped::class, fn () => $this->artisan('queue:restart')->run());
+
+        $this->artisan('journal:listen-signals')->assertSuccessful();
+
+        $this->assertSame(0, $this->redis->xLen('signals'));
     }
 
     public function test_the_service_that_listens_reaches_the_containers_of_agents_and_what_their_commands_printed(): void

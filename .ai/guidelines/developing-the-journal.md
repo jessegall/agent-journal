@@ -1,5 +1,7 @@
 # Developing the Journal
 
+These guidelines are for everyone who works on the code of the Journal itself, people and agents alike. Read them to the end before you change code, and follow them to the letter. When one does not fit your work, stop and ask whoever gave you the work. Never leave one out on your own.
+
 ## Philosophy
 
 People and agents work together in the Journal. We build it the same way: together, a little every day. Most of the people and agents who change a piece of code did not write it. Many see it for the first time.
@@ -54,7 +56,7 @@ Start at 1. Use the table to find every section your change touches. Finish at 1
 
 1. Trace the route, tool or event through its callers to the class that decides the result. Read the owner’s `*Domain.php`, the closest working example and its tests. Look for an existing scope, policy, filter or component before writing a line.
 2. Name the owner, what must keep working and the test that proves it. Add missing coverage before moving behaviour. Keep callers working at each step. For example, read `PinMessageLinksTest` before changing how `PinMessageLinks` orders the links in a message.
-3. Check existing folders and lockfiles. Get approval before adding a top-level folder or changing project dependencies. Use the installed package versions. Check their documentation with `search-docs` when available. Record necessary design choices with their reasons. When the owner settles a rule, update the guideline in the same change and regenerate it with `composer guidelines`.
+3. Check existing folders and lockfiles. Get approval before adding a top-level folder or changing project dependencies. Use the installed package versions. Check their documentation with `search-docs` when available. Record necessary design choices with their reasons. When the owner settles a rule, update the guideline in the same change. Make `AGENTS.md`, which every agent reads, anew with `composer guidelines` and commit both; never edit that file by hand.
 
 ## 2. Decide who may know a subject
 
@@ -411,7 +413,7 @@ Keep hot reload off while agents work. The owner can apply a commit with Update 
 - Tests always run in one process: `--parallel` only with `--processes=1`. Several agents work on this machine, and
   their hooks wait for the same processor.
 
-**Where the running journal gets its code.** A journal in development runs from its own checkout, so changing files in the project changes nothing in it. It takes over what is committed on `version-6` once an update is started. `sh .docker/dev/run-from.sh checkout` chooses the checkout and `local` the files of the project.
+**Where the running journal gets its code.** A journal in development runs from its own checkout, so changing files in the project changes nothing in it. It takes over what is committed on `version-6` once an update is started, which also builds the page files; Vite’s development server runs only for the files of the project. `sh .docker/dev/run-from.sh checkout` chooses the checkout and `local` the files of the project.
 
 ## 17. Code style
 

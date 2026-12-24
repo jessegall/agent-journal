@@ -3,6 +3,9 @@ includes:
     - vendor/nesbot/carbon/extension.neon
 
 parameters:
+    # One process: one for every core would hold up all other work on the machine.
+    parallel:
+        maximumNumberOfProcesses: 1
     stubFiles:
         - stubs/inertia/ScrollProp.stub
         - stubs/laravel-data/DataCollection.stub

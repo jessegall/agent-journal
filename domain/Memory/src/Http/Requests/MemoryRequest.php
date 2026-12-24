@@ -21,7 +21,7 @@ class MemoryRequest extends RecordRequest
     #[Override]
     public function record(): Memory
     {
-        return Memory::query()->findOrFail($this->recordId());
+        return once(fn (): Memory => Memory::query()->findOrFail($this->recordId()));
     }
 
     /**

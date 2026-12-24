@@ -21,7 +21,7 @@ class AgentRequest extends RecordRequest
     #[Override]
     public function record(): Agent
     {
-        return Agent::query()->findOrFail($this->recordId());
+        return once(fn (): Agent => Agent::query()->findOrFail($this->recordId()));
     }
 
     /**

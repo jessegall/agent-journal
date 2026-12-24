@@ -388,8 +388,8 @@ final readonly class CodexAccountProvider extends AccountProvider
     }
 
     /**
-     * AGENTS.override.md wins over AGENTS.md, nothing is imported, and 32 KiB is read at most
-     * (https://developers.openai.com/codex/guides/agents-md/).
+     * AGENTS.override.md wins over AGENTS.md, nothing is imported, and it reads as many bytes as project_doc_max_bytes
+     * says in the settings the journal gives it (https://developers.openai.com/codex/guides/agents-md/).
      */
     #[Override]
     public function instructionFiles(): InstructionFileFormat
@@ -399,7 +399,7 @@ final readonly class CodexAccountProvider extends AccountProvider
             readsEveryFile: false,
             importPrefix: new None(),
             importDepth: 0,
-            maxBytes: Option::fromValue(32768),
+            maxBytes: Option::fromValue(131072),
             privateFiles: [],
         );
     }

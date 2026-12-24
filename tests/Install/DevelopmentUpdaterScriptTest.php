@@ -159,6 +159,61 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
         $this->assertStringContainsString('result=failed', $status);
     }
 
+    public function test_a_checkout_of_its_own_builds_the_page_files_before_requests_wait_and_serves_them_after(): void
+    {
+        $this->projectWithACheckout();
+        $this->commitPageFilesScript('printf "page files $1\\n" >> php-calls');
+
+        File::put("{$this->folder}/checkout/storage/installation/updates/request", "yes\n");
+
+        $this->assertTrue($this->roundOfCheckout()->successful());
+
+        $calls = File::lines("{$this->folder}/checkout/php-calls")
+            ->filter(static fn (string $call): bool => Str::startsWith($call, ['artisan ', 'page files ']))
+            ->reject('artisan journal:update-reported')
+            ->values()
+            ->all();
+
+        $this->assertSame([
+            'page files build',
+            'artisan down',
+            'artisan migrate --force',
+            'page files serve',
+            'artisan journal:hand-over',
+            'artisan up',
+            'artisan agent-images:build',
+        ], $calls);
+    }
+
+    public function test_page_files_that_do_not_build_leave_the_checkout_and_its_requests_alone(): void
+    {
+        [$first] = $this->projectWithACheckout();
+        $this->commitPageFilesScript('exit 1');
+
+        File::put("{$this->folder}/checkout/storage/installation/updates/request", "yes\n");
+
+        $this->assertTrue($this->roundOfCheckout()->successful());
+
+        $status = File::get("{$this->folder}/checkout/storage/installation/updates/status");
+
+        $this->assertStringContainsString('result=failed', $status);
+        $this->assertStringContainsString('step=build', $status);
+        $this->assertSame($first, trim(File::get("{$this->folder}/checkout/.installed-commit")));
+        $this->assertSame('old', File::get("{$this->folder}/checkout/app.txt"));
+        $this->assertStringNotContainsString('artisan down', File::get("{$this->folder}/checkout/php-calls"));
+    }
+
+    /**
+     * Commits a script of the page files with the line to the project.
+     */
+    private function commitPageFilesScript(string $line): void
+    {
+        File::ensureDirectoryExists("{$this->folder}/project/.docker/dev");
+        File::put("{$this->folder}/project/.docker/dev/page-files.sh", "#!/bin/sh\n{$line}\n");
+
+        $this->commitOf("{$this->folder}/project", 'with page files');
+    }
+
     /**
      * A project with two commits beside a checkout of its first, which runs the journal.
      *
@@ -222,6 +277,7 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
             ->env([
                 'PATH' => $programs.':'.getenv('PATH'),
                 'UPDATER_ROUND' => 'once',
+                'UPDATER_BEAT_SECONDS' => '0.1',
                 'JOURNAL_PROJECT_REPOSITORY' => "{$this->folder}/project/.git",
                 ...$environment,
             ])
@@ -244,6 +300,7 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
             ->env([
                 'PATH' => $path,
                 'UPDATER_ROUND' => 'once',
+                'UPDATER_BEAT_SECONDS' => '0.1',
                 'CHECKOUT_COMMIT' => self::CHECKOUT,
                 ...$environment,
             ])

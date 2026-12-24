@@ -27,6 +27,7 @@ final class ChatPolicyTest extends EngineTestCase
         foreach ([$guest, $owner] as $actor) {
             $this->asActor($actor, function () use ($policy, $missing): void {
                 $this->assertFalse($policy->view($missing));
+                $this->assertTrue($policy->visibleInbox($missing)->isEmpty());
                 $this->assertFalse($policy->write($missing));
                 $this->assertFalse($policy->view(''));
                 $this->assertFalse($policy->write(''));
@@ -41,6 +42,7 @@ final class ChatPolicyTest extends EngineTestCase
         $policy = $this->app->make(ChatPolicy::class);
 
         $this->assertTrue($policy->view($inbox->id));
+        $this->assertSame($inbox->id, $policy->visibleInbox($inbox->id)->get()->id);
         $this->assertFalse($policy->write($inbox->id));
     }
 
