@@ -53,7 +53,15 @@ final readonly class PluginToolRunner
 
         try {
             $files = $this->named->filesFor($plugin, $tool, $input);
-            $result = $this->container->resultOf($plugin->release, $tool->command, $input, namedFiles: $files);
+            $names = $this->named->projectNamesOf($plugin);
+
+            $result = $this->container->resultOf(
+                $plugin->release,
+                $tool->command,
+                $input,
+                namedFiles: $files,
+                projectNames: $names,
+            );
 
             return self::responseOf($result);
         } catch (PluginRefused $refusal) {

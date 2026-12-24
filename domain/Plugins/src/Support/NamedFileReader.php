@@ -9,6 +9,8 @@ use Domain\Plugins\Dto\PluginToolDescription;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\ProjectPlugin;
+use Domain\Projects\Contracts\ProjectsApi;
+use Domain\Projects\ProjectFilters;
 
 /**
  * Reads the files of a project an agent names for a tool of a plugin, from the copy the newest check of that plugin read.
@@ -36,7 +38,28 @@ final readonly class NamedFileReader
         'go.mod',
     ];
 
-    public function __construct(private SnapshotFileReader $snapshots, private PrivatePathRule $private) {}
+    public function __construct(
+        private SnapshotFileReader $snapshots,
+        private PrivatePathRule $private,
+        private ProjectsApi $projects,
+    ) {}
+
+    /**
+     * What the project of the plugin goes by: its name, and the folder it is linked to.
+     *
+     * @param  ProjectPlugin  $plugin
+     * @return list<string>
+     */
+    public function projectNamesOf(ProjectPlugin $plugin): array
+    {
+        $names = [];
+
+        foreach ($this->projects->findMany(ProjectFilters::all()->only($plugin->project_id)->withConnection()) as $project) {
+            $names = [$project->name, ...$project->linkedFolder()->map(basename(...))];
+        }
+
+        return array_values(array_unique($names));
+    }
 
     /**
      * The texts of the files the agent named in the field of the tool, with those of the project's set-up, by path; none

@@ -43,6 +43,7 @@ The agent calls it `words_count`: the key of the plugin, a line and the `id`.
 | `input` | the fields, as JSON Schema of an object, see below |
 | `runs` | `now` or `process` |
 | `command` | the program and its arguments, each a text of its own |
+| `files` | only for a tool that reads files of the project: the field in which the agent names them, see below |
 
 The fields may use these words of JSON Schema: `type`, `description`, `enum`, `default`, `properties`, `required`,
 `items`, `additionalProperties`, `minimum`, `maximum`, `minLength`, `maxLength`, `minItems` and `maxItems`. Every field
@@ -60,7 +61,42 @@ tools" and the list of tools before they approve the plugin.
 - `{input}` in the command becomes the path of a JSON file with the fields the agent gave.
 - The files of the plugin below `tools/` are there, in the folder the command starts in.
 - What the command prints is what the agent gets. Any exit code but 0 is a failure.
-- There is no network, no key and no project.
+- There is no network, no key and no project, except the files the agent names.
+
+### Files the agent names
+
+A tool may read a few files of the project: name the field that holds them as `files`, give `{files}` in the command, and
+ask for the permission `project.read-named`.
+
+```json
+{
+    "id": "explain",
+    "title": "Explain a finding",
+    "description": "Explains a finding from the lines it points at. Name the file, never copy its code.",
+    "input": {
+        "type": "object",
+        "properties": {
+            "places": {
+                "type": "array",
+                "description": "The files the finding is about.",
+                "items": {"type": "object", "properties": {"file": {"type": "string", "description": "Its path."}}}
+            }
+        },
+        "required": ["places"]
+    },
+    "files": "places",
+    "runs": "now",
+    "command": ["sh", "tools/explain.sh", "{input}", "{files}"]
+}
+```
+
+- `{files}` becomes a folder with those files at their own paths, and nothing else of the project but its set-up files when
+  it has them: `composer.json`, `package.json`, `pyproject.toml`, `go.mod` and `.commandments/config.json`.
+- They come from the copy the newest check of your plugin read, so the tool sees the code that was judged. Without a check
+  the agent is told to run one first.
+- At most 5 files of 200 KB. A file that may hold keys, a link and a path outside the project are refused.
+- `JOURNAL_PROJECT_NAMES` holds what the project goes by, as a JSON list. Leave those names out of anything that may leave
+  the journal.
 
 **`process`** is for a check of the project. It gets a card in the chat, a place in the line and Stop.
 

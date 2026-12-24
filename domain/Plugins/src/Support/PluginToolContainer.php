@@ -67,6 +67,7 @@ final readonly class PluginToolContainer
      * @param  array<string, mixed>  $input
      * @param  Option<string>  $snapshotFolder  the copy of the project in the volume of the snapshots
      * @param  array<string, string>  $namedFiles  the texts of the files of the project the agent named, by path
+     * @param  list<string>  $projectNames  the names a tool that reads those files hides in what it writes
      * @return ContainerResult
      */
     public function resultOf(
@@ -75,6 +76,7 @@ final readonly class PluginToolContainer
         array $input,
         Option $snapshotFolder = new None(),
         array $namedFiles = [],
+        array $projectNames = [],
     ): ContainerResult {
         $environment = new EnvironmentVariableBag()
             ->with('FILES', self::packed((object) $this->filesOf($release)));
@@ -84,6 +86,8 @@ final readonly class PluginToolContainer
         }
 
         if ($namedFiles !== []) {
+            $environment = $environment->with('JOURNAL_PROJECT_NAMES', (string) json_encode($projectNames));
+
             foreach (self::piecesOf((object) array_map(base64_encode(...), $namedFiles)) as $number => $piece) {
                 $environment = $environment->with("NAMED_{$number}", $piece);
             }
