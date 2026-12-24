@@ -23,8 +23,8 @@ yourself whether it is worth it, as the user already decided. Stop at the first 
 
 1. **Must it stay hidden**, such as a key or a password? Write it nowhere. Ask the user to keep it as a secret.
 2. **Is it a fact that others who work on the project need too**, such as the address of a server, a name or a place? It is
-   a note, which the user and every agent of the project find: `notes_create`. No memory beside it: your overview names
-   the notes of your project.
+   a note: `notes_create`, and then `records_share` with `project`, so every agent of the project finds it. No memory
+   beside it: your overview names the notes of your project.
 3. **Otherwise it is yours**: a permanent memory, `memories_create` with `permanent`. Only when they say how long it
    matters, such as "until tomorrow", give it a weight.
 

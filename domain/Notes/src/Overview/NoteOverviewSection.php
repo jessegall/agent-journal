@@ -6,6 +6,8 @@ namespace Domain\Notes\Overview;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Overview\Contracts\OverviewSection;
+use App\Engine\Records\Enums\Whose;
+use App\Engine\Records\RecordOwnerFilter;
 use Domain\Notes\Models\Note;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Override;
@@ -20,7 +22,7 @@ final readonly class NoteOverviewSection implements OverviewSection
      */
     private const int NOTES_LIMIT = 30;
 
-    public function __construct(private WorkingProjectReader $projects) {}
+    public function __construct(private WorkingProjectReader $projects, private RecordOwnerFilter $owners) {}
 
     /**
      * {@inheritDoc}
@@ -37,18 +39,22 @@ final readonly class NoteOverviewSection implements OverviewSection
     #[Override]
     public function linesFor(Actor $actor): array
     {
-        return $this->projects->projectOf($actor->actorId())->map(self::linesOf(...))->getOrElse([]);
+        return $this->projects->projectOf($actor->actorId())->map($this->linesOf(?, $actor->actorId()))->getOrElse([]);
     }
 
     /**
-     * A line for each note of the project that changed last, and one that counts the others.
+     * A line for each note of the project the actor finds, the newest change first, and one that counts the others.
      *
      * @param  string  $projectId
+     * @param  string  $actorId
      * @return list<string>
      */
-    private static function linesOf(string $projectId): array
+    private function linesOf(string $projectId, string $actorId): array
     {
         $notes = Note::query()->forProject($projectId);
+
+        $this->owners->limit($notes, Whose::Own, $actorId);
+
         $leftOut = $notes->count() - self::NOTES_LIMIT;
         $lines = $notes->lastChangedFirst()->limit(self::NOTES_LIMIT)->get()->map(self::lineOf(...))->values()->all();
 
