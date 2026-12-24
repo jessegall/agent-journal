@@ -11,9 +11,20 @@ add_worktree() {
         [ -z "$contents" ] || exit 5
         git --git-dir="$COMMON" worktree add --quiet \
             --lock --reason "$LOCK_REASON" -b "$BRANCH" "$SOURCE" "$BASE" || exit 5
+        remember_base
     fi
     copy_checkout_guides "$(dirname "$COMMON")" "$SOURCE"
     verify_worktree
+}
+
+# Writes down which branch the worktree came from, so a hook can tell when it lies behind: the one at the remote when that
+# holds BASE, else the one the repository stands on.
+remember_base() {
+    local branch base
+    branch=$(git --git-dir="$COMMON" symbolic-ref --quiet --short HEAD) || return 0
+    base="origin/$branch"
+    git --git-dir="$COMMON" merge-base --is-ancestor "$BASE" "refs/remotes/$base" 2> /dev/null || base=$branch
+    git --git-dir="$COMMON" config "branch.$BRANCH.journalBase" "$base" || return 0
 }
 
 # Exits 5 unless SOURCE is the locked worktree of the repository at COMMON on BRANCH, still at BASE until it commits.

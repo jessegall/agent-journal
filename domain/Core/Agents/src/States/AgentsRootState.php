@@ -26,6 +26,7 @@ use App\Engine\States\StartWithHook;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Commands\RecordAgentBranch\RecordAgentBranchCommand;
+use Domain\Core\Agents\Commands\RecordCopyLag\RecordCopyLagCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Core\Agents\Contracts\OutsiderReader;
@@ -41,6 +42,7 @@ use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Overview\AgentOverview;
+use Domain\Core\Agents\Support\CopyLagPrompt;
 use Domain\Core\Agents\Support\ManifestCommandReader;
 use Domain\Core\Agents\Support\ProcessEndPrompt;
 use Domain\Core\Agents\Support\ProcessReviewPrompt;
@@ -154,15 +156,16 @@ final class AgentsRootState extends ActorState
     }
 
     /**
-     * Keeps the model a driver in a terminal runs on, as the user chooses it there, and the Git branch it starts on.
+     * Keeps the model a driver in a terminal runs on, as the user chooses it there, and the Git branch it starts on, and
+     * tells an agent whose own copy fell behind so.
      *
      * @param  HookCall  $call
-     * @return list<UpdateAgentCommand|RecordAgentBranchCommand>
+     * @return list<UpdateAgentCommand|RecordAgentBranchCommand|RecordCopyLagCommand|ContextLine>
      */
     #[Hook(HookType::PromptSubmitted)]
     public function onPromptSubmitted(HookCall $call): array
     {
-        return [...$this->modelChangeOf($call), ...$this->branchChangeOf($call)];
+        return [...$this->modelChangeOf($call), ...$this->branchChangeOf($call), ...$this->lagChangeOf($call)];
     }
 
     /**
@@ -457,6 +460,33 @@ final class AgentsRootState extends ActorState
             ->map(
                 static fn (Agent $agent): RecordAgentBranchCommand => new RecordAgentBranchCommand($agent->id, $branch),
             );
+    }
+
+    /**
+     * How far the agent's own copy lies behind when that changed, with a line for the agent while it misses commits.
+     *
+     * @param  HookCall  $call
+     * @return list<RecordCopyLagCommand|ContextLine>
+     */
+    private function lagChangeOf(HookCall $call): array
+    {
+        $steps = [];
+
+        foreach ($call->copyLag() as $lag) {
+            foreach ($this->agents->agentOf($this->actorId) as $agent) {
+                if ($agent->isBehindBy($lag)) {
+                    continue;
+                }
+
+                $steps[] = new RecordCopyLagCommand($agent->id, $lag);
+
+                if ($lag->isBehind()) {
+                    $steps[] = new ContextLine(CopyLagPrompt::of($lag));
+                }
+            }
+        }
+
+        return $steps;
     }
 
     /**

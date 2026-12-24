@@ -50,7 +50,7 @@ use Override;
  * @property ClearableOption<string> $previous_release_id
  * @property array<array-key, mixed> $previous_settings
  * @property array<array-key, mixed> $previous_permissions
- * @property array<array-key, mixed> $eligible_paths
+ * @property list<string> $eligible_paths
  * @property CheckRuns $check_runs
  * @property-read PluginRelease|null $previousRelease
  * @property-read PluginRelease $release
@@ -85,6 +85,8 @@ final class ProjectPlugin extends ChildModel
     ];
 
     /**
+     * @column eligible_paths list<string>
+     *
      * @return array<string, string>
      */
     #[Override]

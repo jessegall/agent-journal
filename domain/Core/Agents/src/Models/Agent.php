@@ -23,6 +23,7 @@ use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\Contracts\RelayDriver;
+use App\Engine\Drivers\Data\CopyLagData;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -60,6 +61,7 @@ use Domain\Core\Agents\Dto\SubagentProgress;
 use Domain\Core\Agents\Enums\SubagentType;
 use Domain\Core\Agents\Events\AgentBranchChanged;
 use Domain\Core\Agents\Events\AgentChoiceTaken;
+use Domain\Core\Agents\Events\AgentCopyLagChanged;
 use Domain\Core\Agents\Events\AgentCreated;
 use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Agents\Events\AgentEvent;
@@ -106,6 +108,7 @@ use Override;
  * @property ClearableOption<string> $origin_subject
  * @property ClearableOption<string> $native_key
  * @property ClearableOption<string> $branch
+ * @property ClearableOption<CopyLagData> $copy_lag
  * @property ClearableOption<string> $role
  * @property bool $is_dismissed
  * @property ClearableOption<string> $owner_actor_id
@@ -218,6 +221,7 @@ final class Agent extends RootModel implements
             'origin_subject' => ClearableOption::class,
             'native_key' => ClearableOption::class,
             'branch' => ClearableOption::class,
+            'copy_lag' => ClearableOption::asCast(CopyLagData::class),
             'role' => ClearableOption::class,
             'used_choice' => ClearableOption::asCast(UsedChoiceData::class),
             'is_dismissed' => 'boolean',
@@ -392,6 +396,25 @@ final class Agent extends RootModel implements
         $this->save();
 
         $this->raise(new AgentBranchChanged($this->id, $this->actor_id, $this->number, $branch));
+    }
+
+    /**
+     * Keeps how far the agent's own copy lies behind, and raises it when that changed.
+     */
+    public function fallBehind(CopyLagData $lag): void
+    {
+        if ($this->isBehindBy($lag)) {
+            return;
+        }
+
+        $known = $this->copy_lag->filter(static fn (CopyLagData $before): bool => ! $lag->sharesOtherFilesThan($before));
+        $hasNewSharedFiles = $lag->files !== [] && $known->isEmpty();
+
+        $this->copy_lag = new Some($lag);
+
+        $this->save();
+
+        $this->raise(new AgentCopyLagChanged($this->id, $this->actor_id, $this->number, $lag, $hasNewSharedFiles));
     }
 
     /**
@@ -614,6 +637,16 @@ final class Agent extends RootModel implements
     }
 
     // ----------[ Predicates ]----------
+
+    /**
+     * Whether the agent's own copy lies behind as the lag says, as its driver last reported it.
+     */
+    public function isBehindBy(CopyLagData $lag): bool
+    {
+        return $this->copy_lag->filter(
+            static fn (CopyLagData $known): bool => $known->toArray() === $lag->toArray(),
+        )->isDefined();
+    }
 
     /**
      * Whether the agent works on the Git branch, as its driver last reported it.

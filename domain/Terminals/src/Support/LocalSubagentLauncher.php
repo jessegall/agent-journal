@@ -13,6 +13,7 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Terminals\Data\TerminalSubagentStartData;
@@ -100,6 +101,7 @@ final readonly class LocalSubagentLauncher
             ->effort($agent->effort->key())
             ->skipFlag($provider->skipFlagWhen($chat->skips_permissions)->getOrElse(''))
             ->branch($chat->copy_branch->getOrElse(''))
+            ->startBranch($this->branchOfParent($chat)->getOrElse(''))
             ->previousRun($previousRunId->map(strtolower(...))->getOrElse(''))
             ->loginKey(new Some($this->loginKeys->of($start->run->id)))
             ->build();
@@ -118,5 +120,18 @@ final readonly class LocalSubagentLauncher
         $mark = strtolower(substr($agentActorId, -self::BRANCH_MARK_LENGTH));
 
         return "journal/{$slug}-{$mark}";
+    }
+
+    /**
+     * The branch the parent of the subagent works on, as its driver last reported it.
+     *
+     * @param  TerminalChat  $chat
+     * @return Option<string>
+     */
+    private function branchOfParent(TerminalChat $chat): Option
+    {
+        return $chat->parent_actor_id
+            ->flatMap(fn (string $parentActorId): Option => $this->agents->findFirst(AgentFilters::forActors($parentActorId)))
+            ->flatMap(static fn (AgentContract $parent): Option => $parent->branch);
     }
 }
