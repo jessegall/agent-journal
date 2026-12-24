@@ -43,6 +43,14 @@ RUN chmod 0755 /usr/local/bin/journal-git-credential \
     && git config --system url.http://journal:54700/git/github/.insteadOf https://github.com/ \
     && git config --system credential.http://journal:54700.helper /usr/local/bin/journal-git-credential
 
+# The GitHub command line works through the journal too, with the account chosen in the chat.
+COPY gh.tar.gz /tmp/gh.tar.gz
+COPY journal-gh.sh /usr/local/bin/gh
+COPY journal-gh-git.sh /usr/local/lib/gh/git/git
+RUN tar -xzf /tmp/gh.tar.gz -C /usr/local/lib/gh --strip-components=2 --no-same-owner --wildcards '*/bin/gh' \
+    && rm /tmp/gh.tar.gz \
+    && chmod 0755 /usr/local/bin/gh /usr/local/lib/gh/gh /usr/local/lib/gh/git/git
+
 COPY journal-command-executor.sh /usr/local/bin/journal-command-executor
 COPY journal-line-reporter.sh /usr/local/bin/journal-line-reporter
 RUN chmod 0755 /usr/local/bin/journal-command-executor /usr/local/bin/journal-line-reporter

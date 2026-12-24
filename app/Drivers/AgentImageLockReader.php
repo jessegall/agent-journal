@@ -98,14 +98,15 @@ final readonly class AgentImageLockReader
         return [
             'packages.lock' => $this->files->get("{$shared}/packages.lock"),
             'node.lock' => $this->files->get("{$shared}/node.lock"),
+            'gh.lock' => $this->files->get("{$shared}/gh.lock"),
             'npm/package.json' => $lock->packageJson,
             'npm/package-lock.json' => $lock->packageLock,
         ];
     }
 
     /**
-     * Every file the build folder needs beside its texts: the Debian packages, Node.js and the npm packages of the
-     * driver that run on the platform.
+     * Every file the build folder needs beside its texts: the Debian packages, Node.js, the GitHub command line and the
+     * npm packages of the driver that run on the platform.
      *
      * @param  AccountProvider  $provider
      * @param  string  $platform
@@ -116,6 +117,7 @@ final readonly class AgentImageLockReader
         return [
             ...$this->packages($platform),
             $this->node($platform),
+            $this->githubCommandLine($platform),
             ...self::npmPackages($this->lockOf($provider), $platform),
         ];
     }
@@ -147,6 +149,16 @@ final readonly class AgentImageLockReader
         [[$file, $digest, $url]] = $this->lockLines($this->sharedFolder($platform).'/node.lock');
 
         return LockedFile::of($url, 'node.tar.xz', 'sha256', $digest);
+    }
+
+    /**
+     * The GitHub command line, as gh.tar.gz in the build folder.
+     */
+    private function githubCommandLine(string $platform): LockedFile
+    {
+        [[$file, $digest, $url]] = $this->lockLines($this->sharedFolder($platform).'/gh.lock');
+
+        return LockedFile::of($url, 'gh.tar.gz', 'sha256', $digest);
     }
 
     /**

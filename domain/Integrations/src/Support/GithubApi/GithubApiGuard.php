@@ -106,7 +106,8 @@ final readonly class GithubApiGuard
         }
 
         $path = $request->githubPath();
-        $isPlain = array_intersect(explode('/', $path), ['', '.', '..']) === [];
+        $isStart = $path === '' && $request->isReading();
+        $isPlain = $isStart || array_intersect(explode('/', $path), ['', '.', '..']) === [];
 
         if ($isPlain && $this->isAllowed($request, $path)) {
             return new None();

@@ -1,0 +1,2 @@
+# The GitHub command line 2.108.0: file, SHA-256 from the checksums of the release and where it lives.
+gh_2.108.0_linux_arm64.tar.gz	46bb1b078dc84ce817b6a14dc1eeb3e1d7c7e6c16f61a84b73ed8a2f4466df02	https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_linux_arm64.tar.gz

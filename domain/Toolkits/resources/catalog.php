@@ -169,11 +169,12 @@ return [
                 'requires' => [],
                 'platforms' => ['linux/amd64', 'linux/arm64'],
                 'source' => 'base',
-                'recipeDigest' => 'e249174db5ec31046d066db164eec9ee8686f2711320d219c4df5048233281bb',
+                'recipeDigest' => '67ab277fa059678824f45195289a8dccc8049b12f04469ecae89393dfd54b796',
                 'inputs' => [
                     'exports' => [
                         'curl' => '/usr/bin/curl',
                         'docker' => '/usr/bin/docker',
+                        'gh' => '/usr/local/bin/gh',
                         'git' => '/usr/bin/git',
                         'jq' => '/usr/bin/jq',
                         'make' => '/usr/bin/make',
@@ -214,6 +215,22 @@ return [
                 'programs' => ['git' => 'git'],
                 'arguments' => ['--version'],
                 'group' => 'Web',
+            ],
+        ],
+    ],
+    [
+        'key' => 'gh',
+        'name' => 'GitHub CLI',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'agent-base',
+                    'version' => 1,
+                ],
+                'programs' => ['gh' => 'gh'],
+                'arguments' => ['--version'],
+                'group' => 'GitHub',
             ],
         ],
     ],
@@ -1433,6 +1450,27 @@ return [
                 'tools' => [
                     [
                         'key' => 'ssh',
+                        'version' => 1,
+                    ],
+                ],
+                'includes' => [],
+                'group' => 'cloud',
+            ],
+        ],
+    ],
+    [
+        'key' => 'github',
+        'name' => 'GitHub',
+        'definition' => [
+            'type' => 'toolkit',
+            'value' => [
+                'tools' => [
+                    [
+                        'key' => 'gh',
+                        'version' => 1,
+                    ],
+                    [
+                        'key' => 'git',
                         'version' => 1,
                     ],
                 ],

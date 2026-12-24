@@ -83,9 +83,9 @@ Route::middleware([ActAsGitCaller::class, 'throttle:120,1,git-relay'])
 // path (.docker/web/Caddyfile). No owner on GitHub has a dot in its name, so no repository has this address.
 Route::middleware([ActAsGithubCaller::class, 'throttle:600,1,github-api'])
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
-    ->any('/git/github/{host}/{path}', RelayGithubApiController::class)
+    ->any('/git/github/{host}/{path?}', RelayGithubApiController::class)
     ->where('host', 'api\.github\.com|uploads\.github\.com')
-    ->where('path', '.+')
+    ->where('path', '.*')
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('integrations.github.relay');
 
