@@ -78,7 +78,7 @@ A lower domain may take an optional input about a foreign subject when it hands 
 
 ## 3. Decide whether to change an Api or filter
 
-Inject the other domain’s `Contracts/*Api`. An Api is a way in. It offers filtered finds, id reads and whole actions. Use the owner’s public contracts and events. Its models, commands and helpers stay private. A menu, form or policy may name a foreign command or model as an address, as in `PageActionData::ofCommand`. Never build, dispatch or read it yourself. **Before any change, state the caller, the rung that allows the change and the code that proves it.** Read the implementation, `ResourceApi`, the record contract, `*Filters` and all callers.
+Inject the other domain’s `Contracts/*Api`. An Api is a way in. Each of its methods is one of two things: a general find, which takes filters and a format or an id, or a whole action, which dispatches one command and asks nothing else. A filter says which records, a format says how much of each, and both fix their own columns and conditions. The caller gives values, never a column, a relation, an operator or a closure. Use the owner’s public contracts and events. Its models, commands and helpers stay private. A menu, form or policy may name a foreign command or model as an address, as in `PageActionData::ofCommand`. Never build, dispatch or read it yourself. **Before any change, state the caller, the rung that allows the change and the code that proves it.** Read the implementation, `ResourceApi`, the record contract, `*Filters` and all callers.
 
 **Choice for each proposed operation**
 
@@ -86,10 +86,10 @@ Inject the other domain’s `Contracts/*Api`. An Api is a way in. It offers filt
 2. **Can the caller get the result from a link, an event or an existing find?** Use it. Read ids with `findById`, `findOrFailById` or `findManyById`. For loads or conditions use `findMany` with bounded filters. Combine results in the caller, as `DispatchAgentHandler::receiptOf` combines projects and agents.
 3. **Does the proposal decide something specific to the caller?** Reject it, even inside a filter. The caller combines filtered finds and makes its own decision. Chat chooses when progress refreshes in `ShowSubagentWork`. Start again for each missing record fact.
 4. **Can an existing find give the result with one more fact, condition or load?** Extend the record contract or immutable filter as shown below. Keep the find.
-5. **Is a general find missing for this kind of record?** Add a find in the owner’s terms. Bound the read with `ResourceFilters`. A first caller is enough. Only Chat asks for `AgentsApi::findSubagentMessages` today. Selecting by subagent with `SubagentMessageFilters::withSubagent` belongs to Agents.
+5. **Is a general find missing for this kind of record?** Is it a second kind of record of the domain? Give it filters of its own and one find that takes them with a `ResultFormat`, as `InboxesApi::findMessages` does. The question of one caller is never a method: it is a filter, a fact, or work of that caller.
 6. **Does one registered command of this domain perform the whole requested action?** Dispatch that command alone and return its result. Leave internal steps private. `InboxesApi::archive` dispatches `ArchiveInboxCommand`.
 
-Otherwise leave the Api alone. Never call a third domain inside it. Return record contracts or values. Never expose models, relations, queries or commands.
+Otherwise leave the Api alone. Never call a third domain inside it. Return record contracts or values. Never expose models, relations, queries or commands. `ApiMethodValidator` refuses every other method, whatever its name. One that has to stay stands in its `EXCEPTIONS` with the reason, as `SecretsApi::valueOf` does. Never add a line to `LEFT_TO_MOVE`: it holds the methods from before this rule and only gets shorter.
 
 | For rung 4 | What to add |
 |---|---|

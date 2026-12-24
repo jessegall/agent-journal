@@ -142,6 +142,7 @@ use Tests\Architecture\Validators\Data\WireArrayScan;
 use Tests\Architecture\Validators\Domains\AgentColumnValidator;
 use Tests\Architecture\Validators\Domains\ApiCommandValidator;
 use Tests\Architecture\Validators\Domains\ApiModelReturnValidator;
+use Tests\Architecture\Validators\Domains\ApiMethodValidator;
 use Tests\Architecture\Validators\Domains\ApiOrFailValidator;
 use Tests\Architecture\Validators\Domains\AuthenticatedActorValidator;
 use Tests\Architecture\Validators\Domains\CommandDataIdsValidator;
@@ -523,6 +524,7 @@ final class CodeValidatorRegistry
         InstanceComparisonValidator::class,
         KeyedDtoValidator::class,
         CommandDataValidator::class,
+        ApiMethodValidator::class,
         ApiOrFailValidator::class,
         JoinedCommandValidator::class,
         ConstructorOrderValidator::class,
