@@ -300,7 +300,7 @@ final class MessagesState extends ActorState
 
         $unread = MessageFilters::inInbox($event->inboxId)->unreadBy($this->actors->actorOf($this->actorId));
 
-        return $this->inboxes->messageHeaders($unread->only($event->messageId))->isNotEmpty();
+        return $this->inboxes->messageExists($unread->only($event->messageId));
     }
 
     /**

@@ -58,6 +58,6 @@ final readonly class CommentAccess
             return false;
         }
 
-        return $this->inboxes->messageHeaders(MessageFilters::inInbox($chat->id)->only($messageId))->isNotEmpty();
+        return $this->inboxes->messageExists(MessageFilters::inInbox($chat->id)->only($messageId));
     }
 }

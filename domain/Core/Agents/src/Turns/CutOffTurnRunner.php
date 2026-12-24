@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Turns;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Domains\Ids;
 use App\Engine\Drivers\Exceptions\CommandsStillRunning;
 use App\Engine\Drivers\Exceptions\StartNotReady;
 use App\Engine\Sessions\Commands\LeaveCutOffRun\LeaveCutOffRunCommand;
@@ -128,6 +129,6 @@ final readonly class CutOffTurnRunner
     {
         $filters = MessageFilters::inInbox($inboxId)->waitingFor($this->actors->actorOf($actorId));
 
-        return $this->inboxes->messageHeaders($filters)->keys()->values()->all();
+        return $this->inboxes->findMessages($filters, new Ids());
     }
 }

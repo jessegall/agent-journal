@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Support;
 
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Domains\Ids;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
@@ -66,7 +67,7 @@ final readonly class TurnMessageReader
         $reader = $this->actors->actorOf($run->actor_id);
         $filters = MessageFilters::inInbox($inboxId)->readSince($run->created_at, $reader);
 
-        $handed[] = $this->inboxes->messageHeaders($filters)->keys()->all();
+        $handed[] = $this->inboxes->findMessages($filters, new Ids());
 
         return array_values(array_unique(array_merge(...$handed)));
     }

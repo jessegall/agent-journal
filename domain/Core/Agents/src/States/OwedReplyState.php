@@ -279,7 +279,7 @@ abstract class OwedReplyState extends ActorState implements ReplyOwingState
         $reader = $this->actors->actorOf($this->actorId);
         $filters = MessageFilters::inInbox($this->inboxId)->unreadBy($reader)->only($this->messageId);
 
-        return $this->inboxes->messageHeaders($filters)->isEmpty();
+        return ! $this->inboxes->messageExists($filters);
     }
 
     /**

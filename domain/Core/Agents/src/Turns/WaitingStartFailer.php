@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Turns;
 
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Domains\Ids;
 use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Models\AgentStart;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -30,7 +31,7 @@ final readonly class WaitingStartFailer
     {
         $agent = $this->actors->actorOf($start->actor_id);
         $filters = MessageFilters::inInbox($start->inbox_id)->waitingFor($agent);
-        $waitingIds = $this->inboxes->messageHeaders($filters)->keys()->values()->all();
+        $waitingIds = $this->inboxes->findMessages($filters, new Ids());
 
         $this->current->actingAs($start->actor_id, function () use ($start, $waitingIds, $failure): void {
             if ($waitingIds === []) {

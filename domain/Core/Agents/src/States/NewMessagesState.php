@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Domains\Ids;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
@@ -126,7 +127,7 @@ abstract class NewMessagesState extends ActorState
         $reader = $this->actors->actorOf($this->actorId);
         $filters = MessageFilters::inInbox($this->inboxId)->forActor($reader)->unreadBy($reader)->only($messageIds);
 
-        return $this->inboxes->messageHeaders($filters)->keys()->values()->all();
+        return $this->inboxes->findMessages($filters, new Ids());
     }
 
     /**

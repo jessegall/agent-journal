@@ -208,12 +208,21 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
     public function findMessages(
         MessageFilters $filters,
         ResultFormat $format = new ById(),
-    ): Collection|LengthAwarePaginator {
+    ): Collection|LengthAwarePaginator|array {
         return $format->read(
             $filters,
             Message::queryUnder(Inbox::query()),
             static fn (Message $message): MessageResource => $message->asResource(),
         );
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function messageExists(MessageFilters $filters): bool
+    {
+        return $filters->matchesAnyOf(Message::queryUnder(Inbox::query()));
     }
 
     /**
@@ -346,7 +355,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
     public function findUploads(
         UploadFilters $filters,
         ResultFormat $format = new ById(),
-    ): Collection|LengthAwarePaginator {
+    ): Collection|LengthAwarePaginator|array {
         $filters->assertBounded();
 
         return $format->read(

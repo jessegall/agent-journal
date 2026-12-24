@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Domains\Ids;
 use App\Engine\Drivers\Exceptions\StartNotReady;
 use App\Engine\Sessions\TurnQueue;
 use Domain\Core\Agents\Contracts\AgentRunner;
@@ -125,7 +126,7 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
     {
         $filters = MessageFilters::inInbox($this->inboxId)->waitingFor($actor);
 
-        $waitingIds = $inboxes->messageHeaders($filters)->keys()->values()->all();
+        $waitingIds = $inboxes->findMessages($filters, new Ids());
 
         return $this->deliverableIdsOf($waitingIds);
     }

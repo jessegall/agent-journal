@@ -85,7 +85,7 @@ final readonly class PinMessageLinks
             ->first(1);
 
         return ChatPin::query()->opening($inboxId, $pin->destination)->doesntExist()
-            && $this->inboxes->messageHeaders($before)->isEmpty();
+            && ! $this->inboxes->messageExists($before);
     }
 
     /**

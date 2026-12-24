@@ -99,7 +99,7 @@ final readonly class BoxAgentMessage
     {
         $below = MessageFilters::inInbox($box->inbox_id)->after(ChronologicalPosition::of($box))->first(1);
 
-        return $this->inboxes->messageHeaders($below)->isNotEmpty();
+        return $this->inboxes->messageExists($below);
     }
 
     /**

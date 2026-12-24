@@ -10,6 +10,7 @@ use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Actors\Dto\ActorOrigin;
 use App\Engine\Actors\JournalActor;
 use App\Engine\Domains\ChronologicalPosition;
+use App\Engine\Domains\Ids;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Closure;
@@ -180,8 +181,8 @@ final readonly class ReplyTriggerResolver
         $inboxIds = $messages->pluck('inboxId')->unique()->values()->all();
         $assignments = AgentAssignment::query()->forInboxes($inboxIds)->get();
         $filters = MessageFilters::acrossInboxes()->only($messages->keys()->values()->all());
-        $addressedIds = $this->inboxes->messageHeaders($filters->addressedTo($reader))->keys()->all();
-        $replyIds = $this->inboxes->messageHeaders($filters->replying())->keys()->values()->all();
+        $addressedIds = $this->inboxes->findMessages($filters->addressedTo($reader), new Ids());
+        $replyIds = $this->inboxes->findMessages($filters->replying(), new Ids());
         $writerIds = self::writerIdsOf($messages);
         $origins = $this->origins->originsOf($writerIds);
         $outsideAgents = array_filter($origins, static fn (ActorOrigin $origin): bool => $origin->isAgent);
@@ -189,7 +190,7 @@ final readonly class ReplyTriggerResolver
         $knownIds = [...$agentIds, ...$this->userIdsAmong($writerIds), ...array_keys($origins), JournalActor::ID];
 
         if ($agentIds !== [] && $replyIds !== []) {
-            $followUpIds = $this->inboxes->messageHeaders($filters->followingUp())->keys()->all();
+            $followUpIds = $this->inboxes->findMessages($filters->followingUp(), new Ids());
         } else {
             $followUpIds = [];
         }

@@ -6,6 +6,7 @@ namespace Domain\Chat\Entries;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Domains\Ids;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -173,7 +174,7 @@ final readonly class ChatEntryReader
 
         $filters = MessageFilters::inInbox($inbox->id)->only($replyIds)->unreadBy($viewer);
 
-        return $this->inboxes->messageHeaders($filters)->keys()->values()->all();
+        return $this->inboxes->findMessages($filters, new Ids());
     }
 
     /**

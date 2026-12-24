@@ -34,6 +34,6 @@ final readonly class SecretAccess
             ->writtenWith($secret->actor_id, $secret->asResource()->token())
             ->first(1);
 
-        return $this->inboxes->messageHeaders($filters)->isNotEmpty();
+        return $this->inboxes->messageExists($filters);
     }
 }

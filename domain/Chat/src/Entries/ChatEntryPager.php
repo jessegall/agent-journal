@@ -6,6 +6,7 @@ namespace Domain\Chat\Entries;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\ChronologicalPosition;
+use App\Engine\Domains\Ids;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -52,7 +53,7 @@ final readonly class ChatEntryPager
     public function changedIn(InboxContract $inbox, ChatEntryPage $page, CarbonInterface $time): ChatEntryPage
     {
         $filters = MessageFilters::inInbox($inbox->id)->only($page->messageIds())->changedSince($time);
-        $messageIds = $this->inboxes->messageHeaders($filters)->keys()->all();
+        $messageIds = $this->inboxes->findMessages($filters, new Ids());
         $pageMarkIds = array_map(strval(...), $page->marks()->pluck('id')->values()->all());
         $markIds = ChatMark::query()->withIds($pageMarkIds)->changedSince($time)->textsOf('id');
 

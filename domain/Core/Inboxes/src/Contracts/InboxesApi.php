@@ -130,14 +130,16 @@ interface InboxesApi extends ResourceApi
     /**
      * The messages with what they say, in the format given.
      *
+     * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|list<string>
+     *
      * @param  MessageFilters  $filters
-     * @param  ResultFormat  $format
-     * @return ($format is Paginated ? LengthAwarePaginator<int, covariant MessageContract> : Collection<string, covariant MessageContract>)
+     * @param  ResultFormat<TResult>  $format
+     * @return ($format is ById ? Collection<string, covariant MessageContract> : ($format is Paginated ? LengthAwarePaginator<int, covariant MessageContract> : TResult))
      */
     public function findMessages(
         MessageFilters $filters,
         ResultFormat $format = new ById(),
-    ): Collection|LengthAwarePaginator;
+    ): Collection|LengthAwarePaginator|array;
 
     /**
      * Records the acting actor as a reader of the messages it was shown before; one that changed since stays unread.
@@ -210,16 +212,23 @@ interface InboxesApi extends ResourceApi
     public function findUploadById(string $id): Option;
 
     /**
+     * Whether at least one message fits the filters.
+     */
+    public function messageExists(MessageFilters $filters): bool;
+
+    /**
      * The files that fit the filters, in the format given.
      *
+     * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|list<string>
+     *
      * @param  UploadFilters  $filters
-     * @param  ResultFormat  $format
-     * @return ($format is Paginated ? LengthAwarePaginator<int, covariant UploadContract> : Collection<string, covariant UploadContract>)
+     * @param  ResultFormat<TResult>  $format
+     * @return ($format is ById ? Collection<string, covariant UploadContract> : ($format is Paginated ? LengthAwarePaginator<int, covariant UploadContract> : TResult))
      */
     public function findUploads(
         UploadFilters $filters,
         ResultFormat $format = new ById(),
-    ): Collection|LengthAwarePaginator;
+    ): Collection|LengthAwarePaginator|array;
 
     /**
      * Moves a file of the inbox to the shared folder, where every agent finds it.
