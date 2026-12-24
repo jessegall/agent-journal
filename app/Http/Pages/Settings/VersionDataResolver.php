@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Contracts\ProviderImageDescriber;
+use App\Engine\Drivers\DriverReleaseLog;
+use App\Engine\Drivers\Dto\DriverRelease;
+use App\Engine\Drivers\Enums\DriverReleaseStatus;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Settings\AppEnvironment;
@@ -28,13 +34,17 @@ final readonly class VersionDataResolver implements PageResolver
     public function __construct(
         private UpdateFolder $folder,
         private AppEnvironment $environment,
+        private AccountProviderRegistry $providers,
+        private ProviderImageDescriber $images,
+        private DriverReleaseLog $releases,
         #[Config('journal.developer.source_folder')]
         private string $sourceFolder,
     ) {}
 
     /**
      * The version with where it stands, the version that runs, the newest one, Show log, and Update now, which is
-     * off while the newest version runs. In development it also says where the code comes from.
+     * off while the newest version runs. In development it also says where the code comes from. Each driver of the agents
+     * in containers follows with its version.
      */
     #[Override]
     public function resolve(): VersionData
@@ -58,6 +68,7 @@ final readonly class VersionDataResolver implements PageResolver
                     'value' => CommitFormatter::shownOf($status->newest),
                 ],
                 ...$this->sourceFields(),
+                ...array_map($this->driverField(...), array_values($this->providers->all())),
             ],
             'updateAction' => $this->updateAction($isUpToDate),
             'logAction' => $this->logAction(),
@@ -85,6 +96,39 @@ final readonly class VersionDataResolver implements PageResolver
                 'value' => $source,
             ],
         ];
+    }
+
+    /**
+     * The driver with the version agents in containers run on, and a newer one that waits or did not work.
+     *
+     * @param  AccountProvider  $provider
+     * @return array{label: string, value: string}
+     */
+    private function driverField(AccountProvider $provider): array
+    {
+        $version = $this->images->versionOf($provider);
+
+        $isNews = static fn (DriverRelease $release): bool => version_compare($release->version, $version, '>');
+        $news = $this->releases->newest($provider->key())->filter($isNews);
+
+        return [
+            'label' => $provider->mark()->label,
+            'value' => $news->map(self::newsOf($version, ?))->getOrElse($version),
+        ];
+    }
+
+    /**
+     * The version in use beside the newer one, and whether that waits or did not work.
+     */
+    private static function newsOf(string $version, DriverRelease $newer): string
+    {
+        $values = ['version' => $version, 'newer' => $newer->version];
+
+        if ($newer->status === DriverReleaseStatus::Refused) {
+            return __('core.pages.settings.version.driver_failed', $values);
+        }
+
+        return __('core.pages.settings.version.driver_soon', $values);
     }
 
     /**

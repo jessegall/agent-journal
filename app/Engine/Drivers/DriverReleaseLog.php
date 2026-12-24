@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Drivers;
 
 use App\Engine\Drivers\Dto\DriverLock;
+use App\Engine\Drivers\Dto\DriverRelease;
 use App\Engine\Drivers\Enums\DriverReleaseStatus;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -101,6 +102,25 @@ final readonly class DriverReleaseLog
         return Option::fromValue($models)
             ->map(static fn (string $names): array => json_decode($names, true, flags: JSON_THROW_ON_ERROR))
             ->getOrElse([]);
+    }
+
+    /**
+     * The release that was found last, with how far it is; none before the first one.
+     *
+     * @param  string  $driver
+     * @return Option<DriverRelease>
+     */
+    public function newest(string $driver): Option
+    {
+        $release = $this->database->table(self::TABLE)
+            ->where('driver', $driver)
+            ->latest()
+            ->first(['version', 'status']);
+
+        return Option::fromValue($release)->map(static fn (object $found): DriverRelease => new DriverRelease(
+            $found->version,
+            DriverReleaseStatus::from($found->status),
+        ));
     }
 
     /**

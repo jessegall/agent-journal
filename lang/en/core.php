@@ -793,6 +793,8 @@ return [
     'pages.settings.update_bar.reload_label' => 'Reload to see the update',
     'pages.settings.update_bar.step_label' => 'Step :number of :count, :step',
     'pages.settings.update_bar.unknown_commit' => 'the newest version',
+    'pages.settings.version.driver_failed' => ':version · :newer failed',
+    'pages.settings.version.driver_soon' => ':version · :newer soon',
     'pages.settings.version.installed_label' => 'Installed version',
     'pages.settings.version.log_dialog.open_label' => 'Show log',
     'pages.settings.version.newest_label' => 'Newest version',
