@@ -90,7 +90,11 @@ final class ProfileRefused extends DomainRefusal
      */
     public static function movedByAgent(string $name): self
     {
-        return new self('profile.moved_by_agent', __('profiles.refused.moved_by_agent', ['name' => $name]));
+        return new self(
+            'profile.moved_by_agent',
+            __('profiles.refused.moved_by_agent', ['name' => $name]),
+            nextStep: __('profiles.prompts.refused.moved_by_agent'),
+        );
     }
 
     /**

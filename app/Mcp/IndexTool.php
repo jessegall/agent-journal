@@ -52,7 +52,7 @@ abstract class IndexTool extends JournalTool
         try {
             $query = $this->query($request);
         } catch (DomainRefusal $refusal) {
-            return Response::error($refusal->getMessage());
+            return Response::error($refusal->messageForAgent());
         }
 
         $page = max(1, $request->integer('page', 1));

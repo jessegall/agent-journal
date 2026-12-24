@@ -229,7 +229,11 @@ final class ProjectRefused extends DomainRefusal
      */
     public static function noCheckout(): self
     {
-        return new self('project.no_checkout', __('projects.refused.no_checkout'));
+        return new self(
+            'project.no_checkout',
+            __('projects.refused.no_checkout'),
+            nextStep: __('projects.prompts.refused.no_checkout'),
+        );
     }
 
     /**
@@ -382,7 +386,11 @@ final class ProjectRefused extends DomainRefusal
      */
     public static function unknownFolderWork(): self
     {
-        return new self('project.unknown_folder_work', __('projects.refused.unknown_folder_work'));
+        return new self(
+            'project.unknown_folder_work',
+            __('projects.refused.unknown_folder_work'),
+            nextStep: __('projects.prompts.refused.unknown_folder_work'),
+        );
     }
 
     /**

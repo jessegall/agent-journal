@@ -23,4 +23,10 @@ return [
     'still_started' => 'You still have :named started: log where it stands and close it, or block it with the reason, before you stop.',
     'task' => 'task :number ":title" (task::id)',
     'unknown_project' => '{1} One open task has no project chosen yet: see tasks_index, and start it if it is for this project.|[2,*] :count open tasks have no project chosen yet: see tasks_index, and start one if it is for this project.',
+
+    // ----------[ Refused ]----------
+
+    'refused.held_by_another' => 'You can read it. To work on it, ask :holder to give it to you with tasks_assign.',
+    'refused.project_gone' => 'Find the id of a project with projects_index, or give none.',
+    'refused.receiver_gone' => 'Find the id of an agent with agents_index.',
 ];

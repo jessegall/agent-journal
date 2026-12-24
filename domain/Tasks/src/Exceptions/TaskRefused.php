@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Exceptions;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use Domain\Tasks\Dto\TaskHold;
 use Domain\Tasks\Models\Task;
 
 /**
@@ -34,10 +35,11 @@ final class TaskRefused extends DomainRefusal
      */
     public static function heldByAnother(string $label, string $holder): self
     {
-        return new self('task.held_by_another', __('tasks.refused.held_by_another', [
-            'task' => $label,
-            'holder' => $holder,
-        ]));
+        return new self(
+            'task.held_by_another',
+            __('tasks.refused.held_by_another', ['task' => $label, 'holder' => $holder]),
+            nextStep: __('tasks.prompts.refused.held_by_another', ['holder' => $holder]),
+        );
     }
 
     /**
@@ -74,9 +76,9 @@ final class TaskRefused extends DomainRefusal
     /**
      * The refusal for starting a task that another domain holds back, with its reason.
      */
-    public static function heldBack(string $reason): self
+    public static function heldBack(TaskHold $hold): self
     {
-        return new self('task.held_back', $reason);
+        return new self('task.held_back', $hold->reason, nextStep: $hold->nextStep);
     }
 
     /**
@@ -92,7 +94,11 @@ final class TaskRefused extends DomainRefusal
      */
     public static function receiverGone(): self
     {
-        return new self('task.receiver_gone', __('tasks.refused.receiver_gone'));
+        return new self(
+            'task.receiver_gone',
+            __('tasks.refused.receiver_gone'),
+            nextStep: __('tasks.prompts.refused.receiver_gone'),
+        );
     }
 
     /**
@@ -119,7 +125,11 @@ final class TaskRefused extends DomainRefusal
      */
     public static function projectGone(): self
     {
-        return new self('task.project_gone', __('tasks.refused.project_gone'));
+        return new self(
+            'task.project_gone',
+            __('tasks.refused.project_gone'),
+            nextStep: __('tasks.prompts.refused.project_gone'),
+        );
     }
 
     /**

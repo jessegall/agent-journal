@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Domain\Plans\Support;
 
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Plan;
 use Domain\Tasks\Contracts\TaskStartGuard;
+use Domain\Tasks\Dto\TaskHold;
 use Override;
 
 /**
@@ -25,6 +27,9 @@ final readonly class PlanTaskGuard implements TaskStartGuard
             ->holdingTask($taskId)
             ->withStatuses(PlanStatus::Draft, PlanStatus::AwaitingApproval)
             ->option()
-            ->map(static fn (Plan $plan): string => __('plans.refused.not_approved', ['number' => $plan->number]));
+            ->map(static fn (Plan $plan): TaskHold => new TaskHold(
+                __('plans.refused.not_approved', ['number' => $plan->number]),
+                new Some(__('plans.prompts.refused.not_approved')),
+            ));
     }
 }

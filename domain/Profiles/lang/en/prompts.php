@@ -11,4 +11,8 @@ return [
     'native_dispatch_off' => 'This profile does not let its agents start subagents of their own driver. Start one with agents_dispatch, or turn on Native subagents in the profile.',
     'requirements' => 'Your profile asks for these before you stop. Run each exactly as it stands here, and fix what fails:',
     'tool_refused' => 'Your profile does not allow :label. It allows :allowed.',
+
+    // ----------[ Refused ]----------
+
+    'refused.moved_by_agent' => 'Start a subagent on it with agents_dispatch, or ask your user.',
 ];

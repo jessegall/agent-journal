@@ -66,7 +66,11 @@ final class DelegationRefused extends DomainRefusal
      */
     public static function assignmentGone(): self
     {
-        return new self('delegation.assignment_gone', __('delegation.refused.assignment_gone'));
+        return new self(
+            'delegation.assignment_gone',
+            __('delegation.refused.assignment_gone'),
+            nextStep: __('delegation.prompts.refused.assignment_gone'),
+        );
     }
 
     /**

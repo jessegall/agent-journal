@@ -95,7 +95,11 @@ final class AgentRefused extends DomainRefusal
      */
     public static function waitOfNativeSubagent(): self
     {
-        return new self('agent.wait_of_native_subagent', __('agents.refused.wait_of_native_subagent'));
+        return new self(
+            'agent.wait_of_native_subagent',
+            __('agents.refused.wait_of_native_subagent'),
+            nextStep: __('agents.prompts.refused.wait_of_native_subagent'),
+        );
     }
 
     /**
@@ -106,6 +110,7 @@ final class AgentRefused extends DomainRefusal
         return new self(
             'agent.process_not_running',
             __('agents.refused.process_not_running', ['process' => $processId]),
+            nextStep: __('agents.prompts.refused.process_not_running'),
         );
     }
 
@@ -114,7 +119,11 @@ final class AgentRefused extends DomainRefusal
      */
     public static function commandArgument(): self
     {
-        return new self('agent.command_argument', __('agents.refused.command_argument'));
+        return new self(
+            'agent.command_argument',
+            __('agents.refused.command_argument'),
+            nextStep: __('agents.prompts.refused.command_argument'),
+        );
     }
 
     /**

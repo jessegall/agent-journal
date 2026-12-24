@@ -121,7 +121,7 @@ return [
 
     // ----------[ Refused ]----------
 
-    'refused.not_approved' => 'This task belongs to plan :number, which the user has not approved yet. Mark the plan ready with plans_update and the status awaiting, and wait until the user approves it.',
+    'refused.not_approved' => 'This task belongs to plan :number, which is not approved yet.',
     'refused.not_draft' => 'Plan :number is :status and cannot be changed now. Set it back to draft first; it then needs approval again.',
     'refused.no_such_step' => 'Plan :number is :status and cannot become :next. A plan goes from draft to awaiting approval; a user approves it, and it starts with its first task.',
     'refused.only_users_approve' => 'Only a user approves plan :number. Wait for the approval before you start its tasks.',

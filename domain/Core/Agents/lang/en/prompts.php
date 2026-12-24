@@ -221,4 +221,10 @@ return [
     // ----------[ Unnamed Subagent Words ]----------
 
     'unnamed_subagent_words' => "Your subagent wrote this while it works, not as its answer [inbox=:inbox, message=:message]:\n\n:body",
+
+    // ----------[ Refused ]----------
+
+    'refused.command_argument' => 'Start the command with processes_start and pass the id it gives as process.',
+    'refused.wait_of_native_subagent' => 'When you stop, your result goes to the agent that started you. Read the process with processes_read until it ended, then go on.',
+    'refused.process_not_running' => 'Pass the id processes_start gave you.',
 ];

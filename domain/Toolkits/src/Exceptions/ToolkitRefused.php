@@ -70,7 +70,11 @@ final class ToolkitRefused extends DomainRefusal
      */
     public static function imageNotBuilt(string $name): self
     {
-        return new self('toolkit.image_not_built', __('toolkits.refused.image_not_built', ['name' => $name]));
+        return new self(
+            'toolkit.image_not_built',
+            __('toolkits.refused.image_not_built', ['name' => $name]),
+            nextStep: __('toolkits.prompts.refused.image_not_built'),
+        );
     }
 
     /**
