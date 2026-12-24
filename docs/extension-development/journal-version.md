@@ -90,13 +90,9 @@ git add composer.lock
 docker compose up -d --build app web vite reverb queue
 docker compose exec app composer install
 docker compose exec app php artisan migrate
-rm -f resources/js/typescript-transformer-manifest.json
 docker compose exec app npm run types:generate
 docker compose restart app queue vite
 ```
-
-The file you delete remembers what the generator wrote last. While it is there, the generator does not see that Git
-changed those files, and leaves them as they are.
 
 **5. Run your tests and the type check.**
 

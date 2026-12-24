@@ -145,6 +145,7 @@
             "@test"
         ],
         "types:generate": [
+            "rm -f resources/js/typescript-transformer-manifest.json",
             "@php -d memory_limit=512M artisan typescript:transform"
         ],
         "guidelines": [

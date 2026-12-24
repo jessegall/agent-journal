@@ -26,7 +26,7 @@ starts without your extension, and your tables stay as they are.
 | the whole extension | The line in `domains` is missing, or its code is. The log then says `is listed but its code is gone` |
 | the whole extension, while the line is there | It is switched off in **Settings**, or a domain it requires is |
 | one page, tool, command or part | Its class is not in `#[Registers]` of [your domain class](domain-class.md#the-attribute-registers). The journal looks nowhere else |
-| my last change | You copied nothing. Run `composer reinstall`, not `composer update`, and [restart](first-extension.md#the-loop) |
+| my last change | The journal still has the old copy. Run [the command of the loop](first-extension.md#the-loop); `composer update` copies nothing |
 | my change in a Vue file | The page files are old. Restart `vite`, and load the page anew |
 | a word: I see `box_labels.title` in its place | The key is not in your language file, or the file is not named after your domain |
 | my own words for a page of the journal | Your line in `domains` stands above the domain whose words you change. The last one wins |
