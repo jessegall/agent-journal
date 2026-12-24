@@ -50,7 +50,6 @@ describe("liveReloadQueue", () => {
 
         expect(reload).toHaveBeenCalledTimes(1);
         expect(reload).toHaveBeenCalledWith({ only: ["layout", "agentMessageStates", "agentBar", "subagentStates"] });
-
     });
 
     it("applies Working and the end of the turn from the payload without reading", () => {

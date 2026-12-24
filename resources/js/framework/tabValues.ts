@@ -164,10 +164,8 @@ function joinWithShown(response: Page, onceProps: Page["onceProps"]): void {
         if (response.props[name] !== undefined) props[name] = joined(props[name], response.props[name]);
     }
 
-    for (const path of mergeProps)
-        joinList(props, shown.props, path, (held, added) => [...held, ...added]);
-    for (const path of prependProps)
-        joinList(props, shown.props, path, (held, added) => [...added, ...held]);
+    for (const path of mergeProps) joinList(props, shown.props, path, (held, added) => [...held, ...added]);
+    for (const path of prependProps) joinList(props, shown.props, path, (held, added) => [...added, ...held]);
 
     Object.assign(response, {
         ...shown,
