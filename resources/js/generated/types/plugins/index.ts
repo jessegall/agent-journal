@@ -14,7 +14,7 @@ readonly total: number,
 };
 export type CheckRunState = 'queued' | 'running' | 'passed' | 'findings' | 'incomplete' | 'failed' | 'cancelled';
 export type CheckRuns = 'manual' | 'after_edits';
-export type CheckTrigger = 'manual' | 'edits';
+export type CheckTrigger = 'manual' | 'edits' | 'schedule';
 export type CheckoutScope = 'own' | 'shared';
 export type FindingAgentData = {
 readonly value: string,
@@ -475,6 +475,7 @@ readonly id: string,
 readonly state: StateLabelData,
 readonly at: string,
 readonly by: string,
+readonly reach: string,
 readonly href: string,
 };
 export type PluginRunPage = {
@@ -638,6 +639,7 @@ readonly checkRuns: CheckRuns,
 };
 export type ProjectPluginSettingsFormData = {
 readonly checkRuns: CheckRuns,
+readonly wholeRuns: RunSchedule,
 readonly paths: string[],
 readonly fields: PluginSettingData[],
 readonly seenRevision: number,
@@ -668,6 +670,8 @@ readonly digest: string,
 export type RestoreProjectPluginData = {
 readonly seenRevision: number,
 };
+export type RunReach = 'changes' | 'project';
+export type RunSchedule = 'never' | 'weekly' | 'daily';
 export type ScheduleAdvisoryCheckData = {
 readonly runId: string,
 readonly projectId: string,
@@ -701,5 +705,6 @@ readonly settings: Record<string, any>,
 readonly eligiblePaths: string[],
 readonly checkRuns: CheckRuns,
 readonly seenRevision: number,
+readonly wholeRuns: RunSchedule,
 };
 export type WaitReason = 'no-machine' | 'files-requested';
