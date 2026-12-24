@@ -30,6 +30,16 @@
             "single_line": false
         },
         "single_trait_insert_per_statement": true,
+        "phpdoc_line_span": {
+            "case": "multi",
+            "class": "multi",
+            "const": "multi",
+            "function": "multi",
+            "method": "multi",
+            "other": "multi",
+            "property": "multi",
+            "trait_import": "multi"
+        },
         "blank_line_before_statement": {
             "statements": [
                 "continue",
