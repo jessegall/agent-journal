@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Plugins\Support;
 
 use App\Engine\Files\JournalFilesystem;
+use App\Engine\Http\ExecutionLimit;
+use App\Engine\Options\Option;
 use Illuminate\Container\Attributes\Config;
 
 /**
@@ -112,16 +114,11 @@ final readonly class ReceivedFileDisk
      */
     private function isWrittenWithinLimit(string $path, mixed $body): bool
     {
-        $seconds = (int) ini_get('max_execution_time');
+        $written = ExecutionLimit::during(
+            self::SECONDS_LIMIT,
+            fn (): Option => $this->files->writeStream($path, $body, self::BYTES_LIMIT + 1),
+        );
 
-        set_time_limit(self::SECONDS_LIMIT);
-
-        try {
-            return $this->files->writeStream($path, $body, self::BYTES_LIMIT + 1)
-                ->filter(static fn (int $bytes): bool => $bytes <= self::BYTES_LIMIT)
-                ->isDefined();
-        } finally {
-            set_time_limit($seconds);
-        }
+        return $written->filter(static fn (int $bytes): bool => $bytes <= self::BYTES_LIMIT)->isDefined();
     }
 }
