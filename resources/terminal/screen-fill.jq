@@ -3,7 +3,7 @@
 # is one mark alone, of a value that is a list, becomes the lines of that list; any other value that is one mark alone,
 # of anything but a text, becomes that value, such as how far a bar is or the lines of the details.
 
-def mark_name: capture("^\\{state\\.(?<name>[a-z_]+)\\}$").name;
+def mark_name: capture("^\\{state\\.(?<name>[A-Za-z0-9_]+)\\}$").name;
 
 def list_value: (mark_name? // null) as $name | if $name != null and ($state[$name] | type) == "array" then $state[$name] else null end;
 
@@ -13,14 +13,14 @@ def filled:
     if type == "object" then map_values(filled)
     elif type == "array" then [.[] | if type == "string" and list_value != null then list_value[] | tostring else filled end]
     elif type == "string" and is_value_mark then $state[mark_name]
-    elif type == "string" then gsub("\\{state\\.(?<name>[a-z_]+)\\}"; ($state[.name] // "" | tostring))
+    elif type == "string" then gsub("\\{state\\.(?<name>[A-Za-z0-9_]+)\\}"; ($state[.name] // "" | tostring))
     else . end;
 
 # A list whose item stands for the rows of a screen value: the item once for each row, its {row.<name>} marks filled.
 def row_filled($row):
     if type == "object" then map_values(row_filled($row))
     elif type == "array" then map(row_filled($row))
-    elif type == "string" then gsub("\\{row\\.(?<name>[a-z_]+)\\}"; ($row[.name] // "" | tostring))
+    elif type == "string" then gsub("\\{row\\.(?<name>[A-Za-z0-9_]+)\\}"; ($row[.name] // "" | tostring))
     else . end;
 
 def repeated:
