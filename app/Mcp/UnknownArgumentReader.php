@@ -45,8 +45,8 @@ final readonly class UnknownArgumentReader
             return [];
         }
 
-        if (isset($schema['items'])) {
-            return self::unknownItemPathsIn($schema['items'], $value, $path);
+        foreach (Option::fromArraysValue($schema, 'items') as $itemSchema) {
+            return self::unknownItemPathsIn($itemSchema, $value, $path);
         }
 
         if (! isset($schema['properties'])) {

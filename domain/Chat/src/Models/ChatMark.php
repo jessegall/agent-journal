@@ -54,7 +54,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Date;
 use Override;
 
 /**
@@ -317,8 +316,8 @@ final class ChatMark extends RootModel implements Prunable
         $mark->agent_change = new Some($change);
         // The entries of one second stand in the order they were made in.
         $mark->created_at = $messageAt
-            ->map(static fn (CarbonInterface $at): Carbon => Date::instance($at)->subSecond())
-            ->getOrCall(Date::now(...));
+            ->map(static fn (CarbonInterface $at): Carbon => Carbon::instance($at)->subSecond())
+            ->getOrCall(Carbon::now(...));
 
         return $mark->saveAsNew();
     }

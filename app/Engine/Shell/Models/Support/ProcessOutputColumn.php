@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Models\Support;
 
-use Illuminate\Contracts\Database\Query\Expression;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Database\Query\Expression;
 
 /**
  * The column of a process's output cut to its end, so a query never loads a long output whole.
@@ -22,7 +21,7 @@ final readonly class ProcessOutputColumn
      */
     public static function end(): Expression
     {
-        return DB::raw('right(output, 32768) as output');
+        return new Expression('right(output, 32768) as output');
     }
 
     /**
@@ -30,6 +29,6 @@ final readonly class ProcessOutputColumn
      */
     public static function none(): Expression
     {
-        return DB::raw('null as output');
+        return new Expression('null as output');
     }
 }

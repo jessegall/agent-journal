@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Automation;
 
 use App\Engine\Data\JournalDto;
-use Illuminate\Support\Facades\Validator;
+use Illuminate\Contracts\Validation\Factory;
 
 /** The four values saved for a task that an automation will create. */
 final class MakeTaskData extends JournalDto
@@ -21,13 +21,14 @@ final class MakeTaskData extends JournalDto
      * The fields of the action, with errors attached to the form's input paths.
      *
      * @param  array<string, string>  $input
+     * @param  Factory  $validators
      * @return self
      */
-    public static function read(array $input): self
+    public static function read(array $input, Factory $validators): self
     {
         $values = ['action' => ['input' => $input]];
 
-        Validator::make($values, [
+        $validators->make($values, [
             'action.input' => ['required', 'array:title,brief,holder,project'],
             'action.input.title' => ['required', 'string', 'max:200'],
             'action.input.brief' => ['nullable', 'string'],

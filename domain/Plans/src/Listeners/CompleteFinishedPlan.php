@@ -35,11 +35,13 @@ final readonly class CompleteFinishedPlan
         };
 
         foreach ($plans->get() as $plan) {
-            if ($plan->isDone()) {
-                $data = UpdatePlanData::fromPlanStatus(PlanStatus::Completed);
-
-                $this->commands->dispatch(new UpdatePlanCommand($plan->id, $data));
+            if (! $plan->isDone()) {
+                continue;
             }
+
+            $data = UpdatePlanData::fromPlanStatus(PlanStatus::Completed);
+
+            $this->commands->dispatch(new UpdatePlanCommand($plan->id, $data));
         }
     }
 }

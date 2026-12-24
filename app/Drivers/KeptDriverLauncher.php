@@ -19,7 +19,7 @@ use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Contracts\Settings;
 use Illuminate\Container\Attributes\Config;
-use Illuminate\Support\Facades\File;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 
@@ -54,6 +54,7 @@ final readonly class KeptDriverLauncher
         private DriverRunStore $runs,
         private CommandBus $commands,
         private Settings $settings,
+        private Filesystem $files,
         #[Config('journal.accounts.driver_stdio_root')]
         private string $stdioRoot,
     ) {}
@@ -100,7 +101,7 @@ final readonly class KeptDriverLauncher
             }
 
             // The container's user empties the folder and cannot remove it.
-            File::deleteDirectory($this->folderOf($start->actorId, $driver));
+            $this->files->deleteDirectory($this->folderOf($start->actorId, $driver));
         }
 
         return $this->startNew($start, $containerId, $digest);
@@ -200,7 +201,7 @@ final readonly class KeptDriverLauncher
      */
     private function isRunning(string $actorId, KeptDriverData $driver): bool
     {
-        return File::exists($this->groupFileOf($actorId, $driver));
+        return $this->files->exists($this->groupFileOf($actorId, $driver));
     }
 
     /**

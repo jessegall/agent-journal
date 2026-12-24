@@ -23,16 +23,22 @@ final readonly class ReturnTasksOfEndedSubagent
      */
     public function handle(DriverRunEnded $ended): void
     {
-        if (Task::query()->heldBy($ended->actorId)->notEnded()->doesntExist()) {
-            return;
-        }
-
-        if ($this->agents->nativeGiversOf($ended->actorId) === [] || ! $this->agents->isWorkOver($ended->actorId)) {
+        if (! $this->hasTasksToReturn($ended->actorId)) {
             return;
         }
 
         foreach ($this->agents->findMany(AgentFilters::parentOf($ended->actorId)) as $parent) {
             $this->commands->dispatch(new ReturnTasksCommand($ended->actorId, $parent->actorId));
         }
+    }
+
+    /**
+     * Whether the agent is a native subagent that is done and still holds a task that did not end.
+     */
+    private function hasTasksToReturn(string $actorId): bool
+    {
+        return Task::query()->heldBy($actorId)->notEnded()->exists()
+            && $this->agents->nativeGiversOf($actorId) !== []
+            && $this->agents->isWorkOver($actorId);
     }
 }

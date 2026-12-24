@@ -7,9 +7,9 @@ namespace App\Engine\Drivers\DisposableAgents;
 use App\Engine\Drivers\Enums\DisposableAttemptStatus;
 use App\Engine\Drivers\Enums\PromptFailure;
 use App\Engine\Options\Option;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Str;
 use stdClass;
 
@@ -54,7 +54,7 @@ final readonly class DisposableAttemptLog
             'position' => $position,
             'account_id' => $accountId,
             'status' => DisposableAttemptStatus::Started->value,
-            'created_at' => Date::now(),
+            'created_at' => CarbonImmutable::now(),
         ]);
 
         return Option::when($added === 1, $id);
@@ -73,7 +73,7 @@ final readonly class DisposableAttemptLog
             'status' => $status->value,
             'failure' => $failure->getOrElse(null),
             'used_tokens' => $outcome->usedTokens->getOrElse(null),
-            'ended_at' => Date::now(),
+            'ended_at' => CarbonImmutable::now(),
         ]);
     }
 
@@ -115,7 +115,7 @@ final readonly class DisposableAttemptLog
                 $row->id,
                 $row->account_id,
                 $row->used_tokens,
-                Date::parse($row->ended_at),
+                CarbonImmutable::parse($row->ended_at),
             ))
             ->values()
             ->all();
@@ -126,7 +126,7 @@ final readonly class DisposableAttemptLog
      */
     public function markCounted(string $id): void
     {
-        $this->attempt($id)->update(['counted_at' => Date::now()]);
+        $this->attempt($id)->update(['counted_at' => CarbonImmutable::now()]);
     }
 
     /**
@@ -135,7 +135,7 @@ final readonly class DisposableAttemptLog
     public function deleteOld(): void
     {
         $this->database->table(self::TABLE)
-            ->where('created_at', '<', Date::now()->subDays(self::KEPT_DAYS))
+            ->where('created_at', '<', CarbonImmutable::now()->subDays(self::KEPT_DAYS))
             ->delete();
     }
 

@@ -100,21 +100,22 @@ final readonly class ScriptRunReader
         Option $folder = new None(),
     ): ScriptReading {
         $reading = new ScriptReading();
+        $current = $folder;
 
         foreach ($line->segments as $index => $segment) {
             foreach ($this->commandOf($segment, $isInContainer) as $command) {
-                $run = self::runOf($command, $line, $folder);
-                $inputRun = self::inputRunOf($command, $line, $index, $folder);
+                $run = self::runOf($command, $line, $current);
+                $inputRun = self::inputRunOf($command, $line, $index, $current);
                 $runs = [...$run, ...$inputRun];
-                $writtenPaths = self::writtenBy($command, $segment, $folder);
+                $writtenPaths = self::writtenBy($command, $segment, $current);
                 $reading = $reading->with(new ScriptReading($runs, $writtenPaths));
 
                 foreach ($this->shellSourceIn($command, $depth) as $source) {
-                    $inner = $this->readAt($source, $command->isInContainer, $depth + 1, $folder);
+                    $inner = $this->readAt($source, $command->isInContainer, $depth + 1, $current);
                     $reading = $reading->with($inner);
                 }
 
-                $folder = $command->folderAfter($folder);
+                $current = $command->folderAfter($current);
             }
         }
 
@@ -131,6 +132,7 @@ final readonly class ScriptRunReader
     private function commandOf(CommandSegment $segment, bool $isInContainer): Option
     {
         $command = [...$segment->program, ...$segment->arguments];
+        $isInside = $isInContainer;
 
         while ($command !== []) {
             $name = $command[0]->literal();
@@ -156,11 +158,11 @@ final readonly class ScriptRunReader
                 return $name->map(static fn (string $written): ShellInvocation => new ShellInvocation(
                     $written,
                     $arguments,
-                    $isInContainer,
+                    $isInside,
                 ));
             }
 
-            $isInContainer = $isInContainer || in_array($program, self::CONTAINER_PROGRAMS, true);
+            $isInside = $isInside || in_array($program, self::CONTAINER_PROGRAMS, true);
             $command = self::wrappedBy($wrapper->get(), $wrapperArguments);
         }
 

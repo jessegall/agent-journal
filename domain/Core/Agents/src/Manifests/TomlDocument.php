@@ -78,9 +78,11 @@ final readonly class TomlDocument
         $keys = [];
 
         foreach ($this->tables as ['name' => $name, 'entries' => $entries]) {
-            if ($name === $table) {
-                $keys = [...$keys, ...array_map(strval(...), array_keys($entries))];
+            if ($name !== $table) {
+                continue;
             }
+
+            $keys = [...$keys, ...array_map(strval(...), array_keys($entries))];
         }
 
         return array_values(array_filter($keys, self::isName(...)));
@@ -98,11 +100,13 @@ final readonly class TomlDocument
         $texts = [];
 
         foreach ($this->tables as ['name' => $name, 'entries' => $entries]) {
-            if ($name === $table) {
-                $value = Option::fromArraysValue($entries, $key)->flatMap(self::quotedName(...));
-
-                array_push($texts, ...$value);
+            if ($name !== $table) {
+                continue;
             }
+
+            $value = Option::fromArraysValue($entries, $key)->flatMap(self::quotedName(...));
+
+            array_push($texts, ...$value);
         }
 
         return $texts;

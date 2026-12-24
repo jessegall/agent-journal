@@ -285,14 +285,16 @@ final readonly class ProfilePageReader
         $tools = [];
 
         foreach (ToolType::cases() as $type) {
-            if ($type->isNot(ToolType::Journal)) {
-                $label = Str::ucfirst($type->label());
-
-                $tools[] = ProfileChoiceData::from([
-                    'value' => $type->value,
-                    'label' => $label,
-                ]);
+            if ($type->is(ToolType::Journal)) {
+                continue;
             }
+
+            $label = Str::ucfirst($type->label());
+
+            $tools[] = ProfileChoiceData::from([
+                'value' => $type->value,
+                'label' => $label,
+            ]);
         }
 
         $journalTools = array_map(

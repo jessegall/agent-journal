@@ -159,11 +159,9 @@ final class NextTaskState extends ActorState implements RemindsAtStop
     #[ForActor('holderId')]
     public function onTaskNewsReported(TaskNewsReported $event): Generator
     {
-        if ($event->holderId !== $this->actorId || $event->causerId === $this->actorId) {
-            return;
-        }
+        $isForAgent = $event->holderId === $this->actorId && $event->causerId !== $this->actorId;
 
-        if ($this->worksOnAnotherTask($event->taskId)) {
+        if (! $isForAgent || $this->worksOnAnotherTask($event->taskId)) {
             return;
         }
 

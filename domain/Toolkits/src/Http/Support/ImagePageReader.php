@@ -214,10 +214,10 @@ final readonly class ImagePageReader
         $groups = [];
 
         foreach (ToolkitGroup::cases() as $group) {
-            if (isset($grouped[$group->value])) {
+            foreach (Option::fromArraysValue($grouped, $group->value) as $members) {
                 $groups[] = CatalogueGroupData::from([
                     'label' => $group->label(),
-                    'toolkits' => $grouped[$group->value],
+                    'toolkits' => $members,
                 ]);
             }
         }

@@ -34,6 +34,7 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskChoices;
 use Domain\Tasks\Support\TaskProjects;
 use Domain\Tasks\Support\TaskReceivers;
+use Illuminate\Contracts\Validation\Factory;
 use Illuminate\Validation\ValidationException;
 use Override;
 
@@ -49,6 +50,7 @@ final readonly class MakeTask implements ChecksActionReach, ConfiguresAction, Li
         private TaskReceivers $receivers,
         private TaskProjects $projects,
         private WorkingProjectReader $workingProjects,
+        private Factory $validators,
     ) {}
 
     #[Override]
@@ -106,7 +108,7 @@ final readonly class MakeTask implements ChecksActionReach, ConfiguresAction, Li
     #[Override]
     public function assertTakes(array $input): void
     {
-        MakeTaskData::read($input);
+        MakeTaskData::read($input, $this->validators);
     }
 
     #[Override]
@@ -116,7 +118,7 @@ final readonly class MakeTask implements ChecksActionReach, ConfiguresAction, Li
             throw ValidationException::withMessages(['action.key' => __('tasks.automation.needs_chat')]);
         }
 
-        $data = MakeTaskData::read($input);
+        $data = MakeTaskData::read($input, $this->validators);
         $holder = $this->receivers->named($data->holder)->getOrThrow(TaskRefused::receiverGone());
 
         $this->receivers->assertMayGet($holder, $actor);
@@ -138,7 +140,7 @@ final readonly class MakeTask implements ChecksActionReach, ConfiguresAction, Li
             return OutcomeData::completed($receipt);
         }
 
-        $data = MakeTaskData::read($execution->action->input);
+        $data = MakeTaskData::read($execution->action->input, $this->validators);
 
         $this->projects->named($data->project)->select($data->project)->getOrThrow(TaskRefused::projectGone());
 

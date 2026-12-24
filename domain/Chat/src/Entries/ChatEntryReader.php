@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Carbon\CarbonImmutable;
 use Domain\Chat\Data\ChatEntryChangesData;
 use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Data\ChatEntryListData;
@@ -21,7 +22,6 @@ use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Date;
 
 /**
  * Makes the entries of a page of a chat as the viewer sees them, reading what belongs to that page alone.
@@ -119,7 +119,7 @@ final readonly class ChatEntryReader
     {
         $isAgentAway = $this->chatAgents->isAgentAway($inbox);
 
-        return ChatChangeCursor::of($inbox, Date::now(), $isAgentAway);
+        return ChatChangeCursor::of($inbox, CarbonImmutable::now(), $isAgentAway);
     }
 
     /**

@@ -10,9 +10,9 @@ use App\Engine\Drivers\Enums\DriverReleaseStatus;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Settings\Contracts\Settings;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Str;
 
 /**
@@ -63,8 +63,8 @@ final readonly class DriverReleaseLog
             'package_json' => $lock->packageJson,
             'package_lock' => $lock->packageLock,
             'status' => DriverReleaseStatus::Found->value,
-            'created_at' => Date::now(),
-            'updated_at' => Date::now(),
+            'created_at' => CarbonImmutable::now(),
+            'updated_at' => CarbonImmutable::now(),
         ]);
     }
 
@@ -134,7 +134,7 @@ final readonly class DriverReleaseLog
     {
         $waiting = $this->withStatus($driver, DriverReleaseStatus::Found)
             ->where('version', $version)
-            ->where('created_at', '<=', Date::now()->subHours(self::WAITING_HOURS));
+            ->where('created_at', '<=', CarbonImmutable::now()->subHours(self::WAITING_HOURS));
 
         return self::lockIn($waiting);
     }
@@ -171,7 +171,7 @@ final readonly class DriverReleaseLog
     {
         $this->database->table(self::TABLE)
             ->where('status', '!=', DriverReleaseStatus::Current->value)
-            ->where('updated_at', '<', Date::now()->subDays(self::KEPT_DAYS))
+            ->where('updated_at', '<', CarbonImmutable::now()->subDays(self::KEPT_DAYS))
             ->delete();
     }
 
@@ -202,7 +202,7 @@ final readonly class DriverReleaseLog
     {
         $releases->update([
             'status' => $status->value,
-            'updated_at' => Date::now(),
+            'updated_at' => CarbonImmutable::now(),
             ...$details,
         ]);
     }

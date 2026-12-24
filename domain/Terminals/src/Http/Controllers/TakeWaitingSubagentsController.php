@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Controllers;
 
+use App\Engine\Options\Option;
 use App\Http\Middleware\ActAsDriverRun;
 use Domain\Terminals\Data\TerminalSubagentStartData;
 use Domain\Terminals\Http\Requests\TerminalSubagentsRequest;
@@ -28,8 +29,8 @@ final readonly class TakeWaitingSubagentsController
     {
         $parentActorId = ActAsDriverRun::runOf($request)->actor_id;
 
-        if ($request->filled('started')) {
-            $this->subagents->acknowledge($parentActorId, explode(',', $request->string('started')->value()));
+        foreach (Option::fromValue($request->string('started')->value()) as $started) {
+            $this->subagents->acknowledge($parentActorId, explode(',', $started));
 
             return new JsonResponse(['subagents' => []]);
         }

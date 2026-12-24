@@ -124,11 +124,9 @@ final class SubagentState extends ActorState implements ReplyOwingState
         $run = $this->runs->openRunOfActor($this->actorId)->filter($this->isInInbox(...));
         $words = trim((string) $call->closingWords());
 
-        if ($this->isDone || ! $this->isTaken || $run->isEmpty()) {
-            return;
-        }
+        $owesReport = ! $this->isDone && $this->isTaken && $run->isDefined();
 
-        if ($this->hasClosingWords($words, $run) || $this->hasWorkingSubagent()) {
+        if (! $owesReport || $this->hasClosingWords($words, $run) || $this->hasWorkingSubagent()) {
             return;
         }
 

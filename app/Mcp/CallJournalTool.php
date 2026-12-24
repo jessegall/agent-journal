@@ -8,9 +8,9 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Mcp\Attributes\SensitiveTool;
 use App\Mcp\Events\ToolRefused;
+use Carbon\CarbonImmutable;
 use Generator;
 use Illuminate\Contracts\Events\Dispatcher;
-use Illuminate\Support\Facades\Date;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Methods\CallTool;
 use Laravel\Mcp\Server\ServerContext;
@@ -67,12 +67,12 @@ final class CallJournalTool extends CallTool
             return $this->refusalOf($request, $tool, $unknown);
         }
 
-        $startedAt = Date::now();
+        $startedAt = CarbonImmutable::now();
 
         try {
             return new ToolInvoker()->invoke($tool, $request);
         } finally {
-            $this->logWhenSlow($tool, (int) $startedAt->diffInSeconds(Date::now()));
+            $this->logWhenSlow($tool, (int) $startedAt->diffInSeconds(CarbonImmutable::now()));
         }
     }
 
