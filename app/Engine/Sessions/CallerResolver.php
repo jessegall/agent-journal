@@ -42,11 +42,11 @@ final readonly class CallerResolver
      */
     public function runOfHook(DriverRun $host, HookCall $call): Option
     {
-        foreach ($host->subagentReportIn($call) as $seen) {
+        foreach (RunSubagents::of($host)->reportIn($call) as $seen) {
             return new Some($this->runOfReport($host, $seen));
         }
 
-        foreach ($host->subagentAtWorkIn($call) as $seen) {
+        foreach (RunSubagents::of($host)->atWorkIn($call) as $seen) {
             return $this->runOfTool($host, $call, $seen);
         }
 
@@ -210,7 +210,7 @@ final readonly class CallerResolver
     private function openedRunOf(DriverRun $host, HookCall $call, NativeSubagentData $seen): Option
     {
         $giver = $this->runOfReport($host, $seen);
-        $child = $giver->subagentAtWorkIn($call)->getOrElse($seen);
+        $child = RunSubagents::of($giver)->atWorkIn($call)->getOrElse($seen);
 
         foreach ($this->journal->extensions()->implementing(RunParticipantSource::class)->make() as $source) {
             foreach ($source->participantOf($giver, $child) as $participant) {
