@@ -1,0 +1,163 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Records\Models;
+
+use App\Engine\Actors\Concerns\BelongsToOneActor;
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\RootModel;
+use App\Engine\Records\Dto\Audience;
+use App\Engine\Records\Enums\AudienceType;
+use App\Engine\Records\Events\RecordShared;
+use App\Engine\Records\Events\RecordShareEnded;
+use App\Engine\Records\RecordReference;
+use App\Engine\Records\Resources\RecordShareResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
+use Override;
+
+/**
+ * A record of an agent that others find as well: one agent, or everybody who works in a project.
+ *
+ * @property string $id
+ * @property string $actor_id
+ * @property string $record_type
+ * @property string $record_id
+ * @property AudienceType $audience_type
+ * @property string $audience_id
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ *
+ * @mixin \Eloquent
+ */
+#[Table('record_shares')]
+final class RecordShare extends RootModel
+{
+    use BelongsToOneActor;
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * Shares the record; one that is shared with them already stays as it is.
+     */
+    public static function between(Actor $actor, RecordReference $record, Audience $audience): self
+    {
+        return self::query()
+            ->ofRecord($record)
+            ->withAudience($audience)
+            ->option()
+            ->getOrCall(static fn (): self => self::create($actor, $record, $audience));
+    }
+
+    /**
+     * A new share of the record.
+     */
+    private static function create(Actor $actor, RecordReference $record, Audience $audience): self
+    {
+        $share = new self();
+
+        $share->setActor($actor);
+
+        $share->record_type = $record->type;
+        $share->record_id = $record->id;
+        $share->audience_type = $audience->type;
+        $share->audience_id = $audience->id;
+
+        $share->save();
+
+        $share->raise(new RecordShared($share->id, $record->toText()));
+
+        return $share;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return ['audience_type' => AudienceType::class];
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function delete(): bool
+    {
+        $deleted = (bool) parent::delete();
+
+        $this->raise(new RecordShareEnded($this->id, $this->record()->toText()));
+
+        return $deleted;
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): RecordShareResource
+    {
+        return RecordShareResource::from($this);
+    }
+
+    /**
+     * The record that is shared.
+     */
+    public function record(): RecordReference
+    {
+        return new RecordReference($this->record_type, $this->record_id);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Limits the shares to those of the record.
+     *
+     * @param  Builder<self>  $query
+     * @param  RecordReference  $record
+     */
+    #[Scope]
+    protected function ofRecord(Builder $query, RecordReference $record): void
+    {
+        $query->where('record_type', $record->type)->where('record_id', $record->id);
+    }
+
+    /**
+     * Limits the shares to those with the audience.
+     *
+     * @param  Builder<self>  $query
+     * @param  Audience  $audience
+     */
+    #[Scope]
+    protected function withAudience(Builder $query, Audience $audience): void
+    {
+        $query->where('audience_type', $audience->type)->where('audience_id', $audience->id);
+    }
+
+    /**
+     * Limits the shares to those of records of the type with one of the audiences.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $type
+     * @param  non-empty-list<Audience>  $audiences
+     */
+    #[Scope]
+    protected function ofTypeWithAny(Builder $query, string $type, array $audiences): void
+    {
+        $query->where('record_type', $type)->where(static function (Builder $any) use ($audiences): void {
+            foreach ($audiences as $audience) {
+                $any->orWhere(static fn (Builder $one): Builder => $one
+                    ->where('audience_type', $audience->type)
+                    ->where('audience_id', $audience->id));
+            }
+        });
+    }
+}

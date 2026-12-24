@@ -4,10 +4,16 @@ declare(strict_types=1);
 
 namespace App\Engine\Records;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\SubagentSource;
 use App\Engine\Domains\Journal;
 use App\Engine\Records\Attributes\ListedByOwner;
+use App\Engine\Records\Contracts\AudienceSource;
+use App\Engine\Records\Contracts\RecordTypeRegistry;
+use App\Engine\Records\Dto\Audience;
 use App\Engine\Records\Enums\Whose;
+use App\Engine\Records\Exceptions\ShareRefused;
+use App\Engine\Records\Models\RecordShare;
 use App\Engine\Reflection\Reflector;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -17,7 +23,7 @@ use Illuminate\Database\Eloquent\Builder;
  */
 final readonly class RecordOwnerFilter
 {
-    public function __construct(private Journal $journal) {}
+    public function __construct(private Journal $journal, private RecordTypeRegistry $types) {}
 
     /**
      * Limits the query; one for records that belong to nobody stays as it is.
@@ -48,7 +54,7 @@ final readonly class RecordOwnerFilter
         $column = $query->qualifyColumn($listed->column);
 
         match ($whose) {
-            Whose::Own => self::keepFoundBy($query, $column, [$actorId, ...$this->below($actorId)], $listed->withUsers),
+            Whose::Own => $this->keepFoundBy($query, $column, $actorId, $listed->withUsers),
             Whose::Subagents => $query->whereIn($column, $this->below($actorId)),
             Whose::Others => self::leaveOut($query, $column, [$actorId, ...$this->below($actorId)]),
             Whose::Project, Whose::All => $query,
@@ -73,21 +79,67 @@ final readonly class RecordOwnerFilter
     }
 
     /**
-     * Keeps the records of the actors, and what users wrote when every agent finds that.
+     * Keeps the records of the actor and its subagents, those shared with it, and what users wrote when every agent finds
+     * that.
      *
      * @param  Builder<*>  $query
      * @param  string  $column
-     * @param  list<string>  $actorIds
+     * @param  string  $actorId
      * @param  bool  $withUsers
      * @return void
      */
-    private static function keepFoundBy(Builder $query, string $column, array $actorIds, bool $withUsers): void
+    private function keepFoundBy(Builder $query, string $column, string $actorId, bool $withUsers): void
     {
+        $actorIds = [$actorId, ...$this->below($actorId)];
         $users = User::query()->select('id');
+
+        $shared = RecordShare::query()
+            ->ofTypeWithAny($query->getModel()->getMorphClass(), $this->audiencesOf($actorId))
+            ->select('record_id');
 
         $query->where(static fn (Builder $found): Builder => $found
             ->whereIn($column, $actorIds)
+            ->orWhereIn($query->qualifyColumn('id'), $shared)
             ->when($withUsers, static fn (Builder $all): Builder => $all->orWhereIn($column, $users)));
+    }
+
+    /**
+     * Refuses a record that belongs to nobody, and one that neither the actor nor an agent below it has. A user may
+     * decide about every record.
+     */
+    public function assertOwned(RecordReference $record, Actor $actor): void
+    {
+        $query = $this->types->classOf($record->type)::query()->whereKey($record->id);
+
+        $listed = Reflector::of($query->getModel()::class)->findAttribute(ListedByOwner::class)
+            ->getOrThrow(ShareRefused::foundByAll($record->toText()));
+
+        if (User::query()->whereKey($actor->actorId())->exists()) {
+            return;
+        }
+
+        $isOwned = $query->whereIn($listed->column, [$actor->actorId(), ...$this->below($actor->actorId())])->exists();
+
+        if (! $isOwned) {
+            throw ShareRefused::notYours($record->toText());
+        }
+    }
+
+    /**
+     * What the actor belongs to: itself, and what the domains add, such as the project it works in.
+     *
+     * @param  string  $actorId
+     * @return non-empty-list<Audience>
+     */
+    private function audiencesOf(string $actorId): array
+    {
+        $audiences = [Audience::ofActor($actorId)];
+
+        foreach ($this->journal->extensions()->implementing(AudienceSource::class)->make() as $source) {
+            array_push($audiences, ...$source->audiencesOf($actorId));
+        }
+
+        return $audiences;
     }
 
     /**

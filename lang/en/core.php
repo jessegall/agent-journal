@@ -296,6 +296,8 @@ return [
     'engine.publishing.publication_refused.not_selected' => 'Could not publish the changes. The agent keeps its current files.',
     'engine.publishing.publication_refused.path' => ':path cannot be published because it is outside its folder or private.',
     'engine.records.link_refused.already_linked' => ':source and :target are linked already.',
+    'engine.records.share_refused.found_by_all' => ':record is found by every agent already.',
+    'engine.records.share_refused.not_yours' => ':record belongs to another agent. Only that agent, one above it or a user shares it.',
     'engine.records.link_refused.to_itself' => ':record cannot be linked to itself.',
     'engine.records.named_by_number' => ':number is the number users see for this :type. Name it by its id: the list and the search give the id of each number.',
     'engine.records.record_missing.of' => 'This :record does not exist, or it was deleted.',
