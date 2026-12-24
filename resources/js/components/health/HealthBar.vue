@@ -5,6 +5,7 @@ import HealthBarButton from "@components/button/HealthBarButton.vue";
 import HealthBarList from "@components/health/HealthBarList.vue";
 import SolvedAlertBar from "@components/health/SolvedAlertBar.vue";
 import Icon from "@components/icon/Icon.vue";
+import SlidingBar from "@components/layout/SlidingBar.vue";
 import { messageTime, span } from "@shared/format";
 import { useHealth, useHealthBroadcasts, useSolvedAlert } from "@shared/health";
 import { translate } from "@shared/translate";
@@ -51,46 +52,48 @@ useHealthBroadcasts();
 </script>
 
 <template>
-    <template v-if="health && alert && !isUpdating">
-        <div
-            role="alert"
-            class="flex h-10 flex-none items-center gap-2.5 bg-danger-fill pr-2 pl-4 text-small text-on-danger max-[760px]:h-auto max-[760px]:min-h-14 max-[760px]:py-1.5 max-[760px]:pl-3.5"
-            data-health-bar
-        >
-            <Icon name="alert" :size="16" class="alert-blink flex-none" />
-            <p class="flex min-w-0 flex-1 items-baseline gap-3 tabular-nums max-[760px]:hidden">
-                <strong class="flex-none text-[13.5px] font-semibold">{{ alert.title }}</strong>
-                <span class="flex-none">{{ alert.valueOfTotal }}</span>
-                <span class="flex-none">{{ since }}</span>
-                <span class="min-w-0 truncate" data-health-bar-cause>{{ alert.cause }}</span>
-            </p>
-            <p class="min-w-0 flex-1 leading-[1.35] tabular-nums min-[761px]:hidden">
-                <strong class="block truncate text-[13.5px] font-semibold">{{ alert.title }}</strong>
-                <span class="block truncate">{{ alert.valueOfTotal }} · {{ lasted }}</span>
-            </p>
-            <template v-if="health.alerts.length > 1">
-                <HealthBarList :health="health" />
-            </template>
-            <template v-if="!isAlertOpen">
-                <template v-if="alert.ignoreHref">
-                    <HealthBarButton
-                        class="max-[760px]:hidden"
-                        :pending="isSending"
-                        data-health-ignore
-                        @click="send(alert.ignoreHref)"
-                    >
-                        <span :class="{ invisible: isSending }">
-                            {{ translate("core.frontend.shell.health.ignore") }}
-                        </span>
+    <SlidingBar :is-shown="!isUpdating && (alert !== null || solved !== null)">
+        <template v-if="health && alert">
+            <div
+                role="alert"
+                class="flex h-10 flex-none items-center gap-2.5 bg-danger-fill pr-2 pl-4 text-small text-on-danger max-[760px]:h-auto max-[760px]:min-h-14 max-[760px]:py-1.5 max-[760px]:pl-3.5"
+                data-health-bar
+            >
+                <Icon name="alert" :size="16" class="alert-blink flex-none" />
+                <p class="flex min-w-0 flex-1 items-baseline gap-3 tabular-nums max-[760px]:hidden">
+                    <strong class="flex-none text-[13.5px] font-semibold">{{ alert.title }}</strong>
+                    <span class="flex-none">{{ alert.valueOfTotal }}</span>
+                    <span class="flex-none">{{ since }}</span>
+                    <span class="min-w-0 truncate" data-health-bar-cause>{{ alert.cause }}</span>
+                </p>
+                <p class="min-w-0 flex-1 leading-[1.35] tabular-nums min-[761px]:hidden">
+                    <strong class="block truncate text-[13.5px] font-semibold">{{ alert.title }}</strong>
+                    <span class="block truncate">{{ alert.valueOfTotal }} · {{ lasted }}</span>
+                </p>
+                <template v-if="health.alerts.length > 1">
+                    <HealthBarList :health="health" />
+                </template>
+                <template v-if="!isAlertOpen">
+                    <template v-if="alert.ignoreHref">
+                        <HealthBarButton
+                            class="max-[760px]:hidden"
+                            :pending="isSending"
+                            data-health-ignore
+                            @click="send(alert.ignoreHref)"
+                        >
+                            <span :class="{ invisible: isSending }">
+                                {{ translate("core.frontend.shell.health.ignore") }}
+                            </span>
+                        </HealthBarButton>
+                    </template>
+                    <HealthBarButton :href="alert.href" primary data-health-show>
+                        {{ translate("core.frontend.shell.health.show") }}
                     </HealthBarButton>
                 </template>
-                <HealthBarButton :href="alert.href" primary data-health-show>
-                    {{ translate("core.frontend.shell.health.show") }}
-                </HealthBarButton>
-            </template>
-        </div>
-    </template>
-    <template v-else-if="solved && !isUpdating">
-        <SolvedAlertBar :solved="solved" @close="hide" />
-    </template>
+            </div>
+        </template>
+        <template v-else-if="solved">
+            <SolvedAlertBar :solved="solved" @close="hide" />
+        </template>
+    </SlidingBar>
 </template>

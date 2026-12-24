@@ -1,17 +1,20 @@
 <script setup lang="ts">
 import EmptyState from "@components/feedback/EmptyState.vue";
+import LoadingBar from "@components/feedback/LoadingBar.vue";
 import Spinner from "@components/feedback/Spinner.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import { translate } from "@shared/translate";
 
 /**
- * The page below a header that stands still: a spinner while it loads, and what went wrong when it does not come.
+ * The page below a header that stands still: a spinner while it loads, a thin bar over its content while that loads
+ * again, and what went wrong when it does not come.
  */
 
 // ----------[ Setup ]----------
 
 defineProps<{
     isLoading?: boolean;
+    isRefreshing?: boolean;
     hasFailed?: boolean;
 }>();
 
@@ -33,5 +36,8 @@ const emit = defineEmits<{
             <Spinner size="md" />
         </div>
     </template>
-    <template v-else><slot /></template>
+    <template v-else>
+        <LoadingBar :is-loading="isRefreshing" />
+        <slot />
+    </template>
 </template>

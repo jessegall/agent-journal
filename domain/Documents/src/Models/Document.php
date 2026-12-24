@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Models;
 
-use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Attributes\TextColumns;
@@ -18,6 +17,8 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ListedByOwner;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Records\Concerns\TransfersToActor;
+use App\Engine\Records\Contracts\TransferableRecord;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
@@ -116,9 +117,9 @@ final class Document extends RootModel implements
     ListedRecord,
     ReadableRecord,
     SearchableRecord,
+    TransferableRecord,
     WrittenText
 {
-    use BelongsToOneActor;
     use DocumentRelationApi;
     use HasDrafts;
 
@@ -129,6 +130,7 @@ final class Document extends RootModel implements
 
     use MatchesNumber;
     use MatchesWords;
+    use TransfersToActor;
 
     protected const string WORDS_COLUMN = 'title';
 

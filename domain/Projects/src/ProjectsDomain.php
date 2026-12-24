@@ -139,6 +139,7 @@ use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Overview\ProjectOverviewSection;
 use Domain\Projects\States\ProjectsRootState;
 use Domain\Projects\Support\KnownProjectFolders;
+use Domain\Projects\Support\ProjectAudience;
 use Domain\Projects\Support\ProjectCheckRunner;
 use Domain\Projects\Support\ProjectDockerRunner;
 use Domain\Projects\Support\ProjectFolderSource;
@@ -251,6 +252,7 @@ use Override;
         ProjectNamePlaceholder::class,
         ProjectFolderPlaceholder::class,
         ProjectFolderSource::class,
+        ProjectAudience::class,
         ProjectCheckRunner::class,
         ProjectChatMenuExtension::class,
         ProjectCheckoutMenuExtension::class,

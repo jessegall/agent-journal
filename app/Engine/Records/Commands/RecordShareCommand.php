@@ -7,7 +7,7 @@ namespace App\Engine\Records\Commands;
 use App\Engine\Bus\Command;
 
 /**
- * The base of every command on with whom a record is shared.
+ * The base of every command on whose a record is and who else finds it.
  *
  * @template TReturn = mixed
  *

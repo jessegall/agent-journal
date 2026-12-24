@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\Enums\AudienceType;
 use App\Engine\Records\Events\RecordShared;
+use App\Engine\Records\Events\RecordTransferred;
 use App\Engine\Records\RecordReference;
 use App\Engine\Search\Contracts\SearchableRecord;
 use Domain\Core\Agents\AgentFilters;
@@ -15,7 +16,8 @@ use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\RecordNotice;
 
 /**
- * Lets an agent know once that a record was shared with it, at its next tool or turn; it is not started for that.
+ * Lets an agent know once that a record was shared with it or is its own from now on, at its next tool or turn; it is
+ * not started for that.
  */
 final readonly class NoticeSharedRecord
 {
@@ -26,29 +28,39 @@ final readonly class NoticeSharedRecord
     ) {}
 
     /**
-     * Holds the line for the agent; nothing for a record shared with a project or with a user.
+     * Holds the line for the agent; nothing for a record shared with a project.
      */
-    public function handle(RecordShared $event): void
+    public function handle(RecordShared|RecordTransferred $event): void
     {
-        $actorId = $event->audience->id;
+        if ($event instanceof RecordTransferred) {
+            $this->notice($event->receiverId, $event->giverId, $event->record, 'agents.shared_record.given');
 
-        if ($event->audience->type->isNot(AudienceType::Actor) || $actorId === $event->sharerId) {
             return;
         }
 
-        if (! $this->agents->exists(AgentFilters::forActors($actorId))) {
+        if ($event->audience->type->is(AudienceType::Actor)) {
+            $this->notice($event->audience->id, $event->sharerId, $event->record, 'agents.shared_record.notice');
+        }
+    }
+
+    /**
+     * Holds the line for the actor when it is an agent, and another one than who the record comes from.
+     */
+    private function notice(string $actorId, string $fromId, string $record, string $line): void
+    {
+        if ($actorId === $fromId || ! $this->agents->exists(AgentFilters::forActors($actorId))) {
             return;
         }
 
-        $record = RecordReference::fromText($event->record);
+        $reference = RecordReference::fromText($record);
 
-        $line = __('agents.shared_record.notice', [
-            'name' => $this->names->nameOf($event->sharerId),
-            'record' => $event->record,
-            'title' => $this->titleOf($record),
+        $text = __($line, [
+            'name' => $this->names->nameOf($fromId),
+            'record' => $record,
+            'title' => $this->titleOf($reference),
         ]);
 
-        $this->agents->holdNotice(new RecordNotice($actorId, $record, $line));
+        $this->agents->holdNotice(new RecordNotice($actorId, $reference, $text));
     }
 
     /**
