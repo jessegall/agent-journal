@@ -5,6 +5,7 @@ declare(strict_types=1);
 return [
     // ----------[ Actions ]----------
 
+    'actions.delete_question' => 'Delete :name?',
     'actions.deleted' => 'Profile deleted',
     'actions.duplicate' => 'Duplicate',
     'actions.duplicated' => 'Profile duplicated',

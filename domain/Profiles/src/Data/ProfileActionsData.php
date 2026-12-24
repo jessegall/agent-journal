@@ -7,6 +7,7 @@ namespace Domain\Profiles\Data;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
+use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Commands\DuplicateProfile\DuplicateProfileCommand;
 use Domain\Profiles\Http\Dialogs\ProfilePreviewDialog;
 use Domain\Profiles\Models\Profile;
@@ -17,8 +18,8 @@ use Domain\Profiles\Models\Profile;
 final class ProfileActionsData extends RecordActionsData
 {
     /**
-     * Reading what its agents read, duplicating it and showing its agents; the profile's own page changes and deletes
-     * it in place, and picks its image.
+     * Reading what its agents read, duplicating it, showing its agents and deleting one that does not come with the
+     * journal; the profile's own page changes it in place, and picks its image.
      */
     public static function fromProfile(Profile $profile): self
     {
@@ -32,6 +33,17 @@ final class ProfileActionsData extends RecordActionsData
         $duplicate = PageActionData::ofCommand($label, DuplicateProfileCommand::class, $profile->id, $values);
         $agents = PageActionData::visit(__('profiles.actions.show_agents'), route('profiles.agents', $profile->id));
 
-        return self::of([$preview, $duplicate, $agents]);
+        $actions = self::of([$preview, $duplicate, $agents]);
+
+        if ($profile->isShipped()) {
+            return $actions;
+        }
+
+        return $actions->withDelete(
+            DeleteProfileCommand::class,
+            $profile->id,
+            __('profiles.actions.delete_question', ['name' => $profile->name]),
+            __('profiles.actions.deleted'),
+        );
     }
 }

@@ -62,4 +62,23 @@ describe("deleting a profile", () => {
 
         expect(posts).toHaveLength(1);
     });
+
+    it("sends the delete once when the tab is closed before", () => {
+        const beacon = vi.fn(() => true);
+
+        vi.stubGlobal("navigator", { sendBeacon: beacon });
+
+        const { view, deletion } = mountDeletion();
+
+        window.dispatchEvent(new Event("pagehide"));
+        expect(beacon).not.toHaveBeenCalled();
+
+        deletion.start();
+        window.dispatchEvent(new Event("pagehide"));
+        view.unmount();
+
+        expect(beacon).toHaveBeenCalledExactlyOnceWith("/actions/DeleteProfileCommand/01profile");
+        expect(posts).toEqual([]);
+        vi.unstubAllGlobals();
+    });
 });
