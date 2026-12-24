@@ -36,6 +36,11 @@ final class SendProjectTransferTest extends EngineTestCase
 
     private const string SERVER_LIST = "head\tnone\nfile\ttracked\t100644\tbbbb\t2\tREADME";
 
+    /**
+     * The same files as the server's list, as the preview prints them beside those of the machine's commit.
+     */
+    private const string PREVIEWED_LIST = self::SERVER_LIST."\nbase\t100644\taaaa\tREADME";
+
     private const string APPLY_SCRIPT = 'domain/Projects/resources/file-transfer/transfer.sh';
 
     private const string HISTORY_FOLDERS_SCRIPT = 'domain/Projects/tests/Support/scripts/history-folders.sh';
@@ -63,6 +68,18 @@ final class SendProjectTransferTest extends EngineTestCase
         $this->assertSame(ProjectTransferStatus::Completed, $sent->status, $operation->outcome->getOrElse(''));
         $this->assertSame($copy->id, $stored->checkoutSource()->id);
         $this->assertTrue($stored->hasStorage($before->id));
+    }
+
+    public function test_files_previewed_against_a_commit_of_the_machine_arrive(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $transfer = $this->sendingTransferOf($project, serverList: self::PREVIEWED_LIST);
+
+        $this->runSend($project, $transfer, ['', '', self::SERVER_LIST, '', self::MACHINE_LIST]);
+
+        $this->assertSame(ProjectTransferStatus::Completed, $project->fresh()->getTransfer($transfer->id)->status);
     }
 
     public function test_files_sent_into_a_separate_copy_leave_the_project_files_as_they_were(): void
@@ -170,6 +187,7 @@ final class SendProjectTransferTest extends EngineTestCase
         $target = "{$root}/target";
 
         File::ensureDirectoryExists($target);
+
         Process::run(['sh', base_path(self::HISTORY_FOLDERS_SCRIPT), $origin])->throw();
 
         $git = Process::env([
@@ -183,6 +201,7 @@ final class SendProjectTransferTest extends EngineTestCase
         $script = str_replace('git_over https', 'git_over file', File::get(base_path(self::APPLY_SCRIPT)));
 
         File::copy(base_path('domain/Projects/resources/file-transfer/private-paths.sh'), "{$root}/private-paths.sh");
+
         File::put("{$root}/transfer.sh", $script);
 
         $git->run(['sh', "{$root}/transfer.sh"])->throw();
@@ -374,8 +393,9 @@ final class SendProjectTransferTest extends EngineTestCase
         Project $project,
         bool $isSeparateCopy = false,
         bool $includesHistory = false,
+        string $serverList = self::SERVER_LIST,
     ): ProjectTransfer {
-        $transfer = $this->previewedTransferOf($project, self::MACHINE_LIST, self::SERVER_LIST);
+        $transfer = $this->previewedTransferOf($project, self::MACHINE_LIST, $serverList);
         $digest = ListedFolder::fromPrinted(self::MACHINE_LIST)->digest;
 
         $data = ApplyProjectTransferData::new($digest, ['README'], $isSeparateCopy, $includesHistory);

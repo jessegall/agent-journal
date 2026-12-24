@@ -17,6 +17,13 @@ final class ListedFolder extends JournalDto
 {
     private const string NO_COMMIT = 'none';
 
+    private const string BASE_LINE = 'base';
+
+    /**
+     * What every line about the base commit starts with, also the one that says it is missing.
+     */
+    private const string BASE_LINES = '/^'.self::BASE_LINE.'(-missing)?\t/';
+
     /**
      * @param  Option<string>  $head
      * @param  array<string, ListedFile>  $files
@@ -33,14 +40,16 @@ final class ListedFolder extends JournalDto
     ) {}
 
     /**
-     * The list the script printed, one entry a line with its fields split by tabs.
+     * The list the script printed, one entry a line with its fields split by tabs. Its digest leaves out the lines of the
+     * base commit, so the same files have the same digest whether or not they were compared with one.
      */
     public static function fromPrinted(string $printed): self
     {
         $text = trim($printed);
         $lines = explode("\n", $text);
         $entries = array_map(self::fieldsOf(...), $lines);
-        $digest = hash('sha256', $text);
+        $current = preg_grep(self::BASE_LINES, $lines, PREG_GREP_INVERT) ?: [];
+        $digest = hash('sha256', implode("\n", $current));
 
         return self::fromEntries($entries, $digest);
     }
@@ -188,7 +197,7 @@ final class ListedFolder extends JournalDto
         $files = [];
 
         foreach ($entries as $entry) {
-            if (self::isEntryOf($entry, 'base', 4)) {
+            if (self::isEntryOf($entry, self::BASE_LINE, 4)) {
                 $files[$entry[3]] = ListedFile::of($entry[1], $entry[2], 0, true);
             }
         }

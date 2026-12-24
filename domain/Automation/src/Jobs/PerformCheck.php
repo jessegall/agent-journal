@@ -17,10 +17,15 @@ use Domain\Automation\Support\CheckRunners;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\FailOnTimeout;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\Middleware\WithoutOverlapping;
 
-/** Runs one reserved check outside the automation transaction. */
+/**
+ * Runs one reserved check outside the automation transaction. One the worker stops ends with its reason, and is not given
+ * to the worker again hours later.
+ */
+#[FailOnTimeout]
 final class PerformCheck implements Job, ShouldBeUnique, ShouldQueue
 {
     use InteractsWithQueue;
@@ -31,10 +36,13 @@ final class PerformCheck implements Job, ShouldBeUnique, ShouldQueue
     /** A check that waits for another run of itself goes back in the line. */
     public int $tries = 3;
 
-    /** Shorter than its locks last, so they never open while it runs. */
-    public int $timeout = 500;
+    /**
+     * As long as its image may take to build, with the command after it. Shorter than its locks last, so they never open
+     * while it runs.
+     */
+    public int $timeout = 2_000;
 
-    public int $uniqueFor = 600;
+    public int $uniqueFor = 2_200;
 
     public function __construct(
         public readonly string $automationId,
@@ -52,7 +60,7 @@ final class PerformCheck implements Job, ShouldBeUnique, ShouldQueue
     /** @return list<WithoutOverlapping> */
     public function middleware(): array
     {
-        return [new WithoutOverlapping($this->automationId)->releaseAfter(15)->expireAfter(540)];
+        return [new WithoutOverlapping($this->automationId)->releaseAfter(15)->expireAfter(2_100)];
     }
 
     /** Finishes only the reserved attempt against the approved definition. */
@@ -84,6 +92,7 @@ final class PerformCheck implements Job, ShouldBeUnique, ShouldQueue
                 $result,
                 $this->manual,
             );
+
             $commands->dispatch($finish);
         }
     }

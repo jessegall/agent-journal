@@ -112,7 +112,7 @@ abstract class StorageJob implements BusMessage, ShouldBeUnique, ShouldQueue
     }
 
     /**
-     * Why the job broke off; one the queue stopped names only itself, so its reason is told in words.
+     * Why the job broke off; one the queue stopped names only itself, so its reason is given in words.
      */
     private static function reasonOf(Throwable $exception): string
     {

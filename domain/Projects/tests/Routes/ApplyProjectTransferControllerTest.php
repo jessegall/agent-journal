@@ -60,6 +60,31 @@ final class ApplyProjectTransferControllerTest extends EngineTestCase
         Bus::assertDispatched(SendProjectTransfer::class);
     }
 
+    public function test_the_questions_after_a_preview_leave_the_limit_of_the_send_alone(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $key = $this->linkProject($project);
+        $transfer = $this->previewedTransferOf($project, self::MACHINE_LIST, self::MACHINE_LIST);
+
+        for ($question = 0; $question < 21; $question++) {
+            $this->withToken($key)->get(route('projects.transfers.show', $transfer->id))->assertOk();
+        }
+
+        $body = [
+            'digest' => str_repeat('a', 64),
+            'paths' => "README\n",
+        ];
+
+        $status = $this->withExceptionHandling()
+            ->withToken($key)
+            ->post(route('projects.transfers.files', $transfer->id), $body)
+            ->status();
+
+        $this->assertNotSame(429, $status);
+    }
+
     public function test_a_transfer_of_another_project_is_not_found(): void
     {
         $this->actor();

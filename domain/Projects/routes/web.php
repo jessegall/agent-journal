@@ -40,74 +40,74 @@ Route::post(
 Route::get('/link/{code}', ShowProjectLinkScriptController::class)
     ->where('code', '[0-9a-f]{12}')
     ->withoutMiddleware(['auth'])
-    ->middleware('throttle:30,1')
+    ->middleware('throttle:30,1,projects-link-script')
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('projects.link-script');
 
 Route::post('/projects/link', LinkProjectFolderController::class)
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
-    ->middleware('throttle:20,1')
+    ->middleware('throttle:20,1,projects-link-folder')
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('projects.link-folder');
 
 // A linked computer's script asks with its folder's key as its bearer value and no session.
 Route::post('/projects/transfers', CreateProjectTransferController::class)
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
-    ->middleware('throttle:20,1')
+    ->middleware('throttle:20,1,projects-transfers-store')
     ->name('projects.transfers.store');
 
 Route::get('/projects/transfers/{transfer}', ShowProjectTransferController::class)
     ->where('transfer', '[0-9A-Za-z]{26}')
     ->withoutMiddleware(['auth'])
-    ->middleware('throttle:120,1')
+    ->middleware('throttle:120,1,projects-transfers-show')
     ->name('projects.transfers.show');
 
 Route::post('/projects/transfers/{transfer}/files', ApplyProjectTransferController::class)
     ->where('transfer', '[0-9A-Za-z]{26}')
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
-    ->middleware('throttle:20,1')
+    ->middleware('throttle:20,1,projects-transfers-files')
     ->name('projects.transfers.files');
 
 Route::get('/projects/transfers/{transfer}/files', ShowProjectTransferFilesController::class)
     ->where('transfer', '[0-9A-Za-z]{26}')
     ->withoutMiddleware(['auth'])
-    ->middleware('throttle:20,1')
+    ->middleware('throttle:20,1,projects-transfers-download')
     ->name('projects.transfers.download');
 
 Route::post('/projects/transfers/{transfer}/done', CompleteProjectTransferController::class)
     ->where('transfer', '[0-9A-Za-z]{26}')
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
-    ->middleware('throttle:20,1')
+    ->middleware('throttle:20,1,projects-transfers-done')
     ->name('projects.transfers.done');
 
 // The machine of a linked folder gets a key for the work of agents with the folder's own key, once its user allowed it.
 Route::post('/projects/link/agents', AllowFolderAgentsController::class)
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
-    ->middleware('throttle:20,1')
+    ->middleware('throttle:20,1,projects-link-agents-store')
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('projects.link-agents.store');
 
 Route::post('/projects/link/agents/end', StopFolderAgentsController::class)
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
-    ->middleware('throttle:20,1')
+    ->middleware('throttle:20,1,projects-link-agents-end')
     ->name('projects.link-agents.end');
 
 // The machine asks every two seconds and reports every second while a command runs, for each of its folders.
 Route::post('/folder-work/next', TakeFolderWorkController::class)
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
-    ->middleware('throttle:1200,1')
+    ->middleware('throttle:1200,1,folder-work-next')
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('folder-work.next');
 
 Route::post('/folder-work/{work}/output', KeepFolderWorkOutputController::class)
     ->where('work', '[0-9A-Za-z]{26}')
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
-    ->middleware('throttle:1200,1')
+    ->middleware('throttle:1200,1,folder-work-output')
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('folder-work.output');
 
 Route::post('/folder-work/{work}/end', EndFolderWorkController::class)
     ->where('work', '[0-9A-Za-z]{26}')
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
-    ->middleware('throttle:1200,1')
+    ->middleware('throttle:1200,1,folder-work-end')
     ->name('folder-work.end');
