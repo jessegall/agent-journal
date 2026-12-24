@@ -12,15 +12,15 @@ use Tests\Support\EngineTestCase;
 #[Tests(ImageScratchCleaner::class)]
 final class ImageScratchCleanerTest extends EngineTestCase
 {
-    public function test_the_build_folder_of_a_recipe_not_used_for_a_week_goes_and_one_in_use_stays(): void
+    public function test_the_build_folder_of_a_recipe_not_used_for_a_day_goes_and_one_in_use_stays(): void
     {
-        foreach (['old' => 8, 'used' => 1] as $name => $days) {
+        foreach (['old' => 25, 'used' => 23] as $name => $hours) {
             $folder = storage_path("app/agent-images/claude/test-{$name}");
 
             File::ensureDirectoryExists($folder);
             File::put("{$folder}/Dockerfile", 'FROM scratch');
 
-            touch("{$folder}/Dockerfile", now()->subDays($days)->getTimestamp());
+            touch("{$folder}/Dockerfile", now()->subHours($hours)->getTimestamp());
         }
 
         $this->app->make(ImageScratchCleaner::class)();

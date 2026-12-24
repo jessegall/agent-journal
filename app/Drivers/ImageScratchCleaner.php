@@ -25,10 +25,10 @@ final readonly class ImageScratchCleaner
     private const array SCRATCH_FOLDERS = ['app/agent-images/staging', 'framework/docker-contexts'];
 
     /**
-     * How many days the build folder of an agent image stays after its last use; its downloads are fetched again when it
-     * is used once more.
+     * How many hours the build folder of an agent image stays after its last use. It holds some 250 MB of downloads, which
+     * are fetched again when it is built once more, and every change of an image makes another one.
      */
-    private const int BUILD_KEPT_DAYS = 7;
+    private const int BUILD_KEPT_HOURS = 24;
 
     public function __construct(private Filesystem $files, private AccountProviderRegistry $providers) {}
 
@@ -51,12 +51,12 @@ final readonly class ImageScratchCleaner
     }
 
     /**
-     * Removes the build folder of each recipe not used for a week. A recipe is written again at every use, so its time
+     * Removes the build folder of each recipe not used for a day. A recipe is written again at every use, so its time
      * is that of the last one.
      */
     private function removeUnusedBuilds(): void
     {
-        $oldest = CarbonImmutable::now()->subDays(self::BUILD_KEPT_DAYS)->getTimestamp();
+        $oldest = CarbonImmutable::now()->subHours(self::BUILD_KEPT_HOURS)->getTimestamp();
 
         foreach ($this->providers->all() as $provider) {
             foreach ($this->foldersIn("app/agent-images/{$provider->key()}") as $folder) {

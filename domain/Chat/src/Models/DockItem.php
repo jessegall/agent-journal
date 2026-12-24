@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Models;
 
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\UserActorType;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
@@ -17,7 +19,6 @@ use Domain\Chat\Data\UndockItemsData;
 use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Dto\DockRestriction;
 use Domain\Chat\Dto\DockSpace;
-use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Events\DockItemClosed;
 use Domain\Chat\Events\DockItemCreated;
 use Domain\Chat\Events\DockItemUpdated;
@@ -214,6 +215,7 @@ final class DockItem extends RootModel implements Prunable
     public function close(
         InboxContract $inbox,
         UndockItemData $data,
+        Actor $closer,
     ): void {
         $this->assertIn($inbox);
 
@@ -221,7 +223,7 @@ final class DockItem extends RootModel implements Prunable
             return;
         }
 
-        $this->assertClosableBy($data->closer);
+        $this->assertClosableBy($closer);
 
         $this->closeNow();
     }
@@ -305,9 +307,9 @@ final class DockItem extends RootModel implements Prunable
     /**
      * Fails when an agent closes a pinned card or one that waits for the user.
      */
-    private function assertClosableBy(DockItemCloser $closer): void
+    private function assertClosableBy(Actor $closer): void
     {
-        if ($closer->isNot(DockItemCloser::Agent)) {
+        if (new UserActorType()->includes($closer)) {
             return;
         }
 

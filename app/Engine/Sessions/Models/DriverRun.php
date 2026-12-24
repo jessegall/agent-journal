@@ -67,7 +67,6 @@ use Override;
  * @property string $id
  * @property string $actor_id
  * @property string $subject
- * @property list<string> $added_subjects
  * @property string $token_hash
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -87,6 +86,7 @@ use Override;
  * @property int $times_cut_off
  * @property bool $is_to_go_on
  * @property bool $is_in_turn
+ * @property list<string> $added_subjects
  * @property-read Collection<int, DriverRunHookCall> $awaitingSubagentRequests
  * @property-read int|null $awaiting_subagent_requests_count
  * @property-read Collection<int, DriverRunFileChange> $fileChanges

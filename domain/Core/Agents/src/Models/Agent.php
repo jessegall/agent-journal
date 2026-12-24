@@ -128,7 +128,6 @@ use Override;
  * @property-read int|null $runs_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> above(string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> nativeGiversOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> below(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> countedByAccount()
@@ -143,6 +142,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> main()
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> native()
+ * @method static \App\Engine\Domains\ModelQuery<static> nativeGiversOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
