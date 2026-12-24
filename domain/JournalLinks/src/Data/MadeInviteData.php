@@ -15,11 +15,19 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class MadeInviteData extends JournalData
 {
+    /**
+     * @param  string  $id
+     * @param  string  $label
+     * @param  string  $link
+     * @param  Carbon  $expiresAt
+     * @param  bool  $mayBreak  whether the link stops working once the tunnel starts again
+     */
     public function __construct(
         public readonly string $id,
         public readonly string $label,
         #[SensitiveParameter]
         public readonly string $link,
         public readonly Carbon $expiresAt,
+        public readonly bool $mayBreak,
     ) {}
 }

@@ -84,6 +84,12 @@ function send(): void {
                         {{ translate("journal-links.frontend.invite.send") }}
                     </PrimaryButton>
                 </template>
+                <template v-else-if="content.settingsHref">
+                    <GhostButton @click="emit('close')">{{ translate("core.frontend.words.close") }}</GhostButton>
+                    <PrimaryButton :href="content.settingsHref" data-set-up-tunnel>
+                        {{ translate("journal-links.frontend.invite.tunnel") }}
+                    </PrimaryButton>
+                </template>
                 <template v-else>
                     <SecondaryButton @click="emit('close')">
                         {{ translate("core.frontend.words.close") }}

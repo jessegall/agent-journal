@@ -3,6 +3,11 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Address ]----------
+
+    'address.no_secret' => 'Secret not found',
+    'address.off' => 'Off',
+
     // ----------[ Domain ]----------
 
     'domain.description' => 'Share a chat with someone in another journal.',
@@ -17,6 +22,28 @@ return [
 
     // ----------[ Frontend ]----------
 
+    'frontend.address.again' => 'Try again',
+    'frontend.address.changes' => 'New address at each start',
+    'frontend.address.key' => 'Key',
+    'frontend.address.key_refused' => 'Refused by :service',
+    'frontend.address.key_saved' => 'Saved',
+    'frontend.address.reached' => 'Reached at',
+    'frontend.address.server' => 'Server',
+    'frontend.address.server_hint' => 'Runs :service',
+    'frontend.address.since' => 'since :time',
+    'frontend.address.states.key_needed' => 'Key needed',
+    'frontend.address.states.not_public' => 'Not public',
+    'frontend.address.states.open' => 'Open',
+    'frontend.address.states.public' => 'Public',
+    'frontend.address.states.refused' => 'Closed',
+    'frontend.address.states.server_needed' => 'Server needed',
+    'frontend.address.states.starting' => 'Starting',
+    'frontend.address.states.stopped' => 'Stopped',
+    'frontend.address.title' => 'Address',
+    'frontend.address.tunnel' => 'Tunnel',
+    'frontend.address.tunnel_changed' => 'Changed',
+    'frontend.address.tunnel_hint' => 'Opens only invites and shared chats',
+    'frontend.invite.breaks' => 'Breaks when the tunnel restarts',
     'frontend.invite.copy' => 'Copy link',
     'frontend.invite.done' => 'Done',
     'frontend.invite.kind' => 'Invite',
@@ -25,6 +52,7 @@ return [
     'frontend.invite.open' => 'Open invites',
     'frontend.invite.rules' => 'Shown once · Works once',
     'frontend.invite.send' => 'Invite',
+    'frontend.invite.tunnel' => 'Set up a tunnel',
     'frontend.invite.unreachable' => 'Needs a public address',
     'frontend.invite.withdraw' => 'Withdraw',
     'frontend.join.chat' => 'Chat',
@@ -124,8 +152,15 @@ return [
     'settings.invite_hours.description' => 'How long an invite for another journal works, 168 hours at most.',
     'settings.invite_hours.label' => 'An invite works',
     'settings.invite_hours.unit' => 'hours',
-    'settings.name.description' => 'What other journals call this one. Empty: its address, or your name.',
+    'settings.name.description' => 'Shown to other journals',
     'settings.name.label' => 'Name of this journal',
+
+    // ----------[ Tunnel ]----------
+
+    'tunnel.key_hints.ngrok' => 'Authtoken',
+    'tunnel.key_hints.tunler' => 'Secret of your account',
+    'tunnel.providers.ngrok' => 'ngrok',
+    'tunnel.providers.tunler' => 'Tunler',
 
     // ----------[ Unnamed ]----------
 

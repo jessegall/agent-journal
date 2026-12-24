@@ -15,6 +15,8 @@ use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\JournalLinks\Commands\AcceptJournalInvite\AcceptJournalInviteCommand;
 use Domain\JournalLinks\Commands\ChangeLinkWork\ChangeLinkWorkCommand;
+use Domain\JournalLinks\Commands\ChooseTunnel\ChooseTunnelCommand;
+use Domain\JournalLinks\Commands\CloseTunnel\CloseTunnelCommand;
 use Domain\JournalLinks\Commands\CreateJournalInvite\CreateJournalInviteCommand;
 use Domain\JournalLinks\Commands\DropJoining\DropJoiningCommand;
 use Domain\JournalLinks\Commands\EndJournalLink\EndJournalLinkCommand;
@@ -24,12 +26,15 @@ use Domain\JournalLinks\Commands\MarkLinkAway\MarkLinkAwayCommand;
 use Domain\JournalLinks\Commands\NoteFailedExchange\NoteFailedExchangeCommand;
 use Domain\JournalLinks\Commands\ReceiveExchange\ReceiveExchangeCommand;
 use Domain\JournalLinks\Commands\RecordLinkChange\RecordLinkChangeCommand;
+use Domain\JournalLinks\Commands\RecordTunnelState\RecordTunnelStateCommand;
 use Domain\JournalLinks\Commands\StartJoining\StartJoiningCommand;
 use Domain\JournalLinks\Commands\SyncRemoteMembers\SyncRemoteMembersCommand;
+use Domain\JournalLinks\Commands\UpdateTunnelAccess\UpdateTunnelAccessCommand;
 use Domain\JournalLinks\Commands\WithdrawJournalInvite\WithdrawJournalInviteCommand;
 use Domain\JournalLinks\Http\Extensions\JournalChatConnection;
 use Domain\JournalLinks\Http\Extensions\NewSharedChatEntries;
 use Domain\JournalLinks\Http\Menus\LeaveChatMenuExtension;
+use Domain\JournalLinks\Http\Settings\AddressSettingsBlock;
 use Domain\JournalLinks\Jobs\CheckQuietLinks;
 use Domain\JournalLinks\Jobs\StartExchanges;
 use Domain\JournalLinks\Mcp\Tools\CreateJournalInviteTool;
@@ -39,19 +44,27 @@ use Domain\JournalLinks\Mcp\Tools\LeaveJournalTool;
 use Domain\JournalLinks\Mcp\Tools\WithdrawJournalInviteTool;
 use Domain\JournalLinks\Models\JournalInvite;
 use Domain\JournalLinks\Models\JournalLink;
+use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\States\JournalLinksRootState;
 use Domain\JournalLinks\States\OutsiderTurnState;
 use Domain\JournalLinks\Support\InviteLifetime;
 use Domain\JournalLinks\Support\JournalName;
 use Domain\JournalLinks\Support\LookForLinkedMessages;
 use Domain\JournalLinks\Support\RemoteActorOrigins;
+use Domain\JournalLinks\Support\SecretTunnelKeySource;
+use Domain\JournalLinks\Tunnels\TunnelKeeper;
+use Domain\Secrets\SecretsDomain;
 use Override;
 
 /**
  * The JournalLinks domain: chats that two journals share, each with its own copy.
  */
 #[Registers(
-    models: ['journal-invite' => JournalInvite::class, 'journal-link' => JournalLink::class],
+    models: [
+        'journal-invite' => JournalInvite::class,
+        'journal-link' => JournalLink::class,
+        'journal-tunnel' => JournalTunnel::class,
+    ],
     commands: [
         CreateJournalInviteCommand::class,
         WithdrawJournalInviteCommand::class,
@@ -67,6 +80,10 @@ use Override;
         StartJoiningCommand::class,
         FinishJoiningCommand::class,
         DropJoiningCommand::class,
+        ChooseTunnelCommand::class,
+        CloseTunnelCommand::class,
+        UpdateTunnelAccessCommand::class,
+        RecordTunnelStateCommand::class,
     ],
     states: [JournalLinksRootState::class, OutsiderTurnState::class],
     extensions: [
@@ -77,6 +94,9 @@ use Override;
         NewSharedChatEntries::class,
         JournalChatConnection::class,
         LeaveChatMenuExtension::class,
+        AddressSettingsBlock::class,
+        SecretTunnelKeySource::class,
+        TunnelKeeper::class,
     ],
     tools: [
         CreateJournalInviteTool::class,
@@ -105,7 +125,7 @@ final readonly class JournalLinksDomain implements Domain
     {
         return new DependencyDeclaration(
             required: [InboxesDomain::class, AgentsDomain::class],
-            optional: [ChatDomain::class],
+            optional: [ChatDomain::class, SecretsDomain::class],
         );
     }
 

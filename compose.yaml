@@ -244,6 +244,19 @@ services:
             - agent-docker-socket:/run/agent-docker
             - driver-stdio-data:/srv/journal/driver-stdio:ro
 
+    # What goes on for as long as the journal runs, such as the tunnel other journals reach it through: one process gives
+    # each its turn every second. The programs it starts end with it.
+    background:
+        <<: *queue
+        cpu_shares: *goes-first
+        labels:
+            journal.role: Background work
+        command: ["php", "artisan", "journal:run-background"]
+        volumes:
+            - ./storage/installation:/app/storage/installation:ro
+            # The credential service's socket: the key of the tunnel is opened there, and held only while it is used.
+            - credentials-socket:/run/journal-credentials
+
     # Builds and checks the images agents run on, two at a time, so a long build holds no ordinary job and no turn. A
     # worker finishes its build before it stops.
     images:

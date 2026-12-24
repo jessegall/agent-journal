@@ -624,6 +624,7 @@ readonly reportedAt: string,
 export type DockerResizeStep = 'agents' | 'docker' | 'journal';
 export type DomainSettingsPage = {
 domainSwitch: DomainSwitchData,
+settingsBlock: Record<string, unknown> | null,
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
@@ -643,6 +644,7 @@ hasTopBar: boolean,
 };
 export type DomainSettingsPageLayout = {
 domainSwitch: DomainSwitchData,
+settingsBlock: Record<string, unknown> | null,
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
@@ -662,6 +664,7 @@ hasTopBar: boolean,
 };
 export type DomainSettingsPanelPageLayout = {
 domainSwitch: DomainSwitchData,
+settingsBlock: Record<string, unknown> | null,
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],

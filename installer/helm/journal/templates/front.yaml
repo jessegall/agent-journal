@@ -33,7 +33,7 @@ spec:
             - {name: JOURNAL_AUTHORITY, value: {{ include "journal.authority" $ | quote }}}
             - {name: JOURNAL_SCHEME, value: {{ include "journal.scheme" $ | quote }}}
             - {name: JOURNAL_REDIRECTED_SCHEME, value: {{ ternary "http" "none" (ne $.Values.ingress.host "") | quote }}}
-          ports: [{containerPort: 54700}, {containerPort: 54708}]
+          ports: [{containerPort: 54700}, {containerPort: 54707}, {containerPort: 54708}]
           resources: {{ $.Values.resources.web | toJson }}
           lifecycle: {preStop: {exec: {command: ["sleep", "5"]}}}
           # Whether the app behind it answers is for the app to say; the door itself is open.

@@ -127,7 +127,7 @@ main() {
     done
 }
 
-# Goes on as the waiter of the newest client on this computer when that is another than this one's, so a terminal that
+# Goes on as the waiter of the newest client on this machine when that is another than this one's, so a terminal that
 # stays open works with the files of the journal after an update, without a restart:
 #   take_newer_files <times reader> <driver> <chat folder> <project folder>
 take_newer_files() {
@@ -261,7 +261,7 @@ take_times() {
 # Looks beside the waiter whether a command that ended left something running, and tries again to end the parts of shell
 # lines that still ran after their stop: check_commands <origin> <chat folder>
 check_commands() {
-    local parts
+    local file parts
     forget_lost_runners "$2"
     parts=$(for file in "$2"/processes/*.log.left; do [ ! -f "$file" ] || basename "$file" .log.left; done)
     [ -z "$parts" ] || stop_parts "$1" "$parts" "$2" &

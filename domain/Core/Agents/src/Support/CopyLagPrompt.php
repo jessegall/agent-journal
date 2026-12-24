@@ -8,6 +8,7 @@ use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Data\CopyLagData;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
+use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\CopyLagRule;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Models\Agent;
@@ -47,13 +48,13 @@ final readonly class CopyLagPrompt
      * The notice for the parent of the agent when both sides changed files; none for an agent without a parent, or whose copy
      * is behind on purpose.
      *
-     * @param  Agent  $agent
+     * @param  AgentContract  $agent
      * @param  CopyLagData  $lag
      * @return list<HoldAgentNoticeCommand>
      */
-    public function noticesForParent(Agent $agent, CopyLagData $lag): array
+    public function noticesForParent(AgentContract $agent, CopyLagData $lag): array
     {
-        if (! $this->isWantedBy($agent->actor_id)) {
+        if (! $this->isWantedBy($agent->actorId)) {
             return [];
         }
 
@@ -63,10 +64,15 @@ final readonly class CopyLagPrompt
             'files' => implode(', ', $lag->files),
         ]);
 
-        $notice = HoldAgentNoticeData::new("copy-lag:{$agent->id}:{$lag->commit}", $text);
+        $data = HoldAgentNoticeData::new("copy-lag:{$agent->id}:{$lag->commit}", $text);
 
-        return Agent::query()->parentOf($agent->actor_id)->get()
-            ->map(static fn (Agent $parent): HoldAgentNoticeCommand => new HoldAgentNoticeCommand($parent->actor_id, $notice))
+        return Agent::query()->parentOf($agent->actorId)->get()
+            ->map(
+                static fn (Agent $parent): HoldAgentNoticeCommand => new HoldAgentNoticeCommand(
+                    $parent->actor_id,
+                    $data,
+                ),
+            )
             ->values()
             ->all();
     }

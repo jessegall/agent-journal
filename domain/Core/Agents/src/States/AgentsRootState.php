@@ -484,7 +484,7 @@ final class AgentsRootState extends ActorState
                 $steps[] = new RecordCopyLagCommand($agent->id, $lag);
 
                 if ($lag->hasNewFilesSince($agent->copy_lag)) {
-                    array_push($steps, ...$this->lagPrompt->noticesForParent($agent, $lag));
+                    array_push($steps, ...$this->lagPrompt->noticesForParent($agent->asResource(), $lag));
                 }
 
                 foreach ($this->lagPrompt->forAgent($this->actorId, $lag) as $words) {
