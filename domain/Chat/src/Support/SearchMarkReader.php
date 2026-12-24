@@ -39,12 +39,13 @@ final readonly class SearchMarkReader
     }
 
     /**
-     * What the tool searched for and the hits it returned; none when they are unavailable.
+     * What the tool searched for and the hits in the text it returned; none when they are unavailable.
      *
      * @param  DriverRunToolCall  $call
+     * @param  string  $output
      * @return Option<ChatSearchData>
      */
-    public function read(DriverRunToolCall $call): Option
+    public function read(DriverRunToolCall $call, string $output): Option
     {
         $input = json_decode($call->input, true);
         $words = $input['words'] ?? '';
@@ -58,7 +59,6 @@ final readonly class SearchMarkReader
             return new None();
         }
 
-        $output = $call->printed->getOrElse('');
         $hits = json_decode($output, true);
         $place = $this->placeOf($input);
 

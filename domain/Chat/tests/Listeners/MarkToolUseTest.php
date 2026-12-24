@@ -254,7 +254,13 @@ final class MarkToolUseTest extends EngineTestCase
         ], self::REQUEST_ID);
         $this->recordCall($runId, 'PostToolUse', [
             'tool_use_id' => 'toolu_9',
-            'tool_response' => json_encode($rows, JSON_THROW_ON_ERROR),
+            // An agent gives the answer of a journal tool as blocks of text.
+            'tool_response' => [
+                [
+                    'type' => 'text',
+                    'text' => json_encode($rows, JSON_THROW_ON_ERROR),
+                ],
+            ],
         ], self::FINISH_ID);
 
         $mark = ChatMark::query()->inInbox($this->chatId)->sole();
