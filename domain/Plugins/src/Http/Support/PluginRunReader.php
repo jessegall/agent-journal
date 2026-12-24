@@ -156,6 +156,7 @@ final readonly class PluginRunReader
             ...PluginFactData::listOf(__('plugins.facts.checkout'), [$this->checkoutOf($run)]),
             ...PluginFactData::listOf(__('plugins.facts.started_from'), $commit),
             ...PluginFactData::listOf(__('plugins.facts.started_by'), [$starter]),
+            ...PluginFactData::listOf(__('plugins.facts.reach'), [$run->reach->label()]),
             ...PluginFactData::listOf(__('plugins.facts.release'), [$run->release->version]),
         ];
     }

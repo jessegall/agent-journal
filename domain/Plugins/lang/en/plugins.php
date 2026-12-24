@@ -217,6 +217,7 @@ return [
     'facts.digest_new' => 'Digest new',
     'facts.digest_now' => 'Digest now',
     'facts.files' => 'Files',
+    'facts.reach' => 'Reads',
     'facts.release' => 'Release',
     'facts.revision' => 'Tag or branch',
     'facts.snapshot' => 'Snapshot',
