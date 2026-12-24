@@ -53,8 +53,8 @@ final class MachineSharesTest extends EngineTestCase
     }
 
     #[TestWith([8, 4, 1])]
-    #[TestWith([16, 8, 3])]
-    #[TestWith([24, 8, 5])]
+    #[TestWith([16, 8, 2])]
+    #[TestWith([24, 8, 4])]
     #[TestWith([64, 12, 12])]
     public function test_agents_at_once_fit_beside_the_commands_in_the_part_of_the_computer_for_docker(
         int $computer,

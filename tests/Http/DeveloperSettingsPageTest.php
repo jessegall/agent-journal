@@ -31,9 +31,9 @@ final class DeveloperSettingsPageTest extends EngineTestCase
             ->where('section.settings.0.key', UpdateFolder::HOT_RELOAD)
             ->where('section.settings.0.value', true)
             ->where('section.settings.0.default', true)
-            ->has('sectionGroups.0.links', 2)
-            ->where('sectionGroups.0.links.1.href', route('settings.developer'))
-            ->where('sectionGroups.0.links.1.isCurrent', true));
+            ->has('sectionGroups.0.links', 3)
+            ->where('sectionGroups.0.links.2.href', route('settings.developer'))
+            ->where('sectionGroups.0.links.2.isCurrent', true));
     }
 
     public function test_hot_reload_is_off_by_default(): void
@@ -59,6 +59,6 @@ final class DeveloperSettingsPageTest extends EngineTestCase
         $this->get(route('settings.developer'))->assertNotFound();
 
         $this->get(route('settings'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('sectionGroups.0.links', 1));
+            ->has('sectionGroups.0.links', 2));
     }
 }

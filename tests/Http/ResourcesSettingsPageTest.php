@@ -9,6 +9,7 @@ use App\Engine\Machine\MachineShares;
 use App\Engine\Machine\ReportedMemoryCache;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Settings\Models\SettingValue;
+use App\Engine\Shell\ProcessQueue;
 use App\Http\Controllers\Settings\ApplyResourcesController;
 use App\Http\Pages\Settings\ResourcesSettingsPage;
 use Illuminate\Filesystem\Filesystem;
@@ -102,7 +103,7 @@ final class ResourcesSettingsPageTest extends EngineTestCase
         $this->assertSame((string) (4 * MachineShares::GIGABYTE), trim((string) file_get_contents(
             "{$this->updates}/agent-memory",
         )));
-        $this->assertSame(3, SettingValue::query()->count());
+        $this->assertSame(3, $this->storedChoices());
     }
 
     public function test_back_to_calculated_removes_what_was_chosen(): void
@@ -114,7 +115,7 @@ final class ResourcesSettingsPageTest extends EngineTestCase
         $this->from(self::PAGE)->post($address, [...self::CALCULATED, 'agents' => 2])->assertRedirect();
         $this->from(self::PAGE)->post($address, self::CALCULATED)->assertRedirect();
 
-        $this->assertSame(0, SettingValue::query()->count());
+        $this->assertSame(0, $this->storedChoices());
     }
 
     public function test_only_an_owner_applies_and_no_number_is_out_of_reach(): void
@@ -128,5 +129,18 @@ final class ResourcesSettingsPageTest extends EngineTestCase
 
         $this->actingOwner();
         $this->from(self::PAGE)->post($address, [...self::CALCULATED, 'agents' => 0])->assertSessionHasErrors('agents');
+    }
+
+    /**
+     * How many of the sliders have a value of the user.
+     */
+    private function storedChoices(): int
+    {
+        return SettingValue::query()->whereIn('key', [
+            MachineShares::TOTAL,
+            MachineShares::AGENT_MEMORY,
+            MachineShares::AGENTS_AT_ONCE,
+            ProcessQueue::LIMIT,
+        ])->count();
     }
 }

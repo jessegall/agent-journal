@@ -15,11 +15,11 @@ use App\Engine\Settings\StoredSettingValues;
 use App\Engine\Shell\ProcessQueue;
 use App\Engine\Updates\Contracts\UpdateFolder;
 use App\Engine\Updates\Dto\ContainerUsage;
-use App\Http\Contracts\PageResolver;
 use App\Http\Data\ResourceChoiceData;
 use App\Http\Data\ResourceCountsData;
 use App\Http\Data\ResourceDivisionData;
 use App\Http\Data\ResourcesData;
+use App\Http\Pages\Contracts\PageResolver;
 use Override;
 
 /**

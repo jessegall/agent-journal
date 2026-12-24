@@ -177,13 +177,18 @@ final readonly class MachineShares
     }
 
     /**
-     * What Docker may use when nobody chose it: nearly all of a server, and a part of somebody's own computer.
+     * What Docker may use when nobody chose it: nearly all of a server, and a part of somebody's own computer. Before
+     * that computer reported its size, all that Docker has.
      *
      * @return Option<int>
      */
     public function calculatedTotalBytes(): Option
     {
-        return $this->computerBytes()->map($this->isOnServer ? self::serverBytes(...) : self::ownComputerBytes(...));
+        if ($this->isOnServer) {
+            return $this->computerBytes()->map(self::serverBytes(...));
+        }
+
+        return $this->reports->totalBytes()->map(self::ownComputerBytes(...))->orElse($this->computerBytes());
     }
 
     /**
@@ -209,15 +214,15 @@ final readonly class MachineShares
     public function totalRange(): Option
     {
         return $this->computerBytes()->map(function (int $computer): TotalRange {
-            $calculated = $this->isOnServer ? self::serverBytes($computer) : self::ownComputerBytes($computer);
+            $calculated = $this->calculatedTotalBytes()->getOrElse($computer);
 
             if ($this->isOnServer) {
                 return new TotalRange(min(self::OWN_COMPUTER_LEAST_BYTES, $calculated), $calculated, new None());
             }
 
             return new TotalRange(
-                max(self::OWN_COMPUTER_LEAST_BYTES, (int) ($computer * self::OWN_COMPUTER_LEAST_PART)),
-                max($calculated, $computer - self::OWN_PROGRAMS_BYTES),
+                max(self::OWN_COMPUTER_LEAST_BYTES, self::wholeSteps((int) ($computer * self::OWN_COMPUTER_LEAST_PART))),
+                max($calculated, self::wholeSteps($computer - self::OWN_PROGRAMS_BYTES)),
                 new Some((int) ($computer * self::OWN_COMPUTER_COMFORTABLE_PART)),
             );
         });
