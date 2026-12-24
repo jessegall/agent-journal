@@ -21,4 +21,20 @@ final class RuleRefused extends DomainRefusal
             'status' => $status,
         ]));
     }
+
+    /**
+     * The refusal for an agent that approves a rule.
+     */
+    public static function onlyUsersApprove(int $number): self
+    {
+        return new self('rule.only_users_approve', __('rules.refused.only_users_approve', ['number' => $number]));
+    }
+
+    /**
+     * The refusal for an agent that changes or deletes a rule that holds.
+     */
+    public static function onlyUsersChange(int $number): self
+    {
+        return new self('rule.only_users_change', __('rules.refused.only_users_change', ['number' => $number]));
+    }
 }
