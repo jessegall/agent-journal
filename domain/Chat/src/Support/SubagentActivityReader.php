@@ -323,6 +323,7 @@ final readonly class SubagentActivityReader
     {
         return match ($call->request->toolType) {
             ToolType::Read => Icon::Book,
+            ToolType::Web => Icon::Link,
             ToolType::Write => Icon::File,
             ToolType::Shell => Icon::Terminal,
             ToolType::Journal => Icon::Records,

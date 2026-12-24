@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Profiles;
 
-use Domain\Projects\ProjectsDomain;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
@@ -69,6 +68,8 @@ use Domain\Profiles\Support\AutomationPermission;
 use Domain\Profiles\Support\ProfileAddressExtension;
 use Domain\Profiles\Support\ProfileDockerAccess;
 use Domain\Profiles\Support\ProfileToolkitChoiceSource;
+use Domain\Profiles\Support\ProfileWebAccess;
+use Domain\Projects\ProjectsDomain;
 use Domain\Toolkits\ToolkitsDomain;
 use Override;
 
@@ -111,6 +112,7 @@ use Override;
         ProfileAddressExtension::class,
         AgentCheckAddresses::class,
         ProfileDockerAccess::class,
+        ProfileWebAccess::class,
         AddressPermissionPlaceholder::class,
         ProfileNamePlaceholder::class,
         ProfileToolsPlaceholder::class,

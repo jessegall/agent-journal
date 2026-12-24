@@ -153,6 +153,14 @@ final class ProfileAccessData extends JournalData
     }
 
     /**
+     * Whether an agent of the profile opens web pages with its driver's own tools.
+     */
+    public function allowsWeb(): bool
+    {
+        return $this->isAllowed(ToolType::Web);
+    }
+
+    /**
      * Why the call is refused; none when the profile allows it.
      *
      * @param  HookCall  $call

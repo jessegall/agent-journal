@@ -7,13 +7,14 @@ namespace App\Engine\Drivers\Enums;
 use App\Engine\Domains\Concerns\ComparesSelf;
 
 /**
- * What a tool an agent calls does, as its driver declares it: only reads, writes files, runs a shell command (which may
- * do either), is one of the journal's own tools, loads a skill, or something else.
+ * What a tool an agent calls does, as its driver declares it: only reads files, opens web pages, writes files, runs a shell
+ * command (which may do all of them), is one of the journal's own tools, loads a skill, or something else.
  */
 enum ToolType: string
 {
     use ComparesSelf;
     case Read = 'read';
+    case Web = 'web';
     case Write = 'write';
     case Shell = 'shell';
     case Journal = 'journal';
@@ -28,6 +29,7 @@ enum ToolType: string
     {
         return match ($this) {
             self::Read => __('core.engine.drivers.tool_type.label.reading'),
+            self::Web => __('core.engine.drivers.tool_type.label.web'),
             self::Write => __('core.engine.drivers.tool_type.label.editing_files'),
             self::Shell => __('core.engine.drivers.tool_type.label.the_shell'),
             self::Journal => __('core.engine.drivers.tool_type.label.the_journals_tools'),
@@ -38,12 +40,13 @@ enum ToolType: string
     }
 
     /**
-     * Whether a state that counts tool uses lets this tool through uncounted: reading, loading a skill and the journal's own tools.
+     * Whether a state that counts tool uses lets this tool through uncounted: reading, opening web pages, loading a skill and
+     * the journal's own tools.
      */
     public function isAlwaysAllowed(): bool
     {
         return match ($this) {
-            self::Read, self::Journal, self::Skill => true,
+            self::Read, self::Web, self::Journal, self::Skill => true,
             self::Write, self::Shell, self::Subagent, self::Other => false,
         };
     }

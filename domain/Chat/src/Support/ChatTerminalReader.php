@@ -13,15 +13,15 @@ use Domain\Chat\Data\ChatTerminalLineData;
 use Domain\Chat\Data\TerminalOutputData;
 
 /**
- * Reads the terminal of a chat: the commands its agents ran, the processes they started and the files they read. What a
- * line printed is read apart, as all of it together weighs many times the lines.
+ * Reads the terminal of a chat: the commands its agents ran, the processes they started, and the files and web pages
+ * they read. What a line printed is read apart, as all of it together weighs many times the lines.
  */
 final readonly class ChatTerminalReader
 {
     /**
      * The types of tool call the terminal shows.
      */
-    public const array TOOL_TYPES = [ToolType::Shell, ToolType::Read];
+    public const array TOOL_TYPES = [ToolType::Shell, ToolType::Read, ToolType::Web];
 
     /**
      * How much of the end of its output a process that still runs is listed with.

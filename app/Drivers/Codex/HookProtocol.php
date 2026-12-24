@@ -32,11 +32,13 @@ final readonly class HookProtocol extends JsonHookProtocol
     private const string TOOL_CALL_META = 'callId';
 
     /**
-     * Codex's tools by what they do: it edits files through apply_patch and reads them through the shell.
+     * Codex's tools by what they do: it edits files through apply_patch, reads them through the shell and opens web pages
+     * with its search.
      */
     protected const array TOOL_TYPES = [
         'apply_patch' => ToolType::Write,
         'Bash' => ToolType::Shell,
+        'web_search' => ToolType::Web,
         'spawn_agent' => ToolType::Subagent,
         'collaborationspawn_agent' => ToolType::Subagent,
     ];
@@ -152,5 +154,20 @@ final readonly class HookProtocol extends JsonHookProtocol
         }
 
         return ['--config', 'features.shell_tool=false', '--config', 'features.unified_exec=false'];
+    }
+
+    /**
+     * The options that switch off the search with which Codex opens web pages; none for an agent that opens them.
+     *
+     * @param  DriverStartOptions  $start
+     * @return list<string>
+     */
+    public static function webArguments(DriverStartOptions $start): array
+    {
+        if ($start->hasWebTools) {
+            return [];
+        }
+
+        return ['--config', 'web_search="disabled"'];
     }
 }

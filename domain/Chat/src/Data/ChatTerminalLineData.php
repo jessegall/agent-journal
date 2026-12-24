@@ -49,8 +49,8 @@ final class ChatTerminalLineData extends JournalData implements Contextual
     ) {}
 
     /**
-     * The line of a command or a file read, its paths as read in the agent's working folder, or the tool's name for a call
-     * that names neither. The whole text of a file is left out.
+     * The line of a command, a file read or a web page opened, its paths as read in the agent's working folder, or the tool's name for a call
+     * that names neither. The whole text of a file or a page is left out.
      */
     public static function fromDriverRunToolCall(DriverRunToolCall $call): self
     {
@@ -58,7 +58,8 @@ final class ChatTerminalLineData extends JournalData implements Contextual
         $named = $request->detail->orElse($request->toolName)->getOrElse($request->toolType->label());
         $text = FolderRemover::remove($named, $call->workingFolder);
         $prompt = ChatTerminalPrompt::of($request->toolType, $text);
-        $output = $call->printed->filterNot(static fn (): bool => $request->toolType->is(ToolType::Read));
+        $isRead = $request->toolType->isOneOf(ToolType::Read, ToolType::Web);
+        $output = $call->printed->filterNot(static fn (): bool => $isRead);
 
         return new self($request->id, $prompt, $text, $output, $request->refusal);
     }
