@@ -130,6 +130,7 @@ final class EngineServiceProvider extends ServiceProvider
         'Records/migrations',
         'Sessions/migrations',
         'Drivers/Accounts/migrations',
+        'Drivers/migrations',
         'Settings/migrations',
         'Shell/migrations',
         'States/migrations',

@@ -72,6 +72,14 @@ final readonly class DriverImageResolver implements Contracts\DriverImageResolve
     ) {}
 
     /**
+     * The resolver of the images the describer describes, such as those of a release that is tried first.
+     */
+    public function describedBy(ProviderImageDescriber $describer): self
+    {
+        return clone ($this, ['describer' => $describer]);
+    }
+
+    /**
      * The provider's agent image, built once and then reused by its key.
      */
     #[Override]

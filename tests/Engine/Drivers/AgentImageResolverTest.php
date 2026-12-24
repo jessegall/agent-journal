@@ -135,7 +135,23 @@ final class AgentImageResolverTest extends EngineTestCase
         $this->assertSame('session-1', AgentSession::query()->sole()->provider_session_id);
     }
 
-    public function test_a_session_stays_on_its_old_image_when_the_driver_version_differs(): void
+    public function test_a_session_moves_to_an_image_with_a_later_version_of_its_driver(): void
+    {
+        FirstImageSource::$keepsPins = true;
+        FirstImageSource::$offer = $this->selected('selection-new');
+        $previous = $this->selected('selection-old');
+
+        $this->recordSession($this->agent, StreamJsonDriver::class, 'session-1', new Some($previous));
+
+        $this->docker->containerOutputs = ["2.1.9 (Claude Code)\n", "2.1.10 (Claude Code)\n"];
+
+        $receipt = $this->resolve(AgentSession::query()->option());
+
+        $this->assertSame('selection-new', $receipt->selectionDigest->get());
+        $this->assertSame(ImageResumeBlock::None, $receipt->resumeBlock);
+    }
+
+    public function test_a_session_stays_on_its_old_image_when_the_other_has_an_earlier_version(): void
     {
         FirstImageSource::$keepsPins = true;
         FirstImageSource::$offer = $this->selected('selection-new');

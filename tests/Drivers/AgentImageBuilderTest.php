@@ -49,7 +49,7 @@ final class AgentImageBuilderTest extends EngineTestCase
 
         foreach ($this->app->make(AccountProviderRegistry::class)->all() as $provider) {
             foreach (['linux/amd64', 'linux/arm64'] as $platform) {
-                $files = array_column($locks->files($provider->resourceFolder(), $platform), 'path');
+                $files = array_column($locks->files($provider, $platform), 'path');
 
                 $this->assertNotEmpty($files);
                 $this->assertSame([], array_values(preg_grep('~(?:^|/)(?:lib)?php~', $files)));

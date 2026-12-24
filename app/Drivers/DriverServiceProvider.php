@@ -6,6 +6,7 @@ namespace App\Drivers;
 
 use App\Drivers;
 use App\Drivers\Console\AgentImageBuildStarter;
+use App\Drivers\Jobs\UpdateDrivers;
 use App\Drivers\Listeners\StopOfflineAgentContainer;
 use App\Drivers\Listeners\StopRequestedTurn;
 use App\Drivers\Listeners\SweepAtStart;
@@ -28,6 +29,7 @@ use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Bus\QueueingDispatcher;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
@@ -114,8 +116,8 @@ final class DriverServiceProvider extends ServiceProvider
     }
 
     /**
-     * Schedules the end of what commands left in containers and of containers nobody uses, and the removal of image
-     * builds' scratch.
+     * Schedules the end of what commands left in containers and of containers nobody uses, the removal of image builds'
+     * scratch, and the look for newer drivers.
      */
     private static function scheduleCleaning(Schedule $schedule): void
     {
@@ -130,6 +132,10 @@ final class DriverServiceProvider extends ServiceProvider
             ->withoutOverlapping();
 
         $schedule->call(ImageScratchCleaner::class)->hourly()->name('remove-image-scratch');
+
+        $schedule->call(static fn (QueueingDispatcher $jobs) => $jobs->dispatch(new UpdateDrivers()))
+            ->everySixHours()
+            ->name('update-drivers');
     }
 
     /**

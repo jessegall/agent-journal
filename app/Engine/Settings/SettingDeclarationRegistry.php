@@ -12,6 +12,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\RequestLog\Models\RequestLogEntry;
 use App\Engine\RequestLog\Queries\QueryRecorder;
+use App\Engine\Drivers\DriverReleaseLog;
 use App\Engine\Sessions\Models\DriverImage;
 use App\Engine\Sessions\Models\DriverRunFileChange;
 use App\Engine\Sessions\Models\DriverRunHookCall;
@@ -158,6 +159,13 @@ final class SettingDeclarationRegistry
                 SettingGroup::System,
                 SettingType::Number,
                 default: Process::KEPT_DEFAULT,
+            ),
+            SettingDeclaration::switch(
+                DriverReleaseLog::SWITCH,
+                __('core.engine.settings.declaration_registry.engine_settings.newest_drivers'),
+                __('core.engine.settings.declaration_registry.engine_settings.newest_drivers_description'),
+                SettingGroup::System,
+                isOnByDefault: true,
             ),
             new SettingDeclaration(
                 DriverImage::KEPT,

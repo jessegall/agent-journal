@@ -5,12 +5,19 @@ declare(strict_types=1);
 namespace App\Drivers;
 
 use App\Drivers\Dto\LockedFile;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\DriverReleaseLog;
+use App\Engine\Drivers\Dto\DriverLock;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Settings\Contracts\Settings;
 use Illuminate\Filesystem\Filesystem;
 
 /**
  * Reads the locks an agent image is built from, for the platform of the machine Docker runs on: the base image by its
- * digest, the Debian packages, Node.js and the driver's npm packages.
+ * digest, the Debian packages, Node.js and the driver's npm packages. The driver's lock is the one that ships with the
+ * journal, or that of a newer release the journal brought into use itself.
  */
 final readonly class AgentImageLockReader
 {
@@ -22,7 +29,57 @@ final readonly class AgentImageLockReader
         'arm64' => 'arm64',
     ];
 
-    public function __construct(private Filesystem $files) {}
+    /**
+     * The platform whose folder the driver's lock is read from: npm writes one lock for all of them.
+     */
+    private const string LOCK_PLATFORM = 'linux/amd64';
+
+    /**
+     * @param  Filesystem  $files
+     * @param  DriverReleaseLog  $releases
+     * @param  Settings  $settings
+     * @param  Option<DriverLock>  $lock  the driver's lock to read in place of the one in use
+     */
+    public function __construct(
+        private Filesystem $files,
+        private DriverReleaseLog $releases,
+        private Settings $settings,
+        private Option $lock = new None(),
+    ) {}
+
+    /**
+     * The reader of the same locks with this one for the driver.
+     */
+    public function withLock(DriverLock $lock): self
+    {
+        return clone ($this, ['lock' => new Some($lock)]);
+    }
+
+    /**
+     * The lock the provider's driver is installed from: the one that ships with the journal, unless the journal brought
+     * a newer release into use and a user leaves that on.
+     */
+    public function lockOf(AccountProvider $provider): DriverLock
+    {
+        if ($this->lock->isDefined()) {
+            return $this->lock->get();
+        }
+
+        $folder = $this->npmFolder($provider->resourceFolder(), self::LOCK_PLATFORM);
+
+        $shipped = DriverLock::of(
+            $this->files->get("{$folder}/package.json"),
+            $this->files->get("{$folder}/package-lock.json"),
+        );
+
+        if (! $this->settings->isOn(DriverReleaseLog::SWITCH)) {
+            return $shipped;
+        }
+
+        return $this->releases->current($provider->key())
+            ->filter(static fn (DriverLock $lock): bool => $lock->isNewerThan($shipped))
+            ->getOrElse($shipped);
+    }
 
     /**
      * The base image, named with its digest.
@@ -36,20 +93,20 @@ final readonly class AgentImageLockReader
      * The texts of the locks the build folder keeps beside the recipe, by their name there, so the folder's digest
      * changes with them.
      *
-     * @param  string  $providerFolder
+     * @param  AccountProvider  $provider
      * @param  string  $platform
      * @return array<string, string>
      */
-    public function texts(string $providerFolder, string $platform): array
+    public function texts(AccountProvider $provider, string $platform): array
     {
         $shared = $this->sharedFolder($platform);
-        $npm = $this->npmFolder($providerFolder, $platform);
+        $lock = $this->lockOf($provider);
 
         return [
             'packages.lock' => $this->files->get("{$shared}/packages.lock"),
             'node.lock' => $this->files->get("{$shared}/node.lock"),
-            'npm/package.json' => $this->files->get("{$npm}/package.json"),
-            'npm/package-lock.json' => $this->files->get("{$npm}/package-lock.json"),
+            'npm/package.json' => $lock->packageJson,
+            'npm/package-lock.json' => $lock->packageLock,
         ];
     }
 
@@ -57,16 +114,16 @@ final readonly class AgentImageLockReader
      * Every file the build folder needs beside its texts: the Debian packages, Node.js and the npm packages of the
      * driver that run on the platform.
      *
-     * @param  string  $providerFolder
+     * @param  AccountProvider  $provider
      * @param  string  $platform
      * @return list<LockedFile>
      */
-    public function files(string $providerFolder, string $platform): array
+    public function files(AccountProvider $provider, string $platform): array
     {
         return [
             ...$this->packages($platform),
             $this->node($platform),
-            ...$this->npmPackages($providerFolder, $platform),
+            ...self::npmPackages($this->lockOf($provider), $platform),
         ];
     }
 
@@ -103,13 +160,13 @@ final readonly class AgentImageLockReader
      * The npm packages of the driver's lock that install on the platform, each under npm/tarballs; a package for musl
      * is left out, as the base image runs glibc.
      *
-     * @param  string  $providerFolder
+     * @param  DriverLock  $driver
      * @param  string  $platform
      * @return list<LockedFile>
      */
-    private function npmPackages(string $providerFolder, string $platform): array
+    private static function npmPackages(DriverLock $driver, string $platform): array
     {
-        $lock = $this->files->json($this->npmFolder($providerFolder, $platform).'/package-lock.json');
+        $lock = json_decode($driver->packageLock, true, flags: JSON_THROW_ON_ERROR);
         $cpu = self::NPM_CPUS[self::architectureOf($platform)];
         $packages = [];
 

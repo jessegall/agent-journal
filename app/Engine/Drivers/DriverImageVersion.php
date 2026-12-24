@@ -26,7 +26,8 @@ final readonly class DriverImageVersion
     public function __construct(private ShortLivedContainerRunner $containers, private Repository $cache) {}
 
     /**
-     * Why the conversation keeps its old image, or none when both images report the same version.
+     * Why the conversation keeps its old image; none when the other image has the same version or a later one, as a
+     * driver goes on with the conversations of its earlier versions.
      */
     public function resumeBlock(
         AccountProvider $provider,
@@ -41,11 +42,35 @@ final readonly class DriverImageVersion
             return ImageResumeBlock::VersionUnknown;
         }
 
-        if ($before->isSameAs($after)) {
+        if ($before->isSameAs($after) || self::isLater($after->get(), $before->get())) {
             return ImageResumeBlock::None;
         }
 
         return ImageResumeBlock::VersionChanged;
+    }
+
+    /**
+     * Whether the driver in the image prints exactly the version when it is asked for it.
+     */
+    public function hasVersion(AccountProvider $provider, DriverImageData $image, string $version): bool
+    {
+        return $this->versionOf($image, $provider->executableName())->map(self::numberIn(...))->select($version)->isDefined();
+    }
+
+    /**
+     * Whether the first of two printed versions is the later one.
+     */
+    private static function isLater(string $printed, string $other): bool
+    {
+        return version_compare(self::numberIn($printed), self::numberIn($other), '>');
+    }
+
+    /**
+     * The number in what a driver prints about its version, such as 2.1.357 in "2.1.357 (Claude Code)".
+     */
+    private static function numberIn(string $printed): string
+    {
+        return Str::match('/\d+(?:\.\d+)+/', $printed);
     }
 
     /**

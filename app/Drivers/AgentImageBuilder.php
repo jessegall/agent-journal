@@ -10,6 +10,7 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\DockerImage;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\ProviderImageDescriber;
+use App\Engine\Drivers\Dto\DriverLock;
 use App\Engine\Sessions\Dto\ImageDefinition;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
@@ -54,6 +55,14 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
         #[Config('journal.docker.agent_images_root')]
         private string $imagesRoot,
     ) {}
+
+    /**
+     * The builder of the same images with the driver installed from the lock.
+     */
+    public function withLock(DriverLock $lock): self
+    {
+        return clone ($this, ['locks' => $this->locks->withLock($lock)]);
+    }
 
     /**
      * Gives the Docker image for a provider's agent driver, its recipe written from the shared and the provider's own
@@ -103,7 +112,7 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
         $platform = $this->docker->imageMachine()->platform();
         $folder = $definition->recipe->contextFolder();
 
-        foreach ($this->locks->files($provider->resourceFolder(), $platform) as $file) {
+        foreach ($this->locks->files($provider, $platform) as $file) {
             $this->lockedFiles->fetch($file, "{$folder}/{$file->path}");
         }
     }
@@ -131,7 +140,7 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
         $baseFiles = $this->filesIn($base);
         $localFiles = $this->filesIn($providerFolder);
 
-        $lockTexts = $this->locks->texts($providerFolder, $platform);
+        $lockTexts = $this->locks->texts($provider, $platform);
 
         $contents = [...$baseFiles, ...$localFiles, ...$lockTexts];
 
