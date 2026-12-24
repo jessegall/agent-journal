@@ -20,7 +20,6 @@ const focusComposer = vi.fn();
 const transformed: (() => unknown)[] = [];
 const visit = vi.fn();
 const post = vi.fn();
-const optimistic = vi.fn((change: () => unknown) => ({ post, change }));
 
 const reload = vi.fn();
 
@@ -30,7 +29,7 @@ vi.mock("@inertiajs/vue3", () => ({
     InfiniteScroll: { name: "InfiniteScroll", template: "<div><slot /></div>" },
     Link: { template: "<a><slot /></a>" },
     usePage: () => ({ props: { shell } }),
-    router: { visit, reload, post, optimistic, on: () => () => undefined },
+    router: { visit, reload, post, on: () => () => undefined },
     http: { onRequest: () => () => undefined },
     useHttp: (data: Record<string, unknown>) => ({ post: (url: string) => post(url, data, undefined) }),
     useForm: (data: Record<string, unknown>) =>
@@ -44,11 +43,10 @@ vi.mock("@inertiajs/vue3", () => ({
 
                 return this;
             },
-            post: (url: string, options: unknown) => post(url, data, options),
-            optimistic: (change: () => unknown) => {
-                optimistic(change);
+            post(url: string, options: unknown) {
+                this.processing = true;
 
-                return { post: (url: string, options: unknown) => post(url, data, options) };
+                return post(url, data, options);
             },
         }),
 }));
@@ -465,9 +463,7 @@ it("says at once that the turn stops, before the server answers", async () => {
 
     await page.findComponent(ChatComposer).vm.$emit("stop");
 
-    expect(optimistic.mock.calls[0][0]()).toEqual({
-        agentStop: { ...working.stop, isRequested: true },
-    });
+    expect(page.findComponent(ChatComposer).props("stop")).toEqual({ ...working.stop, isRequested: true });
     expect(post.mock.calls[0][0]).toBe("/actions/StopDriverRunCommand/r1");
 });
 

@@ -91,7 +91,7 @@ function closeSheet(): void {
     <Sheet :is-open="isOpenOnPhone" :label="shell.pagesLabel" @close="closeSheet">
         <template v-if="isOpenOnPhone">
             <div class="flex h-full flex-col p-3">
-                <SidebarActions :shell="shell" class="px-2 pb-2" />
+                <SidebarActions :shell="shell" class="px-2 pb-2" @opened="closeSheet" />
                 <NavigationList :is-mini="false" />
                 <footer class="mt-auto border-t border-line pt-2">
                     <SidebarUserCard v-model:open="isPhoneAccountOpen" :shell="shell" />

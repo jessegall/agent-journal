@@ -209,6 +209,7 @@ readonly contextMenu: MenuReferenceData | null,
 readonly settingsNote: string | null,
 };
 export type ChatAgentMarkData = {
+readonly name: string,
 readonly mark: DriverMarkData,
 readonly status: ChatAgentStatus,
 readonly line: string,
@@ -1474,6 +1475,39 @@ readonly project: string | null,
 };
 export type NewChatStartSectionData = {
 readonly component: PageComponentData,
+};
+export type OpenChatData = {
+readonly key: string,
+readonly label: string,
+readonly count: number,
+readonly newWords: string | null,
+readonly agent: ChatAgentMarkData | null,
+readonly contextMenu: MenuReferenceData | null,
+};
+export type OpenChatMenuActionData = {
+readonly chat: string | null,
+type: string,
+};
+export type OpenChatsPropsData = {
+openChats?: Record<string, OpenChatData | null>,
+openConversations?: Record<string, OpenConversationData | null>,
+chatChoices?: ChatSwitcherData,
+};
+export type OpenConversationData = {
+agentBar: ChatAgentBarData,
+agentStop: ChatStopData | null,
+agentStarts: AgentStartsData | null,
+entries: ChatEntryListData,
+newestEntries: ChatEntryChangesData | null,
+missedReplies: MissedReplyData[],
+agentMessageStates: AgentMessageStateData[],
+subagentStates: SubagentStateData[],
+agentActivity: ChatAgentActivityData[],
+agentText: ChatAgentTextData | null,
+dock: ChatDockData,
+agentMenu: ChatAgentMenuData | null,
+agentUsage: ChatAgentUsageData | null,
+conversation: ChatConversationData,
 };
 export type OpenPinMenuActionData = {
 type: string,

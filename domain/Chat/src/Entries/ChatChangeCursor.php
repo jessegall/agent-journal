@@ -106,6 +106,28 @@ final readonly class ChatChangeCursor
     }
 
     /**
+     * The cursor of the chat among the texts of several chats, with commas between; none when no whole one is of it.
+     *
+     * @param  string  $texts
+     * @param  string  $inboxId
+     * @return Option<self>
+     */
+    public static function ofChatIn(string $texts, string $inboxId): Option
+    {
+        $text = array_find(explode(',', $texts), self::isOfChat(?, $inboxId));
+
+        return Option::fromValue($text)->flatMap(self::fromText(...));
+    }
+
+    /**
+     * Whether the text is that of a cursor of the chat.
+     */
+    private static function isOfChat(string $text, string $inboxId): bool
+    {
+        return str_starts_with($text, $inboxId.self::SEPARATOR);
+    }
+
+    /**
      * The short keys that stand behind each other in the text.
      *
      * @return list<string>

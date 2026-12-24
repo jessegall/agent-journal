@@ -21,6 +21,7 @@ import { useSendQueue } from "../composables/useSendQueue";
 import { useMessageEdits } from "../composables/useMessageEdits";
 import { useMessageReactions } from "../composables/useMessageReactions";
 import { useMissedReplies } from "../composables/useMissedReplies";
+import { conversationKey, useConversationHost } from "../conversationHost";
 import { newReplies } from "../newReplies";
 import MissedReplies from "../components/conversation/MissedReplies.vue";
 import AgentStarts from "../components/start/AgentStarts.vue";
@@ -107,8 +108,11 @@ const entriesBox = useTemplateRef<HTMLElement>("entriesBox");
 const startsBlock = useTemplateRef<HTMLElement>("startsBlock");
 
 const opening = useHttp({});
+const stopping = useForm({});
+
 // ----------[ Composables ]----------
 
+const { isWindow, nameOf } = useConversationHost();
 const { entries, generation, arrivedIds, isAtEnd, changeEntry } = useChatEntries(props);
 const shownEntries = computed(() => entries.value.filter((entry) => !isBeingDeleted(entry.id)));
 const { thought, reply, writtenIds } = useAgentText(props, newestOthersIdOf);
@@ -208,6 +212,8 @@ const {
     list: messageLog,
 });
 
+provide(conversationKey, () => props.conversation.key);
+
 provide(newReplies, newIds);
 
 provide(automationFromMessage, openSaidDraft);
@@ -215,9 +221,13 @@ provide(automationFromMessage, openSaidDraft);
 // ----------[ Computed ]----------
 
 const canDraftAutomation = computed(() => props.conversation.mayWrite && !!props.automationChoices);
+/** The stop of the agent, which counts as requested from the press on. */
+const shownStop = computed(
+    () => props.agentStop && { ...props.agentStop, isRequested: props.agentStop.isRequested || stopping.processing },
+);
 const shownAgentBar = computed(() => ({
     ...props.agentBar,
-    stop: props.agentStop,
+    stop: shownStop.value,
     isWorking: props.agentStop !== null && props.agentBar.startLine === null,
 }));
 const suggestedAutomation = computed(() => {
@@ -381,9 +391,12 @@ function stopTurn(): void {
 
     if (!stop) return;
 
-    useForm({})
-        .optimistic(() => ({ agentStop: { ...stop, isRequested: true } }))
-        .post(stop.url, { preserveScroll: true, preserveState: true });
+    stopping.post(stop.url, {
+        only: isWindow ? [nameOf("agentStop"), nameOf("agentBar")] : [],
+        async: isWindow,
+        preserveScroll: true,
+        preserveState: true,
+    });
 }
 
 function replyTo(entry: ChatEntryData): void {
@@ -548,7 +561,7 @@ defineExpose({
         >
             <PageScroll
                 :key="`${conversation.key}:${generation}`"
-                data="entries"
+                :data="nameOf('entries')"
                 :buffer="SCROLL_BUFFER"
                 class="flex flex-col pt-[22px] pb-[18px]"
                 :class="{ 'min-h-full': isBlank }"
@@ -716,7 +729,7 @@ defineExpose({
                     :send-label="conversation.sendLabel"
                     :is-sending="false"
                     :reply-to="replyingTo"
-                    :stop="agentStop"
+                    :stop="shownStop"
                     @send="writeMessage"
                     :is-editing="isEditing"
                     @cancel-reply="replyingTo = null"

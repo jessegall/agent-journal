@@ -29,7 +29,7 @@ final readonly class ChatAgentMarkReader
     /**
      * The agent of each chat by the id of its inbox, read with its members; a chat without an agent is left out.
      *
-     * @param  Collection<array-key, InboxContract>  $inboxes
+     * @param  Collection<covariant array-key, covariant InboxContract>  $inboxes
      * @return array<string, ChatAgentMarkData>
      */
     public function marksOf(Collection $inboxes): array
@@ -71,7 +71,7 @@ final readonly class ChatAgentMarkReader
     /**
      * The first agent among the members of each chat, by the id of its inbox.
      *
-     * @param  Collection<array-key, InboxContract>  $inboxes
+     * @param  Collection<covariant array-key, covariant InboxContract>  $inboxes
      * @return Collection<string, AgentContract>
      */
     private function agentsOf(Collection $inboxes): Collection
@@ -100,6 +100,7 @@ final readonly class ChatAgentMarkReader
         ]);
 
         return ChatAgentMarkData::from([
+            'name' => $agent->name,
             'mark' => $mark,
             'status' => $status,
             'line' => $line,

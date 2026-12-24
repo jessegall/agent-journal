@@ -2,6 +2,7 @@ import { useForm } from "@inertiajs/vue3";
 import { computed, nextTick, shallowRef, type Ref } from "vue";
 import { update as updateMessage } from "@generated/routes/chats/messages";
 import type { ChatEntryData } from "@generated/types/chat";
+import { useConversationHost } from "../conversationHost";
 import type { useSendQueue } from "./useSendQueue";
 
 type EditedMessage = {
@@ -22,6 +23,7 @@ type MessageEditsOptions = {
 /** Edits a sent or queued message and restores the draft when the edit ends. */
 export function useMessageEdits({ chatKey, entries, changeEntry, body, focus, queue }: MessageEditsOptions) {
     const { sendingEntry, lastUnsent, changeUnsent, resume } = queue;
+    const { isWindow, nameOf } = useConversationHost();
     const editing = shallowRef<EditedMessage | null>(null);
     const editingKey = computed(() => editing.value?.key);
     const isEditing = computed(() => editing.value !== null);
@@ -75,6 +77,8 @@ export function useMessageEdits({ chatKey, entries, changeEntry, body, focus, qu
 
         changeEntry(entry.id, { text: body, isEdited: true });
         useForm({ body }).submit(updateMessage({ inbox: chatKey(), message: entry.id }), {
+            only: isWindow ? [nameOf("newestEntries")] : [],
+            async: isWindow,
             preserveScroll: true,
             preserveState: true,
             onError: restore,

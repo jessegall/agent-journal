@@ -3,6 +3,7 @@ import { nextTick, onBeforeUnmount, onMounted, ref, type Ref } from "vue";
 import { reloadProps } from "@shared/partialReloads";
 import { PHONE_WIDTH } from "@/composables/useSidebar";
 import { show as chatPage } from "@generated/routes/chats";
+import { useConversationHost } from "../conversationHost";
 
 const PARAMETER = "message";
 const LIT_FOR = 1600;
@@ -14,6 +15,7 @@ type ScrollTo = (id: string) => boolean;
  * Shows one message of the chat: scrolls to it, reads the part of the chat it stands in first when that is not there,
  * and lights it up for a moment. A link to a message of the open chat, wherever it stands on the page, does the same and
  * leaves the rest of the page as it is; on a phone the page beside the chat covers it, so there the link goes to the chat.
+ * A chat in a window follows only the links inside it, and leaves the address to the page under it.
  */
 export function useShownMessage(
     chat: () => string,
@@ -24,6 +26,7 @@ export function useShownMessage(
     showNamed: () => boolean;
     forgetNamed: (then: () => void) => void;
 } {
+    const { isWindow, nameOf, holds } = useConversationHost();
     const litId = ref<string | null>(null);
     let timer: number | undefined;
 
@@ -38,8 +41,8 @@ export function useShownMessage(
         if (showLoaded(id)) return;
 
         reloadProps({
-            only: ["entries"],
-            reset: ["entries"],
+            only: [nameOf("entries")],
+            reset: [nameOf("entries")],
             data: { [PARAMETER]: id },
             preserveUrl: true,
             onSuccess: () => void nextTick(() => showLoaded(id)),
@@ -59,14 +62,14 @@ export function useShownMessage(
 
     /** The message the address names; false when it names none the page holds. */
     function showNamed(): boolean {
-        const id = namedId();
+        const id = isWindow ? null : namedId();
 
         return id !== null && showLoaded(id);
     }
 
     /** Takes the message out of the address, so what is read next is the chat as it goes on. */
     function forgetNamed(then: () => void): void {
-        if (namedId() === null) then();
+        if (isWindow || namedId() === null) then();
         else name(null, then);
     }
 
@@ -78,7 +81,9 @@ export function useShownMessage(
         event.preventDefault();
         event.stopPropagation();
 
-        if (window.matchMedia(PHONE_WIDTH).matches) {
+        if (isWindow) {
+            showMessage(id);
+        } else if (window.matchMedia(PHONE_WIDTH).matches) {
             router.visit(chatPage(chat(), { query: { [PARAMETER]: id } }), {
                 preserveState: true,
                 onSuccess: () => void nextTick(() => showMessage(id)),
@@ -93,7 +98,7 @@ export function useShownMessage(
         const link = (event.target as Element).closest<HTMLAnchorElement>("a[href]");
         const opensElsewhere = event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
 
-        if (link === null || opensElsewhere || link.target === "_blank") return null;
+        if (link === null || opensElsewhere || link.target === "_blank" || !holds(link)) return null;
 
         const address = new URL(link.href, window.location.href);
         const chatAddress = new URL(chatPage(chat()).url, window.location.href);

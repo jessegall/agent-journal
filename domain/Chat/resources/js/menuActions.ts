@@ -5,6 +5,7 @@ import type {
     ChatTabData,
     CopyMessageMenuActionData,
     EditMessageMenuActionData,
+    OpenChatMenuActionData,
     OpenPinMenuActionData,
     SetExpandedMenuActionData,
     ShowInWindowMenuActionData,
@@ -14,6 +15,7 @@ import type {
     SetChatTabPinActionData,
 } from "@generated/types/chat";
 import { expandable, menuCapability, type Execution } from "@shared/menuActions";
+import { useOpenChats } from "./composables/useOpenChats";
 
 /** What a message lends to its menu: writing a reply to it, quoting it, changing it and giving it a reaction, in its own chat. */
 export type ChatMessageControls = {
@@ -46,6 +48,14 @@ function setExpanded(action: SetExpandedMenuActionData, context: Execution): voi
     const controls = context.binding.require(expandable);
 
     if (controls.isExpanded !== action.isExpanded) controls.toggle();
+}
+
+/** Opens the chat over the page, or the list to choose one from. */
+function openChat(action: OpenChatMenuActionData): void {
+    const { open, isChooserOpen } = useOpenChats();
+
+    if (action.chat === null) isChooserOpen.value = true;
+    else open(action.chat);
 }
 
 /** Updates the visible tab at once and lets Inertia restore it if the change is refused. */
@@ -82,6 +92,7 @@ function compareChatTabOrder(one: ChatTabData, other: ChatTabData): number {
 
 export default {
     "chat.set-tab-pin": { execute: setChatTabPin },
+    "chat.open-chat": { execute: (action: OpenChatMenuActionData) => openChat(action) },
     "chat.reply": {
         execute: (action: ReplyToMessageMenuActionData, context: Execution) => controlsOf(context).reply(),
     },

@@ -22,6 +22,7 @@ use Domain\Chat\Support\ChatPreferences;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
+use Illuminate\Http\Request;
 use Override;
 
 /**
@@ -37,10 +38,16 @@ final readonly class ChatMenu implements LazyMenu
      */
     public const string KEY = 'chat.chat';
 
+    /**
+     * The part of the address that names the chat of a page.
+     */
+    private const string PAGE_CHAT = 'inbox';
+
     public function __construct(
         private InboxesApi $inboxes,
         private ChatPolicy $policy,
         private ChildCardRegistry $cards,
+        private Request $page,
     ) {}
 
     /**
@@ -67,10 +74,12 @@ final readonly class ChatMenu implements LazyMenu
         $isFavorite = $preferences?->is_favorite ?? false;
         $isPinned = $preferences?->isPinned() ?? false;
         $tabs = ChatActionsData::tabActionsOf($chat, $isPinned);
+        $open = $this->openingOf($chat);
         $cards = ChatCardActions::groupOf($this->cardsOutsideBarOf($chat));
 
         if (! $this->policy->write($chat->id)) {
             return MenuData::forSubject(self::KEY, $chat->id, [
+                $open,
                 MenuGroupData::ofActions('related', ChatActionsData::forReader($chat, $isFavorite)->actions),
                 MenuGroupData::items('tab', $tabs),
                 $cards,
@@ -80,11 +89,24 @@ final readonly class ChatMenu implements LazyMenu
         $actions = ChatActionsData::fromChat($chat, $isFavorite);
 
         return MenuData::forSubject(self::KEY, $chat->id, [
+            $open,
             MenuGroupData::ofActions('related', $actions->actions),
             MenuGroupData::items('tab', $tabs),
             $cards,
             MenuGroupData::ofDelete($actions->delete),
         ], $actions->forms);
+    }
+
+    /**
+     * Opening the chat over the page; nothing on the page of the chat itself, where it shows already.
+     */
+    private function openingOf(InboxContract $chat): MenuGroupData
+    {
+        if ($this->page->route(self::PAGE_CHAT) === $chat->id) {
+            return MenuGroupData::items('open', []);
+        }
+
+        return MenuGroupData::items('open', [OpenChatMenuExtension::itemOf($chat->id)]);
     }
 
     /**

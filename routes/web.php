@@ -17,6 +17,7 @@ use App\Http\Controllers\Hooks\ShellLineReportController;
 use App\Http\Controllers\Hooks\ShellSegmentController;
 use App\Http\Controllers\Hooks\ShellSegmentOutputController;
 use App\Http\Controllers\Publishing\PublishAgentFilesController;
+use App\Http\Controllers\ReadTabController;
 use App\Http\Controllers\Records\DownloadRecordController;
 use App\Http\Controllers\RunReaderActionController;
 use App\Http\Controllers\Settings\RequestFactoryResetController;
@@ -156,4 +157,5 @@ Route::prefix('/uploads/texts/{type}/{record}')->middleware('auth')->group(funct
 });
 
 Route::get('/', HomeController::class)->middleware('auth')->name('home');
+Route::get('/tab', ReadTabController::class)->middleware('auth')->name('tab.read');
 Route::fallback(NotFoundResponder::class)->middleware('auth');

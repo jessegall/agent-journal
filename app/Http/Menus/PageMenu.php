@@ -29,6 +29,11 @@ final readonly class PageMenu implements LazyMenu
      */
     public const string KEY = 'page';
 
+    /**
+     * The key of its last group, with the search.
+     */
+    public const string SEARCH = 'search';
+
     public function __construct(private Request $request) {}
 
     /**
@@ -62,7 +67,7 @@ final readonly class PageMenu implements LazyMenu
 
         return MenuData::forSubject(self::KEY, $address, [
             ...$groups,
-            MenuGroupData::items('search', [$search]),
+            MenuGroupData::items(self::SEARCH, [$search]),
         ], $forms);
     }
 

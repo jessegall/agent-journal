@@ -55,7 +55,7 @@ provideMenuHost();
                     <template v-if="page.props.hasTopBar">
                         <AppTopbar :title="title" :breadcrumbs="page.props.breadcrumbs ?? []" />
                     </template>
-                    <main class="min-h-0 flex-1 overflow-hidden">
+                    <main class="min-h-0 flex-1 overflow-hidden max-[760px]:pb-(--open-chats-height,0px)">
                         <slot />
                         <ContextMenu />
                         <FrameSections />

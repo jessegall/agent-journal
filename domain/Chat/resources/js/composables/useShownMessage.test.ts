@@ -8,6 +8,7 @@ const { reload, replace, visit } = vi.hoisted(() => ({ reload: vi.fn(), replace:
 vi.mock("@inertiajs/vue3", () => ({ router: { reload, replace, visit } }));
 
 const { useShownMessage } = await import("./useShownMessage");
+const { conversationHost } = await import("../conversationHost");
 
 const CHAT = "01JAAAAAAAAAAAAAAAAAAAAAAA";
 const loaded = new Set<string>();
@@ -87,4 +88,30 @@ it("takes the message out of the address before the chat goes on", () => {
 
     replace.mock.calls[0][0].onSuccess();
     expect(goOn).toHaveBeenCalledOnce();
+});
+
+it("reads a message for its own window, and leaves the address to the page under it", () => {
+    const place = {
+        isWindow: true,
+        nameOf: (value: string) => `openConversations.${CHAT}.${value}`,
+        holds: () => true,
+    };
+
+    window.history.replaceState({}, "", "/tasks/7?message=m1");
+    mount(
+        defineComponent({
+            setup() {
+                shown = useShownMessage(() => CHAT, scrollTo);
+
+                return () => h("div");
+            },
+        }),
+        { global: { provide: { [conversationHost as symbol]: place } } },
+    );
+
+    expect(shown.showNamed()).toBe(false);
+
+    shown.showMessage("old");
+    expect(reload.mock.calls[0][0].only).toEqual([`openConversations.${CHAT}.entries`]);
+    expect(replace).not.toHaveBeenCalled();
 });

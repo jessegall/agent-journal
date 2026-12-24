@@ -64,6 +64,14 @@ final class MenuGroupData extends JournalData
     }
 
     /**
+     * The group with one more item, after its others.
+     */
+    public function withItem(MenuItemData $item): self
+    {
+        return clone ($this, ['items' => [...$this->items, $item]]);
+    }
+
+    /**
      * The group of the record's delete; empty for a record that has none.
      *
      * @param  Option<PageActionData>  $delete

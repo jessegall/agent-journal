@@ -1,5 +1,6 @@
 import { router } from "@inertiajs/vue3";
 import { reloadAutomatically } from "./automaticRequests";
+import { belongsToTab } from "./tabProps";
 
 /** The props a reload is reading now. */
 const loading = new Map<string, number>();
@@ -36,11 +37,12 @@ export function queueLiveReloads(): void {
         if (next === address) return;
 
         address = next;
-        gathered.clear();
+        [...gathered].filter((name) => !belongsToTab(name)).forEach((name) => gathered.delete(name));
         clearTimeout(gatherTimer);
         gatherTimer = undefined;
         lastGatheredAt = 0;
         catchingUp = false;
+        scheduleRead();
     });
     document.addEventListener("visibilitychange", () => {
         if (document.hidden) catchingUp = true;
@@ -97,14 +99,15 @@ export function gatherLiveProps(props: string[]): void {
 }
 
 /**
- * Gives the props that wait for a gathered read, and forgets them.
+ * Gives the props of the page that wait for a gathered read, and forgets them; those of the tab wait on.
  */
 export function takeGathered(): string[] {
-    const names = [...gathered];
+    const names = [...gathered].filter((name) => !belongsToTab(name));
 
-    gathered.clear();
+    names.forEach((name) => gathered.delete(name));
     clearTimeout(gatherTimer);
     gatherTimer = undefined;
+    scheduleRead();
 
     return names;
 }
@@ -134,7 +137,10 @@ export function readGathered(): void {
 
     if (ready.length > 0) {
         lastGatheredAt = Date.now();
-        reloadAutomatically({ only: ready });
+        // What belongs to the tab is read apart, as another page ends the reads of the page left.
+        [ready.filter(belongsToTab), ready.filter((name) => !belongsToTab(name))]
+            .filter((names) => names.length > 0)
+            .forEach((names) => reloadAutomatically({ only: names }));
     }
 }
 

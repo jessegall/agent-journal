@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { router, usePage } from "@inertiajs/vue3";
-import { computed } from "vue";
+import { router } from "@inertiajs/vue3";
+import { computed, inject } from "vue";
 import QuietLine from "@components/list/QuietLine.vue";
-import type { AutomationRunMomentData, ChatEntryData, ChatShowPage } from "@generated/types/chat";
+import type { AutomationRunMomentData, ChatEntryData } from "@generated/types/chat";
 import { automations as automationsPage } from "@generated/routes/chats";
 import { messageTime } from "@shared/format";
 import { useNow } from "@shared/useNow";
+import { conversationKey } from "../../conversationHost";
 import { openAutomationId } from "../../openAutomation";
 
 /**
@@ -21,7 +22,7 @@ const props = defineProps<{
 
 // ----------[ Composables ]----------
 
-const page = usePage<ChatShowPage>();
+const chatKey = inject(conversationKey)!;
 const now = useNow();
 
 // ----------[ Computed ]----------
@@ -40,7 +41,7 @@ const lines = computed(() =>
 
 function open(automationId: string): void {
     openAutomationId.value = automationId;
-    router.visit(automationsPage(page.props.conversation.key), { preserveScroll: true, preserveState: true });
+    router.visit(automationsPage(chatKey()), { preserveScroll: true, preserveState: true });
 }
 </script>
 

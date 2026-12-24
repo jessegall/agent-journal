@@ -3,6 +3,7 @@ import { isUrlMethodPair } from "@inertiajs/core";
 import type { Page, VisitOptions } from "@inertiajs/core";
 import { reloadAutomatically } from "@shared/automaticRequests";
 import { CHILD_PAGE, opensPage } from "@shared/childPage";
+import { belongsToTab } from "@shared/tabProps";
 import type { ChildPageData } from "@generated/types/core";
 import { toRaw } from "vue";
 import { addressOfCall, shownAddress } from "./routerMiddleware";
@@ -129,7 +130,10 @@ function stopFollowing(page: Page, kept: string[]): void {
     const shown = toRaw(usePage().liveProps) ?? {};
 
     Object.keys(page.liveProps ?? {})
-        .filter((name) => !kept.includes(name) && toRaw(page.liveProps?.[name]) === toRaw(shown[name]))
+        .filter(
+            (name) =>
+                !kept.includes(name) && !belongsToTab(name) && toRaw(page.liveProps?.[name]) === toRaw(shown[name]),
+        )
         .forEach((name) => delete page.liveProps?.[name]);
 }
 

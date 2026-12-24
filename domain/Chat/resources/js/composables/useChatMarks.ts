@@ -3,6 +3,7 @@ import { watch, type Ref } from "vue";
 import { AUTOMATIC, CAUSE_HEADER } from "@shared/automaticRequests";
 import { useDialog } from "@shared/useDialog";
 import type { ChatEntryData, ChatShowPage, DockItemData } from "@generated/types/chat";
+import { useConversationHost } from "../conversationHost";
 import { useCardPlaces } from "./useCardPlaces";
 
 type ChatMarkOptions = {
@@ -15,6 +16,7 @@ type ChatMarkOptions = {
 
 /** Opens a mark and keeps its dialog and any docked cards current with the conversation. */
 export function useChatMarks({ props, entries, isAtEnd, messageLog, entriesBox }: ChatMarkOptions) {
+    const { nameOf } = useConversationHost();
     const cards = useCardPlaces({
         list: messageLog,
         content: entriesBox,
@@ -35,7 +37,7 @@ export function useChatMarks({ props, entries, isAtEnd, messageLog, entriesBox }
 
     function readAgain(entry: ChatEntryData): void {
         router.reload({
-            only: ["entries"],
+            only: [nameOf("entries")],
             data: { entries: `around:${entry.position}` },
             preserveUrl: true,
             preserveErrors: true,
@@ -48,7 +50,7 @@ export function useChatMarks({ props, entries, isAtEnd, messageLog, entriesBox }
 
         router.visit(close.href, {
             method: close.method,
-            only: ["dock"],
+            only: [nameOf("dock")],
             headers: { [CAUSE_HEADER]: AUTOMATIC },
             async: true,
             showProgress: false,

@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref, shallowRef, toRef, watch } from "vue";
 import { translate } from "@shared/translate";
 import { store as writeChatMessage } from "@generated/routes/chats/messages";
 import type { ChatEntryData, ChatReplyData } from "@generated/types/chat";
+import { useConversationHost } from "../conversationHost";
 import { forgetUnsent, keepUnsent, newMessageKey, unsentMessages } from "../outbox";
 import { keepPictures } from "../sentImages";
 
@@ -49,6 +50,7 @@ const TOO_LARGE_REASON = translate("chat.frontend.exports.conversation.too_large
 
 /** Sends one message at a time and keeps the key and revision across retries and reloads. */
 export function useSendQueue({ chatKey, entries, changeEntry, editingKey, hasReply, onSend }: SendQueueOptions) {
+    const { isWindow, nameOf } = useConversationHost();
     const form = useForm({
         body: "",
         repliesToMessageId: null as string | null,
@@ -203,6 +205,8 @@ export function useSendQueue({ chatKey, entries, changeEntry, editingKey, hasRep
 
         takeOnItsWay(sent);
         form.transform(() => valuesOf(sent)).submit(writeChatMessage(sent.chat), {
+            only: isWindow ? [nameOf("newestEntries")] : [],
+            async: isWindow,
             preserveScroll: true,
             onSuccess: () => {
                 isSettled = true;

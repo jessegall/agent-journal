@@ -65,4 +65,20 @@ describe("FloatingWindow", () => {
         expect(shown.get("[data-floating-window]").classes()).toContain("bottom-0");
         expect(shown.find("[data-window-resize]").exists()).toBe(false);
     });
+
+    it("stands among other windows below the menus of the page, and never smaller than its owner allows", async () => {
+        const position = { left: 100, top: 100, width: 100, height: 100 };
+        const shown = mount(FloatingWindow, {
+            props: { title: "Talk", resizeLabel: "Resize", position, order: 2, smallest: { width: 320, height: 360 } },
+        });
+        const root = shown.get("[data-floating-window]");
+
+        expect(root.attributes("popover")).toBeUndefined();
+        expect((root.element as HTMLElement).style.zIndex).toBe("calc(var(--z-window) + 2)");
+        expect(shown.emitted("update:position")?.[0]?.[0]).toMatchObject({ width: 320, height: 360 });
+
+        const alone = mount(FloatingWindow, { props: { title: "Talk", resizeLabel: "Resize", position } });
+
+        expect(alone.get("[data-floating-window]").attributes("popover")).toBe("manual");
+    });
 });

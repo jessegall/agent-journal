@@ -112,9 +112,9 @@ class ChatRequest extends RecordRequest implements ConversationChat
     #[Override]
     public function changeCursor(): Option
     {
-        $text = $this->headers->get(self::CHANGE_CURSOR_HEADER);
+        $texts = (string) $this->headers->get(self::CHANGE_CURSOR_HEADER);
 
-        return Option::fromValue($text)->flatMap(ChatChangeCursor::fromText(...));
+        return ChatChangeCursor::ofChatIn($texts, $this->recordId());
     }
 
     /**

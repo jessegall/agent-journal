@@ -4,6 +4,7 @@ import { translate } from "@shared/translate";
 import { useFollowBottom } from "@shared/useFollowBottom";
 import { useKeptPlace } from "@shared/useKeptPlace";
 import type { ChatEntryData, ChatEntryListData } from "@generated/types/chat";
+import { useConversationHost } from "../conversationHost";
 import { useGlidingTurns } from "./useGlidingTurns";
 import { useShownMessage } from "./useShownMessage";
 
@@ -23,6 +24,7 @@ const AIR_ABOVE = 24;
 /** Keeps the reader at the chosen message or follows newer turns at the bottom of the chat. */
 export function useChatScroll(options: ChatScrollOptions) {
     const { chatKey, entryWindow, entries, isAtEnd, messageLog, shownText, joinedIds } = options;
+    const entriesName = useConversationHost().nameOf("entries");
     const hasNews = ref(false);
     const { isFollowing, followAgain, standAt } = useFollowBottom(messageLog, shownText, { followsWhenAway: false });
     const { positionBefore } = useGlidingTurns(messageLog, shownText);
@@ -92,8 +94,8 @@ export function useChatScroll(options: ChatScrollOptions) {
             if (isAtEnd.value) return void followAgain();
 
             reloadProps({
-                only: ["entries"],
-                reset: ["entries"],
+                only: [entriesName],
+                reset: [entriesName],
                 preserveUrl: true,
                 onSuccess: () => void followAgain(),
             });
