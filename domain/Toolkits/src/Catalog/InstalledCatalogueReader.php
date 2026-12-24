@@ -125,12 +125,10 @@ final readonly class InstalledCatalogueReader
      * The shipped entries still offered that this release no longer ships.
      *
      * @return Collection<int, ToolkitEntry>
-     *
-     * @throws ToolkitRefused
      */
     public function retiredEntries(): Collection
     {
-        $keys = array_map(static fn (ShippedEntry $entry): string => $entry->key, $this->entries());
+        $keys = array_column($this->listedEntries(), 'key');
 
         return ToolkitEntry::query()->available()->shipped()->withoutKeys($keys)->get();
     }
@@ -144,8 +142,7 @@ final readonly class InstalledCatalogueReader
      */
     private function entries(): array
     {
-        $listed = $this->files->getRequire($this->folder.'/catalog.php');
-        $entries = array_values(ShippedEntry::collect($listed, 'array'));
+        $entries = array_values(ShippedEntry::collect($this->listedEntries(), 'array'));
         $listedBefore = [];
 
         foreach ($entries as $entry) {
@@ -156,6 +153,16 @@ final readonly class InstalledCatalogueReader
         }
 
         return $entries;
+    }
+
+    /**
+     * The release's entries as its list writes them, not checked yet.
+     *
+     * @return list<array{key: string, name: string, definition: array<string, mixed>}>
+     */
+    private function listedEntries(): array
+    {
+        return $this->files->getRequire($this->folder.'/catalog.php');
     }
 
     /**
