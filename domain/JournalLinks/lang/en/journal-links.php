@@ -24,6 +24,7 @@ return [
     'frontend.join.journal' => 'Journal',
     'frontend.join.paste' => 'Paste link',
     'frontend.join.send' => 'Join',
+    'frontend.join.title' => 'Join a journal',
     'frontend.until.later' => 'Until :time',
     'frontend.until.today' => 'Until today :time',
     'frontend.until.tomorrow' => 'Until tomorrow :time',
@@ -51,10 +52,6 @@ return [
     'invite_refused.too_many' => 'You have :limit open invites. Withdraw one first.',
     'invite_refused.used' => 'Already used',
     'invite_refused.withdrawn' => 'Withdrawn',
-
-    // ----------[ Join ]----------
-
-    'join.title' => 'Join a journal',
 
     // ----------[ Join Refused ]----------
 
