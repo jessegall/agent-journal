@@ -130,8 +130,13 @@ abstract class PageSwitchTestCase extends EngineTestCase
         $destination = $this->addressWith($address, $records);
         $queries = [];
         $recordQueries = [];
+        $isWatching = true;
 
-        DB::listen(static function (QueryExecuted $query) use (&$queries, &$recordQueries): void {
+        DB::listen(static function (QueryExecuted $query) use (&$queries, &$recordQueries, &$isWatching): void {
+            if (! $isWatching) {
+                return;
+            }
+
             $calls = array_filter(
                 debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS),
                 static fn (array $call): bool => isset($call['class']),
@@ -160,6 +165,9 @@ abstract class PageSwitchTestCase extends EngineTestCase
 
         $this->assertSame([], array_diff($this->pageProps->read, $always), 'A reload that names nothing reads nothing.');
         $this->assertSame([], $queries, 'A page asks the database for nothing outside its closures.');
+
+        // Finding who sent a query takes longer than the query, and from here on nothing looks at them.
+        $isWatching = false;
 
         foreach (array_keys($types) as $name) {
             $this->reload($page, $name, $page['url'])->assertOk();
