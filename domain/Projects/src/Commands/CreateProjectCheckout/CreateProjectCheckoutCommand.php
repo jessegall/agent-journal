@@ -10,6 +10,7 @@ use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
+use App\Engine\Bus\Enums\PageOutcome;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Projects\Commands\ProjectCommand;
@@ -23,7 +24,7 @@ use Domain\Projects\Resources\ProjectCheckoutResource;
  *
  * @extends ProjectCommand<ProjectCheckoutResource>
  */
-#[PageCommand]
+#[PageCommand(outcome: PageOutcome::NewRecord)]
 #[Policy(Project::class, Authorize::Use)]
 final readonly class CreateProjectCheckoutCommand extends ProjectCommand implements AuthenticatedCommand
 {

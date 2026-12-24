@@ -9,6 +9,7 @@ use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Bus\Enums\PageAccess;
+use App\Engine\Bus\Enums\PageOutcome;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Tasks\Commands\TaskCommand;
@@ -21,7 +22,7 @@ use Domain\Tasks\Resources\TaskResource;
  * @extends TaskCommand<TaskResource>
  */
 #[Atomic]
-#[PageCommand(PageAccess::Everyone)]
+#[PageCommand(PageAccess::Everyone, PageOutcome::NewRecord)]
 final readonly class CreateTaskCommand extends TaskCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

@@ -7,6 +7,7 @@ namespace Domain\Comments\Commands\DeleteComment;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Enums\PageAccess;
+use App\Engine\Bus\Enums\PageOutcome;
 use Domain\Comments\Commands\CommentCommand;
 use Domain\Comments\Models\Comment;
 
@@ -15,7 +16,7 @@ use Domain\Comments\Models\Comment;
  *
  * @extends CommentCommand<null>
  */
-#[PageCommand(PageAccess::Everyone)]
+#[PageCommand(PageAccess::Everyone, PageOutcome::List)]
 final readonly class DeleteCommentCommand extends CommentCommand
 {
     public function __construct(

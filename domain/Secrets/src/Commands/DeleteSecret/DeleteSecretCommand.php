@@ -10,6 +10,7 @@ use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
+use App\Engine\Bus\Enums\PageOutcome;
 use Domain\Secrets\Commands\SecretCommand;
 use Domain\Secrets\Models\Secret;
 use Domain\Secrets\Resources\SecretResource;
@@ -19,7 +20,7 @@ use Domain\Secrets\Resources\SecretResource;
  *
  * @extends SecretCommand<SecretResource>
  */
-#[PageCommand]
+#[PageCommand(outcome: PageOutcome::List)]
 #[Policy(Secret::class, Authorize::Delete)]
 final readonly class DeleteSecretCommand extends SecretCommand implements AuthenticatedCommand
 {

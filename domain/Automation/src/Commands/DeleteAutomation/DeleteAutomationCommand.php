@@ -6,6 +6,7 @@ namespace Domain\Automation\Commands\DeleteAutomation;
 
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
+use App\Engine\Bus\Enums\PageOutcome;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Automation\Commands\AutomationCommand;
@@ -16,7 +17,7 @@ use Domain\Automation\Models\Automation;
  *
  * @extends AutomationCommand<null>
  */
-#[PageCommand]
+#[PageCommand(outcome: PageOutcome::List)]
 final readonly class DeleteAutomationCommand extends AutomationCommand
 {
     /**

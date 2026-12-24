@@ -10,6 +10,7 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Bus\Enums\PageAccess;
+use App\Engine\Bus\Enums\PageOutcome;
 use Domain\Documents\Commands\DocumentCommand;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Models\DocumentRevision;
@@ -20,7 +21,7 @@ use Domain\Documents\Resources\DocumentResource;
  *
  * @extends DocumentCommand<DocumentResource>
  */
-#[PageCommand(PageAccess::Everyone)]
+#[PageCommand(PageAccess::Everyone, PageOutcome::Record)]
 final readonly class RestoreDocumentCommand extends DocumentCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;
