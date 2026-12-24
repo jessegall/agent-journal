@@ -41,7 +41,7 @@ final readonly class RequestContainerListener
         $container = Container::getInstance();
         $displays = $container->make(DisplayDelivery::class);
         $held = $container->make(DeferredDisplays::class);
-        $deliver = fn () => $displays->attempt($this->listener, fn () => $this->deliver($event));
+        $deliver = $displays->attempt($this->listener, $this->deliver($event, ...), ...);
 
         if ($held->isHeld($this->listener, $event)) {
             $held->hold($deliver);

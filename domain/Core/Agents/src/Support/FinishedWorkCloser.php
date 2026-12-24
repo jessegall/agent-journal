@@ -47,7 +47,8 @@ final readonly class FinishedWorkCloser
      */
     private function isFinished(AgentAssignment $work): bool
     {
-        $progress = $this->progress->progressOf($work->child()->get());
+        $children = $work->child()->get();
+        $progress = $this->progress->progressOf($children);
 
         return Option::fromArraysValue($progress, $work->child_id)
             ->filter(static fn (SubagentProgress $found): bool => $found->status->is(SubagentStatus::Finished))

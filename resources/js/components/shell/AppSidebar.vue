@@ -1,101 +1,151 @@
 <script setup lang="ts">
 import { usePage } from "@inertiajs/vue3";
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import IconButton from "@components/button/IconButton.vue";
-import type { ShellData } from "@/generated/types/all";
-import Logo from "@components/icon/Logo.vue";
 import Sheet from "@components/dialog/Sheet.vue";
+import { useShellOverlays } from "@/composables/useShellOverlays";
 import { useSidebar } from "@/composables/useSidebar";
-import { useAppContext } from "@/framework/appContext";
-import NavigationList from "./NavigationList.vue";
-import ConnectionIndicator from "./ConnectionIndicator.vue";
-import SidebarActions from "./SidebarActions.vue";
-import SidebarUserCard from "./SidebarUserCard.vue";
+import type { ShellData } from "@/generated/types/all";
+import { sectionsFor } from "@layouts/domainSections";
 import { translate } from "@shared/translate";
+import ConnectionIndicator from "./ConnectionIndicator.vue";
+import JournalMenu from "./JournalMenu.vue";
+import NavigationList from "./NavigationList.vue";
+import SidebarRow from "./SidebarRow.vue";
+
+/**
+ * The sidebar beside every page: the name of the journal with its menu and the search at the top, the pages, and at the
+ * foot what a domain adds and the button that folds it to a rail of icons. On a phone the same stands in a sheet.
+ */
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     shell: ShellData;
 }>();
 
+const SEARCH_SHORTCUT = translate("core.frontend.shell.app_sidebar.search_shortcut");
+
 // ----------[ State ]----------
 
-const isAccountOpen = ref(false);
-const isPhoneAccountOpen = ref(false);
+const isMenuOpen = ref(false);
+const isPhoneMenuOpen = ref(false);
 
 // ----------[ Composables ]----------
 
 const page = usePage();
-const { installation } = useAppContext();
 const { isMini, isOpenOnPhone, closeOnPhone, toggle } = useSidebar();
+const { isSearchOpen } = useShellOverlays();
+
+// ----------[ Computed ]----------
+
+const sections = computed(() => sectionsFor("shell", props.shell.menuOwners));
+const footerSections = computed(() => sectionsFor("shell-footer", props.shell.menuOwners));
+const searchHint = computed(() => `${props.shell.searchLabel}  ${SEARCH_SHORTCUT}`);
 
 // ----------[ Watchers ]----------
 
 watch(
     () => page.url,
     () => {
-        isAccountOpen.value = false;
-        isPhoneAccountOpen.value = false;
-        closeOnPhone();
+        isMenuOpen.value = false;
+        closeSheet();
     },
 );
 
 // ----------[ Methods ]----------
 
-function changeSidebar(): void {
-    isAccountOpen.value = false;
-    toggle();
+function closeSheet(): void {
+    isPhoneMenuOpen.value = false;
+    closeOnPhone();
 }
 
-function closeSheet(): void {
-    isPhoneAccountOpen.value = false;
-    closeOnPhone();
+function openSearch(): void {
+    closeSheet();
+    isSearchOpen.value = true;
 }
 </script>
 
 <template>
     <aside
         :aria-label="translate('core.frontend.shell.app_sidebar.sidebar')"
-        class="relative z-100 flex shrink-0 flex-col border-r border-border bg-side pt-3 pb-3 max-[760px]:hidden"
-        :class="isMini ? 'w-12' : 'w-54'"
+        class="relative z-100 flex flex-none flex-col border-r border-border bg-side max-[760px]:hidden"
+        :class="isMini ? 'w-12' : 'w-60'"
     >
-        <div
-            class="flex items-center gap-2 whitespace-nowrap text-text"
-            :class="isMini ? 'flex-col gap-1.5 pb-2.5' : 'pr-2 pb-3 pl-4'"
-        >
-            <Logo />
+        <header class="flex h-11 flex-none items-center gap-1 px-2" :class="{ 'justify-center': isMini }">
+            <JournalMenu v-model:open="isMenuOpen" :shell="shell" :is-mini="isMini" />
             <template v-if="!isMini">
-                <span class="min-w-8 flex-1 truncate font-semibold">{{ installation.name }}</span>
+                <IconButton
+                    round
+                    size="lg"
+                    icon="search"
+                    :label="shell.searchLabel"
+                    :tooltip-text="searchHint"
+                    haspopup="dialog"
+                    class="ml-auto"
+                    data-search-button
+                    @click="openSearch"
+                />
             </template>
-            <template v-if="!isMini">
-                <SidebarActions :shell="shell" class="min-w-0 flex-wrap justify-end" />
+        </header>
+        <NavigationList :is-mini="isMini">
+            <template v-if="isMini">
+                <SidebarRow
+                    is-mini
+                    icon="search"
+                    :label="searchHint"
+                    aria-haspopup="dialog"
+                    data-search-button
+                    @click="openSearch"
+                />
+            </template>
+            <template v-for="(section, index) in sections" :key="index">
+                <component :is="section" :is-mini="isMini" />
+            </template>
+        </NavigationList>
+        <ConnectionIndicator :shell="shell" :is-mini="isMini" />
+        <footer class="flex flex-none items-center gap-1" :class="isMini ? 'flex-col p-2' : 'h-11 px-2'">
+            <template v-for="(section, index) in footerSections" :key="index">
+                <component :is="section" :is-mini="isMini" />
             </template>
             <IconButton
+                round
+                size="lg"
                 :icon="isMini ? 'sidebar-expand' : 'sidebar-collapse'"
                 :label="isMini ? shell.expandSidebar : shell.collapseSidebar"
-                dense
-                :class="isMini ? 'h-7 w-8' : 'size-6'"
-                @click="changeSidebar"
+                :class="{ 'ml-auto': !isMini }"
+                @click="toggle"
             />
-            <template v-if="isMini">
-                <SidebarActions :shell="shell" is-mini />
-            </template>
-        </div>
-        <NavigationList :is-mini="isMini" />
-        <footer class="mt-auto flex flex-col gap-1 border-t border-line pt-2">
-            <ConnectionIndicator :shell="shell" :is-mini="isMini" class="justify-center px-2" />
-            <SidebarUserCard v-model:open="isAccountOpen" :shell="shell" :is-mini="isMini" />
         </footer>
     </aside>
     <Sheet :is-open="isOpenOnPhone" :label="shell.pagesLabel" @close="closeSheet">
         <template v-if="isOpenOnPhone">
-            <div class="flex h-full flex-col p-3">
-                <SidebarActions :shell="shell" class="px-2 pb-2" @opened="closeSheet" />
-                <NavigationList :is-mini="false" />
-                <footer class="mt-auto border-t border-line pt-2">
-                    <SidebarUserCard v-model:open="isPhoneAccountOpen" :shell="shell" />
-                </footer>
+            <div class="flex max-h-[80dvh] flex-col">
+                <header class="flex h-13 flex-none items-center border-b border-line px-1.5">
+                    <JournalMenu v-model:open="isPhoneMenuOpen" :shell="shell" />
+                    <IconButton
+                        icon="search"
+                        size="lg"
+                        :label="shell.searchLabel"
+                        haspopup="dialog"
+                        class="mr-2 ml-auto"
+                        data-search-button
+                        @click="openSearch"
+                    />
+                </header>
+                <NavigationList :is-mini="false">
+                    <template v-for="(section, index) in sections" :key="index">
+                        <component :is="section" @opened="closeSheet" />
+                    </template>
+                </NavigationList>
+                <ConnectionIndicator :shell="shell" />
+                <template v-if="footerSections.length > 0">
+                    <footer class="flex h-13 flex-none items-center border-t border-line px-1.5">
+                        <template v-for="(section, index) in footerSections" :key="index">
+                            <component :is="section" @opened="closeSheet" />
+                        </template>
+                    </footer>
+                </template>
             </div>
         </template>
     </Sheet>

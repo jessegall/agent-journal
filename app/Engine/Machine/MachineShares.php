@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Machine;
 
+use App\Engine\Docker\Dto\ContainerLimit;
 use App\Engine\Machine\Dto\MachineDivision;
 use App\Engine\Machine\Dto\MachineMemory;
 use App\Engine\Machine\Dto\TotalRange;
@@ -146,7 +147,11 @@ final readonly class MachineShares
     {
         $ofDocker = $this->machine->memory()->map(static fn (MachineMemory $memory): int => $memory->totalBytes);
 
-        return $this->isOnServer ? $ofDocker : $this->reports->totalBytes()->orElse($ofDocker);
+        if ($this->isOnServer) {
+            return $ofDocker;
+        }
+
+        return $this->reports->totalBytes()->orElse($ofDocker);
     }
 
     /**
@@ -279,6 +284,32 @@ final readonly class MachineShares
         }
 
         return $this->agentBytes()->map(static fn (int $bytes): int => max($bytes, self::GIGABYTE));
+    }
+
+    /**
+     * How many processors one container of an agent may use: half of them, and always one, so an agent never takes the
+     * whole machine; none where the machine is unknown.
+     *
+     * @return Option<int>
+     */
+    public function coresPerContainer(): Option
+    {
+        return $this->machine->cores()->map(static fn (int $cores): int => max(1, intdiv($cores, 2)));
+    }
+
+    /**
+     * The limit of a container the journal starts for an agent, with everything the agent starts in it: some of the
+     * processors, and as much memory as all agents together; none where the machine is unknown.
+     *
+     * @return Option<ContainerLimit>
+     */
+    public function limitPerContainer(): Option
+    {
+        return $this->coresPerContainer()->flatMap(
+            fn (int $cores): Option => $this->agentBytes()->map(
+                static fn (int $bytes): ContainerLimit => ContainerLimit::ofBytes($cores, max($bytes, self::GIGABYTE)),
+            ),
+        );
     }
 
     /**

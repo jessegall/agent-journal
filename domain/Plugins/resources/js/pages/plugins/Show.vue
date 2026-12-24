@@ -15,6 +15,7 @@ import PluginProjects from "../../components/PluginProjects.vue";
 import PluginReleases from "../../components/PluginReleases.vue";
 import PluginRights from "../../components/PluginRights.vue";
 import PluginSkills from "../../components/PluginSkills.vue";
+import PluginTools from "../../components/PluginTools.vue";
 import PluginTop from "../../components/PluginTop.vue";
 
 /**
@@ -75,6 +76,7 @@ const meta = computed(() => [
                 <PluginRights :rights="plugin.contents.rights" />
                 <PluginChecks :checks="plugin.contents.checks" />
                 <PluginSkills :skills="plugin.contents.skills" />
+                <PluginTools :tools="plugin.contents.tools" />
                 <PluginDetails :details="plugin.contents.details" />
             </template>
         </PluginColumns>

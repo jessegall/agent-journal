@@ -104,6 +104,7 @@ use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Overview\JournalOverviewSection;
 use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\States\ClassifyCommandsState;
+use Domain\Core\Agents\States\ElsewhereMessagesState;
 use Domain\Core\Agents\States\HeldNoticesState;
 use Domain\Core\Agents\States\LoadedToolsState;
 use Domain\Core\Agents\States\MessagesState;
@@ -182,6 +183,7 @@ use Override;
         SubagentState::class,
         SubagentResultState::class,
         TurnMessagesState::class,
+        ElsewhereMessagesState::class,
         ReplyToMessageState::class,
         ReplyDuringTurnState::class,
         PublishedTextState::class,

@@ -17,6 +17,14 @@ final class ContainerLimit extends JournalDto
      */
     public static function of(float $cores, int $memory): self
     {
-        return new self((int) round($cores * self::UNITS), $memory * self::UNITS);
+        return self::ofBytes($cores, $memory * self::UNITS);
+    }
+
+    /**
+     * The limit for this many CPU cores and this many bytes of memory.
+     */
+    public static function ofBytes(float $cores, int $memoryBytes): self
+    {
+        return new self((int) round($cores * self::UNITS), $memoryBytes);
     }
 }

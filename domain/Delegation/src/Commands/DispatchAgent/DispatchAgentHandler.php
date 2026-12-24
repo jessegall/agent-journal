@@ -141,12 +141,16 @@ final readonly class DispatchAgentHandler extends CommandHandler
             $extension->handOver($data, $child);
         }
 
-        $checkout = $runner->isDefined() ? new None() : $this->projects->startSubagentCheckout(
-            $place->runId,
-            $conversation->agentActorId,
-            $conversation->inbox->id,
-            $mode,
-        );
+        if ($runner->isDefined()) {
+            $checkout = new None();
+        } else {
+            $checkout = $this->projects->startSubagentCheckout(
+                $place->runId,
+                $conversation->agentActorId,
+                $conversation->inbox->id,
+                $mode,
+            );
+        }
 
         return DispatchedAgentData::of(
             $child,

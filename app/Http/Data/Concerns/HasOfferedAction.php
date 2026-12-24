@@ -22,7 +22,7 @@ trait HasOfferedAction
     public function offering(Closure $isOffered): static
     {
         if ($this->action instanceof PageActionData && ! $isOffered($this->action)) {
-            return clone ($this, ['action' => new Optional()]);
+            return clone ($this, ['action' => Optional::create()]);
         }
 
         return $this;

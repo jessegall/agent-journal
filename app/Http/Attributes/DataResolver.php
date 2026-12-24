@@ -229,9 +229,12 @@ final readonly class DataResolver implements InjectsPropertyValue
      */
     private static function liveReadOfEvents(Closure $read, array $events, int|null $pauseMilliseconds): LiveProp
     {
-        $value = static fn (): mixed => Option::plainValueOf($read());
-
-        return new LiveProp($value, $events, self::viewerChannel(), $pauseMilliseconds);
+        return new LiveProp(
+            static fn (): mixed => Option::plainValueOf($read()),
+            $events,
+            self::viewerChannel(),
+            $pauseMilliseconds,
+        );
     }
 
     /**

@@ -36,11 +36,7 @@ abstract class ProfilesPageLayout extends ListPageLayout
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
-        return PageNoticeData::from([
-            'icon' => Icon::IdCard,
-            'title' => __('profiles.empty_notice.title'),
-            'text' => __('profiles.empty_notice.text'),
-        ]);
+        return PageNoticeData::of(Icon::IdCard, __('profiles.empty_notice.title'), __('profiles.empty_notice.text'));
     }
 
     #[Override]

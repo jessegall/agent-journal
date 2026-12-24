@@ -61,11 +61,6 @@ abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
         DriverRunEvent::class,
     ];
 
-    /**
-     * @var list<string>
-     */
-    private array $runEvents;
-
     #[Hidden, FromContainer(AgentsApi::class)]
     public AgentsApi $agents;
 
@@ -114,6 +109,11 @@ abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
     public OptionalProp|array $subagentCalls {
         get => Inertia::optional($this->openedCall->resolve(...));
     }
+
+    /**
+     * @var list<string>
+     */
+    private array $runEvents;
 
     /**
      * The tab's page, with the overview shown at the subagent's own address.

@@ -48,11 +48,13 @@ final class PreparedStates
         $this->roots[$actor->actorId()] = $this->types->rootsOf($actor);
 
         foreach (ActorFrame::query()->forActor($actor->actorId())->pluck('type') as $name) {
-            if ($this->types->knows($name)) {
-                $class = $this->types->classOf($name);
-
-                $this->unused[$class][] = $this->container->make($class);
+            if (! $this->types->knows($name)) {
+                continue;
             }
+
+            $class = $this->types->classOf($name);
+
+            $this->unused[$class][] = $this->container->make($class);
         }
     }
 

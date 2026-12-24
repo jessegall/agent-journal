@@ -62,7 +62,9 @@ export function useCodeColoring(root: () => HTMLElement | null, source: () => un
     }
 
     function colorAgain(): void {
-        for (const code of root()?.querySelectorAll("code[data-colored]") ?? []) code.removeAttribute("data-colored");
+        root()
+            ?.querySelectorAll("code[data-colored]")
+            .forEach((code) => code.removeAttribute("data-colored"));
 
         color();
     }

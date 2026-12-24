@@ -26,7 +26,9 @@ final readonly class ForgetRetiredReleases implements Job
      */
     public function handle(PluginReleaseDisk $releases): void
     {
-        $retired = Plugin::query()->findOrFail($this->pluginId)->releases()->retired()
+        $plugin = Plugin::query()->findOrFail($this->pluginId);
+
+        $retired = $plugin->releases()->retired()
             ->limit(self::RELEASES_LIMIT)
             ->get();
 

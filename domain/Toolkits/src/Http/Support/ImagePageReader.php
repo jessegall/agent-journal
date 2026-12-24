@@ -118,7 +118,12 @@ final readonly class ImagePageReader
     private static function toolOf(FrozenEntryData $tool, EntryTree $tree): ImageToolData
     {
         $definition = $tool->definition->typed();
-        $commands = $definition instanceof ToolDefinitionData ? array_keys($definition->programs) : [];
+
+        if ($definition instanceof ToolDefinitionData) {
+            $commands = array_keys($definition->programs);
+        } else {
+            $commands = [];
+        }
 
         return ImageToolData::from([
             'name' => $tool->name,
@@ -214,10 +219,10 @@ final readonly class ImagePageReader
         $groups = [];
 
         foreach (ToolkitGroup::cases() as $group) {
-            if (isset($grouped[$group->value])) {
+            foreach (Option::fromArraysValue($grouped, $group->value) as $members) {
                 $groups[] = CatalogueGroupData::from([
                     'label' => $group->label(),
-                    'toolkits' => $grouped[$group->value],
+                    'toolkits' => $members,
                 ]);
             }
         }

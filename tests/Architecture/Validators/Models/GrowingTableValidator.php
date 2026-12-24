@@ -76,6 +76,7 @@ final readonly class GrowingTableValidator extends CodeValidator
             'AgentProfile',
             'Automation',
             'ChatCardPlacement',
+            'ChatGithubAccount',
             'ChatPin',
             'ChatPinOpening',
             'ChatPreference',

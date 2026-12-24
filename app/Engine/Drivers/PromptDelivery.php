@@ -47,13 +47,19 @@ final readonly class PromptDelivery
      */
     public function alsoTakenBy(Closure $taken): self
     {
-        $followed = function () use ($taken): void {
-            $taken();
+        return new self($this->begin, $this->notifyTaken($taken, ...), $this->refused);
+    }
 
-            ($this->taken)();
-        };
+    /**
+     * Calls what was added, and then what was there before it.
+     *
+     * @param  Closure(): void  $added
+     */
+    private function notifyTaken(Closure $added): void
+    {
+        $added();
 
-        return new self($this->begin, $followed, $this->refused);
+        ($this->taken)();
     }
 
     /**

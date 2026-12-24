@@ -15,7 +15,7 @@ defineProps<{
 </script>
 
 <template>
-    <header class="flex h-10 flex-none items-center border-b border-line px-4" data-app-topbar>
+    <header class="flex h-11 flex-none items-center border-b border-line px-4" data-app-topbar>
         <Breadcrumbs :steps="breadcrumbs" :title="title" />
     </header>
 </template>

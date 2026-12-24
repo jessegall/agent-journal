@@ -22,11 +22,11 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverImageResolver;
+use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\Client\HttpClientException;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Str;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -82,11 +82,11 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent
             return new None();
         }
 
-        $lastStart = Date::now()->addSeconds(self::ALL_SECONDS_LIMIT - self::SECONDS_LIMIT);
+        $lastStart = CarbonImmutable::now()->addSeconds(self::ALL_SECONDS_LIMIT - self::SECONDS_LIMIT);
         $triedIds = $this->attempts->triedAccountIds($key);
 
         foreach ($this->accountsExcept($triedIds) as $index => $account) {
-            if (Date::now()->isAfter($lastStart)) {
+            if (CarbonImmutable::now()->isAfter($lastStart)) {
                 break;
             }
 

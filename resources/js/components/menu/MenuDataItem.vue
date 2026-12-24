@@ -14,7 +14,8 @@ import type { MenuItemData, PageMenuActionData } from "@/generated/types/core";
 /**
  * One item of a menu the server sends: its icon, its label, its shortcut and the
  * danger colour. A plain link goes to its address, choices open beside it or replace the list, any other action is
- * chosen; an action that is one of several choices shows as a radio; a disabled item shows its reason.
+ * chosen; an action that is one of several choices shows as a radio, and the item that holds them names the chosen one;
+ * a disabled item shows its reason.
  */
 
 // ----------[ Setup ]----------
@@ -38,6 +39,7 @@ const page = computed(() =>
 
 const link = computed(() => (page.value === null ? undefined : linkOf(page.value)));
 const chosen = computed(() => chosenStateOf(props.item.action));
+const chosenLabel = computed(() => props.item.items.find((child) => chosenStateOf(child.action))?.label ?? null);
 const hasLeading = computed(() => props.aligned || props.item.icon !== null);
 
 const shownCase = computed(() => {
@@ -62,10 +64,17 @@ const shownCase = computed(() => {
             <MenuItem :href="link" :download="page?.isDownload" :danger="item.dangerous">
                 <template v-if="hasLeading" #leading><MenuItemIcon :icon="item.icon" /></template>
                 {{ item.label }}
+                <template v-if="$slots.end" #trailing><slot name="end" /></template>
             </MenuItem>
         </template>
         <template #submenu>
-            <MenuSubmenu :icon="item.icon" :label="item.label" :is-aligned="aligned" :danger="item.dangerous">
+            <MenuSubmenu
+                :icon="item.icon"
+                :label="item.label"
+                :note="chosenLabel"
+                :is-aligned="aligned"
+                :danger="item.dangerous"
+            >
                 <template v-for="child in item.items" :key="child.key">
                     <MenuDataItem
                         :item="child"

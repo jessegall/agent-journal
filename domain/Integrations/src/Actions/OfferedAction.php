@@ -41,15 +41,7 @@ final class OfferedAction extends JournalDto
      */
     public function withoutApproval(): self
     {
-        return new self(
-            $this->accountId,
-            $this->service,
-            $this->definition,
-            $this->action,
-            $this->signInReference,
-            $this->signInOwner,
-            needsApproval: false,
-        );
+        return clone ($this, ['needsApproval' => false]);
     }
 
     /**

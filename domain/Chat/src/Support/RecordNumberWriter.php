@@ -135,9 +135,11 @@ final readonly class RecordNumberWriter
         $number = Option::ensure($record->getAttribute('number'));
 
         return $number->map(static function (int $number) use ($reference, $record): string {
-            $name = $record instanceof Process
-                ? __('core.process.number', ['number' => $number])
-                : "{$reference->type} {$number}";
+            if ($record instanceof Process) {
+                $name = __('core.process.number', ['number' => $number]);
+            } else {
+                $name = "{$reference->type} {$number}";
+            }
 
             if ($record instanceof AddressedRecord) {
                 return "[{$name}]({$record->address()})";

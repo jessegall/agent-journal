@@ -48,11 +48,11 @@ final class SignInWayData extends JournalData
         return self::from([
             ...$way->all(),
             'fields' => array_map(
-                static fn (SignInFieldData $field): SignInFieldData => new SignInFieldData(
-                    $field->name,
-                    __('integrations.service_sign_in.or_token'),
-                    $field->isSecret,
-                ),
+                static fn (SignInFieldData $field): SignInFieldData => SignInFieldData::from([
+                    'name' => $field->name,
+                    'label' => __('integrations.service_sign_in.or_token'),
+                    'isSecret' => $field->isSecret,
+                ]),
                 $way->fields,
             ),
         ]);

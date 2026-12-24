@@ -61,7 +61,6 @@ use App\Engine\Shell\Events\ProcessTypeUpdated;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\JournalHost;
 use App\Engine\Shell\Models\Concerns\Api\ProcessRelationApi;
-use App\Engine\Shell\Models\Support\ProcessOutputColumn;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Http\Pages\Contracts\AddressedRecord;
 use Carbon\CarbonInterface;
@@ -221,6 +220,11 @@ final class Process extends RootModel implements
      * The seconds a command has to start after it got its place in the line, before its start counts as lost.
      */
     private const int START_SECONDS = 180;
+
+    /**
+     * The most characters of an output a reader of its end gets.
+     */
+    public const int OUTPUT_END_CHARACTER_LIMIT = 32768;
 
     /**
      * The columns a reader shows of a process, without its output.
@@ -484,9 +488,7 @@ final class Process extends RootModel implements
      */
     public function stop(StopProcessData $data, bool $isEndUnknown = false): void
     {
-        if (! $this->status->isPending()) {
-            throw ProcessRefused::finished($this->id);
-        }
+        $this->assertPending();
 
         $this->fillFromData($data);
 
@@ -498,9 +500,7 @@ final class Process extends RootModel implements
      */
     public function updateWith(UpdateProcessData $data): void
     {
-        if (! $this->status->isPending()) {
-            throw ProcessRefused::finished($this->id);
-        }
+        $this->assertPending();
 
         $this->fillFromData($data);
         $this->save();
@@ -1098,6 +1098,16 @@ final class Process extends RootModel implements
     /**
      * Refuses a process that has ended already.
      */
+    private function assertPending(): void
+    {
+        if (! $this->status->isPending()) {
+            throw ProcessRefused::finished($this->id);
+        }
+    }
+
+    /**
+     * Asserts that the process runs.
+     */
     private function assertRunning(): void
     {
         if ($this->status->isNot(ProcessStatus::Running)) {
@@ -1370,6 +1380,20 @@ final class Process extends RootModel implements
         return new None();
     }
 
+    /**
+     * Limits the processes to those with the subject of their own, or in a run about it.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $subject
+     */
+    private static function limitToSubject(Builder $query, string $subject): void
+    {
+        $query->where('work_subject', $subject)
+            ->orWhereExists(static fn (Query\Builder $runs) => $runs->from('driver_runs')
+                ->whereColumn('driver_runs.id', 'processes.run_id')
+                ->where('driver_runs.subject', $subject));
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -1510,7 +1534,7 @@ final class Process extends RootModel implements
     #[Scope]
     protected function withOutputEnd(Builder $query): void
     {
-        $query->select([...self::SHOWN_COLUMNS, ProcessOutputColumn::end()]);
+        $query->select(self::SHOWN_COLUMNS)->selectRaw('right(output, 32768) as output');
     }
 
     /**
@@ -1521,7 +1545,7 @@ final class Process extends RootModel implements
     #[Scope]
     protected function withoutOutput(Builder $query): void
     {
-        $query->select([...self::SHOWN_COLUMNS, ProcessOutputColumn::none()]);
+        $query->select(self::SHOWN_COLUMNS)->selectRaw('null as output');
     }
 
     /**
@@ -1929,10 +1953,7 @@ final class Process extends RootModel implements
     #[Scope]
     protected function inRunsFor(Builder $query, string $subject): void
     {
-        $query->where(static fn (Builder $shown): Builder => $shown->where('work_subject', $subject)
-            ->orWhereExists(static fn (Query\Builder $runs) => $runs->from('driver_runs')
-                ->whereColumn('driver_runs.id', 'processes.run_id')
-                ->where('driver_runs.subject', $subject)));
+        $query->where(self::limitToSubject(?, $subject));
     }
 
     /**

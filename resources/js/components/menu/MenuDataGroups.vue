@@ -7,8 +7,8 @@ import type { MenuData, MenuItemData } from "@/generated/types/core";
 
 /**
  * The groups of a menu the server sends, inside a Menu: the full text of its subject first when it has one, with where it
- * comes from and its moment, in the viewer's own time, then the groups in their order, a line between two groups and no heading, the labels lined up when an item
- * has an icon.
+ * comes from and its moment, in the viewer's own time, then the groups in their order, with a line between two of them.
+ * A slot with the key of a group stands before its items, and the slot end at the end of every link.
  */
 
 // ----------[ Setup ]----------
@@ -50,6 +50,7 @@ const hasIcons = computed(() => shownGroups.value.some((group) => group.items.so
         <template v-if="position > 0">
             <MenuSeparator />
         </template>
+        <slot :name="group.key" />
         <template v-for="item in group.items" :key="item.key">
             <MenuDataItem
                 :item="item"
@@ -57,7 +58,9 @@ const hasIcons = computed(() => shownGroups.value.some((group) => group.items.so
                 :drills-down="drillsDown"
                 @choose="emit('choose', $event)"
                 @drill="emit('drill', $event)"
-            />
+            >
+                <template v-if="$slots.end" #end><slot name="end" :item="item" /></template>
+            </MenuDataItem>
         </template>
     </template>
 </template>

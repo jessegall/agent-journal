@@ -49,7 +49,7 @@ final readonly class JournalWorkReader
      * @param  Process  $process
      * @param  Option<Actor>  $actor  none for a stop the journal decides on itself
      */
-    public function requireStoppable(Process $process, Option $actor = new None()): void
+    public function assertStoppable(Process $process, Option $actor = new None()): void
     {
         foreach ($this->workOf($process) as $work) {
             if ($actor->filter(static fn (Actor $stopper): bool => ! $work->isStoppableBy($stopper))->isDefined()) {

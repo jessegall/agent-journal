@@ -11,7 +11,6 @@ use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\Contracts\DriverConnection;
 use App\Engine\Drivers\DriverProcessOptions;
-use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Commands\ReuseRunToken\ReuseRunTokenCommand;
@@ -19,7 +18,7 @@ use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Contracts\Settings;
 use Illuminate\Container\Attributes\Config;
-use Illuminate\Support\Facades\File;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 
@@ -54,6 +53,7 @@ final readonly class KeptDriverLauncher
         private DriverRunStore $runs,
         private CommandBus $commands,
         private Settings $settings,
+        private Filesystem $files,
         #[Config('journal.accounts.driver_stdio_root')]
         private string $stdioRoot,
     ) {}
@@ -100,7 +100,7 @@ final readonly class KeptDriverLauncher
             }
 
             // The container's user empties the folder and cannot remove it.
-            File::deleteDirectory($this->folderOf($start->actorId, $driver));
+            $this->files->deleteDirectory($this->folderOf($start->actorId, $driver));
         }
 
         return $this->startNew($start, $containerId, $digest);
@@ -113,7 +113,7 @@ final readonly class KeptDriverLauncher
     private function startNew(DriverProcessOptions $start, string $containerId, string $digest): KeptConnection
     {
         $name = strtolower((string) Str::ulid());
-        $token = $start->environment->valueOf(DriverStartOptions::TOKEN_VARIABLE)->getOrElse('');
+        $token = $start->hookToken()->getOrElse('');
 
         $driver = KeptDriverData::from([
             'folder' => $name,
@@ -187,8 +187,7 @@ final readonly class KeptDriverLauncher
      */
     private function reuseToken(DriverProcessOptions $start, KeptDriverData $driver): void
     {
-        $run = $start->environment->valueOf(DriverStartOptions::TOKEN_VARIABLE)
-            ->flatMap($this->runs->openRunWithToken(...));
+        $run = $start->hookToken()->flatMap($this->runs->openRunWithToken(...));
 
         foreach ($run as $open) {
             $this->commands->dispatch(new ReuseRunTokenCommand($open->id, $driver->tokenHash));
@@ -200,7 +199,7 @@ final readonly class KeptDriverLauncher
      */
     private function isRunning(string $actorId, KeptDriverData $driver): bool
     {
-        return File::exists($this->groupFileOf($actorId, $driver));
+        return $this->files->exists($this->groupFileOf($actorId, $driver));
     }
 
     /**

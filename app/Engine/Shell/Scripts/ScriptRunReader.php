@@ -10,7 +10,6 @@ use App\Engine\Options\Some;
 use App\Engine\Parsing\SourceSpan;
 use App\Engine\Shell\Classifying\ArgumentCursor;
 use App\Engine\Shell\Classifying\Dto\ClassificationRuleSet;
-use App\Engine\Shell\Classifying\Dto\KnownOption;
 use App\Engine\Shell\Classifying\Dto\WrapperRule;
 use App\Engine\Shell\Contracts\ShellLineReader;
 use App\Engine\Shell\Parsing\Dto\Argument;
@@ -100,21 +99,22 @@ final readonly class ScriptRunReader
         Option $folder = new None(),
     ): ScriptReading {
         $reading = new ScriptReading();
+        $current = $folder;
 
         foreach ($line->segments as $index => $segment) {
             foreach ($this->commandOf($segment, $isInContainer) as $command) {
-                $run = self::runOf($command, $line, $folder);
-                $inputRun = self::inputRunOf($command, $line, $index, $folder);
+                $run = self::runOf($command, $line, $current);
+                $inputRun = self::inputRunOf($command, $line, $index, $current);
                 $runs = [...$run, ...$inputRun];
-                $writtenPaths = self::writtenBy($command, $segment, $folder);
+                $writtenPaths = self::writtenBy($command, $segment, $current);
                 $reading = $reading->with(new ScriptReading($runs, $writtenPaths));
 
                 foreach ($this->shellSourceIn($command, $depth) as $source) {
-                    $inner = $this->readAt($source, $command->isInContainer, $depth + 1, $folder);
+                    $inner = $this->readAt($source, $command->isInContainer, $depth + 1, $current);
                     $reading = $reading->with($inner);
                 }
 
-                $folder = $command->folderAfter($folder);
+                $current = $command->folderAfter($current);
             }
         }
 
@@ -131,6 +131,7 @@ final readonly class ScriptRunReader
     private function commandOf(CommandSegment $segment, bool $isInContainer): Option
     {
         $command = [...$segment->program, ...$segment->arguments];
+        $isInside = $isInContainer;
 
         while ($command !== []) {
             $name = $command[0]->literal();
@@ -156,11 +157,11 @@ final readonly class ScriptRunReader
                 return $name->map(static fn (string $written): ShellInvocation => new ShellInvocation(
                     $written,
                     $arguments,
-                    $isInContainer,
+                    $isInside,
                 ));
             }
 
-            $isInContainer = $isInContainer || in_array($program, self::CONTAINER_PROGRAMS, true);
+            $isInside = $isInside || in_array($program, self::CONTAINER_PROGRAMS, true);
             $command = self::wrappedBy($wrapper->get(), $wrapperArguments);
         }
 
@@ -212,7 +213,7 @@ final readonly class ScriptRunReader
                 break;
             }
 
-            $takesNext = $cursor->text()->filter(self::takesNextArgument($wrapper, ?))->isDefined();
+            $takesNext = $cursor->text()->filter($wrapper->takesNextArgument(...))->isDefined();
 
             $count = $takesNext ? 2 : 1;
 
@@ -230,16 +231,6 @@ final readonly class ScriptRunReader
     private static function isAssignment(string $text): bool
     {
         return preg_match('/^[A-Za-z_]\w*=/', $text) === 1;
-    }
-
-    /**
-     * Whether the value of the wrapper's option is the next argument.
-     */
-    private static function takesNextArgument(WrapperRule $wrapper, string $option): bool
-    {
-        return $wrapper->optionFor($option)
-            ->filter(static fn (KnownOption $known): bool => $known->takesNextArgument($option))
-            ->isDefined();
     }
 
     /**

@@ -14,7 +14,7 @@ use Domain\Comments\Support\MessageAccess;
 use Generator;
 
 /**
- * Creates a comment and tells the agents who work on its record.
+ * Creates a comment and notifies the agents who work on its record.
  */
 #[Handles(CreateCommentCommand::class)]
 final readonly class CreateCommentHandler extends CommandHandler
@@ -31,7 +31,7 @@ final readonly class CreateCommentHandler extends CommandHandler
      */
     public function handle(CreateCommentCommand $command, Actor $actor, Option $parentComment): Generator
     {
-        $this->messages->requireFor($actor, $command->data);
+        $this->messages->assertFor($actor, $command->data);
 
         $comment = Comment::create($actor, $parentComment, $command->data);
 

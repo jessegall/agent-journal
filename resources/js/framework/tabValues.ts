@@ -38,8 +38,9 @@ export class TabValuesMiddleware implements RouterMiddleware {
 
     visit(call: RouterCall, next: NextVisit): void {
         const { href, options } = call;
+        const { method = "get" } = options;
 
-        if ((options.method ?? "get") !== "get" || !readsTab(options.only)) return next(call);
+        if (method !== "get" || !readsTab(options.only)) return next(call);
 
         next({ href: tabAddressOf(href), options: { ...options, ...this.joining(options) } });
     }
@@ -67,7 +68,9 @@ export class TabValuesMiddleware implements RouterMiddleware {
                 options.onBeforeUpdate?.(page);
             },
             onFinish: (visit) => {
-                if (visit.cancelled && this.held && reset.length === 0) only.forEach((name) => this.ended.add(name));
+                const keepsValues = this.held && reset.length === 0;
+
+                if (visit.cancelled && keepsValues) only.forEach((name) => this.ended.add(name));
 
                 options.onFinish?.(visit);
             },
@@ -155,14 +158,15 @@ function keepTabIn(page: TabValues, held: TabValues): void {
 function joinWithShown(response: Page, onceProps: Page["onceProps"]): void {
     const shown = shownPage();
     const props = { ...shown.props };
+    const { mergeProps = [], prependProps = [] } = response;
 
     for (const name of namesOfTab()) {
         if (response.props[name] !== undefined) props[name] = joined(props[name], response.props[name]);
     }
 
-    for (const path of response.mergeProps ?? [])
+    for (const path of mergeProps)
         joinList(props, shown.props, path, (held, added) => [...held, ...added]);
-    for (const path of response.prependProps ?? [])
+    for (const path of prependProps)
         joinList(props, shown.props, path, (held, added) => [...added, ...held]);
 
     Object.assign(response, {

@@ -48,12 +48,10 @@ final readonly class ReviewAccountReader
     {
         OwnerOnly::assert($actor);
 
-        $isOffered = $this->accountFor($data->account, $actor->actorId())
-            ->map(static fn (Account $account): bool => $account->provider->findModel($data->model)->isDefined()
-                && in_array($data->effort, $account->provider->effortKeys(), true))
-            ->getOrElse(false);
+        $account = $this->accountFor($data->account, $actor->actorId())
+            ->filter(static fn (Account $account): bool => $account->offers($data->model, $data->effort));
 
-        if (! $isOffered) {
+        if ($account->isEmpty()) {
             throw PluginRefused::unknownReviewer();
         }
 

@@ -19,8 +19,10 @@ use Domain\Plugins\Data\UpdateProjectPluginSettingsData;
 use Domain\Plugins\Dto\FilesToCheck;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Dto\PluginSettingField;
+use Domain\Plugins\Dto\PluginToolDescription;
 use Domain\Plugins\Dto\WorkingFolder;
 use Domain\Plugins\Enums\CheckRuns;
+use Domain\Plugins\Enums\PluginToolRun;
 use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Enums\RunSchedule;
 use Domain\Plugins\Events\ProjectPluginReviewSet;
@@ -185,19 +187,9 @@ final class ProjectPlugin extends ChildModel
         $this->assertRevision($data->seenRevision);
         $this->assertUsable($release);
 
-        if (! hash_equals($release->digest, $data->reviewedDigest)) {
-            throw PluginRefused::digestChanged($release->version);
-        }
+        $release->assertDigest($data->reviewedDigest);
 
-        if ($release->is($this->release)) {
-            throw PluginRefused::sameRelease($release->version);
-        }
-
-        $comparison = $this->comparisonWith($release);
-
-        if (! $comparison->isCompatible) {
-            throw PluginRefused::incompatible($comparison->misfitSettings);
-        }
+        $this->assertMovesTo($release);
 
         $this->previous_release_id = $this->release_id;
         $this->previous_settings = $this->settings;
@@ -225,11 +217,7 @@ final class ProjectPlugin extends ChildModel
 
         $this->assertUsable($previous);
 
-        $misfits = PluginManifest::of($previous->manifest)->misfitsOf($this->previous_settings);
-
-        if ($misfits !== []) {
-            throw PluginRefused::incompatible($misfits);
-        }
+        $previous->assertAccepts($this->previous_settings);
 
         $this->release_id = $previous->id;
         $this->settings = $this->previous_settings;
@@ -255,15 +243,9 @@ final class ProjectPlugin extends ChildModel
     {
         $this->assertRevision($data->seenRevision);
 
-        $misfits = PluginManifest::of($this->release->manifest)->misfitsOf($data->settings);
+        self::assertPathList($data->eligiblePaths);
 
-        if ($misfits !== []) {
-            throw PluginRefused::incompatible($misfits);
-        }
-
-        if (! PluginSettingField::isPathList($data->eligiblePaths)) {
-            throw PluginRefused::invalidPaths();
-        }
+        $this->release->assertAccepts($data->settings);
 
         $this->settings = $data->settings;
         $this->eligible_paths = $data->eligiblePaths;
@@ -415,6 +397,27 @@ final class ProjectPlugin extends ChildModel
     }
 
     /**
+     * Whether the project's release adds a tool that runs as a check.
+     */
+    public function hasCheckTool(): bool
+    {
+        return array_any(
+            $this->tools(),
+            static fn (PluginToolDescription $tool): bool => $tool->runs->is(PluginToolRun::Process),
+        );
+    }
+
+    /**
+     * The tools the project's release adds for its agents.
+     *
+     * @return list<PluginToolDescription>
+     */
+    public function tools(): array
+    {
+        return PluginManifest::of($this->release->manifest)->tools;
+    }
+
+    /**
      * Whether the check of the whole project had to start before the time: its days are over since the last one that
      * was queued, whatever came of it.
      */
@@ -495,6 +498,34 @@ final class ProjectPlugin extends ChildModel
     {
         if ($this->grant_revision !== $seenRevision) {
             throw PluginRefused::grantMoved($this->grant_revision);
+        }
+    }
+
+    /**
+     * Asserts that the release is another than the project's, and takes the settings the project has.
+     */
+    private function assertMovesTo(PluginRelease $release): void
+    {
+        if ($release->is($this->release)) {
+            throw PluginRefused::sameRelease($release->version);
+        }
+
+        $comparison = $this->comparisonWith($release);
+
+        if (! $comparison->isCompatible) {
+            throw PluginRefused::incompatible($comparison->misfitSettings);
+        }
+    }
+
+    /**
+     * Asserts that every pattern stays inside the project.
+     *
+     * @param  list<string>  $paths
+     */
+    private static function assertPathList(array $paths): void
+    {
+        if (! PluginSettingField::isPathList($paths)) {
+            throw PluginRefused::invalidPaths();
         }
     }
 

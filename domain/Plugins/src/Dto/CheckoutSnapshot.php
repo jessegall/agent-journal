@@ -122,7 +122,12 @@ final readonly class CheckoutSnapshot
      */
     public function filesToCheck(FilesToCheck $wanted): array
     {
-        $paths = $this->reach->is(RunReach::Project) ? array_keys($this->files) : $this->presentChanges();
+        if ($this->reach->is(RunReach::Project)) {
+            $paths = array_keys($this->files);
+        } else {
+            $paths = $this->presentChanges();
+        }
+
         $files = [];
 
         foreach ($paths as $path) {
@@ -174,10 +179,10 @@ final readonly class CheckoutSnapshot
      */
     private function linesOf(string $path): array
     {
-        if (isset($this->lines[$path])) {
-            return ['lines' => $this->lines[$path]];
+        if (! isset($this->lines[$path])) {
+            return [];
         }
 
-        return [];
+        return ['lines' => $this->lines[$path]];
     }
 }

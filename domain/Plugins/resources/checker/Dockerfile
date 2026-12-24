@@ -14,8 +14,8 @@ RUN git init --quiet . \
 FROM php:8.5-cli-alpine
 
 COPY --from=build /commandments /usr/local/bin/commandments
-COPY check.sh /opt/checker/check.sh
-RUN chmod 0755 /opt/checker/check.sh
+COPY check.sh tool.sh unpack.php /opt/checker/
+RUN chmod 0755 /opt/checker/check.sh /opt/checker/tool.sh
 
 # The agents' own user, whose copy of the checkout it reads; its home is the scratch folder.
 ENV HOME=/tmp

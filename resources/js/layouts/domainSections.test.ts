@@ -6,6 +6,7 @@ describe("sectionsFor", () => {
     it("loads no part of a domain that does not run", () => {
         expect(sectionsFor("frame", [])).toEqual([]);
         expect(sectionsFor("shell", ["Missing"])).toEqual([]);
+        expect(sectionsFor("shell-footer", ["Missing"])).toEqual([]);
     });
 
     it("names the owner of a domain path, core domains included", () => {

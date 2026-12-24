@@ -96,7 +96,9 @@ export function usePanelVisit(
             return isHeld ? undefined : noteFailure();
         }),
         router.on("finish", ({ detail }) => {
-            if (detail.visit.id === visit.value?.id && !failed.value && !isHeld) forget();
+            const isKept = failed.value || isHeld;
+
+            if (detail.visit.id === visit.value?.id && !isKept) forget();
         }),
         historyClaimRegistry.add(visitThroughHistory),
     ];

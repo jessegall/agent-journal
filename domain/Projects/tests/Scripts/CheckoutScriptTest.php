@@ -170,6 +170,19 @@ final class CheckoutScriptTest extends EngineTestCase
         $this->assertStringNotContainsString('side', $contents);
     }
 
+    public function test_a_folder_that_may_not_be_read_is_named_itself_without_an_error(): void
+    {
+        File::ensureDirectoryExists("{$this->root}/tree/closed", 0700);
+        File::put("{$this->root}/tree/draft.txt", "new\n");
+
+        // Root reads every folder, so the script runs as somebody else here.
+        $result = $this->runScript('contents', self::LOCK_REASON, userId: 10001);
+
+        $this->assertStringContainsString("new 0 closed/\n", $result->output());
+        $this->assertStringContainsString("new 4 draft.txt\n", $result->output());
+        $this->assertSame('', $result->errorOutput());
+    }
+
     public function test_a_removed_worktree_leaves_its_branch_and_a_second_removal_is_done(): void
     {
         $this->runScript('worktree', self::LOCK_REASON);
@@ -195,9 +208,13 @@ final class CheckoutScriptTest extends EngineTestCase
     }
 
     /**
-     * The script in the mode, on the worktree folder of the temporary repository.
+     * The script in the mode, on the worktree folder of the temporary repository, run as the user the files belong to.
+     *
+     * @param  string  $mode
+     * @param  string  $lockReason
+     * @param  int  $userId
      */
-    private function runScript(string $mode, string $lockReason): ProcessResult
+    private function runScript(string $mode, string $lockReason, int $userId = 0): ProcessResult
     {
         $guides = [];
 
@@ -212,9 +229,9 @@ final class CheckoutScriptTest extends EngineTestCase
             'BASE' => $this->base,
             'BRANCH' => self::BRANCH,
             'LOCK_REASON' => $lockReason,
-            'AGENT_OWNER' => '0:0',
+            'AGENT_OWNER' => "{$userId}:0",
             'PROJECT_GUIDES' => implode("\n", $guides),
-        ])->run(['sh', base_path(self::SCRIPT)]);
+        ])->run(['setpriv', "--reuid={$userId}", '--clear-groups', 'sh', base_path(self::SCRIPT)]);
     }
 
     public function test_a_copy_starts_from_the_newest_commit_of_the_remote(): void

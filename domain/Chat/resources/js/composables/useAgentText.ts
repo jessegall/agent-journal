@@ -1,5 +1,5 @@
 import { computed, ref, watch, type ComputedRef, type Ref } from "vue";
-import { gatherLiveProps } from "@shared/liveReloadQueue";
+import { liveReloads } from "@shared/liveReloadQueue";
 import { joinedHtmlBlocks } from "../textBlocks";
 import { useGradualBlocks } from "./useGradualBlocks";
 import { useViewerEvent } from "@shared/useViewerEvent";
@@ -45,7 +45,7 @@ export function useAgentText(
             text.value = { ...next, from: 0, blocks: [...held.blocks.slice(0, next.from), ...next.blocks] };
         } else {
             missed.push(next);
-            gatherLiveProps(["agentText"]);
+            liveReloads.gather(["agentText"]);
         }
     }
 

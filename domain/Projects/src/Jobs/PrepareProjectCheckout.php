@@ -55,7 +55,7 @@ final class PrepareProjectCheckout extends StorageJob
         CheckoutGitRunner $git,
         ActorNameReader $names,
     ): StorageStepResultData {
-        $checkout = self::checkoutOf($project, $operation);
+        $checkout = self::checkoutOf($operation);
 
         if ($checkout->mode->is(FolderMode::ProjectFolder)) {
             $storage = $project->getStorage($checkout->storage_id);
@@ -96,7 +96,7 @@ final class PrepareProjectCheckout extends StorageJob
         CheckoutGitRunner $git,
         DockerService $docker,
     ): StorageStepResultData {
-        $checkout = self::checkoutOf($project, $operation);
+        $checkout = self::checkoutOf($operation);
         $storage = $project->getStorage($checkout->storage_id);
         $start = $git->read($folders->gitFolderOf($storage->asResource()));
 
@@ -119,7 +119,7 @@ final class PrepareProjectCheckout extends StorageJob
     /**
      * The checkout the operation prepares.
      */
-    private static function checkoutOf(Project $project, StorageOperation $operation): ProjectCheckout
+    private static function checkoutOf(StorageOperation $operation): ProjectCheckout
     {
         return $operation->allCheckouts()->sole();
     }
@@ -140,9 +140,12 @@ final class PrepareProjectCheckout extends StorageJob
 
         $storage = $checkout->sharedStorage();
         $repository = $folders->gitFolderOf($storage->asResource());
-        $start = $storage->type->is(StorageType::Volume)
-            ? $git->newestOf($repository, $checkout->actor_id)
-            : $git->read($repository);
+
+        if ($storage->type->is(StorageType::Volume)) {
+            $start = $git->newestOf($repository, $checkout->actor_id);
+        } else {
+            $start = $git->read($repository);
+        }
 
         return $start->commit->getOrThrow(ProjectRefused::emptyRepository());
     }

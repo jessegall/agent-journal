@@ -29,6 +29,7 @@ final readonly class GitAccountReader
         private WorkingProjectReader $projects,
         private ActorResolver $actors,
         private InboxesApi $inboxes,
+        private ChatGithubAccountReader $chatAccounts,
     ) {}
 
     /**
@@ -37,7 +38,9 @@ final readonly class GitAccountReader
     public function accountsFor(Actor $agent, string $repository): GitAccountChoice
     {
         foreach ($this->services->find(IntegrationManifestData::GITHUB) as $service) {
-            foreach ($this->accountOfProject($agent, $repository) as $account) {
+            $chosen = $this->chatAccounts->accountOf($agent)->orElse($this->accountOfProject($agent, $repository));
+
+            foreach ($chosen as $account) {
                 return new GitAccountChoice(self::approvedOnly($account, $service), new Some($account));
             }
 

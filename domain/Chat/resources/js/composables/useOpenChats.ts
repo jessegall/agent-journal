@@ -1,4 +1,6 @@
+import { router } from "@inertiajs/vue3";
 import { computed, ref, type Ref } from "vue";
+import { index, show } from "@/routes/chats";
 import { keepStoredJson, readStoredJson } from "@shared/browserStorage";
 import type { WindowPosition } from "@components/layout/FloatingWindow.vue";
 import { freePosition } from "../components/open/windowPositions";
@@ -30,7 +32,7 @@ const frontKey = computed(() => shownWindows().toSorted(byLevel).at(-1)?.key ?? 
  * out of sight. They stand where they stood as the viewer goes on or loads the page again.
  */
 export function useOpenChats() {
-    return { windows, frontKey, isChooserOpen, justOpened, isOpen, open, minimise, close, move, bringToFront };
+    return { windows, frontKey, isChooserOpen, justOpened, isOpen, open, undock, minimise, close, move, bringToFront };
 }
 
 function isOpen(key: string): boolean {
@@ -48,6 +50,13 @@ function open(key: string): void {
     const position = freePosition(others.filter(isShown).map((window) => window.position));
 
     keep([...others, { key, isMinimised: false, position, level: nextLevel() }]);
+}
+
+/** Opens the chat over the page; from its own page, where no window of it shows, the viewer goes to the list of chats. */
+function undock(key: string): void {
+    open(key);
+
+    if (window.location.pathname === show.url(key)) router.visit(index.url());
 }
 
 function minimise(key: string): void {

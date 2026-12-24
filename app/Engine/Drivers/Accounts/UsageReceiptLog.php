@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Accounts;
 
 use App\Engine\Drivers\Accounts\Dto\UsageReceipt;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\ConnectionInterface;
-use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Str;
 
 /**
@@ -37,7 +37,7 @@ final readonly class UsageReceiptLog
             'receipt_key' => $receipt->key,
             'used_tokens' => $usedTokens,
             'measured_at' => $receipt->measuredAt,
-            'created_at' => Date::now(),
+            'created_at' => CarbonImmutable::now(),
         ]);
 
         return $added === 1;
@@ -48,7 +48,7 @@ final readonly class UsageReceiptLog
      */
     public function deleteOld(): void
     {
-        $oldest = Date::now()->subDays(self::KEPT_DAYS);
+        $oldest = CarbonImmutable::now()->subDays(self::KEPT_DAYS);
 
         $this->database->table(self::TABLE)->where('created_at', '<', $oldest)->delete();
     }

@@ -16,6 +16,7 @@ import PluginRefusal from "../../components/PluginRefusal.vue";
 import PluginRights from "../../components/PluginRights.vue";
 import PluginSection from "../../components/PluginSection.vue";
 import PluginSkills from "../../components/PluginSkills.vue";
+import PluginTools from "../../components/PluginTools.vue";
 import PluginTop from "../../components/PluginTop.vue";
 import { usePluginRefusal } from "../../composables/pluginRefusal";
 
@@ -74,6 +75,7 @@ function approve(): void {
                     <PluginFacts :facts="review.origin" code class="mt-1" />
                 </PluginSection>
                 <PluginSkills :skills="review.contents.skills" />
+                <PluginTools :tools="review.contents.tools" />
                 <template v-if="review.settings.length > 0">
                     <PluginSection
                         :title="translate('plugins.frontend.review.settings')"

@@ -36,7 +36,7 @@ final readonly class PluginPackage
      */
     public static function of(string $folder, Filesystem $disk): self
     {
-        $manifest = PluginManifest::fromJson((string) $disk->get("{$folder}/".self::MANIFEST));
+        $manifest = PluginManifest::fromJson($disk->get("{$folder}/".self::MANIFEST));
 
         self::assertFiles($folder, $manifest->files, $disk);
 

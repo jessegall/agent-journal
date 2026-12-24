@@ -42,11 +42,7 @@ abstract class ToolkitCataloguePageLayout extends ToolkitsPageLayout
     #[Override]
     protected function emptyNotice(): PageNoticeData
     {
-        return PageNoticeData::from([
-            'icon' => Icon::Toolbox,
-            'title' => __('toolkits.empty_notice.title'),
-            'text' => __('toolkits.empty_notice.text'),
-        ]);
+        return PageNoticeData::of(Icon::Toolbox, __('toolkits.empty_notice.title'), __('toolkits.empty_notice.text'));
     }
 
     #[Override]

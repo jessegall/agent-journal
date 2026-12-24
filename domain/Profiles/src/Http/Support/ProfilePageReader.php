@@ -163,9 +163,11 @@ final readonly class ProfilePageReader
         $drivers = [];
 
         foreach ($this->providers->all() as $provider) {
-            $drivers[] = $provider->equals($profile->driver)
-                ? self::heldDriverOf($profile)
-                : self::offeredDriverOf($provider);
+            if ($provider->equals($profile->driver)) {
+                $drivers[] = self::heldDriverOf($profile);
+            } else {
+                $drivers[] = self::offeredDriverOf($provider);
+            }
         }
 
         return ProfileAgentData::from([
@@ -285,14 +287,16 @@ final readonly class ProfilePageReader
         $tools = [];
 
         foreach (ToolType::cases() as $type) {
-            if ($type->isNot(ToolType::Journal)) {
-                $label = Str::ucfirst($type->label());
-
-                $tools[] = ProfileChoiceData::from([
-                    'value' => $type->value,
-                    'label' => $label,
-                ]);
+            if ($type->is(ToolType::Journal)) {
+                continue;
             }
+
+            $label = Str::ucfirst($type->label());
+
+            $tools[] = ProfileChoiceData::from([
+                'value' => $type->value,
+                'label' => $label,
+            ]);
         }
 
         $journalTools = array_map(

@@ -28,6 +28,7 @@ use Domain\Integrations\Commands\AcceptIntegrationProposal\AcceptIntegrationProp
 use Domain\Integrations\Commands\AllowAllActionsInChat\AllowAllActionsInChatCommand;
 use Domain\Integrations\Commands\AllowIntegrationChange\AllowIntegrationChangeCommand;
 use Domain\Integrations\Commands\CallIntegrationAction\CallIntegrationActionCommand;
+use Domain\Integrations\Commands\ChooseChatGithubAccount\ChooseChatGithubAccountCommand;
 use Domain\Integrations\Commands\ChooseIntegrationReach\ChooseIntegrationReachCommand;
 use Domain\Integrations\Commands\ChooseProjectGithubAccount\ChooseProjectGithubAccountCommand;
 use Domain\Integrations\Commands\CreateDescribedService\CreateDescribedServiceCommand;
@@ -51,6 +52,7 @@ use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
 use Domain\Integrations\Commands\StartPushAttempt\StartPushAttemptCommand;
 use Domain\Integrations\Commands\StartRepositoryReimport\StartRepositoryReimportCommand;
 use Domain\Integrations\Commands\StopAllowingAllActionsInChat\StopAllowingAllActionsInChatCommand;
+use Domain\Integrations\Commands\StopUsingChatGithubAccount\StopUsingChatGithubAccountCommand;
 use Domain\Integrations\Commands\UpdateDescribedService\UpdateDescribedServiceCommand;
 use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
@@ -149,6 +151,8 @@ use Override;
         UpdateRepositoryPublicationCommand::class,
         StartPushAttemptCommand::class,
         ChooseProjectGithubAccountCommand::class,
+        ChooseChatGithubAccountCommand::class,
+        StopUsingChatGithubAccountCommand::class,
     ],
     tools: [
         CreateIntegrationAccountTool::class,

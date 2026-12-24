@@ -36,11 +36,7 @@ abstract class ScriptsPageLayout extends ListPageLayout
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
-        return PageNoticeData::from([
-            'icon' => Icon::Command,
-            'title' => __('scripts.empty_notice.title'),
-            'text' => __('scripts.empty_notice.text'),
-        ]);
+        return PageNoticeData::of(Icon::Command, __('scripts.empty_notice.title'), __('scripts.empty_notice.text'));
     }
 
     #[Override]

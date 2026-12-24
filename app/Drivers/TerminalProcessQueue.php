@@ -8,11 +8,11 @@ use App\Drivers\Data\TerminalProcessStartData;
 use App\Drivers\Data\TerminalProcessWorkData;
 use App\Drivers\Enums\TerminalWorkType;
 use App\Engine\Options\Option;
+use Carbon\CarbonImmutable;
 use Illuminate\Cache\CacheManager;
 use Illuminate\Contracts\Encryption\Encrypter;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
-use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Str;
 use Override;
 use stdClass;
@@ -222,7 +222,9 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
      */
     private function add(string $runId, TerminalWorkType $type, string $reference, string $payload = ''): void
     {
-        $this->table()->where('created_at', '<', Date::now()->subSeconds(self::KEPT_SECONDS_LIMIT))->delete();
+        $oldest = CarbonImmutable::now()->subSeconds(self::KEPT_SECONDS_LIMIT);
+
+        $this->table()->where('created_at', '<', $oldest)->delete();
 
         $added = $this->table()->insertOrIgnore([
             'id' => (string) Str::ulid(),
@@ -230,7 +232,7 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
             'type' => $type,
             'reference' => $reference,
             'payload' => $payload,
-            'created_at' => Date::now(),
+            'created_at' => CarbonImmutable::now(),
         ]);
 
         if ($added > 0) {
@@ -262,7 +264,7 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
         $this->table()->whereIn('id', $lost->pluck('id'))->delete();
 
         $this->table()->whereIn('id', $due->pluck('id'))->update([
-            'lent_at' => Date::now(),
+            'lent_at' => CarbonImmutable::now(),
             'sends' => $this->database->raw('sends + 1'),
         ]);
 
@@ -308,10 +310,10 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
      */
     private static function isDue(stdClass $row): bool
     {
-        $before = Date::now()->subSeconds(self::LENT_SECONDS_LIMIT);
+        $before = CarbonImmutable::now()->subSeconds(self::LENT_SECONDS_LIMIT);
 
         return Option::fromValue($row->lent_at)
-            ->filter(static fn (string $lentAt): bool => Date::parse($lentAt)->isAfter($before))
+            ->filter(static fn (string $lentAt): bool => CarbonImmutable::parse($lentAt)->isAfter($before))
             ->isEmpty();
     }
 

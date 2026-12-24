@@ -38,15 +38,6 @@ final class AgentChangeEntryData extends ChatEntryData
         get => new Some(MenuReferenceData::to(MarkMenu::class, $this->id));
     }
 
-    /**
-     * @param  string  $id
-     * @param  string  $position
-     * @param  string  $actorId
-     * @param  ChatAuthorData  $author
-     * @param  string  $text
-     * @param  string  $at
-     * @param  AgentChangeData  $change
-     */
     public function __construct(
         string $id,
         string $position,

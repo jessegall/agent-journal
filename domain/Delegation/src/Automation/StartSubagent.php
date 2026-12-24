@@ -32,6 +32,7 @@ use Domain\Delegation\Exceptions\DelegationRefused;
 use Domain\Delegation\Jobs\RequestChildStart;
 use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\ProfileFilters;
+use Illuminate\Contracts\Validation\Factory;
 use Override;
 
 /**
@@ -59,6 +60,7 @@ final readonly class StartSubagent implements ConfiguresAction, DeferredAction
         private ActorResolver $actors,
         private CurrentActor $current,
         private AgentActorType $agentActors,
+        private Factory $validators,
     ) {}
 
     /**
@@ -130,7 +132,7 @@ final readonly class StartSubagent implements ConfiguresAction, DeferredAction
     #[Override]
     public function assertTakes(array $input): void
     {
-        StartSubagentData::read($input);
+        StartSubagentData::read($input, $this->validators);
     }
 
     /**
@@ -139,7 +141,7 @@ final readonly class StartSubagent implements ConfiguresAction, DeferredAction
     #[Override]
     public function choose(Actor $actor, RecordReference $place, array $input): array
     {
-        $data = StartSubagentData::read($input);
+        $data = StartSubagentData::read($input, $this->validators);
 
         $this->assertAvailable($data, $place, $actor);
 
@@ -185,7 +187,7 @@ final readonly class StartSubagent implements ConfiguresAction, DeferredAction
      */
     private function checkedFor(Execution $execution): StartSubagentData
     {
-        $data = StartSubagentData::read($execution->action->input);
+        $data = StartSubagentData::read($execution->action->input, $this->validators);
         $maker = $this->actors->actorOf($execution->makerId);
 
         $this->assertAvailable($data, $execution->home, $maker);

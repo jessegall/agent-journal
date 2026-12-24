@@ -32,7 +32,7 @@ final class PluginChangeData extends JournalData
      */
     public function warnedWhen(bool $applies, string $warning): self
     {
-        return new self($this->label, $this->added, $this->removed, Option::when($applies, $warning));
+        return clone ($this, ['warning' => Option::when($applies, $warning)]);
     }
 
     /**

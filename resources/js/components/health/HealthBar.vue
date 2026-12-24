@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { router, usePage } from "@inertiajs/vue3";
-import { computed, ref } from "vue";
+import { usePage } from "@inertiajs/vue3";
+import { computed } from "vue";
 import HealthBarButton from "@components/button/HealthBarButton.vue";
 import HealthBarList from "@components/health/HealthBarList.vue";
 import SolvedAlertBar from "@components/health/SolvedAlertBar.vue";
@@ -9,6 +9,7 @@ import { messageTime, span } from "@shared/format";
 import { useHealth, useHealthBroadcasts, useSolvedAlert } from "@shared/health";
 import { translate } from "@shared/translate";
 import { useNow } from "@shared/useNow";
+import { useQuietPost } from "@shared/useQuietPost";
 
 /**
  * The red bar above every page while a measure of the journal is over its limit: the heaviest alert with its value, since
@@ -16,16 +17,13 @@ import { useNow } from "@shared/useNow";
  * its place, as that slows the journal down on purpose. A solved alert shows a moment as a green line.
  */
 
-// ----------[ State ]----------
-
-const isSending = ref(false);
-
 // ----------[ Composables ]----------
 
 const page = usePage();
 const health = useHealth();
 const now = useNow();
 const { solved, hide } = useSolvedAlert();
+const { isSending, send } = useQuietPost();
 
 // ----------[ Computed ]----------
 
@@ -50,22 +48,6 @@ const isAlertOpen = computed(() => {
 // ----------[ Lifecycle ]----------
 
 useHealthBroadcasts();
-
-// ----------[ Methods ]----------
-
-function ignore(href: string): void {
-    isSending.value = true;
-
-    router.post(
-        href,
-        {},
-        {
-            preserveScroll: true,
-            preserveState: true,
-            onFinish: () => (isSending.value = false),
-        },
-    );
-}
 </script>
 
 <template>
@@ -95,7 +77,7 @@ function ignore(href: string): void {
                         class="max-[760px]:hidden"
                         :pending="isSending"
                         data-health-ignore
-                        @click="ignore(alert.ignoreHref)"
+                        @click="send(alert.ignoreHref)"
                     >
                         <span :class="{ invisible: isSending }">
                             {{ translate("core.frontend.shell.health.ignore") }}

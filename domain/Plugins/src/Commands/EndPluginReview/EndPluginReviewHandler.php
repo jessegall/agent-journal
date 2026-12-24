@@ -7,7 +7,6 @@ namespace Domain\Plugins\Commands\EndPluginReview;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
-use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginReview;
 use Domain\Plugins\Support\ReviewStopper;
 use Generator;
@@ -23,12 +22,10 @@ final readonly class EndPluginReviewHandler extends CommandHandler
     /**
      * Ends the review when it is over.
      *
-     * @param  EndPluginReviewCommand  $command
-     * @param  Plugin  $plugin
      * @param  PluginReview  $review
      * @return Generator<int, StopDriverRunCommand, mixed, bool>
      */
-    public function handle(EndPluginReviewCommand $command, Plugin $plugin, PluginReview $review): Generator
+    public function handle(PluginReview $review): Generator
     {
         if (! $review->isOver()) {
             return false;

@@ -59,12 +59,9 @@ function close(addedId: string | undefined): void {
                             </p>
                         </div>
                         <ul class="m-0 flex list-none flex-col gap-3 p-0">
-                            <WaitingUser
-                                v-for="user in waiting"
-                                :key="user.id"
-                                :user="user"
-                                :is-marked="user.id === markedId"
-                            />
+                            <template v-for="user in waiting" :key="user.id">
+                                <WaitingUser :user="user" :is-marked="user.id === markedId" />
+                            </template>
                         </ul>
                     </section>
                 </template>
@@ -75,13 +72,9 @@ function close(addedId: string | undefined): void {
                         </h2>
                     </template>
                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(300px,1fr))]">
-                        <UserCard
-                            v-for="(user, index) in joined"
-                            :key="user.id"
-                            class="rise-in"
-                            :style="{ '--rise-step': Math.min(index, 6) }"
-                            :user="user"
-                        />
+                        <template v-for="(user, index) in joined" :key="user.id">
+                            <UserCard class="rise-in" :style="{ '--rise-step': Math.min(index, 6) }" :user="user" />
+                        </template>
                         <template v-if="isAlone">
                             <InviteUsers class="rise-in" :style="{ '--rise-step': 1 }" @add="isAdding = true" />
                         </template>

@@ -175,11 +175,13 @@ final readonly class LostProcesses
     private function recordLostStarts(ShellCallProgress $progress, array $live): void
     {
         foreach ($progress->withoutEnd() as $segment) {
-            if ($segment->startedAt->isEmpty() && in_array($segment->id, $live, strict: true)) {
-                $data = RecordShellSegmentSignalData::new(ShellSegmentSignal::Started, now()->getTimestamp(), 0);
-
-                $this->commands->dispatch(new RecordShellSegmentSignalCommand($segment->id, $data));
+            if ($segment->startedAt->isDefined() || ! in_array($segment->id, $live, strict: true)) {
+                continue;
             }
+
+            $data = RecordShellSegmentSignalData::new(ShellSegmentSignal::Started, now()->getTimestamp(), 0);
+
+            $this->commands->dispatch(new RecordShellSegmentSignalCommand($segment->id, $data));
         }
     }
 

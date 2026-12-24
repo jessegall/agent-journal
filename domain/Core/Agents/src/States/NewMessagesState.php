@@ -1,0 +1,169 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\States;
+
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Sessions\Events\DriverRunEnded;
+use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\ForActor;
+use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
+use Domain\Core\Agents\Dto\MessageBatch;
+use Domain\Core\Agents\Messages\MessageTextWriter;
+use Domain\Core\Agents\States\Concerns\ForgetsLeftInboxes;
+use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Events\MessageDeleted;
+use Domain\Core\Inboxes\MessageFilters;
+use Generator;
+use Override;
+
+/**
+ * The messages of one inbox that came in while the agent works, until it was given them or its run ends. When it gets
+ * them depends on the state that extends this one.
+ */
+abstract class NewMessagesState extends ActorState
+{
+    use ForgetsLeftInboxes;
+    use ForgetsReadMessages;
+
+    /**
+     * The inbox of the messages.
+     */
+    public string $inboxId;
+
+    /**
+     * The number of each message the agent has not been given yet, by the message's id.
+     *
+     * @var array<string, int>
+     */
+    public array $numbers = [];
+
+    public function __construct(
+        protected readonly InboxesApi $inboxes,
+        private readonly MessageTextWriter $writer,
+        private readonly ActorResolver $actors,
+    ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function combine(ActorState $incoming): void
+    {
+        if ($incoming instanceof self) {
+            $this->numbers += $incoming->numbers;
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isFinished(): bool
+    {
+        return $this->numbers === [];
+    }
+
+    // ----------[ Events ]----------
+
+    /**
+     * Lets go of a message that was deleted.
+     *
+     * @param  MessageDeleted  $event
+     * @return list<never>
+     */
+    #[ForActor('memberActorIds')]
+    public function onMessageDeleted(MessageDeleted $event): array
+    {
+        unset($this->numbers[$event->messageId]);
+
+        return [];
+    }
+
+    /**
+     * Lets go of every message once the agent's run ended; a message it did not read waits for its next turn.
+     *
+     * @param  DriverRunEnded  $event
+     * @return list<never>
+     */
+    #[ForActor('actorId')]
+    public function onDriverRunEnded(DriverRunEnded $event): array
+    {
+        if ($event->actorId === $this->actorId) {
+            $this->numbers = [];
+        }
+
+        return [];
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Lets go of every message of the inbox when this state is about it.
+     */
+    private function forgetInbox(string $inboxId): void
+    {
+        if ($inboxId === $this->inboxId) {
+            $this->numbers = [];
+        }
+    }
+
+    /**
+     * The messages the agent has not read yet that are still there, oldest first; none once it left the inbox. On a busy
+     * machine a message can be read before it is put in this state, and no later reading would take it out again.
+     *
+     * @return list<string>
+     */
+    protected function pendingIds(): array
+    {
+        $numbers = $this->numbers;
+
+        asort($numbers);
+
+        $messageIds = array_map(strval(...), array_keys($numbers));
+        $reader = $this->actors->actorOf($this->actorId);
+        $filters = MessageFilters::inInbox($this->inboxId)->forActor($reader)->unreadBy($reader)->only($messageIds);
+
+        return $this->inboxes->messageHeaders($filters)->keys()->values()->all();
+    }
+
+    /**
+     * The messages as the agent reads them.
+     *
+     * @param  list<string>  $messageIds
+     * @return MessageBatch
+     */
+    protected function written(array $messageIds): MessageBatch
+    {
+        return $this->writer->textsOf($this->inboxId, $messageIds, $this->actors->actorOf($this->actorId));
+    }
+
+    /**
+     * The messages after their opening line.
+     */
+    protected static function textAfter(string $opening, MessageBatch $written): string
+    {
+        return implode("\n\n", [$opening, $written->text]);
+    }
+
+    /**
+     * Records that the agent read the messages it was given.
+     *
+     * @param  array<string, int>  $versions
+     * @return Generator<mixed, ReadShownMessagesCommand>
+     */
+    protected function read(array $versions): Generator
+    {
+        yield new ReadShownMessagesCommand([$this->inboxId], $versions);
+    }
+
+    /**
+     * Lets go of a message the agent read.
+     */
+    private function forgetMessage(string $messageId): void
+    {
+        unset($this->numbers[$messageId]);
+    }
+}

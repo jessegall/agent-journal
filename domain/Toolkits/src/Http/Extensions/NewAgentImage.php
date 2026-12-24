@@ -55,14 +55,17 @@ final readonly class NewAgentImage implements NewAgentChoice
     {
         $images = ToolkitImage::query()->live()->orderedByName()->limit(self::LIMIT)->get();
 
-        return new NewAgentChoiceData(
-            $this->key(),
-            __('toolkits.new_agent_image.label'),
-            __('toolkits.new_agent_image.empty'),
-            $images->map(static fn (ToolkitImage $image): NewAgentOptionData => (
-                new NewAgentOptionData($image->id, $image->name)
+        return NewAgentChoiceData::from([
+            'key' => $this->key(),
+            'label' => __('toolkits.new_agent_image.label'),
+            'emptyLabel' => __('toolkits.new_agent_image.empty'),
+            'options' => $images->map(static fn (ToolkitImage $image): NewAgentOptionData => (
+                NewAgentOptionData::from([
+                    'value' => $image->id,
+                    'label' => $image->name,
+                ])
             ))->values()->all(),
-        );
+        ]);
     }
 
     /**

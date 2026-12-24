@@ -6,6 +6,7 @@ namespace Tests\Mcp;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use App\Mcp\Contracts\ToolIndex;
 use App\Mcp\Data\ToolDescriptionData;
 use App\Mcp\ToolListHistory;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
@@ -37,6 +38,34 @@ final class ToolListHistoryTest extends EngineTestCase
         $this->assertNotSame($versions[self::TOOL], $versions[ReadOverviewTool::NAME]);
         $this->assertSame($versions, $this->app->make(ToolListHistory::class)->toolVersions());
         $this->assertSame([], $built);
+    }
+
+    public function test_a_tool_a_domain_adds_makes_another_version_of_the_list(): void
+    {
+        $history = $this->app->make(ToolListHistory::class);
+
+        $history->rememberReadBy('run');
+
+        $read = $history->versionReadBy('run')->get();
+        $added = new class extends Tool
+        {
+            protected string $name = 'plugin_count';
+
+            protected string $description = 'Counts the words of a text.';
+        };
+
+        $index = $this->createStub(ToolIndex::class);
+
+        $index->method('classes')->willReturn($this->app->make(ToolIndex::class)->classes());
+        $index->method('added')->willReturn([$added]);
+
+        $this->app->instance(ToolIndex::class, $index);
+
+        $changed = $this->app->make(ToolListHistory::class);
+
+        $this->assertTrue($history->isCurrent($read));
+        $this->assertFalse($changed->isCurrent($read));
+        $this->assertArrayHasKey('plugin_count', $changed->toolVersions());
     }
 
     public function test_a_run_has_the_versions_of_the_list_it_read_last(): void

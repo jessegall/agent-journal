@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Plugins\Jobs\EndEachFinishedReview;
-use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Plugins\Support\ReviewAccountReader;
 use Generator;
@@ -25,14 +24,12 @@ final readonly class UpdateProjectPluginReviewHandler extends CommandHandler
      * Sets what the reviews may use.
      *
      * @param  UpdateProjectPluginReviewCommand  $command
-     * @param  Plugin  $plugin
      * @param  ProjectPlugin  $projectPlugin
      * @param  Actor  $actor
      * @return Generator<int, EndEachFinishedReview, mixed, ProjectPlugin>
      */
     public function handle(
         UpdateProjectPluginReviewCommand $command,
-        Plugin $plugin,
         ProjectPlugin $projectPlugin,
         Actor $actor,
     ): Generator {

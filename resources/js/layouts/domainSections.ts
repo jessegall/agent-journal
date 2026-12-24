@@ -3,10 +3,11 @@ import { domainOwnerOf } from "@shared/domainOwner";
 
 type ComponentModule = { default: Component };
 
-export type SectionLocation = "frame" | "shell";
+export type SectionLocation = "frame" | "shell" | "shell-footer";
 
-// The part a domain adds to the frame around every page (layouts/FrameSection.vue) and to the top bar's actions
-// (layouts/ShellSection.vue), found as pages are, so the shell names no domain. A part loads only when its domain runs.
+// The part a domain adds to the frame around every page (layouts/FrameSection.vue), above the pages of the sidebar
+// (layouts/ShellSection.vue) and to its foot (layouts/ShellFooterSection.vue), found as pages are, so the shell names no
+// domain. A part loads only when its domain runs.
 const placed: Record<SectionLocation, Record<string, () => Promise<ComponentModule>>> = {
     frame: {
         ...import.meta.glob<ComponentModule>("../../../domain/*/resources/js/layouts/FrameSection.vue"),
@@ -17,6 +18,11 @@ const placed: Record<SectionLocation, Record<string, () => Promise<ComponentModu
         ...import.meta.glob<ComponentModule>("../../../domain/*/resources/js/layouts/ShellSection.vue"),
         ...import.meta.glob<ComponentModule>("../../../domain/Core/*/resources/js/layouts/ShellSection.vue"),
         ...import.meta.glob<ComponentModule>("../../../vendor/*/*/resources/js/layouts/ShellSection.vue"),
+    },
+    "shell-footer": {
+        ...import.meta.glob<ComponentModule>("../../../domain/*/resources/js/layouts/ShellFooterSection.vue"),
+        ...import.meta.glob<ComponentModule>("../../../domain/Core/*/resources/js/layouts/ShellFooterSection.vue"),
+        ...import.meta.glob<ComponentModule>("../../../vendor/*/*/resources/js/layouts/ShellFooterSection.vue"),
     },
 };
 

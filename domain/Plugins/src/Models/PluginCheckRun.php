@@ -233,9 +233,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
         $now = CarbonImmutable::now();
 
         $claimed = self::queryUnder(Plugin::query())->whereKey($this->id)
-            ->where(static fn ($query) => $query->where('state', CheckRunState::Queued)
-                ->orWhere(static fn ($running) => $running->where('state', CheckRunState::Running)
-                    ->where('claimed_until', '<', $now)))
+            ->where(static fn (Builder $runs): Builder => $runs->claimable($now))
             ->update([
                 'state' => CheckRunState::Running,
                 'reason' => null,
@@ -282,8 +280,11 @@ final class PluginCheckRun extends ChildModel implements Prunable
             'scope' => $report->scope->getOrElse(null),
         ];
 
-        return $this->isStillGranted()
-            && $this->getConnection()->transaction(fn (): bool => $this->endHeldWith($claim, $outcome, $report));
+        if (! $this->isStillGranted()) {
+            return false;
+        }
+
+        return $this->getConnection()->transaction(fn (): bool => $this->endHeldWith($claim, $outcome, $report));
     }
 
     /**
@@ -384,6 +385,20 @@ final class PluginCheckRun extends ChildModel implements Prunable
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the runs to those a worker may claim: one in the line, or one whose worker did not come back in time.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonImmutable  $now
+     */
+    #[Scope]
+    protected function claimable(Builder $query, CarbonImmutable $now): void
+    {
+        $query->where('state', CheckRunState::Queued)
+            ->orWhere(static fn (Builder $running) => $running->where('state', CheckRunState::Running)
+                ->where('claimed_until', '<', $now));
+    }
 
     /**
      * Limits the runs to those that ended.

@@ -27,8 +27,8 @@ use Illuminate\Http\Request;
 use Override;
 
 /**
- * The menu of a chat: its actions, the cards that have no button in its bar on a phone, and Delete last; none for a chat
- * that is gone.
+ * The menu of a chat: opening it over the page, its cards that have no button in the bar, its actions, and Delete last;
+ * none for a chat that is gone.
  */
 #[ContextMenu(self::KEY)]
 #[Dialog(ChatUsersDialog::class)]
@@ -71,14 +71,14 @@ final readonly class ChatMenu implements LazyMenu
         $isPinned = $preferences->filter(static fn (ChatPreference $kept): bool => $kept->isPinned())->isDefined();
         $tabs = ChatActionsData::tabActionsOf($chat, $isPinned);
         $open = $this->openingOf($chat);
-        $cards = ChatCardActions::groupOf($this->cardsOutsideBarOf($chat));
+        $cards = ChatCardActions::groupOf($this->cardsInMenuOf($chat));
 
         if (! $this->policy->write($chat->id)) {
             return MenuData::forSubject(self::KEY, $chat->id, [
                 $open,
+                $cards,
                 MenuGroupData::ofActions(MenuGroupData::RELATED, ChatActionsData::forReader($chat, $isFavorite)->actions),
                 MenuGroupData::items('tab', $tabs),
-                $cards,
             ]);
         }
 
@@ -86,37 +86,37 @@ final readonly class ChatMenu implements LazyMenu
 
         return MenuData::forSubject(self::KEY, $chat->id, [
             $open,
+            $cards,
             MenuGroupData::ofActions(MenuGroupData::RELATED, $actions->actions),
             MenuGroupData::items('tab', $tabs),
-            $cards,
             MenuGroupData::ofDelete($actions->delete),
         ], $actions->forms);
     }
 
     /**
-     * Opening the chat over the page; nothing on the page of the chat itself, where it shows already.
+     * Opening the chat over the page; on the page of the chat itself that is Undock.
      */
     private function openingOf(InboxContract $chat): MenuGroupData
     {
         if ($this->page->route(self::PAGE_CHAT) === $chat->id) {
-            return MenuGroupData::items('open', []);
+            return MenuGroupData::items('open', [OpenChatMenuExtension::undockItemOf($chat->id)]);
         }
 
         return MenuGroupData::items('open', [OpenChatMenuExtension::itemOf($chat->id)]);
     }
 
     /**
-     * The cards of the chat that leave its bar on a phone.
+     * The cards of the chat that open from its menu.
      *
      * @param  InboxContract  $chat
      * @return list<ChildCardData>
      */
-    private function cardsOutsideBarOf(InboxContract $chat): array
+    private function cardsInMenuOf(InboxContract $chat): array
     {
         $cards = $this->cards->cardsOf(ChatCard::class, ['inbox' => $chat->id]);
 
         return collect($cards)
-            ->reject(static fn (ChildCardData $card): bool => $card->staysOnPhone)
+            ->filter(static fn (ChildCardData $card): bool => $card->isInMenu)
             ->values()
             ->all();
     }

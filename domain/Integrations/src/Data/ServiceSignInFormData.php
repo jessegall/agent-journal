@@ -106,7 +106,7 @@ final class ServiceSignInFormData extends JournalData
 
         $service = DescribedService::ofAccount($draft->accountId);
 
-        return ReplacedTextData::between($service->definition->destination, $address);
+        return ReplacedTextData::between($service->address(), $address);
     }
 
     /**

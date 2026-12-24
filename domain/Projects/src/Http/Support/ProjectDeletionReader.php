@@ -61,7 +61,7 @@ final readonly class ProjectDeletionReader
         $sections = [
             ...self::sectionsOf($contents),
             ...self::dockerSectionsOf($project->dockerFoldersOf($storage)),
-            ReaderSectionData::ofTexts($backupTitle, [self::backupTextOf($project, $storage)]),
+            ReaderSectionData::ofTexts($backupTitle, [self::backupTextOf($storage)]),
         ];
 
         $title = __('projects.storage_delete_dialog.title');
@@ -83,7 +83,7 @@ final readonly class ProjectDeletionReader
     /**
      * Whether a tested backup holds the files of the storage.
      */
-    private static function backupTextOf(Project $project, ProjectStorage $storage): string
+    private static function backupTextOf(ProjectStorage $storage): string
     {
         if ($storage->hasTestedBackups()) {
             return __('projects.storage_delete_dialog.tested_backup');

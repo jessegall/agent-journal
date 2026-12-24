@@ -44,13 +44,16 @@ final readonly class TerminalProjectAgents implements ProjectAgentSource
         $workingSubjects = $this->runs->workingSubjectsOf($chats->map(self::subjectOf(...))->values()->all());
         $agents = $this->agents->findMany(AgentFilters::forActors($chats->pluck('agent_actor_id')->values()->all()));
 
-        $workingAgentOf = static function (AgentContract $agent) use ($chats, $workingSubjects): WorkingAgent {
+        $workingAgents = [];
+
+        foreach ($agents as $agent) {
             $chat = $chats->firstOrFail('agent_actor_id', $agent->actorId);
+            $isWorking = in_array(self::subjectOf($chat), $workingSubjects, true);
 
-            return self::workingAgentOf($chat, $agent, in_array(self::subjectOf($chat), $workingSubjects, true));
-        };
+            $workingAgents[] = self::workingAgentOf($chat, $agent, $isWorking);
+        }
 
-        return $agents->map($workingAgentOf)->values()->all();
+        return $workingAgents;
     }
 
     /**
@@ -67,9 +70,11 @@ final readonly class TerminalProjectAgents implements ProjectAgentSource
      */
     private static function workingAgentOf(TerminalChat $chat, AgentContract $agent, bool $isWorking): WorkingAgent
     {
-        $state = $isWorking
-            ? ReaderStateData::of(ChatAgentStatus::Working->label(), StateTone::Busy)
-            : ReaderStateData::of(ChatAgentStatus::Idle->label(), StateTone::Quiet);
+        if ($isWorking) {
+            $state = ReaderStateData::of(ChatAgentStatus::Working->label(), StateTone::Busy);
+        } else {
+            $state = ReaderStateData::of(ChatAgentStatus::Idle->label(), StateTone::Quiet);
+        }
 
         return new WorkingAgent(
             actorId: $agent->actorId,

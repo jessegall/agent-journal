@@ -341,6 +341,10 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
 
         $found = rescue(static fn (): mixed => $read($path), false, report: false);
 
-        return $found === false ? new None() : new Some($found);
+        if ($found === false) {
+            return new None();
+        }
+
+        return new Some($found);
     }
 }

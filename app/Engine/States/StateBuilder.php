@@ -19,14 +19,14 @@ use Override;
  */
 final class StateBuilder implements Contracts\StateBuilder
 {
+    private const string ACTOR_ID = 'actorId';
+
     /**
      * The value properties of each state class, found once per worker as a class never changes while it runs.
      *
      * @var array<class-string, list<ReflectedProperty>>
      */
     private static array $valueProperties = [];
-
-    private const string ACTOR_ID = 'actorId';
 
     public function __construct(
         private readonly Container $container,

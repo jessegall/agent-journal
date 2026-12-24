@@ -6,7 +6,6 @@ namespace Domain\Plugins\Commands\GivePluginReview;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginReview;
 
 /**
@@ -18,7 +17,7 @@ final readonly class GivePluginReviewHandler extends CommandHandler
     /**
      * Keeps what the agent wrote.
      */
-    public function handle(GivePluginReviewCommand $command, Plugin $plugin, PluginReview $review): PluginReview
+    public function handle(GivePluginReviewCommand $command, PluginReview $review): PluginReview
     {
         $review->give($command->data);
 

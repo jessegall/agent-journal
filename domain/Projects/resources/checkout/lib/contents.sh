@@ -20,8 +20,9 @@ print_status() {
 # commits of this and other branches, the stash, and commits only the reflog still lists. Every file is new in a folder
 # without Git.
 print_contents() {
+    print_closed_folders "$1"
     if ! git -C "$1" rev-parse --git-dir > /dev/null 2>&1; then
-        (cd "$1" && find . -type f | sort | while IFS= read -r path; do print_file new "${path#./}"; done)
+        (cd "$1" && find . -type f 2>/dev/null | sort | while IFS= read -r path; do print_file new "${path#./}"; done)
         return 0
     fi
     print_file_states "$1"
@@ -35,7 +36,7 @@ print_contents() {
 # A staged, changed, new or ignored file, from its two letters of git status.
 print_file_states() {
     local line state path
-    print_status "$1" --untracked-files=all --ignored=matching | while IFS= read -r line; do
+    print_status "$1" --untracked-files=all --ignored=matching 2>/dev/null | while IFS= read -r line; do
         state=${line%"${line#??}"}
         path=${line#???}
         case "$state" in
@@ -53,10 +54,19 @@ print_file_states() {
 print_files() {
     local file
     if [ -d "$2" ]; then
-        find "$2" -type f | sort | while IFS= read -r file; do print_file "$1" "$file"; done
+        find "$2" -type f 2>/dev/null | sort | while IFS= read -r file; do print_file "$1" "$file"; done
     else
         print_file "$1" "$2"
     fi
+}
+
+# Each folder that may not be read, such as one a container of an agent made as another user: nobody can say what it
+# holds, so it is named itself.
+print_closed_folders() {
+    local folder
+    (cd "$1" && find . -type d 2>/dev/null | sort | while IFS= read -r folder; do
+        { [ -r "$folder" ] && [ -x "$folder" ]; } || echo "new 0 ${folder#./}/"
+    done)
 }
 
 # A file with its size in bytes.
@@ -102,16 +112,16 @@ print_identity() {
     if is_linked_worktree "$1"; then
         git -C "$1" rev-parse --verify --quiet HEAD || true
         git -C "$1" ls-files --stage
-        (cd "$1" && git ls-files -z --modified --others | print_file_identities)
+        (cd "$1" && git ls-files -z --modified --others 2>/dev/null | print_file_identities)
     elif git -C "$1" rev-parse --git-dir > /dev/null 2>&1; then
         git -C "$1" for-each-ref
         git -C "$1" rev-parse --verify --quiet HEAD || true
         git -C "$1" stash list --format=%H
         git -C "$1" rev-list --reflog --not --all 2>/dev/null || true
         git -C "$1" ls-files --stage
-        (cd "$1" && git ls-files -z --modified --others | print_file_identities)
+        (cd "$1" && git ls-files -z --modified --others 2>/dev/null | print_file_identities)
     else
-        (cd "$1" && find . ! -type d -print0 | print_file_identities)
+        (cd "$1" && find . ! -type d -print0 2>/dev/null | print_file_identities)
     fi
 }
 
@@ -122,7 +132,7 @@ print_file_identities() {
     list=$(mktemp)
     tr '\0' '\n' | sort -u | while IFS= read -r path; do
         case "$path" in
-            */) find "$path" ! -type d -print0 | tr '\0' '\n' | sort ;;
+            */) find "$path" ! -type d -print0 2>/dev/null | tr '\0' '\n' | sort ;;
             *) printf '%s\n' "$path" ;;
         esac
     done | tr '\n' '\0' > "$list"

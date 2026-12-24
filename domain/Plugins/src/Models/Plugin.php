@@ -130,11 +130,9 @@ final class Plugin extends RootModel
         $known = $this->releases()->where('version', $manifest->version)->first();
 
         if ($known !== null) {
-            if ($known->digest === $digest) {
-                return $known;
-            }
+            $known->assertDigest($digest);
 
-            throw PluginRefused::digestChanged($manifest->version);
+            return $known;
         }
 
         return PluginRelease::stagedFor($this, $source, $manifest, $digest);
@@ -149,9 +147,7 @@ final class Plugin extends RootModel
         WorkingFolder $workingFolder,
         int $seenRevision,
     ): ProjectPlugin {
-        if (! $release->isUsable()) {
-            throw PluginRefused::notApproved($release->version);
-        }
+        $release->assertApproved();
 
         $choice = $this->projectPlugins()->forProject($workingFolder->projectId)->lockForUpdate()->first()
             ?? ProjectPlugin::chosenFor($this, $workingFolder->projectId);
@@ -221,11 +217,7 @@ final class Plugin extends RootModel
             ->option()
             ->getOrCall(static fn (): never => throw PluginRefused::grantMoved($data->grantRevision));
 
-        $checks = PluginManifest::of($choice->release->manifest)->checkIds();
-
-        if (! $choice->release->isUsable() || ! in_array($data->checkKey, $checks, true)) {
-            throw PluginRefused::invalidCheck();
-        }
+        $choice->release->assertDeclares($data->checkKey);
 
         $earlier = $this->checkRuns()
             ->forWorkingFolder($data->workingFolder())

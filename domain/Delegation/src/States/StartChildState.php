@@ -143,11 +143,7 @@ final class StartChildState extends ActorState
     #[ForActor('actorId')]
     public function onRequestChildStart(RequestChildStart $event): Generator
     {
-        if ($event->requestId !== $this->requestId || $event->version < $this->version) {
-            return;
-        }
-
-        if ($event->version === $this->version && $this->wokeAt->filter(self::wasRecent(...))->isDefined()) {
+        if ($event->requestId !== $this->requestId || $this->isSignalledFor($event->version)) {
             return;
         }
 
@@ -193,6 +189,18 @@ final class StartChildState extends ActorState
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether the parent needs no notice for the version: it is an older one, or it was signalled a moment ago.
+     */
+    private function isSignalledFor(int $version): bool
+    {
+        if ($version !== $this->version) {
+            return $version < $this->version;
+        }
+
+        return $this->wokeAt->filter(self::wasRecent(...))->isDefined();
+    }
 
     /**
      * Records when the chosen parent was signalled for the run still waiting.

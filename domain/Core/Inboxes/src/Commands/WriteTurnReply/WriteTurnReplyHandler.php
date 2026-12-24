@@ -20,6 +20,7 @@ use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Support\MessageChainReader;
 use Generator;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
 
 #[Handles(WriteTurnReplyCommand::class)]
 final readonly class WriteTurnReplyHandler extends CommandHandler
@@ -232,12 +233,28 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
             array_unique(array_map(static fn (TaggedReplyBody $reply): string => $reply->inboxId, $replies)),
         );
 
-        $inboxes = $inboxIds === [] ? collect() : Inbox::query()->whereKey($inboxIds)->get()->keyBy('id');
+        if ($inboxIds === []) {
+            $inboxes = collect();
+        } else {
+            $inboxes = Inbox::query()->whereKey($inboxIds)->get()->keyBy('id');
+        }
 
-        return array_map(static fn (TaggedReplyBody $reply): Option => Option::fromValue(
-            $inboxes->get($reply->inboxId),
-        )->flatMap(
-            static fn (Inbox $found): Option => Option::fromValue($found->getMessages([$reply->messageId])->first()),
-        ), $replies);
+        return array_map(self::messageNamedBy(?, $inboxes), $replies);
+    }
+
+    /**
+     * The message the tagged reply names; none when its inbox or the message is not there.
+     *
+     * @param  TaggedReplyBody  $reply
+     * @param  Collection<string, Inbox>  $inboxes
+     * @return Option<Message>
+     */
+    private static function messageNamedBy(TaggedReplyBody $reply, Collection $inboxes): Option
+    {
+        foreach (Option::fromValue($inboxes->get($reply->inboxId)) as $inbox) {
+            return Option::fromValue($inbox->getMessages([$reply->messageId])->first());
+        }
+
+        return new None();
     }
 }

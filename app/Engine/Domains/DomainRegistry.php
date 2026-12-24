@@ -470,12 +470,13 @@ final class DomainRegistry
      */
     private static function withEveryRequirementMet(array $domains): array
     {
-        do {
-            $before = count($domains);
-            $domains = self::withRequirementsMet($domains);
-        } while (count($domains) < $before);
+        $remaining = self::withRequirementsMet($domains);
 
-        return $domains;
+        if (count($remaining) === count($domains)) {
+            return $remaining;
+        }
+
+        return self::withEveryRequirementMet($remaining);
     }
 
     /**

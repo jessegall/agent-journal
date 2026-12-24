@@ -75,6 +75,11 @@
 # What agents call from their containers, and nothing else of the journal: their network sends them here from the usual
 # port (.docker/agent/dockerd.sh).
 :54701 {
+	# The GitHub command line of a container sends to GitHub's own names, with no login of GitHub: the journal's relay takes
+	# those (domain/Integrations/routes/web.php).
+	@github host api.github.com uploads.github.com
+	rewrite @github /git/github/{host}{uri}
+
 	@other not path /hooks/* /shell-lines /shell-segments/* /run-texts /secret-values/* /line-tokens/* /file-changes /agent/mcp/v1 /integrations/imports/credentials /git/github/* /terminal/sessions/sign /terminal/menus/v1/settings /up
 	respond @other 404
 	import journal

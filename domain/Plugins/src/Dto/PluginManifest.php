@@ -6,13 +6,14 @@ namespace Domain\Plugins\Dto;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Plugins\Enums\PluginToolRun;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Support\PackagePath;
 use Illuminate\Support\Str;
 
 /**
  * What a plugin says of itself, read and checked in this one place: its key, name and version, its files and skills, the
- * permissions it asks for, its checker, its checks with the file patterns each may report on, and its settings.
+ * permissions it asks for, its checker, its checks with the file patterns each may report on, its settings and its tools.
  */
 final readonly class PluginManifest
 {
@@ -35,12 +36,28 @@ final readonly class PluginManifest
         'checker',
         'checks',
         'settings',
+        'tools',
     ];
+
+    /**
+     * The newest version of the manifest's own format, the first that declares tools.
+     */
+    private const int TOOLS_VERSION = 2;
+
+    /**
+     * The permission of a release that adds tools for agents.
+     */
+    private const string TOOLS_PERMISSION = 'tools.run';
+
+    /**
+     * The most tools of one plugin, as every agent of the project reads them all.
+     */
+    private const int TOOLS_LIMIT = 10;
 
     /**
      * The permissions a release may request.
      */
-    private const array KNOWN_PERMISSIONS = ['project.read', 'checks.run', 'skills.publish'];
+    private const array KNOWN_PERMISSIONS = ['project.read', 'checks.run', 'skills.publish', self::TOOLS_PERMISSION];
 
     /**
      * The most characters of a plugin's name that are shown.
@@ -68,6 +85,7 @@ final readonly class PluginManifest
      * @param  list<string>  $files
      * @param  array<string, list<string>>  $checks  the file patterns of each check, by its id
      * @param  array<string, PluginSettingField>  $settings  by their key
+     * @param  list<PluginToolDescription>  $tools
      * @param  Option<CheckerDescription>  $checker  none for a plugin that checks nothing
      */
     private function __construct(
@@ -81,6 +99,7 @@ final readonly class PluginManifest
         public array $files,
         public array $checks,
         public array $settings,
+        public array $tools,
         public Option $checker = new None(),
     ) {}
 
@@ -95,12 +114,13 @@ final readonly class PluginManifest
 
         $manifest->assertFields();
         $manifest->assertFiles();
+        $manifest->assertTools();
 
         return $manifest;
     }
 
     /**
-     * The manifest from its fields; refused for a checker, a check or a setting of an unknown shape.
+     * The manifest from its fields; refused for a checker, a check, a setting or a tool of an unknown shape.
      *
      * @param  array<array-key, mixed>  $manifest
      * @return self
@@ -121,6 +141,12 @@ final readonly class PluginManifest
             $settings[(string) $key] = PluginSettingField::declared((string) $key, $declaration);
         }
 
+        $key = self::textOf($manifest['key'] ?? '');
+        $tools = array_map(
+            PluginToolDescription::declared(?, $key),
+            array_values((array) ($manifest['tools'] ?? [])),
+        );
+
         $checker = Option::fromArraysValue($manifest, 'checker')
             ->map(CheckerDescription::declared(?, $files));
 
@@ -130,7 +156,7 @@ final readonly class PluginManifest
 
         return new self(
             fields: $manifest,
-            key: self::textOf($manifest['key'] ?? ''),
+            key: $key,
             name: self::nameIn($manifest),
             version: self::textOf($manifest['version'] ?? ''),
             manifestVersion: (int) ($manifest['manifestVersion'] ?? 0),
@@ -139,6 +165,7 @@ final readonly class PluginManifest
             files: $files,
             checks: $checks,
             settings: $settings,
+            tools: $tools,
             checker: $checker,
         );
     }
@@ -308,6 +335,35 @@ final readonly class PluginManifest
         foreach ((array) ($this->fields['permissions'] ?? []) as $permission) {
             if (! in_array($permission, self::KNOWN_PERMISSIONS, true)) {
                 throw PluginRefused::unknownPermission(self::textOf($permission));
+            }
+        }
+    }
+
+    /**
+     * Refuses tools of a manifest in the older format or without the permission, too many of them, two of one name, and
+     * one that runs as a check of a plugin without a checker.
+     */
+    private function assertTools(): void
+    {
+        if ($this->manifestVersion > self::TOOLS_VERSION) {
+            throw PluginRefused::newerManifest();
+        }
+
+        if ($this->tools === []) {
+            return;
+        }
+
+        $names = array_column($this->tools, 'name');
+        $isAllowed = $this->manifestVersion === self::TOOLS_VERSION
+            && in_array(self::TOOLS_PERMISSION, $this->permissions, true)
+            && count($names) <= self::TOOLS_LIMIT;
+
+        foreach ($this->tools as $position => $tool) {
+            $isRunnable = $tool->runs->is(PluginToolRun::Now) || $this->checker->isDefined();
+            $isFirst = array_search($tool->name, $names, true) === $position;
+
+            if (! $isAllowed || ! $isRunnable || ! $isFirst) {
+                throw PluginRefused::invalidTool($tool->id);
             }
         }
     }

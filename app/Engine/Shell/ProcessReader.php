@@ -12,7 +12,6 @@ use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Dto\QueueSlotHolder;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Models\Process;
-use App\Engine\Shell\Models\Support\ProcessOutputColumn;
 use App\Engine\Shell\Resources\ProcessResource;
 use Override;
 
@@ -232,7 +231,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     {
         $process = $found->asResource();
 
-        if ($process->output->isDefined() || $process->status->is(ProcessStatus::Queued)) {
+        if (self::isOutputSettled($process)) {
             return $process;
         }
 
@@ -249,7 +248,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     {
         $process = $found->asResource();
 
-        if ($process->output->isDefined() || $process->status->is(ProcessStatus::Queued)) {
+        if (self::isOutputSettled($process)) {
             return $process;
         }
 
@@ -261,11 +260,19 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     }
 
     /**
+     * Whether nothing more is to be read of what the process printed: it holds its output, or did not start yet.
+     */
+    private static function isOutputSettled(ProcessResource $process): bool
+    {
+        return $process->output->isDefined() || $process->status->is(ProcessStatus::Queued);
+    }
+
+    /**
      * The last characters of a process's output that a reader shows.
      */
     private static function endOf(string $printed): string
     {
-        return mb_substr($printed, -ProcessOutputColumn::END_CHARACTER_LIMIT);
+        return mb_substr($printed, -Process::OUTPUT_END_CHARACTER_LIMIT);
     }
 
     /**

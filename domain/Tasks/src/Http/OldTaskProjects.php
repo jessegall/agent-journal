@@ -48,11 +48,17 @@ final readonly class OldTaskProjects
     {
         $count = Task::query()->ofUnknownProject()->count();
 
-        $waiting = $count === 0 ? [] : [ReaderLineData::withLineAndAction(
-            trans_choice('tasks.old_tasks.waiting', $count),
-            __('tasks.old_tasks.waiting_line'),
-            self::chooseAction(),
-        )];
+        if ($count === 0) {
+            $waiting = [];
+        } else {
+            $waiting = [
+                ReaderLineData::withLineAndAction(
+                    trans_choice('tasks.old_tasks.waiting', $count),
+                    __('tasks.old_tasks.waiting_line'),
+                    self::chooseAction(),
+                ),
+            ];
+        }
 
         return [...$waiting, ...$this->choices()->map($this->lineOf(...))->values()->all()];
     }

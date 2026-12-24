@@ -38,7 +38,10 @@ final readonly class NotifyRecipient implements Action
      */
     public static function saying(string $text): ChosenActionData
     {
-        return new ChosenActionData(self::KEY, ['text' => $text]);
+        return ChosenActionData::from([
+            'key' => self::KEY,
+            'input' => ['text' => $text],
+        ]);
     }
 
     /**
@@ -47,12 +50,11 @@ final readonly class NotifyRecipient implements Action
     #[Override]
     public function describe(): ActionDescriptionData
     {
-        return new ActionDescriptionData(
-            __('notifications.automation.label'),
-            __('notifications.automation.done'),
-            needsText: false,
-            namesRecipient: true,
-        );
+        return ActionDescriptionData::from([
+            'label' => __('notifications.automation.label'),
+            'doneLabel' => __('notifications.automation.done'),
+            'namesRecipient' => true,
+        ]);
     }
 
     /**

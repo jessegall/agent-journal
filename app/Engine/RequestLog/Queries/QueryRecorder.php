@@ -82,7 +82,13 @@ final class QueryRecorder
      */
     public function finish(string $name, array $details = []): void
     {
-        foreach (array_pop($this->open) ?? [] as $record) {
+        $newest = array_pop($this->open);
+
+        if ($newest === null) {
+            return;
+        }
+
+        foreach ($newest as $record) {
             $this->logs->channel('queries')->info($name, [...$details, ...$record->summary()]);
         }
     }

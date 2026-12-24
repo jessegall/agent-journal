@@ -48,7 +48,9 @@ final readonly class ProcessQueue
      */
     public function fill(): Generator
     {
-        yield from $this->startAll(Process::query()->queuedInBackground()->servers()->get());
+        $servers = Process::query()->queuedInBackground()->servers()->get();
+
+        yield from $this->startAll($servers);
 
         yield from $this->fillShortSlot();
 

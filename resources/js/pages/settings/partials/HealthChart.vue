@@ -51,16 +51,18 @@ const label = computed(() =>
 );
 
 const axisTimes = computed(() => {
-    const start = new Date(timeOf(0));
+    const time = new Date(timeOf(0));
     const times = [];
 
-    start.setMinutes(0, 0, 0);
+    time.setMinutes(0, 0, 0);
 
-    for (let time = start; time.getTime() < newestAt.value; time.setHours(time.getHours() + 1)) {
+    while (time.getTime() < newestAt.value) {
         const position = ((time.getTime() - timeOf(0)) / (newestAt.value - timeOf(0))) * 100;
         const isShown = time.getHours() % AXIS_HOURS === 0 && position > AXIS_EDGE.start && position < AXIS_EDGE.end;
 
         if (isShown) times.push({ position, text: clockTime(time.toISOString()) });
+
+        time.setHours(time.getHours() + 1);
     }
 
     return times;

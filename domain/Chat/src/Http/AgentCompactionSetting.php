@@ -49,9 +49,11 @@ final readonly class AgentCompactionSetting implements AgentMenuSetting
      */
     private static function choiceOf(AgentContract $agent, int $window): ReaderChoiceData
     {
-        $label = $window === 0
-            ? __('chat.agent_compaction.auto')
-            : __('chat.agent_compaction.window', ['size' => self::sizeOf($window)]);
+        if ($window === 0) {
+            $label = __('chat.agent_compaction.auto');
+        } else {
+            $label = __('chat.agent_compaction.window', ['size' => self::sizeOf($window)]);
+        }
 
         $action = PageActionData::ofCommand($label, UpdateAgentCommand::class, $agent->id, [
             'compactWindow' => $window,

@@ -125,6 +125,17 @@ final class ContainerStart extends JournalDto
     }
 
     /**
+     * The same start with the command, given to the entrypoint of the image as its arguments.
+     *
+     * @param  non-empty-list<string>  $command
+     * @return self
+     */
+    public function withCommand(array $command): self
+    {
+        return clone ($this, ['command' => $command]);
+    }
+
+    /**
      * The same start with one more environment variable.
      */
     public function withEnvironmentEntry(string $name, #[\SensitiveParameter] string $value): self
@@ -214,6 +225,17 @@ final class ContainerStart extends JournalDto
             'hasBoundedLogs' => true,
             'labels' => $labels,
         ]);
+    }
+
+    /**
+     * The same start with at most the limit; without one it takes what the machine has.
+     *
+     * @param  Option<ContainerLimit>  $limit
+     * @return self
+     */
+    public function limitedTo(Option $limit): self
+    {
+        return clone ($this, ['limit' => $limit]);
     }
 
     /**

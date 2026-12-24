@@ -1041,6 +1041,22 @@ final class Agent extends RootModel implements
     // ----------[ Scopes ]----------
 
     /**
+     * Limits the agents to those that run or wait, or still owe the report of their work.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $waitingActorIds
+     */
+    #[Scope]
+    protected function workingOrAmong(Builder $query, array $waitingActorIds): void
+    {
+        $query
+            ->whereHas('nativeOccurrence', self::stillRunning(...))
+            ->orWhereHas('openRuns')
+            ->orWhereIn('actor_id', $waitingActorIds)
+            ->orWhereHas('assignment', static fn (Builder $work): Builder => $work->withoutReport());
+    }
+
+    /**
      * Limits the query to the subagents started in the subject.
      *
      * @param  Builder<self>  $query
@@ -1083,13 +1099,7 @@ final class Agent extends RootModel implements
     #[Scope]
     protected function possiblyAtWork(Builder $query, array $waitingActorIds): void
     {
-        $query->where(static function (Builder $agents) use ($waitingActorIds): void {
-            $agents
-                ->whereHas('nativeOccurrence', self::stillRunning(...))
-                ->orWhereHas('openRuns')
-                ->orWhereIn('actor_id', $waitingActorIds)
-                ->orWhereHas('assignment', static fn (Builder $work): Builder => $work->withoutReport());
-        });
+        $query->where(static fn (Builder $agents): Builder => $agents->workingOrAmong($waitingActorIds));
     }
 
     /**

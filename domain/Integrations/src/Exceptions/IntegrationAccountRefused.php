@@ -177,6 +177,14 @@ final class IntegrationAccountRefused extends DomainRefusal
     }
 
     /**
+     * Somebody who does not own the chat chooses the account its agents work with.
+     */
+    public static function notChatOwner(): self
+    {
+        return new self('integration.not_own_chat', __('integrations.account_refused.not_own_chat'));
+    }
+
+    /**
      * Refuses to use an integration in one chat when it never belonged to one.
      */
     public static function withoutChat(): self

@@ -109,13 +109,9 @@ const settingsPosition = computed(() =>
         </component>
         <template v-if="hasSettings">
             <div class="absolute top-1/2 z-1 flex -translate-y-1/2" :class="settingsPosition">
-                <PanelItemSetting
-                    v-for="setting in shownSettings"
-                    :key="setting.title"
-                    :size="size"
-                    :setting="setting"
-                    :subject="shown(item.label)"
-                />
+                <template v-for="setting in shownSettings" :key="setting.title">
+                    <PanelItemSetting :size="size" :setting="setting" :subject="shown(item.label)" />
+                </template>
             </div>
         </template>
         <template v-if="item.contextMenu">

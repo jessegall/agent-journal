@@ -14,12 +14,12 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\RunSightingLog;
 use App\Engine\Shell\Contracts\ShellSegmentWriter;
 use App\Engine\Updates\Contracts\UpdateFolder;
+use Carbon\CarbonImmutable;
 use Domain\Terminals\Data\TerminalSubagentStartData;
 use Illuminate\Contracts\Encryption\Encrypter;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Str;
 use stdClass;
 
@@ -78,8 +78,8 @@ final readonly class LocalSubagentQueue
             'run_id' => $runId,
             'parent_actor_id' => $parentActorId,
             'payload' => $this->encrypter->encrypt($subagent->toArray()),
-            'told_at' => Date::now(),
-            'created_at' => Date::now(),
+            'told_at' => CarbonImmutable::now(),
+            'created_at' => CarbonImmutable::now(),
         ]);
 
         $this->tellTerminal($parentActorId);
@@ -99,7 +99,7 @@ final readonly class LocalSubagentQueue
 
             $this->table()->whereIn('id', $waiting->pluck('id'))->update([
                 'is_taken' => true,
-                'told_at' => Date::now(),
+                'told_at' => CarbonImmutable::now(),
             ]);
 
             return $this->handedOver($waiting->filter($this->isAwaited(...)));
@@ -158,12 +158,14 @@ final readonly class LocalSubagentQueue
      */
     private function sortLost(string $parentActorId): array
     {
-        $before = Date::now()->subSeconds(self::ANSWER_SECONDS_LIMIT);
+        $before = CarbonImmutable::now()->subSeconds(self::ANSWER_SECONDS_LIMIT);
         $rows = $this->waitingFor($parentActorId)->lockForUpdate()->get();
 
         [$awaited, $arrived] = $rows->partition($this->isAwaited(...));
 
-        $lost = $awaited->filter(static fn (stdClass $row): bool => Date::parse($row->told_at)->lte($before));
+        $lost = $awaited->filter(
+            static fn (stdClass $row): bool => CarbonImmutable::parse($row->told_at)->lte($before),
+        );
 
         [$givenUp, $again] = $lost->partition(static fn (stdClass $row): bool => $row->tries >= self::TRIES_LIMIT);
 
@@ -172,7 +174,7 @@ final readonly class LocalSubagentQueue
         $this->table()->whereIn('id', $again->pluck('id'))->update([
             'is_taken' => false,
             'tries' => $this->database->raw('tries + 1'),
-            'told_at' => Date::now(),
+            'told_at' => CarbonImmutable::now(),
         ]);
 
         return [$this->startsIn($again), $this->startsIn($givenUp)];

@@ -38,6 +38,7 @@ use Domain\Delegation\Automation\StartSubagentData;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
 use Domain\Delegation\States\StartChildState;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
+use Illuminate\Contracts\Validation\Factory;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -122,7 +123,7 @@ final class StartChildStateTest extends EngineTestCase
         $rule = $this->dispatch(new CreateAutomationCommand($definition));
         $first = $this->dispatch(new RunAutomationNowCommand($rule->id, new RunNowData('recover')));
         $turn = $this->workInRun($parent, $home->id);
-        $saved = StartSubagentData::read($rule->action->input);
+        $saved = StartSubagentData::read($rule->action->input, app(Factory::class));
         $data = $saved->dispatchData($first->id);
         $command = new DispatchAgentCommand($saved->profile, $data);
         $child = $this->asActor($parent, fn () => $this->dispatch($command));

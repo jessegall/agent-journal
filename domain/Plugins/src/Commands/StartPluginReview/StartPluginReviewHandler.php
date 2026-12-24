@@ -7,7 +7,6 @@ namespace Domain\Plugins\Commands\StartPluginReview;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginReview;
 use Domain\Plugins\Support\ReviewStarter;
@@ -23,12 +22,8 @@ final readonly class StartPluginReviewHandler extends CommandHandler
     /**
      * Has a new agent review the check, and keeps the review.
      */
-    public function handle(
-        StartPluginReviewCommand $command,
-        Plugin $plugin,
-        PluginCheckRun $run,
-        Actor $actor,
-    ): PluginReview {
+    public function handle(PluginCheckRun $run, Actor $actor): PluginReview
+    {
         $started = $this->starter->start($run->asResource(), $actor, $run->reviewConsent());
 
         return PluginReview::createFor($run, $started);

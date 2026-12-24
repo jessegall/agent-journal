@@ -23,10 +23,8 @@ use Override;
 use Psr\Log\LoggerInterface;
 
 /**
- * Checks the files of a snapshot with the Code Commandments the journal builds from one exact commit, in a container
- * of its own without network, keys or anything to write to but its scratch folder. Each container checks a batch of the
- * files, one after the other, as each file is judged by itself. The files and rules the project left out in its own
- * settings stay out.
+ * Checks the files of a snapshot with the Code Commandments the journal builds from one exact commit, a batch of files
+ * per container. A container has no network and no keys, and writes only to its scratch folder.
  */
 final readonly class CodeCommandmentsChecker implements PluginChecker
 {
@@ -35,9 +33,12 @@ final readonly class CodeCommandmentsChecker implements PluginChecker
      */
     private const string KEY = 'code-commandments';
 
-    private const string IMAGE = 'journal-plugin-checker';
+    /**
+     * The image that holds the checker, on which the tools of plugins run too.
+     */
+    public const string IMAGE = 'journal-plugin-checker';
 
-    private const string DOCKERFILE = 'domain/Plugins/resources/checker/Dockerfile';
+    public const string DOCKERFILE = 'domain/Plugins/resources/checker/Dockerfile';
 
     /**
      * How many files one container checks, which keeps it within its memory and its time.

@@ -124,8 +124,8 @@ final readonly class ProcessGuard
     private static function endsFoundProcesses(array $arguments, ShellLine $line): bool
     {
         $last = array_last($arguments);
-        $isEveryProcess = count($arguments) > 1 && self::isWritten($last, '/^-1$/');
-        $isWithoutNumber = $last === null || (count($arguments) === 1 && self::isWritten($last, '/^-(?![lL])/'));
+        $isEveryProcess = count($arguments) > 1 && $last->matches('/^-1$/');
+        $isWithoutNumber = $last === null || (count($arguments) === 1 && $last->matches('/^-(?![lL])/'));
 
         $isKnownWhenRun = array_any(
             $arguments,
@@ -134,15 +134,5 @@ final readonly class ProcessGuard
 
         return $isEveryProcess
             || (($isWithoutNumber || $isKnownWhenRun) && preg_match(self::SEARCH, $line->source) === 1);
-    }
-
-    /**
-     * Whether the argument is written out and fits the pattern.
-     */
-    private static function isWritten(Argument $argument, string $pattern): bool
-    {
-        return $argument->literal()
-            ->filter(static fn (string $text): bool => preg_match($pattern, $text) === 1)
-            ->isDefined();
     }
 }

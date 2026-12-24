@@ -38,9 +38,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * Where a running driver's hook relay posts each hook call: the run's token names the run, the call gets an id of the
  * journal's own and is recorded as the run's actor, and the answer comes back as the reply the relay plays. A tool of a
- * subagent the driver runs itself is the subagent's own, handled and recorded in its run. An allowed session start is
- * kept for the request with the exact reply it was sent, so what the agent was given can be shown. The session start of
- * a subagent is no start of the agent, and changes nothing.
+ * subagent the driver runs itself is the subagent's own, handled and recorded in its run.
  */
 final readonly class HookController
 {

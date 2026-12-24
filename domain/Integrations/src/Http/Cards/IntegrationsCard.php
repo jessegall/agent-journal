@@ -39,7 +39,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
     'integrations.chat_panel.label',
     Icon::Connections,
     30,
-    staysOnPhone: false,
+    isInMenu: true,
 )]
 #[PageRequest(ChatIntegrationsRequest::class)]
 final class IntegrationsCard extends ChatCard
@@ -59,7 +59,7 @@ final class IntegrationsCard extends ChatCard
     #[Override]
     public function badge(): ChildCardBadgeData
     {
-        return new ChildCardBadgeData(needsViewer: $this->ownIntegrations->needsSignIn());
+        return ChildCardBadgeData::from(['needsViewer' => $this->ownIntegrations->needsSignIn()]);
     }
 
     /**

@@ -28,15 +28,14 @@ final class AppContextTest extends TestDomainTestCase
             ->has('installation.name')
             ->where('installation.versionLabel', __('core.app_context.installation.version_label', ['version' => '6']))
             ->where('viewer.name', 'Ada')
-            ->where('shell.accountMenu.key', 'account')
-            ->where('shell.accountMenu.groups.0.key', 'scheme')
-            ->where('shell.accountMenu.groups.0.items.0.action.scheme', 'system')
-            ->where('shell.accountMenu.groups.0.items.2.action.scheme', 'dark')
-            ->where('shell.accountMenu.groups.1.items.0.action.type', 'full-screen')
-            ->where('shell.accountMenu.groups.1.items.1.action.type', 'keyboard-help')
-            ->where('shell.accountMenu.groups.2.items.0.action.type', 'page')
-            ->where('shell.accountMenu.groups.2.items.0.action.page.method', 'post')
-            ->where('shell.accountMenu.groups.2.items.0.action.page.href', route('logout', absolute: false))
+            ->where('shell.journalMenu.key', 'journal')
+            ->where('shell.journalMenu.groups.0.items.0.action.page.href', route('settings', absolute: false))
+            ->where('shell.journalMenu.groups.1.items.0.items.0.action.scheme', 'system')
+            ->where('shell.journalMenu.groups.1.items.0.items.2.action.scheme', 'dark')
+            ->where('shell.journalMenu.groups.1.items.1.action.type', 'full-screen')
+            ->where('shell.journalMenu.groups.1.items.2.action.type', 'keyboard-help')
+            ->where('shell.journalMenu.groups.2.items.0.action.page.method', 'post')
+            ->where('shell.journalMenu.groups.2.items.0.action.page.href', route('logout', absolute: false))
             ->has('navigation.items'));
     }
 

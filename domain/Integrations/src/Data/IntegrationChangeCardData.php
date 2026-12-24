@@ -69,9 +69,11 @@ final class IntegrationChangeCardData extends RecordCardData
             IntegrationChangeDecisionData::from($integrationChange),
         );
 
-        $value = $status->is(RecordCardStatus::Waiting)
-            ? RecordCardValueData::waitsForViewer()
-            : RecordCardValueData::text($current->label());
+        if ($status->is(RecordCardStatus::Waiting)) {
+            $value = RecordCardValueData::waitsForViewer();
+        } else {
+            $value = RecordCardValueData::text($current->label());
+        }
 
         return $card->withValue($value)->withIconStatus($current->iconStatus());
     }

@@ -41,7 +41,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Date;
 use Override;
 
 /**
@@ -327,7 +326,7 @@ final class Message extends ChildModel implements ApiRecordProvider
 
             $receipts[] = [
                 ...$reader,
-                'first_read_at' => Date::now(),
+                'first_read_at' => Carbon::now(),
             ];
 
             $message->raise(new MessageRead($message->inbox_id, $message->id, $actor->actorId()));

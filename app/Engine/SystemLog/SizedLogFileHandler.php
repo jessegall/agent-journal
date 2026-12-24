@@ -77,7 +77,11 @@ final class SizedLogFileHandler extends RotatingFileHandler
         $half = substr($text, -intdiv($this->halfLimit(), 2));
         $lineStart = strpos($half, "\n");
 
-        $files->put($this->url, $lineStart === false ? '' : substr($half, $lineStart + 1));
+        if ($lineStart === false) {
+            $files->put($this->url, '');
+        } else {
+            $files->put($this->url, substr($half, $lineStart + 1));
+        }
 
         $this->deleteOldest();
     }

@@ -95,10 +95,11 @@ final class IntegrationActionData extends JournalData
      */
     public function canTrySignIn(): bool
     {
-        return $this->isRead && $this->signIn !== [] && ! array_any(
-            $this->fields,
-            static fn (ActionFieldData $field): bool => $field->isRequired,
-        );
+        if (! $this->isRead || $this->signIn === []) {
+            return false;
+        }
+
+        return ! array_any($this->fields, static fn (ActionFieldData $field): bool => $field->isRequired);
     }
 
     /**

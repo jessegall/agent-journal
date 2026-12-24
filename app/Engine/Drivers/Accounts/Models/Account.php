@@ -274,6 +274,15 @@ final class Account extends RootModel
     // ----------[ Predicates ]----------
 
     /**
+     * Whether the account has the model and the effort.
+     */
+    public function offers(string $model, string $effort): bool
+    {
+        return $this->provider->findModel($model)->isDefined()
+            && in_array($effort, $this->provider->effortKeys(), true);
+    }
+
+    /**
      * Whether the actor may run agents on the account: it is for everyone, belongs to the actor, or was shared with
      * them.
      */
@@ -474,6 +483,64 @@ final class Account extends RootModel
         return $this->provider->doesNotEqual($provider);
     }
 
+    /**
+     * Limits the accounts to the actor's own, and those the journal holds that the actor may use.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     */
+    private static function limitToActor(Builder $query, string $actorId): void
+    {
+        $query->where('actor_id', $actorId)
+            ->orWhere(static fn (Builder $held) => $held->held()->allowedFor($actorId));
+    }
+
+    /**
+     * Limits the accounts to those for everyone, and those that every one of the actors may use.
+     *
+     * @param  Builder<self>  $query
+     * @param  array<array-key, string>  $actorIds
+     */
+    private static function limitToShared(Builder $query, array $actorIds): void
+    {
+        $query->where('is_for_everyone', true);
+
+        if ($actorIds !== []) {
+            $query->orWhere(self::limitToEveryActor(?, $actorIds));
+        }
+    }
+
+    /**
+     * Limits the accounts to those each of the actors may use, as its owner or because it was given to them.
+     *
+     * @param  Builder<self>  $query
+     * @param  array<array-key, string>  $actorIds
+     */
+    private static function limitToEveryActor(Builder $query, array $actorIds): void
+    {
+        foreach ($actorIds as $actorId) {
+            $query->where(static fn (Builder $one) => $one
+                ->where('owner_actor_id', $actorId)
+                ->orWhereJsonContains('user_ids', $actorId));
+        }
+    }
+
+    /**
+     * Limits the accounts to those the actors may use, and the current one.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $actorIds
+     * @param  Option<string>  $currentId
+     */
+    private static function limitToOffered(Builder $query, array $actorIds, Option $currentId = new None()): void
+    {
+        $query->allowedFor(...$actorIds);
+
+        foreach ($currentId as $accountId) {
+            $query->orWhere('id', $accountId);
+        }
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -524,11 +591,7 @@ final class Account extends RootModel
     #[Scope]
     protected function usableBy(Builder $query, string $actorId, AccountProvider $provider): void
     {
-        $query->where('provider', $provider->key())->where(static function (Builder $owner) use ($actorId): void {
-            $owner->where('actor_id', $actorId)->orWhere(
-                static fn (Builder $held) => $held->held()->allowedFor($actorId),
-            );
-        });
+        $query->where('provider', $provider->key())->where(self::limitToActor(?, $actorId));
     }
 
     /**
@@ -540,19 +603,7 @@ final class Account extends RootModel
     #[Scope]
     protected function allowedFor(Builder $query, string ...$actorIds): void
     {
-        $query->where(static function (Builder $allowed) use ($actorIds): void {
-            $allowed->where('is_for_everyone', true);
-
-            if ($actorIds !== []) {
-                $allowed->orWhere(static function (Builder $shared) use ($actorIds): void {
-                    foreach ($actorIds as $actorId) {
-                        $shared->where(static fn (Builder $one) => $one
-                            ->where('owner_actor_id', $actorId)
-                            ->orWhereJsonContains('user_ids', $actorId));
-                    }
-                });
-            }
-        });
+        $query->where(self::limitToShared(?, $actorIds));
     }
 
     /**
@@ -606,9 +657,7 @@ final class Account extends RootModel
         Option $currentId = new None(),
     ): void {
         $query->heldFor($provider)
-            ->where(static fn (Builder $offered) => $offered
-                ->allowedFor(...$actorIds)
-                ->when($currentId->isDefined(), static fn (Builder $any) => $any->orWhere('id', $currentId->get())))
+            ->where(self::limitToOffered(?, $actorIds, $currentId))
             ->newestFirst();
     }
 

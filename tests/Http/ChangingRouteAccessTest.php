@@ -95,6 +95,7 @@ final class ChangingRouteAccessTest extends EngineTestCase
             'POST folder-work/next',
             'POST folder-work/{work}/end',
             'POST folder-work/{work}/output',
+            'POST git/github/{host}/{path?}',
             'POST integrations/github/connect',
             'POST integrations/imports/credentials',
             'POST integrations/publications/credentials',

@@ -142,9 +142,10 @@ final class ClassifyCommandsState extends ActorState implements ToolUseCounter
      */
     private function stillUnknown(): array
     {
-        $isUnknown = fn (string $command): bool => ! $this->known->isKnown($command);
-
-        return array_values(array_filter($this->unclassified, $isUnknown));
+        return array_values(array_filter(
+            $this->unclassified,
+            fn (string $command): bool => ! $this->known->isKnown($command),
+        ));
     }
 
     /**

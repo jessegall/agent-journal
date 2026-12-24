@@ -35,7 +35,7 @@ final class IntegrationsCardTest extends EngineTestCase
         $this->assertSame($owner->name(), $shown['ownerName']);
         $this->assertTrue($shown['isOwner']);
         $this->assertSame($account->id, $shown['items'][0]['key']);
-        $this->assertFalse($shown['items'][0]['allowsAll']);
+        $this->assertFalse($shown['items'][0]['isOn']);
         $this->assertNull($shown['items'][0]['switch']['disabledReason']);
         $this->assertSame([IntegrationsCard::valueName('integrations')], $shown['items'][0]['switch']['only']);
 
@@ -84,6 +84,32 @@ final class IntegrationsCardTest extends EngineTestCase
             ]));
 
         $this->assertFalse($this->serviceOf($account)->allowsAllIn([$chatId]));
+    }
+
+    public function test_the_owner_chooses_the_github_account_the_agents_of_the_chat_work_with(): void
+    {
+        $this->fakeSecrets();
+        $this->fakeGithub();
+
+        $owner = $this->actor();
+        $account = $this->connectedAccount($owner);
+        $chatId = $this->domain(InboxesApi::class)->createFor($owner, 'Work', [$owner, $this->newActor()])->id;
+
+        $item = $this->cardIn($chatId, IntegrationsCard::class)['integrations']['items'][0];
+
+        $this->assertStringContainsString(self::FAKE_LOGIN, $item['name']);
+        $this->assertSame(__('integrations.frontend.chat_panel.use_here'), $item['switch']['label']);
+        $this->assertFalse($item['isOn']);
+
+        $address = ['inbox' => $chatId, 'integration' => $account->id];
+
+        $this->post(route('chats.integrations.github.use', $address))->assertRedirect();
+
+        $this->assertTrue($this->cardIn($chatId, IntegrationsCard::class)['integrations']['items'][0]['isOn']);
+
+        $this->post(route('chats.integrations.github.leave', $address))->assertRedirect();
+
+        $this->assertFalse($this->cardIn($chatId, IntegrationsCard::class)['integrations']['items'][0]['isOn']);
     }
 
     public function test_the_button_is_marked_for_the_owner_alone_while_an_integration_waits_for_a_sign_in(): void

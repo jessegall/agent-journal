@@ -21,6 +21,8 @@ Use your shell for quick reads such as `ls` and `git status`.
 - A container of `docker run -d` goes on. One with `test` in its name stops when your turn has been over for 5 minutes
   and nothing you started runs, and you are told. Every container of a subagent stops then, and is removed with its copy
   of the project.
+- In a container of the journal, a limit such as `--cpus` or `--memory` on a container you start yourself does nothing.
+  All you start there shares one limit: half of the processors, and the memory for agents.
 - After 5 minutes in which a process prints nothing and uses no processor time you are asked to check on it, and after
   every hour for one that works. Read it with `processes_read`, and stop it when it is stuck. Without an answer it is
   stopped after an hour. Only a `server` is left alone: when a running process is one, set its type with

@@ -63,7 +63,12 @@ final class PluginProjectData extends JournalData
     ): self {
         $isOn = $choice->isOn();
         $version = (string) $plugin->releases->firstWhere('id', $choice->release_id)?->version;
-        $line = $isOn ? "{$version} · {$choice->check_runs->label()}" : __('plugins.values.off');
+
+        if ($isOn) {
+            $line = "{$version} · {$choice->check_runs->label()}";
+        } else {
+            $line = __('plugins.values.off');
+        }
 
         return self::from([
             'id' => $project->id,

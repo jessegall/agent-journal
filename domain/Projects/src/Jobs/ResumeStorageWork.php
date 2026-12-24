@@ -18,10 +18,6 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 final class ResumeStorageWork implements BusMessage, ShouldQueue
 {
     /**
-     * Queues the job of every running operation, reading only the projects that have one; a job of the same operation
-     * already queued is not queued twice.
-     */
-    /**
      * The most rows taken in one round; the rest follows the next round.
      */
     private const int ROUND_LIMIT = 50;

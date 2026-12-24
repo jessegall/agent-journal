@@ -5,15 +5,9 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Dialogs;
 
 use App\Http\Attributes\StepComponent;
-use App\Http\Dialogs\StepDialog;
-use App\Http\Requests\DialogRequest;
 use Domain\Integrations\Data\ProposalReadingFormData;
-use Domain\Integrations\Data\ServiceDraftData;
-use Domain\Integrations\Support\ServiceDraftCache;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -23,14 +17,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[StepComponent('components/service/ProposalReadingForm')]
-final class ProposalReadingDialog extends StepDialog
+final class ProposalReadingDialog extends ServiceDraftDialog
 {
-    #[Hidden, FromContainer(DialogRequest::class)]
-    public DialogRequest $request;
-
-    #[Hidden, FromContainer(ServiceDraftCache::class)]
-    public ServiceDraftCache $drafts;
-
     /**
      * The address and what is done there.
      */
@@ -48,13 +36,5 @@ final class ProposalReadingDialog extends StepDialog
     protected function title(): string
     {
         return $this->draft()->reading->name;
-    }
-
-    /**
-     * The proposal the dialog is about.
-     */
-    private function draft(): ServiceDraftData
-    {
-        return $this->drafts->get($this->request->recordId());
     }
 }

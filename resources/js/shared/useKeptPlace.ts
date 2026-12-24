@@ -32,13 +32,20 @@ export function useKeptPlace(
             .map(({ element: row, box }) => ({ element: row, top: box.top }));
     }
 
+    /** The list whose place is kept; none while it follows its newest row. */
+    function listToKeep(): HTMLElement | null {
+        return options.isFollowing.value ? null : list.value;
+    }
+
     function rememberPlace(): void {
         shown = [];
 
-        if (list.value === null || options.isFollowing.value) return;
+        const kept = listToKeep();
 
-        shown = rowsInView(list.value);
-        belowTop = list.value.scrollHeight - list.value.scrollTop;
+        if (kept === null) return;
+
+        shown = rowsInView(kept);
+        belowTop = kept.scrollHeight - kept.scrollTop;
     }
 
     function restorePlace(): void {
@@ -56,11 +63,13 @@ export function useKeptPlace(
 
     /** Remembers the first row in view and where it stands in the list. */
     function rememberRead(): void {
-        if (list.value === null || options.isFollowing.value) return;
+        const kept = listToKeep();
 
-        const [first] = rowsInView(list.value);
+        if (kept === null) return;
 
-        read = first ? { element: first.element, top: first.top - list.value.getBoundingClientRect().top } : null;
+        const [first] = rowsInView(kept);
+
+        read = first ? { element: first.element, top: first.top - kept.getBoundingClientRect().top } : null;
     }
 
     function followListBox(): void {

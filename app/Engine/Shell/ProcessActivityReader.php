@@ -95,8 +95,9 @@ final readonly class ProcessActivityReader
     {
         $now = now()->getTimestamp();
 
-        return $this->drivers->processLauncherFor($process->processDriver())
-            ->lastPrintedAt($process->machineActorId(), $process->id)
+        $launcher = $this->drivers->processLauncherFor($process->processDriver());
+
+        return $launcher->lastPrintedAt($process->machineActorId(), $process->id)
             ->map(static fn (int $at): int => intdiv(max(0, $now - $at), 60));
     }
 }

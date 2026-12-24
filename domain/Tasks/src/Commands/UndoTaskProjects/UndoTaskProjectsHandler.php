@@ -21,12 +21,11 @@ final readonly class UndoTaskProjectsHandler extends CommandHandler
     /**
      * Leaves the tasks without a chosen project again, but for those whose project was changed since.
      *
-     * @param  UndoTaskProjectsCommand  $command
      * @param  TaskProjectChoice  $choice
      * @param  Actor  $actor
      * @return Generator<int, WithdrawTaskNotice>
      */
-    public function handle(UndoTaskProjectsCommand $command, TaskProjectChoice $choice, Actor $actor): Generator
+    public function handle(TaskProjectChoice $choice, Actor $actor): Generator
     {
         $this->access->assertIsUser($actor);
 

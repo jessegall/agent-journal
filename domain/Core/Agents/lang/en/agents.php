@@ -176,6 +176,7 @@ return [
     // ----------[ Messages ]----------
 
     'messages.takeover_text.opening' => 'You worked with another driver until now, so this session does not hold what was said last in this conversation. You wrote the lines under your own name yourself. Go on from here:',
+    'messages.text.about' => ', about=:records',
     'messages.text.answer_requested' => 'An answer is requested. Reply to this message in its inbox.',
     'messages.text.attachment_of.get_or_else' => ':heading (:mime_type): open it from there.',
     'messages.text.attachment_of.heading' => 'Attached file :upload, at :path',
@@ -187,7 +188,7 @@ return [
     'messages.text.outside_person' => 'someone outside this journal (:name of :journal)',
     'messages.text.quote' => '> In answer to message::message: :start',
     'messages.text.quote_outside' => '> In answer to message::message, words of someone who is no user or agent here: :start',
-    'messages.text.changed' => 'changed since you may have read it',
+    'messages.text.changed' => ', changed since you may have read it',
     'messages.text.for_your_user' => 'This answers you. What you write now goes to your user: tell them what came back. For the agent itself, such as an answer to its question, use messages_create.',
     'messages.text.journal' => ':name, an automatic message no user wrote',
     'messages.text.unknown_writer' => 'someone who is no user here (:name)',

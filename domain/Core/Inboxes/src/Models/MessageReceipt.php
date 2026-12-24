@@ -13,7 +13,6 @@ use Domain\Core\Inboxes\Resources\MessageReceiptResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Date;
 use Override;
 
 /**
@@ -70,7 +69,7 @@ final class MessageReceipt extends ChildModel
 
         $receipt->setMessage($message);
 
-        $receipt->first_read_at = Date::now();
+        $receipt->first_read_at = Carbon::now();
 
         $receipt->save();
 
@@ -90,7 +89,7 @@ final class MessageReceipt extends ChildModel
 
         $this->setReply($reply);
 
-        $this->settled_at = Date::now();
+        $this->settled_at = Carbon::now();
 
         $this->save();
     }
@@ -104,7 +103,7 @@ final class MessageReceipt extends ChildModel
             return;
         }
 
-        $this->settled_at = Date::now();
+        $this->settled_at = Carbon::now();
 
         $this->save();
     }

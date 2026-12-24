@@ -42,9 +42,11 @@ const openAddress = computed(() => page.url.split(/[?#]/, 1)[0]);
     <section class="pb-4 @2xl/page:px-4" data-process-list>
         <p class="px-4 py-2.5 text-small text-text-3 tabular-nums" data-process-slots>{{ processes.slots }}</p>
         <ul v-auto-animate="LIST_MOTION" role="list" class="m-0 list-none p-0">
-            <li v-for="item in processes.items" :key="item.id">
-                <ProcessListItem :item="item" :selected="addressOf(item.href) === openAddress" />
-            </li>
+            <template v-for="item in processes.items" :key="item.id">
+                <li>
+                    <ProcessListItem :item="item" :selected="addressOf(item.href) === openAddress" />
+                </li>
+            </template>
         </ul>
         <template v-if="processes.items.length === 0">
             <EmptyState density="panel" icon="command" :title="processes.emptyText" />

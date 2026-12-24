@@ -6,7 +6,7 @@ namespace Domain\Delegation\Automation;
 
 use App\Engine\Data\JournalDto;
 use Domain\Delegation\Data\DispatchAgentData;
-use Illuminate\Support\Facades\Validator;
+use Illuminate\Contracts\Validation\Factory;
 
 /**
  * The parent and the work fixed in a subagent automation.
@@ -24,13 +24,14 @@ final class StartSubagentData extends JournalDto
      * Validates the choices and attaches errors to their form fields.
      *
      * @param  array<string, string>  $input
+     * @param  Factory  $validators
      * @return self
      */
-    public static function read(array $input): self
+    public static function read(array $input, Factory $validators): self
     {
         $values = ['action' => ['input' => $input]];
 
-        Validator::make($values, [
+        $validators->make($values, [
             'action.input' => ['required', 'array:parent,profile,role,work'],
             'action.input.parent' => ['required', 'ulid'],
             'action.input.profile' => ['required', 'ulid'],

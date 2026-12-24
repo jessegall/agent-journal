@@ -11,12 +11,6 @@ use App\Engine\Drivers\Data\CopyLagData;
  */
 final readonly class AgentCopyLagChanged implements AgentEvent
 {
-    /**
-     * @param  string  $agentId
-     * @param  string  $actorId
-     * @param  int  $number
-     * @param  CopyLagData  $lag
-     */
     public function __construct(
         public string $agentId,
         public string $actorId,

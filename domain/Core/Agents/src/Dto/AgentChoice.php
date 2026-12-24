@@ -39,10 +39,14 @@ final readonly class AgentChoice
         Option $effort = new None(),
     ): self {
         $driver = $this->driverOf($providers, $provider, $model);
-        $keepsDriver = $driver->equals($this->driver);
 
-        $chosenModel = $model->getOrElse($keepsDriver ? $this->model : self::modelsOf($driver)[0]);
-        $chosenEffort = $effort->getOrElse($keepsDriver ? $this->effort : $driver->defaultEffort()->key());
+        if ($driver->equals($this->driver)) {
+            $chosenModel = $model->getOrElse($this->model);
+            $chosenEffort = $effort->getOrElse($this->effort);
+        } else {
+            $chosenModel = $model->getOrElse(self::modelsOf($driver)[0]);
+            $chosenEffort = $effort->getOrElse($driver->defaultEffort()->key());
+        }
 
         if (! in_array($chosenEffort, $driver->effortKeys(), true)) {
             throw AgentChoiceRefused::unknownEffort($chosenEffort, $driver->effortKeys());

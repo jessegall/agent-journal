@@ -126,9 +126,10 @@ final class WorkingAgentReader
             array_push($agents, ...$source->agentsIn($project->id));
         }
 
-        $isNew = static fn (WorkingAgent $agent): bool => ! in_array($agent->actorId, $listedActorIds, true);
-
-        return array_values(array_filter($agents, $isNew));
+        return array_values(array_filter(
+            $agents,
+            static fn (WorkingAgent $agent): bool => ! in_array($agent->actorId, $listedActorIds, true),
+        ));
     }
 
     /**

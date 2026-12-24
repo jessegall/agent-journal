@@ -101,9 +101,11 @@ final readonly class AgentFileInstaller
         $mode = PublicationMode::Automatically;
 
         try {
-            $files = $this->automatic->isOn()
-                ? $this->gatherer->filesFor(PublicationRequest::inMode($agent, $mode))
-                : $this->gatherer->filesAfterUpdate($agent, $this->filesInUseOf($inUse));
+            if ($this->automatic->isOn()) {
+                $files = $this->gatherer->filesFor(PublicationRequest::inMode($agent, $mode));
+            } else {
+                $files = $this->gatherer->filesAfterUpdate($agent, $this->filesInUseOf($inUse));
+            }
 
             if (! $inUse->isUsing(CreatePublicationVersionData::new($files)->digest())) {
                 $this->installFiles($agent, $inUse->requested_number, $mode, $files);

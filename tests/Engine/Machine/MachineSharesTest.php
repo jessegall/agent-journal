@@ -80,6 +80,22 @@ final class MachineSharesTest extends EngineTestCase
         $this->assertTrue($this->app->make(MachineShares::class)->containerBytes()->isEmpty());
     }
 
+    #[TestWith([1, 1])]
+    #[TestWith([2, 1])]
+    #[TestWith([9, 4])]
+    public function test_a_container_of_an_agent_gets_half_of_the_processors_and_the_memory_for_agents(
+        int $cores,
+        int $given,
+    ): void {
+        $this->writeOwnComputer(24, $cores);
+
+        $shares = $this->app->make(MachineShares::class);
+        $limit = $shares->limitPerContainer()->get();
+
+        $this->assertSame($given * 1_000_000_000, $limit->nanoCpus);
+        $this->assertSame($shares->agentBytes()->get(), $limit->memoryBytes);
+    }
+
     public function test_what_can_be_chosen_for_docker_leaves_an_own_computer_its_other_programs(): void
     {
         $this->writeOwnComputer(24, cores: 8);

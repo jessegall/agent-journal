@@ -220,7 +220,12 @@ final class AgentsRootState extends ActorState
         if ($event->actorId === $this->actorId) {
             $needsOwnTurn = $event->inboxId->filter($this->outsiders->isIn(...))->isDefined();
 
-            $notice = new HeldNoticeData($event->text, $event->inboxId, $event->version, $needsOwnTurn);
+            $notice = HeldNoticeData::from([
+                'text' => $event->text,
+                'inboxId' => $event->inboxId,
+                'version' => $event->version,
+                'needsOwnTurn' => $needsOwnTurn,
+            ]);
 
             yield $this->holding($event->source, $notice);
         }
@@ -239,7 +244,7 @@ final class AgentsRootState extends ActorState
         if ($event->writerId === $this->actorId) {
             $text = __('agents.prompts.reply_dropped', ['message' => $event->messageId]);
 
-            yield $this->holding("reply-dropped:{$event->messageId}", new HeldNoticeData($text));
+            yield $this->holding("reply-dropped:{$event->messageId}", HeldNoticeData::from(['text' => $text]));
         }
     }
 

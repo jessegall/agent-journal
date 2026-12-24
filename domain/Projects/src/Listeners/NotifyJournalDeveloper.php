@@ -86,11 +86,12 @@ final readonly class NotifyJournalDeveloper
     private static function lineOf(MeasureState $state): string
     {
         $point = $state->point;
+        $unit = $state->unit();
 
         $line = __('projects.developers.alert', [
             'title' => $state->measure()->alertTitle(),
-            'value' => $state->measure()->unit()->write($point->value),
-            'limit' => $state->measure()->unit()->write($point->limit),
+            'value' => $unit->write($point->value),
+            'limit' => $unit->write($point->limit),
         ]);
 
         $cause = $state->cause()->map(self::causeLineOf(...));
