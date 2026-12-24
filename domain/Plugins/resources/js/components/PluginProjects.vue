@@ -2,9 +2,9 @@
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import Toggle from "@components/form/Toggle.vue";
+import SectionLine from "@components/list/SectionLine.vue";
 import type { PluginProjectData } from "@generated/types/plugins";
 import { translate } from "@shared/translate";
-import PluginLine from "./PluginLine.vue";
 import PluginSection from "./PluginSection.vue";
 import { usePluginSend } from "../composables/pluginSend";
 
@@ -37,7 +37,7 @@ function lineOf(project: PluginProjectData): string {
     <PluginSection :title="translate('plugins.frontend.plugin_projects.title')" :count="projects.length">
         <ul>
             <template v-for="project in projects" :key="project.id">
-                <PluginLine icon="folder" :name="project.name" :line="lineOf(project)" :href="project.href">
+                <SectionLine icon="folder" :name="project.name" :line="lineOf(project)" :href="project.href">
                     <template v-if="project.state"><StateBadge v-bind="project.state" /></template>
                     <template v-if="project.updateHref">
                         <SecondaryButton size="touch" :href="project.updateHref" data-plugin-update-link>
@@ -51,7 +51,7 @@ function lineOf(project: PluginProjectData): string {
                         data-plugin-switch
                         @update:model-value="flip(project)"
                     />
-                </PluginLine>
+                </SectionLine>
             </template>
         </ul>
         <template v-if="projects.length === 0">

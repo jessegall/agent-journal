@@ -30,9 +30,9 @@ final readonly class StagePluginReleaseHandler extends CommandHandler
         $package = $staged->package;
         $origin = "{$source->source->value}:{$source->location}";
 
-        $plugin = Plugin::query()->where('key', $package->key())->lockForUpdate()->first()
-            ?? Plugin::install($actor, $package->key(), $origin);
+        $plugin = Plugin::query()->where('key', $package->manifest->key)->lockForUpdate()->first()
+            ?? Plugin::install($actor, $package->manifest->key, $origin);
 
-        return $plugin->stage($source, $package, $package->digest($this->disk));
+        return $plugin->stage($source, $package->manifest, $package->digest($this->disk));
     }
 }

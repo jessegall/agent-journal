@@ -1,86 +1,67 @@
 <script setup lang="ts">
-import { computed } from "vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import Icon from "@components/icon/Icon.vue";
-import IconTile from "@components/icon/IconTile.vue";
-import ListGroup from "@components/list/ListGroup.vue";
-import PageHeader from "@components/reader/PageHeader.vue";
-import SwitchCase from "@components/tabs/SwitchCase.vue";
-import type { PluginsIndexPage } from "@generated/types/plugins";
+import type { ListFiltersData, ListFrameData, ListResultsData } from "@generated/types/core";
+import type { PluginListItemData, PluginOfferData } from "@generated/types/plugins";
+import ListPageLayout from "@layouts/ListPageLayout.vue";
 import { translate } from "@shared/translate";
-import PluginPage from "../../components/PluginPage.vue";
+import PluginItems from "../../components/PluginItems.vue";
 import PluginRefusal from "../../components/PluginRefusal.vue";
-import PluginRow from "../../components/PluginRow.vue";
+import PluginsClosed from "../../components/PluginsClosed.vue";
 import PluginsEmpty from "../../components/PluginsEmpty.vue";
 import { usePluginRefusal } from "../../composables/pluginRefusal";
 
 /**
- * The plugins of the journal: those that need the owner first, each with its release, projects and last check. Someone
- * who does not own the journal reads who does.
+ * The plugins of the journal: the list page with its items in columns, each plugin with its release, projects and last
+ * check. Someone who does not own the journal reads who does.
  */
+
+// ----------[ Types ]----------
+
+type PluginResults = ListResultsData & { items: PluginListItemData[] };
 
 // ----------[ Setup ]----------
 
-const props = defineProps<PluginsIndexPage>();
+defineProps<{
+    results: PluginResults;
+    frame: ListFrameData;
+    filters: ListFiltersData;
+    isOwner: boolean;
+    ownerName: string | null;
+    included: PluginOfferData[];
+    stageHref: string;
+    addHref: string;
+}>();
 
-const COLUMNS =
-    "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 @min-[860px]:grid-cols-[minmax(0,1fr)_110px_130px_170px_120px_16px] @min-[860px]:px-6";
+defineOptions({
+    inheritAttrs: false,
+});
 
 // ----------[ Composables ]----------
 
 const refusal = usePluginRefusal();
-
-// ----------[ Computed ]----------
-
-const view = computed(() => {
-    if (!props.isOwner) return "closed";
-
-    return props.groups.length === 0 ? "empty" : "list";
-});
 </script>
 
 <template>
-    <PluginPage>
-        <template #bar>
-            <PageHeader :title="title">
-                <template v-if="isOwner" #actions>
-                    <PrimaryButton :href="addHref">
-                        <Icon name="plus" :size="14" />
-                        {{ translate("plugins.frontend.index.add") }}
-                    </PrimaryButton>
-                </template>
-            </PageHeader>
+    <ListPageLayout :results="results" :frame="frame" :filters="filters" :selected-key="null" data-plugins-page>
+        <template v-if="isOwner" #header-actions>
+            <PrimaryButton :href="addHref">
+                <Icon name="plus" :size="14" />
+                {{ translate("plugins.frontend.index.add") }}
+            </PrimaryButton>
         </template>
-        <PluginRefusal :refusal="refusal" />
-        <SwitchCase :value="view">
-            <template #closed>
-                <div class="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center" data-plugins-closed>
-                    <IconTile icon="lock" />
-                    <p class="m-0 font-semibold text-text">{{ translate("plugins.frontend.index.owners_only") }}</p>
-                    <p class="m-0 text-field text-text-3">
-                        {{ translate("plugins.frontend.index.owner", { name: ownerName ?? "" }) }}
-                    </p>
-                </div>
-            </template>
-            <template #empty>
+        <template #items>
+            <PluginRefusal :refusal="refusal" />
+            <PluginItems :items="results.items" :sections="results.sections" />
+        </template>
+        <template #empty>
+            <PluginRefusal :refusal="refusal" />
+            <template v-if="isOwner">
                 <PluginsEmpty :add-href="addHref" :included="included" :stage-href="stageHref" />
             </template>
-            <template #list>
-                <div
-                    class="h-9 border-b border-line text-small text-text-3 @max-[860px]:hidden!"
-                    :class="COLUMNS"
-                    aria-hidden="true"
-                >
-                    <span>{{ translate("plugins.frontend.index.plugin") }}</span>
-                    <span>{{ translate("plugins.frontend.index.release") }}</span>
-                    <span>{{ translate("plugins.frontend.index.projects") }}</span>
-                    <span>{{ translate("plugins.frontend.index.last_check") }}</span>
-                </div>
-                <section v-for="group in groups" :key="group.label" :aria-label="group.label">
-                    <ListGroup :label="group.label" :count="group.plugins.length" class="@min-[860px]:px-6" />
-                    <PluginRow v-for="plugin in group.plugins" :key="plugin.id" :plugin="plugin" :class="COLUMNS" />
-                </section>
+            <template v-else>
+                <PluginsClosed :owner-name="ownerName" />
             </template>
-        </SwitchCase>
-    </PluginPage>
+        </template>
+    </ListPageLayout>
 </template>

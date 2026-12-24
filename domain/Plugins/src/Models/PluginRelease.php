@@ -8,6 +8,7 @@ use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
 use Carbon\CarbonImmutable;
 use Domain\Plugins\Data\StagePluginReleaseData;
+use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Enums\PluginReleaseStatus;
 use Domain\Plugins\Enums\PluginSourceType;
 use Domain\Plugins\Events\PluginReleaseApproved;
@@ -16,7 +17,6 @@ use Domain\Plugins\Events\PluginReleaseStaged;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Concerns\Api\PluginReleaseRelationApi;
 use Domain\Plugins\Resources\PluginReleaseResource;
-use Domain\Plugins\Support\PluginPackage;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -84,7 +84,7 @@ final class PluginRelease extends ChildModel
     public static function stagedFor(
         Plugin $plugin,
         StagePluginReleaseData $source,
-        PluginPackage $package,
+        PluginManifest $manifest,
         string $digest,
     ): self {
         $release = new self();
@@ -94,12 +94,12 @@ final class PluginRelease extends ChildModel
         $release->source_location = $source->location;
         $release->source_revision = $source->revision;
         $release->commit = $source->commit;
-        $release->version = $package->version();
-        $release->manifest_version = $package->manifestVersion();
-        $release->protocol_version = $package->protocolVersion();
+        $release->version = $manifest->version;
+        $release->manifest_version = $manifest->manifestVersion;
+        $release->protocol_version = $manifest->protocolVersion;
         $release->digest = $digest;
-        $release->manifest = $package->manifest;
-        $release->capabilities = $package->permissions;
+        $release->manifest = $manifest->fields;
+        $release->capabilities = $manifest->permissions;
 
         $release->save();
 
@@ -199,6 +199,8 @@ final class PluginRelease extends ChildModel
 
     /**
      * Keeps the revoked releases no project uses or can restore, whose files nothing needs any more.
+     *
+     * @param  Builder<self>  $query
      */
     #[Scope]
     protected function retired(Builder $query): void

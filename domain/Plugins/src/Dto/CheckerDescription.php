@@ -7,7 +7,7 @@ namespace Domain\Plugins\Dto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Plugins\Exceptions\PluginRefused;
-use Domain\Plugins\Support\PluginPackage;
+use Domain\Plugins\Support\PackagePath;
 
 /**
  * What a plugin says of its checker: the key of the checker that reads it, the files that checker needs, the file in
@@ -49,14 +49,14 @@ final readonly class CheckerDescription
         $settingsFile = Option::fromArraysValue($fields, 'settings');
         $rulesFile = Option::fromArraysValue($fields, 'rules');
 
-        $hasFiles = $files !== [] && array_all($files, PluginManifest::isPattern(...));
+        $hasFiles = $files !== [] && array_all($files, PackagePath::isPattern(...));
 
         $misplaced = [
             ...$settingsFile->filterNot(self::isSettingsFile(...)),
             ...$rulesFile->filterNot(in_array(?, $packageFiles, true)),
         ];
 
-        $isValid = PluginPackage::isKey($key) && $hasFiles && $misplaced === [];
+        $isValid = PluginManifest::isKey($key) && $hasFiles && $misplaced === [];
 
         if (! $isValid) {
             throw PluginRefused::invalidChecker();

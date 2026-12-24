@@ -7,6 +7,7 @@ namespace Domain\Plugins\Resources;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
+use Domain\Plugins\Data\CheckCoverageData;
 use Domain\Plugins\Enums\CheckoutScope;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\CheckTrigger;
@@ -32,7 +33,7 @@ final class PluginCheckRunResource extends JournalResource
      * @param  Option<string>  $snapshotFolder
      * @param  Option<string>  $snapshotDigest
      * @param  Option<string>  $head
-     * @param  Option<array<array-key, mixed>>  $coverage
+     * @param  CheckCoverageData  $coverage
      * @param  Option<string>  $reason
      * @param  Option<Carbon>  $endedAt
      * @param  Carbon  $createdAt
@@ -59,7 +60,7 @@ final class PluginCheckRunResource extends JournalResource
         public readonly Option $snapshotFolder,
         public readonly Option $snapshotDigest,
         public readonly Option $head,
-        public readonly Option $coverage,
+        public readonly CheckCoverageData $coverage,
         public readonly Option $reason,
         public readonly Option $endedAt,
         public readonly Carbon $createdAt,

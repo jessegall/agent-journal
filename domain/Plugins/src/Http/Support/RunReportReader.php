@@ -11,9 +11,8 @@ use Domain\Plugins\Data\CheckProgressData;
 use Domain\Plugins\Data\PluginCoverageData;
 use Domain\Plugins\Data\PluginMissedFilesData;
 use Domain\Plugins\Data\PluginSkippedRuleData;
-use Domain\Plugins\Dto\CheckCoverage;
+use Domain\Plugins\Data\SkippedRuleData;
 use Domain\Plugins\Dto\RuleBook;
-use Domain\Plugins\Dto\SkippedRule;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Support\RuleBookReader;
@@ -44,26 +43,22 @@ final readonly class RunReportReader
      */
     public function coverageOf(PluginCheckRun $run): Option
     {
-        $coverage = CheckCoverage::fromStored($run->coverage);
+        $coverage = $run->coverage;
 
-        if ($coverage->isEmpty()) {
+        if ($coverage->isBlank()) {
             return new None();
         }
 
         $book = $this->books->bookOf($run->release);
         $skippedOf = $this->skippedOf(?, $book);
-        $missedRules = $coverage->missedRules();
-        $missed = $missedRules->flatMap(static fn (SkippedRule $skipped): array => [...$skipped->rule])->unique();
-        $missedFiles = $coverage->missedFiles();
-
-        $checked = $coverage->checkedRules->diff($missed)->map($book->nameOf(...))->sort()->values()->all();
+        $checked = $coverage->judgedRules()->map($book->nameOf(...))->sort()->values()->all();
 
         return new Some(PluginCoverageData::from([
             'checked' => $checked,
-            'missed' => $missed->count(),
-            'missedFiles' => $missedFiles->flatten()->count(),
-            'skippedFiles' => $missedFiles->map($this->missedFilesOf(...))->values()->all(),
-            'skipped' => $missedRules->map($skippedOf)->all(),
+            'missed' => $coverage->missedRuleCodes()->count(),
+            'missedFiles' => $coverage->missedFileCount(),
+            'skippedFiles' => $coverage->missedFiles()->map($this->missedFilesOf(...))->values()->all(),
+            'skipped' => $coverage->missedRules()->map($skippedOf)->all(),
             'leftOut' => $coverage->leftOutRules()->map($skippedOf)->all(),
         ]));
     }
@@ -73,11 +68,9 @@ final readonly class RunReportReader
      */
     public function isPartial(PluginCheckRun $run): bool
     {
-        $coverage = CheckCoverage::fromStored($run->coverage);
-
         return $run->state->is(CheckRunState::Incomplete)
-            || $coverage->missedFiles()->isNotEmpty()
-            || $coverage->missedRules()->isNotEmpty();
+            || $run->coverage->missedFiles()->isNotEmpty()
+            || $run->coverage->missedRules()->isNotEmpty();
     }
 
     /**
@@ -85,11 +78,9 @@ final readonly class RunReportReader
      */
     public function rulesOf(PluginCheckRun $run): CheckProgressData
     {
-        $coverage = CheckCoverage::fromStored($run->coverage);
-        $missed = $coverage->missedRules()->flatMap(static fn (SkippedRule $skipped): array => [...$skipped->rule])->unique();
-        $checked = $coverage->checkedRules->diff($missed)->count();
+        $checked = $run->coverage->judgedRules()->count();
 
-        return CheckProgressData::of($checked, $checked + $missed->count());
+        return CheckProgressData::of($checked, $checked + $run->coverage->missedRuleCodes()->count());
     }
 
     /**
@@ -97,10 +88,9 @@ final readonly class RunReportReader
      */
     public function filesOf(PluginCheckRun $run): CheckProgressData
     {
-        $coverage = CheckCoverage::fromStored($run->coverage);
-        $checked = $coverage->checkedFiles();
+        $checked = count($run->coverage->files);
 
-        return CheckProgressData::of($checked, $checked + $coverage->missedFiles()->flatten()->count());
+        return CheckProgressData::of($checked, $checked + $run->coverage->missedFileCount());
     }
 
     /**
@@ -111,7 +101,7 @@ final readonly class RunReportReader
      */
     public function missedFoldersOf(PluginCheckRun $run): array
     {
-        return CheckCoverage::fromStored($run->coverage)->missedFolders()->take(self::NAMED_FOLDERS)->values()->all();
+        return $run->coverage->missedFolders()->take(self::NAMED_FOLDERS)->values()->all();
     }
 
     /**
@@ -123,9 +113,9 @@ final readonly class RunReportReader
      */
     public function reasonOf(PluginCheckRun $run): Option
     {
-        $coverage = CheckCoverage::fromStored($run->coverage);
+        $coverage = $run->coverage;
         $ofFiles = Option::fromValue($coverage->missedFiles()->keys()->first())->map(strval(...));
-        $ofRules = $coverage->missedRules()->flatMap(static fn (SkippedRule $skipped): array => [...$skipped->reason]);
+        $ofRules = $coverage->missedRules()->flatMap(static fn (SkippedRuleData $skipped): array => [...$skipped->reason]);
 
         return Option::fromValue($run->reason)
             ->orElse($coverage->reason)
@@ -153,7 +143,7 @@ final readonly class RunReportReader
     /**
      * The line of a rule that was not judged.
      */
-    private function skippedOf(SkippedRule $skipped, RuleBook $book): PluginSkippedRuleData
+    private function skippedOf(SkippedRuleData $skipped, RuleBook $book): PluginSkippedRuleData
     {
         return PluginSkippedRuleData::from([
             'rule' => $skipped->rule->map($book->nameOf(...)),

@@ -9,7 +9,6 @@ use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Dto\PluginSettingField;
 use Domain\Plugins\Enums\PluginReleaseStatus;
 use Domain\Plugins\Resources\PluginReleaseResource;
-use Domain\Plugins\Support\PluginPackage;
 
 /**
  * What an owner reviews of a staged release before approving it, the same for every source: where it came from, the
@@ -67,8 +66,8 @@ final class PluginReleasePreviewData extends JournalData
         return new self(
             $release->pluginId,
             $release->id,
-            (string) $release->manifest['key'],
-            PluginPackage::nameIn($release->manifest),
+            $manifest->key,
+            $manifest->name,
             $release->version,
             $source,
             $release->digest,

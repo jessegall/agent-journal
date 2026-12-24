@@ -77,15 +77,13 @@ final readonly class PluginSkillSource implements YieldingFileSource
                 continue;
             }
 
-            foreach ($package->files as $path) {
-                if (str_starts_with($path, 'skills/')) {
-                    $name = self::folderNameOf($key, $path);
-                    $target = PublicationPath::of(PublicationRoot::DriverHome, "skills/{$name}/SKILL.md");
+            foreach ($package->manifest->skills() as $path) {
+                $name = self::folderNameOf($key, $path);
+                $target = PublicationPath::of(PublicationRoot::DriverHome, "skills/{$name}/SKILL.md");
 
-                    $text = (string) $this->disk->get("{$folder}/{$path}");
+                $text = (string) $this->disk->get("{$folder}/{$path}");
 
-                    yield AgentFile::of($target, $text, PublicationMode::Automatically);
-                }
+                yield AgentFile::of($target, $text, PublicationMode::Automatically);
             }
         }
     }

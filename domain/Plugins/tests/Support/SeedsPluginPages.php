@@ -7,6 +7,7 @@ namespace Domain\Plugins\Tests\Support;
 use App\Engine\Options\Some;
 use App\Models\User;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
+use Domain\Plugins\Dto\ReportedFinding;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\ProjectPlugin;
@@ -123,7 +124,7 @@ trait SeedsPluginPages
         });
 
         $run->forceFill($values)->saveQuietly();
-        $run->addFindings($findings);
+        $run->addFindings(array_map(static fn (array $finding): ReportedFinding => new ReportedFinding(...$finding), $findings));
 
         return $run;
     }

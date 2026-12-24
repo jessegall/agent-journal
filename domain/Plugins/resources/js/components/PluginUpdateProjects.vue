@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import SecondaryButton from "@components/button/SecondaryButton.vue";
+import SectionLine from "@components/list/SectionLine.vue";
 import type { PluginUpdateProjectData } from "@generated/types/plugins";
 import { translate } from "@shared/translate";
-import PluginLine from "./PluginLine.vue";
 import PluginSection from "./PluginSection.vue";
 
 /**
@@ -20,7 +20,7 @@ defineProps<{
     <PluginSection :title="translate('plugins.frontend.update.projects')" :count="projects.length">
         <ul>
             <template v-for="project in projects" :key="project.href ?? ''">
-                <PluginLine icon="folder" :name="project.name" :line="project.line">
+                <SectionLine icon="folder" :name="project.name" :line="project.line">
                     <template v-if="project.href">
                         <SecondaryButton size="touch" :href="project.href">
                             {{ translate("plugins.frontend.update.compare") }}
@@ -31,7 +31,7 @@ defineProps<{
                             {{ translate("plugins.frontend.update.this_one") }}
                         </span>
                     </template>
-                </PluginLine>
+                </SectionLine>
             </template>
         </ul>
     </PluginSection>

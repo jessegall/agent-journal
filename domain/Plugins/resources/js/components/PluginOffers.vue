@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Icon from "@components/icon/Icon.vue";
+import SectionLine from "@components/list/SectionLine.vue";
 import type { PluginOfferData } from "@generated/types/plugins";
 import { translate } from "@shared/translate";
-import PluginLine from "./PluginLine.vue";
 import { usePluginSend } from "../composables/pluginSend";
 
 /**
@@ -31,7 +31,7 @@ function review({ source, location, revision, commit }: PluginOfferData): void {
 <template>
     <ul data-plugin-offers>
         <template v-for="offer in offers" :key="`${offer.location} ${offer.line}`">
-            <PluginLine icon="plug" :name="offer.name" :line="offer.line">
+            <SectionLine icon="plug" :name="offer.name" :line="offer.line">
                 <template v-if="offer.isInstalled">
                     <span class="flex items-center gap-1.5 text-small text-text-3">
                         <Icon name="tick" :size="13" />
@@ -43,7 +43,7 @@ function review({ source, location, revision, commit }: PluginOfferData): void {
                         {{ translate("plugins.frontend.plugin_offers.review") }}
                     </SecondaryButton>
                 </template>
-            </PluginLine>
+            </SectionLine>
         </template>
     </ul>
 </template>

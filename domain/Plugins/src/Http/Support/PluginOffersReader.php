@@ -6,11 +6,11 @@ namespace Domain\Plugins\Http\Support;
 
 use Domain\Plugins\Data\PluginListEntryData;
 use Domain\Plugins\Data\PluginOfferData;
+use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Enums\PluginSourceType;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Support\PluginListReader;
-use Domain\Plugins\Support\PluginPackage;
 use Domain\Plugins\Support\ShippedPackages;
 use Illuminate\Support\Collection;
 
@@ -29,17 +29,16 @@ final readonly class PluginOffersReader
      */
     public function included(): array
     {
-        $packages = $this->packages->all();
-        $keys = array_map(static fn (PluginPackage $package): string => $package->key(), $packages);
-        $held = self::heldReleases($keys);
+        $manifests = array_column($this->packages->all(), 'manifest');
+        $held = self::heldReleases(array_column($manifests, 'key'));
 
-        return array_map(static fn (PluginPackage $package): PluginOfferData => PluginOfferData::from([
-            'name' => $package->name(),
-            'line' => $package->version(),
-            'isInstalled' => $held->contains("{$package->key()} {$package->version()}"),
+        return array_map(static fn (PluginManifest $manifest): PluginOfferData => PluginOfferData::from([
+            'name' => $manifest->name,
+            'line' => $manifest->version,
+            'isInstalled' => $held->contains("{$manifest->key} {$manifest->version}"),
             'source' => PluginSourceType::Shipped,
-            'location' => $package->key(),
-        ]), $packages);
+            'location' => $manifest->key,
+        ]), $manifests);
     }
 
     /**
@@ -69,7 +68,7 @@ final readonly class PluginOffersReader
      * The approved releases of the plugins with the keys, each as its key and version.
      *
      * @param  list<string>  $keys
-     * @return Collection<int, string>
+     * @return Collection<int, non-falsy-string>
      */
     private static function heldReleases(array $keys): Collection
     {
@@ -80,7 +79,7 @@ final readonly class PluginOffersReader
      * The approved releases of the plugin, each as the plugin's key and its version.
      *
      * @param  Plugin  $plugin
-     * @return Collection<int, string>
+     * @return Collection<int, non-falsy-string>
      */
     private static function heldOf(Plugin $plugin): Collection
     {

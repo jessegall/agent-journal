@@ -10,12 +10,12 @@ use Domain\Plugins\Data\PluginProjectData;
 use Domain\Plugins\Data\PluginRecordData;
 use Domain\Plugins\Data\PluginReleaseLineData;
 use Domain\Plugins\Data\StateLabelData;
+use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Models\ProjectPlugin;
-use Domain\Plugins\Support\PluginPackage;
 use Domain\Plugins\Support\ReleaseStanding;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
@@ -57,7 +57,7 @@ final readonly class PluginRecordReader
         ]));
 
         return PluginRecordData::from([
-            'name' => PluginPackage::nameIn($current->manifest),
+            'name' => PluginManifest::nameIn($current->manifest),
             'version' => $current->version,
             'source' => $current->source_type->label(),
             'addedAt' => $plugin->created_at,

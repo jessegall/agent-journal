@@ -87,7 +87,9 @@ return [
     // ----------[ Filters ]----------
 
     'filters.list.label.all' => 'All',
+    'filters.list.label.in_use' => 'In use',
     'filters.list.label.installed' => 'Installed',
+    'filters.list.label.unused' => 'Not in use',
 
     // ----------[ Navigation ]----------
 

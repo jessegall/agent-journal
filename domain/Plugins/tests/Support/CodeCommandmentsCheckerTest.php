@@ -6,10 +6,12 @@ namespace Domain\Plugins\Tests\Support;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
+use Domain\Plugins\Data\SkippedRuleData;
 use Domain\Plugins\Dto\CheckerDescription;
 use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\CheckReport;
 use Domain\Plugins\Dto\FilesToCheck;
+use Domain\Plugins\Dto\ReportedFinding;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Support\CodeCommandmentsChecker;
 use Illuminate\Support\Facades\Log;
@@ -117,7 +119,7 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
         ], self::filesHandedTo($docker->startedContainers[0]->environmentEntries()));
 
         $this->assertSame(['ternary-work'], array_column($report->findings, 'rule'));
-        $this->assertSame([], $report->coverage['checked']);
+        $this->assertSame([], $report->coverage->checked);
     }
 
     public function test_settings_that_cannot_be_read_are_said_in_the_report(): void
@@ -126,8 +128,8 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
 
         $report = $this->reportOn("head\tabc\nconfig\t".base64_encode('{')."\nfile\tf00\t3\ta.php\nresult\tcaptured\n");
 
-        $this->assertSame('config-unreadable', $report->coverage['skipped'][0]['reason']);
-        $this->assertSame('.commandments/config.json', $report->coverage['skipped'][0]['file']);
+        $this->assertSame('config-unreadable', $report->coverage->skipped[0]->reason->get());
+        $this->assertSame('.commandments/config.json', $report->coverage->skipped[0]->file->get());
     }
 
     public function test_only_a_complete_report_without_findings_has_passed(): void
@@ -144,25 +146,25 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
         $incomplete = $this->reportOn(self::SNAPSHOT);
 
         $this->assertSame(CheckRunState::Findings, $found->state);
-        $this->assertSame([$finding], $found->findings);
+        $this->assertEquals([new ReportedFinding(...$finding)], $found->findings);
         $this->assertSame(CheckRunState::Incomplete, $incomplete->state);
-        $this->assertSame(CheckReport::EVERY_RULE, $incomplete->coverage['skipped'][0]['rule']);
-        $this->assertSame('file-missing', $incomplete->coverage['skipped'][0]['reason']);
+        $this->assertSame(SkippedRuleData::EVERY_RULE, $incomplete->coverage->skipped[0]->rule->get());
+        $this->assertSame('file-missing', $incomplete->coverage->skipped[0]->reason->get());
     }
 
     public function test_a_checker_without_a_report_is_incomplete_with_the_reason(): void
     {
         $this->dockerPrints(1, self::REPORT);
-        $this->assertSame('checker-failed', $this->reportOn(self::SNAPSHOT)->coverage['reason']);
+        $this->assertSame('checker-failed', $this->reportOn(self::SNAPSHOT)->coverage->reason->get());
 
         $this->dockerPrints(0, ['version' => 2]);
-        $this->assertSame('unreadable-report', $this->reportOn(self::SNAPSHOT)->coverage['reason']);
+        $this->assertSame('unreadable-report', $this->reportOn(self::SNAPSHOT)->coverage->reason->get());
 
         $this->dockerPrints(0, self::REPORT)->isStillRunning = true;
 
-        $this->assertSame('checker-timeout', $this->reportOn(self::SNAPSHOT)->coverage['reason']);
+        $this->assertSame('checker-timeout', $this->reportOn(self::SNAPSHOT)->coverage->reason->get());
 
-        $this->assertSame('no-files', $this->reportOn("head\tabc\nresult\tcaptured\n")->coverage['reason']);
+        $this->assertSame('no-files', $this->reportOn("head\tabc\nresult\tcaptured\n")->coverage->reason->get());
     }
 
     public function test_a_large_project_is_checked_in_batches_and_a_batch_without_a_report_leaves_the_others(): void
@@ -193,17 +195,17 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
         $this->assertSame([500, 500, 1], $batches);
         $this->assertSame([[0, 1001], [500, 1001], [1000, 1001]], $this->progress);
         $this->assertSame(CheckRunState::Findings, $report->state);
-        $this->assertSame($findings, $report->findings);
-        $this->assertFalse($report->coverage['isComplete']);
-        $this->assertSame(['line-width'], $report->coverage['checked']);
+        $this->assertEquals([new ReportedFinding(...$findings[0]), new ReportedFinding(...$findings[1])], $report->findings);
+        $this->assertFalse($report->coverage->isComplete);
+        $this->assertSame(['line-width'], $report->coverage->checked);
         $this->assertTrue($report->reason()->isEmpty());
 
-        $missed = array_filter($report->coverage['skipped'], static fn (array $skipped): bool => $skipped['file'] !== '');
+        $missed = array_filter($report->coverage->skipped, static fn (SkippedRuleData $skipped): bool => $skipped->isWholeFile());
 
         $this->assertCount(500, $missed);
-        $this->assertSame([CheckReport::EVERY_RULE], array_values(array_unique(array_column($missed, 'rule'))));
-        $this->assertCount(501, $report->coverage['skipped']);
-        $this->assertSame(['checker-out-of-memory'], array_values(array_unique(array_column($missed, 'reason'))));
+        $this->assertSame([SkippedRuleData::EVERY_RULE], array_values(array_unique(array_map(static fn (SkippedRuleData $skipped): string => $skipped->rule->get(), $missed))));
+        $this->assertCount(501, $report->coverage->skipped);
+        $this->assertSame(['checker-out-of-memory'], array_values(array_unique(array_map(static fn (SkippedRuleData $skipped): string => $skipped->reason->get(), $missed))));
     }
 
     public function test_what_the_checker_printed_as_errors_is_logged_and_kept_out_of_the_report(): void
@@ -237,7 +239,7 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
 
         $this->assertCount(1, $docker->startedContainers);
         $this->assertSame(CheckRunState::Incomplete, $report->state);
-        $this->assertSame(501, count(array_keys(array_column($report->coverage['skipped'], 'reason'), 'checker-timeout')));
+        $this->assertCount(501, $report->coverage->missedFiles()->get('checker-timeout'));
     }
 
     public function test_no_other_batch_begins_once_the_check_does_not_go_on(): void

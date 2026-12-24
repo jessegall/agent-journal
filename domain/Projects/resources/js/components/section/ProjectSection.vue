@@ -31,7 +31,7 @@ defineProps<{
                 <p class="text-small text-pretty text-text-3" v-text="section.text" />
             </template>
             <template v-if="section.rows.length > 0">
-                <ul class="divide-y divide-line">
+                <ul>
                     <template v-for="row in section.rows" :key="row.key">
                         <ProjectRow :row="row" :is-outlined="isOutlined" />
                     </template>
