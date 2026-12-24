@@ -27,6 +27,7 @@ use Domain\Integrations\Enums\IntegrationSource;
 use Domain\Integrations\Http\Dialogs\AccountTokenDialog;
 use Domain\Integrations\Http\Dialogs\AddIntegrationDialog;
 use Domain\Integrations\Http\Dialogs\ChangeReviewDialog;
+use Domain\Integrations\Http\Dialogs\ProposalReadingDialog;
 use Domain\Integrations\Http\Dialogs\ProposalReviewDialog;
 use Domain\Integrations\Http\Dialogs\ReadApprovalDialog;
 use Domain\Integrations\Http\Dialogs\ServiceReviewDialog;
@@ -53,6 +54,7 @@ use Spatie\LaravelData\Attributes\Hidden;
     ServiceSourceDialog::class,
     ServiceSignInDialog::class,
     ServiceReviewDialog::class,
+    ProposalReadingDialog::class,
     ProposalReviewDialog::class,
     ChangeReviewDialog::class,
 )]

@@ -7,6 +7,7 @@ namespace Domain\Integrations\Tests\Mcp;
 use App\Engine\Http\Exceptions\PublicAddressRefused;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Integrations\Data\IntegrationProposalDecisionData;
 use Domain\Integrations\Enums\IntegrationProposalStatus;
 use Domain\Integrations\Exceptions\IntegrationProposalRefused;
 use Domain\Integrations\Exceptions\SpecificationRefused;
@@ -131,6 +132,58 @@ final class CreateIntegrationProposalToolTest extends EngineTestCase
         $this->propose(['openapi' => 'https://api.weather.example/openapi.json'])->assertHasErrors();
 
         Http::assertNothingSent();
+    }
+
+    public function test_only_an_address_is_kept_unread_until_the_user_reviews_it(): void
+    {
+        Http::fake();
+
+        $this->startProposing();
+
+        $this->propose([
+            'openapi' => null,
+            'mcpUrl' => self::SERVER_URL,
+        ])->assertHasNoErrors()->assertSee(__('integrations.prompts.address_waits'))->assertDontSee('needsKey');
+
+        $proposal = IntegrationProposal::query()->sole();
+
+        $this->assertTrue($proposal->reading->isUnread());
+        $this->assertSame('tools.weather.example', $proposal->name);
+        $this->assertSame(
+            __('integrations.proposal.source.mcp').' · '.__('integrations.proposal.not_read'),
+            IntegrationProposalDecisionData::from($proposal)->facts,
+        );
+
+        $this->propose([
+            'openapi' => null,
+            'openapiUrl' => 'https://inside.example/spec.json',
+        ])->assertHasErrors([PublicAddressRefused::notPublic('https://inside.example/spec.json')->getMessage()]);
+
+        Http::assertNothingSent();
+    }
+
+    public function test_an_address_stands_alone(): void
+    {
+        $this->startProposing();
+
+        $address = ['openapiUrl' => 'https://api.weather.example/spec.json'];
+        $others = [
+            ['openapi' => $this->weatherSpecification()],
+            ['mcpUrl' => self::SERVER_URL],
+            ['actions' => ['forecast']],
+            ['address' => self::WEATHER_URL],
+            ['integration' => '01k0000000000000000000000a'],
+        ];
+
+        foreach ($others as $other) {
+            $this->propose([
+                'openapi' => null,
+                ...$address,
+                ...$other,
+            ])->assertHasErrors();
+        }
+
+        $this->assertSame(0, IntegrationProposal::query()->count());
     }
 
     public function test_a_spec_that_is_too_large_is_refused(): void

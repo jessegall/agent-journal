@@ -8,6 +8,7 @@ use App\Http\Data\DialogReferenceData;
 use App\Http\Dialogs\StepDialog;
 use Domain\Integrations\Data\ServiceDraftData;
 use Domain\Integrations\Http\Dialogs\ChangeReviewDialog;
+use Domain\Integrations\Http\Dialogs\ProposalReadingDialog;
 use Domain\Integrations\Http\Dialogs\ProposalReviewDialog;
 use Domain\Integrations\Http\Dialogs\ServiceReviewDialog;
 use Domain\Integrations\Http\Dialogs\ServiceSignInDialog;
@@ -18,10 +19,15 @@ use Domain\Integrations\Http\Dialogs\ServiceSignInDialog;
 final class ServiceStep
 {
     /**
-     * Signing in, or straight to the review of a service that needs no other sign-in than it has.
+     * Reading the address an agent gave, signing in, or straight to the review of a service that needs no other sign-in
+     * than it has.
      */
     public static function firstOf(ServiceDraftData $draft): DialogReferenceData
     {
+        if ($draft->reading->isUnread()) {
+            return DialogReferenceData::forRecord(ProposalReadingDialog::class, $draft->id);
+        }
+
         if ($draft->isReadyForReview()) {
             return self::reviewOf($draft);
         }

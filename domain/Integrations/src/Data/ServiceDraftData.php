@@ -132,13 +132,14 @@ final class ServiceDraftData extends JournalData
     }
 
     /**
-     * The draft with a newer reading of the service, such as its tools once it is signed in.
+     * The draft with a newer reading of the service, such as its tools once it is signed in; what an agent proposed keeps
+     * the name it was given.
      */
     public function withReading(ServiceReadingData $reading): self
     {
         return self::from([
             ...$this->all(),
-            'reading' => $reading,
+            'reading' => $this->proposalId->isDefined() ? $reading->named($this->reading->name) : $reading,
         ]);
     }
 

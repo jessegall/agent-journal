@@ -158,6 +158,8 @@ readonly openapi: string | null,
 readonly integration: string | null,
 readonly name: string | null,
 readonly address: string | null,
+readonly openapiUrl: string | null,
+readonly mcpUrl: string | null,
 readonly actions: string[],
 readonly removeActions: string[],
 };
@@ -904,6 +906,19 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly account: IntegrationAccountResource | null,
 };
+export type ProposalReadingDialog = {
+readingForm: ProposalReadingFormData,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
+};
+export type ProposalReadingFormData = {
+readonly address: string,
+readonly status: string,
+readonly readHref: string,
+readonly refuseHref: string,
+};
 export type ProposalReviewDialog = {
 proposalForm: ProposalReviewFormData,
 dialogTitle: string,
@@ -1121,7 +1136,7 @@ closeValues: Record<string, string>,
 };
 export type ServiceSignInFormData = {
 readonly addressLabel: string,
-readonly address: ReplacedTextData,
+readonly address: ReplacedTextData | null,
 readonly note: string,
 readonly wayLabel: string,
 readonly ways: SignInWayData[],

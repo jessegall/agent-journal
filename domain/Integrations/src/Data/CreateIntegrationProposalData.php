@@ -18,11 +18,18 @@ use Spatie\LaravelData\Attributes\Validation\Regex;
 final class CreateIntegrationProposalData extends CommandData
 {
     /**
+     * What an address looks like: https, without a query that could hold a key.
+     */
+    private const string ADDRESS = '/\Ahttps:\/\/[^\s?#{}]+\z/';
+
+    /**
      * @param  string  $reason  one line for the user
      * @param  Option<string>  $openapi  the text of the spec; a change that only removes or renames needs none
      * @param  Option<string>  $integration  the id of the integration to change; none for a new one
      * @param  Option<string>  $name  the title of the spec when left out, and the name a changed integration has
      * @param  Option<string>  $address  where the service answers, when the spec does not say
+     * @param  Option<string>  $openapiUrl  where the spec stands, which is read once the user reviews it
+     * @param  Option<string>  $mcpUrl  where an MCP server answers, which is read once the user reviews it
      * @param  list<string>  $actions  the keys of the actions to offer; empty for all of them
      * @param  list<string>  $removeActions  the keys of the actions to take away from the integration it changes
      */
@@ -36,8 +43,12 @@ final class CreateIntegrationProposalData extends CommandData
         public readonly Option $integration = new None(),
         #[Max(80)]
         public readonly Option $name = new None(),
-        #[Max(500), Regex('/\Ahttps:\/\/[^\s?#{}]+\z/')]
+        #[Max(500), Regex(self::ADDRESS)]
         public readonly Option $address = new None(),
+        #[Max(500), Regex(self::ADDRESS)]
+        public readonly Option $openapiUrl = new None(),
+        #[Max(500), Regex(self::ADDRESS)]
+        public readonly Option $mcpUrl = new None(),
         public readonly array $actions = [],
         public readonly array $removeActions = [],
     ) {}
@@ -50,6 +61,8 @@ final class CreateIntegrationProposalData extends CommandData
      * @param  string|Option<string>|null  $integration
      * @param  string|Option<string>|null  $name
      * @param  string|Option<string>|null  $address
+     * @param  string|Option<string>|null  $openapiUrl
+     * @param  string|Option<string>|null  $mcpUrl
      * @param  list<string>  $actions
      * @param  list<string>  $removeActions
      * @return static
@@ -61,10 +74,32 @@ final class CreateIntegrationProposalData extends CommandData
         string|Option|null $integration = null,
         string|Option|null $name = null,
         string|Option|null $address = null,
+        string|Option|null $openapiUrl = null,
+        string|Option|null $mcpUrl = null,
         array $actions = [],
         array $removeActions = [],
     ): static {
         return self::validateAndCreate(get_defined_vars());
+    }
+
+    /**
+     * Whether it names where the service is described, in place of describing it.
+     */
+    public function givesOnlyAddress(): bool
+    {
+        return $this->openapiUrl->isDefined() || $this->mcpUrl->isDefined();
+    }
+
+    /**
+     * Whether it describes the service or a change too, or names two addresses: nothing says what holds then.
+     */
+    public function saysMoreThanAddress(): bool
+    {
+        return $this->openapiUrl->isDefined() === $this->mcpUrl->isDefined()
+            || $this->openapi->isDefined()
+            || $this->address->isDefined()
+            || $this->integration->isDefined()
+            || [...$this->actions, ...$this->removeActions] !== [];
     }
 
     /**
@@ -79,6 +114,8 @@ final class CreateIntegrationProposalData extends CommandData
             ...$this->openapi,
             ...$this->name,
             ...$this->address,
+            ...$this->openapiUrl,
+            ...$this->mcpUrl,
             ...$this->actions,
             ...$this->removeActions,
         ];

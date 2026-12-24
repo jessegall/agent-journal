@@ -548,6 +548,8 @@ export const texts = {
     "integrations.frontend.overview.history": "History",
     "integrations.frontend.overview.sign_in": "Sign-in",
     "integrations.frontend.overview.state": "State",
+    "integrations.frontend.proposal_reading.address": "Address",
+    "integrations.frontend.proposal_reading.retry": "Try again",
     "integrations.frontend.proposal_review.address": "Requests go to",
     "integrations.frontend.proposal_review.approve": "Approve",
     "integrations.frontend.proposal_review.more": "More of :name",

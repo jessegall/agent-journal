@@ -20,7 +20,7 @@ final class CreateIntegrationProposalTool extends CommandTool
     protected string $command = CreateIntegrationProposalCommand::class;
 
     /**
-     * The service as a spec, which of its actions to offer, what to change about an integration there is, and why.
+     * The service as a spec or as an address, which of its actions to offer, what to change about an integration there is, and why.
      */
     #[Override]
     public function schema(JsonSchema $schema): array
@@ -32,6 +32,10 @@ final class CreateIntegrationProposalTool extends CommandTool
                 ->description(__('integrations.mcp.tools.create_proposal.name.description')),
             'openapi' => $schema->string()
                 ->description(__('integrations.mcp.tools.create_proposal.openapi.description')),
+            'openapiUrl' => $schema->string()
+                ->description(__('integrations.mcp.tools.create_proposal.openapi_url.description')),
+            'mcpUrl' => $schema->string()
+                ->description(__('integrations.mcp.tools.create_proposal.mcp_url.description')),
             'address' => $schema->string()
                 ->description(__('integrations.mcp.tools.create_proposal.address.description')),
             'actions' => $schema->array()

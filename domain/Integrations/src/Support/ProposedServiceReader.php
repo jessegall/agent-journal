@@ -23,7 +23,7 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\OpenApi\OpenApiReader;
 
 /**
- * Reads the spec an agent wrote, without sending anything to the address in it: that waits until the user looks at the
+ * Reads what an agent proposes, without sending anything to the address in it: that waits until the user looks at the
  * proposal.
  */
 final readonly class ProposedServiceReader
@@ -56,6 +56,10 @@ final readonly class ProposedServiceReader
     {
         self::assertHoldsNoKey($data);
 
+        if ($data->givesOnlyAddress() && $data->saysMoreThanAddress()) {
+            throw IntegrationProposalRefused::addressNotAlone();
+        }
+
         $service = $changed
             ->map(fn (IntegrationAccount $account): ProposedService => $this->changeOf($account, $data))
             ->getOrCall(fn (): ProposedService => $this->newServiceOf($data));
@@ -66,16 +70,33 @@ final readonly class ProposedServiceReader
     }
 
     /**
-     * The service of the spec.
+     * The service of the spec, or the one at the address when that is all the agent gave.
      */
     private function newServiceOf(CreateIntegrationProposalData $data): ProposedService
     {
+        if ($data->givesOnlyAddress()) {
+            return new ProposedService(self::unreadServiceOf($data), []);
+        }
+
         $text = $data->openapi->getOrThrow(IntegrationProposalRefused::withoutService());
         $reading = $this->specs->read(self::sized($text), address: $data->address->map(rtrim(?, '/')));
 
         self::assertNamesActionsOf($reading, $data->actions);
 
         return self::offered($reading, $data->actions);
+    }
+
+    /**
+     * The service at the address the agent names in place of describing it, which is not read yet.
+     */
+    private static function unreadServiceOf(CreateIntegrationProposalData $data): ServiceReadingData
+    {
+        return $data->mcpUrl
+            ->map(static fn (string $url): ServiceReadingData => ServiceReadingData::unread(IntegrationSource::Mcp, $url))
+            ->getOrCall(static fn (): ServiceReadingData => ServiceReadingData::unread(
+                IntegrationSource::OpenApi,
+                $data->openapiUrl->get(),
+            ));
     }
 
     /**

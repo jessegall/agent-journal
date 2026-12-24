@@ -51,6 +51,29 @@ final class ServiceReadingData extends JournalData
     }
 
     /**
+     * The service of which only the address is known, until the user lets it be read.
+     */
+    public static function unread(IntegrationSource $source, string $address): self
+    {
+        return self::from([
+            'source' => $source,
+            'name' => (string) parse_url($address, PHP_URL_HOST),
+            'destination' => $address,
+            'signIns' => [],
+            'actions' => [],
+            'needsGivenClient' => false,
+        ]);
+    }
+
+    /**
+     * Whether nothing was read at its address yet: a service that was read has actions, or wants a sign-in first.
+     */
+    public function isUnread(): bool
+    {
+        return $this->actions === [] && $this->signIns === [];
+    }
+
+    /**
      * The same service at the address without its actions: what is left when a change names none.
      */
     public function withoutActionsAt(string $destination): self
@@ -123,6 +146,22 @@ final class ServiceReadingData extends JournalData
             'destination' => $change->destination,
             'signIns' => $signIns,
         ])->withActions([...$actions, ...array_values($changed)]);
+    }
+
+    /**
+     * The service with only the actions the journal can do; none of them takes the sign-in as an argument.
+     */
+    public function withDoableActions(): self
+    {
+        $checked = array_map(
+            fn (ReadActionData $action): ReadActionData => $action->withoutSignInArguments($this->signIns),
+            $this->actions,
+        );
+
+        return $this->withActions(array_values(array_filter(
+            $checked,
+            static fn (ReadActionData $action): bool => $action->reason->isEmpty(),
+        )));
     }
 
     /**

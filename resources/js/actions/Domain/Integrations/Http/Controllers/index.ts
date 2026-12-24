@@ -6,6 +6,7 @@ import UpdateIntegrationAccountController from './UpdateIntegrationAccountContro
 import RenewIntegrationAccountController from './RenewIntegrationAccountController'
 import StoreIntegrationTokenController from './StoreIntegrationTokenController'
 import ReadServiceController from './ReadServiceController'
+import ReadProposedServiceController from './ReadProposedServiceController'
 import StoreServiceSignInController from './StoreServiceSignInController'
 import StartRemoteSignInController from './StartRemoteSignInController'
 import SaveServiceController from './SaveServiceController'
@@ -33,6 +34,7 @@ const Controllers = {
     RenewIntegrationAccountController: Object.assign(RenewIntegrationAccountController, RenewIntegrationAccountController),
     StoreIntegrationTokenController: Object.assign(StoreIntegrationTokenController, StoreIntegrationTokenController),
     ReadServiceController: Object.assign(ReadServiceController, ReadServiceController),
+    ReadProposedServiceController: Object.assign(ReadProposedServiceController, ReadProposedServiceController),
     StoreServiceSignInController: Object.assign(StoreServiceSignInController, StoreServiceSignInController),
     StartRemoteSignInController: Object.assign(StartRemoteSignInController, StartRemoteSignInController),
     SaveServiceController: Object.assign(SaveServiceController, SaveServiceController),

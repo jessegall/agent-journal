@@ -37,4 +37,24 @@ final class SignInWayData extends JournalData
             'fields' => SignInFieldData::ofChoice($choice),
         ]);
     }
+
+    /**
+     * The token of a server that has a sign-in page of its own as well.
+     */
+    public static function besidePage(SignInChoiceData $choice): self
+    {
+        $way = self::from($choice);
+
+        return self::from([
+            ...$way->all(),
+            'fields' => array_map(
+                static fn (SignInFieldData $field): SignInFieldData => new SignInFieldData(
+                    $field->name,
+                    __('integrations.service_sign_in.or_token'),
+                    $field->isSecret,
+                ),
+                $way->fields,
+            ),
+        ]);
+    }
 }

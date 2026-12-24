@@ -148,6 +148,8 @@ return [
     'frontend.overview.history' => 'History',
     'frontend.overview.sign_in' => 'Sign-in',
     'frontend.overview.state' => 'State',
+    'frontend.proposal_reading.address' => 'Address',
+    'frontend.proposal_reading.retry' => 'Try again',
     'frontend.proposal_review.address' => 'Requests go to',
     'frontend.proposal_review.approve' => 'Approve',
     'frontend.proposal_review.more' => 'More of :name',
@@ -304,10 +306,12 @@ return [
     'mcp.tools.create_account.provider.description' => 'The service. GitHub when left out.',
     'mcp.tools.create_proposal.actions.description' => 'The keys of the actions to offer; all of them when left out.',
     'mcp.tools.create_proposal.address.description' => 'The https address of the service, when the spec names none.',
-    'mcp.tools.create_proposal.description' => 'Proposes a new integration, or a change to one, for your user to approve. Describe the service as a small OpenAPI 3 spec with only the actions you need. Give each action an operationId, a summary and a description that says when to use it. To change an integration, name it and give only the actions that are new or different; the others stay. Name the kind of sign-in under securitySchemes and never put a key anywhere: the user fills it in. Nothing works until the user approves.',
+    'mcp.tools.create_proposal.description' => 'Proposes a new integration, or a change to one, for your user to approve. Describe the service as a small OpenAPI 3 spec with only the actions you need. Give each action an operationId, a summary and a description that says when to use it. Has the service a spec or an MCP server of its own? Then give only its address, as openapiUrl or mcpUrl. To change an integration, name it and give only the actions that are new or different; the others stay. Name the kind of sign-in under securitySchemes and never put a key anywhere: the user fills it in. Nothing works until the user approves.',
     'mcp.tools.create_proposal.integration.description' => 'The id of the integration to change; left out for a new one.',
-    'mcp.tools.create_proposal.name.description' => 'What the integration is called; the title of the spec when left out.',
+    'mcp.tools.create_proposal.mcp_url.description' => 'The https address of an MCP server, in place of a spec, for a new integration. The journal reads its tools once your user presses Review.',
+    'mcp.tools.create_proposal.name.description' => 'What the integration is called; the title of the spec, or the host of the address, when left out.',
     'mcp.tools.create_proposal.openapi.description' => 'The text of the spec, as JSON or YAML, at most 200 KB; left out for a change that only removes actions or gives another name.',
+    'mcp.tools.create_proposal.openapi_url.description' => 'The https address of an OpenAPI 3 spec, in place of openapi, for a new integration. The journal reads it once your user presses Review.',
     'mcp.tools.create_proposal.reason.description' => 'One line for the user: what you want to do with it.',
     'mcp.tools.create_proposal.remove_actions.description' => 'The keys of the actions to take away from the integration you change.',
     'mcp.tools.create_repository_import.account.description' => 'The id of the connected integration account.',
@@ -435,19 +439,29 @@ return [
     'proposal.label' => 'Integration',
     'proposal.new_address' => 'New address',
     'proposal.new_name' => 'New name',
+    'proposal.not_read' => 'Not read yet',
     'proposal.proposed_by' => 'Proposed by',
     'proposal.refuse' => 'Deny',
     'proposal.review' => 'Review',
     'proposal.sign_in' => ':ways, filled in by the user',
+    'proposal.source.mcp' => 'MCP server',
+    'proposal.source.openapi' => 'OpenAPI',
 
     // ----------[ Proposal Message ]----------
 
     'proposal_message.approved' => 'I approved “:name”.',
     'proposal_message.denied' => 'I denied “:name”.',
 
+    // ----------[ Proposal Reading ]----------
+
+    'proposal_reading.no_actions' => 'No actions found',
+    'proposal_reading.not_reached' => 'Not reached',
+    'proposal_reading.status' => 'Reading :host',
+
     // ----------[ Proposal Refused ]----------
 
     'proposal_refused.actions' => 'None of the actions can be offered. :reasons',
+    'proposal_refused.address_not_alone' => 'Give openapiUrl or mcpUrl alone, with only a name and a reason. To describe the service or to change an integration, use openapi.',
     'proposal_refused.ended' => 'This proposal changed. Open it again.',
     'proposal_refused.integration' => 'Your user has no integration with this id. Find it with integrations_index.',
     'proposal_refused.key' => 'Leave the key out. The user fills it in.',
@@ -591,6 +605,7 @@ return [
     'service_sign_in.cancel' => 'Cancel',
     'service_sign_in.keep' => 'Keep sign-in',
     'service_sign_in.note' => 'Only for :host · Hidden from agents',
+    'service_sign_in.or_token' => 'Or a token',
     'service_sign_in.page' => 'Sign in at :host',
     'service_sign_in.sign_in' => 'Sign in',
     'service_sign_in.submit' => 'Continue',

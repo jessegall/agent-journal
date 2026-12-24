@@ -106,7 +106,8 @@ final readonly class CreateIntegrationProposalHandler extends CommandHandler
     }
 
     /**
-     * What the agent reads and passes on to its user, with everything that was left out.
+     * What the agent reads and passes on to its user, with everything that was left out; of an address that was not read
+     * yet only that it waits.
      *
      * @param  IntegrationProposal  $proposal
      * @param  ProposedService  $service
@@ -114,11 +115,22 @@ final readonly class CreateIntegrationProposalHandler extends CommandHandler
      */
     private function factsOf(IntegrationProposal $proposal, ProposedService $service): array
     {
-        return [
+        $facts = [
             'proposal' => $proposal->id,
             'state' => $proposal->status->value,
             'link' => $this->address->route('integrations.proposals.show', ['proposal' => $proposal->id]),
             'address' => $service->reading->destination,
+        ];
+
+        if ($service->reading->isUnread()) {
+            return [
+                ...$facts,
+                'note' => __('integrations.prompts.address_waits'),
+            ];
+        }
+
+        return [
+            ...$facts,
             'signIn' => $service->reading->signInWords(),
             'needsKey' => $proposal->needsKey(),
             'actions' => self::actionFactsOf($proposal),

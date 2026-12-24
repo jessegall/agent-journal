@@ -93,7 +93,9 @@ function openPage(): void {
 
 <template>
     <ServiceForm class="p-4" data-service-sign-in-form @submit="store">
-        <ReplacedText :label="signInForm.addressLabel" :replaced="signInForm.address" />
+        <template v-if="signInForm.address">
+            <ReplacedText :label="signInForm.addressLabel" :replaced="signInForm.address" />
+        </template>
         <template v-if="signInForm.givenClient">
             <Field v-slot="{ id }" :label="signInForm.givenClient.returnLabel">
                 <CopyableText :id="id" :text="signInForm.givenClient.returnAddress" />

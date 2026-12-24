@@ -23,7 +23,7 @@ final class ServiceSignInFormData extends JournalData
 {
     /**
      * @param  string  $addressLabel
-     * @param  ReplacedTextData  $address
+     * @param  Option<ReplacedTextData>  $address  none for a server, whose sign-in page names it
      * @param  string  $note  where the values go and who sees them
      * @param  string  $wayLabel
      * @param  list<SignInWayData>  $ways
@@ -38,7 +38,8 @@ final class ServiceSignInFormData extends JournalData
      */
     public function __construct(
         public readonly string $addressLabel,
-        public readonly ReplacedTextData $address,
+        #[WithCastAndTransformer(OptionCast::class, ReplacedTextData::class)]
+        public readonly Option $address,
         public readonly string $note,
         public readonly string $wayLabel,
         #[DataCollectionOf(SignInWayData::class)]
@@ -63,10 +64,13 @@ final class ServiceSignInFormData extends JournalData
 
         return self::from([
             'addressLabel' => __('integrations.service_sign_in.address'),
-            'address' => self::addressOf($draft),
+            'address' => Option::when(! $draft->isRemoteServer(), static fn (): ReplacedTextData => self::addressOf($draft)),
             'note' => __('integrations.service_sign_in.note', ['host' => $host]),
             'wayLabel' => __('integrations.service_sign_in.way'),
-            'ways' => SignInWayData::collect($draft->reading->signIns),
+            'ways' => array_map(
+                $draft->isRemoteServer() ? SignInWayData::besidePage(...) : SignInWayData::fromSignInChoice(...),
+                $draft->reading->signIns,
+            ),
             'storeHref' => route('integrations.services.sign-in', $draft->id),
             'submit' => __('integrations.service_sign_in.'.($draft->isSignInOnly ? 'sign_in' : 'submit')),
             'pageHref' => route('integrations.services.remote-sign-in', $draft->id),

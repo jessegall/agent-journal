@@ -52,6 +52,55 @@ read.post = (args: { source: string | number, integration?: string | number } | 
 })
 
 /**
+* @see \Domain\Integrations\Http\Controllers\ReadProposedServiceController::__invoke
+* @route '/integrations/services/{draft}/read-proposed'
+*/
+export const readProposed = (args: { draft: string | number } | [draft: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: readProposed.url(args, options),
+    method: 'post',
+})
+
+readProposed.definition = {
+    methods: ["post"],
+    url: '/integrations/services/{draft}/read-proposed',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Integrations\Http\Controllers\ReadProposedServiceController::__invoke
+* @route '/integrations/services/{draft}/read-proposed'
+*/
+readProposed.url = (args: { draft: string | number } | [draft: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { draft: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            draft: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        draft: args.draft,
+    }
+
+    return readProposed.definition.url
+            .replace('{draft}', parsedArgs.draft.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Integrations\Http\Controllers\ReadProposedServiceController::__invoke
+* @route '/integrations/services/{draft}/read-proposed'
+*/
+readProposed.post = (args: { draft: string | number } | [draft: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: readProposed.url(args, options),
+    method: 'post',
+})
+
+/**
 * @see \Domain\Integrations\Http\Controllers\StoreServiceSignInController::__invoke
 * @route '/integrations/services/{draft}/sign-in'
 */
@@ -298,6 +347,7 @@ approveChange.post = (args: { draft: string | number } | [draft: string | number
 
 const services = {
     read: Object.assign(read, read),
+    readProposed: Object.assign(readProposed, readProposed),
     signIn: Object.assign(signIn, signIn),
     remoteSignIn: Object.assign(remoteSignIn, remoteSignIn),
     save: Object.assign(save, save),

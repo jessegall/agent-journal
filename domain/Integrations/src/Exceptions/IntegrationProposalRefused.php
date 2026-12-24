@@ -44,6 +44,14 @@ final class IntegrationProposalRefused extends DomainRefusal
     }
 
     /**
+     * An address to read later, given with a description, a change or a second address.
+     */
+    public static function addressNotAlone(): self
+    {
+        return new self('proposal.address_not_alone', __('integrations.proposal_refused.address_not_alone'));
+    }
+
+    /**
      * An integration to change that the user has not, or that the agent does not reach.
      */
     public static function unknownIntegration(): self

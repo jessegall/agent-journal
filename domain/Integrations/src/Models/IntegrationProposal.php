@@ -164,13 +164,18 @@ final class IntegrationProposal extends RootModel implements ActionableRecord, P
     // ----------[ Mutations ]----------
 
     /**
-     * Ends the proposal as the integration it became; refused as denying it is.
+     * Ends the proposal as the integration it became; refused as denying it is. One that gave only an address keeps what
+     * was approved.
      */
     public function approve(Actor $actor, IntegrationAccount $account): void
     {
         $this->assertDecidableBy($actor);
 
         $this->setAccount($account);
+
+        if ($this->reading->isUnread()) {
+            $this->reading = ServiceReadingData::ofDefinition($this->name, $account->describedDefinition());
+        }
 
         $this->end(IntegrationProposalStatus::Approved);
     }

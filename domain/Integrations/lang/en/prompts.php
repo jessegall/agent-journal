@@ -9,6 +9,7 @@ return [
 
     // ----------[ Proposal Waits ]----------
 
+    'address_waits' => 'Nothing was read yet. The journal reads this address once your user presses Review. Tell the user it waits for them. You read the outcome in the chat, and then find its actions with integration_actions_index.',
     'proposal_waits' => 'Nothing works yet. Tell the user it waits for them. You read the outcome in the chat.',
 
     // ----------[ Action Refused ]----------

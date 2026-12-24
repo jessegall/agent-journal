@@ -19,7 +19,8 @@ final class IntegrationProposalDecisionData extends JournalData
     /**
      * @param  string  $address
      * @param  string  $reason
-     * @param  string  $facts  how many actions run at once, how many ask, and whether a key is needed
+     * @param  string  $facts  how many actions run at once, how many ask and whether a key is needed, or what was not read
+     *                         yet
      * @param  Option<PageActionData>  $review  none for anyone but the user it waits for, and once it ended
      * @param  Option<PageActionData>  $refuse  none when review is
      */
@@ -55,6 +56,12 @@ final class IntegrationProposalDecisionData extends JournalData
      */
     private static function factsOf(IntegrationProposal $proposal): array
     {
+        if ($proposal->reading->isUnread()) {
+            $source = $proposal->reading->source->value;
+
+            return [__("integrations.proposal.source.{$source}"), __('integrations.proposal.not_read')];
+        }
+
         $facts = self::serviceFactsOf($proposal->reading);
 
         foreach ($proposal->replacedDefinition() as $replaced) {
