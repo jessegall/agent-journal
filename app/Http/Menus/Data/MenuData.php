@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Menus\Data;
 
 use App\Engine\Data\JournalData;
-use App\Http\Actions\Contracts\OffersActions;
+use App\Http\Actions\Contracts\ActionOffer;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderSettingData;
@@ -22,7 +22,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * subject was written, which it shows first in the viewer's own time. The menu of a setting has its values instead.
  */
 #[TypeScript]
-final class MenuData extends JournalData implements OffersActions
+final class MenuData extends JournalData implements ActionOffer
 {
     /**
      * @param  string  $key
@@ -65,18 +65,30 @@ final class MenuData extends JournalData implements OffersActions
             array_diff_key($this->forms, $forms),
         );
 
-        $groups = array_map(
-            static fn (MenuGroupData $group): MenuGroupData => $group->offering(
-                static fn (PageActionData $action): bool => $isOffered($action)
-                    && ! in_array($action->key->getOrElse($action->label), $refused, true),
-            ),
-            $this->groups,
-        );
-
         return clone ($this, [
-            'groups' => $groups,
+            'groups' => self::groupsOffering($this->groups, $isOffered, array_values($refused)),
             'forms' => array_values($forms),
         ]);
+    }
+
+    /**
+     * The groups with only the items that are offered, without those that open a refused form.
+     *
+     * @param  list<MenuGroupData>  $groups
+     * @param  Closure(PageActionData): bool  $isOffered
+     * @param  list<string>  $refused  the keys of the refused forms
+     * @return list<MenuGroupData>
+     */
+    private static function groupsOffering(array $groups, Closure $isOffered, array $refused): array
+    {
+        $offered = [];
+
+        foreach ($groups as $group) {
+            $offered[] = $group->offering(static fn (PageActionData $action): bool => $isOffered($action)
+                && ! in_array($action->key->getOrElse($action->label), $refused, true));
+        }
+
+        return $offered;
     }
 
     /**

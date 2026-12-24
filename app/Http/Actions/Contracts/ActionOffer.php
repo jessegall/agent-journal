@@ -10,7 +10,7 @@ use Closure;
 /**
  * Something on a page that offers actions, such as a menu or the sections of a record.
  */
-interface OffersActions
+interface ActionOffer
 {
     /**
      * The same with only the actions the closure keeps.

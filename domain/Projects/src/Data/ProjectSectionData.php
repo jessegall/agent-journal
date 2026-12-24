@@ -52,23 +52,24 @@ final class ProjectSectionData extends JournalData
     }
 
     /**
-     * The section with only the rows something can be done with; none when no row is left.
+     * The section with only the items something can be done with; none when no item is left.
      */
-    public function withUsableRows(): self|Optional
+    public function withUsableItems(): self|Optional
     {
-        $rows = array_filter($this->rows, static fn (ProjectRowData $row): bool => $row->actions !== []);
+        $usable = array_filter($this->rows, static fn (ProjectRowData $item): bool => $item->actions !== []);
 
-        if ($rows === []) {
+        if ($usable === []) {
             return Optional::create();
         }
 
-        return clone ($this, ['rows' => array_values($rows)]);
+        return clone ($this, ['rows' => array_values($usable)]);
     }
 
     /**
      * The action in the head, when it is offered.
      *
      * @param  Closure(PageActionData): bool  $isOffered
+     * @return PageActionData|Optional
      */
     private function offeredAction(Closure $isOffered): PageActionData|Optional
     {
@@ -83,6 +84,7 @@ final class ProjectSectionData extends JournalData
      * The switch in the head, when turning it is offered.
      *
      * @param  Closure(PageActionData): bool  $isOffered
+     * @return ProjectSwitchData|Optional
      */
     private function offeredSwitch(Closure $isOffered): ProjectSwitchData|Optional
     {

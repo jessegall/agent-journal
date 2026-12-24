@@ -41,7 +41,7 @@ final class ProjectFilesData extends JournalData
     public function offering(Closure $isOffered): self
     {
         $places = array_map(
-            static fn (ProjectPlaceData $place): ProjectPlaceData => $place->offering($isOffered),
+            static fn (ProjectPlaceData $shown): ProjectPlaceData => $shown->offering($isOffered),
             $this->places,
         );
 

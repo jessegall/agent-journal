@@ -9,6 +9,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
+use App\Http\Actions\PageActionAccess;
 use App\Http\Data\RecordReaderData;
 use App\Http\Menus\Contracts\ContextMenuRegistry;
 use App\Http\Menus\MenuRequest;
@@ -16,7 +17,8 @@ use App\Http\Menus\RecordMenu;
 use App\Http\Pages\Contracts\ReaderExtension;
 
 /**
- * Gives a record's reader the record's menu, then what every enabled domain adds to all readers.
+ * Gives a record's reader the record's menu, then what every enabled domain adds to all readers, with only the actions
+ * the viewer may take.
  */
 final readonly class ReaderDecorator
 {
@@ -24,6 +26,7 @@ final readonly class ReaderDecorator
         private Journal $journal,
         private ContextMenuRegistry $menus,
         private CurrentActor $current,
+        private PageActionAccess $access,
     ) {}
 
     /**
@@ -43,7 +46,7 @@ final readonly class ReaderDecorator
             $added = $extension->addTo($added, $reference);
         }
 
-        return $added;
+        return $this->access->limit($added, $this->current->actor());
     }
 
     /**

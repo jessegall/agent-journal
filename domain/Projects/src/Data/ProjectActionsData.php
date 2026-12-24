@@ -152,7 +152,7 @@ final class ProjectActionsData extends RecordActionsData
      */
     public static function connectActionOf(Project $project): PageActionData
     {
-        $form = DialogReferenceData::to(RequestFolderAccessCommand::class)->about($project->id);
+        $form = DialogReferenceData::to(RequestFolderAccessCommand::class)->withRecord($project->id);
 
         return PageActionData::dialog(__('projects.actions.connect'), $form);
     }
@@ -433,10 +433,9 @@ final class ProjectActionsData extends RecordActionsData
      */
     public static function reconnectActionOf(ProjectStorage $storage): PageActionData
     {
-        return PageActionData::dialog(
-            __('projects.actions.reconnect'),
-            self::reconnectDialogOf($storage)->about($storage->project_id),
-        );
+        $dialog = self::reconnectDialogOf($storage)->withRecord($storage->project_id);
+
+        return PageActionData::dialog(__('projects.actions.reconnect'), $dialog);
     }
 
     /**

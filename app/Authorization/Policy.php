@@ -6,7 +6,9 @@ namespace App\Authorization;
 
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\Option;
+use App\Engine\Reflection\Reflector;
 use Attribute;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -30,12 +32,25 @@ final readonly class Policy
      */
     public function recordWith(string $recordId): Option
     {
+        $record = $this->records()->find($recordId);
+
+        return Option::fromValue($record);
+    }
+
+    /**
+     * @return Builder<covariant Model>
+     */
+    private function records(): Builder
+    {
         $model = $this->model;
+        $class = Reflector::of($model);
 
-        $records = is_subclass_of($model, ChildModel::class)
-            ? $model::queryUnder($model::rootClass()::query())
-            : $model::query();
+        if ($class->isSubclassOf(ChildModel::class)) {
+            $child = $class->name();
 
-        return Option::fromValue($records->find($recordId));
+            return $child::queryUnder($child::rootClass()::query());
+        }
+
+        return $model::query();
     }
 }

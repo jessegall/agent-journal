@@ -57,14 +57,14 @@ final class ProjectRowData extends JournalData
     }
 
     /**
-     * The rows, each with only the actions that are offered.
+     * The items, each with only the actions that are offered.
      *
-     * @param  list<self>  $rows
+     * @param  list<self>  $items
      * @param  Closure(PageActionData): bool  $isOffered
      * @return list<self>
      */
-    public static function offeredOf(array $rows, Closure $isOffered): array
+    public static function offeredOf(array $items, Closure $isOffered): array
     {
-        return array_map(static fn (self $row): self => $row->offering($isOffered), $rows);
+        return array_map(static fn (self $item): self => $item->offering($isOffered), $items);
     }
 }

@@ -7,7 +7,7 @@ namespace App\Http\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Http\Actions\Contracts\OffersActions;
+use App\Http\Actions\Contracts\ActionOffer;
 use App\Http\Enums\ReaderMark;
 use Closure;
 use Override;
@@ -18,7 +18,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A setting of a record drawn as a dropdown, such as an agent's model; choosing a value saves it at once.
  */
 #[TypeScript]
-final class ReaderSettingData extends JournalData implements OffersActions
+final class ReaderSettingData extends JournalData implements ActionOffer
 {
     /**
      * @param  string  $title
@@ -31,6 +31,19 @@ final class ReaderSettingData extends JournalData implements OffersActions
         public readonly array $choices,
         public readonly Option $mark,
     ) {}
+
+    /**
+     * The settings that have a value to choose.
+     *
+     * @param  list<self>  $settings
+     * @return list<self>
+     */
+    public static function withChoices(array $settings): array
+    {
+        $chosen = array_filter($settings, static fn (self $setting): bool => $setting->choices !== []);
+
+        return array_values($chosen);
+    }
 
     /**
      * {@inheritDoc}

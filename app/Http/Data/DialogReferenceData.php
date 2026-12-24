@@ -65,13 +65,13 @@ final class DialogReferenceData extends JournalData
      */
     public static function forRecord(string $dialog, string $recordId): self
     {
-        return self::to($dialog)->about($recordId);
+        return self::to($dialog)->withRecord($recordId);
     }
 
     /**
      * The same dialog about the record with the id.
      */
-    public function about(string $recordId): self
+    public function withRecord(string $recordId): self
     {
         return clone ($this, ['recordId' => Option::fromValue($recordId)]);
     }

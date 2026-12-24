@@ -13,11 +13,11 @@ use Illuminate\Http\Request;
 use WeakMap;
 
 /**
- * Says what the policies allow an actor on a record. A page asks the same for each of its actions, so every decision is
+ * Says what the policies allow an actor on a record. A page needs the same for each of its actions, so every decision is
  * made once in a request.
  */
 #[Scoped]
-final class RecordDecisions
+final class RecordAuthorizer
 {
     /**
      * The decisions made for each request, by the actor, what it wants and the record.
@@ -45,7 +45,7 @@ final class RecordDecisions
     }
 
     /**
-     * Asks the policy of the record.
+     * What the policy of the record decides.
      */
     private function decide(Actor $actor, Policy $policy, string $recordId): bool
     {

@@ -6,6 +6,7 @@ namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Projects\Dto\FolderEntry;
+use App\Http\Data\Concerns\HasOfferedAction;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Number;
 use Spatie\LaravelData\Optional;
@@ -19,6 +20,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ReaderLineData extends JournalData
 {
+    use HasOfferedAction;
+
     public function __construct(
         public readonly string $text,
         public readonly string|Optional $note,

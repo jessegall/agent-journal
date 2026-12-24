@@ -6,7 +6,7 @@ namespace Domain\Projects\Data;
 
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
-use App\Http\Actions\Contracts\OffersActions;
+use App\Http\Actions\Contracts\ActionOffer;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderFieldData;
 use App\Http\Data\ReaderStateData;
@@ -24,7 +24,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[Buildable]
 #[TypeScript]
-final class ProjectPageData extends JournalData implements OffersActions
+final class ProjectPageData extends JournalData implements ActionOffer
 {
     use ProjectPageDataBuilder;
 
@@ -88,18 +88,49 @@ final class ProjectPageData extends JournalData implements OffersActions
         );
 
         $ways = array_filter($this->ways, static fn (WayData $way): bool => $isOffered($way->action));
-        $removal = self::offeredSection($this->removal, $isOffered);
 
         return clone ($this, [
             'notices' => $notices,
             'ways' => array_values($ways),
-            'files' => $this->files instanceof Optional ? $this->files : $this->files->offering($isOffered),
+            'files' => $this->offeredFiles($isOffered),
             'agents' => self::offeredSection($this->agents, $isOffered),
             'chats' => self::offeredSection($this->chats, $isOffered),
             'docker' => self::offeredSection($this->docker, $isOffered),
             'backups' => self::offeredSection($this->backups, $isOffered),
-            'removal' => $removal instanceof Optional ? $removal : $removal->withUsableRows(),
+            'removal' => $this->offeredRemoval($isOffered),
         ]);
+    }
+
+    /**
+     * The files with only the actions that are offered, when the page has them.
+     *
+     * @param  Closure(PageActionData): bool  $isOffered
+     * @return ProjectFilesData|Optional
+     */
+    private function offeredFiles(Closure $isOffered): ProjectFilesData|Optional
+    {
+        if ($this->files instanceof Optional) {
+            return $this->files;
+        }
+
+        return $this->files->offering($isOffered);
+    }
+
+    /**
+     * The ways to remove the project that are offered; left out without any.
+     *
+     * @param  Closure(PageActionData): bool  $isOffered
+     * @return ProjectSectionData|Optional
+     */
+    private function offeredRemoval(Closure $isOffered): ProjectSectionData|Optional
+    {
+        $removal = self::offeredSection($this->removal, $isOffered);
+
+        if ($removal instanceof Optional) {
+            return $removal;
+        }
+
+        return $removal->withUsableItems();
     }
 
     /**
@@ -107,6 +138,7 @@ final class ProjectPageData extends JournalData implements OffersActions
      *
      * @param  ProjectSectionData|Optional  $section
      * @param  Closure(PageActionData): bool  $isOffered
+     * @return ProjectSectionData|Optional
      */
     private static function offeredSection(
         ProjectSectionData|Optional $section,

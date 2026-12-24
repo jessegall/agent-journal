@@ -6,18 +6,18 @@ namespace App\Http\Actions;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
-use App\Authorization\RecordDecisions;
+use App\Authorization\RecordAuthorizer;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\JournalOwners;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
-use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\Enums\PageAccess;
 use App\Engine\Bus\HandlerRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
-use App\Http\Actions\Contracts\OffersActions;
+use App\Http\Actions\Contracts\ActionOffer;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Enums\PageActionMethod;
@@ -36,22 +36,22 @@ final readonly class PageActionAccess
         private HandlerRegistry $handlers,
         private Router $router,
         private JournalOwners $owners,
-        private RecordDecisions $decisions,
+        private RecordAuthorizer $records,
         private ReflectorFactory $reflectors,
     ) {}
 
     /**
      * The page, menu or setting with only the actions the viewer may take.
      *
-     * @template TOffers of OffersActions
+     * @template TOffer of ActionOffer
      *
-     * @param  TOffers  $offers
+     * @param  TOffer  $offer
      * @param  Actor  $viewer
-     * @return TOffers
+     * @return TOffer
      */
-    public function limit(OffersActions $offers, Actor $viewer): OffersActions
+    public function limit(ActionOffer $offer, Actor $viewer): ActionOffer
     {
-        return $offers->offering($this->allows(?, $viewer));
+        return $offer->offering($this->allows(?, $viewer));
     }
 
     /**
@@ -112,10 +112,8 @@ final readonly class PageActionAccess
      */
     private function routeOf(Request $sent): Option
     {
-        $found = array_find(
-            $this->router->getRoutes()->get(Request::METHOD_POST),
-            static fn (Route $route): bool => $route->matches($sent),
-        );
+        $routes = $this->router->getRoutes()->get(Request::METHOD_POST);
+        $found = array_find($routes, static fn (Route $route): bool => $route->matches($sent));
 
         return Option::fromValue($found)->map(static fn (Route $route): Route => (clone $route)->bind($sent));
     }
@@ -127,19 +125,20 @@ final readonly class PageActionAccess
     {
         foreach (self::valueIn($route, 'command')->flatMap($this->handlers->commandNamed(...)) as $command) {
             $isForOwners = $this->reflectors->make($command)->findAttribute(PageCommand::class)
-                ->filter(static fn (PageCommand $page): bool => $page->access === PageAccess::Owners)
+                ->filter(static fn (PageCommand $page): bool => $page->access->is(PageAccess::Owners))
                 ->isDefined();
 
             if ($isForOwners) {
                 return $this->owners->includes($viewer);
             }
 
-            return array_all(
-                $this->policiesOf($command),
-                fn (Policy $policy): bool => $this->commandRecordOf($command, $policy, $route, $sent)
-                    ->map(fn (string $recordId): bool => $this->decisions->allows($viewer, $policy, $recordId))
-                    ->getOrElse(true),
-            );
+            foreach ($this->policiesOf($command) as $policy) {
+                $recordId = $this->commandRecordOf($command, $policy, $route, $sent);
+
+                if (! $recordId->map($this->records->allows($viewer, $policy, ?))->getOrElse(true)) {
+                    return false;
+                }
+            }
         }
 
         return true;
@@ -160,7 +159,7 @@ final readonly class PageActionAccess
         foreach ($this->reflectors->make($command)->properties() as $property) {
             foreach ($property->findAttribute(Target::class) as $target) {
                 if ($target->class === $policy->model) {
-                    $named = $sent->string(CommandBuilder::argumentOf($property->name()))->toString();
+                    $named = $sent->string($target->argumentName())->toString();
 
                     return Option::fromValue($named)->orElse(self::valueIn($route, 'target'));
                 }
@@ -179,7 +178,13 @@ final readonly class PageActionAccess
      */
     private static function valueIn(Route $route, string $parameter): Option
     {
-        return Option::fromValue($route->parameter($parameter))->filter(is_string(...));
+        $value = $route->parameter($parameter);
+
+        if (is_string($value)) {
+            return new Some($value);
+        }
+
+        return new None();
     }
 
     /**
@@ -188,6 +193,7 @@ final readonly class PageActionAccess
      * @param  class-string  $entry
      * @param  Route  $route
      * @param  Actor  $viewer
+     * @return bool
      */
     private function allowsEntry(string $entry, Route $route, Actor $viewer): bool
     {
@@ -206,26 +212,24 @@ final readonly class PageActionAccess
      * @param  class-string  $class
      * @param  string  $recordId
      * @param  Actor  $viewer
+     * @return bool
      */
     private function allowsRecord(string $class, string $recordId, Actor $viewer): bool
     {
-        return array_all(
-            $this->policiesOf($class),
-            $this->decisions->allows($viewer, ?, $recordId),
-        );
+        return array_all($this->policiesOf($class), $this->records->allows($viewer, ?, $recordId));
     }
 
     /**
-     * The policies the class names that decide about a record; making a new one asks for none.
+     * The policies the class names that decide about a record; making a new one needs none.
      *
      * @param  class-string  $class
      * @return list<Policy>
      */
     private function policiesOf(string $class): array
     {
-        return array_values(array_filter(
-            [...$this->reflectors->make($class)->attributes(Policy::class)],
-            static fn (Policy $policy): bool => $policy->ability->isNot(Authorize::Create),
-        ));
+        $named = [...$this->reflectors->make($class)->attributes(Policy::class)];
+        $deciding = array_filter($named, static fn (Policy $policy): bool => $policy->ability->isNot(Authorize::Create));
+
+        return array_values($deciding);
     }
 }

@@ -230,18 +230,14 @@ final class ChatAgentBarDataResolver implements PageResolver
     private function settingsOf(AgentContract $agent): array
     {
         $viewer = $this->current->actor();
+        $offered = [];
 
-        $settings = $this->journal->extensions()
-            ->implementing(AgentMenuSetting::class)
-            ->gather(fn (AgentMenuSetting $setting): array => [
-                ...$setting->settingOf($agent)->map(
-                    fn (ReaderSettingData $offered): ReaderSettingData => $this->access->limit($offered, $viewer),
-                ),
-            ]);
+        foreach ($this->journal->extensions()->implementing(AgentMenuSetting::class)->make() as $extension) {
+            foreach ($extension->settingOf($agent)->map($this->access->limit(?, $viewer)) as $setting) {
+                $offered[] = $setting;
+            }
+        }
 
-        return array_values(array_filter(
-            $settings,
-            static fn (ReaderSettingData $setting): bool => $setting->choices !== [],
-        ));
+        return ReaderSettingData::withChoices($offered);
     }
 }

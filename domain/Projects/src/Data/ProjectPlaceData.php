@@ -73,8 +73,23 @@ final class ProjectPlaceData extends JournalData
     {
         return clone ($this, [
             'actions' => array_values(array_filter($this->actions, $isOffered)),
-            'moves' => $this->moves instanceof Optional ? $this->moves : $this->moves->offering($isOffered),
+            'moves' => $this->offeredMoves($isOffered),
         ]);
+    }
+
+    /**
+     * What goes between the place and the one under it with only the actions that are offered, when it has that.
+     *
+     * @param  Closure(PageActionData): bool  $isOffered
+     * @return ProjectMovesData|Optional
+     */
+    private function offeredMoves(Closure $isOffered): ProjectMovesData|Optional
+    {
+        if ($this->moves instanceof Optional) {
+            return $this->moves;
+        }
+
+        return $this->moves->offering($isOffered);
     }
 
     /**

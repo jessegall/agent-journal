@@ -107,18 +107,27 @@ final class MenuItemData extends JournalData
     public function offering(Closure $isOffered): Option
     {
         if ($this->items === []) {
-            return Option::when(
-                $this->action->filterNot(
-                    static fn (MenuActionData $action): bool => ! $action instanceof PageMenuActionData
-                        || $isOffered($action->page),
-                )->isEmpty(),
-                $this,
-            );
+            return Option::when($this->isOfferedItself($isOffered), $this);
         }
 
         $items = self::offeredOf($this->items, $isOffered);
 
         return Option::when($items !== [], fn (): self => clone ($this, ['items' => $items]));
+    }
+
+    /**
+     * Whether what the item does is offered; one that does nothing on the server is.
+     *
+     * @param  Closure(PageActionData): bool  $isOffered
+     * @return bool
+     */
+    private function isOfferedItself(Closure $isOffered): bool
+    {
+        foreach ($this->action as $action) {
+            return ! $action instanceof PageMenuActionData || $isOffered($action->page);
+        }
+
+        return true;
     }
 
     /**

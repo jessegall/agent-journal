@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Projects\ScratchVolumeResolver;
 use App\Http\Actions\PageActionAccess;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
+use App\Http\Dialogs\AgentFilesDialog;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
@@ -71,8 +73,8 @@ final class PageActionAccessTest extends EngineTestCase
         $this->get(route('projects.show', $this->project->id))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('sections.agents.rows.0.actions.0.dialog.key', $review)
             ->has('sections.docker.switch')
-            ->where('sections.removal.rows', fn (Collection $rows): bool => $rows
-                ->contains(static fn (array $row): bool => $row['actions'][0]['key'] === $delete)));
+            ->where('sections.removal.rows', fn (Collection $removals): bool => $removals
+                ->contains(static fn (array $removal): bool => $removal['actions'][0]['key'] === $delete)));
     }
 
     public function test_an_empty_project_offers_a_second_user_no_way_to_give_it_files(): void
@@ -100,6 +102,24 @@ final class PageActionAccessTest extends EngineTestCase
         $this->assertNotSame([], preg_grep('/CreateProjectBackupCommand/', $offered));
 
         $this->assertSame($dialogs, array_values(array_intersect($dialogs, $this->menuKeysFor($this->actingOwner()))));
+    }
+
+    public function test_the_page_of_an_agent_offers_a_second_user_nothing_that_changes_it(): void
+    {
+        $this->app->make(ScratchVolumeResolver::class)->volumeOf($this->agent->actorId());
+
+        $address = route('agents.show', $this->agent->id);
+        $files = DialogReferenceData::to(AgentFilesDialog::class);
+
+        $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('reader.settings', 2)
+            ->where('reader.sections', self::holds(?, $files->key)));
+
+        $this->actor();
+
+        $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.settings', [])
+            ->where('reader.sections', fn (Collection $sections): bool => ! self::holds($sections, $files->key)));
     }
 
     public function test_the_projects_of_an_agent_are_not_offered_to_a_second_user_of_its_chat(): void
@@ -145,6 +165,18 @@ final class PageActionAccessTest extends EngineTestCase
         $access = $this->app->make(PageActionAccess::class);
 
         return array_map($access->allows(?, $viewer), $actions);
+    }
+
+    /**
+     * Whether a line of the sections opens the dialog with the key.
+     *
+     * @param  Collection<int, array<string, mixed>>  $sections
+     * @param  string  $dialogKey
+     * @return bool
+     */
+    private static function holds(Collection $sections, string $dialogKey): bool
+    {
+        return $sections->pluck('lines.*.action.dialog.key')->flatten()->contains($dialogKey);
     }
 
     /**
