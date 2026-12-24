@@ -24,12 +24,7 @@ const { shown } = useShownPaths();
 
 <template>
     <div class="group/item flex items-center" :class="{ 'pr-4': item.stop }" :data-process="item.id">
-        <Link
-            :href="item.href"
-            class="group/link block min-w-0 flex-1 outline-none"
-            preserve-scroll
-            preserve-state
-        >
+        <Link :href="item.href" class="group/link block min-w-0 flex-1 outline-none" preserve-scroll preserve-state>
             <ListItem variant="panel" opens static :selected="selected" :dim="item.hasEnded">
                 <template #title>{{ shown(item.name) }}</template>
                 <template #subline>

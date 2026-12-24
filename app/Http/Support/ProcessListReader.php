@@ -70,7 +70,7 @@ final readonly class ProcessListReader
      */
     private function itemsOf(Collection $processes, Closure $addressOf): array
     {
-        $positions = array_fill_keys($processes->modelKeys(), 0);
+        $positions = array_fill_keys($processes->pluck('id')->all(), 0);
         $positions = [...$positions, ...Process::queuePositions()];
         $names = $this->namesIn($processes);
         $items = [];

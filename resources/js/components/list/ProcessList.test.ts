@@ -44,7 +44,10 @@ describe("ProcessList", () => {
         const list = listOf({
             items: [
                 itemOf({ id: "a", state: { words: "Running · :time", tone: "busy", runningSince, elapsedMs: null } }),
-                itemOf({ id: "b", state: { words: "Queued · 2nd", tone: "waiting", runningSince: null, elapsedMs: null } }),
+                itemOf({
+                    id: "b",
+                    state: { words: "Queued · 2nd", tone: "waiting", runningSince: null, elapsedMs: null },
+                }),
                 itemOf({
                     id: "c",
                     state: { words: "Passed · :time", tone: "good", runningSince: null, elapsedMs: 2 * MINUTE },
@@ -59,9 +62,15 @@ describe("ProcessList", () => {
     });
 
     it("reads the older ones only when asked", async () => {
-        expect(listOf({ items: [itemOf({})] }).find("[data-process-list-older]").exists()).toBe(false);
+        expect(
+            listOf({ items: [itemOf({})] })
+                .find("[data-process-list-older]")
+                .exists(),
+        ).toBe(false);
 
-        await listOf({ items: [itemOf({})], hasOlder: true }).find("[data-process-list-older]").trigger("click");
+        await listOf({ items: [itemOf({})], hasOlder: true })
+            .find("[data-process-list-older]")
+            .trigger("click");
 
         expect(reload).toHaveBeenCalledWith(expect.objectContaining({ only: ["processes"] }));
     });
