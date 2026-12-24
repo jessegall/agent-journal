@@ -28,6 +28,11 @@ use Override;
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class GithubIssueOffers implements ActionOfferSource
 {
+    /**
+     * The address the issues are sent to.
+     */
+    public const string ADDRESS = 'https://'.RelayGithubApiRequest::API_HOST;
+
     private const string KEY = 'create-issue';
 
     /**
@@ -63,7 +68,7 @@ final readonly class GithubIssueOffers implements ActionOfferSource
 
         $definition = IntegrationDefinitionData::from([
             'source' => IntegrationSource::OpenApi,
-            'destination' => 'https://'.RelayGithubApiRequest::API_HOST,
+            'destination' => self::ADDRESS,
             'actions' => [$action],
             'signIn' => [$credential],
         ]);

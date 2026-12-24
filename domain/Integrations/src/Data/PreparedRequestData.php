@@ -7,6 +7,7 @@ namespace Domain\Integrations\Data;
 use App\Engine\Data\JournalData;
 use Domain\Integrations\Enums\ActionMethod;
 use Domain\Integrations\Enums\BodyFormat;
+use Illuminate\Support\Str;
 
 /**
  * The request of one action with its arguments filled in, and without any sign-in: what is shown before it is sent is
@@ -14,6 +15,18 @@ use Domain\Integrations\Enums\BodyFormat;
  */
 final class PreparedRequestData extends JournalData
 {
+    /**
+     * A name that stands on one line, so nothing in it can pass for a value.
+     */
+    private const string NAME = '/\A\w+\z/';
+
+    /**
+     * Every way a text can go on to its next line.
+     */
+    private const string LINE_BREAK = '/\R/u';
+
+    private const string INDENT = '    ';
+
     /**
      * @param  ActionMethod  $method
      * @param  string  $target  the path below the service's address, or the name of the remote tool
@@ -61,9 +74,41 @@ final class PreparedRequestData extends JournalData
             return $text;
         }
 
+        if ($this->hasTextOfLines()) {
+            return $text."\n\n".$this->bodyInLines();
+        }
+
         $flags = JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR;
 
         return $text."\n\n".json_encode($this->body, $flags);
+    }
+
+    /**
+     * Whether the body holds only texts and one of them has several lines, which JSON writes as one long line.
+     */
+    private function hasTextOfLines(): bool
+    {
+        $isNamedText = static fn (mixed $value, int|string $name): bool => is_string($value)
+            && preg_match(self::NAME, (string) $name) === 1;
+
+        return array_all($this->body, $isNamedText)
+            && array_any($this->body, static fn (string $value): bool => preg_match(self::LINE_BREAK, $value) === 1);
+    }
+
+    /**
+     * The body with each text below its name. Its lines are indented, so no text can pass for another name.
+     */
+    private function bodyInLines(): string
+    {
+        $texts = [];
+
+        foreach ($this->body as $name => $value) {
+            $lines = Str::of($value)->replaceMatches(self::LINE_BREAK, "\n".self::INDENT);
+
+            $texts[] = "{$name}:\n".self::INDENT.$lines;
+        }
+
+        return implode("\n\n", $texts);
     }
 
     /**
