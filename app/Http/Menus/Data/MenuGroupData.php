@@ -21,6 +21,8 @@ final class MenuGroupData extends JournalData
 
     public const string LEADING = 'primary';
 
+    public const string RELATED = 'related';
+
     /**
      * @param  string  $key
      * @param  list<MenuItemData>  $items

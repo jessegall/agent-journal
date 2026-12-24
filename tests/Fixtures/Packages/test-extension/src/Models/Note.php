@@ -54,6 +54,6 @@ final class Note extends RootModel implements ListedRecord
     #[Override]
     public function toListItem(): ListPageItemData
     {
-        return ListPageItemData::atRoute($this->id, $this->title, Icon::Lines, 'notes.index');
+        return ListPageItemData::atRoute($this->id, $this->title, Icon::Lines, 'test-notes.index');
     }
 }

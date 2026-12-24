@@ -13,7 +13,7 @@ use App\Enums\Icon;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Scripts\ScriptsDomain;
-use Domain\TestExtension\Commands\CreateNote\CreateNoteCommand;
+use Domain\TestExtension\Commands\CreateTestNote\CreateTestNoteCommand;
 use Domain\TestExtension\Http\Pages\NotesIndexPage;
 use Domain\TestExtension\Models\Note;
 use Override;
@@ -22,8 +22,8 @@ use Override;
  * Journal Test Extension: notes, on a page of their own and beside every chat, in a journal without scripts.
  */
 #[Registers(
-    models: ['note' => Note::class],
-    commands: [CreateNoteCommand::class],
+    models: ['test-note' => Note::class],
+    commands: [CreateTestNoteCommand::class],
     pages: [NotesIndexPage::class],
     disables: [ScriptsDomain::class],
 )]
@@ -75,7 +75,7 @@ final readonly class TestExtensionDomain implements Domain, SharedPropsProvider
     public function navigation(): Navigation
     {
         return Navigation::of(
-            new NavigationItem('notes.index', __('test_extension.navigation.label'), Icon::Lines, position: 5),
+            new NavigationItem('test-notes.index', __('test_extension.navigation.label'), Icon::Lines, position: 5),
         );
     }
 

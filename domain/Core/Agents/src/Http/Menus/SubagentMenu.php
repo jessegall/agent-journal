@@ -63,7 +63,9 @@ final readonly class SubagentMenu implements LazyMenu
             );
         }
 
-        return MenuData::forSubject(self::KEY, $agent->id, [MenuGroupData::ofActions('related', $actions)]);
+        return MenuData::forSubject(self::KEY, $agent->id, [
+            MenuGroupData::ofActions(MenuGroupData::RELATED, $actions),
+        ]);
     }
 
     /**

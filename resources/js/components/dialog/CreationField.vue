@@ -117,6 +117,7 @@ const value = defineModel<CreationValue>({ required: true });
                 :label="field.label"
                 :is-label-hidden="isLabelHidden"
                 :multiline="field.type === 'multiline'"
+                :rows="field.lineCount"
                 :is-awaited="isDrafting && value === ''"
                 :secret="field.type === 'password'"
                 :autocomplete="field.type === 'password' ? 'current-password' : undefined"

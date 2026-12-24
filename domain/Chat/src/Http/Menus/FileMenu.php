@@ -49,7 +49,7 @@ final readonly class FileMenu implements LazyMenu
 
         return MenuData::forSubject(self::KEY, $upload->id, [
             MenuGroupData::ofActions(MenuGroupData::LEADING, $actions->primaryActions),
-            MenuGroupData::ofActions('related', $actions->actions),
+            MenuGroupData::ofActions(MenuGroupData::RELATED, $actions->actions),
             MenuGroupData::items('copy', [$copy]),
             MenuGroupData::ofDelete($actions->delete),
         ]);

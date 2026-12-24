@@ -18,9 +18,15 @@ after a compaction, and go down the ladder below for it. When you must, make the
 `memories_create` with one or two plain sentences and a weight. Write what to do and when, not what happened. Always name
 where it came from: the message, task or report number, such as "user message 2417".
 
-When the user asks you to remember something ("remember this", "don't forget", "keep this"), make it a permanent memory at
-once: `memories_create` with `permanent`. Do not ask yourself whether it is worth it, as the user already decided. Only
-when they say how long it matters, such as "until tomorrow", give it a weight. A key or a password never goes in a memory.
+When the user asks you to remember something ("remember this", "don't forget", "keep this"), write it at once. Do not ask
+yourself whether it is worth it, as the user already decided. Stop at the first yes.
+
+1. **Must it stay hidden**, such as a key or a password? Write it nowhere. Ask the user to keep it as a secret.
+2. **Is it a fact that others who work on the project need too**, such as the address of a server, a name or a place? It is
+   a note, which the user and every agent of the project find: `notes_create`. No memory beside it: your overview names
+   the notes of your project.
+3. **Otherwise it is yours**: a permanent memory, `memories_create` with `permanent`. Only when they say how long it
+   matters, such as "until tomorrow", give it a weight.
 
 A standing wish of the user ("no more", "always", "from now on") is always a memory, also when you follow it right away.
 
@@ -32,18 +38,19 @@ When available, use `automations_create` with `chat.send_message` to have the cu
 When the journal asks, take each memory and go down this ladder. Stop at the first yes.
 
 1. **Is it no longer true, or is it done?** Remove it with `memories_delete`.
-2. **Must it hold forever, for every agent?** It is a rule: propose it with `rules_create`. Keep the memory, weighed
+2. **Is it a fact every agent of the project needs?** It is a note: write it with `notes_create` and remove the memory.
+3. **Must it hold forever, for every agent?** It is a rule: propose it with `rules_create`. Keep the memory, weighed
    9, until the rule holds: approved by the user, or by itself when the project lets agents make rules without
    approval. Then remove the memory.
-3. **Is it too big for a few sentences?** A memory is at most 1,000 characters. An agreement with the user, a
+4. **Is it too big for a few sentences?** A memory is at most 1,000 characters. An agreement with the user, a
    decision with its reasons or a list of steps goes whole in a document (`documents_create`), and the memory only names
    it: "Agreement with the user on the memory skill: document 12." Then weigh that memory by the steps below.
-4. **Is there something you must still do but cannot start yet?** The user asked it, another agent asked it, or it
+5. **Is there something you must still do but cannot start yet?** The user asked it, another agent asked it, or it
    waits on a test run, a subagent or an install ("when the tests pass, install"; "tell the user when task 97 lands").
    Weigh it 9, every time, until it is done. Work you owe never fades.
-5. **Will you need it later today?** Weigh it 7: it must outlast the work in hand.
-6. **Do you need it for the work in hand?** Weigh it 5.
-7. **Is it only nice to know?** Leave it alone and let it fade.
+6. **Will you need it later today?** Weigh it 7: it must outlast the work in hand.
+7. **Do you need it for the work in hand?** Weigh it 5.
+8. **Is it only nice to know?** Leave it alone and let it fade.
 
 `memory_weigh` gives each memory its own weight. A weight is never lowered: a memory that matters less is left to fade,
 or removed when it is no longer true. `memories_update` corrects one that is mostly true.
@@ -54,8 +61,8 @@ A permanent memory never fades and is never weighed. It is in front of you for a
 rare cases: what the user asked you to remember, and otherwise hardly anything. More than three you chose yourself is a
 sign that they are not.
 
-**Did the user ask you to remember it?** Then it is permanent, and you skip the questions. For what you decide to keep
-yourself, make it permanent only when the answer to every question is yes.
+**Did the user ask you to remember it, and is it only for you?** Then it is permanent, and you skip the questions. For
+what you decide to keep yourself, make it permanent only when the answer to every question is yes.
 
 1. Must you know it in every piece of work you will ever do here, not only in this task?
 2. Are you certain, or as good as certain, that it will not change?
@@ -65,7 +72,7 @@ yourself, make it permanent only when the answer to every question is yes.
 | Permanent | Not permanent: give it a weight |
 |---|---|
 | "The user never wants files in this folder deleted without being asked: it holds the only copy." | "Task 12 waits for the user's answer." |
-| "The server of this project is 203.0.113.7, said the user: please remember this (user message 252)." | "The server is slow this afternoon." |
+| "The user asked me to look at the backups at the start of each week: please remember this (user message 252)." | "The server is slow this afternoon." |
 | "The user is colour-blind: never tell states apart by colour alone." | "The tests of the login page fail since this morning." |
 | "Never publish from here: another team does that." | "The user likes short answers today." |
 

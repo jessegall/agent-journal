@@ -11,6 +11,7 @@ use App\Engine\Options\Some;
 use App\Http\Enums\CreationFieldType;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -30,6 +31,7 @@ final class CreationFieldData extends JournalData
      * @param  Option<string>  $value  the text the field starts with; none for an empty field
      * @param  Option<string>  $parentName  the field whose choice decides which options are offered; null for none
      * @param  Option<PageComponentData>  $component  what draws a field of a domain; none for any other field
+     * @param  int|Optional  $lineCount  how many lines a field of several lines shows, when it is not the usual few
      */
     public function __construct(
         public readonly string $name,
@@ -43,6 +45,7 @@ final class CreationFieldData extends JournalData
         public readonly Option $hint = new None(),
         public readonly Option $parentName = new None(),
         public readonly Option $component = new None(),
+        public readonly int|Optional $lineCount = new Optional(),
     ) {}
 
     /**
@@ -181,6 +184,14 @@ final class CreationFieldData extends JournalData
             $value,
             hint: $hint,
         );
+    }
+
+    /**
+     * The field that shows this many lines.
+     */
+    public function withLineCount(int $lineCount): self
+    {
+        return clone ($this, ['lineCount' => $lineCount]);
     }
 
     /**

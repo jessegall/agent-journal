@@ -50,6 +50,7 @@ final readonly class GrowingTableValidator extends CodeValidator
             'MessageReaction',
             'MessageReader',
             'MessageReceipt',
+            'Note',
             'Notification',
             'Phase',
             'PhaseTask',

@@ -57,6 +57,7 @@ class RecordReaderData extends JournalData implements Contextual
      * @param  ReaderTextPartData|Optional  $textPart  what a domain draws over the body and lists beside the facts
      * @param  ReaderSectionPartData|Optional  $sectionPart  the section a domain adds right below the body
      * @param  Option<BadgeData>  $badge
+     * @param  list<string>|Optional  $titleLine  the labels of the fields a small reader names under the title
      */
     public function __construct(
         public readonly string $title,
@@ -93,6 +94,7 @@ class RecordReaderData extends JournalData implements Contextual
         public readonly ReaderTextPartData|Optional $textPart = new Optional(),
         public readonly ReaderSectionPartData|Optional $sectionPart = new Optional(),
         public readonly Option $badge = new None(),
+        public readonly array|Optional $titleLine = new Optional(),
     ) {}
 
     /**
@@ -235,6 +237,17 @@ class RecordReaderData extends JournalData implements Contextual
     public function withTimeField(string $label, CarbonImmutable $time): static
     {
         return $this->withFieldOf($label, $time->toAtomString(), ['isTime' => true]);
+    }
+
+    /**
+     * The reader naming only the fields with these labels where it is small, in the line under its title.
+     *
+     * @param  list<string>  $labels
+     * @return static
+     */
+    public function withTitleLine(array $labels): static
+    {
+        return clone ($this, ['titleLine' => $labels]);
     }
 
     /**

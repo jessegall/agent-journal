@@ -4,14 +4,14 @@ import BaseButton from "@components/button/BaseButton.vue";
 import { useAskForPart } from "@components/reader/readerPart";
 import Chip from "@components/display/Chip.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
-import { dateTime } from "@shared/format";
+import { titleLineOf } from "@components/reader/readerFacts";
 import type { RecordReaderData } from "@/generated/types/core";
 import { useShownPaths } from "@shared/shownPath";
 
 /**
  * A record's whole title at the start of its content, with its state as a badge and its facts under it, and in a narrow
- * reader its times too, then its subtitle. It tells whether the title is in sight, so the bar above names the record
- * once it is not.
+ * reader its times or the fields it chose too, then its subtitle. It tells whether the title is in sight, so the bar
+ * above names the record once it is not.
  */
 
 // ----------[ Setup ]----------
@@ -38,17 +38,12 @@ const askForPart = useAskForPart();
 
 const factLine = computed(() => props.reader.facts.join(" · "));
 
-const timeLine = computed(() =>
-    props.reader.fields
-        .filter((field) => field.isTime)
-        .map((field) => `${field.label} ${dateTime(field.value)}`)
-        .join(" · "),
-);
+const titleLine = computed(() => titleLineOf(props.reader));
 
 const partLink = computed(() => props.reader.sectionPart?.link);
 
 const hasLine = computed(
-    () => Boolean(props.reader.state ?? partLink.value) || factLine.value !== "" || timeLine.value !== "",
+    () => Boolean(props.reader.state ?? partLink.value) || factLine.value !== "" || titleLine.value !== "",
 );
 
 // ----------[ Lifecycle ]----------
@@ -77,8 +72,8 @@ onBeforeUnmount(() => observer?.disconnect());
                 <template v-if="factLine">
                     <span>{{ factLine }}</span>
                 </template>
-                <template v-if="timeLine">
-                    <span class="@3xl:hidden" data-reader-times>{{ timeLine }}</span>
+                <template v-if="titleLine">
+                    <span class="@3xl:hidden" data-reader-times>{{ titleLine }}</span>
                 </template>
                 <template v-if="partLink">
                     <BaseButton
