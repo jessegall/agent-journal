@@ -435,6 +435,7 @@ readonly ownerActorId: string,
 readonly number: number,
 readonly provider: string,
 readonly status: IntegrationAccountStatus,
+readonly type: IntegrationAccountType,
 readonly codeDigest: string | null,
 readonly codeExpiresAt: string,
 readonly login: string | null,
@@ -457,6 +458,7 @@ readonly newestImports: RepositoryImportResource[],
 readonly waitingImports: RepositoryImportResource[],
 };
 export type IntegrationAccountStatus = 'waiting' | 'connected';
+export type IntegrationAccountType = 'shipped' | 'described';
 export type IntegrationActionData = {
 readonly key: string,
 readonly label: string,
@@ -643,7 +645,7 @@ readonly pages: IntegrationPagesData,
 export type IntegrationOffer = {
 readonly provider: string,
 readonly name: string,
-readonly state: string,
+readonly state: IntegrationReadiness,
 readonly account?: string,
 readonly accountHref?: string,
 readonly reads: string[],
@@ -767,7 +769,7 @@ readonly service: IntegrationManifestData,
 readonly tokenReference: string,
 readonly tokenOwner: string,
 };
-export type IntegrationReadiness = 'waiting' | 'changed' | 'connected' | 'approval_needed' | 'ready' | 'sign_in_refused';
+export type IntegrationReadiness = 'missing' | 'waiting' | 'changed' | 'connected' | 'approval_needed' | 'ready' | 'sign_in_refused';
 export type IntegrationShowPage = {
 reader: RecordReaderData,
 overview: IntegrationOverviewData | null,
@@ -1007,7 +1009,7 @@ readonly name: string,
 export type RenewIntegrationAccountData = {
 readonly token: string,
 readonly approval: string,
-readonly previous: string,
+readonly previous: string | null,
 };
 export type RenewSignInData = {
 readonly previousReference: string,
