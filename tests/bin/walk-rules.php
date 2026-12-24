@@ -8,6 +8,7 @@ declare(strict_types=1);
  */
 
 use Illuminate\Contracts\Console\Kernel;
+use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Support\ScanCache\FactCache;
 use Tests\Support\ScanCache\ParsedTreeCache;
@@ -19,7 +20,12 @@ require $root.'/vendor/autoload.php';
 $application = require $root.'/bootstrap/app.php';
 $application->make(Kernel::class)->bootstrap();
 
-CodeValidatorRegistry::warm(array_slice($_SERVER['argv'] ?? [], 1));
+/**
+ * @var list<class-string<CodeValidator<mixed>>> $rules
+ */
+$rules = array_slice($_SERVER['argv'] ?? [], 1);
+
+CodeValidatorRegistry::warm($rules);
 
 // The index came first and holds every file: a walker that parses one means a file the index left out.
 if (FactCache::isShared() && ParsedTreeCache::parseCount() > 0) {

@@ -46,6 +46,11 @@ interface DriverRegistry
 
     /**
      * Whether a driver of the class is listed.
+     *
+     * @param  string  $class
+     * @return bool
+     *
+     * @phpstan-assert-if-true class-string<Driver> $class
      */
     public function has(string $class): bool;
 

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Engine\Records\Contracts;
 
 use App\Engine\Domains\DomainModel;
-use App\Engine\Domains\RootModel;
 use App\Engine\Records;
 use App\Engine\Records\RecordReference;
 use Illuminate\Container\Attributes\Bind;

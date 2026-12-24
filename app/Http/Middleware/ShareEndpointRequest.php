@@ -18,7 +18,6 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final readonly class ShareEndpointRequest
 {
-
     public function __construct(private Container $app, private EndpointRequestReader $requests) {}
 
     /**

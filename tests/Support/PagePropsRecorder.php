@@ -19,6 +19,8 @@ use Inertia\ResponseFactory;
 use Inertia\ScrollProp;
 use Override;
 
+use function Illuminate\Support\enum_value;
+
 /**
  * Inertia's factory, which also notes each value a page hands over ready made instead of in a closure, and each closure
  * that is run for an answer.
@@ -65,7 +67,7 @@ final class PagePropsRecorder extends ResponseFactory
     public function render($component, $props = []): Response
     {
         $isPage = $props instanceof PageObject;
-        $page = $isPage ? $props::class : (string) $component;
+        $page = $isPage ? $props::class : strval(enum_value($component));
         $values = $props instanceof Arrayable ? $props->toArray() : $props;
 
         $this->read = [];
