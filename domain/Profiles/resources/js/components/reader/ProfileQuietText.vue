@@ -4,6 +4,7 @@ import { useProfileSave } from "../../composables/profileSaves";
 import ProfileError from "./ProfileError.vue";
 import ProfileTextField from "./ProfileTextField.vue";
 import SaveMark from "@components/feedback/SaveMark.vue";
+import { TYPING_PAUSE } from "@shared/savedChange";
 
 /**
  * One text of a profile, such as its name, that reads as plain words until it is pointed at or written in. What is

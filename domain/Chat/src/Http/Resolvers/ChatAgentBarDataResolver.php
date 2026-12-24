@@ -8,7 +8,6 @@ use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Presence\Contracts\PresenceReader;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Http\Data\ReaderSettingData;
@@ -23,13 +22,13 @@ use Domain\Chat\Data\ChatAgentChoicesData;
 use Domain\Chat\Data\ChatAgentData;
 use Domain\Chat\Data\ChatAgentMenuData;
 use Domain\Chat\Data\ChatStopData;
-use Domain\Chat\Enums\RestingStatus;
 use Domain\Chat\Support\AgentAccountReader;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\ProjectChoiceReader;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\AgentStatus;
+use Domain\Core\Agents\Enums\RestingStatus;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Override;
@@ -51,7 +50,6 @@ final class ChatAgentBarDataResolver implements PageResolver
         private readonly ConversationChat $chat,
         private readonly DriverRunStore $runs,
         private readonly DriverRegistry $drivers,
-        private readonly PresenceReader $presence,
         private readonly ChatAgentReader $chatAgents,
         private readonly AgentsApi $agents,
         private readonly Journal $journal,
@@ -125,7 +123,8 @@ final class ChatAgentBarDataResolver implements PageResolver
             fn (AgentContract $agent): AgentStatus => $this->agents->statusIn($agent->actorId, $inbox->id),
         );
 
-        $status = $agentStatus->map($this->restingStatusOf(...))->getOrElse(RestingStatus::Idle);
+        $status = $agentStatus->map(static fn (AgentStatus $status): RestingStatus => $status->resting())
+            ->getOrElse(RestingStatus::Idle);
 
         $startLine = $agentStatus->flatMap(static fn (AgentStatus $status): Option => $status->startLine);
 
@@ -134,7 +133,6 @@ final class ChatAgentBarDataResolver implements PageResolver
         );
 
         return ChatAgentBarData::builder()
-            ->isWorking($stop->isDefined() && $startLine->isEmpty())
             ->restingLabel($status->label())
             ->agent($foundAgent->map($this->chatAgentOf(...)))
             ->workingLabel(__('chat.agent_bar.working_label'))
@@ -151,31 +149,6 @@ final class ChatAgentBarDataResolver implements PageResolver
     }
 
     /**
-     * How the agent is while it works on nothing: starting while it owes the chat a reply it does not work on yet, which an
-     * agent away in a place of its own never does, and waiting once it could not start.
-     */
-    private function restingStatusOf(AgentStatus $status): RestingStatus
-    {
-        if ($this->chatAgents->isAway($status)) {
-            return RestingStatus::Offline;
-        }
-
-        if ($status->hasFailedStart) {
-            return RestingStatus::Waiting;
-        }
-
-        if ($status->owesReply || $status->startLine->isDefined()) {
-            return RestingStatus::Starting;
-        }
-
-        if ($this->presence->isOnline($status->actorId)) {
-            return RestingStatus::Idle;
-        }
-
-        return RestingStatus::Offline;
-    }
-
-    /**
      * What the agent waits for: what it says it waits for, or its return while it is away and owes the chat a reply; none
      * while it waits for nothing.
      *
@@ -184,7 +157,7 @@ final class ChatAgentBarDataResolver implements PageResolver
      */
     private function waitingForOf(AgentStatus $status): Option
     {
-        $awaitsReturn = $status->owesReply && $this->chatAgents->isAway($status);
+        $awaitsReturn = $status->owesReply && $status->isAway;
 
         return $status->awaited
             ->orElse(Option::when($awaitsReturn, static fn (): string => __('chat.agent_bar.until_back')));

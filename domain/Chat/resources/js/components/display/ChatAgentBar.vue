@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, watch } from "vue";
-import type { ChatAgentActivityData, ChatAgentBarData } from "@generated/types/chat";
+import type { ChatAgentActivityData } from "@generated/types/chat";
 import AgentStatusLine from "./AgentStatusLine.vue";
+import type { ShownAgentBar } from "./shownAgentBar";
 import { useActivityQueue } from "../../composables/useActivityQueue";
 import { useLiveConnection } from "@/composables/useLiveConnection";
 import { translate } from "@shared/translate";
@@ -17,7 +18,7 @@ import { translate } from "@shared/translate";
 
 const props = withDefaults(
     defineProps<{
-        bar: ChatAgentBarData;
+        bar: ShownAgentBar;
         activity?: ChatAgentActivityData[];
         isStartInSight?: boolean;
     }>(),

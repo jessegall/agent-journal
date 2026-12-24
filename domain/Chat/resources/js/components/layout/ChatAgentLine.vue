@@ -3,6 +3,7 @@ import Icon from "@components/icon/Icon.vue";
 import ToolButton from "@components/button/ToolButton.vue";
 import ChatAgentBar from "../display/ChatAgentBar.vue";
 import ChatAgentMenu from "../display/ChatAgentMenu.vue";
+import type { ShownAgentBar } from "../display/shownAgentBar";
 import type { ChatShowPage } from "@generated/types/chat";
 
 /**
@@ -12,7 +13,7 @@ import type { ChatShowPage } from "@generated/types/chat";
 // ----------[ Setup ]----------
 
 defineProps<{
-    bar: ChatShowPage["agentBar"];
+    bar: ShownAgentBar;
     activity: ChatShowPage["agentActivity"];
     menu: ChatShowPage["agentMenu"];
     usage: ChatShowPage["agentUsage"];

@@ -51,7 +51,6 @@ use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatAgentStatus;
 use Domain\Chat\Enums\ChatMarkType;
-use Domain\Chat\Enums\RestingStatus;
 use Domain\Chat\Http\Cards\SubagentsCard;
 use Domain\Chat\Http\Dialogs\MarkDialog;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
@@ -73,6 +72,7 @@ use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Dto\StartObservation;
+use Domain\Core\Agents\Enums\RestingStatus;
 use Domain\Core\Agents\Enums\StartCause;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\InboxSubject;
@@ -127,7 +127,7 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('entries.items.1.type', 'mark')
             ->where('entries.items.1.icon', ChatMarkType::Working->icon()->value)
             ->where('entries.items.2.text', 'Done')
-            ->where('agentBar.isWorking', false));
+            ->where('agentBar.stop', null));
     }
 
     public function test_the_header_offers_the_chats_menu_and_panels_and_no_project_without_an_agent(): void
@@ -206,11 +206,9 @@ final class ChatShowPageTest extends EngineTestCase
         $stopUrl = ChatStopData::ofRun(DriverRun::query()->findOrFail($runId))->url;
 
         $working->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('agentBar.isWorking', true)
             ->where('agentBar.stop.url', $stopUrl));
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('agentBar.isWorking', false)
             ->where('agentBar.stop', null));
     }
 

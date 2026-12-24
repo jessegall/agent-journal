@@ -106,7 +106,8 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
         return new AgentStatus(
             $actorId,
             $owesReply,
-            $this->runsElsewhere($actorId),
+            $this->presence->isOnline($actorId),
+            $this->isAway($actorId),
             $awaited,
             $this->starts->lineOf($actorId, $inboxId),
             $this->starts->hasFailed($actorId, $inboxId),
