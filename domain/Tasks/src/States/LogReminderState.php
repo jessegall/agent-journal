@@ -253,7 +253,7 @@ final class LogReminderState extends ActorState
     {
         $started = Task::query()->heldBy($this->actorId)->startedLowestNumberFirst()->option();
 
-        if ($started->isDefined() || $this->agents->findMany(AgentFilters::parentOf($this->actorId))->isEmpty()) {
+        if ($started->isDefined() || $this->agents->findFirst(AgentFilters::parentOf($this->actorId))->isEmpty()) {
             return $started;
         }
 

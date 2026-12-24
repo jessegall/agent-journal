@@ -97,6 +97,18 @@ trait AccessesResources
     }
 
     /**
+     * {@inheritDoc}
+     *
+     * @param  TFilters  $filters
+     * @return Option<TRecord>
+     */
+    #[Override]
+    public function findFirst(ResourceFilters $filters): Option
+    {
+        return Option::fromValue($this->findMany($filters->limit(1))->first());
+    }
+
+    /**
      * Refuses the filters of another kind of record.
      *
      * @param  ResourceFilters<TModel>  $filters

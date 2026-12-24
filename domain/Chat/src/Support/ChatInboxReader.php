@@ -26,6 +26,6 @@ final readonly class ChatInboxReader
     {
         $filters = InboxFilters::all()->withMembers()->only($inboxId);
 
-        return Option::fromValue($this->inboxes->findMany($filters)->first());
+        return $this->inboxes->findFirst($filters);
     }
 }

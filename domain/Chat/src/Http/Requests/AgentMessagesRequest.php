@@ -52,8 +52,7 @@ final class AgentMessagesRequest extends RecordRequest
         }
 
         return $this->makeApi(InboxesApi::class)
-            ->findMany(InboxFilters::all()->withMembers()->only([$this->recordId()]))
-            ->sole();
+            ->findFirst(InboxFilters::all()->withMembers()->only([$this->recordId()]))->get();
     }
 
     /**

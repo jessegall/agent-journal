@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Http\Requests;
 
-use App\Engine\Options\Option;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Projects\Contracts\ProjectContract;
@@ -81,9 +80,7 @@ class ProjectPluginRequest extends PluginRequest
             ->withOpenCheckouts()
             ->withConnection();
 
-        $project = $this->makeApi(ProjectsApi::class)->findMany($filters)->first();
-
-        return Option::fromValue($project)
+        return $this->makeApi(ProjectsApi::class)->findFirst($filters)
             ->getOrCall(static fn (): never => throw new NotFoundHttpException());
     }
 }

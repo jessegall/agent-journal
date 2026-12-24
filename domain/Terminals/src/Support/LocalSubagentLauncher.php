@@ -92,7 +92,7 @@ final readonly class LocalSubagentLauncher
         AccountProvider $provider,
         Option $previousRunId = new None(),
     ): void {
-        $agent = $this->agents->findMany(AgentFilters::forActors($chat->agent_actor_id))->sole();
+        $agent = $this->agents->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
 
         $values = TerminalSubagentStartData::builder()
             ->session(strtolower($start->run->id))

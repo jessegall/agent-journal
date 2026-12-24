@@ -35,9 +35,8 @@ final readonly class OwnerInboxReader
         return Agent::ownerIdOf($agentActorId)
             ->map($this->actors->actorOf(...))
             ->map(static fn (Actor $owner): InboxFilters => InboxFilters::forActor($agent)->alsoWith($owner))
-            ->flatMap(fn (InboxFilters $filters): Option => Option::fromValue(
-                $this->inboxes->findMany($filters->matching(ArchiveFilter::Active)->limit(1))->first(),
-            ))
+            ->map(static fn (InboxFilters $filters): InboxFilters => $filters->matching(ArchiveFilter::Active))
+            ->flatMap($this->inboxes->findFirst(...))
             ->map(static fn (InboxContract $inbox): string => $inbox->id);
     }
 

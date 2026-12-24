@@ -91,7 +91,7 @@ final readonly class CreateTaskHandler extends CommandHandler
     {
         $writable = InboxFilters::writableBy($actor)->only($inboxId);
 
-        if ($this->inboxes->findMany($writable)->isEmpty()) {
+        if ($this->inboxes->findFirst($writable)->isEmpty()) {
             throw TaskRefused::chatUnavailable();
         }
 

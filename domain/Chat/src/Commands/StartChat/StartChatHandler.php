@@ -57,7 +57,7 @@ final readonly class StartChatHandler extends CommandHandler
      */
     public function handle(StartChatCommand $command, Actor $actor, StartChatData $data): Generator
     {
-        $agent = $this->agents->findMany(AgentFilters::forActors($actor->actorId()))->sole();
+        $agent = $this->agents->findFirst(AgentFilters::forActors($actor->actorId()))->get();
         $user = $this->userOf($command->inboxId, $agent->accountId)->getOrThrow(ChatStartRefused::withoutUser());
         $create = $this->createCommandOf($agent, $user, $data);
 

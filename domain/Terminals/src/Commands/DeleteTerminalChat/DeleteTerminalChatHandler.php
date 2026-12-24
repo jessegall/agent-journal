@@ -23,7 +23,7 @@ final readonly class DeleteTerminalChatHandler extends CommandHandler
      */
     public function handle(DeleteTerminalChatCommand $command, TerminalChat $terminalChat): void
     {
-        $agent = $this->agents->findMany(AgentFilters::forActors($terminalChat->agent_actor_id))->sole();
+        $agent = $this->agents->findFirst(AgentFilters::forActors($terminalChat->agent_actor_id))->get();
         $provider = Account::query()->findOrFail($agent->accountId)->provider;
 
         $accountId = $this->agents->newestUsableAccountId($agent->actorId, $provider);

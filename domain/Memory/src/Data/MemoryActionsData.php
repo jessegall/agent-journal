@@ -66,9 +66,9 @@ final class MemoryActionsData extends RecordActionsData
         $agents = Container::getInstance()->make(AgentsApi::class);
         $addresses = Container::getInstance()->make(RecordAddressReader::class);
 
-        $writer = $agents->findMany(AgentFilters::forActors($memory->actor_id))->first();
+        $writer = $agents->findFirst(AgentFilters::forActors($memory->actor_id));
 
-        return Option::fromValue($writer)
+        return $writer
             ->map(self::referenceOf(...))
             ->flatMap($addresses->openActionOf(...));
     }
