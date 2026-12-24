@@ -111,7 +111,7 @@ use ValueError;
  * @method static \App\Engine\Domains\ModelQuery<static> forPanelList()
  * @method static \App\Engine\Domains\ModelQuery<static> forWorkLine()
  * @method static \App\Engine\Domains\ModelQuery<static> free()
- * @method static \App\Engine\Domains\ModelQuery<static> heldBy(string $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> heldBy(string ...$actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> heldByAnyOf(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> holderIds()
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
@@ -125,7 +125,7 @@ use ValueError;
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> nextFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
- * @method static \App\Engine\Domains\ModelQuery<static> notHeldBy(string $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> notHeldBy(string ...$actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> notLost()
  * @method static \App\Engine\Domains\ModelQuery<static> notOfOtherProjects(\App\Engine\Options\Option<string> $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> ofNoProject()
@@ -139,7 +139,7 @@ use ValueError;
  * @method static \App\Engine\Domains\ModelQuery<static> titledFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withProject()
- * @method static \App\Engine\Domains\ModelQuery<static> withStatuses(\Domain\Tasks\Enums\TaskStatus $statuses)
+ * @method static \App\Engine\Domains\ModelQuery<static> withStatuses(\Domain\Tasks\Enums\TaskStatus ...$statuses)
  * @method static \App\Engine\Domains\ModelQuery<static> workableIn(\App\Engine\Options\Option<string> $projectId)
  *
  * @mixin \Eloquent

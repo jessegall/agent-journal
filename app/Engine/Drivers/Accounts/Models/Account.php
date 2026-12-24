@@ -60,7 +60,7 @@ use Override;
  * @property array<array-key, mixed> $user_ids
  * @property-read Models\Actor $ownerActor
  *
- * @method static \App\Engine\Domains\ModelQuery<static> allowedFor(string $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> allowedFor(string ...$actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> allowedForAllUsers()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)

@@ -57,7 +57,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> inUse()
  * @method static \App\Engine\Domains\ModelQuery<static> listed()
- * @method static \App\Engine\Domains\ModelQuery<static> named(string $keys)
+ * @method static \App\Engine\Domains\ModelQuery<static> named(string ...$keys)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()

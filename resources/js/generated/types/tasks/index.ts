@@ -85,7 +85,7 @@ export type CreateTaskData = {
 readonly title: string,
 readonly brief: string | null,
 readonly priority: number,
-readonly complexity: string | null,
+readonly complexity: number | null,
 readonly messages: string[],
 readonly holder: string | null,
 readonly project: string | null,

@@ -234,6 +234,8 @@ export const texts = {
     "chat.frontend.open_chat.minimise": "Minimise",
     "chat.frontend.open_chat.shortcut": "Ctrl J",
     "chat.frontend.open_chat.undock": "Undock",
+    "chat.frontend.panel.settings.branch": "Branch",
+    "chat.frontend.panel.settings.notifies_when_behind": "Notify when behind",
     "chat.frontend.panel.settings.read_outside": "Read outside their folder",
     "chat.frontend.panel.settings.subagents": "Subagents",
     "chat.frontend.pins.close": "Close: :text",

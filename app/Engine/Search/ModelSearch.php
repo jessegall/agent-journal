@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Search;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Search\Contracts\PrivateRecord;

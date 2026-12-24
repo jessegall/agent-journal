@@ -774,6 +774,7 @@ type: string,
 export type UserStorePage = {
 store: ScriptStorePanelData,
 domainSwitch: DomainSwitchData,
+settingsBlock: Record<string, unknown> | null,
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],

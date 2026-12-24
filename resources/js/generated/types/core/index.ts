@@ -406,6 +406,12 @@ readonly cpuPercent: number | null,
 readonly memoryBytes: number,
 readonly memoryLimitBytes: number,
 };
+export type CopyLagData = {
+readonly base: string,
+readonly commit: string,
+readonly commits: number,
+readonly files: string[],
+};
 export type CopyTextMenuActionData = {
 readonly text: string,
 type: string,
@@ -2302,7 +2308,7 @@ readonly canResizeDocker: boolean,
 readonly projects: string[],
 };
 export type ResourcesSettingsPage = {
-resources: string | null | ResourcesData,
+resources: ResourcesData | null | ResourcesData,
 title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
