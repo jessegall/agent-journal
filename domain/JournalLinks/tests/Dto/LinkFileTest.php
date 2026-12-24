@@ -7,8 +7,8 @@ namespace Domain\JournalLinks\Tests\Dto;
 use Domain\JournalLinks\Data\Contract\ChangeData;
 use Domain\JournalLinks\Dto\LinkFile;
 use PHPUnit\Framework\Attributes\TestWith;
+use PHPUnit\Framework\TestCase;
 use Tests\Support\Attributes\Tests;
-use Tests\TestCase;
 
 #[Tests(LinkFile::class)]
 final class LinkFileTest extends TestCase

@@ -134,7 +134,7 @@ trait JournalPair
         }
 
         $parts = array_column($request->data(), 'contents', 'name');
-        $file = UploadedFile::fake()->createWithContent('file', (string) stream_get_contents($parts['file']));
+        $file = UploadedFile::fake()->createWithContent('file', (string) $parts['file']);
 
         return Http::response('', $this->post($path, ['id' => $parts['id'], 'file' => $file], $headers)->getStatusCode());
     }
