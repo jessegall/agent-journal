@@ -29,7 +29,7 @@ defineOptions({
 
 const ADDRESS_LABEL = translate("integrations.frontend.proposal_reading.address");
 const REFUSE_LABEL = translate("integrations.frontend.proposal_review.refuse");
-const RETRY_LABEL = translate("integrations.frontend.proposal_reading.retry");
+const RETRY_LABEL = translate("core.frontend.words.try_again");
 
 // ----------[ State ]----------
 

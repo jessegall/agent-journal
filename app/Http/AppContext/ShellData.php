@@ -98,7 +98,7 @@ final class ShellData extends JournalData
             ownerLabel: __('core.app_context.shell.with_sign_out.owner_label'),
             memberLabel: __('core.app_context.shell.with_sign_out.member_label'),
             reconnecting: __('core.app_context.shell.with_sign_out.reconnecting'),
-            retry: __('core.app_context.shell.with_sign_out.retry'),
+            retry: __('core.frontend.words.retry'),
             accountMenu: AccountMenu::of($signOutHref),
             menu: ShellMenuData::texts(),
             menuOwners: $menuOwners,

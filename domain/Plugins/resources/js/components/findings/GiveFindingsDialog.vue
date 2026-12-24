@@ -161,7 +161,7 @@ function finish(refusal: string | null): void {
             </template>
         </form>
         <template #footer>
-            <GhostButton @click="emit('close')">{{ translate("plugins.frontend.findings.cancel") }}</GhostButton>
+            <GhostButton @click="emit('close')">{{ translate("core.frontend.words.cancel") }}</GhostButton>
             <PrimaryButton :disabled="!canSend" :pending="form.processing" data-give-findings-send @click="send">
                 {{ translate("plugins.frontend.findings.create_task", { count: tasks }) }}
             </PrimaryButton>

@@ -14,7 +14,6 @@ return [
 
     // ----------[ Creation Forms ]----------
 
-    'creation_forms.submit' => 'Save',
     'creation_forms.title' => 'New secret',
 
     // ----------[ Domain ]----------
@@ -62,9 +61,7 @@ return [
 
     // ----------[ Frontend ]----------
 
-    'frontend.form.cancel' => 'Cancel',
     'frontend.form.name' => 'Name',
-    'frontend.form.save' => 'Save',
     'frontend.form.value' => 'Value',
     'frontend.menu.label' => 'Insert secret',
     'frontend.menu.new_secret' => 'New secret',

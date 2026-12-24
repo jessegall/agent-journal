@@ -24,8 +24,8 @@ const emit = defineEmits<{
 }>();
 
 const NOT_SENT_LABEL = translate("chat.frontend.form.refused_message.not_sent");
-const TRY_AGAIN_LABEL = translate("chat.frontend.form.refused_message.try_again");
-const PUT_BACK_LABEL = translate("chat.frontend.form.refused_message.put_back");
+const TRY_AGAIN_LABEL = translate("core.frontend.words.try_again");
+const PUT_BACK_LABEL = translate("core.frontend.words.edit");
 const DISCARD_LABEL = translate("chat.frontend.form.refused_message.discard");
 </script>
 

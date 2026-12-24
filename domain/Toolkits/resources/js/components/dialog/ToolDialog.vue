@@ -77,7 +77,7 @@ function showTools(toolsHref: string): void {
     <OpenedDialog
         body-height="tall"
         :title="translate('toolkits.frontend.tool.title')"
-        :close-label="translate('toolkits.frontend.tool.cancel')"
+        :close-label="translate('core.frontend.words.cancel')"
     >
         <template v-if="content && draft">
             <ToolForm v-model="draft" :editor="content" />

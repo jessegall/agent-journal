@@ -38,7 +38,7 @@ final class ChatActionsData extends RecordActionsData
     public static function fromChat(InboxContract $chat, bool $isFavorite): self
     {
         return self::of([self::favoriteActionOf($chat, $isFavorite), self::usersActionOf($chat)])
-            ->withForm(__('chat.chat_actions.rename'), self::renameFormOf($chat))
+            ->withForm(__('core.frontend.words.rename'), self::renameFormOf($chat))
             ->withForm(__('chat.pin_form.label'), self::pinFormOf($chat))
             ->withAction(self::archivingOf($chat))
             ->withDeleteAction(self::deleteOf($chat));
@@ -185,7 +185,7 @@ final class ChatActionsData extends RecordActionsData
      */
     private static function deleteOf(InboxContract $chat): PageActionData
     {
-        return PageActionData::post(__('core.page_action.delete'), route('chats.delete', $chat->id))
+        return PageActionData::post(__('core.frontend.words.delete'), route('chats.delete', $chat->id))
             ->withConfirm(__('chat.chat_actions.delete_question'))
             ->withConfirmLine(__('chat.chat_actions.delete_line'));
     }

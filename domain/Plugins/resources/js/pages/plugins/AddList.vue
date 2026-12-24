@@ -55,7 +55,7 @@ function read(): void {
     <PluginAddFrame v-bind="{ title, breadcrumbs, ways, toReview, refusal }">
         <template #refused>
             <SecondaryButton size="small" :pending="isReading" @click="read">
-                {{ translate("plugins.frontend.add_list.retry") }}
+                {{ translate("core.frontend.words.retry") }}
             </SecondaryButton>
         </template>
         <PluginSection :title="translate('plugins.frontend.add_list.title')" :count="count">

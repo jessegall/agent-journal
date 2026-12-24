@@ -10,8 +10,8 @@ import { translate } from "@shared/translate";
 
 const KEY_LINES = [
     { keys: ["↑", "↓"], does: translate("chat.frontend.open_chat.key_move") },
-    { keys: [translate("chat.frontend.open_chat.keys.open")], does: translate("chat.frontend.open_chat.key_open") },
-    { keys: [translate("chat.frontend.open_chat.keys.close")], does: translate("chat.frontend.open_chat.key_close") },
+    { keys: [translate("chat.frontend.open_chat.keys.open")], does: translate("core.frontend.words.open") },
+    { keys: [translate("chat.frontend.open_chat.keys.close")], does: translate("core.frontend.words.close") },
 ];
 </script>
 

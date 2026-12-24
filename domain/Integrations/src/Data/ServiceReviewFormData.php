@@ -56,7 +56,7 @@ final class ServiceReviewFormData extends JournalData
             ->allLabel(__('integrations.review.all'))
             ->noneLabel(__('integrations.review.none'))
             ->note(__('integrations.review.note'))
-            ->submit(__('integrations.review.submit'))
+            ->submit(__('core.frontend.words.save'))
             ->saveHref(route('integrations.services.save', $draft->id))
             ->build();
     }

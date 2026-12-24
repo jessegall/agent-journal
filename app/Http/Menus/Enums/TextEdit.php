@@ -27,7 +27,7 @@ enum TextEdit: string
     {
         return match ($this) {
             self::Cut => __('core.http.menus.text_menu.cut'),
-            self::Copy => __('core.http.menus.text_menu.copy'),
+            self::Copy => __('core.frontend.words.copy'),
             self::Paste => __('core.http.menus.text_menu.paste'),
             self::SelectAll => __('core.http.menus.text_menu.select_all'),
         };

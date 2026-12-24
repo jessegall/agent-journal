@@ -198,7 +198,7 @@ final class ProjectActionsData extends RecordActionsData
     public static function deleteActionOf(Project $project): PageActionData
     {
         return PageActionData::dialog(
-            __('core.page_action.delete'),
+            __('core.frontend.words.delete'),
             DialogReferenceData::forRecord(DeleteProjectDialog::class, $project->id),
         );
     }
@@ -209,7 +209,7 @@ final class ProjectActionsData extends RecordActionsData
     public static function deleteStorageActionOf(ProjectStorage $storage): PageActionData
     {
         return PageActionData::dialog(
-            __('projects.storage_delete_dialog.delete'),
+            __('core.frontend.words.delete'),
             DialogReferenceData::forRecord(DeleteStorageDialog::class, $storage->id),
         );
     }

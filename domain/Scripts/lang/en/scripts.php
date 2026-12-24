@@ -8,7 +8,6 @@ return [
     'actions.delete_question' => 'Delete this script?',
     'actions.deleted' => 'Script deleted',
     'actions.label' => 'New script',
-    'actions.rename' => 'Rename',
     'actions.run_tests' => 'Run tests',
     'actions.test' => 'Test',
 
@@ -107,7 +106,6 @@ return [
     'frontend.reader.one_problem' => '1 problem',
     'frontend.reader.problems.count' => ':count problems',
     'frontend.reader.problems.line' => 'Line :line',
-    'frontend.reader.save' => 'Save',
     'frontend.reader.saved' => 'Saved',
     'frontend.reader.script' => 'Script',
     'frontend.reader.take_that_version' => 'Use that version',

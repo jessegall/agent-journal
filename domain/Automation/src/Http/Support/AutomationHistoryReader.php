@@ -135,7 +135,7 @@ final readonly class AutomationHistoryReader
     private static function tryAgain(AutomationRun $run): PageActionData
     {
         return PageActionData::ofCommand(
-            __('automation.run.try_again'),
+            __('core.frontend.words.try_again'),
             TryAutomationRunAgainCommand::class,
             $run->automation_id,
             ['run' => $run->id],

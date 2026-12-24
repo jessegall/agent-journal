@@ -102,7 +102,7 @@ final class CommentMomentsTest extends EngineTestCase
         $reply = new CreateCommentCommand(CreateCommentData::new('All of them.', $record), $replyTo);
         $answer = $this->asActor($agent, fn () => $this->dispatch($reply));
 
-        $this->assertSame("comment:{$answer->id}", ChatMark::query()->inInbox($work->id)->sole()->subject);
+        $this->assertSame("comment:{$answer->id}", ChatMark::query()->inInbox($work->id)->sole()->subject->get());
 
         $signal = "CommentEvent@comment:{$comment->id}";
 

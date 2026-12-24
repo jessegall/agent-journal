@@ -36,7 +36,7 @@ const heading = computed(() => {
 const copyLabel = computed(() =>
     outcome.value === "copied"
         ? translate("chat.frontend.reader.code_preview.copied")
-        : translate("chat.frontend.reader.code_preview.copy"),
+        : translate("core.frontend.words.copy"),
 );
 </script>
 

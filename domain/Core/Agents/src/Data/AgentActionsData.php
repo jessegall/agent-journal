@@ -36,7 +36,7 @@ final class AgentActionsData extends RecordActionsData
             return self::of([$open]);
         }
 
-        $actions = self::of([$open])->withForm(__('agents.actions.rename'), $rename);
+        $actions = self::of([$open])->withForm(__('core.frontend.words.rename'), $rename);
 
         foreach (AgentAccountForm::of($agent) as $accountForm) {
             $actions = $actions->withForm(__('agents.account_form.label'), $accountForm);

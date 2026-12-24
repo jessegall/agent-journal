@@ -148,7 +148,7 @@ final class AddAccountDialogData extends JournalData
             ->providers($providers)
             ->providerLabel(__('agents.add_account_dialog.of_providers.provider_label'))
             ->continueLabel(__('agents.add_account_dialog.of_providers.continue_label'))
-            ->backLabel(__('agents.add_account_dialog.of_providers.back_label'))
+            ->backLabel(__('core.frontend.words.back'))
             ->connectedTitle(__('agents.add_account_dialog.of_providers.connected_title'))
             ->nameLabel(__('agents.add_account_dialog.of_providers.name_label'))
             ->doneLabel(__('agents.add_account_dialog.of_providers.done_label'))
@@ -167,6 +167,6 @@ final class AddAccountDialogData extends JournalData
             ->waitingText(__('agents.add_account_dialog.of_providers.waiting_text'))
             ->connectingText(__('agents.add_account_dialog.of_providers.connecting_text'))
             ->failedTitle(__('agents.add_account_dialog.of_providers.failed_title'))
-            ->tryAgainLabel(__('agents.add_account_dialog.of_providers.try_again_label'));
+            ->tryAgainLabel(__('core.frontend.words.try_again'));
     }
 }

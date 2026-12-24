@@ -38,7 +38,7 @@ final class LocalChatStartData extends NewChatStartSectionData
             'expires' => __('projects.pages.setups.local.expires_label'),
             'endedTitle' => __('projects.pages.setups.local.ended_title'),
             'endedText' => __('projects.pages.setups.local.ended_text'),
-            'cancel' => __('projects.choices.local_start.cancel_label'),
+            'cancel' => __('core.frontend.words.cancel'),
         ];
     }
 

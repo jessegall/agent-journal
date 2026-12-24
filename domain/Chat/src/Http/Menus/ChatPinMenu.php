@@ -90,7 +90,9 @@ final readonly class ChatPinMenu implements LazyMenu
      */
     private static function openItem(): MenuItemData
     {
-        return MenuItemData::action('open', __('chat.pin.open'), OpenPinMenuActionData::from(), Icon::OpenOutside);
+        $action = OpenPinMenuActionData::from();
+
+        return MenuItemData::action('open', __('core.frontend.words.open'), $action, Icon::OpenOutside);
     }
 
     /**

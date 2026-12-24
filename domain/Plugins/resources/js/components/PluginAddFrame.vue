@@ -31,7 +31,7 @@ defineProps<{
         <template #bar>
             <PluginBar :steps="breadcrumbs" :title="title" at="source">
                 <GhostButton :href="breadcrumbs[0]?.href">
-                    {{ translate("plugins.frontend.plugin_add_frame.cancel") }}
+                    {{ translate("core.frontend.words.cancel") }}
                 </GhostButton>
             </PluginBar>
         </template>

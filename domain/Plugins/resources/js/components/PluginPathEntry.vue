@@ -55,7 +55,7 @@ function give(): void {
             <IconButton
                 icon="close"
                 size="sm"
-                :label="translate('plugins.frontend.plugin_path_entry.cancel')"
+                :label="translate('core.frontend.words.cancel')"
                 @click="isOpen = false"
             />
         </div>

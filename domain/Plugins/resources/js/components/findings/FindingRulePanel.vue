@@ -52,7 +52,7 @@ const backHref = computed(() => overviewHref(props.list, { ...props.list.filter,
                 icon="back"
                 size="lg"
                 class="sm:hidden"
-                :label="translate('plugins.frontend.findings.back')"
+                :label="translate('core.frontend.words.back')"
                 :href="backHref"
             />
             <Icon name="lines" :size="14" class="text-text-3 max-sm:hidden" />
@@ -71,7 +71,7 @@ const backHref = computed(() => overviewHref(props.list, { ...props.list.filter,
                 icon="close"
                 size="lg"
                 class="max-sm:hidden"
-                :label="translate('plugins.frontend.findings.close')"
+                :label="translate('core.frontend.words.close')"
                 :href="backHref"
             />
         </header>

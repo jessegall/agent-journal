@@ -54,7 +54,7 @@ const TITLES = {
 const SAVE_LABELS = {
     create: translate("toolkits.frontend.editor.create"),
     copy: translate("toolkits.frontend.editor.create"),
-    edit: translate("toolkits.frontend.editor.save"),
+    edit: translate("core.frontend.words.save"),
 };
 
 // ----------[ State ]----------
@@ -214,7 +214,7 @@ function save(): void {
     <OpenedDialog
         body-height="tall"
         :title="title"
-        :close-label="isToolStep ? undefined : translate('toolkits.frontend.editor.cancel')"
+        :close-label="isToolStep ? undefined : translate('core.frontend.words.cancel')"
     >
         <template v-if="isToolStep" #header>
             <div class="flex min-w-0 items-center gap-1.5">
@@ -261,7 +261,7 @@ function save(): void {
         <template #actions>
             <template v-if="isToolStep">
                 <GhostButton data-tool-back-button @click="backToToolkit">
-                    {{ translate("toolkits.frontend.tool.back") }}
+                    {{ translate("core.frontend.words.back") }}
                 </GhostButton>
                 <PrimaryButton :disabled="!toolReview?.isReady" :pending="isSaving" data-tool-add @click="addTool">
                     {{ translate("toolkits.frontend.tool.add") }}

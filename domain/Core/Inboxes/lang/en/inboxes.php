@@ -42,7 +42,6 @@ return [
 
     'inbox_actions.delete_question' => 'Delete this inbox?',
     'inbox_actions.deleted' => 'Inbox deleted',
-    'inbox_actions.rename' => 'Rename',
 
     // ----------[ Inbox Members ]----------
 

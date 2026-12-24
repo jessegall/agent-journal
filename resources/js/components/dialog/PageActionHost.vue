@@ -90,7 +90,7 @@ function closeOnNewPath(): void {
         >
             <template #footer>
                 <GhostButton data-action-cancel @click="cancel">
-                    {{ translate("core.frontend.dialog.page_action_host.cancel") }}
+                    {{ translate("core.frontend.words.cancel") }}
                 </GhostButton>
                 <DangerButton data-action-confirm @click="confirm">{{ shownAction.label }}</DangerButton>
             </template>

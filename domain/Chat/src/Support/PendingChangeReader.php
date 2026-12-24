@@ -146,7 +146,7 @@ final readonly class PendingChangeReader
 
         return Option::fromValue($waiting->get($agent->actorId))->map(
             static fn (TurnDeliveryAddress $delivery): PageActionData => PageActionData::ofCommand(
-                __('agents.starts.try_again'),
+                __('core.frontend.words.try_again'),
                 ResumeTurnDeliveryCommand::class,
                 $delivery->id,
                 ['version' => $delivery->version],

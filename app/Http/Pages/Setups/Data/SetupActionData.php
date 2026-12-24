@@ -42,7 +42,7 @@ final class SetupActionData extends JournalData
         $separator = str_contains($href, '?') ? '&' : '?';
         $marked = $href.$separator.self::BACK_PARAMETER.'=1';
 
-        return new self(__('core.pages.setups.action.back.label'), Option::fromValue($marked));
+        return new self(__('core.frontend.words.back'), Option::fromValue($marked));
     }
 
     /**
@@ -51,7 +51,7 @@ final class SetupActionData extends JournalData
     public static function backTo(DialogReferenceData $dialog): self
     {
         return self::from([
-            'label' => __('core.pages.setups.action.back.label'),
+            'label' => __('core.frontend.words.back'),
             'dialog' => $dialog,
         ]);
     }

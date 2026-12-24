@@ -343,7 +343,7 @@ final readonly class ProjectPlaceReader
             'location' => $location,
             'actions' => [
                 ...$site->map(static fn (string $href): PageActionData => PageActionData::visit(
-                    __('projects.page.places.open'),
+                    __('core.frontend.words.open'),
                     $href,
                 )->withIcon(Icon::OpenOutside)),
             ],

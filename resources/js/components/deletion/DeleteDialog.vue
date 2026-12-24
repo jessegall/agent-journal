@@ -24,7 +24,7 @@ const emit = defineEmits<{
     close: [];
 }>();
 
-const CANCEL = translate("core.frontend.deletion.delete_dialog.cancel");
+const CANCEL = translate("core.frontend.words.cancel");
 
 // ----------[ State ]----------
 

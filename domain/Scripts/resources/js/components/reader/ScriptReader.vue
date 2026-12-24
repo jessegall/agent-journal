@@ -378,7 +378,7 @@ function writeExample(): void {
                 data-script-save
                 @click="save"
             >
-                {{ translate("scripts.frontend.reader.save") }}
+                {{ translate("core.frontend.words.save") }}
             </PrimaryButton>
         </template>
         <PagePanelLayout :panel="panel" :is-panel-alone="isFlowLarge" data-script-editor>

@@ -144,7 +144,7 @@ function save(): void {
         size="lg"
         body-height="tall"
         :title="translate('toolkits.frontend.archive.title')"
-        :close-label="translate('toolkits.frontend.archive.cancel')"
+        :close-label="translate('core.frontend.words.cancel')"
     >
         <div class="flex flex-col gap-4 px-4 py-3.5">
             <p class="text-small text-text-2">{{ translate("toolkits.frontend.archive.line") }}</p>
@@ -209,7 +209,7 @@ function save(): void {
                 {{ translate("toolkits.frontend.archive.verification") }}
             </SecondaryButton>
             <PrimaryButton :disabled="verification?.archive.status !== 'checked'" data-archive-save @click="save">
-                {{ translate("toolkits.frontend.archive.save") }}
+                {{ translate("core.frontend.words.save") }}
             </PrimaryButton>
         </template>
     </OpenedDialog>

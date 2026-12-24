@@ -94,7 +94,7 @@ function toggle(): void {
                 <template v-if="failed">
                     <span role="status">{{ translate("chat.frontend.list.file_edit.load_failed") }}</span>
                     <BaseButton class="text-field underline" @click="emit('retry')">
-                        {{ translate("chat.frontend.list.file_edit.retry") }}
+                        {{ translate("core.frontend.words.retry") }}
                     </BaseButton>
                 </template>
                 <span v-else class="flex items-center gap-2" role="status">

@@ -69,7 +69,7 @@ function restore(): void {
                         :detail="translate('plugins.frontend.plugin_project_release.settings_too')"
                     >
                         <GhostButton size="small" @click="isAsked = false">
-                            {{ translate("plugins.frontend.plugin_project_release.cancel") }}
+                            {{ translate("core.frontend.words.cancel") }}
                         </GhostButton>
                         <PrimaryButton size="small" data-plugin-restore-confirm @click="restore">
                             {{ translate("plugins.frontend.plugin_project_release.restore") }}

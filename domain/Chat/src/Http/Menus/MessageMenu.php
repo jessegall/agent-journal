@@ -167,7 +167,7 @@ final readonly class MessageMenu implements LazyMenu
     {
         $edit = MenuItemData::action(
             'edit',
-            __('chat.message_menu.edit'),
+            __('core.frontend.words.edit'),
             EditMessageMenuActionData::from(),
             Icon::Lines,
         );
@@ -177,7 +177,7 @@ final readonly class MessageMenu implements LazyMenu
             'message' => $message->id,
         ]);
 
-        $delete = PageActionData::post(__('core.page_action.delete'), $address)
+        $delete = PageActionData::post(__('core.frontend.words.delete'), $address)
             ->withConfirm(__('chat.message_menu.delete_question'))
             ->withConfirmLine(__('chat.message_menu.delete_line'));
 

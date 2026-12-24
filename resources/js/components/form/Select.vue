@@ -45,7 +45,7 @@ const props = withDefaults(
         placeholder: translate("core.frontend.form.select.choose_one"),
         invalid: false,
         disabled: false,
-        searchLabel: "Search",
+        searchLabel: translate("core.frontend.form.select.search"),
         narrow: false,
         hidesLine: false,
         size: "normal",

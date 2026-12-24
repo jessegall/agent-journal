@@ -89,7 +89,7 @@ final class AgentShowPageTest extends EngineTestCase
             ->where('reader.menu.groups', fn (
                 Collection $groups,
             ): bool => $groups->firstWhere('key', 'related')['items'][0]['label'] === __('agents.actions.open')
-                && $groups->firstWhere('key', 'related')['items'][1]['label'] === __('agents.actions.rename'))
+                && $groups->firstWhere('key', 'related')['items'][1]['label'] === __('core.frontend.words.rename'))
             ->where(
                 'reader.menu.groups',
                 fn (Collection $groups): bool => $groups->doesntContain(

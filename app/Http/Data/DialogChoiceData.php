@@ -22,7 +22,7 @@ final class DialogChoiceData extends JournalData
      */
     #[Computed]
     public string $closeLabel {
-        get => __('core.dialog_choice.close_label');
+        get => __('core.frontend.words.cancel');
     }
 
     public function __construct(

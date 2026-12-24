@@ -160,7 +160,7 @@ final readonly class AgentStartsDataResolver implements PageResolver
         Option $waiting = new None(),
     ): AgentStartFailureData {
         $label = $isAlone
-            ? __('agents.starts.try_again')
+            ? __('core.frontend.words.try_again')
             : __('agents.starts.try_again_with', ['name' => $agent->name]);
 
         $tryAgain = $waiting->map(
@@ -227,7 +227,7 @@ final readonly class AgentStartsDataResolver implements PageResolver
             $reasons = $failures->pluck('reason')->unique()->values()->all();
             $isAnyLeft = $failures->count() < $starts->count();
 
-            return new Some(implode(' ', [
+            return new Some(implode(' · ', [
                 ...$reasons,
                 ...$isAnyLeft ? [__('agents.starts.description.others_go_on')] : [],
             ]));

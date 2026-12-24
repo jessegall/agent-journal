@@ -37,7 +37,7 @@ const slots = defineSlots<{
 }>();
 
 const WAITING = translate("core.frontend.dialog.reading.waiting");
-const TRY_AGAIN = translate("core.frontend.dialog.reading.try_again");
+const TRY_AGAIN = translate("core.frontend.words.try_again");
 const FIELD = "input:not([disabled]), select:not([disabled]), textarea:not([disabled])";
 const OPENING_MILLISECONDS = 180;
 const OPENED_AT = performance.now();

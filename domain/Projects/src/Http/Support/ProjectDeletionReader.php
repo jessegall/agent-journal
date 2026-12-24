@@ -46,7 +46,7 @@ final readonly class ProjectDeletionReader
         $contents = $this->storageContents->contentsOf($storage->asResource());
 
         $delete = PageActionData::ofCommand(
-            __('projects.storage_delete_dialog.delete'),
+            __('core.frontend.words.delete'),
             DeleteProjectStorageCommand::class,
             $project->id,
             [
@@ -100,7 +100,7 @@ final readonly class ProjectDeletionReader
     {
         $contents = $this->storageContents->contentsOfEach($project->allVolumeStorages());
 
-        $delete = PageActionData::ofCommand(__('core.page_action.delete'), DeleteProjectCommand::class, $project->id, [
+        $delete = PageActionData::ofCommand(__('core.frontend.words.delete'), DeleteProjectCommand::class, $project->id, [
             'agreedDigest' => StorageContentsData::combined(array_values($contents))->fingerprint,
             'notice' => __('projects.actions.deleted'),
         ]);

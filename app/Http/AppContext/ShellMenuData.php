@@ -38,7 +38,7 @@ final class ShellMenuData extends JournalData
             empty: __('core.app_context.shell_menu.empty'),
             unavailable: __('core.app_context.shell_menu.unavailable'),
             failed: __('core.app_context.shell_menu.failed'),
-            back: __('core.app_context.shell_menu.back'),
+            back: __('core.frontend.words.back'),
         );
     }
 }

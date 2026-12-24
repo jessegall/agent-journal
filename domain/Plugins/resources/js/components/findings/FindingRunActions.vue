@@ -33,7 +33,7 @@ const isShort = computed(() => props.run.outcome.isPartial || props.run.outcome.
 <template>
     <template v-if="run.actions.cancelHref">
         <SecondaryButton :pending="pending" data-plugin-cancel @click="emit('send', run.actions.cancelHref)">
-            {{ translate("plugins.frontend.findings.cancel") }}
+            {{ translate("core.frontend.words.cancel") }}
         </SecondaryButton>
     </template>
     <template v-if="run.actions.retryHref">

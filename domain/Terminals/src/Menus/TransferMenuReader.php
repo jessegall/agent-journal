@@ -254,7 +254,7 @@ final readonly class TransferMenuReader
         return Menu::list('more', [
             TerminalMenuItemData::of(
                 'again',
-                __('terminals.menus.transfer.again'),
+                __('core.frontend.words.try_again'),
             )->onSelect(MenuAction::goOn()),
         ]);
     }

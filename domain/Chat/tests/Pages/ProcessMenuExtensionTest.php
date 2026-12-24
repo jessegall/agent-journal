@@ -29,7 +29,7 @@ final class ProcessMenuExtensionTest extends EngineTestCase
         $items = array_merge(...array_column($menu->groups, 'items'));
         $copy = $items[1]->action->get();
 
-        $this->assertSame([__('chat.dock.open_label'), __('chat.terminal_command_menu.copy_command')], [
+        $this->assertSame([__('core.frontend.words.open'), __('chat.terminal_command_menu.copy_command')], [
             $items[0]->label,
             $items[1]->label,
         ]);

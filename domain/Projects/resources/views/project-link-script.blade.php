@@ -37,7 +37,7 @@ main() {
     install_journal_command
     has_current_client || install_client_from_release "$private" "$jq_tools"
     note_folder "$folder"
-    say "This folder is linked to the journal at $JOURNAL_ADDRESS."
+    say "{!! __('projects.link_script.linked', ['address' => '$JOURNAL_ADDRESS']) !!}"
     [ -z "$OPENS" ] || open_journal
 }
 
@@ -103,7 +103,7 @@ screen_bundle() {
 
 # curl reaches the journal.
 require_tools() {
-    command -v curl > /dev/null 2>&1 || fail "curl is missing"
+    command -v curl > /dev/null 2>&1 || fail "{!! __('projects.link_script.curl_missing') !!}"
 }
 
 # The folder's own remote, so the journal knows where the project comes from; nothing for a folder without one.
@@ -116,9 +116,9 @@ report_folder() {
     local machine
     machine=$(hostname)
     if [ -n "$2" ]; then
-        curl -fsS -X POST -H "Authorization: Bearer $CODE" --data-urlencode "machine=$machine" --data-urlencode "folder=$1" --data-urlencode "remote=$2" "$LINK_ADDRESS" || fail "the journal refused the link: make a new link line on the project's page"
+        curl -fsS -X POST -H "Authorization: Bearer $CODE" --data-urlencode "machine=$machine" --data-urlencode "folder=$1" --data-urlencode "remote=$2" "$LINK_ADDRESS" || fail "{!! __('projects.link_script.refused') !!}"
     else
-        curl -fsS -X POST -H "Authorization: Bearer $CODE" --data-urlencode "machine=$machine" --data-urlencode "folder=$1" "$LINK_ADDRESS" || fail "the journal refused the link: make a new link line on the project's page"
+        curl -fsS -X POST -H "Authorization: Bearer $CODE" --data-urlencode "machine=$machine" --data-urlencode "folder=$1" "$LINK_ADDRESS" || fail "{!! __('projects.link_script.refused') !!}"
     fi
 }
 
@@ -128,14 +128,14 @@ confirm_folder() {
     local status=0
     has_terminal || return 0
     if [ ! -f "$1/offline/link-confirm.json" ]; then
-        printf 'Link %s to the journal at %s? Press Enter to link it, or Ctrl+C to stop.\n' "$3" "$JOURNAL_ADDRESS" > /dev/tty
+        printf '%s\n' "{!! __('projects.link_script.confirm', ['folder' => '$3', 'address' => '$JOURNAL_ADDRESS']) !!}" > /dev/tty
         read -r _ < /dev/tty
         return 0
     fi
     jq -n --arg journal "$JOURNAL_ADDRESS" --arg folder "$3" '{journal: $journal, folder: $folder}' > "$2/screen.json"
     (JOURNAL_BUNDLE=$1 && . "$1/lib/menu.sh" && hold_for_journal && run_one_screen "$1/offline/link-confirm.json" "$2/screen.json" < /dev/tty > /dev/null 2> /dev/tty) ||
         status=$?
-    [ "$status" -eq 0 ] || fail "the folder was not linked: run the line again to link it"
+    [ "$status" -eq 0 ] || fail "{!! __('projects.link_script.not_linked') !!}"
 }
 
 # One value of the journal's answer, which holds one name=value a line; nothing when the answer has no such line.
@@ -155,8 +155,8 @@ keep_older_journal_folder() {
         count=$((count + 1))
         backup=.journal.bak.$count
     done
-    mv .journal "$backup" || fail "the older .journal folder could not be renamed"
-    say "The older .journal folder was renamed to $backup."
+    mv .journal "$backup" || fail "{!! __('projects.link_script.older_folder_kept') !!}"
+    say "{!! __('projects.link_script.older_folder_renamed', ['name' => '$backup']) !!}"
 }
 
 # The journal's address and the key stay in the folder, under the journal's name, readable by the user alone.
@@ -175,14 +175,14 @@ exclude_journal_files() {
     command -v git > /dev/null 2>&1 || return 0
     git rev-parse --is-inside-work-tree > /dev/null 2>&1 || return 0
     if git ls-files --error-unmatch .journal > /dev/null 2>&1; then
-        fail "the folder .journal is already in Git: take it out with git rm -r --cached .journal, then run the line again"
+        fail "{!! __('projects.link_script.in_git') !!}"
     fi
-    exclude=$(git rev-parse --git-path info/exclude) || fail "Git did not say where its exclude file is"
+    exclude=$(git rev-parse --git-path info/exclude) || fail "{!! __('projects.link_script.no_exclude_file') !!}"
     mkdir -p "$(dirname "$exclude")"
     grep -qxF '.journal/' "$exclude" 2> /dev/null || printf '.journal/\n' >> "$exclude"
     grep -qxF '.journal.bak*' "$exclude" 2> /dev/null || printf '.journal.bak*\n' >> "$exclude"
     git check-ignore -q --no-index ".journal/$SERVER/key" ||
-        fail "Git would not leave the journal's key out: add .journal/ to the project's .gitignore, then run the line again"
+        fail "{!! __('projects.link_script.key_in_git') !!}"
 }
 
 # The folder's own journal command, for a machine whose path holds another program called journal.
@@ -200,7 +200,7 @@ note_folder() {
     client="$clients/$(cat "$clients/current")"
     [ -f "$client/lib/linked-folders.sh" ] || return 0
     . "$client/lib/linked-folders.sh"
-    note_linked_folder "$1" "$SERVER" "$JOURNAL_ADDRESS" || fail "the link could not be noted on this machine"
+    note_linked_folder "$1" "$SERVER" "$JOURNAL_ADDRESS" || fail "{!! __('projects.link_script.not_noted') !!}"
 }
 
 # The first way of linking put a journal function in the shell's start files that runs a stub this journal no longer
@@ -212,7 +212,7 @@ remove_old_journal_function() {
         sed '/^# >>> agent journal >>>$/,/^# <<< agent journal <<<$/d' "$file" > "$file.journal-new" || continue
         cat "$file.journal-new" > "$file"
         rm -f -- "$file.journal-new"
-        say "Removed the old journal function from $file; open a new terminal before you run journal."
+        say "{!! __('projects.link_script.old_function_removed', ['file' => '$file']) !!}"
     done
     rm -rf -- "$HOME/.agent-journal/stub"
 }
@@ -225,7 +225,7 @@ install_journal_command() {
     mkdir -p "$bin"
 
     if [ -e "$bin/journal" ] && ! grep -q 'Journal project launcher' "$bin/journal" 2> /dev/null; then
-        say "Another program called journal is in $bin and was left alone; start a chat here with: sh .journal/journal"
+        say "{!! __('projects.link_script.other_program', ['folder' => '$bin']) !!}"
         return 0
     fi
 
@@ -262,7 +262,7 @@ on_path() {
 # Where the shell finds no journal command at all, the line says how to start a chat here instead.
 say_how_to_start() {
     command -v journal > /dev/null 2>&1 && return 0
-    say "$1 is not on your PATH; add it, or start a chat here with: $1/journal"
+    say "{!! __('projects.link_script.not_on_path', ['folder' => '$1']) !!}"
 }
 
 # A client of the journal's own version is used as it is; an older one is refreshed from the release, and stays until
@@ -286,12 +286,12 @@ has_client() {
 # Downloads and unpacks the release the journal was installed from into the private folder, once.
 download_release() {
     [ ! -d "$1/release" ] || return 0
-    command -v tar > /dev/null 2>&1 || fail "tar is missing"
+    command -v tar > /dev/null 2>&1 || fail "{!! __('projects.link_script.tar_missing') !!}"
     curl -fsSL "$REPOSITORY/archive/refs/heads/$BRANCH.tar.gz" -o "$1/release.tar.gz" ||
         download_private_release "$1/release.tar.gz" ||
-        fail "the journal's release could not be downloaded: check your internet connection and run the line again"
+        fail "{!! __('projects.link_script.not_downloaded') !!}"
     mkdir "$1/release"
-    tar -xzf "$1/release.tar.gz" --strip-components=1 -C "$1/release" || fail "the journal's release could not be unpacked"
+    tar -xzf "$1/release.tar.gz" --strip-components=1 -C "$1/release" || fail "{!! __('projects.link_script.not_unpacked') !!}"
 }
 
 # Downloads the release of a journal from a private repository on GitHub, with the key of GitHub's own command here. curl
@@ -308,20 +308,20 @@ download_private_release() {
 # installer.
 install_client_from_release() (
     local private=$1 jq_tools=$2 commit
-    say 'Installing the journal command on this machine.'
+    say "{!! __('projects.link_script.installing') !!}"
     download_release "$private"
     . "$private/release/scripts/lib/release.sh"
     . "$private/release/installer/lib/client.sh"
     commit=$(commit_of_release "$private/release.tar.gz")
-    [ -n "$commit" ] || fail "the journal's release holds no commit"
-    install_client "$private/release" "$commit" "$REPOSITORY" "$BRANCH" || fail "the journal command could not be installed"
+    [ -n "$commit" ] || fail "{!! __('projects.link_script.no_commit') !!}"
+    install_client "$private/release" "$commit" "$REPOSITORY" "$BRANCH" || fail "{!! __('projects.link_script.not_installed') !!}"
     keep_client_jq "$jq_tools" || :
 )
 
 # A failed link gives the terminal back before it says why, so the reason stays on the screen.
 fail() {
     release_held_screen
-    printf 'The link failed: %s.\n' "$1" >&2
+    printf '%s\n' "{!! __('projects.link_script.failed', ['reason' => '$1']) !!}" >&2
     exit 1
 }
 

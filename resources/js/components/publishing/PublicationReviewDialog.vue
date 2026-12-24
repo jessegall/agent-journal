@@ -21,7 +21,7 @@ const emit = defineEmits<{
 }>();
 
 const TITLE = translate("core.frontend.publishing.publication_review_dialog.title");
-const CLOSE = translate("core.frontend.publishing.publication_review_dialog.close");
+const CLOSE = translate("core.frontend.words.close");
 </script>
 
 <template>

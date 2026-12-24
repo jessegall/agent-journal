@@ -59,7 +59,7 @@ final readonly class DomainSwitchDataResolver implements PageResolver
             'line' => $this->lineOf($domain, $isOn),
             'confirmTitle' => __('core.pages.settings.domain_switch.confirm_title', ['label' => $domain->title()]),
             'confirmLabel' => __('core.pages.settings.domain_switch.confirm_label'),
-            'cancelLabel' => __('core.pages.settings.domain_switch.cancel_label'),
+            'cancelLabel' => __('core.frontend.words.cancel'),
             'action' => PageActionData::post($domain->title(), $href),
         ]);
     }

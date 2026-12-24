@@ -38,7 +38,7 @@ const TONE_ROLES = {
     info: "status",
 } as const;
 
-const CLOSE_LABEL = translate("core.frontend.feedback.toast.close");
+const CLOSE_LABEL = translate("core.frontend.words.close");
 </script>
 
 <template>

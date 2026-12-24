@@ -101,13 +101,13 @@ function save(): void {
         <p v-if="error" class="text-small text-danger" role="alert">{{ error }}</p>
         <div class="flex justify-end gap-2">
             <GhostButton size="small" @click="emit('close')">
-                {{ translate("toolkits.frontend.image_editor.cancel") }}
+                {{ translate("core.frontend.words.cancel") }}
             </GhostButton>
             <SecondaryButton size="small" :disabled="isSending" data-custom-tool-run-test @click="runTest">
                 {{ translate("toolkits.frontend.image_editor.test") }}
             </SecondaryButton>
             <PrimaryButton size="small" type="submit" :disabled="isSending">
-                {{ translate("toolkits.frontend.image_editor.save") }}
+                {{ translate("core.frontend.words.save") }}
             </PrimaryButton>
         </div>
     </form>

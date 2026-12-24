@@ -21,7 +21,7 @@ const emit = defineEmits<{
 }>();
 
 const TITLE = translate("projects.frontend.docker.project_docker_dialog.title");
-const CLOSE = translate("projects.frontend.docker.project_docker_dialog.close");
+const CLOSE = translate("core.frontend.words.close");
 </script>
 
 <template>

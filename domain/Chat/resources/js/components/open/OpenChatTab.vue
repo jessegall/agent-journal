@@ -59,7 +59,7 @@ const isWorking = computed(() => !hasNews.value && agent.value?.status === "work
         </BaseButton>
         <IconButton
             icon="close"
-            :label="translate('chat.frontend.open_chat.close')"
+            :label="translate('core.frontend.words.close')"
             class="max-[760px]:size-11"
             data-close-chat
             @click="emit('close')"

@@ -91,7 +91,7 @@ const lineTarget = useMenuTarget(() => ({
                 <template v-if="hasFailed">
                     {{ translate("chat.frontend.display.terminal_line.load_failed") }}
                     <BaseButton class="font-[inherit] underline" @click="readCall">
-                        {{ translate("chat.frontend.display.terminal_line.retry") }}
+                        {{ translate("core.frontend.words.retry") }}
                     </BaseButton>
                 </template>
                 <template v-else>{{ translate("chat.frontend.display.terminal_line.loading") }}</template>

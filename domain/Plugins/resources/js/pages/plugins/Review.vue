@@ -53,7 +53,7 @@ function approve(): void {
         <template #bar>
             <PluginBar :steps="breadcrumbs" :title="title" at="review">
                 <GhostButton :href="breadcrumbs[0]?.href">
-                    {{ translate("plugins.frontend.review.cancel") }}
+                    {{ translate("core.frontend.words.cancel") }}
                 </GhostButton>
                 <template v-if="review.approval">
                     <PrimaryButton :pending="form.processing" data-plugin-approve @click="approve">

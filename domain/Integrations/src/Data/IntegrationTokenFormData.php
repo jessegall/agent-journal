@@ -56,7 +56,7 @@ final class IntegrationTokenFormData extends JournalData
             'tokenLabel' => $tokenLabel,
             'tokenHint' => $tokenHint,
             'submit' => $submit,
-            'cancel' => __('integrations.approve.cancel'),
+            'cancel' => __('core.frontend.words.cancel'),
             'storeHref' => $storeHref,
         ]);
     }

@@ -74,7 +74,7 @@ final class ChatPinData extends JournalData
     private static function closeOf(ChatPin $pin): PageActionData
     {
         return PageActionData::ofCommand(
-            __('chat.pin.close_label'),
+            __('core.frontend.words.close'),
             DeleteChatPinCommand::class,
             $pin->id,
             ['inbox' => $pin->inbox_id],
@@ -87,7 +87,7 @@ final class ChatPinData extends JournalData
     private static function openOf(ChatPin $pin): PageActionData
     {
         return PageActionData::ofCommand(
-            __('chat.pin.open'),
+            __('core.frontend.words.open'),
             OpenChatPinCommand::class,
             $pin->id,
             [

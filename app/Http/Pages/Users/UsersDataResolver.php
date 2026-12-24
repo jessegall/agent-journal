@@ -128,7 +128,7 @@ final readonly class UsersDataResolver implements PageResolver
             ->map(static fn (string $has): string => __('core.pages.users.delete.line_with', ['has' => $has]))
             ->getOrElse(__('core.pages.users.delete.line'));
 
-        return PageActionData::post(__('core.page_action.delete'), route('users.delete', $user->id))
+        return PageActionData::post(__('core.frontend.words.delete'), route('users.delete', $user->id))
             ->withConfirm(__('core.pages.users.delete.confirm', ['name' => $user->name]))
             ->withConfirmLine($line)
             ->asDangerous();

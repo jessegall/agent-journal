@@ -25,7 +25,7 @@ const emit = defineEmits<{
     move: [place: CardPlace];
 }>();
 
-const CLOSE_LABEL = translate("core.frontend.dialog.header.close");
+const CLOSE_LABEL = translate("core.frontend.words.close");
 const RESIZE_LABEL = translate("core.frontend.layout.card_place.resize");
 const VIEW_OPTIONS = providePanelViewOptions();
 

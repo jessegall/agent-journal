@@ -64,7 +64,7 @@ final readonly class ProcessMenuExtension implements MenuExtension
         $actions = [];
 
         foreach ($this->cards->cardsOf([$record]) as $card) {
-            $actions[] = PageActionData::visit(__('chat.dock.open_label'), $card->href)->withIcon(Icon::Continue);
+            $actions[] = PageActionData::visit(__('core.frontend.words.open'), $card->href)->withIcon(Icon::Continue);
         }
 
         return MenuGroupData::ofActions('card', $actions);

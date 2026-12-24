@@ -32,7 +32,7 @@ defineOptions({
 const NAME_LABEL = translate("integrations.frontend.proposal_review.name");
 const ADDRESS_LABEL = translate("integrations.frontend.proposal_review.address");
 const ALLOW_ALL_LINE = translate("integrations.frontend.change_review.ends_allow_all");
-const CLOSE_LABEL = translate("integrations.frontend.change_review.close");
+const CLOSE_LABEL = translate("core.frontend.words.close");
 const REFUSE_LABEL = translate("integrations.frontend.proposal_review.refuse");
 const APPROVE_LABEL = translate("integrations.frontend.proposal_review.approve");
 

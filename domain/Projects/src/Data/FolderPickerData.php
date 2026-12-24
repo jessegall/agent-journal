@@ -55,12 +55,12 @@ final class FolderPickerData extends JournalData
 
     #[Computed]
     public string $cancelLabel {
-        get => __('projects.pages.setups.folder.cancel_label');
+        get => __('core.frontend.words.cancel');
     }
 
     #[Computed]
     public string $tryAgainLabel {
-        get => __('projects.pages.setups.folder.try_again_label');
+        get => __('core.frontend.words.try_again');
     }
 
     /**

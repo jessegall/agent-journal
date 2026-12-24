@@ -20,7 +20,7 @@ const emit = defineEmits<{
 
 const TITLE = translate("projects.frontend.checkout.checkout_changes_dialog.title");
 const NOTHING_CHANGED = translate("projects.frontend.checkout.checkout_changes_dialog.nothing_changed");
-const CLOSE = translate("projects.frontend.checkout.checkout_changes_dialog.close");
+const CLOSE = translate("core.frontend.words.close");
 </script>
 
 <template>

@@ -14,7 +14,6 @@ return [
     'frontend.history.failed' => 'History unavailable',
     'frontend.history.label' => 'Runs',
     'frontend.history.more' => 'Show all :count',
-    'frontend.history.open' => 'Open',
     'frontend.history.started_at' => 'Ran :time',
     'frontend.history.until' => 'to :time',
     'frontend.limit.daily' => 'Daily',
@@ -155,7 +154,6 @@ return [
     'run.now_uses_once' => 'Use the only run?',
     'run.own_doing' => 'Already ran in this chain.',
     'run.skipped' => ':count time skipped|:count times skipped',
-    'run.try_again' => 'Try again',
     'run.word_limit' => 'Run limit',
 
     // ----------[ Run Cause ]----------

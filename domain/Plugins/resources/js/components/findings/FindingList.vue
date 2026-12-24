@@ -62,7 +62,7 @@ watch(
         data-finding-list
     >
         <header class="flex h-11 flex-none items-center gap-2 border-b border-line px-2 text-body max-sm:hidden">
-            <IconButton icon="back" size="lg" :label="translate('plugins.frontend.findings.back')" :href="backHref" />
+            <IconButton icon="back" size="lg" :label="translate('core.frontend.words.back')" :href="backHref" />
             <span class="truncate font-medium text-text" :title="list.title">{{ list.title }}</span>
             <span class="text-text-3 tabular-nums">{{ numberText(list.count) }}</span>
         </header>

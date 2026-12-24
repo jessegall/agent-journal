@@ -33,7 +33,7 @@ final class RepositoryPickerData extends JournalData
 
     #[Computed]
     public string $tryAgainLabel {
-        get => __('integrations.pages.setups.github_repositories.try_again_label');
+        get => __('core.frontend.words.try_again');
     }
 
     /**
