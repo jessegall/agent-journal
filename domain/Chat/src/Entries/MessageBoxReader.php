@@ -43,14 +43,14 @@ final readonly class MessageBoxReader
             return [];
         }
 
-        $subjects = $boxes->pluck('subject')->unique()->values()->all();
+        $subjects = $boxes->map(static fn (ChatMark $box): string => $box->boxedInboxId())->unique()->values()->all();
 
         $all = ChatMark::query()
             ->inInbox($boxes->firstOrFail()->inbox_id)
             ->messageBoxesOf($subjects)
             ->newestFirst()
             ->get()
-            ->groupBy('subject');
+            ->groupBy(static fn (ChatMark $box): string => $box->boxedInboxId());
 
         $read = [];
         $filters = InboxFilters::all()->withMembers()->only($subjects);
@@ -59,8 +59,8 @@ final readonly class MessageBoxReader
             ->map(static fn (InboxContract $inbox): array => $inbox->memberActorIds());
 
         foreach ($boxes as $box) {
-            $next = $all[$box->subject]->last(static fn (ChatMark $other): bool => $other->id > $box->id);
-            $memberIds = $members->get($box->subject, []);
+            $next = $all[$box->boxedInboxId()]->last(static fn (ChatMark $other): bool => $other->id > $box->id);
+            $memberIds = $members->get($box->boxedInboxId(), []);
 
             $nextBox = Option::fromValue($next);
 
@@ -82,7 +82,7 @@ final readonly class MessageBoxReader
      */
     private function boxOf(ChatMark $box, array $memberIds, Option $next = new None()): Option
     {
-        $filters = MessageFilters::inInbox($box->subject);
+        $filters = MessageFilters::inInbox($box->boxedInboxId());
 
         foreach ($next as $later) {
             $filters = $filters->before($later->firstMessagePosition());

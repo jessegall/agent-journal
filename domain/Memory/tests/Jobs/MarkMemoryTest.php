@@ -84,7 +84,7 @@ final class MarkMemoryTest extends EngineTestCase
 
         $mark = $this->marksOf(MarkMemory::SAVED)[0];
 
-        $this->assertStringNotContainsString(self::SAMPLE_TEXT, $mark->subject);
+        $this->assertStringNotContainsString(self::SAMPLE_TEXT, $mark->subject->get());
         $this->assertStringNotContainsString(self::SAMPLE_TEXT, $mark->preview->get());
         $this->assertStringNotContainsString(self::SAMPLE_TEXT, (string) json_encode($mark->toArray()));
     }

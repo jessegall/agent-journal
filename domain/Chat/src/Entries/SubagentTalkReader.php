@@ -39,7 +39,9 @@ final readonly class SubagentTalkReader
 
         $contents = array_filter(
             $this->agents->findSubagentMessages(
-                SubagentMessageFilters::all()->only($shown->pluck('subject')->values()->all()),
+                SubagentMessageFilters::all()->only(
+                    $shown->map(static fn (ChatMark $mark): string => $mark->subagentMessageId())->values()->all(),
+                ),
             ),
             static fn (SubagentMessageContent $content): bool => $content->type->isNot(SubagentMessageType::End),
         );
@@ -51,7 +53,7 @@ final readonly class SubagentTalkReader
         $talks = [];
 
         foreach ($shown as $mark) {
-            $content = $contents[$mark->subject] ?? null;
+            $content = $contents[$mark->subagentMessageId()] ?? null;
 
             if ($content !== null && $subagents->has($content->agentId)) {
                 $talks[$mark->id] = new SubagentTalk(

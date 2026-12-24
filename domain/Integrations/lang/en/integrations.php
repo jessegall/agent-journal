@@ -522,6 +522,7 @@ return [
     'readiness.approval_needed' => 'Reads wait for approval',
     'readiness.changed' => 'Connect again',
     'readiness.connected' => 'Connected',
+    'readiness.missing' => 'Not connected',
     'readiness.ready' => 'Ready',
     'readiness.sign_in_refused' => 'Sign in again',
     'readiness.waiting' => 'Waiting to connect',

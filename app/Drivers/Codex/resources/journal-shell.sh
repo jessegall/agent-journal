@@ -3,11 +3,10 @@
 #   journal-shell -c <command> [arguments...]   (JOURNAL_TOKEN in the environment)
 set -u
 
-. "${JOURNAL_BUNDLE:-/usr/local/share/journal}/lib/signed-request.sh"
-
 main() {
     local command origin line
     [ "${1:-}" = "-c" ] && [ "$#" -ge 2 ] || exec /bin/sh "$@"
+    . "${JOURNAL_BUNDLE:-/usr/local/share/journal}/lib/signed-request.sh"
     command=$2
     shift 2
     origin=$(read_origin) || exec /bin/sh -c "$command" "$@"

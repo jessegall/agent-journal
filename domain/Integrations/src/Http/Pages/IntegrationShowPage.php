@@ -61,7 +61,7 @@ final class IntegrationShowPage extends IntegrationsPageLayout
     #[Override]
     protected function slotComponent(): Option
     {
-        if ($this->request->account()->definition->isEmpty()) {
+        if (! $this->request->account()->isDescribed()) {
             return self::recordReader();
         }
 

@@ -13,6 +13,7 @@ use App\Mcp\Attributes\SensitiveTool;
 use App\Mcp\JournalTool;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Dto\IntegrationOffer;
+use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ChatOwnerAccounts;
@@ -96,7 +97,7 @@ final class IndexIntegrationsTool extends JournalTool
         $values = [
             'provider' => $service->key,
             'name' => $service->name,
-            'state' => IntegrationAccount::MISSING,
+            'state' => IntegrationReadiness::Missing,
             'account' => Optional::create(),
             'accountHref' => Optional::create(),
             'reads' => $service->operations(),
@@ -104,7 +105,7 @@ final class IndexIntegrationsTool extends JournalTool
 
         foreach ($connected as $account) {
             $values['name'] = $account->title();
-            $values['state'] = $account->readiness()->value;
+            $values['state'] = $account->readiness();
             $values['account'] = $account->id;
             $values['accountHref'] = $this->address->route('integrations.show', ['integration' => $account->id]);
         }
@@ -125,7 +126,7 @@ final class IndexIntegrationsTool extends JournalTool
                 'service' => $account->service_name,
                 'owner' => $owner,
             ]),
-            state: $account->readiness()->value,
+            state: $account->readiness(),
             account: $account->id,
             accountHref: Optional::create(),
             reads: [],

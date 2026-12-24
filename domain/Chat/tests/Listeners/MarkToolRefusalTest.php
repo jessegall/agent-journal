@@ -43,7 +43,7 @@ final class MarkToolRefusalTest extends EngineTestCase
         $mark = ChatMark::query()->inInbox($chatId)->sole();
 
         $this->assertSame(ChatMarkType::Refused, $mark->type);
-        $this->assertSame(self::SAVE_MEMORY, $mark->subject);
+        $this->assertSame(self::SAVE_MEMORY, $mark->subject->get());
         $this->assertSame(__('chat.mark_summary.request_refused'), $mark->details->toArray()[0]['value']);
     }
 

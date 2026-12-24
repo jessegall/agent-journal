@@ -9,7 +9,7 @@ set -u
 OUTPUT_BYTES_LIMIT=262144
 MISSING_FOLDER_CODE=126
 BUNDLE=$(cd "$(dirname "$0")" && pwd)
-JOURNAL_BUNDLE=$BUNDLE
+export JOURNAL_BUNDLE="$BUNDLE"
 
 . "$BUNDLE/lib/texts.sh"
 . "$BUNDLE/lib/end-programs.sh"

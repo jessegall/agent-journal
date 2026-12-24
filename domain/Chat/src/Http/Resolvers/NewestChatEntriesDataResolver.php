@@ -94,9 +94,11 @@ final class NewestChatEntriesDataResolver implements PageResolver
         $marks = $this->newestPage()->marks();
         $events = DataResolver::broadcastNamesAt(ChatPageLayout::CONVERSATION_EVENTS, [$place]);
 
-        $boxes = $marks->filter(static fn (ChatMark $mark): bool => $mark->isMessageBox())->pluck('subject')->unique();
+        $boxed = $marks->filter(static fn (ChatMark $mark): bool => $mark->isMessageBox())
+            ->map(static fn (ChatMark $box): string => $box->boxedInboxId())
+            ->unique();
 
-        foreach ($boxes as $inboxId) {
+        foreach ($boxed as $inboxId) {
             $events[] = DataResolver::broadcastNameAt(MessageEvent::class, RecordReference::to(Inbox::class, $inboxId));
         }
 
