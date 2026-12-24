@@ -6,7 +6,9 @@ namespace App\Engine\Drivers;
 
 use App\Engine\Drivers\Dto\DriverLock;
 use App\Engine\Drivers\Enums\DriverReleaseStatus;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Settings\Contracts\Settings;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\Date;
@@ -38,7 +40,7 @@ final readonly class DriverReleaseLog
      */
     private const int KEPT_DAYS = 60;
 
-    public function __construct(private ConnectionInterface $database) {}
+    public function __construct(private ConnectionInterface $database, private Settings $settings) {}
 
     /**
      * Whether the release was found before.
@@ -66,14 +68,39 @@ final readonly class DriverReleaseLog
     }
 
     /**
-     * The release the driver's agents run on; none while they run on the one that ships with the journal.
+     * The release the driver's agents run on; none while they run on the one that ships with the journal, as they always
+     * do when a user turned the setting off.
      *
      * @param  string  $driver
      * @return Option<DriverLock>
      */
     public function current(string $driver): Option
     {
+        if (! $this->settings->isOn(self::SWITCH)) {
+            return new None();
+        }
+
         return self::lockIn($this->withStatus($driver, DriverReleaseStatus::Current));
+    }
+
+    /**
+     * The names of the models the release in use lists itself; nothing while the driver's agents run on the one that
+     * ships with the journal.
+     *
+     * @param  string  $driver
+     * @return list<string>
+     */
+    public function currentModels(string $driver): array
+    {
+        if (! $this->settings->isOn(self::SWITCH)) {
+            return [];
+        }
+
+        $models = $this->withStatus($driver, DriverReleaseStatus::Current)->value('models');
+
+        return Option::fromValue($models)
+            ->map(static fn (string $names): array => json_decode($names, true, flags: JSON_THROW_ON_ERROR))
+            ->getOrElse([]);
     }
 
     /**
@@ -93,13 +120,19 @@ final readonly class DriverReleaseLog
     }
 
     /**
-     * Has the driver's agents run on the release from their next start.
+     * Has the driver's agents run on the release from their next start, with the models it lists.
+     *
+     * @param  string  $driver
+     * @param  string  $version
+     * @param  list<string>  $models
      */
-    public function use(string $driver, string $version): void
+    public function use(string $driver, string $version, array $models): void
     {
-        $this->database->transaction(function () use ($driver, $version): void {
+        $listed = ['models' => json_encode($models, JSON_THROW_ON_ERROR)];
+
+        $this->database->transaction(function () use ($driver, $version, $listed): void {
             self::change($this->withStatus($driver, DriverReleaseStatus::Current), DriverReleaseStatus::Replaced);
-            self::change($this->releaseOf($driver, $version), DriverReleaseStatus::Current);
+            self::change($this->releaseOf($driver, $version), DriverReleaseStatus::Current, $listed);
         });
     }
 

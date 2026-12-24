@@ -41,6 +41,6 @@ final readonly class ContextWindowStore implements ResourceStore
      */
     private static function keyOf(SessionSettings $settings): string
     {
-        return "context-window:{$settings->driver}:{$settings->model->value}";
+        return "context-window:{$settings->driver}:{$settings->model->key()}";
     }
 }

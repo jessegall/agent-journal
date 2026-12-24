@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Contracts;
 
-use BackedEnum;
-
 /**
- * A model a provider's driver runs, such as Claude's sonnet: each provider's models are an enum implementing it.
+ * A model a provider's driver runs, such as Claude's sonnet.
  */
-interface DriverModel extends BackedEnum
+interface DriverModel
 {
     /**
      * The value the model is stored and passed under.

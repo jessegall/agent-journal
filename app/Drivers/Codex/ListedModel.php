@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Drivers\Codex;
+
+use App\Engine\Drivers\Contracts\DriverModel;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use Illuminate\Support\Str;
+use Override;
+
+/**
+ * A model by the name Codex itself has of it, such as gpt-6.2-sol: its family and the version of that.
+ */
+final readonly class ListedModel implements DriverModel
+{
+    /**
+     * A name with a version and a family. Any other, such as that of a trial, is no model to choose.
+     */
+    private const string NAME = '/^gpt-(\d+(?:\.\d+)*)-([a-z]+)$/';
+
+    private function __construct(private string $name, public string $version, public string $family) {}
+
+    /**
+     * The model of the name; none for a name without a version and a family.
+     *
+     * @param  string  $name
+     * @return Option<self>
+     */
+    public static function named(string $name): Option
+    {
+        if (preg_match(self::NAME, $name, $parts) !== 1) {
+            return new None();
+        }
+
+        return new Some(new self($name, $parts[1], $parts[2]));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function key(): string
+    {
+        return $this->name;
+    }
+
+    /**
+     * The model's family with its version, such as Sol 6.2.
+     */
+    #[Override]
+    public function label(): string
+    {
+        return Str::ucfirst($this->family).' '.$this->version;
+    }
+
+    /**
+     * Whether it is a later version than the model.
+     */
+    public function isNewerThan(self $model): bool
+    {
+        return version_compare($this->version, $model->version, '>');
+    }
+}

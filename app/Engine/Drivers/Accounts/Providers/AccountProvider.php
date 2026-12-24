@@ -186,6 +186,17 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
     abstract public function models(): array;
 
     /**
+     * The command that prints the names of the models the driver in an image knows, one on each line; nothing for a
+     * driver whose names always pick the newest version.
+     *
+     * @return list<string>
+     */
+    public function modelListCommand(): array
+    {
+        return [];
+    }
+
+    /**
      * The models its accounts can run on one line, such as Opus, Sonnet.
      */
     final public function modelLine(): string
@@ -372,9 +383,7 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
      */
     final public function modelLabel(string $name): string
     {
-        $model = array_find($this->models(), static fn (DriverModel $known): bool => $known->key() === $name);
-
-        return $model?->label() ?? $name;
+        return $this->findModel($name)->map(static fn (DriverModel $model): string => $model->label())->getOrElse($name);
     }
 
     /**
@@ -392,9 +401,20 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
      */
     public function modelOf(string $name): DriverModel
     {
-        $model = array_find($this->models(), static fn (DriverModel $known): bool => $known->key() === $name);
+        return $this->findModel($name)->getOrThrow(DriverSettingRefused::modelUnknown($this->key(), $name));
+    }
 
-        return $model ?? throw DriverSettingRefused::modelUnknown($this->key(), $name);
+    /**
+     * The provider's model of the name; none when it runs no model of that name.
+     *
+     * @param  string  $name
+     * @return Option<DriverModel>
+     */
+    public function findModel(string $name): Option
+    {
+        return Option::fromValue(
+            array_find($this->models(), static fn (DriverModel $known): bool => $known->key() === $name),
+        );
     }
 
     /**
@@ -405,9 +425,7 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
      */
     public function modelReportedAs(string $reported): Option
     {
-        return Option::fromValue(
-            array_find($this->models(), static fn (DriverModel $known): bool => $known->key() === $reported),
-        );
+        return $this->findModel($reported);
     }
 
     /**

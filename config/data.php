@@ -7,6 +7,8 @@ use App\Engine\Data\Normalizers\PublicPropertiesNormalizer;
 use App\Engine\Data\Validation\OptionalWhenDefaultedRuleInferrer;
 use App\Engine\Drivers\Accounts\Casts\AccountProviderCast;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Casts\DriverModelTransformer;
+use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Options\Option;
 use Illuminate\Contracts\Support\Arrayable;
 use Spatie\LaravelData\Casts\DateTimeInterfaceCast;
@@ -64,6 +66,7 @@ return [
     'transformers' => [
         DateTimeInterface::class => DateTimeInterfaceTransformer::class,
         Arrayable::class => ArrayableTransformer::class,
+        DriverModel::class => DriverModelTransformer::class,
         BackedEnum::class => EnumTransformer::class,
         AccountProvider::class => AccountProviderCast::class,
         Option::class => OptionCast::class,

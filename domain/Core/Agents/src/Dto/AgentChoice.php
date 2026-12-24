@@ -136,6 +136,6 @@ final readonly class AgentChoice
      */
     private static function modelsOf(AccountProvider $driver): array
     {
-        return array_map(static fn (DriverModel $model): string => (string) $model->value, $driver->models());
+        return array_map(static fn (DriverModel $model): string => $model->key(), $driver->models());
     }
 }

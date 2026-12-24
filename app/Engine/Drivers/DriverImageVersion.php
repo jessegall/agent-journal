@@ -89,7 +89,7 @@ final readonly class DriverImageVersion
             return new Some($cached);
         }
 
-        $version = $this->probe($image, $executable);
+        $version = $this->printed($image, [$executable, '--version']);
 
         foreach ($version as $found) {
             $this->cache->put($key, $found, 86400);
@@ -99,17 +99,38 @@ final readonly class DriverImageVersion
     }
 
     /**
-     * The driver's version from a short offline check without the agent's account or files.
+     * The names of the models the driver in the image lists; nothing for a driver whose names always pick the newest.
+     *
+     * @param  AccountProvider  $provider
+     * @param  DriverImageData  $image
+     * @return list<string>
+     */
+    public function modelsIn(AccountProvider $provider, DriverImageData $image): array
+    {
+        $command = $provider->modelListCommand();
+
+        if ($command === []) {
+            return [];
+        }
+
+        return $this->printed($image, $command)
+            ->map(static fn (string $names): array => preg_split('/\s+/', $names, flags: PREG_SPLIT_NO_EMPTY) ?: [])
+            ->getOrElse([]);
+    }
+
+    /**
+     * What a command prints in a short offline check of the image, without the agent's account or files; none when it
+     * fails or prints nothing.
      *
      * @param  DriverImageData  $image
-     * @param  string  $executable
+     * @param  list<string>  $command
      * @return Option<string>
      */
-    private function probe(DriverImageData $image, string $executable): Option
+    private function printed(DriverImageData $image, array $command): Option
     {
         $name = 'journal-check-version-'.Str::lower((string) Str::ulid());
         $limit = ContainerLimit::of(1.0, 1);
-        $start = new ContainerStart($image->imageDigest, $name, [$executable, '--version'])->isolatedWithin($limit);
+        $start = new ContainerStart($image->imageDigest, $name, $command)->isolatedWithin($limit);
         $printed = [];
 
         try {
@@ -122,10 +143,10 @@ final readonly class DriverImageVersion
             return new None();
         }
 
-        $version = trim(implode($printed));
+        $text = trim(implode($printed));
 
         if ($exit->select(0)->isDefined()) {
-            return Option::fromValue($version);
+            return Option::fromValue($text);
         }
 
         return new None();

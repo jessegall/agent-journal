@@ -16,6 +16,7 @@ use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Illuminate\Container\Container;
 use Override;
 
 /**
@@ -27,6 +28,11 @@ final readonly class CodexAccountProvider extends AccountProvider
      * The value Codex accounts are stored under.
      */
     public const string KEY = 'codex';
+
+    /**
+     * Prints the names of the models Codex offers, without those of a trial.
+     */
+    private const string LIST_MODELS = 'codex debug models | jq -r \'.models[] | select(.visibility == "list") | .slug\'';
 
     /**
      * {@inheritDoc}
@@ -195,7 +201,37 @@ final readonly class CodexAccountProvider extends AccountProvider
     #[Override]
     public function models(): array
     {
-        return Model::cases();
+        return self::modelList()->models();
+    }
+
+    /**
+     * The model of the name, or the newest of its family for a name an earlier Codex had, such as one kept with an
+     * agent.
+     *
+     * @param  string  $name
+     * @return Option<DriverModel>
+     */
+    #[Override]
+    public function findModel(string $name): Option
+    {
+        return self::modelList()->find($name);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function modelListCommand(): array
+    {
+        return ['sh', '-c', self::LIST_MODELS];
+    }
+
+    /**
+     * The models of the Codex agents run on now.
+     */
+    private static function modelList(): ModelList
+    {
+        return Container::getInstance()->make(ModelList::class);
     }
 
     /**

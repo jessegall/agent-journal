@@ -11,7 +11,6 @@ use App\Engine\Drivers\Dto\DriverLock;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Settings\Contracts\Settings;
 use Illuminate\Filesystem\Filesystem;
 
 /**
@@ -37,13 +36,11 @@ final readonly class AgentImageLockReader
     /**
      * @param  Filesystem  $files
      * @param  DriverReleaseLog  $releases
-     * @param  Settings  $settings
      * @param  Option<DriverLock>  $lock  the driver's lock to read in place of the one in use
      */
     public function __construct(
         private Filesystem $files,
         private DriverReleaseLog $releases,
-        private Settings $settings,
         private Option $lock = new None(),
     ) {}
 
@@ -57,7 +54,7 @@ final readonly class AgentImageLockReader
 
     /**
      * The lock the provider's driver is installed from: the one that ships with the journal, unless the journal brought
-     * a newer release into use and a user leaves that on.
+     * a newer release into use.
      */
     public function lockOf(AccountProvider $provider): DriverLock
     {
@@ -71,10 +68,6 @@ final readonly class AgentImageLockReader
             $this->files->get("{$folder}/package.json"),
             $this->files->get("{$folder}/package-lock.json"),
         );
-
-        if (! $this->settings->isOn(DriverReleaseLog::SWITCH)) {
-            return $shipped;
-        }
 
         return $this->releases->current($provider->key())
             ->filter(static fn (DriverLock $lock): bool => $lock->isNewerThan($shipped))

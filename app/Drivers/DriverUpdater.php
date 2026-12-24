@@ -95,7 +95,7 @@ final readonly class DriverUpdater
         }
 
         if ($this->versions->hasVersion($provider, $image, $lock->version)) {
-            $this->releases->use($driver, $lock->version);
+            $this->releases->use($driver, $lock->version, $this->versions->modelsIn($provider, $image));
 
             return;
         }

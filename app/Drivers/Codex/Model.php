@@ -12,7 +12,8 @@ use Override;
 use Spatie\TypeScriptTransformer\Attributes\Hidden;
 
 /**
- * The models Codex runs, by their full names, as Codex has no name that picks the newest version; the default first.
+ * The models of the Codex that ships with the journal, by their full names, as Codex has no name that picks the newest
+ * version; the default first. A newer Codex lists its own: ModelList.
  */
 #[Hidden]
 enum Model: string implements DriverModel

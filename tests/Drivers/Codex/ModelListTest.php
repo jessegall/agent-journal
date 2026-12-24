@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Drivers\Codex;
+
+use App\Drivers\Codex\CodexAccountProvider;
+use App\Drivers\Codex\Model;
+use App\Drivers\Codex\ModelList;
+use App\Engine\Drivers\Contracts\DriverModel;
+use App\Engine\Drivers\DriverReleaseLog;
+use App\Engine\Drivers\Dto\DriverLock;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+
+#[Tests(ModelList::class)]
+final class ModelListTest extends EngineTestCase
+{
+    public function test_the_models_that_ship_with_the_journal_are_there_from_the_start(): void
+    {
+        $this->assertSame(Model::cases(), new CodexAccountProvider()->models());
+    }
+
+    public function test_the_newest_of_each_family_shows_and_a_new_family_comes_last(): void
+    {
+        $this->useCodexWith('gpt-6.3-astra', 'gpt-7.10-sol', 'gpt-7.9-sol', 'gpt-6-sol', 'gpt-7-nova', 'gpt-5.5');
+
+        $labels = array_map(
+            static fn (DriverModel $model): string => $model->label(),
+            new CodexAccountProvider()->models(),
+        );
+
+        $this->assertSame(['Sol 7.10', 'Luna 6', 'Terra 6.1', 'Astra 6.3', 'Nova 7'], $labels);
+    }
+
+    public function test_an_agent_on_an_earlier_version_moves_to_the_newest_of_that_family(): void
+    {
+        $this->useCodexWith('gpt-7-sol');
+
+        $codex = new CodexAccountProvider();
+
+        $this->assertSame('gpt-7-sol', $codex->modelOf('gpt-6.2-sol')->key());
+        $this->assertSame('Sol 7', $codex->modelLabel('gpt-6.2-sol'));
+        $this->assertTrue($codex->findModel('gpt-7-unknown')->isEmpty());
+        $this->assertTrue($codex->findModel('opus')->isEmpty());
+    }
+
+    /**
+     * Has the agents run on a newer Codex that lists the models.
+     */
+    private function useCodexWith(string ...$models): void
+    {
+        $releases = $this->app->make(DriverReleaseLog::class);
+
+        $releases->keep(CodexAccountProvider::KEY, new DriverLock('@openai/codex', '99.0.0', '{}', '{}'));
+        $releases->use(CodexAccountProvider::KEY, '99.0.0', array_values($models));
+    }
+}
