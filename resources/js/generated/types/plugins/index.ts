@@ -1,4 +1,13 @@
 import { DriverMarkData, BreadcrumbData, Icon, StateTone } from '../core';
+export type CheckCoverageData = {
+readonly checked: string[],
+readonly skipped: SkippedRuleData[],
+readonly files: string[],
+readonly isComplete: boolean,
+readonly checker: string | null,
+readonly revision: string | null,
+readonly reason: string | null,
+};
 export type CheckProgressData = {
 readonly checked: number,
 readonly total: number,
@@ -239,7 +248,7 @@ readonly claimedUntil: undefined | null,
 readonly snapshotFolder: string | null,
 readonly snapshotDigest: string | null,
 readonly head: string | null,
-readonly coverage: Record<string | number, any> | null,
+readonly coverage: CheckCoverageData,
 readonly reason: string | null,
 readonly endedAt: undefined | null,
 readonly createdAt: string,
@@ -655,6 +664,11 @@ readonly checkKey: string,
 readonly grantRevision: number,
 readonly checkoutScope: CheckoutScope,
 readonly checkoutId: string | null,
+};
+export type SkippedRuleData = {
+readonly rule: string | null,
+readonly file: string | null,
+readonly reason: string | null,
 };
 export type SnapshotResult = 'captured' | 'changing' | 'unsupported-source' | 'unavailable' | 'too-large';
 export type StagePluginReleaseData = {

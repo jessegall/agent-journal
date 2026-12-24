@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Tests\Pages;
 
-use Domain\Plugins\Dto\CheckReport;
+use Domain\Plugins\Data\SkippedRuleData;
 use Domain\Plugins\Http\Pages\PluginRunPage;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Resources\ProjectPluginResource;
@@ -213,7 +213,7 @@ final class PluginRunPageTest extends PluginPageTestCase
     {
         $skipped = array_map(static fn (int $number): array => [
             'file' => "app/File{$number}.php",
-            'rule' => CheckReport::EVERY_RULE,
+            'rule' => SkippedRuleData::EVERY_RULE,
             'reason' => 'checker-timeout',
         ], range(1, 700));
 

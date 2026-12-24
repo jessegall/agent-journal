@@ -8,6 +8,7 @@ use App\Engine\Options\Some;
 use App\Mcp\JournalServer;
 use App\Models\User;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Plugins\Dto\ReportedFinding;
 use Domain\Plugins\Enums\CheckoutScope;
 use Domain\Plugins\Enums\CheckRuns;
 use Domain\Plugins\Enums\CheckRunState;
@@ -212,14 +213,14 @@ final class PluginCheckAttributionTest extends EngineTestCase
      *
      * @param  string  $folder
      * @param  int  $count
-     * @return list<array{rule: string, path: string, line: int}>
+     * @return list<ReportedFinding>
      */
     private static function findingsIn(string $folder, int $count): array
     {
-        return array_map(static fn (int $number): array => [
-            'rule' => 'line-width',
-            'path' => "{$folder}/File{$number}.php",
-            'line' => 3,
-        ], range(1, $count));
+        return array_map(static fn (int $number): ReportedFinding => new ReportedFinding(
+            'line-width',
+            "{$folder}/File{$number}.php",
+            3,
+        ), range(1, $count));
     }
 }
