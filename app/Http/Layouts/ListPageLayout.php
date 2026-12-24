@@ -866,8 +866,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private function buildFilters(): ListFiltersData
     {
-        $listState = http_build_query($this->address->listValues($this->filterGroupNames()));
-        $listHref = rtrim("{$this->listHref()}?{$listState}", '?');
+        $listHref = rtrim("{$this->listHref()}?{$this->listState()}", '?');
         $choices = $this->readChoices();
         $groups = [];
 
@@ -885,6 +884,14 @@ abstract class ListPageLayout extends PageObject implements Screen
             $this->address->linkWith(array_fill_keys([ListPageAddress::PAGE, ...$this->filterGroupNames()], null)),
             $groups,
         );
+    }
+
+    /**
+     * What is chosen, searched and paged now, as the query of an address; empty for the list as it starts.
+     */
+    private function listState(): string
+    {
+        return http_build_query($this->address->listValues($this->filterGroupNames()));
     }
 
     /**
