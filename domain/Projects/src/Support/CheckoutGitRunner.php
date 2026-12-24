@@ -74,8 +74,25 @@ final readonly class CheckoutGitRunner
      */
     public function newestOf(GitFolder $repository, string $actorId): CheckoutStart
     {
+        return $this->runWithRemote('newest', $repository, $actorId);
+    }
+
+    /**
+     * Moves the repository to the newest commit of its branch at the remote, as the agent may read it, and gives where it
+     * stands. One with changed files or commits of its own stays as it is.
+     */
+    public function forward(GitFolder $repository, string $actorId): CheckoutStart
+    {
+        return $this->runWithRemote('forward', $repository, $actorId);
+    }
+
+    /**
+     * Runs the script in the mode on the repository, with its remote within reach of the agent.
+     */
+    private function runWithRemote(string $mode, GitFolder $repository, string $actorId): CheckoutStart
+    {
         $folder = $repository->writable();
-        $environment = $folder->environment()->merge($this->remoteSettingsFor($actorId))->with('MODE', 'newest');
+        $environment = $folder->environment()->merge($this->remoteSettingsFor($actorId))->with('MODE', $mode);
 
         $start = ContainerStart::shortLived(self::IMAGE, $environment, $folder->mounts)
             ->withHosts([self::JOURNAL_HOST => $this->journalAddress]);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\MountSource;
 use Domain\Projects\Commands\CloneProjectRepository\CloneProjectRepositoryCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
@@ -175,7 +176,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         $this->assertTrue($checkout->fresh()->start_commit->isEmpty());
     }
 
-    public function test_the_project_folder_is_only_read_and_confirmed(): void
+    public function test_the_project_folder_the_journal_keeps_moves_to_its_newest_commit_and_is_confirmed(): void
     {
         $this->actor();
 
@@ -185,8 +186,12 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
 
         $this->runJob($project, $checkout);
 
-        $this->assertCount(1, $docker->startedContainers);
-        $this->assertSame('read', $docker->startedContainers[0]->environment->valueOf('MODE')->get());
+        $modes = array_map(
+            static fn (ContainerStart $started): string => $started->environment->valueOf('MODE')->get(),
+            $docker->startedContainers,
+        );
+
+        $this->assertSame(['forward', 'read'], $modes);
         $this->assertSame(self::COMMIT, $checkout->fresh()->start_commit->get());
     }
 
