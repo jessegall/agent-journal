@@ -108,7 +108,7 @@ use Override;
  * @property ClearableOption<string> $branch
  * @property ClearableOption<string> $role
  * @property bool $is_dismissed
- * @property string|null $owner_actor_id
+ * @property ClearableOption<string> $owner_actor_id
  * @property int $compact_window
  * @property-read mixed $used_choice
  * @property-read Account $account
@@ -208,6 +208,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
             'driver' => DriverCast::class,
             'model' => DriverModelCast::class,
             'effort' => DriverEffortCast::class,
+            'owner_actor_id' => ClearableOption::class,
             'parent_id' => ClearableOption::class,
             'subagent_type' => ClearableOption::asCast(SubagentType::class),
             'origin_subject' => ClearableOption::class,
@@ -249,7 +250,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
 
         $agent->fillFromData($data);
 
-        $agent->owner_actor_id = $owner->getOrElse(null);
+        $agent->owner_actor_id = $owner;
 
         $agent->save();
 
@@ -700,7 +701,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     public static function ownerIdOf(string $actorId): Option
     {
         return self::query()->forActorId($actorId)->option()
-            ->flatMap(static fn (self $agent): Option => Option::fromValue($agent->owner_actor_id));
+            ->flatMap(static fn (self $agent): Option => $agent->owner_actor_id);
     }
 
     /**

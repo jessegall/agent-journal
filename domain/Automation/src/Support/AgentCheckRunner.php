@@ -96,14 +96,17 @@ final readonly class AgentCheckRunner implements CheckRunner
     #[Override]
     public function choices(Actor $actor, RecordReference $home): array
     {
-        $filters = AgentFilters::mainOf($this->ownerIdOf($actor))
-            ->listed()
-            ->undismissed()
-            ->limit(self::CHOICES_LIMIT);
+        $agents = $this->ownerIdOf($actor)
+            ->map(static fn (string $ownerId): AgentFilters => AgentFilters::mainOf($ownerId)
+                ->listed()
+                ->undismissed()
+                ->limit(self::CHOICES_LIMIT))
+            ->map(fn (AgentFilters $filters): array => $this->agents->findMany($filters)->all())
+            ->getOrElse([]);
 
         $choices = [];
 
-        foreach ($this->agents->findMany($filters) as $agent) {
+        foreach ($agents as $agent) {
             $target = RecordReference::to(Agent::class, $agent->id);
 
             $choices[] = new CreationOptionData($target->toText(), $agent->name, new None());
@@ -234,10 +237,11 @@ final readonly class AgentCheckRunner implements CheckRunner
      */
     private function agentFor(Actor $actor, RecordReference $target): Option
     {
-        $owner = new Some($this->ownerIdOf($actor));
+        $agent = $this->agentNamed($target->id);
 
-        return $this->agentNamed($target->id)
-            ->filter(static fn (AgentContract $agent): bool => $agent->ownerActorId->isSameAs($owner));
+        return $this->ownerIdOf($actor)->flatMap(static fn (string $ownerId): Option => $agent->filter(
+            static fn (AgentContract $agent): bool => $agent->ownerActorId->select($ownerId)->isDefined(),
+        ));
     }
 
     /**
@@ -253,15 +257,16 @@ final readonly class AgentCheckRunner implements CheckRunner
     }
 
     /**
-     * The user the actor works for: itself, or the owner of an agent.
+     * The user the actor works for: itself, or the owner of an agent; none for an agent nobody owns.
+     *
+     * @param  Actor  $actor
+     * @return Option<string>
      */
-    private function ownerIdOf(Actor $actor): string
+    private function ownerIdOf(Actor $actor): Option
     {
-        foreach ($this->agents->findMany(AgentFilters::forActors([$actor->actorId()])) as $agent) {
-            return $agent->ownerActorId->getOrElse('');
-        }
-
-        return $actor->actorId();
+        return $this->agents->findFirst(AgentFilters::forActors($actor->actorId()))
+            ->map(static fn (AgentContract $agent): Option => $agent->ownerActorId)
+            ->getOrElse(new Some($actor->actorId()));
     }
 
     /**

@@ -689,7 +689,7 @@ final class DriverRun extends RootModel
      */
     public function hasLaunchWaiting(): bool
     {
-        return $this->awaitingSubagentRequests()->where('turn_id', $this->turnInHand())->exists();
+        return $this->awaitingSubagentRequests()->whereIn('turn_id', [...$this->turnInHand()])->exists();
     }
 
     /**
@@ -918,16 +918,18 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * The turn the run works on now: the run itself when it is one turn, and else the open turn of its terminal; empty
+     * The turn the run works on now: the run itself when it is one turn, and else the open turn of its terminal; none
      * between two of those.
+     *
+     * @return Option<string>
      */
-    private function turnInHand(): string
+    private function turnInHand(): Option
     {
         if ($this->type->is(DriverRunType::Terminal)) {
-            return $this->current_turn_id->getOrElse('');
+            return $this->current_turn_id;
         }
 
-        return $this->id;
+        return new Some($this->id);
     }
 
     /**
@@ -1318,7 +1320,7 @@ final class DriverRun extends RootModel
     private function assertWorksOn(Option $turnId): void
     {
         foreach ($turnId as $meantId) {
-            if ($this->current_turn_id->getOrElse('') !== $meantId) {
+            if ($this->current_turn_id->select($meantId)->isEmpty()) {
                 throw DriverRunRefused::turnEnded();
             }
         }
@@ -1393,8 +1395,7 @@ final class DriverRun extends RootModel
      */
     private function ownCallsInTurn(HasMany $calls): ModelQuery
     {
-        $turn = $this->turnInHand();
-        $query = $calls->getQuery()->where('turn_id', $turn);
+        $query = $calls->getQuery()->whereIn('turn_id', [...$this->turnInHand()]);
 
         if ($this->isObserved()) {
             return $query;
@@ -1451,7 +1452,7 @@ final class DriverRun extends RootModel
      */
     private function onlyAwaitingSubagentRequest(): Option
     {
-        $waiting = $this->awaitingSubagentRequests()->where('turn_id', $this->turnInHand())->limit(2)->get();
+        $waiting = $this->awaitingSubagentRequests()->whereIn('turn_id', [...$this->turnInHand()])->limit(2)->get();
 
         return Option::when($waiting->count() === 1, $waiting->first());
     }

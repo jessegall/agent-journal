@@ -24,7 +24,7 @@ final readonly class ChatBelongings implements ActorBelongingsSource
     public function belongingsOf(array $actorIds): array
     {
         return $this->inboxes->findMany(InboxFilters::ownedBy($actorIds))
-            ->countBy(static fn (InboxContract $chat): string => $chat->ownerActorId->getOrElse(''))
+            ->countBy(static fn (InboxContract $chat): string => $chat->ownerActorId->get())
             ->map(trans_choice('chat.belongings', ?))
             ->all();
     }

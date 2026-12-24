@@ -128,11 +128,16 @@ final class ClosingWordsState extends ActorState
     // ----------[ Internals ]----------
 
     /**
-     * The words of the stop the journal refused just before; empty when it refused none.
+     * The words of the stop the journal refused just before; none when it refused none.
+     *
+     * @return Option<string>
      */
-    private function refusedWords(): string
+    private function refusedWords(): Option
     {
-        return $this->run->origin()->flatMap($this->runs->wordsOfRefusedStop(...))->map(trim(...))->getOrElse('');
+        return $this->run->origin()
+            ->flatMap($this->runs->wordsOfRefusedStop(...))
+            ->map(trim(...))
+            ->flatMap(Option::fromValue(...));
     }
 
     /**
@@ -145,19 +150,19 @@ final class ClosingWordsState extends ActorState
 
     /**
      * The words of a refused stop that stand in no message yet, as a refusal of another state ends the walk before this
-     * one gets the stop; empty when they are among the texts or the words the agent closes with now, or only closed an
+     * one gets the stop; none when they are among the texts or the words the agent closes with now, or only closed an
      * answer.
      *
      * @param  TerminalChat  $chat
      * @param  list<string>  $texts
-     * @return string
+     * @return Option<string>
      */
-    private function lostWordsOf(TerminalChat $chat, array $texts): string
+    private function lostWordsOf(TerminalChat $chat, array $texts): Option
     {
-        $refused = $this->refusedWords();
+        $refused = $this->refusedWords()->filterNot($this->isClosingReply(...));
 
-        if (Option::fromValue($refused)->isEmpty() || $this->isClosingReply($refused)) {
-            return '';
+        if ($refused->isEmpty()) {
+            return $refused;
         }
 
         $messages = $this->inboxes->findMessages(
@@ -169,13 +174,9 @@ final class ClosingWordsState extends ActorState
             ->map(static fn (MessageContract $message): string => $message->body)
             ->all();
 
-        $isKnown = array_any([...$bodies, ...$texts], str_contains(?, $refused));
-
-        if ($isKnown) {
-            return '';
-        }
-
-        return $refused;
+        return $refused->filterNot(
+            static fn (string $words): bool => array_any([...$bodies, ...$texts], str_contains(?, $words)),
+        );
     }
 
     /**
@@ -247,7 +248,7 @@ final class ClosingWordsState extends ActorState
         }
 
         $filled = array_filter(
-            [$lost, ...$texts, $ending],
+            [...$lost, ...$texts, $ending],
             static fn (string $text): bool => Option::fromValue($text)->isDefined(),
         );
 
@@ -349,10 +350,8 @@ final class ClosingWordsState extends ActorState
      */
     private function closeTurn(): void
     {
-        $closingWords = $this->writtenWords->getOrElse('');
-
         foreach ($this->run->origin() as $origin) {
-            $this->texts->close($origin, $closingWords);
+            $this->texts->close($origin, $this->writtenWords->getOrElse(''));
         }
     }
 }
