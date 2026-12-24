@@ -12,10 +12,13 @@ use App\Engine\Records\Attributes\ReloadSignal;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\JournalLinks\Dto\HeardJournal;
+use Domain\JournalLinks\Dto\JoinedHost;
+use Domain\JournalLinks\Dto\NewGuestLink;
 use Domain\JournalLinks\Dto\NewHostLink;
 use Domain\JournalLinks\Enums\JournalLinkRole;
 use Domain\JournalLinks\Enums\JournalLinkState;
 use Domain\JournalLinks\Events\JournalHeard;
+use Domain\JournalLinks\Events\JournalJoined;
 use Domain\JournalLinks\Events\JournalLinkCreated;
 use Domain\JournalLinks\Events\JournalLinkEvent;
 use Domain\JournalLinks\Exceptions\JournalLinkRefused;
@@ -28,6 +31,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Override;
+use SensitiveParameter;
 
 /**
  * One chat shared with one other journal: who shared it here, how the line is and how far each side is.
@@ -60,7 +64,7 @@ final class JournalLink extends RootModel
             'host_link_id' => ClearableOption::class,
             'key_digest' => ClearableOption::class,
             'key_reference' => ClearableOption::class,
-            'code_reference' => ClearableOption::class,
+            'code_digest' => ClearableOption::class,
             'known_kinds' => 'array',
             'may_work' => 'boolean',
             'heard_at' => ClearableOption::class,
@@ -95,7 +99,49 @@ final class JournalLink extends RootModel
         return $link;
     }
 
+    /**
+     * The link of the actor to a journal it asks to be let in by; refused while the journal has as many as are allowed.
+     */
+    public static function createForGuest(Actor $actor, NewGuestLink $asked): self
+    {
+        self::assertHasRoom();
+
+        $link = new self();
+
+        $link->setActor($actor);
+
+        $link->fillFromData($asked);
+
+        $link->role = JournalLinkRole::Guest;
+        $link->state = JournalLinkState::Joining;
+        $link->known_kinds = [];
+
+        $link->save();
+
+        $link->raise(new JournalLinkCreated($link->id, $link->actor_id));
+
+        return $link;
+    }
+
     // ----------[ Mutations ]----------
+
+    /**
+     * Puts the link on line with its chat here, once the other journal let this one in.
+     */
+    public function join(InboxContract $inbox, JoinedHost $host): void
+    {
+        $this->changeState(JournalLinkState::Active);
+
+        $this->setInbox($inbox);
+
+        $this->fillFromData($host);
+
+        $this->heard_at = now();
+
+        $this->save();
+
+        $this->raise(new JournalJoined($this->id, $this->actor_id));
+    }
 
     /**
      * Keeps that the other journal was heard now and what it says about itself; refused once the link ended.
@@ -201,6 +247,18 @@ final class JournalLink extends RootModel
     protected function notEnded(Builder $query): void
     {
         $query->whereNotNull('inbox_id')->whereNot('state', JournalLinkState::Ended);
+    }
+
+    /**
+     * Limits the query to the link that was joined with the code.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $code
+     */
+    #[Scope]
+    protected function withCode(Builder $query, #[SensitiveParameter] string $code): void
+    {
+        $query->where('code_digest', LinkSecret::digestOf($code));
     }
 
     // ----------[ Internals ]----------

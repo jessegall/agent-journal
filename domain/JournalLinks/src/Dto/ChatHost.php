@@ -8,9 +8,9 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Data\JournalDto;
 
 /**
- * Who the chat of an invite is for here, and everyone here who is in it from the start.
+ * Who a chat with another journal is for here, and everyone here who is in it from the start.
  */
-final class InviteHost extends JournalDto
+final class ChatHost extends JournalDto
 {
     /**
      * @param  Actor  $owner

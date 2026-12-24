@@ -26,7 +26,7 @@ return new class extends Migration
             $table->string('host_link_id', 26)->nullable();
             $table->char('key_digest', 64)->nullable();
             $table->string('key_reference')->nullable();
-            $table->string('code_reference')->nullable();
+            $table->char('code_digest', 64)->nullable();
             $table->jsonb('known_kinds');
 
             $table->unsignedBigInteger('last_number')->default(0);
@@ -37,6 +37,8 @@ return new class extends Migration
 
             $table->timestampTz('heard_at')->nullable();
             $table->timestampsTz();
+
+            $table->unique(['actor_id', 'code_digest']);
         });
 
         Schema::create('journal_invites', function (Blueprint $table): void {

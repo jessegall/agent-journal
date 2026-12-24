@@ -1,0 +1,132 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\JournalLinks\Support;
+
+use App\Engine\Http\Contracts\PrivateHttpClient;
+use App\Engine\Http\Exceptions\PublicAddressRefused;
+use App\Engine\Http\ResponseSizeLimit;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use Domain\JournalLinks\Data\Contract\AcceptAnswerData;
+use Domain\JournalLinks\Data\Contract\AcceptRequestData;
+use Domain\JournalLinks\Enums\JoinRefusal;
+use GuzzleHttp\Exception\TransferException;
+use Illuminate\Contracts\Routing\UrlGenerator;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Http\Client\Response;
+use Illuminate\Http\Response as Status;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Asks another journal, over https and on the public internet alone, and trusts nothing it answers.
+ */
+final readonly class JournalLinkClient
+{
+    /**
+     * The most bytes of an answer.
+     */
+    private const int BYTES = 4_194_304;
+
+    /**
+     * The seconds the other journal gets to answer.
+     */
+    private const int SECONDS = 8;
+
+    public function __construct(private PrivateHttpClient $http, private UrlGenerator $urls) {}
+
+    /**
+     * Asks the journal at the address to let this one in; gives why not when it does not.
+     */
+    public function accept(string $address, AcceptRequestData $question): AcceptAnswerData|JoinRefusal
+    {
+        $path = $this->urls->route('journal-invites.accept', absolute: false);
+
+        try {
+            $response = $this->ask($address, static fn (PendingRequest $request): Response => $request->post(
+                $path,
+                $question->toArray(),
+            ));
+        } catch (PublicAddressRefused) {
+            return JoinRefusal::NotPublic;
+        }
+
+        return $response->map(self::acceptAnswerOf(...))->getOrElse(JoinRefusal::NotReached);
+    }
+
+    /**
+     * What the journal at the address answers to the call; none when it could not be reached or answered too much.
+     *
+     * @param  string  $address
+     * @param  callable(PendingRequest): Response  $call
+     * @return Option<Response>
+     */
+    private function ask(string $address, callable $call): Option
+    {
+        $limit = new ResponseSizeLimit(self::BYTES);
+        $request = $this->http->toPublicUrl($address, $limit, self::SECONDS)->acceptJson()->asJson();
+
+        try {
+            $response = $call($request);
+        } catch (ConnectionException|RequestException|TransferException) {
+            return None::create();
+        }
+
+        return Option::when(! $limit->wasExceeded() && strlen($response->body()) <= self::BYTES, $response);
+    }
+
+    /**
+     * What the other journal said to a journal that joins.
+     */
+    private static function acceptAnswerOf(Response $response): AcceptAnswerData|JoinRefusal
+    {
+        return match ($response->status()) {
+            Status::HTTP_OK, Status::HTTP_CREATED => self::joinedWith($response),
+            Status::HTTP_NOT_FOUND => JoinRefusal::NotFound,
+            Status::HTTP_GONE => self::reasonOf($response),
+            Status::HTTP_REQUEST_ENTITY_TOO_LARGE, Status::HTTP_UNPROCESSABLE_ENTITY => JoinRefusal::NotAccepted,
+            Status::HTTP_UPGRADE_REQUIRED => JoinRefusal::NewerVersion,
+            default => JoinRefusal::NotReached,
+        };
+    }
+
+    /**
+     * What the other journal gave; one that answers something else than the contract says is no journal.
+     */
+    private static function joinedWith(Response $response): AcceptAnswerData|JoinRefusal
+    {
+        try {
+            return AcceptAnswerData::validateAndCreate(self::valuesOf($response));
+        } catch (ValidationException) {
+            return JoinRefusal::NotReached;
+        }
+    }
+
+    /**
+     * Why the invite is over; not found when the other journal gives a reason this one does not know.
+     */
+    private static function reasonOf(Response $response): JoinRefusal
+    {
+        $reason = self::valuesOf($response)['reason'] ?? '';
+        $reasons = [JoinRefusal::Used, JoinRefusal::Withdrawn, JoinRefusal::Expired];
+        $why = is_string($reason) ? JoinRefusal::tryFrom($reason) : null;
+
+        return in_array($why, $reasons, true) ? $why : JoinRefusal::NotFound;
+    }
+
+    /**
+     * The values of the answer; none when it holds no JSON.
+     *
+     * @param  Response  $response
+     * @return array<array-key, mixed>
+     */
+    private static function valuesOf(Response $response): array
+    {
+        $values = $response->json();
+
+        return is_array($values) ? $values : [];
+    }
+}

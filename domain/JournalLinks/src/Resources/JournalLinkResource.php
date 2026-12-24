@@ -37,7 +37,7 @@ final class JournalLinkResource extends JournalResource
      * @param  Option<string>  $hostLinkId
      * @param  Option<string>  $keyDigest  names the key; it is never sent out
      * @param  Option<string>  $keyReference  names the sealed key; it is never sent out
-     * @param  Option<string>  $codeReference  names the sealed code; it is never sent out
+     * @param  Option<string>  $codeDigest  names the code while the journal joins; it is never sent out
      * @param  list<string>  $knownKinds
      * @param  int  $lastNumber
      * @param  int  $deliveredNumber
@@ -64,7 +64,7 @@ final class JournalLinkResource extends JournalResource
         #[Hidden]
         public readonly Option $keyReference,
         #[Hidden]
-        public readonly Option $codeReference,
+        public readonly Option $codeDigest,
         public readonly array $knownKinds,
         public readonly int $lastNumber,
         public readonly int $deliveredNumber,

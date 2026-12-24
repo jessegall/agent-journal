@@ -6,6 +6,7 @@ namespace Domain\JournalLinks\Exceptions;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use Domain\JournalLinks\Enums\InviteRefusal;
+use Domain\JournalLinks\Enums\JoinRefusal;
 
 /**
  * Thrown when an invite or a link to another journal cannot do what is asked.
@@ -16,6 +17,11 @@ final class JournalLinkRefused extends DomainRefusal
      * The code of the refusal of another link while the journal has as many as are allowed.
      */
     public const string TOO_MANY_LINKS = 'journal_link.too_many';
+
+    /**
+     * The field the link of an invite is pasted in.
+     */
+    private const string LINK = 'link';
 
     /**
      * An invite that opens nothing any more.
@@ -55,5 +61,29 @@ final class JournalLinkRefused extends DomainRefusal
     public static function impossibleStep(): self
     {
         return new self('journal_link.ended', __('journal-links.link_refused.ended'));
+    }
+
+    /**
+     * A text that is not the link of an invite.
+     */
+    public static function noInviteLink(): self
+    {
+        return new self('journal_link.no_invite', __('journal-links.join_refused.no_invite'), self::LINK);
+    }
+
+    /**
+     * An invite this journal did not get in with.
+     */
+    public static function notJoined(JoinRefusal $why): self
+    {
+        return new self("journal_link.{$why->value}", __("journal-links.join_refused.{$why->value}"), self::LINK);
+    }
+
+    /**
+     * An agent that works for nobody, so there is nobody here the chat would be for.
+     */
+    public static function nobodyToJoin(): self
+    {
+        return new self('journal_link.nobody', __('journal-links.join_refused.nobody'));
     }
 }

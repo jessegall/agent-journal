@@ -8,12 +8,16 @@ use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
+use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\JournalLinks\Commands\AcceptJournalInvite\AcceptJournalInviteCommand;
 use Domain\JournalLinks\Commands\CreateJournalInvite\CreateJournalInviteCommand;
+use Domain\JournalLinks\Commands\DropJoining\DropJoiningCommand;
+use Domain\JournalLinks\Commands\FinishJoining\FinishJoiningCommand;
 use Domain\JournalLinks\Commands\ReceiveExchange\ReceiveExchangeCommand;
+use Domain\JournalLinks\Commands\StartJoining\StartJoiningCommand;
 use Domain\JournalLinks\Commands\SyncRemoteMembers\SyncRemoteMembersCommand;
 use Domain\JournalLinks\Commands\WithdrawJournalInvite\WithdrawJournalInviteCommand;
 use Domain\JournalLinks\Mcp\Tools\CreateJournalInviteTool;
@@ -22,6 +26,7 @@ use Domain\JournalLinks\Mcp\Tools\WithdrawJournalInviteTool;
 use Domain\JournalLinks\Models\JournalInvite;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Support\InviteLifetime;
+use Domain\JournalLinks\Support\JournalName;
 use Domain\JournalLinks\Support\RemoteActorOrigins;
 use Override;
 
@@ -36,6 +41,9 @@ use Override;
         AcceptJournalInviteCommand::class,
         SyncRemoteMembersCommand::class,
         ReceiveExchangeCommand::class,
+        StartJoiningCommand::class,
+        FinishJoiningCommand::class,
+        DropJoiningCommand::class,
     ],
     extensions: [RemoteActorOrigins::class],
     tools: [CreateJournalInviteTool::class, WithdrawJournalInviteTool::class, IndexJournalInvitesTool::class],
@@ -88,6 +96,14 @@ final readonly class JournalLinksDomain implements Domain
                 __('journal-links.settings.invite_hours.description'),
                 InviteLifetime::DEFAULT_HOURS,
                 __('journal-links.settings.invite_hours.unit'),
+            ),
+            SettingDeclaration::text(
+                JournalName::SETTING,
+                __('journal-links.settings.name.label'),
+                __('journal-links.settings.name.description'),
+                SettingGroup::Domain,
+                '',
+                '',
             ),
         ];
     }

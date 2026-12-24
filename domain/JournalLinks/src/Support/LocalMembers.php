@@ -40,18 +40,30 @@ final readonly class LocalMembers
     public function of(JournalLink $link): array
     {
         $filters = InboxFilters::all()->withMembers()->only($link->inbox_id->get());
-        $members = [];
 
         foreach ($this->inboxes->findMany($filters) as $inbox) {
-            $actorIds = $inbox->memberActorIds();
+            return $this->tell($inbox->memberActorIds());
+        }
 
-            foreach ($this->users->among($actorIds) as $user) {
-                $members[] = self::memberOf($user, RemoteMemberKind::User);
-            }
+        return [];
+    }
 
-            foreach ($this->agents->findMany(AgentFilters::forActors($actorIds)) as $agent) {
-                $members[] = self::memberOf($agent, RemoteMemberKind::Agent);
-            }
+    /**
+     * The users and agents among the actors, as another journal is told of them.
+     *
+     * @param  list<string>  $actorIds
+     * @return list<MemberData>
+     */
+    public function tell(array $actorIds): array
+    {
+        $members = [];
+
+        foreach ($this->users->among($actorIds) as $user) {
+            $members[] = self::memberOf($user, RemoteMemberKind::User);
+        }
+
+        foreach ($this->agents->findMany(AgentFilters::forActors($actorIds)) as $agent) {
+            $members[] = self::memberOf($agent, RemoteMemberKind::Agent);
         }
 
         return array_slice($members, 0, self::MOST);

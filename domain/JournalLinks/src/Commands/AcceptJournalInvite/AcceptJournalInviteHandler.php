@@ -17,8 +17,8 @@ use Domain\JournalLinks\Enums\InviteRefusal;
 use Domain\JournalLinks\Exceptions\JournalLinkRefused;
 use Domain\JournalLinks\Models\JournalInvite;
 use Domain\JournalLinks\Models\JournalLink;
+use Domain\JournalLinks\Support\ChatHosts;
 use Domain\JournalLinks\Support\ContractVersion;
-use Domain\JournalLinks\Support\InviteHosts;
 use Domain\JournalLinks\Support\JournalName;
 use Domain\JournalLinks\Support\LocalMembers;
 
@@ -28,7 +28,7 @@ final readonly class AcceptJournalInviteHandler extends CommandHandler
     public function __construct(
         private CommandBus $commands,
         private InboxesApi $inboxes,
-        private InviteHosts $hosts,
+        private ChatHosts $hosts,
         private JournalName $name,
         private LocalMembers $members,
         private ActorResolver $actors,
@@ -56,7 +56,7 @@ final readonly class AcceptJournalInviteHandler extends CommandHandler
      */
     private function openedLink(JournalInvite $invite, AcceptRequestData $data): JournalLink
     {
-        $host = $this->hosts->of($invite)->getOrThrow(JournalLinkRefused::inviteClosed(InviteRefusal::Withdrawn));
+        $host = $this->hosts->of($invite->actor_id)->getOrThrow(JournalLinkRefused::inviteClosed(InviteRefusal::Withdrawn));
         $inbox = $this->inboxes->createFor($host->owner, $invite->label, $host->members);
         $maker = $this->actors->actorOf($invite->actor_id);
         $link = JournalLink::createForHost($maker, $inbox, $data->link());
@@ -74,12 +74,12 @@ final readonly class AcceptJournalInviteHandler extends CommandHandler
     private function answerOf(JournalInvite $invite, JournalLink $link): AcceptAnswerData
     {
         return new AcceptAnswerData(
-            ContractVersion::SPOKEN,
-            ContractVersion::KNOWN_KINDS,
             $link->id,
-            $invite->label,
             new JournalNameData($this->name->value()),
             $this->members->of($link),
+            $invite->label,
+            ContractVersion::SPOKEN,
+            ContractVersion::KNOWN_KINDS,
         );
     }
 }

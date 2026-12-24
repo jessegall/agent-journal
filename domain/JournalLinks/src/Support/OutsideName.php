@@ -24,10 +24,10 @@ final class OutsideName
     /**
      * The name without what does not belong in it; a plain word when nothing is left.
      */
-    public static function of(string $given): string
+    public static function of(string $given, int $length = self::LENGTH): string
     {
         $plain = Str::squish((string) preg_replace(self::LEFT_OUT, ' ', mb_scrub($given)));
-        $short = trim(mb_substr($plain, 0, self::LENGTH));
+        $short = trim(mb_substr($plain, 0, $length));
 
         return $short === '' ? __('journal-links.unnamed') : $short;
     }

@@ -7,6 +7,7 @@ namespace Domain\JournalLinks\Data\Contract;
 use App\Engine\Data\CommandData;
 use Domain\JournalLinks\Dto\NewHostLink;
 use Domain\JournalLinks\Dto\NewRemoteMember;
+use Domain\JournalLinks\Support\ContractVersion;
 use Domain\JournalLinks\Support\KnownKinds;
 use Domain\JournalLinks\Support\LinkSecret;
 use SensitiveParameter;
@@ -26,6 +27,7 @@ final class AcceptRequestData extends CommandData
      * @param  JournalNameData  $journal
      * @param  list<MemberData>  $members
      * @param  list<mixed>  $knows  the kinds of change it understands
+     * @param  list<int>  $speaks
      */
     public function __construct(
         #[SensitiveParameter]
@@ -39,6 +41,7 @@ final class AcceptRequestData extends CommandData
         #[DataCollectionOf(MemberData::class)]
         public readonly array $members,
         public readonly array $knows = [],
+        public readonly array $speaks = ContractVersion::SPOKEN,
     ) {}
 
     /**

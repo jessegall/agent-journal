@@ -7,6 +7,7 @@ use App\Http\Middleware\SensitiveRoute;
 use Domain\JournalLinks\Http\Controllers\AcceptJournalInviteController;
 use Domain\JournalLinks\Http\Controllers\CreateJournalInviteController;
 use Domain\JournalLinks\Http\Controllers\ExchangeController;
+use Domain\JournalLinks\Http\Controllers\JoinJournalController;
 use Domain\JournalLinks\Http\Controllers\ShowJournalInviteController;
 use Domain\JournalLinks\Http\Controllers\WithdrawJournalInviteController;
 use Domain\JournalLinks\Http\Middleware\ActAsJournalLinkMiddleware;
@@ -23,6 +24,10 @@ Route::post('/journal-invites', CreateJournalInviteController::class)
     ->name('journal-invites.store');
 Route::post('/journal-invites/{invite}/withdraw', WithdrawJournalInviteController::class)
     ->name('journal-invites.withdraw');
+Route::post('/journal-links', JoinJournalController::class)
+    ->middleware('throttle:20,1,journal-links')
+    ->defaults(SensitiveRoute::DEFAULT, true)
+    ->name('journal-links.store');
 
 // Another journal, or a person it gave a link to, calls these signed in nowhere. Its text is read as it was sent.
 Route::withoutMiddleware([

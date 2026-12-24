@@ -31,9 +31,26 @@ return [
     'invite_refused.used' => 'Already used',
     'invite_refused.withdrawn' => 'Withdrawn',
 
+    // ----------[ Join Refused ]----------
+
+    'join_refused.expired' => 'Expired',
+    'join_refused.newer_version' => 'Needs a newer version',
+    'join_refused.no_invite' => 'Not an invite link',
+    'join_refused.nobody' => 'This agent works for nobody.',
+    'join_refused.not_accepted' => 'Not accepted',
+    'join_refused.not_found' => 'Not found',
+    'join_refused.not_public' => 'Not a public address',
+    'join_refused.not_reached' => 'Not reached. Try again.',
+    'join_refused.used' => 'Already used',
+    'join_refused.withdrawn' => 'Withdrawn',
+
     // ----------[ Journal Name ]----------
 
     'journal_name.owned' => 'Journal of :name',
+
+    // ----------[ Link ]----------
+
+    'link.joined' => 'Joined :journal',
 
     // ----------[ Link Refused ]----------
 
@@ -56,6 +73,8 @@ return [
     'settings.invite_hours.description' => 'How long an invite for another journal works, 168 hours at most.',
     'settings.invite_hours.label' => 'An invite works',
     'settings.invite_hours.unit' => 'hours',
+    'settings.name.description' => 'What other journals call this one. Empty: its address, or your name.',
+    'settings.name.label' => 'Name of this journal',
 
     // ----------[ Unnamed ]----------
 
