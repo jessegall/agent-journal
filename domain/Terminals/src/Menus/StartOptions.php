@@ -14,6 +14,9 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use Domain\Terminals\Dto\StartSelection;
+use Domain\Terminals\Enums\PermissionSkip;
+use Domain\Terminals\Enums\StartFolder;
+use Domain\Terminals\Enums\StartItem;
 
 /**
  * What a chat can start with and what was chosen of it, read once for one answer: the drivers, the owner's accounts for
@@ -22,21 +25,6 @@ use Domain\Terminals\Dto\StartSelection;
  */
 final readonly class StartOptions
 {
-    /**
-     * The items that are chosen from a list.
-     */
-    public const array ITEMS = ['driver', 'account', 'model', 'effort', 'wake', 'skip', 'folder'];
-
-    /**
-     * The folder choice that gives the agent a copy of the project's folder to work in.
-     */
-    public const string COPY = 'copy';
-
-    /**
-     * Whether the driver skips its permission questions: on first, as on is recommended and starts every chat.
-     */
-    private const array SKIP_CHOICES = ['on', 'off'];
-
     /**
      * The key of the account item when the owner has no account for the driver yet: the login the driver has on the
      * machine.
@@ -68,7 +56,7 @@ final readonly class StartOptions
     /**
      * Whether the value is one the item offers.
      */
-    public function offers(string $item, string $value): bool
+    public function offers(StartItem $item, string $value): bool
     {
         return in_array($value, $this->keysOf($item), true);
     }
@@ -76,20 +64,22 @@ final readonly class StartOptions
     /**
      * The driver, the account and the model that were chosen but are no longer offered.
      *
-     * @return list<string>
+     * @return list<StartItem>
      */
     public function goneItems(): array
     {
-        return array_values(array_filter(['driver', 'account', 'model'], $this->isGone(...)));
+        $items = [StartItem::Driver, StartItem::Account, StartItem::Model];
+
+        return array_values(array_filter($items, $this->isGone(...)));
     }
 
     /**
      * Whether something was chosen for the item that is no longer offered.
      */
-    private function isGone(string $item): bool
+    private function isGone(StartItem $item): bool
     {
-        $given = Option::fromArraysValue($this->given->values(), $item);
-        $kept = Option::fromArraysValue($this->chosen->values(), $item);
+        $given = Option::fromArraysValue($this->given->values(), $item->value);
+        $kept = Option::fromArraysValue($this->chosen->values(), $item->value);
 
         return $given->isDefined() && ! $given->isSameAs($kept);
     }
@@ -100,7 +90,7 @@ final readonly class StartOptions
      */
     public function revision(): string
     {
-        $listed = json_encode(array_map($this->keysOf(...), self::ITEMS), JSON_THROW_ON_ERROR);
+        $listed = json_encode(array_map($this->keysOf(...), StartItem::cases()), JSON_THROW_ON_ERROR);
 
         return hash('sha256', $listed);
     }
@@ -117,7 +107,7 @@ final readonly class StartOptions
             'revision' => $this->revision(),
         ];
 
-        foreach ($this->provider->skipFlagWhen($this->skip() === 'on') as $skipFlag) {
+        foreach ($this->provider->skipFlagWhen($this->skip()->is(PermissionSkip::On)) as $skipFlag) {
             $values['skipFlag'] = $skipFlag;
         }
 
@@ -158,7 +148,7 @@ final readonly class StartOptions
      */
     public function skipLabel(): string
     {
-        return self::skipLabelOf($this->skip());
+        return $this->skip()->label();
     }
 
     /**
@@ -166,38 +156,41 @@ final readonly class StartOptions
      */
     public function folderLabel(): string
     {
-        return self::folderLabelOf($this->chosen->folder);
+        return StartFolder::from($this->chosen->folder)->label();
     }
 
     /**
      * What the item is chosen from.
      *
-     * @param  string  $item
+     * @param  StartItem  $item
      * @return list<TerminalMenuItemData>
      */
-    public function optionsOf(string $item): array
+    public function optionsOf(StartItem $item): array
     {
         return match ($item) {
-            'driver' => array_map(self::driverOption(...), $this->providers),
-            'account' => array_map(self::accountOption(...), $this->accounts()),
-            'model' => array_map(self::modelOption(...), $this->provider->models()),
-            'wake' => array_map(
+            StartItem::Driver => array_map(self::driverOption(...), $this->providers),
+            StartItem::Account => array_map(self::accountOption(...), $this->accounts()),
+            StartItem::Model => array_map(self::modelOption(...), $this->provider->models()),
+            StartItem::Wake => array_map(
                 self::deliveryMethodOption(...),
                 $this->deliveryMethods(),
             ),
-            'skip' => array_map(self::skipOption(...), self::SKIP_CHOICES),
-            'folder' => array_map(self::folderOption(...), self::folderKeysOf($this->given->isGitRepository)),
-            default => array_map(self::effortOption(...), $this->provider->efforts()),
+            StartItem::Skip => array_map(self::skipOption(...), PermissionSkip::cases()),
+            StartItem::Folder => array_map(
+                self::folderOption(...),
+                StartFolder::offeredIn($this->given->isGitRepository),
+            ),
+            StartItem::Effort => array_map(self::effortOption(...), $this->provider->efforts()),
         };
     }
 
     /**
      * The keys of what the item is chosen from.
      *
-     * @param  string  $item
+     * @param  StartItem  $item
      * @return list<string>
      */
-    private function keysOf(string $item): array
+    private function keysOf(StartItem $item): array
     {
         return array_column($this->optionsOf($item), 'key');
     }
@@ -210,7 +203,7 @@ final readonly class StartOptions
         $accounts = array_column($this->accounts(), 'key');
         $models = array_map(static fn (DriverModel $model): string => $model->key(), $this->provider->models());
         $efforts = array_map(static fn (DriverEffort $effort): string => $effort->key(), $this->provider->efforts());
-        $folder = new Some($this->given->folder);
+        $folders = array_column(StartFolder::offeredIn($this->given->isGitRepository), 'value');
 
         return StartSelection::builder()
             ->driver($this->provider->key())
@@ -220,9 +213,9 @@ final readonly class StartOptions
             ->wake($this->deliveryMethod()->value)
             ->tabChoices($this->given->tabChoices)
             ->canType($this->given->canType)
-            ->skip($this->skip())
+            ->skip($this->skip()->value)
             ->name($this->given->name)
-            ->folder(self::offeredOrFirst(self::folderKeysOf($this->given->isGitRepository), $folder))
+            ->folder(self::offeredOrFirst($folders, new Some($this->given->folder)))
             ->isGitRepository($this->given->isGitRepository)
             ->build();
     }
@@ -274,9 +267,11 @@ final readonly class StartOptions
     /**
      * Whether the driver skips its permission questions, on or off: the choice when it is offered, else the first.
      */
-    private function skip(): string
+    private function skip(): PermissionSkip
     {
-        return self::offeredOrFirst(self::SKIP_CHOICES, $this->given->skip);
+        return $this->given->skip
+            ->flatMap(static fn (string $skip): Option => Option::fromValue(PermissionSkip::tryFrom($skip)))
+            ->getOrElse(PermissionSkip::On);
     }
 
     /**
@@ -327,21 +322,6 @@ final readonly class StartOptions
     }
 
     /**
-     * The folders a chat can work in: this one, and a separate copy of it where the folder is in a git repository.
-     *
-     * @param  bool  $isGit
-     * @return list<string>
-     */
-    private static function folderKeysOf(bool $isGit): array
-    {
-        if ($isGit) {
-            return ['here', self::COPY];
-        }
-
-        return ['here'];
-    }
-
-    /**
      * A driver as an option: its key and its name.
      */
     private static function driverOption(AccountProvider $provider): TerminalMenuItemData
@@ -387,49 +367,16 @@ final readonly class StartOptions
     /**
      * A folder as an option: its key, its name and what it does.
      */
-    private static function folderOption(string $folder): TerminalMenuItemData
+    private static function folderOption(StartFolder $folder): TerminalMenuItemData
     {
-        return TerminalMenuItemData::of($folder, self::folderLabelOf($folder))->withLine(self::folderLineOf($folder));
-    }
-
-    /**
-     * The line that says what working in this folder or in a separate copy does.
-     */
-    private static function folderLineOf(string $folder): string
-    {
-        return match ($folder) {
-            self::COPY => __('terminals.menus.start.folder_copy_line'),
-            default => __('terminals.menus.start.folder_here_line'),
-        };
+        return TerminalMenuItemData::of($folder->value, $folder->label())->withLine($folder->line());
     }
 
     /**
      * Whether permission questions are skipped, as an option: on or off, and its words.
      */
-    private static function skipOption(string $choice): TerminalMenuItemData
+    private static function skipOption(PermissionSkip $choice): TerminalMenuItemData
     {
-        return TerminalMenuItemData::of($choice, self::skipLabelOf($choice));
-    }
-
-    /**
-     * The words for working in this folder or in a separate copy.
-     */
-    private static function folderLabelOf(string $folder): string
-    {
-        return match ($folder) {
-            self::COPY => __('terminals.menus.start.folder_copy'),
-            default => __('terminals.menus.start.folder_here'),
-        };
-    }
-
-    /**
-     * The words for skipping permission questions or not: on is the recommended one.
-     */
-    private static function skipLabelOf(string $choice): string
-    {
-        return match ($choice) {
-            'on' => __('terminals.menus.start.skip_on'),
-            default => __('terminals.menus.start.skip_off'),
-        };
+        return TerminalMenuItemData::of($choice->value, $choice->label());
     }
 }

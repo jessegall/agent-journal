@@ -11,8 +11,9 @@ use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Domain\Terminals\Data\CreateTerminalChatData;
 use Domain\Terminals\Data\TerminalAgentData;
 use Domain\Terminals\Dto\StartSelection;
+use Domain\Terminals\Enums\PermissionSkip;
+use Domain\Terminals\Enums\StartFolder;
 use Domain\Terminals\Http\Requests\Concerns\ParsesTypingSupport;
-use Domain\Terminals\Menus\StartOptions;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -80,9 +81,9 @@ final class StartTerminalSessionRequest extends TerminalRequest
         return CreateTerminalChatData::new(
             $this->string('start')->toString(),
             StartSelection::tabChoicesIn($this->all()),
-            $this->string('skip')->toString() === 'on',
+            $this->string('skip')->toString() === PermissionSkip::On->value,
             $this->canType(),
-            isInCopy: $this->string('folder')->toString() === StartOptions::COPY,
+            isInCopy: $this->string('folder')->toString() === StartFolder::Copy->value,
         );
     }
 

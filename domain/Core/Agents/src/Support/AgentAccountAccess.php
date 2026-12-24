@@ -122,7 +122,7 @@ final readonly class AgentAccountAccess
      */
     public function userIdsOf(Agent $agent): array
     {
-        foreach (Option::fromValue($agent->owner_actor_id) as $ownerId) {
+        foreach ($agent->owner_actor_id as $ownerId) {
             return array_map(static fn (Actor $user): string => $user->actorId(), $this->users->among([$ownerId]));
         }
 

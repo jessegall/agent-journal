@@ -42,20 +42,22 @@ final readonly class ChatIntegrationsResolver implements PageResolver
     public function resolve(): ChatIntegrationsData
     {
         $chatId = $this->request->record()->id;
-        $ownerId = $this->inboxes->findOrFailById($chatId)->ownerActorId->getOrElse('');
+        $owner = $this->inboxes->findOrFailById($chatId)->ownerActorId;
+        $isOwner = $owner->select($this->current->actor()->actorId())->isDefined();
 
-        $accounts = $ownerId === ''
-            ? collect()
-            : IntegrationAccount::query()->forOwners([$ownerId])->usedInOneOf([$chatId])->orderBy('number')->get();
+        $accounts = IntegrationAccount::query()
+            ->forOwners([...$owner])
+            ->usedInOneOf([$chatId])
+            ->orderBy('number')
+            ->get();
 
         return new ChatIntegrationsData(
-            ownerName: $ownerId === '' ? '' : $this->actors->actorOf($ownerId)->name(),
-            isOwner: $ownerId !== '' && $ownerId === $this->current->actor()->actorId(),
-            items: $accounts->map(fn (IntegrationAccount $account): ChatIntegrationData => $this->itemOf(
-                $account,
-                $chatId,
-                $ownerId === $this->current->actor()->actorId(),
-            ))->values()->all(),
+            ownerName: $owner->map(fn (string $ownerId): string => $this->actors->actorOf($ownerId)->name())->getOrElse(''),
+            isOwner: $isOwner,
+            items: $accounts
+                ->map(fn (IntegrationAccount $account): ChatIntegrationData => $this->itemOf($account, $chatId, $isOwner))
+                ->values()
+                ->all(),
             manageHref: route('integrations.index'),
         );
     }

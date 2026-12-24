@@ -26,11 +26,9 @@ final class InboxPolicy
      */
     public function update(Actor $actor, Inbox $inbox): bool
     {
-        if ($inbox->owner_actor_id !== null) {
-            return $inbox->owner_actor_id === $actor->actorId();
-        }
-
-        return $inbox->mayWrite($actor->actorId());
+        return $inbox->owner_actor_id
+            ->map(static fn (string $ownerId): bool => $ownerId === $actor->actorId())
+            ->getOrCall(static fn (): bool => $inbox->mayWrite($actor->actorId()));
     }
 
     /**
