@@ -95,6 +95,28 @@ final class PluginCheckStateTest extends EngineTestCase
         $this->assertSame($this->agent->actorId(), $runs[0]->actor_id);
     }
 
+    public function test_a_release_with_a_checker_and_no_checks_of_its_own_checks_the_files_that_checker_needs(): void
+    {
+        $release = $this->approvedImport($this->owner, '2.0.0', ['project.read', 'checks.run'], [
+            'checker' => ['key' => 'example', 'files' => ['**/*.php']],
+        ]);
+
+        $this->choice = $this->switchedOn($this->owner, $release, self::OTHER_PROJECT);
+        $this->changeSettings([], CheckRuns::AfterEdits);
+        $this->moveTo(self::OTHER_PROJECT, $this->choice->checkoutId);
+
+        $this->edit('README.md');
+
+        $this->assertCount(0, $this->scheduledRuns($release->pluginId));
+
+        $this->edit('src/Models/Task.php');
+
+        $runs = $this->scheduledRuns($release->pluginId);
+
+        $this->assertCount(1, $runs);
+        $this->assertSame('example', $runs[0]->check_key);
+    }
+
     public function test_an_edit_in_the_linked_folder_schedules_a_run_there_and_an_edit_in_a_checkout_does_not(): void
     {
         $this->asActor($this->owner, fn () => $this->dispatch(

@@ -44,10 +44,11 @@ export function duration(milliseconds: number): string {
 }
 
 /**
- * How long something ran in whole seconds, so a counting time never flickers: 41 s or 3 min 5 s.
+ * How long something ran in whole seconds, so a counting time never flickers: 41 s or 3 min 5 s. A start that lies ahead,
+ * as the clock of the server runs before that of the viewer, counts as 0 s.
  */
 export function runTime(milliseconds: number, showSecondsWithMinutes = true): string {
-    const seconds = Math.floor(milliseconds / 1000);
+    const seconds = Math.max(0, Math.floor(milliseconds / 1000));
 
     if (seconds < 60) {
         return `${seconds} s`;

@@ -133,10 +133,23 @@ final readonly class PluginManifest
             protocolVersion: (int) ($manifest['protocolVersion'] ?? 0),
             permissions: self::textsOf($manifest['permissions'] ?? []),
             files: $files,
-            checks: $checks,
+            checks: $checks === [] ? self::checksOf($checker) : $checks,
             settings: $settings,
             checker: $checker,
         );
+    }
+
+    /**
+     * The one check of a release that names a checker and no checks of its own: every file that checker needs.
+     *
+     * @param  Option<CheckerDescription>  $checker
+     * @return array<string, list<string>>
+     */
+    private static function checksOf(Option $checker): array
+    {
+        return $checker
+            ->map(static fn (CheckerDescription $description): array => [$description->key => $description->files])
+            ->getOrElse([]);
     }
 
     /**

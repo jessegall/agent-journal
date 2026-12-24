@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { clockTime, dateTime, duration, span, timeAgo, dayTime } from "./format";
+import { clockTime, dateTime, duration, runTime, span, timeAgo, dayTime } from "./format";
 
 it("writes a moment in the viewer's own zone", () => {
     const at = "2026-11-03T12:19:00+00:00";
@@ -49,4 +49,9 @@ it("writes how long ago something was, and its day once that is over a day ago",
     expect(timeAgo("2026-11-03T10:40:00+00:00", now)).toBe("1 hour ago");
     expect(timeAgo("2026-11-03T07:00:00+00:00", now)).toBe("5 hours ago");
     expect(timeAgo("2026-11-02T07:00:00+00:00", now)).toBe(dayTime("2026-11-02T07:00:00+00:00", now));
+});
+
+it("counts from 0 s when the start lies ahead of the viewer's clock", () => {
+    expect(runTime(-900)).toBe("0 s");
+    expect(runTime(41_900)).toBe("41 s");
 });
