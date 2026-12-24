@@ -30,9 +30,8 @@ final readonly class CreateChatController
             $request->accountId(),
             $request->chat(),
             $request->project(),
-            $request->profileId(),
             message: new Some($request->message()),
-            imageId: $request->imageId(),
+            choices: $request->choices(),
         );
 
         $conversation = $this->commands->dispatch($command);

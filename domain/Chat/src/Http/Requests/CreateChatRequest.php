@@ -38,8 +38,8 @@ final class CreateChatRequest extends ChatRequest
             'effort' => ['required', 'string', 'max:16'],
             'folder' => ['nullable', 'string', 'max:32'],
             'project' => ['nullable', 'string', $this->offeredProject(...)],
-            'profile' => ['nullable', 'string'],
-            'image' => ['nullable', 'string'],
+            'choices' => ['array'],
+            'choices.*' => ['nullable', 'string'],
         ];
     }
 
@@ -101,23 +101,13 @@ final class CreateChatRequest extends ChatRequest
     }
 
     /**
-     * The profile the new chat's agent works by; none for an agent without one.
+     * What was chosen for the new chat's agent, by the key of the choice; one that was left empty is not in it.
      *
-     * @return Option<string>
+     * @return array<string, string>
      */
-    public function profileId(): Option
+    public function choices(): array
     {
-        return $this->optionalString('profile');
-    }
-
-    /**
-     * The image the new chat's agent starts on; none for its profile's.
-     *
-     * @return Option<string>
-     */
-    public function imageId(): Option
-    {
-        return $this->optionalString('image');
+        return array_filter($this->array('choices'), static fn (?string $value): bool => ($value ?? '') !== '');
     }
 
     /**

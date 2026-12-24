@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Tests\Pages;
+namespace Domain\Profiles\Tests\Http;
 
 use Domain\Chat\Enums\RecordCardStatus;
-use Domain\Chat\Http\AddressRequestCard;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Profiles\Enums\AddressRequestStatus;
+use Domain\Profiles\Http\AddressRequestCard;
 use Domain\Profiles\Tests\Support\SeedsAddressRequests;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
@@ -26,7 +26,7 @@ final class AddressRequestCardTest extends EngineTestCase
         $request = $this->requestedServer();
 
         $page = $this->get("/chats/{$this->chatId}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('entries.items.0.card.label', __('chat.address_request_card.label', ['profile' => 'Worker']))
+            ->where('entries.items.0.card.label', __('profiles.address_request_card.label', ['profile' => 'Worker']))
             ->where('entries.items.0.card.title', '203.0.113.7:22')
             ->where('entries.items.0.card.status', RecordCardStatus::Waiting->value)
             ->where('entries.items.0.card.href', route('profiles.show', $this->profileId))

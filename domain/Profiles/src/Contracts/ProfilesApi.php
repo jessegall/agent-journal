@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Contracts;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\ResourceApi;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Option;
 use Domain\Profiles;
-use Domain\Profiles\Data\AddressRequestData;
 use Domain\Profiles\ProfileFilters;
 use Illuminate\Container\Attributes\Bind;
 
@@ -39,15 +37,6 @@ interface ProfilesApi extends ResourceApi
      * @return list<string>
      */
     public function grantedValues(string $actorId, string $key, string $journalTool): array;
-
-    /**
-     * The requests for addresses as the viewer sees them, by their id; one that is gone is left out.
-     *
-     * @param  Actor  $viewer
-     * @param  list<string>  $requestIds
-     * @return array<string, AddressRequestData>
-     */
-    public function addressRequestsFor(Actor $viewer, array $requestIds): array;
 
     /**
      * Puts the agent on the profile, in place of the one it had; refused for a hidden profile.

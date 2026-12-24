@@ -24,7 +24,8 @@ const codex = {
     defaultEffort: "low",
 };
 
-const profile = { value: "reviewer", label: "Reviewer", driver: "claude", model: "sonnet", effort: "high" };
+const reviewer = { value: "reviewer", label: "Reviewer", driver: "claude", model: "sonnet", effort: "high" };
+const profile = { key: "profile", label: "Profile", emptyLabel: "No profile", options: [reviewer], start: null };
 
 function projectOf(value: string) {
     return { option: { value, label: value }, folders: [] };
@@ -35,9 +36,8 @@ function chatOn(account: string, model: string, effort: string) {
         name: null,
         accounts: [claude, codex],
         projects: [projectOf("garden")],
-        profiles: [profile],
-        images: [],
-        start: { account, model, effort, profile: null, project: null },
+        choices: [profile],
+        start: { account, model, effort, project: null },
         sendHref: "/chats",
     } as unknown as NewChatFormData);
 
@@ -69,11 +69,12 @@ it("takes the highest effort an account has, and goes back to the wanted one wit
     expect(chat.values.effort).toBe("ultra");
 });
 
-it("takes the model and effort of a profile on an account of its driver", () => {
+it("takes the model and effort an option brings on an account of its driver", () => {
     const { chat } = chatOn("codex", "luna", "low");
 
-    chat.chooseProfile("reviewer");
+    chat.chooseOption("profile", "reviewer");
 
+    expect(chat.values.choices).toEqual({ profile: "reviewer" });
     expect(chat.values.account).toBe("claude");
     expect(chat.values.model).toBe("sonnet");
     expect(chat.values.effort).toBe("high");

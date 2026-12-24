@@ -18,8 +18,7 @@ export function useNewChat(form: () => NewChatFormData) {
         account: start.account ?? "",
         model: start.model ?? "",
         effort: start.effort ?? "",
-        profile: start.profile ?? "",
-        image: "",
+        choices: Object.fromEntries(form().choices.map((choice) => [choice.key, choice.start ?? ""])),
         project: start.project ?? "",
         folder: "",
     });
@@ -39,7 +38,7 @@ export function useNewChat(form: () => NewChatFormData) {
     watch(() => form().accounts, takeAccount);
     watch(project, chooseOfferedFolder, { immediate: true });
 
-    if (start.profile) chooseProfile(start.profile);
+    for (const [key, value] of Object.entries(values.choices)) takeWhatItBrings(key, value);
     onBeforeUnmount(() => values.cancel());
 
     function chooseModel(chosenAccount: string, model: string): void {
@@ -61,21 +60,27 @@ export function useNewChat(form: () => NewChatFormData) {
         values.effort = isOffered ? wantedEffort.value : (efforts.at(-1)?.key ?? "");
     }
 
-    /** A profile brings its own model and effort, on an account of its driver. */
-    function chooseProfile(value: string): void {
-        values.profile = value;
+    function chooseOption(key: string, value: string): void {
+        values.choices[key] = value;
+        takeWhatItBrings(key, value);
+    }
 
-        const profile = form().profiles.find((choice) => choice.value === value);
+    /** An option can bring its own model and effort, on an account of its driver. */
+    function takeWhatItBrings(key: string, value: string): void {
+        const choice = form().choices.find((candidate) => candidate.key === key);
+        const option = choice?.options.find((candidate) => candidate.value === value);
 
-        if (!profile) return;
+        if (!option?.driver || !option.model) return;
 
-        const isFitting = account.value?.driver === profile.driver;
-        const fitting = isFitting ? account.value : form().accounts.find((choice) => choice.driver === profile.driver);
+        const isFitting = account.value?.driver === option.driver;
+        const fitting = isFitting
+            ? account.value
+            : form().accounts.find((candidate) => candidate.driver === option.driver);
 
         if (!fitting) return;
 
-        wantedEffort.value = profile.effort;
-        chooseModel(fitting.id, profile.model);
+        wantedEffort.value = option.effort ?? "";
+        chooseModel(fitting.id, option.model);
     }
 
     function chooseProject(value: string): void {
@@ -118,7 +123,7 @@ export function useNewChat(form: () => NewChatFormData) {
         isAwaitingProject,
         chooseModel,
         chooseEffort,
-        chooseProfile,
+        chooseOption,
         chooseProject,
         send,
     };

@@ -12,7 +12,6 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Chat;
 use Domain\Core\Agents\Data\StartedConversationData;
-use Domain\Profiles\Contracts\HiddenProfile;
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Http\UploadedFile;
 
@@ -76,7 +75,7 @@ interface ChatApi extends DomainApi
      * @param  string  $effort
      * @param  Option<class-string<Driver>>  $driver  the account's chat driver when left out
      * @param  Option<RecordReference>  $subject  the record the chat is about
-     * @param  Option<HiddenProfile>  $hiddenProfile  the profile the agent works by, which no list offers
+     * @param  Option<NewAgentSetup>  $setup  what the calling domain does with the agent before it starts
      * @param  Option<string>  $message  the first message; none for a chat that starts empty
      * @param  list<UploadedFile>  $files  the files given with that message
      * @return StartedConversationData
@@ -88,7 +87,7 @@ interface ChatApi extends DomainApi
         string $effort,
         Option $driver = new None(),
         Option $subject = new None(),
-        Option $hiddenProfile = new None(),
+        Option $setup = new None(),
         Option $message = new None(),
         array $files = [],
     ): StartedConversationData;

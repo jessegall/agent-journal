@@ -3,7 +3,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { hosted } from "@shared/testing/pageActionHost";
 import { shell } from "@shared/testing/shellTesting";
-import type { AddressRequestCardData } from "@generated/types/chat";
+import type { AddressRequestCardData } from "@generated/types/profiles";
 
 const visit = vi.fn();
 

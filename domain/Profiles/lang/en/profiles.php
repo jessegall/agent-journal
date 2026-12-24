@@ -285,4 +285,11 @@ return [
     // ----------[ Profile Page ]----------
 
     'profile_page.agents' => '{0} No agents|{1} 1 agent|[2,*] :count agents',
+
+    'address_request_card.label' => 'Address · :profile',
+    'menu_heading.addresses' => 'Addresses',
+    'menu_heading.count' => ':label :count',
+    'menu_heading.label' => 'Profile',
+    'menu_heading.none' => 'None',
+    'new_agent_profile.empty' => 'No profile',
 ];

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Tests\Support;
+namespace Domain\Profiles\Tests\Http;
 
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Claude\StreamJsonDriver;
-use Domain\Chat\Support\AgentProfileReader;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
+use Domain\Profiles\Http\Extensions\ProfileMenuHeading;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Secrets\Support\ProfileSecretGrant;
 use Domain\Secrets\Tests\Support\SeedsSecrets;
@@ -18,8 +18,8 @@ use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AgentProfileReader::class)]
-final class AgentProfileReaderTest extends EngineTestCase
+#[Tests(ProfileMenuHeading::class)]
+final class ProfileMenuHeadingTest extends EngineTestCase
 {
     use SeedsProfiles;
     use SeedsSecrets;
@@ -31,7 +31,7 @@ final class AgentProfileReaderTest extends EngineTestCase
 
         $agent = $this->agentOnFullProfile($this->keptAccountId());
 
-        $profile = $this->domain(AgentProfileReader::class)->profileOf($agent);
+        $profile = $this->domain(ProfileMenuHeading::class)->headingOf($agent);
 
         $this->assertSame('Server keeper', $profile->name);
         $this->assertSame('Development · Addresses 1 · Secrets 1', $profile->line->get());
@@ -44,7 +44,7 @@ final class AgentProfileReaderTest extends EngineTestCase
 
         $agent = $this->agentOnFullProfile($this->accountId());
 
-        $profile = $this->domain(AgentProfileReader::class)->profileOf($agent);
+        $profile = $this->domain(ProfileMenuHeading::class)->headingOf($agent);
 
         $this->assertSame('Secrets 1', $profile->line->get());
     }
@@ -53,9 +53,9 @@ final class AgentProfileReaderTest extends EngineTestCase
     {
         $this->actor();
 
-        $profile = $this->domain(AgentProfileReader::class)->profileOf($this->agentOn($this->accountId()));
+        $profile = $this->domain(ProfileMenuHeading::class)->headingOf($this->agentOn($this->accountId()));
 
-        $this->assertSame(__('chat.agent_profile.none'), $profile->name);
+        $this->assertSame(__('profiles.menu_heading.none'), $profile->name);
         $this->assertTrue($profile->line->isEmpty());
         $this->assertTrue($profile->href->isEmpty());
     }

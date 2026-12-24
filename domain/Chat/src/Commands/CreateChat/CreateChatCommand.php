@@ -11,10 +11,10 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\ChatCommand;
+use Domain\Chat\Contracts\NewAgentSetup;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\FirstMessageData;
 use Domain\Core\Agents\Data\StartedConversationData;
-use Domain\Profiles\Contracts\HiddenProfile;
 
 /**
  * Creates a chat: a new agent on the chosen account, model, effort and project, and an inbox between the actor and
@@ -29,21 +29,19 @@ final readonly class CreateChatCommand extends ChatCommand
      * @param  string  $accountId
      * @param  CreateChatData  $data
      * @param  Option<string>  $project  the project the agent works in; none for a chat without one
-     * @param  Option<string>  $profileId  the profile the agent works by; none for an agent without one
      * @param  Option<RecordReference>  $subject  the record the chat is about, which its agent is told; none for any other chat
-     * @param  Option<HiddenProfile>  $hiddenProfile  the hidden profile the agent works by, made or refreshed first; none for a chat without one
+     * @param  Option<NewAgentSetup>  $setup  what the domain that starts the chat does with its agent; none for any other chat
      * @param  Option<FirstMessageData>  $message  the first message in the chat; none for a chat that starts empty
-     * @param  Option<string>  $imageId  the image the agent starts on; none for its profile's
+     * @param  array<string, string>  $choices  what was chosen for the agent, by the key of the choice
      */
     public function __construct(
         #[Target(Account::class)]
         public string $accountId,
         public CreateChatData $data,
         public Option $project = new None(),
-        public Option $profileId = new None(),
         public Option $subject = new None(),
-        public Option $hiddenProfile = new None(),
+        public Option $setup = new None(),
         public Option $message = new None(),
-        public Option $imageId = new None(),
+        public array $choices = [],
     ) {}
 }

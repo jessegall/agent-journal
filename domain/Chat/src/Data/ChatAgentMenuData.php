@@ -6,11 +6,12 @@ namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The menu of a chat's agent below its message box: the agent with its driver, model and effort, its own menu, and the
- * profile it works by.
+ * The menu of a chat's agent below its message box: the agent with its driver, model and effort, its own menu, and
+ * what other domains say of it.
  */
 #[TypeScript]
 final class ChatAgentMenuData extends JournalData
@@ -23,8 +24,13 @@ final class ChatAgentMenuData extends JournalData
         get => __('chat.agent_bar.menu_label');
     }
 
+    /**
+     * @param  ChatAgentData  $agent
+     * @param  list<AgentMenuHeadingData>  $headings  what other domains say of the agent
+     */
     public function __construct(
         public readonly ChatAgentData $agent,
-        public readonly ChatAgentProfileData $profile,
+        #[DataCollectionOf(AgentMenuHeadingData::class)]
+        public readonly array $headings,
     ) {}
 }

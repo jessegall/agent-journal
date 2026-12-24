@@ -14,6 +14,8 @@ use App\Engine\Options\Some;
 use App\Engine\Records\LinkReader;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
+use Domain\Chat\Contracts\NewAgentSetup;
+use Domain\Core\Agents\Dto\AgentChoice;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\FirstMessageData;
 use Domain\Chat\Events\ChatStartedInProject;
@@ -27,7 +29,6 @@ use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
-use Domain\Profiles\Contracts\HiddenProfile;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\Models\Profile;
@@ -174,7 +175,7 @@ final class CreateChatTest extends EngineTestCase
 
         $data = CreateChatData::new(self::LABEL, 'gpt-6-luna', 'high');
 
-        $this->dispatch(new CreateChatCommand($accountId, $data, imageId: new Some($image->id)));
+        $this->dispatch(new CreateChatCommand($accountId, $data, choices: ['image' => $image->id]));
 
         $this->assertDatabaseHas('toolkit_image_choices', [
             'actor_id' => Agent::query()->firstOrFail()->actor_id,
@@ -192,7 +193,7 @@ final class CreateChatTest extends EngineTestCase
 
         $hidden = $this->hiddenProfile('editor');
 
-        $command = new CreateChatCommand($accountId, $data, None::create(), new Some($hidden->id));
+        $command = new CreateChatCommand($accountId, $data, choices: ['profile' => $hidden->id]);
 
         $this->assertThrows(fn () => $this->dispatch($command), ProfileRefused::class);
         $this->assertCount(0, $this->domain(AgentsApi::class)->findMany(AgentFilters::all(), new Paginated(1)));
@@ -221,7 +222,7 @@ final class CreateChatTest extends EngineTestCase
         $this->assertSame([$created->inbox->id], $chatIds);
     }
 
-    public function test_two_chats_share_the_hidden_profile_and_each_agent_reads_the_subject_and_the_first_message(): void
+    public function test_the_domain_that_starts_a_chat_sets_its_agent_up_and_the_agent_reads_the_subject_and_the_first_message(): void
     {
         Queue::fake();
 
@@ -231,9 +232,8 @@ final class CreateChatTest extends EngineTestCase
 
         $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: self::LABEL, brief: 'It drops.')));
 
-        $this->dispatch($this->subjectChat($accountId, $task->id));
-
-        $created = $this->dispatch($this->subjectChat($accountId, $task->id));
+        $setup = self::rememberedSetup();
+        $created = $this->dispatch($this->subjectChat($accountId, $task->id, $setup));
 
         $inboxes = $this->domain(InboxesApi::class);
         $message = $inboxes->findMessages(MessageFilters::inInbox($created->inbox->id)->last(1))->values()->sole();
@@ -242,69 +242,39 @@ final class CreateChatTest extends EngineTestCase
             ->textsOf($created->inbox->id, [$message->id], $this->actor())
             ->text;
 
-        $agentActorIds = $this->domain(AgentsApi::class)
-            ->findMany(AgentFilters::all(), new Paginated(10))
-            ->pluck('actorId')
-            ->all();
-
-        $profileIds = array_unique(
-            array_map(
-                fn (string $actorId): string => Profile::query()->forAgent($actorId)->sole()->id,
-                $agentActorIds,
-            ),
-        );
-
-        $this->assertCount(2, $agentActorIds);
-        $this->assertCount(1, $profileIds);
+        $this->assertSame([$created->agentActorId => 'gpt-6-luna'], $setup->models);
         $this->assertStringContainsString($task->id, $read);
         $this->assertStringContainsString($task->title, $read);
     }
 
-    private function subjectChat(string $accountId, string $taskId): CreateChatCommand
+    private function subjectChat(string $accountId, string $taskId, NewAgentSetup $setup): CreateChatCommand
     {
         return new CreateChatCommand(
             $accountId,
             CreateChatData::new('Review', 'gpt-6-luna', 'low'),
             None::create(),
-            None::create(),
             new Some(new RecordReference('task', $taskId)),
-            new Some(self::reviewerProfile()),
+            new Some($setup),
             new Some(FirstMessageData::from(['body' => 'Hello'])),
         );
     }
 
-    private static function reviewerProfile(): HiddenProfile
+    /**
+     * A setup that remembers the model of each agent it was given.
+     */
+    private static function rememberedSetup(): NewAgentSetup
     {
-        return new readonly class implements HiddenProfile
+        return new class implements NewAgentSetup
         {
-            #[Override]
-            public function key(): string
-            {
-                return 'chat.test-profile';
-            }
+            /**
+             * @var array<string, string>
+             */
+            public array $models = [];
 
             #[Override]
-            public function name(): string
+            public function setUp(string $agentActorId, AgentChoice $choice): void
             {
-                return 'Reviewer';
-            }
-
-            #[Override]
-            public function brief(): string
-            {
-                return 'Review.';
-            }
-
-            #[Override]
-            public function tools(): array
-            {
-                return [];
-            }
-
-            #[Override]
-            public function journalTools(): array
-            {
-                return [];
+                $this->models[$agentActorId] = $choice->model;
             }
         };
     }

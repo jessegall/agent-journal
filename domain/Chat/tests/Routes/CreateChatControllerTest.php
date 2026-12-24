@@ -50,7 +50,7 @@ final class CreateChatControllerTest extends EngineTestCase
         );
 
         $response = $this->post('/chats', [
-            'profile' => $profile->id,
+            'choices' => ['profile' => $profile->id, 'image' => ''],
             'body' => 'The login drops.',
             'label' => self::LABEL,
             'account' => $accountId,

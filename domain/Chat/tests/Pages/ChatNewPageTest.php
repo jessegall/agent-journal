@@ -79,7 +79,8 @@ final class ChatNewPageTest extends EngineTestCase
             ->has('form.accounts.0.efforts', count(Claude\Effort::cases()))
             ->where('form.start.model', Claude\Model::Sonnet->key())
             ->where('form.sendHref', route('chats.store'))
-            ->where('form.start.profile', null)
+            ->where('form.choices.0.key', 'profile')
+            ->where('form.choices.0.start', null)
             ->where('layout.currentKey', ChatTabData::NEW_CHAT)
             ->has('layout.tabs', 1));
     }

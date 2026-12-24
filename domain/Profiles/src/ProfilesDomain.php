@@ -15,7 +15,15 @@ use App\Enums\Icon;
 use App\Events\UserCreated;
 use Domain\Automation\AutomationDomain;
 use Domain\Comments\CommentsDomain;
+use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Profiles\Events\AddressesRequested;
+use Domain\Profiles\Events\AddressRequestDecided;
+use Domain\Profiles\Http\AddressRequestCard;
+use Domain\Profiles\Http\Extensions\NewAgentProfile;
+use Domain\Profiles\Http\Extensions\ProfileMenuHeading;
+use Domain\Profiles\Listeners\ShowAddressRequest;
+use Domain\Profiles\Listeners\UndockAddressRequest;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Instructions\InstructionsDomain;
 use Domain\Notifications\NotificationsDomain;
@@ -109,6 +117,9 @@ use Override;
         ProfileInstructionFilter::class,
         ProfileInstructionAudience::class,
         ProfileToolkitChoiceSource::class,
+        AddressRequestCard::class,
+        NewAgentProfile::class,
+        ProfileMenuHeading::class,
     ],
 )]
 final readonly class ProfilesDomain implements Domain
@@ -139,7 +150,7 @@ final readonly class ProfilesDomain implements Domain
     {
         return new DependencyDeclaration(
             required: [InboxesDomain::class, ToolkitsDomain::class, AgentsDomain::class, NotificationsDomain::class],
-            optional: [AutomationDomain::class, CommentsDomain::class, InstructionsDomain::class],
+            optional: [AutomationDomain::class, ChatDomain::class, CommentsDomain::class, InstructionsDomain::class],
         );
     }
 
@@ -149,7 +160,11 @@ final readonly class ProfilesDomain implements Domain
     #[Override]
     public function listeners(): array
     {
-        return [UserCreated::class => [ShippedProfileCreator::class]];
+        return [
+            AddressesRequested::class => [ShowAddressRequest::class],
+            AddressRequestDecided::class => [UndockAddressRequest::class],
+            UserCreated::class => [ShippedProfileCreator::class],
+        ];
     }
 
     /**

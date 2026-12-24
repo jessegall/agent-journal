@@ -31,8 +31,7 @@ use Domain\Core\Agents\Dto\AgentChoice;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
-use Domain\Profiles\Contracts\ProfileContract;
-use Domain\Profiles\Contracts\ProfilesApi;
+use Domain\Chat\Support\NewAgentChoices;
 use Generator;
 use Spatie\LaravelData\Optional;
 
@@ -42,7 +41,7 @@ final readonly class StartChatHandler extends CommandHandler
     public function __construct(
         private AgentsApi $agents,
         private InboxesApi $inboxes,
-        private ProfilesApi $profiles,
+        private NewAgentChoices $choices,
         private ActorResolver $actors,
         private CurrentActor $current,
         private CommandBus $commands,
@@ -63,8 +62,7 @@ final readonly class StartChatHandler extends CommandHandler
     {
         $agent = $this->agents->findMany(AgentFilters::forActors($actor->actorId()))->sole();
         $user = $this->userOf($command->inboxId, $agent->accountId)->getOrThrow(ChatStartRefused::withoutUser());
-        $profile = self::suppliedText($data->profile)->map($this->profiles->findOrFailById(...));
-        $create = $this->createCommandOf($agent, $user, $data, $profile);
+        $create = $this->createCommandOf($agent, $user, $data);
 
         $conversation = $this->current->actingAs(
             $user->actorId(),
@@ -106,28 +104,25 @@ final readonly class StartChatHandler extends CommandHandler
      * @param  AgentContract  $agent
      * @param  Actor  $user
      * @param  StartChatData  $data
-     * @param  Option<ProfileContract>  $profile
      * @return CreateChatCommand
      */
-    private function createCommandOf(
-        AgentContract $agent,
-        Actor $user,
-        StartChatData $data,
-        Option $profile = new None(),
-    ): CreateChatCommand {
+    private function createCommandOf(AgentContract $agent, Actor $user, StartChatData $data): CreateChatCommand
+    {
         $account = Account::query()->findOrFail($agent->accountId);
         $ofAgent = new AgentChoice($account->provider, $agent->model->key(), $agent->effort->key());
 
-        $choice = $profile
-            ->map(static fn (ProfileContract $by): AgentChoice => new AgentChoice($by->driver, $by->model, $by->effort))
+        $choices = self::suppliedText($data->profile)
+            ->map(static fn (string $profile): array => ['profile' => $profile])
+            ->getOrElse([]);
+
+        $choice = $this->choices->runsOn($choices)
             ->getOrElse($ofAgent)
             ->with($this->providers, model: self::suppliedText($data->model), effort: self::suppliedText($data->effort));
 
         $accountId = self::accountFor($choice->driver, $account, $user)->id;
         $chat = CreateChatData::new($data->title, $choice->model, $choice->effort);
-        $profileId = $profile->map(static fn (ProfileContract $chosen): string => $chosen->id);
 
-        return new CreateChatCommand($accountId, $chat, self::suppliedText($data->project), $profileId);
+        return new CreateChatCommand($accountId, $chat, self::suppliedText($data->project), choices: $choices);
     }
 
     /**

@@ -9,7 +9,6 @@ return [
 
     // ----------[ Address Request Card ]----------
 
-    'address_request_card.label' => 'Address · :profile',
 
     // ----------[ Action Marks ]----------
 
@@ -46,9 +45,6 @@ return [
 
     // ----------[ Agent Profile ]----------
 
-    'agent_profile.addresses' => 'Addresses',
-    'agent_profile.count' => ':label :count',
-    'agent_profile.none' => 'None',
 
     // ----------[ Agent Chat ]----------
 
@@ -293,13 +289,9 @@ return [
     'frontend.agent_menu.context_and_usage' => 'Context and usage',
     'frontend.agent_menu.effort' => 'Effort',
     'frontend.agent_menu.find' => 'Find a model',
-    'frontend.agent_menu.image' => 'Image',
-    'frontend.agent_menu.image_of_profile' => 'From the profile',
     'frontend.agent_menu.label' => 'Agent',
     'frontend.agent_menu.no_account' => 'No account',
-    'frontend.agent_menu.no_profile' => 'No profile',
     'frontend.agent_menu.none_found' => 'No matching models',
-    'frontend.agent_menu.profile' => 'Profile',
     'frontend.list.mark_facts.input' => 'Input',
     'frontend.list.mark_facts.output' => 'Output',
     'frontend.new_chat.placeholder' => 'Start a chat',
@@ -424,6 +416,7 @@ return [
 
     // ----------[ Chat Start Refused ]----------
 
+    'chat_start_refused.unknown_choice' => 'This journal has no choice of a :choice now.',
     'chat_start_refused.without_held_account' => 'The new agent needs a :provider account in the journal: yours is the sign-in on the user\'s own machine. Ask the user to add one on the Accounts page.',
     'chat_start_refused.without_user' => 'Only an agent that works in a chat with a user starts a new chat. Tell the agent you work for that one is needed.',
 

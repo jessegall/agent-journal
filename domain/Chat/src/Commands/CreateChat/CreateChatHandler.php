@@ -13,12 +13,12 @@ use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Events\ChatStartedInProject;
+use Domain\Chat\Support\NewAgentChoices;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\StartedConversationData;
+use Domain\Core\Agents\Dto\AgentChoice;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Profiles\Contracts\ProfilesApi;
-use Domain\Toolkits\Contracts\ToolkitsApi;
 use Generator;
 
 #[Handles(CreateChatCommand::class)]
@@ -26,16 +26,14 @@ final readonly class CreateChatHandler extends CommandHandler
 {
     public function __construct(
         private AgentsApi $agents,
-        private ProfilesApi $profiles,
         private InboxesApi $inboxes,
-        private ToolkitsApi $toolkits,
+        private NewAgentChoices $choices,
         private CommandBus $commands,
     ) {}
 
     /**
-     * Creates the chat's agent and its inbox in one transaction, puts the agent on the chosen or hidden
-     * profile and on the chosen image, writes the first message, and
-     * gives back both.
+     * Creates the chat's agent and its inbox in one transaction, gives the agent what was chosen for it, writes the first
+     * message, and gives back both.
      *
      * @param  CreateChatCommand  $command
      * @param  Account  $account
@@ -45,10 +43,12 @@ final readonly class CreateChatHandler extends CommandHandler
     {
         $conversation = $this->startConversation($command, $account);
 
-        $this->addToProfile($conversation->agentActorId, $command, $account);
+        $this->choices->giveTo($conversation->agentActorId, $command->choices);
 
-        foreach ($command->imageId as $imageId) {
-            $this->toolkits->chooseImageFor($conversation->agentActorId, $imageId);
+        foreach ($command->setup as $setup) {
+            $choice = new AgentChoice($account->provider, $command->data->model, $command->data->effort);
+
+            $setup->setUp($conversation->agentActorId, $choice);
         }
 
         yield from $this->linkChat($conversation, $command);
@@ -58,26 +58,6 @@ final readonly class CreateChatHandler extends CommandHandler
         }
 
         return $conversation;
-    }
-
-    /**
-     * Puts the chat's agent on the chosen profile or the hidden one, when the chat has either.
-     */
-    private function addToProfile(string $agentActorId, CreateChatCommand $command, Account $account): void
-    {
-        foreach ($command->profileId as $profileId) {
-            $this->profiles->addAgent($profileId, $agentActorId);
-        }
-
-        foreach ($command->hiddenProfile as $hidden) {
-            $this->profiles->addHiddenAgent(
-                $agentActorId,
-                $hidden,
-                $account->provider,
-                $command->data->model,
-                $command->data->effort,
-            );
-        }
     }
 
     /**

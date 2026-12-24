@@ -96,7 +96,7 @@ final readonly class ChatApi implements Contracts\ChatApi, DomainApi
         string $effort,
         Option $driver = new None(),
         Option $subject = new None(),
-        Option $hiddenProfile = new None(),
+        Option $setup = new None(),
         Option $message = new None(),
         array $files = [],
     ): StartedConversationData {
@@ -109,7 +109,7 @@ final readonly class ChatApi implements Contracts\ChatApi, DomainApi
             $accountId,
             $data,
             subject: $subject,
-            hiddenProfile: $hiddenProfile,
+            setup: $setup,
             message: $firstMessage,
         );
 

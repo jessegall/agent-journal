@@ -14,6 +14,8 @@ use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Http\Data\ReaderSettingData;
 use App\Http\Menus\RecordMenu;
 use App\Http\Pages\Contracts\PageResolver;
+use Domain\Chat\Contracts\AgentMenuHeading;
+use Domain\Chat\Data\AgentMenuHeadingData;
 use Domain\Chat\Contracts\AgentMenuSetting;
 use Domain\Chat\Contracts\ConversationChat;
 use Domain\Chat\Data\ChatAgentBarData;
@@ -23,7 +25,6 @@ use Domain\Chat\Data\ChatAgentMenuData;
 use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Enums\RestingStatus;
 use Domain\Chat\Support\AgentAccountReader;
-use Domain\Chat\Support\AgentProfileReader;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\ProjectChoiceReader;
 use Domain\Core\Agents\Contracts\AgentContract;
@@ -56,7 +57,6 @@ final class ChatAgentBarDataResolver implements PageResolver
         private readonly Journal $journal,
         private readonly ProjectChoiceReader $projectChoices,
         private readonly AgentAccountReader $accounts,
-        private readonly AgentProfileReader $profiles,
     ) {}
 
     /**
@@ -80,8 +80,24 @@ final class ChatAgentBarDataResolver implements PageResolver
     {
         return $this->agentInChat()->map(fn (AgentContract $agent): ChatAgentMenuData => new ChatAgentMenuData(
             $this->chatAgentOf($agent),
-            $this->profiles->profileOf($agent),
+            $this->headingsOf($agent),
         ));
+    }
+
+    /**
+     * What other domains say of the agent at the top of its menu.
+     *
+     * @param  AgentContract  $agent
+     * @return list<AgentMenuHeadingData>
+     */
+    private function headingsOf(AgentContract $agent): array
+    {
+        $headings = [...$this->journal->extensions()->implementing(AgentMenuHeading::class)->make()];
+
+        return array_map(
+            static fn (AgentMenuHeading $heading): AgentMenuHeadingData => $heading->headingOf($agent),
+            $headings,
+        );
     }
 
     /**
