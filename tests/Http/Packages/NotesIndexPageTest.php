@@ -92,14 +92,16 @@ final class NotesIndexPageTest extends EngineTestCase
     }
 
     /**
-     * Asserts that the switch of the package says what of it stays while it is off, and that of a domain does not.
+     * Asserts that the switch of the package says what of it stays while it is off and which journal it was made for,
+     * and that of a domain does not.
      */
     private function assertSettingsSayWhatStays(): void
     {
         $line = __('core.pages.settings.domain_switch.package_line');
+        $madeFor = __('core.pages.settings.domain_switch.made_for', ['commit' => '05bb2cb']);
 
         $this->get('/settings/domains/test-extension')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('domainSwitch.line', static fn (string $shown): bool => str_ends_with($shown, $line))
+            ->where('domainSwitch.line', static fn (string $shown): bool => str_ends_with($shown, "{$line} {$madeFor}"))
             ->etc());
 
         $this->get('/settings/domains/memory')->assertInertia(fn (AssertableInertia $page) => $page

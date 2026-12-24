@@ -30,16 +30,19 @@ This prints the commit of the journal your copy stands on, also when you have co
 git merge-base HEAD journal/version-6
 ```
 
-Write it in the `README.md` of your extension, with the date. That is where somebody who wants to use your extension
-looks. The journal does not read it, and does not check it.
+Write it in the `composer.json` of your extension:
 
-**`README.md`** of your extension
-
-```md
-## Fits
-
-Made and tested on commit `05bb2cb1c7b` of the branch `version-6` of jessegall/agent-journal, on 23 December 2026.
+```json
+"extra": {
+    "journal": {
+        "commit": "05bb2cb1c7b"
+    }
+}
 ```
+
+The page of your extension under **Settings** then shows "Made for journal 05bb2cb". That is where somebody who wants to
+use your extension looks. The journal does not compare it with its own commit: your copy has commits of your own on top,
+so the two always differ.
 
 Does somebody else want to use your extension? Then their copy has to stand on that commit, or on one where the tests of
 your extension pass.
@@ -108,7 +111,7 @@ shows how they were changed, and that is mostly the change you need too.
 
 **7. Look at your pages.** Open each one, and try each action.
 
-**8. Write down the new commit** in the `README.md` of your extension. Commit and push your extension. Then bring your copy
+**8. Write down the new commit** in the `composer.json` of your extension. Commit and push your extension. Then bring your copy
 to that commit of it, and take the branch over:
 
 ```sh

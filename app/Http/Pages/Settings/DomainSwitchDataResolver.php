@@ -7,7 +7,9 @@ namespace App\Http\Pages\Settings;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainFolder;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Domains\PackageCommitReader;
 use App\Engine\DomainSwitches\Commands\UpdateDomainSwitch\UpdateDomainSwitchCommand;
+use App\Engine\Updates\CommitFormatter;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DomainSwitchData;
 use App\Http\Data\PageActionData;
@@ -26,6 +28,7 @@ final readonly class DomainSwitchDataResolver implements PageResolver
     public function __construct(
         private DomainRequest $request,
         private DomainRegistry $domains,
+        private PackageCommitReader $commits,
     ) {}
 
     /**
@@ -65,8 +68,8 @@ final readonly class DomainSwitchDataResolver implements PageResolver
     }
 
     /**
-     * The line under the switch: that a core domain is always on, or which domains switch with it. One of a package adds
-     * what stays of it while it is off.
+     * The line under the switch: that a core domain is always on, or which domains switch with it. One of a package
+     * adds what stays of it while it is off, and the commit of the journal it was made for.
      */
     private function lineOf(Domain $domain, bool $isOn): string
     {
@@ -80,7 +83,12 @@ final readonly class DomainSwitchDataResolver implements PageResolver
             return $line;
         }
 
-        return trim($line.' '.__('core.pages.settings.domain_switch.package_line'));
+        $madeFor = $this->commits->commitOf($domain)
+            ->map(CommitFormatter::shortOf(...))
+            ->map(self::madeForLineOf(...))
+            ->getOrElse('');
+
+        return trim($line.' '.__('core.pages.settings.domain_switch.package_line').' '.$madeFor);
     }
 
     /**
@@ -127,6 +135,14 @@ final readonly class DomainSwitchDataResolver implements PageResolver
         }
 
         return __('core.pages.settings.domain_switch.switched_on', ['label' => $domain->title()]);
+    }
+
+    /**
+     * The words that name the commit of the journal a package was made for.
+     */
+    private static function madeForLineOf(string $commit): string
+    {
+        return __('core.pages.settings.domain_switch.made_for', ['commit' => $commit]);
     }
 
     /**
