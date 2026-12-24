@@ -90,11 +90,11 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
-        return PageNoticeData::from([
-            'icon' => Icon::Connections,
-            'title' => __('integrations.empty_notice.title'),
-            'text' => __('integrations.empty_notice.text'),
-        ]);
+        return PageNoticeData::of(
+            Icon::Connections,
+            __('integrations.empty_notice.title'),
+            __('integrations.empty_notice.text'),
+        );
     }
 
     /**

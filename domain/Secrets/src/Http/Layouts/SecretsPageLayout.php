@@ -55,11 +55,7 @@ abstract class SecretsPageLayout extends ListPageLayout
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
-        return PageNoticeData::from([
-            'icon' => Icon::Lock,
-            'title' => __('secrets.empty_notice.title'),
-            'text' => __('secrets.empty_notice.text'),
-        ]);
+        return PageNoticeData::of(Icon::Lock, __('secrets.empty_notice.title'), __('secrets.empty_notice.text'));
     }
 
     /**

@@ -74,11 +74,7 @@ abstract class ProjectsPageLayout extends ListPageLayout
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
-        return PageNoticeData::from([
-            'icon' => Icon::Project,
-            'title' => __('projects.empty_notice.title'),
-            'text' => __('projects.empty_notice.text'),
-        ]);
+        return PageNoticeData::of(Icon::Project, __('projects.empty_notice.title'), __('projects.empty_notice.text'));
     }
 
     /**

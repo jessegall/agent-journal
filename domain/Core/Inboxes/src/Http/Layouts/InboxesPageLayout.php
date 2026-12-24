@@ -42,11 +42,7 @@ abstract class InboxesPageLayout extends ListPageLayout
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
-        return PageNoticeData::from([
-            'icon' => Icon::Speech,
-            'title' => __('inboxes.empty_notice.title'),
-            'text' => __('inboxes.empty_notice.text'),
-        ]);
+        return PageNoticeData::of(Icon::Speech, __('inboxes.empty_notice.title'), __('inboxes.empty_notice.text'));
     }
 
     #[Override]
