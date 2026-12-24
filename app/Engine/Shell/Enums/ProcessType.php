@@ -15,13 +15,13 @@ enum ProcessType: string
     case Test = 'test';
     case Build = 'build';
     case Server = 'server';
-    case Wait = 'wait';
+    case Monitor = 'monitor';
     case Command = 'command';
 
     /**
      * The types that need no place in the line: a server stays on for the others, and one that waits uses nothing.
      */
-    public const array STARTING_AT_ONCE = [self::Server, self::Wait];
+    public const array STARTING_AT_ONCE = [self::Server, self::Monitor];
 
     /**
      * The type in a word.
@@ -32,7 +32,7 @@ enum ProcessType: string
             self::Test => __('core.process.types.test'),
             self::Build => __('core.process.types.build'),
             self::Server => __('core.process.types.server'),
-            self::Wait => __('core.process.types.wait'),
+            self::Monitor => __('core.process.types.monitor'),
             self::Command => __('core.process.types.command'),
         };
     }

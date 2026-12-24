@@ -453,8 +453,7 @@ final class AgentsRootState extends ActorState
             return [];
         }
 
-        $recordOf = static fn (UsedChoiceData $choice, string $inboxId): RecordUsedChoiceCommand
-            => new RecordUsedChoiceCommand($agent->id, $choice, $inboxId);
+        $recordOf = static fn (UsedChoiceData $choice, string $inboxId): RecordUsedChoiceCommand => new RecordUsedChoiceCommand($agent->id, $choice, $inboxId);
 
         $records = [...$this->inbox->id()->map($recordOf($reported, ?))];
 

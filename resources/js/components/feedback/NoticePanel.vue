@@ -37,12 +37,7 @@ const look = computed(() => {
 </script>
 
 <template>
-    <div
-        class="rounded-card border px-4 py-3.5 text-body"
-        :class="look.panel"
-        :role="look.role"
-        data-notice-panel
-    >
+    <div class="rounded-card border px-4 py-3.5 text-body" :class="look.panel" :role="look.role" data-notice-panel>
         <IconBlock>
             <template #icon>
                 <template v-if="tone === 'busy'"><Spinner size="md" /></template>

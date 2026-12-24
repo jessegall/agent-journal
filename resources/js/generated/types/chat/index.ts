@@ -1461,6 +1461,7 @@ readonly component: PageComponentData,
 };
 export type MissedReplyData = {
 readonly id: string,
+readonly position: string,
 readonly at: string,
 readonly text: string,
 };
