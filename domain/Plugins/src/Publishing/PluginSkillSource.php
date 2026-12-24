@@ -13,6 +13,8 @@ use App\Engine\Publishing\Enums\PublicationRoot;
 use Domain\Plugins\Dto\WorkingFolder;
 use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Models\Plugin;
+use Domain\Plugins\Models\PluginRelease;
+use Domain\Plugins\Models\PluginReview;
 use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Plugins\Support\PluginPackage;
 use Domain\Plugins\Support\PluginReleaseDisk;
@@ -25,7 +27,7 @@ use Override;
 /**
  * Gives an agent the skills of the plugins switched on for the project and checkout it works in now, from the exact
  * copy the owner approved as it was kept when staged; nothing while it works in no project or checkout, or when the
- * copy changed. A skill of the same name the agent already gets keeps its place.
+ * copy changed. An agent that reviews a check gets those of its plugin. A skill of the same name the agent already gets keeps its place.
  */
 final readonly class PluginSkillSource implements YieldingFileSource
 {
@@ -46,6 +48,23 @@ final readonly class PluginSkillSource implements YieldingFileSource
         foreach ($this->workingFolders->workingFolderOf($actorId) as $workingFolder) {
             yield from $this->skillsFor($workingFolder);
         }
+
+        foreach (PluginReview::queryUnder(Plugin::query())->openTo($actorId)->option() as $review) {
+            yield from $this->skillsReviewedWith($review);
+        }
+    }
+
+    /**
+     * The skills of the release the check ran with; none once its agent may no longer read the check.
+     *
+     * @param  PluginReview  $review
+     * @return Generator<AgentFile>
+     */
+    private function skillsReviewedWith(PluginReview $review): Generator
+    {
+        if ($review->isReadable()) {
+            yield from $this->skillsOf($review->run->release, $review->root->key);
+        }
     }
 
     /**
@@ -63,28 +82,38 @@ final readonly class PluginSkillSource implements YieldingFileSource
             ->get();
 
         foreach ($choices as $choice) {
-            $release = $choice->release;
-            $key = $choice->root->key;
-            $folder = $this->releases->folderOf($release->digest);
+            yield from $this->skillsOf($choice->release, $choice->root->key);
+        }
+    }
 
-            if (! $release->isUsable() || ! $this->releases->holds($release->digest)) {
-                continue;
-            }
+    /**
+     * The skills of the release of the plugin with the key; none when it is not approved or its copy changed.
+     *
+     * @param  PluginRelease  $release
+     * @param  string  $key
+     * @return Generator<AgentFile>
+     */
+    private function skillsOf(PluginRelease $release, string $key): Generator
+    {
+        $folder = $this->releases->folderOf($release->digest);
 
-            $package = PluginPackage::of($folder, $this->disk);
+        if (! $release->isUsable() || ! $this->releases->holds($release->digest)) {
+            return;
+        }
 
-            if (! hash_equals($release->digest, $package->digest($this->disk))) {
-                continue;
-            }
+        $package = PluginPackage::of($folder, $this->disk);
 
-            foreach ($package->manifest->skills() as $path) {
-                $name = self::folderNameOf($key, $path);
-                $target = PublicationPath::of(PublicationRoot::DriverHome, "skills/{$name}/SKILL.md");
+        if (! hash_equals($release->digest, $package->digest($this->disk))) {
+            return;
+        }
 
-                $text = (string) $this->disk->get("{$folder}/{$path}");
+        foreach ($package->manifest->skills() as $path) {
+            $name = self::folderNameOf($key, $path);
+            $target = PublicationPath::of(PublicationRoot::DriverHome, "skills/{$name}/SKILL.md");
 
-                yield AgentFile::of($target, $text, PublicationMode::Automatically);
-            }
+            $text = (string) $this->disk->get("{$folder}/{$path}");
+
+            yield AgentFile::of($target, $text, PublicationMode::Automatically);
         }
     }
 

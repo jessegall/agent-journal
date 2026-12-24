@@ -15,6 +15,7 @@ use Domain\Plugins\Data\FindingAgentData;
 use Domain\Plugins\Data\FindingOverviewData;
 use Domain\Plugins\Data\OpenedFindingFileData;
 use Domain\Plugins\Data\PluginRunPageData;
+use Domain\Plugins\Data\PluginRunReviewData;
 use Domain\Plugins\Events\PluginEvent;
 use Domain\Plugins\Http\Layouts\PluginsPageLayout;
 use Domain\Plugins\Http\Pages\Concerns\HasPluginSteps;
@@ -23,6 +24,7 @@ use Domain\Plugins\Http\Requests\PluginCheckShowRequest;
 use Domain\Plugins\Http\Support\FindingAgentReader;
 use Domain\Plugins\Http\Support\FindingOverviewReader;
 use Domain\Plugins\Http\Support\PluginRunReader;
+use Domain\Plugins\Http\Support\PluginRunReviewReader;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
@@ -57,6 +59,9 @@ final class PluginRunPage extends PluginsPageLayout
     #[Hidden, FromContainer(FindingOverviewReader::class)]
     public FindingOverviewReader $overview;
 
+    #[Hidden, FromContainer(PluginRunReviewReader::class)]
+    public PluginRunReviewReader $reviews;
+
     #[Hidden, FromContainer(FindingAgentReader::class)]
     public FindingAgentReader $agentReader;
 
@@ -81,6 +86,17 @@ final class PluginRunPage extends PluginsPageLayout
     public LiveProp|FindingOverviewData|null $findings {
         get => DataResolver::liveReadOf(
             fn (): Option => $this->overview->read($this->request->record()),
+            [PluginEvent::class],
+        );
+    }
+
+    /**
+     * The last review of the run by an agent, apart from its findings; null when it has none.
+     */
+    #[Computed]
+    public LiveProp|PluginRunReviewData|null $review {
+        get => DataResolver::liveReadOf(
+            fn (): Option => $this->reviews->read($this->request->record()),
             [PluginEvent::class],
         );
     }

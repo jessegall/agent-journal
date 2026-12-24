@@ -16,6 +16,7 @@ import PluginLastChecks from "../../components/PluginLastChecks.vue";
 import PluginPage from "../../components/PluginPage.vue";
 import PluginProjectRelease from "../../components/PluginProjectRelease.vue";
 import PluginRefusal from "../../components/PluginRefusal.vue";
+import PluginReviewConsent from "../../components/PluginReviewConsent.vue";
 import PluginSection from "../../components/PluginSection.vue";
 import PluginSettings from "../../components/PluginSettings.vue";
 import PluginTop from "../../components/PluginTop.vue";
@@ -24,8 +25,8 @@ import { usePluginSend } from "../../composables/pluginSend";
 import { provideProjectSaves } from "../../composables/projectSaves";
 
 /**
- * A plugin for one project: whether it is on, when its checks run and on which files, its settings, its last checks and
- * its release. Every change saves in place.
+ * A plugin for one project: whether it is on, when its checks run and on which files, its settings, whether an agent may
+ * review its checks, its last checks and its release. Every change saves in place.
  */
 
 // ----------[ Setup ]----------
@@ -132,6 +133,7 @@ function startRun(reach: RunReach): void {
                 </PluginSection>
                 <PluginCheckedFiles :paths="choice.settings.paths" :disabled="isLocked" />
                 <PluginSettings :fields="choice.settings.fields" :disabled="isLocked" />
+                <template v-if="choice.review"><PluginReviewConsent :review="choice.review" /></template>
             </template>
             <template #side>
                 <template v-if="choice.access"><PluginLastChecks :runs="choice.runs" /></template>

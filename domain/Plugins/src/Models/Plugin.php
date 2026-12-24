@@ -48,6 +48,8 @@ use Override;
  * @property-read PluginCheckRun|null $newestCheckRun
  * @property-read Collection<int, ProjectPlugin> $projectPlugins
  * @property-read int|null $project_plugins_count
+ * @property-read Collection<int, PluginReview> $reviews
+ * @property-read int|null $reviews_count
  * @property-read Collection<int, PluginRelease> $releases
  * @property-read int|null $releases_count
  *
@@ -279,6 +281,16 @@ final class Plugin extends RootModel
     public function findingTasks(): HasMany
     {
         return $this->hasMany(FindingTask::class, 'plugin_id');
+    }
+
+    /**
+     * The reviews of its checks by an agent.
+     *
+     * @return HasMany<PluginReview, $this>
+     */
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(PluginReview::class, 'plugin_id');
     }
 
     /**

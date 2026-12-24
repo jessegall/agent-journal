@@ -10,7 +10,8 @@ import type { PluginRunPageData } from "@generated/types/plugins";
 import { translate } from "@shared/translate";
 
 /**
- * What can be done with a check at the top of its page: stop it, check again, and open its details or its settings.
+ * What can be done with a check at the top of its page: stop it, check again, have an agent review it, and open its details
+ * or its settings.
  */
 
 // ----------[ Setup ]----------
@@ -34,6 +35,11 @@ const isShort = computed(() => props.run.outcome.isPartial || props.run.outcome.
     <template v-if="run.actions.cancelHref">
         <SecondaryButton :pending="pending" data-plugin-cancel @click="emit('send', run.actions.cancelHref)">
             {{ translate("core.frontend.words.cancel") }}
+        </SecondaryButton>
+    </template>
+    <template v-if="run.actions.reviewHref">
+        <SecondaryButton :pending="pending" data-plugin-review-start @click="emit('send', run.actions.reviewHref)">
+            {{ translate("plugins.frontend.run_review.review") }}
         </SecondaryButton>
     </template>
     <template v-if="run.actions.retryHref">

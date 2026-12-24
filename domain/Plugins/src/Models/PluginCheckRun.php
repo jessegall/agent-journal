@@ -12,6 +12,7 @@ use App\Engine\Pruning\Attributes\KeepsNewest;
 use App\Engine\Pruning\Contracts\Prunable;
 use Carbon\CarbonImmutable;
 use Domain\Plugins\Data\CheckCoverageData;
+use Domain\Plugins\Data\ReviewConsentData;
 use Domain\Plugins\Data\ScheduleAdvisoryCheckData;
 use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\CheckReport;
@@ -560,6 +561,14 @@ final class PluginCheckRun extends ChildModel implements Prunable
     }
 
     /**
+     * Whether the run ended with a report an agent can review.
+     */
+    public function isReviewable(): bool
+    {
+        return $this->state->isOneOf(CheckRunState::Passed, CheckRunState::Findings, CheckRunState::Incomplete);
+    }
+
+    /**
      * Whether the run failed because its checkout could not be read at all, such as one without Git.
      */
     public function isUnavailable(): bool
@@ -570,6 +579,19 @@ final class PluginCheckRun extends ChildModel implements Prunable
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * What an owner approves now for a review of the run; none once the grant it ran with is no longer the project's.
+     *
+     * @return Option<ReviewConsentData>
+     */
+    public function reviewConsent(): Option
+    {
+        return ProjectPlugin::queryUnder(Plugin::query())
+            ->onUnderGrant($this->plugin_id, $this->project_id, $this->grant_revision)
+            ->option()
+            ->flatMap(static fn (ProjectPlugin $choice): Option => $choice->reviewConsent());
+    }
 
     /**
      * The commit the last check of the whole project before this run read; none while no such check ended well.

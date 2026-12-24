@@ -9,12 +9,14 @@ use App\Engine\Actors\JournalOwners;
 use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
+use Domain\Plugins\Models\PluginReview;
 use Domain\Plugins\Models\ProjectPlugin;
 
 /**
  * Says who may read a check run and be told its result now, asked again at each read and each delivery: an owner of
- * the journal, or the actor that started it while the plugin is still on for its project under the run's grant and
- * the actor still works in the folder the run checked. Anyone else gets nothing of it.
+ * the journal, the actor that started it while the plugin is still on for its project under the run's grant and the
+ * actor still works in the folder the run checked, or the agent of a review of it while that is approved. Anyone else
+ * gets nothing of it.
  */
 final readonly class ResultRecipients
 {
@@ -31,7 +33,9 @@ final readonly class ResultRecipients
     {
         $isOwner = $this->actors->findActor($actorId)->filter($this->owners->includes(...))->isDefined();
 
-        return $isOwner || $this->isStarterWithAccess($actorId, $run);
+        return $isOwner
+            || $this->isStarterWithAccess($actorId, $run)
+            || self::isReviewer($actorId, $run);
     }
 
     /**
@@ -51,5 +55,18 @@ final readonly class ResultRecipients
             ->isDefined();
 
         return $run->actor_id === $actorId && $isStillGranted && $isInWorkingFolder;
+    }
+
+    /**
+     * Whether the actor is the agent of a review of the run that still may read it.
+     */
+    private static function isReviewer(string $actorId, PluginCheckRun $run): bool
+    {
+        return $run->root->reviews()
+            ->newestOfRun($run->id)
+            ->openTo($actorId)
+            ->option()
+            ->filter(static fn (PluginReview $review): bool => $review->isReadable())
+            ->isDefined();
     }
 }

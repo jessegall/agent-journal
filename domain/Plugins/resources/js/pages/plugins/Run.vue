@@ -14,6 +14,7 @@ import FindingMissed from "../../components/findings/FindingMissed.vue";
 import FindingOverview from "../../components/findings/FindingOverview.vue";
 import FindingRunActions from "../../components/findings/FindingRunActions.vue";
 import FindingSelectionBar from "../../components/findings/FindingSelectionBar.vue";
+import FindingTabs from "../../components/findings/FindingTabs.vue";
 import GiveFindingsDialog from "../../components/findings/GiveFindingsDialog.vue";
 import PluginBar from "../../components/PluginBar.vue";
 import PluginPage from "../../components/PluginPage.vue";
@@ -30,9 +31,9 @@ import { fileFindings, pickedFindings, type GivenFindings } from "../../composab
 import { usePluginRefusal } from "../../composables/pluginRefusal";
 
 /**
- * One check of a project: how it stands and what it found, counted by rule and folder or listed by file. While it goes on
- * or when it came to no result, the findings of the check before it stay below. It reads again until the check has ended,
- * since the start of a check is no event.
+ * One check of a project: how it stands and what it found, counted by rule and folder or listed by file, with the review
+ * of an agent beside it. While it goes on or when it came to no result, the findings of the check before it stay below.
+ * It reads again until the check has ended, since the start of a check is no event.
  */
 
 // ----------[ Setup ]----------
@@ -143,43 +144,48 @@ function finishGiving(): void {
         </template>
         <template v-if="!given"><PluginRefusal :refusal="refusal" /></template>
         <FindingHead :run="props.run" :findings="isLast ? null : findings" />
-        <template v-if="findings && isLast"><FindingLastCheck :findings="findings" /></template>
-        <template v-if="findings && !isClean">
-            <FindingFilters v-model:view="view" :findings="findings" @filter="visit($event)" />
-            <SwitchCase :value="content">
-                <template #none>
-                    <p class="m-0 border-t border-line px-4 py-4 text-body text-text-3 sm:px-6" data-finding-no-match>
-                        {{ translate("plugins.frontend.findings.no_match") }}
-                    </p>
-                </template>
-                <template #files>
-                    <FindingFiles
-                        :files="findings.files"
-                        :file-count="findings.listedFiles"
-                        :opened="opened ?? null"
-                        :opened-path="openedPath"
-                        :selection="selection"
-                        :can-give="props.run.actions.canGive"
-                        :href-of="fileHref"
-                        :more-href="hrefOf(findings.filter, 'files', { shown: findings.files.length + FILES_STEP })"
-                        @open="open"
-                        @give="given = fileFindings(findings.filter, $event)"
-                    />
-                    <FindingSelectionBar
-                        :selection="selection"
-                        :can-give="props.run.actions.canGive"
-                        @give="given = pickedFindings(findings.filter, selection.picked.value)"
-                    />
-                </template>
-                <template #rules>
-                    <FindingOverview :run="props.run" :findings="findings" :is-last="isLast" />
-                </template>
-            </SwitchCase>
-        </template>
-        <template v-if="findings && isClean && !isLast"><FindingClean :run="props.run" /></template>
-        <template v-if="missed">
-            <div class="border-t border-line pt-4 pb-6"><FindingMissed :coverage="missed" /></div>
-        </template>
+        <FindingTabs :review="review" :pending="action.processing" @stop="send">
+            <template v-if="findings && isLast"><FindingLastCheck :findings="findings" /></template>
+            <template v-if="findings && !isClean">
+                <FindingFilters v-model:view="view" :findings="findings" @filter="visit($event)" />
+                <SwitchCase :value="content">
+                    <template #none>
+                        <p
+                            class="m-0 border-t border-line px-4 py-4 text-body text-text-3 sm:px-6"
+                            data-finding-no-match
+                        >
+                            {{ translate("plugins.frontend.findings.no_match") }}
+                        </p>
+                    </template>
+                    <template #files>
+                        <FindingFiles
+                            :files="findings.files"
+                            :file-count="findings.listedFiles"
+                            :opened="opened ?? null"
+                            :opened-path="openedPath"
+                            :selection="selection"
+                            :can-give="props.run.actions.canGive"
+                            :href-of="fileHref"
+                            :more-href="hrefOf(findings.filter, 'files', { shown: findings.files.length + FILES_STEP })"
+                            @open="open"
+                            @give="given = fileFindings(findings.filter, $event)"
+                        />
+                        <FindingSelectionBar
+                            :selection="selection"
+                            :can-give="props.run.actions.canGive"
+                            @give="given = pickedFindings(findings.filter, selection.picked.value)"
+                        />
+                    </template>
+                    <template #rules>
+                        <FindingOverview :run="props.run" :findings="findings" :is-last="isLast" />
+                    </template>
+                </SwitchCase>
+            </template>
+            <template v-if="findings && isClean && !isLast"><FindingClean :run="props.run" /></template>
+            <template v-if="missed">
+                <div class="border-t border-line pt-4 pb-6"><FindingMissed :coverage="missed" /></div>
+            </template>
+        </FindingTabs>
         <template v-if="hasDetails"><FindingDetails :run="props.run" @close="hasDetails = false" /></template>
         <template v-if="given">
             <GiveFindingsDialog :run="run" :given="given" :agents="agents" @close="given = null" @done="finishGiving" />

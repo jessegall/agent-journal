@@ -35,6 +35,7 @@ final readonly class ProjectPluginReader
         private CurrentActor $current,
         private JournalOwners $owners,
         private ActorNameReader $names,
+        private ProjectPluginReviewReader $reviews,
     ) {}
 
     /**
@@ -64,6 +65,7 @@ final readonly class ProjectPluginReader
             'settings' => ProjectPluginSettingsFormData::of($choice, $release),
             'runs' => $runs->getOrElse([]),
             'release' => ProjectPluginReleaseData::of($choice, $release, $plugin, $isOwner),
+            'review' => $this->reviews->read($choice),
             'access' => Option::when(
                 $isOwner,
                 static fn (): ProjectPluginAccessFormData => ProjectPluginAccessFormData::of($choice, $project, $release),

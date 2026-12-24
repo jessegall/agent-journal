@@ -149,6 +149,10 @@ readonly isNew: boolean,
 readonly paths: string[],
 readonly findings: string[],
 };
+export type GivePluginReviewData = {
+readonly summary: string,
+readonly remarks: ReviewRemarkData[],
+};
 export type ListChangeData = {
 readonly added: string[],
 readonly removed: string[],
@@ -458,6 +462,22 @@ title: string,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type PluginReviewResource = {
+readonly id: string,
+readonly pluginId: string,
+readonly runId: string,
+readonly actorId: string,
+readonly agentActorId: string,
+readonly inboxId: string,
+readonly model: string,
+readonly minutes: ReviewTime,
+readonly state: ReviewState,
+readonly remarks: ReviewRemarkData[],
+readonly summary: string | null,
+readonly endedAt: undefined | null,
+readonly createdAt: string,
+readonly updatedAt: string,
+};
 export type PluginRightData = {
 readonly label: string,
 readonly line: string | null,
@@ -467,6 +487,7 @@ export type PluginRunActionsData = {
 readonly cancelHref: string | null,
 readonly retryHref: string | null,
 readonly projectHref: string | null,
+readonly reviewHref: string | null,
 readonly canGive: boolean,
 readonly checkoutHref: string | null,
 };
@@ -481,6 +502,7 @@ readonly href: string,
 export type PluginRunPage = {
 run: PluginRunPageData,
 findings: FindingOverviewData | null,
+review: PluginRunReviewData | null,
 opened?: OpenedFindingFileData | null,
 agents?: FindingAgentData[],
 title: string,
@@ -501,6 +523,19 @@ readonly lastChecks: PluginCheckLineData[],
 readonly facts: PluginFactData[],
 readonly details: PluginFactData[],
 readonly actions: PluginRunActionsData,
+};
+export type PluginRunReviewData = {
+readonly id: string,
+readonly state: ReviewState,
+readonly label: StateLabelData,
+readonly agent: string,
+readonly model: string,
+readonly time: string,
+readonly at: string,
+readonly summary: string | null,
+readonly remarks: ReviewRemarkData[],
+readonly stopHref: string | null,
+readonly chatHref: string | null,
 };
 export type PluginRunTimesData = {
 readonly queuedAt: string,
@@ -611,6 +646,7 @@ readonly startHref: string | null,
 readonly settings: ProjectPluginSettingsFormData,
 readonly runs: PluginRunLineData[],
 readonly release: ProjectPluginReleaseData,
+readonly review: ProjectPluginReviewFormData | null,
 readonly access: ProjectPluginAccessFormData | null,
 };
 export type ProjectPluginReleaseData = {
@@ -636,6 +672,24 @@ readonly previousSettings: Record<string | number, any>,
 readonly previousPermissions: Record<string | number, any>,
 readonly eligiblePaths: Record<string | number, any>,
 readonly checkRuns: CheckRuns,
+};
+export type ProjectPluginReviewData = {
+readonly isAllowed: boolean,
+readonly account: string,
+readonly model: string,
+readonly effort: string,
+readonly time: ReviewTime,
+readonly seenRevision: number,
+};
+export type ProjectPluginReviewFormData = {
+readonly isAllowed: boolean,
+readonly href: string,
+readonly account: string,
+readonly model: string,
+readonly effort: string,
+readonly time: string,
+readonly accounts: ReviewAccountData[],
+readonly times: ReviewChoiceData[],
 };
 export type ProjectPluginSettingsFormData = {
 readonly checkRuns: CheckRuns,
@@ -667,9 +721,37 @@ export type ReleaseVersionData = {
 readonly version: string,
 readonly digest: string,
 };
+export type RemarkWeight = 'high' | 'medium' | 'low';
 export type RestoreProjectPluginData = {
 readonly seenRevision: number,
 };
+export type ReviewAccountData = {
+readonly value: string,
+readonly label: string,
+readonly models: ReviewChoiceData[],
+readonly efforts: ReviewChoiceData[],
+readonly model: string,
+readonly effort: string,
+};
+export type ReviewChoiceData = {
+readonly value: string,
+readonly label: string,
+};
+export type ReviewConsentData = {
+readonly accountId: string,
+readonly model: string,
+readonly effort: string,
+readonly time: ReviewTime,
+readonly grantRevision: number,
+};
+export type ReviewRemarkData = {
+readonly path: string,
+readonly line: number,
+readonly text: string,
+readonly weight: RemarkWeight,
+};
+export type ReviewState = 'running' | 'given' | 'cancelled' | 'late';
+export type ReviewTime = 5 | 15 | 30;
 export type RunReach = 'changes' | 'project';
 export type RunSchedule = 'never' | 'weekly' | 'daily';
 export type ScheduleAdvisoryCheckData = {
