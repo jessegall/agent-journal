@@ -52,10 +52,7 @@ final class JournalTunnelUpdateRequest extends FormRequest
             ->map(fn (string $token): string => self::savedKey($saved->valueOf($token, $current->actor()->actorId())))
             ->orElse($this->optionalString('key'));
 
-        return UpdateTunnelAccessData::from([
-            'server' => $this->optionalString('server'),
-            'key' => $key,
-        ]);
+        return UpdateTunnelAccessData::new($this->optionalString('server'), $key);
     }
 
     /**
