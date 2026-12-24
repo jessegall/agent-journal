@@ -201,8 +201,8 @@ final readonly class LocalSubagentQueue
     }
 
     /**
-     * What the rows start, each without the web when the profile of its agent leaves that out. It is read here, as a new
-     * subagent gets its profile only after it was put in line.
+     * What the rows start, each without the web when the profile of its agent leaves that out. It is read here, as a
+     * new subagent gets its profile only after it was put in line.
      *
      * @param  Collection<int, stdClass>  $rows
      * @return list<TerminalSubagentStartData>
