@@ -13,7 +13,7 @@ use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Options\Option;
 use Domain\Chat\Commands\CreateMessageBox\CreateMessageBoxCommand;
 use Domain\Chat\Models\ChatMark;
-use Domain\Chat\Support\AgentUserChat;
+use Domain\Core\Agents\Contracts\AgentUserChat;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\CurrentInbox;

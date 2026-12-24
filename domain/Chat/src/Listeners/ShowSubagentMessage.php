@@ -9,7 +9,7 @@ use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Option;
 use Domain\Chat\Commands\CreateSubagentMark\CreateSubagentMarkCommand;
-use Domain\Chat\Support\AgentUserChat;
+use Domain\Core\Agents\Contracts\AgentUserChat;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Events\SubagentMessageCreated;

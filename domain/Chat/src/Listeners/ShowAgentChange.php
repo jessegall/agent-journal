@@ -12,7 +12,7 @@ use Carbon\CarbonInterface;
 use Domain\Chat\Commands\CreateAgentChangeMark\CreateAgentChangeMarkCommand;
 use Domain\Chat\Enums\AgentChangeState;
 use Domain\Chat\Support\AgentChangeWriter;
-use Domain\Chat\Support\AgentUserChat;
+use Domain\Core\Agents\Contracts\AgentUserChat;
 use Domain\Core\Agents\Events\AgentChoiceTaken;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;

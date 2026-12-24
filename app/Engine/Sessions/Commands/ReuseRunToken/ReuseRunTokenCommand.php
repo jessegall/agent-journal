@@ -21,6 +21,9 @@ final readonly class ReuseRunTokenCommand extends Command
      * @param  string  $runId
      * @param  string  $tokenHash  of the token the driver was started with
      */
-    public function __construct(#[Target(DriverRun::class)]
-    public string $runId, public string $tokenHash) {}
+    public function __construct(
+        #[Target(DriverRun::class)]
+        public string $runId,
+        public string $tokenHash,
+    ) {}
 }

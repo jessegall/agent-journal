@@ -71,7 +71,6 @@ use Domain\Chat\Http\AutomationRunMoments;
 use Domain\Chat\Http\Cards\AutomationsCard;
 use Domain\Chat\Http\Cards\ChatSettingsCard;
 use Domain\Chat\Http\Cards\SubagentsCard;
-use Domain\Chat\Http\ChatAgentCommandGuard;
 use Domain\Chat\Http\CommandCard;
 use Domain\Chat\Http\Menus\AgentChatMenuExtension;
 use Domain\Chat\Http\Menus\AutomationMessageMenuExtension;
@@ -246,7 +245,6 @@ use Override;
         ChatMark::class,
         DockItem::class,
         AgentCompactionSetting::class,
-        ChatAgentCommandGuard::class,
         ChatReachRule::class,
         CommandCard::class,
         Http\ChatProcessAddress::class,

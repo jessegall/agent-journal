@@ -20,6 +20,8 @@ use Domain\Core\Agents\Resources\AgentResource;
 #[PageCommand]
 final readonly class DismissSubagentCommand extends AgentCommand
 {
-    public function __construct(#[Target(Agent::class)]
-        public string $agentId) {}
+    public function __construct(
+        #[Target(Agent::class)]
+        public string $agentId,
+    ) {}
 }

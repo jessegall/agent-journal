@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Http;
+namespace Domain\Core\Agents\Http;
 
+use App\Authorization\CommandRecords;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\JournalOwners;
 use App\Engine\Bus\Command;
@@ -19,24 +20,23 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Models\Process;
 use App\Http\Contracts\PageCommandGuard;
-use Domain\Chat\Support\AgentUserChat;
-use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\AgentContract;
-use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Contracts\AgentUserChat;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Policies\AgentPolicy;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\InboxFilters;
 use Override;
 
 /**
- * Lets a user stop the agent of a chat, or change or delete it or what is its own, only when they take part in a chat
- * with it. An agent that is in no chat of a user is left to who it works for.
+ * Lets a user stop, change or delete an agent, or what is its own, only when they take part in the chat it has with a
+ * user. An agent that is in no chat of a user is left to who it works for.
  */
-final readonly class ChatAgentCommandGuard implements PageCommandGuard
+final readonly class AgentCommandGuard implements PageCommandGuard
 {
     /**
-     * The commands that name no agent by its id, but an actor or something of one.
+     * The commands that name no agent, but its actor or something of it.
      */
     private const array OF_ACTORS = [
         DeleteScratchVolumeCommand::class,
@@ -48,8 +48,8 @@ final readonly class ChatAgentCommandGuard implements PageCommandGuard
 
     public function __construct(
         private InboxesApi $inboxes,
-        private AgentsApi $agents,
         private AgentUserChat $userChat,
+        private AgentPolicy $policy,
         private JournalOwners $owners,
     ) {}
 
@@ -59,7 +59,7 @@ final readonly class ChatAgentCommandGuard implements PageCommandGuard
     #[Override]
     public function guards(string $command): bool
     {
-        return in_array($command, self::OF_ACTORS, true) || property_exists($command, 'agentId');
+        return in_array($command, self::OF_ACTORS, true) || CommandRecords::isNamedBy($command, Agent::class);
     }
 
     /**
@@ -80,15 +80,10 @@ final readonly class ChatAgentCommandGuard implements PageCommandGuard
             return $this->mayChangeActor($actorId, $user);
         }
 
-        $agentId = get_object_vars($command)['agentId'] ?? null;
+        $agentIds = CommandRecords::idsIn($command)[Agent::class] ?? [];
+        $agents = Agent::query()->findMany($agentIds);
 
-        if (! is_string($agentId)) {
-            return true;
-        }
-
-        $agents = $this->agents->findMany(AgentFilters::all()->only($agentId));
-
-        return $agents->isNotEmpty() && $agents->every($this->mayChangeAgent(?, $user));
+        return $agents->count() === count($agentIds) && $agents->every($this->mayChangeAgent(?, $user));
     }
 
     /**
@@ -121,7 +116,7 @@ final readonly class ChatAgentCommandGuard implements PageCommandGuard
             return true;
         }
 
-        $agents = $this->agents->findMany(AgentFilters::forActors($actorId));
+        $agents = Agent::query()->forActorIds([$actorId])->get();
 
         if ($agents->isEmpty()) {
             return $this->owners->includes($user);
@@ -133,21 +128,11 @@ final readonly class ChatAgentCommandGuard implements PageCommandGuard
     /**
      * Whether the user may change the agent in the chat it uses with a user, or without one when it works for the user.
      */
-    private function mayChangeAgent(AgentContract $agent, Actor $user): bool
+    private function mayChangeAgent(Agent $agent, Actor $user): bool
     {
         return $this->userChat->of($agent)
             ->map($this->mayChange(?, $user))
-            ->getOrCall(static fn (): bool => self::isOwnedBy($agent, $user));
-    }
-
-    /**
-     * Whether the agent works for the user; an agent made before agents had owners works for anyone.
-     */
-    private static function isOwnedBy(AgentContract $agent, Actor $user): bool
-    {
-        return $agent->ownerActorId
-            ->map(static fn (string $owner): bool => $owner === $user->actorId())
-            ->getOrElse(true);
+            ->getOrCall(fn (): bool => $this->policy->update($user, $agent));
     }
 
     /**
@@ -167,8 +152,7 @@ final readonly class ChatAgentCommandGuard implements PageCommandGuard
         }
 
         $memberIds = $chat->memberActorIds();
-        $agentsFilters = AgentFilters::forActors($memberIds);
 
-        return $this->agents->findMany($agentsFilters)->count() === count($memberIds);
+        return Agent::query()->forActorIds($memberIds)->count() === count($memberIds);
     }
 }

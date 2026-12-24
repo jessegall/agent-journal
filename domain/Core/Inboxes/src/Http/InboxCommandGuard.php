@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Http;
 
+use App\Authorization\CommandRecords;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Http\Contracts\PageCommandGuard;
@@ -53,7 +54,7 @@ final readonly class InboxCommandGuard implements PageCommandGuard
     #[Override]
     public function guards(string $command): bool
     {
-        return property_exists($command, 'inboxId');
+        return CommandRecords::isNamedBy($command, Inbox::class);
     }
 
     /**
@@ -62,26 +63,24 @@ final readonly class InboxCommandGuard implements PageCommandGuard
     #[Override]
     public function allows(Command $command, Actor $user): bool
     {
-        $inboxId = get_object_vars($command)['inboxId'] ?? null;
+        $inboxIds = CommandRecords::idsIn($command)[Inbox::class] ?? [];
+        $inboxes = Inbox::query()->findMany($inboxIds);
 
-        if (! is_string($inboxId)) {
-            return true;
-        }
+        return $inboxes->count() === count($inboxIds)
+            && $inboxes->every(fn (Inbox $inbox): bool => $this->mayRunOn($inbox, $command, $user));
+    }
 
+    /**
+     * Whether the user may run the command on the inbox.
+     */
+    private function mayRunOn(Inbox $inbox, Command $command, Actor $user): bool
+    {
         $isLeaving = $command instanceof RemoveInboxMemberCommand && $command->memberId === $user->actorId();
 
-        foreach (Inbox::findById($inboxId) as $inbox) {
-            if ($isLeaving || in_array($command::class, self::OWN, true)) {
-                return $inbox->hasMember($user);
-            }
-
-            if (in_array($command::class, self::SETTINGS, true)) {
-                return $this->policy->update($user, $inbox);
-            }
-
-            return $inbox->mayWrite($user->actorId());
-        }
-
-        return false;
+        return match (true) {
+            $isLeaving, in_array($command::class, self::OWN, true) => $inbox->hasMember($user),
+            in_array($command::class, self::SETTINGS, true) => $this->policy->update($user, $inbox),
+            default => $inbox->mayWrite($user->actorId()),
+        };
     }
 }
