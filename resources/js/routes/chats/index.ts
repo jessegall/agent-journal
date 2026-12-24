@@ -1439,64 +1439,6 @@ subagents.head = (args: { inbox: string | number } | [inbox: string | number ] |
 
 /**
 * @see \App\Http\Controllers\OpenChildCardController::__invoke
-* @route '/chats/{inbox}/automations'
-*/
-export const automations = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: automations.url(args, options),
-    method: 'get',
-})
-
-automations.definition = {
-    methods: ["get","head"],
-    url: '/chats/{inbox}/automations',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\OpenChildCardController::__invoke
-* @route '/chats/{inbox}/automations'
-*/
-automations.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { inbox: args }
-    }
-
-    if (Array.isArray(args)) {
-        args = {
-            inbox: args[0],
-        }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-        inbox: args.inbox,
-    }
-
-    return automations.definition.url
-            .replace('{inbox}', parsedArgs.inbox.toString())
-            .replace(/\/+$/, '') + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\OpenChildCardController::__invoke
-* @route '/chats/{inbox}/automations'
-*/
-automations.get = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: automations.url(args, options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\OpenChildCardController::__invoke
-* @route '/chats/{inbox}/automations'
-*/
-automations.head = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: automations.url(args, options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\OpenChildCardController::__invoke
 * @route '/chats/{inbox}/settings'
 */
 export const settings = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1608,6 +1550,64 @@ integrations.get = (args: { inbox: string | number } | [inbox: string | number ]
 */
 integrations.head = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: integrations.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\OpenChildCardController::__invoke
+* @route '/chats/{inbox}/automations'
+*/
+export const automations = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: automations.url(args, options),
+    method: 'get',
+})
+
+automations.definition = {
+    methods: ["get","head"],
+    url: '/chats/{inbox}/automations',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\OpenChildCardController::__invoke
+* @route '/chats/{inbox}/automations'
+*/
+automations.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { inbox: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+    }
+
+    return automations.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\OpenChildCardController::__invoke
+* @route '/chats/{inbox}/automations'
+*/
+automations.get = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: automations.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\OpenChildCardController::__invoke
+* @route '/chats/{inbox}/automations'
+*/
+automations.head = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: automations.url(args, options),
     method: 'head',
 })
 

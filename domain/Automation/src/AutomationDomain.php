@@ -12,6 +12,7 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
+use Domain\Automation\Actions\SendMessage;
 use Domain\Automation\Commands\CheckAutomationReach\CheckAutomationReachCommand;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Commands\DecideAutomationReach\DecideAutomationReachCommand;
@@ -28,13 +29,22 @@ use Domain\Automation\Commands\StartDueCheck\StartDueCheckCommand;
 use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
 use Domain\Automation\Commands\TryAutomationRunAgain\TryAutomationRunAgainCommand;
 use Domain\Automation\Commands\UpdateAutomation\UpdateAutomationCommand;
+use Domain\Automation\Events\AutomationHistoryPruned;
+use Domain\Automation\Events\AutomationRunEnded;
 use Domain\Automation\Http\AutomationCommandGuard;
+use Domain\Automation\Http\AutomationOffer;
+use Domain\Automation\Http\AutomationRunMoments;
+use Domain\Automation\Http\Cards\AutomationsCard;
+use Domain\Automation\Http\ChatAutomationPage;
+use Domain\Automation\Http\Menus\AutomationMessageMenuExtension;
 use Domain\Automation\Http\Pages\AutomationShowPage;
 use Domain\Automation\Http\Pages\AutomationsIndexPage;
 use Domain\Automation\Jobs\PruneAutomationHistories;
 use Domain\Automation\Jobs\StartDueAutomations;
 use Domain\Automation\Jobs\StartDueChecks;
 use Domain\Automation\Listeners\CheckChangedInbox;
+use Domain\Automation\Listeners\RemovePrunedAutomationRuns;
+use Domain\Automation\Listeners\ShowAutomationRun;
 use Domain\Automation\Mcp\Tools\CreateAutomationTool;
 use Domain\Automation\Mcp\Tools\DeleteAutomationTool;
 use Domain\Automation\Mcp\Tools\IndexAutomationsTool;
@@ -46,9 +56,11 @@ use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Support\AgentCheckRunner;
 use Domain\Automation\Support\CatchUpPacer;
+use Domain\Automation\Support\ChatPlaceAccess;
 use Domain\Automation\Support\HistoryPruner;
 use Domain\Automation\Support\LookForEventTriggers;
 use Domain\Automation\Support\LookForSaidWords;
+use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\Events\InboxDeleted;
 use Domain\Core\Inboxes\Events\InboxMemberRemoved;
@@ -92,7 +104,7 @@ use Override;
         RunAutomationTool::class,
         DeleteAutomationTool::class,
     ],
-    pages: [AutomationsIndexPage::class, AutomationShowPage::class],
+    pages: [AutomationsIndexPage::class, AutomationShowPage::class, AutomationsCard::class],
     extensions: [
         AgentCheckRunner::class,
         AutomationCommandGuard::class,
@@ -101,6 +113,12 @@ use Override;
         StartDueAutomations::class,
         StartDueChecks::class,
         PruneAutomationHistories::class,
+        SendMessage::class,
+        ChatPlaceAccess::class,
+        ChatAutomationPage::class,
+        AutomationRunMoments::class,
+        AutomationOffer::class,
+        AutomationMessageMenuExtension::class,
     ],
 )]
 final readonly class AutomationDomain implements Domain
@@ -120,7 +138,9 @@ final readonly class AutomationDomain implements Domain
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
-        return new DependencyDeclaration(required: [AgentsDomain::class, InboxesDomain::class]);
+        return new DependencyDeclaration(required: [AgentsDomain::class, InboxesDomain::class], optional: [
+            ChatDomain::class,
+        ]);
     }
 
     #[Override]
@@ -130,6 +150,8 @@ final readonly class AutomationDomain implements Domain
             InboxDeleted::class => [CheckChangedInbox::class],
             InboxMemberRemoved::class => [CheckChangedInbox::class],
             InboxMemberUpdated::class => [CheckChangedInbox::class],
+            AutomationRunEnded::class => [ShowAutomationRun::class],
+            AutomationHistoryPruned::class => [RemovePrunedAutomationRuns::class],
         ];
     }
 

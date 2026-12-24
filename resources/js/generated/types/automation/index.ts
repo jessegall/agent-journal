@@ -1,4 +1,5 @@
-import { PageActionData, Icon, IconStatus, MenuReferenceData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, ChainData } from '../core';
+import { PageActionData, Icon, IconStatus, MenuReferenceData, PageComponentData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, CreationFieldData, CreationOptionData, ChainData } from '../core';
+import { ChatPanelData } from '../chat';
 export type ActionData = {
 readonly key: string,
 readonly input: Record<string, string>,
@@ -10,6 +11,17 @@ readonly doneLabel: string,
 readonly needsText: boolean,
 readonly namesRecipient: boolean,
 readonly assigneeField: string | null,
+};
+export type AutomateMessageMenuActionData = {
+readonly phrase: string,
+readonly speakerId: string | null,
+readonly place: string,
+readonly panelHref: string,
+type: string,
+};
+export type AutomatedMessageData = {
+readonly text: string,
+readonly to: string | null,
 };
 export type AutomationHistoryData = {
 readonly runs: AutomationRunItemData[],
@@ -30,6 +42,13 @@ readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
 readonly section: string | null,
+};
+export type AutomationOfferData = {
+readonly place: string,
+readonly panelHref: string,
+readonly actions: string[],
+readonly speakers: ChatAutomationSpeakerData[],
+readonly component: PageComponentData,
 };
 export type AutomationResource = {
 readonly id: string,
@@ -64,6 +83,14 @@ readonly href: string | null,
 readonly tryAgain: PageActionData | null,
 readonly output: string | null,
 };
+export type AutomationRunMomentData = {
+readonly automationId: string,
+readonly run: ChatAutomationRunData,
+readonly panelHref: string,
+readonly component: PageComponentData,
+readonly about: string,
+readonly label: string,
+};
 export type AutomationRunResource = {
 readonly id: string,
 readonly automationId: string,
@@ -96,6 +123,10 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type AutomationStatus = 'on' | 'off' | 'needs_you' | 'done';
+export type AutomationsCard = {
+automations: ChatAutomationsData,
+panel: ChatPanelData,
+};
 export type AutomationsIndexPage = {
 results: ListResultsData,
 frame: ListFrameData,
@@ -124,6 +155,102 @@ export type BoundedCheck = {
 readonly word: string,
 };
 export type CatchUp = 'only-last' | 'every-one';
+export type ChatAutomationActionData = {
+readonly value: string,
+readonly label: string,
+readonly needsText: boolean,
+readonly fields: CreationFieldData[],
+readonly required: string[],
+};
+export type ChatAutomationData = {
+readonly id: string,
+readonly title: string,
+readonly status: string,
+readonly isOn: boolean,
+readonly needsSomeone: boolean,
+readonly nextAt: string | null,
+readonly trigger: ChatAutomationTriggerData,
+readonly actionKey: string,
+readonly actionLabel: string,
+readonly text: string | null,
+readonly version: number,
+readonly limit: Limit,
+readonly historyVersion: number,
+readonly updateHref: string,
+readonly switch: PageActionData | null,
+readonly delete: PageActionData,
+readonly restricted: boolean,
+readonly hasReview: boolean,
+readonly source: ChatAutomationPlaceData | null,
+readonly destination: ChatAutomationPlaceData | null,
+readonly approve: PageActionData | null,
+readonly decline: PageActionData | null,
+readonly recipient: string | null,
+readonly madeBy: string | null,
+readonly actionInput: Record<string, string>,
+readonly actionDetails: Record<string, string>,
+readonly check: CheckDisplayData | null,
+};
+export type ChatAutomationEventData = {
+readonly value: string,
+readonly label: string,
+};
+export type ChatAutomationPlaceData = {
+readonly value: string,
+readonly label: string,
+};
+export type ChatAutomationReaderData = {
+readonly choices: ChatAutomationsData,
+readonly automation: ChatAutomationData,
+readonly chat: string,
+readonly readerLabel: string,
+readonly menuLabel: string,
+readonly openChat: PageActionData,
+readonly maker: string,
+};
+export type ChatAutomationRunData = {
+readonly id: string,
+readonly at: string,
+readonly outcome: string,
+readonly hasFailed: boolean,
+readonly reason: string | null,
+};
+export type ChatAutomationSpeakerData = {
+readonly value: string,
+readonly label: string,
+};
+export type ChatAutomationTriggerData = {
+readonly type: TriggerType,
+readonly localTime: string | null,
+readonly timezone: string | null,
+readonly phrase: string | null,
+readonly actorId: string | null,
+readonly line: string | null,
+readonly repeat: RepeatData | null,
+readonly eventKey: string | null,
+readonly subject: string | null,
+readonly command: string | null,
+readonly target: string | null,
+readonly everyMinutes: number,
+readonly hasDefaultName: boolean,
+readonly explanation: string,
+readonly shownCommand: string,
+readonly secretNames: string[],
+readonly targetName: string | null,
+readonly runsAsAgent: boolean,
+};
+export type ChatAutomationsData = {
+readonly items: ChatAutomationData[],
+readonly actions: ChatAutomationActionData[],
+readonly speakers: ChatAutomationSpeakerData[],
+readonly canChange: boolean,
+readonly place: string,
+readonly createHref: string,
+readonly destinations: ChatAutomationPlaceData[],
+readonly sources: ChatAutomationPlaceData[],
+readonly events: ChatAutomationEventData[],
+readonly checkTargets: CreationOptionData[],
+};
 export type CheckDisplayData = {
 readonly status: CheckStatus | null,
 readonly at: string | null,

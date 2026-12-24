@@ -28,12 +28,6 @@ use App\Enums\Icon;
 use App\Events\ActorLeft;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
 use App\Mcp\Events\ToolRefused;
-use Domain\Automation\AutomationDomain;
-use Domain\Automation\Events\AutomationHistoryPruned;
-use Domain\Automation\Events\AutomationRunEnded;
-use Domain\Chat\Automation\ChatAutomationPage;
-use Domain\Chat\Automation\ChatPlaceAccess;
-use Domain\Chat\Automation\SendMessage;
 use Domain\Chat\Commands\AddFavoriteChat\AddFavoriteChatCommand;
 use Domain\Chat\Commands\CreateAgentChangeMark\CreateAgentChangeMarkCommand;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
@@ -67,13 +61,10 @@ use Domain\Chat\Data\ComposerPropsData;
 use Domain\Chat\Data\FloatingDockItemsPropsData;
 use Domain\Chat\Data\OpenChatsPropsData;
 use Domain\Chat\Http\AgentCompactionSetting;
-use Domain\Chat\Http\AutomationRunMoments;
-use Domain\Chat\Http\Cards\AutomationsCard;
 use Domain\Chat\Http\Cards\ChatSettingsCard;
 use Domain\Chat\Http\Cards\SubagentsCard;
 use Domain\Chat\Http\CommandCard;
 use Domain\Chat\Http\Menus\AgentChatMenuExtension;
-use Domain\Chat\Http\Menus\AutomationMessageMenuExtension;
 use Domain\Chat\Http\Menus\ChangedFileMenu;
 use Domain\Chat\Http\Menus\ChatMenu;
 use Domain\Chat\Http\Menus\ChatPinMenu;
@@ -106,7 +97,6 @@ use Domain\Chat\Http\Pages\ChatSubagentTerminalPage;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Chat\Http\Pages\FileShowPage;
 use Domain\Chat\Http\Pages\FilesIndexPage;
-use Domain\Chat\Http\Resolvers\ChatAutomationsResolver;
 use Domain\Chat\Http\Ways\NewChatLandingWay;
 use Domain\Chat\Listeners\BoxAgentMessage;
 use Domain\Chat\Listeners\ClearAgentActivity;
@@ -126,11 +116,9 @@ use Domain\Chat\Listeners\MarkToolUse;
 use Domain\Chat\Listeners\MarkTurnDone;
 use Domain\Chat\Listeners\NameChatByFirstMessage;
 use Domain\Chat\Listeners\PinMessageLinks;
-use Domain\Chat\Listeners\RemovePrunedAutomationRuns;
 use Domain\Chat\Listeners\ShowAgentChange;
 use Domain\Chat\Listeners\ShowAgentTurn;
 use Domain\Chat\Listeners\ShowAgentUsage;
-use Domain\Chat\Listeners\ShowAutomationRun;
 use Domain\Chat\Listeners\ShowBackgroundProcess;
 use Domain\Chat\Listeners\ShowSubagentMessage;
 use Domain\Chat\Listeners\ShowSubagentStep;
@@ -226,7 +214,6 @@ use Override;
         ChatShowPage::class,
         ChatActivityPage::class,
         SubagentsCard::class,
-        AutomationsCard::class,
         ChatSettingsCard::class,
         ChatSubagentPage::class,
         ChatSubagentOverviewPage::class,
@@ -258,7 +245,6 @@ use Override;
         DockCardMenu::class,
         FloatingCardMenu::class,
         AgentChatMenuExtension::class,
-        AutomationMessageMenuExtension::class,
         OpenChatMenuExtension::class,
         DockMenuExtension::class,
         DockedProcessMenuExtension::class,
@@ -269,11 +255,6 @@ use Override;
         SearchMark::class,
         StartedChatMark::class,
         ChatBelongings::class,
-        ChatPlaceAccess::class,
-        ChatAutomationPage::class,
-        SendMessage::class,
-        AutomationRunMoments::class,
-        ChatAutomationsResolver::class,
     ],
 )]
 final readonly class ChatDomain implements Domain, SharedPropsProvider
@@ -304,7 +285,6 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
     {
         return new DependencyDeclaration(
             required: [InboxesDomain::class, AgentsDomain::class],
-            optional: [AutomationDomain::class],
         );
     }
 
@@ -342,8 +322,6 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
             BackgroundProcessCreated::class => [ShowBackgroundProcess::class],
             ProcessFinished::class => [ExpireEndedProcessDock::class],
             ProcessesPruned::class => [UndockPrunedProcess::class],
-            AutomationRunEnded::class => [ShowAutomationRun::class],
-            AutomationHistoryPruned::class => [RemovePrunedAutomationRuns::class],
             InboxDeleted::class => [ForgetChatMembership::class],
             InboxMemberAdded::class => [ForgetChatMembership::class],
             InboxMemberRemoved::class => [ForgetChatMembership::class],

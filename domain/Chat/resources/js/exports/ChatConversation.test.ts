@@ -54,7 +54,6 @@ vi.mock("@inertiajs/vue3", () => ({
 const { useDialog } = await import("@shared/useDialog");
 const { menuHosted } = await import("@shared/testing/pageActionHost");
 const { default: ChatConversation } = await import("./ChatConversation.vue");
-const { pendingAutomationDraft } = await import("../openAutomation");
 const { dayTime } = await import("@shared/format");
 const { clockTime } = await import("@shared/format");
 const { timeLineOf } = await import("../components/conversation/chatTimes");
@@ -63,6 +62,7 @@ const { default: ChatRefusedMessage } = await import("../components/form/ChatRef
 const { default: ChatPendingMessage } = await import("../components/list/ChatPendingMessage.vue");
 const { default: ChatTurn } = await import("../components/conversation/ChatTurn.vue");
 const { default: QuoteOffer } = await import("../components/conversation/QuoteOffer.vue");
+const { default: WordsOffers } = await import("../components/conversation/WordsOffers.vue");
 const { default: ChatDivider } = await import("../components/conversation/ChatDivider.vue");
 const { default: RecordCard } = await import("../components/display/RecordCard.vue");
 const { default: CollapsibleRecordCard } = await import("../components/display/CollapsibleRecordCard.vue");
@@ -176,43 +176,21 @@ it("empties the composer as the message leaves", async () => {
     expect(page.findComponent(ChatComposer).props("modelValue")).toBe("");
 });
 
-it("opens a proposed automation without sending the draft, and still sends it as a message", async () => {
-    const href = `/chats/${chat.conversation.key}/automations`;
-    const body = "Every Friday at 16:00, tell me what we shipped";
-    submit.mockClear();
-    visit.mockClear();
-    const page = shallowMount(ChatConversation, {
-        props: {
-            ...chat,
-            entries: list(),
-            automationChoices: { actions: ["chat.send_message"], speakers: [] },
-        },
-    });
+it("offers what other domains make of the typed words, but not of a message that holds files", async () => {
+    const offer = { component: { owner: "Automation", path: "components/chat/AutomationOffer" } };
+    const page = shallowMount(ChatConversation, { props: { ...chat, entries: list(), wordsOffers: [offer] } });
     const composer = page.findComponent(ChatComposer);
+    const offered = () => page.findComponent(WordsOffers).props();
 
-    await composer.vm.$emit("update:modelValue", "If it gets worrying, tell them later");
-    expect(page.find("[data-make-automation]").exists()).toBe(false);
-
-    await composer.vm.$emit("update:modelValue", body);
-    await page.get("[data-make-automation]").trigger("click");
-
-    expect(pendingAutomationDraft.value?.draft).toMatchObject({
-        repeat: { type: "chosen_days", days: [5] },
-        actionKey: "chat.send_message",
-        text: "Tell me what we shipped",
+    await composer.vm.$emit("update:modelValue", "Every Friday at 16:00, tell me what we shipped");
+    expect(offered()).toMatchObject({
+        offers: [offer],
+        words: "Every Friday at 16:00, tell me what we shipped",
+        authorId: null,
     });
-    expect(visit).toHaveBeenCalledWith(expect.objectContaining({ url: href }), {
-        preserveScroll: true,
-        preserveState: true,
-    });
-    expect(submit).not.toHaveBeenCalled();
-    expect(composer.props("modelValue")).toBe(body);
 
-    await composer.vm.$emit("send");
-
-    expect(submit).toHaveBeenCalledTimes(1);
-    expect(transformed.at(-1)?.()).toMatchObject({ body });
-    pendingAutomationDraft.value = null;
+    await composer.vm.$emit("update:files", [new File(["a"], "a.txt")]);
+    expect(offered()).toMatchObject({ words: "" });
 });
 
 it("keeps a refused message in its place with why, and sends it again on Try again", async () => {

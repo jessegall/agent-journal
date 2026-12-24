@@ -1,6 +1,5 @@
-import { DriverMarkData, PageActionData, MenuReferenceData, Icon, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, PageComponentData, CreationFormData, ReaderSettingData, TextBlockData, UsageData, AccountLimitsData, CreationFieldData, CreationOptionData, CardPlace, MenuItemData, DialogReferenceData, FileChangeEntryData, IconStatus, DialogHeight, PageNoticeData, ProcessListData, PanelListData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderStateData, PageLinkData, StateTone, BadgeData, PanelItemData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, DriverTextType } from '../core';
+import { DriverMarkData, PageActionData, MenuReferenceData, Icon, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, CreationFormData, ReaderSettingData, TextBlockData, UsageData, AccountLimitsData, CardPlace, MenuItemData, DialogReferenceData, FileChangeEntryData, IconStatus, DialogHeight, PageNoticeData, ProcessListData, PanelListData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderStateData, PageComponentData, PageLinkData, CreationOptionData, StateTone, BadgeData, PanelItemData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, DriverTextType } from '../core';
 import { AgentStartStatus, StartStepStatus, SubagentMessageType, SubagentStatus, SubagentMessageContent } from '../agents';
-import { Limit, CheckDisplayData, TriggerType, RepeatData } from '../automation';
 export type AgentAccountChoiceData = {
 readonly id: string,
 readonly label: string,
@@ -74,7 +73,7 @@ readonly ownActorIds: string[],
 };
 export type AgentMessagesPage = {
 agentMessages: AgentMessagesData,
-automationChoices: ChatAutomationChoicesData | null,
+wordsOffers: WordsOfferData[],
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout: ChatLayoutData,
@@ -127,25 +126,6 @@ readonly title: string,
 readonly description: string | null,
 readonly starts: AgentStartData[],
 };
-export type AutomateMessageMenuActionData = {
-readonly phrase: string,
-type: string,
-};
-export type AutomatedMessageData = {
-readonly text: string,
-readonly to: string | null,
-};
-export type AutomationRunMomentData = {
-readonly automationId: string,
-readonly run: ChatAutomationRunData,
-readonly component: PageComponentData,
-readonly about: string,
-readonly label: string,
-};
-export type AutomationsCard = {
-automations: ChatAutomationsData,
-panel: ChatPanelData,
-};
 export type CardSupport = {
 readonly types: string[],
 };
@@ -166,7 +146,7 @@ readonly refusal: string | null,
 };
 export type ChatActivityPage = {
 items: ChatActivityData[],
-automationChoices: ChatAutomationChoicesData | null,
+wordsOffers: WordsOfferData[],
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout: ChatLayoutData,
@@ -268,106 +248,6 @@ readonly initials: string,
 readonly mark: DriverMarkData | null,
 readonly isPerson: boolean,
 };
-export type ChatAutomationActionData = {
-readonly value: string,
-readonly label: string,
-readonly needsText: boolean,
-readonly fields: CreationFieldData[],
-readonly required: string[],
-};
-export type ChatAutomationChoicesData = {
-readonly actions: string[],
-readonly speakers: ChatAutomationSpeakerData[],
-};
-export type ChatAutomationData = {
-readonly id: string,
-readonly title: string,
-readonly status: string,
-readonly isOn: boolean,
-readonly needsSomeone: boolean,
-readonly nextAt: string | null,
-readonly trigger: ChatAutomationTriggerData,
-readonly actionKey: string,
-readonly actionLabel: string,
-readonly text: string | null,
-readonly version: number,
-readonly limit: Limit,
-readonly historyVersion: number,
-readonly updateHref: string,
-readonly switch: PageActionData | null,
-readonly delete: PageActionData,
-readonly restricted: boolean,
-readonly hasReview: boolean,
-readonly source: ChatAutomationPlaceData | null,
-readonly destination: ChatAutomationPlaceData | null,
-readonly approve: PageActionData | null,
-readonly decline: PageActionData | null,
-readonly recipient: string | null,
-readonly madeBy: string | null,
-readonly actionInput: Record<string, string>,
-readonly actionDetails: Record<string, string>,
-readonly check: CheckDisplayData | null,
-};
-export type ChatAutomationEventData = {
-readonly value: string,
-readonly label: string,
-};
-export type ChatAutomationPlaceData = {
-readonly value: string,
-readonly label: string,
-};
-export type ChatAutomationReaderData = {
-readonly choices: ChatAutomationsData,
-readonly automation: ChatAutomationData,
-readonly chat: string,
-readonly readerLabel: string,
-readonly menuLabel: string,
-readonly openChat: PageActionData,
-readonly maker: string,
-};
-export type ChatAutomationRunData = {
-readonly id: string,
-readonly at: string,
-readonly outcome: string,
-readonly hasFailed: boolean,
-readonly reason: string | null,
-};
-export type ChatAutomationSpeakerData = {
-readonly value: string,
-readonly label: string,
-};
-export type ChatAutomationTriggerData = {
-readonly type: TriggerType,
-readonly localTime: string | null,
-readonly timezone: string | null,
-readonly phrase: string | null,
-readonly actorId: string | null,
-readonly line: string | null,
-readonly repeat: RepeatData | null,
-readonly eventKey: string | null,
-readonly subject: string | null,
-readonly command: string | null,
-readonly target: string | null,
-readonly everyMinutes: number,
-readonly hasDefaultName: boolean,
-readonly explanation: string,
-readonly shownCommand: string,
-readonly secretNames: string[],
-readonly targetName: string | null,
-readonly runsAsAgent: boolean,
-};
-export type ChatAutomationsData = {
-readonly items: ChatAutomationData[],
-readonly actions: ChatAutomationActionData[],
-readonly speakers: ChatAutomationSpeakerData[],
-readonly canChange: boolean,
-readonly place: string,
-readonly createHref: string,
-readonly destinations: ChatAutomationPlaceData[],
-readonly sources: ChatAutomationPlaceData[],
-readonly events: ChatAutomationEventData[],
-readonly checkTargets: CreationOptionData[],
-};
 export type ChatCard = {
 panel: ChatPanelData,
 };
@@ -465,7 +345,7 @@ readonly edits: ChatFileEditData[],
 export type ChatFileEditsPage = {
 items: ChatEditedFileData[],
 fileEditDetails?: ChatFileEditDetailsData[],
-automationChoices: ChatAutomationChoicesData | null,
+wordsOffers: WordsOfferData[],
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout: ChatLayoutData,
@@ -525,7 +405,7 @@ readonly section: string | null,
 };
 export type ChatListedProcessPage = {
 process: ChatProcessData,
-automationChoices: ChatAutomationChoicesData | null,
+wordsOffers: WordsOfferData[],
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout: ChatLayoutData,
@@ -657,7 +537,7 @@ readonly text: string,
 readonly command: string,
 };
 export type ChatPageLayout = {
-automationChoices: ChatAutomationChoicesData | null,
+wordsOffers: WordsOfferData[],
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout: ChatLayoutData,
@@ -689,7 +569,7 @@ readonly emptyNotice: PageNoticeData,
 readonly endedNotice: PageNoticeData | null,
 };
 export type ChatPanelPageLayout = {
-automationChoices: ChatAutomationChoicesData | null,
+wordsOffers: WordsOfferData[],
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout: ChatLayoutData,
@@ -759,7 +639,7 @@ readonly card: CommandCardData | null,
 };
 export type ChatProcessPage = {
 process: ChatProcessData,
-automationChoices: ChatAutomationChoicesData | null,
+wordsOffers: WordsOfferData[],
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout: ChatLayoutData,
@@ -787,7 +667,7 @@ hasTopBar: boolean,
 };
 export type ChatProcessesPage = {
 processes: ProcessListData,
-automationChoices: ChatAutomationChoicesData | null,
+wordsOffers: WordsOfferData[],
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout: ChatLayoutData,
@@ -820,7 +700,7 @@ readonly isViewers: boolean,
 };
 export type ChatRecordPanelPageLayout = {
 record: RecordReaderData,
-automationChoices: ChatAutomationChoicesData | null,
+wordsOffers: WordsOfferData[],
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout: ChatLayoutData,
@@ -848,7 +728,7 @@ hasTopBar: boolean,
 };
 export type ChatRecordsPanelPageLayout = {
 items: PanelListData,
-automationChoices: ChatAutomationChoicesData | null,
+wordsOffers: WordsOfferData[],
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout: ChatLayoutData,
@@ -906,7 +786,7 @@ readonly inboxId: string,
 readonly letsSubagentsReadOutside: boolean,
 };
 export type ChatShowPage = {
-automationChoices: ChatAutomationChoicesData | null,
+wordsOffers: WordsOfferData[],
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout: ChatLayoutData,
@@ -952,7 +832,7 @@ subagent: ChatSubagentData,
 subagentTabs: ChildScreenTabData[],
 subagentTab: string,
 subagentCalls?: SubagentCallData[],
-automationChoices: ChatAutomationChoicesData | null,
+wordsOffers: WordsOfferData[],
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout: ChatLayoutData,
@@ -984,7 +864,7 @@ subagent: ChatSubagentData,
 subagentTabs: ChildScreenTabData[],
 subagentTab: string,
 subagentCalls?: SubagentCallData[],
-automationChoices: ChatAutomationChoicesData | null,
+wordsOffers: WordsOfferData[],
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout: ChatLayoutData,
@@ -1025,7 +905,7 @@ subagent: ChatSubagentData,
 subagentTabs: ChildScreenTabData[],
 subagentTab: string,
 subagentCalls?: SubagentCallData[],
-automationChoices: ChatAutomationChoicesData | null,
+wordsOffers: WordsOfferData[],
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout: ChatLayoutData,
@@ -1057,7 +937,7 @@ subagent: ChatSubagentData,
 subagentTabs: ChildScreenTabData[],
 subagentTab: string,
 subagentCalls?: SubagentCallData[],
-automationChoices: ChatAutomationChoicesData | null,
+wordsOffers: WordsOfferData[],
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout: ChatLayoutData,
@@ -1089,7 +969,7 @@ subagent: ChatSubagentData,
 subagentTabs: ChildScreenTabData[],
 subagentTab: string,
 subagentCalls?: SubagentCallData[],
-automationChoices: ChatAutomationChoicesData | null,
+wordsOffers: WordsOfferData[],
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout: ChatLayoutData,
@@ -1120,7 +1000,7 @@ subagent: ChatSubagentData,
 subagentTabs: ChildScreenTabData[],
 subagentTab: string,
 subagentCalls?: SubagentCallData[],
-automationChoices: ChatAutomationChoicesData | null,
+wordsOffers: WordsOfferData[],
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout: ChatLayoutData,
@@ -1151,7 +1031,7 @@ subagent: ChatSubagentData,
 subagentTabs: ChildScreenTabData[],
 subagentTab: string,
 subagentCalls?: SubagentCallData[],
-automationChoices: ChatAutomationChoicesData | null,
+wordsOffers: WordsOfferData[],
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout: ChatLayoutData,
@@ -1183,7 +1063,7 @@ subagent: ChatSubagentData,
 subagentTabs: ChildScreenTabData[],
 subagentTab: string,
 subagentCalls?: SubagentCallData[],
-automationChoices: ChatAutomationChoicesData | null,
+wordsOffers: WordsOfferData[],
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout: ChatLayoutData,
@@ -1244,7 +1124,7 @@ readonly processLabel: string | null,
 };
 export type ChatTerminalPage = {
 items: ChatTerminalLineData[],
-automationChoices: ChatAutomationChoicesData | null,
+wordsOffers: WordsOfferData[],
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout: ChatLayoutData,
@@ -1857,6 +1737,9 @@ export type WebPageData = {
 readonly title: string,
 readonly url: string,
 readonly site: string,
+};
+export type WordsOfferData = {
+readonly component: PageComponentData,
 };
 export type WrittenTextData = {
 readonly runId: string,

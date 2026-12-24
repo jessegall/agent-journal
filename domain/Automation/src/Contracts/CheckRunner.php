@@ -19,10 +19,18 @@ interface CheckRunner
     /** Whether the actor can run a command in this folder. */
     public function allows(Actor $actor, RecordReference $target): bool;
 
-    /** The name of the target, such as that of a project or an agent; none when it is gone. @return Option<string> */
+    /**
+     * The name of the target, such as that of a project or an agent; none when it is gone.
+     *
+     * @return Option<string>
+     */
     public function nameOf(RecordReference $target): Option;
 
-    /** Available targets, the home record's own folder first when it has one. @return list<CreationOptionData> */
+    /**
+     * Available targets, the home record's own folder first when it has one.
+     *
+     * @return list<CreationOptionData>
+     */
     public function choices(Actor $actor, RecordReference $home): array;
 
     /** The result of running the command, or whether the folder must be waited for. */

@@ -16,7 +16,6 @@ import { provideMenuCapability, type MenuPageActions } from "@shared/menuActions
 import { translate } from "@shared/translate";
 import { useMenuHost, useMenuTarget } from "@shared/useContextMenu";
 import { chatMessage } from "../../menuActions";
-import { automationFromMessage } from "../../openAutomation";
 
 /**
  * One message of a chat as the design draws it: your own on the right in its bubble, as you typed it; anyone else's on
@@ -56,7 +55,6 @@ const NO_PAGE_ACTIONS: MenuPageActions = { choose: () => undefined };
 
 const { copy } = useCopy();
 const menuHost = useMenuHost();
-const openDraft = inject(automationFromMessage, undefined);
 const newIds = inject(newReplies, undefined);
 
 const messageTarget = useMenuTarget(() => ({
@@ -68,7 +66,6 @@ const messageTarget = useMenuTarget(() => ({
             quote: () => emit("quote"),
             edit: () => emit("edit"),
             copy: () => void copy(props.message.text),
-            automate: (phrase) => openDraft?.(phrase, props.message.actorId),
             react,
         }),
     ],

@@ -10,20 +10,15 @@ use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
 use Carbon\CarbonImmutable;
-use Domain\Chat\Http\Menus\AutomationMessageMenuExtension;
 use Domain\Chat\Http\Menus\MessageMenu;
-use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Inertia\Testing\AssertableInertia;
-use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(MessageMenu::class)]
-#[CoversClass(AutomationMessageMenuExtension::class)]
 final class MessageMenuTest extends EngineTestCase
 {
     public function test_a_message_gives_reply_quote_react_then_copy(): void
@@ -52,6 +47,7 @@ final class MessageMenuTest extends EngineTestCase
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+
         $message = $this->domain(InboxesApi::class)->send(
             $chat->id,
             "Start with **version 1.5** first. The rest waits.\n\nBye",
@@ -79,31 +75,6 @@ final class MessageMenuTest extends EngineTestCase
 
         $this->assertTrue($this->open($message->id, $member)->isDefined());
         $this->assertTrue($this->open('01jd8x0g9m3qz6v4k2t7r5w1ca', $member)->isEmpty());
-    }
-
-    public function test_a_writer_can_draft_from_words_of_a_message_without_its_quote(): void
-    {
-        $writer = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$writer]);
-        $message = $inboxes->send($chat->id, "> Quoted message\n\nBlocked again");
-
-        $groups = array_column($this->open($message->id, $writer)->get()->toArray()['groups'], 'items', 'key');
-
-        $this->assertSame(
-            ['phrase' => 'Blocked again', 'type' => 'chat.automate-message'],
-            $groups['automation'][0]['action'],
-        );
-
-        $quoted = $inboxes->send($chat->id, '> Quoted message');
-        $quotedGroups = $this->open($quoted->id, $writer)->get()->toArray()['groups'];
-        $reader = $this->newActor();
-        $this->dispatch(new AddInboxMemberCommand($chat->id, $reader->actorId(), InboxAccess::Read));
-        $readerMenu = $this->asActor($reader, fn (): MenuData => $this->open($message->id, $reader)->get());
-        $readerGroups = $readerMenu->toArray()['groups'];
-
-        $this->assertNotContains('automation', array_column($quotedGroups, 'key'));
-        $this->assertNotContains('automation', array_column($readerGroups, 'key'));
     }
 
     public function test_the_menu_reply_names_the_message_and_the_conversation_sends_its_controls_once(): void

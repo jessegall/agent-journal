@@ -24,16 +24,16 @@ use App\Http\Screens\Data\ChildCardBadgeData;
 use App\Http\Screens\Data\ChildCardData;
 use App\Http\Screens\Data\ChildScreenTabData;
 use App\Http\Screens\Data\PagePanelData;
-use Domain\Chat\Contracts\AutomationDraftChoices;
 use Domain\Chat\Contracts\ChatNoticeSource;
-use Domain\Chat\Dto\ChatNotice;
 use Domain\Chat\Contracts\ChatStepEvent;
-use Domain\Chat\Data\ChatAutomationChoicesData;
+use Domain\Chat\Contracts\WordsOffer;
 use Domain\Chat\Data\ChatLayoutData;
 use Domain\Chat\Data\ChatPanelData;
 use Domain\Chat\Data\ChatPinData;
 use Domain\Chat\Data\ChatSwitcherData;
 use Domain\Chat\Data\ChatTabData;
+use Domain\Chat\Data\WordsOfferData;
+use Domain\Chat\Dto\ChatNotice;
 use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Events\ChatPinEvent;
 use Domain\Chat\Http\Dialogs\MarkDialog;
@@ -43,6 +43,7 @@ use Domain\Chat\Http\Menus\ChatMenu;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Resolvers\ChatPinsDataResolver;
 use Domain\Chat\Http\Resolvers\ChatSwitcherResolver;
+use Domain\Chat\Policies\ChatPolicy;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\ChatCardPlaces;
 use Domain\Chat\Support\ChatTabReader;
@@ -118,14 +119,18 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
     #[Hidden, FromContainer(Journal::class)]
     public Journal $journal;
 
+    #[Hidden, FromContainer(ChatPolicy::class)]
+    public ChatPolicy $chatPolicy;
+
     /**
-     * The choices the composer may use when it offers to create an automation.
+     * The buttons other domains add beside words in the chat.
      *
-     * @var ClosureLazy|Option<ChatAutomationChoicesData>
+     * @var ClosureLazy|list<WordsOfferData>
      */
     #[Computed]
-    public ClosureLazy|Option $automationChoices {
-        get => DataResolver::lazyReadOf($this->automationChoicesOfChat(...));
+    #[DataCollectionOf(WordsOfferData::class)]
+    public ClosureLazy|array $wordsOffers {
+        get => DataResolver::lazyReadOf($this->offersOfChat(...));
     }
 
     /**
@@ -323,19 +328,23 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
     }
 
     /**
-     * The automation choices if the chat has a provider for them.
+     * What each other domain offers beside words in the chat; nothing while the viewer may only read it.
      *
-     * @return Option<ChatAutomationChoicesData>
+     * @return list<WordsOfferData>
      */
-    private function automationChoicesOfChat(): Option
+    private function offersOfChat(): array
     {
-        $sources = $this->journal->extensions()->implementing(AutomationDraftChoices::class);
-
-        foreach ($sources->make() as $source) {
-            return $source->draftChoices();
+        if (! $this->chatPolicy->write($this->chatRequest->recordId())) {
+            return [];
         }
 
-        return new None();
+        $offers = [];
+
+        foreach ($this->journal->extensions()->implementing(WordsOffer::class)->make() as $source) {
+            array_push($offers, ...$source->offerIn($this->chatRequest->recordId()));
+        }
+
+        return $offers;
     }
 
     /**

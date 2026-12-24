@@ -4,7 +4,6 @@ import { computed, nextTick, onMounted, provide, ref, useTemplateRef, watch } fr
 import { isBeingDeleted } from "@shared/askedActions";
 import { translate } from "@shared/translate";
 import PageScroll from "@components/list/PageScroll.vue";
-import QuietLine from "@components/list/QuietLine.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import IconText from "@components/text/IconText.vue";
 import { useFileDrop } from "@shared/useFileDrop";
@@ -23,7 +22,7 @@ import { useMessageEdits } from "../composables/useMessageEdits";
 import { useMessageReactions } from "../composables/useMessageReactions";
 import { useMissedReplies } from "../composables/useMissedReplies";
 import { isMessage, isOthersMessage, standsInChat, type ChatEntry } from "../chatEntries";
-import { conversationKey, useConversationHost } from "../conversationHost";
+import { useConversationHost } from "../conversationHost";
 import { newReplies } from "../newReplies";
 import MissedReplies from "../components/conversation/MissedReplies.vue";
 import AgentStarts from "../components/start/AgentStarts.vue";
@@ -37,17 +36,10 @@ import ChatPendingMessage from "../components/list/ChatPendingMessage.vue";
 import ChatTurn from "../components/conversation/ChatTurn.vue";
 import ChatDivider from "../components/conversation/ChatDivider.vue";
 import QuoteOffer from "../components/conversation/QuoteOffer.vue";
-import { saidDraft, suggestionOf, type AutomationDraft } from "../components/automation/automationDraft";
-import { automationFromMessage, pendingAutomationDraft } from "../openAutomation";
+import WordsOffers from "../components/conversation/WordsOffers.vue";
 import { timeLineOf } from "../components/conversation/chatTimes";
-import { automations as automationsPage, open as openedChat } from "@generated/routes/chats";
-import type {
-    AgentStartsData,
-    ChatAutomationChoicesData,
-    ChatMessageEntryData,
-    ChatReplyData,
-    ChatShowPage,
-} from "@generated/types/chat";
+import { open as openedChat } from "@generated/routes/chats";
+import type { AgentStartsData, ChatMessageEntryData, ChatReplyData, ChatShowPage } from "@generated/types/chat";
 
 /**
  * The conversation of one chat in any page or panel: its messages and marks in order, following the newest, with the
@@ -85,7 +77,8 @@ const props = defineProps<
         | "agentMessageStates"
         | "missedReplies"
         | "subagentStates"
-    > & { automationChoices?: ChatAutomationChoicesData | null }
+    > &
+        Partial<Pick<ChatShowPage, "wordsOffers">>
 >();
 
 defineOptions({
@@ -215,27 +208,17 @@ const {
     list: messageLog,
 });
 
-provide(conversationKey, () => props.conversation.key);
-
 provide(newReplies, newIds);
-
-provide(automationFromMessage, openSaidDraft);
 
 // ----------[ Computed ]----------
 
-const canDraftAutomation = computed(() => props.conversation.mayWrite && !!props.automationChoices);
 /** The stop of the agent, which counts as requested from the press on. */
 const shownStop = computed(
     () => props.agentStop && { ...props.agentStop, isRequested: props.agentStop.isRequested || stopping.processing },
 );
 const shownAgentBar = computed(() => shownAgentBarOf(props.agentBar, shownStop.value));
-const suggestedAutomation = computed(() => {
-    const choices = props.automationChoices;
-
-    return canDraftAutomation.value && choices && !isEditing.value && draftFiles.value.length === 0
-        ? suggestionOf(draftBody.value, choices)
-        : null;
-});
+/** The words typed as a new message, which hold no files. */
+const typedWords = computed(() => (isEditing.value || draftFiles.value.length > 0 ? "" : draftBody.value));
 
 const turns = computed(() => {
     const folded: Turn[] = [];
@@ -453,32 +436,6 @@ function messageOf(messageId: string): ChatMessageEntryData | undefined {
     return shownEntries.value.filter(isMessage).find(({ id }) => id === messageId);
 }
 
-function automateWords(messageId: string, words: string): void {
-    const entry = messageOf(messageId);
-
-    if (entry !== undefined) openSaidDraft(words, entry.actorId);
-}
-
-function openSaidDraft(words: string, authorId: string): void {
-    const author = props.automationChoices?.speakers.find(({ value }) => value === authorId);
-    const draft = saidDraft(words, author?.value ?? null);
-
-    if (draft !== null) openDraft(draft);
-}
-
-function openDraft(draft: AutomationDraft): void {
-    if (canDraftAutomation.value) {
-        pendingAutomationDraft.value = { place: `inbox:${props.conversation.key}`, draft };
-        router.visit(automationsPage(props.conversation.key), { preserveScroll: true, preserveState: true });
-    }
-}
-
-function openSuggestion(): void {
-    const draft = suggestedAutomation.value;
-
-    if (draft !== null) openDraft(draft);
-}
-
 function addQuote(text: string): void {
     const quoted = text
         .split("\n")
@@ -692,12 +649,16 @@ defineExpose({
                 </div>
             </PageScroll>
             <template v-if="conversation.mayWrite">
-                <QuoteOffer
-                    :log="messageLog"
-                    :offers-automation="canDraftAutomation"
-                    @quote="quoteWords"
-                    @automate="automateWords"
-                />
+                <QuoteOffer :log="messageLog" @quote="quoteWords">
+                    <template #offers="{ words, messageId, letGo }">
+                        <WordsOffers
+                            :offers="wordsOffers ?? []"
+                            :words="words"
+                            :author-id="messageOf(messageId)?.actorId ?? ''"
+                            @taken="letGo"
+                        />
+                    </template>
+                </QuoteOffer>
             </template>
         </div>
         <template v-if="startShown">
@@ -738,14 +699,7 @@ defineExpose({
             </template>
             <ChatDock :key="shownDock.chatKey" :dock="shownDock" @emptied="composer?.focus()" />
             <template v-if="conversation.mayWrite">
-                <QuietLine
-                    v-if="suggestedAutomation"
-                    icon="bolt"
-                    :text="translate('chat.frontend.automations.make')"
-                    class="mx-4"
-                    data-make-automation
-                    @click="openSuggestion"
-                />
+                <WordsOffers :offers="wordsOffers ?? []" :words="typedWords" :author-id="null" />
                 <ChatComposer
                     ref="composer"
                     v-model="draftBody"
