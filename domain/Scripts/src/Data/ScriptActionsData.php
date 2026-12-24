@@ -8,6 +8,7 @@ use App\Http\Data\CreationFormData;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
+use Domain\Scripts\Commands\ApproveScript\ApproveScriptCommand;
 use Domain\Scripts\Commands\DeleteScript\DeleteScriptCommand;
 use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
 use Domain\Scripts\Models\Script;
@@ -18,7 +19,7 @@ use Domain\Scripts\Models\Script;
 final class ScriptActionsData extends RecordActionsData
 {
     /**
-     * Testing the script as its main action, renaming it, then deleting it.
+     * Testing the script as its main action, after approving it while it waits for that, then renaming and deleting it.
      */
     public static function fromScript(Script $script): self
     {
@@ -29,7 +30,7 @@ final class ScriptActionsData extends RecordActionsData
             route('scripts.update', $script->id),
         );
 
-        return self::of([])
+        return self::approvalOf($script)
             ->withPrimaryAction(self::testOf($script))
             ->withForm(__('core.frontend.words.rename'), $rename)
             ->withDelete(
@@ -38,6 +39,22 @@ final class ScriptActionsData extends RecordActionsData
                 __('scripts.actions.delete_question'),
                 __('scripts.actions.deleted'),
             );
+    }
+
+    /**
+     * Approve while the script waits for it, and nothing otherwise.
+     */
+    private static function approvalOf(Script $script): self
+    {
+        $actions = self::of([]);
+
+        if (! $script->needsApproval()) {
+            return $actions;
+        }
+
+        $label = __('scripts.actions.approve');
+
+        return $actions->withPrimaryAction(PageActionData::ofCommand($label, ApproveScriptCommand::class, $script->id));
     }
 
     /**

@@ -6,6 +6,7 @@ namespace Domain\Scripts\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\UserActorType;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
@@ -198,6 +199,20 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     }
 
     /**
+     * Lets the newest version run for others than its writer; refused for anyone but a user.
+     */
+    public function approve(Actor $user): void
+    {
+        $this->assertApprovableBy($user);
+
+        foreach ($this->firstNewestRevision() as $revision) {
+            $revision->approve($user);
+        }
+
+        $this->raise(new ScriptUpdated($this->id));
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -312,6 +327,16 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     // ----------[ Predicates ]----------
 
     /**
+     * Whether the newest version waits for a user: an agent wrote it, and it would run for others than that agent.
+     */
+    public function needsApproval(): bool
+    {
+        return $this->firstNewestRevision()
+            ->filter(fn (ScriptRevision $newest): bool => $newest->needsApprovalFor($this->actor_id))
+            ->isDefined();
+    }
+
+    /**
      * Whether the newest version of the script declares the shared store kept under the name.
      */
     public function hasSharedStore(string $storeName): bool
@@ -410,6 +435,16 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     }
 
     // ----------[ Asserts ]----------
+
+    /**
+     * Refuses anyone but a user the approval of the script.
+     */
+    private function assertApprovableBy(Actor $actor): void
+    {
+        if (! new UserActorType()->includes($actor)) {
+            throw ScriptRefused::onlyUsersApprove();
+        }
+    }
 
     /**
      * Refuses a source that gives a shared store another type than one of the other saved scripts does; those are read
