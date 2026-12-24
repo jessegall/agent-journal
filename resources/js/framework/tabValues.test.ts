@@ -75,6 +75,20 @@ it("goes on with a read while the viewer opens another page, and keeps the value
     expect(server.requests).toHaveLength(3);
 });
 
+it("lets a page that was on its way keep what the server sends only once", async () => {
+    const once = { onceProps: { shell: { prop: "shell", expiresAt: null } } };
+
+    await (await start(() => router.visit("/plans"))).answer({ ...page("/plans", { shell: "Sidebar" }), ...once });
+
+    const read = await start(() => reloadAutomatically({ only: ["talks.a"] }));
+    const opened = await start(() => router.visit("/documents"));
+
+    await read.answer(tab({ a: { label: "Garden" } }));
+    await opened.answer({ ...page("/documents"), ...once });
+
+    expect(usePage().props).toMatchObject({ title: "/documents", shell: "Sidebar", talks: { a: { label: "Garden" } } });
+});
+
 it("joins one value of one record with the rest of it, and leaves the other records", async () => {
     const both = await start(() => reloadAutomatically({ only: ["talks.a", "talks.b"] }));
 

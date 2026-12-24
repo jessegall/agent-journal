@@ -26,6 +26,9 @@ export class TabValuesMiddleware implements RouterMiddleware {
     /** What the tab held when the browser went back or forward. */
     private held: TabValues | undefined;
 
+    /** The list of what the server sends only once, by which Inertia gives those values to the next page. */
+    private onceProps: Page["onceProps"];
+
     /**
      * Keeps what the tab holds before the browser shows a page as it once was; called before Inertia starts.
      */
@@ -43,8 +46,14 @@ export class TabValuesMiddleware implements RouterMiddleware {
 
     handlers(): RouterHandlers {
         return {
-            beforeUpdate: ({ page }) => keepTabIn(page, valuesOfTab()),
-            navigate: () => this.restore(),
+            beforeUpdate: ({ page }) => {
+                keepTabIn(page, valuesOfTab());
+                this.onceProps = page.onceProps;
+            },
+            navigate: ({ page }) => {
+                this.onceProps = page.onceProps;
+                this.restore();
+            },
         };
     }
 
@@ -53,7 +62,7 @@ export class TabValuesMiddleware implements RouterMiddleware {
 
         return {
             onBeforeUpdate: (page) => {
-                if (page.component === TAB_COMPONENT) joinWithShown(page);
+                if (page.component === TAB_COMPONENT) joinWithShown(page, this.onceProps);
 
                 options.onBeforeUpdate?.(page);
             },
@@ -140,9 +149,10 @@ function keepTabIn(page: TabValues, held: TabValues): void {
 }
 
 /**
- * Makes the answer the page shown, with the values it brings joined into those the tab holds.
+ * Makes the answer the page shown, with the values it brings joined into those the tab holds. The list of what is sent
+ * only once stays, as a page on its way gets those values by it.
  */
-function joinWithShown(response: Page): void {
+function joinWithShown(response: Page, onceProps: Page["onceProps"]): void {
     const shown = shownPage();
     const props = { ...shown.props };
 
@@ -160,6 +170,7 @@ function joinWithShown(response: Page): void {
         props,
         liveProps: { ...shown.liveProps, ...ofTab(response.liveProps) },
         scrollProps: { ...shown.scrollProps, ...ofTab(response.scrollProps) },
+        onceProps,
         mergeProps: undefined,
         prependProps: undefined,
         deferredProps: undefined,
