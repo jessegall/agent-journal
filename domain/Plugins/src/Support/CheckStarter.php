@@ -26,16 +26,34 @@ final readonly class CheckStarter
      */
     public function start(string $pluginId, string $projectId, Actor $actor, RunReach $reach): PluginCheckRun
     {
+        return $this->runOf($this->choiceFor($pluginId, $projectId, $actor), $actor, $reach);
+    }
+
+    /**
+     * The new run that checks the same as the one that ended.
+     */
+    public function startAgain(PluginCheckRun $ended, Actor $actor): PluginCheckRun
+    {
+        $choice = $this->choiceFor($ended->plugin_id, $ended->project_id, $actor);
+
+        $this->workingFolders->requireFolderOfProject($choice->workingFolder());
+
+        return $ended->createSuccessor($choice, $actor->actorId());
+    }
+
+    /**
+     * The plugin as it is on for the project; refused for who does not own the journal, and while it is off there.
+     */
+    private function choiceFor(string $pluginId, string $projectId, Actor $actor): ProjectPlugin
+    {
         OwnerOnly::assert($actor);
 
         $plugin = Plugin::query()->findOrFail($pluginId);
 
-        $choice = $plugin->projectPlugins()
+        return $plugin->projectPlugins()
             ->where('project_id', $projectId)
             ->where('state', ProjectPluginState::On)
             ->first() ?? throw PluginRefused::notApproved($plugin->key);
-
-        return $this->runOf($choice, $actor, $reach);
     }
 
     /**

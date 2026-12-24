@@ -25,6 +25,7 @@ use Domain\Plugins\Enums\SnapshotResult;
 use Domain\Plugins\Enums\WaitReason;
 use Domain\Plugins\Events\PluginCheckEnded;
 use Domain\Plugins\Events\PluginCheckQueued;
+use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Concerns\Api\PluginCheckRunRelationApi;
 use Domain\Plugins\Models\Concerns\ComparesFindings;
 use Domain\Plugins\Models\Concerns\WorksInFolder;
@@ -211,6 +212,36 @@ final class PluginCheckRun extends ChildModel implements Prunable
         $run->trigger = CheckTrigger::Edits;
         $run->reach = RunReach::Changes;
         $run->checkout_scope = $data->checkoutScope;
+
+        $run->save();
+
+        $run->raise(new PluginCheckQueued($run->plugin_id, $run->id));
+
+        return $run;
+    }
+
+    /**
+     * A queued run that checks the same as this one that ended: its check, its reach and the changes it looks at. It is
+     * of the release and the grant the choice has now.
+     */
+    public function createSuccessor(ProjectPlugin $choice, string $actorId): self
+    {
+        if (! $this->state->isEnded()) {
+            throw PluginRefused::runNotEnded();
+        }
+
+        $run = new self();
+
+        $run->plugin_id = $choice->plugin_id;
+        $run->release_id = $choice->release_id;
+        $run->project_id = $choice->project_id;
+        $run->checkout_id = $choice->checkout_id;
+        $run->actor_id = $actorId;
+        $run->grant_revision = $choice->grant_revision;
+        $run->reach = $this->reach;
+        $run->check_key = $this->check_key;
+        $run->checkout_scope = $this->checkout_scope;
+        $run->trigger = CheckTrigger::Manual;
 
         $run->save();
 

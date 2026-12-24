@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Tests\Http;
 
+use Domain\Plugins\Enums\CheckoutScope;
+use Domain\Plugins\Enums\RunReach;
 use Domain\Plugins\Http\Controllers\RetryPluginCheckController;
 use Domain\Plugins\Jobs\RunPluginCheck;
 use Domain\Plugins\Models\Plugin;
@@ -40,10 +42,17 @@ final class RetryPluginCheckControllerTest extends PluginPageTestCase
         $ended = $this->checkRunOf($this->choice, [
             'state' => 'failed',
             'reason' => 'changing',
+            'check_key' => 'lint',
+            'reach' => RunReach::Changes,
+            'checkout_scope' => CheckoutScope::Shared,
         ]);
 
         $response = $this->post(route('plugins.checks.retry', [$ended->plugin_id, $ended->id]));
         $again = $this->runs()->whereKeyNot($ended->id)->sole();
+
+        $this->assertSame('lint', $again->check_key);
+        $this->assertSame(RunReach::Changes, $again->reach);
+        $this->assertSame(CheckoutScope::Shared, $again->checkout_scope);
 
         $response->assertRedirect(route('plugins.checks.show', [$ended->plugin_id, $again->id]));
     }

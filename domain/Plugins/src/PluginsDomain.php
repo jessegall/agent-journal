@@ -16,6 +16,7 @@ use App\Enums\Icon;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
+use Domain\Plugins\Commands\ApplyPluginRelease\ApplyPluginReleaseCommand;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
 use Domain\Plugins\Commands\CancelPluginReview\CancelPluginReviewCommand;
@@ -122,6 +123,7 @@ use Override;
         CancelPluginCheckCommand::class,
         RetryPluginCheckCommand::class,
         UpdateProjectPluginCommand::class,
+        ApplyPluginReleaseCommand::class,
         UpdateProjectPluginAccessCommand::class,
         RestoreProjectPluginCommand::class,
         ScheduleAdvisoryCheckCommand::class,

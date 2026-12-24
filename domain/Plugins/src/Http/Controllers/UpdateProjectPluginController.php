@@ -9,12 +9,10 @@ use App\Authorization\Policy;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Some;
 use App\Http\Responses\Contracts\PageActionResponder;
-use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
-use Domain\Plugins\Commands\UpdateProjectPlugin\UpdateProjectPluginCommand;
+use Domain\Plugins\Commands\ApplyPluginRelease\ApplyPluginReleaseCommand;
 use Domain\Plugins\Data\UpdateProjectPluginData;
 use Domain\Plugins\Http\Requests\PluginProjectApplyRequest;
 use Domain\Plugins\Http\Support\PluginRefusals;
-use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Models\ProjectPlugin;
 use Illuminate\Http\RedirectResponse;
 
@@ -38,13 +36,14 @@ final readonly class UpdateProjectPluginController
     {
         $choice = $request->record();
         $release = $request->candidate();
-        $reviewedDigest = $request->string('digest')->toString();
-        $data = UpdateProjectPluginData::new($reviewedDigest, $request->integer('seenRevision'));
-        $update = new UpdateProjectPluginCommand($choice->plugin_id, $choice->id, $release->id, $data);
+        $data = UpdateProjectPluginData::new(
+            $request->string('digest')->toString(),
+            $request->integer('seenRevision'),
+        );
 
-        return $this->refusals->answerOf(function () use ($release, $reviewedDigest, $update, $choice): RedirectResponse {
-            $this->approveStaged($release, $reviewedDigest);
+        $update = new ApplyPluginReleaseCommand($choice->plugin_id, $choice->id, $release->id, $data);
 
+        return $this->refusals->answerOf(function () use ($release, $update, $choice): RedirectResponse {
             $this->commands->dispatch($update);
 
             return $this->responder->redirectWithNotice(
@@ -52,17 +51,5 @@ final readonly class UpdateProjectPluginController
                 __('plugins.notices.updated', ['version' => $release->version]),
             );
         }, new Some($request->project()->name));
-    }
-
-    /**
-     * Approves the exact copy when it still waits for that.
-     */
-    private function approveStaged(PluginRelease $release, string $reviewedDigest): void
-    {
-        if ($release->isStaged()) {
-            $approval = new ApprovePluginReleaseCommand($release->plugin_id, $release->id, $reviewedDigest);
-
-            $this->commands->dispatch($approval);
-        }
     }
 }

@@ -7,6 +7,7 @@ namespace Domain\Plugins\Tests\Http;
 use App\Models\User;
 use Domain\Plugins\Http\Controllers\UpdateProjectPluginController;
 use Domain\Plugins\Http\Support\PluginRefusals;
+use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Resources\PluginReleaseResource;
 use Domain\Plugins\Resources\ProjectPluginResource;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
@@ -59,6 +60,19 @@ final class UpdateProjectPluginControllerTest extends PluginPageTestCase
         $this->post($this->addressOf($staged), $this->values($approved))->assertInertiaFlash(PluginRefusals::VALUE_NAME);
 
         $this->assertReleaseIs($this->choice->releaseId);
+    }
+
+    public function test_a_refused_update_leaves_the_release_waiting_for_approval(): void
+    {
+        $staged = $this->stagedImport('2.0.0', ['project.read'], self::CHECKS);
+
+        $this->post($this->addressOf($staged), [
+            ...$this->values($staged),
+            'seenRevision' => $this->choice->grantRevision - 1,
+        ])->assertInertiaFlash(PluginRefusals::VALUE_NAME);
+
+        $this->assertReleaseIs($this->choice->releaseId);
+        $this->assertTrue(PluginRelease::query()->findOrFail($staged->id)->isStaged());
     }
 
     public function test_an_allowed_project_owner_updates_only_to_an_approved_release_with_the_same_access(): void
