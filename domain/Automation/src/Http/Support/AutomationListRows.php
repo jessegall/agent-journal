@@ -7,6 +7,7 @@ namespace Domain\Automation\Http\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Enums\IconStatus;
@@ -132,14 +133,12 @@ final readonly class AutomationListRows
         $actionLabel = $action->map(static fn (Action $provider): string => $provider->describe()->label)
             ->getOrElse(__('automation.page.unavailable_action'));
 
-        $text = $record->action->input['text'] ?? '';
-
-        $line = $text !== ''
-            ? __('automation.page.action_with_text', [
+        $line = Option::fromValue($record->action->input['text'] ?? null)
+            ->map(static fn (mixed $text): string => __('automation.page.action_with_text', [
                 'action' => $actionLabel,
                 'text' => $text,
-            ])
-            : $actionLabel;
+            ]))
+            ->getOrElse($actionLabel);
 
         $href = route('automations.show', $record->id);
 
