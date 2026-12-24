@@ -136,7 +136,8 @@ final class DockerProgramScriptTest extends EngineTestCase
         $limited = $this->docker('run --rm image ls', $environment);
         $chosen = $this->docker('run --rm --memory=2g image ls', $environment);
 
-        $this->assertStringContainsString(' --memory 6442450944 --memory-swap 6442450944 --rm image ls', $limited);
+        $this->assertStringContainsString(' --memory 6442450944 --memory-swap 6442450944 ', $limited);
+        $this->assertStringEndsWith(" --rm image ls\n", $limited);
         $this->assertStringNotContainsString('6442450944', $chosen);
         $this->assertStringNotContainsString('6442450944', $this->docker('ps -a', $environment));
     }

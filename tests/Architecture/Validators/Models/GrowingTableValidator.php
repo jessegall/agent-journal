@@ -39,6 +39,7 @@ final readonly class GrowingTableValidator extends CodeValidator
             'Document',
             'DocumentRevision',
             'Draft',
+            'FindingTask',
             'Inbox',
             'InboxMember',
             'IntegrationVersion',
@@ -71,6 +72,7 @@ final readonly class GrowingTableValidator extends CodeValidator
         'a choice of a user, or what they set up' => [
             'Account',
             'AgentProfile',
+            'Automation',
             'ChatCardPlacement',
             'ChatPin',
             'ChatPinOpening',
@@ -112,6 +114,7 @@ final readonly class GrowingTableValidator extends CodeValidator
             'WorkScope',
         ],
         'rows that go with the record they belong to, of which only the newest are kept' => [
+            'AutomationRun',
             'PluginFinding',
         ],
         'rows that go by themselves once they are handled' => [
