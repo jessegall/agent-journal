@@ -778,8 +778,8 @@ final class Inbox extends RootModel implements
     }
 
     /**
-     * Limits the query to the inboxes whose name, members and settings the actor may change: those it owns, and of those
-     * without an owner the ones it takes part in.
+     * Limits the query to the inboxes whose name, members and settings the actor may change: those that are the
+     * actor's, and of those without an owner the ones it takes part in.
      *
      * @param  Builder<self>  $query
      * @param  Actor  $actor

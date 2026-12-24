@@ -157,12 +157,12 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
     public function test_one_agent_is_told_when_the_record_is_also_linked_to_the_chat_of_another(): void
     {
         $user = $this->actor();
-        $maker = $this->agentActor();
-        $record = $this->taskOf($maker);
+        $holder = $this->agentActor();
+        $record = $this->taskOf($holder);
 
         $this->linkToChatOf($record, $user, $this->agentActor());
 
-        $this->assertSame([$maker->actorId()], $this->toldOf($this->commentOf($user, $record)));
+        $this->assertSame([$holder->actorId()], $this->toldOf($this->commentOf($user, $record)));
     }
 
     public function test_nobody_is_told_of_what_another_agent_writes_on_the_work_of_a_subagent(): void

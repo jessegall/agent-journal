@@ -17,7 +17,6 @@ final readonly class DeleteRuleHandler extends CommandHandler
      */
     public function handle(Actor $actor, Rule $rule): void
     {
-        $rule->assertChangeableBy($actor);
-        $rule->delete();
+        $rule->deleteBy($actor);
     }
 }

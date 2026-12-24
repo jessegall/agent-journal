@@ -84,12 +84,14 @@ final readonly class CommentAudienceReader
             ->map(static fn (AgentContract $agent): string => $agent->actorId)
             ->all();
 
-        return array_values(array_unique(array_intersect($actorIds, $agentIds)));
+        $kept = array_intersect($actorIds, $agentIds);
+
+        return array_values(array_unique($kept));
     }
 
     /**
-     * The one agent that hears what a user writes: the first of these, or the main agent it works for at any depth. A
-     * comment never starts two agents, and a subagent only works on what its main agent gives it.
+     * The one agent that is notified of what a user writes: the first of these, or the main agent it works for at any
+     * depth. A comment never starts two agents, and a subagent only works on what its main agent gives it.
      *
      * @param  list<string>  $agentIds
      * @return Option<string>
