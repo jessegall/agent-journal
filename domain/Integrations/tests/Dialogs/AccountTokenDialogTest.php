@@ -6,6 +6,7 @@ namespace Domain\Integrations\Tests\Dialogs;
 
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Data\CreateIntegrationAccountData;
@@ -20,6 +21,7 @@ use Tests\Support\EngineTestCase;
 #[Tests(AccountTokenDialog::class)]
 final class AccountTokenDialogTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsIntegrations;
 
     public function test_the_account_an_agent_asked_for_is_connected_by_a_user_on_its_page(): void
@@ -27,16 +29,16 @@ final class AccountTokenDialogTest extends EngineTestCase
         $this->fakeSecrets();
         $this->fakeLinear();
 
-        $agent = $this->newActor();
+        $signer = $this->actor();
+        $agent = $this->agentOn($this->codexAccount('Agent'));
 
         $waiting = $this->asActor(
-            $agent,
+            $agent->actorId,
             fn () => $this->dispatch(
                 new CreateIntegrationAccountCommand(CreateIntegrationAccountData::new(provider: 'linear')),
             ),
         );
 
-        $signer = $this->actor();
         $disconnect = ReaderActionAddress::of(DeleteIntegrationAccountCommand::class, $waiting->id);
 
         $this->withExceptionHandling()->post($disconnect)->assertNotFound();
@@ -54,7 +56,7 @@ final class AccountTokenDialogTest extends EngineTestCase
 
         $account = IntegrationAccount::query()->findOrFail($waiting->id)->asResource();
 
-        $this->assertSame($agent->actorId(), $account->actorId);
+        $this->assertSame($agent->actorId, $account->actorId);
         $this->assertSame($signer->actorId(), $account->ownerActorId);
 
         $integrationAccount = IntegrationAccount::query()->findOrFail($account->id);

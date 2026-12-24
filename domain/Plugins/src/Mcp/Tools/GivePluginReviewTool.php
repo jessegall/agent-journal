@@ -6,6 +6,7 @@ namespace Domain\Plugins\Mcp\Tools;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\Plugins\Commands\GivePluginReview\GivePluginReviewCommand;
 use Domain\Plugins\Enums\RemarkWeight;
@@ -16,6 +17,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('plugin_reviews_give')]
+#[UseWords('plugins.mcp.tools.give_review.done')]
 #[Policy(PluginReview::class, Authorize::Update)]
 #[Description('plugins.mcp.tools.give_review.description')]
 final class GivePluginReviewTool extends CommandTool

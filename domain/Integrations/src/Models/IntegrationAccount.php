@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Models;
 
+use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
@@ -1176,7 +1177,8 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * Limits the query to the accounts the actor may see: its own, and every user's for the owner of the journal.
+     * Limits the query to the accounts the actor may see: its own, those of the agents that work for it and those it
+     * connected. The owner of the journal sees them all.
      *
      * @param  Builder<self>  $query
      * @param  Actor  $actor
@@ -1184,9 +1186,15 @@ final class IntegrationAccount extends RootModel implements
     #[Scope]
     protected function visibleTo(Builder $query, Actor $actor): void
     {
-        if (! app(JournalOwners::class)->includes($actor)) {
-            $query->forActor($actor->actorId());
+        if (app(JournalOwners::class)->includes($actor)) {
+            return;
         }
+
+        $actorIds = app(ActorUserReader::class)->idsUnder($actor->actorId());
+
+        $query->where(static function (Builder $accounts) use ($actor, $actorIds): void {
+            $accounts->whereIn('actor_id', $actorIds)->orWhere('owner_actor_id', $actor->actorId());
+        });
     }
 
     /**

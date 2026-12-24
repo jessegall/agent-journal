@@ -34,7 +34,7 @@ final class SecretsIndexPageTest extends EngineTestCase
         $this->get('/secrets')->assertInertia(fn (AssertableInertia $page) => $page->has('results.items', 0));
         $this->get("/secrets/{$secret->id}")->assertNotFound();
 
-        $this->post("/secrets/{$secret->id}/replace", ['value' => 'theirs'])->assertRedirect();
+        $this->post("/secrets/{$secret->id}/replace", ['value' => 'theirs'])->assertNotFound();
 
         $this->assertSame($secret->reference, $secret->fresh()->reference);
     }
