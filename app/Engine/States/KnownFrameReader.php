@@ -106,10 +106,12 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
     #[Override]
     public function canAnswer(string $actorId, HookType $hook): bool
     {
-        return ActorFrame::query()
+        $frames = ActorFrame::query()
             ->forTypes($this->types->stateNamesAnswering($hook))
             ->forActors([$actorId])
-            ->exists();
+            ->get();
+
+        return $frames->contains(fn (ActorFrame $frame): bool => $this->types->answers($this->stateOf($frame), $hook));
     }
 
     /**

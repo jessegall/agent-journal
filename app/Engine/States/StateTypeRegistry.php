@@ -160,7 +160,7 @@ final class StateTypeRegistry
     }
 
     /**
-     * The names of the states that can answer the hook: with a method marked for it, or with a behaviour of their own.
+     * The names of the states that may answer the hook: with a method marked for it, or with one of their behaviours.
      *
      * @param  HookType  $hook
      * @return list<string>
@@ -168,6 +168,17 @@ final class StateTypeRegistry
     public function stateNamesAnswering(HookType $hook): array
     {
         return $this->answering[$hook->value] ??= $this->statesAnswering($hook);
+    }
+
+    /**
+     * Whether the state answers the hook, with a method marked for it on the state or on one of its behaviours.
+     */
+    public function answers(ActorState $state, HookType $hook): bool
+    {
+        return array_any(
+            [$state, ...$state->behaviours()],
+            fn (StateReceiver $receiver): bool => $this->isAnsweredBy($receiver::class, $hook),
+        );
     }
 
     /**
@@ -399,15 +410,25 @@ final class StateTypeRegistry
         $names = [];
 
         foreach ($this->states()->names() as $class) {
-            $reflector = $this->reflectors->make($class);
-            $hasBehaviours = $reflector->declaringClassOf('behaviours') !== ActorState::class;
+            $hasBehaviours = $this->reflectors->make($class)->declaringClassOf('behaviours') !== ActorState::class;
 
-            if ($hasBehaviours || array_any($reflector->methods(), self::isMarkedFor(?, $hook))) {
+            if ($hasBehaviours || $this->isAnsweredBy($class, $hook)) {
                 $names[] = self::nameOfClass($class);
             }
         }
 
         return $names;
+    }
+
+    /**
+     * Whether a method of the class is marked as answering the hook.
+     *
+     * @param  class-string<StateReceiver>  $class
+     * @param  HookType  $hook
+     */
+    private function isAnsweredBy(string $class, HookType $hook): bool
+    {
+        return array_any($this->reflectors->make($class)->methods(), self::isMarkedFor(?, $hook));
     }
 
     /**
