@@ -33,7 +33,7 @@ use Domain\Automation\Events\AutomationHistoryPruned;
 use Domain\Automation\Events\AutomationRunEnded;
 use Domain\Automation\Http\AutomationCommandGuard;
 use Domain\Automation\Http\AutomationOffer;
-use Domain\Automation\Http\AutomationRunMoments;
+use Domain\Automation\Http\AutomationRunMomentReader;
 use Domain\Automation\Http\Cards\AutomationsCard;
 use Domain\Automation\Http\ChatAutomationPage;
 use Domain\Automation\Http\Menus\AutomationMessageMenuExtension;
@@ -116,7 +116,7 @@ use Override;
         SendMessage::class,
         ChatPlaceAccess::class,
         ChatAutomationPage::class,
-        AutomationRunMoments::class,
+        AutomationRunMomentReader::class,
         AutomationOffer::class,
         AutomationMessageMenuExtension::class,
     ],

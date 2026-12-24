@@ -13,7 +13,7 @@ use Domain\Chat\Data\SubagentMessageData;
 use Domain\Chat\Data\SubagentMessageEntryData;
 use Domain\Chat\Dto\SubagentTalk;
 use Domain\Chat\Entries\Contracts\MarkEntryFactory;
-use Domain\Chat\Entries\EntryAuthors;
+use Domain\Chat\Entries\EntryAuthorList;
 use Domain\Chat\Http\Requests\AgentMessagesRequest;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\AgentPlaceBadge;
@@ -27,11 +27,11 @@ use Override;
 final readonly class SubagentMessageEntryFactory implements MarkEntryFactory
 {
     /**
-     * @param  EntryAuthors  $authors
+     * @param  EntryAuthorList  $authors
      * @param  array<string, SubagentTalk>  $talks  by the id of their mark
      * @param  array<string, string>  $shownTexts  the text each shows, by the id of its mark
      */
-    public function __construct(private EntryAuthors $authors, private array $talks, private array $shownTexts) {}
+    public function __construct(private EntryAuthorList $authors, private array $talks, private array $shownTexts) {}
 
     /**
      * {@inheritDoc}

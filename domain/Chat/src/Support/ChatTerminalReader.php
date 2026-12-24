@@ -58,7 +58,7 @@ final readonly class ChatTerminalReader
      */
     public function outputsOf(string $subject, array $keys): array
     {
-        $lines = array_map(ChatTerminalLineData::from(...), $this->startedIn($subject));
+        $lines = array_values(ChatTerminalLineData::collect($this->startedIn($subject)));
 
         return TerminalOutputData::listOf($lines, $keys);
     }

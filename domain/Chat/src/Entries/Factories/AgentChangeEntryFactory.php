@@ -8,7 +8,7 @@ use App\Engine\Options\Option;
 use Domain\Chat\Data\AgentChangeData;
 use Domain\Chat\Data\AgentChangeEntryData;
 use Domain\Chat\Entries\Contracts\MarkEntryFactory;
-use Domain\Chat\Entries\EntryAuthors;
+use Domain\Chat\Entries\EntryAuthorList;
 use Domain\Chat\Models\ChatMark;
 use Override;
 
@@ -17,7 +17,7 @@ use Override;
  */
 final readonly class AgentChangeEntryFactory implements MarkEntryFactory
 {
-    public function __construct(private EntryAuthors $authors) {}
+    public function __construct(private EntryAuthorList $authors) {}
 
     /**
      * {@inheritDoc}

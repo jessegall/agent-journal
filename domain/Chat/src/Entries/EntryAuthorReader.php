@@ -34,9 +34,9 @@ final readonly class EntryAuthorReader
      *
      * @param  list<string>  $actorIds
      * @param  string  $viewerId
-     * @return EntryAuthors
+     * @return EntryAuthorList
      */
-    public function authorsOf(array $actorIds, string $viewerId): EntryAuthors
+    public function authorsOf(array $actorIds, string $viewerId): EntryAuthorList
     {
         $authors = [];
 
@@ -56,7 +56,7 @@ final readonly class EntryAuthorReader
             $authors[$agent->actorId] = ChatAuthorData::ofAgent($agent->name, $this->drivers->markOf($agent->driver));
         }
 
-        return new EntryAuthors($authors, $viewerId);
+        return new EntryAuthorList($authors, $viewerId);
     }
 
     /**

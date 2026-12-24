@@ -34,14 +34,7 @@ final readonly class ChatTerminalDataResolver implements PageResolver, PlacedRes
     #[Override]
     public function resolve(): array
     {
-        $inboxId = $this->request->recordId();
-
-        return array_map(
-            static fn (ChatTerminalLineData $line): ChatTerminalLineData => $line->withContextMenu(
-                TerminalCommandMenu::referenceTo($inboxId, $line->key),
-            ),
-            $this->terminal->linesOf($this->request->runSubject()),
-        );
+        return array_map($this->withMenu(...), $this->terminal->linesOf($this->request->runSubject()));
     }
 
     /**
@@ -80,5 +73,13 @@ final readonly class ChatTerminalDataResolver implements PageResolver, PlacedRes
             ...DataResolver::broadcastNamesAt(ChatPageLayout::STEP_EVENTS, [$this->place()]),
             ...DataResolver::broadcastNamesAt([ProcessEvent::class], $members),
         ];
+    }
+
+    /**
+     * The line with the menu it has in this chat.
+     */
+    private function withMenu(ChatTerminalLineData $line): ChatTerminalLineData
+    {
+        return $line->withContextMenu(TerminalCommandMenu::referenceTo($this->request->recordId(), $line->key));
     }
 }

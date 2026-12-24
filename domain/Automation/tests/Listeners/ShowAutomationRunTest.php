@@ -7,7 +7,7 @@ namespace Domain\Automation\Tests\Listeners;
 use App\Engine\Actors\JournalActor;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Commands\DeleteAutomation\DeleteAutomationCommand;
-use Domain\Automation\Http\AutomationRunMoments;
+use Domain\Automation\Http\AutomationRunMomentReader;
 use Domain\Automation\Listeners\ShowAutomationRun;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Tests\Support\AutomatesChats;
@@ -18,7 +18,7 @@ use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\EngineTestCase;
 
 #[ListenerTest(ShowAutomationRun::class)]
-#[CoversClass(AutomationRunMoments::class)]
+#[CoversClass(AutomationRunMomentReader::class)]
 final class ShowAutomationRunTest extends EngineTestCase
 {
     use AutomatesChats;
@@ -57,6 +57,6 @@ final class ShowAutomationRunTest extends EngineTestCase
 
         $this->dispatch(new DeleteAutomationCommand($automation->id));
 
-        $this->assertSame([], $this->app->make(AutomationRunMoments::class)->momentsOf([$run->id]));
+        $this->assertSame([], $this->app->make(AutomationRunMomentReader::class)->momentsOf([$run->id]));
     }
 }
