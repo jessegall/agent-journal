@@ -20,7 +20,10 @@ final class OverviewListTest extends EngineTestCase
         $this->assertSame(['One', 'Two', 'Three'], $shorter->lines);
         $this->assertSame(4, $shorter->leftOutCount);
         $this->assertLessThanOrEqual($list->bytes() - 700, $shorter->bytes());
-        $this->assertStringEndsWith(trans_choice('notes.overview.left_out', 4), $shorter->text());
+        $this->assertSame(
+            ['One', 'Two', 'Three', trans_choice('notes.overview.left_out', 4)],
+            explode("\n", $shorter->text()),
+        );
     }
 
     public function test_the_lines_that_always_stay_are_never_taken_off(): void
