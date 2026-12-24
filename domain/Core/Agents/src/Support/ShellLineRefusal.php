@@ -23,11 +23,6 @@ final readonly class ShellLineRefusal
     private const int PAUSE_SECONDS = 5;
 
     /**
-     * A here document with its text, a text in quotes and a comment: what a line holds without running it.
-     */
-    private const string UNRUN_TEXT = '/<<-?\s*([\'"]?)(\w+)\1.*?^\s*\2$|\'[^\']*\'|"(?:\\\\.|[^"\\\\])*"|(?<=\s)#[^\n]*/ms';
-
-    /**
      * A loop that sleeps between its rounds.
      */
     private const string SLEEP_LOOP = '/(?:^|[;&|({\n])\s*(?:while|until|for)\s.*?[;\n]\s*do\s(?:(?!\bdone\b).)*?\bsleep\s/s';
@@ -57,7 +52,7 @@ final readonly class ShellLineRefusal
      */
     public static function reasonFor(ShellLine $line, LineClassification $classification): Option
     {
-        $runText = (string) preg_replace(self::UNRUN_TEXT, '_', $line->source);
+        $runText = RunText::of($line);
 
         if (preg_match(self::SLEEP_LOOP, $runText) === 1 || self::pausedSecondsIn($runText) > self::PAUSE_SECONDS) {
             return Option::fromValue(__('agents.prompts.no_waiting'));

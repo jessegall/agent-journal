@@ -363,8 +363,11 @@ final class RecordedDocker
             $owner = @file_get_contents($home.'/docker-state/owner.pid');
             $isLeft = $isOld || ($owner !== false && ! posix_kill((int) $owner, 0));
 
-            if ($isLeft) {
-                $files->deleteDirectory($home);
+            // Test processes clear at the same time: only the one that moves the folder away deletes it.
+            $claimed = sys_get_temp_dir().'/cleared-'.basename($home);
+
+            if ($isLeft && @rename($home, $claimed)) {
+                $files->deleteDirectory($claimed);
             }
         }
     }

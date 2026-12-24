@@ -10,9 +10,11 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Parsing\Dto\Argument;
 use App\Engine\Shell\Parsing\Dto\ShellLine;
+use App\Engine\Shell\Parsing\Enums\LineOutcome;
 use App\Engine\Shell\Scripts\ScriptRunReader;
 use App\Engine\Shell\Scripts\ShellInvocation;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Support\RunText;
 use Domain\Core\Agents\Support\WalkedAgentReader;
 
 /**
@@ -26,9 +28,24 @@ final readonly class ProgramGuard
     private const array ENDING_BY_NAME = ['pkill', 'killall'];
 
     /**
-     * A program that finds others by a name, a port or a list.
+     * A program that finds others by a name, a port or a list; ps -p only looks at the numbers it is given.
      */
-    private const string SEARCH = '/(?<![\w.-])(?:pgrep|pidof|lsof|fuser|ps)(?![\w.-])/';
+    private const string SEARCH = '/(?<![\w.-])(?:pgrep|pidof|lsof|fuser|ps(?!\s+-p\s))(?![\w.-])/';
+
+    /**
+     * Where a command starts in a loop or a block.
+     */
+    private const string COMMAND_START = '(?:^|[;&|({\n]|\b(?:do|then|else|xargs|sudo)\s)\s*(?:\S*\/)?';
+
+    /**
+     * A program in a loop or a block that ends others by their name.
+     */
+    private const string BLOCK_ENDING_BY_NAME = '/'.self::COMMAND_START.'(?:pkill|killall)(?![\w.-])/';
+
+    /**
+     * A kill in a loop or a block whose numbers are only known when it runs; the quotes of one are an underscore.
+     */
+    private const string BLOCK_KILL = '/'.self::COMMAND_START.'kill(?:\s+-\w+)*\s*(?:[$_`]|$|[;&|)}\n])/';
 
     public function __construct(private WalkedAgentReader $agents, private ScriptRunReader $commands) {}
 
@@ -44,7 +61,7 @@ final readonly class ProgramGuard
         $endsPrograms = array_any(
             $this->commands->commandsIn($line),
             static fn (ShellInvocation $command): bool => self::endsManyPrograms($command, $line),
-        );
+        ) || self::endsProgramsInBlock($line);
 
         if ($endsPrograms && $this->isOnUserMachine($actorId)) {
             return new Some(__('agents.prompts.ends_programs_by_name'));
@@ -80,6 +97,21 @@ final readonly class ProgramGuard
 
         return in_array($program, self::ENDING_BY_NAME, true)
             || ($program === 'kill' && self::endsFoundPrograms($command->arguments, $line));
+    }
+
+    /**
+     * Whether a loop or a block, which the reader does not split, ends programs by their name or by a search.
+     */
+    private static function endsProgramsInBlock(ShellLine $line): bool
+    {
+        if ($line->outcome->is(LineOutcome::Complete)) {
+            return false;
+        }
+
+        $text = RunText::of($line);
+
+        return preg_match(self::BLOCK_ENDING_BY_NAME, $text) === 1
+            || (preg_match(self::BLOCK_KILL, $text) === 1 && preg_match(self::SEARCH, $text) === 1);
     }
 
     /**

@@ -102,6 +102,8 @@ final class ShellLineStateTest extends EngineTestCase
     #[TestWith(['ps ax | grep node | xargs kill'])]
     #[TestWith(['for id in $(pgrep node); do kill $id; done'])]
     #[TestWith(['kill -9 -1'])]
+    #[TestWith(['pgrep node | while read id; do kill "$id"; done'])]
+    #[TestWith(['if true; then pkill node; fi'])]
     public function test_a_line_that_ends_programs_by_name_is_refused_on_the_machine_of_a_user(string $command): void
     {
         $reply = $this->shellRequestOf($this->claudeAgentId(TerminalDriver::class), 'toolu_1', $command);
@@ -117,11 +119,34 @@ final class ShellLineStateTest extends EngineTestCase
     #[TestWith(['docker exec web pkill node'])]
     #[TestWith(['grep -rn pkill src'])]
     #[TestWith(['pgrep -fl node'])]
+    #[TestWith(['for name in web app; do docker exec $name pkill node; done'])]
+    #[TestWith(['for id in 12 13; do kill $id; done'])]
+    #[TestWith(['if ps -p "$ID" > /dev/null; then kill "$ID"; fi'])]
+    #[TestWith(['for file in src/*; do grep "pkill node" $file; done'])]
     public function test_a_line_that_ends_one_exact_program_or_one_in_a_container_runs(string $command): void
     {
         $reply = $this->shellRequestOf($this->claudeAgentId(TerminalDriver::class), 'toolu_1', $command);
 
         $this->assertNotSame(HookDecision::Deny, $reply->decision);
+    }
+
+    #[TestWith(['kill $(pgrep node)', HookDecision::Deny])]
+    #[TestWith(['npm test', HookDecision::Neutral])]
+    public function test_a_process_that_ends_programs_by_name_does_not_start(
+        string $command,
+        HookDecision $decision,
+    ): void {
+        $call = new HookCall(
+            'PreToolUse',
+            ['tool_input' => ['name' => 'tests', 'command' => $command]],
+            ToolType::Journal,
+            toolName: new Some('processes_start'),
+            toolSummary: None::create(),
+        );
+
+        $reply = $this->dispatch(new ListenHookCommand($this->claudeAgentId(TerminalDriver::class), $call));
+
+        $this->assertSame($decision, $reply->decision);
     }
 
     public function test_an_agent_in_a_container_may_end_programs_by_name(): void

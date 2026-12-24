@@ -431,6 +431,19 @@ final readonly class HookCall
     }
 
     /**
+     * The command a tool of the journal is to start as a process; none for any other call.
+     *
+     * @return Option<string>
+     */
+    public function processCommand(): Option
+    {
+        return Option::fromArraysValue($this->payload, 'tool_input')
+            ->filter(fn (mixed $input): bool => $this->toolType->is(ToolType::Journal) && is_array($input))
+            ->flatMap(static fn (array $input): Option => Option::fromArraysValue($input, 'command'))
+            ->filter(is_string(...));
+    }
+
+    /**
      * The prompt text the user sent; null when the call carries none.
      */
     public function promptText(): mixed

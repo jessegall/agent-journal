@@ -54,9 +54,10 @@ final class ShellLineState extends ActorState
     // ----------[ Hooks ]----------
 
     /**
-     * Refuses a line that waits, that belongs in a process, as a subagent's tests, checks and builds do, that ends programs
-     * by their name on a user's machine, that leaves a subagent's folder or that holds a secret it cannot fill in. Any
-     * other line is rewritten so its commands run inside the wrapper, and the agent gets each segment without a rule to classify, a subagent as its parent.
+     * Refuses a line that waits, that belongs in a process, as a subagent's tests, checks and builds do, that ends
+     * programs by their name on a user's machine, that leaves a subagent's folder or that holds a secret it cannot fill
+     * in. Any other line is rewritten so its commands run inside the wrapper, and the agent gets each segment without a
+     * rule to classify, a subagent as its parent. The command of a process is only refused when it ends programs.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ShellLineRewrite|ShellLineProof|RecordShellSegmentsCommand|StartWithHook|StateResponse>
@@ -64,6 +65,12 @@ final class ShellLineState extends ActorState
     #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): Generator
     {
+        foreach ($this->processRefusalOf($call) as $reason) {
+            yield StateResponse::deny($reason);
+
+            return;
+        }
+
         foreach ($call->shellCall as $shell) {
             $line = $this->reader->read($shell->command, ShellDialect::Bash);
 
@@ -112,6 +119,19 @@ final class ShellLineState extends ActorState
         }
 
         return $this->secretGuard->refusalOf($this->actorId, $call, $line);
+    }
+
+    /**
+     * Why the process the agent starts with a tool of the journal must be refused; none when it may run.
+     *
+     * @param  HookCall  $call
+     * @return Option<string>
+     */
+    private function processRefusalOf(HookCall $call): Option
+    {
+        return $call->processCommand()
+            ->map(fn (string $command): ShellLine => $this->reader->read($command, ShellDialect::Bash))
+            ->flatMap(fn (ShellLine $line): Option => $this->programGuard->refusalOf($this->actorId, $line));
     }
 
     /**

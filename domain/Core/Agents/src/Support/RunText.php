@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Support;
+
+use App\Engine\Shell\Parsing\Dto\ShellLine;
+
+/**
+ * The text of a line that runs, for what has to be found in a loop or a block, which the reader does not split.
+ */
+final readonly class RunText
+{
+    /**
+     * A here document with its text, a text in quotes and a comment: what a line holds without running it.
+     */
+    private const string UNRUN_TEXT = '/<<-?\s*([\'"]?)(\w+)\1.*?^\s*\2$|\'[^\']*\'|"(?:\\\\.|[^"\\\\])*"|(?<=\s)#[^\n]*/ms';
+
+    /**
+     * The line with an underscore for every text it only holds.
+     */
+    public static function of(ShellLine $line): string
+    {
+        return (string) preg_replace(self::UNRUN_TEXT, '_', $line->source);
+    }
+}
