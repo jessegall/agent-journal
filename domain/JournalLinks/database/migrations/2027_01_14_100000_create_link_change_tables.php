@@ -20,6 +20,7 @@ return new class extends Migration
             $table->string('message_id', 26);
             $table->string('shared_id', 26);
             $table->boolean('is_ours');
+            $table->unsignedInteger('revision')->default(1);
             $table->timestampTz('delivered_at')->nullable();
             $table->timestampsTz();
 
@@ -34,10 +35,12 @@ return new class extends Migration
             $table->string('kind', 32);
             $table->string('message_id', 26);
             $table->unsignedInteger('revision');
+            $table->string('actor_id', 26)->nullable();
+            $table->string('reaction', 16)->nullable();
             $table->timestampsTz();
 
             $table->unique(['journal_link_id', 'number']);
-            $table->unique(['journal_link_id', 'kind', 'message_id', 'revision']);
+            $table->index(['journal_link_id', 'message_id']);
         });
     }
 

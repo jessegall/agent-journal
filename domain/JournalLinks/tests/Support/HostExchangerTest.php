@@ -10,6 +10,9 @@ use App\Engine\Options\Some;
 use Closure;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
+use Domain\Core\Inboxes\Contracts\MessageReactionContract;
+use Domain\Core\Inboxes\Dto\MessageCopy;
+use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\JournalLinks\Commands\LeaveJournalLink\LeaveJournalLinkCommand;
 use Domain\JournalLinks\Data\JoinJournalData;
@@ -21,6 +24,7 @@ use Domain\JournalLinks\Models\LinkChange;
 use Domain\JournalLinks\Support\HostExchanger;
 use Domain\JournalLinks\Support\JournalJoiner;
 use Domain\JournalLinks\Support\LinkSecret;
+use Illuminate\Support\Collection;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -184,6 +188,108 @@ final class HostExchangerTest extends EngineTestCase
         $this->assertTrue($this->guest->refresh()->state->is(JournalLinkState::Active));
     }
 
+    public function test_a_reaction_crosses_once_and_is_taken_back_on_both_sides(): void
+    {
+        $this->connect();
+
+        $inboxes = $this->domain(InboxesApi::class);
+        $question = $this->write($this->guest, 'Does the new route work?');
+        $shown = $this->messagesIn($this->host)[0];
+
+        $this->as($this->host, static fn () => $inboxes->addReaction($shown->inboxId, $shown->id, Reaction::Done));
+        $this->lost = 1;
+        $this->exchange();
+        $this->exchange();
+
+        $this->assertSame([Reaction::Done], $this->reactionsIn($this->guest));
+
+        $this->as($this->host, static fn () => $inboxes->removeReaction($shown->inboxId, $shown->id, Reaction::Done));
+        $this->as($this->guest, fn () => $inboxes->addReaction(
+            $this->guest->inbox_id->get(),
+            $question,
+            Reaction::Eyes,
+        ));
+        $this->exchange();
+
+        $this->assertSame([Reaction::Eyes], $this->reactionsIn($this->guest));
+        $this->assertSame([Reaction::Eyes], $this->reactionsIn($this->host));
+        $this->assertSame(0, LinkChange::queryUnder(JournalLink::query())->count());
+    }
+
+    public function test_a_reaction_given_taken_back_and_given_again_while_the_line_was_broken_stands(): void
+    {
+        $this->connect();
+
+        $inboxes = $this->domain(InboxesApi::class);
+        $question = $this->write($this->guest, 'Does the new route work?');
+        $inboxId = $this->guest->inbox_id->get();
+
+        $this->broken = 3;
+
+        $this->as($this->guest, static function () use ($inboxes, $inboxId, $question): void {
+            $inboxes->addReaction($inboxId, $question, Reaction::Party);
+            $inboxes->removeReaction($inboxId, $question, Reaction::Party);
+            $inboxes->addReaction($inboxId, $question, Reaction::Party);
+        });
+
+        $this->exchange();
+
+        $this->assertSame([Reaction::Party], $this->reactionsIn($this->host));
+    }
+
+    public function test_a_journal_that_knows_no_reactions_is_sent_none(): void
+    {
+        $this->connect();
+
+        $this->write($this->guest, 'Does the new route work?');
+
+        $this->host->refresh()->update(['known_kinds' => ['message.written', 'message.deleted', 'link.ended']]);
+        $shown = $this->messagesIn($this->host)[0];
+
+        $this->as($this->host, fn () => $this->domain(InboxesApi::class)
+            ->addReaction($shown->inboxId, $shown->id, Reaction::Done));
+
+        $this->assertSame(0, LinkChange::queryUnder(JournalLink::query())->count());
+    }
+
+    public function test_a_message_counts_as_read_once_somebody_there_read_it_until_its_words_change(): void
+    {
+        $this->connect();
+
+        $question = $this->write($this->guest, 'Which feilds?');
+
+        $this->assertTrue($this->awaitsOthers($this->guest));
+
+        $this->readIn($this->host);
+        $this->exchange();
+
+        $this->assertFalse($this->awaitsOthers($this->guest));
+
+        $this->as($this->guest, fn () => $this->domain(InboxesApi::class)
+            ->updateMessage($this->guest->inbox_id->get(), $question, 'Which fields?'));
+        $this->exchange();
+
+        $this->assertTrue($this->awaitsOthers($this->guest));
+
+        $this->readIn($this->host);
+        $this->exchange();
+
+        $this->assertFalse($this->awaitsOthers($this->guest));
+    }
+
+    public function test_that_a_writer_needs_an_answer_crosses(): void
+    {
+        $this->connect();
+
+        $this->as($this->guest, fn () => $this->domain(InboxesApi::class)->send(
+            $this->guest->inbox_id->get(),
+            'Which fields?',
+            copy: new Some(new MessageCopy(requestsAnswer: true)),
+        ));
+
+        $this->assertTrue($this->messagesIn($this->host)[0]->requestsAnswer);
+    }
+
     /**
      * Opens a chat between the two journals.
      */
@@ -246,6 +352,46 @@ final class HostExchangerTest extends EngineTestCase
         $filters = MessageFilters::inInbox($link->inbox_id->get());
 
         return $this->domain(InboxesApi::class)->findMessages($filters)->values()->all();
+    }
+
+    /**
+     * Reads the messages in the chat of the link as who shared it there.
+     */
+    private function readIn(JournalLink $link): void
+    {
+        $versions = array_column($this->messagesIn($link), 'version', 'id');
+
+        $this->as($link, fn () => $this->domain(InboxesApi::class)->read($link->inbox_id->get(), $versions));
+    }
+
+    /**
+     * Whether somebody else in the chat of the link has not read its newest message.
+     */
+    private function awaitsOthers(JournalLink $link): bool
+    {
+        return $this->as($link, function () use ($link): bool {
+            $viewer = $this->app->make(CurrentActor::class)->actor();
+            $filters = MessageFilters::inInbox($link->inbox_id->get())->withDelivery($viewer);
+
+            return $this->domain(InboxesApi::class)->findMessages($filters)->last()->awaitsOthers();
+        });
+    }
+
+    /**
+     * The reactions to the messages in the chat of the link.
+     *
+     * @param  JournalLink  $link
+     * @return list<Reaction>
+     */
+    private function reactionsIn(JournalLink $link): array
+    {
+        $filters = MessageFilters::inInbox($link->inbox_id->get())->withReactions();
+
+        return $this->domain(InboxesApi::class)->findMessages($filters)
+            ->flatMap(static fn (MessageContract $message): Collection => $message->givenReactions())
+            ->map(static fn (MessageReactionContract $given): Reaction => $given->reaction)
+            ->values()
+            ->all();
     }
 
     /**

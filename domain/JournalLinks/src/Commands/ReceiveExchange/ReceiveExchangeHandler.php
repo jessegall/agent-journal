@@ -22,6 +22,7 @@ use Domain\JournalLinks\Enums\LinkChangeKind;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Models\LinkedMessage;
 use Domain\JournalLinks\Support\ExchangeWriter;
+use Domain\JournalLinks\Support\IncomingMarks;
 use Domain\JournalLinks\Support\KnownKinds;
 use Psr\Log\LoggerInterface;
 
@@ -33,6 +34,7 @@ final readonly class ReceiveExchangeHandler extends CommandHandler
         private CurrentActor $current,
         private InboxesApi $inboxes,
         private ExchangeWriter $writer,
+        private IncomingMarks $marks,
         private LoggerInterface $log,
     ) {}
 
@@ -62,17 +64,15 @@ final readonly class ReceiveExchangeHandler extends CommandHandler
      */
     private function take(JournalLink $link, ChangeData $change): void
     {
-        if ($change->isOf(LinkChangeKind::Written)) {
-            $this->write($link, $change);
-        }
-
-        if ($change->isOf(LinkChangeKind::Deleted)) {
-            $this->delete($link, $change);
-        }
-
-        if ($change->isOf(LinkChangeKind::Ended)) {
-            $this->commands->dispatch(new EndJournalLinkCommand($link->id));
-        }
+        match (LinkChangeKind::tryFrom($change->kind)) {
+            LinkChangeKind::Written => $this->write($link, $change),
+            LinkChangeKind::Deleted => $this->delete($link, $change),
+            LinkChangeKind::ReactionAdded => $this->marks->addReaction($link, $change),
+            LinkChangeKind::ReactionRemoved => $this->marks->removeReaction($link, $change),
+            LinkChangeKind::Read => $this->marks->read($link, $change),
+            LinkChangeKind::Ended => $this->commands->dispatch(new EndJournalLinkCommand($link->id)),
+            default => null,
+        };
     }
 
     /**
@@ -112,10 +112,10 @@ final readonly class ReceiveExchangeHandler extends CommandHandler
             $link->inbox_id->get(),
             $message->body,
             $repliesTo,
-            copy: new Some(MessageCopy::keyed($key, $message->revision)),
+            copy: new Some(MessageCopy::keyed($key, $message->revision, $message->requestsAnswer)),
         );
 
-        $link->linkTheirs($sent->id, $message->sharedId);
+        $link->linkTheirs($sent->id, $message->sharedId, $message->revision);
 
         return $sent;
     }

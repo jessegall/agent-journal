@@ -68,6 +68,14 @@ final class CreateMessageData extends CommandData implements StagedBeforeLock
     }
 
     /**
+     * The same message, whose author needs a reply to it or not.
+     */
+    public function withAnswerRequested(bool $requestsAnswer): self
+    {
+        return new self($this->body, $this->files, $requestsAnswer);
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]

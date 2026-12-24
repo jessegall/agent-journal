@@ -8,6 +8,7 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
+use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\JournalLinks\Enums\LinkChangeKind;
 use Domain\JournalLinks\Models\JournalLink;
 use Illuminate\Support\Carbon;
@@ -28,6 +29,8 @@ final class LinkChangeResource extends JournalResource
      * @param  LinkChangeKind  $kind
      * @param  string  $messageId
      * @param  int  $revision
+     * @param  Option<string>  $actorId
+     * @param  Option<Reaction>  $reaction
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  Option<JournalLinkResource>  $root
@@ -39,6 +42,8 @@ final class LinkChangeResource extends JournalResource
         public readonly LinkChangeKind $kind,
         public readonly string $messageId,
         public readonly int $revision,
+        public readonly Option $actorId,
+        public readonly Option $reaction,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         #[RelatedResourceOf(JournalLink::class)]

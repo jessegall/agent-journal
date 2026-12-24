@@ -240,9 +240,12 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
         Option $copy = new None(),
         UploadedFile|array ...$files,
     ): MessageHeader {
-        $data = CreateMessageData::new($body, files: ArgumentReader::itemsOf($files));
-        $inboxId = $this->preparer->inboxIdFor($recipient);
         $sent = $copy->getOrElse(new MessageCopy());
+
+        $data = CreateMessageData::new($body, files: ArgumentReader::itemsOf($files))
+            ->withAnswerRequested($sent->requestsAnswer);
+
+        $inboxId = $this->preparer->inboxIdFor($recipient);
 
         $command = $origin
             ->map(static fn (RunOrigin $run): WriteTurnReplyCommand => new WriteTurnReplyCommand(

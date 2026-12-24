@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Models;
 
 use App\Engine\Domains\ChildModel;
+use App\Engine\Options\ClearableOption;
+use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\JournalLinks\Dto\NewLinkChange;
 use Domain\JournalLinks\Enums\LinkChangeKind;
 use Domain\JournalLinks\Models\Concerns\Api\LinkChangeRelationApi;
@@ -25,7 +27,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- * @method static \App\Engine\Domains\ModelQuery<static> sameAs(\Domain\JournalLinks\Dto\NewLinkChange $new)
+ * @method static \App\Engine\Domains\ModelQuery<static> aboutSameAs(\Domain\JournalLinks\Dto\NewLinkChange $new)
  * @method static \App\Engine\Domains\ModelQuery<static> upTo(int $number)
  *
  * @mixin \Eloquent
@@ -44,6 +46,8 @@ final class LinkChange extends ChildModel
     {
         return [
             'kind' => LinkChangeKind::class,
+            'actor_id' => ClearableOption::class,
+            'reaction' => ClearableOption::asCast(Reaction::class),
         ];
     }
 
@@ -91,19 +95,25 @@ final class LinkChange extends ChildModel
     // ----------[ Scopes ]----------
 
     /**
-     * Limits the query to the same change as this one.
+     * Limits the query to what waits about the same thing as this change: the message, or what one actor did with it.
      *
      * @param  Builder<self>  $query
      * @param  NewLinkChange  $new
      */
     #[Scope]
-    protected function sameAs(Builder $query, NewLinkChange $new): void
+    protected function aboutSameAs(Builder $query, NewLinkChange $new): void
     {
-        $query->where([
-            'kind' => $new->kind,
-            'message_id' => $new->messageId,
-            'revision' => $new->revision,
-        ]);
+        $query->whereIn('kind', $new->kind->rivals())
+            ->where('message_id', $new->messageId)
+            ->where('revision', $new->revision);
+
+        foreach ($new->actorId as $actorId) {
+            $query->where('actor_id', $actorId);
+        }
+
+        foreach ($new->reaction as $reaction) {
+            $query->where('reaction', $reaction);
+        }
     }
 
     /**

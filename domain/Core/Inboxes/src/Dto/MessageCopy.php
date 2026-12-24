@@ -19,18 +19,20 @@ final class MessageCopy extends JournalDto
      * @param  Option<string>  $key  the same each time the message is sent, so it is written once; none for one sent once
      * @param  int  $revision  which version of the message this is; a newer one gives it its words
      * @param  Option<CarbonInterface>  $writtenAt  when it was written, where it then stands in the inbox; none for now
+     * @param  bool  $requestsAnswer  whether its writer needs an answer to it
      */
     public function __construct(
         public readonly Option $key = new None(),
         public readonly int $revision = 0,
         public readonly Option $writtenAt = new None(),
+        public readonly bool $requestsAnswer = false,
     ) {}
 
     /**
      * The version of the message with the key.
      */
-    public static function keyed(string $key, int $revision): self
+    public static function keyed(string $key, int $revision, bool $requestsAnswer = false): self
     {
-        return new self(new Some($key), $revision);
+        return new self(new Some($key), $revision, requestsAnswer: $requestsAnswer);
     }
 }

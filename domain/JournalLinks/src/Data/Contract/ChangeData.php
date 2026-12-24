@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Data\Contract;
 
 use App\Engine\Data\JournalData;
+use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\JournalLinks\Enums\LinkChangeKind;
+use Domain\JournalLinks\Models\LinkChange;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
 
@@ -20,9 +22,11 @@ final class ChangeData extends JournalData
      * @param  string  $kind
      * @param  mixed  $message  the id of the message over there
      * @param  mixed  $revision  which version of its words these are
-     * @param  mixed  $writer  who wrote it, by their id over there
+     * @param  mixed  $writer  who wrote it, reacted to it or read it, by their id over there
      * @param  mixed  $body
      * @param  mixed  $repliesTo  the shared id of the message it answers; empty when it answers none
+     * @param  mixed  $requestsAnswer  whether its writer needs an answer
+     * @param  mixed  $reaction  the emoji of a reaction; empty for any other change
      */
     public function __construct(
         #[Min(1)]
@@ -34,6 +38,8 @@ final class ChangeData extends JournalData
         public readonly mixed $writer = '',
         public readonly mixed $body = '',
         public readonly mixed $repliesTo = '',
+        public readonly mixed $requestsAnswer = false,
+        public readonly mixed $reaction = '',
     ) {}
 
     /**
@@ -42,6 +48,21 @@ final class ChangeData extends JournalData
     public static function deleted(int $number, string $messageId): self
     {
         return new self($number, LinkChangeKind::Deleted->value, $messageId);
+    }
+
+    /**
+     * What somebody did with a message: a reaction, or that they read it.
+     */
+    public static function ofMember(LinkChange $change, string $sharedId): self
+    {
+        return new self(
+            $change->number,
+            $change->kind->value,
+            $sharedId,
+            $change->revision,
+            $change->actor_id->getOrElse(''),
+            reaction: $change->reaction->map(static fn (Reaction $given): string => $given->value)->getOrElse(''),
+        );
     }
 
     /**

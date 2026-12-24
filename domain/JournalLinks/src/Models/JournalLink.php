@@ -22,6 +22,7 @@ use Domain\JournalLinks\Dto\NewLinkChange;
 use Domain\JournalLinks\Dto\NewLinkedMessage;
 use Domain\JournalLinks\Enums\JournalLinkRole;
 use Domain\JournalLinks\Enums\JournalLinkState;
+use Domain\JournalLinks\Enums\LinkChangeKind;
 use Domain\JournalLinks\Enums\LinkEnding;
 use Domain\JournalLinks\Events\JournalHeard;
 use Domain\JournalLinks\Events\JournalJoined;
@@ -271,11 +272,14 @@ final class JournalLink extends RootModel
     {
         $isKnown = in_array($new->kind->value, $this->known_kinds, true);
 
-        if (! $isKnown || $this->linkChanges()->sameAs($new)->exists()) {
+        if (! $isKnown || $this->isWaiting($new)) {
             return;
         }
 
-        if ($this->linkedMessages()->forMessage($new->messageId)->doesntExist()) {
+        $isNew = $new->kind->is(LinkChangeKind::Written)
+            && $this->linkedMessages()->forMessage($new->messageId)->doesntExist();
+
+        if ($isNew) {
             $this->createLinkedMessage(NewLinkedMessage::ours($new->messageId));
         }
 
@@ -291,12 +295,30 @@ final class JournalLink extends RootModel
     }
 
     /**
+     * Whether the newest that waits about the same thing already says this.
+     */
+    private function isWaiting(NewLinkChange $new): bool
+    {
+        return $this->linkChanges()
+            ->aboutSameAs($new)
+            ->reorder('number', 'desc')
+            ->option()
+            ->filter(static fn (LinkChange $newest): bool => $newest->kind->is($new->kind))
+            ->isDefined();
+    }
+
+    /**
      * Forgets the changes the other journal has, up to the number. One that was put back from an older copy of itself
      * may be asked for a number it gave before, so the count here never stays behind.
      */
     public function acknowledge(int $received): void
     {
-        $delivered = $this->linkChanges()->upTo($received)->pluck('message_id')->values()->all();
+        $delivered = $this->linkChanges()
+            ->upTo($received)
+            ->where('kind', LinkChangeKind::Written)
+            ->pluck('message_id')
+            ->values()
+            ->all();
 
         $this->linkedMessages()->waitingAmong($delivered)->update(['delivered_at' => now()]);
         $this->linkChanges()->upTo($received)->delete();
@@ -314,11 +336,15 @@ final class JournalLink extends RootModel
     /**
      * Keeps which message here is the one of the other journal.
      */
-    public function linkTheirs(string $messageId, string $sharedId): void
+    public function linkTheirs(string $messageId, string $sharedId, int $revision): void
     {
-        if ($this->linkedMessages()->withSharedId($sharedId)->doesntExist()) {
-            $this->createLinkedMessage(NewLinkedMessage::theirs($messageId, $sharedId));
+        foreach ($this->linkedMessages()->withSharedId($sharedId)->option() as $known) {
+            $known->keepRevision($revision);
+
+            return;
         }
+
+        $this->createLinkedMessage(NewLinkedMessage::theirs($messageId, $sharedId, $revision));
     }
 
     /**
