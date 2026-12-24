@@ -33,7 +33,7 @@ final class ShowProcessProgressControllerTest extends EngineTestCase
     {
         $processId = $this->printingProcessOf($this->ownedAgent());
 
-        $this->actingAs(User::factory()->create());
+        $this->actor();
 
         $this->getJson(route('processes.progress', ['processes' => [$processId]]))
             ->assertOk()
