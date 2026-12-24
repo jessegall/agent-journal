@@ -35,6 +35,20 @@ final class CommandRecords
     }
 
     /**
+     * Whether the commands of the class say themselves what a user must be allowed on a record of the model.
+     *
+     * @param  class-string<Command>  $command
+     * @param  class-string<Model>  $model
+     */
+    public static function haveOwnPolicyFor(string $command, string $model): bool
+    {
+        return array_any(
+            [...Reflector::of($command)->attributes(Policy::class)],
+            static fn (Policy $policy): bool => $policy->model === $model,
+        );
+    }
+
+    /**
      * The ids of the records the command names, as a target or as a child, by their class.
      *
      * @param  Command  $command

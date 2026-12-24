@@ -14,14 +14,21 @@ use Domain\Integrations\Models\Concerns\Api\IntegrationVersionRelationApi;
 use Domain\Integrations\Resources\IntegrationVersionResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Override;
 
 /**
  * What a described integration offered from one save to the next, with who proposed it and who approved it.
  *
- * @property-read mixed $proposer_actor_id
- * @property-read mixed $restored_number
+ * @property string $id
+ * @property string $account_id
+ * @property int $number
+ * @property string $approver_actor_id
+ * @property ClearableOption<string> $proposer_actor_id
+ * @property ClearableOption<int> $restored_number
+ * @property string $name
  * @property IntegrationDefinitionData $definition
+ * @property Carbon $created_at
  * @property-read IntegrationAccount $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()

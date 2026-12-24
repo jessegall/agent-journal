@@ -50,11 +50,14 @@ final readonly class InboxCommandGuard implements PageCommandGuard
 
     /**
      * {@inheritDoc}
+     *
+     * A command with a policy of its own for the chat, such as one a reader may run, is left to that policy.
      */
     #[Override]
     public function guards(string $command): bool
     {
-        return CommandRecords::isNamedBy($command, Inbox::class);
+        return CommandRecords::isNamedBy($command, Inbox::class)
+            && ! CommandRecords::haveOwnPolicyFor($command, Inbox::class);
     }
 
     /**
@@ -63,6 +66,10 @@ final readonly class InboxCommandGuard implements PageCommandGuard
     #[Override]
     public function allows(Command $command, Actor $user): bool
     {
+        if (! $this->guards($command::class)) {
+            return true;
+        }
+
         $inboxIds = CommandRecords::idsIn($command)[Inbox::class] ?? [];
         $inboxes = Inbox::query()->findMany($inboxIds);
 

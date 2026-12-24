@@ -107,11 +107,8 @@ trait ProjectStorageLocksApi
      * @param  CreateStorageLockData  $data
      * @return StorageLock
      */
-    protected function createStorageLock(
-        ProjectStorage $storage,
-        Actor $actor,
-        CreateStorageLockData $data,
-    ): StorageLock {
+    protected function createStorageLock(ProjectStorage $storage, Actor $actor, CreateStorageLockData $data): StorageLock
+    {
         return StorageLock::create($this, $storage, $actor, $data);
     }
 }

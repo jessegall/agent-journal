@@ -119,7 +119,8 @@ abstract class EngineTestCase extends TestCase
 
     /**
      * Runs the test. One that ran out of time fails as the timeout, also when the code it tests caught the timeout and
-     * the test then failed on something else.
+     * the test then failed on something else. The time limit a request got ends with the test, so it never cuts off a
+     * later test in the same worker.
      *
      * @param  string  $methodName
      * @param  array<array-key, mixed>  $testArguments
@@ -136,6 +137,8 @@ abstract class EngineTestCase extends TestCase
             }
 
             throw $failure;
+        } finally {
+            set_time_limit(0);
         }
     }
 
