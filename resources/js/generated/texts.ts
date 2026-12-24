@@ -267,6 +267,7 @@ export const texts = {
     "chat.frontend.reader.subagent_reader.no_activity": "No activity",
     "chat.frontend.reader.subagent_reader.no_commands": "No commands",
     "chat.frontend.reader.subagent_reader.no_files": "No files changed",
+    "chat.frontend.reader.subagent_reader.no_messages": "No messages",
     "chat.frontend.reader.subagent_reader.overview": "Overview",
     "chat.frontend.reader.subagent_reader.terminal": "Terminal",
     "chat.frontend.search.group": ":searches searches · :results",
