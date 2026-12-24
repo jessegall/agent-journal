@@ -12,7 +12,7 @@ import type { UpdateBarData } from "@/generated/types/core";
 /**
  * The bar above the journal while it updates itself and a few minutes after: a status line with its mark,
  * headline and detail in the tone of the update (working, done, failed), and at the right the three steps with the time
- * taken, the way to the updater's log, or the button that loads the page anew. A done or failed bar closes for the page.
+ * taken, the way to the updater's log, or the button that loads the page anew. A done or failed bar can be closed.
  */
 
 // ----------[ Setup ]----------
@@ -23,6 +23,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
+    close: [];
     reload: [];
 }>();
 
@@ -36,7 +37,6 @@ const TICK_MILLISECONDS = 1000;
 
 // ----------[ State ]----------
 
-const isHidden = ref(false);
 const now = ref(Date.now());
 const timer = ref<number | null>(null);
 
@@ -78,10 +78,6 @@ function tick(): void {
     now.value = Date.now();
 }
 
-function hide(): void {
-    isHidden.value = true;
-}
-
 function barClass(number: number): string {
     if (number < props.bar.stepNumber) return "bg-current";
 
@@ -90,55 +86,53 @@ function barClass(number: number): string {
 </script>
 
 <template>
-    <template v-if="!isHidden">
-        <div
-            role="status"
-            data-update-bar
-            :data-status="bar.status"
-            class="flex h-8 flex-none items-center gap-2.5 border-b border-line bg-raised px-4 text-small"
-            :class="tone.line"
-        >
-            <span class="flex flex-none items-center" :class="tone.text">
-                <template v-if="icon">
-                    <Icon :name="icon" size="md" />
-                </template>
-                <template v-else>
-                    <Spinner size="md" />
+    <div
+        role="status"
+        data-update-bar
+        :data-status="bar.status"
+        class="flex h-8 flex-none items-center gap-2.5 border-b border-line bg-raised px-4 text-small"
+        :class="tone.line"
+    >
+        <span class="flex flex-none items-center" :class="tone.text">
+            <template v-if="icon">
+                <Icon :name="icon" size="md" />
+            </template>
+            <template v-else>
+                <Spinner size="md" />
+            </template>
+        </span>
+        <span class="flex-none truncate font-semibold text-text">{{ bar.headline }}</span>
+        <template v-if="bar.detail">
+            <span class="min-w-0 truncate text-text-3" data-update-detail>{{ bar.detail }}</span>
+        </template>
+        <span class="flex-1" />
+        <template v-if="isWorking">
+            <span class="flex flex-none items-center gap-1" :class="tone.text">
+                <template v-for="(name, index) in bar.steps" :key="name">
+                    <i
+                        data-step-bar
+                        class="block h-[3px] w-[18px] rounded-[2px]"
+                        :class="barClass(index + 1)"
+                        :title="name"
+                    />
                 </template>
             </span>
-            <span class="flex-none truncate font-semibold text-text">{{ bar.headline }}</span>
-            <template v-if="bar.detail">
-                <span class="min-w-0 truncate text-text-3" data-update-detail>{{ bar.detail }}</span>
-            </template>
-            <span class="flex-1" />
-            <template v-if="isWorking">
-                <span class="flex flex-none items-center gap-1" :class="tone.text">
-                    <template v-for="(name, index) in bar.steps" :key="name">
-                        <i
-                            data-step-bar
-                            class="block h-[3px] w-[18px] rounded-[2px]"
-                            :class="barClass(index + 1)"
-                            :title="name"
-                        />
-                    </template>
-                </span>
-                <span class="flex-none text-text-3">{{ bar.stepLabel }}</span>
-                <span class="flex-none text-text-3 tabular-nums" data-update-elapsed>{{ elapsed }}</span>
-            </template>
-            <template v-if="bar.logAction">
-                <PageActionButton :action="bar.logAction" class="flex-none" />
-            </template>
-            <template v-if="bar.action">
-                <PageActionButton :action="bar.action" class="flex-none" data-update-action />
-            </template>
-            <template v-if="isReloadOffered">
-                <GhostButton size="small" class="flex-none" data-update-reload @click="emit('reload')">
-                    {{ bar.reloadLabel }}
-                </GhostButton>
-            </template>
-            <template v-if="!isWorking">
-                <CloseButton size="xs" :label="bar.closeLabel" @click="hide" />
-            </template>
-        </div>
-    </template>
+            <span class="flex-none text-text-3">{{ bar.stepLabel }}</span>
+            <span class="flex-none text-text-3 tabular-nums" data-update-elapsed>{{ elapsed }}</span>
+        </template>
+        <template v-if="bar.logAction">
+            <PageActionButton :action="bar.logAction" class="flex-none" />
+        </template>
+        <template v-if="bar.action">
+            <PageActionButton :action="bar.action" class="flex-none" data-update-action />
+        </template>
+        <template v-if="isReloadOffered">
+            <GhostButton size="small" class="flex-none" data-update-reload @click="emit('reload')">
+                {{ bar.reloadLabel }}
+            </GhostButton>
+        </template>
+        <template v-if="!isWorking">
+            <CloseButton size="xs" :label="bar.closeLabel" @click="emit('close')" />
+        </template>
+    </div>
 </template>

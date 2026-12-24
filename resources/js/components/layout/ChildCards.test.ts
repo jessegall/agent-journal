@@ -149,6 +149,23 @@ it("becomes a window that stays, once Undock moved it there", async () => {
     expect(document.querySelector("[data-child-card-window]")).toBeNull();
 });
 
+it("keeps what a window shows while the page brings it anew, under a thin bar", async () => {
+    const card = cardOf("guests", { place: "window" });
+    const shown = draw([card], { guests: badgeOf() });
+    const text = () => document.querySelector("[data-child-card-window]")?.textContent;
+
+    await shown.get("[data-child-card-button], button").trigger("click");
+    await shown.setProps({ contents: { guests: { names: ["Ada"] } } });
+
+    expect(text()).toContain("Ada");
+    expect(document.querySelector("[data-loading-bar]")).toBeNull();
+
+    await shown.setProps({ contents: {} });
+
+    expect(text()).toContain("Ada");
+    expect(document.querySelector("[data-loading-bar]")).not.toBeNull();
+});
+
 it("opens as a tab once Move to tabs moved it there, and its button closes the panel again", async () => {
     const shown = draw([cardOf("guests")], { guests: badgeOf() });
 

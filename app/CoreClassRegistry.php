@@ -60,6 +60,7 @@ use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\Commands\DeleteLink\DeleteLinkCommand;
 use App\Engine\Records\Commands\EndRecordShare\EndRecordShareCommand;
 use App\Engine\Records\Commands\ShareRecord\ShareRecordCommand;
+use App\Engine\Records\Commands\TransferRecord\TransferRecordCommand;
 use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestCommand;
 use App\Engine\RequestLog\Models\RequestLogEntry;
 use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
@@ -191,6 +192,7 @@ use App\Mcp\Tools\SearchTool;
 use App\Mcp\Tools\ShareRecordTool;
 use App\Mcp\Tools\StartProcessTool;
 use App\Mcp\Tools\StopProcessTool;
+use App\Mcp\Tools\TransferRecordTool;
 use App\Mcp\Tools\UpdateProcessTool;
 use App\Mcp\Tools\UpdateSettingTool;
 use Laravel\Mcp\Server\Tool;
@@ -268,6 +270,7 @@ final class CoreClassRegistry
         DeleteLinkCommand::class,
         ShareRecordCommand::class,
         EndRecordShareCommand::class,
+        TransferRecordCommand::class,
         RecordAgentSessionCommand::class,
         RecordDriverImageCommand::class,
         ReuseRunTokenCommand::class,
@@ -356,6 +359,7 @@ final class CoreClassRegistry
         DeleteLinkTool::class,
         ShareRecordTool::class,
         EndRecordShareTool::class,
+        TransferRecordTool::class,
         SearchTool::class,
         IndexSystemLogTool::class,
         UpdateSettingTool::class,

@@ -2,6 +2,7 @@
 import { router } from "@inertiajs/vue3";
 import CopyableText from "@components/display/CopyableText.vue";
 import NoticeBar from "@components/feedback/NoticeBar.vue";
+import SlidingBar from "@components/layout/SlidingBar.vue";
 import PagePanelLayout from "@layouts/PagePanelLayout.vue";
 import { ref } from "vue";
 import ChatSwitcher from "../components/menu/ChatSwitcher.vue";
@@ -91,13 +92,13 @@ function openSwitcherFromKeyboard(): void {
                     >
                         <slot name="cards" />
                     </ChatHeader>
-                    <template v-if="layout.offlineNotice">
-                        <NoticeBar :text="layout.offlineNotice">
+                    <SlidingBar :is-shown="Boolean(layout.offlineNotice)">
+                        <NoticeBar :text="layout.offlineNotice ?? ''">
                             <template v-if="layout.offlineCommand">
                                 <CopyableText :text="layout.offlineCommand" />
                             </template>
                         </NoticeBar>
-                    </template>
+                    </SlidingBar>
                     <slot name="pins" />
                 </div>
                 <div
