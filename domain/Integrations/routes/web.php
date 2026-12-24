@@ -16,6 +16,7 @@ use Domain\Integrations\Http\Controllers\FinishRemoteSignInController;
 use Domain\Integrations\Http\Controllers\ReadProposedServiceController;
 use Domain\Integrations\Http\Controllers\ReadServiceController;
 use Domain\Integrations\Http\Controllers\RelayGitController;
+use Domain\Integrations\Http\Controllers\RelayGithubApiController;
 use Domain\Integrations\Http\Controllers\RenewConnectCodeController;
 use Domain\Integrations\Http\Controllers\RenewIntegrationAccountController;
 use Domain\Integrations\Http\Controllers\ReviewProposalController;
@@ -32,6 +33,7 @@ use Domain\Integrations\Http\Controllers\StoreServiceSignInController;
 use Domain\Integrations\Http\Controllers\UndoIntegrationVersionController;
 use Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController;
 use Domain\Integrations\Http\Middleware\ActAsGitCaller;
+use Domain\Integrations\Http\Middleware\ActAsGithubCaller;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -76,6 +78,16 @@ Route::middleware([ActAsGitCaller::class, 'throttle:120,1,git-relay'])
             ->defaults(SensitiveRoute::DEFAULT, true)
             ->name('integrations.git.transfer');
     });
+
+// What the GitHub command line in a container sends to GitHub's own names; the front door writes the name before the
+// path (.docker/web/Caddyfile). No owner on GitHub has a dot in its name, so no repository has this address.
+Route::middleware([ActAsGithubCaller::class, 'throttle:600,1,github-api'])
+    ->withoutMiddleware(['auth', PreventRequestForgery::class])
+    ->any('/git/github/{host}/{path}', RelayGithubApiController::class)
+    ->where('host', 'api\.github\.com|uploads\.github\.com')
+    ->where('path', '.+')
+    ->defaults(SensitiveRoute::DEFAULT, true)
+    ->name('integrations.github.relay');
 
 Route::post('/integrations/github/connect', UpdateIntegrationAccountController::class)
     ->withoutMiddleware(['auth', PreventRequestForgery::class])

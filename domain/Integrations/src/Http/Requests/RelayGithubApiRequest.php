@@ -1,0 +1,152 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Http\Requests;
+
+use App\Engine\Options\Option;
+use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+
+/**
+ * One request of the GitHub command line in an agent's container, for GitHub's API or for the files of a release.
+ */
+#[Scoped]
+class RelayGithubApiRequest extends GitRequest
+{
+    /**
+     * GitHub's address of its API.
+     */
+    public const string API_HOST = 'api.github.com';
+
+    /**
+     * GitHub's address that takes the files of a release.
+     */
+    public const string UPLOAD_HOST = 'uploads.github.com';
+
+    /**
+     * The part of the API that takes GraphQL.
+     */
+    private const string GRAPHQL = 'graphql';
+
+    /**
+     * The headers GitHub needs; every other header stays here.
+     *
+     * @var list<string>
+     */
+    private const array PASSED_HEADERS = [
+        'Accept',
+        'Content-Type',
+        'Content-Encoding',
+        'Content-Length',
+        'GraphQL-Features',
+        'X-GitHub-Api-Version',
+    ];
+
+    /**
+     * The request is passed on as it is; nothing is validated as a form.
+     *
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        return [];
+    }
+
+    /**
+     * GitHub's address the request goes to, with its query.
+     */
+    public function address(): string
+    {
+        $query = Option::fromValue($this->getQueryString())->map(static fn (string $text): string => "?{$text}");
+
+        return "https://{$this->githubHost()}/{$this->rawPath()}{$query->getOrElse('')}";
+    }
+
+    /**
+     * What the request is for, such as repos/owner/name/issues, without the marks an address needs.
+     */
+    public function githubPath(): string
+    {
+        return rawurldecode($this->rawPath());
+    }
+
+    /**
+     * Whether it only reads.
+     */
+    public function isReading(): bool
+    {
+        return in_array($this->method(), [Request::METHOD_GET, Request::METHOD_HEAD], true);
+    }
+
+    /**
+     * Whether it sends a file of a release.
+     */
+    public function isUpload(): bool
+    {
+        return $this->githubHost() === self::UPLOAD_HOST;
+    }
+
+    /**
+     * Whether it is a GraphQL request, whose address says nothing of what it does.
+     */
+    public function isGraphql(): bool
+    {
+        return ! $this->isUpload() && $this->githubPath() === self::GRAPHQL;
+    }
+
+    /**
+     * The words of the GraphQL request; none when it has none.
+     *
+     * @return Option<string>
+     */
+    public function graphqlText(): Option
+    {
+        $text = $this->json('query');
+
+        return Option::when(is_string($text), $text);
+    }
+
+    /**
+     * The body GitHub gets for a GraphQL request: written again from what was read, so GitHub reads the same words.
+     */
+    public function graphqlBody(): string
+    {
+        return json_encode(json_decode($this->getContent(), flags: JSON_THROW_ON_ERROR), JSON_THROW_ON_ERROR);
+    }
+
+    /**
+     * The headers GitHub gets.
+     *
+     * @return array<string, string>
+     */
+    public function passedHeaders(): array
+    {
+        $headers = [];
+
+        foreach (self::PASSED_HEADERS as $name) {
+            foreach (Option::fromValue($this->header($name)) as $value) {
+                $headers[$name] = $value;
+            }
+        }
+
+        return $headers;
+    }
+
+    /**
+     * GitHub's name in the address, which the route holds to the two that are known.
+     */
+    private function githubHost(): string
+    {
+        return (string) $this->route('host');
+    }
+
+    /**
+     * The part of the address after GitHub's name, as it was written.
+     */
+    private function rawPath(): string
+    {
+        return Str::after($this->getPathInfo(), "/{$this->githubHost()}/");
+    }
+}
