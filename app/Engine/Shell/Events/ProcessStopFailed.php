@@ -10,7 +10,7 @@ use App\Engine\Options\Option;
 /**
  * A command in the background still runs after its end was requested.
  */
-final readonly class ProcessStopFailed implements ProcessEvent
+final readonly class ProcessStopFailed implements ProcessEvent, ProcessLineEvent
 {
     /**
      * @param  string  $processId

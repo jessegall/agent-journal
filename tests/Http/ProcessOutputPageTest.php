@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Http;
+
+use App\Engine\Shell\Enums\ProcessStatus;
+use App\Http\Pages\Settings\ProcessOutputPage;
+use App\Models\User;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
+use Illuminate\Support\Facades\DB;
+use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
+
+#[PageTest(ProcessOutputPage::class)]
+final class ProcessOutputPageTest extends EngineTestCase
+{
+    use SeedsAccounts;
+    use StartsBackgroundProcesses;
+
+    public function test_a_process_opens_what_it_printed_beside_the_list_for_an_owner_alone(): void
+    {
+        $owner = $this->actor();
+
+        User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
+
+        $processId = $this->backgroundProcessOf($this->agentActor(), 'chat', 'tests', 'make test');
+
+        DB::table('processes')->where('id', $processId)->update([
+            'status' => ProcessStatus::Finished->value,
+            'exit_code' => 0,
+            'output' => 'All passed',
+        ]);
+
+        $address = route('settings.processes.show', $processId);
+
+        $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('settings/Index')
+            ->where('panel.openKey', 'output')
+            ->where('panel.closeHref', route('settings.processes'))
+            ->where('processOutput.process.name', 'tests')
+            ->where('processOutput.command', 'make test')
+            ->where('processOutput.output', 'All passed')
+            ->where('processes.items.0.href', $address)
+            ->etc());
+
+        $this->actor();
+        $this->withExceptionHandling();
+
+        $this->get($address)->assertRedirect(route('settings.processes'));
+    }
+}

@@ -7,7 +7,7 @@ namespace App\Engine\Shell\Events;
 /**
  * An agent started a command that keeps running while it goes on.
  */
-final readonly class BackgroundProcessCreated implements ProcessEvent
+final readonly class BackgroundProcessCreated implements ProcessEvent, ProcessLineEvent
 {
     /**
      * @param  string  $processId
