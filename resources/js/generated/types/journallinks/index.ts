@@ -25,6 +25,7 @@ readonly body: any,
 readonly repliesTo: any,
 readonly requestsAnswer: any,
 readonly reaction: any,
+readonly files: any,
 };
 export type ChangeLinkWorkData = {
 readonly mayWork: boolean,
@@ -45,6 +46,12 @@ readonly received: number,
 readonly changes: ChangeData[],
 readonly more: boolean,
 };
+export type FileData = {
+readonly id: string,
+readonly name: string,
+readonly size: number,
+readonly type: string,
+};
 export type HeardJournal = {
 readonly journalName: string,
 readonly knownKinds: string[],
@@ -63,6 +70,7 @@ readonly body: string,
 readonly revision: number,
 readonly repliesTo: string | null,
 readonly requestsAnswer: boolean,
+readonly files: LinkFile[],
 };
 export type InviteJournalContentData = {
 readonly title: string,
@@ -151,6 +159,11 @@ readonly updatedAt: string,
 readonly root: JournalLinkResource | null,
 };
 export type LinkEnding = 'here' | 'there' | 'quiet';
+export type LinkFile = {
+readonly id: string,
+readonly name: string,
+readonly size: number,
+};
 export type LinkedMessageResource = {
 readonly id: string,
 readonly journalLinkId: string,

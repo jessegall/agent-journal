@@ -44,14 +44,22 @@ use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Override;
 
 /**
  * A fact kept with a project, which its user and every agent there can find. The root of the Notes domain.
  *
- * @property-read mixed $changed_by_actor_id
- * @property-read mixed $project_id
+ * @property string $id
+ * @property string $actor_id
+ * @property ClearableOption<string> $changed_by_actor_id
+ * @property int $number
+ * @property ClearableOption<string> $project_id
+ * @property string $title
+ * @property string $text
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  *
  * @method static \App\Engine\Domains\ModelQuery<static> byTitle()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)

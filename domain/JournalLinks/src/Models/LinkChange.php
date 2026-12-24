@@ -16,14 +16,22 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Override;
 
 /**
  * Something that changed here and waits until the other journal has it. It holds no words: those are read when it is sent.
  *
- * @property-read mixed $kind
- * @property-read mixed $actor_id
- * @property-read mixed $reaction
+ * @property string $id
+ * @property string $journal_link_id
+ * @property int $number
+ * @property LinkChangeKind $kind
+ * @property string $message_id
+ * @property int $revision
+ * @property ClearableOption<string> $actor_id
+ * @property ClearableOption<Reaction> $reaction
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  * @property-read JournalLink $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> aboutSameAs(\Domain\JournalLinks\Dto\NewLinkChange $new)

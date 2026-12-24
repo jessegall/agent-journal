@@ -69,10 +69,11 @@ use Spatie\LaravelData\Contracts\TransformableData;
  * @property int $files_checked
  * @property int $files_total
  * @property-read int|null $findings_count
+ * @property string|null $scope
+ * @property array<array-key, mixed>|null $gone
  * @property-read Collection<int, PluginFinding> $findings
  * @property-read PluginRelease $release
  * @property-read Plugin $root
- * @property-read mixed $gone
  *
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
  * @method static \App\Engine\Domains\ModelQuery<static> forWorkingFolder(\Domain\Plugins\Dto\WorkingFolder $workingFolder)

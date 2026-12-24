@@ -72,8 +72,8 @@ use SensitiveParameter;
  * @property ClearableOption<string> $heard_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read mixed $ending
- * @property-read mixed $ended_at
+ * @property ClearableOption<LinkEnding> $ending
+ * @property ClearableOption<string> $ended_at
  * @property-read Inbox|null $inbox
  * @property-read Collection<int, LinkChange> $linkChanges
  * @property-read int|null $link_changes_count
