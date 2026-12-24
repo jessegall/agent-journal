@@ -14,6 +14,7 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\Attributes\ListedByOwner;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
@@ -79,6 +80,7 @@ use Override;
  *
  * @mixin \Eloquent
  */
+#[ListedByOwner]
 #[Table('notes')]
 #[SequenceNumber('number')]
 #[Searchable('title', 'text')]

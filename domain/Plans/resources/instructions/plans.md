@@ -8,4 +8,5 @@ A plan is approved by the user before any work on it starts.
   Approve button. Tell the user it is ready, and wait.
 - **Work on it** once it is approved: one task at a time, in its order. The plan starts by itself with its first task;
   `plan_overview` shows how far it is, with every comment on it.
+- **Find one** with `plans_index`: it lists your own and those of your subagents, and with `whose` those of others.
 - **Change an approved plan?** Set it back to `draft` first. It then needs approval again. Only a user approves.

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Mcp\Tools;
 
+use App\Engine\Records\Enums\Whose;
 use App\Mcp\IndexTool;
 use Domain\Plans\Http\Filters\PlanListFilter;
 use Domain\Plans\Models\Plan;
@@ -21,6 +22,15 @@ use Override;
 #[Description('plans.mcp.tools.index.description')]
 final class IndexPlansTool extends IndexTool
 {
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function whoseChoices(): array
+    {
+        return Whose::WITHOUT_PROJECT;
+    }
+
     #[Override]
     protected function query(Request $request): Builder
     {

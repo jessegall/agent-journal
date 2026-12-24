@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Mcp;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Options\Option;
+use App\Engine\Records\Enums\Whose;
+use App\Engine\Records\RecordOwnerFilter;
 use App\Http\Filters\Contracts\ListFilter;
 use BackedEnum;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -47,12 +50,16 @@ abstract class IndexTool extends JournalTool
     /**
      * Gives the page of the records the filter leaves.
      */
-    final public function handle(Request $request): Response
+    final public function handle(Request $request, RecordOwnerFilter $owners, CurrentActor $current): Response
     {
         try {
             $query = $this->query($request);
         } catch (DomainRefusal $refusal) {
             return Response::error($refusal->messageForAgent());
+        }
+
+        if ($this->whoseChoices() !== [] && $this->numberIn($request)->isEmpty()) {
+            $owners->limit($query, $request->enum('whose', Whose::class, Whose::Own), $current->actor()->actorId());
         }
 
         $page = max(1, $request->integer('page', 1));
@@ -110,6 +117,7 @@ abstract class IndexTool extends JournalTool
         $filters = array_map(self::valueOf(...), ($this->filterType())::cases());
 
         return [
+            ...$this->whoseArgument($schema),
             ...$this->arguments($schema),
             ...$this->numberArgument($schema),
             'filter' => $schema->string()->enum($filters)->description(__('core.mcp.index_tool.filter')),
@@ -149,6 +157,33 @@ abstract class IndexTool extends JournalTool
     protected function arguments(JsonSchema $schema): array
     {
         return [];
+    }
+
+    /**
+     * Whose records an agent may request; none for records that belong to nobody, such as projects.
+     *
+     * @return list<Whose>
+     */
+    protected function whoseChoices(): array
+    {
+        return [];
+    }
+
+    /**
+     * The argument that says whose records to list; none for records that belong to nobody.
+     *
+     * @param  JsonSchema  $schema
+     * @return array<string, mixed>
+     */
+    private function whoseArgument(JsonSchema $schema): array
+    {
+        $choices = array_map(self::valueOf(...), $this->whoseChoices());
+
+        if ($choices === []) {
+            return [];
+        }
+
+        return ['whose' => $schema->string()->enum($choices)->description(__('core.mcp.index_tool.whose'))];
     }
 
     /**
