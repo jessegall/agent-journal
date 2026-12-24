@@ -117,6 +117,7 @@ use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\Support\AgentDriverSource;
 use Domain\Core\Agents\Support\AgentRunWork;
 use Domain\Core\Agents\Support\NativeAgentRunner;
+use Domain\Core\Agents\Support\AgentUsers;
 use Domain\Core\Agents\Support\NativeParticipantSource;
 use Domain\Core\Agents\Turns\FirstWordsReceiver;
 use Domain\Core\Inboxes\Events\MessageCreated;
@@ -212,6 +213,7 @@ use Override;
         AssignmentAnswer::class,
         NativeParticipantSource::class,
         NativeAgentRunner::class,
+        AgentUsers::class,
     ],
 )]
 final readonly class AgentsDomain implements Domain

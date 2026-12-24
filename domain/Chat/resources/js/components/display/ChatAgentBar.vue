@@ -2,7 +2,7 @@
 import { computed, watch } from "vue";
 import type { ChatAgentActivityData } from "@generated/types/chat";
 import AgentStatusLine from "./AgentStatusLine.vue";
-import type { ShownAgentBar } from "./shownAgentBar";
+import type { ShownAgentBar } from "../../exports/shownAgentBar";
 import { useActivityQueue } from "../../composables/useActivityQueue";
 import { useLiveConnection } from "@/composables/useLiveConnection";
 import { translate } from "@shared/translate";
