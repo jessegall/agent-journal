@@ -18,9 +18,6 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 final class DeleteOldIntegrationChange implements BusMessage, ShouldQueue
 {
     /**
-     * Deletes each outdated change.
-     */
-    /**
      * The most changes deleted in one round; the rest follows the next round.
      */
     private const int ROUND_LIMIT = 200;

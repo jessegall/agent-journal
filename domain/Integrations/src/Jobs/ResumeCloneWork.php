@@ -17,9 +17,6 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 final class ResumeCloneWork implements BusMessage, ShouldQueue
 {
     /**
-     * Queues each waiting import's clone; a clone of the same import already queued is not queued twice.
-     */
-    /**
      * The most rows taken in one round; the rest follows the next round.
      */
     private const int ROUND_LIMIT = 50;

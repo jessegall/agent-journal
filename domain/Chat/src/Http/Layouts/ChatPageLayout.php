@@ -87,13 +87,6 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
      */
     public const array STEP_EVENTS = [...self::CONVERSATION_EVENTS, ChatStepEvent::class];
 
-    /**
-     * The tabs of the viewer's chats, read once for the request.
-     *
-     * @var list<ChatTabData>
-     */
-    private array $chatTabs;
-
     #[Hidden, FromContainer(ChatRequest::class)]
     public ChatRequest $chatRequest;
 
@@ -235,6 +228,13 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
     public ClosureLazy|Option $openPanel {
         get => DataResolver::lazyReadOf(fn (): Option => $this->openPanelPage()->map(ChatPanelData::ofPage(...)));
     }
+
+    /**
+     * The tabs of the viewer's chats, read once for the request.
+     *
+     * @var list<ChatTabData>
+     */
+    private array $chatTabs;
 
     /**
      * {@inheritDoc}

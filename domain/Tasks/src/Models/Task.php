@@ -174,13 +174,6 @@ final class Task extends RootModel implements
     protected const string WORDS_COLUMN = 'title';
 
     /**
-     * The project read for the task, including a known absence.
-     *
-     * @var Option<ProjectName>
-     */
-    private Option $selectedProject;
-
-    /**
      * The values a new row starts with.
      *
      * @var array<string, mixed>
@@ -194,6 +187,13 @@ final class Task extends RootModel implements
         'place' => TaskPlace::Outside,
         'project_changes' => 0,
     ];
+
+    /**
+     * The project read for the task, including a known absence.
+     *
+     * @var Option<ProjectName>
+     */
+    private Option $selectedProject;
 
     /**
      * Who starts the task is the journal's own to know.

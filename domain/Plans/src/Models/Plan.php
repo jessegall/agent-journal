@@ -114,6 +114,13 @@ final class Plan extends RootModel implements
     protected const string WORDS_COLUMN = 'title';
 
     /**
+     * The values a new row starts with.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = ['status' => PlanStatus::Draft];
+
+    /**
      * The counts read for this instance of the plan.
      */
     private PlanProgressData $taskProgress;
@@ -124,13 +131,6 @@ final class Plan extends RootModel implements
      * @var array<string, TaskContract>
      */
     private array $tasks = [];
-
-    /**
-     * The values a new row starts with.
-     *
-     * @var array<string, mixed>
-     */
-    protected $attributes = ['status' => PlanStatus::Draft];
 
     /**
      * {@inheritDoc}

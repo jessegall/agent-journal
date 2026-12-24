@@ -77,16 +77,16 @@ final class TurnCollector implements DriverListener
     public private(set) Option $contextWindow;
 
     /**
+     * Whether the driver reported how the turn ended, well or not.
+     */
+    public private(set) bool $hasEnded = false;
+
+    /**
      * The text of the output that ended the turn; none for a turn that ended without a word.
      *
      * @var Option<string>
      */
     private Option $finalText;
-
-    /**
-     * Whether the driver reported how the turn ended, well or not.
-     */
-    public private(set) bool $hasEnded = false;
 
     private bool $isCompleted = false;
 

@@ -71,13 +71,6 @@ final class ChatNewPage extends PageObject implements Screen
     #[Hidden, FromContainer(ChatTabReader::class)]
     public ChatTabReader $tabs;
 
-    /**
-     * The tabs, read once for the request.
-     *
-     * @var list<ChatTabData>
-     */
-    private array $chatTabs;
-
     #[Hidden, FromContainer(ChatAgentReader::class)]
     public ChatAgentReader $chatAgents;
 
@@ -129,6 +122,13 @@ final class ChatNewPage extends PageObject implements Screen
             return DataResolver::liveReadOf($this->formOf(...), $signals);
         }
     }
+
+    /**
+     * The tabs, read once for the request.
+     *
+     * @var list<ChatTabData>
+     */
+    private array $chatTabs;
 
     /**
      * The tabs stand at the top, with the page's name in the last one.
