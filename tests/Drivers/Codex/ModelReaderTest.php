@@ -14,6 +14,7 @@ use App\Engine\Drivers\DriverReleaseLog;
 use App\Engine\Drivers\Dto\DriverLock;
 use App\Engine\Options\Some;
 use Domain\Core\Agents\Dto\AgentChoice;
+use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Models\Profile;
 use Tests\Support\Attributes\Tests;
@@ -56,20 +57,24 @@ final class ModelReaderTest extends EngineTestCase
         $this->useCodexWith('gpt-7-sol');
 
         $codex = new CodexAccountProvider();
-        $profile = Profile::create($this->actor(), CreateProfileData::new(
+
+        $this->actor();
+
+        $profile = $this->dispatch(new CreateProfileCommand(CreateProfileData::new(
             name: 'Builder',
             driver: $codex,
             model: 'gpt-6.2-sol',
             brief: '',
             effort: 'high',
-        ));
+        )));
 
         $chosen = new AgentChoice(new ClaudeAccountProvider(), 'opus', 'high')->with(
             $this->app->make(AccountProviderRegistry::class),
             model: new Some('gpt-6.2-sol'),
         );
 
-        $this->assertSame('gpt-7-sol', $profile->fresh()->model);
+        $this->assertSame('gpt-7-sol', Profile::query()->findOrFail($profile->id)->model);
+        $this->assertDatabaseHas('profiles', ['id' => $profile->id, 'model' => 'gpt-6.2-sol']);
         $this->assertSame('gpt-7-sol', $chosen->model);
         $this->assertTrue($chosen->driver->equals($codex));
     }

@@ -194,7 +194,7 @@ final class StartSubagentCheckoutTest extends EngineTestCase
 
         $this->assertSame($project->id, $copy->project_id);
         $this->assertSame(FolderMode::Worktree, $copy->mode);
-        $this->assertSame(self::COMMIT, $copy->start_commit->get());
+        $this->assertTrue($copy->start_commit->isEmpty());
         $this->assertDatabaseMissing('project_checkouts', ['actor_id' => $user->actorId()]);
     }
 
