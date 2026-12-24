@@ -15,6 +15,7 @@ use Domain\Projects\Data\PreparedCheckoutData;
 use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Dto\Installation;
 use Domain\Projects\Enums\FolderMode;
+use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
@@ -116,8 +117,9 @@ final class PrepareProjectCheckout extends StorageJob
     }
 
     /**
-     * The commit a worktree starts from: the one it was made for, or else the one its repository stands on now;
-     * refused while that repository has none.
+     * The commit a worktree starts from: the one it was made for, or else the newest of its repository; refused while
+     * that repository has none. Only the repository the journal keeps itself is brought up to its remote, never a folder of
+     * the user.
      */
     private static function baseOf(
         ProjectCheckout $checkout,
@@ -128,9 +130,11 @@ final class PrepareProjectCheckout extends StorageJob
             return $commit;
         }
 
-        $repository = $folders->gitFolderOf($checkout->sharedStorage()->asResource());
+        $storage = $checkout->sharedStorage();
+        $repository = $folders->gitFolderOf($storage->asResource());
+        $start = $storage->type->is(StorageType::Volume) ? $git->newestOf($repository) : $git->read($repository);
 
-        return $git->read($repository)->commit->getOrThrow(ProjectRefused::emptyRepository());
+        return $start->commit->getOrThrow(ProjectRefused::emptyRepository());
     }
 
     /**

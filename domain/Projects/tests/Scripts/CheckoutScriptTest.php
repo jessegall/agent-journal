@@ -32,6 +32,11 @@ final class CheckoutScriptTest extends EngineTestCase
      */
     private const string LOCK_REASON = 'journal-worktree/s1';
 
+    /**
+     * Who makes the commits here.
+     */
+    private const array AUTHOR = ['-c', 'user.email=a@example.com', '-c', 'user.name=A'];
+
     private string $root;
 
     private string $base;
@@ -212,6 +217,72 @@ final class CheckoutScriptTest extends EngineTestCase
         ])->run(['sh', base_path(self::SCRIPT)]);
     }
 
+    public function test_a_copy_starts_from_the_newest_commit_of_the_remote(): void
+    {
+        $newest = $this->remoteWithNewerCommit('https://journal.example/project.git');
+
+        $result = $this->newest();
+
+        $this->assertStringContainsString("commit {$newest}\nbranch main\n", $result->output());
+        $this->assertSame($this->base, trim($this->git(['rev-parse', 'HEAD'])->output()));
+    }
+
+    public function test_a_copy_starts_from_what_the_repository_has_when_its_remote_does_not_answer(): void
+    {
+        $this->git(['remote', 'add', 'origin', 'https://127.0.0.1:9/project.git']);
+
+        $result = $this->newest();
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertStringContainsString("commit {$this->base}\n", $result->output());
+    }
+
+    public function test_commits_that_stand_only_here_go_before_those_of_the_remote(): void
+    {
+        $this->remoteWithNewerCommit('https://journal.example/project.git');
+
+        $this->commit('here');
+
+        $here = trim($this->git(['rev-parse', 'HEAD'])->output());
+
+        $this->assertStringContainsString("commit {$here}\n", $this->newest()->output());
+    }
+
+    public function test_a_remote_that_is_no_web_address_is_left_alone(): void
+    {
+        $this->remoteWithNewerCommit("{$this->root}/remote");
+
+        $this->assertStringContainsString("commit {$this->base}\n", $this->newest()->output());
+    }
+
+    /**
+     * Gives the project a remote at the address with one commit more, and gives that commit.
+     */
+    private function remoteWithNewerCommit(string $address): string
+    {
+        $remote = "{$this->root}/remote";
+
+        $this->git(['clone', '-q', '.', $remote]);
+        $this->git(['-C', $remote, ...self::AUTHOR, 'commit', '-q', '--allow-empty', '-m', 'two']);
+        $this->git(['remote', 'add', 'origin', $address]);
+        $this->git(['config', "url.{$remote}.insteadOf", 'https://journal.example/project.git']);
+
+        return trim($this->git(['-C', $remote, 'rev-parse', 'HEAD'])->output());
+    }
+
+    /**
+     * What the script says of the newest commit of the project.
+     */
+    private function newest(): ProcessResult
+    {
+        return Process::env([
+            'MODE' => 'newest',
+            'SOURCE' => "{$this->root}/project",
+            'AGENT_OWNER' => '0:0',
+            'FETCH_SECONDS' => '1',
+        ])->run(['sh', base_path(self::SCRIPT)]);
+    }
+
     public function test_a_program_the_settings_of_a_repository_name_never_runs_as_root(): void
     {
         $folder = "{$this->root}/project";
@@ -260,10 +331,7 @@ final class CheckoutScriptTest extends EngineTestCase
     private function commit(string $message): void
     {
         $this->git([
-            '-c',
-            'user.email=a@example.com',
-            '-c',
-            'user.name=A',
+            ...self::AUTHOR,
             'commit',
             '-q',
             '--allow-empty',

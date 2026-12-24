@@ -28,6 +28,11 @@ final readonly class CheckoutGitRunner
 
     private const int SECONDS_LIMIT = 900;
 
+    /**
+     * Longer than the script waits for the remote, so it always answers with what the repository has.
+     */
+    private const int NEWEST_SECONDS_LIMIT = 120;
+
     private const int EXIT_NO_GIT = 3;
 
     private const int EXIT_NO_COMMIT = 4;
@@ -49,6 +54,24 @@ final readonly class CheckoutGitRunner
         $result = $this->run($folder->readMode, $folder, [], new EnvironmentVariableBag());
 
         return self::reportOf($result);
+    }
+
+    /**
+     * The newest commit of the branch the repository stands on, read from its remote when that is open to everyone. A
+     * remote that does not answer leaves the commit the repository has.
+     */
+    public function newestOf(GitFolder $repository): CheckoutStart
+    {
+        $folder = $repository->writable();
+        $environment = $folder->environment()->with('MODE', 'newest');
+
+        return self::reportOf($this->containers->result(
+            self::IMAGE,
+            self::DOCKERFILE,
+            $environment,
+            $folder->mounts,
+            self::NEWEST_SECONDS_LIMIT,
+        ));
     }
 
     /**

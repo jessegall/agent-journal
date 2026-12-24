@@ -1,7 +1,8 @@
 #!/bin/sh
 # Reads the commit and branch of SOURCE (read), copies it to COPY on a branch from BRANCH (copy), adds, checks or
 # unregisters the worktree SOURCE of the repository at COMMON on BRANCH (worktree, verify, unregister), prints its
-# changed files (status) or what would be lost with it (contents). Exits 3 no Git, 4 no commit, 5 refused worktree.
+# changed files (status), what would be lost with it (contents) or its newest commit, also at its remote (newest).
+#   Exits 3 no Git, 4 no commit, 5 refused worktree.
 set -eu
 
 # The ref that marks the commit a separate copy was made at.
@@ -12,6 +13,7 @@ COMMON=${COMMON:-/projects/common/.git}
 
 . "$(dirname "$0")/lib/agent-guides.sh"
 . "$(dirname "$0")/lib/contents.sh"
+. "$(dirname "$0")/lib/newest.sh"
 . "$(dirname "$0")/lib/worktree.sh"
 
 main() {
@@ -26,6 +28,11 @@ main() {
         contents)
             print_contents "$SOURCE"
             echo "fingerprint $(print_identity "$SOURCE" | sha256sum | cut -d ' ' -f 1)"
+            return 0
+            ;;
+        newest)
+            require_commit "$SOURCE"
+            print_newest
             return 0
             ;;
         copy)
