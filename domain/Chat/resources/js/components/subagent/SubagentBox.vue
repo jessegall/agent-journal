@@ -53,7 +53,7 @@ const footer = computed((): Footer | null => {
         return { icon: "clock", size: 12, text: translate("chat.frontend.list.subagent.delivered"), look: "" };
     }
 
-    return { icon: "tick", size: 13, text: translate("chat.frontend.list.subagent.read"), look: "" };
+    return null;
 });
 </script>
 
@@ -84,7 +84,11 @@ const footer = computed((): Footer | null => {
                 :class="footer.look"
                 data-subagent-footer
             />
-            <span v-else class="inline-flex min-w-0 items-center gap-1.5 text-text-2" data-subagent-footer>
+            <span
+                v-else-if="isQuestion"
+                class="inline-flex min-w-0 items-center gap-1.5 text-text-2"
+                data-subagent-footer
+            >
                 <i class="size-1.5 flex-none rounded-full bg-tone-warn motion-safe:animate-pulse" />
                 {{ translate("chat.frontend.list.message.answer_requested") }}
             </span>

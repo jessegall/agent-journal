@@ -26,6 +26,7 @@ import { newReplies } from "../newReplies";
 import MissedReplies from "../components/conversation/MissedReplies.vue";
 import AgentStarts from "../components/start/AgentStarts.vue";
 import ChatAgentText from "../components/display/ChatAgentText.vue";
+import { shownAgentBarOf } from "../components/display/shownAgentBar";
 import ChatAgentLine from "../components/layout/ChatAgentLine.vue";
 import ChatDock from "../components/dock/ChatDock.vue";
 import ChatComposer from "../components/form/ChatComposer.vue";
@@ -225,11 +226,7 @@ const canDraftAutomation = computed(() => props.conversation.mayWrite && !!props
 const shownStop = computed(
     () => props.agentStop && { ...props.agentStop, isRequested: props.agentStop.isRequested || stopping.processing },
 );
-const shownAgentBar = computed(() => ({
-    ...props.agentBar,
-    stop: shownStop.value,
-    isWorking: props.agentStop !== null && props.agentBar.startLine === null,
-}));
+const shownAgentBar = computed(() => shownAgentBarOf(props.agentBar, shownStop.value));
 const suggestedAutomation = computed(() => {
     const choices = props.automationChoices;
 

@@ -12,6 +12,7 @@ use App\Mcp\JournalServer;
 use App\Mcp\Tools\UpdateSettingTool;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Agents\Models\Agent;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
@@ -70,6 +71,10 @@ final class UpdateSettingToolTest extends EngineTestCase
     {
         $data = CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada');
 
-        return $this->dispatch(new CreateAgentCommand($this->accountId(), $data))->actorId;
+        $agent = $this->dispatch(new CreateAgentCommand($this->accountId(), $data));
+
+        Agent::query()->whereKey($agent->id)->update(['owner_actor_id' => $this->current()->actor()->actorId()]);
+
+        return $agent->actorId;
     }
 }
