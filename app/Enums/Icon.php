@@ -62,6 +62,7 @@ enum Icon: string
     case Journal = 'journal';
     case Sun = 'sun';
     case Moon = 'moon';
+    case Appearance = 'appearance';
     case Monitor = 'monitor';
     case Wide = 'wide';
     case Branch = 'branch';
