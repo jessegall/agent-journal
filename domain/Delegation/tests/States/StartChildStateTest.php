@@ -216,6 +216,18 @@ final class StartChildStateTest extends EngineTestCase
         $this->assertDatabaseCount('agent_assignments', 1);
     }
 
+    public function test_the_form_offers_only_the_agents_of_who_fills_it_in(): void
+    {
+        $this->actor();
+        $this->agentActor();
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $parents = $this->app->make(StartSubagent::class)->fields()[0]->options;
+
+        $this->assertSame([$agent->actorId()], array_column($parents, 'value'));
+    }
+
     /** Sends the prompt hook from the chosen test driver run. */
     private function prompt(Actor $actor, DriverRun $turn): void
     {

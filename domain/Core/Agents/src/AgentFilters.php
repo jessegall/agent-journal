@@ -58,7 +58,7 @@ final readonly class AgentFilters extends ResourceFilters
      */
     public static function mainOf(string $ownerActorId): self
     {
-        return self::main()->where(static fn (ModelQuery $query): ModelQuery => $query->ownedBy($ownerActorId));
+        return self::main()->ownedBy($ownerActorId);
     }
 
     /**
@@ -99,6 +99,14 @@ final readonly class AgentFilters extends ResourceFilters
     public static function startedUnder(string $subject): self
     {
         return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->underSubject($subject));
+    }
+
+    /**
+     * The agents that work for the user.
+     */
+    public function ownedBy(string $ownerActorId): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->ownedBy($ownerActorId));
     }
 
     /**

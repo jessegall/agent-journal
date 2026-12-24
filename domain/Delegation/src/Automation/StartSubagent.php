@@ -90,17 +90,14 @@ final readonly class StartSubagent implements ConfiguresAction, DeferredAction
     public function fields(): array
     {
         $parents = [];
-        $viewer = $this->current->actor();
-        $owner = $this->ownerOf($viewer);
-        $agentsFilters = AgentFilters::all()->listed()->undismissed()->limit(self::CHOICES);
+        $owner = $this->ownerOf($this->current->actor());
+        $owned = AgentFilters::all()->ownedBy($owner)->listed()->undismissed()->limit(self::CHOICES);
 
-        foreach ($this->agents->findMany($agentsFilters) as $agent) {
-            if ($agent->ownerActorId->select($owner)->isDefined()) {
-                $parents[] = CreationOptionData::from([
-                    'value' => $agent->actorId,
-                    'label' => $agent->name,
-                ]);
-            }
+        foreach ($this->agents->findMany($owned) as $agent) {
+            $parents[] = CreationOptionData::from([
+                'value' => $agent->actorId,
+                'label' => $agent->name,
+            ]);
         }
 
         $profiles = [];
