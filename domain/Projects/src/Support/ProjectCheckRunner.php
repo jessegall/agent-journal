@@ -12,6 +12,7 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\DockerImage;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -132,6 +133,14 @@ final readonly class ProjectCheckRunner implements CheckRunner
             return self::waiting();
         } catch (ProjectRefused) {
             return self::missingFolder();
+        } catch (ImageBuildFailed $failure) {
+            report($failure);
+
+            return new CheckResultData(
+                CheckStatus::CouldNotRun,
+                $failure->getMessage(),
+                __('automation.check.reason.cannot_start'),
+            );
         } catch (RequestException $failure) {
             report($failure);
 

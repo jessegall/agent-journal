@@ -162,6 +162,24 @@ final class StartDueChecksTest extends EngineTestCase
         $this->assertSame($limitedSince, (string) $this->stored($check->id)->last_run_at->get());
     }
 
+    public function test_a_check_whose_job_failed_for_good_says_that_it_could_not_start(): void
+    {
+        Queue::fake([PerformCheck::class]);
+        $this->actor();
+        $check = $this->automationOn($this->trigger(0));
+        $this->dispatch(new RunCheckCommand($check->id, $check->version));
+
+        $attempt = $this->stored($check->id)->check_attempt->get();
+
+        new PerformCheck($check->id, $attempt, $check->version)->failed();
+
+        $stored = $this->stored($check->id);
+
+        $this->assertTrue($stored->check_attempt->isEmpty());
+        $this->assertSame(CheckStatus::CouldNotRun, $stored->check_state->get()->result->status);
+        $this->assertSame('Command could not start', $stored->check_state->get()->result->reason);
+    }
+
     /** The trigger of a shell check in a project owned by the acting user. */
     private function trigger(int $interval): CheckTriggerData
     {

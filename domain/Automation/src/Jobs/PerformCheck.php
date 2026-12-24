@@ -79,6 +79,20 @@ final class PerformCheck implements Job, ShouldBeUnique, ShouldQueue
         }
     }
 
+    /** Ends the attempt when the job failed for good, so the check never seems to run on. */
+    public function failed(): void
+    {
+        $reason = __('automation.check.reason.cannot_start');
+
+        app(CommandBus::class)->dispatch(new FinishCheckCommand(
+            $this->automationId,
+            $this->attempt,
+            $this->version,
+            new CheckResultData(CheckStatus::CouldNotRun, reason: $reason),
+            $this->manual,
+        ));
+    }
+
     /** Runs the command if its maker still has access to the folder. */
     private function run(Automation $automation, ActorResolver $actors, CheckRunners $runners): CheckResultData
     {

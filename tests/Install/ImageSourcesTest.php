@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Install;
 
 use Illuminate\Support\Facades\File;
+use Symfony\Component\Finder\Finder;
 use Tests\Support\Attributes\ScriptTest;
 use Tests\Support\EngineTestCase;
 
@@ -23,5 +24,16 @@ final class ImageSourcesTest extends EngineTestCase
 
         $this->assertNotEmpty($imports[1]);
         $this->assertSame([], array_values($missing), 'Add these to .dockerignore with a leading !');
+    }
+
+    public function test_an_image_the_journal_builds_itself_needs_no_buildkit(): void
+    {
+        $recipes = Finder::create()->files()->name('Dockerfile')->in([base_path('app'), base_path('domain')]);
+
+        $this->assertNotEmpty(iterator_to_array($recipes));
+
+        foreach ($recipes as $recipe) {
+            $this->assertStringNotContainsString('RUN --mount', $recipe->getContents(), $recipe->getPathname());
+        }
     }
 }
