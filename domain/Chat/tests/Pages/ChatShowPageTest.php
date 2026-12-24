@@ -1215,7 +1215,7 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('agentUsage.context.label', UsageData::ofContext(42)->label));
     }
 
-    public function test_a_chat_whose_driver_keeps_its_model_says_where_to_change_it_in_place_of_the_choices(): void
+    public function test_a_chat_offers_the_model_and_effort_of_its_agent_also_when_that_runs_in_a_terminal(): void
     {
         $terminalChat = $this->chatWithAgentOn(TerminalDriver::class);
 
@@ -1224,12 +1224,10 @@ final class ChatShowPageTest extends EngineTestCase
             $this->heldAccount(new ClaudeAccountProvider(), 'Main'),
         );
 
-        $note = TerminalDriver::settingsNote()->get();
-
         $this->get("/chats/{$terminalChat['chat']}")->assertInertia(fn (AssertableInertia $page) => $page
             ->has('agentBar.agent.settings', 0)
-            ->where('agentBar.agent.choices', null)
-            ->where('agentBar.agent.settingsNote', $note));
+            ->has('agentBar.agent.choices.accounts', 1)
+            ->where('agentBar.agent.settingsNote', null));
 
         $this->get("/chats/{$headlessChat['chat']}")->assertInertia(fn (AssertableInertia $page) => $page
             ->has('agentBar.agent.choices.accounts')

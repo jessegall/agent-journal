@@ -136,7 +136,6 @@ return [
     'drivers.codex.account.tool_labels.spawn_agent' => 'Started a subagent',
     'drivers.codex.account.tool_labels.web_search' => 'Searched the web',
     'drivers.native_settings_note' => 'The agent that started it chose its model and effort.',
-    'drivers.terminal_settings_note' => 'Change the model or effort in your terminal with /model or /effort.',
     'drivers.effort.extra_high' => 'Extra high',
     'drivers.effort.high' => 'High',
     'drivers.effort.low' => 'Low',

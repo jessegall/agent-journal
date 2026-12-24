@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Terminals\Tests\Listeners;
+
+use App\Drivers\DriverWorkSignals;
+use App\Engine\Sessions\Models\DriverRun;
+use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
+use Domain\Core\Agents\Data\UpdateAgentData;
+use Domain\Core\Agents\Models\Agent;
+use Domain\Terminals\Listeners\SignalChosenSettings;
+use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
+use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\EngineTestCase;
+
+#[ListenerTest(SignalChosenSettings::class)]
+final class SignalChosenSettingsTest extends EngineTestCase
+{
+    use StartsTerminalChats;
+
+    public function test_the_terminal_looks_for_work_at_once_when_its_agent_gets_another_effort(): void
+    {
+        $started = $this->startedClaudeChat();
+        $run = DriverRun::query()->findOrFail($started->id);
+        $agent = Agent::query()->forActorIds([$started->actorId])->sole();
+
+        $signals = $this->app->make(DriverWorkSignals::class);
+        $before = $signals->offerFor($run)->get();
+
+        $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::new(effort: 'high')));
+
+        $this->assertNotSame($before, $signals->offerFor($run)->get());
+    }
+}

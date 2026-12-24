@@ -7,6 +7,9 @@ namespace Domain\Terminals\Http\Controllers;
 use App\Drivers\Contracts\TerminalProcessQueue;
 use App\Drivers\Data\TerminalProcessWorkData;
 use App\Drivers\DriverWorkSignals;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Middleware\ActAsDriverRun;
 use Domain\Terminals\Http\Requests\TakeTerminalProcessWorkLegacyRequest;
@@ -15,6 +18,7 @@ use Domain\Terminals\Support\LocalSubagentQueue;
 use Domain\Terminals\Support\LostProcesses;
 use Domain\Terminals\Support\MachineMemoryRecorder;
 use Domain\Terminals\Support\ProcessorTimeRecorder;
+use Domain\Terminals\Support\SettingsLineWriter;
 use Domain\Terminals\Support\TerminalRunEnder;
 use Domain\Terminals\Support\TurnInterrupts;
 use Illuminate\Http\JsonResponse;
@@ -46,6 +50,11 @@ final readonly class TakeTerminalProcessWorkController
      */
     public const string SIGNAL_HEADER = 'Journal-Work-Signal';
 
+    /**
+     * A waiter sends this header when the display around its driver can type a line that sets the model or the effort.
+     */
+    public const string SETTINGS_HEADER = 'Journal-Takes-Settings';
+
     public function __construct(
         private TerminalProcessQueue $queue,
         private LostProcesses $lost,
@@ -56,6 +65,7 @@ final readonly class TakeTerminalProcessWorkController
         private TurnInterrupts $interrupts,
         private WakeTerminalDriverController $wake,
         private DriverWorkSignals $signals,
+        private SettingsLineWriter $settingsLines,
     ) {}
 
     /**
@@ -135,22 +145,64 @@ final readonly class TakeTerminalProcessWorkController
         }
 
         if ($takesWake === 'yes' && ! $isWorking) {
-            $wake = $this->wake->lineFor($run);
-
-            if ($wake->getStatusCode() === Response::HTTP_OK) {
-                $way = $wake->headers->get(WakeTerminalDriverController::DELIVERY_METHOD_HEADER);
-
-                if ($way !== null) {
-                    $headers[WakeTerminalDriverController::DELIVERY_METHOD_HEADER] = $way;
-                }
-
-                $body = [...$work->toArray(), 'line' => $wake->getContent()];
-
-                return new JsonResponse($body, headers: $headers);
+            foreach ($this->lineReply($run, $request, $work, $headers) as $reply) {
+                return $reply;
             }
         }
 
         return self::processReply($work, $headers);
+    }
+
+    /**
+     * The work with the line to type now: that of a setting chosen in the journal, or else the wake line; none without one.
+     *
+     * @param  DriverRun  $run
+     * @param  Request  $request
+     * @param  TerminalProcessWorkData  $work
+     * @param  array<string, string>  $headers
+     * @return Option<JsonResponse>
+     */
+    private function lineReply(
+        DriverRun $run,
+        Request $request,
+        TerminalProcessWorkData $work,
+        array $headers,
+    ): Option {
+        if ($request->hasHeader(self::SETTINGS_HEADER)) {
+            $headersOfSetting = [
+                ...$headers,
+                WakeTerminalDriverController::DELIVERY_METHOD_HEADER => WakeTerminalDriverController::SETTINGS_WAY,
+            ];
+
+            foreach ($this->settingsLines->takeFor($run) as $line) {
+                return new Some(self::replyWithLine($work, $line, $headersOfSetting));
+            }
+        }
+
+        $wake = $this->wake->lineFor($run);
+
+        if ($wake->getStatusCode() !== Response::HTTP_OK) {
+            return new None();
+        }
+
+        foreach (Option::fromValue($wake->headers->get(WakeTerminalDriverController::DELIVERY_METHOD_HEADER)) as $way) {
+            $headers[WakeTerminalDriverController::DELIVERY_METHOD_HEADER] = $way;
+        }
+
+        return new Some(self::replyWithLine($work, (string) $wake->getContent(), $headers));
+    }
+
+    /**
+     * The process changes with a line for the driver.
+     *
+     * @param  TerminalProcessWorkData  $work
+     * @param  string  $line
+     * @param  array<string, string>  $headers
+     * @return JsonResponse
+     */
+    private static function replyWithLine(TerminalProcessWorkData $work, string $line, array $headers): JsonResponse
+    {
+        return new JsonResponse([...$work->toArray(), 'line' => $line], headers: $headers);
     }
 
     /**
