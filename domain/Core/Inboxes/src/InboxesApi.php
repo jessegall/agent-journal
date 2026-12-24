@@ -24,6 +24,7 @@ use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\DeleteUpload\DeleteUploadCommand;
+use Domain\Core\Inboxes\Commands\GiveInbox\GiveInboxCommand;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
 use Domain\Core\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
@@ -282,6 +283,15 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
     public function addMember(string $inboxId, string $memberId): void
     {
         $this->commands->dispatch(new AddInboxMemberCommand($inboxId, $memberId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function give(string $inboxId, string $newOwnerId): void
+    {
+        $this->commands->dispatch(new GiveInboxCommand($inboxId, $newOwnerId));
     }
 
     /**

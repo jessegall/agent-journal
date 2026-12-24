@@ -46,6 +46,7 @@ use Domain\Core\Inboxes\Events\InboxArchived;
 use Domain\Core\Inboxes\Events\InboxCreated;
 use Domain\Core\Inboxes\Events\InboxDeleted;
 use Domain\Core\Inboxes\Events\InboxEvent;
+use Domain\Core\Inboxes\Events\InboxGiven;
 use Domain\Core\Inboxes\Events\InboxMemberAdded;
 use Domain\Core\Inboxes\Events\InboxMemberRemoved;
 use Domain\Core\Inboxes\Events\InboxMemberUpdated;
@@ -258,6 +259,23 @@ final class Inbox extends RootModel implements
         $this->assertNotMember($actor);
         $this->createMember($actor, $access);
         $this->raise(new InboxMemberAdded($this->id, $actor->actorId()));
+    }
+
+    /**
+     * Gives the inbox to the actor, who becomes its owner. One who takes no part in it yet becomes a member; what a member
+     * already had stays.
+     */
+    public function giveTo(Actor $newOwner): void
+    {
+        $this->owner_actor_id = new Some($newOwner->actorId());
+
+        $this->save();
+
+        if (! $this->hasMember($newOwner)) {
+            $this->addMember($newOwner);
+        }
+
+        $this->raise(new InboxGiven($this->id));
     }
 
     /**

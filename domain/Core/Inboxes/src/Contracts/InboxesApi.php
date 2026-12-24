@@ -177,6 +177,11 @@ interface InboxesApi extends ResourceApi
     public function addMember(string $inboxId, string $memberId): void;
 
     /**
+     * Gives the inbox to the actor, who becomes its owner and takes part in it.
+     */
+    public function give(string $inboxId, string $newOwnerId): void;
+
+    /**
      * Takes the member out of the inbox.
      */
     public function removeMember(string $inboxId, string $memberId): void;

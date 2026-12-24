@@ -10,19 +10,19 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 
 /**
- * Makes the heir of an actor that left a member of the chats it owned.
+ * Gives the chats of an actor that left to its heir.
  */
 final readonly class GiveChatsToHeir
 {
     public function __construct(private InboxesApi $inboxes) {}
 
     /**
-     * Adds the heir to every chat of the actor that left.
+     * Makes the heir the owner of every chat the actor owned.
      */
     public function handle(ActorLeft $left): void
     {
         foreach ($this->inboxes->findMany(InboxFilters::ownedBy([$left->actorId]), new Ids()) as $chatId) {
-            $this->inboxes->addMember($chatId, $left->heirId);
+            $this->inboxes->give($chatId, $left->heirId);
         }
     }
 }

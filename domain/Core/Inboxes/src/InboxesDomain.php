@@ -18,6 +18,7 @@ use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\DeleteUpload\DeleteUploadCommand;
+use Domain\Core\Inboxes\Commands\GiveInbox\GiveInboxCommand;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
 use Domain\Core\Inboxes\Commands\OpenDirectInbox\OpenDirectInboxCommand;
 use Domain\Core\Inboxes\Commands\OpenInbox\OpenInboxCommand;
@@ -76,6 +77,7 @@ use Override;
         HideInboxCommand::class,
         RemoveInboxMemberCommand::class,
         ChangeInboxAccessCommand::class,
+        GiveInboxCommand::class,
         CreateMessageCommand::class,
         WriteTurnReplyCommand::class,
         OpenInboxCommand::class,
