@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
+use App\Engine\Domains\DomainRegistry;
 use App\Engine\Drivers\DriverReleaseLog;
 use App\Engine\Drivers\Dto\DriverLock;
-use App\Engine\Domains\DomainRegistry;
 use App\Engine\Settings\Commands\ResetSettings\ResetSettingsCommand;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Settings\Enums\SettingGroup;

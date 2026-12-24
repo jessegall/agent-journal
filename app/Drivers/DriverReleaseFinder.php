@@ -52,15 +52,15 @@ final readonly class DriverReleaseFinder
         $wanted = [$release->name => $release->version];
 
         $packages = [
-            self::placeOf() => [
+            self::positionOf() => [
                 'name' => $name,
                 'dependencies' => $wanted,
             ],
-            self::placeOf('node_modules', $release->name) => $release->lockFields(),
+            self::positionOf('node_modules', $release->name) => $release->lockFields(),
         ];
 
         foreach ($release->machinePackages() as $folder => [$package, $version]) {
-            $packages[self::placeOf('node_modules', $folder)] = $this->machineFields($folder, $package, $version);
+            $packages[self::positionOf('node_modules', $folder)] = $this->machineFields($folder, $package, $version);
         }
 
         return new DriverLock(
@@ -108,7 +108,7 @@ final readonly class DriverReleaseFinder
     /**
      * Where a lock keeps the package in the folders; without any, the project that installs them.
      */
-    private static function placeOf(string ...$folders): string
+    private static function positionOf(string ...$folders): string
     {
         return implode('/', $folders);
     }
