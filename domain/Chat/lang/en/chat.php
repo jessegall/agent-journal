@@ -314,25 +314,18 @@ return [
 
     // ----------[ Command Card ]----------
 
-    'command_card.build' => 'Build',
-    'command_card.building' => 'Building',
     'command_card.failed' => 'Failed · Exit :code · :time',
     'command_card.finished' => 'Finished · :time',
     'command_card.label' => 'Command',
-    'command_card.monitor' => 'Monitor',
-    'command_card.monitoring' => 'Monitoring',
     'command_card.numbered_label' => ':type · #:number',
     'command_card.nothing_printed' => 'No output',
     'command_card.output_when_ended' => 'Output available when finished',
     'command_card.passed' => 'Passed · :time',
     'command_card.running' => 'Running · :time',
     'command_card.running_now' => 'Running now: :processes',
-    'command_card.server' => 'Server',
     'command_card.stop' => 'Stop',
     'command_card.stopped' => 'Stopped · :time',
     'command_card.stopping' => 'Stopping · :time',
-    'command_card.test' => 'Test',
-    'command_card.testing' => 'Testing',
 
     // ----------[ Controllers ]----------
 
