@@ -48,10 +48,10 @@ final class TestCustomToolTest extends EngineTestCase
     {
         $image = $this->createImage('Search', ['search']);
 
-        $this->testTool($image);
+        $this->pressTestBuild($image);
 
         $stored = $this->storedImage($image);
-        $builds = $this->testBuildsOf($image);
+        $builds = $this->readTestBuilds($image);
 
         $this->assertSame('kubectx-toolkit', $stored->test_toolkit->get());
         $this->assertSame(['search'], $stored->toolkits);
@@ -65,9 +65,9 @@ final class TestCustomToolTest extends EngineTestCase
     {
         $image = $this->createImage('Infra');
 
-        $this->testTool($image);
+        $this->pressTestBuild($image);
 
-        $build = $this->testBuildsOf($image)->first();
+        $build = $this->readTestBuilds($image)->first();
 
         $this->claim($build, 'secret-1');
         $this->probe($build, 1, 'secret-1', 'kubectx', ProbeStatus::Passed);
@@ -84,7 +84,7 @@ final class TestCustomToolTest extends EngineTestCase
     /**
      * Presses Test build on a new kubectx tool of the image.
      */
-    private function test_tool(ToolkitImageResource $image): void
+    private function pressTestBuild(ToolkitImageResource $image): void
     {
         $data = CustomToolData::new('kubectx', 'RUN apt-get install -y kubectx', 'kubectx --help');
 
@@ -96,7 +96,7 @@ final class TestCustomToolTest extends EngineTestCase
      *
      * @return Collection<int, ToolkitBuild>
      */
-    private function test_builds_of(ToolkitImageResource $image): Collection
+    private function readTestBuilds(ToolkitImageResource $image): Collection
     {
         $digest = $this->storedImage($image)->test_digest->getOrElse('');
 
