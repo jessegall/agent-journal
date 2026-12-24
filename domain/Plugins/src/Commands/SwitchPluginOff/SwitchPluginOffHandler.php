@@ -7,8 +7,10 @@ namespace Domain\Plugins\Commands\SwitchPluginOff;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use Domain\Plugins\Jobs\PluginReviewSweeper;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Support\OwnerOnly;
+use Generator;
 
 /**
  * Switches the plugin off for the project when an owner asks.
@@ -16,11 +18,21 @@ use Domain\Plugins\Support\OwnerOnly;
 #[Handles(SwitchPluginOffCommand::class)]
 final readonly class SwitchPluginOffHandler extends CommandHandler
 {
-    public function handle(SwitchPluginOffCommand $command, Plugin $plugin, Actor $actor): bool
+    /**
+     * Switches it off and ends the reviews that go on.
+     *
+     * @param  SwitchPluginOffCommand  $command
+     * @param  Plugin  $plugin
+     * @param  Actor  $actor
+     * @return Generator<int, PluginReviewSweeper, mixed, bool>
+     */
+    public function handle(SwitchPluginOffCommand $command, Plugin $plugin, Actor $actor): Generator
     {
         OwnerOnly::assert($actor);
 
         $plugin->switchOffFor($command->projectId, $command->seenRevision);
+
+        yield new PluginReviewSweeper();
 
         return true;
     }

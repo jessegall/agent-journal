@@ -7,10 +7,12 @@ namespace Domain\Plugins\Models;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
 use Domain\Plugins\Data\ProjectPluginAccessData;
 use Domain\Plugins\Data\ReleaseComparisonData;
 use Domain\Plugins\Data\RestoreProjectPluginData;
+use Domain\Plugins\Data\ReviewConsentData;
 use Domain\Plugins\Data\UpdateProjectPluginData;
 use Domain\Plugins\Data\UpdateProjectPluginSettingsData;
 use Domain\Plugins\Dto\FilesToCheck;
@@ -20,6 +22,7 @@ use Domain\Plugins\Dto\WorkingFolder;
 use Domain\Plugins\Enums\CheckRuns;
 use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Enums\RunSchedule;
+use Domain\Plugins\Events\ProjectPluginReviewSet;
 use Domain\Plugins\Events\ProjectPluginSwitched;
 use Domain\Plugins\Events\ProjectPluginUpdated;
 use Domain\Plugins\Exceptions\PluginRefused;
@@ -55,6 +58,7 @@ use Override;
  * @property list<string> $eligible_paths
  * @property CheckRuns $check_runs
  * @property RunSchedule $whole_runs
+ * @property ClearableOption<ReviewConsentData> $review_consent
  * @property-read PluginRelease|null $previousRelease
  * @property-read PluginRelease $release
  * @property-read Plugin $root
@@ -109,6 +113,7 @@ final class ProjectPlugin extends ChildModel
             'eligible_paths' => 'array',
             'check_runs' => CheckRuns::class,
             'whole_runs' => RunSchedule::class,
+            'review_consent' => ClearableOption::asCast(ReviewConsentData::class),
         ];
     }
 
@@ -285,6 +290,31 @@ final class ProjectPlugin extends ChildModel
         $this->raiseUpdated();
     }
 
+    /**
+     * Keeps what an owner approved for the reviews of its checks. It is no part of what the plugin may do, so the grant
+     * stays the revision it is; refused when that is not the one the owner saw.
+     */
+    public function allowReviews(ReviewConsentData $consent): void
+    {
+        $this->assertRevision($consent->grantRevision);
+
+        $this->review_consent = new Some($consent);
+
+        $this->saveReviews();
+    }
+
+    /**
+     * Takes back that its checks may be reviewed.
+     */
+    public function refuseReviews(int $seenRevision): void
+    {
+        $this->assertRevision($seenRevision);
+
+        $this->review_consent->clear();
+
+        $this->saveReviews();
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -400,6 +430,19 @@ final class ProjectPlugin extends ChildModel
     // ----------[ Getters ]----------
 
     /**
+     * What an owner approved for the reviews of its checks; none while the plugin is off, and none once its grant is
+     * another revision than the owner saw.
+     *
+     * @return Option<ReviewConsentData>
+     */
+    public function reviewConsent(): Option
+    {
+        return $this->review_consent->filter(
+            fn (ReviewConsentData $consent): bool => $this->isOn() && $consent->grantRevision === $this->grant_revision,
+        );
+    }
+
+    /**
      * The files a check of a release with the manifest reads in this project: those of the check, within the paths the
      * project narrowed it to when it set any. An empty key stands for every check.
      */
@@ -452,6 +495,18 @@ final class ProjectPlugin extends ChildModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Saves what was approved for its reviews and raises that it changed.
+     */
+    private function saveReviews(): void
+    {
+        $this->save();
+
+        $this->raise(
+            new ProjectPluginReviewSet($this->plugin_id, $this->project_id, $this->review_consent->isDefined()),
+        );
+    }
 
     /**
      * Raises that the project's choice changed, with its release and the new revision of its grant.

@@ -8,6 +8,7 @@ use App\Engine\Data\JournalData;
 use App\Http\Enums\StateTone;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\PluginReleaseStatus;
+use Domain\Plugins\Enums\ReviewState;
 use Domain\Plugins\Models\PluginCheckRun;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -36,6 +37,19 @@ final class StateLabelData extends JournalData
             PluginReleaseStatus::Staged => new self(__('plugins.states.not_approved'), StateTone::Waiting),
             PluginReleaseStatus::Approved => new self(__('plugins.states.approved'), StateTone::Good),
             PluginReleaseStatus::Revoked => new self(__('plugins.states.revoked'), StateTone::Waiting),
+        };
+    }
+
+    /**
+     * Where a review stands.
+     */
+    public static function fromReviewState(ReviewState $state): self
+    {
+        return match ($state) {
+            ReviewState::Running => new self(__('plugins.states.running'), StateTone::Busy),
+            ReviewState::Given => new self(__('plugins.states.given'), StateTone::Good),
+            ReviewState::Cancelled => new self(__('plugins.states.cancelled'), StateTone::Waiting),
+            ReviewState::Late => new self(__('plugins.states.late'), StateTone::Warn),
         };
     }
 

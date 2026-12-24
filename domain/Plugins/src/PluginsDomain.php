@@ -13,21 +13,27 @@ use App\Engine\Domains\NavigationSection;
 use App\Engine\Publishing\Attributes\Publishes;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
+use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
+use Domain\Plugins\Commands\CancelPluginReview\CancelPluginReviewCommand;
+use Domain\Plugins\Commands\EndPluginReview\EndPluginReviewCommand;
 use Domain\Plugins\Commands\GiveFindings\GiveFindingsCommand;
+use Domain\Plugins\Commands\GivePluginReview\GivePluginReviewCommand;
 use Domain\Plugins\Commands\RestoreProjectPlugin\RestoreProjectPluginCommand;
 use Domain\Plugins\Commands\RetryPluginCheck\RetryPluginCheckCommand;
 use Domain\Plugins\Commands\RevokePluginRelease\RevokePluginReleaseCommand;
 use Domain\Plugins\Commands\ScheduleAdvisoryCheck\ScheduleAdvisoryCheckCommand;
 use Domain\Plugins\Commands\StagePluginRelease\StagePluginReleaseCommand;
 use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
+use Domain\Plugins\Commands\StartPluginReview\StartPluginReviewCommand;
 use Domain\Plugins\Commands\StartWholeRun\StartWholeRunCommand;
 use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
 use Domain\Plugins\Commands\UpdateProjectPlugin\UpdateProjectPluginCommand;
 use Domain\Plugins\Commands\UpdateProjectPluginAccess\UpdateProjectPluginAccessCommand;
+use Domain\Plugins\Commands\UpdateProjectPluginReview\UpdateProjectPluginReviewCommand;
 use Domain\Plugins\Commands\UpdateProjectPluginSettings\UpdateProjectPluginSettingsCommand;
 use Domain\Plugins\Events\PluginReleaseRevoked;
 use Domain\Plugins\Events\ProjectPluginSwitched;
@@ -43,13 +49,17 @@ use Domain\Plugins\Http\Pages\PluginRunPage;
 use Domain\Plugins\Http\Pages\PluginShowPage;
 use Domain\Plugins\Http\Pages\PluginsIndexPage;
 use Domain\Plugins\Http\Pages\PluginUpdatePage;
+use Domain\Plugins\Jobs\PluginReviewSweeper;
 use Domain\Plugins\Jobs\RecoverPluginCheckRuns;
 use Domain\Plugins\Jobs\WholeRunStarter;
 use Domain\Plugins\Mcp\Tools\ApprovePluginReleaseTool;
 use Domain\Plugins\Mcp\Tools\CompareProjectPluginTool;
+use Domain\Plugins\Mcp\Tools\GivePluginReviewTool;
+use Domain\Plugins\Mcp\Tools\IndexPluginFilesTool;
 use Domain\Plugins\Mcp\Tools\IndexPluginSourcesTool;
 use Domain\Plugins\Mcp\Tools\IndexPluginsTool;
 use Domain\Plugins\Mcp\Tools\ReadPluginCheckTool;
+use Domain\Plugins\Mcp\Tools\ReadPluginFileTool;
 use Domain\Plugins\Mcp\Tools\ReadPluginReleaseTool;
 use Domain\Plugins\Mcp\Tools\RestoreProjectPluginTool;
 use Domain\Plugins\Mcp\Tools\StagePluginReleaseTool;
@@ -62,13 +72,16 @@ use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginFinding;
 use Domain\Plugins\Models\PluginRelease;
+use Domain\Plugins\Models\PluginReview;
 use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Plugins\Publishing\PluginSkillSource;
 use Domain\Plugins\States\PluginCheckState;
 use Domain\Plugins\States\PluginRootState;
 use Domain\Plugins\Support\CheckWork;
 use Domain\Plugins\Support\CodeCommandmentsChecker;
+use Domain\Plugins\Support\JournalReviewChatStarter;
 use Domain\Plugins\Support\JournalTaskWriter;
+use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\ProjectsDomain;
 use Domain\Tasks\TasksDomain;
 use Override;
@@ -86,6 +99,7 @@ use Override;
         'plugin-check-run' => PluginCheckRun::class,
         'plugin-finding' => PluginFinding::class,
         'finding-task' => FindingTask::class,
+        'plugin-review' => PluginReview::class,
     ],
     commands: [
         StagePluginReleaseCommand::class,
@@ -103,6 +117,11 @@ use Override;
         ScheduleAdvisoryCheckCommand::class,
         UpdateProjectPluginSettingsCommand::class,
         GiveFindingsCommand::class,
+        UpdateProjectPluginReviewCommand::class,
+        StartPluginReviewCommand::class,
+        GivePluginReviewCommand::class,
+        CancelPluginReviewCommand::class,
+        EndPluginReviewCommand::class,
     ],
     pages: [
         PluginsIndexPage::class,
@@ -124,6 +143,8 @@ use Override;
         WholeRunStarter::class,
         CodeCommandmentsChecker::class,
         JournalTaskWriter::class,
+        JournalReviewChatStarter::class,
+        PluginReviewSweeper::class,
         CheckWork::class,
     ],
     states: [PluginRootState::class, PluginCheckState::class],
@@ -131,6 +152,9 @@ use Override;
         IndexPluginsTool::class,
         StartPluginCheckTool::class,
         ReadPluginCheckTool::class,
+        IndexPluginFilesTool::class,
+        ReadPluginFileTool::class,
+        GivePluginReviewTool::class,
         IndexPluginSourcesTool::class,
         StagePluginReleaseTool::class,
         ReadPluginReleaseTool::class,
@@ -161,7 +185,7 @@ final readonly class PluginsDomain implements Domain
     {
         return new DependencyDeclaration(
             required: [ProjectsDomain::class, AgentsDomain::class],
-            optional: [TasksDomain::class],
+            optional: [TasksDomain::class, ChatDomain::class, ProfilesDomain::class],
         );
     }
 

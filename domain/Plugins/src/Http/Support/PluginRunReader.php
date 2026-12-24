@@ -56,6 +56,7 @@ final readonly class PluginRunReader
         private ActorNameReader $names,
         private ProjectsApi $projects,
         private JournalProcesses $processes,
+        private PluginRunReviewReader $reviews,
     ) {}
 
     /**
@@ -235,6 +236,7 @@ final readonly class PluginRunReader
                 $isOwner,
                 static fn (): string => route('plugins.projects.show', [$run->plugin_id, $run->project_id]),
             ),
+            'reviewHref' => $this->reviews->startHrefOf($run),
             'canGive' => $isOwner && $this->tasks->writer()->isDefined(),
             'checkoutHref' => Option::when(
                 $isOwner && $run->isUnavailable(),

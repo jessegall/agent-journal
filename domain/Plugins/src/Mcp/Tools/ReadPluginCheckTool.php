@@ -14,7 +14,7 @@ use App\Mcp\JournalTool;
 use Domain\Plugins\Data\SkippedRuleData;
 use Domain\Plugins\Dto\FindingFilter;
 use Domain\Plugins\Dto\FindingGroup;
-use Domain\Plugins\Models\Plugin;
+use Domain\Plugins\Mcp\Tools\Concerns\FindsCheckRun;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginFinding;
 use Domain\Plugins\Support\ChangedFileReader;
@@ -33,6 +33,8 @@ use Override;
 #[Policy(PluginCheckRun::class, Authorize::Read)]
 final class ReadPluginCheckTool extends JournalTool
 {
+    use FindsCheckRun;
+
     /**
      * How many findings a page holds when the agent names no size.
      */
@@ -62,13 +64,8 @@ final class ReadPluginCheckTool extends JournalTool
     public function handle(Request $request): Response
     {
         $actorId = $this->current->actor()->actorId();
-        $runId = $request->string('run')->toString();
 
-        $found = Plugin::query()->whereKey($request->string('plugin')->toString())->option()
-            ->flatMap(static fn (Plugin $plugin): Option => $plugin->checkRuns()->whereKey($runId)->option())
-            ->filter($this->allows(...));
-
-        foreach ($found as $run) {
+        foreach ($this->runIn($request) as $run) {
             return Response::json([
                 'state' => $run->state->value,
                 'reason' => $run->reason,

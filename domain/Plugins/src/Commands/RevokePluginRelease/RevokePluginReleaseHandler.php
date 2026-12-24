@@ -8,13 +8,15 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Plugins\Jobs\ForgetRetiredReleases;
+use Domain\Plugins\Jobs\PluginReviewSweeper;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Support\OwnerOnly;
 use Generator;
 
 /**
- * Revokes the release when an owner asks, and lets its files go once nothing needs them.
+ * Revokes the release when an owner asks, ends the reviews that went on
+ * under it, and lets its files go once nothing needs them.
  */
 #[Handles(RevokePluginReleaseCommand::class)]
 final readonly class RevokePluginReleaseHandler extends CommandHandler
@@ -24,7 +26,7 @@ final readonly class RevokePluginReleaseHandler extends CommandHandler
      * @param  Plugin  $plugin
      * @param  PluginRelease  $release
      * @param  Actor  $actor
-     * @return Generator<int, ForgetRetiredReleases, mixed, bool>
+     * @return Generator<int, ForgetRetiredReleases|PluginReviewSweeper, mixed, bool>
      */
     public function handle(
         RevokePluginReleaseCommand $command,
@@ -37,6 +39,7 @@ final readonly class RevokePluginReleaseHandler extends CommandHandler
         $plugin->revoke($release);
 
         yield new ForgetRetiredReleases($command->pluginId);
+        yield new PluginReviewSweeper();
 
         return true;
     }

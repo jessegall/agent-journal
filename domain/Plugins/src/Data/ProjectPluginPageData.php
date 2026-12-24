@@ -25,6 +25,7 @@ final class ProjectPluginPageData extends JournalData
      * @param  ProjectPluginSettingsFormData  $settings
      * @param  list<PluginRunLineData>  $runs
      * @param  ProjectPluginReleaseData  $release
+     * @param  Option<ProjectPluginReviewFormData>  $review  none while nobody can review its checks, and for a viewer who does not own the journal
      * @param  Option<ProjectPluginAccessFormData>  $access  none for a viewer who does not own the journal
      */
     public function __construct(
@@ -37,6 +38,7 @@ final class ProjectPluginPageData extends JournalData
         #[DataCollectionOf(PluginRunLineData::class)]
         public readonly array $runs,
         public readonly ProjectPluginReleaseData $release,
+        public readonly Option $review,
         public readonly Option $access,
     ) {}
 }

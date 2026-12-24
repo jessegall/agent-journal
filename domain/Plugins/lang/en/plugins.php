@@ -77,7 +77,13 @@ return [
     'refused.not_owner' => 'Only an owner of the journal manages plugins and their checks.',
     'refused.not_plain_file' => 'The package names :path, which is a link or no plain file.',
     'refused.nothing_to_restore' => 'This project used no other release before.',
+    'refused.nothing_to_review' => 'This check has no report to review.',
     'refused.redirected' => 'The list moved to another address. Use that address.',
+    'refused.review_cancelled' => 'This review was stopped. Its result is not kept.',
+    'refused.review_given' => 'This review has its result already.',
+    'refused.review_goes_on' => 'An agent reviews this check already.',
+    'refused.review_late' => 'The time of this review is over. Its result is not kept.',
+    'refused.review_not_approved' => 'No owner of the journal approved a review of this check.',
     'refused.revision_moved' => 'That tag or branch points at another commit now. Review the new commit.',
     'refused.run_not_ended' => 'This check is still running; run it again once it ended.',
     'refused.same_release' => 'The project uses release :version already.',
@@ -87,6 +93,7 @@ return [
     'refused.unknown_field' => 'The manifest holds :field, which the journal does not know.',
     'refused.unknown_package' => 'The journal ships no plugin :key.',
     'refused.unknown_permission' => 'The package asks for :permission, which the journal does not know.',
+    'refused.unknown_reviewer' => 'This account does not offer this model or effort.',
     'refused.unreachable' => 'The source could not be reached. Try again later.',
     'refused.unsafe_path' => 'The package names :path, which leads outside its folder.',
 
@@ -120,6 +127,19 @@ return [
     // ----------[ Review ]----------
 
     'review.title' => 'Review',
+
+    // ----------[ Review Chat ]----------
+
+    'review_chat.label' => 'Review · :project',
+
+    // ----------[ Review Time ]----------
+
+    'review_time' => ':minutes min',
+
+    // ----------[ Reviewer Profile ]----------
+
+    'reviewer_profile.brief' => "You review one ended check of a plugin on a project, for the user who asked. Your first message names the plugin, the\ncheck and the review.\n\nRead the check with plugin_checks_read, then the files it is about with plugin_files_index and plugin_files_read, and the\nskills of the plugin you have. You see only the files the check read. You change nothing.\n\nLook for what the rules cannot see: findings that point at a deeper cause, findings that are right to leave alone, and\nmistakes in the code around them. Do not repeat the findings.\n\nYour time is short, so give the result early with plugin_reviews_give, once, the most important remarks first. Then say in\na few words what matters most.",
+    'reviewer_profile.values.name' => 'Reviewer',
 
     // ----------[ Settings ]----------
 
@@ -174,7 +194,9 @@ return [
     'states.cancelled' => 'Cancelled',
     'states.failed' => 'Failed',
     'states.findings' => '{0} No findings|{1} :count finding|[2,*] :count findings',
+    'states.given' => 'Done',
     'states.incomplete' => 'Incomplete',
+    'states.late' => 'Time ran out',
     'states.no_checks' => 'No checks',
     'states.not_approved' => 'Not approved',
     'states.passed' => 'Passed',
@@ -389,6 +411,13 @@ return [
     'frontend.plugin_releases.revoked' => 'Revoked :day',
     'frontend.plugin_releases.title' => 'Releases',
     'frontend.plugin_releases.turns_off' => '{1} Off for :count project, for good|[2,*] Off for :count projects, for good',
+    'frontend.plugin_review.account' => 'Account',
+    'frontend.plugin_review.effort' => 'Effort',
+    'frontend.plugin_review.model' => 'Model',
+    'frontend.plugin_review.sent' => 'Sent',
+    'frontend.plugin_review.sent_data' => 'Files · Findings · Skills',
+    'frontend.plugin_review.time' => 'At most',
+    'frontend.plugin_review.title' => 'Review by an agent',
     'frontend.plugin_rights.title' => 'May do',
     'frontend.plugin_settings.title' => 'Settings',
     'frontend.plugin_skills.title' => 'Skills',
@@ -413,6 +442,14 @@ return [
     'frontend.review.origin' => 'Source',
     'frontend.review.settings' => 'Settings',
     'frontend.run.change_checkout' => 'Change checkout',
+    'frontend.run_review.high' => 'High',
+    'frontend.run_review.low' => 'Low',
+    'frontend.run_review.medium' => 'Medium',
+    'frontend.run_review.none' => 'No remarks',
+    'frontend.run_review.open_chat' => 'Open chat',
+    'frontend.run_review.review' => 'Review',
+    'frontend.run_review.stop' => 'Stop',
+    'frontend.run_review.time' => 'At most :time',
     'frontend.show.added' => 'Added :day',
     'frontend.show.new_release' => 'New release :version',
     'frontend.show.review' => 'Review',
@@ -442,7 +479,17 @@ return [
     'mcp.tools.compare.plugin.description' => 'The id of the plugin.',
     'mcp.tools.compare.project_plugin.description' => 'The id of the project\'s choice of the plugin.',
     'mcp.tools.compare.release.description' => 'The id of the release to compare with.',
+    'mcp.tools.give_review.description' => 'Gives the result of your review of a check, once: your remarks and a closing line. It changes no finding.',
+    'mcp.tools.give_review.line' => 'The line of the file, or 0 for the whole file.',
+    'mcp.tools.give_review.path' => 'The path of the file, as plugin_files_index names it.',
+    'mcp.tools.give_review.remarks' => 'The remarks, the most important first. Leave it out when you have none.',
+    'mcp.tools.give_review.review.description' => 'The id of the review, as your first message names it.',
+    'mcp.tools.give_review.summary' => 'One or two sentences on the whole.',
+    'mcp.tools.give_review.text' => 'What is wrong and what to do about it, in a sentence or two.',
+    'mcp.tools.give_review.weight' => 'How much it matters.',
     'mcp.tools.index.description' => 'Lists the plugins the journal knows, with their key and status.',
+    'mcp.tools.index_files.description' => 'Lists the files a check run read. For those who may read the check.',
+    'mcp.tools.index_files.folder' => 'Only the files in this folder, such as app/Models.',
     'mcp.tools.index_sources.description' => 'Reads a list of plugins at an https address: each entry is a Git source to stage and review. Owners only.',
     'mcp.tools.index_sources.list.description' => 'The https address of the list.',
     'mcp.tools.read_check.changed' => 'Set to true for only the findings in files agents changed since the check started.',
@@ -455,6 +502,11 @@ return [
     'mcp.tools.read_check.plugin.description' => 'The id of the plugin.',
     'mcp.tools.read_check.rule' => 'Only the findings of this rule, as byRule names it.',
     'mcp.tools.read_check.run.description' => 'The id of the check run.',
+    'mcp.tools.read_file.description' => 'Reads one file as a check run read it, with the numbers of its lines. For those who may read the check.',
+    'mcp.tools.read_file.line' => 'The line to begin at, 1 when left out.',
+    'mcp.tools.read_file.missing' => 'The check read no such file, or its copy is gone.',
+    'mcp.tools.read_file.more' => 'Ask again from line :line of :lines.',
+    'mcp.tools.read_file.path' => 'The path of the file, as plugin_files_index names it.',
     'mcp.tools.read_release.description' => 'Reads the preview of one release of a plugin: its source, digest, files, skills and permissions. Owners only.',
     'mcp.tools.read_release.missing' => 'There is no such release of this plugin.',
     'mcp.tools.read_release.plugin.description' => 'The id of the plugin.',

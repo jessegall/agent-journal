@@ -335,6 +335,62 @@ final class PluginRefused extends DomainRefusal
     }
 
     /**
+     * That the chosen account, model or effort is none an agent of the owner can review with.
+     */
+    public static function unknownReviewer(): self
+    {
+        return new self('plugin.unknown_reviewer', __('plugins.refused.unknown_reviewer'));
+    }
+
+    /**
+     * That the check has no report an agent can review.
+     */
+    public static function nothingToReview(): self
+    {
+        return new self('plugin.nothing_to_review', __('plugins.refused.nothing_to_review'));
+    }
+
+    /**
+     * That an agent reviews the check already.
+     */
+    public static function reviewGoesOn(): self
+    {
+        return new self('plugin.review_goes_on', __('plugins.refused.review_goes_on'));
+    }
+
+    /**
+     * That no owner approves reviews for the project now, on an account the actor may use.
+     */
+    public static function reviewNotApproved(): self
+    {
+        return new self('plugin.review_not_approved', __('plugins.refused.review_not_approved'));
+    }
+
+    /**
+     * That the review has its result already.
+     */
+    public static function reviewGiven(): self
+    {
+        return new self('plugin.review_given', __('plugins.refused.review_given'));
+    }
+
+    /**
+     * That the time of the review is over.
+     */
+    public static function reviewLate(): self
+    {
+        return new self('plugin.review_late', __('plugins.refused.review_late'));
+    }
+
+    /**
+     * That the review was stopped, or is no longer approved.
+     */
+    public static function reviewCancelled(): self
+    {
+        return new self('plugin.review_cancelled', __('plugins.refused.review_cancelled'));
+    }
+
+    /**
      * The refusal with what it is about.
      */
     private static function about(string $subject, string $refusal, string $message): self
