@@ -2,7 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { expect, it, vi } from "vitest";
 import { shell } from "@shared/testing/shellTesting";
-import type { ChatMessageEntryData, SubagentMessageEntryData } from "@generated/types/chat";
+import type { TalkMessageData } from "@generated/types/chat";
 
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ props: { shell }, url: "/chats/1" }),
@@ -12,24 +12,32 @@ vi.mock("@inertiajs/vue3", () => ({
 
 const { default: AgentTalk } = await import("./AgentTalk.vue");
 
-function message(id: string, name: string, more: object = {}): ChatMessageEntryData {
+function message(id: string, name: string, more: Partial<TalkMessageData> = {}): TalkMessageData {
     return {
         id,
         actorId: name,
-        type: "message",
-        author: { name, initials: name[0], mark: null },
+        author: { name, initials: name[0], mark: null, isPerson: false },
+        isBySubagent: false,
+        isOwn: false,
         text: `Words of ${id}`,
         html: `<p>Words of ${id}</p>`,
         textBlocks: [],
         attachments: [],
+        changes: null,
+        requestsAnswer: false,
         at: "2026-12-23T20:39:00Z",
         ...more,
-    } as unknown as ChatMessageEntryData;
+    };
 }
 
 it("puts the agent of the chat on one side and the other on the other, with one name above messages in a row", () => {
-    const entries = [message("m1", "Bolt"), message("m2", "Wren"), message("m3", "Wren"), message("m4", "Bolt")];
-    const talk = mount(AgentTalk, { props: { entries, ownActorIds: ["Wren"], litId: "m3" } });
+    const messages = [
+        message("m1", "Bolt"),
+        message("m2", "Wren", { isOwn: true }),
+        message("m3", "Wren", { isOwn: true }),
+        message("m4", "Bolt"),
+    ];
+    const talk = mount(AgentTalk, { props: { messages, litId: "m3" } });
     const runs = talk.findAll("[data-side]");
 
     expect(runs.map((run) => run.attributes("data-side"))).toEqual(["other", "own", "other"]);
@@ -40,13 +48,11 @@ it("puts the agent of the chat on one side and the other on the other, with one 
 });
 
 it("puts a subagent on the other side, with what it changed and whether it waits for an answer", () => {
-    const written = (id: string, name: string, more: object) =>
-        ({ ...message(id, name), type: "subagent-message", ...more }) as unknown as SubagentMessageEntryData;
-    const entries = [
-        written("m1", "Wren", { message: { isBySubagent: false, changes: null } }),
-        written("m2", "Mei", { message: { isBySubagent: true, changes: "3 files" }, requestsAnswer: true }),
+    const messages = [
+        message("m1", "Wren", { isOwn: true }),
+        message("m2", "Mei", { isBySubagent: true, changes: "3 files", requestsAnswer: true }),
     ];
-    const talk = mount(AgentTalk, { props: { entries, litId: null } });
+    const talk = mount(AgentTalk, { props: { messages, litId: null } });
     const runs = talk.findAll("[data-side]");
 
     expect(runs.map((run) => run.attributes("data-side"))).toEqual(["own", "other"]);

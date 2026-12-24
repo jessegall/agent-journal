@@ -13,8 +13,8 @@ import type {
     ChatSubagentData,
     ChatTerminalLineData,
     SubagentActivityData,
-    SubagentMessageEntryData,
     SubagentOverviewData,
+    TalkMessageData,
 } from "@generated/types/chat";
 import type { ChildScreenTabData } from "@generated/types/core";
 import { useOpenedMessage } from "../../composables/useOpenedMessage";
@@ -42,7 +42,7 @@ const props = withDefaults(
         tabs: ChildScreenTabData[];
         activeTab: string;
         overview?: SubagentOverviewData;
-        messages?: SubagentMessageEntryData[];
+        messages?: TalkMessageData[];
         activity?: SubagentActivityData[];
         files?: ChatEditedFileData[];
         commands?: ChatTerminalLineData[];
@@ -114,7 +114,7 @@ const text = (key: SubagentText) => translate(`chat.frontend.reader.subagent_rea
                         <template #overview><SubagentOverview v-if="overview" :overview="overview" /></template>
                         <template #chat>
                             <template v-if="messages.length > 0">
-                                <AgentTalk :entries="messages" :lit-id="litId" />
+                                <AgentTalk :messages="messages" :lit-id="litId" />
                             </template>
                             <template v-else><EmptyState density="panel" :title="text('no_messages')" /></template>
                         </template>

@@ -8,7 +8,7 @@ use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Attributes\PageRequest;
-use Domain\Chat\Data\SubagentMessageEntryData;
+use Domain\Chat\Data\TalkMessageData;
 use Domain\Chat\Http\Layouts\ChatSubagentTabPageLayout;
 use Domain\Chat\Http\Requests\ChatSubagentChatRequest;
 use Domain\Chat\Http\Resolvers\ChatSubagentConversationResolver;
@@ -26,12 +26,12 @@ use Spatie\LaravelData\Attributes\Hidden;
 final class ChatSubagentChatPage extends ChatSubagentTabPageLayout
 {
     /**
-     * The cards of the messages the agents wrote each other.
+     * The messages the agents wrote each other.
      *
-     * @var list<SubagentMessageEntryData>
+     * @var list<TalkMessageData>
      */
     #[Computed]
-    #[DataCollectionOf(SubagentMessageEntryData::class)]
+    #[DataCollectionOf(TalkMessageData::class)]
     public LiveProp|array $subagentMessages {
         get => DataResolver::liveReadOfNamedEvents($this->messages->resolve(...), $this->messages->reloadEvents(...));
     }

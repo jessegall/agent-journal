@@ -5,8 +5,8 @@ import type {
     ChatSubagentData,
     ChatTerminalLineData,
     SubagentActivityData,
-    SubagentMessageEntryData,
     SubagentOverviewData,
+    TalkMessageData,
 } from "@generated/types/chat";
 import type { ChildScreenTabData } from "@generated/types/core";
 
@@ -21,7 +21,7 @@ defineProps<{
     subagentTabs: ChildScreenTabData[];
     subagentTab: string;
     subagentOverview?: SubagentOverviewData;
-    subagentMessages?: SubagentMessageEntryData[];
+    subagentMessages?: TalkMessageData[];
     subagentActivity?: SubagentActivityData[];
     subagentFiles?: ChatEditedFileData[];
     subagentCommands?: ChatTerminalLineData[];

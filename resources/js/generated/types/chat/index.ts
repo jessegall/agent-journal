@@ -68,8 +68,7 @@ readonly label: string,
 };
 export type AgentMessagesData = {
 readonly reader: RecordReaderData,
-readonly entries: ChatEntryListData,
-readonly ownActorIds: string[],
+readonly messages: TalkMessageData[],
 };
 export type AgentMessagesPage = {
 agentMessages: AgentMessagesData,
@@ -859,7 +858,7 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ChatSubagentChatPage = {
-subagentMessages: SubagentMessageEntryData[],
+subagentMessages: TalkMessageData[],
 subagent: ChatSubagentData,
 subagentTabs: ChildScreenTabData[],
 subagentTab: string,
@@ -1716,6 +1715,20 @@ readonly state: SubagentStateData | null,
 export type SubagentsCard = {
 items: PanelListData,
 panel: ChatPanelData,
+};
+export type TalkMessageData = {
+readonly id: string,
+readonly actorId: string,
+readonly author: ChatAuthorData,
+readonly isBySubagent: boolean,
+readonly isOwn: boolean,
+readonly at: string,
+readonly text: string,
+readonly html: string,
+readonly textBlocks: TextBlockData[],
+readonly attachments: ChatAttachmentData[],
+readonly changes: string | null,
+readonly requestsAnswer: boolean,
 };
 export type UndockItemData = {
 readonly version?: number,

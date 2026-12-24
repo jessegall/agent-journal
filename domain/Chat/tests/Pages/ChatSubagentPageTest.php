@@ -245,7 +245,9 @@ final class ChatSubagentPageTest extends EngineTestCase
             ->where('panel.openKey', ChildScreen::of(SubagentsCard::class)->key)
             ->where('subagent.parentName', $parent->name)
             ->has('subagentMessages', 2)
-            ->where('subagentMessages.0.message.isBySubagent', false)
+            ->where('subagentMessages.0.isOwn', true)
+            ->where('subagentMessages.1.isOwn', false)
+            ->where('subagentMessages.1.isBySubagent', true)
             ->where('subagentMessages.1.author.name', $child->name)
             ->where('subagentMessages.1.text', $text)
             ->where('subagentMessages.1.html', static fn (string $html): bool => str_contains($html, $link))
@@ -409,6 +411,7 @@ final class ChatSubagentPageTest extends EngineTestCase
         $this->play($runId, 'claude', 'subagent start');
 
         $child = $this->newestSubagentIn($chatId);
+
         $address = [
             'inbox' => $chatId,
             'record' => $child->id,

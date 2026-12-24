@@ -121,13 +121,12 @@ final class BoxAgentMessageTest extends EngineTestCase
         $inShared = MessageFilters::inInbox($this->sharedId);
         $messageId = $this->domain(InboxesApi::class)->messageHeaders($inShared)->sole()->id;
         $opened = $this->boxesIn($this->chatId)[0]->href;
-        $agentId = $this->agent->actorId();
 
         $this->assertSame("{$this->besideChat()}?at={$messageId}", $opened);
 
         $this->get($opened)->assertInertia(static fn (AssertableInertia $page): AssertableInertia => $page
-            ->where('agentMessages.entries.items.0.text', 'Do the tests pass?')
-            ->where('agentMessages.ownActorIds', [$agentId])
+            ->where('agentMessages.messages.0.text', 'Do the tests pass?')
+            ->where('agentMessages.messages.0.isOwn', true)
             ->where('agentMessages.reader.title', 'Atlas and Hermes'));
     }
 
