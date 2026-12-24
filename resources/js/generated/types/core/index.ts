@@ -2028,6 +2028,17 @@ panel: PagePanelData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type ProcessProgress = {
+readonly percentage: number,
+readonly step: number,
+};
+export type ProcessProgressData = {
+readonly percentage: number,
+readonly step: number,
+};
+export type ProcessProgressListData = {
+readonly progress: Record<string, ProcessProgressData>,
+};
 export type ProcessReadiness = {
 readonly refusal: string | null,
 };
@@ -2058,9 +2069,10 @@ readonly words: string,
 readonly tone: StateTone,
 readonly runningSince: string | null,
 readonly elapsedMs: number | null,
+readonly progress: ProcessProgressData | null,
 };
 export type ProcessStatus = 'queued' | 'running' | 'finished' | 'stopped';
-export type ProcessType = 'test' | 'build' | 'server' | 'wait' | 'command';
+export type ProcessType = 'test' | 'build' | 'server' | 'monitor' | 'command';
 export type ProcessesPageLayout = {
 processes: ProcessListData,
 title: string,
@@ -2226,6 +2238,81 @@ readonly textComponent: PageComponentData,
 readonly listComponent: PageComponentData,
 readonly actionKey: string,
 };
+export type ReadingArticleData = {
+readonly title: string,
+readonly blocks: ReadingBlockData[],
+readonly outline: OutlineEntryData[],
+readonly chapter: string | null,
+readonly summary: string | null,
+readonly related: ReadingLinkData[],
+readonly previous: ReadingLinkData | null,
+readonly next: ReadingLinkData | null,
+};
+export type ReadingBlockData = {
+readonly html: string | null,
+readonly note: string | null,
+readonly fold: ReadingFoldData | null,
+readonly codes: ReadingCodeData[],
+};
+export type ReadingChapterData = {
+readonly label: string,
+readonly pages: ReadingLinkData[],
+readonly href: string | null,
+readonly count: number | null,
+readonly isOpen: boolean,
+};
+export type ReadingCodeData = {
+readonly label: string,
+readonly language: string,
+readonly code: string,
+};
+export type ReadingContentsData = {
+readonly chapters: ReadingChapterData[],
+readonly sections: ReadingSectionData[],
+readonly overview: ReadingChapterData | null,
+readonly chaptersLabel: string | null,
+readonly hasNames: boolean,
+};
+export type ReadingFoldData = {
+readonly label: string,
+readonly blocks: ReadingBlockData[],
+};
+export type ReadingHitData = {
+readonly title: string,
+readonly href: string,
+readonly excerpt: string | null,
+readonly place: string | null,
+readonly isName: boolean,
+};
+export type ReadingHitGroupData = {
+readonly label: string,
+readonly hits: ReadingHitData[],
+};
+export type ReadingLinkData = {
+readonly label: string,
+readonly href: string,
+readonly icon: Icon | null,
+readonly note: string | null,
+};
+export type ReadingPageLayout = {
+title: string,
+isFullScreen: boolean,
+name: string,
+back: ReadingLinkData | null,
+contents: ReadingContentsData | null,
+searchLabel: string | null,
+article: ReadingArticleData | null,
+mainComponent: PageComponentData | null,
+hitGroups?: ReadingHitGroupData[],
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type ReadingSectionData = {
+readonly label: string,
+readonly href: string,
+readonly icon: Icon,
+readonly isCurrent: boolean,
+};
 export type ReceivedReport = {
 readonly token: string,
 readonly report: string,
@@ -2303,6 +2390,7 @@ readonly requestHeaders: string | null,
 readonly requestBody: string | null,
 readonly responseHeaders: string | null,
 readonly responseBody: string | null,
+readonly type: ServedRequestType,
 };
 export type RecordSetupProgressData = {
 readonly change: SetupRunChange,
@@ -2625,6 +2713,7 @@ readonly unresolved: UnresolvedReason[],
 readonly tools: string[],
 readonly onlyReads: ReadOnlyProof,
 };
+export type ServedRequestType = 'page' | 'program' | 'poll';
 export type ServedTime = {
 readonly seconds: number,
 readonly slowest: HealthCauseData[],

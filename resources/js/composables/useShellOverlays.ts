@@ -1,10 +1,16 @@
-import { onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from "vue";
 import { hasCommandKey } from "@shared/hasCommandKey";
 import { useShortcuts } from "@shared/shortcuts";
 import { translate } from "@shared/translate";
 
 const isHelpOpen = ref(false);
 const isSearchOpen = ref(false);
+
+/** The searches of the pages that take the search key, the last one counts. */
+const ownSearches = shallowRef<OwnSearch[]>([]);
+const ownSearch = computed(() => ownSearches.value.findLast(({ isOn }) => isOn()));
+
+type OwnSearch = { open: () => void; isOn: () => boolean };
 
 const FIELD = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]';
 
@@ -17,23 +23,40 @@ export function useShellOverlays() {
 }
 
 /**
+ * Has the search key open the page's own search in place of the palette, while the page is there and has one.
+ */
+export function useOwnSearch(open: () => void, isOn: () => boolean): void {
+    const search: OwnSearch = { open, isOn };
+
+    onMounted(() => (ownSearches.value = [...ownSearches.value, search]));
+    onBeforeUnmount(() => (ownSearches.value = ownSearches.value.filter((other) => other !== search)));
+}
+
+/**
  * The shortcuts that open them, for the shell to keep while it is mounted: Control or Command with K opens the search
  * palette and a ? outside a field opens the help. A shortcut never opens a second dialog over an open one.
  * Each is declared for the help as it is handled.
  */
 export function useShellShortcuts(): void {
-    useShortcuts(translate("core.frontend.use_shell_overlays.anywhere"), [
-        { keys: ["Ctrl", "K"], does: translate("core.frontend.use_shell_overlays.every_command_page_and") },
-        { keys: ["?"], does: translate("core.frontend.use_shell_overlays.open_this_help") },
-    ]);
+    const anywhere = translate("core.frontend.use_shell_overlays.anywhere");
+
+    useShortcuts(
+        anywhere,
+        [{ keys: ["Ctrl", "K"], does: translate("core.frontend.use_shell_overlays.every_command_page_and") }],
+        () => ownSearch.value === undefined,
+    );
+    useShortcuts(anywhere, [{ keys: ["?"], does: translate("core.frontend.use_shell_overlays.open_this_help") }]);
+
+    function openSearch(): void {
+        if (ownSearch.value === undefined) isSearchOpen.value = true;
+        else ownSearch.value.open();
+    }
 
     function press(event: KeyboardEvent): void {
         if (hasCommandKey(event) && event.key.toLowerCase() === "k") {
             event.preventDefault();
 
-            if (!isHelpOpen.value) {
-                isSearchOpen.value = true;
-            }
+            if (!isHelpOpen.value) openSearch();
 
             return;
         }

@@ -3,6 +3,7 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { defineComponent, h, reactive } from "vue";
 
+import { pageBefore } from "@shared/pageBefore";
 import { shell } from "@shared/testing/shellTesting";
 
 const props = reactive<Record<string, unknown>>({
@@ -90,5 +91,20 @@ describe("the shell layout", () => {
         Object.assign(props, { viewer: { type: "owner", id: "owner" }, title: undefined });
 
         expect(mount(AppSidebarLayout).find("[data-head]").exists()).toBe(false);
+    });
+
+    it("leaves the whole screen to a page that asks for it, and keeps the page before as the way back", async () => {
+        Object.assign(props, { title: "Automations", isFullScreen: false });
+        const view = mount(AppSidebarLayout);
+
+        expect(view.find('[data-stub="AppSidebar"]').exists()).toBe(true);
+
+        Object.assign(props, { title: "Checks", isFullScreen: true });
+        await view.vm.$nextTick();
+
+        expect(view.find('[data-stub="AppSidebar"]').exists()).toBe(false);
+        expect(pageBefore()?.label).toBe("Automations");
+
+        Object.assign(props, { isFullScreen: false });
     });
 });

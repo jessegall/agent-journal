@@ -17,7 +17,9 @@
     --font-sans: "Geist", -apple-system, "Segoe UI", system-ui, sans-serif;
     --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
+    --text-page: 30px;
     --text-stat: 24px;
+    --text-heading: 21px;
     --text-reader: 17px;
     --text-title: 16px;
     --text-empty: 14px;
@@ -555,6 +557,173 @@
     }
 
     /* Rendered Markdown, as the design's documents read: body text set for reading, headings, lists, links and code. */
+    /*
+     * A page that is read: 1000 px wide with 720 px of text, its headings in the room beside the text. Every kind of page
+     * begins at the same left edge.
+     */
+    .reading-page {
+        --reading-room: max(24px, calc((100% - 1000px) / 2));
+
+        @apply px-(--reading-room) pt-16 pb-24;
+    }
+
+    .reading-cover {
+        --reading-room: max(24px, calc((100% - 760px) / 2));
+
+        @apply pt-35;
+    }
+
+    .reading-columns {
+        @apply grid max-w-[720px];
+    }
+
+    .reading-aside {
+        @apply hidden;
+    }
+
+    @container reading (width >= 1048px) {
+        .reading-columns {
+            @apply max-w-none grid-cols-[720px_208px] gap-x-18;
+        }
+
+        .reading-aside {
+            @apply block;
+        }
+    }
+
+    .reading-page:not(.reading-cover) .reading-hits {
+        @apply mt-16 max-w-[720px];
+    }
+
+    .reading-middle {
+        @apply mt-[calc(38dvh-80px)];
+    }
+
+    .reading-title {
+        @apply m-0 text-page leading-[38px] font-semibold tracking-[-0.01em] [overflow-wrap:anywhere] text-text;
+    }
+
+    .reading-summary {
+        @apply mt-3.75 mb-0 text-reader leading-[29px] [overflow-wrap:anywhere] text-text-3;
+    }
+
+    .reading-text {
+        @apply mt-10 text-reader leading-[29px] [overflow-wrap:anywhere] text-text;
+    }
+
+    .reading-text:empty {
+        @apply hidden;
+    }
+
+    .reading-text :where(p, ul, ol, blockquote) {
+        @apply mt-0 mb-4.5;
+    }
+
+    .reading-text :where(h2) {
+        @apply mt-13 mb-3 text-heading leading-7 font-semibold;
+    }
+
+    .reading-text :where(h3) {
+        @apply mt-9 mb-2 text-reader leading-7 font-semibold;
+    }
+
+    .reading-text > :first-child :where(h2, h3):first-child,
+    .reading-text > .reading-code:first-child,
+    .reading-text > :first-child .tableWrapper:first-child {
+        @apply mt-0;
+    }
+
+    .reading-code {
+        @apply mt-6 mb-7;
+    }
+
+    .reading-text :where(ul) {
+        @apply list-disc pl-5.5 marker:text-text-4;
+    }
+
+    .reading-text :where(ol) {
+        @apply list-decimal pl-5.5 marker:text-text-3;
+    }
+
+    .reading-text :where(li) {
+        @apply mb-2;
+    }
+
+    .reading-text :where(blockquote) {
+        @apply border-l-2 border-border-3 pl-4 text-text-2;
+    }
+
+    .reading-text :where(a),
+    .reading-summary :where(a) {
+        @apply underline decoration-border-3 underline-offset-3 hover:decoration-current;
+    }
+
+    .reading-text :where(:not(pre) > code),
+    .reading-summary :where(code) {
+        @apply rounded-badge bg-chip px-1.5 py-0.75 font-mono text-[0.85em];
+    }
+
+    .reading-text :where(.tableWrapper) {
+        @apply mt-4 mb-7 overflow-x-auto;
+    }
+
+    .reading-text :where(table) {
+        @apply w-full border-collapse text-[15px] leading-6;
+    }
+
+    .reading-text :where(th, td) {
+        @apply border-b border-line py-2.75 pr-6 text-left align-top last:pr-0;
+    }
+
+    .reading-text :where(th) {
+        @apply border-border-2 pt-1.75 pb-2 text-body font-normal text-text-3;
+    }
+
+    .reading-note {
+        @apply text-[15px] leading-6;
+    }
+
+    .reading-note :where(p),
+    .reading-part {
+        @apply last:mb-0;
+    }
+
+    .reading-part {
+        @apply text-[15px] leading-6.5;
+    }
+
+    @media (width <= 760px) {
+        .reading-page {
+            --reading-room: 16px;
+
+            @apply pt-4;
+        }
+
+        .reading-cover {
+            @apply pt-3;
+        }
+
+        .reading-title {
+            @apply text-stat leading-9;
+        }
+
+        .reading-summary {
+            @apply mt-1.5 text-[16px] leading-[26px];
+        }
+
+        .reading-text {
+            @apply mt-7 text-[16px] leading-[26px];
+        }
+
+        .reading-text :where(h2) {
+            @apply mt-9 mb-3 text-[18px] leading-6.5;
+        }
+
+        .reading-page:not(.reading-cover) .reading-hits {
+            @apply mt-0;
+        }
+    }
+
     .rich-text {
         @apply text-card leading-[1.65] text-text;
     }
