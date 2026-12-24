@@ -128,7 +128,7 @@ final class TurnDispatcher
         $most = $this->mostAtOnce();
 
         for ($started = 0; $started < $ready && count($this->workers) < $most; $started++) {
-            if (! $this->hasRoomForAgent()) {
+            if (! $this->hasCapacityForAgent()) {
                 return;
             }
 
@@ -216,7 +216,7 @@ final class TurnDispatcher
     /**
      * Whether the machine has memory for one more agent beside those that just started; always for the only one.
      */
-    private function hasRoomForAgent(): bool
+    private function hasCapacityForAgent(): bool
     {
         if ($this->workers === []) {
             return true;
@@ -224,7 +224,7 @@ final class TurnDispatcher
 
         $growing = array_filter($this->workers, static fn (TurnWorker $worker): bool => $worker->isGrowing());
 
-        return $this->memory->hasRoomFor((count($growing) + 1) * MachineShares::AGENT_BYTES);
+        return $this->memory->hasCapacityFor((count($growing) + 1) * MachineShares::AGENT_BYTES);
     }
 
     /**

@@ -105,7 +105,7 @@ final class LocalSubagentRunnerTest extends EngineTestCase
 
         $this->dispatchedBy($parent, $tools);
 
-        $this->assertSame($flag, $this->startsOf($parent)[0]->webFlag);
+        $this->assertSame($flag, $this->startsOf($parent)[0]->webFlag->getOrElse(''));
     }
 
     public function test_a_subagent_with_an_image_goes_to_a_container_which_needs_a_folder_the_journal_reaches(): void

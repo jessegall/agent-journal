@@ -59,10 +59,10 @@ final readonly class FreeMemoryReader
     }
 
     /**
-     * Whether the machine the journal runs on has the bytes free beside what new commands will still take, or tells nothing
-     * about its memory.
+     * Whether the machine the journal runs on has the bytes free beside what new commands will still take; true where
+     * its memory is unknown.
      */
-    public function hasRoomFor(int $bytes): bool
+    public function hasCapacityFor(int $bytes): bool
     {
         return $this->serverShortageFor($bytes + self::growingBytes())->isEmpty();
     }

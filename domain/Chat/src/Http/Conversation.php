@@ -226,15 +226,13 @@ final class Conversation
      */
     private function liveRead(string $resolver, string ...$reloadSignals): LiveProp
     {
-        return DataResolver::liveReadAt(
-            $this->valueOf($resolver),
-            array_values($reloadSignals),
-            $this->chat->place(),
-        );
+        $read = $this->valueOf($resolver);
+
+        return DataResolver::liveReadAt($read, array_values($reloadSignals), $this->chat->place());
     }
 
     /**
-     * Reads the value of a resolver, which is made only then: most requests to a chat ask for one value of many.
+     * Reads the value of a resolver, which is made only then: most requests to a chat name one value of many.
      *
      * @param  class-string<PageResolver<mixed>>  $resolver
      * @return Closure(): mixed
