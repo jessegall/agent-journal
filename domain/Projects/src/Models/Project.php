@@ -6,7 +6,6 @@ namespace Domain\Projects\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
@@ -55,7 +54,6 @@ use Domain\Projects\Data\ProjectPageData;
 use Domain\Projects\Data\ReconnectProjectStorageData;
 use Domain\Projects\Data\RecordStorageInspectionData;
 use Domain\Projects\Data\StorageContentsData;
-use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Data\UpdateProjectLinkData;
 use Domain\Projects\Data\UpdateStorageOperationData;
@@ -524,7 +522,7 @@ final class Project extends RootModel implements
         $storage = $this->getStorage($operation->storage_id);
 
         if ($operation->hasFailed() && $operation->isOfSameGeneration($storage)) {
-            $this->giveUpWork($operation, $storage);
+            $operation->giveUp($this, $storage);
         }
     }
 
@@ -544,12 +542,12 @@ final class Project extends RootModel implements
             return;
         }
 
-        $this->keepResultOf($operation, $data->result);
+        $operation->keepResult($this, $storage, $data->result);
 
         match ($data->state->status) {
             StorageOperationStatus::Running => null,
             StorageOperationStatus::Done => $this->finishWork($operation, $storage),
-            StorageOperationStatus::Failed => $this->giveUpWork($operation, $storage),
+            StorageOperationStatus::Failed => $operation->giveUp($this, $storage),
         };
     }
 
@@ -639,7 +637,7 @@ final class Project extends RootModel implements
     ): StorageOperation {
         $contents->assertAgreed($data->agreedDigest);
 
-        foreach ($storage->firstRunningOperations() as $running) {
+        foreach ($storage->firstRunningOperation() as $running) {
             return $running;
         }
 
@@ -658,7 +656,7 @@ final class Project extends RootModel implements
      */
     public function unlinkStorage(ProjectStorage $storage): StorageOperation
     {
-        foreach ($storage->getRunningUnlinks() as $started) {
+        foreach ($storage->allRunningUnlinks() as $started) {
             return $started;
         }
 
@@ -1801,104 +1799,15 @@ final class Project extends RootModel implements
     }
 
     /**
-     * Keeps what a step of the work gave where it belongs: on the storage, the backup or the checkout.
-     */
-    private function keepResultOf(StorageOperation $operation, StorageStepResultData $result): void
-    {
-        foreach ($result->volume as $volume) {
-            $this->recordVolumeOf($operation->storage_id, $volume);
-        }
-
-        foreach ($result->writtenBackup as $written) {
-            $operation->firstBackups()->get()->markWritten($this, $written);
-        }
-
-        foreach ($result->testedRestore as $tested) {
-            $operation->firstBackups()->get()->markTested($this, $tested);
-        }
-
-        foreach ($result->preparedCheckout as $prepared) {
-            foreach ($operation->getCheckouts() as $checkout) {
-                $checkout->confirm($this, $prepared);
-            }
-        }
-    }
-
-    /**
-     * What follows once the work is done: the files are filled, gone or sent.
+     * What follows once the work is done; files that were sent are used, unless they went into a separate copy.
      */
     private function finishWork(StorageOperation $operation, ProjectStorage $storage): void
     {
-        if ($operation->type->is(StorageOperationType::Fill)) {
-            $storage->markFilled($this);
+        if ($operation->sendsCurrentFiles()) {
+            $this->useStorage($storage);
         }
 
-        if ($operation->type->is(StorageOperationType::Unlink)) {
-            $storage->deleteFor($this);
-        }
-
-        if ($operation->type->is(StorageOperationType::Delete)) {
-            $storage->finishDeletion($this);
-        }
-
-        if ($operation->type->isTransfer()) {
-            $this->completeTransferOf($operation, $storage);
-        }
-    }
-
-    /**
-     * What follows once the work failed: files that were to go stay, and the transfer, the checkout or the filling of a
-     * volume that waited for it fails.
-     */
-    private function giveUpWork(StorageOperation $operation, ProjectStorage $storage): void
-    {
-        if ($operation->type->is(StorageOperationType::Delete)) {
-            $storage->cancelDeletion($this);
-        }
-
-        if ($operation->type->is(StorageOperationType::PrepareVolume)) {
-            $this->failFillsOf($storage, $operation->outcome);
-        }
-
-        if ($operation->type->isTransfer()) {
-            foreach ($operation->getTransfers() as $transfer) {
-                $transfer->fail($this);
-            }
-        }
-
-        foreach ($operation->getCheckouts() as $checkout) {
-            $checkout->fail($this);
-        }
-    }
-
-    /**
-     * Ends the work that waited to fill the storage from outside, as its volume will never be made, with why when known.
-     *
-     * @param  ProjectStorage  $storage
-     * @param  Option<string>  $reason
-     * @return void
-     */
-    private function failFillsOf(ProjectStorage $storage, Option $reason = new None()): void
-    {
-        $data = UpdateStorageOperationData::failedWith($reason);
-
-        foreach ($storage->getRunningFills() as $fill) {
-            $fill->updateWith($this, $data);
-        }
-    }
-
-    /**
-     * Marks the transfer as arrived and uses the files it sent, unless they went into a separate copy.
-     */
-    private function completeTransferOf(StorageOperation $operation, ProjectStorage $storage): void
-    {
-        foreach ($operation->getTransfers() as $transfer) {
-            if (! $transfer->is_separate_copy) {
-                $this->useStorage($storage);
-            }
-
-            $transfer->complete($this);
-        }
+        $operation->finish($this, $storage);
     }
 
     /**
@@ -1941,23 +1850,6 @@ final class Project extends RootModel implements
         }
 
         return $link->isWaitingOnCode() && ! $this->showsReadySources();
-    }
-
-    /**
-     * Keeps the facts of the storage's volume; one made to be filled from outside waits for its files, also after that
-     * work failed.
-     */
-    private function recordVolumeOf(string $storageId, VolumeInspectionData $volume): void
-    {
-        $storage = $this->getStorage($storageId);
-
-        if ($storage->hasFills()) {
-            $storage->recordVolumeWaitingForFiles($this, $volume);
-
-            return;
-        }
-
-        $storage->recordVolume($this, $volume);
     }
 
     /**
@@ -2045,7 +1937,7 @@ final class Project extends RootModel implements
     private function useStorage(ProjectStorage $storage): void
     {
         foreach ($this->firstReadySource() as $current) {
-            foreach ($current->getActiveCheckouts() as $checkout) {
+            foreach ($current->allActiveCheckouts() as $checkout) {
                 $checkout->end($this);
             }
 

@@ -112,7 +112,7 @@ final class PrepareProjectCheckout extends StorageJob
      */
     private static function checkoutOf(Project $project, StorageOperation $operation): ProjectCheckout
     {
-        return $operation->getCheckouts()->sole();
+        return $operation->allCheckouts()->sole();
     }
 
     /**
