@@ -10,6 +10,7 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Http\Pages\Settings\ServicesSettingsPage;
+use Illuminate\Http\Client\ConnectionException;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Drivers\SeenDocker;
@@ -82,6 +83,23 @@ final class ServicesSettingsPageTest extends EngineTestCase
         $this->get(route('settings.services'))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('services.agents', 1)
             ->where('services.agents.0.container', str_starts_with(?, 'journal-agent-'))
+            ->etc());
+    }
+
+    public function test_the_services_still_show_while_docker_is_down_and_the_containers_say_so(): void
+    {
+        $this->mock(DockerService::class)
+            ->shouldReceive('containers')
+            ->andThrow(new ConnectionException('Failed to connect to docker'));
+
+        $this->writeReport(time());
+
+        $this->actor();
+
+        $this->get(route('settings.services'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('services.engine', 2)
+            ->has('services.agents', 0)
+            ->where('services.labels.noAgentsTitle', __('core.pages.settings.services.labels.docker_down_title'))
             ->etc());
     }
 

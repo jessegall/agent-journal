@@ -11,6 +11,7 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerSummary;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Updates\Contracts\UpdateFolder;
 use App\Engine\Updates\Dto\ContainerUsage;
 use App\Engine\Updates\Dto\ReportedContainer;
@@ -21,6 +22,7 @@ use App\Http\Data\ServicesLabelsData;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Requests\ServiceLogRequest;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\Client\ConnectionException;
 use Override;
 
 /**
@@ -45,15 +47,14 @@ final readonly class ServicesDataResolver implements PageResolver
     {
         $reportedAt = $this->folder->reportedAt();
         $engine = $this->engineItemsOf($this->folder->containers(), $this->folder->usages());
-        $shown = array_filter($this->docker->containers(), self::isShown(...));
-        $agents = array_values(array_map($this->agentItemOf(...), $shown));
+        $agents = $this->agentItems();
 
         return ServicesData::from([
             'engine' => $engine,
-            'agents' => $agents,
+            'agents' => $agents->getOrElse([]),
             'reportedAt' => $reportedAt->map(self::isoOf(...)),
             'staleNotice' => $this->staleNotice($reportedAt),
-            'labels' => $this->labels(),
+            'labels' => $this->labels($agents->isDefined()),
         ]);
     }
 
@@ -108,6 +109,24 @@ final readonly class ServicesDataResolver implements PageResolver
             ->memory($usage->map(static fn (ContainerUsage $found): string => $found->memory))
             ->logHref(route('settings.services.log', ['container' => $container->name]))
             ->build();
+    }
+
+    /**
+     * The items of the agent daemon's containers; none while the daemon does not answer.
+     *
+     * @return Option<list<AgentContainerItemData>>
+     */
+    private function agentItems(): Option
+    {
+        try {
+            $containers = $this->docker->containers();
+        } catch (ConnectionException) {
+            return new None();
+        }
+
+        $shown = array_filter($containers, self::isShown(...));
+
+        return new Some(array_values(array_map($this->agentItemOf(...), $shown)));
     }
 
     /**
@@ -202,8 +221,16 @@ final readonly class ServicesDataResolver implements PageResolver
     /**
      * The words of the section.
      */
-    private function labels(): ServicesLabelsData
+    private function labels(bool $isDockerUp): ServicesLabelsData
     {
+        $noAgentsTitle = $isDockerUp
+            ? __('core.pages.settings.services.labels.no_agents_title')
+            : __('core.pages.settings.services.labels.docker_down_title');
+
+        $noAgentsText = $isDockerUp
+            ? __('core.pages.settings.services.labels.no_agents_text')
+            : __('core.pages.settings.services.labels.docker_down_text');
+
         return ServicesLabelsData::builder()
             ->engineTab(__('core.pages.settings.services.labels.engine_tab'))
             ->agentsTab(__('core.pages.settings.services.labels.agents_tab'))
@@ -218,8 +245,8 @@ final readonly class ServicesDataResolver implements PageResolver
             ->purpose(__('core.pages.settings.services.labels.purpose'))
             ->reported(__('core.pages.settings.services.labels.reported'))
             ->notReported(__('core.pages.settings.services.labels.not_reported'))
-            ->noAgentsTitle(__('core.pages.settings.services.labels.no_agents_title'))
-            ->noAgentsText(__('core.pages.settings.services.labels.no_agents_text'))
+            ->noAgentsTitle($noAgentsTitle)
+            ->noAgentsText($noAgentsText)
             ->copyLog(__('core.pages.settings.services.labels.copy_log'))
             ->emptyLog(__('core.pages.settings.services.labels.empty_log'))
             ->build();
