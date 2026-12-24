@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Integrations\Actions\ActionRequestBuilder;
 use Domain\Integrations\Actions\ActionSender;
@@ -20,13 +19,11 @@ use Domain\Integrations\Data\PreparedRequestData;
 use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Exceptions\IntegrationChangeRefused;
 use Domain\Integrations\Support\InstallationAddress;
-use Domain\Profiles\ProfilesDomain;
 
 /**
  * Does an action for an agent: sends a read at once, and prepares anything its owner allows first.
  */
 #[Handles(CallIntegrationActionCommand::class)]
-#[RequiresOptionalDomain(ProfilesDomain::class)]
 final readonly class CallIntegrationActionHandler extends CommandHandler
 {
     public function __construct(

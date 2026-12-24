@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace Domain\Integrations\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use App\Mcp\JournalTool;
 use Domain\Integrations\Actions\OfferedAction;
 use Domain\Integrations\Actions\OfferedActionReader;
-use Domain\Profiles\ProfilesDomain;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -19,7 +17,6 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('integration_actions_index')]
-#[RequiresOptionalDomain(ProfilesDomain::class)]
 #[Description('integrations.mcp.tools.index_actions.description')]
 final class IndexIntegrationActionsTool extends JournalTool
 {

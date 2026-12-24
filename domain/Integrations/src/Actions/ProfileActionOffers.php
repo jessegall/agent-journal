@@ -1,0 +1,61 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Actions;
+
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use Domain\Integrations\Contracts\ActionOfferSource;
+use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Profiles\Contracts\ProfilesApi;
+use Domain\Profiles\ProfilesDomain;
+use Override;
+
+/**
+ * The actions the profile of an agent allows, in the version it allowed.
+ */
+#[RequiresOptionalDomain(ProfilesDomain::class)]
+final readonly class ProfileActionOffers implements ActionOfferSource
+{
+    public function __construct(private ProfilesApi $profiles) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function offersTo(string $actorId): array
+    {
+        $approved = $this->profiles->grantedValues($actorId, ActionApprovalGrant::KEY, OfferedActionReader::TOOL);
+        $read = $this->profiles->grantedValues($actorId, ReadActionsGrant::KEY, OfferedActionReader::TOOL);
+        $offers = [];
+
+        foreach (array_unique([...$approved, ...$read]) as $text) {
+            $offers = [...$offers, ...$this->offerOf($text, in_array($text, $approved, true))];
+        }
+
+        return $offers;
+    }
+
+    /**
+     * The action the name leads to; none when its service is gone or it changed since. One that does more than read is
+     * always allowed by its owner first.
+     *
+     * @param  string  $text
+     * @param  bool  $needsApproval
+     * @return Option<OfferedAction>
+     */
+    private function offerOf(string $text, bool $needsApproval): Option
+    {
+        foreach (ActionReference::read($text) as $reference) {
+            $account = IntegrationAccount::query()->described()->whereKey($reference->accountId)->option();
+
+            return $account->flatMap(
+                static fn (IntegrationAccount $found): Option => $found->offer($reference, $needsApproval),
+            );
+        }
+
+        return new None();
+    }
+}

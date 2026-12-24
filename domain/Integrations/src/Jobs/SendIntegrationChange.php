@@ -6,7 +6,6 @@ namespace Domain\Integrations\Jobs;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\Job;
-use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Integrations\Actions\ActionSender;
 use Domain\Integrations\Actions\OfferedAction;
 use Domain\Integrations\Actions\OfferedActionReader;
@@ -15,13 +14,11 @@ use Domain\Integrations\Data\FinishIntegrationChangeData;
 use Domain\Integrations\Enums\IntegrationChangeStatus;
 use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Models\IntegrationChange;
-use Domain\Profiles\ProfilesDomain;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
  * Sends a change its owner allowed, at most once.
  */
-#[RequiresOptionalDomain(ProfilesDomain::class)]
 final class SendIntegrationChange implements Job, ShouldQueue
 {
     /**

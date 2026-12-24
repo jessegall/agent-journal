@@ -5,11 +5,9 @@ declare(strict_types=1);
 namespace Domain\Integrations\Mcp\Tools;
 
 use App\Engine\Actors\CurrentActor;
-use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Mcp\JournalTool;
 use Domain\Integrations\Actions\OfferedActionReader;
 use Domain\Integrations\Exceptions\ActionRefused;
-use Domain\Profiles\ProfilesDomain;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -18,7 +16,6 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('integration_actions_read')]
-#[RequiresOptionalDomain(ProfilesDomain::class)]
 #[Description('integrations.mcp.tools.read_action.description')]
 final class ReadIntegrationActionTool extends JournalTool
 {

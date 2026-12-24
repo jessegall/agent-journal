@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Mcp\Tools;
 
-use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Mcp\Attributes\SensitiveTool;
 use App\Mcp\CommandTool;
 use Domain\Integrations\Actions\OfferedActionReader;
 use Domain\Integrations\Commands\CallIntegrationAction\CallIntegrationActionCommand;
-use Domain\Profiles\ProfilesDomain;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -18,7 +16,6 @@ use Override;
 /** Calls an offered integration action or prepares the change for its owner. */
 #[SensitiveTool]
 #[Name(OfferedActionReader::TOOL)]
-#[RequiresOptionalDomain(ProfilesDomain::class)]
 #[Description('integrations.mcp.tools.call_action.description')]
 final class CallIntegrationActionTool extends CommandTool
 {

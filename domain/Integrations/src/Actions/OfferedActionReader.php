@@ -5,23 +5,18 @@ declare(strict_types=1);
 namespace Domain\Integrations\Actions;
 
 use App\Engine\Actors\Contracts\ActorResolver;
-use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use App\Engine\Options\None;
-use App\Engine\Options\Option;
+use App\Engine\Domains\Contracts\Journal;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Integrations\Contracts\ActionOfferSource;
 use Domain\Integrations\Exceptions\ActionRefused;
-use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ChatOwnerAccounts;
-use Domain\Profiles\Contracts\ProfilesApi;
-use Domain\Profiles\ProfilesDomain;
 
 /**
- * Says which actions an agent may use right now: those its profile allows, in the version it allowed, of a service that
- * is still connected.
+ * Says which actions an agent may use right now: those of the services the owners of its chats connected, and those
+ * another part of the journal offers it, such as its profile.
  */
-#[RequiresOptionalDomain(ProfilesDomain::class)]
 final readonly class OfferedActionReader
 {
     /**
@@ -30,7 +25,7 @@ final readonly class OfferedActionReader
     public const string TOOL = 'integration_actions_call';
 
     public function __construct(
-        private ProfilesApi $profiles,
+        private Journal $journal,
         private ChatOwnerAccounts $ownerAccounts,
         private ActorResolver $actors,
         private InboxesApi $inboxes,
@@ -44,12 +39,10 @@ final readonly class OfferedActionReader
      */
     public function all(string $actorId): array
     {
-        $approved = $this->profiles->grantedValues($actorId, ActionApprovalGrant::KEY, self::TOOL);
-        $read = $this->profiles->grantedValues($actorId, ReadActionsGrant::KEY, self::TOOL);
         $offers = [];
 
-        foreach (array_unique([...$approved, ...$read]) as $text) {
-            foreach ($this->offerOf($text, in_array($text, $approved, true)) as $offer) {
+        foreach ($this->journal->extensions()->implementing(ActionOfferSource::class)->make() as $source) {
+            foreach ($source->offersTo($actorId) as $offer) {
                 $offers[$offer->reference()] = $offer;
             }
         }
@@ -88,26 +81,5 @@ final readonly class OfferedActionReader
         );
 
         return $offer ?? throw ActionRefused::unavailable();
-    }
-
-    /**
-     * The action the name leads to; none when its service is gone or it changed since. One that does more than read is
-     * always allowed by its owner first.
-     *
-     * @param  string  $text
-     * @param  bool  $needsApproval
-     * @return Option<OfferedAction>
-     */
-    private function offerOf(string $text, bool $needsApproval): Option
-    {
-        foreach (ActionReference::read($text) as $reference) {
-            $account = IntegrationAccount::query()->described()->whereKey($reference->accountId)->option();
-
-            return $account->flatMap(
-                static fn (IntegrationAccount $found): Option => $found->offer($reference, $needsApproval),
-            );
-        }
-
-        return new None();
     }
 }
