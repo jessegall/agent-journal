@@ -19,6 +19,9 @@ final class CheckDisplayData extends JournalData
     /**
      * @param  Option<CheckStatus>  $status
      * @param  Option<string>  $at
+     * @param  string  $label
+     * @param  string  $output
+     * @param  string  $reason
      * @param  Option<PageActionData>  $run
      * @param  Option<string>  $targetName  the project it runs in, or the agent it runs as
      */

@@ -21,8 +21,8 @@ use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\TriggerType;
 use Domain\Automation\Events\AutomationDraftEvent;
 use Domain\Automation\Http\Support\AutomationHomePages;
-use Domain\Automation\Http\Support\AutomationListRows;
-use Domain\Automation\Http\Support\DraftListItems;
+use Domain\Automation\Http\Support\AutomationListItemReader;
+use Domain\Automation\Http\Support\DraftListItemReader;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Support\CheckRunners;
 use Illuminate\Database\Eloquent\Builder;
@@ -40,8 +40,8 @@ abstract class AutomationsPageLayout extends ListPageLayout
     #[Hidden, FromContainer(AutomationHomePages::class)]
     public AutomationHomePages $places;
 
-    #[Hidden, FromContainer(AutomationListRows::class)]
-    public AutomationListRows $rows;
+    #[Hidden, FromContainer(AutomationListItemReader::class)]
+    public AutomationListItemReader $rows;
 
     #[Hidden, FromContainer(ActorNameReader::class)]
     public ActorNameReader $names;
@@ -49,8 +49,8 @@ abstract class AutomationsPageLayout extends ListPageLayout
     #[Hidden, FromContainer(CheckRunners::class)]
     public CheckRunners $checkRunners;
 
-    #[Hidden, FromContainer(DraftListItems::class)]
-    public DraftListItems $drafts;
+    #[Hidden, FromContainer(DraftListItemReader::class)]
+    public DraftListItemReader $drafts;
 
     /**
      * @var array<string, string>
@@ -132,7 +132,10 @@ abstract class AutomationsPageLayout extends ListPageLayout
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
-        return new PageNoticeData(Icon::Effort, __('automation.page.empty'), new None());
+        return PageNoticeData::from([
+            'icon' => Icon::Effort,
+            'title' => __('automation.page.empty'),
+        ]);
     }
 
     /**
@@ -195,7 +198,11 @@ abstract class AutomationsPageLayout extends ListPageLayout
 
         if ($items !== []) {
             $label = __('automation.draft.group');
-            $section = new ListSectionData(DraftListItems::SECTION, $label, count($items), false);
+            $section = ListSectionData::from([
+                'key' => DraftListItemReader::SECTION,
+                'label' => $label,
+                'total' => count($items),
+            ]);
 
             array_unshift($this->groups, $section);
         }
@@ -206,6 +213,7 @@ abstract class AutomationsPageLayout extends ListPageLayout
     /**
      * Groups that have visible items on this page, with totals across the filtered list.
      *
+     * @param  int  $total
      * @return list<ListSectionData>
      */
     #[Override]
@@ -229,7 +237,11 @@ abstract class AutomationsPageLayout extends ListPageLayout
         foreach ($records as $record) {
             $total = (int) $record->getAttribute('place_total');
 
-            $groups[$record->place] ??= new ListSectionData($record->place, $places[$record->place], $total, false);
+            $groups[$record->place] ??= ListSectionData::from([
+                'key' => $record->place,
+                'label' => $places[$record->place],
+                'total' => $total,
+            ]);
         }
 
         $this->groups = array_values($groups);
@@ -317,6 +329,7 @@ abstract class AutomationsPageLayout extends ListPageLayout
      * @param  string  $title
      * @param  array<string, string>  $choices
      * @param  string  $column
+     * @return ListFilterGroup
      */
     private static function filterGroup(string $name, string $title, array $choices, string $column): ListFilterGroup
     {

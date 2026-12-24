@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Support;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Contracts\Action;
@@ -17,12 +18,12 @@ use Illuminate\Validation\ValidationException;
 /**
  * Finds what a draft still needs before it can run, each as the path of its field, such as trigger.phrase.
  */
-final readonly class DraftGaps
+final readonly class DraftGapFinder
 {
     public function __construct(
         private ActionRegistry $actions,
         private TriggerRegistry $triggers,
-        private AutomationServices $services,
+        private ServiceRegistry $services,
     ) {}
 
     /**
@@ -62,7 +63,7 @@ final readonly class DraftGaps
      * @param  Option<Action>  $action
      * @return list<string>
      */
-    public static function inputNames(Option $action): array
+    public static function inputNames(Option $action = new None()): array
     {
         foreach ($action as $provider) {
             if ($provider instanceof ConfiguresAction) {
@@ -76,6 +77,7 @@ final readonly class DraftGaps
     /**
      * What is left of when it runs.
      *
+     * @param  DraftDefinition  $definition
      * @return list<string>
      */
     private function triggerGaps(DraftDefinition $definition): array
@@ -83,12 +85,8 @@ final readonly class DraftGaps
         foreach ($definition->triggerType() as $type) {
             return match ($type) {
                 TriggerType::Time => self::timeGaps($definition),
-                TriggerType::Said => SpokenWords::of($definition->textOf('trigger.phrase'))->longest()->isDefined()
-                    ? []
-                    : ['trigger.phrase'],
-                TriggerType::Event => $this->triggers->find($definition->textOf('trigger.key'))->isDefined()
-                    ? []
-                    : ['trigger.key'],
+                TriggerType::Said => self::phraseGaps($definition),
+                TriggerType::Event => $this->eventGaps($definition),
                 TriggerType::Check => self::emptyAmong($definition, ['trigger.target', 'trigger.command']),
             };
         }
@@ -97,8 +95,39 @@ final readonly class DraftGaps
     }
 
     /**
+     * What is left of the words it waits for: a phrase with a word in it.
+     *
+     * @param  DraftDefinition  $definition
+     * @return list<string>
+     */
+    private static function phraseGaps(DraftDefinition $definition): array
+    {
+        if (SpokenWords::of($definition->textOf('trigger.phrase'))->longest()->isDefined()) {
+            return [];
+        }
+
+        return ['trigger.phrase'];
+    }
+
+    /**
+     * What is left of the event it waits for: one an installed domain has.
+     *
+     * @param  DraftDefinition  $definition
+     * @return list<string>
+     */
+    private function eventGaps(DraftDefinition $definition): array
+    {
+        if ($this->triggers->find($definition->textOf('trigger.key'))->isDefined()) {
+            return [];
+        }
+
+        return ['trigger.key'];
+    }
+
+    /**
      * What is left of a time: the time itself, its zone, its days, or a later one when it is over.
      *
+     * @param  DraftDefinition  $definition
      * @return list<string>
      */
     private static function timeGaps(DraftDefinition $definition): array
@@ -116,31 +145,47 @@ final readonly class DraftGaps
 
         $timetable = new Timetable(TimeTriggerData::from($definition->trigger()));
 
-        return $timetable->firstAfter(Carbon::now())->isEmpty() ? ['trigger.localTime'] : [];
+        if ($timetable->firstAfter(Carbon::now())->isEmpty()) {
+            return ['trigger.localTime'];
+        }
+
+        return [];
     }
 
     /**
      * What is left of what it does.
      *
+     * @param  DraftDefinition  $definition
      * @return list<string>
      */
     private function actionGaps(DraftDefinition $definition): array
     {
         foreach ($definition->actionKey()->flatMap($this->actions->available(...)) as $action) {
-            $needed = $action instanceof ConfiguresAction
-                ? array_keys(array_filter($action->inputFields()))
-                : [];
-
-            if ($action->describe()->needsText) {
-                $needed[] = 'text';
-            }
-
-            $paths = array_map(static fn (string $name): string => "action.input.{$name}", $needed);
-
-            return self::emptyAmong($definition, $paths);
+            return self::emptyAmong($definition, self::neededFields($action));
         }
 
         return ['action.key'];
+    }
+
+    /**
+     * The fields the action cannot do without.
+     *
+     * @param  Action  $action
+     * @return list<string>
+     */
+    private static function neededFields(Action $action): array
+    {
+        $names = [];
+
+        if ($action instanceof ConfiguresAction) {
+            $names = array_keys(array_filter($action->inputFields()));
+        }
+
+        if ($action->describe()->needsText) {
+            $names[] = 'text';
+        }
+
+        return array_map(static fn (string $name): string => "action.input.{$name}", $names);
     }
 
     /**
@@ -160,14 +205,14 @@ final readonly class DraftGaps
     /**
      * The fields among these that nothing is filled in for.
      *
+     * @param  DraftDefinition  $definition
      * @param  list<string>  $fields
      * @return list<string>
      */
     private static function emptyAmong(DraftDefinition $definition, array $fields): array
     {
-        return array_values(array_filter(
-            $fields,
-            static fn (string $field): bool => $definition->textOf($field) === '',
-        ));
+        $empty = array_filter($fields, static fn (string $field): bool => $definition->textOf($field) === '');
+
+        return array_values($empty);
     }
 }

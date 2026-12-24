@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
-use App\Engine\Actors\Contracts\CurrentActor;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Http\Requests\RelayGithubApiRequest;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -26,7 +25,6 @@ final readonly class RelayGithubApiController
         private GithubApiRelay $relay,
         private ChatGithubAccountReader $accounts,
         private IntegrationSecretReader $credentials,
-        private CurrentActor $current,
     ) {}
 
     /**
@@ -38,7 +36,7 @@ final readonly class RelayGithubApiController
             return self::refused($refusal);
         }
 
-        foreach ($this->accounts->accountOf($this->current->actor()) as $account) {
+        foreach ($this->accounts->accountOf($request->caller()) as $account) {
             return $this->relayWith($account, $request);
         }
 

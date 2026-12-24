@@ -64,10 +64,12 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> lastWorkOf(list<string> $automationIds)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestOf(string $automationId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> waiting()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> withAutomation()
+ * @method static \App\Engine\Domains\ModelQuery<static> withReceipt(string $receipt)
  *
  * @mixin \Eloquent
  */
@@ -436,6 +438,30 @@ final class AutomationRun extends RootModel
     protected function waitingSince(Builder $query, CarbonInterface $time): void
     {
         $query->where('status', RunStatus::Waiting)->where('created_at', '<', $time);
+    }
+
+    /**
+     * Keeps the runs that left the receipt.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $receipt
+     */
+    #[Scope]
+    protected function withReceipt(Builder $query, string $receipt): void
+    {
+        $query->where('receipt', $receipt);
+    }
+
+    /**
+     * Keeps the last run of one automation.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $automationId
+     */
+    #[Scope]
+    protected function newestOf(Builder $query, string $automationId): void
+    {
+        $query->where('automation_id', $automationId)->latest('id');
     }
 
     /**

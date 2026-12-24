@@ -47,6 +47,7 @@ final readonly class CheckRunners
     /**
      * The name of what the check runs in or as.
      *
+     * @param  RecordReference  $target
      * @return Option<string>
      */
     public function nameOf(RecordReference $target): Option
@@ -57,6 +58,8 @@ final readonly class CheckRunners
     /**
      * The permitted folders where a check may run.
      *
+     * @param  Actor  $actor
+     * @param  RecordReference  $home
      * @return list<CreationOptionData>
      */
     public function choices(Actor $actor, RecordReference $home): array
@@ -81,12 +84,17 @@ final readonly class CheckRunners
         $work = static fn (): CheckResultData => $runner->run($actor, $target, $check->command);
         $result = $this->cache->lock($key, 540)->get($work);
 
-        return $result instanceof CheckResultData ? $result : new CheckResultData(CheckStatus::Waiting);
+        if ($result instanceof CheckResultData) {
+            return $result;
+        }
+
+        return CheckResultData::from(['status' => CheckStatus::Waiting]);
     }
 
     /**
      * The owner of a target when installed.
      *
+     * @param  RecordReference  $target
      * @return Option<CheckRunner>
      */
     private function for(RecordReference $target): Option

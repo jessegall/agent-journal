@@ -7,6 +7,7 @@ namespace Domain\Automation\Commands\TryAutomationRunAgain;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Automation\Commands\AutomationCommand;
+use Domain\Automation\Contracts\ChangesAutomation;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Resources\AutomationRunResource;
 
@@ -16,7 +17,7 @@ use Domain\Automation\Resources\AutomationRunResource;
  * @extends AutomationCommand<AutomationRunResource>
  */
 #[PageCommand]
-final readonly class TryAutomationRunAgainCommand extends AutomationCommand
+final readonly class TryAutomationRunAgainCommand extends AutomationCommand implements ChangesAutomation
 {
     public function __construct(
         #[Target(Automation::class)]

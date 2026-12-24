@@ -13,6 +13,7 @@ use Domain\Automation\Contracts\Action;
 use Domain\Automation\Contracts\ActsInHome;
 use Domain\Automation\Data\ActionDescriptionData;
 use Domain\Automation\Enums\ReachDecision;
+use Domain\Automation\Enums\TriggerType;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationDraft;
@@ -21,10 +22,10 @@ use Domain\Automation\Resources\AutomationResource;
 use Domain\Automation\Resources\AutomationRunResource;
 use Domain\Automation\Support\ActionRegistry;
 use Domain\Automation\Support\AutomationAccess;
-use Domain\Automation\Support\AutomationServices;
 use Domain\Automation\Support\CheckRunners;
 use Domain\Automation\Support\PlaceAccessRegistry;
 use Domain\Automation\Support\Reach;
+use Domain\Automation\Support\ServiceRegistry;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Builder;
@@ -42,7 +43,7 @@ final readonly class AutomationToolAccess
         private ActionRegistry $actions,
         private AutomationAccess $access,
         private CheckRunners $checks,
-        private AutomationServices $services,
+        private ServiceRegistry $services,
     ) {}
 
     /**
@@ -80,11 +81,10 @@ final readonly class AutomationToolAccess
     {
         $home = $this->home($chat);
 
-        if ($place->reject($home->toText())->isDefined()) {
-            throw AutomationRefused::outsideHome();
-        }
+        $isAnotherPlace = $place->reject($home->toText())->isDefined();
+        $isReadable = $this->isElsewhere($home) || $this->places->mayRead($this->current->actor(), $home);
 
-        if (! $this->isElsewhere($home) && ! $this->places->mayRead($this->current->actor(), $home)) {
+        if ($isAnotherPlace || ! $isReadable) {
             throw AutomationRefused::outsideHome();
         }
 
@@ -169,13 +169,26 @@ final readonly class AutomationToolAccess
 
         $other = self::inboxNamed($given)->getOrThrow(AutomationRefused::outsideHome());
 
-        if (in_array($arguments['trigger']['type'] ?? null, ['said', 'event'], true)) {
+        if (self::listensInChats($arguments)) {
             $arguments['trigger']['source'] ??= $other->id;
         } else {
             $arguments['action']['input']['to'] ??= $other->id;
         }
 
         return $arguments;
+    }
+
+    /**
+     * Whether the definition the caller gives waits for what happens in a chat.
+     *
+     * @param  array<string, mixed>  $arguments
+     * @return bool
+     */
+    private static function listensInChats(array $arguments): bool
+    {
+        $type = $arguments['trigger']['type'] ?? null;
+
+        return is_string($type) && TriggerType::tryFrom($type)?->listensInChats() === true;
     }
 
     /**
@@ -203,30 +216,53 @@ final readonly class AutomationToolAccess
     public function safeResult(mixed $result): mixed
     {
         if ($result instanceof AutomationResource) {
-            $home = RecordReference::fromText($result->place);
-            $reach = Reach::of($result->trigger, $result->action, $home);
-
-            if (! $this->mayReadReach($reach)) {
-                return [
-                    'id' => $result->id,
-                    'version' => $result->version,
-                    'status' => $result->status->value,
-                ];
-            }
+            return $this->safeAutomation($result);
         }
 
         if ($result instanceof AutomationRunResource) {
-            $readable = AutomationRun::findById($result->id)->filter($this->mayReadRun(...));
-
-            if ($readable->isEmpty()) {
-                return [
-                    'id' => $result->id,
-                    'status' => $result->status->value,
-                ];
-            }
+            return $this->safeRun($result);
         }
 
         return $result;
+    }
+
+    /**
+     * The automation, or only how it stands when it names a place the agent cannot read.
+     *
+     * @param  AutomationResource  $automation
+     * @return AutomationResource|array<string, mixed>
+     */
+    private function safeAutomation(AutomationResource $automation): AutomationResource|array
+    {
+        $home = RecordReference::fromText($automation->place);
+
+        if ($this->mayReadReach(Reach::of($automation->trigger, $automation->action, $home))) {
+            return $automation;
+        }
+
+        return [
+            'id' => $automation->id,
+            'version' => $automation->version,
+            'status' => $automation->status->value,
+        ];
+    }
+
+    /**
+     * The run, or only how it ended when it worked in a place the agent cannot read.
+     *
+     * @param  AutomationRunResource  $run
+     * @return AutomationRunResource|array<string, mixed>
+     */
+    private function safeRun(AutomationRunResource $run): AutomationRunResource|array
+    {
+        if (AutomationRun::findById($run->id)->filter($this->mayReadRun(...))->isDefined()) {
+            return $run;
+        }
+
+        return [
+            'id' => $run->id,
+            'status' => $run->status->value,
+        ];
     }
 
     /**
@@ -294,7 +330,7 @@ final readonly class AutomationToolAccess
     }
 
     /**
-     * The integrations it uses, each with its name, how far it is and whether its changes ask first.
+     * The integrations it uses, each with its name, how far it is and how its changes are allowed.
      *
      * @param  Automation  $automation
      * @return list<array<string, string>>

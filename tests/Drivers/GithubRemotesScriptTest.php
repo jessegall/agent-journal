@@ -60,6 +60,15 @@ final class GithubRemotesScriptTest extends EngineTestCase
         $this->assertStringContainsString('http://journal:54700/', $this->resultOf(['fetch', 'origin'])->throw()->output());
     }
 
+    public function test_a_fetch_with_the_logins_emptied_gets_that_of_the_journal_after_them(): void
+    {
+        $output = $this->resultOf(['-C', '/work', '-c', 'credential.helper=', 'fetch', 'origin', 'a b'])->throw()->output();
+
+        $login = 'credential.http://journal:54700.helper=/usr/local/bin/journal-git-credential';
+
+        $this->assertStringContainsString("(-C /work -c credential.helper= -c {$login} fetch origin a b)", $output);
+    }
+
     public function test_a_folder_without_a_repository_stays_a_failure(): void
     {
         $this->assertSame(128, $this->resultOf(['remote', '-v'], 128)->exitCode());

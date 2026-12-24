@@ -20,7 +20,8 @@ interface ToolIndex
     public function classes(): array;
 
     /**
-     * The tools the domains add for the signed-in actor, which have no class of their own.
+     * The tools the domains add for the signed-in actor, which have no class of their own. One with the name of another
+     * tool is left out.
      *
      * @return list<Tool>
      */

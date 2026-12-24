@@ -85,7 +85,7 @@ final class PerformCheck implements Job, ShouldBeUnique, ShouldQueue
                 return;
             }
 
-            $result = new CheckResultData(CheckStatus::Waiting);
+            $result = CheckResultData::from(['status' => CheckStatus::Waiting]);
 
             if ($automation->edited_version === $this->version && $automation->decision->permitsWork()) {
                 if ($access->originalActorsHaveAccess($automation)) {
@@ -132,12 +132,12 @@ final class PerformCheck implements Job, ShouldBeUnique, ShouldQueue
     private function run(Automation $automation, ActorResolver $actors, CheckRunners $runners): CheckResultData
     {
         $actor = $actors->actorOf($automation->actor_id);
-        $trigger = $automation->trigger->check()->get();
+        $trigger = $automation->trigger;
 
         try {
-            return $runners->run($actor, $trigger);
+            return $runners->run($actor, $trigger->check()->get());
         } catch (AuthorizationException) {
-            return new CheckResultData(CheckStatus::Waiting);
+            return CheckResultData::from(['status' => CheckStatus::Waiting]);
         }
     }
 }

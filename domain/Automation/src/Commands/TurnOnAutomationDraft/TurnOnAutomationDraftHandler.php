@@ -36,6 +36,9 @@ final readonly class TurnOnAutomationDraftHandler extends CommandHandler
 
         $draft->delete();
 
-        return new TurnedOnDraftData($automation->id, $automation->awaitsDecision());
+        return TurnedOnDraftData::from([
+            'automationId' => $automation->id,
+            'needsDecision' => $automation->awaitsDecision(),
+        ]);
     }
 }

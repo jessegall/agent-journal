@@ -10,7 +10,7 @@ use App\Engine\Bus\Command;
 use Domain\Automation\Commands\ChangeAutomationDraft\ChangeAutomationDraftCommand;
 use Domain\Automation\Data\ChangeAutomationDraftData;
 use Domain\Automation\Mcp\DraftCommandTool;
-use Domain\Automation\Mcp\DraftToolFields;
+use Domain\Automation\Mcp\DraftToolSchema;
 use Domain\Automation\Models\AutomationDraft;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -43,7 +43,7 @@ final class UpdateAutomationDraftTool extends DraftCommandTool
     #[Override]
     protected function commandOn(AutomationDraft $draft, Request $request): Command
     {
-        $change = array_intersect_key($request->all(), array_flip(DraftToolFields::NAMES));
+        $change = array_intersect_key($request->all(), array_flip(DraftToolSchema::NAMES));
 
         return new ChangeAutomationDraftCommand($draft->id, ChangeAutomationDraftData::new($change));
     }

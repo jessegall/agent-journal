@@ -58,7 +58,7 @@ use Domain\Automation\Resources\AutomationResource;
 use Domain\Automation\Support\AutomationAccess;
 use Domain\Automation\Support\Reach;
 use Domain\Automation\Support\SaidWordsCache;
-use Domain\Automation\Support\ServiceUses;
+use Domain\Automation\Support\ServiceUseBag;
 use Domain\Automation\Support\SpokenWords;
 use Domain\Automation\Support\Timetable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -112,6 +112,7 @@ use Override;
  * @property-read Collection<int, AutomationRun> $runsWaiting
  * @property-read int|null $runs_waiting_count
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> behindRuns(list<string> $runIds)
  * @method static \App\Engine\Domains\ModelQuery<static> containingDefinition(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> due(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -121,7 +122,9 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> offered()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> reachingThrough(string $place)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingForAnyWords()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingForEvent(string $place, string $key)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingForSpeaker(string $actorId)
@@ -261,7 +264,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         ActionData $action,
         CreateAutomationData $data,
         AutomationAccess $access,
-        ServiceUses $services = new ServiceUses(),
+        ServiceUseBag $services = new ServiceUseBag(),
     ): self {
         foreach ($data->requestKey as $key) {
             $actorId = $actor->actorId();
@@ -306,7 +309,7 @@ final class Automation extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * A hidden automation of who made the draft, to try the draft with; it runs only when someone asks for it.
+     * A hidden automation of who made the draft, to try the draft with; it runs only by hand.
      */
     public static function forDraft(Actor $maker): self
     {
@@ -317,17 +320,6 @@ final class Automation extends RootModel implements ApiRecordProvider
         $automation->status = AutomationStatus::Draft;
 
         return $automation;
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * @return ModelQuery<static>
-     */
-    #[Override]
-    public static function offeredQuery(): ModelQuery
-    {
-        return self::query()->whereNot('status', AutomationStatus::Draft);
     }
 
     // ----------[ Mutations ]----------
@@ -392,15 +384,15 @@ final class Automation extends RootModel implements ApiRecordProvider
         ActionData $action,
         UpdateAutomationData $data,
         AutomationAccess $access,
-        ServiceUses $services,
+        ServiceUseBag $services,
     ): void {
         $this->assertVersion($data->version);
 
-        $action = $action->replacing($this->action);
+        $kept = $action->replacing($this->action);
 
         $changed = $this->trigger->toArray() !== $data->trigger->toArray()
             || $this->limit !== $data->limit
-            || ! $this->action->isSameAs($action)
+            || ! $this->action->isSameAs($kept)
             || ! $this->services()->equals($services)
             || $this->isNewlySetFromElsewhere($editor, $access);
 
@@ -422,7 +414,7 @@ final class Automation extends RootModel implements ApiRecordProvider
 
         $this->fillFromData($data);
 
-        $this->action = $action;
+        $this->action = $kept;
         $this->integrations = $services->uses;
 
         $this->indexTrigger();
@@ -435,21 +427,7 @@ final class Automation extends RootModel implements ApiRecordProvider
             $this->approveAs($editor);
         }
 
-        if (! $this->decision->permitsWork()) {
-            $this->clearTimes();
-
-            $this->scheduleCheck();
-        } elseif ($this->hasUsedOnce()) {
-            $this->clearTimes();
-
-            if ($this->status->is(AutomationStatus::On)) {
-                $this->status = AutomationStatus::Done;
-            }
-        } elseif ($keepsTime) {
-            $this->waitFor($this->slot(), CarbonImmutable::now());
-        } elseif ($this->status->isNot(AutomationStatus::Off)) {
-            $this->turnOn();
-        }
+        $this->scheduleAfterChange($keepsTime);
 
         $this->edited_version = $this->version + 1;
 
@@ -566,7 +544,7 @@ final class Automation extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * The run a user asked for, which counts for the limit and leaves the times it waits for as they are. The same
+     * The run a user requested, which counts for the limit and leaves the times it waits for as they are. The same
      * request gives the same run; another is refused while a run is not done, or its limit does not let it run yet.
      *
      * @param  string  $requestKey
@@ -578,9 +556,7 @@ final class Automation extends RootModel implements ApiRecordProvider
     {
         $this->assertDecisionAllowsWork();
 
-        if ($this->trigger->check()->isDefined()) {
-            throw AutomationRefused::runCheck();
-        }
+        $this->assertIsNoCheck();
 
         $occurrence = OccurrenceData::ofRequest($requestKey, $this->version, $chain);
 
@@ -592,9 +568,7 @@ final class Automation extends RootModel implements ApiRecordProvider
             $this->assertVersion($expected);
         }
 
-        if (str_starts_with($requestKey, self::RUN_NOW) && $requestKey !== $this->runNowKey()) {
-            $this->refuseChanged();
-        }
+        $this->assertOffered($requestKey);
 
         foreach ($this->reasonToEnd($chain) as $reason) {
             return $this->endChain($occurrence, $reason);
@@ -621,30 +595,19 @@ final class Automation extends RootModel implements ApiRecordProvider
     /**
      * Reserves a check request, unless one is already running. A lost worker's reservation can expire.
      *
+     * @param  bool  $manual
      * @return Option<string>
      */
     public function startCheck(bool $manual): Option
     {
-        if (! $this->decision->permitsWork() || $this->trigger->check()->isEmpty()) {
-            return new None();
-        }
-
-        $now = CarbonImmutable::now();
-        $due = $this->check_at->map(CarbonImmutable::parse(...));
-        $isDue = $due->filter(static fn (CarbonImmutable $at): bool => $at->lessThanOrEqualTo($now))->isDefined();
-
-        if ($this->check_attempt->isDefined() && ! $isDue) {
-            return new None();
-        }
-
-        if (! $manual && (! $isDue || $this->status->isNot(AutomationStatus::On))) {
+        if (! $this->canStartCheck($manual)) {
             return new None();
         }
 
         $id = (string) Str::ulid();
 
         $this->check_attempt = $id;
-        $this->check_at = $now->addMinutes(self::CHECK_LEASE_MINUTES);
+        $this->check_at = CarbonImmutable::now()->addMinutes(self::CHECK_LEASE_MINUTES);
 
         $this->save();
 
@@ -657,6 +620,10 @@ final class Automation extends RootModel implements ApiRecordProvider
      * Records the result and admits the action once on the transition into failure; a check run by hand admits it at
      * every failure.
      *
+     * @param  string  $attempt
+     * @param  int  $version
+     * @param  CheckResultData  $result
+     * @param  bool  $manual
      * @return Option<AutomationRun>
      */
     public function finishCheck(string $attempt, int $version, CheckResultData $result, bool $manual): Option
@@ -677,13 +644,25 @@ final class Automation extends RootModel implements ApiRecordProvider
         $isCurrent = $this->edited_version === $version;
 
         if ($isCurrent && ! $waiting) {
-            $this->check_state = new CheckStateData($result, $now->toIso8601String(), $failed);
+            $this->check_state = CheckStateData::from([
+                'result' => $result,
+                'at' => $now->toIso8601String(),
+                'wasFailing' => $failed,
+            ]);
         } elseif ($isCurrent) {
             $output = $this->check_state->map(static fn (CheckStateData $state): string => $state->result->output);
-            $waitingResult = new CheckResultData(CheckStatus::Waiting, $output->getOrElse(''));
+            $waitingResult = CheckResultData::from([
+                'status' => CheckStatus::Waiting,
+                'output' => $output->getOrElse(''),
+            ]);
+
             $at = $this->check_state->map(static fn (CheckStateData $state): string => $state->at)->getOrElse('');
 
-            $this->check_state = new CheckStateData($waitingResult, $at, $hadFailed);
+            $this->check_state = CheckStateData::from([
+                'result' => $waitingResult,
+                'at' => $at,
+                'wasFailing' => $hadFailed,
+            ]);
         }
 
         $this->scheduleCheck($waiting && $isCurrent);
@@ -694,15 +673,15 @@ final class Automation extends RootModel implements ApiRecordProvider
             return new None();
         }
 
-        $occurrence = new OccurrenceData(
-            "check:{$attempt}",
-            $now,
-            $this->version,
-            RunCause::Check,
-            subject: $this->trigger->check()->map(static fn (CheckTriggerData $check): string => $check->target),
-            checkOutput: new Some($result->report()),
-            manualCheck: $manual,
-        );
+        $occurrence = OccurrenceData::from([
+            'key' => "check:{$attempt}",
+            'scheduledAt' => $now,
+            'version' => $this->version,
+            'cause' => RunCause::Check,
+            'subject' => $this->trigger->check()->map(static fn (CheckTriggerData $check): string => $check->target),
+            'checkOutput' => new Some($result->report()),
+            'manualCheck' => $manual,
+        ]);
 
         return $this->admit($occurrence, $now);
     }
@@ -719,10 +698,7 @@ final class Automation extends RootModel implements ApiRecordProvider
             return;
         }
 
-        if (! $this->canTryAgain($run)) {
-            $this->refuseChanged();
-        }
-
+        $this->assertCanTryAgain($run);
         $this->assertNothingRuns();
 
         if ($this->needsSomeoneFor($run)) {
@@ -782,9 +758,7 @@ final class Automation extends RootModel implements ApiRecordProvider
     {
         $run->fail($failure);
 
-        $neverRunsByItself = $this->status->isOneOf(AutomationStatus::Off, AutomationStatus::Draft);
-
-        if ($this->stillAsksFor($run) && ! $neverRunsByItself) {
+        if ($this->stillAsksFor($run) && $this->status->isNotOneOf(AutomationStatus::Off, AutomationStatus::Draft)) {
             $this->settle($run, AutomationStatus::NeedsYou);
 
             return;
@@ -794,7 +768,7 @@ final class Automation extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * Ends a run the automation no longer asks for.
+     * Ends a run the automation no longer calls for.
      */
     public function cancel(AutomationRun $run): void
     {
@@ -903,6 +877,17 @@ final class Automation extends RootModel implements ApiRecordProvider
     // ----------[ Getters ]----------
 
     /**
+     * {@inheritDoc}
+     *
+     * @return ModelQuery<static>
+     */
+    #[Override]
+    public static function offeredQuery(): ModelQuery
+    {
+        return self::query()->offered();
+    }
+
+    /**
      * Where the current definition reads and writes.
      */
     public function reach(): Reach
@@ -924,11 +909,11 @@ final class Automation extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * The integrations it uses, each with whether its changes ask first.
+     * The integrations it uses, each with whether its changes wait for approval.
      */
-    public function services(): ServiceUses
+    public function services(): ServiceUseBag
     {
-        return new ServiceUses($this->integrations);
+        return new ServiceUseBag($this->integrations);
     }
 
     /**
@@ -952,11 +937,12 @@ final class Automation extends RootModel implements ApiRecordProvider
     /**
      * The run that was started with the request; none for a request that is new.
      *
+     * @param  string  $requestKey
      * @return Option<AutomationRun>
      */
     public function runOfRequest(string $requestKey): Option
     {
-        $occurrence = OccurrenceData::ofRequest($requestKey, $this->version, new None());
+        $occurrence = OccurrenceData::ofRequest($requestKey, $this->version);
 
         return $this->runs()->forOccurrence($occurrence->key)->option();
     }
@@ -990,7 +976,7 @@ final class Automation extends RootModel implements ApiRecordProvider
     public function assertVersion(int $version): void
     {
         if ($this->version !== $version) {
-            $this->refuseChanged();
+            throw $this->changedMeanwhile();
         }
     }
 
@@ -1005,13 +991,53 @@ final class Automation extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * Refuses a stale change without describing a definition that reaches another inbox.
+     * Refuses a run of the work itself for a check, which only its command starts.
      */
-    private function refuseChanged(): never
+    private function assertIsNoCheck(): void
     {
-        $title = $this->reach()->leavesHome() ? __('automation.restricted') : $this->title;
+        if ($this->trigger->isCheck()) {
+            throw AutomationRefused::runCheck();
+        }
+    }
 
-        throw AutomationRefused::changedMeanwhile($title);
+    /**
+     * Refuses a Run now that was offered before the last run or change.
+     */
+    private function assertOffered(string $requestKey): void
+    {
+        if (str_starts_with($requestKey, self::RUN_NOW) && $requestKey !== $this->runNowKey()) {
+            throw $this->changedMeanwhile();
+        }
+    }
+
+    /**
+     * Refuses to repeat a run of a definition that changed since.
+     */
+    private function assertCanTryAgain(AutomationRun $run): void
+    {
+        if (! $this->canTryAgain($run)) {
+            throw $this->changedMeanwhile();
+        }
+    }
+
+    /**
+     * Refuses to turn it on after the one allowed admission.
+     */
+    private function assertNotUsedOnce(): void
+    {
+        if ($this->hasUsedOnce()) {
+            throw AutomationRefused::usedOnce();
+        }
+    }
+
+    /**
+     * Refuses a single time that no clock of its zone shows.
+     */
+    private function assertOnClock(TimeTriggerData $time): void
+    {
+        if (! $time->isRepeating() && ! $time->isOnClock()) {
+            throw AutomationRefused::timeSkipped($time->timezone);
+        }
     }
 
     /**
@@ -1029,9 +1055,7 @@ final class Automation extends RootModel implements ApiRecordProvider
      */
     private function assertWithinLimit(): void
     {
-        if ($this->hasUsedOnce()) {
-            throw AutomationRefused::usedOnce();
-        }
+        $this->assertNotUsedOnce();
 
         foreach ($this->startsAgainAt()->filter(
             static fn (CarbonImmutable $time): bool => $time->isFuture(),
@@ -1045,12 +1069,45 @@ final class Automation extends RootModel implements ApiRecordProvider
     // ----------[ Internals ]----------
 
     /**
+     * The refusal of a stale change, without the name of a definition that reaches another inbox.
+     */
+    private function changedMeanwhile(): AutomationRefused
+    {
+        if ($this->reach()->leavesHome()) {
+            return AutomationRefused::changedMeanwhile(__('automation.restricted'));
+        }
+
+        return AutomationRefused::changedMeanwhile($this->title);
+    }
+
+    /**
      * Keeps who approved the definition as it is now.
      */
     private function approveAs(Actor $actor): void
     {
         $this->approver_actor_id = $actor->actorId();
         $this->decision = ReachDecision::Approved;
+    }
+
+    /**
+     * Whether its check may start now: at its time while it is on, and by hand whenever none runs or the one that runs
+     * lasts too long.
+     */
+    private function canStartCheck(bool $manual): bool
+    {
+        if (! $this->decision->permitsWork() || ! $this->trigger->isCheck()) {
+            return false;
+        }
+
+        $isDue = $this->check_at->map(CarbonImmutable::parse(...))
+            ->filterNot(static fn (CarbonImmutable $at): bool => $at->isFuture())
+            ->isDefined();
+
+        if ($isDue) {
+            return $manual || $this->status->is(AutomationStatus::On);
+        }
+
+        return $manual && $this->check_attempt->isEmpty();
     }
 
     /**
@@ -1063,7 +1120,7 @@ final class Automation extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * Stores the places and asks again when the new definition needs permission.
+     * Stores the places, and waits for approval again when the new definition needs it.
      */
     private function keepReach(Actor $editor, AutomationAccess $access): void
     {
@@ -1095,9 +1152,7 @@ final class Automation extends RootModel implements ApiRecordProvider
      */
     private function turnOn(): void
     {
-        if ($this->hasUsedOnce()) {
-            throw AutomationRefused::usedOnce();
-        }
+        $this->assertNotUsedOnce();
 
         $this->status = AutomationStatus::On;
 
@@ -1108,6 +1163,41 @@ final class Automation extends RootModel implements ApiRecordProvider
         }
 
         $this->scheduleCheck();
+    }
+
+    /**
+     * Takes up its times after a change: none without permission or once it ran its only time, the same one while the
+     * trigger kept its time, and else the next one of what is not off.
+     */
+    private function scheduleAfterChange(bool $keepsTime): void
+    {
+        if (! $this->decision->permitsWork()) {
+            $this->clearTimes();
+
+            $this->scheduleCheck();
+
+            return;
+        }
+
+        if ($this->hasUsedOnce()) {
+            $this->clearTimes();
+
+            if ($this->status->is(AutomationStatus::On)) {
+                $this->status = AutomationStatus::Done;
+            }
+
+            return;
+        }
+
+        if ($keepsTime) {
+            $this->waitFor($this->slot(), CarbonImmutable::now());
+
+            return;
+        }
+
+        if ($this->status->isNot(AutomationStatus::Off)) {
+            $this->turnOn();
+        }
     }
 
     /**
@@ -1139,9 +1229,7 @@ final class Automation extends RootModel implements ApiRecordProvider
      */
     private function setFirstTime(TimeTriggerData $time): void
     {
-        if (! $time->isRepeating() && ! $time->isOnClock()) {
-            throw AutomationRefused::timeSkipped($time->timezone);
-        }
+        $this->assertOnClock($time);
 
         $next = $this->timetable()->firstAfter(now())->getOrThrow(AutomationRefused::timePassed());
 
@@ -1480,7 +1568,68 @@ final class Automation extends RootModel implements ApiRecordProvider
         return $this->slot_at->isDefined() && $occurrence->scheduledAt->greaterThanOrEqualTo($this->slot());
     }
 
+    /**
+     * Keeps those that stand in the place and listen or send elsewhere, or were set from another chat.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $place
+     */
+    private static function keepReachFrom(Builder $query, string $place): void
+    {
+        $query->where('place', $place)
+            ->where(static fn (Builder $reach) => $reach->whereNotNull('destination')
+                ->orWhereNotNull('said_place')
+                ->orWhereNotNull('set_from'));
+    }
+
+    /**
+     * Keeps those that listen in the record: the one they name, or else the one they stand in.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $place
+     * @return void
+     */
+    private static function keepListenersTo(Builder $query, string $place): void
+    {
+        $query->where('said_place', $place)
+            ->orWhere(static fn (Builder $local) => $local->whereNull('said_place')->where('place', $place));
+    }
+
+    /**
+     * Keeps those that are done as they ran the one time they may.
+     *
+     * @param  Builder<self>  $query
+     * @return void
+     */
+    private static function keepUsedOnce(Builder $query): void
+    {
+        $query->where('status', AutomationStatus::Done)->where('limit', Limit::Once)->whereNotNull('last_run_at');
+    }
+
     // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the automations a user made, without those that only try a draft.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function offered(Builder $query): void
+    {
+        $query->whereNot('status', AutomationStatus::Draft);
+    }
+
+    /**
+     * Keeps the ones these runs belong to.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $runIds
+     */
+    #[Scope]
+    protected function behindRuns(Builder $query, array $runIds): void
+    {
+        $query->whereIn('id', AutomationRun::query()->whereKey($runIds)->select('automation_id'));
+    }
 
     /**
      * Keeps automations whose name or watched phrase contains the search words.
@@ -1511,6 +1660,21 @@ final class Automation extends RootModel implements ApiRecordProvider
     }
 
     /**
+     * Keeps the ones on or off that listen or send in the place from elsewhere, or stand there with reach outside it.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $place
+     */
+    #[Scope]
+    protected function reachingThrough(Builder $query, string $place): void
+    {
+        $query->whereIn('status', [AutomationStatus::On, AutomationStatus::Off])
+            ->where(static fn (Builder $reach) => $reach->where('destination', $place)
+                ->orWhere('said_place', $place)
+                ->orWhere(self::keepReachFrom(?, $place)));
+    }
+
+    /**
      * Keeps active automations that wait for words, in any record.
      *
      * @param  Builder<self>  $query
@@ -1536,8 +1700,7 @@ final class Automation extends RootModel implements ApiRecordProvider
     {
         self::keepEventListeners($query);
 
-        $query->where(static fn (Builder $sources) => $sources->where('said_place', $place)
-            ->orWhere(static fn (Builder $local) => $local->whereNull('said_place')->where('place', $place)))
+        $query->where(self::keepListenersTo(?, $place))
             ->whereIn('said_word', $words)
             ->where(static fn (Builder $waiting) => $waiting->whereNull('said_actor_id')
                 ->orWhere('said_actor_id', $actorId));
@@ -1568,9 +1731,7 @@ final class Automation extends RootModel implements ApiRecordProvider
     {
         self::keepEventListeners($query);
 
-        $query->where('event_key', $key)
-            ->where(static fn (Builder $sources) => $sources->where('said_place', $place)
-                ->orWhere(static fn (Builder $local) => $local->whereNull('said_place')->where('place', $place)));
+        $query->where('event_key', $key)->where(self::keepListenersTo(?, $place));
     }
 
     /**
@@ -1582,8 +1743,7 @@ final class Automation extends RootModel implements ApiRecordProvider
     private static function keepEventListeners(Builder $query): void
     {
         $query->where(static fn (Builder $waiting) => $waiting->where('status', AutomationStatus::On)
-            ->orWhere(static fn (Builder $used) => $used->where('status', AutomationStatus::Done)
-                ->where('limit', Limit::Once)->whereNotNull('last_run_at')));
+            ->orWhere(self::keepUsedOnce(...)));
     }
 
     /**

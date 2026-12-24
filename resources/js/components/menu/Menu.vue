@@ -231,7 +231,7 @@ defineExpose({
                 ref="panel"
                 role="menu"
                 :aria-label="label"
-                class="flex max-h-[min(24rem,calc(100vh-2rem))] min-w-58 flex-col overflow-y-auto"
+                class="flex max-h-[min(32rem,calc(100vh-2rem))] min-w-58 flex-col overflow-y-auto"
                 :class="{ 'max-w-82.5': !sheetOnPhone }"
                 @keydown="onKeydown"
                 @click="closeAfterChoice"

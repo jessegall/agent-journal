@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Automation\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use Domain\Automation\Enums\Limit;
@@ -65,6 +64,6 @@ final class AutomationDraftData extends JournalData
         public readonly PageActionData $turnOn,
         public readonly PageActionData $run,
         public readonly PageActionData $delete,
-        public readonly Option $lastRun = new None(),
+        public readonly Option $lastRun,
     ) {}
 }

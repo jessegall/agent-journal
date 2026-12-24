@@ -13,7 +13,7 @@ use Domain\Automation\Enums\ServiceState;
 /**
  * The integrations the automations of a record can use, as the domains that connect them say.
  */
-final readonly class AutomationServices
+final readonly class ServiceRegistry
 {
     public function __construct(private Journal $journal) {}
 
@@ -37,11 +37,11 @@ final readonly class AutomationServices
     /**
      * How each integration that can still be found stands, by the reference it was named with.
      *
-     * @param  ServiceUses  $uses
+     * @param  ServiceUseBag  $uses
      * @param  RecordReference  $home
      * @return array<string, ServiceStanding>
      */
-    public function standingsOf(ServiceUses $uses, RecordReference $home): array
+    public function standingsOf(ServiceUseBag $uses, RecordReference $home): array
     {
         $references = $uses->references();
         $standings = [];
@@ -60,11 +60,11 @@ final readonly class AutomationServices
     /**
      * Why each integration that keeps a run from starting does so, by its reference; none when all of them can be used.
      *
-     * @param  ServiceUses  $uses
+     * @param  ServiceUseBag  $uses
      * @param  RecordReference  $home
      * @return array<string, string>
      */
-    public function obstaclesOf(ServiceUses $uses, RecordReference $home): array
+    public function obstaclesOf(ServiceUseBag $uses, RecordReference $home): array
     {
         $standings = $this->standingsOf($uses, $home);
         $obstacles = [];
@@ -99,9 +99,11 @@ final readonly class AutomationServices
      */
     private static function obstacleOf(ServiceStanding $standing): string
     {
-        $key = $standing->state->is(ServiceState::Elsewhere) ? 'elsewhere' : 'no_sign_in';
+        if ($standing->state->is(ServiceState::Elsewhere)) {
+            return __('automation.service_obstacle.elsewhere', ['name' => $standing->name]);
+        }
 
-        return __("automation.service_obstacle.{$key}", ['name' => $standing->name]);
+        return __('automation.service_obstacle.no_sign_in', ['name' => $standing->name]);
     }
 
     /**

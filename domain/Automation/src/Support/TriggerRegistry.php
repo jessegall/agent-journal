@@ -28,6 +28,7 @@ final readonly class TriggerRegistry
     public function __construct(private Journal $journal, private PlaceAccessRegistry $places) {}
 
     /**
+     * @param  string  $key
      * @return Option<Trigger> The installed provider of the saved key.
      */
     public function find(string $key): Option
@@ -37,6 +38,7 @@ final readonly class TriggerRegistry
     }
 
     /**
+     * @param  BusMessage  $event
      * @return list<string> The installed keys that wait for this event.
      */
     public function keysFor(BusMessage $event): array

@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 /**
  * The fields a draft can hold, and what each one takes. A field may be left out, or be null to forget it.
  */
-final readonly class DraftFields
+final readonly class DraftFieldValidator
 {
     public function __construct(private Factory $validation) {}
 
@@ -66,7 +66,7 @@ final readonly class DraftFields
             'action.key' => ['nullable', 'string', 'max:100'],
             'action.input' => ['nullable', 'array', 'max:30'],
             'action.input.*' => ['nullable', 'string', 'max:20000'],
-            ...ServiceChoices::RULES,
+            ...ServiceUseEditor::RULES,
         ];
     }
 }

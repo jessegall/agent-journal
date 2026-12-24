@@ -9,15 +9,15 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Automation\Models\AutomationDraft;
 use Domain\Automation\Support\AutomationAccess;
-use Domain\Automation\Support\DraftFields;
-use Domain\Automation\Support\ServiceChoices;
+use Domain\Automation\Support\DraftFieldValidator;
+use Domain\Automation\Support\ServiceUseEditor;
 
 #[Handles(ChangeAutomationDraftCommand::class)]
 final readonly class ChangeAutomationDraftHandler extends CommandHandler
 {
     public function __construct(
-        private DraftFields $fields,
-        private ServiceChoices $services,
+        private DraftFieldValidator $fields,
+        private ServiceUseEditor $services,
         private AutomationAccess $access,
     ) {}
 

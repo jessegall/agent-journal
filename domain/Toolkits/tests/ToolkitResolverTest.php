@@ -192,7 +192,7 @@ final class ToolkitResolverTest extends EngineTestCase
         $item = DB::selectOne('select ?::jsonb as definition', [$stored]);
         $reloaded = EntryDefinitionData::from(json_decode($item->definition, true, flags: JSON_THROW_ON_ERROR));
 
-        $this->assertEquals($entry->definition->typed(), $reloaded->typed());
+        $this->assertEquals($entry->definition->typed()->toArray(), $reloaded->typed()->toArray());
     }
 
     /**

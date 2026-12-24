@@ -28,9 +28,8 @@ use Illuminate\Support\Carbon;
 use Override;
 
 /**
- * An automation that is not finished: it holds only what is known so far, saves every change, and never runs by itself.
- *
- * It has no number until it is turned on. A draft is a root of its own in the Automation domain.
+ * An automation that is not finished: it holds only what is known so far, saves every change and never runs by itself. It
+ * has no number until it is turned on.
  *
  * @implements ApiRecordProvider<AutomationDraftResource>
  *
@@ -124,10 +123,7 @@ final class AutomationDraft extends RootModel implements ApiRecordProvider
 
             TransactionLock::named(self::query()->getConnection(), "automation-draft:{$actorId}:{$key}")->acquire();
 
-            $started = self::query()->forActorId($actorId)
-                ->where('place', $place)
-                ->where('request_key', $key)
-                ->option();
+            $started = self::query()->forActorId($actorId)->startedWith($place, $key)->option();
 
             foreach ($started as $draft) {
                 return $draft;
@@ -245,10 +241,7 @@ final class AutomationDraft extends RootModel implements ApiRecordProvider
     public function lastRun(): Option
     {
         return $this->automation_id->flatMap(
-            static fn (string $id): Option => AutomationRun::query()
-                ->where('automation_id', $id)
-                ->latest('id')
-                ->option(),
+            static fn (string $id): Option => AutomationRun::query()->newestOf($id)->option(),
         );
     }
 
@@ -315,5 +308,41 @@ final class AutomationDraft extends RootModel implements ApiRecordProvider
     protected function in(Builder $query, RecordReference $place): void
     {
         $query->where('place', $place->toText());
+    }
+
+    /**
+     * Keeps the drafts that stand in one of the records.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $places
+     */
+    #[Scope]
+    protected function inAnyOf(Builder $query, array $places): void
+    {
+        $query->whereIn('place', $places);
+    }
+
+    /**
+     * Keeps the draft a request started in the record.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $place
+     * @param  string  $requestKey
+     */
+    #[Scope]
+    protected function startedWith(Builder $query, string $place, string $requestKey): void
+    {
+        $query->where('place', $place)->where('request_key', $requestKey);
+    }
+
+    /**
+     * Orders the drafts by when they were changed, the last one first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function lastChangedFirst(Builder $query): void
+    {
+        $query->latest('updated_at')->latest('id');
     }
 }

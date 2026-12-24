@@ -50,7 +50,8 @@ final readonly class AutomationRunMomentReader implements RecordMoments
         $moments = [];
 
         foreach ($runs as $run) {
-            $doneLabel = $actions[$run->automation->action->key]->doneLabel ?? $run->status->label();
+            $actionKey = $run->automation->action->key;
+            $doneLabel = $actions[$actionKey]->doneLabel ?? $run->status->label();
 
             $moments[$run->id] = AutomationRunMomentData::of($run, $doneLabel);
         }
@@ -63,8 +64,10 @@ final readonly class AutomationRunMomentReader implements RecordMoments
      */
     private function mayRead(Actor $viewer, AutomationRun $run): bool
     {
-        return $this->policy->view($viewer, $run->automation)
-            && $run->automation->reach()->isReadableBy($viewer, $this->places)
+        $automation = $run->automation;
+
+        return $this->policy->view($viewer, $automation)
+            && $automation->reach()->isReadableBy($viewer, $this->places)
             && $run->reachIsReadableBy($viewer, $this->places);
     }
 }

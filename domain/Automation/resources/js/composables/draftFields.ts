@@ -59,7 +59,7 @@ export function merged<Whole extends object>(fields: Whole, change: object): Who
     return result as Whole;
 }
 
-/** Two changes as one, where a field that is forgotten stays in it, as the server has to hear of it. */
+/** Two changes as one, where a field that is forgotten stays in it, so that the server forgets it too. */
 export function joined(first: DraftChange, second: DraftChange): DraftChange {
     return joinedGroups(first as Fields, second as Fields) as DraftChange;
 }

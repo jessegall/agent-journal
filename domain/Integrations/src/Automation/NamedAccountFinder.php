@@ -14,7 +14,7 @@ use Domain\Integrations\Models\IntegrationProposal;
  * Finds the accounts an automation names: by the account itself, or by the proposal of an agent that became one.
  */
 #[RequiresOptionalDomain(AutomationDomain::class)]
-final readonly class NamedAccounts
+final readonly class NamedAccountFinder
 {
     /**
      * The id of the account behind each of the references; one that names no account, or a proposal nobody approved

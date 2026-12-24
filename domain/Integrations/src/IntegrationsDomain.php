@@ -15,6 +15,7 @@ use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Updates\Contracts\GithubKeySource;
 use App\Enums\Icon;
+use App\Events\ActorLeft;
 use Domain\Automation\AutomationDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -22,8 +23,8 @@ use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Integrations\Actions\ActionApprovalGrant;
 use Domain\Integrations\Actions\ProfileActionOffers;
 use Domain\Integrations\Actions\ReadActionsGrant;
-use Domain\Integrations\Automation\AccountServices;
-use Domain\Integrations\Automation\AutomationAllowances;
+use Domain\Integrations\Automation\AccountServiceSource;
+use Domain\Integrations\Automation\AutomationAllowanceSource;
 use Domain\Integrations\Commands\AcceptIntegrationProposal\AcceptIntegrationProposalCommand;
 use Domain\Integrations\Commands\AllowAllActionsInChat\AllowAllActionsInChatCommand;
 use Domain\Integrations\Commands\AllowIntegrationChange\AllowIntegrationChangeCommand;
@@ -43,6 +44,7 @@ use Domain\Integrations\Commands\DeleteOutdatedIntegrationChange\DeleteOutdatedI
 use Domain\Integrations\Commands\FinishIntegrationChange\FinishIntegrationChangeCommand;
 use Domain\Integrations\Commands\RefuseIntegrationChange\RefuseIntegrationChangeCommand;
 use Domain\Integrations\Commands\RefuseIntegrationProposal\RefuseIntegrationProposalCommand;
+use Domain\Integrations\Commands\RemoveChatGithubAccounts\RemoveChatGithubAccountsCommand;
 use Domain\Integrations\Commands\RenameIntegrationAccount\RenameIntegrationAccountCommand;
 use Domain\Integrations\Commands\RenewConnectCode\RenewConnectCodeCommand;
 use Domain\Integrations\Commands\RenewIntegrationAccount\RenewIntegrationAccountCommand;
@@ -81,6 +83,7 @@ use Domain\Integrations\Http\ProjectRepositoryPart;
 use Domain\Integrations\Http\Setups\GithubSetupOption;
 use Domain\Integrations\Jobs\DeleteOldIntegrationChange;
 use Domain\Integrations\Jobs\ResumeCloneWork;
+use Domain\Integrations\Listeners\RemoveChatGithubAccountsOfDeletedUser;
 use Domain\Integrations\Mcp\Tools\CallIntegrationActionTool;
 use Domain\Integrations\Mcp\Tools\CreateIntegrationAccountTool;
 use Domain\Integrations\Mcp\Tools\CreateIntegrationProposalTool;
@@ -152,6 +155,7 @@ use Override;
         StartPushAttemptCommand::class,
         ChooseProjectGithubAccountCommand::class,
         ChooseChatGithubAccountCommand::class,
+        RemoveChatGithubAccountsCommand::class,
         StopUsingChatGithubAccountCommand::class,
     ],
     tools: [
@@ -198,8 +202,8 @@ use Override;
         ReadActionsGrant::class,
         ActionApprovalGrant::class,
         ProfileActionOffers::class,
-        AutomationAllowances::class,
-        AccountServices::class,
+        AutomationAllowanceSource::class,
+        AccountServiceSource::class,
         SecretKeySource::class,
         IntegrationChangeCard::class,
         IntegrationProposalCard::class,
@@ -234,7 +238,9 @@ final readonly class IntegrationsDomain implements Domain, GithubKeySource
     #[Override]
     public function listeners(): array
     {
-        return [];
+        return [
+            ActorLeft::class => [RemoveChatGithubAccountsOfDeletedUser::class],
+        ];
     }
 
     #[Override]

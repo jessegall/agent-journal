@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace Domain\Integrations\Support;
 
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Contracts\ShellSegmentReader;
+use App\Engine\Shell\Dto\ProcessOrigin;
+use Domain\Integrations\Dto\ContainerCaller;
 use SensitiveParameter;
 
 /**
@@ -18,19 +22,38 @@ final readonly class ContainerCallerReader
     public function __construct(
         private DriverRunStore $runs,
         private ShellSegmentReader $segments,
+        private ProcessReader $processes,
     ) {}
 
     /**
-     * The id of the agent: the token is that of its open run, or that of the running background process with the name.
+     * The agent with the token: that of its open run, or that of the running background process with the name.
      *
      * @param  string  $name
      * @param  string  $token
-     * @return Option<string>
+     * @return Option<ContainerCaller>
      */
-    public function actorWith(string $name, #[SensitiveParameter] string $token): Option
+    public function callerWith(string $name, #[SensitiveParameter] string $token): Option
     {
         return $this->runs->openRunWithToken($token)
-            ->map(static fn (DriverRun $run): string => $run->actor_id)
-            ->orElse($this->segments->actorWithProcessToken($name, $token));
+            ->map(self::callerOfRun(...))
+            ->orElse($this->segments->actorWithProcessToken($name, $token)->map($this->callerOfProcess($name, ?)));
+    }
+
+    /**
+     * The agent of the run, with what the run works on.
+     */
+    private static function callerOfRun(DriverRun $run): ContainerCaller
+    {
+        return new ContainerCaller($run->actor_id, new Some($run->subject));
+    }
+
+    /**
+     * The agent of the process, with the chat it was started in.
+     */
+    private function callerOfProcess(string $processId, string $actorId): ContainerCaller
+    {
+        $origin = $this->processes->originOf($processId);
+
+        return new ContainerCaller($actorId, $origin->map(static fn (ProcessOrigin $found): string => $found->subject));
     }
 }

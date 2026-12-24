@@ -71,9 +71,7 @@ final readonly class ChatAutomationsResolver implements PageResolver, PlacedReso
         $viewer = $this->current->actor();
         $canChange = $this->access->mayWrite($viewer, $this->request->place());
         $automations = $this->automationsOfChat();
-        $isLeft = static fn (AutomationContract $one): bool => $one->status->isNot(AutomationStatus::Done);
-        $needsSomeone = static fn (AutomationContract $one): bool => $one->status->is(AutomationStatus::NeedsYou);
-        $attention = $automations->filter($needsSomeone);
+        $attention = $automations->filter(self::needsSomeone(...));
         $ids = $attention->keys()->values()->all();
         $reviews = $this->reviews->reviewsFor($viewer, $ids);
 
@@ -81,11 +79,27 @@ final readonly class ChatAutomationsResolver implements PageResolver, PlacedReso
             static fn (AutomationContract $one): bool => $reviews[$one->id]->mayDecline ?? true,
         );
 
-        return new ChildCardBadgeData(
-            $automations->filter($isLeft)->count(),
-            $canChange && $needsViewer,
-            ! $canChange && $automations->isEmpty(),
-        );
+        return ChildCardBadgeData::from([
+            'count' => $automations->filter(self::isLeft(...))->count(),
+            'needsViewer' => $canChange && $needsViewer,
+            'isHidden' => ! $canChange && $automations->isEmpty(),
+        ]);
+    }
+
+    /**
+     * Whether the automation is not done.
+     */
+    private static function isLeft(AutomationContract $automation): bool
+    {
+        return $automation->status->isNot(AutomationStatus::Done);
+    }
+
+    /**
+     * Whether the automation waits for someone.
+     */
+    private static function needsSomeone(AutomationContract $automation): bool
+    {
+        return $automation->status->is(AutomationStatus::NeedsYou);
     }
 
     /**

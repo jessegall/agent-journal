@@ -22,15 +22,15 @@ use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Integrations\Actions\OfferedActionReader;
-use Domain\Integrations\Automation\AutomationAllowances;
+use Domain\Integrations\Automation\AutomationAllowanceSource;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsServices;
 use Illuminate\Support\Collection;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AutomationAllowances::class)]
-final class AutomationAllowancesTest extends EngineTestCase
+#[Tests(AutomationAllowanceSource::class)]
+final class AutomationAllowanceSourceTest extends EngineTestCase
 {
     use AutomatesChats;
     use SeedsServices;
@@ -48,23 +48,23 @@ final class AutomationAllowancesTest extends EngineTestCase
     {
         $this->automationThatAllows();
 
-        $this->assertTrue($this->asksFirst());
+        $this->assertTrue($this->needsApproval());
 
         $this->runWhatIsDue();
         $this->startTurn();
         $this->readWhatWaits();
 
-        $this->assertFalse($this->asksFirst());
+        $this->assertFalse($this->needsApproval());
 
         $this->domain(InboxesApi::class)->send($this->chatId, 'And close the old ones');
         $this->readWhatWaits();
 
-        $this->assertTrue($this->asksFirst());
+        $this->assertTrue($this->needsApproval());
 
         $this->travel(1)->minutes();
         $this->startTurn();
 
-        $this->assertTrue($this->asksFirst());
+        $this->assertTrue($this->needsApproval());
     }
 
     public function test_an_action_that_changed_since_asks_again(): void
@@ -79,7 +79,7 @@ final class AutomationAllowancesTest extends EngineTestCase
             fn () => $this->replaceService($this->account, $this->draftWithChangedAlert($this->account)),
         );
 
-        $this->assertTrue($this->asksFirst());
+        $this->assertTrue($this->needsApproval());
     }
 
     public function test_a_change_of_an_agent_in_what_may_change_everything_needs_an_approval(): void
@@ -178,7 +178,7 @@ final class AutomationAllowancesTest extends EngineTestCase
     /**
      * Whether an alert the agent wants to make waits for the owner of the service.
      */
-    private function asksFirst(): bool
+    private function needsApproval(): bool
     {
         $action = $this->nameOf($this->account, 'createAlert');
 

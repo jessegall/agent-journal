@@ -14,7 +14,7 @@ use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Resources\AutomationResource;
-use Domain\Automation\Support\WorkAllowances;
+use Domain\Automation\Support\WorkAllowanceReader;
 use Override;
 
 /**
@@ -27,7 +27,7 @@ final readonly class AutomationApi implements Contracts\AutomationApi, DomainApi
      */
     use AccessesResources;
 
-    public function __construct(private CommandBus $commands, private WorkAllowances $allowances) {}
+    public function __construct(private CommandBus $commands, private WorkAllowanceReader $allowances) {}
 
     #[Override]
     public function resumeRun(string $runId, int $version, RunOrigin $origin): void

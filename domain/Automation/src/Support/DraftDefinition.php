@@ -36,6 +36,7 @@ final readonly class DraftDefinition
      * place of the list that was there.
      *
      * @param  array<string, mixed>  $change
+     * @return self
      */
     public function with(array $change): self
     {
@@ -108,9 +109,9 @@ final readonly class DraftDefinition
     /**
      * The integrations it uses.
      */
-    public function services(): ServiceUses
+    public function services(): ServiceUseBag
     {
-        return new ServiceUses($this->fields['integrations'] ?? []);
+        return new ServiceUseBag($this->fields['integrations'] ?? []);
     }
 
     /**
@@ -120,7 +121,11 @@ final readonly class DraftDefinition
     {
         $value = data_get($this->fields, $field);
 
-        return is_scalar($value) ? trim((string) $value) : '';
+        if (is_scalar($value)) {
+            return trim((string) $value);
+        }
+
+        return '';
     }
 
     /**
@@ -139,12 +144,26 @@ final readonly class DraftDefinition
                 continue;
             }
 
-            $isGroup = is_array($value) && ! array_is_list($value);
-            $before = is_array($fields[$name] ?? null) ? $fields[$name] : [];
-
-            $fields[$name] = $isGroup ? self::merged($before, $value) : $value;
+            $fields[$name] = self::changed($fields[$name] ?? null, $value);
         }
 
         return $fields;
+    }
+
+    /**
+     * The new value of a field: a group keeps what the change does not name, and anything else takes the place of what
+     * was there.
+     */
+    private static function changed(mixed $before, mixed $value): mixed
+    {
+        if (! is_array($value) || array_is_list($value)) {
+            return $value;
+        }
+
+        if (is_array($before)) {
+            return self::merged($before, $value);
+        }
+
+        return self::merged([], $value);
     }
 }

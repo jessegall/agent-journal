@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Support;
 
+use App\Mcp\Contracts\ToolIndex;
 use Domain\Plugins\Data\StagePluginReleaseData;
 use Domain\Plugins\Dto\PluginManifest;
+use Domain\Plugins\Dto\PluginToolDescription;
 use Domain\Plugins\Dto\StagedPackage;
 use Domain\Plugins\Enums\PluginSourceType;
 use Domain\Plugins\Exceptions\PluginRefused;
@@ -29,6 +31,7 @@ final readonly class PackageStager
         private PluginReleaseDisk $releases,
         private GitPackageFetcher $git,
         private ShippedPackages $shipped,
+        private ToolIndex $tools,
         #[Config('plugins.imports_folder')]
         private string $importsFolder,
     ) {}
@@ -98,8 +101,24 @@ final readonly class PackageStager
 
         $manifest = PluginManifest::fromJson($this->disk->get("{$staging}/".PluginPackage::MANIFEST));
 
+        $this->assertNewNames($manifest->tools);
+
         foreach ($manifest->files as $path) {
             $this->copyFile($folder, $path, $staging);
+        }
+    }
+
+    /**
+     * Refuses a tool with the name of one of the journal, whose words an agent would read in its place.
+     *
+     * @param  list<PluginToolDescription>  $tools
+     */
+    private function assertNewNames(array $tools): void
+    {
+        foreach ($tools as $tool) {
+            if ($this->tools->classNamed($tool->name)->isDefined()) {
+                throw PluginRefused::invalidTool($tool->id);
+            }
         }
     }
 

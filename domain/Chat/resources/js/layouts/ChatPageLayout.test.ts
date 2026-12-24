@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { shell } from "@shared/testing/shellTesting";
 import { h } from "vue";
 import type { ChatLayoutData } from "@generated/types/chat";
@@ -92,25 +92,29 @@ describe("ChatPageLayout", () => {
         currentLayout = undefined;
     });
 
+    afterEach(() => {
+        vi.unstubAllGlobals();
+    });
+
     it("shows the open chat alone on a phone, with how many other chats are open", async () => {
         vi.stubGlobal("matchMedia", () => ({ matches: true }));
         const other = { ...layout.tabs[0]!, key: "01JBBBBBBBBBBBBBBBBBBBBBBB", label: "Other", isPinned: true };
         const twoChats = { ...layout, tabs: [...layout.tabs, other] };
         const view = mount(menuHosted(ChatPageLayout), { props: { layout: twoChats, panel }, slots });
 
-        expect(view.findAll("[data-chat-tab]").map((tab) => tab.text())).toEqual(["Talk +1"]);
-        vi.unstubAllGlobals();
+        expect(view.findAll("[data-chat-tab]").map((tab) => tab.text())).toEqual(["Talk+1"]);
     });
 
-    it("draws one header with the chat's name, and at the right the chat's menu and then the panel button", () => {
+    it("draws one header with the chat's name and menu, and at the right Undock and then the panel button", () => {
         const page = mount(menuHosted(ChatPageLayout), { props: { layout, panel }, slots });
 
         expect(page.get("[data-chat-bar]").text()).toContain("Talk");
         expect(page.find("[data-page-panel]").exists()).toBe(false);
         expect(page.find("[data-new-chat]").exists()).toBe(false);
-        expect(page.get("[data-chat-bar]").element.lastElementChild?.previousElementSibling).toBe(
-            page.get("[data-chat-toolbar-menu]").element,
+        expect(page.get("[data-chat-bar]").element.lastElementChild?.previousElementSibling?.outerHTML).toContain(
+            "data-float-chat",
         );
+        expect(page.find("[data-chat-tabs-band] [data-chat-toolbar-menu]").exists()).toBe(true);
         expect(page.get("[data-chat-panel-button]").attributes("href")).toBe(
             "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/activity",
         );

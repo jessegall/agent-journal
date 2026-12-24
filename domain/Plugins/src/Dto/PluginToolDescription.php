@@ -7,6 +7,7 @@ namespace Domain\Plugins\Dto;
 use App\Engine\Options\Option;
 use Domain\Plugins\Enums\PluginToolRun;
 use Domain\Plugins\Exceptions\PluginRefused;
+use Domain\Plugins\Support\ToolFieldSchema;
 
 /**
  * A tool a plugin declares for the agents of a project: its name and what it does, the fields it takes, how it runs and
@@ -114,14 +115,11 @@ final readonly class PluginToolDescription
     }
 
     /**
-     * Whether the value describes the fields of an object in JSON Schema.
+     * Whether the value describes the fields of an object, in no more bytes than every agent can read.
      */
     private static function isInput(mixed $value): bool
     {
-        return is_array($value)
-            && ($value['type'] ?? null) === 'object'
-            && is_array($value['properties'] ?? [])
-            && array_all($value['properties'] ?? [], is_array(?))
+        return ToolFieldSchema::isInput($value)
             && strlen((string) json_encode($value)) <= self::INPUT_BYTES_LIMIT;
     }
 

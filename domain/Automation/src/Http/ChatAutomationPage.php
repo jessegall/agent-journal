@@ -77,21 +77,24 @@ final readonly class ChatAutomationPage implements AutomationHomePage
         $isMine = $this->current->actor()->actorId() === $automation->actorId;
         $chat = route('chats.show', $inbox->id);
 
-        return new ChatAutomationReaderData(
-            $data,
-            $data->items[0],
-            $inbox->label,
-            $this->markOf($inbox->id),
-            __('automation.page.record', ['number' => $automation->number]),
-            __('core.page_action.menu_label'),
-            PageActionData::visit(__('automation.page.open_chat'), $chat),
-            $isMine ? __('automation.page.made_by_you') : __('automation.page.made_by', ['name' => $maker]),
-        );
+        return ChatAutomationReaderData::from([
+            'automations' => $data,
+            'automation' => $data->items[0],
+            'chat' => $inbox->label,
+            'chatMark' => $this->markOf($inbox->id),
+            'readerLabel' => __('automation.page.record', ['number' => $automation->number]),
+            'menuLabel' => __('core.page_action.menu_label'),
+            'openChat' => PageActionData::visit(__('automation.page.open_chat'), $chat),
+            'maker' => $isMine
+                ? __('automation.page.made_by_you')
+                : __('automation.page.made_by', ['name' => $maker]),
+        ]);
     }
 
     /**
      * The mark of the first agent in the chat; none for a chat without one.
      *
+     * @param  string  $inboxId
      * @return Option<DriverMarkData>
      */
     private function markOf(string $inboxId): Option

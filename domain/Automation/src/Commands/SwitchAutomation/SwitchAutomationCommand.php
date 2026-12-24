@@ -7,6 +7,7 @@ namespace Domain\Automation\Commands\SwitchAutomation;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Automation\Commands\AutomationCommand;
+use Domain\Automation\Contracts\ChangesAutomation;
 use Domain\Automation\Data\SwitchAutomationData;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Resources\AutomationResource;
@@ -17,7 +18,7 @@ use Domain\Automation\Resources\AutomationResource;
  * @extends AutomationCommand<AutomationResource>
  */
 #[PageCommand]
-final readonly class SwitchAutomationCommand extends AutomationCommand
+final readonly class SwitchAutomationCommand extends AutomationCommand implements ChangesAutomation
 {
     public function __construct(
         #[Target(Automation::class)]

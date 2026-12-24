@@ -13,6 +13,11 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
 final class ActionData extends JournalData
 {
     /**
+     * The texts of an action that can hold what a check printed.
+     */
+    private const array FIELDS_WITH_OUTPUT = ['text', 'title', 'brief', 'work', 'role'];
+
+    /**
      * @param  string  $key
      * @param  array<string, string>  $input
      * @param  string  $recipientId
@@ -41,7 +46,29 @@ final class ActionData extends JournalData
             return $this;
         }
 
-        return new self($this->key, $this->input, $before->recipientId);
+        return self::from([
+            'key' => $this->key,
+            'input' => $this->input,
+            'recipientId' => $before->recipientId,
+        ]);
+    }
+
+    /**
+     * The action with what a check printed in each text that has room for it.
+     */
+    public function withOutput(string $output): self
+    {
+        $input = $this->input;
+
+        foreach (array_intersect_key($input, array_flip(self::FIELDS_WITH_OUTPUT)) as $field => $text) {
+            $input[$field] = str_replace('{output}', $output, $text);
+        }
+
+        return self::from([
+            'key' => $this->key,
+            'input' => $input,
+            'recipientId' => $this->recipientId,
+        ]);
     }
 
     /**

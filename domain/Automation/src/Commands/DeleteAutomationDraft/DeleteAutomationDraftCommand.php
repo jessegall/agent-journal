@@ -10,6 +10,7 @@ use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Bus\Enums\PageOutcome;
 use Domain\Automation\Commands\AutomationCommand;
+use Domain\Automation\Contracts\ChangesDraft;
 use Domain\Automation\Models\AutomationDraft;
 
 /**
@@ -18,7 +19,7 @@ use Domain\Automation\Models\AutomationDraft;
  * @extends AutomationCommand<null>
  */
 #[PageCommand(outcome: PageOutcome::List)]
-final readonly class DeleteAutomationDraftCommand extends AutomationCommand implements AuthenticatedCommand
+final readonly class DeleteAutomationDraftCommand extends AutomationCommand implements AuthenticatedCommand, ChangesDraft
 {
     use HasAuthenticatedActor;
 

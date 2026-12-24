@@ -20,6 +20,11 @@ use Symfony\Component\HttpFoundation\Response;
 final readonly class ActAsGithubCaller
 {
     /**
+     * The name under which the request holds who it comes from.
+     */
+    public const string CALLER = 'github-caller';
+
+    /**
      * The word the command line writes before its token.
      */
     private const string SCHEME = 'token ';
@@ -37,8 +42,9 @@ final readonly class ActAsGithubCaller
     {
         $login = Str::after((string) $request->header('Authorization'), self::SCHEME);
 
-        foreach ($this->callers->actorWith(Str::before($login, ':'), Str::after($login, ':')) as $actorId) {
-            $this->current->actAs($this->actors->actorOf($actorId));
+        foreach ($this->callers->callerWith(Str::before($login, ':'), Str::after($login, ':')) as $caller) {
+            $this->current->actAs($this->actors->actorOf($caller->actorId));
+            $request->attributes->set(self::CALLER, $caller);
 
             return $next($request);
         }

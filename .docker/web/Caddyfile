@@ -10,6 +10,25 @@
 	}
 }
 
+# Passes a request to whichever app container runs.
+(app) {
+	reverse_proxy {
+		dynamic a app 54706 {
+			refresh 1s
+		}
+		lb_try_duration 30s
+		lb_try_interval 250ms
+		# A request the closing app dropped passes it over only for a moment: at an update the new app has the same name.
+		fail_duration 1s
+		# Each request opens its own connection: one kept open breaks when the app closes, and a form is not sent twice.
+		transport http {
+			keepalive off
+		}
+		# What a form sends is kept until an app took it, so it can be sent again; a larger body is sent once.
+		request_buffers 1MiB
+	}
+}
+
 # How every address of the journal reaches it: the live updates' websocket on the same port as the pages, and the
 # pages from whichever app container runs.
 (journal) {
@@ -43,21 +62,7 @@
 	@websocket path /app/* /apps/*
 	reverse_proxy @websocket reverb:54705
 
-	reverse_proxy {
-		dynamic a app 54706 {
-			refresh 1s
-		}
-		lb_try_duration 30s
-		lb_try_interval 250ms
-		# A request the closing app dropped passes it over only for a moment: at an update the new app has the same name.
-		fail_duration 1s
-		# Each request opens its own connection: one kept open breaks when the app closes, and a form is not sent twice.
-		transport http {
-			keepalive off
-		}
-		# What a form sends is kept until an app took it, so it can be sent again; a larger body is sent once.
-		request_buffers 1MiB
-	}
+	import app
 
 	# No app took the request: a page sends it again after a second, unless it carries a secret.
 	handle_errors 503 {
@@ -75,14 +80,24 @@
 # What agents call from their containers, and nothing else of the journal: their network sends them here from the usual
 # port (.docker/agent/dockerd.sh).
 :54701 {
-	# The GitHub command line of a container sends to GitHub's own names, with no login of GitHub: the journal's relay takes
-	# those (domain/Integrations/routes/web.php).
-	@github host api.github.com uploads.github.com
-	rewrite @github /git/github/{host}{uri}
-
 	@other not path /hooks/* /shell-lines /shell-segments/* /run-texts /secret-values/* /line-tokens/* /file-changes /agent/mcp/v1 /integrations/imports/credentials /git/github/* /terminal/sessions/sign /terminal/menus/v1/settings /up
 	respond @other 404
 	import journal
+}
+
+# The GitHub command line of a container sends to GitHub's own names, with no login of GitHub: the journal's relay takes
+# those (domain/Integrations/routes/web.php). They have a site of their own, without a log and with room for a file of a
+# release: Caddy decides on both before it rewrites an address.
+http://api.github.com:54701, http://uploads.github.com:54701 {
+	log_skip
+	request_body {
+		max_size 1GiB
+	}
+	rewrite * /git/github/{host}{uri}
+
+	@other not path /git/github/*
+	respond @other 404
+	import app
 }
 
 # What another journal reaches through the tunnel its owner switched on (domain/JournalLinks/src/Tunnels), and nothing

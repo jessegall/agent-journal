@@ -29,9 +29,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A draft beside the list: what is filled in, each value changed where it stands, and what is left.
  */
 #[TypeScript]
+#[PageRequest(AutomationDraftRequest::class)]
 #[Policy(AutomationDraft::class, Authorize::Read)]
 #[Route('/automations/{draft}/draft', 'automation_drafts.show')]
-#[PageRequest(AutomationDraftRequest::class)]
 final class AutomationDraftPage extends AutomationsPageLayout
 {
     #[Hidden, FromContainer(AutomationDraftRequest::class)]

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Automation\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Automation\Enums\TriggerType;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -33,18 +32,18 @@ final class DraftTriggerData extends JournalData
      * @param  string  $explanation
      */
     public function __construct(
-        public readonly Option $type = new None(),
-        public readonly Option $localTime = new None(),
-        public readonly Option $timezone = new None(),
-        public readonly Option $repeat = new None(),
-        public readonly Option $phrase = new None(),
-        public readonly Option $actorId = new None(),
-        public readonly Option $source = new None(),
+        public readonly Option $type,
+        public readonly Option $localTime,
+        public readonly Option $timezone,
+        public readonly Option $repeat,
+        public readonly Option $phrase,
+        public readonly Option $actorId,
+        public readonly Option $source,
         #[MapInputName('key')]
-        public readonly Option $eventKey = new None(),
-        public readonly Option $subject = new None(),
-        public readonly Option $target = new None(),
-        public readonly Option $command = new None(),
+        public readonly Option $eventKey,
+        public readonly Option $subject,
+        public readonly Option $target,
+        public readonly Option $command,
         public readonly int $everyMinutes = 0,
         public readonly string $explanation = '',
     ) {}
