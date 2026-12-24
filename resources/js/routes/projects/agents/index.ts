@@ -3,7 +3,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefa
 * @see \Domain\Projects\Http\Controllers\AddAgentProjectController::__invoke
 * @route '/projects/agents/{agent}'
 */
-export const store = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const store = (args: { agent: string | { id: string } } | [agent: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(args, options),
     method: 'post',
 })
@@ -17,9 +17,13 @@ store.definition = {
 * @see \Domain\Projects\Http\Controllers\AddAgentProjectController::__invoke
 * @route '/projects/agents/{agent}'
 */
-store.url = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions) => {
+store.url = (args: { agent: string | { id: string } } | [agent: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { agent: args }
+    }
+
+    if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+        args = { agent: args.id }
     }
 
     if (Array.isArray(args)) {
@@ -31,7 +35,9 @@ store.url = (args: { agent: string | number } | [agent: string | number ] | stri
     args = applyUrlDefaults(args)
 
     const parsedArgs = {
-        agent: args.agent,
+        agent: typeof args.agent === 'object'
+        ? args.agent.id
+        : args.agent,
     }
 
     return store.definition.url
@@ -43,7 +49,7 @@ store.url = (args: { agent: string | number } | [agent: string | number ] | stri
 * @see \Domain\Projects\Http\Controllers\AddAgentProjectController::__invoke
 * @route '/projects/agents/{agent}'
 */
-store.post = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+store.post = (args: { agent: string | { id: string } } | [agent: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(args, options),
     method: 'post',
 })
