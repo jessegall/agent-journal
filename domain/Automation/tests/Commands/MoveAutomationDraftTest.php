@@ -27,16 +27,16 @@ final class MoveAutomationDraftTest extends EngineTestCase
         [, $home, $user] = $this->workingHome();
 
         $draft = $this->draftIn(RecordReference::to(Inbox::class, $home)->toText());
-        $mine = RecordReference::to(Inbox::class, $this->chatOf($user))->toText();
-        $private = RecordReference::to(Inbox::class, $this->chatOf($this->newActor()))->toText();
+        $otherChat = RecordReference::to(Inbox::class, $this->chatOf($user))->toText();
+        $privateChat = RecordReference::to(Inbox::class, $this->chatOf($this->newActor()))->toText();
 
-        $this->dispatch(new MoveAutomationDraftCommand($draft->id, MoveAutomationDraftData::new($mine)));
+        $this->dispatch(new MoveAutomationDraftCommand($draft->id, MoveAutomationDraftData::new($otherChat)));
 
         $this->assertThrows(
-            fn () => $this->dispatch(new MoveAutomationDraftCommand($draft->id, MoveAutomationDraftData::new($private))),
+            fn () => $this->dispatch(new MoveAutomationDraftCommand($draft->id, MoveAutomationDraftData::new($privateChat))),
             AutomationRefused::class,
         );
 
-        $this->assertSame($mine, $this->storedDraft($draft->id)->place);
+        $this->assertSame($otherChat, $this->storedDraft($draft->id)->place);
     }
 }

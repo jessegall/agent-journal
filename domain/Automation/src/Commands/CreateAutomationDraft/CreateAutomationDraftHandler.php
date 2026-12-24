@@ -11,16 +11,16 @@ use App\Engine\Records\RecordReference;
 use Domain\Automation\Models\AutomationDraft;
 use Domain\Automation\Support\AutomationAccess;
 use Domain\Automation\Support\DraftDefinition;
-use Domain\Automation\Support\DraftFields;
-use Domain\Automation\Support\ServiceChoices;
-use Domain\Automation\Support\ServiceUses;
+use Domain\Automation\Support\DraftFieldValidator;
+use Domain\Automation\Support\ServiceUseBag;
+use Domain\Automation\Support\ServiceUseEditor;
 
 #[Handles(CreateAutomationDraftCommand::class)]
 final readonly class CreateAutomationDraftHandler extends CommandHandler
 {
     public function __construct(
-        private DraftFields $fields,
-        private ServiceChoices $services,
+        private DraftFieldValidator $fields,
+        private ServiceUseEditor $services,
         private AutomationAccess $access,
     ) {}
 
@@ -36,7 +36,7 @@ final readonly class CreateAutomationDraftHandler extends CommandHandler
             $fields['integrations'] = $this->services->checked(
                 $actor,
                 RecordReference::fromText($data->place),
-                new ServiceUses(),
+                new ServiceUseBag(),
                 $fields['integrations'],
             );
         }

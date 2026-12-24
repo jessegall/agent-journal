@@ -27,11 +27,11 @@ use Domain\Automation\Dto\ServiceStanding;
 use Domain\Automation\Http\Support\ChatAutomationItemFactory;
 use Domain\Automation\Http\Support\CheckDisplay;
 use Domain\Automation\Support\ActionRegistry;
-use Domain\Automation\Support\AutomationServices;
 use Domain\Automation\Support\CheckRunners;
 use Domain\Automation\Support\PlaceAccessRegistry;
 use Domain\Automation\Support\ReachReviewReader;
-use Domain\Automation\Support\ServiceUses;
+use Domain\Automation\Support\ServiceRegistry;
+use Domain\Automation\Support\ServiceUseBag;
 use Domain\Automation\Support\TriggerRegistry;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatApi;
@@ -50,7 +50,7 @@ final readonly class ChatAutomationReader
         private ActionRegistry $actions,
         private TriggerRegistry $triggers,
         private CheckRunners $runners,
-        private AutomationServices $services,
+        private ServiceRegistry $services,
         private CheckDisplay $checks,
         private ReachReviewReader $reviews,
         private PlaceAccessRegistry $access,
@@ -88,12 +88,12 @@ final readonly class ChatAutomationReader
             integrations: $this->standingsFor($place, $automations),
         );
 
-        return new ChatAutomationsData(
-            items: $automations->map($items->itemOf(...))->values()->all(),
-            canChange: $this->access->mayWrite($viewer, $place),
-            place: $place->toText(),
-            createHref: ReaderActionAddress::withoutRecord(CreateAutomationCommand::class),
-        );
+        return ChatAutomationsData::from([
+            'items' => $automations->map($items->itemOf(...))->values()->all(),
+            'canChange' => $this->access->mayWrite($viewer, $place),
+            'place' => $place->toText(),
+            'createHref' => ReaderActionAddress::withoutRecord(CreateAutomationCommand::class),
+        ]);
     }
 
     /**
@@ -137,7 +137,7 @@ final readonly class ChatAutomationReader
             $uses += $automation->integrations;
         }
 
-        return $this->services->standingsOf(new ServiceUses($uses), $place);
+        return $this->services->standingsOf(new ServiceUseBag($uses), $place);
     }
 
     /**
@@ -169,13 +169,13 @@ final readonly class ChatAutomationReader
         foreach ($actions as $key => $action) {
             $form = $forms[$key] ?? new ActionForm();
 
-            $choices[] = new ChatAutomationActionData(
-                $key,
-                $action->label,
-                $action->needsText,
-                $form->fields,
-                $form->required,
-            );
+            $choices[] = ChatAutomationActionData::from([
+                'value' => $key,
+                'label' => $action->label,
+                'needsText' => $action->needsText,
+                'fields' => $form->fields,
+                'required' => $form->required,
+            ]);
         }
 
         return $choices;
@@ -192,7 +192,10 @@ final readonly class ChatAutomationReader
         $choices = [];
 
         foreach ($events as $key => $label) {
-            $choices[] = new ChatAutomationEventData($key, $label);
+            $choices[] = ChatAutomationEventData::from([
+                'value' => $key,
+                'label' => $label,
+            ]);
         }
 
         return $choices;
@@ -203,7 +206,7 @@ final readonly class ChatAutomationReader
      */
     private static function isCheck(AutomationContract $automation): bool
     {
-        return $automation->trigger->check()->isDefined();
+        return $automation->trigger->isCheck();
     }
 
     /**
@@ -296,7 +299,10 @@ final readonly class ChatAutomationReader
      */
     private static function placeOf(InboxContract $inbox): ChatAutomationPlaceData
     {
-        return new ChatAutomationPlaceData($inbox->id, $inbox->label);
+        return ChatAutomationPlaceData::from([
+            'value' => $inbox->id,
+            'label' => $inbox->label,
+        ]);
     }
 
     /**

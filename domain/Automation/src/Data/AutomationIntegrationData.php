@@ -9,7 +9,7 @@ use App\Enums\Icon;
 use Domain\Automation\Dto\ServiceStanding;
 use Domain\Automation\Enums\ChangePermission;
 use Domain\Automation\Enums\ServiceState;
-use Domain\Automation\Support\ServiceUses;
+use Domain\Automation\Support\ServiceUseBag;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -26,8 +26,8 @@ final class AutomationIntegrationData extends JournalData
      * @param  ServiceState  $state
      * @param  string  $stateLabel
      * @param  bool  $hasChanges  whether one of its actions does more than read
-     * @param  ChangePermission  $changes  whether its changes ask first for this automation
-     * @param  bool  $isMine  whether the viewer manages it, and so signs in and allows its changes
+     * @param  ChangePermission  $changes  whether its changes need its owner first for this automation
+     * @param  bool  $canManage  whether the viewer manages it, and so signs in and allows its changes
      * @param  string  $href  where its owner signs in; empty for one that is gone
      */
     public function __construct(
@@ -39,33 +39,37 @@ final class AutomationIntegrationData extends JournalData
         public readonly string $stateLabel,
         public readonly bool $hasChanges,
         public readonly ChangePermission $changes,
-        public readonly bool $isMine,
+        public readonly bool $canManage,
         public readonly string $href,
     ) {}
 
     /**
      * The integrations an automation uses, as the viewer sees them.
      *
-     * @param  ServiceUses  $uses
+     * @param  ServiceUseBag  $uses
      * @param  array<string, ServiceStanding>  $standings  by the reference the automation names each by
      * @param  string  $viewerId
      * @return list<self>
      */
-    public static function listOf(ServiceUses $uses, array $standings, string $viewerId): array
+    public static function listOf(ServiceUseBag $uses, array $standings, string $viewerId): array
     {
         $items = [];
 
         foreach ($uses->references() as $reference) {
-            $items[] = array_key_exists($reference, $standings)
-                ? self::of($reference, $standings[$reference], $uses->permissionOf($reference), $viewerId)
-                : self::gone($reference);
+            if (! array_key_exists($reference, $standings)) {
+                $items[] = self::gone($reference);
+
+                continue;
+            }
+
+            $items[] = self::of($reference, $standings[$reference], $uses->permissionOf($reference), $viewerId);
         }
 
         return $items;
     }
 
     /**
-     * An integration someone can choose, whose changes ask first.
+     * An integration someone can choose, whose changes need its owner first.
      */
     public static function choice(ServiceStanding $standing, string $viewerId): self
     {
@@ -81,18 +85,18 @@ final class AutomationIntegrationData extends JournalData
         ChangePermission $changes,
         string $viewerId,
     ): self {
-        return new self(
-            $key,
-            $standing->reference,
-            $standing->name,
-            $standing->icon,
-            $standing->state,
-            $standing->state->label(),
-            $standing->hasChanges,
-            $changes,
-            $standing->ownerActorId === $viewerId,
-            $standing->href,
-        );
+        return self::from([
+            'key' => $key,
+            'reference' => $standing->reference,
+            'name' => $standing->name,
+            'icon' => $standing->icon,
+            'state' => $standing->state,
+            'stateLabel' => $standing->state->label(),
+            'hasChanges' => $standing->hasChanges,
+            'changes' => $changes,
+            'canManage' => $standing->ownerActorId === $viewerId,
+            'href' => $standing->href,
+        ]);
     }
 
     /**
@@ -100,17 +104,15 @@ final class AutomationIntegrationData extends JournalData
      */
     private static function gone(string $key): self
     {
-        return new self(
-            $key,
-            $key,
-            __('automation.service_gone'),
-            Icon::Connections,
-            ServiceState::Gone,
-            ServiceState::Gone->label(),
-            false,
-            ChangePermission::Ask,
-            false,
-            '',
-        );
+        return self::from([
+            'key' => $key,
+            'reference' => $key,
+            'name' => __('automation.service_gone'),
+            'icon' => Icon::Connections,
+            'state' => ServiceState::Gone,
+            'stateLabel' => ServiceState::Gone->label(),
+            'changes' => ChangePermission::Ask,
+            'href' => '',
+        ]);
     }
 }

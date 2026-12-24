@@ -46,7 +46,12 @@ final class OccurrenceData extends JournalData
     {
         $moment = $scheduledAt->utc()->toIso8601ZuluString();
 
-        return new self("time:{$moment}", $scheduledAt, $version, RunCause::Time);
+        return self::from([
+            'key' => "time:{$moment}",
+            'scheduledAt' => $scheduledAt,
+            'version' => $version,
+            'cause' => RunCause::Time,
+        ]);
     }
 
     /**
@@ -82,6 +87,12 @@ final class OccurrenceData extends JournalData
      */
     public function asEndOf(ChainData $chain): self
     {
-        return new self("chain:{$chain->root}", $this->scheduledAt, $this->version, $this->cause, $this->chain);
+        return self::from([
+            'key' => "chain:{$chain->root}",
+            'scheduledAt' => $this->scheduledAt,
+            'version' => $this->version,
+            'cause' => $this->cause,
+            'chain' => $this->chain,
+        ]);
     }
 }

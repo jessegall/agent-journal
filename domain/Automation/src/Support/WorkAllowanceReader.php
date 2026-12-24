@@ -19,9 +19,9 @@ use Illuminate\Support\Collection;
 
 /**
  * Finds what the automations behind the turn of an agent allow. A turn that is also about something else, such as a
- * message of a user, is allowed nothing, as nobody can tell which of the two a change is for.
+ * message of a user, is allowed nothing, as a change could be for either of the two.
  */
-final readonly class WorkAllowances
+final readonly class WorkAllowanceReader
 {
     public function __construct(
         private AgentsApi $agents,
@@ -49,11 +49,7 @@ final readonly class WorkAllowances
             return [];
         }
 
-        $automations = Automation::query()
-            ->whereIn('id', AutomationRun::query()->whereKey(array_unique($runIds))->select('automation_id'))
-            ->get();
-
-        return self::sharedBy($automations);
+        return self::sharedBy(Automation::query()->behindRuns(array_values(array_unique($runIds)))->get());
     }
 
     /**
@@ -95,7 +91,7 @@ final readonly class WorkAllowances
 
         foreach ($this->inboxes->messageHeaders(MessageFilters::acrossInboxes()->only($messageIds)) as $message) {
             $receipt = RecordReference::to(Inbox::class, $message->inboxId)->toText();
-            $run = AutomationRun::query()->where('receipt', $receipt)->option();
+            $run = AutomationRun::query()->withReceipt($receipt)->option();
 
             foreach ($run->filter(fn (): bool => $this->opensItsInbox($message)) as $found) {
                 $runIds[$message->id] = $found->id;
@@ -123,25 +119,20 @@ final readonly class WorkAllowances
      */
     private static function sharedBy(Collection $automations): array
     {
-        $shared = [];
-
-        foreach ($automations->values() as $index => $automation) {
-            $allowed = [];
-
-            foreach (self::allowancesOf($automation) as $allowance) {
-                $allowed[$allowance->reference] = $allowance;
-            }
-
-            $shared = $index === 0 ? $allowed : array_intersect_key($shared, $allowed);
+        if ($automations->isEmpty()) {
+            return [];
         }
 
-        return array_values($shared);
+        $allowed = $automations->values()->map(self::allowancesOf(...))->all();
+
+        return array_values(array_intersect_key(...$allowed));
     }
 
     /**
-     * What the automation allows; nothing while it waits for its approval.
+     * What the automation allows, by the integration; nothing while it waits for its approval.
      *
-     * @return list<ServiceAllowance>
+     * @param  Automation  $automation
+     * @return array<string, ServiceAllowance>
      */
     private static function allowancesOf(Automation $automation): array
     {
@@ -149,6 +140,6 @@ final readonly class WorkAllowances
             return [];
         }
 
-        return $automation->services()->allowances();
+        return array_column($automation->services()->allowances(), null, 'reference');
     }
 }

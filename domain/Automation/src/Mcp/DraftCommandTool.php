@@ -21,7 +21,7 @@ abstract class DraftCommandTool extends CommandTool
 {
     public function __construct(
         private readonly AutomationToolAccess $access,
-        protected readonly DraftToolFields $fields,
+        protected readonly DraftToolSchema $fields,
     ) {}
 
     /**
@@ -61,6 +61,7 @@ abstract class DraftCommandTool extends CommandTool
     /**
      * The draft and its chat, as every tool on a draft names them.
      *
+     * @param  JsonSchema  $schema
      * @return array<string, mixed>
      */
     final protected static function target(JsonSchema $schema): array
@@ -74,6 +75,7 @@ abstract class DraftCommandTool extends CommandTool
     /**
      * The draft with the version the agent read, for a tool that has it run.
      *
+     * @param  JsonSchema  $schema
      * @return array<string, mixed>
      */
     final protected static function versionedTarget(JsonSchema $schema): array

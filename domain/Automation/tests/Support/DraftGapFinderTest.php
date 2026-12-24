@@ -6,14 +6,14 @@ namespace Domain\Automation\Tests\Support;
 
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Support\DraftDefinition;
-use Domain\Automation\Support\DraftGaps;
+use Domain\Automation\Support\DraftGapFinder;
 use Domain\Core\Inboxes\Models\Inbox;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DraftGaps::class)]
-final class DraftGapsTest extends EngineTestCase
+#[Tests(DraftGapFinder::class)]
+final class DraftGapFinderTest extends EngineTestCase
 {
     use MakesDrafts;
 
@@ -28,7 +28,7 @@ final class DraftGapsTest extends EngineTestCase
 
         $home = RecordReference::to(Inbox::class, '01chat');
 
-        $this->assertSame($left, $this->app->make(DraftGaps::class)->in(new DraftDefinition($fields), $home));
+        $this->assertSame($left, $this->app->make(DraftGapFinder::class)->in(new DraftDefinition($fields), $home));
     }
 
     /**

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Automation\Dto;
 
 use App\Engine\Data\JournalDto;
-use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Data\ActionData;
 use Domain\Automation\Enums\RunCause;
@@ -38,23 +37,25 @@ final class Execution extends JournalDto
      */
     public static function ofRun(Automation $automation, AutomationRun $run): self
     {
-        $home = $automation->homeReference();
-        $action = $automation->action;
+        return new self(
+            $run->id,
+            $automation->title,
+            $automation->actor_id,
+            $automation->homeReference(),
+            self::actionOf($automation, $run),
+        );
+    }
 
-        if ($run->cause->is(RunCause::Check)) {
-            $output = $run->check_output->getOrElse('');
-            $input = $action->input;
-
-            foreach (['text', 'title', 'brief', 'work', 'role'] as $field) {
-                foreach (Option::fromArraysValue($input, $field) as $text) {
-                    $input[$field] = str_replace('{output}', $output, $text);
-                }
-            }
-
-            $action = new ActionData($action->key, $input, $action->recipientId);
+    /**
+     * What the run does: the action of the automation, with what its check printed in the texts.
+     */
+    private static function actionOf(Automation $automation, AutomationRun $run): ActionData
+    {
+        if ($run->cause->isNot(RunCause::Check)) {
+            return $automation->action;
         }
 
-        return new self($run->id, $automation->title, $automation->actor_id, $home, $action);
+        return $automation->action->withOutput($run->check_output->getOrElse(''));
     }
 
     /**

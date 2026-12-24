@@ -81,7 +81,7 @@ readonly state: ServiceState,
 readonly stateLabel: string,
 readonly hasChanges: boolean,
 readonly changes: ChangePermission,
-readonly isMine: boolean,
+readonly canManage: boolean,
 readonly href: string,
 };
 export type AutomationListFilter = 'all' | 'on' | 'off' | 'done' | 'needs_you';

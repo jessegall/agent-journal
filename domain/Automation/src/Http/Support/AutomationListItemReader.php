@@ -24,9 +24,9 @@ use Domain\Automation\Support\ActionRegistry;
 use Domain\Automation\Support\TriggerRegistry;
 
 /**
- * The automation rows of one page, with additional chats checked together before showing the definitions.
+ * Reads the automations of one page as its list shows them, with the chats they name looked up together.
  */
-final readonly class AutomationListRows
+final readonly class AutomationListItemReader
 {
     public function __construct(
         private AutomationHomePages $places,
@@ -37,7 +37,7 @@ final readonly class AutomationListRows
     ) {}
 
     /**
-     * The rows with the words of their triggers and actions.
+     * The items with the words of their triggers and actions.
      *
      * @param  Actor  $viewer
      * @param  list<Automation>  $records
@@ -89,8 +89,9 @@ final readonly class AutomationListRows
      * @param  Automation  $record
      * @param  array<string, string>  $visible
      * @param  Option<CheckDisplayData>  $check
+     * @return bool
      */
-    private static function isReadable(Automation $record, array $visible, Option $check): bool
+    private static function isReadable(Automation $record, array $visible, Option $check = new None()): bool
     {
         $reach = $record->reach();
 
@@ -100,22 +101,23 @@ final readonly class AutomationListRows
             }
         }
 
-        return $record->trigger->check()->isEmpty() || $check->isDefined();
+        return $record->trigger->isCheck() === $check->isDefined();
     }
 
     /**
-     * The row with how the automation stands: who it waits for, how its check or its last run ended, or its next time.
+     * The item with how the automation stands: who it waits for, how its check or its last run ended, or its next time.
      *
      * @param  AutomationListItemData  $item
      * @param  Automation  $record
      * @param  Option<CheckDisplayData>  $check
      * @param  Option<AutomationRun>  $lastRun
+     * @return AutomationListItemData
      */
     private static function withStanding(
         AutomationListItemData $item,
         Automation $record,
-        Option $check,
-        Option $lastRun,
+        Option $check = new None(),
+        Option $lastRun = new None(),
     ): AutomationListItemData {
         if ($record->status->isNot(AutomationStatus::On)) {
             return self::withStatus($item, $record);
@@ -134,7 +136,7 @@ final readonly class AutomationListRows
     }
 
     /**
-     * The row with the status of the automation, unless it is simply on.
+     * The item with the status of the automation, unless it is simply on.
      */
     private static function withStatus(AutomationListItemData $item, Automation $record): AutomationListItemData
     {
@@ -149,7 +151,7 @@ final readonly class AutomationListRows
     }
 
     /**
-     * The row with how its last check ended.
+     * The item with how its last check ended.
      */
     private static function withCheck(AutomationListItemData $item, CheckDisplayData $check): AutomationListItemData
     {
@@ -185,7 +187,7 @@ final readonly class AutomationListRows
         array $events,
         array $icons,
     ): AutomationListItemData {
-        $when = $record->trigger->listLabel($names, $events);
+        $trigger = $record->trigger;
 
         $what = $this->actions->available($record->action->key)
             ->map(static fn (Action $provider): string => $provider->describe()->label)
@@ -194,16 +196,16 @@ final readonly class AutomationListRows
         return new AutomationListItemData(
             $record->id,
             $record->title,
-            new Some($when),
+            new Some($trigger->listLabel($names, $events)),
             new Some($what),
-            $record->trigger->icon($icons),
+            $trigger->icon($icons),
             route('automations.show', $record->id),
             $record->place,
         );
     }
 
     /**
-     * The row shown when the viewer cannot read a chat named in a definition.
+     * The item shown when the viewer cannot read a chat named in a definition.
      */
     private static function restrictedItem(Automation $record): AutomationListItemData
     {

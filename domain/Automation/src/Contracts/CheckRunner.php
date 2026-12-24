@@ -28,6 +28,7 @@ interface CheckRunner
     /**
      * The name of the target, such as that of a project or an agent; none when it is gone.
      *
+     * @param  RecordReference  $target
      * @return Option<string>
      */
     public function nameOf(RecordReference $target): Option;
@@ -35,6 +36,8 @@ interface CheckRunner
     /**
      * Available targets, the home record's own folder first when it has one.
      *
+     * @param  Actor  $actor
+     * @param  RecordReference  $home
      * @return list<CreationOptionData>
      */
     public function choices(Actor $actor, RecordReference $home): array;

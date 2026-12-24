@@ -17,6 +17,8 @@ use Generator;
 final readonly class FinishCheckHandler extends CommandHandler
 {
     /**
+     * @param  FinishCheckCommand  $command
+     * @param  Automation  $automation
      * @return Generator<int, PerformAutomationRun, mixed, void>
      */
     public function handle(FinishCheckCommand $command, Automation $automation): Generator

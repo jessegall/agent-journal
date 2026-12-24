@@ -22,8 +22,8 @@ final readonly class DraftAssembler
         private ActionRegistry $actions,
         private TriggerRegistry $triggers,
         private AutomationAccess $access,
-        private DraftGaps $gaps,
-        private AutomationNames $names,
+        private DraftGapFinder $gaps,
+        private AutomationNamer $names,
     ) {}
 
     /**
@@ -64,12 +64,14 @@ final readonly class DraftAssembler
     /**
      * The values a new automation is made with, with a name from what it does when nobody gave it one.
      *
+     * @param  AutomationDraft  $draft
+     * @param  DraftDefinition  $definition
      * @return array<string, mixed>
      */
     private function valuesOf(AutomationDraft $draft, DraftDefinition $definition): array
     {
         $key = $definition->actionKey()->get();
-        $input = $definition->input(DraftGaps::inputNames($this->actions->available($key)));
+        $input = $definition->input(DraftGapFinder::inputNames($this->actions->available($key)));
 
         return [
             'title' => $this->names->nameOf($definition),
@@ -86,6 +88,7 @@ final readonly class DraftAssembler
     /**
      * The actors without the one who is named twice.
      *
+     * @param  Actor  ...$actors
      * @return list<Actor>
      */
     private static function eachOnce(Actor ...$actors): array

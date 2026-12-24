@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 /**
  * Names an automation from what it does, for one nobody gave a name.
  */
-final readonly class AutomationNames
+final readonly class AutomationNamer
 {
     /**
      * The most characters taken from the words an action works with.

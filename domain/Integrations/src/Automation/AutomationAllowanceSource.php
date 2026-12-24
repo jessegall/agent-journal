@@ -15,9 +15,9 @@ use Override;
  * What the owners of integrations allowed for one automation, for as long as an agent works on it.
  */
 #[RequiresOptionalDomain(AutomationDomain::class)]
-final readonly class AutomationAllowances implements WorkAllowanceSource
+final readonly class AutomationAllowanceSource implements WorkAllowanceSource
 {
-    public function __construct(private AutomationApi $automations, private NamedAccounts $accounts) {}
+    public function __construct(private AutomationApi $automations, private NamedAccountFinder $accounts) {}
 
     /**
      * {@inheritDoc}

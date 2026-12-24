@@ -59,16 +59,14 @@ final readonly class TurnMessageReader
             ->forActorId($run->actor_id)
             ->inInbox($inboxId)
             ->accepted()
-            ->where('updated_at', '>=', $run->created_at)
+            ->changedSince($run->created_at)
             ->pluck('message_ids')
             ->all();
 
         $reader = $this->actors->actorOf($run->actor_id);
         $filters = MessageFilters::inInbox($inboxId)->readSince($run->created_at, $reader);
+        $handed[] = $this->inboxes->messageHeaders($filters)->keys()->all();
 
-        return array_values(array_unique([
-            ...array_merge(...$handed),
-            ...$this->inboxes->messageHeaders($filters)->keys()->all(),
-        ]));
+        return array_values(array_unique(array_merge(...$handed)));
     }
 }

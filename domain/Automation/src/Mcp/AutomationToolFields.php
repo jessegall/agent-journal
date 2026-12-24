@@ -43,6 +43,7 @@ final class AutomationToolFields
     }
 
     /**
+     * @param  JsonSchema  $schema
      * @return array<string, mixed>
      */
     public function definition(JsonSchema $schema): array
@@ -161,6 +162,7 @@ final class AutomationToolFields
     }
 
     /**
+     * @param  JsonSchema  $schema
      * @return array<string, mixed>
      */
     public static function versionedTarget(JsonSchema $schema): array

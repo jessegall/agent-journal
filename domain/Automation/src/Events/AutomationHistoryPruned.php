@@ -10,6 +10,8 @@ namespace Domain\Automation\Events;
 final readonly class AutomationHistoryPruned implements AutomationEvent
 {
     /**
+     * @param  string  $automationId
+     * @param  string  $place
      * @param  list<string>  $runIds
      */
     public function __construct(

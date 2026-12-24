@@ -17,16 +17,16 @@ use Domain\Automation\Commands\TurnOnAutomationDraft\TurnOnAutomationDraftComman
 use Domain\Automation\Data\AutomationDraftData;
 use Domain\Automation\Data\AutomationIntegrationData;
 use Domain\Automation\Data\DraftRunData;
-use Domain\Automation\Data\DraftTriggerData;
+use Domain\Automation\Enums\Limit;
 use Domain\Automation\Http\Support\AutomationHomePages;
 use Domain\Automation\Models\AutomationDraft;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Support\ActionRegistry;
 use Domain\Automation\Support\AutomationAccess;
-use Domain\Automation\Support\AutomationNames;
-use Domain\Automation\Support\AutomationServices;
+use Domain\Automation\Support\AutomationNamer;
 use Domain\Automation\Support\DraftDefinition;
-use Domain\Automation\Support\DraftGaps;
+use Domain\Automation\Support\DraftGapFinder;
+use Domain\Automation\Support\ServiceRegistry;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -37,9 +37,9 @@ final readonly class AutomationDraftReader
     public function __construct(
         private AutomationHomePages $homes,
         private AutomationAccess $access,
-        private AutomationNames $names,
-        private DraftGaps $gaps,
-        private AutomationServices $services,
+        private AutomationNamer $names,
+        private DraftGapFinder $gaps,
+        private ServiceRegistry $services,
         private ActionRegistry $actions,
         private CurrentActor $current,
     ) {}
@@ -52,41 +52,34 @@ final readonly class AutomationDraftReader
         $viewer = $this->current->actor();
         $labels = $this->homes->visiblePlaces($viewer, [$draft->place]);
         $chat = Option::fromArraysValue($labels, $draft->place)->getOrThrow(new NotFoundHttpException());
-        $isReadable = $this->access->mayReadDefinition($viewer, $draft->definition());
-        $shown = $isReadable ? $draft->definition() : new DraftDefinition();
+        $definition = $draft->definition();
         $home = $draft->homeReference();
-        $services = $shown->services();
-        $left = $this->gaps->in($draft->definition(), $home);
-        $actionKey = $shown->actionKey()->getOrElse('');
+        $left = $this->gaps->in($definition, $home);
         $lastRun = $draft->lastRun();
+        $frame = self::frameOf($draft, $chat, $left, $lastRun);
 
-        return new AutomationDraftData(
-            id: $draft->id,
-            version: $draft->version,
-            title: $shown->title(),
-            name: $isReadable ? $this->shownName($shown) : __('automation.restricted'),
-            chat: $chat,
-            place: $draft->place,
-            trigger: DraftTriggerData::from($shown->trigger()),
-            actionKey: $actionKey,
-            actionInput: $shown->input(DraftGaps::inputNames($this->actions->available($actionKey))),
-            limit: $shown->limit(),
-            integrations: AutomationIntegrationData::listOf(
-                $services,
-                $this->services->standingsOf($services, $home),
-                $viewer->actorId(),
-            ),
-            left: $isReadable ? $left : [],
-            leftLabel: trans_choice('automation.draft.left', count($left)),
-            restricted: ! $isReadable,
-            canChange: $isReadable && $this->access->mayChangeDraft($viewer, $draft),
-            changeHref: self::quietly(ChangeAutomationDraftCommand::class, $draft),
-            moveHref: self::quietly(MoveAutomationDraftCommand::class, $draft),
-            turnOn: self::onlyComplete(self::turnOnActionOf($draft), $left),
-            run: self::onlyComplete(self::runActionOf($draft, $lastRun), $left),
-            delete: self::deleteActionOf($draft),
-            lastRun: $isReadable ? $lastRun->map(DraftRunData::of(...)) : new None(),
-        );
+        if (! $this->access->mayReadDefinition($viewer, $definition)) {
+            return self::restrictedData($frame);
+        }
+
+        $services = $definition->services();
+        $standings = $this->services->standingsOf($services, $home);
+        $actionKey = $definition->actionKey()->getOrElse('');
+        $inputNames = DraftGapFinder::inputNames($this->actions->available($actionKey));
+
+        return AutomationDraftData::from([
+            ...$frame,
+            'title' => $definition->title(),
+            'name' => $this->shownName($definition),
+            'trigger' => $definition->trigger(),
+            'actionKey' => $actionKey,
+            'actionInput' => $definition->input($inputNames),
+            'limit' => $definition->limit(),
+            'integrations' => AutomationIntegrationData::listOf($services, $standings, $viewer->actorId()),
+            'left' => $left,
+            'canChange' => $this->access->mayChangeDraft($viewer, $draft),
+            'lastRun' => $lastRun->map(DraftRunData::of(...)),
+        ]);
     }
 
     /**
@@ -108,6 +101,54 @@ final readonly class AutomationDraftReader
     public function shownName(DraftDefinition $definition): string
     {
         return Option::fromValue($this->names->nameOf($definition))->getOrElse(__('automation.draft.new'));
+    }
+
+    /**
+     * What everyone who sees the draft reads of it, with the actions on it.
+     *
+     * @param  AutomationDraft  $draft
+     * @param  string  $chat
+     * @param  list<string>  $left
+     * @param  Option<AutomationRun>  $lastRun
+     * @return array<string, mixed>
+     */
+    private static function frameOf(
+        AutomationDraft $draft,
+        string $chat,
+        array $left,
+        Option $lastRun = new None(),
+    ): array {
+        return [
+            'id' => $draft->id,
+            'version' => $draft->version,
+            'chat' => $chat,
+            'place' => $draft->place,
+            'leftLabel' => trans_choice('automation.draft.left', count($left)),
+            'changeHref' => self::quietly(ChangeAutomationDraftCommand::class, $draft),
+            'moveHref' => self::quietly(MoveAutomationDraftCommand::class, $draft),
+            'turnOn' => self::onlyComplete(self::turnOnActionOf($draft), $left),
+            'run' => self::onlyComplete(self::runActionOf($draft, $lastRun), $left),
+            'delete' => self::deleteActionOf($draft),
+        ];
+    }
+
+    /**
+     * The draft without its fields.
+     *
+     * @param  array<string, mixed>  $frame
+     * @return AutomationDraftData
+     */
+    private static function restrictedData(array $frame): AutomationDraftData
+    {
+        return AutomationDraftData::from([
+            ...$frame,
+            'title' => '',
+            'name' => __('automation.restricted'),
+            'trigger' => [],
+            'actionKey' => '',
+            'limit' => Limit::None,
+            'restricted' => true,
+        ]);
     }
 
     /**
@@ -146,7 +187,7 @@ final readonly class AutomationDraftReader
      * @param  Option<AutomationRun>  $lastRun
      * @return PageActionData
      */
-    private static function runActionOf(AutomationDraft $draft, Option $lastRun): PageActionData
+    private static function runActionOf(AutomationDraft $draft, Option $lastRun = new None()): PageActionData
     {
         $after = $lastRun->map(static fn (AutomationRun $run): string => $run->id)->getOrElse('none');
 
@@ -165,6 +206,8 @@ final readonly class AutomationDraftReader
      * The address that saves something of the draft without a notice.
      *
      * @param  class-string<ChangeAutomationDraftCommand|MoveAutomationDraftCommand>  $command
+     * @param  AutomationDraft  $draft
+     * @return string
      */
     private static function quietly(string $command, AutomationDraft $draft): string
     {

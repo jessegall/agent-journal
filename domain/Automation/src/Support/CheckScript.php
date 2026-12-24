@@ -86,7 +86,7 @@ final readonly class CheckScript
             }
         }
 
-        return $masks === [] ? $output : strtr($output, $masks);
+        return strtr($output, $masks);
     }
 
     /**

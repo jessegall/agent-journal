@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
 use Domain\Automation\Data\ActionData;
 use Domain\Automation\Data\CreateAutomationData;
-use Domain\Automation\Support\ServiceUses;
+use Domain\Automation\Support\ServiceUseBag;
 
 /**
  * A complete draft as an automation takes it over: its definition, who made it, who answers for it, and who pressed the
@@ -23,7 +23,7 @@ final readonly class DraftedAutomation
      * @param  Actor  $editor  the last agent that changed it, or else who pressed
      * @param  Actor  $presser
      * @param  Option<string>  $setFrom  the chat an agent worked in while it made the draft for another chat
-     * @param  ServiceUses  $services  the integrations it uses
+     * @param  ServiceUseBag  $services  the integrations it uses
      */
     public function __construct(
         public CreateAutomationData $data,
@@ -32,6 +32,6 @@ final readonly class DraftedAutomation
         public Actor $editor,
         public Actor $presser,
         public Option $setFrom,
-        public ServiceUses $services,
+        public ServiceUseBag $services,
     ) {}
 }
