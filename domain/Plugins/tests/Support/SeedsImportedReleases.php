@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Tests\Support;
 
-use Domain\Projects\Contracts\WorkingProjectReader;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -21,6 +20,7 @@ use Domain\Plugins\Resources\PluginReleaseResource;
 use Domain\Plugins\Resources\ProjectPluginResource;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
+use Domain\Projects\Contracts\WorkingProjectReader;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;

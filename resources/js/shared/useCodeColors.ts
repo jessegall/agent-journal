@@ -28,7 +28,9 @@ export function useCodeScheme(root: () => HTMLElement | null): Ref<string> {
         COLOR_SCHEME_CHOICE,
         colorSchemes.map((scheme) => scheme.key),
     );
-    const variables = computed(() => codeVariablesOf(colorSchemes.find((s) => s.key === schemeKey.value)?.variables ?? {}));
+    const variables = computed(() =>
+        codeVariablesOf(colorSchemes.find((s) => s.key === schemeKey.value)?.variables ?? {}),
+    );
     let painted: string[] = [];
 
     function paint(): void {

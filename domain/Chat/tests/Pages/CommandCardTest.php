@@ -155,20 +155,39 @@ final class CommandCardTest extends EngineTestCase
         $this->assertSame(__('chat.command_card.running_now', ['processes' => $processes]), $card->emptyText);
     }
 
-    public function test_a_card_says_whether_it_is_a_test_a_build_or_a_command_and_what_it_does_while_it_runs(): void
+    public function test_a_queued_command_says_that_it_waits_for_memory_only_once_its_card_is_opened(): void
     {
-        $labelOf = fn (ProcessType $type, ProcessStatus $status): string => CommandCardData::ofObservation(
-            $this->process($status, new Some('suite'), $type),
-            '/chats',
-            CarbonImmutable::now(),
-        )->label;
+        $queued = $this->process(ProcessStatus::Queued, new Some('tests'));
+        $reason = __('core.engine.shell.memory_wait.computer');
+        $holder = new QueueSlotHolder('Ada', 'suite', 12, 9);
 
-        $this->assertSame(__('chat.command_card.testing'), $labelOf(ProcessType::Test, ProcessStatus::Running));
-        $this->assertSame(__('chat.command_card.test'), $labelOf(ProcessType::Test, ProcessStatus::Queued));
-        $this->assertSame(__('chat.command_card.building'), $labelOf(ProcessType::Build, ProcessStatus::Running));
-        $this->assertSame(__('chat.command_card.waiting'), $labelOf(ProcessType::Wait, ProcessStatus::Running));
-        $this->assertSame(__('chat.command_card.build'), $labelOf(ProcessType::Build, ProcessStatus::Finished));
-        $this->assertSame(__('chat.command_card.label'), $labelOf(ProcessType::Command, ProcessStatus::Running));
+        $observationWith = static fn (array $holders): ProcessObservation => new ProcessObservation(
+            $queued->process,
+            $queued->requestId,
+            2,
+            $holders,
+            memoryReason: new Some($reason),
+        );
+
+        $card = CommandCardData::ofObservation($observationWith([]), '/chats', CarbonImmutable::now());
+        $cardBehind = CommandCardData::ofObservation($observationWith([$holder]), '/chats', CarbonImmutable::now());
+
+        $this->assertSame('Queued · 2nd', $card->value?->text->get());
+        $this->assertSame($reason, $card->emptyText);
+        $this->assertStringStartsWith("{$reason}\n", $cardBehind->emptyText);
+        $this->assertStringContainsString($holder->shortLabel(), $cardBehind->emptyText);
+    }
+
+    public function test_a_card_names_what_a_process_is_by_the_same_word_before_while_and_after_it_runs(): void
+    {
+        foreach (ProcessType::cases() as $type) {
+            foreach ([ProcessStatus::Queued, ProcessStatus::Running, ProcessStatus::Finished] as $status) {
+                $observation = $this->process($status, new Some('suite'), $type);
+                $card = CommandCardData::ofObservation($observation, '/chats', CarbonImmutable::now());
+
+                $this->assertSame($type->label(), $card->label);
+            }
+        }
     }
 
     /**

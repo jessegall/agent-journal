@@ -52,7 +52,7 @@ final class AccountsIndexPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $page = $this->withHeaders(['X-Inertia' => 'true'])->get('/accounts')->json();
+        $page = $this->get('/accounts')->viewData('page');
 
         $this->assertSame(10_000, $page['liveProps']['accounts']['throttle']);
     }

@@ -64,7 +64,7 @@ final class ChatTaskReloadTest extends EngineTestCase
         }
 
         $only = $part === 'all' ? implode(',', self::PARTS) : $part;
-        $measurements = [$part => $this->measure($uri, $only)];
+        $measurements = [$part => $this->measure($uri, $only, $page['version'])];
 
         $this->assertSame([], $affected);
 
@@ -95,7 +95,7 @@ final class ChatTaskReloadTest extends EngineTestCase
      *
      * @return array{queries: int, ms: float, duplicateQueries: array<string, int>}
      */
-    private function measure(string $uri, string $only): array
+    private function measure(string $uri, string $only, string|null $version): array
     {
         $times = [];
         $log = [];
@@ -108,6 +108,7 @@ final class ChatTaskReloadTest extends EngineTestCase
             try {
                 $this->get($uri, [
                     Header::INERTIA => 'true',
+                    Header::VERSION => (string) $version,
                     Header::PARTIAL_COMPONENT => 'chat/Chat',
                     Header::PARTIAL_ONLY => $only,
                 ])->assertOk();

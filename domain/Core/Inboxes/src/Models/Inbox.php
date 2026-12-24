@@ -91,6 +91,7 @@ use Override;
  * @property-read int $unread_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> archived()
+ * @method static \App\Engine\Domains\ModelQuery<static> changeableBy(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingUploads()
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)

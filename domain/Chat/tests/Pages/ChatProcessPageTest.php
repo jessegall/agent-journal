@@ -71,14 +71,16 @@ final class ChatProcessPageTest extends EngineTestCase
         );
 
         $stop = PageActionData::ofCommand(__('chat.command_card.stop'), StopProcessCommand::class, $process->id);
-        $label = __('chat.command_card.numbered_label', [
-            'type' => __('chat.command_card.label'),
+        $label = __('chat.command_card.label');
+
+        $meta = __('chat.command_card.numbered_label', [
+            'type' => $label,
             'number' => $process->number->get(),
         ]);
 
         $this->get(CommandCard::addressOf($chatId, $process->id))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('process.reader.title', 'server')
-            ->where('process.reader.meta', $label)
+            ->where('process.reader.meta', $meta)
             ->where('process.card.label', $label)
             ->where('process.card.command', 'npm start')
             ->where('process.card.output', 'listening')

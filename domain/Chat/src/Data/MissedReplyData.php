@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Domains\ChronologicalPosition;
 use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -18,9 +19,16 @@ final class MissedReplyData extends JournalData
 {
     private const int SHOWN_CHARACTERS = 140;
 
+    /**
+     * @param  string  $id
+     * @param  string  $position  its place in the chat, a text that sorts as the entries do
+     * @param  CarbonInterface  $at
+     * @param  string  $text
+     */
     public function __construct(
         #[Ulid]
         public readonly string $id,
+        public readonly string $position,
         public readonly CarbonInterface $at,
         public readonly string $text,
     ) {}
@@ -32,6 +40,7 @@ final class MissedReplyData extends JournalData
     {
         return self::from([
             'id' => $message->id,
+            'position' => ChronologicalPosition::at($message->createdAt, $message->id)->toText(),
             'at' => $message->createdAt,
             'text' => ChatReplyData::startOf($message->body, self::SHOWN_CHARACTERS),
         ]);

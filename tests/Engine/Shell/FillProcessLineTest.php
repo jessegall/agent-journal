@@ -11,37 +11,17 @@ use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Events\ProcessMovedUp;
-use App\Engine\Shell\Listeners\FillRaisedProcessLine;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
 use App\Engine\Shell\Resources\ProcessResource;
 use Tests\Drivers\AgentContainerTestCase;
 use Tests\Support\Attributes\CommandTest;
-use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\MovesCommandsToBackground;
 
 #[CommandTest(FillProcessLineCommand::class)]
-#[ListenerTest(FillRaisedProcessLine::class)]
 final class FillProcessLineTest extends AgentContainerTestCase
 {
     use MovesCommandsToBackground;
-
-    public function test_waiting_processes_start_at_once_when_the_limit_is_raised(): void
-    {
-        $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
-        $this->workingAgent();
-
-        $this->startProcess();
-        $second = $this->startProcess();
-        $third = $this->startProcess();
-
-        $this->assertSame(ProcessStatus::Queued, $this->statusOf($second));
-
-        $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 2));
-
-        $this->assertSame(ProcessStatus::Running, $this->statusOf($second));
-        $this->assertSame(ProcessStatus::Queued, $this->statusOf($third));
-    }
 
     public function test_one_whose_work_runs_elsewhere_and_one_that_only_waits_start_at_once_and_hold_no_place(): void
     {
@@ -54,7 +34,7 @@ final class FillProcessLineTest extends AgentContainerTestCase
             ProcessType::Test,
             isExternal: true,
         );
-        $waiting = CreateBackgroundProcessData::new('Wait for the release', 'gh run watch', ProcessType::Wait);
+        $waiting = CreateBackgroundProcessData::new('Wait for the release', 'gh run watch', ProcessType::Monitor);
 
         foreach ([$external, $waiting] as $data) {
             $started = $this->dispatch(new CreateBackgroundProcessCommand($data));

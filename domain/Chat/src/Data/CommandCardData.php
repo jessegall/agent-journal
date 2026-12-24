@@ -11,7 +11,6 @@ use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Dto\QueueSlotHolder;
 use App\Engine\Shell\Enums\ProcessStatus;
-use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Enums\Icon;
 use App\Http\Data\PageActionData;
@@ -68,7 +67,7 @@ final class CommandCardData extends RecordCardData
         $state = ReaderStateData::of($outcome->label(), $outcome->tone());
 
         $card = new self(
-            self::labelOf($process),
+            $process->type->label(),
             $process->name->getOrElse($process->command),
             $state,
             self::cardStatusOf($process->status),
@@ -86,27 +85,6 @@ final class CommandCardData extends RecordCardData
     }
 
     /**
-     * What the command is, before its name: what it does while it runs, and what it is before and after.
-     */
-    private static function labelOf(ProcessResource $process): string
-    {
-        $isRunning = $process->status->is(ProcessStatus::Running);
-
-        $type = match ($process->type) {
-            ProcessType::Test => $isRunning ? __('chat.command_card.testing') : __('chat.command_card.test'),
-            ProcessType::Build => $isRunning ? __('chat.command_card.building') : __('chat.command_card.build'),
-            ProcessType::Server => __('chat.command_card.server'),
-            ProcessType::Wait => $isRunning ? __('chat.command_card.waiting') : __('chat.command_card.wait'),
-            ProcessType::Command => __('chat.command_card.label'),
-        };
-
-        return $process->number->map(static fn (int $number): string => __('chat.command_card.numbered_label', [
-            'type' => $type,
-            'number' => $number,
-        ]))->getOrElse($type);
-    }
-
-    /**
      * Whether the card is open or ended: open while the command runs.
      */
     private static function cardStatusOf(ProcessStatus $status): RecordCardStatus
@@ -119,8 +97,8 @@ final class CommandCardData extends RecordCardData
     }
 
     /**
-     * The line that stands in for the output while there is none: what runs before a command in the line, and for one
-     * waited for, that it shows once ended.
+     * What stands in for the output while there is none: why a command in the line waits with what runs before it, and for
+     * one waited for, that it shows once ended.
      */
     public static function emptyTextOf(ProcessObservation $observation): string
     {
@@ -132,7 +110,13 @@ final class CommandCardData extends RecordCardData
                 $observation->slotHolders,
             );
 
-            return __('chat.command_card.running_now', ['processes' => implode(', ', $holders)]);
+            $runningNow = __('chat.command_card.running_now', ['processes' => implode(', ', $holders)]);
+
+            return implode("\n", [...$observation->memoryReason, $runningNow]);
+        }
+
+        foreach ($observation->memoryReason as $reason) {
+            return $reason;
         }
 
         $isWaitedFor = $process->status->is(ProcessStatus::Running) && $process->name->isEmpty();

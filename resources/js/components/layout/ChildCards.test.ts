@@ -12,8 +12,10 @@ const replaceProp = vi.fn();
 const post = vi.fn((_href: string, _values: object, given: { onSuccess: () => void }) => given.onSuccess());
 const visit = vi.fn();
 
+const page = { props: { shell, cardContents: { guests: {} } }, url: "/pages/1" };
+
 vi.mock("@inertiajs/vue3", () => ({
-    usePage: () => ({ props: { shell, cardContents: { guests: {} } }, url: "/pages/1" }),
+    usePage: () => page,
     router: { on: () => () => undefined, reload, replaceProp, post, visit },
     http: { onRequest: () => () => undefined },
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
@@ -54,6 +56,7 @@ beforeEach(() => {
     post.mockClear();
     visit.mockClear();
     sessionStorage.clear();
+    page.url = "/pages/1";
 });
 
 afterEach(() => (document.body.innerHTML = ""));
@@ -109,6 +112,7 @@ it("reads what a card holds as it opens, shows it, and lets go of it as it close
 });
 
 it("opens a card without a button of its own when the address of the page names it", () => {
+    page.url = "/pages/1?card=empty";
     draw([cardOf("empty", { opensWithPage: true })], { empty: badgeOf({ isHidden: true }) });
 
     expect(document.querySelector("[data-child-card-content]")).not.toBeNull();
@@ -116,6 +120,7 @@ it("opens a card without a button of its own when the address of the page names 
 });
 
 it("says that a card could not be read, and reads it again when asked", async () => {
+    page.url = "/pages/1?card=guests";
     draw([cardOf("guests", { opensWithPage: true })], { guests: badgeOf() });
 
     expect(reload.mock.lastCall?.[0].onHttpException()).toBe(false);

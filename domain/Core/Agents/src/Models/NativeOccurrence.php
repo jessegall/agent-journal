@@ -32,10 +32,10 @@ use Override;
  * @property string $occurrence
  * @property int $sequence
  * @property NativeStatus $status
- * @property CarbonImmutable $started_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property ClearableOption<string> $child_id
+ * @property CarbonImmutable $started_at
  * @property-read DriverRun $driverRun
  * @property-read Actor $hostActor
  * @property-read Agent|null $root

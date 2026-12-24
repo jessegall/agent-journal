@@ -94,6 +94,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> replying()
  * @method static \App\Engine\Domains\ModelQuery<static> replyingTo(\Illuminate\Database\Eloquent\Collection<int, self> $comments)
  * @method static \App\Engine\Domains\ModelQuery<static> startingThreads()
+ * @method static \App\Engine\Domains\ModelQuery<static> visibleTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  *
  * @mixin \Eloquent

@@ -453,7 +453,7 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $unknown = $this->runningProcess();
 
         $this->dispatch(new UpdateProcessCommand($server->id, UpdateProcessData::new(ProcessType::Server)));
-        $this->dispatch(new UpdateProcessCommand($waiting->id, UpdateProcessData::new(ProcessType::Wait)));
+        $this->dispatch(new UpdateProcessCommand($waiting->id, UpdateProcessData::new(ProcessType::Monitor)));
 
         $eachMinute = [
             $stuck->id => 1,
@@ -518,7 +518,7 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $printing = $this->runningProcess();
         $waiting = $this->runningProcess();
 
-        $this->dispatch(new UpdateProcessCommand($waiting->id, UpdateProcessData::new(ProcessType::Wait)));
+        $this->dispatch(new UpdateProcessCommand($waiting->id, UpdateProcessData::new(ProcessType::Monitor)));
         $this->superviseMinutes(1, 59, [$computing->id => 10, $waiting->id => 0], $printing);
 
         $this->assertSame([$waiting->id], array_keys($this->requestTimes()));

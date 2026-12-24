@@ -120,6 +120,7 @@ use ValueError;
  * @method static \App\Engine\Domains\ModelQuery<static> lowestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> namedByAny(list<string> $names)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> namedOrHoldingWords(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> needingHolder()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()

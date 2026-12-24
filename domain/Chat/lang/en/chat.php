@@ -314,8 +314,6 @@ return [
 
     // ----------[ Command Card ]----------
 
-    'command_card.build' => 'Build',
-    'command_card.building' => 'Building',
     'command_card.failed' => 'Failed · Exit :code · :time',
     'command_card.finished' => 'Finished · :time',
     'command_card.label' => 'Command',
@@ -325,14 +323,9 @@ return [
     'command_card.passed' => 'Passed · :time',
     'command_card.running' => 'Running · :time',
     'command_card.running_now' => 'Running now: :processes',
-    'command_card.server' => 'Server',
     'command_card.stop' => 'Stop',
     'command_card.stopped' => 'Stopped · :time',
     'command_card.stopping' => 'Stopping · :time',
-    'command_card.test' => 'Test',
-    'command_card.testing' => 'Testing',
-    'command_card.wait' => 'Wait',
-    'command_card.waiting' => 'Waiting',
 
     // ----------[ Controllers ]----------
 

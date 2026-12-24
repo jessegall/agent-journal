@@ -33,7 +33,7 @@ return [
 
     // ----------[ Message Elsewhere ]----------
 
-    'message_elsewhere' => 'A new message came in, in another chat than this turn is about, where nobody sees what you write here. Answer a user there now: messages_create, repliesToMessage with the id of the message. One of an agent also comes in a turn of its own after this one, so act on it now only when it cannot wait. Then go on with your work.',
+    'message_elsewhere' => 'A new message in another chat, where nobody sees what you write here. Answer a user now with messages_create, repliesToMessage with its id. One of an agent comes again in a turn of its own: act on it now only if it cannot wait. Then go on.',
 
     // ----------[ Message Waiting ]----------
 
