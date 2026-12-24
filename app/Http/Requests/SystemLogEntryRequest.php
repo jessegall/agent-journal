@@ -20,7 +20,7 @@ final class SystemLogEntryRequest extends RecordRequest
     #[Override]
     public function record(): SystemLogEntry
     {
-        return SystemLogEntry::query()->findOrFail($this->recordId());
+        return once(fn (): SystemLogEntry => SystemLogEntry::query()->findOrFail($this->recordId()));
     }
 
     /**

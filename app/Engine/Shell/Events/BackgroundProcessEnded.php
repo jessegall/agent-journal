@@ -11,7 +11,7 @@ use App\Engine\Shell\Enums\StopReason;
 /**
  * A process an agent started beside its work ended, or was stopped by someone else.
  */
-final readonly class BackgroundProcessEnded implements ProcessEvent
+final readonly class BackgroundProcessEnded implements ProcessEvent, ProcessLineEvent
 {
     /**
      * @param  string  $processId

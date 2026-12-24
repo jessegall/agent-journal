@@ -30,7 +30,7 @@ class ProjectRequest extends RecordRequest
      */
     public function project(): Project
     {
-        return Project::query()->findOrFail($this->recordId());
+        return once(fn (): Project => Project::query()->findOrFail($this->recordId()));
     }
 
     /**

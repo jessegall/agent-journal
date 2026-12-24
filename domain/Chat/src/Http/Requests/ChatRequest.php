@@ -9,17 +9,18 @@ use App\Engine\Records\RecordReference;
 use App\Http\Controllers\OpenChildCardController;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
 use App\Http\Requests\RecordRequest;
+use Domain\Chat\Contracts\ConversationChat;
 use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Entries\ChatChangeCursor;
 use Domain\Chat\Entries\ChatEntryCursor;
 use Domain\Chat\Http\Requests\Concerns\ChecksChatInput;
 use Domain\Chat\Http\Requests\Concerns\ReadsFileEditKeys;
 use Domain\Chat\Policies\ChatPolicy;
-use Domain\Chat\Support\ChatInboxReader;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Container\Attributes\Scoped;
+use Inertia\Support\Header;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -27,7 +28,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * The request of a page about one chat, the chat of the inbox the address names.
  */
 #[Scoped]
-class ChatRequest extends RecordRequest
+class ChatRequest extends RecordRequest implements ConversationChat
 {
     use ParsesOptionalInput;
     use ReadsFileEditKeys;
@@ -84,10 +85,20 @@ class ChatRequest extends RecordRequest
     }
 
     /**
+     * Whether the browser visits the page, rather than reading a part of the one it shows.
+     */
+    #[Override]
+    public function isOpening(): bool
+    {
+        return ! $this->hasHeader(Header::PARTIAL_ONLY);
+    }
+
+    /**
      * The page of entries the address names; none for the one the chat opens with.
      *
      * @return Option<ChatEntryCursor>
      */
+    #[Override]
     public function entryCursor(): Option
     {
         return $this->optionalString(ChatEntryListData::PAGE_NAME)->map(ChatEntryCursor::fromText(...));
@@ -98,6 +109,7 @@ class ChatRequest extends RecordRequest
      *
      * @return Option<ChatChangeCursor>
      */
+    #[Override]
     public function changeCursor(): Option
     {
         $text = $this->headers->get(self::CHANGE_CURSOR_HEADER);
@@ -202,21 +214,13 @@ class ChatRequest extends RecordRequest
      */
     private function inbox(): Option
     {
-        return $this->inbox ??= $this->makeApi(ChatInboxReader::class)->findById($this->recordId())
-            ->filter($this->isOpenToViewer(...));
-    }
-
-    /**
-     * Whether the viewer may see the chat.
-     */
-    private function isOpenToViewer(InboxContract $inbox): bool
-    {
-        return $this->makeApi(ChatPolicy::class)->view($inbox->id);
+        return $this->inbox ??= $this->makeApi(ChatPolicy::class)->visibleInbox($this->recordId());
     }
 
     /**
      * The record the chat is, whose changes alone reload what its page shows of it.
      */
+    #[Override]
     public function place(): RecordReference
     {
         return RecordReference::to(Inbox::class, $this->recordId());
@@ -225,6 +229,7 @@ class ChatRequest extends RecordRequest
     /**
      * The subject of the turns about the chat, by which what its agents did is read.
      */
+    #[Override]
     public function runSubject(): string
     {
         return InboxSubject::of($this->recordId());
@@ -235,6 +240,7 @@ class ChatRequest extends RecordRequest
      *
      * @return Option<string>
      */
+    #[Override]
     public function openedMessageId(): Option
     {
         return $this->optionalString('message');

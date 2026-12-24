@@ -5,6 +5,7 @@ import messages from './messages'
 import agent from './agent'
 import agentMessages from './agent-messages'
 import terminal136e25 from './terminal'
+import processes4c5c32 from './processes'
 import tasks4ff2c7 from './tasks'
 import plansDaef78 from './plans'
 import documentsC2fd24 from './documents'
@@ -974,6 +975,64 @@ terminal.head = (args: { inbox: string | number } | [inbox: string | number ] | 
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/processes'
+*/
+export const processes = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: processes.url(args, options),
+    method: 'get',
+})
+
+processes.definition = {
+    methods: ["get","head"],
+    url: '/chats/{inbox}/processes',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/processes'
+*/
+processes.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { inbox: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+    }
+
+    return processes.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/processes'
+*/
+processes.get = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: processes.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/processes'
+*/
+processes.head = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: processes.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/chats/{inbox}/file-edits'
 */
 export const fileEdits = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1581,6 +1640,7 @@ const chats = {
     subagents: Object.assign(subagents, subagents),
     agentMessages: Object.assign(agentMessages, agentMessages),
     terminal: Object.assign(terminal, terminal136e25),
+    processes: Object.assign(processes, processes4c5c32),
     fileEdits: Object.assign(fileEdits, fileEdits),
     tasks: Object.assign(tasks, tasks4ff2c7),
     plans: Object.assign(plans, plansDaef78),

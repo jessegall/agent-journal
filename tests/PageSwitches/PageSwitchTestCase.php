@@ -7,9 +7,9 @@ namespace Tests\PageSwitches;
 use App\Engine\Reflection\Reflector;
 use App\Http\Controllers\RenderPageController;
 use App\Http\Middleware\ServedRequestRecorder;
+use App\Http\Requests\RecordRequest;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Events\QueryExecuted;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -121,17 +121,34 @@ abstract class PageSwitchTestCase extends EngineTestCase
         $this->openJournal($address);
 
         $records = [];
-        $page = $this->openWhole($this->addressWith($address, $records));
+        $destination = $this->addressWith($address, $records);
+        $queries = [];
+        $recordQueries = [];
+
+        DB::listen(static function (QueryExecuted $query) use (&$queries, &$recordQueries): void {
+            $calls = array_filter(
+                debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS),
+                static fn (array $call): bool => isset($call['class']),
+            );
+
+            if (self::isRunByPage($calls)) {
+                $queries[] = $query->toRawSql();
+            }
+
+            foreach (array_filter($calls, self::isOfRecordRequest(...)) as $call) {
+                $recordQueries[] = "{$call['class']}::{$call['function']} {$query->toRawSql()}";
+
+                break;
+            }
+        });
+
+        $page = $this->openWhole($destination);
         $types = $this->pageProps->types;
         $always = array_keys($types, AlwaysProp::class, true);
 
-        $queries = [];
+        $this->assertSame(array_unique($recordQueries), $recordQueries, 'A page asks for the record of its address once.');
 
-        DB::listen(static function (QueryExecuted $query) use (&$queries): void {
-            if (self::isRunByPage()) {
-                $queries[] = $query->toRawSql();
-            }
-        });
+        $queries = [];
 
         $this->reload($page, 'no-such-prop', $page['url'])->assertOk();
 
@@ -202,22 +219,28 @@ abstract class PageSwitchTestCase extends EngineTestCase
     }
 
     /**
-     * Whether the query that runs now is asked by the page itself: not by what is around every page, nor by the request
-     * that looks up the record of the address and whether the viewer may see it.
+     * Whether the page itself asks: not what is around every page, nor the request that checks whether the viewer may open
+     * the address.
+     *
+     * @param  array<int, array{class: class-string, function: string}>  $calls
+     * @return bool
      */
-    private static function isRunByPage(): bool
+    private static function isRunByPage(array $calls): bool
     {
-        $isInController = false;
+        $isChecked = in_array('validateResolved', array_column($calls, 'function'), true);
 
-        foreach (array_column(debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS), 'class') as $class) {
-            if (Reflector::of($class)->is(FormRequest::class)) {
-                return false;
-            }
+        return ! $isChecked && in_array(RenderPageController::class, array_column($calls, 'class'), true);
+    }
 
-            $isInController = $isInController || $class === RenderPageController::class;
-        }
-
-        return $isInController;
+    /**
+     * Whether the call is one of the request that looks up the record of the address.
+     *
+     * @param  array{class: class-string, function: string}  $call
+     * @return bool
+     */
+    private static function isOfRecordRequest(array $call): bool
+    {
+        return Reflector::of($call['class'])->is(RecordRequest::class);
     }
 
     /**

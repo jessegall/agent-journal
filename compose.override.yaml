@@ -37,6 +37,7 @@ services:
     # Only for the files of the project itself: a checkout of its own serves the page files its updates build
     # (.docker/dev/page-files.sh). To have it run beside a checkout all the same: docker compose up --detach vite
     vite:
+        cpu_shares: 8192
         profiles: ["${JOURNAL_SOURCE_FOLDER:+vite}"]
         labels:
             journal.role: Frontend dev server

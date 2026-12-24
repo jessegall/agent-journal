@@ -9,23 +9,23 @@ use App\Engine\Records\RecordReference;
 use App\Http\Data\PageActionData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Commands\UndockChatItems\UndockChatItemsCommand;
+use Domain\Chat\Contracts\ConversationChat;
 use Domain\Chat\Data\ChatDockData;
 use Domain\Chat\Data\DockItemData;
-use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Support\RecordCardRegistry;
 use Illuminate\Support\Arr;
 use Override;
 
 /**
- * Reads the cards docked in the chat the address names, each record's card read with the others of its type.
+ * Reads the cards docked in the chat, each record's card read with the others of its type.
  *
  * @implements PageResolver<ChatDockData>
  */
 final readonly class ChatDockDataResolver implements PageResolver
 {
     public function __construct(
-        private ChatRequest $request,
+        private ConversationChat $chat,
         private DockItemCardReader $itemCards,
         private RecordCardRegistry $recordCards,
     ) {}
@@ -37,7 +37,7 @@ final readonly class ChatDockDataResolver implements PageResolver
     public function resolve(): ChatDockData
     {
         $openItems = DockItem::query()
-            ->openIn($this->request->recordId())
+            ->openIn($this->chat->recordId())
             ->forCardedTypes($this->recordCards->cardedTypes())
             ->inShownOrder()
             ->get()
@@ -48,7 +48,7 @@ final readonly class ChatDockDataResolver implements PageResolver
         $shownItems = array_slice($itemsWithCard, -DockItem::OPEN_CARD_LIMIT);
 
         return ChatDockData::from([
-            'chatKey' => $this->request->recordId(),
+            'chatKey' => $this->chat->recordId(),
             'items' => $shownItems,
             'label' => __('chat.dock.label'),
             'closeFinished' => $this->closeFinishedOf($openItems, $shownItems),
@@ -63,7 +63,7 @@ final readonly class ChatDockDataResolver implements PageResolver
     public function dockedRecords(): array
     {
         return DockItem::query()
-            ->openIn($this->request->recordId())
+            ->openIn($this->chat->recordId())
             ->pluck('record')
             ->map(static fn (string $record): RecordReference => RecordReference::fromText($record))
             ->values()
@@ -85,7 +85,7 @@ final readonly class ChatDockDataResolver implements PageResolver
         return Option::when($versions !== [], fn (): PageActionData => PageActionData::ofCommand(
             __('chat.dock.close_finished_label'),
             UndockChatItemsCommand::class,
-            $this->request->recordId(),
+            $this->chat->recordId(),
             ['versions' => $versions],
         ));
     }

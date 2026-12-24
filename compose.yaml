@@ -20,8 +20,13 @@ x-worker-health: &worker-health
     retries: 3
     start_period: 60s
 
+# When the processor is full, what answers people and agents goes before all other containers on the computer; those that
+# build, copy or run agents keep the ordinary weight of 1024.
+x-goes-first: &goes-first 8192
+
 services:
     app:
+        cpu_shares: *goes-first
         labels:
             journal.role: Web app
         restart: unless-stopped
@@ -87,6 +92,7 @@ services:
     # The journal's front door (.docker/web/Caddyfile): it holds the published port and passes requests to the app
     # containers, so an install can start the new app beside the old one and stop the old one with no request lost.
     web:
+        cpu_shares: *goes-first
         labels:
             journal.role: Front door
         restart: unless-stopped
@@ -118,6 +124,7 @@ services:
 
     # The websocket server; the app and the queue worker publish to it at reverb:54705 (REVERB_HOST, REVERB_PORT).
     reverb:
+        cpu_shares: *goes-first
         labels:
             journal.role: Live updates
         restart: unless-stopped
@@ -140,6 +147,7 @@ services:
     # Runs the jobs that go by the clock, such as taking stale actors offline every minute: the queue may be busy with an
     # agent's turn for hours.
     scheduler:
+        cpu_shares: *goes-first
         labels:
             journal.role: Scheduler
         restart: unless-stopped
@@ -168,6 +176,7 @@ services:
 
     # Runs queued jobs, broadcasts among them, with the same code, environment and queue connection as the app.
     queue: &queue
+        cpu_shares: *goes-first
         labels:
             journal.role: Job worker
         restart: unless-stopped
@@ -208,6 +217,7 @@ services:
     # turn waits for a free worker and no idle worker holds memory. Running turns finish before it stops.
     turns:
         <<: *queue
+        cpu_shares: *goes-first
         labels:
             journal.role: Turn dispatcher
         command: ["php", "artisan", "journal:dispatch-turns"]
@@ -221,6 +231,7 @@ services:
     # Waits for the signals agents' commands send and records each, with one connection that sleeps in between.
     signal-listener:
         <<: *queue
+        cpu_shares: *goes-first
         labels:
             journal.role: Signal listener
         command: ["php", "artisan", "journal:listen-signals"]
@@ -237,6 +248,7 @@ services:
     # worker finishes its build before it stops.
     images:
         <<: *queue
+        cpu_shares: 1024
         labels:
             journal.role: Image worker
         command: ["php", "artisan", "queue:work", "images", "--tries=1", "--timeout=1830", "--sleep=1"]
@@ -253,6 +265,7 @@ services:
     # Copies and backs up projects and sends changes to other services, so the short jobs never wait behind them.
     long:
         <<: *queue
+        cpu_shares: 1024
         labels:
             journal.role: Long jobs
         command: ["php", "artisan", "queue:work", "long", "--tries=1", "--timeout=1830", "--sleep=1"]
@@ -266,6 +279,7 @@ services:
     # Signs agents' drivers in to their accounts, so a sign-in never waits for an image build.
     signins:
         <<: *queue
+        cpu_shares: *goes-first
         labels:
             journal.role: Sign-in worker
         command: ["php", "artisan", "queue:work", "signins", "--tries=1", "--timeout=1830", "--sleep=1"]
@@ -280,6 +294,7 @@ services:
     # credentials' volume. The app and the workers reach it on its Unix socket, and get a token only to use it at once; they
     # are trusted with it, an agent's container never is.
     credentials:
+        cpu_shares: *goes-first
         labels:
             journal.role: Credential service
         restart: unless-stopped
@@ -314,6 +329,7 @@ services:
                 condition: service_healthy
 
     postgres:
+        cpu_shares: *goes-first
         labels:
             journal.role: Database
         restart: unless-stopped
@@ -336,6 +352,7 @@ services:
             retries: 10
 
     redis:
+        cpu_shares: *goes-first
         labels:
             journal.role: Cache and queues
         restart: unless-stopped
@@ -352,6 +369,7 @@ services:
     # door's network, so agents reach it at the one address they know; that port is never published. When the front door
     # started anew, this container still holds its old network: the check then stops it, and it starts on the new one.
     signals:
+        cpu_shares: *goes-first
         labels:
             journal.role: Signals of agents' commands
         restart: unless-stopped
