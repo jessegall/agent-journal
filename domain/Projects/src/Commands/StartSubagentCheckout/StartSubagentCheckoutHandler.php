@@ -7,7 +7,6 @@ namespace Domain\Projects\Commands\StartSubagentCheckout;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Docker\Contracts\VolumeDiskReader;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -16,14 +15,12 @@ use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Settings\Contracts\InstallationId;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\StartSubagentCheckoutData;
 use Domain\Projects\Dto\CheckoutLocation;
-use Domain\Projects\Dto\Installation;
 use Domain\Projects\Enums\DispatchMode;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Exceptions\ProjectRefused;
@@ -32,20 +29,17 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Support\CheckoutGitRunner;
 use Domain\Projects\Support\FolderSourceResolver;
+use Domain\Projects\Support\VolumeRoomReader;
 use Generator;
-use Illuminate\Container\Attributes\Config;
 
 #[Handles(StartSubagentCheckoutCommand::class)]
 final readonly class StartSubagentCheckoutHandler extends CommandHandler
 {
     public function __construct(
-        private VolumeDiskReader $disk,
+        private VolumeRoomReader $volumes,
         private FolderSourceResolver $folderSources,
         private CheckoutGitRunner $git,
-        private InstallationId $installation,
         private LinkReader $links,
-        #[Config('projects.volume_bytes')]
-        private int $neededBytes,
     ) {}
 
     /**
@@ -100,9 +94,7 @@ final readonly class StartSubagentCheckoutHandler extends CommandHandler
         $copy = $owner->project->startCheckoutFor(
             $childActor,
             CreateProjectCheckoutData::fromFolderMode(FolderMode::Worktree),
-            Installation::of($this->installation),
-            $this->disk->space(),
-            $this->neededBytes,
+            $this->volumes->room(),
             new Some($owner),
         );
 
@@ -154,9 +146,7 @@ final readonly class StartSubagentCheckoutHandler extends CommandHandler
         $copy = $project->startCheckoutFor(
             $childActor,
             CreateProjectCheckoutData::fromFolderMode(FolderMode::Worktree),
-            Installation::of($this->installation),
-            $this->disk->space(),
-            $this->neededBytes,
+            $this->volumes->room(),
         );
 
         $copy->linkAssignment($inbox, $start);

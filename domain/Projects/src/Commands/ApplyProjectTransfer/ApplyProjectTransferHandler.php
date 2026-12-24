@@ -7,23 +7,17 @@ namespace Domain\Projects\Commands\ApplyProjectTransfer;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\BusMessage;
-use App\Engine\Docker\Contracts\VolumeDiskReader;
-use App\Engine\Settings\Contracts\InstallationId;
 use Domain\Projects\Data\ApplyProjectTransferData;
-use Domain\Projects\Dto\Installation;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectTransfer;
+use Domain\Projects\Support\VolumeRoomReader;
 use Generator;
-use Illuminate\Container\Attributes\Config;
 
 #[Handles(ApplyProjectTransferCommand::class)]
 final readonly class ApplyProjectTransferHandler extends CommandHandler
 {
     public function __construct(
-        private VolumeDiskReader $disk,
-        private InstallationId $installation,
-        #[Config('projects.volume_bytes')]
-        private int $neededBytes,
+        private VolumeRoomReader $volumes,
     ) {}
 
     /**
@@ -39,10 +33,7 @@ final readonly class ApplyProjectTransferHandler extends CommandHandler
         ProjectTransfer $transfer,
         ApplyProjectTransferData $data,
     ): Generator {
-        $installation = Installation::of($this->installation);
-        $space = $this->disk->space();
-
-        foreach ($project->startTransfer($transfer, $installation, $space, $data, $this->neededBytes) as $started) {
+        foreach ($project->startTransfer($transfer, $this->volumes->room(), $data) as $started) {
             yield from $started->jobOf($project);
         }
 

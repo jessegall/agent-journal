@@ -8,16 +8,14 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\BusMessage;
-use App\Engine\Docker\Contracts\VolumeDiskReader;
-use App\Engine\Settings\Contracts\InstallationId;
 use Domain\Projects\Commands\Concerns\ReservesImportVolumes;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Jobs\DockNewProject;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\StorageOperation;
 use Domain\Projects\Support\SharedProjectsFolder;
+use Domain\Projects\Support\VolumeRoomReader;
 use Generator;
-use Illuminate\Container\Attributes\Config;
 
 #[Handles(ImportProjectCommand::class)]
 final readonly class ImportProjectHandler extends CommandHandler
@@ -26,10 +24,7 @@ final readonly class ImportProjectHandler extends CommandHandler
 
     public function __construct(
         private SharedProjectsFolder $sharedFolder,
-        private VolumeDiskReader $disk,
-        private InstallationId $installation,
-        #[Config('projects.volume_bytes')]
-        private int $neededBytes,
+        private VolumeRoomReader $volumes,
     ) {}
 
     /**

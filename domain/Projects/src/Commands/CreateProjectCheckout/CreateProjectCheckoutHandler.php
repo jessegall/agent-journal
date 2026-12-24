@@ -7,24 +7,18 @@ namespace Domain\Projects\Commands\CreateProjectCheckout;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Docker\Contracts\VolumeDiskReader;
-use App\Engine\Settings\Contracts\InstallationId;
 use Domain\Projects\Data\CreateProjectCheckoutData;
-use Domain\Projects\Dto\Installation;
 use Domain\Projects\Jobs\DockNewCheckout;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Support\VolumeRoomReader;
 use Generator;
-use Illuminate\Container\Attributes\Config;
 
 #[Handles(CreateProjectCheckoutCommand::class)]
 final readonly class CreateProjectCheckoutHandler extends CommandHandler
 {
     public function __construct(
-        private VolumeDiskReader $disk,
-        private InstallationId $installation,
-        #[Config('projects.volume_bytes')]
-        private int $neededBytes,
+        private VolumeRoomReader $volumes,
     ) {}
 
     /**
@@ -40,9 +34,7 @@ final readonly class CreateProjectCheckoutHandler extends CommandHandler
         $checkout = $project->startCheckoutFor(
             $actor,
             $data,
-            Installation::of($this->installation),
-            $this->disk->space(),
-            $this->neededBytes,
+            $this->volumes->room(),
         );
 
         yield new PrepareProjectCheckout($command->projectId, $checkout->operation_id);

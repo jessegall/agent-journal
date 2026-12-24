@@ -7,16 +7,12 @@ namespace Domain\Projects\Commands\RestoreProjectLeftover;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Docker\Contracts\VolumeDiskReader;
 use App\Engine\Records\RecordReference;
 use App\Engine\Secrets\Contracts\SecretStorage;
-use App\Engine\Settings\Contracts\InstallationId;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\LeftoverBackupData;
-use Domain\Projects\Data\ReserveVolumeData;
 use Domain\Projects\Data\TestedRestoreData;
 use Domain\Projects\Data\WrittenBackupData;
-use Domain\Projects\Dto\Installation;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\DockNewProject;
 use Domain\Projects\Jobs\RestoreBackupIntoVolume;
@@ -25,8 +21,8 @@ use Domain\Projects\Models\ProjectLeftover;
 use Domain\Projects\Models\StorageOperation;
 use Domain\Projects\Support\BackupKeyReader;
 use Domain\Projects\Support\SharedProjectsFolder;
+use Domain\Projects\Support\VolumeRoomReader;
 use Generator;
-use Illuminate\Container\Attributes\Config;
 
 #[Handles(RestoreProjectLeftoverCommand::class)]
 final readonly class RestoreProjectLeftoverHandler extends CommandHandler
@@ -34,11 +30,8 @@ final readonly class RestoreProjectLeftoverHandler extends CommandHandler
     public function __construct(
         private SecretStorage $secrets,
         private BackupKeyReader $keys,
-        private VolumeDiskReader $disk,
-        private InstallationId $installation,
+        private VolumeRoomReader $volumes,
         private SharedProjectsFolder $sharedFolder,
-        #[Config('projects.volume_bytes')]
-        private int $neededBytes,
     ) {}
 
     /**
@@ -70,12 +63,7 @@ final readonly class RestoreProjectLeftoverHandler extends CommandHandler
      */
     private function restoreOf(Project $project): StorageOperation
     {
-        $installation = Installation::of($this->installation);
-        $space = $this->disk->space();
-
-        $data = ReserveVolumeData::from(['neededBytes' => $this->neededBytes]);
-
-        return $project->startRestoreAsFiles($installation, $space, $data);
+        return $project->startRestoreAsFiles($this->volumes->room());
     }
 
     /**

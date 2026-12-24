@@ -899,6 +899,7 @@ final class ChatMark extends RootModel implements Prunable
             'is_inline',
             'opened_record',
             'search',
+            'agent_change',
             'created_at',
             'updated_at',
         ]);
