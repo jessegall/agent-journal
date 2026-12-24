@@ -181,7 +181,7 @@ final readonly class ReplyTriggerResolver
         $assignments = AgentAssignment::query()->forInboxes($inboxIds)->get();
         $filters = MessageFilters::acrossInboxes()->only($messages->keys()->values()->all());
         $addressedIds = $this->inboxes->messageHeaders($filters->addressedTo($reader))->keys()->all();
-        $answerIds = $this->inboxes->messageHeaders($filters->replying())->keys()->all();
+        $answerIds = $this->inboxes->messageHeaders($filters->replying())->keys()->values()->all();
         $writerIds = self::writerIdsOf($messages);
         $origins = $this->origins->originsOf($writerIds);
         $outsideAgents = array_filter($origins, static fn (ActorOrigin $origin): bool => $origin->isAgent);
