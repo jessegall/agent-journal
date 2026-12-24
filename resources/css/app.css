@@ -692,6 +692,26 @@
         @apply text-[15px] leading-6.5;
     }
 
+    .tool-columns {
+        @apply grid gap-10;
+    }
+
+    @container (width >= 920px) {
+        .tool-columns {
+            @apply grid-cols-[minmax(0,568fr)_minmax(0,384fr)] items-start gap-12;
+        }
+    }
+
+    .tool-text :where(a) {
+        @apply font-mono text-[0.94em] underline decoration-border-3 underline-offset-3 hover:decoration-current;
+    }
+
+    .call-line {
+        --indent: calc(var(--depth) * 2ch);
+
+        @apply pl-[calc(var(--indent)+3ch)] -indent-[3ch] [overflow-wrap:anywhere] whitespace-pre-wrap;
+    }
+
     @media (width <= 760px) {
         .reading-page {
             --reading-room: 16px;

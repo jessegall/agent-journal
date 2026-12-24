@@ -124,6 +124,8 @@ use App\Http\Menus\TextMenu;
 use App\Http\Pages\Help\HelpGuidePage;
 use App\Http\Pages\Help\HelpHomePage;
 use App\Http\Pages\Help\HelpSubjectPage;
+use App\Http\Pages\Help\HelpToolPage;
+use App\Http\Pages\Help\HelpToolsPage;
 use App\Http\Pages\Login\AppCodeChallengePage;
 use App\Http\Pages\Login\BackupCodeChallengePage;
 use App\Http\Pages\Login\LoginPage;
@@ -395,6 +397,8 @@ final class CoreClassRegistry
         HelpHomePage::class,
         HelpSubjectPage::class,
         HelpGuidePage::class,
+        HelpToolsPage::class,
+        HelpToolPage::class,
         WelcomeSetupPage::class,
         CodeSetupPage::class,
         NameSetupPage::class,

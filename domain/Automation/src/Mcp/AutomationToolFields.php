@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Automation\Mcp;
 
 use Closure;
+use Domain\Automation\Actions\SendMessage;
 use Domain\Automation\Contracts\ConfiguresAction;
 use Domain\Automation\Enums\CatchUp;
 use Domain\Automation\Enums\Limit;
@@ -113,7 +114,10 @@ final class AutomationToolFields
     private function actionSchema(JsonSchema $schema): AnyOfType
     {
         $text = $schema->object([
-            'key' => $schema->string()->description(__('automation.mcp.action_key'))->required(),
+            'key' => $schema->string()
+                ->enum([SendMessage::KEY])
+                ->description(__('automation.mcp.action_key'))
+                ->required(),
             'input' => $schema->object([
                 'text' => $schema->string()->required(),
                 'to' => $schema->string()->max(26)->description(__('automation.mcp.destination')),

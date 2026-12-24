@@ -1,0 +1,138 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Http\Help;
+
+use App\Http\Data\Help\ToolChoiceData;
+use App\Http\Data\Help\ToolFieldData;
+use App\Http\Enums\ToolExampleType;
+use App\Http\Help\HelpToolBuilder;
+use App\Mcp\ToolCatalog;
+use App\Mcp\ToolSchema;
+use Domain\Automation\Actions\SendMessage;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+
+/**
+ * Every tool has a page made from the tool itself.
+ */
+#[Tests(HelpToolBuilder::class)]
+final class ToolPagesTest extends EngineTestCase
+{
+    public function test_every_tool_has_a_page_with_what_it_does_and_every_field_of_its_schema(): void
+    {
+        $this->actor();
+
+        $builder = $this->app->make(HelpToolBuilder::class);
+        $count = 0;
+
+        foreach ($this->app->make(ToolCatalog::class)->groups() as $group) {
+            foreach ($group->tools as $tool) {
+                $page = $builder->toolNamed($tool->name())->get();
+                $count++;
+
+                $this->assertNotSame('', $page->description, $tool->name());
+                $this->assertEqualsCanonicalizing(
+                    array_keys(ToolSchema::of($tool)->fields()),
+                    array_column($page->fields, 'name'),
+                );
+                $this->assertSame([], self::emptyFieldsOf($page->fields), $tool->name());
+            }
+        }
+
+        $this->assertGreaterThan(100, $count);
+    }
+
+    public function test_the_required_fields_come_first_with_their_limits_and_values(): void
+    {
+        $this->actor();
+
+        $fields = array_column($this->fieldsOf('tasks_create'), null, 'name');
+
+        $this->assertSame(['title', 'brief'], array_slice(array_keys($fields), 0, 2));
+        $this->assertTrue($fields['title']->isRequired);
+        $this->assertSame('number, 0 to 50', $fields['priority']->typeLabel);
+        $this->assertSame('0', $fields['priority']->example->get()->text);
+        $this->assertSame(ToolExampleType::Literal, $fields['priority']->example->get()->type);
+        $this->assertSame(ToolExampleType::Words, $fields['title']->example->get()->type);
+    }
+
+    public function test_a_field_with_allowed_values_shows_the_first_in_its_example(): void
+    {
+        $this->actor();
+
+        $status = array_column($this->fieldsOf('tasks_update'), null, 'name')['status'];
+
+        $this->assertContains('testing', $status->values);
+        $this->assertSame($status->values[0], $status->example->get()->text);
+        $this->assertSame(ToolExampleType::Value, $status->example->get()->type);
+    }
+
+    public function test_an_automation_names_its_action_among_the_allowed_values_and_the_shapes_of_its_trigger(): void
+    {
+        $this->actor();
+
+        $fields = array_column($this->fieldsOf('automations_create'), null, 'name');
+        $action = array_column($fields['action']->fields, null, 'name');
+        $shapes = array_map(static fn (ToolChoiceData $shape): string => $shape->label, $fields['trigger']->choices);
+
+        $this->assertSame([SendMessage::KEY], $action['key']->values);
+        $this->assertContains('said', $shapes);
+        $this->assertContains('check', $shapes);
+    }
+
+    public function test_another_tool_in_a_description_is_a_link_to_its_page(): void
+    {
+        $this->actor();
+
+        $page = $this->app->make(HelpToolBuilder::class)->toolNamed('processes_start')->get();
+
+        $this->assertStringContainsString(route('help.tools.show', 'processes_read'), $page->description);
+    }
+
+    public function test_a_name_no_tool_has_gives_the_closest_ones(): void
+    {
+        $this->actor();
+
+        $missing = $this->app->make(HelpToolBuilder::class)->missing('tasks_creat');
+
+        $this->assertSame('tasks_create', $missing->similar[0]->name);
+        $this->assertCount(3, $missing->similar);
+    }
+
+    /**
+     * The fields on the page of the tool with the name.
+     *
+     * @return list<ToolFieldData>
+     */
+    private function fieldsOf(string $name): array
+    {
+        return $this->app->make(HelpToolBuilder::class)->toolNamed($name)->get()->fields;
+    }
+
+    /**
+     * The names of the fields that do not say what they hold, also those inside others.
+     *
+     * @param  list<ToolFieldData>  $fields
+     * @return list<string>
+     */
+    private static function emptyFieldsOf(array $fields): array
+    {
+        $empty = [];
+
+        foreach ($fields as $field) {
+            if ($field->typeLabel === '') {
+                $empty[] = $field->name;
+            }
+
+            array_push($empty, ...self::emptyFieldsOf($field->fields));
+
+            foreach ($field->choices as $choice) {
+                array_push($empty, ...self::emptyFieldsOf($choice->fields));
+            }
+        }
+
+        return $empty;
+    }
+}
