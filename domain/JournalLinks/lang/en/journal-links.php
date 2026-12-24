@@ -70,6 +70,7 @@ return [
 
     // ----------[ Settings ]----------
 
+    'messages.file' => 'File: :name',
     'settings.invite_hours.description' => 'How long an invite for another journal works, 168 hours at most.',
     'settings.invite_hours.label' => 'An invite works',
     'settings.invite_hours.unit' => 'hours',

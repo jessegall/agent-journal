@@ -6,6 +6,7 @@ namespace Domain\JournalLinks\Support;
 
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\UploadContract;
+use Domain\Core\Inboxes\Data\CreateMessageData;
 
 /**
  * Writes a message as another journal gets it: without the ids of records and the tokens of keys, which say nothing
@@ -32,6 +33,8 @@ final class OutgoingText
             static fn (UploadContract $file): string => __('journal-links.messages.file', ['name' => $file->name]),
         );
 
-        return trim(implode("\n\n", [$words, ...$files]));
+        $text = trim(implode("\n\n", [$words, ...$files]));
+
+        return mb_substr($text, 0, CreateMessageData::BODY_LENGTH_LIMIT);
     }
 }

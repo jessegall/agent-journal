@@ -37,6 +37,17 @@ final readonly class MessageFilters extends ResourceFilters
     }
 
     /**
+     * Keeps the messages with one of these ids.
+     *
+     * @param  list<string>  $messageIds
+     * @return self
+     */
+    public function only(array $messageIds): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->whereKey($messageIds));
+    }
+
+    /**
      * Keeps the messages of the inboxes the actor is a member of.
      */
     public function forActor(Actor $actor): self
