@@ -19,7 +19,6 @@ use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Concerns\Api\PluginRelationApi;
 use Domain\Plugins\Resources\PluginResource;
-use Domain\Plugins\Support\PluginPackage;
 use Domain\Plugins\Support\ReleaseStanding;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -106,22 +105,22 @@ final class Plugin extends RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * Stages the exact copy of the package from the source as a release, not approved; the same copy staged again is
+     * Stages the exact copy of a package from the source as a release, not approved; the same copy staged again is
      * the same release, another copy under a version that is there already is refused.
      */
-    public function stage(StagePluginReleaseData $source, PluginPackage $package, string $digest): PluginRelease
+    public function stage(StagePluginReleaseData $source, PluginManifest $manifest, string $digest): PluginRelease
     {
-        $known = $this->releases()->where('version', $package->version())->first();
+        $known = $this->releases()->where('version', $manifest->version)->first();
 
         if ($known !== null) {
             if ($known->digest === $digest) {
                 return $known;
             }
 
-            throw PluginRefused::digestChanged($package->version());
+            throw PluginRefused::digestChanged($manifest->version);
         }
 
-        return PluginRelease::stagedFor($this, $source, $package, $digest);
+        return PluginRelease::stagedFor($this, $source, $manifest, $digest);
     }
 
     /**
@@ -325,7 +324,7 @@ final class Plugin extends RootModel
      */
     public function displayName(): string
     {
-        return PluginPackage::nameIn(ReleaseStanding::of($this)->current()->manifest);
+        return PluginManifest::nameIn(ReleaseStanding::of($this)->current()->manifest);
     }
 
     /**

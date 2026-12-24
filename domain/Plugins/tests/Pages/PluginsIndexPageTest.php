@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Plugins\Tests\Pages;
 
 use Domain\Plugins\Http\Pages\PluginsIndexPage;
-use Domain\Plugins\Support\PluginPackage;
 use Domain\Plugins\Support\ShippedPackages;
 use Illuminate\Filesystem\Filesystem;
 use Inertia\Testing\AssertableInertia;
@@ -16,7 +15,7 @@ final class PluginsIndexPageTest extends PluginPageTestCase
 {
     public function test_a_journal_without_plugins_offers_what_it_ships(): void
     {
-        $shipped = PluginPackage::nameIn(new ShippedPackages(new Filesystem())->all()[0]->manifest);
+        $shipped = new ShippedPackages(new Filesystem())->all()[0]->manifest->name;
 
         $this->get('/plugins')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('plugins/Index')

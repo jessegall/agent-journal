@@ -11,10 +11,10 @@ use Domain\Plugins\Data\PluginLineData;
 use Domain\Plugins\Data\PluginRowData;
 use Domain\Plugins\Data\PluginStepData;
 use Domain\Plugins\Data\StateLabelData;
+use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
-use Domain\Plugins\Support\PluginPackage;
 use Domain\Plugins\Support\ReleaseStanding;
 use Illuminate\Support\Collection;
 
@@ -76,7 +76,7 @@ final readonly class PluginRowsReader
 
         return PluginRowData::from([
             'id' => $plugin->id,
-            'name' => PluginPackage::nameIn($current->manifest),
+            'name' => PluginManifest::nameIn($current->manifest),
             'source' => $current->source_type->label(),
             'version' => $current->version,
             'projects' => self::projectsOf($plugin),
