@@ -70,11 +70,9 @@ final readonly class ChatSubagentConversationResolver implements PageResolver
         $page = new ChatEntryPage($records, new None(), false);
 
         $entries = new Collection($this->entries->listOf($inbox, $page)->items);
+        $written = $entries->whereInstanceOf(SubagentMessageEntryData::class);
 
-        return $entries->whereInstanceOf(SubagentMessageEntryData::class)
-            ->map(TalkMessageData::ofSubagentMessage(...))
-            ->values()
-            ->all();
+        return array_values(TalkMessageData::collect($written->all()));
     }
 
     /**

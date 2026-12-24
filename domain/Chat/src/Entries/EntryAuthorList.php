@@ -14,7 +14,7 @@ use Domain\Core\Inboxes\Contracts\MessageContract;
 /**
  * Who wrote the entries of a page, and who looks at them.
  */
-final readonly class EntryAuthors
+final readonly class EntryAuthorList
 {
     /**
      * @param  array<string, ChatAuthorData>  $authorsByActorId
@@ -50,8 +50,9 @@ final readonly class EntryAuthors
     }
 
     /**
-     * What every entry made of a mark has: its id, place, moment and writer.
+     * What every entry made of a mark has: its id, position, time and writer.
      *
+     * @param  ChatMark  $mark
      * @return array{id: string, position: string, at: string, actorId: string, author: ChatAuthorData}
      */
     public function valuesOf(ChatMark $mark): array

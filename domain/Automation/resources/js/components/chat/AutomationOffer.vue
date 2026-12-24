@@ -50,7 +50,7 @@ function take(): void {
 <template>
     <template v-if="draft">
         <QuietLine
-            v-if="authorId === null"
+            v-if="!authorId"
             icon="bolt"
             :text="translate('automation.frontend.chat.make')"
             class="mx-4"

@@ -38,12 +38,10 @@ final readonly class AutomationOffer implements WordsOffer
     public function offerIn(string $inboxId): Option
     {
         $memberIds = $this->inboxes->findMemberIds($inboxId);
+        $speakers = ChatAutomationSpeakerData::listOf($memberIds, $this->names->namesOf($memberIds));
+        $chat = RecordReference::to(Inbox::class, $inboxId)->toText();
+        $actionKeys = array_keys($this->actions->all());
 
-        return new Some(AutomationOfferData::in(
-            RecordReference::to(Inbox::class, $inboxId)->toText(),
-            AutomationsCard::hrefIn($inboxId),
-            array_keys($this->actions->all()),
-            ChatAutomationSpeakerData::listOf($memberIds, $this->names->namesOf($memberIds)),
-        ));
+        return new Some(AutomationOfferData::in($chat, AutomationsCard::hrefIn($inboxId), $actionKeys, $speakers));
     }
 }

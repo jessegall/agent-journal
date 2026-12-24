@@ -12,8 +12,8 @@ use Domain\Chat\Data\ChatAttachmentData;
 use Domain\Chat\Data\ChatMessageEntryData;
 use Domain\Chat\Data\ChatReactionData;
 use Domain\Chat\Data\MessageDeliveryData;
-use Domain\Chat\Entries\EntryAuthors;
-use Domain\Chat\Entries\EntryRecords;
+use Domain\Chat\Entries\EntryAuthorList;
+use Domain\Chat\Entries\EntryRecordList;
 use Domain\Chat\Enums\MessageDelivery;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageReactionContract;
@@ -25,15 +25,15 @@ use Domain\Core\Inboxes\Enums\Reaction;
 final readonly class MessageEntryFactory
 {
     /**
-     * @param  EntryAuthors  $authors
-     * @param  EntryRecords  $records
+     * @param  EntryAuthorList  $authors
+     * @param  EntryRecordList  $records
      * @param  array<string, string>  $shownTexts  the text each message shows, by its id
      * @param  bool  $isAgentAway  whether the chat's agent is away
      * @param  list<string>  $missedIds  the replies to the viewer that were not on the screen yet
      */
     public function __construct(
-        private EntryAuthors $authors,
-        private EntryRecords $records,
+        private EntryAuthorList $authors,
+        private EntryRecordList $records,
         private array $shownTexts,
         private bool $isAgentAway,
         private array $missedIds,

@@ -14,7 +14,7 @@ use Domain\Core\Inboxes\Contracts\MessageContract;
 /**
  * The records the entries of a page show, with where each opens beside the chat.
  */
-final readonly class EntryRecords
+final readonly class EntryRecordList
 {
     /**
      * @param  array<string, RecordCardData>  $cardsByRecord  by the reference of their record

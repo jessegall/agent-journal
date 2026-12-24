@@ -20,7 +20,7 @@ use Override;
  * The runs of the automations of a chat, each as one quiet line of its conversation.
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class AutomationRunMoments implements RecordMoments
+final readonly class AutomationRunMomentReader implements RecordMoments
 {
     public function __construct(
         private AutomationPolicy $policy,
