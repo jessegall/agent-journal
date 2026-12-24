@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Commands\StartTerminalSession;
 
+use Domain\Chat\Data\CreateChatData;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Attributes\Handles;
@@ -87,17 +88,15 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
 
         $localId = $local->map(self::idOf(...))->getOrElse($command->localAccountId);
         $accountId = $chosen->map(self::idOf(...))->getOrElse($localId);
-        $driver = new Some($command->data->driver);
         $subject = RecordReference::to(Project::class, $command->projectId);
-
-        $conversation = $this->chats->createChat(
-            $accountId,
-            label: $command->data->name,
-            model: $command->data->model,
-            effort: $command->data->effort,
-            driver: $driver,
-            subject: new Some($subject),
+        $chat = CreateChatData::new(
+            $command->data->name,
+            $command->data->model,
+            $command->data->effort,
+            driver: $command->data->driver,
         );
+
+        $conversation = $this->chats->createChat($accountId, $chat, new Some($subject));
 
         $agentActorId = $conversation->agentActorId;
 

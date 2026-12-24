@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Controllers;
 
+use Domain\Chat\Data\FirstMessageData;
+use Domain\Chat\Data\CreateChatData;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Drivers\Accounts\Models\Account;
@@ -41,17 +43,19 @@ final readonly class StartScriptChatController
         )->newestFirst()->firstOrFail();
 
         $subject = RecordReference::of($script);
-        $message = Option::fromValue($request->body());
-
-        $conversation = $this->chat->createChat(
-            $account->id,
+        $message = Option::fromValue($request->body())->map(FirstMessageData::new(?, $request->files()));
+        $chat = CreateChatData::new(
             $script->name,
             $account->everydayModel()->key(),
             $account->lowestEffort()->key(),
-            subject: new Some($subject),
-            setup: new Some($this->setup),
-            message: $message,
-            files: $request->files(),
+        );
+
+        $conversation = $this->chat->createChat(
+            $account->id,
+            $chat,
+            new Some($subject),
+            new Some($this->setup),
+            $message,
         );
 
         return $this->redirect->route('scripts.chat.show', [
