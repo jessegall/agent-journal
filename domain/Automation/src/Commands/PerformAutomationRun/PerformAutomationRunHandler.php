@@ -17,9 +17,9 @@ use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Support\AutomationAccess;
-use Domain\Automation\Support\AutomationServices;
 use Domain\Automation\Support\HistoryPruner;
 use Domain\Automation\Support\RunWorker;
+use Domain\Automation\Support\ServiceRegistry;
 use Domain\Automation\Support\TriggerRegistry;
 use Generator;
 
@@ -31,7 +31,7 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
         private HistoryPruner $history,
         private AutomationAccess $access,
         private TriggerRegistry $triggers,
-        private AutomationServices $services,
+        private ServiceRegistry $services,
     ) {}
 
     /**
@@ -120,9 +120,10 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
      */
     private function isAllowed(Automation $automation): bool
     {
-        if ($automation->reach()->leavesHome()
-            || $automation->approver_actor_id->isDefined()
-            || $automation->trigger->check()->isDefined()) {
+        $reach = $automation->reach();
+        $isApproved = $automation->approver_actor_id->isDefined();
+
+        if ($isApproved || $reach->leavesHome() || $reach->check->isDefined()) {
             return $this->access->originalActorsHaveAccess($automation);
         }
 

@@ -8,7 +8,7 @@ use App\Engine\Domains\Concerns\ComparesSelf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * Whether the changes of an integration ask its owner first while an automation works, or are all allowed.
+ * Whether the owner of an integration approves its changes one by one while an automation works, or allows them all.
  */
 #[TypeScript]
 enum ChangePermission: string

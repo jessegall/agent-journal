@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
  * Checks a change of the integrations of an automation, and keeps with each allowance who gave it and what it was given
  * for.
  */
-final readonly class ServiceChoices
+final readonly class ServiceUseEditor
 {
     /**
      * What a change of the integrations takes.
@@ -29,9 +29,9 @@ final readonly class ServiceChoices
     ];
 
     /**
-     * An integration whose changes ask first.
+     * An integration whose changes its owner approves one by one.
      */
-    private const array ASKS_FIRST = [
+    private const array NEEDS_OWNER = [
         'changes' => ChangePermission::Ask->value,
         'version' => null,
         'allowedBy' => null,
@@ -39,7 +39,7 @@ final readonly class ServiceChoices
 
     public function __construct(
         private Factory $validation,
-        private AutomationServices $services,
+        private ServiceRegistry $services,
         private AutomationAccess $access,
     ) {}
 
@@ -49,18 +49,18 @@ final readonly class ServiceChoices
      *
      * @param  Actor  $editor
      * @param  RecordReference  $home
-     * @param  ServiceUses  $before
+     * @param  ServiceUseBag  $before
      * @param  array<string, array<string, mixed>|null>  $change
      * @return array<string, array<string, mixed>|null>
      *
      * @throws ValidationException
      */
-    public function checked(Actor $editor, RecordReference $home, ServiceUses $before, array $change): array
+    public function checked(Actor $editor, RecordReference $home, ServiceUseBag $before, array $change): array
     {
         $this->validation->make(['integrations' => $change], self::RULES)->validate();
 
         $chosen = array_filter($change, is_array(...));
-        $standings = $this->services->standingsOf(new ServiceUses($chosen), $home);
+        $standings = $this->services->standingsOf(new ServiceUseBag($chosen), $home);
         $checked = array_filter($change, is_null(...));
 
         foreach ($chosen as $reference => $choice) {
@@ -70,18 +70,34 @@ final readonly class ServiceChoices
                 self::refuse($reference, __('automation.refused.service_unavailable'));
             }
 
-            $permission = ChangePermission::tryFrom($choice['changes'] ?? $before->permissionOf($reference)->value);
+            $permission = ChangePermission::from($choice['changes'] ?? $before->permissionOf($reference)->value);
 
-            if ($isUsed && $permission === $before->permissionOf($reference)) {
-                continue;
+            if (! $isUsed || $permission->isNot($before->permissionOf($reference))) {
+                $checked[$reference] = $this->useWith($permission, $editor, $reference, $standings);
             }
-
-            $checked[$reference] = $permission === ChangePermission::Allow
-                ? $this->allowanceBy($editor, $reference, $standings)
-                : self::ASKS_FIRST;
         }
 
         return $checked;
+    }
+
+    /**
+     * The use of the integration as it is stored with the permission.
+     *
+     * @param  ChangePermission  $permission
+     * @param  Actor  $editor
+     * @param  string  $reference
+     * @param  array<string, ServiceStanding>  $standings
+     * @return array<string, mixed>
+     *
+     * @throws ValidationException
+     */
+    private function useWith(ChangePermission $permission, Actor $editor, string $reference, array $standings): array
+    {
+        if ($permission->is(ChangePermission::Allow)) {
+            return $this->allowanceBy($editor, $reference, $standings);
+        }
+
+        return self::NEEDS_OWNER;
     }
 
     /**

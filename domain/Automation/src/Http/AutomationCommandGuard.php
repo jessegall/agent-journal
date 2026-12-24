@@ -12,6 +12,8 @@ use Domain\Automation\Commands\AutomationCommand;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Commands\CreateAutomationDraft\CreateAutomationDraftCommand;
 use Domain\Automation\Commands\DecideAutomationReach\DecideAutomationReachCommand;
+use Domain\Automation\Contracts\ChangesAutomation;
+use Domain\Automation\Contracts\ChangesDraft;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationDraft;
 use Domain\Automation\Policies\AutomationPolicy;
@@ -45,13 +47,7 @@ final readonly class AutomationCommandGuard implements PageCommandGuard
     #[Override]
     public function allows(Command $command, Actor $user): bool
     {
-        if ($command instanceof CreateAutomationCommand) {
-            $place = RecordReference::fromText($command->data->place);
-
-            return $this->places->mayWrite($user, $place);
-        }
-
-        if ($command instanceof CreateAutomationDraftCommand) {
+        if ($command instanceof CreateAutomationCommand || $command instanceof CreateAutomationDraftCommand) {
             return $this->places->mayWrite($user, RecordReference::fromText($command->data->place));
         }
 
@@ -59,7 +55,7 @@ final readonly class AutomationCommandGuard implements PageCommandGuard
             return true;
         }
 
-        if (property_exists($command, 'draftId') && is_string($command->draftId)) {
+        if ($command instanceof ChangesDraft) {
             return AutomationDraft::findById($command->draftId)
                 ->filter($this->access->mayChangeDraft($user, ?))
                 ->isDefined();
@@ -71,12 +67,12 @@ final readonly class AutomationCommandGuard implements PageCommandGuard
                 ->isDefined();
         }
 
-        if (! property_exists($command, 'automationId') || ! is_string($command->automationId)) {
-            return false;
+        if ($command instanceof ChangesAutomation) {
+            return Automation::findById($command->automationId)
+                ->filter($this->policy->update($user, ?))
+                ->isDefined();
         }
 
-        return Automation::findById($command->automationId)
-            ->filter($this->policy->update($user, ?))
-            ->isDefined();
+        return false;
     }
 }

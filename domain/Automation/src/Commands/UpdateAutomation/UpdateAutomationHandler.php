@@ -10,8 +10,8 @@ use App\Engine\Bus\CommandHandler;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Support\ActionRegistry;
 use Domain\Automation\Support\AutomationAccess;
-use Domain\Automation\Support\AutomationNames;
-use Domain\Automation\Support\ServiceChoices;
+use Domain\Automation\Support\AutomationNamer;
+use Domain\Automation\Support\ServiceUseEditor;
 use Domain\Automation\Support\TriggerRegistry;
 
 #[Handles(UpdateAutomationCommand::class)]
@@ -21,8 +21,8 @@ final readonly class UpdateAutomationHandler extends CommandHandler
         private ActionRegistry $actions,
         private AutomationAccess $access,
         private TriggerRegistry $triggers,
-        private ServiceChoices $services,
-        private AutomationNames $names,
+        private ServiceUseEditor $services,
+        private AutomationNamer $names,
     ) {}
 
     /**

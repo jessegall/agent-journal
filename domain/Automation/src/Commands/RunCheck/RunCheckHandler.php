@@ -23,6 +23,9 @@ final readonly class RunCheckHandler extends CommandHandler
     public function __construct(private AutomationAccess $access, private AutomationPolicy $policy) {}
 
     /**
+     * @param  RunCheckCommand  $command
+     * @param  Automation  $automation
+     * @param  Actor  $actor
      * @return Generator<int, PerformCheck, mixed, void>
      */
     public function handle(RunCheckCommand $command, Automation $automation, Actor $actor): Generator

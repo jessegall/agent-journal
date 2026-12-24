@@ -51,14 +51,20 @@ final readonly class AutomationAccess
             return;
         }
 
-        $isAgent = $this->agentActors->includes($editor);
-        $approvers = $isAgent ? $this->usersOf($editor) : [];
+        $isAllowed = array_all(
+            $this->editorWithApprovers($editor),
+            fn (Actor $actor): bool => $reach->isAllowedFor($actor, $this->places),
+        );
 
-        foreach ([$editor, ...$approvers] as $actor) {
-            if (! $reach->isAllowedFor($actor, $this->places)) {
-                throw $isAgent ? AutomationRefused::unavailableToAgent() : AutomationRefused::unavailableReach();
-            }
+        if ($isAllowed) {
+            return;
         }
+
+        if ($this->agentActors->includes($editor)) {
+            throw AutomationRefused::unavailableToAgent();
+        }
+
+        throw AutomationRefused::unavailableReach();
     }
 
     /**
@@ -67,9 +73,7 @@ final readonly class AutomationAccess
     public function assertMaySetCheck(Actor $editor, TriggerData $trigger): void
     {
         foreach ($trigger->check() as $check) {
-            $approvers = $this->agentActors->includes($editor) ? $this->usersOf($editor) : [];
-
-            foreach ([$editor, ...$approvers] as $actor) {
+            foreach ($this->editorWithApprovers($editor) as $actor) {
                 if (! $this->checks->allows($actor, $check)) {
                     throw ValidationException::withMessages([
                         'trigger.target' => __('automation.check.refused.target'),
@@ -236,9 +240,11 @@ final readonly class AutomationAccess
             return false;
         }
 
+        $reach = $automation->reach();
+
         return $automation->isSetFromElsewhere()
-            || $automation->reach()->leavesHome()
-            || $automation->trigger->check()->isDefined()
+            || $reach->leavesHome()
+            || $reach->check->isDefined()
             || $automation->services()->allowsChanges()
             || $this->isOutsideHome($automation->action, $automation->actor_id);
     }
@@ -408,6 +414,21 @@ final readonly class AutomationAccess
         }
 
         return $users;
+    }
+
+    /**
+     * Who has to be allowed what the editor sets: the editor, and for an agent also the users who approve it.
+     *
+     * @param  Actor  $editor
+     * @return list<Actor>
+     */
+    private function editorWithApprovers(Actor $editor): array
+    {
+        if ($this->agentActors->includes($editor)) {
+            return [$editor, ...$this->usersOf($editor)];
+        }
+
+        return [$editor];
     }
 
     /**

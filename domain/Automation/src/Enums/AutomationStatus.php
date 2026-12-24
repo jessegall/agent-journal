@@ -17,12 +17,10 @@ enum AutomationStatus: string
     case Off = 'off';
     case NeedsYou = 'needs_you';
     case Done = 'done';
-
-    // Only tried from a draft; no list shows it.
     case Draft = 'draft';
 
     /**
-     * The states an automation of the list can have.
+     * The states an automation of the list can have; Draft is only for one that is tried from a draft.
      *
      * @return list<self>
      */

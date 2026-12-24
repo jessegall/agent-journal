@@ -163,7 +163,7 @@ final class PageSwitchTest extends PageSwitchTestCase
             'accounts/{account}' => $this->codexAccount("Account {$this->made}"),
             'agents/{agent}' => $this->agentOn($this->codexAccount("Agent {$this->made}"))->id,
             'automations/{automation}' => $this->automation(),
-            'automations/{draft}/draft' => $this->automationDraft(),
+            'automations/{draft}' => $this->automationDraft(),
             'chats/{inbox}', 'inboxes/{inbox}' => $this->chat(),
             'chats/{inbox}/agent-messages/{record}' => $this->conversationOfAgents($records['chats/{inbox}']),
             'chats/{inbox}/subagents/{record}' => $this->subagentIn($records['chats/{inbox}']),

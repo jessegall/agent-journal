@@ -6,9 +6,11 @@ namespace Domain\Automation\Http\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Data\PageActionData;
 use Domain\Automation\Commands\RunCheck\RunCheckCommand;
 use Domain\Automation\Data\CheckDisplayData;
+use Domain\Automation\Data\CheckResultData;
 use Domain\Automation\Data\CheckStateData;
 use Domain\Automation\Data\CheckTriggerData;
 use Domain\Automation\Enums\CheckStatus;
@@ -29,15 +31,19 @@ final readonly class CheckDisplay
     ) {}
 
     /**
+     * @param  Actor  $viewer
+     * @param  Automation  $automation
      * @return Option<CheckDisplayData> The readable result, including a check that has yet to run.
      */
     public function of(Actor $viewer, Automation $automation): Option
     {
-        $visible = $automation->trigger->check()->isDefined()
+        $trigger = $automation->trigger;
+
+        $isVisible = $trigger->isCheck()
             && $this->policy->view($viewer, $automation)
             && $this->access->mayRunCheck($viewer, $automation);
 
-        return Option::when($visible, fn (): CheckDisplayData => $this->dataOf($viewer, $automation));
+        return Option::when($isVisible, fn (): CheckDisplayData => $this->dataOf($viewer, $automation));
     }
 
     /**
@@ -71,10 +77,12 @@ final readonly class CheckDisplay
     {
         $state = $automation->check_state;
         $isRunning = $automation->check_attempt->isDefined();
+        $result = $state->map(static fn (CheckStateData $one): CheckResultData => $one->result);
+        $status = $result->map(static fn (CheckResultData $one): CheckStatus => $one->status);
 
-        $status = $isRunning
-            ? Option::fromValue(CheckStatus::Running)
-            : $state->map(static fn (CheckStateData $one): CheckStatus => $one->result->status);
+        if ($isRunning) {
+            $status = new Some(CheckStatus::Running);
+        }
 
         $label = $status->map(static fn (CheckStatus $one): string => $one->label())
             ->getOrElse(__('automation.check.status.new'));
@@ -86,17 +94,28 @@ final readonly class CheckDisplay
             $state->flatMap(static fn (CheckStateData $one): Option => Option::fromValue($one->at)),
         );
 
-        return new CheckDisplayData(
-            $status,
-            $at,
-            $label,
-            $state->map(static fn (CheckStateData $one): string => $one->result->output)->getOrElse(''),
-            $state->map(static fn (CheckStateData $one): string => $one->result->ending())->getOrElse(''),
-            $run,
-            $automation->trigger->check()->flatMap(
-                fn (CheckTriggerData $check): Option => $this->runners->nameOf($check->targetReference()),
-            ),
-        );
+        $trigger = $automation->trigger;
+
+        return CheckDisplayData::from([
+            'status' => $status,
+            'at' => $at,
+            'label' => $label,
+            'output' => $result->map(static fn (CheckResultData $one): string => $one->output)->getOrElse(''),
+            'reason' => $result->map(static fn (CheckResultData $one): string => $one->ending())->getOrElse(''),
+            'run' => $run,
+            'targetName' => $trigger->check()->flatMap($this->targetNameOf(...)),
+        ]);
+    }
+
+    /**
+     * The name of the folder or agent the check runs in.
+     *
+     * @param  CheckTriggerData  $check
+     * @return Option<string>
+     */
+    private function targetNameOf(CheckTriggerData $check): Option
+    {
+        return $this->runners->nameOf($check->targetReference());
     }
 
     /**

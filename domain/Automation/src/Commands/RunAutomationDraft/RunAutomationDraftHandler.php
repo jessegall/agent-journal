@@ -60,7 +60,7 @@ final readonly class RunAutomationDraftHandler extends CommandHandler
 
         $this->access->assertMayRun($actor, $automation);
 
-        if ($automation->trigger->check()->isDefined()) {
+        if ($automation->trigger->isCheck()) {
             foreach ($automation->startCheck(manual: true) as $attempt) {
                 yield new PerformCheck($automation->id, $attempt, $automation->edited_version, manual: true);
             }

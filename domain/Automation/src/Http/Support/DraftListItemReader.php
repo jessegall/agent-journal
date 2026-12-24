@@ -21,13 +21,13 @@ use Domain\Automation\Models\AutomationDraft;
 use Domain\Automation\Support\ActionRegistry;
 use Domain\Automation\Support\AutomationAccess;
 use Domain\Automation\Support\DraftDefinition;
-use Domain\Automation\Support\DraftGaps;
+use Domain\Automation\Support\DraftGapFinder;
 use Domain\Automation\Support\TriggerRegistry;
 
 /**
- * The drafts a viewer may see, as the group on top of the list of automations.
+ * Reads the drafts a viewer may see, as the group on top of the list of automations.
  */
-final readonly class DraftListItems
+final readonly class DraftListItemReader
 {
     /**
      * The key of the group.
@@ -38,7 +38,7 @@ final readonly class DraftListItems
         private AutomationHomePages $homes,
         private AutomationAccess $access,
         private AutomationDraftReader $reader,
-        private DraftGaps $gaps,
+        private DraftGapFinder $gaps,
         private ActionRegistry $actions,
         private TriggerRegistry $triggers,
         private ActorNameReader $names,
@@ -51,13 +51,14 @@ final readonly class DraftListItems
      * @param  Option<string>  $chosen  the one place to show the drafts of
      * @return list<AutomationListItemData>
      */
-    public function of(Actor $viewer, Option $chosen): array
+    public function of(Actor $viewer, Option $chosen = new None()): array
     {
         $places = AutomationDraft::query()->distinct()->pluck('place')->map(strval(...))->values()->all();
         $visible = array_keys($this->homes->visiblePlaces($viewer, $places));
-        $isShown = static fn (string $place): bool => $chosen->reject($place)->isEmpty();
-        $shown = array_values(array_filter($visible, $isShown));
-        $drafts = AutomationDraft::query()->whereIn('place', $shown)->latest('updated_at')->latest('id')->get();
+        $shown = $chosen->map(static fn (string $place): array => array_values(array_intersect($visible, [$place])))
+            ->getOrElse($visible);
+
+        $drafts = AutomationDraft::query()->inAnyOf($shown)->lastChangedFirst()->get();
 
         return $drafts->map($this->itemOf($viewer, ?))->values()->all();
     }
@@ -68,15 +69,24 @@ final readonly class DraftListItems
     private function itemOf(Actor $viewer, AutomationDraft $draft): AutomationListItemData
     {
         $definition = $draft->definition();
-        $isReadable = $this->access->mayReadDefinition($viewer, $definition);
         $gaps = $this->gaps->in($definition, $draft->homeReference());
         $left = count($gaps);
 
+        $name = __('automation.restricted');
+        $when = new None();
+        $what = new None();
+
+        if ($this->access->mayReadDefinition($viewer, $definition)) {
+            $name = $this->reader->shownName($definition);
+            $when = $this->waitsFor($definition, $gaps);
+            $what = $this->actionLabelOf($definition);
+        }
+
         $item = new AutomationListItemData(
             $draft->id,
-            $isReadable ? $this->reader->shownName($definition) : __('automation.restricted'),
-            $isReadable ? $this->waitsFor($definition, $gaps) : new None(),
-            $isReadable ? $this->actionLabelOf($definition) : new None(),
+            $name,
+            $when,
+            $what,
             $this->iconOf($definition),
             route('automation_drafts.show', $draft->id),
             self::SECTION,
@@ -92,6 +102,7 @@ final readonly class DraftListItems
     /**
      * What the draft does, once someone chose it.
      *
+     * @param  DraftDefinition  $definition
      * @return Option<string>
      */
     private function actionLabelOf(DraftDefinition $definition): Option
@@ -115,7 +126,7 @@ final readonly class DraftListItems
         }
 
         $trigger = TriggerData::from($definition->trigger());
-        $speakers = $trigger->said()->flatMap(static fn (SaidTriggerData $said): Option => $said->actorId);
+        $speakers = $trigger->said()->flatMap(static fn (SaidTriggerData $words): Option => $words->actorId);
 
         return new Some($trigger->listLabel($this->names->namesOf([...$speakers]), $this->triggers->labels()));
     }

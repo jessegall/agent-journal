@@ -27,9 +27,9 @@ use Override;
  * agent proposed there and still waits for a sign-in.
  */
 #[RequiresOptionalDomain(AutomationDomain::class)]
-final readonly class AccountServices implements ServiceSource
+final readonly class AccountServiceSource implements ServiceSource
 {
-    public function __construct(private InboxesApi $inboxes, private NamedAccounts $named) {}
+    public function __construct(private InboxesApi $inboxes, private NamedAccountFinder $named) {}
 
     /**
      * {@inheritDoc}
@@ -59,7 +59,7 @@ final readonly class AccountServices implements ServiceSource
             }
         }
 
-        $proposalIds = NamedAccounts::idsNaming(IntegrationProposal::class, $references);
+        $proposalIds = NamedAccountFinder::idsNaming(IntegrationProposal::class, $references);
         $proposals = $this->proposalsIn($home)->whereKey(array_values($proposalIds))->get();
 
         foreach ($proposals->map(self::standingOfProposal(...)) as $standing) {
@@ -79,8 +79,9 @@ final readonly class AccountServices implements ServiceSource
     }
 
     /**
-     * The accounts of the owner of the chat; none outside a chat, and none in a chat nobody owns.
+     * The accounts of the owner of the chat; none outside a chat, and none in a chat without an owner.
      *
+     * @param  RecordReference  $home
      * @return ModelQuery<IntegrationAccount>
      */
     private function accountsOf(RecordReference $home): ModelQuery
@@ -91,20 +92,18 @@ final readonly class AccountServices implements ServiceSource
     /**
      * What agents proposed to the owner of the chat in it, and what still waits for the answer.
      *
+     * @param  RecordReference  $home
      * @return ModelQuery<IntegrationProposal>
      */
     private function proposalsIn(RecordReference $home): ModelQuery
     {
-        return IntegrationProposal::query()
-            ->whereIn('decider_actor_id', $this->ownerIdsOf($home))
-            ->where('inbox_id', $home->id)
-            ->whereNull('base_version')
-            ->waiting();
+        return IntegrationProposal::query()->newFor($this->ownerIdsOf($home), $home->id);
     }
 
     /**
-     * The actor who owns the chat.
+     * The owner of the chat.
      *
+     * @param  RecordReference  $home
      * @return list<string>
      */
     private function ownerIdsOf(RecordReference $home): array
@@ -151,15 +150,16 @@ final readonly class AccountServices implements ServiceSource
     private static function standingOf(
         IntegrationAccount $account,
         RecordReference $home,
-        bool $gaveNoAnswer,
+        bool $isSilent,
     ): ServiceStanding {
         $service = $account->describedService;
+        $reference = RecordReference::to(IntegrationAccount::class, $account->id);
 
         return new ServiceStanding(
-            RecordReference::to(IntegrationAccount::class, $account->id)->toText(),
+            $reference->toText(),
             $account->displayName(),
             $account->icon(),
-            self::stateOf($account, $home, $gaveNoAnswer),
+            self::stateOf($account, $home, $isSilent),
             $service?->definition->hasWrites() ?? false,
             $service->version ?? 0,
             $account->owner_actor_id,
@@ -173,7 +173,7 @@ final readonly class AccountServices implements ServiceSource
     private static function stateOf(
         IntegrationAccount $account,
         RecordReference $home,
-        bool $gaveNoAnswer,
+        bool $isSilent,
     ): ServiceState {
         $isSignedIn = $account->readiness()->isOneOf(IntegrationReadiness::Connected, IntegrationReadiness::Ready);
 
@@ -181,7 +181,7 @@ final readonly class AccountServices implements ServiceSource
             $account->isSigningIn() => ServiceState::SigningIn,
             ! $isSignedIn => ServiceState::SignInNeeded,
             self::isUsedElsewhere($account->describedService, $home) => ServiceState::Elsewhere,
-            $gaveNoAnswer => ServiceState::NoAnswer,
+            $isSilent => ServiceState::NoAnswer,
             default => ServiceState::Connected,
         };
     }
@@ -199,8 +199,10 @@ final readonly class AccountServices implements ServiceSource
      */
     private static function standingOfProposal(IntegrationProposal $proposal): ServiceStanding
     {
+        $reference = RecordReference::to(IntegrationProposal::class, $proposal->id);
+
         return new ServiceStanding(
-            RecordReference::to(IntegrationProposal::class, $proposal->id)->toText(),
+            $reference->toText(),
             $proposal->name,
             Icon::Connections,
             ServiceState::SignInNeeded,

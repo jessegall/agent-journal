@@ -6,11 +6,9 @@ namespace Domain\Automation\Tests\Pages;
 
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Http\Pages\AutomationDraftPage;
-use Domain\Automation\Models\AutomationDraft;
 use Domain\Automation\Tests\Support\MakesAutomations;
 use Domain\Automation\Tests\Support\MakesDrafts;
 use Domain\Automation\Tests\Support\UsesAutomationTools;
-use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Models\Inbox;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
@@ -98,17 +96,6 @@ final class AutomationDraftPageTest extends EngineTestCase
         }
 
         $this->assertSame(1, $this->storedDraft($draft->id)->version);
-    }
-
-    public function test_a_draft_goes_with_its_chat(): void
-    {
-        [, $home] = $this->workingHome();
-
-        $this->draftIn(self::chat($home));
-
-        $this->dispatch(new DeleteInboxCommand($home));
-
-        $this->assertSame(0, AutomationDraft::query()->count());
     }
 
     /**

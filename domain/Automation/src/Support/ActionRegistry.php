@@ -40,15 +40,15 @@ final readonly class ActionRegistry
         }
 
         if ($action instanceof ConfiguresAction) {
-            $input = $action->choose($actor, $place, $choice->input);
-
-            $choice = ChosenActionData::from([
+            $configured = ChosenActionData::from([
                 'key' => $choice->key,
-                'input' => $input,
+                'input' => $action->choose($actor, $place, $choice->input),
             ]);
-        } else {
-            $action->assertTakes($choice->input);
+
+            return ActionData::chosenFor($actor->actorId(), $configured);
         }
+
+        $action->assertTakes($choice->input);
 
         return ActionData::chosenFor($actor->actorId(), $choice);
     }

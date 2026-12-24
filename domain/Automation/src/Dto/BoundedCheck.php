@@ -41,9 +41,11 @@ final class BoundedCheck extends JournalDto
      */
     public static function resultOf(int $code, string $output): CheckResultData
     {
-        return $code === self::TIMED_OUT
-            ? CheckResultData::timedOut($output)
-            : CheckResultData::exited($code, $output);
+        if ($code === self::TIMED_OUT) {
+            return CheckResultData::timedOut($output);
+        }
+
+        return CheckResultData::exited($code, $output);
     }
 
     /**

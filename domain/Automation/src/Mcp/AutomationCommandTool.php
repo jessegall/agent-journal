@@ -7,13 +7,12 @@ namespace Domain\Automation\Mcp;
 use App\Engine\Bus\Command;
 use App\Engine\Options\Option;
 use App\Mcp\CommandTool;
-use Domain\Automation\Commands\DeleteAutomation\DeleteAutomationCommand;
 use Domain\Automation\Commands\RunAutomationNow\RunAutomationNowCommand;
 use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
-use Domain\Automation\Commands\UpdateAutomation\UpdateAutomationCommand;
+use Domain\Automation\Contracts\ChangesAutomation;
+use Domain\Automation\Exceptions\CommandMismatch;
 use Domain\Automation\Models\Automation;
 use Laravel\Mcp\Request;
-use LogicException;
 use Override;
 
 /**
@@ -36,11 +35,8 @@ abstract class AutomationCommandTool extends CommandTool
         $home = $this->access->home(Option::fromValue($request->string('chat')->toString()));
         $command = parent::commandFor($request);
 
-        if (! $command instanceof UpdateAutomationCommand
-            && ! $command instanceof SwitchAutomationCommand
-            && ! $command instanceof RunAutomationNowCommand
-            && ! $command instanceof DeleteAutomationCommand) {
-            throw new LogicException('Expected a command on an existing automation.');
+        if (! $command instanceof ChangesAutomation) {
+            throw CommandMismatch::of($command);
         }
 
         $automation = $this->access->automationIn($home, $command->automationId);

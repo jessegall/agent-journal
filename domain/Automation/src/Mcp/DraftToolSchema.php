@@ -14,25 +14,26 @@ use Domain\Automation\Enums\TriggerType;
 use Domain\Automation\Resources\AutomationDraftResource;
 use Domain\Automation\Support\ActionRegistry;
 use Domain\Automation\Support\DraftDefinition;
-use Domain\Automation\Support\DraftGaps;
+use Domain\Automation\Support\DraftGapFinder;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Types\ObjectType;
 
 /**
  * The fields a tool fills in on a draft, none of which it has to give.
  */
-final readonly class DraftToolFields
+final readonly class DraftToolSchema
 {
     /**
      * The arguments that are fields of the draft.
      */
     public const array NAMES = ['title', 'limit', 'trigger', 'action', 'integrations'];
 
-    public function __construct(private ActionRegistry $actions, private DraftGaps $gaps) {}
+    public function __construct(private ActionRegistry $actions, private DraftGapFinder $gaps) {}
 
     /**
      * Every field of a draft, in the names of the definition of an automation.
      *
+     * @param  JsonSchema  $schema
      * @return array<string, mixed>
      */
     public function schema(JsonSchema $schema): array
@@ -52,6 +53,7 @@ final readonly class DraftToolFields
     /**
      * What a tool answers about a draft it made or changed: its id, its version and what is left of it.
      *
+     * @param  AutomationDraftResource  $draft
      * @return array<string, mixed>
      */
     public function receiptOf(AutomationDraftResource $draft): array
@@ -115,7 +117,7 @@ final readonly class DraftToolFields
      */
     private static function inputsOf(string $key, Action $action): string
     {
-        $names = implode(', ', DraftGaps::inputNames(new Some($action)));
+        $names = implode(', ', DraftGapFinder::inputNames(new Some($action)));
 
         return "{$key}: {$names}.";
     }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Data;
 
-use Domain\Automation\Support\AutomationNames;
+use Domain\Automation\Support\AutomationNamer;
 use Illuminate\Contracts\Support\Arrayable;
 use Override;
 
@@ -45,7 +45,7 @@ trait NamedByWork
     /**
      * The definition with a name: its own, or else one from the command it checks or from what it does.
      */
-    public function named(AutomationNames $names): static
+    public function named(AutomationNamer $names): static
     {
         if ($this->title !== '') {
             return $this;

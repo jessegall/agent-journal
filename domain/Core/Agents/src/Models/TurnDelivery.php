@@ -11,6 +11,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Pruning\Attributes\KeepsNewest;
 use App\Engine\Pruning\Contracts\Prunable;
+use Carbon\CarbonInterface;
 use Domain\Core\Agents\Data\DeliveryVersionData;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
@@ -50,6 +51,7 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> accepted()
  * @method static \App\Engine\Domains\ModelQuery<static> containingAny(list<string> $messageIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> changedSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forCause(string $causeKey)
@@ -357,6 +359,18 @@ final class TurnDelivery extends RootModel implements Prunable
     protected function sending(Builder $query): void
     {
         $query->where('status', TurnDeliveryStatus::Sending);
+    }
+
+    /**
+     * Keeps the ones that changed at the time or after it.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $time
+     */
+    #[Scope]
+    protected function changedSince(Builder $query, CarbonInterface $time): void
+    {
+        $query->where('updated_at', '>=', $time);
     }
 
     /**
