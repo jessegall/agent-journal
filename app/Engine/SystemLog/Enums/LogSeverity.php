@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Engine\SystemLog\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
-use App\Http\Enums\StateTone;
 use Monolog\Level;
 
 /**
@@ -40,18 +39,6 @@ enum LogSeverity: string
             self::Notice => __('core.engine.system_log.severity.notice'),
             self::Warning => __('core.engine.system_log.severity.warning'),
             self::Error => __('core.engine.system_log.severity.error'),
-        };
-    }
-
-    /**
-     * The colour the severity shows in.
-     */
-    public function tone(): StateTone
-    {
-        return match ($this) {
-            self::Notice => StateTone::Quiet,
-            self::Warning => StateTone::Warn,
-            self::Error => StateTone::Danger,
         };
     }
 }

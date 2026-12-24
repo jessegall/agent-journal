@@ -11,7 +11,7 @@ use App\Engine\Drivers\JournalTool;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Mcp\Attributes\KeptByEveryProfile;
+use App\Mcp\Attributes\AlwaysAvailable;
 use App\Mcp\Attributes\RunsShellCommand;
 use App\Mcp\Attributes\StartsSubagent;
 use App\Mcp\Contracts\ToolIndex;
@@ -243,7 +243,7 @@ final class ProfileAccessData extends JournalData
     {
         $tools = self::toolIndex();
 
-        if (in_array($name, $tools->namesWith(KeptByEveryProfile::class), true)) {
+        if (in_array($name, $tools->namesWith(AlwaysAvailable::class), true)) {
             return None::create();
         }
 

@@ -24,21 +24,6 @@ use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
 {
     /**
-     * The addresses that the shell scripts beside an agent call. They follow no redirect, but try an unavailable journal
-     * again.
-     *
-     * @var list<string>
-     */
-    private const array SCRIPT_PATHS = [
-        'file-changes',
-        'hooks/*',
-        'run-texts',
-        'secret-values/*',
-        'shell-segments/*',
-        'terminal/*',
-    ];
-
-    /**
      * The address of the tools of agents. A tool that is refused fails for its agent, so its call goes back to the same
      * address until the update is over.
      */
@@ -148,7 +133,15 @@ final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
      */
     private function goesBack(Request $request): bool
     {
-        return $this->hold->isHandedOver() || $request->is(self::TOOL_PATHS);
+        return $this->hold->isHandedOver() || self::isToolCall($request);
+    }
+
+    /**
+     * Whether an agent calls one of its tools with the request.
+     */
+    private static function isToolCall(Request $request): bool
+    {
+        return $request->is(self::TOOL_PATHS);
     }
 
     /**
@@ -160,14 +153,14 @@ final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
     }
 
     /**
-     * The answer that has the caller make the same request again: a browser with its method and body included, a script
-     * because the journal is unavailable for a moment.
+     * The answer that has the caller make the same request again: a browser and a tool with the method and body included, a
+     * program that follows no redirect because the journal is unavailable for a moment.
      */
     private function sendBack(Request $request): Response
     {
         Sleep::for(self::HAND_OVER_DELAY)->milliseconds();
 
-        if ($request->is(...self::SCRIPT_PATHS)) {
+        if (! self::isToolCall($request) && MachineRoute::isAheadOf($request, $this->router)) {
             throw new ServiceUnavailableHttpException(self::SECONDS_UNTIL_RETRY);
         }
 

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Pages\Contracts;
+namespace App\Engine\Shell\Contracts;
 
 use App\Engine\Options\Option;
 

@@ -28,7 +28,7 @@ final class SystemLogEntryPanelData extends JournalData
 
     #[Computed]
     public StateTone $severityTone {
-        get => $this->entry->severity->tone();
+        get => StateTone::ofSeverity($this->entry->severity);
     }
 
     public function __construct(

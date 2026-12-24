@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http;
 
 use App\Engine\Options\Option;
-use App\Http\Pages\Contracts\ProcessAddress;
+use App\Engine\Shell\Contracts\ProcessAddress;
 use Domain\Core\Agents\InboxSubject;
 use Override;
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Mcp\Tools;
 
-use App\Mcp\Attributes\KeptByEveryProfile;
+use App\Mcp\Attributes\AlwaysAvailable;
 use App\Mcp\CommandTool;
 use App\Mcp\ToolReceipt;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
@@ -14,7 +14,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
-#[KeptByEveryProfile]
+#[AlwaysAvailable]
 #[Name('messages_read')]
 #[Description('inboxes.mcp.tools.read_message.description.opens_a_message')]
 final class ReadMessageTool extends CommandTool

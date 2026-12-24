@@ -61,7 +61,7 @@ use App\Engine\Shell\Models\Concerns\Api\ProcessRelationApi;
 use App\Engine\Shell\Models\Support\ProcessOutputColumn;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Http\Pages\Contracts\AddressedRecord;
-use App\Http\Pages\Contracts\ProcessAddress;
+use App\Engine\Shell\Contracts\ProcessAddress;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;

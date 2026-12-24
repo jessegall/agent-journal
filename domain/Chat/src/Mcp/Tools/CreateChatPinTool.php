@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Mcp\Tools;
 
 use App\Engine\Bus\Command;
-use App\Mcp\Attributes\KeptByEveryProfile;
+use App\Mcp\Attributes\AlwaysAvailable;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\Chat\Commands\CreateChatPin\CreateChatPinCommand;
@@ -18,7 +18,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
-#[KeptByEveryProfile]
+#[AlwaysAvailable]
 #[Name('chat_pins_create')]
 #[UseWords('chat.mcp.tools.create_pin.done')]
 #[Description('chat.mcp.tools.create_pin.description')]
