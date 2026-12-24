@@ -108,6 +108,7 @@ Otherwise leave the Api alone. Never call a third domain inside it. Return recor
 2. Inspect the call to the policy. Today `CommandTool` and `AuthorizeRequest` pass records to Gate for record actions. Keep the signature Gate calls, such as `ProjectPolicy::update(Actor $actor, Project $project)`. Take the id there and pass it to the access decision.
 3. Use ids in direct checks, like `ChatPolicy::write`. Change a policy and its callers together. Never add a class that turns a policy into a list of allowed ids.
 4. Treat an unreadable record as missing. Select the viewer’s rows before searching, counting or paging. Prove allowed and refused cases, as in `ChangeProjectDockerToolTest`.
+5. Mark a command that a button or form runs with `#[PageCommand]`, and name the policy of its record on it with `#[Policy]`. Use `PageAccess::Everyone` only for work all users share. Say with `PageOutcome` where the user is once it is done: on the page of the new record, on that of the changed one, or on the list after a delete. An unmarked command is not found from a page.
 
 ## 5. Add and name a class
 
