@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat;
 
+use Domain\Chat\Data\CreateChatMarkData;
+use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Options\None;
@@ -56,6 +58,15 @@ final readonly class ChatApi implements Contracts\ChatApi, DomainApi
         foreach ($this->marks->commandOf($source, $key, $content) as $command) {
             $this->commands->dispatch($command);
         }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function showRecord(string $inboxId, RecordReference $record): void
+    {
+        $this->commands->dispatch(new CreateChatMarkCommand($inboxId, CreateChatMarkData::ofRecord($record)));
     }
 
     /**

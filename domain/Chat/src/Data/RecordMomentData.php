@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Moments;
+namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
 use App\Http\Data\PageComponentData;

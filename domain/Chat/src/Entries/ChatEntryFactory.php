@@ -8,7 +8,7 @@ use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
-use App\Http\Moments\RecordMomentData;
+use Domain\Chat\Data\RecordMomentData;
 use Domain\Chat\Data\AgentMessageData;
 use Domain\Chat\Data\ChatAttachmentData;
 use Domain\Chat\Data\ChatAuthorData;

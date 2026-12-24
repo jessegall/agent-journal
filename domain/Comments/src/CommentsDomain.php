@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Comments;
 
+use Domain\Comments\Listeners\ShowToldComment;
+use Domain\Comments\Listeners\ShowAnswerInChat;
+use Domain\Comments\Events\CommentTold;
+use Domain\Comments\Events\CommentCreated;
+use Domain\Chat\ChatDomain;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
@@ -74,13 +79,20 @@ final readonly class CommentsDomain implements Domain
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
-        return new DependencyDeclaration(required: [InboxesDomain::class, AgentsDomain::class]);
+        return new DependencyDeclaration(
+            required: [InboxesDomain::class, AgentsDomain::class],
+            optional: [ChatDomain::class],
+        );
     }
 
     #[Override]
     public function listeners(): array
     {
-        return [AgentNoticesShown::class => [MarkCommentsRead::class]];
+        return [
+            AgentNoticesShown::class => [MarkCommentsRead::class],
+            CommentCreated::class => [ShowAnswerInChat::class],
+            CommentTold::class => [ShowToldComment::class],
+        ];
     }
 
     #[Override]

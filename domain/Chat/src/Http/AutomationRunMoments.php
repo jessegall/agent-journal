@@ -6,7 +6,7 @@ namespace Domain\Chat\Http;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use App\Http\Moments\Contracts\RecordMoments;
+use Domain\Chat\Contracts\RecordMoments;
 use Domain\Automation\AutomationDomain;
 use Domain\Automation\Contracts\AutomationApi;
 use Domain\Automation\Models\AutomationRun;

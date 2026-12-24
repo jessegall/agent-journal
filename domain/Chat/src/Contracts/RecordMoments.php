@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Moments\Contracts;
+namespace Domain\Chat\Contracts;
 
 use App\Engine\Domains\RootModel;
-use App\Http\Moments\RecordMomentData;
+use Domain\Chat\Data\RecordMomentData;
 
 /**
  * How a domain draws its records in the conversation they came up in.

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles;
 
+use Domain\Projects\ProjectsDomain;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
@@ -150,7 +151,13 @@ final readonly class ProfilesDomain implements Domain
     {
         return new DependencyDeclaration(
             required: [InboxesDomain::class, ToolkitsDomain::class, AgentsDomain::class, NotificationsDomain::class],
-            optional: [AutomationDomain::class, ChatDomain::class, CommentsDomain::class, InstructionsDomain::class],
+            optional: [
+                AutomationDomain::class,
+                ChatDomain::class,
+                CommentsDomain::class,
+                InstructionsDomain::class,
+                ProjectsDomain::class,
+            ],
         );
     }
 

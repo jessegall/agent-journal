@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Tests\Listeners;
+namespace Domain\Comments\Tests\Listeners;
 
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\RecordReference;
 use App\Http\Live\RecordsChanged;
-use Domain\Chat\Listeners\ShowMoment;
+use Domain\Comments\Listeners\ShowToldComment;
 use Domain\Chat\Models\ChatMark;
 use Domain\Comments\Commands\TellAgentsOfComments\TellAgentsOfCommentsCommand;
 use Domain\Comments\Tests\Support\CommentsOnTask;
@@ -20,8 +20,8 @@ use Override;
 use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(ShowMoment::class)]
-final class ShowMomentTest extends EngineTestCase
+#[ListenerTest(ShowToldComment::class)]
+final class ShowToldCommentTest extends EngineTestCase
 {
     use CommentsOnTask;
 

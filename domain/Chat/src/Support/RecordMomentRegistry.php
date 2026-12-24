@@ -9,8 +9,8 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Records\Contracts\ReloadSignalReader;
 use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
-use App\Http\Moments\Contracts\RecordMoments;
-use App\Http\Moments\RecordMomentData;
+use Domain\Chat\Contracts\RecordMoments;
+use Domain\Chat\Data\RecordMomentData;
 
 /**
  * What the running domains show of their records in the chat they came up in.

@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Support;
 
+use Domain\Comments\Contracts\RecordWorkers;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
-use App\Engine\Records\Contracts\HasWorkers;
 use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
@@ -32,6 +33,7 @@ final readonly class CommentAudienceReader
         private InboxesApi $inboxes,
         private LinkReader $links,
         private UserReader $users,
+        private Journal $journal,
     ) {}
 
     /**
@@ -43,7 +45,7 @@ final readonly class CommentAudienceReader
      */
     public function agentsOn(RecordReference $record): array
     {
-        $workerIds = $this->records->findRecord($record)->map(self::workerIdsOf(...))->getOrElse([]);
+        $workerIds = $this->records->findRecord($record)->map($this->workerIdsOf(...))->getOrElse([]);
 
         return $this->agentsAmong([...$workerIds, ...$this->chatMemberIdsOf($record)]);
     }
@@ -127,15 +129,17 @@ final readonly class CommentAudienceReader
     }
 
     /**
-     * The actors that work on the record: those it names itself, else the one it belongs to.
+     * The actors that work on the record: those its own domain names, else the one it belongs to.
      *
      * @param  RootModel  $record
      * @return list<string>
      */
-    private static function workerIdsOf(RootModel $record): array
+    private function workerIdsOf(RootModel $record): array
     {
-        if ($record instanceof HasWorkers) {
-            return $record->workerIds();
+        foreach ($this->journal->extensions()->implementing(RecordWorkers::class)->make() as $workers) {
+            foreach ($workers->workerIdsOf($record) as $workerIds) {
+                return $workerIds;
+            }
         }
 
         return [...$record->ownerActorId()];

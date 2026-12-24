@@ -48,6 +48,11 @@ interface ChatApi extends DomainApi
     ): void;
 
     /**
+     * Shows the record in the chat at the place it came up, drawn by its own domain.
+     */
+    public function showRecord(string $inboxId, RecordReference $record): void;
+
+    /**
      * Docks the record in the chat, with its mark first when the card only shows beside one; nothing happens when it was
      * docked there before or there is no room.
      */

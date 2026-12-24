@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Data;
 
+use Domain\Chat\ChatDomain;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageComponentData;
-use App\Http\Moments\RecordMomentData;
+use Domain\Chat\Data\RecordMomentData;
 use Domain\Comments\Models\Comment;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -16,6 +18,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A comment with its record and any answer, as a conversation shows it.
  */
 #[TypeScript]
+#[RequiresOptionalDomain(ChatDomain::class)]
 final class CommentMomentData extends RecordMomentData
 {
     /**
