@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Dto;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Plugins\Enums\PluginToolRun;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Support\DeclaredValue;
@@ -27,6 +29,11 @@ final readonly class PluginToolDescription
     public const string INPUT = '{input}';
 
     /**
+     * The folder with the files of the project the agent named, and nothing else of it.
+     */
+    public const string FILES = '{files}';
+
+    /**
      * The most characters of the whole name: with the name of the journal's server before it a model takes 64.
      */
     private const int NAME_LIMIT = 48;
@@ -47,7 +54,7 @@ final readonly class PluginToolDescription
 
     private const string ID_PATTERN = '/^[a-z][a-z0-9_]{0,39}$/';
 
-    private const array KNOWN_FIELDS = ['id', 'title', 'description', 'input', 'runs', 'command'];
+    private const array KNOWN_FIELDS = ['id', 'title', 'description', 'input', 'runs', 'command', 'files'];
 
     /**
      * @param  string  $id  its name within the plugin
@@ -57,6 +64,8 @@ final readonly class PluginToolDescription
      * @param  array<string, mixed>  $input  the JSON Schema of its fields
      * @param  PluginToolRun  $runs
      * @param  non-empty-list<string>  $command
+     * @param  Option<string>  $filesField  the field in which the agent names files of the project; none for a tool that
+     *                                      reads none
      */
     private function __construct(
         public string $id,
@@ -66,6 +75,7 @@ final readonly class PluginToolDescription
         public array $input,
         public PluginToolRun $runs,
         public array $command,
+        public Option $filesField = new None(),
     ) {}
 
     /**
@@ -88,7 +98,8 @@ final readonly class PluginToolDescription
             && DeclaredValue::isText($fields['title'] ?? null, self::TITLE_LIMIT)
             && DeclaredValue::isText($fields['description'] ?? null, self::DESCRIPTION_LIMIT)
             && self::isInput($fields['input'] ?? null)
-            && $run->filter(self::isCommand($fields['command'] ?? null, ?))->isDefined();
+            && $run->filter(self::isCommand($fields['command'] ?? null, ?))->isDefined()
+            && self::namesFilesWell($fields, $run);
 
         if (! $isDeclared) {
             throw PluginRefused::invalidTool($id);
@@ -102,6 +113,7 @@ final readonly class PluginToolDescription
             $fields['input'],
             $run->get(),
             $fields['command'],
+            Option::fromArraysValue($fields, 'files'),
         );
     }
 
@@ -116,6 +128,29 @@ final readonly class PluginToolDescription
         return Option::fromValue($this->input['properties'][$field] ?? null)
             ->filter(is_array(...))
             ->flatMap(static fn (array $schema): Option => Option::fromValue($schema['default'] ?? null));
+    }
+
+    /**
+     * Whether the tool names the field with the files it reads just when its command has a place for them: a list among its
+     * fields, of a tool the agent waits for.
+     *
+     * @param  array<array-key, mixed>  $fields
+     * @param  Option<PluginToolRun>  $run
+     * @return bool
+     */
+    private static function namesFilesWell(array $fields, Option $run): bool
+    {
+        $field = $fields['files'] ?? null;
+        $isTaken = is_array($fields['command'] ?? null) && str_contains(implode(' ', $fields['command']), self::FILES);
+
+        if ($field === null) {
+            return ! $isTaken;
+        }
+
+        return $isTaken
+            && is_string($field)
+            && ($fields['input']['properties'][$field]['type'] ?? null) === 'array'
+            && $run->isSameAs(new Some(PluginToolRun::Now));
     }
 
     /**

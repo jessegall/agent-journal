@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Support;
 
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Projects\PrivatePathRule;
 use Domain\Core\Agents\Contracts\SubagentReachRule;
 
 /**

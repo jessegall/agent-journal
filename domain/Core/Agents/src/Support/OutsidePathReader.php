@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Support;
 
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Projects\PrivatePathRule;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Inboxes\Contracts\InboxesApi;

@@ -61,6 +61,11 @@ final readonly class PluginManifest
     private const string READ_PERMISSION = 'project.read';
 
     /**
+     * The permission of a release with a tool that reads the files of a project an agent names.
+     */
+    private const string NAMED_PERMISSION = 'project.read-named';
+
+    /**
      * The most tools of one plugin, as every agent of the project reads them all.
      */
     private const int TOOLS_LIMIT = 10;
@@ -70,6 +75,7 @@ final readonly class PluginManifest
      */
     private const array KNOWN_PERMISSIONS = [
         self::READ_PERMISSION,
+        self::NAMED_PERMISSION,
         'checks.run',
         'skills.publish',
         self::TOOLS_PERMISSION,
@@ -428,6 +434,10 @@ final readonly class PluginManifest
      */
     private function isRunnable(PluginToolDescription $tool): bool
     {
+        if ($tool->filesField->isDefined() && ! in_array(self::NAMED_PERMISSION, $this->permissions, true)) {
+            return false;
+        }
+
         return $tool->runs->is(PluginToolRun::Now) || $this->checker->isDefined();
     }
 

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Support;
 
-use Domain\Core\Agents\Support\PrivatePathRule;
+use App\Engine\Projects\PrivatePathRule;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
