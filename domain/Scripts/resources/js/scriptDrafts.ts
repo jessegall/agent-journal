@@ -88,3 +88,17 @@ export function dropDrafts(scope: HistoryScope, scriptId: string, savedText: str
 export function retireDraft(scope: HistoryScope, scriptId: string): void {
     forgetStored("local", `${prefixOf(scope, scriptId)}${TAB_NAME}`);
 }
+
+export type StartingCopy = Pick<ScriptDraft, "text" | "base">;
+
+/**
+ * The text the editor opens with and the saved text it was typed on: what this viewer left unsaved, or else the script
+ * as it is saved.
+ */
+export function startingCopyOf(scope: HistoryScope, scriptId: string, source: string): StartingCopy {
+    const draft = draftFor(scope, scriptId);
+
+    if (draft === null || draft.text === source) return { text: source, base: source };
+
+    return { text: draft.text, base: draft.base };
+}
