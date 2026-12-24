@@ -11,6 +11,8 @@ return [
     // ----------[ Automation ]----------
 
     'automation.start' => 'Start subagent',
+    'automation.by' => 'by',
+    'automation.with' => 'with',
     'automation.started' => 'Started subagent',
     'automation.parent' => 'Parent agent',
     'automation.profile' => 'Profile',

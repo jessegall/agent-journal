@@ -18,6 +18,11 @@ final readonly class ReaderActionAddress
     public const array QUIET = ['notice' => 'none'];
 
     /**
+     * The value that keeps the user on the page they were on, where a command would open the page of its record.
+     */
+    public const array STAYING = ['then' => 'stay'];
+
+    /**
      * The name of the route that runs a command by its name.
      */
     public const string ROUTE = 'actions.run';

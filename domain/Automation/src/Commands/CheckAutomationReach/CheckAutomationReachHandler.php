@@ -21,7 +21,7 @@ final readonly class CheckAutomationReachHandler extends CommandHandler
     /**
      * Rechecks the current reach under the automation lock.
      */
-    public function handle(CheckAutomationReachCommand $command, Automation $automation): void
+    public function handle(Automation $automation): void
     {
         $canRun = $automation->decision->permitsWork()
             && $automation->status->isOneOf(AutomationStatus::On, AutomationStatus::Off);

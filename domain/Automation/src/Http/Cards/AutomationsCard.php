@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Automation\Http\Cards;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\ChildCard;
@@ -12,9 +13,12 @@ use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\PanelComponent;
 use App\Http\Screens\Data\ChildCardBadgeData;
 use Domain\Automation\Data\ChatAutomationsData;
+use Domain\Automation\Data\ChatDraftsData;
+use Domain\Automation\Events\AutomationDraftEvent;
 use Domain\Automation\Events\AutomationEvent;
 use Domain\Automation\Http\Requests\ChatAutomationsRequest;
 use Domain\Automation\Http\Resolvers\ChatAutomationsResolver;
+use Domain\Automation\Http\Resolvers\ChatDraftsResolver;
 use Domain\Chat\Attributes\EmptyNotice;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Layouts\ChatCard;
@@ -30,10 +34,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[RequiresOptionalDomain(ChatDomain::class)]
+#[PageRequest(ChatAutomationsRequest::class)]
 #[PanelComponent('components/panel/ChatAutomationsPanel')]
 #[EmptyNotice('automation.chat.empty_notice.title', 'automation.chat.empty_notice.text')]
 #[ChildCard('automations', 'chats.automations', 'automation.chat.label', Icon::Effort, 20)]
-#[PageRequest(ChatAutomationsRequest::class)]
 final class AutomationsCard extends ChatCard
 {
     #[Hidden, FromContainer(ChatAutomationsResolver::class)]
@@ -44,6 +48,12 @@ final class AutomationsCard extends ChatCard
      */
     #[DataResolver(ChatAutomationsResolver::class, reloadSignals: [AutomationEvent::class])]
     public LiveProp|ChatAutomationsData $automations;
+
+    /**
+     * The drafts of the chat, read again as anybody changes one and as an agent starts or stops writing.
+     */
+    #[DataResolver(ChatDraftsResolver::class, reloadSignals: [AutomationDraftEvent::class, DriverRunShownEvent::class])]
+    public LiveProp|ChatDraftsData $drafts;
 
     /**
      * The address of the chat with this card open.

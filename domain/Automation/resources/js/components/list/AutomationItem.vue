@@ -52,15 +52,18 @@ const tone = computed(() => (props.item.iconStatus ? TONES[props.item.iconStatus
             {{ item.what }}
         </template>
         <template #trail>
-            <span
-                v-if="item.iconStatusLabel || item.at"
-                class="flex-none text-meta whitespace-nowrap tabular-nums"
-                :class="tone ?? 'text-text-3'"
-                data-automation-standing
-            >
-                {{ item.iconStatusLabel }}
-                <time v-if="item.at" :datetime="item.at">{{ moment }}</time>
-            </span>
+            <template v-if="item.iconStatusLabel || item.at">
+                <span
+                    class="flex-none text-meta whitespace-nowrap tabular-nums"
+                    :class="tone ?? 'text-text-3'"
+                    data-automation-standing
+                >
+                    {{ item.iconStatusLabel }}
+                    <template v-if="item.at">
+                        <time :datetime="item.at">{{ moment }}</time>
+                    </template>
+                </span>
+            </template>
         </template>
     </ListPageItem>
 </template>

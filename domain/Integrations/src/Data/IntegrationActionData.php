@@ -95,7 +95,15 @@ final class IntegrationActionData extends JournalData
      */
     public function canTrySignIn(): bool
     {
-        if (! $this->isRead || $this->signIn === []) {
+        return $this->signIn !== [] && $this->readsWithoutValues();
+    }
+
+    /**
+     * Whether it only reads, and works without being given anything.
+     */
+    public function readsWithoutValues(): bool
+    {
+        if (! $this->isRead) {
             return false;
         }
 

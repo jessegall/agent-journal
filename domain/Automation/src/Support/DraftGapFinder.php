@@ -12,6 +12,7 @@ use Domain\Automation\Contracts\ConfiguresAction;
 use Domain\Automation\Data\TimeTriggerData;
 use Domain\Automation\Enums\RepeatType;
 use Domain\Automation\Enums\TriggerType;
+use Domain\Automation\Models\AutomationDraft;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 
@@ -150,6 +151,18 @@ final readonly class DraftGapFinder
         }
 
         return [];
+    }
+
+    /**
+     * Whether the draft can go no further without its user: nothing is left but to turn it on, or an integration cannot be
+     * used yet.
+     */
+    public function waitsForUser(AutomationDraft $draft): bool
+    {
+        $definition = $draft->definition();
+        $home = $draft->homeReference();
+
+        return $this->in($definition, $home) === [] || $this->serviceGaps($definition, $home) !== [];
     }
 
     /**

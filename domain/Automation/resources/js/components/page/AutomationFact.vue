@@ -18,6 +18,8 @@ defineProps<{
     >
         <dt class="w-34 flex-none text-text-3 @max-2xl:w-28">{{ term }}</dt>
         <dd class="m-0 min-w-0 flex-1 wrap-anywhere text-text"><slot /></dd>
-        <dd v-if="$slots.fields" class="m-0 w-full"><slot name="fields" /></dd>
+        <template v-if="$slots.fields">
+            <dd class="m-0 w-full"><slot name="fields" /></dd>
+        </template>
     </div>
 </template>

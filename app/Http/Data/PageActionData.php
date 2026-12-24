@@ -16,6 +16,7 @@ use App\Http\Actions\ReaderActionAddress;
 use App\Http\Enums\PageActionMethod;
 use App\Http\Pages\Contracts\DownloadableRecord;
 use BackedEnum;
+use Illuminate\Support\Uri;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Optional;
@@ -204,6 +205,18 @@ final class PageActionData extends JournalData
     public function reading(array $only): self
     {
         return clone ($this, ['only' => $only]);
+    }
+
+    /**
+     * The same action, leaving the user on the page they are on where it would open the page of its record.
+     */
+    public function staying(): self
+    {
+        $href = $this->href->map(
+            static fn (string $href): string => (string) Uri::of($href)->withQuery(ReaderActionAddress::STAYING),
+        );
+
+        return clone ($this, ['href' => $href]);
     }
 
     /**

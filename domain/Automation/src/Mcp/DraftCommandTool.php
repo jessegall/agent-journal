@@ -6,10 +6,8 @@ namespace Domain\Automation\Mcp;
 
 use App\Engine\Bus\Command;
 use App\Engine\Options\Option;
-use App\Mcp\CommandTool;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Models\AutomationDraft;
-use Domain\Automation\Resources\AutomationDraftResource;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Override;
@@ -17,26 +15,8 @@ use Override;
 /**
  * A tool that works on one draft in the chat of the agent, or in another chat of its user, and says what is left of it.
  */
-abstract class DraftCommandTool extends CommandTool
+abstract class DraftCommandTool extends DraftTool
 {
-    public function __construct(
-        private readonly AutomationToolAccess $access,
-        protected readonly DraftToolSchema $fields,
-    ) {}
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    protected function outputOf(mixed $result): mixed
-    {
-        if ($result instanceof AutomationDraftResource) {
-            return $this->fields->receiptOf($result);
-        }
-
-        return parent::outputOf($result);
-    }
-
     /**
      * The command on the draft, once the draft stands in the chat the tool works in.
      */

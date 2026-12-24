@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Http\Resolvers;
 
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -11,14 +13,19 @@ use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\PageActionData;
 use Domain\Automation\Commands\ChangeAutomationDraft\ChangeAutomationDraftCommand;
 use Domain\Automation\Commands\DeleteAutomationDraft\DeleteAutomationDraftCommand;
+use Domain\Automation\Commands\HandAutomationDraft\HandAutomationDraftCommand;
 use Domain\Automation\Commands\MoveAutomationDraft\MoveAutomationDraftCommand;
 use Domain\Automation\Commands\RunAutomationDraft\RunAutomationDraftCommand;
 use Domain\Automation\Commands\TurnOnAutomationDraft\TurnOnAutomationDraftCommand;
+use Domain\Automation\Contracts\AutomationHomePage;
 use Domain\Automation\Data\AutomationDraftData;
 use Domain\Automation\Data\AutomationIntegrationData;
+use Domain\Automation\Data\DraftAskData;
 use Domain\Automation\Data\DraftRunData;
 use Domain\Automation\Enums\Limit;
 use Domain\Automation\Http\Support\AutomationHomePages;
+use Domain\Automation\Http\Support\DraftApprovalReader;
+use Domain\Automation\Http\Support\DraftEditorReader;
 use Domain\Automation\Models\AutomationDraft;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Support\ActionRegistry;
@@ -41,22 +48,56 @@ final readonly class AutomationDraftReader
         private DraftGapFinder $gaps,
         private ServiceRegistry $services,
         private ActionRegistry $actions,
+        private DraftApprovalReader $approvals,
+        private DraftEditorReader $editors,
+        private ActorNameReader $actors,
         private CurrentActor $current,
     ) {}
 
     /**
-     * The draft, without its fields when it names a chat or a folder the viewer may not see.
+     * The draft for its page, which is not found for who may not see its chat.
      */
     public function dataOf(AutomationDraft $draft): AutomationDraftData
     {
+        return $this->findData($draft)->getOrThrow(new NotFoundHttpException());
+    }
+
+    /**
+     * The draft for the viewer; none for who may not see its chat.
+     *
+     * @param  AutomationDraft  $draft
+     * @return Option<AutomationDraftData>
+     */
+    public function findData(AutomationDraft $draft): Option
+    {
+        $labels = $this->homes->visiblePlaces($this->current->actor(), [$draft->place]);
+
+        return Option::fromArraysValue($labels, $draft->place)->map($this->dataIn($draft, ?));
+    }
+
+    /**
+     * The draft in the chat, without its fields when it names a chat or a folder the viewer may not see.
+     */
+    private function dataIn(AutomationDraft $draft, string $chat): AutomationDraftData
+    {
         $viewer = $this->current->actor();
-        $labels = $this->homes->visiblePlaces($viewer, [$draft->place]);
-        $chat = Option::fromArraysValue($labels, $draft->place)->getOrThrow(new NotFoundHttpException());
         $definition = $draft->definition();
         $home = $draft->homeReference();
         $left = $this->gaps->in($definition, $home);
         $lastRun = $draft->lastRun();
-        $frame = self::frameOf($draft, $chat, $left, $lastRun);
+        $approvals = $this->approvals->approvalsOf($draft, $viewer);
+
+        $frame = [
+            ...self::frameOf($draft, $chat, $left, $lastRun),
+            'chatMark' => $this->homes->forType($home->type)->flatMap(
+                static fn (AutomationHomePage $page): Option => $page->agentMarkOf($home),
+            ),
+            'editorMark' => $this->editors->markOf($draft),
+            'ask' => $this->askOf($draft, $viewer),
+            'isWriting' => $left !== [] && $this->editors->isWriting($draft),
+            'recipient' => $this->actors->nameOf($draft->actor_id),
+            'turnOn' => self::onlyComplete(self::turnOnActionOf($draft, $approvals !== []), $left),
+        ];
 
         if (! $this->access->mayReadDefinition($viewer, $definition)) {
             return self::restrictedData($frame);
@@ -79,7 +120,31 @@ final readonly class AutomationDraftReader
             'left' => $left,
             'canChange' => $this->access->mayChangeDraft($viewer, $draft),
             'lastRun' => $lastRun->map(DraftRunData::of(...)),
+            'approvals' => $approvals,
         ]);
+    }
+
+    /**
+     * Leaves the draft to the agent of its chat, for who may change it while no agent has it.
+     *
+     * @param  AutomationDraft  $draft
+     * @param  Actor  $viewer
+     * @return Option<DraftAskData>
+     */
+    private function askOf(AutomationDraft $draft, Actor $viewer): Option
+    {
+        $home = $draft->homeReference();
+
+        if ($draft->agent_actor_id->isDefined() || ! $this->access->mayChangeDraft($viewer, $draft)) {
+            return new None();
+        }
+
+        return $this->homes->forType($home->type)
+            ->flatMap(static fn (AutomationHomePage $page): Option => $page->agentMarkOf($home))
+            ->map(static fn (): DraftAskData => DraftAskData::from([
+                'href' => self::quietly(HandAutomationDraftCommand::class, $draft),
+                'inboxId' => $home->id,
+            ]));
     }
 
     /**
@@ -126,7 +191,6 @@ final readonly class AutomationDraftReader
             'leftLabel' => trans_choice('automation.draft.left', count($left)),
             'changeHref' => self::quietly(ChangeAutomationDraftCommand::class, $draft),
             'moveHref' => self::quietly(MoveAutomationDraftCommand::class, $draft),
-            'turnOn' => self::onlyComplete(self::turnOnActionOf($draft), $left),
             'run' => self::onlyComplete(self::runActionOf($draft, $lastRun), $left),
             'delete' => self::deleteActionOf($draft),
         ];
@@ -168,12 +232,14 @@ final readonly class AutomationDraftReader
     }
 
     /**
-     * Turns the draft into an automation as it is shown.
+     * Turns the draft into an automation as it is shown, which approves what an agent put in it.
      */
-    private static function turnOnActionOf(AutomationDraft $draft): PageActionData
+    private static function turnOnActionOf(AutomationDraft $draft, bool $isApproval): PageActionData
     {
+        $label = $isApproval ? __('automation.chat.approve') : __('automation.draft.turn_on');
+
         return PageActionData::ofCommand(
-            __('automation.chat.turn_on'),
+            $label,
             TurnOnAutomationDraftCommand::class,
             $draft->id,
             ['version' => $draft->version],
@@ -205,7 +271,7 @@ final readonly class AutomationDraftReader
     /**
      * The address that saves something of the draft without a notice.
      *
-     * @param  class-string<ChangeAutomationDraftCommand|MoveAutomationDraftCommand>  $command
+     * @param  class-string<ChangeAutomationDraftCommand|HandAutomationDraftCommand|MoveAutomationDraftCommand>  $command
      * @param  AutomationDraft  $draft
      * @return string
      */

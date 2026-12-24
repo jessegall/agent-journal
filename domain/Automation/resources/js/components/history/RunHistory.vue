@@ -45,7 +45,9 @@ const shownRuns = computed(() => (isWhole.value ? runs.value : runs.value.slice(
                 :class="{ 'max-h-80 overflow-y-auto': isWhole }"
                 :aria-label="translate('automation.frontend.history.label')"
             >
-                <HistoryRun v-for="run in shownRuns" :key="run.id" :run="run" />
+                <template v-for="run in shownRuns" :key="run.id">
+                    <HistoryRun :run="run" />
+                </template>
             </ol>
         </template>
         <template v-else-if="history">

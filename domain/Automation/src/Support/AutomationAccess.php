@@ -53,7 +53,7 @@ final readonly class AutomationAccess
 
         $isAllowed = array_all(
             $this->editorWithApprovers($editor),
-            fn (Actor $actor): bool => $reach->isAllowedFor($actor, $this->places),
+            $reach->isAllowedFor(?, $this->places),
         );
 
         if ($isAllowed) {
@@ -89,6 +89,14 @@ final readonly class AutomationAccess
     public function isAgent(Actor $actor): bool
     {
         return $this->agentActors->includes($actor);
+    }
+
+    /**
+     * Whether an agent made the draft or changed it, so that its user answers for it.
+     */
+    public function isDraftOfAgent(AutomationDraft $draft): bool
+    {
+        return $draft->agent_actor_id->isDefined() || $this->agentActors->includesId($draft->actor_id);
     }
 
     /**

@@ -13,5 +13,14 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ChatAutomationPlaceData extends JournalData
 {
-    public function __construct(public readonly string $value, public readonly string $label) {}
+    /**
+     * @param  string  $value
+     * @param  string  $label
+     * @param  string  $place  the chat, as an automation names the record it stands in
+     */
+    public function __construct(
+        public readonly string $value,
+        public readonly string $label,
+        public readonly string $place,
+    ) {}
 }

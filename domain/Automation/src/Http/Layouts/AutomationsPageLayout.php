@@ -10,16 +10,21 @@ use App\Engine\Domains\ListQuery;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\ListSectionData;
+use App\Http\Data\PageActionData;
+use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Filters\ListFilterGroup;
 use App\Http\Layouts\ListPageLayout;
+use Domain\Automation\Data\AutomationLandingData;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\TriggerType;
 use Domain\Automation\Events\AutomationDraftEvent;
+use Domain\Automation\Http\Resolvers\AutomationStartReader;
 use Domain\Automation\Http\Support\AutomationHomePages;
 use Domain\Automation\Http\Support\AutomationListItemReader;
 use Domain\Automation\Http\Support\DraftListItemReader;
@@ -39,6 +44,9 @@ abstract class AutomationsPageLayout extends ListPageLayout
 {
     #[Hidden, FromContainer(AutomationHomePages::class)]
     public AutomationHomePages $places;
+
+    #[Hidden, FromContainer(AutomationStartReader::class)]
+    public AutomationStartReader $starts;
 
     #[Hidden, FromContainer(AutomationListItemReader::class)]
     public AutomationListItemReader $rows;
@@ -124,6 +132,35 @@ abstract class AutomationsPageLayout extends ListPageLayout
     final protected function itemComponent(): Option
     {
         return self::relativeComponent('components/list/AutomationItem');
+    }
+
+    /**
+     * The one page file of the automations, which draws the start of a new one while there is none.
+     */
+    #[Override]
+    final public function component(): string
+    {
+        return 'automation/Index';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function actions(): PageActionSetData
+    {
+        $new = PageActionData::visit(__('automation.draft.new'), route('automations.new'));
+
+        return PageActionSetData::withPrimary($new);
+    }
+
+    /**
+     * The start of a new automation: a box for a wish, and the examples.
+     */
+    #[Override]
+    final protected function landing(): Option
+    {
+        return new Some(AutomationLandingData::from(['start' => $this->starts->read()]));
     }
 
     /**
