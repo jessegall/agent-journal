@@ -90,16 +90,18 @@ final readonly class StopProcessHandler extends CommandHandler
         if ($process->isMovedByDriver()) {
             $isReachable = $this->isReachable($process, $launcher);
 
-            if ($isReachable && ! $segments->isEachStopped()) {
-                $process->requestStop();
+            if ($isReachable) {
+                if (! $segments->isEachStopped()) {
+                    $process->requestStop();
 
-                $launcher->stopSegments($process->machineActorId(), $process->id, $segments->ids());
+                    $launcher->stopSegments($process->machineActorId(), $process->id, $segments->ids());
 
-                return $process;
-            }
+                    return $process;
+                }
 
-            if ($isReachable && ! $process->isStopRequested()) {
-                $launcher->stopSegments($process->machineActorId(), $process->id, $segments->ids());
+                if (! $process->isStopRequested()) {
+                    $launcher->stopSegments($process->machineActorId(), $process->id, $segments->ids());
+                }
             }
 
             $isContainerGone = $process->worksInAgentContainer() && ! $isReachable;

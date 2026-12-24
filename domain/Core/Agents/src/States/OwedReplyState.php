@@ -214,12 +214,16 @@ abstract class OwedReplyState extends ActorState implements ReplyOwingState
     #[ForActor('actorId')]
     public function onMessageReactionAdded(MessageReactionAdded $event): array
     {
-        if (
-            $event->actorId === $this->actorId
-            && $event->inboxId === $this->inboxId
-            && $this->isAnsweredWith($event->messageId)
-        ) {
-            $this->isOwedMessage($event->messageId) ? $this->isDone = true : $this->cover();
+        $isOwnReaction = $event->actorId === $this->actorId && $event->inboxId === $this->inboxId;
+
+        if (! $isOwnReaction || ! $this->isAnsweredWith($event->messageId)) {
+            return [];
+        }
+
+        if ($this->isOwedMessage($event->messageId)) {
+            $this->isDone = true;
+        } else {
+            $this->cover();
         }
 
         return [];
