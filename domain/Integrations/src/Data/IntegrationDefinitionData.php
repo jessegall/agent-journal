@@ -51,7 +51,7 @@ final class IntegrationDefinitionData extends JournalData
         );
 
         return Option::fromValue($names)
-            ->map(static fn (array $given): string => implode(' · ', $given))
+            ->map(implode(' · ', ?))
             ->getOrElse(__('integrations.sign_in_names.none'));
     }
 

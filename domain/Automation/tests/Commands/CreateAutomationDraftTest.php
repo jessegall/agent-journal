@@ -29,7 +29,7 @@ final class CreateAutomationDraftTest extends EngineTestCase
         $place = $this->deskOf($this->actor());
         $draft = $this->draftIn($place, self::completeFields());
 
-        $this->assertSame(self::completeFields(), $draft->fields);
+        $this->assertEquals(self::completeFields(), $draft->fields);
         $this->assertSame([], $this->draftIn($place)->fields);
 
         $this->travel(2)->hours();

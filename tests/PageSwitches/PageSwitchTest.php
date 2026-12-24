@@ -15,8 +15,10 @@ use App\Engine\RequestLog\Data\RecordServedRequestData;
 use App\Engine\RequestLog\Models\RequestLogEntry;
 use App\Models\User;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
+use Domain\Automation\Commands\CreateAutomationDraft\CreateAutomationDraftCommand;
 use Domain\Automation\Data\ChosenActionData;
 use Domain\Automation\Data\CreateAutomationData;
+use Domain\Automation\Data\CreateAutomationDraftData;
 use Domain\Automation\Data\SaidTriggerData;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
@@ -161,6 +163,7 @@ final class PageSwitchTest extends PageSwitchTestCase
             'accounts/{account}' => $this->codexAccount("Account {$this->made}"),
             'agents/{agent}' => $this->agentOn($this->codexAccount("Agent {$this->made}"))->id,
             'automations/{automation}' => $this->automation(),
+            'automations/{draft}/draft' => $this->automationDraft(),
             'chats/{inbox}', 'inboxes/{inbox}' => $this->chat(),
             'chats/{inbox}/agent-messages/{record}' => $this->conversationOfAgents($records['chats/{inbox}']),
             'chats/{inbox}/subagents/{record}' => $this->subagentIn($records['chats/{inbox}']),
@@ -229,6 +232,18 @@ final class PageSwitchTest extends PageSwitchTestCase
         $data = CreateAutomationData::new('Release watch', $place->toText(), SaidTriggerData::word('Ready'), $action);
 
         return $this->dispatch(new CreateAutomationCommand($data))->id;
+    }
+
+    /**
+     * A draft of an automation in a chat of the viewer, by its id.
+     */
+    private function automationDraft(): string
+    {
+        $chat = $this->domain(InboxesApi::class)->create("Draft {$this->made}", $this->viewer());
+        $place = RecordReference::to(Inbox::class, $chat->id);
+        $data = CreateAutomationDraftData::new($place->toText(), ['title' => 'Release watch']);
+
+        return $this->dispatch(new CreateAutomationDraftCommand($data))->id;
     }
 
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Automation\Resources;
 
 use App\Engine\Data\JournalResource;
+use App\Engine\Domains\Contracts\ApiRecord;
 use App\Http\Pages\Contracts\CreatedAddress;
 use Illuminate\Support\Carbon;
 use Override;
@@ -15,7 +16,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  * A draft of an automation as it is sent out.
  */
 #[MapInputName(SnakeCaseMapper::class)]
-final class AutomationDraftResource extends JournalResource implements CreatedAddress
+final class AutomationDraftResource extends JournalResource implements ApiRecord, CreatedAddress
 {
     /**
      * @param  string  $id

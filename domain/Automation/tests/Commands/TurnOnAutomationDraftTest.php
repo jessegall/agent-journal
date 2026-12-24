@@ -78,6 +78,7 @@ final class TurnOnAutomationDraftTest extends EngineTestCase
 
         $target = $this->chatOf($user, $agent, $other);
         $fields = self::completeFields();
+
         $fields['action']['input']['to'] = $target;
 
         $first = $this->asActor($agent, fn () => $this->draftIn(self::chat($home), $fields));

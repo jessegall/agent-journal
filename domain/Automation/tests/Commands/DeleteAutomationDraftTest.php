@@ -25,7 +25,9 @@ final class DeleteAutomationDraftTest extends EngineTestCase
     public function test_a_draft_goes_with_the_hidden_automation_it_was_tried_with(): void
     {
         $fields = self::completeFields();
+
         $fields['action']['key'] = 'desks.note';
+
         $draft = $this->draftIn($this->deskOf($this->actor()), $fields);
 
         $this->dispatch(new RunAutomationDraftCommand($draft->id, $draft->version, RunNowData::new('press')));

@@ -64,10 +64,13 @@ final readonly class DraftGaps
      */
     public static function inputNames(Option $action): array
     {
-        return $action
-            ->filter(static fn (Action $one): bool => $one instanceof ConfiguresAction)
-            ->map(static fn (ConfiguresAction $one): array => array_keys($one->inputFields()))
-            ->getOrElse(['text', 'to']);
+        foreach ($action as $provider) {
+            if ($provider instanceof ConfiguresAction) {
+                return array_keys($provider->inputFields());
+            }
+        }
+
+        return ['text', 'to'];
     }
 
     /**

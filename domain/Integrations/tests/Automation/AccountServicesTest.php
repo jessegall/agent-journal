@@ -18,6 +18,7 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Integrations\Automation\AccountServices;
 use Domain\Integrations\Commands\AcceptIntegrationProposal\AcceptIntegrationProposalCommand;
 use Domain\Integrations\Commands\ChooseIntegrationReach\ChooseIntegrationReachCommand;
+use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Data\ActionChoiceData;
 use Domain\Integrations\Data\ChooseIntegrationReachData;
 use Domain\Integrations\Data\ServiceDraftData;
@@ -154,7 +155,7 @@ final class AccountServicesTest extends EngineTestCase
         $account = $this->weatherAccount($this->user);
         $draft = $this->draftIn($this->chat()->toText(), ['integrations' => [self::reference($account) => []]]);
 
-        $account->delete();
+        $this->dispatch(new DeleteIntegrationAccountCommand($account->id));
 
         $services = $draft->definition()->services();
         $standings = $this->services()->standingsOf($services, $this->chat());

@@ -130,7 +130,8 @@ final readonly class AccountServices implements ServiceSource
     private function standingsById(ModelQuery $query, RecordReference $home): array
     {
         $accounts = $query->get()->keyBy('id');
-        $silent = IntegrationCall::query()->newestOfAccounts($accounts->modelKeys())
+
+        $silent = IntegrationCall::query()->newestOfAccounts($accounts->pluck('id')->map(strval(...))->values()->all())
             ->withOutcome(CallOutcome::NoAnswer)
             ->pluck('account_id')
             ->all();

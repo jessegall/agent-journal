@@ -55,7 +55,7 @@ final readonly class ServiceUses
     public function permissionOf(string $reference): ChangePermission
     {
         return Option::fromValue($this->uses[$reference]['changes'] ?? null)
-            ->map(static fn (string $changes): ChangePermission => ChangePermission::from($changes))
+            ->map(ChangePermission::from(?))
             ->getOrElse(ChangePermission::Ask);
     }
 

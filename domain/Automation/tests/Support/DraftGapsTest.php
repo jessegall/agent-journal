@@ -45,37 +45,76 @@ final class DraftGapsTest extends EngineTestCase
         yield 'complete' => [$complete, []];
 
         yield 'a message without words' => [
-            [...$complete, 'action' => ['key' => 'chat.send_message']],
+            [
+                ...$complete,
+                'action' => ['key' => 'chat.send_message'],
+            ],
             ['action.input.text'],
         ];
 
         yield 'a time that is over' => [
-            [...$message, 'trigger' => [...$time, 'localTime' => '2027-01-01T10:00']],
+            [
+                ...$message,
+                'trigger' => [
+                    ...$time,
+                    'localTime' => '2027-01-01T10:00',
+                ],
+            ],
             ['trigger.localTime'],
         ];
 
         yield 'no day chosen' => [
-            [...$message, 'trigger' => [...$time, 'repeat' => ['type' => 'chosen_days']]],
+            [
+                ...$message,
+                'trigger' => [
+                    ...$time,
+                    'repeat' => ['type' => 'chosen_days'],
+                ],
+            ],
             ['trigger.repeat.days'],
         ];
 
         yield 'words without a letter' => [
-            [...$message, 'trigger' => ['type' => 'said', 'phrase' => '!!']],
+            [
+                ...$message,
+                'trigger' => [
+                    'type' => 'said',
+                    'phrase' => '!!',
+                ],
+            ],
             ['trigger.phrase'],
         ];
 
         yield 'a check' => [
-            [...$message, 'trigger' => ['type' => 'check', 'command' => 'composer test']],
+            [
+                ...$message,
+                'trigger' => [
+                    'type' => 'check',
+                    'command' => 'composer test',
+                ],
+            ],
             ['trigger.target'],
         ];
 
         yield 'an event nobody supplies' => [
-            [...$message, 'trigger' => ['type' => 'event', 'key' => 'gone.event']],
+            [
+                ...$message,
+                'trigger' => [
+                    'type' => 'event',
+                    'key' => 'gone.event',
+                ],
+            ],
             ['trigger.key'],
         ];
 
         yield 'an action with fields of its own' => [
-            [...$complete, 'action' => ['key' => 'tasks.create', 'input' => ['title' => 'Look']]],
+            [
+                ...$complete,
+                'action' => [
+                    'key' => 'tasks.create',
+                    'input' => ['title' => 'Look'],
+                ],
+            ],
             ['action.input.holder', 'action.input.project'],
         ];
     }

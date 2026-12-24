@@ -71,6 +71,6 @@ final class AgentStorePageTest extends EngineTestCase
         $this->actor();
 
         $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page->where('panel.tabs', []));
-        $this->get($store)->assertNotFound();
+        $this->withExceptionHandling()->get($store)->assertNotFound();
     }
 }

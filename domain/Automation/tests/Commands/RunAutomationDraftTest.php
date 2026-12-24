@@ -11,6 +11,7 @@ use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationDraft;
+use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Tests\Support\MakesAutomations;
 use Domain\Automation\Tests\Support\MakesDrafts;
 use Domain\Automation\Tests\Support\UsesAutomationTools;
@@ -32,7 +33,7 @@ final class RunAutomationDraftTest extends EngineTestCase
         $first = $this->ran($draft, 'press');
         $again = $this->ran($draft, 'press');
 
-        $this->assertSame(RunStatus::Succeeded, $first->status);
+        $this->assertSame(RunStatus::Succeeded, AutomationRun::query()->sole()->status);
         $this->assertSame($first->at, $again->at);
         $this->assertDatabaseCount('notifications', 1);
         $this->assertDatabaseCount('automation_runs', 1);

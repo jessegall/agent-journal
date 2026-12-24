@@ -221,7 +221,7 @@ final readonly class TransferApplier
             return [];
         }
 
-        return array_map(basename(...), $this->files->directories($this->transfersFolder));
+        return array_values(array_map(basename(...), $this->files->directories($this->transfersFolder)));
     }
 
     /**

@@ -27,7 +27,10 @@ final class AutomationDraftPageTest extends EngineTestCase
     {
         [, $home] = $this->workingHome();
 
-        $draft = $this->draftIn(self::chat($home), ['trigger' => ['type' => 'said', 'phrase' => 'stuck']]);
+        $draft = $this->draftIn(self::chat($home), ['trigger' => [
+            'type' => 'said',
+            'phrase' => 'stuck',
+        ]]);
 
         $this->turnedOn($this->draftIn(self::chat($home), self::completeFields()));
 
@@ -37,6 +40,8 @@ final class AutomationDraftPageTest extends EngineTestCase
             ->where('results.items.0.key', $draft->id)
             ->where('results.items.0.section', 'drafts')
             ->where('results.items.0.label', __('automation.draft.new'))
+            ->where('results.items.0.when', '“stuck”')
+            ->where('results.items.0.what', null)
             ->where('results.items.0.iconStatusLabel', trans_choice('automation.draft.left', 1))
             ->where('results.sections.0.total', 1)
             ->where('results.sections.0.label', __('automation.draft.group')));
@@ -76,14 +81,19 @@ final class AutomationDraftPageTest extends EngineTestCase
         $other = $this->newActor();
 
         $this->actingAs($other);
+
         $this->current()->actAs($other);
 
         $this->get('/automations')->assertInertia(static fn (AssertableInertia $page) => $page
             ->has('results.items', 0));
 
-        $this->get("/automations/{$draft->id}/draft")->assertNotFound();
+        $this->withExceptionHandling()->get("/automations/{$draft->id}/draft")->assertNotFound();
 
-        foreach (['ChangeAutomationDraftCommand', 'TurnOnAutomationDraftCommand', 'DeleteAutomationDraftCommand'] as $command) {
+        foreach ([
+            'ChangeAutomationDraftCommand',
+            'TurnOnAutomationDraftCommand',
+            'DeleteAutomationDraftCommand',
+        ] as $command) {
             $this->post("/actions/{$command}/{$draft->id}", ['version' => 1])->assertNotFound();
         }
 

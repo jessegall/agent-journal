@@ -15,11 +15,15 @@ return new class extends Migration
     {
         Schema::create('automation_drafts', static function (Blueprint $table): void {
             $table->ulid('id')->primary();
+
             $table->string('actor_id', 64);
             $table->string('place')->index();
+
             $table->jsonb('fields');
+
             $table->string('agent_actor_id', 64)->nullable();
             $table->string('set_from')->nullable();
+
             $table->foreignUlid('automation_id')->nullable()->constrained('automations')->nullOnDelete();
             $table->string('request_key', 100)->nullable();
             $table->unsignedInteger('version');
