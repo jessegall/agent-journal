@@ -120,7 +120,7 @@ final readonly class MachineShares
 
         return $this->reports->totalBytes()
             ->map(self::ownComputerBytes(...))
-            ->map(min($memory->totalBytes, ?))
+            ->map(static fn (int $bytes): int => min($memory->totalBytes, $bytes))
             ->getOrElse($memory->totalBytes);
     }
 
