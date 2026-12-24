@@ -7,7 +7,7 @@ namespace Domain\Plugins\Dto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use Domain\Plugins\Enums\CheckReach;
+use Domain\Plugins\Enums\RunReach;
 use Domain\Plugins\Enums\SnapshotResult;
 use Illuminate\Support\Str;
 
@@ -26,7 +26,7 @@ final readonly class CheckoutSnapshot
      * @param  array<string, string>  $files  the sha256 of each file copied, by its path
      * @param  array<string, string>  $denied  the reason each file was left out, by its path
      * @param  Option<string>  $config  the project's own settings for the checker, as they stand in its file
-     * @param  CheckReach  $reach  whether the check reads only the changes or every file
+     * @param  RunReach  $reach  whether the check reads only the changes or every file
      */
     private function __construct(
         public string $folder,
@@ -37,7 +37,7 @@ final readonly class CheckoutSnapshot
         public array $files,
         public array $denied,
         public Option $config = new None(),
-        public CheckReach $reach = CheckReach::Project,
+        public RunReach $reach = RunReach::Project,
     ) {}
 
     /**
@@ -52,14 +52,14 @@ final readonly class CheckoutSnapshot
         $files = [];
         $denied = [];
         $config = new None();
-        $reach = CheckReach::Project;
+        $reach = RunReach::Project;
 
         foreach (explode("\n", $printed) as $line) {
             $fields = explode("\t", $line);
 
             match ($fields[0]) {
                 'head' => $head = $fields[1] ?? 'none',
-                'reach' => $reach = CheckReach::tryFrom($fields[1] ?? '') ?? CheckReach::Project,
+                'reach' => $reach = RunReach::from($fields[1] ?? RunReach::Project->value),
                 'change' => $changes[] = ($fields[1] ?? '').' '.($fields[2] ?? ''),
                 'lines' => $lines[$fields[3] ?? ''][] = [(int) ($fields[1] ?? 0), (int) ($fields[2] ?? 0)],
                 'file' => $files[$fields[3] ?? ''] = $fields[1] ?? '',
@@ -122,7 +122,7 @@ final readonly class CheckoutSnapshot
      */
     public function filesToCheck(FilesToCheck $wanted): array
     {
-        $paths = $this->reach->is(CheckReach::Project) ? array_keys($this->files) : $this->presentChanges();
+        $paths = $this->reach->is(RunReach::Project) ? array_keys($this->files) : $this->presentChanges();
         $files = [];
 
         foreach ($paths as $path) {

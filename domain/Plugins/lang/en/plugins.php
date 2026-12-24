@@ -485,7 +485,7 @@ return [
     'mcp.tools.update_access.project_plugin.description' => 'The id of the project\'s choice of the plugin.',
     'mcp.tools.update_access.seen_revision.description' => 'The revision of the project\'s access you saw.',
     'mcp.tools.update_settings.check_runs.description' => 'When the checks run.',
-    'mcp.tools.update_settings.whole_checks.description' => 'How often the whole project is checked by itself, at '
+    'mcp.tools.update_settings.whole_runs.description' => 'How often the whole project is checked by itself, at '
         .'night; weekly when left out.',
     'mcp.tools.update_settings.description' => 'Sets a project\'s plugin settings: its values, the files its checks read and when they run.',
     'mcp.tools.update_settings.eligible_paths.description' => 'File patterns the checks are narrowed to.',

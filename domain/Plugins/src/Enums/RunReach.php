@@ -11,7 +11,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * How much of its folder a check reads: only what changed since the branch left the main branch, or the whole project.
  */
 #[TypeScript]
-enum CheckReach: string
+enum RunReach: string
 {
     use ComparesSelf;
 

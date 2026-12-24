@@ -8,7 +8,7 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
-use Domain\Plugins\Enums\CheckReach;
+use Domain\Plugins\Enums\RunReach;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Resources\PluginCheckRunResource;
 
@@ -26,6 +26,6 @@ final readonly class StartPluginCheckCommand extends Command implements Authenti
         #[Target(Plugin::class)]
         public string $pluginId,
         public string $projectId,
-        public CheckReach $reach = CheckReach::Changes,
+        public RunReach $reach = RunReach::Changes,
     ) {}
 }

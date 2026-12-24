@@ -6,7 +6,7 @@ import SaveMark from "@components/feedback/SaveMark.vue";
 import Toggle from "@components/form/Toggle.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
-import type { CheckReach, CheckRuns, PluginProjectPage, WholeChecks } from "@generated/types/plugins";
+import type { RunReach, CheckRuns, PluginProjectPage, RunSchedule } from "@generated/types/plugins";
 import { translate } from "@shared/translate";
 import PluginAccess from "../../components/PluginAccess.vue";
 import PluginBar from "../../components/PluginBar.vue";
@@ -37,7 +37,7 @@ const RUNS: readonly { value: CheckRuns; label: string }[] = [
     { value: "after_edits", label: translate("plugins.frontend.project.after_edits") },
 ];
 
-const WHOLE_CHECKS: readonly { value: WholeChecks; label: string }[] = [
+const RUN_SCHEDULES: readonly { value: RunSchedule; label: string }[] = [
     { value: "never", label: translate("plugins.frontend.project.never") },
     { value: "weekly", label: translate("plugins.frontend.project.weekly") },
     { value: "daily", label: translate("plugins.frontend.project.daily") },
@@ -45,7 +45,7 @@ const WHOLE_CHECKS: readonly { value: WholeChecks; label: string }[] = [
 
 // ----------[ State ]----------
 
-const start = useForm<{ reach: CheckReach }>({ reach: "changes" });
+const start = useForm<{ reach: RunReach }>({ reach: "changes" });
 
 // ----------[ Composables ]----------
 
@@ -64,7 +64,7 @@ function flip(): void {
     if (props.choice.switchHref) send(props.choice.switchHref);
 }
 
-function check(reach: CheckReach): void {
+function startRun(reach: RunReach): void {
     if (!props.choice.startHref) return;
 
     start.reach = reach;
@@ -84,9 +84,9 @@ function check(reach: CheckReach): void {
                         :disabled="start.processing"
                         is-call-to-action
                         data-plugin-start
-                        @create="check('changes')"
+                        @create="startRun('changes')"
                     >
-                        <MenuItem data-plugin-start-whole @click="check('project')">
+                        <MenuItem data-plugin-start-whole @click="startRun('project')">
                             {{ translate("plugins.frontend.project.check_whole") }}
                         </MenuItem>
                     </SplitButton>
@@ -124,10 +124,10 @@ function check(reach: CheckReach): void {
                     <SegmentedControl
                         class="mt-1 self-start"
                         :label="translate('plugins.frontend.project.whole')"
-                        :items="WHOLE_CHECKS"
-                        :model-value="choice.settings.wholeChecks"
+                        :items="RUN_SCHEDULES"
+                        :model-value="choice.settings.wholeRuns"
                         :disabled="isLocked"
-                        @update:model-value="save({ wholeChecks: $event })"
+                        @update:model-value="save({ wholeRuns: $event })"
                     />
                 </PluginSection>
                 <PluginCheckedFiles :paths="choice.settings.paths" :disabled="isLocked" />

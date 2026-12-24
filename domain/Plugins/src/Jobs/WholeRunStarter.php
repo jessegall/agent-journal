@@ -8,7 +8,7 @@ use App\Engine\Bus\CommandBus;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\Attributes\RunEvery;
 use Carbon\CarbonImmutable;
-use Domain\Plugins\Commands\StartWholeCheck\StartWholeCheckCommand;
+use Domain\Plugins\Commands\StartWholeRun\StartWholeRunCommand;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\ProjectPlugin;
 use Illuminate\Bus\Queueable;
@@ -19,7 +19,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
  * day, as a machine that is off at night would never get there.
  */
 #[RunEvery(20)]
-final class WholeCheckStarter implements BusMessage, ShouldQueue
+final class WholeRunStarter implements BusMessage, ShouldQueue
 {
     use Queueable;
 
@@ -37,15 +37,16 @@ final class WholeCheckStarter implements BusMessage, ShouldQueue
     {
         $now = CarbonImmutable::now();
         $isNight = $now->hour >= self::NIGHT_STARTS && $now->hour < self::NIGHT_ENDS;
-        $moment = $isNight ? $now : $now->subDay();
+        $time = $isNight ? $now : $now->subDay();
 
         $due = ProjectPlugin::queryUnder(Plugin::query())
             ->switchedOn()
+            ->where('created_at', '<', $time)
             ->get()
-            ->first(static fn (ProjectPlugin $choice): bool => $choice->isWholeCheckDue($moment));
+            ->first(static fn (ProjectPlugin $choice): bool => $choice->isWholeRunDue($time));
 
         if ($due !== null) {
-            $commands->dispatch(new StartWholeCheckCommand($due->plugin_id, $due->project_id));
+            $commands->dispatch(new StartWholeRunCommand($due->plugin_id, $due->project_id));
         }
     }
 }

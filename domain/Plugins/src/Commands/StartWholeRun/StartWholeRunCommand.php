@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Plugins\Commands\StartWholeCheck;
+namespace Domain\Plugins\Commands\StartWholeRun;
 
 use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
@@ -16,7 +16,7 @@ use Domain\Plugins\Resources\PluginCheckRunResource;
  * @extends Command<PluginCheckRunResource>
  */
 #[InternalCommand]
-final readonly class StartWholeCheckCommand extends Command
+final readonly class StartWholeRunCommand extends Command
 {
     public function __construct(
         #[Target(Plugin::class)]

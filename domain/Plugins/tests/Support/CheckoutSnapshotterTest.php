@@ -9,7 +9,7 @@ use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
-use Domain\Plugins\Dto\CheckRange;
+use Domain\Plugins\Dto\RunRange;
 use Domain\Plugins\Enums\SnapshotResult;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Support\CheckoutSnapshotter;
@@ -26,7 +26,7 @@ final class CheckoutSnapshotterTest extends EngineTestCase
         $this->containerPrints(0, "head\tabc\nchange\tM \tedited.php\nfile\tf00\t3\tedited.php\n"
             ."denied\tprivate\t.env\nresult\tcaptured\n");
 
-        $snapshot = $this->app->make(CheckoutSnapshotter::class)->snapshotOf('project', 'checkout', CheckRange::whole());
+        $snapshot = $this->app->make(CheckoutSnapshotter::class)->snapshotOf('project', 'checkout', RunRange::whole());
 
         $this->assertTrue($snapshot->isCaptured());
         $this->assertSame('abc', $snapshot->head);
@@ -37,7 +37,7 @@ final class CheckoutSnapshotterTest extends EngineTestCase
 
         $this->containerPrints(0, "head\tabc\nfile\tf00\t3\tedited.php\nresult\tchanging\n");
 
-        $changing = $this->app->make(CheckoutSnapshotter::class)->snapshotOf('project', 'checkout', CheckRange::whole());
+        $changing = $this->app->make(CheckoutSnapshotter::class)->snapshotOf('project', 'checkout', RunRange::whole());
 
         $this->assertSame(SnapshotResult::Changing, $changing->result);
         $this->assertSame([], $changing->files);
@@ -48,7 +48,7 @@ final class CheckoutSnapshotterTest extends EngineTestCase
         $this->checkoutFound();
         $this->containerPrints(1, "head\tabc\nresult\tcaptured\n");
 
-        $snapshot = $this->app->make(CheckoutSnapshotter::class)->snapshotOf('project', 'checkout', CheckRange::whole());
+        $snapshot = $this->app->make(CheckoutSnapshotter::class)->snapshotOf('project', 'checkout', RunRange::whole());
 
         $this->assertSame(SnapshotResult::Unavailable, $snapshot->result);
 
@@ -57,7 +57,7 @@ final class CheckoutSnapshotterTest extends EngineTestCase
         $this->app->instance(ProjectsApi::class, $projects);
 
         $this->assertThrows(
-            fn () => $this->app->make(CheckoutSnapshotter::class)->snapshotOf('project', 'elsewhere', CheckRange::whole()),
+            fn () => $this->app->make(CheckoutSnapshotter::class)->snapshotOf('project', 'elsewhere', RunRange::whole()),
             PluginRefused::class,
         );
     }

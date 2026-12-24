@@ -17,7 +17,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
  * Deletes a worktree whose agent is gone, unless it holds files no commit has. Its commits stay on its branch in the
  * repository of the project, and files Git ignores go with it.
  */
-final class RemoveLeftWorktree implements BusMessage, ShouldBeUnique, ShouldQueue
+final class RemoveAbandonedWorktree implements BusMessage, ShouldBeUnique, ShouldQueue
 {
     public int $tries = 1;
 

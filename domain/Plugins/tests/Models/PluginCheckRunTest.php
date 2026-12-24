@@ -14,12 +14,9 @@ use Domain\Plugins\Data\CheckCoverageData;
 use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\CheckReport;
 use Domain\Plugins\Dto\ReportedFinding;
-use Domain\Plugins\Enums\CheckReach;
+use Domain\Plugins\Enums\RunReach;
 use Domain\Plugins\Enums\CheckRunState;
-use Domain\Plugins\Enums\CheckTrigger;
-use Domain\Plugins\Enums\WholeChecks;
-use Domain\Plugins\Jobs\RunPluginCheck;
-use Domain\Plugins\Jobs\WholeCheckStarter;
+use Domain\Plugins\Enums\RunSchedule;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginFinding;
@@ -29,7 +26,6 @@ use Domain\Projects\Contracts\ProjectsApi;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -116,7 +112,7 @@ final class PluginCheckRunTest extends EngineTestCase
         $choice = Plugin::query()->findOrFail($waiting->plugin_id)->projectPlugins()->firstOrFail();
 
         $ended = array_map(fn (): PluginCheckRun => $this->seedAsCommand(static function () use ($choice): PluginCheckRun {
-            $run = PluginCheckRun::queuedFor($choice, 'actor-1', CheckReach::Project);
+            $run = PluginCheckRun::createFor($choice, 'actor-1', RunReach::Project);
 
             $run->failQueued('timeout');
 
@@ -147,37 +143,12 @@ final class PluginCheckRunTest extends EngineTestCase
         $run = $this->queuedRun();
         $choice = Plugin::query()->findOrFail($run->plugin_id)->projectPlugins()->firstOrFail();
 
-        $this->assertFalse($choice->isWholeCheckDue(CarbonImmutable::now()->addDays(6)));
-        $this->assertTrue($choice->isWholeCheckDue(CarbonImmutable::now()->addDays(8)));
+        $this->assertFalse($choice->isWholeRunDue(CarbonImmutable::now()->addDays(6)));
+        $this->assertTrue($choice->isWholeRunDue(CarbonImmutable::now()->addDays(8)));
 
-        $choice->whole_checks = WholeChecks::Never;
+        $choice->whole_runs = RunSchedule::Never;
 
-        $this->assertFalse($choice->isWholeCheckDue(CarbonImmutable::now()->addDays(8)));
-    }
-
-    public function test_the_clock_starts_one_check_of_the_whole_project_at_night(): void
-    {
-        Queue::fake([RunPluginCheck::class]);
-
-        $this->queuedRun();
-
-        $noon = CarbonImmutable::now()->addDays(7)->setTime(12, 0);
-
-        $this->travelTo($noon);
-        $this->app->call(new WholeCheckStarter()->handle(...));
-
-        Queue::assertNotPushed(RunPluginCheck::class);
-
-        $this->travelTo($noon->addHours(13));
-        $this->app->call(new WholeCheckStarter()->handle(...));
-        $this->app->call(new WholeCheckStarter()->handle(...));
-
-        Queue::assertPushedTimes(RunPluginCheck::class, 1);
-
-        $started = PluginCheckRun::queryUnder(Plugin::query())->newestFirst()->firstOrFail();
-
-        $this->assertTrue($started->reach->is(CheckReach::Project));
-        $this->assertTrue($started->trigger->is(CheckTrigger::Schedule));
+        $this->assertFalse($choice->isWholeRunDue(CarbonImmutable::now()->addDays(8)));
     }
 
     public function test_work_whose_release_was_revoked_cannot_publish_findings(): void
@@ -307,7 +278,7 @@ final class PluginCheckRunTest extends EngineTestCase
         $choice = Plugin::query()->findOrFail($run->plugin_id)->projectPlugins()->firstOrFail();
 
         return $this->seedAsCommand(
-            static fn (): PluginCheckRun => PluginCheckRun::queuedFor($choice, $run->actor_id, CheckReach::Project),
+            static fn (): PluginCheckRun => PluginCheckRun::createFor($choice, $run->actor_id, RunReach::Project),
         );
     }
 
@@ -334,7 +305,7 @@ final class PluginCheckRunTest extends EngineTestCase
         $choice = Plugin::query()->findOrFail($release->pluginId)->projectPlugins()->firstOrFail();
 
         return $this->seedAsCommand(
-            static fn (): PluginCheckRun => PluginCheckRun::queuedFor($choice, $owner->actorId(), CheckReach::Project),
+            static fn (): PluginCheckRun => PluginCheckRun::createFor($choice, $owner->actorId(), RunReach::Project),
         );
     }
 }

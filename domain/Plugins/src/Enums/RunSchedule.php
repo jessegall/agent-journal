@@ -14,7 +14,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * How often a plugin checks the whole project by itself, at night.
  */
 #[TypeScript]
-enum WholeChecks: string
+enum RunSchedule: string
 {
     use ComparesSelf;
 

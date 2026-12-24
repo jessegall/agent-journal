@@ -49,7 +49,7 @@ final readonly class FolderFilesRequester
         private UrlGenerator $urls,
         private FolderRequestLock $requests,
         private FolderCopySupervisor $copies,
-        private CheckRangeReader $ranges,
+        private RunRangeReader $ranges,
     ) {}
 
     /**
@@ -133,7 +133,7 @@ final readonly class FolderFilesRequester
             'PROCESS' => $processId,
             'KEY' => $key,
             'FOLDER' => $folder,
-            ...$this->ranges->rangeOf($run)->values(),
+            ...$this->ranges->rangeOf($run->project_id, $run->reach, $run->lastWholeHead())->values(),
             'SETTINGS_FILE' => PluginManifest::of($run->release->manifest)->settingsFile()->getOrElse(''),
             'PRIVATE_FILES' => implode("\n", $this->providers->privateFiles()),
             'CAPTURE' => $this->files->get(base_path(self::CAPTURE_SCRIPT)),

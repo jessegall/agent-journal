@@ -7,7 +7,7 @@ namespace Domain\Projects\Tests\Jobs;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Jobs\DeleteProjectVolume;
-use Domain\Projects\Jobs\RemoveLeftWorktree;
+use Domain\Projects\Jobs\RemoveAbandonedWorktree;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Bus;
@@ -15,8 +15,8 @@ use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RemoveLeftWorktree::class)]
-final class RemoveLeftWorktreeTest extends EngineTestCase
+#[Tests(RemoveAbandonedWorktree::class)]
+final class RemoveAbandonedWorktreeTest extends EngineTestCase
 {
     use SeedsStorage;
 
@@ -65,6 +65,6 @@ final class RemoveLeftWorktreeTest extends EngineTestCase
     {
         Bus::fake([DeleteProjectVolume::class]);
 
-        $this->app->call(new RemoveLeftWorktree($worktree->project_id, $worktree->id)->handle(...));
+        $this->app->call(new RemoveAbandonedWorktree($worktree->project_id, $worktree->id)->handle(...));
     }
 }

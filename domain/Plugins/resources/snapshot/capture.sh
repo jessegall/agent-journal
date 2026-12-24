@@ -1,8 +1,7 @@
 #!/bin/sh
-# Copies the files a check may read from the checkout FOLDER into the new folder TARGET, and prints a line for each
-# change, copied file and file left out, then the result. PRIVATE_FILES, MAX_FILE_BYTES and MAX_TOTAL_BYTES limit the copy;
-# a file that changes meanwhile empties it. With REACH=changes it names what changed since the branch left MAIN_BRANCH,
-# or since the commit SINCE on that branch itself; otherwise every file counts.
+# Copies the files a check may read from the checkout FOLDER into the new folder TARGET, within PRIVATE_FILES, MAX_FILE_BYTES
+# and MAX_TOTAL_BYTES, and prints each change, file and file left out, then the result. With REACH=changes the changes count
+# from where the branch left MAIN_BRANCH, or on it from SINCE. A file that changes meanwhile empties the copy.
 set -eu
 
 NEWLINE='
@@ -63,12 +62,12 @@ base_of_changes() {
 
 # The main branch as the remote has it, or else as it stands here; the branch of the project goes before what Git says.
 main_branch() {
-    local name ref
+    local name branch
     for name in "${MAIN_BRANCH:-}" "$(git_plainly symbolic-ref --quiet --short refs/remotes/origin/HEAD)" main master; do
         [ -n "$name" ] || continue
         name=${name#origin/}
-        for ref in "refs/remotes/origin/$name" "refs/heads/$name"; do
-            ! git_plainly rev-parse --verify --quiet "$ref^{commit}" > /dev/null || { printf '%s' "$ref"; return 0; }
+        for branch in "refs/remotes/origin/$name" "refs/heads/$name"; do
+            ! git_plainly rev-parse --verify --quiet "$branch^{commit}" > /dev/null || { printf '%s' "$branch"; return 0; }
         done
     done
     return 1

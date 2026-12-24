@@ -7,7 +7,7 @@ namespace Domain\Plugins\Http\Requests;
 use App\Engine\Options\Option;
 use Domain\Plugins\Data\UpdateProjectPluginSettingsData;
 use Domain\Plugins\Enums\CheckRuns;
-use Domain\Plugins\Enums\WholeChecks;
+use Domain\Plugins\Enums\RunSchedule;
 use Domain\Plugins\Models\ProjectPlugin;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Arr;
@@ -32,7 +32,7 @@ final class ProjectPluginSettingsRequest extends ProjectPluginRequest
         return [
             'seenRevision' => ['required', 'integer', 'min:0'],
             'checkRuns' => ['sometimes', Rule::enum(CheckRuns::class)],
-            'wholeChecks' => ['sometimes', Rule::enum(WholeChecks::class)],
+            'wholeRuns' => ['sometimes', Rule::enum(RunSchedule::class)],
             'paths' => ['sometimes', 'array', 'max:50'],
             'paths.*' => ['string', 'max:255'],
             'settings' => ['sometimes', 'array', 'max:50'],
@@ -56,7 +56,7 @@ final class ProjectPluginSettingsRequest extends ProjectPluginRequest
             $paths->getOrElse($choice->eligible_paths),
             $this->enum('checkRuns', CheckRuns::class) ?? $choice->check_runs,
             $this->integer('seenRevision'),
-            $this->enum('wholeChecks', WholeChecks::class) ?? $choice->whole_checks,
+            $this->enum('wholeRuns', RunSchedule::class) ?? $choice->whole_runs,
         );
     }
 

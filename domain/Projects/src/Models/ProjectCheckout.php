@@ -80,7 +80,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
  * @method static \App\Engine\Domains\ModelQuery<static> notShared()
- * @method static \App\Engine\Domains\ModelQuery<static> ownWorktrees()
+ * @method static \App\Engine\Domains\ModelQuery<static> agentWorktrees()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> separateCopy()
  * @method static \App\Engine\Domains\ModelQuery<static> sharedForOccurrence(string $actorId, string $occurrence)
@@ -590,9 +590,9 @@ final class ProjectCheckout extends RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ownWorktrees(Builder $query): void
+    protected function agentWorktrees(Builder $query): void
     {
-        $query->where('mode', FolderMode::Worktree)->whereNull('shared_from_id');
+        $query->where('mode', FolderMode::Worktree)->notShared();
     }
 
     /**

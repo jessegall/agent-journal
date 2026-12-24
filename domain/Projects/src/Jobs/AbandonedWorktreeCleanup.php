@@ -17,20 +17,20 @@ use Illuminate\Contracts\Queue\ShouldQueue;
  * stays between its turns, however long it waits.
  */
 #[RunEvery(30)]
-final class LeftWorktreeCleanup implements BusMessage, ShouldQueue
+final class AbandonedWorktreeCleanup implements BusMessage, ShouldQueue
 {
     /**
      * Queues a removal for each worktree nobody works in any more.
      */
     public function handle(AgentsApi $agents, Dispatcher $jobs): void
     {
-        $checkouts = ProjectCheckout::query()->ownWorktrees()->notEnded()->get();
+        $checkouts = ProjectCheckout::query()->agentWorktrees()->notEnded()->get();
         $actorIds = $checkouts->toBase()->map(static fn (ProjectCheckout $checkout): string => $checkout->actor_id);
         $filters = AgentFilters::forActors($actorIds->values()->all())->undismissed();
         $shownActorIds = $agents->findMany($filters)->pluck('actorId')->all();
 
         foreach ($checkouts->whereNotIn('actor_id', $shownActorIds) as $checkout) {
-            $jobs->dispatch(new RemoveLeftWorktree($checkout->project_id, $checkout->storage_id));
+            $jobs->dispatch(new RemoveAbandonedWorktree($checkout->project_id, $checkout->storage_id));
         }
     }
 }

@@ -18,13 +18,13 @@ return new class extends Migration
         });
 
         Schema::table('project_plugins', static function (Blueprint $table): void {
-            $table->string('whole_checks', 16)->default('weekly');
+            $table->string('whole_runs', 16)->default('weekly');
         });
     }
 
     public function down(): void
     {
         Schema::table('plugin_check_runs', static fn (Blueprint $table) => $table->dropColumn('reach'));
-        Schema::table('project_plugins', static fn (Blueprint $table) => $table->dropColumn('whole_checks'));
+        Schema::table('project_plugins', static fn (Blueprint $table) => $table->dropColumn('whole_runs'));
     }
 };

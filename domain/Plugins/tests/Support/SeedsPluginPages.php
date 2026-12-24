@@ -8,7 +8,7 @@ use App\Engine\Options\Some;
 use App\Models\User;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
 use Domain\Plugins\Dto\ReportedFinding;
-use Domain\Plugins\Enums\CheckReach;
+use Domain\Plugins\Enums\RunReach;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\ProjectPlugin;
@@ -117,7 +117,7 @@ trait SeedsPluginPages
         $stored = $this->storedChoice($choice);
 
         $run = $this->seedAsCommand(function () use ($stored): PluginCheckRun {
-            $run = PluginCheckRun::queuedFor($stored, $this->owner->actorId(), CheckReach::Project);
+            $run = PluginCheckRun::createFor($stored, $this->owner->actorId(), RunReach::Project);
 
             $run->save();
 

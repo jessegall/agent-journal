@@ -17,10 +17,9 @@ use Domain\Plugins\Dto\FilesToCheck;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Dto\PluginSettingField;
 use Domain\Plugins\Dto\WorkingFolder;
-use Domain\Plugins\Enums\CheckReach;
 use Domain\Plugins\Enums\CheckRuns;
 use Domain\Plugins\Enums\ProjectPluginState;
-use Domain\Plugins\Enums\WholeChecks;
+use Domain\Plugins\Enums\RunSchedule;
 use Domain\Plugins\Events\ProjectPluginSwitched;
 use Domain\Plugins\Events\ProjectPluginUpdated;
 use Domain\Plugins\Exceptions\PluginRefused;
@@ -55,7 +54,7 @@ use Override;
  * @property array<array-key, mixed> $previous_permissions
  * @property list<string> $eligible_paths
  * @property CheckRuns $check_runs
- * @property WholeChecks $whole_checks
+ * @property RunSchedule $whole_runs
  * @property-read PluginRelease|null $previousRelease
  * @property-read PluginRelease $release
  * @property-read Plugin $root
@@ -86,7 +85,7 @@ final class ProjectPlugin extends ChildModel
         'previous_permissions' => '[]',
         'eligible_paths' => '[]',
         'check_runs' => CheckRuns::Manual,
-        'whole_checks' => WholeChecks::Weekly,
+        'whole_runs' => RunSchedule::Weekly,
     ];
 
     /**
@@ -109,7 +108,7 @@ final class ProjectPlugin extends ChildModel
             'previous_permissions' => 'array',
             'eligible_paths' => 'array',
             'check_runs' => CheckRuns::class,
-            'whole_checks' => WholeChecks::class,
+            'whole_runs' => RunSchedule::class,
         ];
     }
 
@@ -241,23 +240,6 @@ final class ProjectPlugin extends ChildModel
     }
 
     /**
-     * Whether the check of the whole project had to start before the moment: its days are over since the last one that
-     * was queued, whatever came of it.
-     */
-    public function isWholeCheckDue(CarbonImmutable $moment): bool
-    {
-        foreach ($this->whole_checks->days() as $days) {
-            return ! $this->root->checkRuns()
-                ->forWorkingFolder($this->workingFolder())
-                ->where('reach', CheckReach::Project)
-                ->where('created_at', '>', $moment->subDays($days))
-                ->exists();
-        }
-
-        return false;
-    }
-
-    /**
      * Sets the values of the settings the release declares, the file patterns the checks are narrowed to and when they
      * run, a new revision of the grant; refused for a value the release does not declare or accept, or a pattern that
      * leads outside the project. A pattern only ever narrows what the release's checks read.
@@ -279,7 +261,7 @@ final class ProjectPlugin extends ChildModel
         $this->settings = $data->settings;
         $this->eligible_paths = $data->eligiblePaths;
         $this->check_runs = $data->checkRuns;
-        $this->whole_checks = $data->wholeChecks;
+        $this->whole_runs = $data->wholeRuns;
         $this->grant_revision = $data->seenRevision + 1;
 
         $this->save();
@@ -396,6 +378,23 @@ final class ProjectPlugin extends ChildModel
     public function isOn(): bool
     {
         return $this->state->is(ProjectPluginState::On);
+    }
+
+    /**
+     * Whether the check of the whole project had to start before the time: its days are over since the last one that
+     * was queued, whatever came of it.
+     */
+    public function isWholeRunDue(CarbonImmutable $time): bool
+    {
+        foreach ($this->whole_runs->days() as $days) {
+            return ! $this->root->checkRuns()
+                ->forWorkingFolder($this->workingFolder())
+                ->ofWholeProject()
+                ->where('created_at', '>', $time->subDays($days))
+                ->exists();
+        }
+
+        return false;
     }
 
     // ----------[ Getters ]----------

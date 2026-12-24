@@ -23,7 +23,7 @@ use Domain\Plugins\Commands\RevokePluginRelease\RevokePluginReleaseCommand;
 use Domain\Plugins\Commands\ScheduleAdvisoryCheck\ScheduleAdvisoryCheckCommand;
 use Domain\Plugins\Commands\StagePluginRelease\StagePluginReleaseCommand;
 use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
-use Domain\Plugins\Commands\StartWholeCheck\StartWholeCheckCommand;
+use Domain\Plugins\Commands\StartWholeRun\StartWholeRunCommand;
 use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
 use Domain\Plugins\Commands\UpdateProjectPlugin\UpdateProjectPluginCommand;
@@ -44,7 +44,7 @@ use Domain\Plugins\Http\Pages\PluginShowPage;
 use Domain\Plugins\Http\Pages\PluginsIndexPage;
 use Domain\Plugins\Http\Pages\PluginUpdatePage;
 use Domain\Plugins\Jobs\RecoverPluginCheckRuns;
-use Domain\Plugins\Jobs\WholeCheckStarter;
+use Domain\Plugins\Jobs\WholeRunStarter;
 use Domain\Plugins\Mcp\Tools\ApprovePluginReleaseTool;
 use Domain\Plugins\Mcp\Tools\CompareProjectPluginTool;
 use Domain\Plugins\Mcp\Tools\IndexPluginSourcesTool;
@@ -93,7 +93,7 @@ use Override;
         SwitchPluginOffCommand::class,
         RevokePluginReleaseCommand::class,
         StartPluginCheckCommand::class,
-        StartWholeCheckCommand::class,
+        StartWholeRunCommand::class,
         CancelPluginCheckCommand::class,
         RetryPluginCheckCommand::class,
         UpdateProjectPluginCommand::class,
@@ -120,7 +120,7 @@ use Override;
         PluginCheckRun::class,
         PluginSkillSource::class,
         RecoverPluginCheckRuns::class,
-        WholeCheckStarter::class,
+        WholeRunStarter::class,
         CodeCommandmentsChecker::class,
         JournalTaskWriter::class,
     ],

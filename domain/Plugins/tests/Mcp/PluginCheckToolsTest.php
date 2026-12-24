@@ -22,9 +22,10 @@ use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
 use Illuminate\Support\Collection;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
 
-#[Tests(StartPluginCheckTool::class)]
+#[ToolTest(StartPluginCheckTool::class)]
 #[Tests(ReadPluginCheckTool::class)]
 #[Tests(IndexPluginsTool::class)]
 final class PluginCheckToolsTest extends EngineTestCase

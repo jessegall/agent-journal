@@ -11,7 +11,7 @@ use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Plugins\Dto\CheckoutSnapshot;
-use Domain\Plugins\Dto\CheckRange;
+use Domain\Plugins\Dto\RunRange;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Projects\Contracts\ProjectsApi;
 use Illuminate\Support\Str;
@@ -45,21 +45,25 @@ final readonly class CheckoutSnapshotter
      *
      * @param  string  $projectId
      * @param  string  $checkoutId
-     * @param  CheckRange  $range
+     * @param  RunRange  $range
      * @param  Option<string>  $settingsFile
      * @return CheckoutSnapshot
      */
     public function snapshotOf(
         string $projectId,
         string $checkoutId,
-        CheckRange $range,
+        RunRange $range,
         Option $settingsFile = new None(),
     ): CheckoutSnapshot {
         $source = $this->projects->checkoutSourceOf($projectId, $checkoutId)->getOrCall(
             static fn (): never => throw PluginRefused::checkoutElsewhere(),
         );
 
-        $environment = new EnvironmentVariableBag()->with('SETTINGS_FILE', $settingsFile->getOrElse(''));
+        $environment = new EnvironmentVariableBag();
+
+        foreach ($settingsFile as $file) {
+            $environment = $environment->with('SETTINGS_FILE', $file);
+        }
 
         foreach ($range->values() as $name => $value) {
             $environment = $environment->with($name, $value);
