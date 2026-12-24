@@ -6,15 +6,22 @@ namespace Domain\Integrations\Automation;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
+use App\Http\Data\PageActionData;
 use Domain\Automation\AutomationDomain;
 use Domain\Automation\Contracts\ServiceSource;
 use Domain\Automation\Dto\ServiceStanding;
 use Domain\Automation\Enums\ServiceState;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Integrations\Commands\ChooseIntegrationReach\ChooseIntegrationReachCommand;
+use Domain\Integrations\Commands\TryServiceAgain\TryServiceAgainCommand;
 use Domain\Integrations\Enums\CallOutcome;
+use Domain\Integrations\Enums\IntegrationReach;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -154,17 +161,71 @@ final readonly class AccountServiceSource implements ServiceSource
     ): ServiceStanding {
         $service = $account->describedService;
         $reference = RecordReference::to(IntegrationAccount::class, $account->id);
+        $state = self::stateOf($account, $home, $isSilent);
+        $href = route('integrations.show', ['integration' => $account->id]);
+        $action = self::actionOn($state, $href, Option::fromValue($service));
 
         return new ServiceStanding(
             $reference->toText(),
             $account->displayName(),
             $account->icon(),
-            self::stateOf($account, $home, $isSilent),
+            $state,
             $service?->definition->hasWrites() ?? false,
             $service->version ?? 0,
             $account->owner_actor_id,
-            route('integrations.show', ['integration' => $account->id]),
+            $href,
+            $action,
         );
+    }
+
+    /**
+     * What helps an account in the state further; none for one that works.
+     *
+     * @param  ServiceState  $state
+     * @param  string  $href
+     * @param  Option<DescribedService>  $service
+     * @return Option<PageActionData>
+     */
+    private static function actionOn(ServiceState $state, string $href, Option $service = new None()): Option
+    {
+        if ($state->is(ServiceState::SignInNeeded)) {
+            return new Some(PageActionData::visit(__('integrations.automation.sign_in'), $href));
+        }
+
+        return $service->flatMap(self::serviceActionOn($state, ?));
+    }
+
+    /**
+     * What helps a described service in the state further: using it in every chat of its owner, or trying it again.
+     *
+     * @param  ServiceState  $state
+     * @param  DescribedService  $service
+     * @return Option<PageActionData>
+     */
+    private static function serviceActionOn(ServiceState $state, DescribedService $service): Option
+    {
+        if ($state->is(ServiceState::Elsewhere)) {
+            $useHere = PageActionData::ofCommand(
+                __('integrations.automation.use_here'),
+                ChooseIntegrationReachCommand::class,
+                $service->id,
+                ['reach' => IntegrationReach::AllChats],
+            );
+
+            return new Some($useHere);
+        }
+
+        if ($state->is(ServiceState::NoAnswer) && $service->canReadPlainly()) {
+            $tryAgain = PageActionData::ofCommand(
+                __('integrations.automation.try_again'),
+                TryServiceAgainCommand::class,
+                $service->id,
+            );
+
+            return new Some($tryAgain);
+        }
+
+        return new None();
     }
 
     /**
@@ -200,6 +261,7 @@ final readonly class AccountServiceSource implements ServiceSource
     private static function standingOfProposal(IntegrationProposal $proposal): ServiceStanding
     {
         $reference = RecordReference::to(IntegrationProposal::class, $proposal->id);
+        $href = route('integrations.proposals.show', ['proposal' => $proposal->id]);
 
         return new ServiceStanding(
             $reference->toText(),
@@ -209,7 +271,8 @@ final readonly class AccountServiceSource implements ServiceSource
             false,
             0,
             $proposal->decider_actor_id,
-            route('integrations.proposals.show', ['proposal' => $proposal->id]),
+            $href,
+            new Some(PageActionData::visit(__('integrations.automation.sign_in'), $href)),
         );
     }
 }

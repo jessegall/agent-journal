@@ -35,6 +35,11 @@ const CHOICES = [
     { label: "SQLite", note: null },
 ];
 
+const SHORT = [
+    { label: "All of them", note: null },
+    { label: "Only production", note: null },
+];
+
 describe("QuestionAnswer", () => {
     beforeEach(() => {
         post.mockClear();
@@ -73,6 +78,28 @@ describe("QuestionAnswer", () => {
         await body.get("[data-question-answer-form]").trigger("submit");
 
         expect(sent).toEqual(["SQLite", "Neither."]);
+    });
+
+    it("answers with one press when it offers a few short choices", async () => {
+        const body = mount(QuestionAnswer, { props: { question: { ...question, choices: SHORT } } });
+
+        expect(body.find("textarea").exists()).toBe(false);
+
+        await body.get('[data-question-choice="Only production"]').trigger("click");
+
+        expect(sent).toEqual(["Only production"]);
+        expect(body.emitted("changed")).toHaveLength(1);
+    });
+
+    it.each([
+        ["many choices", { choices: ["One", "Two", "Three", "Four"].map((label) => ({ label, note: null })) }],
+        ["a long choice", { choices: [{ label: "Every error of every server there is", note: null }] }],
+        ["several answers", { choices: SHORT, takesSeveral: true }],
+    ])("stays a list with a button for %s", (_name, asked) => {
+        const body = mount(QuestionAnswer, { props: { question: { ...question, ...asked } } });
+
+        expect(body.find("[data-question-buttons]").exists()).toBe(false);
+        expect(body.find("[data-question-answer-form]").exists()).toBe(true);
     });
 
     it("sends several choices each on a line of its own", async () => {

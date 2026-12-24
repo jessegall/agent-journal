@@ -18,12 +18,14 @@ use App\Http\Data\PageActionData;
 use App\Http\Data\PageComponentData;
 use Domain\Automation\Contracts\AutomationContract;
 use Domain\Automation\Contracts\AutomationHomePage;
+use Domain\Automation\Data\AutomationStartPlaceData;
 use Domain\Automation\Data\ChatAutomationReaderData;
 use Domain\Automation\Http\Resolvers\ChatAutomationReader;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\InboxMemberFilters;
@@ -39,6 +41,11 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class ChatAutomationPage implements AutomationHomePage
 {
+    /**
+     * The most chats offered for a new automation.
+     */
+    private const int OFFERED = 100;
+
     public function __construct(
         private InboxesApi $inboxes,
         private ChatAutomationReader $reader,
@@ -62,6 +69,53 @@ final readonly class ChatAutomationPage implements AutomationHomePage
         return $places;
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function startPlaces(Actor $viewer): array
+    {
+        $filters = InboxFilters::shownTo($viewer)->withMembers()->limit(self::OFFERED);
+        $chats = $this->inboxes->findMany($filters);
+        $ids = $chats->map(static fn (InboxContract $chat): string => $chat->id)->values()->all();
+        $writable = $this->inboxes->findMany(InboxFilters::writableBy($viewer)->only($ids))->keyBy('id');
+        $marks = $this->marksIn($chats);
+        $places = [];
+
+        foreach ($chats as $chat) {
+            foreach (array_intersect_key($marks, array_flip($chat->memberActorIds())) as $mark) {
+                if ($writable->has($chat->id)) {
+                    $places[$chat->id] ??= AutomationStartPlaceData::from([
+                        'place' => RecordReference::to(Inbox::class, $chat->id)->toText(),
+                        'inboxId' => $chat->id,
+                        'label' => $chat->label,
+                        'mark' => $mark,
+                    ]);
+                }
+            }
+        }
+
+        return array_values($places);
+    }
+
+    /**
+     * The mark of each agent in the chats, by the id of the agent.
+     *
+     * @param  Collection<string, covariant InboxContract>  $chats
+     * @return array<string, DriverMarkData>
+     */
+    private function marksIn(Collection $chats): array
+    {
+        $members = $chats->flatMap(static fn (InboxContract $chat): array => $chat->memberActorIds())->unique();
+        $marks = [];
+
+        foreach ($this->agents->findMany(AgentFilters::forActors($members->values()->all())) as $agent) {
+            $marks[$agent->actorId] = $this->drivers->markOf($agent->driver);
+        }
+
+        return $marks;
+    }
+
     #[Override]
     public function readerComponent(): PageComponentData
     {
@@ -82,7 +136,7 @@ final readonly class ChatAutomationPage implements AutomationHomePage
             'automations' => $data,
             'automation' => $data->items[0],
             'chat' => $inbox->label,
-            'chatMark' => $this->markOf($inbox->id),
+            'chatMark' => $this->agentMarkOf($place),
             'readerLabel' => __('automation.page.record', ['number' => $automation->number]),
             'menuLabel' => __('core.page_action.menu_label'),
             'openChat' => PageActionData::visit(__('automation.page.open_chat'), $chat),
@@ -93,14 +147,12 @@ final readonly class ChatAutomationPage implements AutomationHomePage
     }
 
     /**
-     * The mark of the first agent in the chat; none for a chat without one.
-     *
-     * @param  string  $inboxId
-     * @return Option<DriverMarkData>
+     * {@inheritDoc}
      */
-    private function markOf(string $inboxId): Option
+    #[Override]
+    public function agentMarkOf(RecordReference $place): Option
     {
-        $members = $this->inboxes->findMembers(InboxMemberFilters::inInbox($inboxId), new ActorIds());
+        $members = $this->inboxes->findMembers(InboxMemberFilters::inInbox($place->id), new ActorIds());
 
         return $this->agents->findFirst(AgentFilters::forActors($members))
             ->map(fn (AgentContract $agent): DriverMarkData => $this->drivers->markOf($agent->driver));

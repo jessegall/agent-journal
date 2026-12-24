@@ -18,7 +18,7 @@ final class ChatAutomationsData extends JournalData
      * @param  list<ChatAutomationData>  $items
      * @param  bool  $canChange  whether the viewer may make, change and delete them
      * @param  string  $place  the chat, as a new one names it
-     * @param  string  $createHref
+     * @param  string  $createHref  starts a draft of a new one
      */
     public function __construct(
         #[DataCollectionOf(ChatAutomationData::class)]

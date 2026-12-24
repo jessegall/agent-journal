@@ -17,13 +17,13 @@ defineProps<{
 </script>
 
 <template>
-    <h3 class="flex h-8 items-center border-b border-line px-8 pt-1 text-small text-text-3 max-[760px]:px-4">
+    <h3 class="flex h-8 items-center border-b border-line px-settings pt-1 text-small text-text-3">
         {{ translate("core.frontend.pages.settings.health.solved") }}
     </h3>
     <ul role="list">
         <template v-for="alert in alerts" :key="alert.id">
             <li
-                class="grid h-8 grid-cols-[16px_minmax(0,1fr)_auto_64px] items-center gap-x-2.5 px-8 text-small text-text-3 tabular-nums max-[760px]:px-4"
+                class="grid h-8 grid-cols-[16px_minmax(0,1fr)_auto_64px] items-center gap-x-2.5 px-settings text-small text-text-3 tabular-nums"
                 data-health-solved-item
             >
                 <Icon name="tick" :size="14" class="text-tone-good" />

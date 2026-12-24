@@ -55,7 +55,6 @@ use Override;
  * @property Carbon|null $updated_at
  * @property bool $is_connected
  * @property Carbon $connected_until
- * @property ClearableOption<string> $offline_since
  * @property int $version
  * @property ClearableOption<string> $continue_code
  * @property ClearableOption<string> $continue_secret_digest
@@ -69,6 +68,7 @@ use Override;
  * @property bool $is_in_copy
  * @property ClearableOption<string> $typed_model
  * @property ClearableOption<string> $typed_effort
+ * @property ClearableOption<string> $offline_since
  * @property-read Models\Actor $agentActor
  * @property-read DriverRun $driverRun
  * @property-read Inbox $inbox

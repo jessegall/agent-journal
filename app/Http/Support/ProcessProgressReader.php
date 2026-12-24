@@ -28,8 +28,9 @@ final readonly class ProcessProgressReader
         $endedWell = new Some(0);
         $followed = $processes->reject(static fn (Process $process): bool => $process->exit_code->isSameAs($endedWell));
         $progress = [];
+        $processIds = $followed->map(static fn (Process $process): string => $process->id)->values()->all();
 
-        foreach ($this->processes->endsOf($followed->pluck('id')->all()) as $observation) {
+        foreach ($this->processes->endsOf($processIds) as $observation) {
             foreach ($observation->progress as $found) {
                 $progress[$observation->process->id] = $found;
             }

@@ -30,7 +30,12 @@ final readonly class CheckoutSources implements ResultFormat
     #[Override]
     public function read(ResourceFilters $filters, ModelQuery $query, Closure $recordOf): Collection
     {
-        return $filters->recordsOf($query)->map($this->sourceOf(...));
+        /**
+         * @var Collection<string, Project> $projects
+         */
+        $projects = $filters->recordsOf($query);
+
+        return $projects->map($this->sourceOf(...));
     }
 
     /**

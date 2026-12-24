@@ -105,6 +105,7 @@ use Spatie\LaravelData\Optional;
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forAgent(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forAgents(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forMainAgent()
  * @method static \App\Engine\Domains\ModelQuery<static> hidden()
  * @method static \App\Engine\Domains\ModelQuery<static> hiddenAs(string $key)

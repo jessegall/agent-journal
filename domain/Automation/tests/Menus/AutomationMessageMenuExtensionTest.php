@@ -6,9 +6,11 @@ namespace Domain\Automation\Tests\Menus;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
+use Domain\Automation\Commands\CreateAutomationDraft\CreateAutomationDraftCommand;
 use Domain\Automation\Http\Menus\AutomationMessageMenuExtension;
 use Domain\Chat\Http\Menus\MessageMenu;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
@@ -34,7 +36,7 @@ final class AutomationMessageMenuExtensionTest extends EngineTestCase
                 'phrase' => 'Blocked again',
                 'speakerId' => $writer->actorId(),
                 'place' => "inbox:{$chat->id}",
-                'panelHref' => route('chats.automations', $chat->id),
+                'createHref' => ReaderActionAddress::withoutRecord(CreateAutomationDraftCommand::class),
                 'type' => 'automation.automate-message',
             ],
             $groups['automation'][0]['action'],

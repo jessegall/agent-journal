@@ -164,6 +164,7 @@ export type ArithmeticCommandToken = {
 readonly sourceSpan: undefined,
 };
 export type AttributeMatch = 'exact' | 'implementing';
+export type AudienceType = 'actor' | 'project';
 export type Authorize = 'view' | 'create' | 'update' | 'delete' | 'use';
 export type BackupCodeChallengePage = {
 codeLabel: string,
@@ -1220,7 +1221,7 @@ readonly PidsLimit?: number,
 readonly CapDrop?: string[],
 readonly Annotations?: Record<string, string>,
 };
-export type Icon = 'home' | 'speech' | 'float' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'help' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'user' | 'id-card' | 'book' | 'folder' | 'github' | 'laptop' | 'file' | 'term' | 'toolbox' | 'layers' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal' | 'sun' | 'moon' | 'appearance' | 'monitor' | 'wide' | 'branch' | 'lock' | 'pop-out' | 'pin' | 'star' | 'users' | 'close' | 'tab' | 'plug' | 'link' | 'userplus' | 'note' | 'pencil' | 'trash';
+export type Icon = 'home' | 'speech' | 'float' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'help' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'user' | 'id-card' | 'book' | 'folder' | 'github' | 'laptop' | 'file' | 'term' | 'toolbox' | 'layers' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal' | 'sun' | 'moon' | 'appearance' | 'monitor' | 'wide' | 'branch' | 'lock' | 'pop-out' | 'pin' | 'star' | 'users' | 'close' | 'tab' | 'plug' | 'power' | 'link' | 'userplus' | 'note' | 'pencil' | 'trash';
 export type IconStatus = 'open' | 'working' | 'testing' | 'waiting' | 'resting' | 'done' | 'cancelled' | 'failed' | 'faint' | 'loading';
 export type ImageChange = {
 readonly operation: ImageOperation,
@@ -1438,6 +1439,7 @@ export type ListLandingData = {
 readonly line?: string,
 readonly ways: WayData[],
 readonly sections: ReaderSectionData[],
+readonly component?: PageComponentData,
 };
 export type ListPageItemData = {
 readonly key: string,
@@ -1493,6 +1495,8 @@ readonly key: string,
 readonly label: string,
 readonly total: number,
 readonly isRest: boolean,
+readonly isFolding: boolean,
+readonly isFolded: boolean,
 };
 export type LockedFile = {
 readonly url: string,
@@ -2028,6 +2032,17 @@ panel: PagePanelData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type ProcessProgress = {
+readonly percentage: number,
+readonly step: number,
+};
+export type ProcessProgressData = {
+readonly percentage: number,
+readonly step: number,
+};
+export type ProcessProgressListData = {
+readonly progress: Record<string, ProcessProgressData>,
+};
 export type ProcessReadiness = {
 readonly refusal: string | null,
 };
@@ -2058,6 +2073,7 @@ readonly words: string,
 readonly tone: StateTone,
 readonly runningSince: string | null,
 readonly elapsedMs: number | null,
+readonly progress: ProcessProgressData | null,
 };
 export type ProcessStatus = 'queued' | 'running' | 'finished' | 'stopped';
 export type ProcessType = 'test' | 'build' | 'server' | 'monitor' | 'command';
@@ -2303,10 +2319,21 @@ readonly requestHeaders: string | null,
 readonly requestBody: string | null,
 readonly responseHeaders: string | null,
 readonly responseBody: string | null,
+readonly type: ServedRequestType,
 };
 export type RecordSetupProgressData = {
 readonly change: SetupRunChange,
 readonly stage: number,
+};
+export type RecordShareResource = {
+readonly id: string,
+readonly actorId: string,
+readonly recordId: string,
+readonly audienceId: string,
+readonly recordType: string,
+readonly audienceType: AudienceType,
+readonly createdAt: string,
+readonly updatedAt: string,
 };
 export type RecordShellSegmentRunsData = {
 readonly runs: ShellSegmentRunData[],
@@ -2322,6 +2349,16 @@ readonly message: string,
 readonly source: string | null,
 readonly data: string | null,
 readonly exception: LoggedExceptionData | null,
+};
+export type RecordTransferResource = {
+readonly id: string,
+readonly actorId: string,
+readonly recordId: string,
+readonly recordType: string,
+readonly giverActorId: string,
+readonly receiverActorId: string,
+readonly createdAt: string,
+readonly updatedAt: string,
 };
 export type RecordUsageLimitsData = {
 readonly usageLimits: UsageLimitData[],
@@ -2592,6 +2629,7 @@ readonly type: string | null,
 readonly attribute: string | null,
 readonly recordId: string | null,
 readonly viewer: undefined | null,
+readonly whose: Whose,
 };
 export type SearchResultData = {
 readonly key: string,
@@ -2625,6 +2663,7 @@ readonly unresolved: UnresolvedReason[],
 readonly tools: string[],
 readonly onlyReads: ReadOnlyProof,
 };
+export type ServedRequestType = 'page' | 'program' | 'poll';
 export type ServedTime = {
 readonly seconds: number,
 readonly slowest: HealthCauseData[],
@@ -3314,6 +3353,7 @@ layout: SetupStepLayoutData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type Whose = 'own' | 'subagents' | 'project' | 'others' | 'all';
 export type WireType = 0 | 1 | 2 | 5;
 export type WorkScopeResource = {
 readonly id: string,

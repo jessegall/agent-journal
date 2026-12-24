@@ -21,6 +21,14 @@ final class AutomationRefused extends DomainRefusal
     }
 
     /**
+     * The chat has no agent that could make the automation.
+     */
+    public static function noAgent(): self
+    {
+        return new self('automation.no_agent', __('automation.refused.no_agent'), 'form');
+    }
+
+    /**
      * One of the places cannot be used by the actor.
      */
     public static function unavailableReach(): self

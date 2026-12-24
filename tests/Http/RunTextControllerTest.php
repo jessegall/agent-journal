@@ -139,25 +139,21 @@ final class RunTextControllerTest extends EngineTestCase
     {
         $texts = $this->app->make(RunTextLog::class);
 
-        $this->withToken(self::TOKEN)->postJson('/run-texts', [
-            'textId' => 'first',
-            'index' => 0,
-            'words' => 'I look at the folder.',
-            'writtenAt' => '2026-12-22T03:10:00+00:00',
-        ])->assertNoContent();
+        $this->reportAt('2026-12-22T03:10:00+00:00');
         $this->report('second', 0, 'Then I send it.')->assertNoContent();
 
-        $moment = '';
-        $texts->writeUnwritten($this->origin, static function (
-            array $unwritten,
-            Option $writtenAt,
-        ) use (&$moment): bool {
-            $moment = $writtenAt->map(static fn (CarbonImmutable $at): string => $at->toIso8601String())->getOrElse('');
+        $this->assertSame('2026-12-22T03:10:00+00:00', $this->firstMomentOf($texts));
+    }
 
-            return true;
-        });
+    public function test_a_text_that_comes_under_a_cleared_name_has_its_own_moment(): void
+    {
+        $texts = $this->app->make(RunTextLog::class);
 
-        $this->assertSame('2026-12-22T03:10:00+00:00', $moment);
+        $this->reportAt('2026-12-22T03:10:00+00:00');
+        $texts->clear($this->origin);
+        $this->reportAt('2026-12-22T04:00:00+00:00');
+
+        $this->assertSame('2026-12-22T04:00:00+00:00', $this->firstMomentOf($texts));
     }
 
     public function test_a_text_with_an_access_key_is_not_passed_on(): void
@@ -171,6 +167,38 @@ final class RunTextControllerTest extends EngineTestCase
     public function test_lines_without_the_token_of_an_open_run_are_refused(): void
     {
         $this->withToken('nobody')->postJson('/run-texts', [])->assertUnauthorized();
+    }
+
+    /**
+     * Reports the first text of the run, written at the moment.
+     */
+    private function reportAt(string $moment): void
+    {
+        $this->withToken(self::TOKEN)->postJson('/run-texts', [
+            'textId' => 'first',
+            'index' => 0,
+            'words' => 'I look at the folder.',
+            'writtenAt' => $moment,
+        ])->assertNoContent();
+    }
+
+    /**
+     * When the first text that stands in no message yet was written, as its writer hears it.
+     */
+    private function firstMomentOf(RunTextLog $texts): string
+    {
+        $moment = '';
+
+        $texts->writeUnwritten($this->origin, static function (
+            array $unwritten,
+            Option $writtenAt,
+        ) use (&$moment): bool {
+            $moment = $writtenAt->map(static fn (CarbonImmutable $at): string => $at->toIso8601String())->getOrElse('');
+
+            return true;
+        });
+
+        return $moment;
     }
 
     /**

@@ -105,7 +105,7 @@ final class TimeTriggerData extends TriggerData
     private function repeatLabel(): string
     {
         return match ($this->repeat->type) {
-            RepeatType::Hours => trans_choice('automation.page.hours', $this->repeat->hours),
+            RepeatType::Hours => trans_choice('automation.frontend.repeat.every_hours', $this->repeat->hours),
             RepeatType::ChosenDays => $this->chosenDaysLabel(),
             default => __("automation.frontend.repeat.type.{$this->repeat->type->value}"),
         };

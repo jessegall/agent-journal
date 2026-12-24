@@ -26,16 +26,9 @@ final readonly class ChangeAutomationDraftHandler extends CommandHandler
      */
     public function handle(ChangeAutomationDraftCommand $command, AutomationDraft $draft, Actor $actor): AutomationDraft
     {
-        $change = $this->fields->checked($command->data->fields);
-
-        if (isset($change['integrations'])) {
-            $change['integrations'] = $this->services->checked(
-                $actor,
-                $draft->homeReference(),
-                $draft->definition()->services(),
-                $change['integrations'],
-            );
-        }
+        $fields = $this->fields->checked($command->data->fields);
+        $standing = $draft->definition()->services();
+        $change = $this->services->checkedIn($actor, $draft->homeReference(), $standing, $fields);
 
         $draft->change($actor, $change, $this->access);
 

@@ -12,6 +12,7 @@ import AutomationFact from "./AutomationFact.vue";
 import DoEditor from "./DoEditor.vue";
 import FactChoice from "./FactChoice.vue";
 import { FACT_VALUE } from "./factValue";
+import IntegrationNames from "./IntegrationNames.vue";
 import WhenEditor from "./WhenEditor.vue";
 import WithChoices from "./WithChoices.vue";
 
@@ -84,14 +85,6 @@ const doLine = computed(() => {
     return [actionLabel, actionKey === SEND_MESSAGE ? target : recipient].filter((part) => part).join(" · ");
 });
 
-const integrations = computed(() =>
-    props.automation.integrations.map(({ name, state: standing, stateLabel }, index) => ({
-        name,
-        lead: index === 0 ? "" : ", ",
-        problem: ["connected", "no_answer"].includes(standing) ? null : ` · ${stateLabel}`,
-    })),
-);
-
 // ----------[ Methods ]----------
 
 function toggle(value: "when" | "do"): void {
@@ -106,25 +99,29 @@ function save(values: Partial<AutomationValues>): void {
 <template>
     <dl class="m-0 mt-3.5" data-automation-facts>
         <AutomationFact :term="translate('automation.frontend.page.state')">
-            <FactChoice
-                v-if="isSwitched"
-                v-model="state"
-                :label="translate('automation.frontend.page.state')"
-                :options="STATES"
-                data-automation-state
-            />
-            <span v-else :class="{ 'text-tone-warn': automation.needsSomeone }">{{ automation.status }}</span>
+            <template v-if="isSwitched">
+                <FactChoice
+                    v-model="state"
+                    :label="translate('automation.frontend.page.state')"
+                    :options="STATES"
+                    data-automation-state
+                />
+            </template>
+            <template v-else>
+                <span :class="{ 'text-tone-warn': automation.needsSomeone }">{{ automation.status }}</span>
+            </template>
         </AutomationFact>
         <AutomationFact :term="translate('automation.frontend.chat.when')">
-            <BaseButton
-                v-if="canChange"
-                :class="FACT_VALUE"
-                :aria-expanded="opened === 'when'"
-                data-automation-when
-                @click="toggle('when')"
-            >
-                {{ automation.when }}
-            </BaseButton>
+            <template v-if="canChange">
+                <BaseButton
+                    :class="FACT_VALUE"
+                    :aria-expanded="opened === 'when'"
+                    data-automation-when
+                    @click="toggle('when')"
+                >
+                    {{ automation.when }}
+                </BaseButton>
+            </template>
             <template v-else>{{ automation.when }}</template>
             <template v-if="opened === 'when'" #fields>
                 <WithChoices v-slot="{ choices }" :place="place">
@@ -140,24 +137,29 @@ function save(values: Partial<AutomationValues>): void {
                 </WithChoices>
             </template>
         </AutomationFact>
-        <AutomationFact v-if="automation.nextAt" :term="translate('automation.frontend.repeat.next')">
-            <time :datetime="automation.nextAt" class="tabular-nums" data-automation-next>
-                {{ fullDayTime(automation.nextAt, now) }}
-            </time>
-        </AutomationFact>
-        <AutomationFact v-if="automation.source" :term="translate('automation.frontend.chat.in')">
-            {{ automation.source.label }}
-        </AutomationFact>
+        <template v-if="automation.nextAt">
+            <AutomationFact :term="translate('automation.frontend.repeat.next')">
+                <time :datetime="automation.nextAt" class="tabular-nums" data-automation-next>
+                    {{ fullDayTime(automation.nextAt, now) }}
+                </time>
+            </AutomationFact>
+        </template>
+        <template v-if="automation.source">
+            <AutomationFact :term="translate('automation.frontend.chat.in')">
+                {{ automation.source.label }}
+            </AutomationFact>
+        </template>
         <AutomationFact :term="translate('automation.frontend.chat.do')">
-            <BaseButton
-                v-if="canChange"
-                :class="FACT_VALUE"
-                :aria-expanded="opened === 'do'"
-                data-automation-do
-                @click="toggle('do')"
-            >
-                {{ doLine }}
-            </BaseButton>
+            <template v-if="canChange">
+                <BaseButton
+                    :class="FACT_VALUE"
+                    :aria-expanded="opened === 'do'"
+                    data-automation-do
+                    @click="toggle('do')"
+                >
+                    {{ doLine }}
+                </BaseButton>
+            </template>
             <template v-else>{{ doLine }}</template>
             <template v-if="opened === 'do'" #fields>
                 <WithChoices v-slot="{ choices }" :place="place">
@@ -172,27 +174,20 @@ function save(values: Partial<AutomationValues>): void {
                 </WithChoices>
             </template>
         </AutomationFact>
-        <AutomationFact
-            v-if="integrations.length > 0"
-            :term="translate('automation.frontend.page.integrations')"
-            data-automation-integrations
-        >
-            <span>
-                <template v-for="{ name, lead, problem } in integrations" :key="name">
-                    <span class="whitespace-pre">{{ lead }}</span>
-                    {{ name }}
-                    <span v-if="problem" class="text-tone-warn">{{ problem }}</span>
-                </template>
-            </span>
-        </AutomationFact>
+        <template v-if="automation.integrations.length > 0">
+            <AutomationFact :term="translate('automation.frontend.page.integrations')" data-automation-integrations>
+                <IntegrationNames :integrations="automation.integrations" />
+            </AutomationFact>
+        </template>
         <AutomationFact :term="translate('automation.frontend.limit.label')">
-            <FactChoice
-                v-if="canChange"
-                v-model="limit"
-                :label="translate('automation.frontend.limit.label')"
-                :options="LIMITS"
-                data-automation-limit
-            />
+            <template v-if="canChange">
+                <FactChoice
+                    v-model="limit"
+                    :label="translate('automation.frontend.limit.label')"
+                    :options="LIMITS"
+                    data-automation-limit
+                />
+            </template>
             <template v-else>{{ LIMITS.find(({ value }) => value === automation.limit)?.label }}</template>
         </AutomationFact>
     </dl>

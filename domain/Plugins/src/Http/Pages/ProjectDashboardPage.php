@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Http\Pages;
 
-use App\Http\Attributes\DataResolver;
 use App\Http\AppContext\BreadcrumbData;
+use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Plugins\Data\ProjectDashboardData;

@@ -6,8 +6,11 @@ namespace Domain\Automation\Contracts;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Data\JournalData;
+use App\Engine\Drivers\Data\DriverMarkData;
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\PageComponentData;
+use Domain\Automation\Data\AutomationStartPlaceData;
 
 /**
  * Presents the homes of automations and their reader on the automations page.
@@ -22,6 +25,22 @@ interface AutomationHomePage
      * @return array<string, string>
      */
     public function visiblePlaces(Actor $viewer, array $ids): array;
+
+    /**
+     * The mark of the agent that works in the place; none for a place without one.
+     *
+     * @param  RecordReference  $place
+     * @return Option<DriverMarkData>
+     */
+    public function agentMarkOf(RecordReference $place): Option;
+
+    /**
+     * The places the viewer can start an automation in with an agent, the one that was opened last first.
+     *
+     * @param  Actor  $viewer
+     * @return list<AutomationStartPlaceData>
+     */
+    public function startPlaces(Actor $viewer): array;
 
     /**
      * The reader for an automation in this kind of place.

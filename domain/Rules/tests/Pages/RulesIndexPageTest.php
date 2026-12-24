@@ -7,7 +7,10 @@ namespace Domain\Rules\Tests\Pages;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
 use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
+use Domain\Rules\Commands\UpdateRule\UpdateRuleCommand;
 use Domain\Rules\Data\CreateRuleData;
+use Domain\Rules\Data\UpdateRuleData;
+use Domain\Rules\Enums\RuleStatus;
 use Domain\Rules\Http\Pages\RulesIndexPage;
 use Domain\Rules\Resources\RuleResource;
 use Inertia\Testing\AssertableInertia;
@@ -56,5 +59,22 @@ final class RulesIndexPageTest extends EngineTestCase
         $this->actor();
 
         return $this->dispatch(new CreateRuleCommand(CreateRuleData::new(text: 'Write plain English.')));
+    }
+
+    public function test_the_proposed_rules_stand_above_the_active_and_the_refused_ones(): void
+    {
+        $refused = $this->rule();
+        $active = $this->rule();
+        $proposed = $this->rule();
+
+        $this->dispatch(new UpdateRuleCommand($refused->id, UpdateRuleData::fromRuleStatus(RuleStatus::Refused)));
+        $this->dispatch(new UpdateRuleCommand($active->id, UpdateRuleData::fromRuleStatus(RuleStatus::Active)));
+
+        $this->get('/rules')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('results.items.0.key', $proposed->id)
+            ->where('results.items.1.key', $active->id)
+            ->where('results.items.2.key', $refused->id)
+            ->where('results.sections.2.key', RuleStatus::Refused->value)
+            ->where('results.sections.2.isFolded', true));
     }
 }

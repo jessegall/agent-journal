@@ -36,6 +36,7 @@ final class ChatAutomationData extends JournalData
      * @param  Limit  $limit
      * @param  int  $historyVersion
      * @param  string  $updateHref
+     * @param  string  $href  its own page, where each value changes
      * @param  Option<PageActionData>  $switch  turns it on or off; none when it has to get another time first
      * @param  PageActionData  $delete
      * @param  array<string, string>  $actionInput
@@ -68,6 +69,7 @@ final class ChatAutomationData extends JournalData
         public readonly Limit $limit,
         public readonly int $historyVersion,
         public readonly string $updateHref,
+        public readonly string $href,
         public readonly Option $switch,
         public readonly PageActionData $delete,
         public readonly bool $restricted,

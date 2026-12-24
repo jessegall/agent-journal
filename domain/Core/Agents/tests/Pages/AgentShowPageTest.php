@@ -39,6 +39,7 @@ use Domain\Core\Agents\Http\Pages\AgentShowPage;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
@@ -54,6 +55,7 @@ final class AgentShowPageTest extends EngineTestCase
 {
     use RecordsNativeChildren;
     use SeedsAccounts;
+    use SeedsAssignments;
 
     public function test_the_agent_shows_beside_the_list(): void
     {
@@ -373,7 +375,7 @@ final class AgentShowPageTest extends EngineTestCase
         $this->assertNull($this->goOfflineOf($agent->id));
     }
 
-    public function test_a_native_child_and_its_parent_link_to_each_other_and_the_child_is_only_observed(): void
+    public function test_a_native_child_links_to_its_parent_and_is_only_observed_while_the_parent_names_no_child(): void
     {
         $this->actor();
 
@@ -396,7 +398,23 @@ final class AgentShowPageTest extends EngineTestCase
             ));
 
         $this->get(route('agents.show', $host->id))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.sections.0.lines.0.text', $child->familyLabel()));
+            ->where(
+                'reader.sections',
+                fn (Collection $sections): bool => ! $sections->contains('title', __('agents.reader.family')),
+            ));
+    }
+
+    public function test_a_subagent_of_a_subagent_shows_its_parent_and_its_main_agent(): void
+    {
+        [$main, $child] = $this->assignedFamily();
+
+        $grandchild = $this->childOf($child);
+
+        $this->get(route('agents.show', $grandchild->id))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.sections.0.title', __('agents.reader.family'))
+            ->where('reader.sections.0.lines.0.href', route('agents.show', $child->id))
+            ->where('reader.sections.0.lines.1.line', __('agents.reader.main_agent'))
+            ->where('reader.sections.0.lines.1.href', route('agents.show', $main->id)));
     }
 
     public function test_an_unknown_agent_is_not_found(): void

@@ -10,7 +10,6 @@ use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Commands\UndockItem\UndockItemCommand;
 use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Data\UndockItemData;
-use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Illuminate\Support\Facades\DB;
@@ -103,6 +102,6 @@ final class DockItemTest extends EngineTestCase
      */
     private function close(string $chatId, string $cardId): void
     {
-        $this->dispatch(new UndockItemCommand($chatId, $cardId, UndockItemData::new(DockItemCloser::User, 1)));
+        $this->dispatch(new UndockItemCommand($chatId, $cardId, UndockItemData::new(1)));
     }
 }

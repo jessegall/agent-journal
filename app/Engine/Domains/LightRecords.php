@@ -15,8 +15,7 @@ use Override;
  * domain names its columns itself; who asks for it cannot.
  *
  * @template TModel of Model
- *
- * @template-covariant TRecord of object
+ * @template TRecord of object
  *
  * @implements ResultFormat<Collection<string, TRecord>>
  */
@@ -47,6 +46,11 @@ abstract readonly class LightRecords implements ResultFormat
     {
         $filters->assertLoadsNothing();
 
-        return $filters->recordsOf($query->select($this->columns()))->map($this->lightRecordOf(...));
+        /**
+         * @var Collection<string, TModel> $models
+         */
+        $models = $filters->recordsOf($query->select($this->columns()));
+
+        return $models->map($this->lightRecordOf(...));
     }
 }

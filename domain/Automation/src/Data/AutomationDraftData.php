@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Automation\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use Domain\Automation\Enums\Limit;
@@ -24,6 +25,11 @@ final class AutomationDraftData extends JournalData
      * @param  string  $title  the name someone gave it; empty for none
      * @param  string  $name  the name it has now, also when it comes from what it does
      * @param  string  $chat
+     * @param  Option<DriverMarkData>  $chatMark  the mark of the agent in the chat
+     * @param  Option<DriverMarkData>  $editorMark  the mark of the agent that changed it last
+     * @param  Option<DraftAskData>  $ask  leaves it to the agent of the chat; none once one has it
+     * @param  bool  $isWriting  whether an agent fills it in now
+     * @param  string  $recipient  who a notice of it is for
      * @param  string  $place
      * @param  DraftTriggerData  $trigger
      * @param  string  $actionKey
@@ -40,6 +46,7 @@ final class AutomationDraftData extends JournalData
      * @param  PageActionData  $run
      * @param  PageActionData  $delete
      * @param  Option<DraftRunData>  $lastRun
+     * @param  list<AutomationApprovalData>  $approvals  what its user approves, as an agent made it
      */
     public function __construct(
         public readonly string $id,
@@ -47,6 +54,11 @@ final class AutomationDraftData extends JournalData
         public readonly string $title,
         public readonly string $name,
         public readonly string $chat,
+        public readonly Option $chatMark,
+        public readonly Option $editorMark,
+        public readonly Option $ask,
+        public readonly bool $isWriting,
+        public readonly string $recipient,
         public readonly string $place,
         public readonly DraftTriggerData $trigger,
         public readonly string $actionKey,
@@ -65,5 +77,15 @@ final class AutomationDraftData extends JournalData
         public readonly PageActionData $run,
         public readonly PageActionData $delete,
         public readonly Option $lastRun,
+        #[DataCollectionOf(AutomationApprovalData::class)]
+        public readonly array $approvals,
     ) {}
+
+    /**
+     * The draft as a chat shows it, where turning it on leaves the user in the chat.
+     */
+    public function inChat(): self
+    {
+        return clone ($this, ['turnOn' => $this->turnOn->staying()]);
+    }
 }

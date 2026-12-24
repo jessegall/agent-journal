@@ -99,11 +99,10 @@ final readonly class AutomationToolAccess
      */
     public function automationsIn(RecordReference $home): Builder
     {
-        $actor = $this->current->actor();
         $automations = Automation::offeredQuery()->in($home);
 
-        if ($this->isElsewhere($home) && ! $this->places->mayWrite($actor, $home)) {
-            return $automations->forActor($actor);
+        if ($this->isOutsider($home)) {
+            return $automations->forActor($this->current->actor());
         }
 
         return $automations;
@@ -117,14 +116,21 @@ final readonly class AutomationToolAccess
      */
     public function draftsIn(RecordReference $home): Builder
     {
-        $actor = $this->current->actor();
         $drafts = AutomationDraft::query()->in($home);
 
-        if ($this->isElsewhere($home) && ! $this->places->mayWrite($actor, $home)) {
-            return $drafts->forActor($actor);
+        if ($this->isOutsider($home)) {
+            return $drafts->forActor($this->current->actor());
         }
 
         return $drafts;
+    }
+
+    /**
+     * Whether the home is another chat, which the tool actor does not take part in.
+     */
+    private function isOutsider(RecordReference $home): bool
+    {
+        return $this->isElsewhere($home) && ! $this->places->mayWrite($this->current->actor(), $home);
     }
 
     /**
@@ -186,9 +192,15 @@ final readonly class AutomationToolAccess
      */
     private static function listensInChats(array $arguments): bool
     {
-        $type = $arguments['trigger']['type'] ?? null;
+        $given = $arguments['trigger']['type'] ?? null;
 
-        return is_string($type) && TriggerType::tryFrom($type)?->listensInChats() === true;
+        if (! is_string($given)) {
+            return false;
+        }
+
+        $type = TriggerType::tryFrom($given);
+
+        return $type?->listensInChats() === true;
     }
 
     /**

@@ -17,7 +17,6 @@ use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Data\UpdateDockItemData;
 use Domain\Chat\Docking\ImmediateDockable;
 use Domain\Chat\Enums\ChatMarkType;
-use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Resources\DockItemResource;
 use Domain\Chat\Tests\Support\SeedsDockItems;
@@ -45,7 +44,7 @@ final class DockRecordTest extends EngineTestCase
         $inboxId = $this->dockChat();
         $item = $this->dockTask($inboxId);
 
-        $this->dispatch(new UndockItemCommand($inboxId, $item->id, UndockItemData::new(DockItemCloser::User, 1)));
+        $this->dispatch(new UndockItemCommand($inboxId, $item->id, UndockItemData::new(1)));
 
         $this->offer($inboxId, $item->record);
 

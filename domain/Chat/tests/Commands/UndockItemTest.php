@@ -9,15 +9,16 @@ use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Data\DockItemPinData;
 use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Data\UpdateDockItemData;
-use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Exceptions\DockItemRefused;
 use Domain\Chat\Tests\Support\SeedsDockItems;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(UndockItemCommand::class)]
 final class UndockItemTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsDockItems;
 
     public function test_the_user_closes_a_pinned_card(): void
@@ -33,15 +34,16 @@ final class UndockItemTest extends EngineTestCase
             ),
         );
 
-        $this->dispatch(new UndockItemCommand($inboxId, $item->id, UndockItemData::new(DockItemCloser::User, 2)));
+        $this->dispatch(new UndockItemCommand($inboxId, $item->id, UndockItemData::new(2)));
 
         $closed = $this->storedDockItem($item->id);
 
         $this->assertTrue($closed->closed_at->isDefined());
     }
 
-    public function test_an_agent_is_refused_a_pinned_or_waiting_card(): void
+    public function test_an_agent_is_refused_a_pinned_or_waiting_card_whatever_it_sends(): void
     {
+        $agent = $this->agentActor();
         $inboxId = $this->workingChat();
         $pinned = $this->dockTask($inboxId);
         $waiting = $this->dockQuestion($inboxId);
@@ -54,13 +56,11 @@ final class UndockItemTest extends EngineTestCase
             ),
         );
 
-        $closingPinned = fn () => $this->dispatch(
-            new UndockItemCommand($inboxId, $pinned->id, UndockItemData::new(DockItemCloser::Agent, 2)),
-        );
+        $closePinned = new UndockItemCommand($inboxId, $pinned->id, UndockItemData::new(2));
+        $closeWaiting = new UndockItemCommand($inboxId, $waiting->id, UndockItemData::new(1));
+        $closingPinned = fn () => $this->asActor($agent, fn () => $this->dispatch($closePinned));
 
-        $closingWaiting = fn () => $this->dispatch(
-            new UndockItemCommand($inboxId, $waiting->id, UndockItemData::new(DockItemCloser::Agent, 1)),
-        );
+        $closingWaiting = fn () => $this->asActor($agent, fn () => $this->dispatch($closeWaiting));
 
         $this->assertThrows($closingPinned, DockItemRefused::class);
         $this->assertThrows($closingWaiting, DockItemRefused::class);
@@ -79,7 +79,7 @@ final class UndockItemTest extends EngineTestCase
             ),
         );
 
-        $this->dispatch(new UndockItemCommand($inboxId, $item->id, UndockItemData::new(DockItemCloser::User, 1)));
+        $this->dispatch(new UndockItemCommand($inboxId, $item->id, UndockItemData::new(1)));
 
         $shown = $this->storedDockItem($item->id);
 

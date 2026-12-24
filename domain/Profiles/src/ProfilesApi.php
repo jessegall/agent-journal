@@ -68,7 +68,7 @@ final readonly class ProfilesApi implements Contracts\ProfilesApi, DomainApi
     private function records(): ModelQuery
     {
         return Profile::query()->withGlobalScope(ProfileFilters::OFFERED, static function (ModelQuery $query): void {
-            $query->offered();
+            $query->scopes(['offered']);
         });
     }
 

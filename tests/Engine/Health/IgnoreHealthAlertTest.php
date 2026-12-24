@@ -30,4 +30,24 @@ final class IgnoreHealthAlertTest extends EngineTestCase
 
         $this->assertFalse($alert->refresh()->isIgnored());
     }
+
+    public function test_a_new_alert_of_the_measure_stays_quiet_for_the_rest_of_the_hour(): void
+    {
+        $alert = $this->showAlert(HealthMeasure::Queue);
+
+        $this->dispatch(new IgnoreHealthAlertCommand($alert->id));
+
+        $this->travel(10)->minutes();
+        $this->measure(HealthMeasure::Queue, 20);
+        $this->travel(9)->minutes();
+
+        $next = $this->showAlert(HealthMeasure::Queue);
+
+        $this->assertNotSame($alert->id, $next->id);
+        $this->assertTrue($next->isIgnored());
+
+        $this->travel(45)->minutes();
+
+        $this->assertFalse($next->refresh()->isIgnored());
+    }
 }

@@ -312,6 +312,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
         $this->cache->forget(self::lengthsKeyOf($origin));
         $this->cache->forget(self::toldKeyOf($origin));
         $this->cache->forget(self::periodKeyOf($origin));
+        $this->cache->forget(self::timesKeyOf($origin));
 
         $this->keepWaiting($origin, $this->waitingIn($origin)->afterTurn());
 

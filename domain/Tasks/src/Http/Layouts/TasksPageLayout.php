@@ -102,6 +102,15 @@ abstract class TasksPageLayout extends ListPageLayout
      * {@inheritDoc}
      */
     #[Override]
+    final protected function statusType(): Option
+    {
+        return new Some(TaskStatus::class);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     final protected function filterType(): Option
     {
         return new Some(TaskListFilter::class);

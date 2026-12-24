@@ -70,6 +70,14 @@ final readonly class DraftDefinition
     }
 
     /**
+     * Whether it waits for this.
+     */
+    public function waitsFor(TriggerType $type): bool
+    {
+        return $this->textOf('trigger.type') === $type->value;
+    }
+
+    /**
      * The known fields of the trigger it has now.
      *
      * @return array<string, mixed>

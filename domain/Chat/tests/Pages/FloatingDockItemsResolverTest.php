@@ -6,7 +6,6 @@ namespace Domain\Chat\Tests\Pages;
 
 use Domain\Chat\Commands\UndockItem\UndockItemCommand;
 use Domain\Chat\Data\UndockItemData;
-use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Http\Resolvers\FloatingDockItemsResolver;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -26,7 +25,7 @@ final class FloatingDockItemsResolverTest extends EngineTestCase
         $shown = $this->dockTask($inboxId);
         $closed = $this->dockTask($inboxId);
 
-        $this->dispatch(new UndockItemCommand($inboxId, $closed->id, UndockItemData::new(DockItemCloser::User, 1)));
+        $this->dispatch(new UndockItemCommand($inboxId, $closed->id, UndockItemData::new(1)));
 
         $strangerItemId = $this->strangerDockItem();
         $named = implode(',', [$shown->id, $closed->id, $strangerItemId]);

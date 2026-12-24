@@ -12,6 +12,7 @@ use Domain\Automation\Models\AutomationDraft;
 use Domain\Automation\Support\AutomationAccess;
 use Domain\Automation\Support\DraftDefinition;
 use Domain\Automation\Support\DraftFieldValidator;
+use Domain\Automation\Support\ExampleDraftFactory;
 use Domain\Automation\Support\ServiceUseBag;
 use Domain\Automation\Support\ServiceUseEditor;
 
@@ -22,6 +23,7 @@ final readonly class CreateAutomationDraftHandler extends CommandHandler
         private DraftFieldValidator $fields,
         private ServiceUseEditor $services,
         private AutomationAccess $access,
+        private ExampleDraftFactory $examples,
     ) {}
 
     /**
@@ -30,16 +32,11 @@ final readonly class CreateAutomationDraftHandler extends CommandHandler
     public function handle(CreateAutomationDraftCommand $command, Actor $actor): AutomationDraft
     {
         $data = $command->data;
-        $fields = $this->fields->checked($data->fields);
-
-        if (isset($fields['integrations'])) {
-            $fields['integrations'] = $this->services->checked(
-                $actor,
-                RecordReference::fromText($data->place),
-                new ServiceUseBag(),
-                $fields['integrations'],
-            );
-        }
+        $home = RecordReference::fromText($data->place);
+        $known = $this->examples->fieldsOf($actor, $home, $data->example);
+        $chosen = $this->fields->checked($data->fields);
+        $given = new DraftDefinition($known)->with($chosen)->fields;
+        $fields = $this->services->checkedIn($actor, $home, new ServiceUseBag(), $given);
 
         $definition = new DraftDefinition()->with($fields);
 
