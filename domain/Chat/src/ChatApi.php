@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Options\None;
@@ -27,11 +26,9 @@ use Domain\Chat\Data\UndockItemsData;
 use Domain\Chat\Dto\MarkContent;
 use Domain\Chat\Dto\MarkSource;
 use Domain\Chat\Enums\MarkStep;
-use Domain\Chat\Policies\ChatPolicy;
 use Domain\Chat\Support\InsertedTextNames;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Core\Agents\Data\StartedConversationData;
-use Illuminate\Support\Collection;
 use Override;
 
 /**
@@ -42,7 +39,6 @@ final readonly class ChatApi implements Contracts\ChatApi, DomainApi
     public function __construct(
         private CommandBus $commands,
         private MarkRegistry $marks,
-        private ChatPolicy $policy,
         private InsertedTextNames $insertedTexts,
     ) {}
 
@@ -144,15 +140,6 @@ final readonly class ChatApi implements Contracts\ChatApi, DomainApi
         $references = array_map(static fn (RecordReference $record): string => $record->toText(), $records);
 
         $this->commands->dispatch(new RemoveRecordMarksCommand($inboxId, $references));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function visibleChats(Actor $viewer, array $chatIds): Collection
-    {
-        return $this->policy->visibleInboxes($viewer, $chatIds);
     }
 
     /**

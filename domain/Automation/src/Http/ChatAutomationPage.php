@@ -21,11 +21,11 @@ use Domain\Automation\Contracts\AutomationHomePage;
 use Domain\Automation\Data\ChatAutomationReaderData;
 use Domain\Automation\Http\Resolvers\ChatAutomationReader;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Contracts\ChatApi;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Support\Collection;
@@ -40,7 +40,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 final readonly class ChatAutomationPage implements AutomationHomePage
 {
     public function __construct(
-        private ChatApi $chats,
         private InboxesApi $inboxes,
         private ChatAutomationReader $reader,
         private CurrentActor $current,
@@ -54,7 +53,7 @@ final readonly class ChatAutomationPage implements AutomationHomePage
     {
         $places = [];
 
-        foreach ($this->chats->visibleChats($viewer, $ids) as $inbox) {
+        foreach ($this->inboxes->findMany(InboxFilters::visibleTo($viewer)->only($ids)) as $inbox) {
             $reference = RecordReference::to(Inbox::class, $inbox->id);
 
             $places[$reference->toText()] = $inbox->label;

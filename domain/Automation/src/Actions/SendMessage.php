@@ -20,8 +20,8 @@ use Domain\Automation\Data\OutcomeData;
 use Domain\Automation\Dto\Execution;
 use Domain\Automation\Support\AutomatedMessageWriter;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Contracts\ChatApi;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -43,7 +43,6 @@ final readonly class SendMessage implements ActsInHome, LinksReceipts
     public function __construct(
         private AutomatedMessageWriter $writer,
         private InboxesApi $inboxes,
-        private ChatApi $chats,
         private CurrentActor $current,
     ) {}
 
@@ -106,7 +105,7 @@ final readonly class SendMessage implements ActsInHome, LinksReceipts
         $filters = MessageFilters::all()->only($receipt->id);
 
         foreach ($this->inboxes->findMessages($filters, new MessageHeaders()) as $message) {
-            if ($this->chats->visibleChats($this->current->actor(), [$message->inboxId])->isNotEmpty()) {
+            if ($this->inboxes->exists(InboxFilters::visibleTo($this->current->actor())->only($message->inboxId))) {
                 $address = route('chats.show', [
                     'inbox' => $message->inboxId,
                     'message' => $receipt->id,

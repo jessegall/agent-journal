@@ -328,6 +328,8 @@ final readonly class ChatAutomationReader
             return [];
         }
 
-        return $this->chats->visibleChats($viewer, $ids)->map(self::placeOf(...))->all();
+        return $this->inboxes->findMany(InboxFilters::visibleTo($viewer)->only($ids))
+            ->map(self::placeOf(...))
+            ->all();
     }
 }

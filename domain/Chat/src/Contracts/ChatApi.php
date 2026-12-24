@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Contracts;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -14,9 +13,7 @@ use Domain\Chat;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\FirstMessageData;
 use Domain\Core\Agents\Data\StartedConversationData;
-use Domain\Core\Inboxes\Contracts\InboxContract;
 use Illuminate\Container\Attributes\Bind;
-use Illuminate\Support\Collection;
 
 /**
  * What other domains do with a chat: start one, dock their own records in it, and mark what their actions did in the chat
@@ -106,15 +103,6 @@ interface ChatApi extends DomainApi
      * @return void
      */
     public function removeRecords(string $inboxId, array $records): void;
-
-    /**
-     * The chats among the ids that the viewer may see, by their id.
-     *
-     * @param  Actor  $viewer
-     * @param  list<string>  $chatIds
-     * @return Collection<string, covariant InboxContract>
-     */
-    public function visibleChats(Actor $viewer, array $chatIds): Collection;
 
     /**
      * What each text a button of the message field puts in a text is shown as to the viewer, by that text.

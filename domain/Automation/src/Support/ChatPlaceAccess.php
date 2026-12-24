@@ -9,7 +9,6 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\Attributes\ForRecord;
 use Domain\Automation\Contracts\PlaceAccess;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Contracts\ChatApi;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -22,7 +21,7 @@ use Override;
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class ChatPlaceAccess implements PlaceAccess
 {
-    public function __construct(private ChatApi $chats, private InboxesApi $inboxes) {}
+    public function __construct(private InboxesApi $inboxes) {}
 
     /**
      * {@inheritDoc}
@@ -30,7 +29,7 @@ final readonly class ChatPlaceAccess implements PlaceAccess
     #[Override]
     public function mayRead(Actor $actor, string $recordId): bool
     {
-        return $this->chats->visibleChats($actor, [$recordId])->isNotEmpty();
+        return $this->inboxes->exists(InboxFilters::visibleTo($actor)->only($recordId));
     }
 
     /**
