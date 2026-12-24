@@ -588,6 +588,10 @@ form: NewChatFormData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type ChatNotice = {
+readonly text: string,
+readonly command: string,
+};
 export type ChatPageLayout = {
 automationChoices: ChatAutomationChoicesData | null,
 chatSwitcher?: ChatSwitcherData,

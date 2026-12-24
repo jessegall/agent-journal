@@ -37,21 +37,21 @@ trait JournalInviteJournalLinkApi
     /**
      * Links the record's journal link, without saving.
      *
-     * @param  JournalLink  $journalLink
+     * @param  JournalLink|Option<JournalLink>  $journalLink
      * @return void
      */
-    protected function setJournalLink(JournalLink $journalLink): void
+    protected function setJournalLink(JournalLink|Option $journalLink): void
     {
-        $this->journalLink()->associate($journalLink);
+        $this->journalLink()->associate(Option::ensure($journalLink)->getOrElse(null));
     }
 
     /**
      * Links the record's journal link and saves the record.
      *
-     * @param  JournalLink  $journalLink
+     * @param  JournalLink|Option<JournalLink>  $journalLink
      * @return void
      */
-    public function assignJournalLink(JournalLink $journalLink): void
+    public function assignJournalLink(JournalLink|Option $journalLink): void
     {
         $this->setJournalLink($journalLink);
 

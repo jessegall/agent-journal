@@ -89,6 +89,7 @@ use Override;
  * @property ClearableOption<string> $native_key
  * @property int $times_cut_off
  * @property bool $is_to_go_on
+ * @property bool $is_in_turn
  * @property-read Collection<int, DriverRunHookCall> $awaitingSubagentRequests
  * @property-read int|null $awaiting_subagent_requests_count
  * @property-read Collection<int, DriverRunFileChange> $fileChanges
@@ -106,7 +107,6 @@ use Override;
  * @property-read int|null $observed_runs_count
  * @property-read Collection<int, DriverRunHookCall> $refusedStops
  * @property-read int|null $refused_stops_count
- * @property-read bool $is_in_turn
  *
  * @method static \App\Engine\Domains\ModelQuery<static> active()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)

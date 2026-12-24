@@ -57,9 +57,9 @@ final class ModelPropertyTypeHook implements ModelHookInterface
     private const string ACCESSOR_TYPE = '/@return\s+Attribute<(.+),\s*[^,>]+>/';
 
     /**
-     * The column tag.
+     * The column tag, with a type that goes on behind a comma, such as array<string, int>.
      */
-    private const string COLUMN_TAG = '/@column\s+(\S+)\s+(\S+)/';
+    private const string COLUMN_TAG = '/@column\s+(\S+)\s+(\S+(?:(?<=,) \S+)*)/';
 
     /**
      * {@inheritDoc}

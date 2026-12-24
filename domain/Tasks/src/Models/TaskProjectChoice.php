@@ -19,7 +19,7 @@ use Override;
  *
  * @property string $id
  * @property string $actor_id
- * @property array<string, $task_changes
+ * @property array<string, int> $task_changes
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *

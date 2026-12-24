@@ -32,26 +32,36 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Override;
 use SensitiveParameter;
 
 /**
  * One chat shared with one other journal: who shared it here, how the line is and how far each side is.
  *
- * @property-read mixed $inbox_id
- * @property-read mixed $role
- * @property-read mixed $state
- * @property-read mixed $address
- * @property-read mixed $host_link_id
- * @property-read mixed $key_digest
- * @property-read mixed $key_reference
- * @property-read mixed $code_digest
- * @property-read mixed $heard_at
- * @property-read Inbox $inbox
+ * @property string $id
+ * @property ClearableOption<string> $inbox_id
+ * @property string $actor_id
+ * @property JournalLinkRole $role
+ * @property JournalLinkState $state
+ * @property string $journal_name
+ * @property ClearableOption<string> $address
+ * @property ClearableOption<string> $host_link_id
+ * @property ClearableOption<string> $key_digest
+ * @property ClearableOption<string> $key_reference
+ * @property ClearableOption<string> $code_digest
+ * @property list<string> $known_kinds
+ * @property int $last_number
+ * @property int $delivered_number
+ * @property int $received_number
+ * @property int $failed_tries
+ * @property bool $may_work
+ * @property ClearableOption<string> $heard_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Inbox|null $inbox
  * @property-read Collection<int, RemoteMember> $members
  * @property-read int|null $members_count
- * @property list<string> $known_kinds
- * @property-read bool $may_work
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
