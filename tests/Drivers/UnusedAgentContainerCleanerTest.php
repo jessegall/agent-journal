@@ -1,0 +1,63 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Drivers;
+
+use App\Drivers\UnusedAgentContainerCleaner;
+use App\Engine\Presence\Models\ActorPresence;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Models\DriverRun;
+use Tests\Support\Attributes\EngineTest;
+
+#[EngineTest(UnusedAgentContainerCleaner::class)]
+final class UnusedAgentContainerCleanerTest extends AgentContainerTestCase
+{
+    public function test_the_container_of_an_agent_that_is_offline_without_a_turn_is_stopped(): void
+    {
+        $actorId = $this->workingAgent();
+
+        $this->travel(6)->minutes();
+        $this->dispatch(new EndDriverRunCommand(DriverRun::query()->openOfActor($actorId)->firstOrFail()->id));
+
+        ActorPresence::query()->forActor($actorId)->delete();
+
+        $this->clean();
+
+        $this->assertSame(['container-1'], $this->docker->removedContainers);
+    }
+
+    public function test_the_container_of_an_agent_at_work_stays_also_without_a_sign_of_it(): void
+    {
+        $actorId = $this->workingAgent();
+
+        ActorPresence::query()->forActor($actorId)->delete();
+
+        $this->travel(6)->minutes();
+        $this->clean();
+
+        $this->assertSame([], $this->docker->removedContainers);
+    }
+
+    public function test_the_container_of_an_agent_that_is_online_between_two_turns_stays(): void
+    {
+        $actorId = $this->workingAgent();
+
+        $this->travel(6)->minutes();
+        $this->dispatch(new EndDriverRunCommand(DriverRun::query()->openOfActor($actorId)->firstOrFail()->id));
+
+        ActorPresence::query()->forActor($actorId)->update(['is_online' => true]);
+
+        $this->clean();
+
+        $this->assertSame([], $this->docker->removedContainers);
+    }
+
+    /**
+     * Has the cleaner go round once.
+     */
+    private function clean(): void
+    {
+        $this->app->make(UnusedAgentContainerCleaner::class)();
+    }
+}
