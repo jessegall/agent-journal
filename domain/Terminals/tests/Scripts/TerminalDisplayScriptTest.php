@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Scripts;
 
+use Illuminate\Process\ProcessResult;
 use Illuminate\Support\Facades\Process;
 use Tests\Support\Attributes\ScriptTest;
 use Tests\Support\EngineTestCase;
@@ -14,20 +15,19 @@ final class TerminalDisplayScriptTest extends EngineTestCase
 {
     public function test_the_driver_is_shown_again_after_the_process_that_shows_it_was_stopped(): void
     {
-        $display = base_path('domain/Terminals/resources/terminal/lib/terminal-display.sh');
-        $driver = base_path('tests/Fixtures/Terminals/display-driver.sh');
-
-        $result = Process::timeout(20)->run([
-            'script',
-            '--quiet',
-            '--return',
-            '--command',
-            "stty rows 20 columns 80; sh '{$display}' '{$driver}'",
-            '/dev/null',
-        ]);
+        $result = $this->shownDriver('display-driver.sh');
 
         $this->assertTrue($result->successful(), $result->output());
         $this->assertStringContainsString('shown again', $result->output());
+    }
+
+    public function test_a_model_chosen_in_the_journal_is_typed_and_confirmed(): void
+    {
+        $result = $this->shownDriver('settings-driver.sh');
+
+        $this->assertTrue($result->successful(), $result->output());
+        $this->assertStringContainsString('typed /model opus', $result->output());
+        $this->assertStringContainsString('confirmed with []', $result->output());
     }
 
     #[TimeLimit(seconds: 10, reason: 'It starts a terminal and waits for a driver to end.')]
@@ -41,5 +41,23 @@ final class TerminalDisplayScriptTest extends EngineTestCase
         ]);
 
         $this->assertSame("ended\n", $result->output());
+    }
+
+    /**
+     * How a driver of the fixtures ends that the display shows in a terminal.
+     */
+    private function shownDriver(string $driver): ProcessResult
+    {
+        $display = base_path('domain/Terminals/resources/terminal/lib/terminal-display.sh');
+        $program = base_path("tests/Fixtures/Terminals/{$driver}");
+
+        return Process::timeout(20)->run([
+            'script',
+            '--quiet',
+            '--return',
+            '--command',
+            "stty rows 20 columns 80; sh '{$display}' '{$program}'",
+            '/dev/null',
+        ]);
     }
 }

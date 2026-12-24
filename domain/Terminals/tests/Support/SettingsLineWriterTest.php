@@ -75,6 +75,7 @@ final class SettingsLineWriterTest extends EngineTestCase
             ->post(route('terminals.processes'))
             ->assertOk()
             ->assertJsonPath('line', '/effort high')
+            ->assertHeader(TakeTerminalProcessWorkController::POLL_HEADER, 'yes')
             ->assertHeader(
                 WakeTerminalDriverController::DELIVERY_METHOD_HEADER,
                 WakeTerminalDriverController::SETTINGS_WAY,

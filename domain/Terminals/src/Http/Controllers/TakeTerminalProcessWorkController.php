@@ -169,8 +169,10 @@ final readonly class TakeTerminalProcessWorkController
         array $headers,
     ): Option {
         if ($request->hasHeader(self::SETTINGS_HEADER)) {
+            // The effort follows the model, so the waiter comes back soon.
             $headersOfSetting = [
                 ...$headers,
+                self::POLL_HEADER => 'yes',
                 WakeTerminalDriverController::DELIVERY_METHOD_HEADER => WakeTerminalDriverController::SETTINGS_WAY,
             ];
 
