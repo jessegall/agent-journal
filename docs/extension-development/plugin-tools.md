@@ -40,9 +40,15 @@ The agent calls it `words_count`: the key of the plugin, a line and the `id`.
 | `id` | small letters, numbers and `_`; with the key of the plugin at most 48 characters |
 | `title` | what the user sees, at most 80 characters |
 | `description` | what it does and when to use it, at most 1,000 characters |
-| `input` | the fields, as JSON Schema of an object |
+| `input` | the fields, as JSON Schema of an object, see below |
 | `runs` | `now` or `process` |
 | `command` | the program and its arguments, each a text of its own |
+
+The fields may use these words of JSON Schema: `type`, `description`, `enum`, `default`, `properties`, `required`,
+`items`, `additionalProperties`, `minimum`, `maximum`, `minLength`, `maxLength`, `minItems` and `maxItems`. Every field
+has one `type`, a list says what it holds with `items`, and a name starts with a letter or `_`. Anything else is refused,
+as one schema a model does not take would stop every agent of the project. A tool with the name of a tool of the journal
+is refused too.
 
 A plugin has at most 10 tools. `manifestVersion` 2 and the permission `tools.run` are both needed. The user sees "Add
 tools" and the list of tools before they approve the plugin.

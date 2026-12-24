@@ -39,10 +39,12 @@ final readonly class ToolIndex implements Contracts\ToolIndex
         $tools = [];
 
         foreach ($this->journal->extensions()->implementing(ToolExtension::class)->make() as $extension) {
-            array_push($tools, ...$extension->tools());
+            foreach ($extension->tools() as $tool) {
+                $tools[$tool->name()] ??= $tool;
+            }
         }
 
-        return $tools;
+        return array_values(array_diff_key($tools, $this->named()));
     }
 
     /**
