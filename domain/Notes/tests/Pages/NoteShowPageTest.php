@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Notes\Tests\Pages;
+
+use Domain\Notes\Commands\UpdateNote\UpdateNoteCommand;
+use Domain\Notes\Data\UpdateNoteData;
+use Domain\Notes\Http\Pages\NoteShowPage;
+use Domain\Notes\Tests\Support\SeedsNotes;
+use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
+
+#[PageTest(NoteShowPage::class)]
+final class NoteShowPageTest extends EngineTestCase
+{
+    use SeedsNotes;
+
+    public function test_the_note_shows_beside_the_list_with_whose_it_is(): void
+    {
+        $this->actor();
+
+        $note = $this->note($this->project()->id, text: 'Sign in with `ssh deploy@203.0.113.7`.');
+
+        $this->get("/notes/{$note->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('selectedKey', $note->id)
+            ->where('reader.title', 'Test server')
+            ->where('reader.meta', __('notes.reader.meta', ['number' => $note->number]))
+            ->where('reader.bodyHtml', str_contains(?, '<code>'))
+            ->has('reader.fields', 3)
+            ->where('reader.fields.0.value', 'Webshop')
+            ->where('reader.titleLine', [__('notes.reader.project'), __('notes.reader.added')]));
+
+        $this->dispatch(new UpdateNoteCommand($note->id, UpdateNoteData::new(title: 'Server')));
+
+        $this->get("/notes/{$note->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('reader.fields', 5)
+            ->where('reader.titleLine', [__('notes.reader.project'), __('notes.reader.changed')]));
+    }
+
+    public function test_the_menu_edits_copies_and_deletes_the_note(): void
+    {
+        $this->actor();
+
+        $note = $this->note($this->project()->id);
+
+        $this->get("/notes/{$note->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.menu.groups.1.items.0.label', __('notes.actions.edit'))
+            ->where('reader.menu.groups.1.items.1.label', __('notes.actions.copy_text'))
+            ->where('reader.menu.groups.1.items.1.action.text', '203.0.113.7')
+            ->where('reader.menu.groups.3.items.0.label', __('notes.actions.delete'))
+            ->where('reader.menu.groups.3.items.0.action.page.confirmLine', 'Test server')
+            ->where('reader.menu.forms.0.fields.0.value', 'Test server')
+            ->where('reader.menu.forms.0.fields.1.value', '203.0.113.7')
+            ->where('reader.menu.forms.0.fields.2.value', $note->projectId->get()));
+    }
+}

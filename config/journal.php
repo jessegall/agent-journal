@@ -12,6 +12,7 @@ use Domain\Instructions\InstructionsDomain;
 use Domain\Integrations\IntegrationsDomain;
 use Domain\JournalLinks\JournalLinksDomain;
 use Domain\Memory\MemoryDomain;
+use Domain\Notes\NotesDomain;
 use Domain\Notifications\NotificationsDomain;
 use Domain\Plans\PlansDomain;
 use Domain\Plugins\PluginsDomain;
@@ -85,6 +86,7 @@ return [
         ChatDomain::class,
         TasksDomain::class,
         PlansDomain::class,
+        NotesDomain::class,
         RulesDomain::class,
         SecretsDomain::class,
         NotificationsDomain::class,

@@ -18,7 +18,7 @@ use App\Http\Data\PageComponentData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use App\Http\Screens\Attributes\Route;
-use Domain\TestExtension\Commands\CreateNote\CreateNoteCommand;
+use Domain\TestExtension\Commands\CreateTestNote\CreateTestNoteCommand;
 use Domain\TestExtension\Models\Note;
 use Override;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -29,7 +29,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * @extends ListPageLayout<Note>
  */
 #[TypeScript]
-#[Route('/notes', 'notes.index')]
+#[Route('/test-notes', 'test-notes.index')]
 final class NotesIndexPage extends ListPageLayout
 {
     #[Override]
@@ -54,7 +54,7 @@ final class NotesIndexPage extends ListPageLayout
     protected function actions(): PageActionSetData
     {
         return PageActionSetData::withPrimary(
-            PageActionData::dialog(__('test_extension.new'), DialogReferenceData::to(CreateNoteCommand::class)),
+            PageActionData::dialog(__('test_extension.new'), DialogReferenceData::to(CreateTestNoteCommand::class)),
         );
     }
 
@@ -65,7 +65,7 @@ final class NotesIndexPage extends ListPageLayout
 
         return [
             CreationFormData::forCommand(
-                CreateNoteCommand::class,
+                CreateTestNoteCommand::class,
                 __('test_extension.new'),
                 [$title],
                 __('test_extension.create'),
@@ -82,7 +82,7 @@ final class NotesIndexPage extends ListPageLayout
     #[Override]
     protected function listHref(): string
     {
-        return route('notes.index');
+        return route('test-notes.index');
     }
 
     #[Override]

@@ -3104,6 +3104,219 @@ RenderPageController24b885c5819a8c012cf6038b8d688903.head = (args: { inbox: stri
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/notes'
+*/
+const RenderPageController6d931d725d3d817d9734c6683d9edb25 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController6d931d725d3d817d9734c6683d9edb25.url(options),
+    method: 'get',
+})
+
+RenderPageController6d931d725d3d817d9734c6683d9edb25.definition = {
+    methods: ["get","head"],
+    url: '/notes',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/notes'
+*/
+RenderPageController6d931d725d3d817d9734c6683d9edb25.url = (options?: RouteQueryOptions) => {
+    return RenderPageController6d931d725d3d817d9734c6683d9edb25.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/notes'
+*/
+RenderPageController6d931d725d3d817d9734c6683d9edb25.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController6d931d725d3d817d9734c6683d9edb25.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/notes'
+*/
+RenderPageController6d931d725d3d817d9734c6683d9edb25.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController6d931d725d3d817d9734c6683d9edb25.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/notes/{note}'
+*/
+const RenderPageController90bb6cf0f6f6941cbce7208f85d6a59f = (args: { note: string | number } | [note: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController90bb6cf0f6f6941cbce7208f85d6a59f.url(args, options),
+    method: 'get',
+})
+
+RenderPageController90bb6cf0f6f6941cbce7208f85d6a59f.definition = {
+    methods: ["get","head"],
+    url: '/notes/{note}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/notes/{note}'
+*/
+RenderPageController90bb6cf0f6f6941cbce7208f85d6a59f.url = (args: { note: string | number } | [note: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { note: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            note: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        note: args.note,
+    }
+
+    return RenderPageController90bb6cf0f6f6941cbce7208f85d6a59f.definition.url
+            .replace('{note}', parsedArgs.note.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/notes/{note}'
+*/
+RenderPageController90bb6cf0f6f6941cbce7208f85d6a59f.get = (args: { note: string | number } | [note: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController90bb6cf0f6f6941cbce7208f85d6a59f.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/notes/{note}'
+*/
+RenderPageController90bb6cf0f6f6941cbce7208f85d6a59f.head = (args: { note: string | number } | [note: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController90bb6cf0f6f6941cbce7208f85d6a59f.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/notes'
+*/
+const RenderPageControllera6acc5021534f85fae6446ff545aff91 = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllera6acc5021534f85fae6446ff545aff91.url(args, options),
+    method: 'get',
+})
+
+RenderPageControllera6acc5021534f85fae6446ff545aff91.definition = {
+    methods: ["get","head"],
+    url: '/chats/{inbox}/notes',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/notes'
+*/
+RenderPageControllera6acc5021534f85fae6446ff545aff91.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { inbox: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+    }
+
+    return RenderPageControllera6acc5021534f85fae6446ff545aff91.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/notes'
+*/
+RenderPageControllera6acc5021534f85fae6446ff545aff91.get = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllera6acc5021534f85fae6446ff545aff91.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/notes'
+*/
+RenderPageControllera6acc5021534f85fae6446ff545aff91.head = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageControllera6acc5021534f85fae6446ff545aff91.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/notes/{record}'
+*/
+const RenderPageController979c8e6ecb48e71dce31b77eefd27ea1 = (args: { inbox: string | number, record: string | number } | [inbox: string | number, record: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController979c8e6ecb48e71dce31b77eefd27ea1.url(args, options),
+    method: 'get',
+})
+
+RenderPageController979c8e6ecb48e71dce31b77eefd27ea1.definition = {
+    methods: ["get","head"],
+    url: '/chats/{inbox}/notes/{record}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/notes/{record}'
+*/
+RenderPageController979c8e6ecb48e71dce31b77eefd27ea1.url = (args: { inbox: string | number, record: string | number } | [inbox: string | number, record: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+            record: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+        record: args.record,
+    }
+
+    return RenderPageController979c8e6ecb48e71dce31b77eefd27ea1.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace('{record}', parsedArgs.record.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/notes/{record}'
+*/
+RenderPageController979c8e6ecb48e71dce31b77eefd27ea1.get = (args: { inbox: string | number, record: string | number } | [inbox: string | number, record: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController979c8e6ecb48e71dce31b77eefd27ea1.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/notes/{record}'
+*/
+RenderPageController979c8e6ecb48e71dce31b77eefd27ea1.head = (args: { inbox: string | number, record: string | number } | [inbox: string | number, record: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController979c8e6ecb48e71dce31b77eefd27ea1.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/rules'
 */
 const RenderPageController20e331f1c1a0df463f86305a40b59f54 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -7948,6 +8161,10 @@ const RenderPageController = {
     '/plans/{plan}/tasks': RenderPageController61300c00540f86eeaf05c418be6ba156,
     '/chats/{inbox}/plans': RenderPageControllerfc845a5decd9a6ef72b7d1acf8e4ab34,
     '/chats/{inbox}/plans/{record}': RenderPageController24b885c5819a8c012cf6038b8d688903,
+    '/notes': RenderPageController6d931d725d3d817d9734c6683d9edb25,
+    '/notes/{note}': RenderPageController90bb6cf0f6f6941cbce7208f85d6a59f,
+    '/chats/{inbox}/notes': RenderPageControllera6acc5021534f85fae6446ff545aff91,
+    '/chats/{inbox}/notes/{record}': RenderPageController979c8e6ecb48e71dce31b77eefd27ea1,
     '/rules': RenderPageController20e331f1c1a0df463f86305a40b59f54,
     '/rules/{rule}': RenderPageControllerccda14571d197a94a30496bf413fa222,
     '/secrets': RenderPageControllerd10a50b13719683581da590e5cd9201c,

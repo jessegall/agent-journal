@@ -21,7 +21,7 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
  */
 #[EmptyNotice('No notes yet', 'Each note shows here.')]
 #[PanelComponent('components/display/ChatActivityPanel')]
-#[ChildScreen('notes', 'chats.notes', 'Notes', Icon::Lines, 15)]
+#[ChildScreen('test-notes', 'chats.test-notes', 'Test notes', Icon::Lines, 15)]
 final class NotesPanelPage extends ChatPanelPageLayout
 {
     /**

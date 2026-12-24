@@ -122,7 +122,8 @@ final readonly class ProjectDeletionReader
     }
 
     /**
-     * The choice where the records go that stay, such as the unfinished tasks; none when the project has none.
+     * The one choice where all records go that stay, such as the unfinished tasks and the notes; none when the project
+     * has none.
      *
      * @param  Project  $project
      * @return Option<CreationFieldData>
@@ -140,15 +141,20 @@ final readonly class ProjectDeletionReader
             ->get()
             ->map(self::optionOf(...));
 
-        foreach ($this->journal->extensions()->implementing(ProjectRecords::class)->make() as $records) {
-            foreach ($records->questionFor($project->id) as $question) {
-                $options = [$none, ...$others->values()->all()];
+        $questions = [];
 
-                return new Some(CreationFieldData::choice('destination', $question, $options, new Some($none->value)));
-            }
+        foreach ($this->journal->extensions()->implementing(ProjectRecords::class)->make() as $records) {
+            $questions = [...$questions, ...$records->questionFor($project->id)];
         }
 
-        return new None();
+        if ($questions === []) {
+            return new None();
+        }
+
+        $question = implode(' · ', $questions);
+        $options = [$none, ...$others->values()->all()];
+
+        return new Some(CreationFieldData::choice('destination', $question, $options, new Some($none->value)));
     }
 
     /**

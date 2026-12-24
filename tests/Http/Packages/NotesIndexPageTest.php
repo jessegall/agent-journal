@@ -12,7 +12,7 @@ use App\Engine\DomainSwitches\Jobs\ReloadServer;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
 use Domain\Scripts\ScriptsDomain;
-use Domain\TestExtension\Commands\CreateNote\CreateNoteCommand;
+use Domain\TestExtension\Commands\CreateTestNote\CreateTestNoteCommand;
 use Domain\TestExtension\Http\Pages\NotesIndexPage;
 use Domain\TestExtension\TestExtensionDomain;
 use Illuminate\Support\Collection;
@@ -34,13 +34,13 @@ final class NotesIndexPageTest extends EngineTestCase
 
         $this->actor();
 
-        $this->post(ReaderActionAddress::withoutRecord(CreateNoteCommand::class), ['title' => 'Buy milk'])
+        $this->post(ReaderActionAddress::withoutRecord(CreateTestNoteCommand::class), ['title' => 'Buy milk'])
             ->assertSessionHasNoErrors();
 
-        $this->get('/notes')->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get('/test-notes')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('frame.title', 'Notes')
-            ->where('frame.forms.0.dialog.key', DialogReferenceData::to(CreateNoteCommand::class)->key)
+            ->where('frame.forms.0.dialog.key', DialogReferenceData::to(CreateTestNoteCommand::class)->key)
             ->where('frame.topComponent.owner', 'TestExtension')
             ->where('frame.topComponent.path', 'components/NewestNote')
             ->has('results.items', 1)
@@ -57,11 +57,13 @@ final class NotesIndexPageTest extends EngineTestCase
 
         $this->get('/scripts')->assertNotFound();
         $this->get('/settings/domains/scripts')->assertNotFound();
+
         $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('sectionGroups.1.links', self::isWithoutScripts(...))
             ->etc());
 
         Bus::fake([ReloadServer::class]);
+
         $this->app->forgetInstance(CommandBus::class);
 
         $this->assertSettingsSayWhatStays();
@@ -88,7 +90,10 @@ final class NotesIndexPageTest extends EngineTestCase
      */
     private function migrateNotes(): void
     {
-        $this->artisan('migrate', ['--path' => new TestExtensionDomain()->migrations(), '--realpath' => true]);
+        $this->artisan('migrate', [
+            '--path' => new TestExtensionDomain()->migrations(),
+            '--realpath' => true,
+        ]);
     }
 
     /**

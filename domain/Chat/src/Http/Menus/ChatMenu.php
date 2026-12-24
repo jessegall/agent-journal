@@ -75,7 +75,7 @@ final readonly class ChatMenu implements LazyMenu
         if (! $this->policy->write($chat->id)) {
             return MenuData::forSubject(self::KEY, $chat->id, [
                 $open,
-                MenuGroupData::ofActions('related', ChatActionsData::forReader($chat, $isFavorite)->actions),
+                MenuGroupData::ofActions(MenuGroupData::RELATED, ChatActionsData::forReader($chat, $isFavorite)->actions),
                 MenuGroupData::items('tab', $tabs),
                 $cards,
             ]);
@@ -85,7 +85,7 @@ final readonly class ChatMenu implements LazyMenu
 
         return MenuData::forSubject(self::KEY, $chat->id, [
             $open,
-            MenuGroupData::ofActions('related', $actions->actions),
+            MenuGroupData::ofActions(MenuGroupData::RELATED, $actions->actions),
             MenuGroupData::items('tab', $tabs),
             $cards,
             MenuGroupData::ofDelete($actions->delete),

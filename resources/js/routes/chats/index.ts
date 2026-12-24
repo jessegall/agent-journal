@@ -8,6 +8,7 @@ import terminal136e25 from './terminal'
 import processes4c5c32 from './processes'
 import tasks4ff2c7 from './tasks'
 import plansDaef78 from './plans'
+import notes9e663f from './notes'
 import documentsC2fd24 from './documents'
 import questions21d3d2 from './questions'
 import memoriesA341ad from './memories'
@@ -1207,6 +1208,64 @@ plans.head = (args: { inbox: string | number } | [inbox: string | number ] | str
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/notes'
+*/
+export const notes = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: notes.url(args, options),
+    method: 'get',
+})
+
+notes.definition = {
+    methods: ["get","head"],
+    url: '/chats/{inbox}/notes',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/notes'
+*/
+notes.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { inbox: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+    }
+
+    return notes.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/notes'
+*/
+notes.get = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: notes.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/chats/{inbox}/notes'
+*/
+notes.head = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: notes.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/chats/{inbox}/documents'
 */
 export const documents = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1644,6 +1703,7 @@ const chats = {
     fileEdits: Object.assign(fileEdits, fileEdits),
     tasks: Object.assign(tasks, tasks4ff2c7),
     plans: Object.assign(plans, plansDaef78),
+    notes: Object.assign(notes, notes9e663f),
     documents: Object.assign(documents, documentsC2fd24),
     questions: Object.assign(questions, questions21d3d2),
     memories: Object.assign(memories, memoriesA341ad),

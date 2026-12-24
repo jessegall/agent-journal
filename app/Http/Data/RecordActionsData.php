@@ -6,7 +6,9 @@ namespace App\Http\Data;
 
 use App\Engine\Bus\Command;
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Enums\Icon;
 use App\Http\Pages\Contracts\RecordAction;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -106,10 +108,17 @@ class RecordActionsData extends JournalData
 
     /**
      * The actions with one more at their end, which opens the form.
+     *
+     * @param  string  $label
+     * @param  CreationFormData  $form
+     * @param  Option<Icon>  $icon
+     * @return static
      */
-    public function withForm(string $label, CreationFormData $form): static
+    public function withForm(string $label, CreationFormData $form, Option $icon = new None()): static
     {
-        return $this->withAction(PageActionData::dialog($label, $form->dialog))->withOpenedForm($form);
+        $open = PageActionData::dialog($label, $form->dialog);
+
+        return $this->withAction($icon->map($open->withIcon(...))->getOrElse($open))->withOpenedForm($form);
     }
 
     /**
