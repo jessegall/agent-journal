@@ -227,6 +227,12 @@ return [
     'mcp.tools.create_account.description' => 'Creates a GitHub account that waits for its token, and gives the link where a user signs in for it. Send that link to the user.',
     'mcp.tools.create_account.note' => 'Send this link to a user who can sign in. They open it and connect the account for you within 10 minutes.',
     'mcp.tools.create_account.provider.description' => 'The service. GitHub when left out.',
+    'mcp.tools.create_proposal.actions.description' => 'The keys of the actions to offer; all of them when left out.',
+    'mcp.tools.create_proposal.address.description' => 'The https address of the service, when the spec names none.',
+    'mcp.tools.create_proposal.description' => 'Proposes a new integration for your user to approve. Describe the service as a small OpenAPI 3 spec with only the actions you need. Give each action an operationId, a summary and a description that says when to use it. Name the kind of sign-in under securitySchemes and never put a key anywhere: the user fills it in. Nothing works until the user approves.',
+    'mcp.tools.create_proposal.name.description' => 'What the integration is called; the title of the spec when left out.',
+    'mcp.tools.create_proposal.openapi.description' => 'The text of the spec, as JSON or YAML, at most 200 KB.',
+    'mcp.tools.create_proposal.reason.description' => 'One line for the user: what you want to do with it.',
     'mcp.tools.create_repository_import.account.description' => 'The id of the connected integration account.',
     'mcp.tools.create_repository_import.branch.description' => 'The name of the branch to clone, such as develop. Leave it out for the default branch of the repository.',
     'mcp.tools.create_repository_import.description' => 'Clones a repository the connected account can read, and makes a project of it once it is cloned.',
@@ -251,6 +257,8 @@ return [
     'mcp.tools.read_definition.integration.description' => 'The account that integrations_index gives.',
     'mcp.tools.read_definition.too_many' => 'Name at most :limit actions at a time.',
     'mcp.tools.read_definition.unknown' => 'This integration has no action :keys. Leave actions out to see its keys.',
+    'mcp.tools.read_proposal.description' => 'Says how far a proposal of yours is: waiting, approved, denied, expired or replaced.',
+    'mcp.tools.read_proposal.proposal.description' => 'The id integration_proposals_create gave.',
 
     // ----------[ Chat Panel ]----------
 
@@ -317,6 +325,30 @@ return [
     'pages.setups.github_token.title' => 'Personal access token',
     'pages.setups.github_token.token_hint' => 'A token with the repo scope, from GitHub > Settings > Developer settings.',
     'pages.setups.github_token.token_label' => 'Token',
+
+    // ----------[ Proposal ]----------
+
+    'proposal.asks_owner' => 'asks the owner first',
+    'proposal.at_once' => 'at once',
+    'proposal.sign_in' => ':ways, filled in by the user',
+
+    // ----------[ Proposal Refused ]----------
+
+    'proposal_refused.actions' => 'None of the actions can be offered. :reasons',
+    'proposal_refused.ended' => 'This proposal changed. Open it again.',
+    'proposal_refused.key' => 'Leave the key out. The user fills it in.',
+    'proposal_refused.no_user' => 'No user can approve this here.',
+    'proposal_refused.size' => 'The spec is larger than 200 KB. Describe only the actions you need.',
+    'proposal_refused.switched_off' => 'The user sets up integrations here. Say what you need.',
+    'proposal_refused.unknown_actions' => 'The spec has no action :keys. Name an action by its operationId.',
+
+    // ----------[ Proposal Status ]----------
+
+    'proposal_status.approved' => 'Approved',
+    'proposal_status.denied' => 'Denied',
+    'proposal_status.expired' => 'Expired',
+    'proposal_status.replaced' => 'Replaced',
+    'proposal_status.waiting' => 'Needs you',
 
     // ----------[ Provider ]----------
 
@@ -431,6 +463,14 @@ return [
     'service_sign_in.way' => 'Sign in with',
     'service_sign_in.without' => 'Without sign-in',
 
+    // ----------[ Settings ]----------
+
+    'settings.agents_propose.description' => 'You approve each one before it works.',
+    'settings.agents_propose.label' => 'Agents propose integrations',
+    'settings.proposals_kept.description' => 'The newest proposals that were denied, expired or replaced. Older ones are deleted.',
+    'settings.proposals_kept.label' => 'Ended proposals kept',
+    'settings.proposals_kept.unit' => 'proposals',
+
     // ----------[ Setups ]----------
 
     'setups.github_option.new_chat_label' => 'From GitHub',
@@ -452,6 +492,7 @@ return [
     'sign_in_types.bearer' => 'a token',
     'sign_in_types.header' => 'a key',
     'sign_in_types.none' => 'none',
+    'sign_in_types.or' => 'or',
     'sign_in_types.query' => 'a key in the address',
 
     // ----------[ Source ]----------
@@ -499,6 +540,7 @@ return [
 
     'unavailable_action.body' => 'Sends a file or another body the journal cannot write.',
     'unavailable_action.elsewhere' => 'Runs at another address.',
+    'unavailable_action.key_argument' => 'Takes the key as a value. Name the sign-in under securitySchemes.',
     'unavailable_action.name' => 'Has a name the journal cannot use.',
     'unavailable_action.other_sign_in' => 'Needs another sign-in.',
     'unavailable_action.parameter' => 'Needs a value the journal cannot send.',

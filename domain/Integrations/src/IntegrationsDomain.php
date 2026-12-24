@@ -11,6 +11,8 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Options\Option;
+use App\Engine\Settings\Enums\SettingGroup;
+use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Updates\Contracts\GithubKeySource;
 use App\Enums\Icon;
 use Domain\Chat\ChatDomain;
@@ -24,12 +26,14 @@ use Domain\Integrations\Commands\CallIntegrationAction\CallIntegrationActionComm
 use Domain\Integrations\Commands\CreateDescribedAccount\CreateDescribedAccountCommand;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Commands\CreateIntegrationChange\CreateIntegrationChangeCommand;
+use Domain\Integrations\Commands\CreateIntegrationProposal\CreateIntegrationProposalCommand;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\CreateRepositoryPublication\CreateRepositoryPublicationCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Commands\DeleteOutdatedIntegrationChange\DeleteOutdatedIntegrationChangeCommand;
 use Domain\Integrations\Commands\FinishIntegrationChange\FinishIntegrationChangeCommand;
 use Domain\Integrations\Commands\RefuseIntegrationChange\RefuseIntegrationChangeCommand;
+use Domain\Integrations\Commands\RefuseIntegrationProposal\RefuseIntegrationProposalCommand;
 use Domain\Integrations\Commands\RenewConnectCode\RenewConnectCodeCommand;
 use Domain\Integrations\Commands\RenewIntegrationAccount\RenewIntegrationAccountCommand;
 use Domain\Integrations\Commands\RenewSignIn\RenewSignInCommand;
@@ -64,6 +68,7 @@ use Domain\Integrations\Jobs\DeleteOldIntegrationChange;
 use Domain\Integrations\Jobs\ResumeCloneWork;
 use Domain\Integrations\Mcp\Tools\CallIntegrationActionTool;
 use Domain\Integrations\Mcp\Tools\CreateIntegrationAccountTool;
+use Domain\Integrations\Mcp\Tools\CreateIntegrationProposalTool;
 use Domain\Integrations\Mcp\Tools\CreateRepositoryImportTool;
 use Domain\Integrations\Mcp\Tools\DeleteIntegrationAccountTool;
 use Domain\Integrations\Mcp\Tools\IndexIntegrationActionsTool;
@@ -71,9 +76,11 @@ use Domain\Integrations\Mcp\Tools\IndexIntegrationsTool;
 use Domain\Integrations\Mcp\Tools\ReadIntegrationActionTool;
 use Domain\Integrations\Mcp\Tools\ReadIntegrationChangeTool;
 use Domain\Integrations\Mcp\Tools\ReadIntegrationDefinitionTool;
+use Domain\Integrations\Mcp\Tools\ReadIntegrationProposalTool;
 use Domain\Integrations\Mcp\Tools\ReadIntegrationTool;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationChange;
+use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Support\OwnerGithubKeyReader;
 use Domain\Integrations\Support\RunningCloneWork;
 use Domain\Integrations\Support\ServiceFileValidator;
@@ -90,6 +97,7 @@ use Override;
     models: [
         'integration' => IntegrationAccount::class,
         'integration_change' => IntegrationChange::class,
+        'integration_proposal' => IntegrationProposal::class,
     ],
     commands: [
         AllowAllActionsInChatCommand::class,
@@ -108,6 +116,8 @@ use Override;
         RefuseIntegrationChangeCommand::class,
         FinishIntegrationChangeCommand::class,
         DeleteOutdatedIntegrationChangeCommand::class,
+        CreateIntegrationProposalCommand::class,
+        RefuseIntegrationProposalCommand::class,
         CreateRepositoryImportCommand::class,
         UpdateRepositoryImportCommand::class,
         StartCloneAttemptCommand::class,
@@ -127,6 +137,8 @@ use Override;
         ReadIntegrationActionTool::class,
         CallIntegrationActionTool::class,
         ReadIntegrationChangeTool::class,
+        CreateIntegrationProposalTool::class,
+        ReadIntegrationProposalTool::class,
     ],
     pages: [
         IntegrationsIndexPage::class,
@@ -156,6 +168,7 @@ use Override;
         ActionApprovalGrant::class,
         IntegrationChangeCard::class,
         DeleteOldIntegrationChange::class,
+        IntegrationProposal::class,
     ],
 )]
 final readonly class IntegrationsDomain implements Domain, GithubKeySource
@@ -202,7 +215,22 @@ final readonly class IntegrationsDomain implements Domain, GithubKeySource
     #[Override]
     public function settings(): array
     {
-        return [];
+        return [
+            SettingDeclaration::switch(
+                IntegrationProposal::ENABLED,
+                __('integrations.settings.agents_propose.label'),
+                __('integrations.settings.agents_propose.description'),
+                SettingGroup::Domain,
+                isOnByDefault: true,
+            ),
+            SettingDeclaration::number(
+                IntegrationProposal::KEPT,
+                __('integrations.settings.proposals_kept.label'),
+                __('integrations.settings.proposals_kept.description'),
+                IntegrationProposal::KEPT_DEFAULT,
+                __('integrations.settings.proposals_kept.unit'),
+            ),
+        ];
     }
 
     #[Override]

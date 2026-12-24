@@ -8,6 +8,7 @@ use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Integrations\Enums\ActionMethod;
+use Domain\Integrations\Enums\ActionPosition;
 use Domain\Integrations\Enums\BodyFormat;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
@@ -75,6 +76,20 @@ final class IntegrationActionData extends JournalData
     public function isSameAs(self $other): bool
     {
         return $this->fingerprint() === $other->fingerprint();
+    }
+
+    /**
+     * Whether an argument stands in the query or in a header under one of the names.
+     *
+     * @param  list<string>  $names  in small letters
+     * @return bool
+     */
+    public function takesBesideBody(array $names): bool
+    {
+        return array_any($this->fields, static fn (ActionFieldData $field): bool => (
+            $field->position->isOneOf(ActionPosition::Query, ActionPosition::Header)
+            && in_array(strtolower($field->sentName), $names, true)
+        ));
     }
 
     /**

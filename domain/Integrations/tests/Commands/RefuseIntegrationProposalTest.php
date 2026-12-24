@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Tests\Commands;
+
+use App\Engine\Records\Exceptions\RecordMissing;
+use Domain\Integrations\Commands\RefuseIntegrationProposal\RefuseIntegrationProposalCommand;
+use Domain\Integrations\Enums\IntegrationProposalStatus;
+use Domain\Integrations\Exceptions\IntegrationProposalRefused;
+use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Tests\Support\SeedsProposals;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
+
+#[CommandTest(RefuseIntegrationProposalCommand::class)]
+final class RefuseIntegrationProposalTest extends EngineTestCase
+{
+    use SeedsProposals;
+
+    public function test_the_user_denies_a_proposal_once_and_nothing_is_saved(): void
+    {
+        $proposal = $this->proposal();
+
+        $this->dispatch(new RefuseIntegrationProposalCommand($proposal->id));
+
+        $this->assertSame(IntegrationProposalStatus::Denied, $proposal->fresh()->status);
+        $this->assertSame(0, IntegrationAccount::query()->count());
+
+        $this->expectExceptionObject(IntegrationProposalRefused::ended());
+
+        $this->dispatch(new RefuseIntegrationProposalCommand($proposal->id));
+    }
+
+    public function test_the_agent_that_proposed_cannot_decide(): void
+    {
+        $proposal = $this->proposal();
+
+        $this->expectException(RecordMissing::class);
+
+        $this->asActor($this->agent, fn () => $this->dispatch(new RefuseIntegrationProposalCommand($proposal->id)));
+    }
+
+    public function test_a_proposal_that_ran_out_cannot_be_denied(): void
+    {
+        $proposal = $this->proposal();
+
+        $this->travel(8)->days();
+
+        $this->expectExceptionObject(IntegrationProposalRefused::ended());
+
+        $this->dispatch(new RefuseIntegrationProposalCommand($proposal->id));
+    }
+}
