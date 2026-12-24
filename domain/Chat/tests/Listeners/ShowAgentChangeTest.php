@@ -93,9 +93,9 @@ final class ShowAgentChangeTest extends EngineTestCase
     public static function choices(): array
     {
         return [
-            'another model' => ['gpt-6.2-sol', 'low', 'Model · GPT-6.2 Sol'],
+            'another model' => ['gpt-6.2-sol', 'low', 'Model · Sol 6.2'],
             'another effort' => ['gpt-6-luna', 'high', 'Effort · High'],
-            'another model and effort' => ['gpt-6.2-sol', 'high', 'Model · GPT-6.2 Sol · High'],
+            'another model and effort' => ['gpt-6.2-sol', 'high', 'Model · Sol 6.2 · High'],
         ];
     }
 
@@ -107,7 +107,7 @@ final class ShowAgentChangeTest extends EngineTestCase
 
         $this->choose('gpt-6.2-sol', 'low');
 
-        $this->assertSame('Account · Studio · GPT-6.2 Sol', $this->shownChange()['text']);
+        $this->assertSame('Account · Studio · Sol 6.2', $this->shownChange()['text']);
     }
 
     public function test_the_change_says_that_the_agent_starts_on_it_and_why_it_could_not(): void
@@ -150,14 +150,15 @@ final class ShowAgentChangeTest extends EngineTestCase
 
         $this->runTurn(new Some($message->id));
 
-        $this->get("/chats/{$this->chatId}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('agentBar.change', null)
-            ->where('entries.items.0.text', 'Is the shop open?')
-            ->where('entries.items.1.isBoundary', true)
-            ->where('entries.items.1.agentChange.text', 'Model · GPT-6.2 Sol')
-            ->where('entries.items.1.agentChange.state', 'ready')
-            ->where('entries.items.2.text', 'Fix both on the order page.')
-            ->has('entries.items', 3));
+        $items = $this->get("/chats/{$this->chatId}")->inertiaProps('entries.items');
+
+        $this->assertSame(
+            ['Is the shop open?', 'Model · Sol 6.2', 'Fix both on the order page.'],
+            array_column($items, 'text'),
+        );
+
+        $this->assertSame([true, 'ready'], [$items[1]['isBoundary'], $items[1]['agentChange']['state']]);
+        $this->assertNull($this->shownChange());
     }
 
     /**
