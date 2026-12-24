@@ -12,6 +12,7 @@ use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Dto\MessageCopy;
+use Domain\JournalLinks\Commands\EndJournalLink\EndJournalLinkCommand;
 use Domain\JournalLinks\Commands\SyncRemoteMembers\SyncRemoteMembersCommand;
 use Domain\JournalLinks\Data\Contract\ChangeData;
 use Domain\JournalLinks\Data\Contract\ExchangeData;
@@ -67,6 +68,10 @@ final readonly class ReceiveExchangeHandler extends CommandHandler
 
         if ($change->isOf(LinkChangeKind::Deleted)) {
             $this->delete($link, $change);
+        }
+
+        if ($change->isOf(LinkChangeKind::Ended)) {
+            $this->commands->dispatch(new EndJournalLinkCommand($link->id));
         }
     }
 

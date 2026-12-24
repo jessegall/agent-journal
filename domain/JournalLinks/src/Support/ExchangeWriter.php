@@ -51,6 +51,22 @@ final readonly class ExchangeWriter
     }
 
     /**
+     * That someone here left. It has a number of its own, so the host takes it as news each time it is told.
+     */
+    public function goodbye(JournalLink $link): ExchangeData
+    {
+        return new ExchangeData(
+            new JournalNameData($this->name->value()),
+            [],
+            ContractVersion::SPOKEN,
+            ContractVersion::KNOWN_KINDS,
+            $link->received_number,
+            [ChangeData::ended($link->last_number + 1)],
+            false,
+        );
+    }
+
+    /**
      * The changes as the other journal gets them.
      *
      * @param  JournalLink  $link

@@ -98,6 +98,11 @@ final class JournalLink extends RootModel
     private const int TRIES_BEFORE_AWAY = 3;
 
     /**
+     * How many hours a guest that left goes on telling a host it cannot reach.
+     */
+    private const int HOURS_TO_TELL = 24;
+
+    /**
      * The values a new row starts with.
      *
      * @var array<string, mixed>
@@ -316,19 +321,32 @@ final class JournalLink extends RootModel
     }
 
     /**
-     * Closes the link for good. What still waited goes, and the chat stays.
+     * Closes the link for good, from this side. What still waited goes, and the chat stays. A guest keeps its key, to
+     * tell the host.
      */
-    public function end(): void
+    public function leave(): void
     {
         $this->changeState(JournalLinkState::Ended);
-
-        $this->key_reference = None::create();
 
         $this->save();
 
         $this->changes()->delete();
 
         $this->raise(new JournalLinkEnded($this->id, $this->actor_id));
+    }
+
+    /**
+     * Closes the link for good, or finishes leaving it, and forgets its key.
+     */
+    public function end(): void
+    {
+        if ($this->state->isNot(JournalLinkState::Ended)) {
+            $this->leave();
+        }
+
+        $this->key_reference = None::create();
+
+        $this->save();
     }
 
     // ----------[ Relations ]----------
@@ -391,6 +409,15 @@ final class JournalLink extends RootModel
         return $this->state->is(JournalLinkState::Ended) || $this->inbox_id->isEmpty();
     }
 
+    /**
+     * Whether someone here left so long ago that the host is told no more.
+     */
+    public function isLeftLongAgo(): bool
+    {
+        return $this->state->is(JournalLinkState::Ended)
+            && $this->updated_at?->isBefore(now()->subHours(self::HOURS_TO_TELL)) === true;
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -402,7 +429,7 @@ final class JournalLink extends RootModel
      */
     public function triesIn(CarbonInterface $now): array
     {
-        if ($this->state->is(JournalLinkState::Active)) {
+        if ($this->state->is(JournalLinkState::Active) && $this->inbox_id->isDefined()) {
             return range(0, 50, 10);
         }
 
@@ -480,6 +507,31 @@ final class JournalLink extends RootModel
     protected function openAs(Builder $query, JournalLinkRole $role): void
     {
         $query->notEnded()->where('role', $role)->whereNot('state', JournalLinkState::Joining);
+    }
+
+    /**
+     * Limits the query to the links whose host is asked: those that are open, and those that were left while the host
+     * does not know it yet.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withHostToAsk(Builder $query): void
+    {
+        $query->where('role', JournalLinkRole::Guest)
+            ->whereNot('state', JournalLinkState::Joining)
+            ->whereNotNull('key_reference');
+    }
+
+    /**
+     * Limits the query to the links whose chat was deleted while they were open.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withoutChat(Builder $query): void
+    {
+        $query->whereNull('inbox_id')->whereNotIn('state', [JournalLinkState::Joining, JournalLinkState::Ended]);
     }
 
     /**

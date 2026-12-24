@@ -24,7 +24,11 @@ final class ContractVersion
      *
      * @var list<string>
      */
-    public const array KNOWN_KINDS = [LinkChangeKind::Written->value, LinkChangeKind::Deleted->value];
+    public const array KNOWN_KINDS = [
+        LinkChangeKind::Written->value,
+        LinkChangeKind::Deleted->value,
+        LinkChangeKind::Ended->value,
+    ];
 
     /**
      * Refuses a journal that speaks no version this one does.

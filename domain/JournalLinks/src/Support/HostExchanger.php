@@ -9,8 +9,8 @@ use App\Engine\Secrets\Contracts\SecretStorage;
 use Domain\JournalLinks\Commands\EndJournalLink\EndJournalLinkCommand;
 use Domain\JournalLinks\Commands\NoteFailedExchange\NoteFailedExchangeCommand;
 use Domain\JournalLinks\Commands\ReceiveExchange\ReceiveExchangeCommand;
+use Domain\JournalLinks\Data\Contract\ExchangeData;
 use Domain\JournalLinks\Enums\ExchangeFailure;
-use Domain\JournalLinks\Enums\JournalLinkRole;
 use Domain\JournalLinks\Models\JournalLink;
 
 /**
@@ -32,10 +32,15 @@ final readonly class HostExchanger
      */
     public function exchange(string $linkId): bool
     {
-        foreach (JournalLink::query()->openAs(JournalLinkRole::Guest)->whereKey($linkId)->option() as $link) {
+        foreach (JournalLink::query()->withHostToAsk()->whereKey($linkId)->option() as $link) {
+            if ($link->hasEnded()) {
+                $this->tellGoodbye($link);
+
+                return false;
+            }
+
             $question = $this->writer->of($link);
-            $key = $this->secrets->open($link->key_reference->get(), $link->actor_id);
-            $answer = $this->client->exchange($link, $key, $question);
+            $answer = $this->ask($link, $question);
 
             if ($answer instanceof ExchangeFailure) {
                 $this->commands->dispatch($answer->is(ExchangeFailure::Ended)
@@ -51,5 +56,28 @@ final readonly class HostExchanger
         }
 
         return false;
+    }
+
+    /**
+     * Tells the host that someone here left, and closes the link once it knows, or after a day without an answer. A
+     * chat that was deleted counts as left.
+     */
+    private function tellGoodbye(JournalLink $link): void
+    {
+        $answer = $this->ask($link, $this->writer->goodbye($link));
+
+        if ($answer !== ExchangeFailure::NotReached || $link->isLeftLongAgo()) {
+            $this->commands->dispatch(new EndJournalLinkCommand($link->id));
+        }
+    }
+
+    /**
+     * What the host answers, asked with the key of the link.
+     */
+    private function ask(JournalLink $link, ExchangeData $question): ExchangeData|ExchangeFailure
+    {
+        $key = $this->secrets->open($link->key_reference->get(), $link->actor_id);
+
+        return $this->client->exchange($link, $key, $question);
     }
 }

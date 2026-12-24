@@ -18,6 +18,7 @@ use Domain\JournalLinks\Commands\CreateJournalInvite\CreateJournalInviteCommand;
 use Domain\JournalLinks\Commands\DropJoining\DropJoiningCommand;
 use Domain\JournalLinks\Commands\EndJournalLink\EndJournalLinkCommand;
 use Domain\JournalLinks\Commands\FinishJoining\FinishJoiningCommand;
+use Domain\JournalLinks\Commands\LeaveJournalLink\LeaveJournalLinkCommand;
 use Domain\JournalLinks\Commands\MarkLinkAway\MarkLinkAwayCommand;
 use Domain\JournalLinks\Commands\NoteFailedExchange\NoteFailedExchangeCommand;
 use Domain\JournalLinks\Commands\ReceiveExchange\ReceiveExchangeCommand;
@@ -53,6 +54,7 @@ use Override;
         NoteFailedExchangeCommand::class,
         MarkLinkAwayCommand::class,
         EndJournalLinkCommand::class,
+        LeaveJournalLinkCommand::class,
         StartJoiningCommand::class,
         FinishJoiningCommand::class,
         DropJoiningCommand::class,

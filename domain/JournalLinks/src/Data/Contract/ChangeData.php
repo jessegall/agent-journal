@@ -45,6 +45,14 @@ final class ChangeData extends JournalData
     }
 
     /**
+     * That this side left.
+     */
+    public static function ended(int $number): self
+    {
+        return new self($number, LinkChangeKind::Ended->value);
+    }
+
+    /**
      * Whether it is a change of the kind.
      */
     public function isOf(LinkChangeKind $kind): bool

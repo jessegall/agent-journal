@@ -8,6 +8,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RunEvery;
 use Domain\JournalLinks\Commands\EndJournalLink\EndJournalLinkCommand;
+use Domain\JournalLinks\Commands\LeaveJournalLink\LeaveJournalLinkCommand;
 use Domain\JournalLinks\Commands\MarkLinkAway\MarkLinkAwayCommand;
 use Domain\JournalLinks\Enums\JournalLinkRole;
 use Domain\JournalLinks\Enums\JournalLinkState;
@@ -16,7 +17,8 @@ use Domain\JournalLinks\Support\LinkedJournalsCache;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
- * Marks a guest that asks nothing any more as away, and closes a link nothing was heard on for a month.
+ * Marks a guest that asks nothing any more as away, closes a link nothing was heard on for a month, and leaves one whose
+ * chat was deleted.
  */
 #[RunEvery(1)]
 final class CheckQuietLinks implements BusMessage, ShouldQueue
@@ -38,6 +40,10 @@ final class CheckQuietLinks implements BusMessage, ShouldQueue
     {
         if (! $links->isAnyLinked()) {
             return;
+        }
+
+        foreach (JournalLink::query()->withoutChat()->pluck('id') as $linkId) {
+            $commands->dispatch(new LeaveJournalLinkCommand($linkId));
         }
 
         $quiet = JournalLink::query()

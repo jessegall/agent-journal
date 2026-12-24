@@ -16,4 +16,9 @@ enum LinkChangeKind: string
     case Written = 'message.written';
 
     case Deleted = 'message.deleted';
+
+    /**
+     * Someone left: nothing comes after it.
+     */
+    case Ended = 'link.ended';
 }

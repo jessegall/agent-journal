@@ -6,7 +6,6 @@ namespace Domain\JournalLinks\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\Attributes\RunEvery;
-use Domain\JournalLinks\Enums\JournalLinkRole;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Support\LinkedJournalsCache;
 use Illuminate\Contracts\Queue\Queue;
@@ -28,7 +27,7 @@ final class StartExchanges implements BusMessage, ShouldQueue
             return;
         }
 
-        foreach (JournalLink::query()->openAs(JournalLinkRole::Guest)->get() as $link) {
+        foreach (JournalLink::query()->withHostToAsk()->get() as $link) {
             foreach ($link->triesIn(now()) as $seconds) {
                 $queue->later($seconds, new ExchangeWithHost($link->id));
             }

@@ -14,17 +14,13 @@ use Generator;
 final readonly class EndJournalLinkHandler extends CommandHandler
 {
     /**
-     * Ends the link and erases its key.
+     * Ends the link, when nobody here left it before, and erases its key.
      *
      * @param  JournalLink  $link
      * @return Generator<mixed, EraseLinkKey>
      */
     public function handle(JournalLink $link): Generator
     {
-        if ($link->hasEnded()) {
-            return;
-        }
-
         $references = $link->key_reference;
 
         $link->end();

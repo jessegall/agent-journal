@@ -11,7 +11,7 @@ use Domain\JournalLinks\Commands\JournalLinkCommand;
 use Domain\JournalLinks\Models\JournalLink;
 
 /**
- * Closes a link for good, as the other journal closed it or was away too long.
+ * Closes a link for good and erases its key: the other journal closed it, was away too long or knows that it was left.
  *
  * @extends JournalLinkCommand<JournalLink>
  */
