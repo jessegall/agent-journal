@@ -30,10 +30,6 @@ import AgentTalk from "../talk/AgentTalk.vue";
  * The subagent's header and tab links, which stand still, and beneath them the child page that is open or was asked for.
  */
 
-// ----------[ Types ]----------
-
-type SubagentText = "no_messages" | "no_activity" | "no_files" | "no_commands";
-
 // ----------[ Setup ]----------
 
 const props = withDefaults(
@@ -88,8 +84,6 @@ useTabScroll(
 function pathOf(href: string): string {
     return new URL(href, window.location.origin).pathname;
 }
-
-const text = (key: SubagentText) => translate(`chat.frontend.reader.subagent_reader.${key}`);
 </script>
 
 <template>
@@ -116,11 +110,21 @@ const text = (key: SubagentText) => translate(`chat.frontend.reader.subagent_rea
                             <template v-if="messages.length > 0">
                                 <AgentTalk :messages="messages" :lit-id="litId" />
                             </template>
-                            <template v-else><EmptyState density="panel" :title="text('no_messages')" /></template>
+                            <template v-else>
+                                <EmptyState
+                                    density="panel"
+                                    :title="translate('chat.frontend.reader.subagent_reader.no_messages')"
+                                />
+                            </template>
                         </template>
                         <template #activity>
                             <template v-if="activity.length > 0"><SubagentActivity :activity="activity" /></template>
-                            <template v-else><EmptyState density="panel" :title="text('no_activity')" /></template>
+                            <template v-else>
+                                <EmptyState
+                                    density="panel"
+                                    :title="translate('chat.frontend.reader.subagent_reader.no_activity')"
+                                />
+                            </template>
                         </template>
                         <template #files>
                             <template v-if="files.length > 0">
@@ -129,7 +133,12 @@ const text = (key: SubagentText) => translate(`chat.frontend.reader.subagent_rea
                                     :files="files"
                                 />
                             </template>
-                            <template v-else><EmptyState density="panel" :title="text('no_files')" /></template>
+                            <template v-else>
+                                <EmptyState
+                                    density="panel"
+                                    :title="translate('chat.frontend.reader.subagent_reader.no_files')"
+                                />
+                            </template>
                         </template>
                         <template #terminal>
                             <template v-if="commands.length > 0">
@@ -137,7 +146,12 @@ const text = (key: SubagentText) => translate(`chat.frontend.reader.subagent_rea
                                     <div class="absolute inset-0"><ChatTerminal :lines="commands" /></div>
                                 </div>
                             </template>
-                            <template v-else><EmptyState density="panel" :title="text('no_commands')" /></template>
+                            <template v-else>
+                                <EmptyState
+                                    density="panel"
+                                    :title="translate('chat.frontend.reader.subagent_reader.no_commands')"
+                                />
+                            </template>
                         </template>
                     </SwitchCase>
                 </PanelPage>

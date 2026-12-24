@@ -261,7 +261,7 @@ take_times() {
 # Looks beside the waiter whether a command that ended left something running, and tries again to end the parts of shell
 # lines that still ran after their stop: check_commands <origin> <chat folder>
 check_commands() {
-    local parts
+    local file parts
     forget_lost_runners "$2"
     parts=$(for file in "$2"/processes/*.log.left; do [ ! -f "$file" ] || basename "$file" .log.left; done)
     [ -z "$parts" ] || stop_parts "$1" "$parts" "$2" &
