@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers\Console;
 
 use App\Drivers\Jobs\BuildEveryAgentImage;
-use App\Drivers\Jobs\UpdateDrivers;
+use App\Drivers\Jobs\RunDriverUpdate;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Bus\Dispatcher;
 
@@ -25,7 +25,7 @@ final class AgentImageBuildStarter extends Command
     public function handle(Dispatcher $jobs): int
     {
         $jobs->dispatch(new BuildEveryAgentImage());
-        $jobs->dispatch(new UpdateDrivers());
+        $jobs->dispatch(new RunDriverUpdate());
 
         return self::SUCCESS;
     }

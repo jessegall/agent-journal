@@ -265,13 +265,20 @@ final class ProjectCheckout extends RootModel
 
     /**
      * Links the checkout to the inbox of the journal subagent's assignment it was made for, and to the commit its parent
-     * stood on, which it starts from; refused when the parent's folder has no commit yet.
+     * stood on, which it starts from; refused when the parent's folder has no commit yet. Without a parent's folder it
+     * starts from the newest commit there is once it is prepared.
+     *
+     * @param  InboxContract  $inbox
+     * @param  Option<CheckoutStart>  $parent
+     * @return void
      */
-    public function linkAssignment(InboxContract $inbox, CheckoutStart $start): void
+    public function linkAssignment(InboxContract $inbox, Option $parent): void
     {
         $this->setAssignmentInbox($inbox);
 
-        $this->start_commit = $start->commit->getOrThrow(ProjectRefused::emptyRepository());
+        $this->start_commit = $parent->map(
+            static fn (CheckoutStart $start): string => $start->commit->getOrThrow(ProjectRefused::emptyRepository()),
+        );
 
         $this->save();
 

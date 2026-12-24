@@ -186,7 +186,7 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
     abstract public function models(): array;
 
     /**
-     * The command that prints the names of the models the driver in an image knows, one on each line; nothing for a
+     * The command that prints the names of the models the driver in an image runs, one on each line; nothing for a
      * driver whose names always pick the newest version.
      *
      * @return list<string>
@@ -415,6 +415,15 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
         return Option::fromValue(
             array_find($this->models(), static fn (DriverModel $known): bool => $known->key() === $name),
         );
+    }
+
+    /**
+     * The name the model has today: that of the newest of its family for an earlier one, and the name itself for a model
+     * the provider does not offer.
+     */
+    public function currentNameOf(string $name): string
+    {
+        return $this->findModel($name)->map(static fn (DriverModel $model): string => $model->key())->getOrElse($name);
     }
 
     /**

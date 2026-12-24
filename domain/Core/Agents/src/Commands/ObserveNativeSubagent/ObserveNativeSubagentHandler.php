@@ -116,7 +116,7 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
         $role = $report->name->getOrElse(Optional::create());
 
         $model = $report->model
-            ->flatMap(static fn (string $key): Option => Option::fromValue($host->model::tryFrom($key)))
+            ->flatMap($host->account->provider->findModel(...))
             ->getOrElse($host->model);
 
         $driver = $host->account->provider->nativeDriver();

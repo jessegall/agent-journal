@@ -19,10 +19,18 @@ final readonly class DriverReleaseFinder
 
     private const int SECONDS_LIMIT = 20;
 
+    /**
+     * The key npm keeps the installing project itself under in a lock.
+     */
+    private const string ROOT = '';
+
     public function __construct(private Factory $http) {}
 
     /**
      * The newest release of the package.
+     *
+     * @param  string  $package
+     * @return NpmPackage
      *
      * @throws DriverLockRefused
      */
@@ -33,6 +41,10 @@ final readonly class DriverReleaseFinder
 
     /**
      * The lock that installs the release under the name, with the packages it has for each machine.
+     *
+     * @param  NpmPackage  $release
+     * @param  string  $name
+     * @return DriverLock
      *
      * @throws DriverLockRefused when it installs anything beside those
      */
@@ -45,7 +57,7 @@ final readonly class DriverReleaseFinder
         $wanted = [$release->name => $release->version];
 
         $packages = [
-            '' => ['name' => $name, 'dependencies' => $wanted],
+            self::ROOT => ['name' => $name, 'dependencies' => $wanted],
             "node_modules/{$release->name}" => $release->lockFields(),
         ];
 
@@ -65,17 +77,19 @@ final readonly class DriverReleaseFinder
      * What the lock keeps of a package for one machine, under the folder it is installed in.
      *
      * @param  string  $folder
-     * @param  string  $package  the package it stands for, or nothing when that is the folder's name
+     * @param  string  $package  the package it stands for, mostly that of the folder's name
      * @param  string  $version
      * @return array<string, mixed>
      */
     private function machineFields(string $folder, string $package, string $version): array
     {
-        if ($package === '' || $package === $folder) {
-            return [...$this->read($folder, $version)->lockFields(), 'optional' => true];
+        $fields = [...$this->read($package, $version)->lockFields(), 'optional' => true];
+
+        if ($package === $folder) {
+            return $fields;
         }
 
-        return ['name' => $package, ...$this->read($package, $version)->lockFields(), 'optional' => true];
+        return ['name' => $package, ...$fields];
     }
 
     /**
@@ -83,19 +97,20 @@ final readonly class DriverReleaseFinder
      */
     private function read(string $package, string $version): NpmPackage
     {
-        $answer = $this->http
+        $fields = $this->http
             ->timeout(self::SECONDS_LIMIT)
             ->get(self::REGISTRY."/{$package}/{$version}")
             ->throw()
             ->json();
 
-        return NpmPackage::fromAnswer($answer, self::REGISTRY);
+        return NpmPackage::fromRegistry($fields, self::REGISTRY);
     }
 
     /**
      * The values as a file of npm.
      *
      * @param  array<string, mixed>  $values
+     * @return string
      */
     private static function textOf(array $values): string
     {

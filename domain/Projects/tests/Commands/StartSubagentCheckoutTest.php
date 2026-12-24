@@ -255,6 +255,10 @@ final class StartSubagentCheckoutTest extends EngineTestCase
 
         $this->assertSame($operation->storage_id, $copy->source_id);
         $this->assertSame(FolderMode::Worktree, $copy->mode);
+        $this->assertContains('newest', array_map(
+            static fn (ContainerStart $start): string => $start->environment->valueOf('MODE')->getOrElse('none'),
+            $docker->startedContainers,
+        ));
     }
 
     /**

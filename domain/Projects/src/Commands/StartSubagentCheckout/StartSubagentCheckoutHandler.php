@@ -89,7 +89,7 @@ final readonly class StartSubagentCheckoutHandler extends CommandHandler
         }
 
         $parentFolder = $this->folderSources->gitFolderOf($owner->storage->asResource());
-        $start = $this->git->read($parentFolder);
+        $start = new Some($this->git->read($parentFolder));
 
         $copy = $owner->project->startCheckoutFor(
             $childActor,
@@ -135,13 +135,12 @@ final readonly class StartSubagentCheckoutHandler extends CommandHandler
     }
 
     /**
-     * The subagent's own copy of the project's folder as it was committed last; refused, with where to change it, while
+     * The subagent's own copy of the project's folder, from its newest commit; refused, with where to change it, while
      * agents cannot reach the folder.
      */
     private function copyOfProject(Project $project, Actor $childActor, InboxContract $inbox): ProjectCheckout
     {
-        $source = $project->firstReadySource()->getOrThrow(ProjectRefused::folderNotShared($project));
-        $start = $this->git->read($this->folderSources->gitFolderOf($source->asResource()));
+        $project->firstReadySource()->getOrThrow(ProjectRefused::folderNotShared($project));
 
         $copy = $project->startCheckoutFor(
             $childActor,
@@ -149,7 +148,7 @@ final readonly class StartSubagentCheckoutHandler extends CommandHandler
             $this->volumes->room(),
         );
 
-        $copy->linkAssignment($inbox, $start);
+        $copy->linkAssignment($inbox, None::create());
 
         return $copy;
     }

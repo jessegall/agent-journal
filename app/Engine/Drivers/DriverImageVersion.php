@@ -50,7 +50,7 @@ final readonly class DriverImageVersion
     }
 
     /**
-     * Whether the driver in the image prints exactly the version when it is asked for it.
+     * Whether the driver in the image prints exactly the version.
      */
     public function hasVersion(AccountProvider $provider, DriverImageData $image, string $version): bool
     {

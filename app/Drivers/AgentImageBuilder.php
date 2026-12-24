@@ -107,6 +107,15 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
      * {@inheritDoc}
      */
     #[Override]
+    public function versionOf(AccountProvider $provider): string
+    {
+        return $this->locks->lockOf($provider)->version;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function prepare(AccountProvider $provider, ImageDefinition $definition): void
     {
         $platform = $this->docker->imageMachine()->platform();

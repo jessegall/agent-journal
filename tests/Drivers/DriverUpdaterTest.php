@@ -43,7 +43,7 @@ final class DriverUpdaterTest extends EngineTestCase
     }
 
     #[DataProvider('drivers')]
-    public function test_a_release_nobody_withdrew_is_built_and_used(string $driver): void
+    public function test_a_release_that_stayed_is_built_and_used(string $driver): void
     {
         $this->waitForNewest();
 
@@ -63,7 +63,7 @@ final class DriverUpdaterTest extends EngineTestCase
         return ['Claude Code' => ['claude'], 'Codex' => ['codex']];
     }
 
-    public function test_a_release_that_was_withdrawn_is_never_used(): void
+    public function test_a_release_that_was_taken_back_is_never_used(): void
     {
         $shipped = $this->versionInUse('codex');
 
@@ -110,10 +110,10 @@ final class DriverUpdaterTest extends EngineTestCase
 
         $this->assertSame($shipped, $this->versionInUse('claude'));
 
-        $asked = Http::recorded()->count();
+        $sent = Http::recorded()->count();
         $this->update();
 
-        Http::assertSentCount($asked);
+        Http::assertSentCount($sent);
     }
 
     public function test_a_registry_that_does_not_answer_changes_nothing(): void
@@ -140,7 +140,7 @@ final class DriverUpdaterTest extends EngineTestCase
         $this->app->instance(DockerService::class, $this->docker);
         $this->app->instance(LockedFileSource::class, new SeenFileSource());
 
-        Http::fake(['registry.npmjs.org/*' => $this->answerOfRegistry(...)]);
+        Http::fake(['registry.npmjs.org/*' => $this->responseOfRegistry(...)]);
     }
 
     /**
@@ -166,12 +166,12 @@ final class DriverUpdaterTest extends EngineTestCase
     }
 
     /**
-     * What the registry answers for a package: its latest version, or the one asked for.
+     * What the registry gives for a package: its latest version, or the one asked for.
      */
-    private function answerOfRegistry(Request $request): mixed
+    private function responseOfRegistry(Request $request): mixed
     {
-        preg_match('~npmjs\.org/(@[^/]+/[^/]+)/(.+)$~', urldecode($request->url()), $parts);
-        [, $package, $version] = $parts;
+        preg_match('~npmjs\.org/(@[^/]+/[^/]+)/(.+)$~', urldecode($request->url()), $matched);
+        [, $package, $version] = $matched;
 
         if ($version === 'latest') {
             $version = $this->latest;

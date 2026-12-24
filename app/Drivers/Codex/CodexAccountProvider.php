@@ -201,7 +201,7 @@ final readonly class CodexAccountProvider extends AccountProvider
     #[Override]
     public function models(): array
     {
-        return self::modelList()->models();
+        return self::modelReader()->models();
     }
 
     /**
@@ -214,7 +214,7 @@ final readonly class CodexAccountProvider extends AccountProvider
     #[Override]
     public function findModel(string $name): Option
     {
-        return self::modelList()->find($name);
+        return self::modelReader()->find($name);
     }
 
     /**
@@ -229,9 +229,9 @@ final readonly class CodexAccountProvider extends AccountProvider
     /**
      * The models of the Codex agents run on now.
      */
-    private static function modelList(): ModelList
+    private static function modelReader(): ModelList
     {
-        return Container::getInstance()->make(ModelList::class);
+        return Container::getInstance()->make(ModelReader::class);
     }
 
     /**

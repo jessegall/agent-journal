@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Drivers;
 
 use App\Engine\Drivers\Dto\DriverLock;
+use App\Engine\Drivers\Dto\DriverRelease;
 use App\Engine\Drivers\Enums\DriverReleaseStatus;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -31,7 +32,7 @@ final readonly class DriverReleaseLog
     private const string TABLE = 'driver_releases';
 
     /**
-     * How long a release waits after it was found: a bad one is mostly withdrawn within hours.
+     * How long a release waits after it was found: a bad one is mostly taken back within hours.
      */
     private const int WAITING_HOURS = 12;
 
@@ -99,8 +100,27 @@ final readonly class DriverReleaseLog
         $models = $this->withStatus($driver, DriverReleaseStatus::Current)->value('models');
 
         return Option::fromValue($models)
-            ->map(static fn (string $names): array => json_decode($names, true, flags: JSON_THROW_ON_ERROR))
+            ->map(static fn (string $names): array => array_values(json_decode($names, true, flags: JSON_THROW_ON_ERROR)))
             ->getOrElse([]);
+    }
+
+    /**
+     * The release that was found last, with how far it is; none before the first one.
+     *
+     * @param  string  $driver
+     * @return Option<DriverRelease>
+     */
+    public function newest(string $driver): Option
+    {
+        $release = $this->database->table(self::TABLE)
+            ->where('driver', $driver)
+            ->latest()
+            ->first(['version', 'status']);
+
+        return Option::fromValue($release)->map(static fn (object $found): DriverRelease => new DriverRelease(
+            $found->version,
+            DriverReleaseStatus::from($found->status),
+        ));
     }
 
     /**

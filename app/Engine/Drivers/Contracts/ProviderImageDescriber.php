@@ -19,6 +19,11 @@ interface ProviderImageDescriber
     public function definition(AccountProvider $provider): ImageDefinition;
 
     /**
+     * The version of the driver the provider's image has.
+     */
+    public function versionOf(AccountProvider $provider): string;
+
+    /**
      * Puts every file the definition's build needs into its build folder, each checked against its lock.
      */
     public function prepare(AccountProvider $provider, ImageDefinition $definition): void;

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
+use App\Engine\Drivers\DriverReleaseLog;
+use App\Engine\Drivers\Dto\DriverLock;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Settings\Commands\ResetSettings\ResetSettingsCommand;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
@@ -102,7 +104,7 @@ final class SettingsPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->get(route('settings'))->assertInertia(fn (AssertableInertia $page) => $page->has('version.fields', 3));
+        $this->get(route('settings'))->assertInertia(fn (AssertableInertia $page) => $page->has('version.fields', 5));
 
         config(['app.env' => 'local']);
 
@@ -113,6 +115,34 @@ final class SettingsPageTest extends EngineTestCase
 
         $this->get(route('settings'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('version.fields.3.value', __('core.pages.settings.version.own_copy')));
+    }
+
+    public function test_the_system_page_says_which_version_of_each_driver_agents_run_on(): void
+    {
+        $this->actor();
+
+        $releases = $this->app->make(DriverReleaseLog::class);
+
+        $releases->keep('codex', new DriverLock('@openai/codex', '99.0.0', '{}', '{}'));
+
+        $shown = $this->versionShownOf('Codex');
+
+        $this->assertStringContainsString('99.0.0 soon', $shown);
+
+        $releases->refuse('codex', '99.0.0', 'It does not start.');
+
+        $this->assertStringContainsString('99.0.0 failed', $this->versionShownOf('Codex'));
+        $this->assertStringNotContainsString('·', $this->versionShownOf('Claude'));
+    }
+
+    /**
+     * What the system page says of the driver.
+     */
+    private function versionShownOf(string $driver): string
+    {
+        $fields = $this->get(route('settings'))->inertiaProps('version.fields');
+
+        return array_column($fields, 'value', 'label')[$driver];
     }
 
     public function test_update_now_is_off_while_the_newest_version_runs(): void

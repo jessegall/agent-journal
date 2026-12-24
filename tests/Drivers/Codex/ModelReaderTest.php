@@ -4,17 +4,23 @@ declare(strict_types=1);
 
 namespace Tests\Drivers\Codex;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\Codex\Model;
-use App\Drivers\Codex\ModelList;
+use App\Drivers\Codex\ModelReader;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\DriverReleaseLog;
 use App\Engine\Drivers\Dto\DriverLock;
+use App\Engine\Options\Some;
+use Domain\Core\Agents\Dto\AgentChoice;
+use Domain\Profiles\Data\CreateProfileData;
+use Domain\Profiles\Models\Profile;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ModelList::class)]
-final class ModelListTest extends EngineTestCase
+#[Tests(ModelReader::class)]
+final class ModelReaderTest extends EngineTestCase
 {
     public function test_the_models_that_ship_with_the_journal_are_there_from_the_start(): void
     {
@@ -43,6 +49,29 @@ final class ModelListTest extends EngineTestCase
         $this->assertSame('Sol 7', $codex->modelLabel('gpt-6.2-sol'));
         $this->assertTrue($codex->findModel('gpt-7-unknown')->isEmpty());
         $this->assertTrue($codex->findModel('opus')->isEmpty());
+    }
+
+    public function test_a_profile_and_a_dispatch_with_an_earlier_name_run_the_newest_of_that_family(): void
+    {
+        $this->useCodexWith('gpt-7-sol');
+
+        $codex = new CodexAccountProvider();
+        $profile = Profile::create($this->actor(), CreateProfileData::new(
+            name: 'Builder',
+            driver: $codex,
+            model: 'gpt-6.2-sol',
+            brief: '',
+            effort: 'high',
+        ));
+
+        $chosen = new AgentChoice(new ClaudeAccountProvider(), 'opus', 'high')->with(
+            $this->app->make(AccountProviderRegistry::class),
+            model: new Some('gpt-6.2-sol'),
+        );
+
+        $this->assertSame('gpt-7-sol', $profile->fresh()->model);
+        $this->assertSame('gpt-7-sol', $chosen->model);
+        $this->assertTrue($chosen->driver->equals($codex));
     }
 
     /**

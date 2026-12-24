@@ -48,7 +48,7 @@ final readonly class AgentChoice
             throw AgentChoiceRefused::unknownEffort($chosenEffort, $driver->effortKeys());
         }
 
-        return new self($driver, $chosenModel, $chosenEffort);
+        return new self($driver, $driver->currentNameOf($chosenModel), $chosenEffort);
     }
 
     /**
@@ -118,7 +118,7 @@ final readonly class AgentChoice
     {
         $runners = array_values(array_filter(
             $providers,
-            static fn (AccountProvider $provider): bool => in_array($model, self::modelsOf($provider), true),
+            static fn (AccountProvider $provider): bool => $provider->findModel($model)->isDefined(),
         ));
 
         if ($runners === []) {

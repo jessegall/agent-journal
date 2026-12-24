@@ -18,6 +18,7 @@ use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Casts\CurrentModelNameCast;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -186,6 +187,7 @@ final class Profile extends RootModel implements
             'key' => ClearableOption::class,
             'text_actor_id' => ClearableOption::class,
             'driver' => AccountProvider::class,
+            'model' => CurrentModelNameCast::class,
             'is_main_agent' => 'boolean',
             'access' => ProfileAccessData::class,
             'requirements' => DataCollection::asCast(ProfileRequirementData::class),
