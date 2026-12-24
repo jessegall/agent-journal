@@ -120,6 +120,9 @@ selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type BoundedCheck = {
+readonly word: string,
+};
 export type CatchUp = 'only-last' | 'every-one';
 export type CheckDisplayData = {
 readonly status: CheckStatus | null,

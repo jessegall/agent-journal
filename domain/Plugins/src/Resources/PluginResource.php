@@ -10,7 +10,7 @@ use Domain\Plugins\Enums\PluginStatus;
 use Illuminate\Support\Carbon;
 
 /**
- * A plugin the journal knows.
+ * A plugin of the journal, as other domains read it.
  */
 #[Generated('resource-shapes')]
 final class PluginResource extends JournalResource

@@ -3,7 +3,7 @@ import { usePage } from "@inertiajs/vue3";
 import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 import Toast from "@components/feedback/Toast.vue";
 import { useRouterMiddleware } from "@/framework/routerMiddleware";
-import { showInTopLayer } from "@/composables/overlayLayer";
+import { showInTopLayer } from "@shared/overlayLayer";
 import { dismissToast, showNotice, showToast, shownToasts } from "@shared/toasts";
 
 /**

@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
 final readonly class PluginPackage
 {
     /**
-     * The permissions a release may ask for in the first release of plugins.
+     * The permissions a release may ask for.
      */
     public const array KNOWN_PERMISSIONS = ['project.read', 'checks.run', 'skills.publish'];
 

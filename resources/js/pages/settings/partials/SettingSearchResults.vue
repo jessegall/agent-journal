@@ -5,7 +5,7 @@ import EmptyState from "@components/feedback/EmptyState.vue";
 import type { SettingSearchSectionData } from "@/generated/types/core";
 import { translate } from "@shared/translate";
 import SettingSearchGroup from "./SettingSearchGroup.vue";
-import { provideMarkedWords } from "@/composables/markedWords";
+import { provideSearchedWords } from "@/composables/searchedWords";
 import { itemCountOf, searchGroupsOf } from "./settingSearch";
 
 /**
@@ -49,7 +49,7 @@ const noMatchText = computed(() =>
 
 // ----------[ Lifecycle ]----------
 
-provideMarkedWords(() => props.words);
+provideSearchedWords(() => props.words);
 </script>
 
 <template>

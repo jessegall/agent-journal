@@ -8,6 +8,7 @@ use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Bus\Enums\PageAccess;
+use App\Engine\Bus\Enums\PageOutcome;
 use Domain\Rules\Commands\RuleCommand;
 use Domain\Rules\Data\CreateRuleData;
 use Domain\Rules\Resources\RuleResource;
@@ -17,7 +18,7 @@ use Domain\Rules\Resources\RuleResource;
  *
  * @extends RuleCommand<RuleResource>
  */
-#[PageCommand(PageAccess::Everyone)]
+#[PageCommand(PageAccess::Everyone, PageOutcome::NewRecord)]
 final readonly class CreateRuleCommand extends RuleCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

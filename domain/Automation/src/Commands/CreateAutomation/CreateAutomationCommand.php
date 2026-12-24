@@ -7,6 +7,7 @@ namespace Domain\Automation\Commands\CreateAutomation;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
+use App\Engine\Bus\Enums\PageOutcome;
 use Domain\Automation\Commands\AutomationCommand;
 use Domain\Automation\Data\CreateAutomationData;
 use Domain\Automation\Resources\AutomationResource;
@@ -16,7 +17,7 @@ use Domain\Automation\Resources\AutomationResource;
  *
  * @extends AutomationCommand<AutomationResource>
  */
-#[PageCommand]
+#[PageCommand(outcome: PageOutcome::NewRecord)]
 final readonly class CreateAutomationCommand extends AutomationCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

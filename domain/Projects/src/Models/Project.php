@@ -1955,7 +1955,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
-     * Refuses to delete a project whose volumes would be left without an owner; deleting them comes later.
+     * Refuses to delete a project whose volumes would be left without an owner.
      */
     private function assertNoRunningWork(): void
     {

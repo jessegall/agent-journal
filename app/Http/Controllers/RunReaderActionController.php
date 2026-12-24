@@ -4,16 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Engine\Bus\Attributes\RemovesRecord;
-use App\Engine\Bus\Attributes\Target;
-use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Bus\Enums\PageOutcome;
 use App\Engine\Bus\HandlerRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Reflection\Reflector;
 use App\Http\Actions\PageCommandAccess;
 use App\Http\Actions\PageCommandInput;
 use App\Http\Actions\ReaderActionAddress;
@@ -25,7 +22,6 @@ use App\Http\Responses\Contracts\PageActionResponder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -34,21 +30,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class RunReaderActionController
 {
-    /**
-     * The action word every command that deletes a record starts with.
-     */
-    private const string DELETE = 'Delete';
-
-    /**
-     * The action word every command that creates a record starts with.
-     */
-    private const string CREATE = 'Create';
-
-    /**
-     * The action words of the commands that end at the page of their record.
-     */
-    private const array OPENING = ['Draft', 'Restore'];
-
     public function __construct(
         private HandlerRegistry $handlers,
         private CommandBuilder $builder,
@@ -78,39 +59,37 @@ final readonly class RunReaderActionController
             return new Response(status: Response::HTTP_NO_CONTENT);
         }
 
-        $notice = self::noticeOf($command, $result, $request);
+        $outcome = $this->access->outcomeOf($class);
+        $notice = self::noticeOf($outcome, $result, $request);
 
-        return $this->responseTo($class, $request, $result, $notice);
+        return $this->responseTo($outcome, $request, $result, $notice);
     }
 
     /**
-     * Back to the page with the notice, to the list when the action deleted the record the page showed, or to the page
-     * of the record the action created.
+     * To the page of the record the action made or changed when that record names one, to the list when the record of the
+     * page is gone, and else back to the page with the notice.
      *
-     * @param  class-string<Command>  $command
+     * @param  PageOutcome  $outcome
      * @param  Request  $request
      * @param  mixed  $result
      * @param  Option<string>  $notice
      * @return RedirectResponse
      */
     private function responseTo(
-        string $command,
+        PageOutcome $outcome,
         Request $request,
         mixed $result,
         Option $notice = new None(),
     ): RedirectResponse {
-        $opensRecord = self::createsRecord($command) || self::opensItsRecord($command);
-        $opensCreated = $opensRecord && $result instanceof CreatedAddress;
+        $opensRecord = $outcome === PageOutcome::NewRecord || $outcome === PageOutcome::Record;
 
-        if ($opensCreated) {
+        if ($opensRecord && $result instanceof CreatedAddress) {
             return $this->responder->redirectWithNotice($result->createdAddress(), $notice);
         }
 
         $target = $request->route('target');
 
-        $deletesRecord = is_string($target) && self::deletesItsTarget($command);
-
-        if ($deletesRecord) {
+        if ($outcome === PageOutcome::List && is_string($target)) {
             return $this->responder->afterDelete($target, $notice);
         }
 
@@ -118,55 +97,15 @@ final readonly class RunReaderActionController
     }
 
     /**
-     * Whether the command deletes the record it targets, such as a project, and not a part of it, such as one of its
-     * copies, or takes it away while its row stays.
-     *
-     * @param  class-string<Command>  $command
-     * @return bool
-     */
-    private static function deletesItsTarget(string $command): bool
-    {
-        $reflector = Reflector::of($command);
-
-        if ($reflector->inheritedAttributes(RemovesRecord::class) !== []) {
-            return true;
-        }
-
-        foreach ($reflector->properties() as $property) {
-            foreach ($property->findAttribute(Target::class) as $target) {
-                return class_basename($command) === self::DELETE.class_basename($target->class).'Command';
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * Whether the command ends at the page of its record, as starting a draft and restoring a version do.
-     */
-    private static function opensItsRecord(string $command): bool
-    {
-        return Str::startsWith(class_basename($command), self::OPENING);
-    }
-
-    /**
-     * Whether the command creates a record, by the action word its name starts with.
-     */
-    private static function createsRecord(string $command): bool
-    {
-        return str_starts_with(class_basename($command), self::CREATE);
-    }
-
-    /**
      * What the action did: the notice the action names, or else that of the record it made or changed; none for an action
      * that shows none.
      *
-     * @param  string  $command
+     * @param  PageOutcome  $outcome
      * @param  mixed  $result
      * @param  Request  $request
      * @return Option<string>
      */
-    private static function noticeOf(string $command, mixed $result, Request $request): Option
+    private static function noticeOf(PageOutcome $outcome, mixed $result, Request $request): Option
     {
         $named = Option::fromValue($request->string('notice')->toString());
 
@@ -174,7 +113,7 @@ final readonly class RunReaderActionController
             return $named->filterNot(static fn (string $notice): bool => $notice === ReaderActionAddress::QUIET['notice']);
         }
 
-        if ($result instanceof CreatedNotice && self::createsRecord($command)) {
+        if ($outcome === PageOutcome::NewRecord && $result instanceof CreatedNotice) {
             return new Some($result->createdNotice());
         }
 

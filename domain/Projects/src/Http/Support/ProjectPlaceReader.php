@@ -18,7 +18,6 @@ use Domain\Projects\Data\ProjectPlaceData;
 use Domain\Projects\Data\ProjectReaderData;
 use Domain\Projects\Data\ProjectRowData;
 use Domain\Projects\Dto\ProjectSource;
-use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StoragePurpose;
 use Domain\Projects\Enums\StorageType;
@@ -61,7 +60,7 @@ final readonly class ProjectPlaceReader
      */
     private function placedFilesOf(Project $project, Option $storage): ProjectFilesData
     {
-        $link = Option::fromValue($project->link)->filter(self::isLinked(...));
+        $link = Option::fromValue($project->link)->filter(static fn (ProjectLink $link): bool => $link->isLinked());
 
         $places = [
             ...$link->map($this->computerOf($project, ?)),
@@ -351,13 +350,5 @@ final readonly class ProjectPlaceReader
         }
 
         return implode(' · ', [$storage->status->label(), ...$storage->note]);
-    }
-
-    /**
-     * Whether the link is linked to a folder.
-     */
-    private static function isLinked(ProjectLink $link): bool
-    {
-        return $link->status->is(ProjectLinkStatus::Linked);
     }
 }

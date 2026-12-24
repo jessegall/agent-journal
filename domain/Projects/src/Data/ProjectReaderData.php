@@ -12,7 +12,6 @@ use App\Http\Data\ReaderLineData;
 use App\Http\Data\ReaderNoticeData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Data\UsageData;
-use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectBackup;
 use Domain\Projects\Models\ProjectLink;
@@ -380,19 +379,11 @@ final class ProjectReaderData extends RecordReaderData
      */
     private static function withAgentWorkOf(Project $project, RecordReaderData $reader): RecordReaderData
     {
-        foreach (Option::fromValue($project->link)->filter(self::isLinked(...)) as $link) {
+        foreach (Option::fromValue($project->link)->filter(static fn (ProjectLink $link): bool => $link->isLinked()) as $link) {
             return $reader->withField(__('projects.reader.agents'), $link->agentWorkLine());
         }
 
         return $reader;
-    }
-
-    /**
-     * Whether the link is linked to a folder.
-     */
-    private static function isLinked(ProjectLink $link): bool
-    {
-        return $link->status->is(ProjectLinkStatus::Linked);
     }
 
     /**

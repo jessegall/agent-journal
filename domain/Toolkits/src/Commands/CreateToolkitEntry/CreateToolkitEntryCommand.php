@@ -6,6 +6,7 @@ namespace Domain\Toolkits\Commands\CreateToolkitEntry;
 
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Enums\PageAccess;
+use App\Engine\Bus\Enums\PageOutcome;
 use Domain\Toolkits\Commands\CatalogueCommand;
 use Domain\Toolkits\Data\CreateToolkitEntryData;
 use Domain\Toolkits\Resources\ToolkitEntryResource;
@@ -15,7 +16,7 @@ use Domain\Toolkits\Resources\ToolkitEntryResource;
  *
  * @extends CatalogueCommand<ToolkitEntryResource>
  */
-#[PageCommand(PageAccess::Everyone)]
+#[PageCommand(PageAccess::Everyone, PageOutcome::NewRecord)]
 final readonly class CreateToolkitEntryCommand extends CatalogueCommand
 {
     public function __construct(

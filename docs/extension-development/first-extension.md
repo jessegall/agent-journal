@@ -406,6 +406,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Bus\Enums\PageAccess;
+use App\Engine\Bus\Enums\PageOutcome;
 use Domain\BoxLabels\Data\CreateBoxLabelData;
 use Domain\BoxLabels\Resources\BoxLabelResource;
 
@@ -414,7 +415,7 @@ use Domain\BoxLabels\Resources\BoxLabelResource;
  *
  * @extends Command<BoxLabelResource>
  */
-#[PageCommand(PageAccess::Everyone)]
+#[PageCommand(PageAccess::Everyone, PageOutcome::NewRecord)]
 final readonly class CreateBoxLabelCommand extends Command implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;
@@ -425,7 +426,8 @@ final readonly class CreateBoxLabelCommand extends Command implements Authentica
 
 A page runs only a command that says so with `#[PageCommand]`. `PageAccess::Everyone` lets every signed-in user run it,
 and `PageAccess::Owners` only the owners of the journal. Without either, the command names the policy of its record, such
-as `#[Policy(BoxLabel::class, Authorize::Update)]`, and that policy decides.
+as `#[Policy(BoxLabel::class, Authorize::Update)]`, and that policy decides. `PageOutcome` says where the user is once it is
+done: `NewRecord` opens the page of the label when its resource names one, and `List` goes back to the list after a delete.
 
 **`src/Commands/CreateBoxLabel/CreateBoxLabelHandler.php`**
 

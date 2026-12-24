@@ -11,6 +11,7 @@ use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
+use App\Engine\Bus\Enums\PageOutcome;
 use Domain\Projects\Commands\ProjectCommand;
 use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Models\Project;
@@ -22,7 +23,7 @@ use Domain\Projects\Resources\ProjectLeftoverResource;
  * @extends ProjectCommand<ProjectLeftoverResource>
  */
 #[Atomic]
-#[PageCommand]
+#[PageCommand(outcome: PageOutcome::List)]
 #[Policy(Project::class, Authorize::Delete)]
 final readonly class DeleteProjectCommand extends ProjectCommand implements AuthenticatedCommand
 {

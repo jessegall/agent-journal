@@ -9,6 +9,7 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Bus\Enums\PageAccess;
+use App\Engine\Bus\Enums\PageOutcome;
 use Domain\Tasks\Commands\TaskCommand;
 use Domain\Tasks\Models\Task;
 
@@ -17,7 +18,7 @@ use Domain\Tasks\Models\Task;
  *
  * @extends TaskCommand<null>
  */
-#[PageCommand(PageAccess::Everyone)]
+#[PageCommand(PageAccess::Everyone, PageOutcome::List)]
 final readonly class DeleteTaskCommand extends TaskCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

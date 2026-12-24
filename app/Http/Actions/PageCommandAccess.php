@@ -12,6 +12,7 @@ use App\Engine\Actors\JournalOwners;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Enums\PageAccess;
+use App\Engine\Bus\Enums\PageOutcome;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Records\Exceptions\RecordMissing;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
@@ -42,6 +43,19 @@ final readonly class PageCommandAccess
     public function isForPages(string $command): bool
     {
         return $this->reflectors->make($command)->hasAttribute(PageCommand::class);
+    }
+
+    /**
+     * Where the user is once the command is done.
+     *
+     * @param  class-string<Command>  $command
+     * @return PageOutcome
+     */
+    public function outcomeOf(string $command): PageOutcome
+    {
+        return $this->reflectors->make($command)->findAttribute(PageCommand::class)
+            ->map(static fn (PageCommand $page): PageOutcome => $page->outcome)
+            ->getOrElse(PageOutcome::SamePage);
     }
 
     /**

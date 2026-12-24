@@ -10,6 +10,7 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Bus\Enums\PageAccess;
+use App\Engine\Bus\Enums\PageOutcome;
 use Domain\Skills\Commands\SkillCommand;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Models\SkillRevision;
@@ -20,7 +21,7 @@ use Domain\Skills\Resources\SkillResource;
  *
  * @extends SkillCommand<SkillResource>
  */
-#[PageCommand(PageAccess::Everyone)]
+#[PageCommand(PageAccess::Everyone, PageOutcome::Record)]
 final readonly class RestoreSkillCommand extends SkillCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;
