@@ -15,14 +15,17 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
+use App\Engine\Shell\Commands\CreateJournalProcess\CreateJournalProcessCommand;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
+use App\Engine\Shell\Data\CreateJournalProcessData;
 use App\Engine\Shell\Models\Process;
 use Domain\Chat\Jobs\CloseRecordDockLater;
 use Domain\Chat\Listeners\ShowBackgroundProcess;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
@@ -87,6 +90,28 @@ final class ShowBackgroundProcessTest extends EngineTestCase
         $this->assertSame(0, DockItem::query()->openIn($newerChatId)->count());
     }
 
+    public function test_work_of_the_journal_is_a_card_only_in_the_chat_it_was_set_off_from(): void
+    {
+        $chatId = $this->workingChat();
+        $actorId = $this->current()->actor()->actorId();
+
+        foreach ([
+            'elsewhere' => new None(),
+            'here' => new Some(InboxSubject::of($chatId)),
+        ] as $name => $subject) {
+            $work = RecordReference::to(Process::class, $name);
+            $data = CreateJournalProcessData::new($work, $actorId, $name, $name, $subject);
+
+            $this->dispatch(new CreateJournalProcessCommand($data));
+        }
+
+        $shown = Process::query()->where('command', 'here')->sole();
+        $marks = ChatMark::query()->inInbox($chatId);
+
+        $this->assertSame(1, $marks->clone()->forRecord(RecordReference::of($shown))->count());
+        $this->assertSame(1, $marks->count());
+    }
+
     public function test_a_process_of_a_native_child_shows_where_it_works_and_not_in_the_chat_of_the_user(): void
     {
         [$chatId] = $this->workAsChildInUserChat();
@@ -111,7 +136,10 @@ final class ShowBackgroundProcessTest extends EngineTestCase
 
         $this->assertSame(0, DockItem::query()->openIn($chatId)->count());
 
-        $this->finishShellCommand($run->id, 'call-2', ['stdout' => '', 'backgroundTaskId' => 'b2']);
+        $this->finishShellCommand($run->id, 'call-2', [
+            'stdout' => '',
+            'backgroundTaskId' => 'b2',
+        ]);
 
         $this->assertSame(1, DockItem::query()->openIn($chatId)->count());
     }

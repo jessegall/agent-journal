@@ -9,6 +9,7 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Options\Option;
+use App\Engine\Shell\Contracts\ProcessHost;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use Illuminate\Container\Attributes\Bind;
 
@@ -92,9 +93,9 @@ interface DriverRegistry
     public function fileWatcherFor(string $class): FileWatcher;
 
     /**
-     * The launcher that runs the background processes of the driver's runs.
+     * The launcher that runs the background processes there: in the driver's runs, or in the journal itself.
      *
-     * @param  class-string<Driver>  $class
+     * @param  class-string<ProcessHost>  $class
      * @return ProcessLauncher
      */
     public function processLauncherFor(string $class): ProcessLauncher;

@@ -28,6 +28,7 @@ final readonly class ProcessObservation
      * @param  list<QueueSlotHolder>  $slotHolders  what runs while the process waits in the line; none for any other
      * @param  Option<string>  $stopperName  none for a process nobody asked to stop
      * @param  Option<string>  $memoryReason  why the line waits for free memory; none for a process it does not hold up
+     * @param  Option<ProcessOrigin>  $origin  whose it is and what it is shown with; none for one no chat shows
      */
     public function __construct(
         public ProcessResource $process,
@@ -36,6 +37,7 @@ final readonly class ProcessObservation
         public array $slotHolders = [],
         public Option $stopperName = new None(),
         public Option $memoryReason = new None(),
+        public Option $origin = new None(),
     ) {}
 
     /**

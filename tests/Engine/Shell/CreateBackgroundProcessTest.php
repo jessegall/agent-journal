@@ -80,7 +80,7 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
 
         $started = $this->startProcess();
 
-        $this->assertSame($askingRun->id, Process::query()->findOrFail($started->id)->run_id);
+        $this->assertSame($askingRun->id, Process::query()->findOrFail($started->id)->run_id->get());
     }
 
     public function test_one_shared_slot_preserves_waiting_order_after_the_queue_sequence_is_added(): void
@@ -88,6 +88,7 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
         Queue::fake([DeliverNotice::class]);
 
         $this->workingAgent();
+
         $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
 
         $first = $this->startProcess();
@@ -95,7 +96,9 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
 
         $path = base_path('app/Engine/Shell/migrations/2027_01_08_160300_create_process_queue_order_sequence.php');
         $migration = require $path;
+
         $migration->down();
+
         $migration->up();
 
         $third = $this->startTerminalProcess('third');
@@ -108,8 +111,8 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
         $this->assertSame(ProcessStatus::Queued, $third->status);
         $this->assertSame(1, $read->read($second->id, 10)->queuePosition);
         $this->assertSame(2, $read->read($third->id, 10)->queuePosition);
-        $this->assertTrue($terminalWork->take($second->runId, [], [])->isEmpty());
-        $this->assertTrue($terminalWork->take($third->runId, [], [])->isEmpty());
+        $this->assertTrue($terminalWork->take($second->runId->get(), [], [])->isEmpty());
+        $this->assertTrue($terminalWork->take($third->runId->get(), [], [])->isEmpty());
 
         $this->travelTo(now()->addMinutes(5)->startOfSecond());
         $this->dispatch(new FinishProcessCommand($first->id, FinishProcessData::new(0, 'passed')));
@@ -118,12 +121,14 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
 
         $this->assertSame(ProcessStatus::Running, $running->process->status);
         $this->assertTrue($running->process->startedAt->isEmpty());
-        $this->assertSame($second->id, $terminalWork->take($second->runId, [], [])->starts[0]->process);
+        $this->assertSame($second->id, $terminalWork->take($second->runId->get(), [], [])->starts[0]->process);
         $this->assertSame(1, $read->read($third->id, 10)->queuePosition);
-        $this->assertTrue($terminalWork->take($third->runId, [], [])->isEmpty());
+        $this->assertTrue($terminalWork->take($third->runId->get(), [], [])->isEmpty());
 
         $this->travel(10)->seconds();
+
         $signal = RecordShellSegmentSignalData::new(ShellSegmentSignal::Started, now()->getTimestamp());
+
         $this->dispatch(new RecordShellSegmentSignalCommand($second->id, $signal));
         $this->travel(1)->minute();
         $this->dispatch(new RecordShellSegmentSignalCommand($second->id, $signal));
@@ -137,13 +142,15 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
         $this->dispatch(new FinishProcessCommand($second->id, FinishProcessData::new(143, '')));
 
         $this->assertSame(ProcessStatus::Running, $read->read($third->id, 10)->process->status);
-        $this->assertSame($third->id, $terminalWork->take($third->runId, [], [])->starts[0]->process);
+        $this->assertSame($third->id, $terminalWork->take($third->runId->get(), [], [])->starts[0]->process);
     }
 
     public function test_a_command_its_driver_moved_to_the_background_takes_no_place_in_the_line(): void
     {
         $this->workingAgent();
+
         $runId = DriverRun::query()->sole()->id;
+
         $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
 
         $moved = $this->moveCommandToBackground($runId);
@@ -157,6 +164,7 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
     public function test_a_server_starts_with_a_full_line_and_leaves_its_places_to_the_others(): void
     {
         $this->workingAgent();
+
         $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
 
         $data = CreateBackgroundProcessData::new('preview', 'npm run dev', ProcessType::Server);
@@ -173,6 +181,7 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
     public function test_a_process_that_becomes_a_server_gives_its_place_to_the_next_one(): void
     {
         $this->workingAgent();
+
         $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
 
         $first = $this->startProcess();
@@ -191,6 +200,7 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
     private function startTerminalProcess(string $token): ProcessResource
     {
         $agent = $this->agentActor();
+
         $run = $this->dispatch(new CreateDriverRunCommand(
             $agent->actorId(),
             'chat',
@@ -211,7 +221,7 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
 
         $this->app->call(new StartProcess($process->id)->handle(...));
 
-        $starts = $terminalWork->take($process->runId, [], [])->starts;
+        $starts = $terminalWork->take($process->runId->get(), [], [])->starts;
 
         $this->assertCount(1, $starts);
         $this->assertTrue($this->domain(ShellSegmentCache::class)->acceptsToken($process->id, $starts[0]->key));

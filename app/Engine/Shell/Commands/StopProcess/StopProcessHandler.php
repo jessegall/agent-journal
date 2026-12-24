@@ -16,11 +16,13 @@ use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Contracts\ShellSegmentReader;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Data\StopProcessData;
+use App\Engine\Shell\Dto\AssignedWork;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\ExitCodeReader;
 use App\Engine\Shell\Jobs\StartProcess;
+use App\Engine\Shell\JournalWorkReader;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
 use Generator;
@@ -33,6 +35,7 @@ final readonly class StopProcessHandler extends CommandHandler
         private DriverRegistry $drivers,
         private ProcessQueue $queue,
         private ShellSegmentReader $segments,
+        private JournalWorkReader $works,
     ) {}
 
     /**
@@ -51,12 +54,16 @@ final readonly class StopProcessHandler extends CommandHandler
             return $process;
         }
 
+        $this->works->requireStoppable($process, $this->actor->acting());
+
         $process->keepStopReason($command->reason, $this->stopperFor($command->reason));
         $process->keepOutput($command->output);
 
         $withOutput = StopProcessData::from(['output' => $process->output]);
 
         if ($process->status->is(ProcessStatus::Queued)) {
+            $this->works->workOf($process)->ifDefined(static fn (AssignedWork $work) => $work->stop());
+
             $process->stop($withOutput);
 
             return $process;

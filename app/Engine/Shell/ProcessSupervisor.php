@@ -37,8 +37,8 @@ use Throwable;
 
 /**
  * Follows every process that runs in the background: requests a review after every few minutes of one that is quiet,
- * stops one that shows no sign of life, and finishes one that ended without a report. A server is neither reviewed nor
- * stopped.
+ * stops one that shows no sign of life, and finishes one that ended without a report. A server and work of the journal
+ * itself are neither reviewed nor stopped.
  */
 final readonly class ProcessSupervisor
 {
@@ -195,7 +195,7 @@ final readonly class ProcessSupervisor
             return $this->overdueStepFor($process, $segments);
         }
 
-        if ($process->isStartOverdue() && ! $this->starts->isHandedOver($process)) {
+        if ($this->isStartLost($process)) {
             return new Some($this->neverStarted($process));
         }
 
@@ -214,6 +214,16 @@ final readonly class ProcessSupervisor
         }
 
         return $this->timedStepFor($process);
+    }
+
+    /**
+     * Whether the machine never took the process; the domain of the work gives a start of the journal again itself.
+     */
+    private function isStartLost(Process $process): bool
+    {
+        return ! $process->isJournalWork()
+            && $process->isStartOverdue()
+            && ! $this->starts->isHandedOver($process);
     }
 
     /**
@@ -302,7 +312,7 @@ final readonly class ProcessSupervisor
         $reviewEvery = max(1, $this->settings->numberOf(self::REVIEW_EVERY_MINUTES));
 
         return match (true) {
-            $process->isStopRequested(), $process->isServer() => new None(),
+            $process->isStopRequested(), $process->isServer(), $process->isJournalWork() => new None(),
             $process->hasNewReply() => new Some(new KeepProcessCommand($process->id)),
             $idleStop->isDefined() => $idleStop,
             $process->hasRunUnansweredFor($stopAfter) => $this->unansweredStopFor($process),

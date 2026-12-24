@@ -51,6 +51,7 @@ final class StopProcessesOfEndedRunTest extends AgentContainerTestCase
     public function test_a_closed_terminal_leaves_no_running_process_or_waiting_start(): void
     {
         $actorId = $this->actor()->actorId();
+
         $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
 
         $run = $this->dispatch(new CreateDriverRunCommand(
@@ -76,12 +77,16 @@ final class StopProcessesOfEndedRunTest extends AgentContainerTestCase
     public function test_a_process_at_a_terminal_keeps_its_place_until_the_terminal_reports_its_end(): void
     {
         $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
+
         $run = $this->enterTurnOnUserMachine($this->actor());
         $running = $this->startProcess();
+
         $this->domain(TerminalProcessQueue::class)->take($run->id, [], []);
 
         $next = $this->newActor();
+
         $this->enterTurnOnUserMachine($next);
+
         $waiting = $this->asActor($next, $this->startProcess(...));
 
         $this->dispatch(new EndDriverRunCommand($run->id));
@@ -90,6 +95,7 @@ final class StopProcessesOfEndedRunTest extends AgentContainerTestCase
         $this->assertSame(ProcessStatus::Queued, $this->statusOf($waiting));
 
         $data = RecordShellSegmentSignalData::new(ShellSegmentSignal::Stopped, now()->getTimestamp(), 143);
+
         $this->dispatch(new RecordShellSegmentSignalCommand($running->id, $data));
 
         $this->assertSame(ProcessStatus::Stopped, $this->statusOf($running));
@@ -100,16 +106,21 @@ final class StopProcessesOfEndedRunTest extends AgentContainerTestCase
     {
         $run = $this->enterTurnOnUserMachine($this->actor());
         $process = $this->startProcess();
+
         $this->domain(TerminalProcessQueue::class)->take($run->id, [], []);
+
         $this->dispatch(new EndDriverRunCommand($run->id));
 
         $supervisor = $this->domain(ProcessSupervisor::class);
 
         $supervisor();
+
         $this->assertSame(ProcessStatus::Running, $this->statusOf($process));
 
         $this->travel(2)->minutes();
+
         $supervisor();
+
         $this->assertSame(ProcessStatus::Stopped, $this->statusOf($process));
     }
 
@@ -162,6 +173,7 @@ final class StopProcessesOfEndedRunTest extends AgentContainerTestCase
         ));
 
         $ended = HookCall::ofHookType(HookType::SessionEnded);
+
         $this->dispatch(new RecordHookCallCommand($run->id, $ended, HookResponse::neutral()));
 
         $this->assertFalse(DriverRun::query()->findOrFail($run->id)->is_ended);
@@ -171,6 +183,7 @@ final class StopProcessesOfEndedRunTest extends AgentContainerTestCase
     {
         $run = $this->enterTurnOnUserMachine($this->actor());
         $process = $this->startProcess();
+
         $this->dispatch(new FinishProcessCommand($process->id, FinishProcessData::new(0, 'passed')));
 
         $this->dispatch(new RecordHookCallCommand($run->id, HookCall::ofHookType(HookType::SessionEnded), HookResponse::neutral()));
@@ -182,6 +195,7 @@ final class StopProcessesOfEndedRunTest extends AgentContainerTestCase
     {
         $run = $this->enterTurnOnUserMachine($this->actor());
         $process = $this->startProcess();
+
         $this->dispatch(new RecordHookCallCommand($run->id, HookCall::ofHookType(HookType::SessionEnded), HookResponse::neutral()));
 
         $this->dispatch(new EndDriverRunCommand($run->id));
@@ -192,6 +206,7 @@ final class StopProcessesOfEndedRunTest extends AgentContainerTestCase
     public function test_a_process_that_waited_for_its_place_starts_after_the_turn_that_asked_for_it(): void
     {
         $actor = $this->actor();
+
         $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
 
         $run = $this->enterTurnOnUserMachine($actor);
@@ -201,6 +216,7 @@ final class StopProcessesOfEndedRunTest extends AgentContainerTestCase
         $this->dispatch(new RecordHookCallCommand($run->id, HookCall::ofHookType(HookType::SessionEnded), HookResponse::neutral()));
 
         $queue = $this->domain(TerminalProcessQueue::class);
+
         $queue->take($run->id, [], []);
 
         $this->dispatch(new FinishProcessCommand($first->id, FinishProcessData::new(0, 'passed')));
@@ -230,6 +246,7 @@ final class StopProcessesOfEndedRunTest extends AgentContainerTestCase
     public function test_a_process_of_a_subagent_goes_on_after_it_and_ends_with_the_run_of_its_driver(): void
     {
         $this->actor();
+
         $host = $this->host();
         $hostActor = $this->domain(ActorResolver::class)->actorOf($host->actorId);
         $hostRunId = $this->enterTurnOnUserMachine($hostActor)->id;
@@ -280,9 +297,10 @@ final class StopProcessesOfEndedRunTest extends AgentContainerTestCase
     public function test_a_containers_process_can_outlive_its_drivers_turn(): void
     {
         $this->workingAgent();
+
         $process = $this->startProcess();
 
-        $this->dispatch(new EndDriverRunCommand($process->runId));
+        $this->dispatch(new EndDriverRunCommand($process->runId->get()));
 
         $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($process->id)->status);
     }

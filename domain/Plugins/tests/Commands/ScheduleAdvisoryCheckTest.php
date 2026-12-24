@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Tests\Commands;
 
+use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Models\Process;
 use App\Models\User;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plugins\Commands\ScheduleAdvisoryCheck\ScheduleAdvisoryCheckCommand;
@@ -15,7 +17,9 @@ use Domain\Plugins\Enums\CheckTrigger;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Jobs\RunPluginCheck;
 use Domain\Plugins\Models\Plugin;
+use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Resources\ProjectPluginResource;
+use Domain\Plugins\Support\CheckLine;
 use Domain\Plugins\Tests\Support\SeedsImportedReleases;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
@@ -46,11 +50,16 @@ final class ScheduleAdvisoryCheckTest extends EngineTestCase
         Queue::fake();
 
         $this->actor();
+
         $this->owner = $this->journalOwner();
+
         $this->useImportedReleases($this->owner->actorId());
 
         $release = $this->approvedImport($this->owner, '1.0.0', ['project.read'], [
-            'checks' => [['id' => 'style', 'paths' => ['src/**/*.php']]],
+            'checks' => [[
+                'id' => 'style',
+                'paths' => ['src/**/*.php'],
+            ]],
         ]);
 
         $this->choice = $this->switchedOn($this->owner, $release, self::PROJECT);
@@ -84,7 +93,10 @@ final class ScheduleAdvisoryCheckTest extends EngineTestCase
         $this->assertSame(CheckRunState::Queued, $second->state);
         $this->assertSame(CheckTrigger::Edits, $second->trigger);
         $this->assertTrue($second->checkout_id->isSameAs($this->choice->checkoutId));
+        $this->assertSame(ProcessStatus::Stopped, $this->processOf($first)->status);
+        $this->assertSame(ProcessStatus::Running, $this->processOf($second)->status);
         Queue::assertPushed(RunPluginCheck::class, 2);
+
         Queue::assertPushed(
             RunPluginCheck::class,
             static fn (RunPluginCheck $check): bool => $check->connection === 'long',
@@ -100,6 +112,7 @@ final class ScheduleAdvisoryCheckTest extends EngineTestCase
             fn () => $this->asActor($agent, fn () => $this->schedule((string) Str::ulid(), 'other', $revision)),
             PluginRefused::class,
         );
+
         $this->assertThrows(
             fn () => $this->asActor($agent, fn () => $this->schedule((string) Str::ulid(), 'style', $revision - 1)),
             PluginRefused::class,
@@ -113,7 +126,16 @@ final class ScheduleAdvisoryCheckTest extends EngineTestCase
             fn () => $this->asActor($agent, fn () => $this->schedule((string) Str::ulid(), 'style', $revision + 1)),
             PluginRefused::class,
         );
+
         $this->assertSame(0, Plugin::query()->findOrFail($this->choice->pluginId)->checkRuns()->count());
+    }
+
+    /**
+     * The process the run waits in the line as.
+     */
+    private function processOf(PluginCheckRun $run): Process
+    {
+        return Process::query()->forWork(CheckLine::workOf($run))->sole();
     }
 
     /**

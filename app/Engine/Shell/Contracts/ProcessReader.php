@@ -7,6 +7,7 @@ namespace App\Engine\Shell\Contracts;
 use App\Engine\Options\Option;
 use App\Engine\Shell;
 use App\Engine\Shell\Dto\ProcessObservation;
+use App\Engine\Shell\Dto\ProcessOrigin;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Resources\ProcessResource;
 use Illuminate\Container\Attributes\Bind;
@@ -45,6 +46,14 @@ interface ProcessReader
      * @return Option<string>
      */
     public function commandOf(string $processId): Option;
+
+    /**
+     * Whose the process is and what it is shown with; none for one no chat shows, or one that is gone.
+     *
+     * @param  string  $processId
+     * @return Option<ProcessOrigin>
+     */
+    public function originOf(string $processId): Option;
 
     /**
      * The processes with the end of what each printed and their times, read at once.

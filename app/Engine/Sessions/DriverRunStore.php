@@ -150,9 +150,7 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     #[Override]
     public function originOfProcess(string $processId): Option
     {
-        $runId = (string) Process::query()->runIdOf($processId)->value('run_id');
-
-        return DriverRun::findById($runId)
+        return self::runOfProcess($processId)
             ->map(static fn (DriverRun $run): RunOrigin => $run->origin());
     }
 
@@ -294,10 +292,7 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     #[Override]
     public function originOfCall(string $callId): Option
     {
-        $processRunId = (string) Process::query()->runIdOf($callId)->value('run_id');
-        $processRun = DriverRun::findById($processRunId);
-
-        return DriverRun::query()->withHookCall($callId)->option()->orElse($processRun)
+        return DriverRun::query()->withHookCall($callId)->option()->orElse(self::runOfProcess($callId))
             ->map(static fn (DriverRun $run): RunOrigin => $run->origin());
     }
 
@@ -436,6 +431,7 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
         $actorIds = DriverRun::query()
             ->whereKey($changes->pluck('driver_run_id')->unique()->all())
             ->pluck('actor_id', 'id');
+
         $paths = [];
 
         foreach ($changes as $change) {
@@ -577,5 +573,18 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     private static function callsOf(DriverRun $run, int $number): array
     {
         return $run->getHookCallsAfter($number)->map->asResource()->values()->all();
+    }
+
+    /**
+     * The run the process ran in; none for work of the journal itself, or a process that is gone.
+     *
+     * @param  string  $processId
+     * @return Option<DriverRun>
+     */
+    private static function runOfProcess(string $processId): Option
+    {
+        return Process::query()->withoutOutput()->whereKey($processId)->option()
+            ->flatMap(static fn (Process $process): Option => $process->run_id)
+            ->flatMap(DriverRun::findById(...));
     }
 }

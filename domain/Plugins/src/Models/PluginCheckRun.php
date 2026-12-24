@@ -79,6 +79,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
  * @method static \App\Engine\Domains\ModelQuery<static> forWholeProject()
  * @method static \App\Engine\Domains\ModelQuery<static> forWorkingFolder(\Domain\Plugins\Dto\WorkingFolder $workingFolder)
+ * @method static \App\Engine\Domains\ModelQuery<static> heldUntilBefore(\Carbon\CarbonImmutable $moment)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
@@ -87,7 +88,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> queued()
  * @method static \App\Engine\Domains\ModelQuery<static> replaced()
- * @method static \App\Engine\Domains\ModelQuery<static> waitingForFolder()
+ * @method static \App\Engine\Domains\ModelQuery<static> waitingSince(\Carbon\CarbonImmutable $moment)
  * @method static \App\Engine\Domains\ModelQuery<static> withResult()
  *
  * @mixin \Eloquent
@@ -491,14 +492,51 @@ final class PluginCheckRun extends ChildModel implements Prunable
     }
 
     /**
-     * Keeps the queued runs that wait for the files of a linked folder.
+     * Keeps the runs that did not end yet.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function waitingForFolder(Builder $query): void
+    protected function goingOn(Builder $query): void
     {
-        $query->queued()->whereNull('checkout_id')->whereNotNull('reason');
+        $query->whereNull('ended_at');
+    }
+
+    /**
+     * Keeps the runs that wait for the files of a linked folder.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function missingFiles(Builder $query): void
+    {
+        $query->whereNull('checkout_id')->whereNotNull('reason');
+    }
+
+    /**
+     * Keeps the queued runs that wait for the files of a linked folder, and those made before then.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonImmutable  $since
+     */
+    #[Scope]
+    protected function waitingSince(Builder $query, CarbonImmutable $since): void
+    {
+        $query->queued()->where(
+            static fn (Builder $waiting): Builder => $waiting->missingFiles()->orWhere('created_at', '<', $since),
+        );
+    }
+
+    /**
+     * Keeps the runs whose worker held them until before then, so it is lost.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonImmutable  $now
+     */
+    #[Scope]
+    protected function heldUntilBefore(Builder $query, CarbonImmutable $now): void
+    {
+        $query->where('state', CheckRunState::Running)->where('claimed_until', '<', $now);
     }
 
     // ----------[ Predicates ]----------

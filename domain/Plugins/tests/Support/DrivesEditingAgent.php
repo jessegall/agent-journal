@@ -68,14 +68,19 @@ trait DrivesEditingAgent
         $this->moveTo($projectId, $checkoutId);
 
         $working = $this->createStub(WorkingProjectReader::class);
+
         $working->method('projectOf')->willReturnCallback(fn (): Option => new Some($this->workingProjectId));
         $working->method('checkoutOf')->willReturnCallback(fn (): Option => $this->workingCheckoutId);
         $working->method('isInLinkedFolder')->willReturnCallback(fn (): bool => $this->workingCheckoutId->isEmpty());
+
         $this->app->instance(WorkingProjectReader::class, $working);
 
         $runs = $this->createStub(DriverRunStore::class);
+
         $runs->method('fileChangesOfRun')->willReturnCallback($this->recordedChanges(...));
         $runs->method('changedPathsOfActor')->willReturnCallback($this->changedPathsOf(...));
+        $runs->method('newestRunOf')->willReturn(new None());
+
         $this->app->instance(DriverRunStore::class, $runs);
     }
 

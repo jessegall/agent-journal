@@ -108,7 +108,7 @@ final readonly class StartProcess implements Job
             return true;
         }
 
-        if (! $process->worksInAgentContainer() && $process->getRun()->machineRun()->is_ended) {
+        if ($process->isMachineGone()) {
             return false;
         }
 
@@ -124,7 +124,7 @@ final readonly class StartProcess implements Job
         $start = new ProcessStartOptions(
             $this->processId,
             $process->machineActorId(),
-            $process->getRun()->machineRun()->id,
+            $process->machineRunId(),
             $process->command,
             $token,
         );

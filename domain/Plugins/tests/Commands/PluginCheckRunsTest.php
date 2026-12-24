@@ -4,28 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Tests\Commands;
 
-use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
-use App\Engine\Docker\Dto\ContainerResult;
-use App\Engine\Docker\Dto\MountSource;
-use App\Engine\Options\None;
-use App\Engine\Options\Some;
-use App\Models\User;
 use Carbon\CarbonImmutable;
-use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
 use Domain\Plugins\Commands\RetryPluginCheck\RetryPluginCheckCommand;
 use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
 use Domain\Plugins\Commands\StartWholeRun\StartWholeRunCommand;
-use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
 use Domain\Plugins\Commands\UpdateProjectPluginSettings\UpdateProjectPluginSettingsCommand;
 use Domain\Plugins\Contracts\PluginChecker;
-use Domain\Plugins\Data\CheckCoverageData;
 use Domain\Plugins\Data\UpdateProjectPluginSettingsData;
 use Domain\Plugins\Dto\CheckerDescription;
 use Domain\Plugins\Dto\CheckoutSnapshot;
-use Domain\Plugins\Dto\CheckReport;
 use Domain\Plugins\Dto\FilesToCheck;
-use Domain\Plugins\Dto\ReportedFinding;
 use Domain\Plugins\Enums\CheckRuns;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\CheckTrigger;
@@ -35,10 +24,7 @@ use Domain\Plugins\Jobs\RunPluginCheck;
 use Domain\Plugins\Jobs\WholeRunStarter;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Support\CodeCommandmentsChecker;
-use Domain\Plugins\Tests\Support\StagesPluginReleases;
-use Domain\Projects\Contracts\ProjectContract;
-use Domain\Projects\Contracts\ProjectsApi;
-use Illuminate\Support\Collection;
+use Domain\Plugins\Tests\Support\RunsPluginChecks;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
@@ -48,13 +34,7 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(StartWholeRunCommand::class)]
 final class PluginCheckRunsTest extends EngineTestCase
 {
-    use StagesPluginReleases;
-
-    private const string PROJECT = '01JPROJECTAAAAAAAAAAAAAAAA';
-
-    private const string CHECKOUT = '01JCHECKOUTAAAAAAAAAAAAAAA';
-
-    private const string CAPTURED = "head\tabc\nfile\tf00\t3\ta.php\nresult\tcaptured\n";
+    use RunsPluginChecks;
 
     public function test_each_report_gives_its_one_outcome_tied_to_the_exact_snapshot(): void
     {
@@ -101,6 +81,7 @@ final class PluginCheckRunsTest extends EngineTestCase
         $this->travelTo(CarbonImmutable::parse('2027-02-01 11:00:00'));
 
         $pluginId = $this->switchedOnPlugin(self::CAPTURED);
+
         $this->checkerReports(self::passed());
 
         $runs = Plugin::query()->findOrFail($pluginId)->checkRuns();
@@ -113,6 +94,7 @@ final class PluginCheckRunsTest extends EngineTestCase
         $this->travelTo(CarbonImmutable::parse('2027-02-02 01:00:00'));
 
         $round();
+
         $round();
 
         $run = $runs->sole();
@@ -167,7 +149,11 @@ final class PluginCheckRunsTest extends EngineTestCase
         $this->dispatch(new UpdateProjectPluginSettingsCommand($pluginId, $choice->id, $data));
         $this->dispatch(new StartPluginCheckCommand($pluginId, self::PROJECT));
 
-        $this->assertSame(['app/Order.php' => true, 'domain/Order.php' => false, 'app/notes.md' => false], $seen);
+        $this->assertSame([
+            'app/Order.php' => true,
+            'domain/Order.php' => false,
+            'app/notes.md' => false,
+        ], $seen);
     }
 
     public function test_a_changing_checkout_or_no_report_fails_and_a_second_delivery_changes_nothing(): void
@@ -212,68 +198,5 @@ final class PluginCheckRunsTest extends EngineTestCase
         );
 
         $this->assertSame(0, Plugin::query()->findOrFail($pluginId)->checkRuns()->count());
-    }
-
-    /**
-     * @return CheckReport
-     */
-    private static function passed(): CheckReport
-    {
-        return new CheckReport(CheckRunState::Passed, [], CheckCoverageData::from([]));
-    }
-
-    /**
-     * @return CheckReport
-     */
-    private static function reportWithFinding(CheckRunState $state): CheckReport
-    {
-        return new CheckReport($state, [new ReportedFinding('line-width', 'a.php', 3)], CheckCoverageData::from([]));
-    }
-
-    /**
-     * @return void
-     */
-    private function checkerReports(CheckReport $report): void
-    {
-        $checker = $this->createStub(PluginChecker::class);
-
-        $checker->method('key')->willReturn('code-commandments');
-        $checker->method('reportOn')->willReturn($report);
-
-        $this->app->instance(CodeCommandmentsChecker::class, $checker);
-    }
-
-    /**
-     * The shipped plugin switched on by an owner for the project, whose snapshot container prints the text given.
-     */
-    private function switchedOnPlugin(string $printed): string
-    {
-        $owner = $this->actor();
-
-        User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
-
-        $projects = $this->createStub(ProjectsApi::class);
-
-        $projects->method('findMany')->willReturn(new Collection([$this->createStub(ProjectContract::class)]));
-        $projects->method('findFirst')->willReturn(new None());
-        $projects->method('checkoutSourceOf')->willReturn(new Some(MountSource::of('journal-project-checkout')));
-
-        $this->app->instance(ProjectsApi::class, $projects);
-
-        $containers = $this->createStub(ShortLivedContainerRunner::class);
-
-        $containers->method('resultWithoutNetwork')->willReturn(new ContainerResult(new Some(0), $printed));
-
-        $this->app->instance(ShortLivedContainerRunner::class, $containers);
-
-        $release = $this->stageShipped();
-
-        $this->dispatch(new ApprovePluginReleaseCommand($release->pluginId, $release->id, $release->digest));
-
-        $this->dispatch(
-            new SwitchPluginOnCommand($release->pluginId, $release->id, self::PROJECT, 0, new Some(self::CHECKOUT)),
-        );
-
-        return $release->pluginId;
     }
 }

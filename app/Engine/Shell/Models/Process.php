@@ -13,8 +13,6 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
-use App\Engine\Drivers\Casts\DriverCast;
-use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Machine\MachineShares;
 use App\Engine\Options\ClearableOption;
@@ -35,13 +33,16 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Shell\Commands\PruneProcesses\PruneProcessesCommand;
 use App\Engine\Shell\Contracts\ProcessAddress;
+use App\Engine\Shell\Contracts\ProcessHost;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
+use App\Engine\Shell\Data\CreateJournalProcessData;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Data\ProcessActivityData;
 use App\Engine\Shell\Data\StopIdleProcessData;
 use App\Engine\Shell\Data\StopProcessData;
 use App\Engine\Shell\Data\UpdateProcessData;
 use App\Engine\Shell\Dto\CreateProcessData;
+use App\Engine\Shell\Dto\ProcessOrigin;
 use App\Engine\Shell\Dto\ProcessReadiness;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ProcessType;
@@ -58,6 +59,7 @@ use App\Engine\Shell\Events\ProcessStopFailed;
 use App\Engine\Shell\Events\ProcessStopRequested;
 use App\Engine\Shell\Events\ProcessTypeUpdated;
 use App\Engine\Shell\Exceptions\ProcessRefused;
+use App\Engine\Shell\JournalHost;
 use App\Engine\Shell\Models\Concerns\Api\ProcessRelationApi;
 use App\Engine\Shell\Models\Support\ProcessOutputColumn;
 use App\Engine\Shell\Resources\ProcessResource;
@@ -73,11 +75,12 @@ use Illuminate\Support\Str;
 use Override;
 
 /**
- * One shell command an agent ran in a driver run: its command line, what it printed and whether it still runs.
+ * One shell command an agent ran in a driver run, or one piece of work of the journal itself: its command line, what it
+ * printed and whether it still runs.
  *
  * @property string $id
  * @property string $actor_id
- * @property string $run_id
+ * @property ClearableOption<string> $run_id
  * @property string $tool_call_id
  * @property string $command
  * @property ClearableOption<string> $output
@@ -87,7 +90,6 @@ use Override;
  * @property ClearableOption<string> $name
  * @property ClearableOption<int> $exit_code
  * @property ClearableOption<string> $working_folder
- * @property class-string<Driver> $driver
  * @property ClearableOption<string> $started_at
  * @property int $queue_order
  * @property ClearableOption<string> $native_subagent_key
@@ -102,11 +104,14 @@ use Override;
  * @property ClearableOption<string> $stopper_actor_id
  * @property bool $is_short
  * @property ClearableOption<string> $without_reply_since
- * @property-read DriverRun $run
+ * @property ClearableOption<string> $journal_work
+ * @property ClearableOption<string> $work_subject
+ * @property-read DriverRun|null $run
  *
  * @method static \App\Engine\Domains\ModelQuery<static> aheadOf(Process $process)
  * @method static \App\Engine\Domains\ModelQuery<static> awaitingStart()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> forWork(RecordReference $work)
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
  * @method static \App\Engine\Domains\ModelQuery<static> endedLastFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> endedLastFirstWithAndWithoutName()
@@ -120,6 +125,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> inHostRun(string $runId)
  * @method static \App\Engine\Domains\ModelQuery<static> inIdOrderAfter(string $id)
  * @method static \App\Engine\Domains\ModelQuery<static> inLineWithRuns()
+ * @method static \App\Engine\Domains\ModelQuery<static> inRuns()
  * @method static \App\Engine\Domains\ModelQuery<static> inRunsFor(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> inRunsForOrOfActors(string $subject, list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> inTurnOrder()
@@ -139,7 +145,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> queuedInBackground()
  * @method static \App\Engine\Domains\ModelQuery<static> reportedStarted()
- * @method static \App\Engine\Domains\ModelQuery<static> runIdOf(string $processId)
  * @method static \App\Engine\Domains\ModelQuery<static> runningInBackground()
  * @method static \App\Engine\Domains\ModelQuery<static> runningInBackgroundIn(string $runId)
  * @method static \App\Engine\Domains\ModelQuery<static> runningInFolders(list<string> $folders)
@@ -232,12 +237,13 @@ final class Process extends RootModel implements
         'exit_code',
         'working_folder',
         'type',
-        'driver',
         'stop_requested_at',
         'idle_minutes',
         'stop_reason',
         'stopper_actor_id',
         'is_short',
+        'journal_work',
+        'work_subject',
         'created_at',
         'updated_at',
     ];
@@ -255,7 +261,8 @@ final class Process extends RootModel implements
     ];
 
     /**
-     * Its place in the queue, the times of its reviews and the native subagent key are internal to the engine.
+     * Its place in the queue, the times of its reviews, the native subagent key and the work of the journal it does are
+     * internal to the engine.
      *
      * @var list<string>
      */
@@ -267,10 +274,11 @@ final class Process extends RootModel implements
         'without_reply_since',
         'stop_failed_at',
         'native_subagent_key',
+        'journal_work',
+        'work_subject',
     ];
 
     /**
-     * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
      * @column stop_reason \App\Engine\Options\ClearableOption<\App\Engine\Shell\Enums\StopReason>
      *
      * @return array<string, string>
@@ -281,6 +289,9 @@ final class Process extends RootModel implements
         return [
             'status' => ProcessStatus::class,
             'type' => ProcessType::class,
+            'run_id' => ClearableOption::class,
+            'journal_work' => ClearableOption::class,
+            'work_subject' => ClearableOption::class,
             'started_at' => ClearableOption::class,
             'output' => ClearableOption::class,
             'name' => ClearableOption::class,
@@ -296,7 +307,6 @@ final class Process extends RootModel implements
             'idle_minutes' => ClearableOption::class,
             'stop_reason' => ClearableOption::asCast(StopReason::class),
             'stopper_actor_id' => ClearableOption::class,
-            'driver' => DriverCast::class,
             'number' => ClearableOption::class,
         ];
     }
@@ -363,18 +373,30 @@ final class Process extends RootModel implements
         $process = new self();
 
         $process->fillFromData($data);
-
-        $process->id = $process->newUniqueId();
-        $process->tool_call_id = $process->id;
-        $process->status = ProcessStatus::Queued;
-
-        $queue = new SequenceNumber('queue_order', isAutomatic: false);
-
-        $queue->assignTo($process);
+        $process->putInLine();
 
         $process->saveIn($actor, $run);
 
         $process->raise(new BackgroundProcessCreated($process->id, $process->actor_id, $process->isOfSubagent()));
+
+        return $process;
+    }
+
+    /**
+     * Creates a process that does work of the journal itself, for the actor that set it off. It has no run.
+     */
+    public static function createOfJournal(Actor $actor, CreateJournalProcessData $data): self
+    {
+        $process = new self();
+
+        $process->fillFromData($data);
+        $process->putInLine();
+        $process->setActor($actor);
+        $process->assignNumber();
+
+        $process->save();
+
+        $process->raise(new BackgroundProcessCreated($process->id, $process->actor_id, isOfSubagent: false));
 
         return $process;
     }
@@ -404,6 +426,7 @@ final class Process extends RootModel implements
         $this->status = ProcessStatus::Running;
 
         $this->save();
+
         $this->moveUpNextInLine();
     }
 
@@ -504,7 +527,7 @@ final class Process extends RootModel implements
         $event = new ProcessReviewRequested(
             $this->id,
             $this->actor_id,
-            $this->run->subject,
+            $this->subject(),
             $this->shownName(),
             $activity,
             $stopsAfterMinutes,
@@ -617,7 +640,7 @@ final class Process extends RootModel implements
         $event = new ProcessStopFailed(
             $this->id,
             $this->actor_id,
-            $this->run->subject,
+            $this->subject(),
             $this->shownName(),
             $this->number,
         );
@@ -628,7 +651,7 @@ final class Process extends RootModel implements
     // ----------[ Relations ]----------
 
     /**
-     * The driver run the process runs in.
+     * The driver run the process runs in; none for work of the journal itself.
      *
      * @return BelongsTo<DriverRun, $this>
      */
@@ -644,7 +667,27 @@ final class Process extends RootModel implements
      */
     public function worksInAgentContainer(): bool
     {
-        return $this->run->worksInAgentContainer();
+        return $this->foundRun()
+            ->filter(static fn (DriverRun $run): bool => $run->worksInAgentContainer())
+            ->isDefined();
+    }
+
+    /**
+     * Whether the process does work of the journal itself, and runs in no run of an agent.
+     */
+    public function isJournalWork(): bool
+    {
+        return $this->journal_work->isDefined();
+    }
+
+    /**
+     * Whether the terminal the process runs at is gone, so nothing can start it. A container starts again.
+     */
+    public function isMachineGone(): bool
+    {
+        return ! $this->worksInAgentContainer() && $this->foundRun()
+            ->filter(static fn (DriverRun $run): bool => $run->machineRun()->is_ended)
+            ->isDefined();
     }
 
     /**
@@ -688,7 +731,7 @@ final class Process extends RootModel implements
      */
     public function isEndReportedByDriver(): bool
     {
-        return $this->isMovedByDriver() && ! $this->run->is_ended;
+        return $this->isMovedByDriver() && ! $this->isRunEnded();
     }
 
     /**
@@ -696,7 +739,7 @@ final class Process extends RootModel implements
      */
     public function isEndedWithRun(): bool
     {
-        return $this->isMovedByDriver() && $this->run->is_ended;
+        return $this->isMovedByDriver() && $this->isRunEnded();
     }
 
     /**
@@ -854,7 +897,7 @@ final class Process extends RootModel implements
         $pages = app(Journal::class)->extensions()->implementing(ProcessAddress::class)->make();
 
         foreach ($pages as $page) {
-            foreach ($page->addressOf($this->run->subject, $this->id) as $address) {
+            foreach ($page->addressOf($this->subject(), $this->id) as $address) {
                 return $address;
             }
         }
@@ -920,17 +963,61 @@ final class Process extends RootModel implements
      */
     public function machineActorId(): string
     {
-        return $this->run->machineRun()->actor_id;
+        return $this->foundRun()
+            ->map(static fn (DriverRun $run): string => $run->machineRun()->actor_id)
+            ->getOrElse($this->actor_id);
     }
 
     /**
-     * The driver whose launcher runs the process, as the run it was started in says.
+     * The id of the run whose machine runs the process, or of the process itself for work of the journal.
+     */
+    public function machineRunId(): string
+    {
+        return $this->foundRun()
+            ->map(static fn (DriverRun $run): string => $run->machineRun()->id)
+            ->getOrElse($this->id);
+    }
+
+    /**
+     * What runs the process: the driver of the run it was started in, or the journal itself.
      *
-     * @return class-string<Driver>
+     * @return class-string<ProcessHost>
      */
     public function processDriver(): string
     {
-        return $this->run->processDriver();
+        return $this->foundRun()
+            ->map(static fn (DriverRun $run): string => $run->processDriver())
+            ->getOrElse(JournalHost::class);
+    }
+
+    /**
+     * What the process is for: what its run works on, such as an inbox, or what the work of the journal is shown with, and
+     * the record it works on when no chat shows it.
+     */
+    public function subject(): string
+    {
+        return $this->shownSubject()->getOrCall(fn (): string => $this->journal_work->get());
+    }
+
+    /**
+     * Whose process it is and what it is shown with; none for work of the journal no chat shows.
+     *
+     * @return Option<ProcessOrigin>
+     */
+    public function origin(): Option
+    {
+        return $this->shownSubject()
+            ->map(fn (string $subject): ProcessOrigin => new ProcessOrigin($this->actor_id, $subject));
+    }
+
+    /**
+     * The record the process works on for the journal itself; none for a process of an agent.
+     *
+     * @return Option<RecordReference>
+     */
+    public function journalWork(): Option
+    {
+        return $this->journal_work->map(RecordReference::fromText(...));
     }
 
     /**
@@ -943,12 +1030,12 @@ final class Process extends RootModel implements
     }
 
     /**
-     * The memory the process counts for before anyone knows what it uses: a test run or a build that is not short takes
-     * three times that of any other.
+     * The memory the process counts for before anyone knows what it uses: a test run or a build of an agent that is not
+     * short takes three times that of any other.
      */
     public function expectedBytes(): int
     {
-        if ($this->type->isHeavy() && ! $this->is_short) {
+        if ($this->isHeavyWork()) {
             return MachineShares::HEAVY_COMMAND_BYTES;
         }
 
@@ -1042,8 +1129,61 @@ final class Process extends RootModel implements
      */
     private function purpose(): Option
     {
-        return $this->run->hookCalls()->whereKey($this->tool_call_id)->option()
+        return $this->foundRun()
+            ->flatMap(fn (DriverRun $run): Option => $run->hookCalls()->whereKey($this->tool_call_id)->option())
             ->flatMap(static fn (DriverRunHookCall $request): Option => $request->shellPurpose());
+    }
+
+    /**
+     * The run of the process, read once; none for work of the journal itself.
+     *
+     * @return Option<DriverRun>
+     */
+    private function foundRun(): Option
+    {
+        return Option::fromValue($this->run);
+    }
+
+    /**
+     * What the run works on or the work of the journal is shown with; none for work no chat shows.
+     *
+     * @return Option<string>
+     */
+    private function shownSubject(): Option
+    {
+        return $this->foundRun()
+            ->map(static fn (DriverRun $run): Option => new Some($run->subject))
+            ->getOrElse($this->work_subject);
+    }
+
+    /**
+     * Whether it is a test run or a build of an agent that takes long.
+     */
+    private function isHeavyWork(): bool
+    {
+        return $this->type->isHeavy() && ! $this->is_short && ! $this->isJournalWork();
+    }
+
+    /**
+     * Whether the run of the process has ended.
+     */
+    private function isRunEnded(): bool
+    {
+        return $this->foundRun()->filter(static fn (DriverRun $run): bool => $run->is_ended)->isDefined();
+    }
+
+    /**
+     * Puts the new process last in the line, with its own id in place of a tool call.
+     */
+    private function putInLine(): void
+    {
+        $this->id = $this->newUniqueId();
+        $this->tool_call_id = $this->id;
+        $this->status = ProcessStatus::Queued;
+
+        $queue = new SequenceNumber('queue_order', isAutomatic: false);
+
+        $queue->assignTo($this);
     }
 
     /**
@@ -1173,7 +1313,7 @@ final class Process extends RootModel implements
             $event = new BackgroundProcessEnded(
                 $this->id,
                 $this->actor_id,
-                $this->run->subject,
+                $this->subject(),
                 $name,
                 $this->isOfSubagent(),
                 $exitCode,
@@ -1183,6 +1323,7 @@ final class Process extends RootModel implements
                 $this->stop_reason,
                 $this->stopper_actor_id,
                 $this->isEndReportedByDriver(),
+                $this->isJournalWork(),
             );
 
             $this->raise($event);
@@ -1190,7 +1331,7 @@ final class Process extends RootModel implements
     }
 
     /**
-     * Saves the new process as one of the actor's run, on its driver and in its working folder.
+     * Saves the new process as one of the actor's run, in its working folder.
      */
     private function saveIn(Actor $actor, DriverRun $run): void
     {
@@ -1198,7 +1339,6 @@ final class Process extends RootModel implements
 
         $this->setRun($run);
 
-        $this->driver = $run->driver;
         $this->working_folder = $run->working_folder;
 
         $isInBackground = $this->name->isDefined();
@@ -1251,6 +1391,29 @@ final class Process extends RootModel implements
     }
 
     /**
+     * Limits the processes to those of the runs of agents, without the work of the journal itself.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inRuns(Builder $query): void
+    {
+        $query->whereNotNull('run_id');
+    }
+
+    /**
+     * Limits the processes to the one that does this work of the journal itself.
+     *
+     * @param  Builder<self>  $query
+     * @param  RecordReference  $work
+     */
+    #[Scope]
+    protected function forWork(Builder $query, RecordReference $work): void
+    {
+        $query->where('journal_work', $work->toText());
+    }
+
+    /**
      * Limits the processes to those of the tool calls; one that runs beside the turns has its own id for that.
      *
      * @param  Builder<self>  $query
@@ -1291,7 +1454,7 @@ final class Process extends RootModel implements
     protected function holdingWordsIn(Builder $query, array $attributes, string $words): void
     {
         $query->whereNotNull('number')
-            ->select(['id', 'actor_id', 'run_id', 'number', 'name', 'command'])
+            ->select(['id', 'actor_id', 'run_id', 'work_subject', 'number', 'name', 'command'])
             ->with('run');
 
         $query->where(static function (Builder $matches) use ($attributes, $words): void {
@@ -1344,18 +1507,6 @@ final class Process extends RootModel implements
         $query->where(static fn (Builder $deletable): Builder => $deletable
             ->whereNull('number')
             ->orWhere('updated_at', '<=', $time));
-    }
-
-    /**
-     * The id of the run the process ran in.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $processId
-     */
-    #[Scope]
-    protected function runIdOf(Builder $query, string $processId): void
-    {
-        $query->whereKey($processId)->select('run_id');
     }
 
     /**
@@ -1731,14 +1882,14 @@ final class Process extends RootModel implements
     }
 
     /**
-     * Gives the processes that wait for a running slot in the order of the line, each with its run.
+     * Gives the processes of agents that wait for a running slot in the order of the line, each with its run.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function inLineWithRuns(Builder $query): void
     {
-        $query->queuedInBackground()->with('run')->oldest('queue_order');
+        $query->queuedInBackground()->inRuns()->with('run')->oldest('queue_order');
     }
 
     /**
@@ -1777,7 +1928,7 @@ final class Process extends RootModel implements
     }
 
     /**
-     * Limits the processes to those of the runs for the subject.
+     * Limits the processes to those of the runs for the subject, and the work of the journal shown with it.
      *
      * @param  Builder<self>  $query
      * @param  string  $subject
@@ -1785,11 +1936,10 @@ final class Process extends RootModel implements
     #[Scope]
     protected function inRunsFor(Builder $query, string $subject): void
     {
-        $query->whereExists(
-            static fn (Query\Builder $runs) => $runs->from('driver_runs')
+        $query->where(static fn (Builder $shown): Builder => $shown->where('work_subject', $subject)
+            ->orWhereExists(static fn (Query\Builder $runs) => $runs->from('driver_runs')
                 ->whereColumn('driver_runs.id', 'processes.run_id')
-                ->where('driver_runs.subject', $subject),
-        );
+                ->where('driver_runs.subject', $subject)));
     }
 
     /**

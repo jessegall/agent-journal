@@ -7,7 +7,11 @@ namespace Domain\Plugins\Http\Support;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\JournalOwners;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Shell\Contracts\JournalProcesses;
+use App\Engine\Shell\Dto\ProcessObservation;
+use App\Engine\Shell\Enums\ProcessStage;
 use App\Http\Actions\ReaderActionAddress;
 use Carbon\CarbonImmutable;
 use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
@@ -21,6 +25,7 @@ use Domain\Plugins\Data\StateLabelData;
 use Domain\Plugins\Enums\CheckoutScope;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Models\PluginCheckRun;
+use Domain\Plugins\Support\CheckLine;
 use Domain\Plugins\Support\FindingTaskReader;
 use Domain\Projects\Contracts\ProjectCheckoutContract;
 use Domain\Projects\Contracts\ProjectContract;
@@ -50,6 +55,7 @@ final readonly class PluginRunReader
         private JournalOwners $owners,
         private ActorNameReader $names,
         private ProjectsApi $projects,
+        private JournalProcesses $processes,
     ) {}
 
     /**
@@ -118,17 +124,36 @@ final readonly class PluginRunReader
     }
 
     /**
-     * How the run stands, with why it fell short.
+     * How the run stands, with why it fell short, or with its place while it waits in the line.
      */
     private function outcomeOf(PluginCheckRun $run): PluginOutcomeData
     {
+        $queuedLabel = $this->queuedLabelOf($run);
+
         return PluginOutcomeData::from([
             'state' => $run->state,
             'isUnavailable' => $run->isUnavailable(),
-            'label' => StateLabelData::fromPluginCheckRun($run)->label,
+            'label' => $queuedLabel->getOrCall(static fn (): string => StateLabelData::fromPluginCheckRun($run)->label),
             'isPartial' => $this->reports->isPartial($run),
-            'reason' => $this->reports->reasonOf($run),
+            'reason' => $this->reports->reasonOf($run)->filter(static fn (): bool => $queuedLabel->isEmpty()),
         ]);
+    }
+
+    /**
+     * The place of the run in the line of processes; none for one that waits for its files, runs or ended.
+     *
+     * @param  PluginCheckRun  $run
+     * @return Option<string>
+     */
+    private function queuedLabelOf(PluginCheckRun $run): Option
+    {
+        if ($run->state->isNot(CheckRunState::Queued)) {
+            return new None();
+        }
+
+        return $this->processes->observationOf(CheckLine::workOf($run))
+            ->filter(static fn (ProcessObservation $process): bool => $process->stage()->is(ProcessStage::Queued))
+            ->map(static fn (ProcessObservation $process): string => $process->queuedLabel());
     }
 
     /**

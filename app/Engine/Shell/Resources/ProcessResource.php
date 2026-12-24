@@ -6,15 +6,12 @@ namespace App\Engine\Shell\Resources;
 
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
-use App\Engine\Drivers\Casts\DriverKeyTransformer;
-use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Enums\StopReason;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\WithTransformer;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -27,7 +24,7 @@ final class ProcessResource extends JournalResource
     /**
      * @param  string  $id
      * @param  string  $actorId
-     * @param  string  $runId
+     * @param  Option<string>  $runId
      * @param  string  $toolCallId
      * @param  string  $command
      * @param  Option<string>  $output
@@ -37,7 +34,6 @@ final class ProcessResource extends JournalResource
      * @param  Option<string>  $name
      * @param  Option<int>  $exitCode
      * @param  Option<string>  $workingFolder
-     * @param  class-string<Driver>  $driver
      * @param  Option<string>  $startedAt
      * @param  ProcessType  $type
      * @param  Option<int>  $number
@@ -49,7 +45,7 @@ final class ProcessResource extends JournalResource
     public function __construct(
         public readonly string $id,
         public readonly string $actorId,
-        public readonly string $runId,
+        public readonly Option $runId,
         public readonly string $toolCallId,
         public readonly string $command,
         public readonly Option $output,
@@ -59,8 +55,6 @@ final class ProcessResource extends JournalResource
         public readonly Option $name,
         public readonly Option $exitCode,
         public readonly Option $workingFolder,
-        #[WithTransformer(DriverKeyTransformer::class)]
-        public readonly string $driver,
         public readonly Option $startedAt,
         public readonly ProcessType $type,
         public readonly Option $number,

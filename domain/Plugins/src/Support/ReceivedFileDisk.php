@@ -71,6 +71,22 @@ final readonly class ReceivedFileDisk
     }
 
     /**
+     * The ids of the runs the disk holds an archive of.
+     *
+     * @return list<string>
+     */
+    public function runIds(): array
+    {
+        if (! $this->files->isDirectory($this->root)) {
+            return [];
+        }
+
+        $folders = $this->files->directories($this->root);
+
+        return array_values(array_map(basename(...), $folders));
+    }
+
+    /**
      * Removes the archive of the run.
      */
     public function forget(string $runId): void

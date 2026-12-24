@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Pages;
 
-use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -146,10 +145,7 @@ final class CommandCardTest extends EngineTestCase
     public function test_a_queued_command_says_whose_commands_run_and_for_how_long(): void
     {
         $queued = $this->process(ProcessStatus::Queued, new Some('tests'));
-        $holders = [
-            new QueueSlotHolder('Ada', 'suite', 12, 9),
-            new QueueSlotHolder('Grace', 'build', 14, 3),
-        ];
+        $holders = [new QueueSlotHolder('Ada', 'suite', 12, 9), new QueueSlotHolder('Grace', 'build', 14, 3)];
 
         $observation = new ProcessObservation($queued->process, $queued->requestId, 2, $holders);
         $card = CommandCardData::ofObservation($observation, '/chats', CarbonImmutable::now());
@@ -199,7 +195,6 @@ final class CommandCardTest extends EngineTestCase
             'name' => $name,
             'exit_code' => null,
             'working_folder' => null,
-            'driver' => StreamJsonDriver::class,
             'created_at' => now()->subMinutes(5),
             'type' => $type,
             'started_at' => $status->is(ProcessStatus::Queued) ? null : now()->subMinute()->toDateTimeString(),

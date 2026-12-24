@@ -9,7 +9,7 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Shell\Contracts\ProcessReader;
 use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Dto\DockSpace;
 use Domain\Chat\Models\DockItem;
@@ -25,7 +25,7 @@ final readonly class DockRecordHandler extends CommandHandler
 
     public function __construct(
         private RecordCardRegistry $cards,
-        private DriverRunStore $runs,
+        private ProcessReader $processes,
         private UserChats $chats,
     ) {}
 
@@ -40,7 +40,7 @@ final readonly class DockRecordHandler extends CommandHandler
     {
         $record = $command->dockable->record();
         $space = DockSpace::in($command->inboxId, $this->cardedTypesOf($this->cards));
-        $dockRestriction = $this->restrictionOf($this->cards, $this->runs, $this->chats, $record);
+        $dockRestriction = $this->restrictionOf($this->cards, $this->processes, $this->chats, $record);
 
         if (! DockItem::isOfferedIn($command->inboxId, $record, $space, $dockRestriction)) {
             return None::create();

@@ -32,7 +32,7 @@ final readonly class FreeMemoryReader
     ) {}
 
     /**
-     * What the waiting command is short of; none when there is room for it, or when nobody can tell.
+     * What the waiting command is short of; none when there is room for it, or when that is unknown.
      *
      * @param  Process  $process
      * @return Option<MemoryShortage>
@@ -40,6 +40,10 @@ final readonly class FreeMemoryReader
     public function shortageFor(Process $process): Option
     {
         $needed = $process->expectedBytes() + self::growingBytes();
+
+        if ($process->isJournalWork()) {
+            return $this->serverShortageFor($needed);
+        }
 
         if ($this->reports->isShort($process->machineActorId())) {
             return new Some(new MemoryShortage($needed, 0, isOfComputer: true));
@@ -51,6 +55,17 @@ final readonly class FreeMemoryReader
             return new None();
         }
 
+        return $this->serverShortageFor($needed);
+    }
+
+    /**
+     * What the machine the journal runs on is short of; none when it has the bytes free, or when that is unknown.
+     *
+     * @param  int  $needed
+     * @return Option<MemoryShortage>
+     */
+    private function serverShortageFor(int $needed): Option
+    {
         return $this->machine->memory()
             ->filter(static fn (MachineMemory $memory): bool => $memory->availableBytes < $needed)
             ->map(static fn (MachineMemory $memory): MemoryShortage => new MemoryShortage(
@@ -66,7 +81,7 @@ final readonly class FreeMemoryReader
     {
         return Process::query()->usingQueueSlot()
             ->startedSince(now()->subSeconds(self::GROWING_SECONDS))
-            ->get(['id', 'type', 'is_short'])
+            ->get(['id', 'type', 'is_short', 'journal_work'])
             ->sum(static fn (Process $process): int => $process->expectedBytes());
     }
 }

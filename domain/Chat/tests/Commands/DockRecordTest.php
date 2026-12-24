@@ -105,7 +105,7 @@ final class DockRecordTest extends EngineTestCase
         $data = CreateChatMarkData::new(ChatMarkType::Using, 'Bash');
 
         $this->dispatch(
-            new CreateChatMarkCommand($inboxId, $data, new Some($process->run_id), new Some($process->tool_call_id)),
+            new CreateChatMarkCommand($inboxId, $data, $process->run_id, new Some($process->tool_call_id)),
         );
 
         $dockable = new ImmediateDockable(RecordReference::to(Process::class, $processId));

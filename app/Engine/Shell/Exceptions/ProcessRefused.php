@@ -23,6 +23,17 @@ final class ProcessRefused extends DomainRefusal
     }
 
     /**
+     * Refuses the stop of a process by an actor that may not stop it.
+     */
+    public static function notStoppable(string $processId): self
+    {
+        return new self(
+            'process.not_stoppable',
+            __('core.engine.shell.process_refused.not_stoppable', ['process_id' => $processId]),
+        );
+    }
+
+    /**
      * Refuses a background process of an agent with no run of its own working now.
      */
     public static function noActiveRun(): self

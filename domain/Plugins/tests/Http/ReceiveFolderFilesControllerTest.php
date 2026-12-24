@@ -6,11 +6,15 @@ namespace Domain\Plugins\Tests\Http;
 
 use App\Engine\Options\None;
 use App\Engine\Shell\Contracts\ShellSegmentWriter;
+use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Models\Process;
 use App\Models\User;
+use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
 use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\SnapshotResult;
 use Domain\Plugins\Http\Controllers\ReceiveFolderFilesController;
+use Domain\Plugins\Jobs\RecoverPluginCheckRuns;
 use Domain\Plugins\Jobs\RunPluginCheck;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
@@ -48,7 +52,9 @@ final class ReceiveFolderFilesControllerTest extends EngineTestCase
         Queue::fake();
 
         $this->actor();
+
         $this->owner = $this->journalOwner();
+
         $this->useImportedReleases($this->owner->actorId());
 
         config(['plugins.received_folder' => "{$this->importsRoot}/received"]);
@@ -82,6 +88,8 @@ final class ReceiveFolderFilesControllerTest extends EngineTestCase
     {
         $received = $this->app->make(ReceivedFileDisk::class);
 
+        $this->assertSame(0, Process::query()->count());
+
         $this->send('its-key')->assertForbidden();
 
         $this->app->make(FolderRequestLock::class)->open($this->run, self::PROCESS);
@@ -92,8 +100,25 @@ final class ReceiveFolderFilesControllerTest extends EngineTestCase
         $this->assertTrue($received->has($this->run->id));
         $this->assertStringEqualsFile($received->folderOf($this->run->id).'/'.ReceivedFileDisk::ARCHIVE, 'the files');
         Queue::assertPushed(RunPluginCheck::class, 2);
+        $this->assertSame(ProcessStatus::Running, Process::query()->sole()->status);
 
         $this->send('its-key')->assertForbidden();
+    }
+
+    public function test_the_files_of_a_run_that_is_cancelled_in_the_line_are_removed_with_its_process(): void
+    {
+        $this->app->make(FolderRequestLock::class)->open($this->run, self::PROCESS);
+
+        $this->send('its-key')->assertNoContent();
+
+        $this->asActor($this->owner, fn () => $this->dispatch(
+            new CancelPluginCheckCommand($this->run->plugin_id, $this->run->id),
+        ));
+
+        $this->app->call([new RecoverPluginCheckRuns(), 'handle']);
+
+        $this->assertFalse($this->app->make(ReceivedFileDisk::class)->has($this->run->id));
+        $this->assertSame(ProcessStatus::Stopped, Process::query()->sole()->status);
     }
 
     public function test_files_for_a_run_another_process_was_asked_for_are_refused(): void

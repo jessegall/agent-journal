@@ -8,14 +8,12 @@ use App\Engine\Actors\Contracts\Actor;
 use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Enums\RunReach;
 use Domain\Plugins\Exceptions\PluginRefused;
-use Domain\Plugins\Jobs\RunPluginCheck;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
-use Throwable;
 
 /**
- * Queues an owner's check of a plugin on a project it is on for, under the current grant, the folder it works in
- * checked again; a run whose job the queue refuses ends as failed.
+ * Makes the run of an owner's check of a plugin on a project it is on for, under the current grant, the folder it works
+ * in checked again.
  */
 final readonly class CheckStarter
 {
@@ -37,14 +35,6 @@ final readonly class CheckStarter
 
         $this->workingFolders->requireFolderOfProject($choice->workingFolder());
 
-        $run = PluginCheckRun::createFor($choice, $actor->actorId(), $reach);
-
-        try {
-            dispatch(new RunPluginCheck($plugin->id, $run->id));
-        } catch (Throwable) {
-            $run->failQueued('enqueue-failed');
-        }
-
-        return $run->fresh() ?? $run;
+        return PluginCheckRun::createFor($choice, $actor->actorId(), $reach);
     }
 }
