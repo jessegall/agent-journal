@@ -20,6 +20,10 @@ spec:
     - name: signals
       port: 6379
       targetPort: 6379
+    # What another journal reaches through a tunnel.
+    - name: tunnel
+      port: 54707
+      targetPort: 54707
     - name: users
       port: 54708
       targetPort: 54708

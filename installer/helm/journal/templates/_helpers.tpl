@@ -41,6 +41,7 @@ imagePullSecrets: [{name: {{ . | quote }}}]
   (dict "name" "app-redis" "from" "app" "to" "redis" "port" 6379)
   (dict "name" "web-reverb" "from" "web" "to" "reverb" "port" 54705)
   (dict "name" "journal-web" "from" "journal" "to" "web" "port" 54700)
+  (dict "name" "journal-tunnel" "from" "journal" "to" "web" "port" 54707)
   (dict "name" "journal-signals" "from" "journal" "to" "web" "port" 6379)
   (dict "name" "journal-reverb" "from" "journal" "to" "reverb" "port" 54705)
   (dict "name" "journal-postgres" "from" "journal" "to" "postgres" "port" 5432)

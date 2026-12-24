@@ -80,6 +80,15 @@
 	import journal
 }
 
+# What another journal reaches through the tunnel its owner switched on (domain/JournalLinks/src/Tunnels), and nothing
+# else of the journal: no page to sign in on, and nobody is signed in here, whatever a visitor sends along.
+:54707 {
+	@other not path /journal-invites/* /journal-links/*
+	respond @other 404
+	request_header -Cookie
+	import journal
+}
+
 # The domain the journal serves itself when its owner chose so: Caddy answers on ports 80 and 443 and fetches and renews
 # the domain's certificate. Without a domain, compose gives an unused port inside the container (JOURNAL_SITE).
 {$JOURNAL_SITE} {
