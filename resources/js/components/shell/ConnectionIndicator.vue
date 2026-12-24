@@ -5,8 +5,8 @@ import { useLiveConnection } from "@/composables/useLiveConnection";
 import type { ShellData } from "@/generated/types/all";
 
 /**
- * A small mark at the bottom of the sidebar while the live connection is lost: the shell's reconnecting text and a button that asks
- * the connection to open again. Nothing shows while the connection holds.
+ * One line above the foot of the sidebar while the live connection is lost: that it connects again, and a button that
+ * tries it at once. Nothing shows while the connection holds.
  */
 
 // ----------[ Setup ]----------
@@ -23,11 +23,16 @@ const { isLost, retry } = useLiveConnection();
 
 <template>
     <template v-if="isLost">
-        <div class="flex items-center gap-1.5 text-small text-danger" role="status" data-connection-lost>
+        <div
+            class="flex h-8 flex-none items-center gap-[7px] text-small text-danger"
+            :class="isMini ? 'justify-center' : 'pr-2 pl-4'"
+            role="status"
+            data-connection-lost
+        >
             <Spinner />
             <span :class="{ 'sr-only': isMini }">{{ shell.reconnecting }}</span>
             <template v-if="!isMini">
-                <GhostButton size="small" @click="retry">{{ shell.retry }}</GhostButton>
+                <GhostButton size="small" class="ml-auto" @click="retry">{{ shell.retry }}</GhostButton>
             </template>
         </div>
     </template>

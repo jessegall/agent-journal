@@ -649,6 +649,7 @@ return [
     'frontend.shared.use_panel_list_view.priority' => 'Priority',
     'frontend.shared.use_panel_list_view.show' => 'Show in this list',
     'frontend.shared.use_panel_list_view.size' => 'Size, in every list',
+    'frontend.shell.app_sidebar.search_shortcut' => 'Ctrl K',
     'frontend.shell.app_sidebar.sidebar' => 'Sidebar',
     'frontend.shell.app_update_bar.reload' => 'Reload',
     'frontend.shell.app_update_bar.reload_notice' => 'Journal updated · Send or copy your text before reloading',
