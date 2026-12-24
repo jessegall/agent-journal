@@ -31,13 +31,13 @@ use Override;
  * @property string $path
  * @property int $status
  * @property int $duration_ms
- * @property ServedRequestType $type
  * @property Carbon $created_at
  * @property ClearableOption<string> $request_headers
  * @property ClearableOption<string> $request_body
  * @property ClearableOption<string> $response_headers
  * @property ClearableOption<string> $response_body
  * @property ClearableOption<string> $actor_id
+ * @property ServedRequestType $type
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)

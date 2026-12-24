@@ -113,7 +113,6 @@ use Override;
  * @property-read int|null $runs_waiting_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> behindRuns(list<string> $runIds)
- * @method static \App\Engine\Domains\ModelQuery<static> waitingOnRun(string $runId, int $version)
  * @method static \App\Engine\Domains\ModelQuery<static> containingDefinition(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> due(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -130,6 +129,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> waitingForEvent(string $place, string $key)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingForSpeaker(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingForWords(string $place, list<string> $words, string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> waitingOnRun(string $runId, int $version)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  *
  * @mixin \Eloquent

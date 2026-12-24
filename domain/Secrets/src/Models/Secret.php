@@ -35,6 +35,8 @@ use Override;
 /**
  * A key or password a user saved under a name. Only its sealed reference is kept here, and nothing gives the value back.
  *
+ * @implements ApiRecordProvider<SecretResource>
+ *
  * @property string $id
  * @property string $actor_id
  * @property string $name
@@ -50,8 +52,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- *
- * @implements ApiRecordProvider<SecretResource>
  *
  * @mixin \Eloquent
  */
