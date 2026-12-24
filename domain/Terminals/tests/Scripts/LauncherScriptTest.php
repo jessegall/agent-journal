@@ -296,6 +296,15 @@ final class LauncherScriptTest extends EngineTestCase
         $this->assertSame((string) self::LEFT, $this->written($home, 'status'));
     }
 
+    public function test_a_transfer_the_journal_cannot_be_reached_for_offers_to_try_again(): void
+    {
+        $home = $this->runStartScreen('unreached_transfer');
+
+        $this->assertSame('', $this->written($home, 'stderr'));
+        $this->assertSame(['journal-offline', 'journal-offline'], explode("\n", $this->written($home, 'screens')));
+        $this->assertSame('1', $this->written($home, 'status'));
+    }
+
     public function test_a_journal_that_answers_lets_a_continued_start_go_on_quietly(): void
     {
         $home = $this->runStartScreen('reachable');

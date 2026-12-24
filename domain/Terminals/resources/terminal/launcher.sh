@@ -197,7 +197,7 @@ show_start_screen() {
                 ;;
             7) show_refused_start "$folder" ;;
             2 | 4) status=$posted && break ;;
-            *) show_offline "$folder" ;;
+            *) replace_with_offline_screen "$folder" ;;
         esac
     done
     kill "$refresher" 2> /dev/null
@@ -526,7 +526,7 @@ refresh_screen() {
                 mv "$folder/values.json.new" "$folder/values.json"
                 return 0
                 ;;
-            *) show_offline "$folder" "$counted" ;;
+            *) replace_with_offline_screen "$folder" "$counted" ;;
         esac
         jq -n --argjson read "$reads" '{read: $read}' > "$folder/values.json.new"
         mv "$folder/values.json.new" "$folder/values.json"
@@ -557,7 +557,7 @@ print_offline_names() {
 
 # The open screen becomes the offline screen, which keeps its progress and offers Try again and Quit; a count of choices
 # seen before drops it when a choice was made since.
-show_offline() {
+replace_with_offline_screen() {
     local names offline
     names=$(print_offline_names)
     offline=$(jq --argjson state "$names" -f "$JOURNAL_BUNDLE/screen-fill.jq" "$JOURNAL_BUNDLE/offline/journal-offline.json") ||
