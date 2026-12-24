@@ -51,8 +51,39 @@ final readonly class SignInSeal
      */
     public function open(string $reference, string $owner): SavedSignInData
     {
+        return $this->keys->filledIn(SavedSignInData::from($this->textOf($reference, $owner)));
+    }
+
+    /**
+     * The sign-in with the one token the reference names, as an account of GitHub keeps it.
+     *
+     * @param  string  $reference
+     * @param  string  $owner
+     * @param  string  $name  the name of the token among the parts of a sign-in
+     * @return SavedSignInData
+     *
+     * @throws ActionRefused when it can no longer be read, or not now
+     */
+    public function openToken(string $reference, string $owner, string $name): SavedSignInData
+    {
+        return SavedSignInData::from([
+            'values' => [$name => $this->textOf($reference, $owner)],
+        ]);
+    }
+
+    /**
+     * What is sealed under the reference.
+     *
+     * @param  string  $reference
+     * @param  string  $owner
+     * @return string
+     *
+     * @throws ActionRefused
+     */
+    private function textOf(string $reference, string $owner): string
+    {
         try {
-            return $this->keys->filledIn(SavedSignInData::from($this->secrets->open($reference, $owner)));
+            return $this->secrets->open($reference, $owner);
         } catch (SecretUnreadable $failed) {
             throw ActionRefused::signedOut($failed);
         } catch (SecretServiceUnreachable $failed) {

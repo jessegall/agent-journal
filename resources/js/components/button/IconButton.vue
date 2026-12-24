@@ -25,6 +25,7 @@ const props = withDefaults(
         expanded?: boolean;
         tooltip?: boolean;
         tooltipText?: string;
+        shortcut?: string;
         busy?: boolean;
         strong?: boolean;
         href?: string;
@@ -41,6 +42,7 @@ const props = withDefaults(
         expanded: undefined,
         tooltip: undefined,
         tooltipText: undefined,
+        shortcut: undefined,
         busy: false,
         strong: false,
         iconSize: undefined,
@@ -79,7 +81,7 @@ const PlainSlot = (
 </script>
 
 <template>
-    <component :is="hasTooltip ? Tooltip : PlainSlot" :text="tooltipText ?? label">
+    <component :is="hasTooltip ? Tooltip : PlainSlot" :text="tooltipText ?? label" :shortcut="shortcut">
         <template #default="{ describedBy }">
             <BaseButton
                 v-bind="$attrs"

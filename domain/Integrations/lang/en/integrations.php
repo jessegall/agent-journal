@@ -225,6 +225,10 @@ return [
 
     'github_menu.connect' => 'Connect another account',
 
+    // ----------[ Github Issue ]----------
+
+    'github_issue.label' => 'Create an issue',
+
     // ----------[ Github Repository ]----------
 
     'github_repository.from_array.updated' => 'updated :ago',
