@@ -70,6 +70,8 @@ final class RecordedDockerTest extends EngineTestCase
     {
         $code = <<<'PHP'
             require 'vendor/autoload.php';
+            $app = require 'bootstrap/app.php';
+            $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
             $docker = Tests\Support\RecordedDocker::fromFile("{$argv[1]}/recording.json");
             $docker->run("{$argv[1]}/start.sh");
             echo $docker->home;

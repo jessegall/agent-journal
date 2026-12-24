@@ -46,7 +46,7 @@ trait JournalPair
     {
         $this->fakeSecrets();
         $this->app->instance(DnsHostResolver::class, new NamedHostResolver([
-            'host.example' => ['203.0.113.9'],
+            'host.example' => ['93.184.215.14'],
             'inside.example' => ['10.0.0.7'],
         ]));
 
@@ -76,6 +76,8 @@ trait JournalPair
         if ($this->fixedAnswer !== null) {
             return $this->fixedAnswer;
         }
+
+        $this->withExceptionHandling();
 
         $headers = ['Authorization' => $request->header('Authorization')[0] ?? ''];
         $answer = $this->postJson((string) parse_url($request->url(), PHP_URL_PATH), $request->data(), $headers);

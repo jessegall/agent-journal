@@ -120,14 +120,14 @@ final class ProjectRepositoryPartTest extends EngineTestCase
         $label = __('integrations.project_account.label');
 
         $this->showsPageOf($failed, fn (AssertableInertia $page) => $page
-            ->where('reader.fields', fn (Collection $fields): bool => $fields->contains(
+            ->where('sections.fields', fn (Collection $fields): bool => $fields->contains(
                 static fn (array $field): bool => $field['label'] === $label && $field['value'] === 'Build checker',
             )));
 
         $this->dispatch(new DeleteIntegrationAccountCommand($second->id));
 
         $this->showsPageOf($failed, fn (AssertableInertia $page) => $page
-            ->where('reader.fields', fn (Collection $fields): bool => ! $fields->contains('label', $label))
+            ->where('sections.fields', fn (Collection $fields): bool => ! $fields->contains('label', $label))
             ->where('sections.notices', fn (Collection $notices): bool => $notices->contains(
                 static fn (array $notice): bool => $notice['title'] === __('integrations.project_account.gone_title')
                     && $notice['actions'][0]['dialog']['key']

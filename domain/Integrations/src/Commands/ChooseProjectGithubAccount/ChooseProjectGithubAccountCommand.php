@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\ChooseProjectGithubAccount;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
@@ -19,6 +21,8 @@ use Domain\Projects\Models\Project;
  * @extends IntegrationAccountCommand<ProjectGithubAccountResource>
  */
 #[PageCommand]
+#[Policy(IntegrationAccount::class, Authorize::Update)]
+#[Policy(Project::class, Authorize::Use)]
 final readonly class ChooseProjectGithubAccountCommand extends IntegrationAccountCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

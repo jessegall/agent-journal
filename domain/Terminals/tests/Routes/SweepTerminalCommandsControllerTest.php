@@ -231,6 +231,9 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
         $this->travel(6)->minutes();
         $this->backgroundProcessOf($subagent->agentActor, $subagent->inbox_id, 'server', 'php artisan serve');
 
+        // Its terminal is still open, as the process would have ended with it.
+        TerminalChat::query()->whereKey($subagent->id)->update(['connected_until' => now()->addMinute()]);
+
         $this->assertSame([[], []], $this->idleAmong($parent, $subagent));
     }
 
@@ -261,7 +264,7 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
             'command' => 'php router.php',
             'container' => 'x-test-php',
             'minutes' => 107,
-            'actor' => $this->agentActor()->actorId(),
+            'actor' => DriverRun::query()->findOrFail($this->runId)->actor_id,
         ]);
     }
 

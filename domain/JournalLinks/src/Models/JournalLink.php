@@ -76,6 +76,19 @@ final class JournalLink extends RootModel
     public const int LIMIT = 20;
 
     /**
+     * The values a new row starts with.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'last_number' => 0,
+        'delivered_number' => 0,
+        'received_number' => 0,
+        'failed_tries' => 0,
+        'may_work' => false,
+    ];
+
+    /**
      * {@inheritDoc}
      *
      * @column known_kinds list<string>

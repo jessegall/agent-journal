@@ -38,7 +38,9 @@ final readonly class IdleAgentReader
             ->filter(fn (TerminalChat $chat): bool => $this->isIdle($chat, self::REST_MINUTES))
             ->keyBy('agent_actor_id');
 
-        return $actorIds->filter($chats->has(...))->map(static fn (string $actorId): TerminalChat => $chats[$actorId]);
+        // As a closure of its own, as has() takes the key a filter also passes for a second one to look for.
+        return $actorIds->filter(static fn (string $actorId): bool => $chats->has($actorId))
+            ->map(static fn (string $actorId): TerminalChat => $chats[$actorId]);
     }
 
     /**

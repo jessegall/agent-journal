@@ -343,7 +343,7 @@ final class RelayGitControllerTest extends EngineTestCase
 
         $this->workInProjectOf($waiting->id, 'octo-test/private');
 
-        IntegrationAccount::query()->whereKey($waiting->id)->update(['reads_hash' => null]);
+        IntegrationAccount::query()->whereKey($waiting->id)->update(['connection_hash' => 'an-older-connection']);
 
         $this->gitRequest(
             $agent,
