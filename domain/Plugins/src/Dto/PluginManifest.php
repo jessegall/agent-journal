@@ -359,7 +359,7 @@ final readonly class PluginManifest
         foreach ($this->tools as $position => $tool) {
             $isFirst = array_search($tool->name, $names, true) === $position;
 
-            if (! $this->mayHaveTools() || ! $this->isRunnable($tool) || ! $isFirst) {
+            if (! $this->allowsTools() || ! $this->isRunnable($tool) || ! $isFirst) {
                 throw PluginRefused::invalidTool($tool->id);
             }
         }
@@ -368,7 +368,7 @@ final readonly class PluginManifest
     /**
      * Whether the format and the permissions of the manifest let it add tools, and as many as it does.
      */
-    private function mayHaveTools(): bool
+    private function allowsTools(): bool
     {
         return $this->manifestVersion === self::TOOLS_VERSION
             && in_array(self::TOOLS_PERMISSION, $this->permissions, true)
