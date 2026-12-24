@@ -12,14 +12,14 @@ import UnpinChatTabController from './UnpinChatTabController'
 import AddChatFavoriteController from './AddChatFavoriteController'
 import RemoveChatFavoriteController from './RemoveChatFavoriteController'
 import DownloadChatUploadController from './DownloadChatUploadController'
+import RenameChatController from './RenameChatController'
+import UpdateChatSettingsController from './UpdateChatSettingsController'
+import DeleteChatController from './DeleteChatController'
 import WriteChatMessageController from './WriteChatMessageController'
 import OwnMessageController from './OwnMessageController'
 import UpdateChatAgentController from './UpdateChatAgentController'
-import RenameChatController from './RenameChatController'
-import UpdateChatSettingsController from './UpdateChatSettingsController'
 import ArchiveChatController from './ArchiveChatController'
 import UnarchiveChatController from './UnarchiveChatController'
-import DeleteChatController from './DeleteChatController'
 import ChatReactionController from './ChatReactionController'
 import ShareChatUploadController from './ShareChatUploadController'
 import DeleteChatUploadController from './DeleteChatUploadController'
@@ -39,14 +39,14 @@ const Controllers = {
     AddChatFavoriteController: Object.assign(AddChatFavoriteController, AddChatFavoriteController),
     RemoveChatFavoriteController: Object.assign(RemoveChatFavoriteController, RemoveChatFavoriteController),
     DownloadChatUploadController: Object.assign(DownloadChatUploadController, DownloadChatUploadController),
+    RenameChatController: Object.assign(RenameChatController, RenameChatController),
+    UpdateChatSettingsController: Object.assign(UpdateChatSettingsController, UpdateChatSettingsController),
+    DeleteChatController: Object.assign(DeleteChatController, DeleteChatController),
     WriteChatMessageController: Object.assign(WriteChatMessageController, WriteChatMessageController),
     OwnMessageController: Object.assign(OwnMessageController, OwnMessageController),
     UpdateChatAgentController: Object.assign(UpdateChatAgentController, UpdateChatAgentController),
-    RenameChatController: Object.assign(RenameChatController, RenameChatController),
-    UpdateChatSettingsController: Object.assign(UpdateChatSettingsController, UpdateChatSettingsController),
     ArchiveChatController: Object.assign(ArchiveChatController, ArchiveChatController),
     UnarchiveChatController: Object.assign(UnarchiveChatController, UnarchiveChatController),
-    DeleteChatController: Object.assign(DeleteChatController, DeleteChatController),
     ChatReactionController: Object.assign(ChatReactionController, ChatReactionController),
     ShareChatUploadController: Object.assign(ShareChatUploadController, ShareChatUploadController),
     DeleteChatUploadController: Object.assign(DeleteChatUploadController, DeleteChatUploadController),

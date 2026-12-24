@@ -4892,6 +4892,64 @@ RenderPageControllerbf7c2538601c2ccf63da98684e2af930.head = (args: { automation:
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/automations/{draft}/draft'
+*/
+const RenderPageController7e23cb9d97f2f1fcaba176335ddeda93 = (args: { draft: string | number } | [draft: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController7e23cb9d97f2f1fcaba176335ddeda93.url(args, options),
+    method: 'get',
+})
+
+RenderPageController7e23cb9d97f2f1fcaba176335ddeda93.definition = {
+    methods: ["get","head"],
+    url: '/automations/{draft}/draft',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/automations/{draft}/draft'
+*/
+RenderPageController7e23cb9d97f2f1fcaba176335ddeda93.url = (args: { draft: string | number } | [draft: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { draft: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            draft: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        draft: args.draft,
+    }
+
+    return RenderPageController7e23cb9d97f2f1fcaba176335ddeda93.definition.url
+            .replace('{draft}', parsedArgs.draft.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/automations/{draft}/draft'
+*/
+RenderPageController7e23cb9d97f2f1fcaba176335ddeda93.get = (args: { draft: string | number } | [draft: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController7e23cb9d97f2f1fcaba176335ddeda93.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/automations/{draft}/draft'
+*/
+RenderPageController7e23cb9d97f2f1fcaba176335ddeda93.head = (args: { draft: string | number } | [draft: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController7e23cb9d97f2f1fcaba176335ddeda93.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/skills'
 */
 const RenderPageController959dc9a14e4c2e5eec51ea9e4fbd8146 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -8297,6 +8355,7 @@ const RenderPageController = {
     '/comments/{comment}': RenderPageController5d64e47052aad5d85efb249d157cd762,
     '/automations': RenderPageControllerf6faaef0967829c9d925c2279fd06067,
     '/automations/{automation}': RenderPageControllerbf7c2538601c2ccf63da98684e2af930,
+    '/automations/{draft}/draft': RenderPageController7e23cb9d97f2f1fcaba176335ddeda93,
     '/skills': RenderPageController959dc9a14e4c2e5eec51ea9e4fbd8146,
     '/skills/{skill}': RenderPageControllerbc852ec7cdfd511d7803b46eb2795db1,
     '/skills/{skill}/history': RenderPageControllerdea9f0e28e553da180b66c39204e6a6c,

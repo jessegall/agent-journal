@@ -167,6 +167,22 @@ final class RecordHookCallTest extends EngineTestCase
         $this->assertSame(57, $runs->contextPercentOf([$actorId])->get());
     }
 
+    public function test_a_compaction_forgets_the_context_fill_until_the_next_report(): void
+    {
+        $runId = $this->startRun(DriverRunType::Terminal);
+        $actorId = DriverRun::query()->findOrFail($runId)->actor_id;
+        $runs = $this->app->make(DriverRunStore::class);
+
+        $this->record($runId, 'PostToolUse', ['journal_context_percent' => 91]);
+        $this->record($runId, 'SessionStart', ['source' => 'compact', 'journal_context_percent' => 91]);
+
+        $this->assertTrue($runs->contextPercentOf([$actorId])->isEmpty());
+
+        $this->record($runId, 'PreToolUse', ['journal_context_percent' => 23]);
+
+        $this->assertSame(23, $runs->contextPercentOf([$actorId])->get());
+    }
+
     #[TestWith([DriverRunType::Turn, 1])]
     #[TestWith([DriverRunType::Terminal, 0])]
     public function test_the_context_of_a_turn_that_ended_counts_and_that_of_a_closed_terminal_does_not(
