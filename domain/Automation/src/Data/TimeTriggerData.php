@@ -58,6 +58,9 @@ final class TimeTriggerData extends TriggerData
         return new Some($this);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function listLabel(array $names, array $events = []): string
     {

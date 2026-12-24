@@ -162,16 +162,25 @@ final class PluginCheckRunsTest extends EngineTestCase
         $this->assertSame(0, Plugin::query()->findOrFail($pluginId)->checkRuns()->count());
     }
 
+    /**
+     * @return CheckReport
+     */
     private static function passed(): CheckReport
     {
         return new CheckReport(CheckRunState::Passed, [], CheckCoverageData::from([]));
     }
 
+    /**
+     * @return CheckReport
+     */
     private static function reportWithFinding(CheckRunState $state): CheckReport
     {
         return new CheckReport($state, [new ReportedFinding('line-width', 'a.php', 3)], CheckCoverageData::from([]));
     }
 
+    /**
+     * @return void
+     */
     private function checkerReports(CheckReport $report): void
     {
         $checker = $this->createStub(PluginChecker::class);

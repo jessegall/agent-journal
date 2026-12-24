@@ -21,6 +21,9 @@ abstract class AutomationCommandTool extends CommandTool
 {
     public function __construct(private readonly AutomationToolAccess $access) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function commandFor(Request $request): Command
     {
@@ -49,6 +52,9 @@ abstract class AutomationCommandTool extends CommandTool
         return $command;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function outputOf(mixed $result): mixed
     {

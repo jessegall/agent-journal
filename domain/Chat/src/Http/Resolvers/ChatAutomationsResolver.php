@@ -44,6 +44,9 @@ final readonly class ChatAutomationsResolver implements AutomationDraftChoices, 
         private CurrentActor $current,
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function resolve(): ChatAutomationsData
     {
@@ -62,6 +65,9 @@ final readonly class ChatAutomationsResolver implements AutomationDraftChoices, 
         return $this->request->place();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function draftChoices(): Option
     {

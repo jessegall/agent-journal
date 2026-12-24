@@ -31,18 +31,27 @@ final class EventTriggerData extends TriggerData
         parent::__construct(TriggerType::Event);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function event(): Option
     {
         return new Some($this);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function sourceInbox(): Option
     {
         return $this->source;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function listLabel(array $names, array $events = []): string
     {

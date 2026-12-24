@@ -87,6 +87,9 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
             ->all();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function causeOf(Actor $writer): Option
     {

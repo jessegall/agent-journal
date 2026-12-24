@@ -112,6 +112,9 @@ final class ActorTasksPageTest extends EngineTestCase
         }
     }
 
+    /**
+     * @return TaskResource
+     */
     private function taskOf(Actor $actor): TaskResource
     {
         return $this->asActor(

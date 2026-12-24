@@ -26,7 +26,7 @@ final class InboxesApiTest extends EngineTestCase
     /**
      * The queries of one message to an agent, without the reply and the links the workers make afterwards.
      */
-    private const int QUERIES_WITH_AGENT = 35;
+    private const int QUERIES_WITH_AGENT = 34;
 
     /**
      * The queries of the search for the records one message names, which a worker makes.

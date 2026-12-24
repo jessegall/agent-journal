@@ -54,24 +54,36 @@ final readonly class ProjectCheckRunner implements CheckRunner
         private ShortLivedContainerRunner $containers,
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function serves(RecordReference $target): bool
     {
         return $target->isOf(Project::class);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function allows(Actor $actor, RecordReference $target): bool
     {
         return Project::findById($target->id)->filter($this->mayRun($actor, ?))->isDefined();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function nameOf(RecordReference $target): Option
     {
         return Project::findById($target->id)->map(static fn (Project $project): string => $project->name);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function choices(Actor $actor, RecordReference $home): array
     {
@@ -99,6 +111,9 @@ final readonly class ProjectCheckRunner implements CheckRunner
         return array_values($choices);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function run(Actor $actor, RecordReference $target, string $command): CheckResultData
     {

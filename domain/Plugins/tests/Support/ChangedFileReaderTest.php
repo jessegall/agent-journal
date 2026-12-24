@@ -77,6 +77,9 @@ final class ChangedFileReaderTest extends EngineTestCase
         ]);
     }
 
+    /**
+     * @return ChangedFileReader
+     */
     private function reader(): ChangedFileReader
     {
         return $this->app->make(ChangedFileReader::class);

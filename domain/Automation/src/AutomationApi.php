@@ -51,6 +51,9 @@ final readonly class AutomationApi implements Contracts\AutomationApi, DomainApi
         private CheckRunners $checkRunners,
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function checksFor(Actor $viewer, array $ids): array
     {
@@ -69,18 +72,27 @@ final readonly class AutomationApi implements Contracts\AutomationApi, DomainApi
         return $results;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function checkTargets(Actor $viewer, RecordReference $home): array
     {
         return $this->checkRunners->choices($viewer, $home);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function resumeRun(string $runId, int $version, RunOrigin $origin): void
     {
         $this->commands->dispatch(new ResumeAutomationRunCommand($runId, $version, $origin));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function runIsWaiting(string $runId, int $version): bool
     {
@@ -89,6 +101,9 @@ final readonly class AutomationApi implements Contracts\AutomationApi, DomainApi
         )->isDefined();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function eventTriggers(): array
     {
@@ -127,6 +142,9 @@ final readonly class AutomationApi implements Contracts\AutomationApi, DomainApi
         return array_map(static fn (Action $action) => $action->describe(), $this->registry->all());
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function actionFields(): array
     {
@@ -144,6 +162,9 @@ final readonly class AutomationApi implements Contracts\AutomationApi, DomainApi
         return $fields;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function reviewsFor(Actor $viewer, array $ids): array
     {

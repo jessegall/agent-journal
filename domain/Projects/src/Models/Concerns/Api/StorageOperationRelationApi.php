@@ -13,4 +13,8 @@ use App\Engine\Attributes\Generated;
 trait StorageOperationRelationApi
 {
     use StorageOperationRootApi;
+    use StorageOperationBackupsApi;
+    use StorageOperationRestoredBackupsApi;
+    use StorageOperationTransfersApi;
+    use StorageOperationCheckoutsApi;
 }

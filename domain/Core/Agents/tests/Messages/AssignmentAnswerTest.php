@@ -97,6 +97,9 @@ final class AssignmentAnswerTest extends EngineTestCase
         $this->asActor($reader, fn () => $this->domain(InboxesApi::class)->read($inboxId, $versions));
     }
 
+    /**
+     * @return void
+     */
     private function report(AgentResource $writer, string $inboxId): void
     {
         $this->asActor($writer, static fn (): mixed => JournalServer::tool(CreateMessageTool::class, [

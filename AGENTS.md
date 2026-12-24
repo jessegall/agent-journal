@@ -109,6 +109,7 @@ Otherwise leave the Api alone. Never call a third domain inside it. Return recor
 3. Use ids in direct checks, like `ChatPolicy::write`. Change a policy and its callers together. Never add a class that turns a policy into a list of allowed ids.
 4. Treat an unreadable record as missing. Select the viewer’s rows before searching, counting or paging. Prove allowed and refused cases, as in `ChangeProjectDockerToolTest`.
 5. Mark a command that a button or form runs with `#[PageCommand]`, and name the policy of its record on it with `#[Policy]`. Use `PageAccess::Everyone` only for work all users share. Say with `PageOutcome` where the user is once it is done: on the page of the new record, on that of the changed one, or on the list after a delete. An unmarked command is not found from a page.
+6. Let a tool that only reads say who may use it too. One that reads a record declares `#[Policy(…, Authorize::Read)]`, as `ReadPluginReleaseTool` does. A list has no record to ask about: its query selects the rows its actor may see, and counts only those. A summary that leaves out what the actor may not see is itself readable, as in `ReadAutomationTool`.
 
 ## 5. Add and name a class
 
@@ -145,6 +146,8 @@ Create a class with `#[Name('<subject>_<verb>')]` in the domain’s `Mcp/Tools`.
 2. **Does it list records?** Extend `IndexTool` like `IndexToolkitImagesTool`. Supply the query and the item shape.
 3. **Does it read one result and leave everything as it was?** Extend `JournalTool`, like `PlanOverviewTool`. Declare the input schema, check access and return the requested values.
 
+Work that only fetches what the tool gives back changes nothing. `FolderReadTool` asks the user’s machine for a file through a queue and stays a read. Starting or stopping work the user can see is a change, and gets a tool of its own. A tool marked `#[ToolUse(ToolType::Read)]` never makes a command.
+
 The chat makes words for a tool from its name. When those are wrong, give the tool its own from the language file: `#[UseWords('projects.mcp.tools.folder_write.done')]`.
 
 ## 7. Change a record
@@ -180,6 +183,7 @@ The chat makes words for a tool from its name. When those are wrong, give the to
 1. Check Git and `tests/Architecture/shipped-migrations.txt`. Never edit, rename or delete a pushed or listed migration. Never change its saved digest. A server that already ran it will skip it.
 2. Add a migration dated after the latest, even for an index requested by `ScopeIndexValidator`. For a conversion from blank text to a nullable column, use `BlankTextMigration`.
 3. Copy or repair existing data before dropping tables or tightening constraints. See the Profiles migration `2027_01_02_110000_move_toolkit_selections_to_images.php`. It creates images from selections and links profiles before dropping the old tables.
+   Data the journal no longer offers may go. Only the owner decides that. Say it in the name of the migration, as `drop_reminders_table` does, and prove with an upgrade test that the rows and the links to them are gone.
 4. Prove both a fresh install and an upgrade with existing rows. Check the saved choices afterwards.
 5. Before committing, preview `php tools/refactor list-migrations`. Read the diff and run it with `--apply`. `ShippedMigrationValidator` checks names and contents.
 
@@ -264,7 +268,7 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
 4. Mark a state that can exist only once per subject with `uniqueBy`. It counts under one parent: the same key under another parent is a second state. Merge another push in `combine()`.
 5. Use `StartWithHook` when the child must handle this same call, as in `ShellLineState`. Use `OnDelivery` for effects that require the answer to arrive, as in `ValidateChangesState`. Group writes that must succeed together in `AtomicCommandBatch`.
 6. Let every refusal tell the agent what it can do next. Keep reading and answering messages available. Preserve the stop limit and owner notice in `ValidateChangesState`.
-7. Let `ProfileRootState` decide access from the current profile. Use `AddHiddenProfileAgentCommand` for internal agents and leave them out of public lists.
+7. Let `ProfileRootState` decide access from the current profile. Use `AddHiddenProfileAgentCommand` for internal agents and leave them out of every list and total where a user picks or counts agents. A list that accounts for what was used, such as the activity of an account, does show them.
 8. Mark each method that takes an event with the property that names who it is about: `#[ForActor('holderId')]` for one actor, `#[ForActor('memberActorIds')]` for a list. Without the mark every actor that holds the state gets it, one command each. When the event names nobody yet, add the ids where it is raised. Still check that the event is for this state.
 9. Test the state on its own, in the owner's `tests/States`: what pushes it, what it answers, and what makes it leave.
 
@@ -297,6 +301,7 @@ Check that validation and record lookup run once when the page, layout and resol
 2. For a tab, extend the layout marked `#[ParentPage]`. Mark the child with `#[ChildScreen]`. For example, `ChatSubagentFilesPage` extends `ChatSubagentTabPageLayout`. `ChatDomain` registers the child. `ChildScreenRegistry` builds the tab list. The parent never names its children.
 3. For a floating card, extend the page’s layout of cards, such as `ChatCard`, and mark the class with `#[ChildCard]`. Declare its values as on a page; they are read when the card opens. `badge()` gives the number and the mark on its button. Name one of its values in a reload with `valueName()`. `SubagentsCard` and `IntegrationsCard` are examples. The page never names its cards.
 4. Put shared values on the layout and each tab’s own data on its child. Put **every value** of a page, layout, `AppContextData` and a domain’s `SharedPropsProvider` inside a closure, even a plain title or number. Keep the read itself inside. `sharedProps()` names such a class with `::class`; the journal builds it. Building the page asks the database nothing. A partial reload reads only the values it names.
+   One read stands outside this: the request looks up the record of the address once, to refuse who may not see it and to give a missing page. Every other query belongs to the value that asked for it. Naming one record to look at, such as an earlier run with `testRun`, is a filter and may stand in the query.
 5. Choose a type for each value below. Let `ChildPageReader` infer reuse from the common class, the class that supplies the value and its route parameters. Never add a manual mark or list of kept names. Leave shared content mounted without flicker or refetch.
 6. Check both directions of the switch and a different record. Compare with full visits, then check partial reloads in section 16.
 
@@ -318,6 +323,7 @@ The browser may keep a shared `LiveProp`, `ScrollProp` or `OnceProp` only while 
 1. Read the `inertia` skill for pages and Vue. Use `search-docs` for the installed Inertia version when available. Use `inertia-vue-development` for gaps when available. Reuse `resources/js/components`. Fix shared appearance in the library. Keep page-only parts beside the page and use another domain’s components through its `exports`. Give every message from a person a bubble, as in `ChatBubble`.
 2. Use Inertia with `<Link>` and generated routes. Share a record’s actions between its menu and reader. Supply actions through `PageActionHost`. Keep Delete last and confirm it. A form for one command posts to it. When a controller is needed, use `PageActionResponder` to return to the page.
 3. Preserve open state on posts with `only` and `preserveState`. For partial reloads name the values in `only` and keep errors. Put work for every visit in `useRouterMiddleware`. Reload just an open dialog through `useDialog().reload(...)`. A setting is edited in place, never in a dialog. Keep its controls where its value appears. Managing a list, such as the people of a chat, is no setting and may use a dialog.
+   A switch that stays with one record, such as Docker of a project, is a setting of that record: it stands on the record’s own page. Giving something its first name during setup is no setting.
 
 | When you need… | Follow this example |
 |---|---|
@@ -398,7 +404,7 @@ Keep hot reload off while agents work. The owner can apply a commit with Update 
 **Do all of these**
 
 1. List the behaviours and refusals you will prove before running tests. Give each command, page, tool, state, listener and terminal menu a test class under its owner’s `tests` folder. Mark it for its subject. Check the result as well as the change it made.
-2. Use PHPUnit with `EngineTestCase`. Read `testing-best-practices` when available. Seed through a command or domain Api. Assert fields and events, never the words of a sentence. Add frontend tests for behaviour the server cannot show. A change to copy or appearance alone needs no new behaviour test. Commit a Docker mock scenario with each Docker change. Replay sanitised recordings for Docker and drivers.
+2. Use PHPUnit with `EngineTestCase`. Read `testing-best-practices` when available. Seed through a command or domain Api. A test may write rows itself only for a state no command can make, such as rows of an older version, or for more rows than a test has time to make. It says which with `#[WritesRecords('…')]`, and writes no more than that state. Assert fields and events, never the words of a sentence. Add frontend tests for behaviour the server cannot show. A change to copy or appearance alone needs no new behaviour test. Commit a Docker mock scenario with each Docker change. Replay sanitised recordings for Docker and drivers.
 3. Run only affected tests, as “Which tests to run” below says. In a plan, run them at phase end. `composer test:affected` checks changed files against architecture rules too. `AffectedTestPicker` normally caps selection at 50 PHP test methods and skips `tests/Screens`. Compare the selected tests with your list. Run missed ones with `composer test:run -- <files>`.
 4. For a page, layout or anything they read, also run `composer test:pages`. Run it before installation too. For a new kind of route record, add its example to `PageSwitchTest`. `PageSwitchTestCase` compares switches with full visits and checks that reloading no page value runs no page query. Reload each value alone. For terminal menus or their scripts run `composer test:screens`.
 5. Fix each cause. For a slow test, find the slow work. For example, replace repeated scans in validators with the shared index. Keep the time limit. Advance the clock or await the actual event. Never wait out real time. Rerun failed tests, including slow ones, by file and method with `--filter=method`. For example, use `composer test:run -- domain/Toolkits/tests/Mcp/BuildToolkitImageToolTest.php --filter=without_toolkits`.
@@ -433,7 +439,7 @@ Keep hot reload off while agents work. The owner can apply a commit with Update 
 - Pass the object, not two or more of its properties.
 - A class does not grow a set of small questions about one value. The value becomes an object that answers them.
 - A fallback is never made only to be tested away: `getOrThrow(...)` or `?? throw`.
-- A status a page shows is one fact its owner records, never worked out from several sources by the page.
+- A status a page shows is one fact its owner records, never worked out from several sources by the page. A status of a live connection is what was seen last, stored with its time, and no longer holds once that is too old. A draft that only this browser holds may be known by the page alone.
 
 ### Layout
 

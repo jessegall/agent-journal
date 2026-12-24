@@ -34,12 +34,18 @@ final class CheckTriggerData extends TriggerData
         parent::__construct(TriggerType::Check);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function check(): Option
     {
         return new Some($this);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function listLabel(array $names, array $events = []): string
     {
