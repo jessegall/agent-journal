@@ -228,7 +228,6 @@ readonly isDismissed: boolean,
 readonly children: AgentResource[] | null,
 readonly nativeOccurrence: NativeOccurrenceResource | null,
 readonly parent: AgentResource | null,
-readonly familyLabel: string,
 readonly isNative: boolean,
 readonly worksInAgentContainer: boolean,
 };
