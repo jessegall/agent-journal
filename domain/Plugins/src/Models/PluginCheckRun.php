@@ -17,9 +17,9 @@ use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\CheckReport;
 use Domain\Plugins\Dto\ReportedFinding;
 use Domain\Plugins\Enums\CheckoutScope;
-use Domain\Plugins\Enums\RunReach;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\CheckTrigger;
+use Domain\Plugins\Enums\RunReach;
 use Domain\Plugins\Enums\SnapshotResult;
 use Domain\Plugins\Enums\WaitReason;
 use Domain\Plugins\Events\PluginCheckEnded;
@@ -63,7 +63,6 @@ use Override;
  * @property Carbon|null $updated_at
  * @property string $check_key
  * @property CheckTrigger $trigger
- * @property RunReach $reach
  * @property CheckoutScope $checkout_scope
  * @property CarbonImmutable|null $started_at
  * @property int $files_checked
@@ -71,6 +70,7 @@ use Override;
  * @property-read int|null $findings_count
  * @property string|null $scope
  * @property array<array-key, mixed>|null $gone
+ * @property RunReach $reach
  * @property-read Collection<int, PluginFinding> $findings
  * @property-read PluginRelease $release
  * @property-read Plugin $root
@@ -82,10 +82,12 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newestOfEachProject()
  * @method static \App\Engine\Domains\ModelQuery<static> newestOfProject(string $projectId)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofWholeProject()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> queued()
  * @method static \App\Engine\Domains\ModelQuery<static> replaced()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingForFolder()
+ * @method static \App\Engine\Domains\ModelQuery<static> withResult()
  *
  * @mixin \Eloquent
  */

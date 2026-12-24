@@ -20,7 +20,7 @@ final class RemoveAbandonedWorktreeTest extends EngineTestCase
 {
     use SeedsStorage;
 
-    #[TestWith(["fingerprint of-nothing"], 'nothing changed')]
+    #[TestWith(['fingerprint of-nothing'], 'nothing changed')]
     #[TestWith(["ignored 40 vendor/autoload.php\nfingerprint of-the-vendors"], 'only files Git ignores')]
     public function test_a_worktree_without_files_of_its_own_is_deleted(string $contents): void
     {

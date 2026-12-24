@@ -471,8 +471,7 @@ return [
     'mcp.tools.start_check.description' => 'Starts a check of a plugin on a project it is on for. Owners only.',
     'mcp.tools.start_check.plugin.description' => 'The id of the plugin.',
     'mcp.tools.start_check.project.description' => 'The id of the project the plugin is on for.',
-    'mcp.tools.start_check.reach.description' => 'changes for what changed since the branch began, or project for every '
-        .'file; changes when left out.',
+    'mcp.tools.start_check.reach.description' => 'changes for what changed since the branch began, or project for every file; changes when left out.',
     'mcp.tools.update.description' => 'Moves one project to a reviewed release of its plugin. Other projects keep theirs.',
     'mcp.tools.update.plugin.description' => 'The id of the plugin.',
     'mcp.tools.update.project_plugin.description' => 'The id of the project\'s choice of the plugin.',
@@ -485,8 +484,7 @@ return [
     'mcp.tools.update_access.project_plugin.description' => 'The id of the project\'s choice of the plugin.',
     'mcp.tools.update_access.seen_revision.description' => 'The revision of the project\'s access you saw.',
     'mcp.tools.update_settings.check_runs.description' => 'When the checks run.',
-    'mcp.tools.update_settings.whole_runs.description' => 'How often the whole project is checked by itself, at '
-        .'night; weekly when left out.',
+    'mcp.tools.update_settings.whole_runs.description' => 'How often the whole project is checked by itself, at night; weekly when left out.',
     'mcp.tools.update_settings.description' => 'Sets a project\'s plugin settings: its values, the files its checks read and when they run.',
     'mcp.tools.update_settings.eligible_paths.description' => 'File patterns the checks are narrowed to.',
     'mcp.tools.update_settings.plugin.description' => 'The id of the plugin.',

@@ -10,8 +10,8 @@ use App\Engine\Options\Some;
 use Closure;
 use Domain\Plugins\Data\CheckCoverageData;
 use Domain\Plugins\Data\SkippedRuleData;
-use Domain\Plugins\Enums\RunReach;
 use Domain\Plugins\Enums\CheckRunState;
+use Domain\Plugins\Enums\RunReach;
 use Illuminate\Support\Arr;
 
 /**

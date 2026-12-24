@@ -69,6 +69,7 @@ use Override;
  * @property-read ProjectStorage $storage
  *
  * @method static \App\Engine\Domains\ModelQuery<static> activeOf(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> agentWorktrees()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forAssignment(string $inboxId)
@@ -80,7 +81,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
  * @method static \App\Engine\Domains\ModelQuery<static> notShared()
- * @method static \App\Engine\Domains\ModelQuery<static> agentWorktrees()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> separateCopy()
  * @method static \App\Engine\Domains\ModelQuery<static> sharedForOccurrence(string $actorId, string $occurrence)

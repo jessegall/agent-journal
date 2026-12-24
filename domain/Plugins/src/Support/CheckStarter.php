@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Plugins\Support;
 
 use App\Engine\Actors\Contracts\Actor;
-use Domain\Plugins\Enums\RunReach;
 use Domain\Plugins\Enums\ProjectPluginState;
+use Domain\Plugins\Enums\RunReach;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Jobs\RunPluginCheck;
 use Domain\Plugins\Models\Plugin;
