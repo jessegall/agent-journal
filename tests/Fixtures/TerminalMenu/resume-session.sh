@@ -65,7 +65,7 @@ resume_in_project() {
     printf '%s\n' "$config" > "$HOME/config-path"
     print_sessions_folder "$config" "$HOME/project" > "$HOME/resumed-folder"
     copy_resumed_session "$config" newer
-    (run_driver claude "$config" token sonnet high '') || :
+    (run_driver claude "$config" token sonnet high '' '') || :
 }
 
 resume_in_project

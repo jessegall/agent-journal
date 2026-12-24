@@ -47,4 +47,12 @@ final class TerminalSubagentStartData extends JournalData
         public readonly Option $loginKey,
         public readonly string $webFlag = '',
     ) {}
+
+    /**
+     * The same start with the driver's flag to go without its web tools.
+     */
+    public function withWebFlag(string $webFlag): self
+    {
+        return clone ($this, ['webFlag' => $webFlag]);
+    }
 }

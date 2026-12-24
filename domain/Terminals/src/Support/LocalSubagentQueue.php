@@ -6,6 +6,8 @@ namespace Domain\Terminals\Support;
 
 use App\Drivers\Contracts\TerminalProcessQueue;
 use App\Drivers\Data\TerminalProcessStartData;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Drivers\WebAccessReader;
 use App\Engine\Files\JournalFilesystem;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
@@ -62,6 +64,8 @@ final readonly class LocalSubagentQueue
         private ShellSegmentWriter $segments,
         private UpdateFolder $updates,
         private RunSightingLog $sightings,
+        private WebAccessReader $webAccess,
+        private AccountProviderRegistry $providers,
     ) {}
 
     /**
@@ -98,7 +102,7 @@ final readonly class LocalSubagentQueue
                 'told_at' => Date::now(),
             ]);
 
-            return $this->startsIn($waiting->filter($this->isAwaited(...)));
+            return $waiting->filter($this->isAwaited(...))->map($this->handedOver(...))->values()->all();
         });
     }
 
@@ -193,12 +197,28 @@ final readonly class LocalSubagentQueue
      */
     private function startsIn(Collection $rows): array
     {
-        return $rows
-            ->map(fn (stdClass $row): TerminalSubagentStartData => TerminalSubagentStartData::from(
-                $this->encrypter->decrypt($row->payload),
-            ))
-            ->values()
-            ->all();
+        return $rows->map($this->startOf(...))->values()->all();
+    }
+
+    /**
+     * What the row starts, without the web when the profile of its agent leaves that out. It is read here, as a new
+     * subagent gets its profile only after it was put in line.
+     */
+    private function handedOver(stdClass $row): TerminalSubagentStartData
+    {
+        $start = $this->startOf($row);
+        $agentId = DriverRun::query()->whereKey($row->run_id)->firstOrFail()->actor_id;
+        $webFlag = $this->providers->of($start->driver)->webFlagWhen($this->webAccess->allowsWeb($agentId));
+
+        return $webFlag->map($start->withWebFlag(...))->getOrElse($start);
+    }
+
+    /**
+     * What the row starts, as it was put in line.
+     */
+    private function startOf(stdClass $row): TerminalSubagentStartData
+    {
+        return TerminalSubagentStartData::from($this->encrypter->decrypt($row->payload));
     }
 
     /**

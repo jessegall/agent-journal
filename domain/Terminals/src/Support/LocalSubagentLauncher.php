@@ -6,7 +6,6 @@ namespace Domain\Terminals\Support;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Drivers\WebAccessReader;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -44,7 +43,6 @@ final readonly class LocalSubagentLauncher
         private CommandBus $commands,
         private LocalSubagentQueue $queue,
         private SubagentLoginKey $loginKeys,
-        private WebAccessReader $webAccess,
     ) {}
 
     /**
@@ -102,7 +100,6 @@ final readonly class LocalSubagentLauncher
             ->model($agent->model->key())
             ->effort($agent->effort->key())
             ->skipFlag($provider->skipFlagWhen($chat->skips_permissions)->getOrElse(''))
-            ->webFlag($provider->webFlagWhen($this->webAccess->allowsWeb($chat->agent_actor_id))->getOrElse(''))
             ->branch($chat->copy_branch->getOrElse(''))
             ->startBranch($this->branchOfParent($chat)->getOrElse(''))
             ->previousRun($previousRunId->map(strtolower(...))->getOrElse(''))

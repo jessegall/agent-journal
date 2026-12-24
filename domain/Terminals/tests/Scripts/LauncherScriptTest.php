@@ -224,10 +224,15 @@ final class LauncherScriptTest extends EngineTestCase
         $webFlag = $this->app->make(AccountProviderRegistry::class)->of($driver)->withoutWebFlag();
 
         $kept = $this->argumentsOf($driver, '', $webFlag);
+        $keptHome = $this->docker->home;
         $free = $this->argumentsOf($driver, '');
 
         $this->assertCount(1, array_keys($kept, $webFlag, true));
-        $this->assertSame($free, array_values(array_diff($kept, [$webFlag])));
+
+        $this->assertSame(
+            str_replace($this->docker->home, $keptHome, $free),
+            array_values(array_diff($kept, [$webFlag])),
+        );
     }
 
     #[DataProvider('drivers')]
