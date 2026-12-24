@@ -39,9 +39,10 @@ write_pregenerated_files() {
     git add -- $paths
 }
 
-# A copy of the project with neither a container nor packages of its own cannot make them: an install makes them anew.
+# A copy of the project that no container runs, and whose own PHP reaches no database, cannot make them: an install does.
 can_run_artisan() {
-    [ -n "$(container_of_this_folder)" ] || [ -f vendor/autoload.php ] && return 0
+    [ -n "$(container_of_this_folder)" ] && return 0
+    php artisan terminal:files --paths > /dev/null 2>&1 && return 0
     echo "Nothing here can make the files made ahead of time, so they stay as they are." >&2
     return 1
 }
