@@ -25,7 +25,8 @@ final class LeftWorktreeCleanup implements BusMessage, ShouldQueue
     public function handle(AgentsApi $agents, Dispatcher $jobs): void
     {
         $checkouts = ProjectCheckout::query()->ownWorktrees()->notEnded()->get();
-        $filters = AgentFilters::forActors($checkouts->pluck('actor_id')->all())->undismissed();
+        $actorIds = $checkouts->toBase()->map(static fn (ProjectCheckout $checkout): string => $checkout->actor_id);
+        $filters = AgentFilters::forActors($actorIds->values()->all())->undismissed();
         $shownActorIds = $agents->findMany($filters)->pluck('actorId')->all();
 
         foreach ($checkouts->whereNotIn('actor_id', $shownActorIds) as $checkout) {
