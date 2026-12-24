@@ -146,7 +146,11 @@ final readonly class MachineShares
     {
         $ofDocker = $this->machine->memory()->map(static fn (MachineMemory $memory): int => $memory->totalBytes);
 
-        return $this->isOnServer ? $ofDocker : $this->reports->totalBytes()->orElse($ofDocker);
+        if ($this->isOnServer) {
+            return $ofDocker;
+        }
+
+        return $this->reports->totalBytes()->orElse($ofDocker);
     }
 
     /**

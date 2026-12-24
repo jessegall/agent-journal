@@ -129,7 +129,9 @@ final readonly class OutsideQueryValidator extends CodeValidator
         'decrement',
     ];
 
-    /** The builder calls that filter, order, join or shape a query, which a relation read from outside never makes. */
+    /**
+     * The builder calls that filter, order, join or shape a query, which a relation read from outside never makes.
+     */
     private const string BUILDER_FILTER = '/^(where|orWhere|orderBy|latest|oldest|select|limit|take|skip|offset|join|leftJoin|rightJoin'
         .'|crossJoin|groupBy|having|with|has|doesntHave|distinct|inRandomOrder|reorder)/';
 

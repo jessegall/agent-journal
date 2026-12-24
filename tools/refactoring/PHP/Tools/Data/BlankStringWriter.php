@@ -463,7 +463,9 @@ final class BlankStringWriter extends RefactorTool
             $argument = ValueFlowTracer::argumentFor($arguments, $parameter, $position);
 
             if ($argument !== null && self::isPlainText($parameter) && BlankStringReader::isBlank($argument->value)) {
-                /** @var String_ $literal */
+                /**
+                 * @var String_ $literal
+                 */
                 $literal = $argument->value;
 
                 $blanks[$position] = $literal;
@@ -1181,7 +1183,9 @@ final class BlankStringWriter extends RefactorTool
      */
     private static function writeOptionQuestion(TreeFile $file, Expr $comparison): void
     {
-        /** @var MethodCall $subject */
+        /**
+         * @var MethodCall $subject
+         */
         $subject = BlankComparison::subjectOf($comparison);
         $new = BlankComparison::questionOf($subject->var, $comparison);
 
@@ -1218,7 +1222,9 @@ final class BlankStringWriter extends RefactorTool
      */
     private static function writeTextQuestion(TreeFile $file, Expr $comparison): void
     {
-        /** @var Expr $subject */
+        /**
+         * @var Expr $subject
+         */
         $subject = BlankComparison::subjectOf($comparison);
         $option = OptionNodeBuilder::fromValue($subject);
         $new = BlankComparison::questionOf($option, $comparison);
@@ -1353,7 +1359,9 @@ final class BlankStringWriter extends RefactorTool
         $option = $isLeft ? $comparison->left : $comparison->right;
         $other = $isLeft ? $comparison->right : $comparison->left;
 
-        /** @var MethodCall $option */
+        /**
+         * @var MethodCall $option
+         */
         $secondOption = self::isBlankOrElse($other) ? $other->var : OptionNodeBuilder::fromValue($other);
         $question = new MethodCall($option->var, new Identifier('isSameAs'), [new Arg($secondOption)]);
         $new = $comparison instanceof BinaryOp\NotIdentical ? new BooleanNot($question) : $question;
@@ -1374,7 +1382,9 @@ final class BlankStringWriter extends RefactorTool
             }
 
             foreach ($file->findInstances(Cast\String_::class, self::isBlankPatternReplace(...)) as $cast) {
-                /** @var FuncCall $call */
+                /**
+                 * @var FuncCall $call
+                 */
                 $call = $cast->expr;
                 $arguments = $call->getArgs();
                 $new = new StaticCall(new Name('MatchRemover'), 'remove', [$arguments[0], $arguments[2]]);
@@ -1439,13 +1449,19 @@ final class BlankStringWriter extends RefactorTool
      */
     private static function writeJoinedPiecesOf(TreeFile $file, Assign $start): void
     {
-        /** @var Variable $variable */
+        /**
+         * @var Variable $variable
+         */
         $variable = $start->var;
-        /** @var string $name */
+        /**
+         * @var string $name
+         */
         $name = $variable->name;
         $statement = $start->getAttribute('parent');
         $owner = $statement->getAttribute('parent');
-        /** @var list<AssignOp\Concat> $appends */
+        /**
+         * @var list<AssignOp\Concat> $appends
+         */
         $appends = TreeFile::findIn(self::scopeOf($start), self::appendsTo(?, $name));
         $isStatementAppend = array_all($appends, self::isStatementAppend(...));
         $hasStatements = $owner instanceof Node && property_exists($owner, 'stmts') && is_array($owner->stmts);
@@ -1585,7 +1601,9 @@ final class BlankStringWriter extends RefactorTool
             return;
         }
 
-        /** @var Name $function */
+        /**
+         * @var Name $function
+         */
         $function = $replace->name;
         $arguments = $replace->getArgs();
 
@@ -1664,7 +1682,9 @@ final class BlankStringWriter extends RefactorTool
      */
     private static function blanksOf(TreeFile $file): array
     {
-        /** @var list<String_> $literals */
+        /**
+         * @var list<String_> $literals
+         */
         $literals = $file->find(BlankStringReader::isBlank(...));
 
         return array_map(BlankStringReader::blankOf(...), $literals);

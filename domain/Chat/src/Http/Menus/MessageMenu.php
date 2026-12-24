@@ -101,16 +101,17 @@ final readonly class MessageMenu implements LazyMenu
             return MenuData::forSubject(self::KEY, $message->id, [$copy])->withTime($message->createdAt);
         }
 
-        $isOwn = $message->actorId === $this->current->actor()->actorId();
-
-        $menu = MenuData::forSubject(self::KEY, $message->id, [
+        $groups = [
             MenuGroupData::items(self::MESSAGE_GROUP, [self::reply(), self::quote(), self::react()]),
             MenuGroupData::items(self::CLIPBOARD_GROUP, [self::copy()]),
             ...$this->pinGroupsOf($message),
-            ...($isOwn ? self::ownGroups($message) : []),
-        ]);
+        ];
 
-        return $menu->withTime($message->createdAt);
+        if ($message->actorId === $this->current->actor()->actorId()) {
+            array_push($groups, ...self::ownGroups($message));
+        }
+
+        return MenuData::forSubject(self::KEY, $message->id, $groups)->withTime($message->createdAt);
     }
 
     /**

@@ -15,7 +15,6 @@ use Domain\Integrations\Events\IntegrationAccountEvent;
 use Domain\Integrations\Events\IntegrationAccountRenewed;
 use Domain\Integrations\Events\IntegrationAccountUpdated;
 use Domain\Integrations\IntegrationRegistry;
-use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Enums\StorageOperationStatus;

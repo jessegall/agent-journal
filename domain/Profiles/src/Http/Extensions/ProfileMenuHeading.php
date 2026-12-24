@@ -44,22 +44,20 @@ final readonly class ProfileMenuHeading implements AgentMenuHeading
         foreach (Profile::query()->offered()->forAgent($agent->actorId)->option() as $found) {
             $profile = $found->asResource();
 
-            return new AgentMenuHeadingData(
-                Icon::IdCard,
-                $label,
-                $profile->name,
-                $this->lineOf($agent, $profile),
-                new Some(route('profiles.show', $profile->id)),
-            );
+            return AgentMenuHeadingData::from([
+                'icon' => Icon::IdCard,
+                'label' => $label,
+                'name' => $profile->name,
+                'line' => $this->lineOf($agent, $profile),
+                'href' => route('profiles.show', $profile->id),
+            ]);
         }
 
-        return new AgentMenuHeadingData(
-            Icon::IdCard,
-            $label,
-            __('profiles.menu_heading.none'),
-            new None(),
-            new None(),
-        );
+        return AgentMenuHeadingData::from([
+            'icon' => Icon::IdCard,
+            'label' => $label,
+            'name' => __('profiles.menu_heading.none'),
+        ]);
     }
 
     /**

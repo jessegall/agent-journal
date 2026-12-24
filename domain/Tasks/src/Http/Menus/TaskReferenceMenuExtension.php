@@ -29,9 +29,10 @@ final readonly class TaskReferenceMenuExtension implements MenuExtension
     #[Override]
     public function addTo(MenuData $menu, MenuRequest $request): MenuData
     {
-        $isTask = static fn (RecordReference $record): bool => $record->isOf(Task::class);
+        $reference = RecordReference::findInText($request->subject)
+            ->filter(static fn (RecordReference $record): bool => $record->isOf(Task::class));
 
-        foreach (RecordReference::findInText($request->subject)->filter($isTask) as $record) {
+        foreach ($reference as $record) {
             foreach (Task::findById($record->id) as $task) {
                 $action = CopyTextMenuActionData::from(['text' => "task {$task->number}"]);
                 $copy = MenuItemData::action('copy-reference', __('tasks.actions.copy_reference'), $action, Icon::Copy);

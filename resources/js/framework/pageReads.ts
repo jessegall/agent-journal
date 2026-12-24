@@ -127,7 +127,9 @@ export class PageReadsMiddleware implements RouterMiddleware {
                     this.overtaking.delete(refresh);
                     options.onFinish?.(visit);
 
-                    if (visit.completed && names.length > 0 && address === shownAddress()) {
+                    const isStillShown = address === shownAddress();
+
+                    if (visit.completed && isStillShown && names.length > 0) {
                         reloadAutomatically({ only: names });
                     }
                 },

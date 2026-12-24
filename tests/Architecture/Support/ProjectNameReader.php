@@ -157,7 +157,9 @@ final class ProjectNameReader
                 || array_any($named, fn (string $path) => $file === $path || str_starts_with($file, rtrim($path, '/').'/')))));
     }
 
-    /** @return list<string> */
+    /**
+     * @return list<string>
+     */
     public static function projectGit(): array
     {
         $root = dirname(__DIR__, 3);

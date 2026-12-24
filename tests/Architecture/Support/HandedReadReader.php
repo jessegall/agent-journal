@@ -170,7 +170,9 @@ final class HandedReadReader
             return null;
         }
 
-        /** @var class-string $model */
+        /**
+         * @var class-string $model
+         */
         $model = CodebaseTree::resolvedNameOf($start->class);
 
         return new HandedRead($assign, $variable, $model, $isList);

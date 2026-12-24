@@ -358,6 +358,21 @@ final class TerminalChat extends RootModel
     // ----------[ Predicates ]----------
 
     /**
+     * Whether the chat is of a subagent that is offline, with a parent whose terminal can start it. One that is only
+     * quiet may still come back, and a second driver beside it would write in the same folder.
+     */
+    public function canStartAgain(): bool
+    {
+        if ($this->is_connected) {
+            return false;
+        }
+
+        return $this->parent_actor_id
+            ->filter(static fn (string $actorId): bool => self::query()->forAgent($actorId)->connected()->exists())
+            ->isDefined();
+    }
+
+    /**
      * Whether a terminal requested to take up the chat and its owner has not allowed it yet.
      */
     public function isWaitingForOwner(): bool
@@ -493,6 +508,36 @@ final class TerminalChat extends RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the chats to that of the run, and those of its agent in the same folder.
+     *
+     * @param  Builder<self>  $query
+     * @param  DriverRun  $run
+     */
+    #[Scope]
+    protected function forRunOrFolder(Builder $query, DriverRun $run): void
+    {
+        $query->where('driver_run_id', $run->id);
+
+        foreach ($run->working_folder as $folder) {
+            $query->orWhere(static fn (Builder $chats): Builder => $chats->forAgentInFolder($run->actor_id, $folder));
+        }
+    }
+
+    /**
+     * Limits the chats to those of the agent whose last run worked in the folder.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $agentActorId
+     * @param  string  $folder
+     */
+    #[Scope]
+    protected function forAgentInFolder(Builder $query, string $agentActorId, string $folder): void
+    {
+        $query->where('agent_actor_id', $agentActorId)
+            ->whereHas('driverRun', static fn (Builder $last) => $last->where('working_folder', $folder));
+    }
 
     /**
      * Limits the chats to the one with the id, the one whose inbox has it, or the one an earlier run with it worked for.
@@ -738,14 +783,6 @@ final class TerminalChat extends RootModel
     #[Scope]
     protected function ofRunInTerminal(Builder $query, DriverRun $run): void
     {
-        $query->where(static function (Builder $matching) use ($run): void {
-            $matching->where('driver_run_id', $run->id);
-
-            foreach ($run->working_folder as $folder) {
-                $matching->orWhere(static fn (Builder $earlier) => $earlier
-                    ->where('agent_actor_id', $run->actor_id)
-                    ->whereHas('driverRun', static fn (Builder $last) => $last->where('working_folder', $folder)));
-            }
-        });
+        $query->where(static fn (Builder $chats): Builder => $chats->forRunOrFolder($run));
     }
 }

@@ -20,10 +20,8 @@ final readonly class CreateDriverRunHandler extends CommandHandler
     public function __construct(private RunSubjectReader $subjects, private ConnectionInterface $database) {}
 
     /**
-     * Creates the driver run for the actor, in the period of work that is open on what it works for, and ends the runs
-     * it still had open there: the driver that connects last is the one that works. A turn that was cut off there goes on
-     * with this run, so nothing starts another for it. Two starts of the actor wait for each other, so they never leave
-     * two.
+     * Creates the driver run in the period of work that is open for the actor, and ends the runs it still had there.
+     * Two starts of the actor wait for each other, so they never leave two.
      */
     public function handle(CreateDriverRunCommand $command, Actor $actor): DriverRun
     {

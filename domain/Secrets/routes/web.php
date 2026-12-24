@@ -28,7 +28,9 @@ Route::post('/line-tokens/secret/{secret}', OpenSecretController::class)
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('secrets.open');
 
-/** @deprecated The wrapper of a terminal opened before 24 December 2026 asks here, with the kind before some ids. */
+/**
+ * @deprecated The wrapper of a terminal opened before 24 December 2026 asks here, with the kind before some ids.
+ */
 Route::post('/secret-values/{secret}', OpenSecretController::class)
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
     ->defaults(SensitiveRoute::DEFAULT, true);

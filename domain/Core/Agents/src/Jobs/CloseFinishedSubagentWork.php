@@ -8,7 +8,9 @@ use App\Engine\Bus\Contracts\Job;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Support\FinishedWorkCloser;
 
-/** Checks if a subagent's recorded words complete a period of work. */
+/**
+ * Checks if a subagent's recorded words complete a period of work.
+ */
 final readonly class CloseFinishedSubagentWork implements Job
 {
     public function __construct(public string $agentId) {}

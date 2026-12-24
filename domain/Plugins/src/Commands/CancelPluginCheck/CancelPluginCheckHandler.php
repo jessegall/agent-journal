@@ -7,7 +7,6 @@ namespace Domain\Plugins\Commands\CancelPluginCheck;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Support\OwnerOnly;
 
@@ -17,7 +16,10 @@ use Domain\Plugins\Support\OwnerOnly;
 #[Handles(CancelPluginCheckCommand::class)]
 final readonly class CancelPluginCheckHandler extends CommandHandler
 {
-    public function handle(CancelPluginCheckCommand $command, Plugin $plugin, PluginCheckRun $run, Actor $actor): bool
+    /**
+     * Cancels the check, which only the owner of the journal may; whether it did, as one that ended stays as it is.
+     */
+    public function handle(PluginCheckRun $run, Actor $actor): bool
     {
         OwnerOnly::assert($actor);
 

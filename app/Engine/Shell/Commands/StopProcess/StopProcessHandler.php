@@ -54,7 +54,7 @@ final readonly class StopProcessHandler extends CommandHandler
             return $process;
         }
 
-        $this->works->requireStoppable($process, $this->actor->acting());
+        $this->works->assertStoppable($process, $this->actor->acting());
 
         $process->keepStopReason($command->reason, $this->stopperFor($command->reason));
         $process->keepOutput($command->output);
@@ -73,8 +73,8 @@ final readonly class StopProcessHandler extends CommandHandler
 
         $segments = $this->segments->segmentsOfCall($process->tool_call_id);
 
-        if ($this->isLost($process, [$command->processId, ...$segments->ids()], $launcher)) {
-            $output = $launcher->outputOf($process->machineActorId(), $command->processId);
+        if ($this->isLost($process, [$process->id, ...$segments->ids()], $launcher)) {
+            $output = $launcher->outputOf($process->machineActorId(), $process->id);
 
             // In a container the stop leaves a trace of all it could not end; what runs at a terminal only its waiter
             // sees.
@@ -90,16 +90,18 @@ final readonly class StopProcessHandler extends CommandHandler
         if ($process->isMovedByDriver()) {
             $isReachable = $this->isReachable($process, $launcher);
 
-            if ($isReachable && ! $segments->isEachStopped()) {
-                $process->requestStop();
+            if ($isReachable) {
+                if (! $segments->isEachStopped()) {
+                    $process->requestStop();
 
-                $launcher->stopSegments($process->machineActorId(), $process->id, $segments->ids());
+                    $launcher->stopSegments($process->machineActorId(), $process->id, $segments->ids());
 
-                return $process;
-            }
+                    return $process;
+                }
 
-            if ($isReachable && ! $process->isStopRequested()) {
-                $launcher->stopSegments($process->machineActorId(), $process->id, $segments->ids());
+                if (! $process->isStopRequested()) {
+                    $launcher->stopSegments($process->machineActorId(), $process->id, $segments->ids());
+                }
             }
 
             $isContainerGone = $process->worksInAgentContainer() && ! $isReachable;
@@ -116,9 +118,9 @@ final readonly class StopProcessHandler extends CommandHandler
             return $process;
         }
 
-        $output = $launcher->outputOf($process->machineActorId(), $command->processId);
+        $output = $launcher->outputOf($process->machineActorId(), $process->id);
 
-        if (! $launcher->stop($process->machineActorId(), $command->processId)) {
+        if (! $launcher->stop($process->machineActorId(), $process->id)) {
             $process->requestStopOnce();
 
             return $process;
@@ -127,7 +129,7 @@ final readonly class StopProcessHandler extends CommandHandler
         $process->stop(StopProcessData::from(['output' => $output]));
 
         yield new RecordShellSegmentSignalCommand(
-            $command->processId,
+            $process->id,
             RecordShellSegmentSignalData::new(ShellSegmentSignal::Stopped, microtime(true), ExitCodeReader::STOPPED),
         );
 

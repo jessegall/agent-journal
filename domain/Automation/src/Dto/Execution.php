@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Automation\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Data\ActionData;
 use Domain\Automation\Enums\RunCause;
@@ -45,8 +46,8 @@ final class Execution extends JournalDto
             $input = $action->input;
 
             foreach (['text', 'title', 'brief', 'work', 'role'] as $field) {
-                if (isset($input[$field])) {
-                    $input[$field] = str_replace('{output}', $output, $input[$field]);
+                foreach (Option::fromArraysValue($input, $field) as $text) {
+                    $input[$field] = str_replace('{output}', $output, $text);
                 }
             }
 
@@ -56,7 +57,9 @@ final class Execution extends JournalDto
         return new self($run->id, $automation->title, $automation->actor_id, $home, $action);
     }
 
-    /** The record that identifies this run across attempts. */
+    /**
+     * The record that identifies this run across attempts.
+     */
     public function reference(): RecordReference
     {
         return RecordReference::to(AutomationRun::class, $this->runId);

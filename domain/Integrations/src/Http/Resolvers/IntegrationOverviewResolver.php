@@ -10,6 +10,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Integrations\Data\IntegrationActionLineData;
+use Domain\Integrations\Data\IntegrationDefinitionData;
 use Domain\Integrations\Data\IntegrationOverviewData;
 use Domain\Integrations\Data\KeyLinkData;
 use Domain\Integrations\Http\Requests\IntegrationRequest;
@@ -81,9 +82,7 @@ final readonly class IntegrationOverviewResolver implements PageResolver
             ])),
             refusedAt: $refusedAt,
             address: $definition->destination,
-            signIn: $account->key_token->isDefined()
-                ? __('integrations.overview.secret')
-                : $definition->signInLabel(),
+            signIn: self::signInOf($account, $definition),
             signInKey: $this->keyOf($account),
             usedIn: $this->reaches->usedIn($service),
             reaches: $this->reaches->choicesOf($service),
@@ -94,6 +93,18 @@ final readonly class IntegrationOverviewResolver implements PageResolver
             callCount: $calls->count(),
             callsHref: route('integrations.calls', $account->id),
         );
+    }
+
+    /**
+     * What the integration signs in with: the saved key, or else the way the service itself signs in.
+     */
+    private static function signInOf(IntegrationAccount $account, IntegrationDefinitionData $definition): string
+    {
+        if ($account->key_token->isDefined()) {
+            return __('integrations.overview.secret');
+        }
+
+        return $definition->signInLabel();
     }
 
     /**

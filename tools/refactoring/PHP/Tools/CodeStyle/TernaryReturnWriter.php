@@ -79,7 +79,9 @@ final class TernaryReturnWriter extends RefactorTool
      */
     private static function split(Return_ $return): bool
     {
-        /** @var Ternary $ternary */
+        /**
+         * @var Ternary $ternary
+         */
         $ternary = $return->expr;
         $container = $return->getAttribute('parent');
         $first = self::exitWith($ternary->if ?? $ternary->cond);

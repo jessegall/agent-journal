@@ -108,6 +108,7 @@ final class AgentImageBuilderTest extends EngineTestCase
         $paths = array_keys($downloads->fetched);
 
         $this->assertContains('node.tar.xz', $paths);
+        $this->assertContains('gh.tar.gz', $paths);
         $this->assertContains('debs/jq_1.6-2.1+deb12u3_arm64.deb', $paths);
         $this->assertContains('npm/tarballs/claude-code-linux-arm64-2.1.357.tgz', $paths);
         $this->assertNotContains('npm/tarballs/claude-code-linux-arm64-musl-2.1.357.tgz', $paths);

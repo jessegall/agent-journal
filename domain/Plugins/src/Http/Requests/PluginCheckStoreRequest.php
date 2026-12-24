@@ -29,6 +29,6 @@ final class PluginCheckStoreRequest extends PluginRequest
      */
     public function reach(): RunReach
     {
-        return $this->enum('reach', RunReach::class) ?? RunReach::Changes;
+        return $this->enum('reach', RunReach::class, RunReach::Changes);
     }
 }

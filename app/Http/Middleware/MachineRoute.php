@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Http\Support\RouteAhead;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -11,7 +12,6 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Illuminate\Session\Middleware\StartSession;
-use Illuminate\Support\Collection;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 /**
@@ -37,9 +37,7 @@ final class MachineRoute
      */
     public static function isAheadOf(Request $request, Router $router): bool
     {
-        $machineRoutes = new Collection($router->getRoutes()->getRoutes())->filter(self::isForProgram(...));
-
-        return $machineRoutes->contains(static fn (Route $route): bool => $route->matches($request));
+        return RouteAhead::isAmong($request, $router, self::isForProgram(...));
     }
 
     /**

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Support;
 
-use Domain\Tasks\Enums\TaskHolding;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
@@ -20,6 +19,7 @@ use Domain\Tasks\Data\AssignTaskData;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Data\UpdateTaskData;
+use Domain\Tasks\Enums\TaskHolding;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Models\Task;

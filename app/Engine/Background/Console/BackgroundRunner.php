@@ -18,14 +18,14 @@ use Override;
 final class BackgroundRunner extends Command
 {
     /**
-     * {@inheritDoc}
-     */
-    protected $name = 'journal:run-background';
-
-    /**
      * Where the queue keeps the moment its workers were last requested to restart.
      */
     private const string RESTART_KEY = 'illuminate:queue:restart';
+
+    /**
+     * {@inheritDoc}
+     */
+    protected $name = 'journal:run-background';
 
     /**
      * Whether a stop was requested, after which no new round starts.

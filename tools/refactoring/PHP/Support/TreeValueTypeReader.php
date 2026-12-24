@@ -548,7 +548,9 @@ final class TreeValueTypeReader
 
         $byName = [];
 
-        /** @var list<Assign> $assignments */
+        /**
+         * @var list<Assign> $assignments
+         */
         $assignments = TreeFile::findIn($function->getStmts() ?? [], self::assignsLocal(...));
 
         foreach ($assignments as $assignment) {

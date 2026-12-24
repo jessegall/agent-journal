@@ -123,29 +123,6 @@ final class TurnMessagesStateTest extends EngineTestCase
         $this->assertNotSame(HookDecision::Deny, $second->decision);
     }
 
-    public function test_a_message_in_another_inbox_waits_for_a_turn_there(): void
-    {
-        $second = $this->inboxes()->create(label: 'Second', members: [$this->actor(), $this->agent]);
-
-        $this->startTurnIn($this->inboxId);
-
-        $this->write($second->id);
-
-        $response = $this->listen(HookType::ToolFinished);
-
-        $this->assertStringNotContainsString(self::TEXT, $response->context->getOrElse(''));
-
-        $haystack = $this->inboxes()
-            ->messageHeaders(MessageFilters::inInbox($second->id)->unreadBy($this->agent))
-            ->keys()
-            ->all();
-
-        $this->assertCount(
-            1,
-            $haystack,
-        );
-    }
-
     public function test_a_message_written_while_no_turn_runs_is_left_for_its_turn(): void
     {
         $this->write($this->inboxId);

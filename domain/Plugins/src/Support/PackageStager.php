@@ -61,9 +61,11 @@ final readonly class PackageStager
             return $source->atCommit($this->git->fetchInto($source, $staging));
         }
 
-        $folder = $source->source->is(PluginSourceType::Shipped)
-            ? $this->shipped->folderOf($source->location)
-            : $this->importedFolderOf($source->location);
+        if ($source->source->is(PluginSourceType::Shipped)) {
+            $folder = $this->shipped->folderOf($source->location);
+        } else {
+            $folder = $this->importedFolderOf($source->location);
+        }
 
         $this->copy($folder, $staging);
 
@@ -94,7 +96,7 @@ final readonly class PackageStager
     {
         $this->copyFile($folder, PluginPackage::MANIFEST, $staging);
 
-        $manifest = PluginManifest::fromJson((string) $this->disk->get("{$staging}/".PluginPackage::MANIFEST));
+        $manifest = PluginManifest::fromJson($this->disk->get("{$staging}/".PluginPackage::MANIFEST));
 
         foreach ($manifest->files as $path) {
             $this->copyFile($folder, $path, $staging);

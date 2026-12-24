@@ -22,7 +22,9 @@ trait KeepsRecordedRequests
     {
         $lines = array_filter(explode("\n", File::get($report)));
 
-        /** @var Collection<int, array{path: string, authorization: string, body: string}> */
+        /**
+         * @var Collection<int, array{path: string, authorization: string, body: string}>
+         */
         return collect(array_values($lines))->map(json_decode(?, true));
     }
 

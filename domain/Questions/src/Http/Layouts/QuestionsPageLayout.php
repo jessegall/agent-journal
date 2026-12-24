@@ -60,11 +60,7 @@ abstract class QuestionsPageLayout extends ListPageLayout
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
-        return PageNoticeData::from([
-            'icon' => Icon::Speech,
-            'title' => __('questions.empty_notice.title'),
-            'text' => __('questions.empty_notice.text'),
-        ]);
+        return PageNoticeData::of(Icon::Speech, __('questions.empty_notice.title'), __('questions.empty_notice.text'));
     }
 
     /**

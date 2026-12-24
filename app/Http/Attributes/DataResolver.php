@@ -188,7 +188,9 @@ final readonly class DataResolver implements InjectsPropertyValue
      */
     public static function scrolledReadOf(Closure $read): ScrollProp
     {
-        /** @var ScrollProp<TList> */
+        /**
+         * @var ScrollProp<TList>
+         */
         return new ScrollProp($read, self::SCROLLED_ITEMS, self::scrollOf(...));
     }
 
@@ -227,9 +229,12 @@ final readonly class DataResolver implements InjectsPropertyValue
      */
     private static function liveReadOfEvents(Closure $read, array $events, int|null $pauseMilliseconds): LiveProp
     {
-        $value = static fn (): mixed => Option::plainValueOf($read());
-
-        return new LiveProp($value, $events, self::viewerChannel(), $pauseMilliseconds);
+        return new LiveProp(
+            static fn (): mixed => Option::plainValueOf($read()),
+            $events,
+            self::viewerChannel(),
+            $pauseMilliseconds,
+        );
     }
 
     /**

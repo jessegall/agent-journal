@@ -33,7 +33,9 @@ final class NodeCopier extends NodeVisitorAbstract
     {
         $traverser = new NodeTraverser(new self());
 
-        /** @var array{T} $copies enterNode gives back a node of the same class, a name as a fully qualified name */
+        /**
+         * @var array{T} $copies enterNode gives back a node of the same class, a name as a fully qualified name
+         */
         $copies = $traverser->traverse([$node]);
 
         return $copies[0];

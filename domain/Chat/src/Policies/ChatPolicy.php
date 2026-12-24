@@ -75,13 +75,13 @@ final readonly class ChatPolicy
      */
     public function visibleInboxes(Actor $viewer, array $ids): Collection
     {
-        $ids = array_values(array_filter($ids, self::hasId(...)));
+        $chatIds = array_values(array_filter($ids, self::hasId(...)));
 
-        if ($ids === []) {
+        if ($chatIds === []) {
             return new Collection();
         }
 
-        $chats = $this->inboxes->findMany(InboxFilters::all()->withMembers()->only($ids));
+        $chats = $this->inboxes->findMany(InboxFilters::all()->withMembers()->only($chatIds));
 
         $others = $chats
             ->map(static fn (InboxContract $chat): array => $chat->memberActorIds())

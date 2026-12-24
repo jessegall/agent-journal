@@ -15,7 +15,9 @@ use PhpParser\PrettyPrinter\Standard;
 
 final class IfQuestionAssertion
 {
-    /** @return list<string> */
+    /**
+     * @return list<string>
+     */
     public static function for(Expr $question, bool $isInverted): array
     {
         $yes = self::typesWhen($question, ! $isInverted);
@@ -120,7 +122,9 @@ final class IfQuestionAssertion
         return $type === '!'.$other || $other === '!'.$type;
     }
 
-    /** @return array<string, string> */
+    /**
+     * @return array<string, string>
+     */
     private static function typesWhen(Expr $condition, bool $holds): array
     {
         if ($condition instanceof Expr\BooleanNot) {
@@ -151,7 +155,9 @@ final class IfQuestionAssertion
         return [];
     }
 
-    /** @return array<string, string> */
+    /**
+     * @return array<string, string>
+     */
     private static function functionAssertion(Expr\FuncCall $condition, bool $holds): array
     {
         $argument = $condition->args[0] ?? null;
@@ -179,7 +185,9 @@ final class IfQuestionAssertion
         return self::assertion($argument->value, $holds ? $type : '!'.$type);
     }
 
-    /** @return array<string, string> */
+    /**
+     * @return array<string, string>
+     */
     private static function comparisonAssertion(Expr\BinaryOp\Identical|Expr\BinaryOp\NotIdentical $condition, bool $holds): array
     {
         $type = self::literalType($condition->right);
@@ -224,7 +232,9 @@ final class IfQuestionAssertion
         return null;
     }
 
-    /** @return array<string, string> */
+    /**
+     * @return array<string, string>
+     */
     private static function assertion(Expr $subject, string $type): array
     {
         if ($subject instanceof Expr\Variable && is_string($subject->name) && $subject->name !== 'this') {

@@ -36,11 +36,13 @@ final readonly class TaskProjectProposals
             $projects = [];
 
             foreach ($runs->get($task->actor_id, []) as $run) {
-                if (self::wasOpenWhenMade($run, $task)) {
-                    $places[$run->id] ??= $this->projects->projectOfRun($run);
-
-                    $projects[] = $places[$run->id];
+                if (! self::wasOpenWhenMade($run, $task)) {
+                    continue;
                 }
+
+                $places[$run->id] ??= $this->projects->projectOfRun($run);
+
+                $projects[] = $places[$run->id];
             }
 
             foreach (self::theOneOf($projects) as $projectId) {

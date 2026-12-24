@@ -32,7 +32,7 @@ final readonly class DockerMemoryFolder
     public function writeAgentMemory(): void
     {
         foreach ($this->shares->agentBytes() as $bytes) {
-            $this->write('agent-memory', (string) $bytes);
+            $this->write('agent-memory', $bytes);
         }
     }
 
@@ -67,7 +67,7 @@ final readonly class DockerMemoryFolder
 
         foreach ($this->shares->wantedTotalBytes() as $bytes) {
             if ($this->shares->givenTotalBytes()->select($bytes)->isEmpty()) {
-                $this->write('docker-memory', (string) intdiv($bytes, MachineShares::MEGABYTE));
+                $this->write('docker-memory', intdiv($bytes, MachineShares::MEGABYTE));
             }
         }
     }
@@ -103,7 +103,7 @@ final readonly class DockerMemoryFolder
     /**
      * Writes the file of that name with one line.
      */
-    private function write(string $name, string $line): void
+    private function write(string $name, int|string $line): void
     {
         $this->files->ensureDirectoryExists($this->folder);
         $this->files->put("{$this->folder}/{$name}", $line.PHP_EOL);
@@ -123,8 +123,6 @@ final readonly class DockerMemoryFolder
             return new None();
         }
 
-        $text = trim($this->files->get($path));
-
-        return $text === '' ? new None() : new Some($text);
+        return Option::fromValue(trim($this->files->get($path)));
     }
 }

@@ -201,23 +201,34 @@ final readonly class ProjectRepositoryPart implements ProjectPagePart
             'line' => __('integrations.project_page.fetched', ['time' => $import->updated_at?->ago()]),
         ]);
 
-        $change = static function (array $places) use ($commit, $fetched): array {
-            $changed = [];
+        $fetchedAt = ProjectMomentData::at($import->updated_at, __('integrations.project_page.fetched_moment', [
+            'branch' => $import->branch,
+        ]));
 
-            foreach ($places as $place) {
-                $changed[] = match ($place->key) {
-                    ProjectPlaceData::SERVER => $place->withMoves($fetched),
-                    ProjectPlaceData::REPOSITORY => $place->withCommit($commit),
-                    default => $place,
-                };
-            }
+        return $page->changingPlaces(self::placesWith(?, $commit, $fetched))->withMoments($fetchedAt);
+    }
 
-            return $changed;
-        };
+    /**
+     * The places, that of the server with when its files were fetched and that of the repository with the commit.
+     *
+     * @param  list<ProjectPlaceData>  $places
+     * @param  ProjectCommitData  $commit
+     * @param  ProjectMovesData  $fetched
+     * @return list<ProjectPlaceData>
+     */
+    private static function placesWith(array $places, ProjectCommitData $commit, ProjectMovesData $fetched): array
+    {
+        $changed = [];
 
-        $text = __('integrations.project_page.fetched_moment', ['branch' => $import->branch]);
+        foreach ($places as $place) {
+            $changed[] = match ($place->key) {
+                ProjectPlaceData::SERVER => $place->withMoves($fetched),
+                ProjectPlaceData::REPOSITORY => $place->withCommit($commit),
+                default => $place,
+            };
+        }
 
-        return $page->changingPlaces($change)->withMoments(ProjectMomentData::at($import->updated_at, $text));
+        return $changed;
     }
 
     /**

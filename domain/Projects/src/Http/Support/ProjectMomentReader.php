@@ -34,14 +34,12 @@ final readonly class ProjectMomentReader
     {
         $names = $this->names->namesOfOwners($project->recentCopies);
 
-        $copyOf = static fn (ProjectCheckout $copy): ProjectMomentData => self::copyMomentOf(
-            $copy,
-            $names[$copy->actor_id],
-        );
-
         return [
             ...$project->recentTransfers->map(self::transferMomentOf(...)),
-            ...$project->recentCopies->map($copyOf),
+            ...$project->recentCopies->map(static fn (ProjectCheckout $copy): ProjectMomentData => self::copyMomentOf(
+                $copy,
+                $names[$copy->actor_id],
+            )),
             ...$project->recentBackups->map(self::backupMomentOf(...)),
             ...$project->recentMoves->map(self::moveMomentOf(...)),
             ...Option::fromValue($project->created_at)->map(

@@ -10,9 +10,9 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\HookReceipt;
 use App\Engine\Sessions\Dto\HookRequest;
 use App\Engine\Sessions\Exceptions\DriverRunRefused;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Encryption\Encrypter;
 use Illuminate\Database\ConnectionInterface;
-use Illuminate\Support\Facades\Date;
 use stdClass;
 
 /**
@@ -75,7 +75,7 @@ final readonly class HookReceiptLog
                 'shellCommand' => Option::plainValueOf($response->shellCommand),
                 'context' => Option::plainValueOf($response->context),
             ]),
-            'created_at' => Date::now(),
+            'created_at' => CarbonImmutable::now(),
         ]);
     }
 
@@ -84,7 +84,7 @@ final readonly class HookReceiptLog
      */
     public function deleteOld(): void
     {
-        $oldest = Date::now()->subHours(self::KEPT_HOURS);
+        $oldest = CarbonImmutable::now()->subHours(self::KEPT_HOURS);
 
         $this->database->table(self::TABLE)->where('created_at', '<', $oldest)->delete();
     }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Contracts;
 
-use Domain\Core\Agents\Data\AssignmentReceiptData;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\ResourceApi;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -16,6 +15,7 @@ use App\Engine\Sessions\Dto\DriverRunToolCall;
 use Domain\Core\Agents;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\AgentStartFilters;
+use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Dto\AgentStatus;
 use Domain\Core\Agents\Dto\SubagentActivity;

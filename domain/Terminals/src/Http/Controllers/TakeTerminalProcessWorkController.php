@@ -96,7 +96,12 @@ final readonly class TakeTerminalProcessWorkController
         }
 
         $hasWork = $this->queue->hasWork($run->id);
-        $work = $hasWork ? $this->processesFor($run, $request) : new TerminalProcessWorkData([], []);
+        if ($hasWork) {
+            $work = $this->processesFor($run, $request);
+        } else {
+            $work = new TerminalProcessWorkData([], []);
+        }
+
         $this->lost->endFor($run, $request);
         $this->times->record($run->actor_id, $request);
         $this->memory->record($run->actor_id, $request);
@@ -110,9 +115,12 @@ final readonly class TakeTerminalProcessWorkController
             $headers[self::POLL_HEADER] = 'yes';
         }
 
-        $needsFastPoll = $isWorking || $takesWake === 'no' || $hasWork;
+        $needsFastPoll = $isWorking
+            || $takesWake === 'no'
+            || $hasWork
+            || $this->subagents->hasWaiting($run->actor_id);
 
-        if ($usesSignal && ($needsFastPoll || $this->subagents->hasWaiting($run->actor_id))) {
+        if ($usesSignal && $needsFastPoll) {
             $headers[self::POLL_HEADER] = 'yes';
         }
 

@@ -10,7 +10,9 @@ use App\Engine\Options\Option;
 use Domain\Automation\Jobs\StartEventAutomations;
 use Override;
 
-/** Schedules matching when an installed trigger waits for the event. */
+/**
+ * Schedules matching when an installed trigger waits for the event.
+ */
 final readonly class LookForEventTriggers implements EventJobSource
 {
     public function __construct(private TriggerRegistry $triggers) {}

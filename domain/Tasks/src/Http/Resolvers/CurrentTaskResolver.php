@@ -72,8 +72,10 @@ final class CurrentTaskResolver implements PageResolver
         $tasks = self::currentTasksOf($names->keys()->values()->all());
 
         // While only subagents work, the newest of their tasks leads the card, so their work always shows.
-        $current = $tasks->first(static fn (Task $task): bool => $memberNames->has(self::holderIdOf($task)))
-            ?? $tasks->first();
+        $current = $tasks->first(
+            static fn (Task $task): bool => $memberNames->has(self::holderIdOf($task)),
+            $tasks->first(),
+        );
 
         return Option::fromValue($current)->map(
             fn (Task $task): CurrentTaskData => $this->dataOf($task, $tasks->reject($task->is(...)), $names),

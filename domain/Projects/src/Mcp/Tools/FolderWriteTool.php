@@ -15,7 +15,9 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
-/** Writes a versioned file in the agent's folder. */
+/**
+ * Writes a versioned file in the agent's folder.
+ */
 #[Name('folder_write')]
 #[ToolUse(ToolType::Write)]
 #[UseWords('projects.mcp.tools.folder_write.done')]

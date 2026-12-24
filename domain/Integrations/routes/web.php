@@ -6,6 +6,7 @@ use Domain\Chat\Http\Middleware\GuardChat;
 use Domain\Integrations\Http\Controllers\AllowAllActionsInChatController;
 use Domain\Integrations\Http\Controllers\ApproveChangeController;
 use Domain\Integrations\Http\Controllers\ApproveServiceController;
+use Domain\Integrations\Http\Controllers\ChooseChatGithubAccountController;
 use Domain\Integrations\Http\Controllers\ChooseGithubAccountSetupController;
 use Domain\Integrations\Http\Controllers\ChooseGithubRepositorySetupController;
 use Domain\Integrations\Http\Controllers\ConnectGithubTokenSetupController;
@@ -15,6 +16,7 @@ use Domain\Integrations\Http\Controllers\FinishRemoteSignInController;
 use Domain\Integrations\Http\Controllers\ReadProposedServiceController;
 use Domain\Integrations\Http\Controllers\ReadServiceController;
 use Domain\Integrations\Http\Controllers\RelayGitController;
+use Domain\Integrations\Http\Controllers\RelayGithubApiController;
 use Domain\Integrations\Http\Controllers\RenewConnectCodeController;
 use Domain\Integrations\Http\Controllers\RenewIntegrationAccountController;
 use Domain\Integrations\Http\Controllers\ReviewProposalController;
@@ -25,11 +27,13 @@ use Domain\Integrations\Http\Controllers\ShowPushCredentialsController;
 use Domain\Integrations\Http\Controllers\StartRemoteSignInController;
 use Domain\Integrations\Http\Controllers\StartSignInAgainController;
 use Domain\Integrations\Http\Controllers\StopAllowingAllActionsInChatController;
+use Domain\Integrations\Http\Controllers\StopUsingChatGithubAccountController;
 use Domain\Integrations\Http\Controllers\StoreIntegrationTokenController;
 use Domain\Integrations\Http\Controllers\StoreServiceSignInController;
 use Domain\Integrations\Http\Controllers\UndoIntegrationVersionController;
 use Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController;
 use Domain\Integrations\Http\Middleware\ActAsGitCaller;
+use Domain\Integrations\Http\Middleware\ActAsGithubCaller;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -74,6 +78,16 @@ Route::middleware([ActAsGitCaller::class, 'throttle:120,1,git-relay'])
             ->defaults(SensitiveRoute::DEFAULT, true)
             ->name('integrations.git.transfer');
     });
+
+// What the GitHub command line in a container sends to GitHub's own names; the front door writes the name before the
+// path (.docker/web/Caddyfile). No owner on GitHub has a dot in its name, so no repository has this address.
+Route::middleware([ActAsGithubCaller::class, 'throttle:600,1,github-api'])
+    ->withoutMiddleware(['auth', PreventRequestForgery::class])
+    ->any('/git/github/{host}/{path?}', RelayGithubApiController::class)
+    ->where('host', 'api\.github\.com|uploads\.github\.com')
+    ->where('path', '.*')
+    ->defaults(SensitiveRoute::DEFAULT, true)
+    ->name('integrations.github.relay');
 
 Route::post('/integrations/github/connect', UpdateIntegrationAccountController::class)
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
@@ -152,3 +166,11 @@ Route::post('/chats/{inbox}/integrations/{integration}/allow-all', AllowAllActio
 Route::post('/chats/{inbox}/integrations/{integration}/ask-owner', StopAllowingAllActionsInChatController::class)
     ->middleware(GuardChat::class.':'.GuardChat::WRITE)
     ->name('chats.integrations.stop');
+
+// The owner of a GitHub account lets the agents of a chat work with it, or takes it from them.
+Route::post('/chats/{inbox}/integrations/{integration}/use-github', ChooseChatGithubAccountController::class)
+    ->middleware(GuardChat::class.':'.GuardChat::WRITE)
+    ->name('chats.integrations.github.use');
+Route::post('/chats/{inbox}/integrations/{integration}/leave-github', StopUsingChatGithubAccountController::class)
+    ->middleware(GuardChat::class.':'.GuardChat::WRITE)
+    ->name('chats.integrations.github.leave');

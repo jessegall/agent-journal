@@ -27,14 +27,6 @@ final class DockerResize extends JournalDto
      */
     private const int SILENT_MINUTES = 10;
 
-    /**
-     * @param  UpdateBarStatus  $state
-     * @param  DockerResizeStep  $step
-     * @param  int  $fromMegabytes
-     * @param  int  $toMegabytes
-     * @param  CarbonImmutable  $startedAt
-     * @param  CarbonImmutable  $reportedAt
-     */
     public function __construct(
         public readonly UpdateBarStatus $state,
         public readonly DockerResizeStep $step,

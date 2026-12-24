@@ -15,7 +15,9 @@ use Spatie\LaravelData\Attributes\Validation\Min;
 use Spatie\LaravelData\Attributes\Validation\Regex;
 use Spatie\LaravelData\Attributes\Validation\Required;
 
-/** A command that checks a folder on an interval, or only when requested. */
+/**
+ * A command that checks a folder on an interval, or only when requested.
+ */
 final class CheckTriggerData extends TriggerData
 {
     public function __construct(
@@ -54,19 +56,25 @@ final class CheckTriggerData extends TriggerData
         return __('automation.check.label');
     }
 
-    /** Where the command runs. */
+    /**
+     * Where the command runs.
+     */
     public function targetReference(): RecordReference
     {
         return RecordReference::fromText($this->target);
     }
 
-    /** The default name derived from a check's command. */
+    /**
+     * The default name derived from a check's command.
+     */
     public function defaultTitle(): string
     {
         return self::titleOf($this->command);
     }
 
-    /** A check's fallback title, with room for the translated words around it. */
+    /**
+     * A check's fallback title, with room for the translated words around it.
+     */
     public static function titleOf(string $text): string
     {
         $command = str($text)->squish()->limit(100)->toString();
@@ -74,7 +82,9 @@ final class CheckTriggerData extends TriggerData
         return __('automation.check.default_title', ['command' => $command]);
     }
 
-    /** Whether the same command still runs in the same folder. */
+    /**
+     * Whether the same command still runs in the same folder.
+     */
     public function hasSameCommand(self $other): bool
     {
         return $this->target === $other->target && $this->command === $other->command;

@@ -136,7 +136,9 @@ final readonly class ConstructorShapeScan extends CodeValidator
      */
     private static function insertIfAbsentCallsIn(Stmt\ClassMethod $method): array
     {
-        /** @var list<Expr\MethodCall> $calls */
+        /**
+         * @var list<Expr\MethodCall> $calls
+         */
         $calls = NodeIndex::find($method->stmts ?? [], self::isInsertIfAbsent(...));
 
         return $calls;
@@ -209,7 +211,9 @@ final readonly class ConstructorShapeScan extends CodeValidator
     #[Override]
     public function tests(): CodeValidatorTestCase
     {
-        return new /** @phpstan-import-type ConstructorFault from ConstructorShapeScan */
+        return new /**
+         * @phpstan-import-type ConstructorFault from ConstructorShapeScan
+         */
         class($this) extends CodeValidatorTestCase
         {
             /**

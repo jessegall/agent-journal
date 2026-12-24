@@ -47,10 +47,14 @@ abstract class AutomationsPageLayout extends ListPageLayout
     #[Hidden, FromContainer(CheckRunners::class)]
     public CheckRunners $checkRunners;
 
-    /** @var array<string, string> */
+    /**
+     * @var array<string, string>
+     */
     private array $visiblePlaces;
 
-    /** @var list<ListSectionData> */
+    /**
+     * @var list<ListSectionData>
+     */
     private array $groups = [];
 
     /**

@@ -13,12 +13,18 @@ enum LinkEnding: string
 {
     use ComparesSelf;
 
-    /** Someone here left, or deleted the chat. */
+    /**
+     * Someone here left, or deleted the chat.
+     */
     case Here = 'here';
 
-    /** Someone of the other journal left, or deleted the chat. */
+    /**
+     * Someone of the other journal left, or deleted the chat.
+     */
     case There = 'there';
 
-    /** Nothing came from it for too long. */
+    /**
+     * Nothing came from it for too long.
+     */
     case Quiet = 'quiet';
 }

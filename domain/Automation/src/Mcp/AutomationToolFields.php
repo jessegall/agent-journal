@@ -19,7 +19,9 @@ use Illuminate\JsonSchema\Types\AnyOfType;
 use Illuminate\JsonSchema\Types\StringType;
 use Laravel\Mcp\Request;
 
-/** The definition fields shared by the create and update tools. */
+/**
+ * The definition fields shared by the create and update tools.
+ */
 final class AutomationToolFields
 {
     public function __construct(private readonly ActionRegistry $actions, private readonly TriggerRegistry $triggers) {}
@@ -40,7 +42,9 @@ final class AutomationToolFields
         $request->validate($rules);
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     public function definition(JsonSchema $schema): array
     {
         $repeat = $schema->object([
@@ -101,7 +105,9 @@ final class AutomationToolFields
         ];
     }
 
-    /** The existing text action and any installed actions that describe their own fields. */
+    /**
+     * The existing text action and any installed actions that describe their own fields.
+     */
     private function actionSchema(JsonSchema $schema): AnyOfType
     {
         $text = $schema->object([
@@ -137,19 +143,25 @@ final class AutomationToolFields
         return $schema->anyOf($choices);
     }
 
-    /** The other chat of the user a tool works in instead of the agent's own. */
+    /**
+     * The other chat of the user a tool works in instead of the agent's own.
+     */
     public static function chat(JsonSchema $schema): StringType
     {
         return $schema->string()->description(__('automation.mcp.chat'));
     }
 
-    /** The automation a tool is about, by its id. */
+    /**
+     * The automation a tool is about, by its id.
+     */
     public static function target(JsonSchema $schema): StringType
     {
         return $schema->string()->description(__('automation.mcp.target'))->required();
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     public static function versionedTarget(JsonSchema $schema): array
     {
         return [

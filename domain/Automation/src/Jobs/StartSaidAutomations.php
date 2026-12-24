@@ -70,14 +70,16 @@ final readonly class StartSaidAutomations implements RecoverableJob, ShouldQueue
         }
 
         foreach ($waiting->lazyById(self::RULES_AT_ONCE) as $automation) {
-            if ($automation->hears($route, $body)) {
-                $occurrence = OccurrenceData::ofEvent($route, $automation->version);
+            if (! $automation->hears($route, $body)) {
+                continue;
+            }
 
-                try {
-                    $commands->dispatch(new RunAutomationCommand($automation->id, $occurrence));
-                } catch (ModelNotFoundException) {
-                    // The rule was deleted after it was selected.
-                }
+            $occurrence = OccurrenceData::ofEvent($route, $automation->version);
+
+            try {
+                $commands->dispatch(new RunAutomationCommand($automation->id, $occurrence));
+            } catch (ModelNotFoundException) {
+                // The rule was deleted after it was selected.
             }
         }
     }

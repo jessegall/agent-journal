@@ -21,14 +21,14 @@ use RedisException;
 final class SignalListenerRunner extends Command
 {
     /**
-     * {@inheritDoc}
-     */
-    protected $name = 'journal:listen-signals';
-
-    /**
      * Where the queue keeps the moment its workers were last requested to restart.
      */
     private const string RESTART_KEY = 'illuminate:queue:restart';
+
+    /**
+     * {@inheritDoc}
+     */
+    protected $name = 'journal:listen-signals';
 
     /**
      * Whether a stop was requested, after which no new signal is read.

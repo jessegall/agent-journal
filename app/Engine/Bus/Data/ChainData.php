@@ -48,7 +48,7 @@ final class ChainData extends JournalData
      */
     public function deeper(): self
     {
-        return new self($this->root, $this->steps, $this->depth + 1);
+        return clone($this, ['depth' => $this->depth + 1]);
     }
 
     /**

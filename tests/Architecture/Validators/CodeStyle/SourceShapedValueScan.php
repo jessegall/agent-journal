@@ -101,7 +101,9 @@ final readonly class SourceShapedValueScan extends CodeValidator
         return $lines;
     }
 
-    /** @param array<string, bool> $assigned */
+    /**
+     * @param  array<string, bool>  $assigned
+     */
     private static function changesShape(Node $node, array $assigned): bool
     {
         if ($node instanceof BinaryOp\Coalesce) {
@@ -143,7 +145,9 @@ final readonly class SourceShapedValueScan extends CodeValidator
                 || (self::isEmptyValue($condition->right) && self::isSame($condition->left, $preserved)));
     }
 
-    /** @param array<string, bool> $assigned */
+    /**
+     * @param  array<string, bool>  $assigned
+     */
     private static function comesFromMethod(Expr $expression, array $assigned): bool
     {
         if ($expression instanceof Variable && is_string($expression->name)) {

@@ -246,6 +246,14 @@ final class DescribedService extends RootModel implements ConnectedService
     // ----------[ Getters ]----------
 
     /**
+     * The address the actions of the service go to.
+     */
+    public function address(): string
+    {
+        return $this->definition->destination;
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -549,10 +557,10 @@ final class DescribedService extends RootModel implements ConnectedService
     #[Scope]
     protected function byName(Builder $query): void
     {
-        $account = static fn (string $column): Builder => IntegrationAccount::query()
-            ->select($column)
-            ->whereColumn('integration_accounts.id', 'described_services.account_id');
+        $account = IntegrationAccount::query()->whereColumn('integration_accounts.id', 'described_services.account_id');
 
-        $query->with('account')->orderBy($account('name'))->orderBy($account('number'));
+        $query->with('account')
+            ->orderBy($account->clone()->select('name'))
+            ->orderBy($account->clone()->select('number'));
     }
 }

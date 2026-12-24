@@ -34,7 +34,9 @@ final readonly class ReadProposedServiceController
     {
         $kept = $this->drafts->get($request->draftId());
 
-        $this->proposalOf($kept)->assertDecidableBy($this->current->actor());
+        $proposal = $this->proposalOf($kept);
+
+        $proposal->assertDecidableBy($this->current->actor());
 
         $read = $kept->withReading($this->services->read($kept->reading));
 

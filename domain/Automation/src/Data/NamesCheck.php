@@ -8,7 +8,9 @@ use Domain\Automation\Enums\TriggerType;
 use Illuminate\Contracts\Support\Arrayable;
 use Override;
 
-/** Supplies a check's generated name before validating a definition. */
+/**
+ * Supplies a check's generated name before validating a definition.
+ */
 trait NamesCheck
 {
     /**

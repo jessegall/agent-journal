@@ -58,6 +58,22 @@ final class DriverRunToolCall extends JournalDto
     }
 
     /**
+     * Whether the tool is of the type.
+     */
+    public function isOf(ToolType $type): bool
+    {
+        return $this->request->toolType->is($type);
+    }
+
+    /**
+     * Whether the journal refused the call.
+     */
+    public function isRefused(): bool
+    {
+        return $this->request->refusal->isDefined();
+    }
+
+    /**
      * The call of a tool that reads or changes one file, with that file named by the path; any other call as it is.
      *
      * @param  Closure(string): string  $pathOf  gives the path to show for the one the tool was given

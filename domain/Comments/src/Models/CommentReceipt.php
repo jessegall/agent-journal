@@ -13,7 +13,6 @@ use Domain\Comments\Resources\CommentReceiptResource;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Date;
 use Override;
 
 /**
@@ -66,7 +65,7 @@ final class CommentReceipt extends ChildModel
         $receipt->setActor($actor);
         $receipt->setComment($comment);
 
-        $receipt->told_at = Date::now();
+        $receipt->told_at = Carbon::now();
 
         $receipt->save();
 
@@ -84,7 +83,7 @@ final class CommentReceipt extends ChildModel
             return;
         }
 
-        $this->first_read_at = Date::now()->toAtomString();
+        $this->first_read_at = Carbon::now()->toAtomString();
 
         $this->save();
     }

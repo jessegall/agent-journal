@@ -11,10 +11,14 @@ use App\Engine\Records\RecordReference;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 
-/** The identity, time and cause of one committed transition. */
+/**
+ * The identity, time and cause of one committed transition.
+ */
 final readonly class EventOrigin
 {
-    /** @param Option<ChainData> $chain */
+    /**
+     * @param  Option<ChainData>  $chain
+     */
     public function __construct(
         public string $id,
         public string $actorId,
@@ -34,7 +38,9 @@ final readonly class EventOrigin
         return new self((string) Str::ulid(), $actor->actorId(), CarbonImmutable::now(), $chain);
     }
 
-    /** The routing facts of this transition in one place. */
+    /**
+     * The routing facts of this transition in one place.
+     */
     public function routeIn(RecordReference $place, RecordReference $subject): EventRouteData
     {
         return new EventRouteData(

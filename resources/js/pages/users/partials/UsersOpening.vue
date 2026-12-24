@@ -39,12 +39,9 @@ const line = computed(() =>
 <template>
     <section class="flex flex-col gap-4 sm:flex-row sm:items-center" data-users-opening>
         <div class="flex pl-1.5" aria-hidden="true">
-            <UserFace
-                v-for="user in users.slice(0, SHOWN)"
-                :key="user.id"
-                class="-ml-1.5 ring-2 ring-bg"
-                :user="user"
-            />
+            <template v-for="user in users.slice(0, SHOWN)" :key="user.id">
+                <UserFace class="-ml-1.5 ring-2 ring-bg" :user="user" />
+            </template>
         </div>
         <div class="min-w-0 flex-1">
             <h2 class="m-0 text-reader font-semibold text-text">

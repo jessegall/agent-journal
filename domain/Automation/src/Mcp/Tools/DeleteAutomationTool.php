@@ -15,7 +15,9 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
-/** Removes an automation from the verified home. */
+/**
+ * Removes an automation from the verified home.
+ */
 #[Name('automations_delete')]
 #[Policy(Automation::class, Authorize::Delete)]
 #[Description('automation.mcp.tools.delete.description')]

@@ -108,8 +108,8 @@ final readonly class VersionDataResolver implements PageResolver
     {
         $version = $this->images->versionOf($provider);
 
-        $isNews = static fn (DriverRelease $release): bool => version_compare($release->version, $version, '>');
-        $news = $this->releases->newest($provider->key())->filter($isNews);
+        $news = $this->releases->newest($provider->key())
+            ->filter(static fn (DriverRelease $release): bool => version_compare($release->version, $version, '>'));
 
         return [
             'label' => $provider->mark()->label,

@@ -28,12 +28,16 @@ use Domain\Delegation\Jobs\WakeParent;
 use Generator;
 use Override;
 
-/** Waits for the parent to work in the chat before it starts a subagent. */
+/**
+ * Waits for the parent to work in the chat before it starts a subagent.
+ */
 #[RequiresOptionalDomain(AutomationDomain::class)]
 #[State(AgentActorType::class, 'delegation.start-child', uniqueBy: new Some(['requestId']))]
 final class StartChildState extends ActorState
 {
-    /** How long to wait before signalling the parent again. */
+    /**
+     * How long to wait before signalling the parent again.
+     */
     private const int WAKE_MINUTES = 10;
 
     public string $requestId;
@@ -44,10 +48,14 @@ final class StartChildState extends ActorState
 
     public bool $hasEnded = false;
 
-    /** @var Option<string> */
+    /**
+     * @var Option<string>
+     */
     public Option $assignmentInboxId;
 
-    /** @var Option<string> */
+    /**
+     * @var Option<string>
+     */
     public Option $wokeAt;
 
     public function __construct(
@@ -77,7 +85,9 @@ final class StartChildState extends ActorState
 
     // ----------[ Lifecycle ]----------
 
-    /** @return Generator<int, WakeParent> */
+    /**
+     * @return Generator<int, WakeParent>
+     */
     #[Override]
     public function onEnter(): Generator
     {
@@ -133,11 +143,7 @@ final class StartChildState extends ActorState
     #[ForActor('actorId')]
     public function onRequestChildStart(RequestChildStart $event): Generator
     {
-        if ($event->requestId !== $this->requestId || $event->version < $this->version) {
-            return;
-        }
-
-        if ($event->version === $this->version && $this->wokeAt->filter(self::wasRecent(...))->isDefined()) {
+        if ($event->requestId !== $this->requestId || $this->isSignalledFor($event->version)) {
             return;
         }
 
@@ -184,7 +190,21 @@ final class StartChildState extends ActorState
 
     // ----------[ Internals ]----------
 
-    /** Records when the chosen parent was signalled for the run still waiting. */
+    /**
+     * Whether the parent needs no notice for the version: it is an older one, or it was signalled a moment ago.
+     */
+    private function isSignalledFor(int $version): bool
+    {
+        if ($version !== $this->version) {
+            return $version < $this->version;
+        }
+
+        return $this->wokeAt->filter(self::wasRecent(...))->isDefined();
+    }
+
+    /**
+     * Records when the chosen parent was signalled for the run still waiting.
+     */
     private function wakeParent(): WakeParent
     {
         $this->wokeAt = new Some(CarbonImmutable::now()->toIso8601String());
@@ -192,7 +212,9 @@ final class StartChildState extends ActorState
         return new WakeParent($this->actorId, $this->inboxId);
     }
 
-    /** Whether the driver still has time to take the notice. */
+    /**
+     * Whether the driver still has time to take the notice.
+     */
     private static function wasRecent(string $wokeAt): bool
     {
         $oldest = CarbonImmutable::now()->subMinutes(self::WAKE_MINUTES);

@@ -12,12 +12,12 @@ use App\Engine\Options\Some;
 use Domain\Projects\Commands\UpdateProjectTransfer\UpdateProjectTransferCommand;
 use Domain\Projects\Data\UpdateProjectTransferData;
 use Domain\Projects\Dto\ListedFolder;
+use Domain\Projects\Jobs\Concerns\FailsTransfer;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Resources\ProjectStorageResource;
 use Domain\Projects\Support\FileLister;
 use Domain\Projects\Support\TransferPreviewer;
-use Illuminate\Container\Container;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -26,6 +26,8 @@ use Illuminate\Contracts\Queue\ShouldQueue;
  */
 final class PreviewProjectTransfer implements BusMessage, ShouldQueue
 {
+    use FailsTransfer;
+
     public int $tries = 1;
 
     /**
@@ -55,19 +57,6 @@ final class PreviewProjectTransfer implements BusMessage, ShouldQueue
             $data = self::outcomeOf($machineFiles, $serverFiles);
 
             $commands->dispatch(new UpdateProjectTransferCommand($project->id, $transfer->id, $data));
-        }
-    }
-
-    /**
-     * Fails the transfer when its files could not be listed, so its window never goes on waiting.
-     */
-    public function failed(): void
-    {
-        $commands = Container::getInstance()->make(CommandBus::class);
-        $data = UpdateProjectTransferData::failed();
-
-        foreach (Project::findById($this->projectId) as $project) {
-            $commands->dispatch(new UpdateProjectTransferCommand($project->id, $this->transferId, $data));
         }
     }
 

@@ -118,13 +118,19 @@ final readonly class MessageTextWriter
         Option $subject = new None(),
     ): string {
         $writer = $writers[$message->actorId];
+        $details = [...$subject->map(
+            static fn (string $records): string => __('agents.messages.text.about', ['records' => $records]),
+        )];
+
+        if ($message->version > 1) {
+            $details[] = __('agents.messages.text.changed');
+        }
 
         $origin = __('agents.messages.text.origin', [
             'inbox' => $message->inboxId,
             'message' => $message->id,
             'writer' => $writer->label,
-            'about' => $subject->map(static fn (string $records): string => ", about={$records}")->getOrElse('')
-                .($message->version > 1 ? ', '.__('agents.messages.text.changed') : ''),
+            'about' => implode($details),
         ]);
 
         $uploadIds = $message->attachedUploads()->pluck('id')->flip()->all();
@@ -166,9 +172,13 @@ final readonly class MessageTextWriter
             $isOutside = $writers[$message->actorId]->isOutside;
 
             foreach ($message->attachedUploads() as $upload) {
-                $files[$upload->id] = $isOutside
-                    ? self::unopenedFileOf($upload)
-                    : self::attachmentOf($upload, self::headingOf($upload, $readsInContainer));
+                if ($isOutside) {
+                    $files[$upload->id] = self::unopenedFileOf($upload);
+                } else {
+                    $heading = self::headingOf($upload, $readsInContainer);
+
+                    $files[$upload->id] = self::attachmentOf($upload, $heading);
+                }
             }
         }
 

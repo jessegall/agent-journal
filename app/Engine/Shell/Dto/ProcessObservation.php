@@ -162,9 +162,11 @@ final readonly class ProcessObservation
     {
         $seconds = intdiv($this->elapsedMs($now), 1000);
 
-        $time = $seconds < 60
-            ? __('core.engine.shell.process_observation.seconds', ['seconds' => $seconds])
-            : __('core.engine.shell.process_observation.minutes', ['minutes' => intdiv($seconds, 60)]);
+        if ($seconds < 60) {
+            $time = __('core.engine.shell.process_observation.seconds', ['seconds' => $seconds]);
+        } else {
+            $time = __('core.engine.shell.process_observation.minutes', ['minutes' => intdiv($seconds, 60)]);
+        }
 
         return __('core.engine.shell.process_observation.running', ['time' => $time]);
     }

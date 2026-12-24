@@ -21,13 +21,13 @@ const emit = defineEmits<{
 </script>
 
 <template>
-    <component
-        :is="pageComponent(offer.component)"
-        v-for="offer in offers"
-        :key="offer.component.path"
-        :offer="offer"
-        :words="words"
-        :is-icon="isIcon"
-        @taken="emit('taken')"
-    />
+    <template v-for="offer in offers" :key="offer.component.path">
+        <component
+            :is="pageComponent(offer.component)"
+            :offer="offer"
+            :words="words"
+            :is-icon="isIcon"
+            @taken="emit('taken')"
+        />
+    </template>
 </template>

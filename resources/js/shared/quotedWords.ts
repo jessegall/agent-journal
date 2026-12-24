@@ -102,7 +102,12 @@ function startsOf(text: string, words: string): number[] {
 
     if (words === "") return starts;
 
-    for (let start = text.indexOf(words); start !== -1; start = text.indexOf(words, start + 1)) starts.push(start);
+    let start = text.indexOf(words);
+
+    while (start !== -1) {
+        starts.push(start);
+        start = text.indexOf(words, start + 1);
+    }
 
     return starts;
 }

@@ -13,16 +13,6 @@ use App\Engine\Data\JournalResource;
 #[Generated('resource-shapes')]
 final class PluginFindingResource extends JournalResource
 {
-    /**
-     * @param  string  $id
-     * @param  string  $runId
-     * @param  int  $position
-     * @param  string  $rule
-     * @param  string  $path
-     * @param  int  $line
-     * @param  string  $text
-     * @param  string  $folder
-     */
     public function __construct(
         public readonly string $id,
         public readonly string $runId,

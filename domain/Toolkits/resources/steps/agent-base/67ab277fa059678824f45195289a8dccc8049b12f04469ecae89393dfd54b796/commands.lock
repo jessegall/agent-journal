@@ -8,3 +8,4 @@ npm	/usr/local/bin/npm
 npx	/usr/local/bin/npx
 docker	/usr/bin/docker
 make	/usr/bin/make
+gh	/usr/local/bin/gh

@@ -96,11 +96,13 @@ final class TurnDispatcher
         $this->movedRounds = array_filter($this->movedRounds, $this->isRecent(...));
 
         foreach (array_diff($this->waiting->agents(), array_keys($this->movedRounds)) as $actorId) {
-            if (! $this->lock->isTaken($actorId)) {
-                $this->waiting->moveFirst($actorId);
-
-                $this->movedRounds[$actorId] = $this->round;
+            if ($this->lock->isTaken($actorId)) {
+                continue;
             }
+
+            $this->waiting->moveFirst($actorId);
+
+            $this->movedRounds[$actorId] = $this->round;
         }
     }
 

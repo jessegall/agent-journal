@@ -132,7 +132,9 @@ final readonly class HttpContainerAccessScan extends CodeValidator
                 );
             }
 
-            /** @param list<string> $folders */
+            /**
+             * @param  list<string>  $folders
+             */
             private static function scan(array $folders): string
             {
                 $findings = CodeValidatorRegistry::findingsInFolders(HttpContainerAccessScan::class, $folders);

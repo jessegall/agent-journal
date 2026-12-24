@@ -24,7 +24,9 @@ use Domain\Automation\Models\AutomationRun;
  */
 final readonly class RunWorker
 {
-    /** How long an actor can take a deferred run. */
+    /**
+     * How long an actor can take a deferred run.
+     */
     private const int WAIT_MINUTES = 30;
 
     public function __construct(

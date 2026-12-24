@@ -81,6 +81,6 @@ final class HealthAlertItemData extends JournalData
      */
     private static function valueOf(string|float $total, MeasureState $state): string
     {
-        return $state->measure()->unit()->writeOf($state->point->value, (float) $total);
+        return $state->unit()->writeOf($state->point->value, (float) $total);
     }
 }

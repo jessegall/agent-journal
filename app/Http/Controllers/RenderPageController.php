@@ -69,9 +69,10 @@ final readonly class RenderPageController
     private function propsOf(PageObject $page, Request $request, OpenDialogReader $dialogs): PageObject|array
     {
         $added = [];
+        $sent = $page;
 
         foreach (LoadChildPage::childPageIn($request) as $childPage) {
-            $page = $page->except(...$childPage->kept);
+            $sent = $page->except(...$childPage->kept);
 
             $added[self::CHILD_PAGE] = $childPage;
         }
@@ -81,9 +82,9 @@ final readonly class RenderPageController
         }
 
         if ($added === []) {
-            return $page;
+            return $sent;
         }
 
-        return [...$page->toArray(), ...$added];
+        return [...$sent->toArray(), ...$added];
     }
 }

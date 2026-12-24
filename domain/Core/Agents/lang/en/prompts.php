@@ -31,6 +31,10 @@ return [
 
     'message_at_a_stop' => 'A new message came in; work on it before you stop. What you just wrote was sent, so do not repeat it.',
 
+    // ----------[ Message Elsewhere ]----------
+
+    'message_elsewhere' => 'A new message came in, in another chat than this turn is about, where nobody sees what you write here. Answer a user there now: messages_create, repliesToMessage with the id of the message. One of an agent also comes in a turn of its own after this one, so act on it now only when it cannot wait. Then go on with your work.',
+
     // ----------[ Message Waiting ]----------
 
     'message_waiting' => 'A message waits for you in the journal and comes with this line. Answer it.',

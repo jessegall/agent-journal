@@ -74,11 +74,6 @@ final class MessageCollector
     }
 
     /**
-     * Every message collected so far, leaving none behind.
-     *
-     * @return list<BusMessage>
-     */
-    /**
      * The messages collected so far, which stay collected.
      *
      * @return list<BusMessage>

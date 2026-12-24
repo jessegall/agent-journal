@@ -13,11 +13,15 @@ use Domain\Automation\Support\PlaceAccessRegistry;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
-/** A signed-in person's request to try an unsaved command in a writable home. */
+/**
+ * A signed-in person's request to try an unsaved command in a writable home.
+ */
 #[Scoped]
 final class PreviewCheckRequest extends FormRequest
 {
-    /** A preview may run only for a person who can write where the automation would stand. */
+    /**
+     * A preview may run only for a person who can write where the automation would stand.
+     */
     public function authorize(CurrentActor $current, UserActorType $users, PlaceAccessRegistry $places): bool
     {
         $actor = $current->actor();
@@ -26,7 +30,9 @@ final class PreviewCheckRequest extends FormRequest
         return $users->includes($actor) && $place->filter($places->mayWrite($actor, ?))->isDefined();
     }
 
-    /** A preview uses the same validation as the stored trigger. */
+    /**
+     * A preview uses the same validation as the stored trigger.
+     */
     public function trigger(): CheckTriggerData
     {
         return CheckTriggerData::validateAndCreate([

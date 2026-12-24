@@ -26,6 +26,10 @@ final readonly class TaskWorkers implements RecordWorkers
     #[Override]
     public function workerIdsOf(RootModel $record): Option
     {
-        return $record instanceof Task ? new Some($record->workerIds()) : None::create();
+        if ($record instanceof Task) {
+            return new Some($record->workerIds());
+        }
+
+        return None::create();
     }
 }

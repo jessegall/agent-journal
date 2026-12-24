@@ -34,11 +34,11 @@ abstract class ImagesPageLayout extends ToolkitsPageLayout
     #[Override]
     protected function emptyNotice(): PageNoticeData
     {
-        return PageNoticeData::from([
-            'icon' => Icon::Layers,
-            'title' => __('toolkits.images_page.empty_title'),
-            'text' => __('toolkits.images_page.empty_text'),
-        ]);
+        return PageNoticeData::of(
+            Icon::Layers,
+            __('toolkits.images_page.empty_title'),
+            __('toolkits.images_page.empty_text'),
+        );
     }
 
     /**

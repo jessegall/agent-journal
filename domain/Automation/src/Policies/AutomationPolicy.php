@@ -24,7 +24,9 @@ final readonly class AutomationPolicy
         private AutomationAccess $access,
     ) {}
 
-    /** A creation can name a home the actor may write in. */
+    /**
+     * A creation can name a home the actor may write in.
+     */
     public function create(Actor $actor): bool
     {
         return $this->inbox->id()

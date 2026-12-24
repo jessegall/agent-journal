@@ -115,13 +115,8 @@ final class PluginRelease extends ChildModel
      */
     public function approve(string $reviewedDigest): void
     {
-        if ($this->approved_at !== null || $this->revoked_at !== null) {
-            throw PluginRefused::alreadyApproved($this->version);
-        }
-
-        if (! hash_equals($this->digest, $reviewedDigest)) {
-            throw PluginRefused::digestChanged($this->version);
-        }
+        $this->assertUndecided();
+        $this->assertDigest($reviewedDigest);
 
         $this->approved_at = CarbonImmutable::now();
 
@@ -193,6 +188,64 @@ final class PluginRelease extends ChildModel
     public function asResource(): PluginReleaseResource
     {
         return PluginReleaseResource::from($this);
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Asserts that the digest the owner reviewed is that of this copy.
+     */
+    public function assertDigest(string $reviewedDigest): void
+    {
+        if (! hash_equals($this->digest, $reviewedDigest)) {
+            throw PluginRefused::digestChanged($this->version);
+        }
+    }
+
+    /**
+     * Asserts that the owner may switch on this copy: it is approved and not revoked.
+     */
+    public function assertApproved(): void
+    {
+        if (! $this->isUsable()) {
+            throw PluginRefused::notApproved($this->version);
+        }
+    }
+
+    /**
+     * Asserts that this copy may run and has the check.
+     */
+    public function assertHasCheck(string $key): void
+    {
+        $keys = PluginManifest::of($this->manifest)->checkIds();
+
+        if (! $this->isUsable() || ! in_array($key, $keys, true)) {
+            throw PluginRefused::invalidCheck();
+        }
+    }
+
+    /**
+     * Asserts that this copy declares and accepts each of the settings.
+     *
+     * @param  array<string, mixed>  $settings
+     */
+    public function assertAccepts(array $settings): void
+    {
+        $misfits = PluginManifest::of($this->manifest)->misfitsOf($settings);
+
+        if ($misfits !== []) {
+            throw PluginRefused::incompatible($misfits);
+        }
+    }
+
+    /**
+     * Asserts that nobody approved or revoked this copy yet.
+     */
+    private function assertUndecided(): void
+    {
+        if ($this->approved_at !== null || $this->revoked_at !== null) {
+            throw PluginRefused::alreadyApproved($this->version);
+        }
     }
 
     // ----------[ Scopes ]----------

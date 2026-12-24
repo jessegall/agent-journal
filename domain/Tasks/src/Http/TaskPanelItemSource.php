@@ -55,9 +55,7 @@ final readonly class TaskPanelItemSource implements PanelItemSource
     #[Override]
     public function readerStateOf(string $recordId): Option
     {
-        $task = Option::fromValue(Task::query()->find($recordId));
-
-        return $task->map(self::stateOf(...));
+        return Task::findById($recordId)->map(self::stateOf(...));
     }
 
     /**

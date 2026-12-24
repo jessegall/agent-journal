@@ -120,8 +120,9 @@ enum ProcessOutcome: string
     public function valueOf(ProcessObservation $observation, CarbonInterface $now): RecordCardValueData
     {
         $label = RecordCardValueData::text($this->label());
+        $process = $observation->process;
 
-        if ($this->isNot(self::Queued) && $observation->process->startedAt->isEmpty()) {
+        if ($this->isNot(self::Queued) && $process->startedAt->isEmpty()) {
             return $label;
         }
 
@@ -139,10 +140,13 @@ enum ProcessOutcome: string
         };
     }
 
-    /** The failed process's elapsed time and exit code. */
+    /**
+     * The failed process's elapsed time and exit code.
+     */
     private static function failedValueOf(ProcessObservation $observation, int $elapsedMs): RecordCardValueData
     {
-        $label = __('chat.command_card.failed', ['code' => $observation->process->exitCode->get()]);
+        $process = $observation->process;
+        $label = __('chat.command_card.failed', ['code' => $process->exitCode->get()]);
 
         return RecordCardValueData::ended($elapsedMs, $label, StateTone::Danger);
     }

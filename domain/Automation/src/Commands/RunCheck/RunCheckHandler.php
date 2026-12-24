@@ -14,13 +14,17 @@ use Domain\Automation\Support\AutomationAccess;
 use Generator;
 use Illuminate\Auth\Access\AuthorizationException;
 
-/** Schedules an authorized manual check after its reservation is saved. */
+/**
+ * Schedules an authorized manual check after its reservation is saved.
+ */
 #[Handles(RunCheckCommand::class)]
 final readonly class RunCheckHandler extends CommandHandler
 {
     public function __construct(private AutomationAccess $access, private AutomationPolicy $policy) {}
 
-    /** @return Generator<int, PerformCheck, mixed, void> */
+    /**
+     * @return Generator<int, PerformCheck, mixed, void>
+     */
     public function handle(RunCheckCommand $command, Automation $automation, Actor $actor): Generator
     {
         $automation->assertVersion($command->version);

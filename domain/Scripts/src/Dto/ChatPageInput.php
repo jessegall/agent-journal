@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Dto;
 
+use App\Engine\Data\JournalDto;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Chat\ChatDomain;
-use App\Engine\Data\JournalDto;
 use Domain\Scripts\Attributes\Help;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 

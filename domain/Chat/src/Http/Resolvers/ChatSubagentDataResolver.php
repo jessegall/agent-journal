@@ -133,7 +133,7 @@ final readonly class ChatSubagentDataResolver implements PageResolver
      */
     private static function isCurrentTool(DriverRunToolCall $call, AgentContract $agent, Option $run = new None()): bool
     {
-        if ($call->finishedAt->isDefined() || $call->request->refusal->isDefined()) {
+        if ($call->finishedAt->isDefined() || $call->isRefused()) {
             return false;
         }
 

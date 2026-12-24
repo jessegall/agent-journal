@@ -10,7 +10,9 @@ use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Support\FrontendFileList;
 use Tests\Support\ScanCache\ParsedFile;
 
-/** @extends CodeValidator<string> */
+/**
+ * @extends CodeValidator<string>
+ */
 final readonly class FrontendGlobScan extends CodeValidator
 {
 

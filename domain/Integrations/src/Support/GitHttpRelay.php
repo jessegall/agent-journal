@@ -9,17 +9,14 @@ use App\Engine\Http\Contracts\PrivateHttpClient;
 use App\Engine\Http\Exceptions\StreamLimitExceeded;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Closure;
 use Domain\Integrations\Enums\GitService;
 use Domain\Integrations\Http\Requests\RelayGitRequest;
 use GuzzleHttp\Psr7\Utils;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
-use Psr\Http\Message\StreamInterface;
 use SensitiveParameter;
 use Symfony\Component\HttpFoundation;
-use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Sends a request of Git in an agent's container on to GitHub with the login of a connected account, and gives back
@@ -43,26 +40,14 @@ final readonly class GitHttpRelay
     public const string ANYONE = 'anyone';
 
     /**
-     * The most seconds one fetch or push takes.
-     */
-    private const int SECONDS_LIMIT = 1800;
-
-    /**
-     * The most bytes of an answer that are passed on.
-     */
-    private const int RESPONSE_LIMIT = 4 * 1024 ** 3;
-
-    /**
      * The most bytes Git may send in one request, as the front door and PHP allow too.
      */
     private const int UPLOAD_LIMIT = 1024 ** 3;
 
-    /**
-     * The bytes that are read and passed on at once.
-     */
-    private const int CHUNK_LENGTH = 65536;
-
-    public function __construct(private PrivateHttpClient $http) {}
+    public function __construct(
+        private PrivateHttpClient $http,
+        private GithubResponseStream $stream,
+    ) {}
 
     /**
      * GitHub's answer to the request of Git, with the login of the token, or as anyone without one.
@@ -84,7 +69,7 @@ final readonly class GitHttpRelay
         $client = $this->clientFor($request, $service, $token);
 
         try {
-            $response = $this->withinLimit(fn (): Response => $this->send($client, $request, $service));
+            $response = $this->stream->withinLimit(fn (): Response => $this->send($client, $request, $service));
         } catch (ConnectionException) {
             return new HttpFoundation\Response(status: HttpFoundation\Response::HTTP_BAD_GATEWAY);
         } catch (StreamLimitExceeded) {
@@ -100,24 +85,10 @@ final readonly class GitHttpRelay
     private function passedOn(Response $response): HttpFoundation\Response
     {
         if ($response->successful()) {
-            return $this->streamOf($response);
+            return $this->stream->passOn($response);
         }
 
         return new HttpFoundation\Response(status: self::refusalStatusOf($response));
-    }
-
-    /**
-     * GitHub's response, passed on while it comes in.
-     */
-    private function streamOf(Response $response): StreamedResponse
-    {
-        $body = new BoundedStream($response->toPsrResponse()->getBody(), self::RESPONSE_LIMIT);
-
-        return new StreamedResponse(fn () => $this->passOnWithinLimit($body), $response->status(), [
-            'Content-Type' => $response->header('Content-Type'),
-            'Cache-Control' => 'no-store',
-            'X-Accel-Buffering' => 'no',
-        ]);
     }
 
     /**
@@ -147,7 +118,7 @@ final readonly class GitHttpRelay
 
         $client = $this->http->request()
             ->withHeaders($headers)
-            ->timeout(self::SECONDS_LIMIT)
+            ->timeout(GithubResponseStream::SECONDS_LIMIT)
             ->withOptions($options);
 
         foreach ($token as $password) {
@@ -212,52 +183,5 @@ final readonly class GitHttpRelay
     private static function tooLarge(): HttpFoundation\Response
     {
         return new HttpFoundation\Response(status: HttpFoundation\Response::HTTP_REQUEST_ENTITY_TOO_LARGE);
-    }
-
-    /**
-     * Passes GitHub's bytes on in the time a fetch or a push may take.
-     */
-    private function passOnWithinLimit(StreamInterface $body): void
-    {
-        $this->withinLimit(static fn () => self::passOn($body));
-    }
-
-    /**
-     * Passes GitHub's bytes on as they arrive. An answer over the limit ends there, which Git takes for a broken one.
-     */
-    private static function passOn(StreamInterface $body): void
-    {
-        try {
-            while (! $body->eof()) {
-                echo $body->read(self::CHUNK_LENGTH);
-
-                flush();
-            }
-        } catch (StreamLimitExceeded $exceeded) {
-            report($exceeded);
-        } finally {
-            $body->close();
-        }
-    }
-
-    /**
-     * Does the work with the time a fetch or a push may take, and gives the worker its own limit back.
-     *
-     * @template TResult
-     *
-     * @param  Closure(): TResult  $work
-     * @return TResult
-     */
-    private function withinLimit(Closure $work): mixed
-    {
-        $limit = (int) ini_get('max_execution_time');
-
-        set_time_limit(self::SECONDS_LIMIT);
-
-        try {
-            return $work();
-        } finally {
-            set_time_limit($limit);
-        }
     }
 }

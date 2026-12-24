@@ -71,9 +71,11 @@ async function moveBy(event: KeyboardEvent): Promise<void> {
         ref="root"
         role="radiogroup"
         :aria-label="label"
-        :class="
-            bare ? undefined : [fills ? 'flex' : 'inline-flex', 'gap-0.5 rounded-button border border-border-2 p-0.5']
-        "
+        :class="{
+            flex: !bare && fills,
+            'inline-flex': !bare && !fills,
+            'gap-0.5 rounded-button border border-border-2 p-0.5': !bare,
+        }"
         @keydown="moveBy"
     >
         <slot name="items">

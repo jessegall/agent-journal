@@ -9,7 +9,9 @@ use Domain\Core\Agents\Jobs\DeliverNotice;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Override;
 
-/** Puts a notice for an agent in the line of notices. */
+/**
+ * Puts a notice for an agent in the line of notices.
+ */
 final readonly class NoticeTurnStarter implements NoticeTurns
 {
     public function __construct(private Dispatcher $jobs) {}

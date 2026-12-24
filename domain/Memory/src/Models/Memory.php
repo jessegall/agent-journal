@@ -215,6 +215,18 @@ final class Memory extends RootModel implements
     }
 
     /**
+     * Where the memory stands: its weight, or that it faded or is permanent.
+     */
+    public function standing(): string
+    {
+        if ($this->status->is(MemoryStatus::Active)) {
+            return __('memory.standing.weight', ['weight' => $this->weight]);
+        }
+
+        return $this->status->label();
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]

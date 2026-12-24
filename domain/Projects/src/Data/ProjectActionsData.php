@@ -491,15 +491,15 @@ final class ProjectActionsData extends RecordActionsData
     {
         $hasStorage = $project->folderLocation()->isDefined() || $project->hasVolumeStorages();
 
+        $keepFiles = self::keepFilesActionOf($project);
+
         $linkActions = [
-            ...self::keepFilesActionOf($project),
+            ...$keepFiles,
             ...self::stopAgentsActionOf($project),
             ...self::unlinkFolderActionOf($project),
         ];
 
-        $isPlaceless = ! $hasStorage && self::keepFilesActionOf($project)->isEmpty();
-
-        if ($isPlaceless) {
+        if (! $hasStorage && $keepFiles->isEmpty()) {
             return [$inspection, self::storageActionOf($project), ...$linkActions];
         }
 

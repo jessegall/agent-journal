@@ -45,6 +45,11 @@
 }
 
 :54700 {
+	# The GitHub command line of a container sends to GitHub's own names, with no login of GitHub: the journal's relay takes
+	# those (domain/Integrations/routes/web.php).
+	@github host api.github.com uploads.github.com
+	rewrite @github /git/github/{host}{uri}
+
 	@terminal_work path /hooks/journal/terminal-work /hooks/journal/terminal-work/*
 	log_skip @terminal_work
 

@@ -92,8 +92,7 @@ final readonly class RecordCardAuthorReader
 
         foreach ($cards as $record => $card) {
             foreach ($card->authorActorId as $actorId) {
-                if (isset($agents[$actorId])) {
-                    $agent = $agents[$actorId];
+                foreach (Option::fromArraysValue($agents, $actorId) as $agent) {
                     $href = route('agents.show', $agent->id);
                     $author = PageLinkData::of($agent->name, $href, false);
 

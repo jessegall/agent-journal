@@ -10,13 +10,19 @@ use App\Engine\Records\RecordReference;
 use App\Http\Data\CreationOptionData;
 use Domain\Automation\Data\CheckResultData;
 
-/** A domain that can run check commands in the folders it owns. */
+/**
+ * A domain that can run check commands in the folders it owns.
+ */
 interface CheckRunner
 {
-    /** Whether this provider owns the type of target. */
+    /**
+     * Whether this provider owns the type of target.
+     */
     public function serves(RecordReference $target): bool;
 
-    /** Whether the actor can run a command in this folder. */
+    /**
+     * Whether the actor can run a command in this folder.
+     */
     public function allows(Actor $actor, RecordReference $target): bool;
 
     /**
@@ -33,6 +39,8 @@ interface CheckRunner
      */
     public function choices(Actor $actor, RecordReference $home): array;
 
-    /** The result of running the command, or whether the folder must be waited for. */
+    /**
+     * The result of running the command, or whether the folder must be waited for.
+     */
     public function run(Actor $actor, RecordReference $target, string $command): CheckResultData;
 }

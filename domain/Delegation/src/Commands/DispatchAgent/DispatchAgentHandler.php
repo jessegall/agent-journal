@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Delegation\Commands\DispatchAgent;
 
-use Domain\Core\Agents\Data\AssignmentReceiptData;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
@@ -23,6 +22,7 @@ use Domain\Core\Agents\Contracts\AgentAssignmentContract;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\SubagentRunner;
+use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Dto\AgentChoice;
 use Domain\Core\Agents\Dto\SubagentStartOptions;
@@ -141,12 +141,16 @@ final readonly class DispatchAgentHandler extends CommandHandler
             $extension->handOver($data, $child);
         }
 
-        $checkout = $runner->isDefined() ? new None() : $this->projects->startSubagentCheckout(
-            $place->runId,
-            $conversation->agentActorId,
-            $conversation->inbox->id,
-            $mode,
-        );
+        if ($runner->isDefined()) {
+            $checkout = new None();
+        } else {
+            $checkout = $this->projects->startSubagentCheckout(
+                $place->runId,
+                $conversation->agentActorId,
+                $conversation->inbox->id,
+                $mode,
+            );
+        }
 
         return DispatchedAgentData::of(
             $child,

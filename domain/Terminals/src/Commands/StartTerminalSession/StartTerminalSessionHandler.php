@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Commands\StartTerminalSession;
 
-use Domain\Chat\Data\CreateChatData;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Attributes\Handles;
@@ -23,6 +22,7 @@ use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use Domain\Chat\Contracts\ChatApi;
+use Domain\Chat\Data\CreateChatData;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Models\Project;
 use Domain\Terminals\Exceptions\TerminalAccountRefused;

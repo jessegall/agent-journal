@@ -218,7 +218,9 @@ final readonly class ChatAutomationItemFactory
             ->getOrCall(static fn () => ChatAutomationTriggerData::ofTime($automation->trigger->time()->get()));
     }
 
-    /** One answer to the current request, for the responsible user. */
+    /**
+     * One answer to the current request, for the responsible user.
+     */
     private static function decisionOf(AutomationContract $automation, bool $approved): PageActionData
     {
         $label = $approved ? __('automation.chat.approve') : __('automation.chat.decline');

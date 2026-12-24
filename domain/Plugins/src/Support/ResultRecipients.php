@@ -13,10 +13,8 @@ use Domain\Plugins\Models\PluginReview;
 use Domain\Plugins\Models\ProjectPlugin;
 
 /**
- * Says who may read a check run and be told its result now, asked again at each read and each delivery: an owner of
- * the journal, the actor that started it while the plugin is still on for its project under the run's grant and the
- * actor still works in the folder the run checked, or the agent of a review of it while that is approved. Anyone else
- * gets nothing of it.
+ * Decides at each read and each delivery who may read a check run: an owner of the journal, the actor that started it
+ * while its grant holds, and the agent of an approved review of it.
  */
 final readonly class ResultRecipients
 {

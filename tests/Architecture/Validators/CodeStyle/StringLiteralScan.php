@@ -108,7 +108,9 @@ final readonly class StringLiteralScan extends CodeValidator
                 );
             }
 
-            /** @return list<string> */
+            /**
+             * @return list<string>
+             */
             private function findings(string $root): array
             {
                 $findings = [];

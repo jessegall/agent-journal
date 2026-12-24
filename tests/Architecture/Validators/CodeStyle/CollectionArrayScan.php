@@ -149,7 +149,9 @@ final readonly class CollectionArrayScan extends CodeValidator
             && self::isResolvedCollection($expression->var, $collections);
     }
 
-    /** @param array<string, bool> $collections */
+    /**
+     * @param  array<string, bool>  $collections
+     */
     private static function isResolvedCollection(Expr $expression, array $collections): bool
     {
         if ($expression instanceof Variable && is_string($expression->name)) {

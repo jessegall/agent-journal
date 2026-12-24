@@ -8,11 +8,10 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Shell\Contracts\ShellSegmentReader;
 use Closure;
 use Domain\Integrations\Enums\GitService;
+use Domain\Integrations\Support\ContainerCallerReader;
 use Domain\Integrations\Support\FetchKeyStore;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -29,8 +28,7 @@ final readonly class ActAsGitCaller
     public function __construct(
         private CurrentActor $current,
         private ActorResolver $actors,
-        private DriverRunStore $runs,
-        private ShellSegmentReader $segments,
+        private ContainerCallerReader $callers,
         private FetchKeyStore $fetchKeys,
     ) {}
 
@@ -41,9 +39,7 @@ final readonly class ActAsGitCaller
     {
         $token = (string) $request->getPassword();
 
-        $actorId = $this->runs->openRunWithToken($token)
-            ->map(static fn (DriverRun $run): string => $run->actor_id)
-            ->orElse($this->segments->actorWithProcessToken((string) $request->getUser(), $token))
+        $actorId = $this->callers->actorWith((string) $request->getUser(), $token)
             ->orElse($this->actorWithFetchKey($request, $token));
 
         foreach ($actorId as $found) {
@@ -68,7 +64,11 @@ final readonly class ActAsGitCaller
      */
     private function actorWithFetchKey(Request $request, #[SensitiveParameter] string $key): Option
     {
-        $service = $request->isMethod(Request::METHOD_GET) ? $request->query('service') : $request->route('operation');
+        if ($request->isMethod(Request::METHOD_GET)) {
+            $service = $request->query('service');
+        } else {
+            $service = $request->route('operation');
+        }
 
         if ($service !== GitService::UploadPack->value) {
             return new None();

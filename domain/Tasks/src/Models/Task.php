@@ -174,13 +174,6 @@ final class Task extends RootModel implements
     protected const string WORDS_COLUMN = 'title';
 
     /**
-     * The project read for the task, including a known absence.
-     *
-     * @var Option<ProjectName>
-     */
-    private Option $selectedProject;
-
-    /**
      * The values a new row starts with.
      *
      * @var array<string, mixed>
@@ -194,6 +187,13 @@ final class Task extends RootModel implements
         'place' => TaskPlace::Outside,
         'project_changes' => 0,
     ];
+
+    /**
+     * The project read for the task, including a known absence.
+     *
+     * @var Option<ProjectName>
+     */
+    private Option $selectedProject;
 
     /**
      * Who starts the task is the journal's own to know.
@@ -290,9 +290,7 @@ final class Task extends RootModel implements
      */
     public function handTo(Option $holder, Option $giver = new None()): Option
     {
-        if ($holder->isEmpty() && $this->status->is(TaskStatus::Blocked)) {
-            throw TaskRefused::blocked($this->number);
-        }
+        $this->assertCanGoTo($holder);
 
         $previousHolderId = $this->holder_actor_id;
 
@@ -731,6 +729,18 @@ final class Task extends RootModel implements
         }
     }
 
+    /**
+     * Asserts that the task may go to the holder: a blocked one always keeps somebody.
+     *
+     * @param  Option<Actor>  $holder
+     */
+    private function assertCanGoTo(Option $holder = new None()): void
+    {
+        if ($holder->isEmpty() && $this->status->is(TaskStatus::Blocked)) {
+            throw TaskRefused::blocked($this->number);
+        }
+    }
+
     // ----------[ Internals ]----------
 
     /**
@@ -850,6 +860,25 @@ final class Task extends RootModel implements
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the tasks to those that hold the words, and the one whose number they name.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $attributes
+     * @param  string  $words
+     */
+    #[Scope]
+    protected function namedOrHoldingWords(Builder $query, array $attributes, string $words): void
+    {
+        $scopes = ['partsHoldingWords' => [$attributes, $words]];
+
+        $query->where(static fn (Builder $holding) => $holding->scopes($scopes));
+
+        foreach (self::numberNamedBy($words) as $number) {
+            $query->orWhere('number', $number);
+        }
+    }
 
     /**
      * Keeps the tasks one of the actors has.
@@ -1022,15 +1051,7 @@ final class Task extends RootModel implements
     #[Scope]
     protected function holdingWordsIn(Builder $query, array $attributes, string $words): void
     {
-        $query->where(static function (Builder $matching) use ($attributes, $words): void {
-            $matching->where(static fn (Builder $holding) => $holding->scopes([
-                'partsHoldingWords' => [$attributes, $words],
-            ]));
-
-            foreach (self::numberNamedBy($words) as $number) {
-                $matching->orWhere('number', $number);
-            }
-        });
+        $query->where(static fn (Builder $tasks): Builder => $tasks->namedOrHoldingWords($attributes, $words));
     }
 
     /**
@@ -1186,11 +1207,12 @@ final class Task extends RootModel implements
     #[Scope]
     protected function forWorkLine(Builder $query): void
     {
-        $holderLogs = static fn (Builder $logs) => $logs->whereColumn('task_logs.actor_id', 'tasks.holder_actor_id');
-
         $query
             ->select(['id', 'number', 'title', 'holder_actor_id', 'started_at', 'created_at'])
-            ->withMax(['logs as holder_wrote_at' => $holderLogs], 'created_at')
+            ->withMax([
+                'logs as holder_wrote_at' => static fn (Builder $logs) => $logs
+                    ->whereColumn('task_logs.actor_id', 'tasks.holder_actor_id'),
+            ], 'created_at')
             ->withCasts(['holder_wrote_at' => 'datetime']);
     }
 

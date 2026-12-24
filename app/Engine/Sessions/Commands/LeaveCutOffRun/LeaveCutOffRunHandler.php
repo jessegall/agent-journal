@@ -14,7 +14,7 @@ final readonly class LeaveCutOffRunHandler extends CommandHandler
     /**
      * Leaves the cut-off run as it ended.
      */
-    public function handle(LeaveCutOffRunCommand $command, DriverRun $run): void
+    public function handle(DriverRun $run): void
     {
         $run->leaveCutOff();
     }

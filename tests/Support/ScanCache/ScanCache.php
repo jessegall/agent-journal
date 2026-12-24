@@ -124,7 +124,9 @@ final class ScanCache
      */
     public static function findingsByFile(FileScan $scan, array $paths): array
     {
-        /** @var array<string, list<TFinding>> $byFile */
+        /**
+         * @var array<string, list<TFinding>> $byFile
+         */
         $byFile = self::walk([$scan], $paths)[0];
 
         return $byFile;
@@ -158,7 +160,9 @@ final class ScanCache
     {
         $identities = array_map(self::identityOf(...), $scans);
         $scansByFile = self::scansByFile($filesByScan);
-        /** @var list<array<string, list<mixed>>> $byScan */
+        /**
+         * @var list<array<string, list<mixed>>> $byScan
+         */
         $byScan = array_map(self::emptyFindingsOf(...), $filesByScan);
         $total = count($scansByFile);
         $walked = 0;
@@ -527,7 +531,9 @@ final class ScanCache
         array $cached,
     ): void {
         foreach ($indexes as $index) {
-            /** @var list<mixed> $facts */
+            /**
+             * @var list<mixed> $facts
+             */
             $facts = $cached[$identities[$index]][$checkoutPath];
 
             $byScan[$index][$path] = $facts;
@@ -631,7 +637,9 @@ final class ScanCache
     ): void {
         foreach ($batch as $path => $indexes) {
             foreach ($indexes as $index) {
-                /** @var list<mixed> $facts */
+                /**
+                 * @var list<mixed> $facts
+                 */
                 $facts = $cached[$identities[$index]][$checkoutPaths[$path]];
 
                 $byScan[$index][$path] = $facts;

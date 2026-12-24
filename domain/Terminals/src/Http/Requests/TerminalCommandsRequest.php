@@ -151,9 +151,10 @@ final class TerminalCommandsRequest extends HookRequest
      */
     private function containersUnder(string $name): array
     {
-        $isName = static fn (string $word): bool => preg_match(self::CONTAINER_NAME, $word) === 1;
-
-        return array_values(array_filter($this->wordsUnder($name), $isName));
+        return array_values(array_filter(
+            $this->wordsUnder($name),
+            static fn (string $word): bool => preg_match(self::CONTAINER_NAME, $word) === 1,
+        ));
     }
 
     /**

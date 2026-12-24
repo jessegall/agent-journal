@@ -52,7 +52,7 @@ final readonly class FindingBriefWriter
         $book = $this->books->bookOf($run->release);
 
         $rules = $findings->groupBy('rule')
-            ->map(fn (Collection $ofRule, string $code): string => $this->ruleText($run, $book, $code, $ofRule));
+            ->map(fn (Collection $ofRule, string $code): string => $this->ruleText($book, $code, $ofRule));
 
         $source = __('plugins.prompts.findings.source', [
             'plugin' => $run->plugin_id,
@@ -65,13 +65,12 @@ final readonly class FindingBriefWriter
     /**
      * One rule with how it is repaired and where it was broken.
      *
-     * @param  PluginCheckRun  $run
      * @param  RuleBook  $book
      * @param  string  $code
      * @param  Collection<int, PluginFinding>  $findings
      * @return string
      */
-    private function ruleText(PluginCheckRun $run, RuleBook $book, string $code, Collection $findings): string
+    private function ruleText(RuleBook $book, string $code, Collection $findings): string
     {
         $rule = $book->ruleOf($code);
         $files = $findings->groupBy('path');

@@ -10,7 +10,9 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Automation\AutomationDomain;
 use Domain\Automation\Contracts\AutomationApi;
 
-/** Continues the state response in the same live hook request after the stack commits. */
+/**
+ * Continues the state response in the same live hook request after the stack commits.
+ */
 #[RequiresOptionalDomain(AutomationDomain::class)]
 final readonly class ResumeChildStart implements Job
 {
@@ -20,7 +22,9 @@ final readonly class ResumeChildStart implements Job
         public RunOrigin $origin,
     ) {}
 
-    /** Gives the run a separate transaction in which to record the dispatch or its refusal. */
+    /**
+     * Gives the run a separate transaction in which to record the dispatch or its refusal.
+     */
     public function handle(AutomationApi $automations): void
     {
         $automations->resumeRun($this->requestId, $this->version, $this->origin);

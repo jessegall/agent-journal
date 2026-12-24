@@ -71,6 +71,16 @@ final class WrapperRule extends JournalDto
     }
 
     /**
+     * Whether the argument is an option whose value is the next argument.
+     */
+    public function takesNextArgument(string $argument): bool
+    {
+        return $this->optionFor($argument)
+            ->filter(static fn (KnownOption $option): bool => $option->takesNextArgument($argument))
+            ->isDefined();
+    }
+
+    /**
      * Gives whether an option matches the argument.
      *
      * @param  string  $argument

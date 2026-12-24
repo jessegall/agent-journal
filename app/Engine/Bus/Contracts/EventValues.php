@@ -8,7 +8,9 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\Option;
 
-/** The domain's values of an event for one actor. */
+/**
+ * The domain's values of an event for one actor.
+ */
 interface EventValues
 {
     /**

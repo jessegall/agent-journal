@@ -27,9 +27,10 @@ final readonly class ProjectTasksMenuExtension implements MenuExtension
     #[Override]
     public function addTo(MenuData $menu, MenuRequest $request): MenuData
     {
-        $isProject = static fn (RecordReference $record): bool => $record->isOf(Project::class);
+        $reference = RecordReference::findInText($request->subject)
+            ->filter(static fn (RecordReference $record): bool => $record->isOf(Project::class));
 
-        foreach (RecordReference::findInText($request->subject)->filter($isProject) as $project) {
+        foreach ($reference as $project) {
             $action = PageActionData::visit(__('tasks.agent_tasks.show_tasks'), route('tasks.project', $project->id));
 
             return $menu->withGroup(MenuGroupData::ofActions('tasks', [$action]));

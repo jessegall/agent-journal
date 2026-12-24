@@ -19,7 +19,9 @@ use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
-/** @extends CodeValidator<int> */
+/**
+ * @extends CodeValidator<int>
+ */
 final readonly class OptionalInterfaceScan extends CodeValidator
 {
 
@@ -89,7 +91,9 @@ final readonly class OptionalInterfaceScan extends CodeValidator
             && $printer->prettyPrintExpr($validation->expr) === $printer->prettyPrintExpr($call->var);
     }
 
-    /** @return array{Expr|null, Expr|null} */
+    /**
+     * @return array{Expr|null, Expr|null}
+     */
     private static function branches(Expr\Ternary|Stmt\If_ $node, Standard $printer): array
     {
         if ($node instanceof Expr\Ternary) {

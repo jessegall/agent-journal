@@ -211,9 +211,13 @@ final readonly class NullableTypeValidator extends CodeValidator
      */
     private static function variableNameOf(Param $parameter): string
     {
-        /** @var Variable $variable */
+        /**
+         * @var Variable $variable
+         */
         $variable = $parameter->var;
-        /** @var string $name */
+        /**
+         * @var string $name
+         */
         $name = $variable->name;
 
         return $name;

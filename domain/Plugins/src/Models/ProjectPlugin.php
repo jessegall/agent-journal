@@ -185,19 +185,9 @@ final class ProjectPlugin extends ChildModel
         $this->assertRevision($data->seenRevision);
         $this->assertUsable($release);
 
-        if (! hash_equals($release->digest, $data->reviewedDigest)) {
-            throw PluginRefused::digestChanged($release->version);
-        }
+        $release->assertDigest($data->reviewedDigest);
 
-        if ($release->is($this->release)) {
-            throw PluginRefused::sameRelease($release->version);
-        }
-
-        $comparison = $this->comparisonWith($release);
-
-        if (! $comparison->isCompatible) {
-            throw PluginRefused::incompatible($comparison->misfitSettings);
-        }
+        $this->assertMovesTo($release);
 
         $this->previous_release_id = $this->release_id;
         $this->previous_settings = $this->settings;
@@ -225,11 +215,7 @@ final class ProjectPlugin extends ChildModel
 
         $this->assertUsable($previous);
 
-        $misfits = PluginManifest::of($previous->manifest)->misfitsOf($this->previous_settings);
-
-        if ($misfits !== []) {
-            throw PluginRefused::incompatible($misfits);
-        }
+        $previous->assertAccepts($this->previous_settings);
 
         $this->release_id = $previous->id;
         $this->settings = $this->previous_settings;
@@ -255,15 +241,9 @@ final class ProjectPlugin extends ChildModel
     {
         $this->assertRevision($data->seenRevision);
 
-        $misfits = PluginManifest::of($this->release->manifest)->misfitsOf($data->settings);
+        self::assertPathList($data->eligiblePaths);
 
-        if ($misfits !== []) {
-            throw PluginRefused::incompatible($misfits);
-        }
-
-        if (! PluginSettingField::isPathList($data->eligiblePaths)) {
-            throw PluginRefused::invalidPaths();
-        }
+        $this->release->assertAccepts($data->settings);
 
         $this->settings = $data->settings;
         $this->eligible_paths = $data->eligiblePaths;
@@ -495,6 +475,34 @@ final class ProjectPlugin extends ChildModel
     {
         if ($this->grant_revision !== $seenRevision) {
             throw PluginRefused::grantMoved($this->grant_revision);
+        }
+    }
+
+    /**
+     * Asserts that the release is another than the project's, and takes the settings the project has.
+     */
+    private function assertMovesTo(PluginRelease $release): void
+    {
+        if ($release->is($this->release)) {
+            throw PluginRefused::sameRelease($release->version);
+        }
+
+        $comparison = $this->comparisonWith($release);
+
+        if (! $comparison->isCompatible) {
+            throw PluginRefused::incompatible($comparison->misfitSettings);
+        }
+    }
+
+    /**
+     * Asserts that every pattern stays inside the project.
+     *
+     * @param  list<string>  $paths
+     */
+    private static function assertPathList(array $paths): void
+    {
+        if (! PluginSettingField::isPathList($paths)) {
+            throw PluginRefused::invalidPaths();
         }
     }
 

@@ -36,24 +36,27 @@ const STEPS = [
             </PrimaryButton>
         </div>
         <ol class="m-0 flex list-none flex-col gap-3.5 p-0">
-            <li v-for="(step, index) in STEPS" :key="step.icon" class="relative flex items-center gap-3">
-                <span
-                    v-if="index > 0"
-                    class="absolute -top-3 left-[16.5px] h-2.5 border-l-[1.5px] border-dashed border-border-3"
-                    aria-hidden="true"
-                />
-                <span
-                    class="inline-flex size-8.5 flex-none items-center justify-center rounded-full"
-                    :class="
-                        step.icon === 'tick'
-                            ? 'bg-tone-good/15 text-tone-good'
-                            : 'border-[1.5px] border-dashed border-border-3 text-text-3'
-                    "
-                >
-                    <Icon :name="step.icon" :size="13" />
-                </span>
-                <span class="text-body text-text">{{ step.text }}</span>
-            </li>
+            <template v-for="(step, index) in STEPS" :key="step.icon">
+                <li class="relative flex items-center gap-3">
+                    <template v-if="index > 0">
+                        <span
+                            class="absolute -top-3 left-[16.5px] h-2.5 border-l-[1.5px] border-dashed border-border-3"
+                            aria-hidden="true"
+                        />
+                    </template>
+                    <span
+                        class="inline-flex size-8.5 flex-none items-center justify-center rounded-full"
+                        :class="
+                            step.icon === 'tick'
+                                ? 'bg-tone-good/15 text-tone-good'
+                                : 'border-[1.5px] border-dashed border-border-3 text-text-3'
+                        "
+                    >
+                        <Icon :name="step.icon" :size="13" />
+                    </span>
+                    <span class="text-body text-text">{{ step.text }}</span>
+                </li>
+            </template>
         </ol>
     </section>
 </template>

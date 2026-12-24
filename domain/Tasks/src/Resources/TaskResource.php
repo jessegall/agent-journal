@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Resources;
 
-use Domain\Tasks\Enums\TaskPlace;
-use Domain\Tasks\Enums\TaskHolding;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
@@ -13,6 +11,8 @@ use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
 use App\Http\Pages\Contracts\CreatedNotice;
 use Domain\Tasks\Contracts\TaskContract;
+use Domain\Tasks\Enums\TaskHolding;
+use Domain\Tasks\Enums\TaskPlace;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\TaskLog;
 use Illuminate\Support\Carbon;

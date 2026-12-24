@@ -105,7 +105,11 @@ final class PublicAddress extends CustomValidationAttribute implements Validatio
             return false;
         }
 
-        return filter_var($match[1], FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) !== false && (int) ($match[2] ?? 32) <= 32;
+        if (filter_var($match[1], FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) === false) {
+            return false;
+        }
+
+        return ! isset($match[2]) || (int) $match[2] <= 32;
     }
 
     /**

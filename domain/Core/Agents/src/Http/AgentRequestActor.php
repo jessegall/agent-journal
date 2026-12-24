@@ -11,10 +11,14 @@ use App\Http\Pages\Contracts\RequestActorSource;
 use Domain\Core\Agents\Models\Agent;
 use Override;
 
-/** Describes an agent who made a request. */
+/**
+ * Describes an agent who made a request.
+ */
 final readonly class AgentRequestActor implements RequestActorSource
 {
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function describe(Actor $actor): Option
     {
@@ -23,7 +27,9 @@ final readonly class AgentRequestActor implements RequestActorSource
         return $agent->map(self::dataOf(...));
     }
 
-    /** The name, kind and address of the agent. */
+    /**
+     * The name, kind and address of the agent.
+     */
     private static function dataOf(Agent $agent): RequestActorData
     {
         $kind = $agent->parent_id->isDefined() ? __('agents.request_actor.subagent') : __('agents.request_actor.agent');

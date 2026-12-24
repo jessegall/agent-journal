@@ -24,11 +24,10 @@ final readonly class RecordShellSegmentRunsHandler extends CommandHandler
      * Records what the report says that was not known yet, as a later report repeats an earlier one: the start of each
      * segment that still runs, and every stop.
      *
-     * @param  RecordShellSegmentRunsCommand  $command
      * @param  RecordShellSegmentRunsData  $data
      * @return Generator<mixed, ShellSegmentStarted|ShellSegmentStopped>
      */
-    public function handle(RecordShellSegmentRunsCommand $command, RecordShellSegmentRunsData $data): Generator
+    public function handle(RecordShellSegmentRunsData $data): Generator
     {
         foreach ($data->runs as $run) {
             foreach ($this->segments->segment($run->segment) as $known) {

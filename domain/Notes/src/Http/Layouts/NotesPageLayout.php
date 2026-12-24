@@ -119,11 +119,7 @@ abstract class NotesPageLayout extends ListPageLayout
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
-        return PageNoticeData::from([
-            'icon' => Icon::Note,
-            'title' => __('notes.empty_notice.title'),
-            'text' => __('notes.empty_notice.text'),
-        ]);
+        return PageNoticeData::of(Icon::Note, __('notes.empty_notice.title'), __('notes.empty_notice.text'));
     }
 
     /**

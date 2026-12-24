@@ -53,9 +53,11 @@ final class ProjectLetters
     {
         $words = preg_split('/[^A-Za-z0-9]+/', Str::ascii($name), -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
-        $letters = count($words) > 1
-            ? implode(array_map(static fn (string $word): string => $word[0], $words))
-            : substr(implode($words), 0, self::OF_ONE_WORD);
+        if (count($words) > 1) {
+            $letters = implode(array_map(static fn (string $word): string => $word[0], $words));
+        } else {
+            $letters = substr(implode($words), 0, self::OF_ONE_WORD);
+        }
 
         if (strlen($letters) < self::SHORTEST) {
             return self::FALLBACK;

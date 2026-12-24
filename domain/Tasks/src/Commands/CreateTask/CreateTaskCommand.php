@@ -27,7 +27,9 @@ final readonly class CreateTaskCommand extends TaskCommand implements Authentica
 {
     use HasAuthenticatedActor;
 
-    /** @param Option<string> $inboxId */
+    /**
+     * @param  Option<string>  $inboxId
+     */
     public function __construct(
         public CreateTaskData $data,
         public Option $inboxId = new None(),

@@ -21,7 +21,9 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
-/** @extends CodeValidator<string> */
+/**
+ * @extends CodeValidator<string>
+ */
 final readonly class NegatedFilterScan extends CodeValidator
 {
 

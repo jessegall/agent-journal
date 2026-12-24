@@ -88,7 +88,9 @@ final readonly class TreeNodeIndex
      */
     public function nodesOf(string $type): array
     {
-        /** @var list<array{TreeFile, T}> $found */
+        /**
+         * @var list<array{TreeFile, T}> $found
+         */
         $found = $this->nodes[$type];
 
         return $found;

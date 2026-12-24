@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Support;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Data\NativeSubagentData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\RunParticipantSource;
@@ -37,9 +38,11 @@ final readonly class NativeParticipantSource implements RunParticipantSource
         // A subagent that uses a tool runs, also when its start was lost or it was taken to be done.
         $this->commands->dispatch(new ObserveNativeSubagentCommand($giver->id, new Some($seen)));
 
-        return Agent::query()->withNativeKey($seen->key)->with('parent')->option()
-            ->flatMap(fn (Agent $child): Option => Option::fromValue($child->parent)
-                ->map(fn (Agent $parent): RunParticipant => $this->participant($child, $parent)));
+        foreach (Agent::query()->withNativeKey($seen->key)->with('parent')->option() as $child) {
+            return Option::fromValue($child->parent)->map($this->participant($child, ?));
+        }
+
+        return new None();
     }
 
     /**

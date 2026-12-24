@@ -51,22 +51,24 @@ const hasMoreActions = computed(() => props.block.menu.groups.flatMap((group) =>
         <div class="flex h-8 items-center gap-1 border-b border-current/10 pr-1 pl-3" data-code-bar>
             <span class="min-w-0 truncate font-mono text-[11px] uppercase opacity-60" v-text="block.language" />
             <span class="ml-auto inline-flex flex-none items-center gap-1">
-                <Select
-                    v-if="block.language"
-                    v-model="schemeKey"
-                    class="w-36"
-                    :options="COLOR_SCHEME_CHOICES"
-                    :aria-label="translate('core.frontend.text.code_text.code_colors')"
-                    narrow
-                    size="small"
-                />
+                <template v-if="block.language">
+                    <Select
+                        v-model="schemeKey"
+                        class="w-36"
+                        :options="COLOR_SCHEME_CHOICES"
+                        :aria-label="translate('core.frontend.text.code_text.code_colors')"
+                        narrow
+                        size="small"
+                    />
+                </template>
                 <CopyButton :text="block.code" />
-                <ItemMenuButton
-                    v-if="hasMoreActions"
-                    :mark="blockTarget.mark"
-                    :subject="block.language || block.key"
-                    :menu="block.menu"
-                />
+                <template v-if="hasMoreActions">
+                    <ItemMenuButton
+                        :mark="blockTarget.mark"
+                        :subject="block.language || block.key"
+                        :menu="block.menu"
+                    />
+                </template>
             </span>
         </div>
         <pre

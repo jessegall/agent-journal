@@ -17,7 +17,9 @@ use Domain\Automation\Policies\AutomationPolicy;
 use Domain\Automation\Support\AutomationAccess;
 use Domain\Automation\Support\CheckRunners;
 
-/** Presents check status and output to a viewer authorized for its folder. */
+/**
+ * Presents check status and output to a viewer authorized for its folder.
+ */
 final readonly class CheckDisplay
 {
     public function __construct(
@@ -26,7 +28,9 @@ final readonly class CheckDisplay
         private CheckRunners $runners,
     ) {}
 
-    /** @return Option<CheckDisplayData> The readable result, including a check that has yet to run. */
+    /**
+     * @return Option<CheckDisplayData> The readable result, including a check that has yet to run.
+     */
     public function of(Actor $viewer, Automation $automation): Option
     {
         $visible = $automation->trigger->check()->isDefined()
@@ -60,7 +64,9 @@ final readonly class CheckDisplay
         return $displays;
     }
 
-    /** The display of a check in a readable folder. */
+    /**
+     * The display of a check in a readable folder.
+     */
     private function dataOf(Actor $viewer, Automation $automation): CheckDisplayData
     {
         $state = $automation->check_state;
@@ -93,7 +99,9 @@ final readonly class CheckDisplay
         );
     }
 
-    /** Requests one check of the displayed version. */
+    /**
+     * Requests one check of the displayed version.
+     */
     private static function runAction(Automation $automation): PageActionData
     {
         return PageActionData::ofCommand(

@@ -64,7 +64,9 @@ abstract class ChatsPageLayout extends ListPageLayout
      */
     private array $agents;
 
-    /** @var array<string, bool> */
+    /**
+     * @var array<string, bool>
+     */
     private array $favorites;
 
     /**
@@ -233,18 +235,10 @@ abstract class ChatsPageLayout extends ListPageLayout
     final protected function emptyNotice(): PageNoticeData
     {
         if ($this->filterIn(ArchiveFilter::class)->is(ArchiveFilter::Archived)) {
-            return PageNoticeData::from([
-                'icon' => Icon::Speech,
-                'title' => __('chat.archived_notice.title'),
-                'text' => __('chat.archived_notice.text'),
-            ]);
+            return PageNoticeData::of(Icon::Speech, __('chat.archived_notice.title'), __('chat.archived_notice.text'));
         }
 
-        return PageNoticeData::from([
-            'icon' => Icon::Speech,
-            'title' => __('chat.empty_notice.title'),
-            'text' => __('chat.empty_notice.text'),
-        ]);
+        return PageNoticeData::of(Icon::Speech, __('chat.empty_notice.title'), __('chat.empty_notice.text'));
     }
 
     /**

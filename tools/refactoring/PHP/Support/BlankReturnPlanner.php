@@ -131,7 +131,9 @@ final class BlankReturnPlanner
      */
     public static function returnsOf(ClassMethod $method): array
     {
-        /** @var list<Return_> $returns */
+        /**
+         * @var list<Return_> $returns
+         */
         $returns = TreeFile::findIn($method->stmts ?? [], self::isReturnOfMethod(?, $method));
 
         return $returns;
@@ -186,7 +188,9 @@ final class BlankReturnPlanner
      */
     private function planReturn(TreeMethod $method, Return_ $return, int $depth): void
     {
-        /** @var Expr $old */
+        /**
+         * @var Expr $old
+         */
         $old = $return->expr;
         $called = $this->optionMethodCalledBy($old);
 

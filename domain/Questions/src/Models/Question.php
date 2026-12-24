@@ -204,7 +204,9 @@ final class Question extends RootModel implements
         $this->recordAnswer($origin);
     }
 
-    /** Records an answer transition with its chat and cause. */
+    /**
+     * Records an answer transition with its chat and cause.
+     */
     public function recordAnswer(EventOrigin $origin): void
     {
         $inboxId = $this->answeredInboxId();

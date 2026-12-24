@@ -159,9 +159,11 @@ final readonly class AgentStartsDataResolver implements PageResolver
         bool $isAlone,
         Option $waiting = new None(),
     ): AgentStartFailureData {
-        $label = $isAlone
-            ? __('core.frontend.words.try_again')
-            : __('agents.starts.try_again_with', ['name' => $agent->name]);
+        if ($isAlone) {
+            $label = __('core.frontend.words.try_again');
+        } else {
+            $label = __('agents.starts.try_again_with', ['name' => $agent->name]);
+        }
 
         $tryAgain = $waiting->map(
             static fn (TurnDeliveryAddress $delivery): PageActionData => PageActionData::ofCommand(
@@ -224,13 +226,13 @@ final readonly class AgentStartsDataResolver implements PageResolver
         $failures = $starts->flatMap(static fn (AgentStartResource $start): array => [...$start->failure]);
 
         if ($starts->count() > 1 && $failures->isNotEmpty()) {
-            $reasons = $failures->pluck('reason')->unique()->values()->all();
-            $isAnyLeft = $failures->count() < $starts->count();
+            $reasons = $failures->pluck('reason')->unique();
 
-            return new Some(implode(' · ', [
-                ...$reasons,
-                ...$isAnyLeft ? [__('agents.starts.description.others_go_on')] : [],
-            ]));
+            if ($failures->count() < $starts->count()) {
+                $reasons->push(__('agents.starts.description.others_go_on'));
+            }
+
+            return new Some($reasons->implode(' · '));
         }
 
         $isUpdate = $starts->every(

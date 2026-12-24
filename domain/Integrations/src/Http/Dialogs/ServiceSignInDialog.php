@@ -7,13 +7,9 @@ namespace Domain\Integrations\Http\Dialogs;
 use App\Engine\Options\Option;
 use App\Http\Attributes\StepComponent;
 use App\Http\Data\StepProgressData;
-use App\Http\Dialogs\StepDialog;
-use App\Http\Requests\DialogRequest;
-use Domain\Integrations\Data\ServiceDraftData;
 use Domain\Integrations\Data\ServiceSignInFormData;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\RemoteMcp\RemoteSignIn;
-use Domain\Integrations\Support\ServiceDraftCache;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -27,14 +23,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[StepComponent('components/service/ServiceSignInForm')]
-final class ServiceSignInDialog extends StepDialog
+final class ServiceSignInDialog extends ServiceDraftDialog
 {
-    #[Hidden, FromContainer(DialogRequest::class)]
-    public DialogRequest $request;
-
-    #[Hidden, FromContainer(ServiceDraftCache::class)]
-    public ServiceDraftCache $drafts;
-
     #[Hidden, FromContainer(RemoteSignIn::class)]
     public RemoteSignIn $signIn;
 
@@ -78,13 +68,5 @@ final class ServiceSignInDialog extends StepDialog
         }
 
         return __('integrations.service_sign_in.title', ['name' => $draft->reading->name]);
-    }
-
-    /**
-     * The service the dialog is about.
-     */
-    private function draft(): ServiceDraftData
-    {
-        return $this->drafts->get($this->request->recordId());
     }
 }

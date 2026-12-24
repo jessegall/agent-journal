@@ -22,7 +22,9 @@ use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use TypeError;
 
-/** @extends CodeValidator<string> */
+/**
+ * @extends CodeValidator<string>
+ */
 final readonly class SwallowedFailureScan extends CodeValidator
 {
     private const array INPUT_FAILURES = [

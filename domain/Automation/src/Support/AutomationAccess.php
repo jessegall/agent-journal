@@ -24,7 +24,9 @@ use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Validation\ValidationException;
 
-/** Checks the people and places involved in a definition before it can do any work. */
+/**
+ * Checks the people and places involved in a definition before it can do any work.
+ */
 final readonly class AutomationAccess
 {
     public function __construct(
@@ -39,7 +41,9 @@ final readonly class AutomationAccess
         private CheckRunners $checks,
     ) {}
 
-    /** Checks that the editor can use the reach, and for an agent also the user who has to approve it. */
+    /**
+     * Checks that the editor can use the reach, and for an agent also the user who has to approve it.
+     */
     public function assertMaySet(Actor $editor, Reach $reach): void
     {
         if (! $reach->leavesHome()) {
@@ -56,7 +60,9 @@ final readonly class AutomationAccess
         }
     }
 
-    /** Refuses a check whose editor or approving user cannot run its command. */
+    /**
+     * Refuses a check whose editor or approving user cannot run its command.
+     */
     public function assertMaySetCheck(Actor $editor, TriggerData $trigger): void
     {
         foreach ($trigger->check() as $check) {
@@ -72,7 +78,9 @@ final readonly class AutomationAccess
         }
     }
 
-    /** Whether the actor can run any check command named by this automation. */
+    /**
+     * Whether the actor can run any check command named by this automation.
+     */
     public function mayRunCheck(Actor $actor, Automation $automation): bool
     {
         foreach ($automation->trigger->check() as $check) {
@@ -82,7 +90,9 @@ final readonly class AutomationAccess
         return true;
     }
 
-    /** Ensures an agent creates the rule in the verified inbox of its turn, or in another chat of its user. */
+    /**
+     * Ensures an agent creates the rule in the verified inbox of its turn, or in another chat of its user.
+     */
     public function assertMayCreate(Actor $actor, RecordReference $home): void
     {
         if (! $this->agentActors->includes($actor)) {
@@ -101,7 +111,9 @@ final readonly class AutomationAccess
         }
     }
 
-    /** Refuses a chat the agent's own user cannot write in. */
+    /**
+     * Refuses a chat the agent's own user cannot write in.
+     */
     public function assertChatOfItsUser(Actor $agent, RecordReference $chat): void
     {
         if (! $this->mayWriteThroughUser($agent, $chat)) {
@@ -141,7 +153,9 @@ final readonly class AutomationAccess
             && $this->mayWriteThroughUser($actor, $home);
     }
 
-    /** Whether the action extends beyond what its provider declares local. */
+    /**
+     * Whether the action extends beyond what its provider declares local.
+     */
     public function isOutsideHome(ActionData $action, string $makerId): bool
     {
         $provider = $this->actions->actionOf($action->key);
@@ -153,7 +167,9 @@ final readonly class AutomationAccess
         return ! $provider instanceof ActsInHome;
     }
 
-    /** Whether the definition needs a human decision before it may run. */
+    /**
+     * Whether the definition needs a human decision before it may run.
+     */
     public function needsDecision(Automation $automation): bool
     {
         if ($this->agentIds($automation) === []) {
@@ -166,7 +182,9 @@ final readonly class AutomationAccess
             || $this->isOutsideHome($automation->action, $automation->actor_id);
     }
 
-    /** Whether the viewer owns the agent and can decline its pending request. */
+    /**
+     * Whether the viewer owns the agent and can decline its pending request.
+     */
     public function mayDecline(Actor $actor, Automation $automation): bool
     {
         return $automation->awaitsDecision()
@@ -175,7 +193,9 @@ final readonly class AutomationAccess
             && $this->places->mayWrite($actor, $automation->homeReference());
     }
 
-    /** Whether the responsible human and original actors currently have the necessary access. */
+    /**
+     * Whether the responsible human and original actors currently have the necessary access.
+     */
     public function mayApprove(Actor $actor, Automation $automation): bool
     {
         return $this->mayDecline($actor, $automation)
@@ -184,7 +204,9 @@ final readonly class AutomationAccess
             && $this->originalActorsHaveAccess($automation);
     }
 
-    /** Whether the responsible user can give the requested answer. */
+    /**
+     * Whether the responsible user can give the requested answer.
+     */
     public function mayDecide(Actor $actor, Automation $automation, bool $approved): bool
     {
         if ($approved) {
@@ -194,7 +216,9 @@ final readonly class AutomationAccess
         return $this->mayDecline($actor, $automation);
     }
 
-    /** Whether the original actors and any approver can still do the work. */
+    /**
+     * Whether the original actors and any approver can still do the work.
+     */
     public function originalActorsHaveAccess(Automation $automation): bool
     {
         if (! $this->profileAllowsWork($automation)) {
@@ -230,7 +254,9 @@ final readonly class AutomationAccess
         return true;
     }
 
-    /** Whether each agent still has the tool permission under which it supplied the definition. */
+    /**
+     * Whether each agent still has the tool permission under which it supplied the definition.
+     */
     public function profileAllowsWork(Automation $automation): bool
     {
         $checks = $this->journal->extensions()->implementing(ChecksAutomationPermission::class)->make();
@@ -252,7 +278,9 @@ final readonly class AutomationAccess
         return true;
     }
 
-    /** Refuses manual work whose caller cannot reach the inputs and destination. */
+    /**
+     * Refuses manual work whose caller cannot reach the inputs and destination.
+     */
     public function assertMayRun(Actor $caller, Automation $automation): void
     {
         $automation->assertDecisionAllowsWork();
@@ -282,7 +310,9 @@ final readonly class AutomationAccess
         return true;
     }
 
-    /** Whether the actor can use every place of the definition. */
+    /**
+     * Whether the actor can use every place of the definition.
+     */
     private function hasAccess(Actor $actor, Automation $automation): bool
     {
         $reach = $automation->reach();
@@ -294,7 +324,9 @@ final readonly class AutomationAccess
         return $this->mayWriteInHome($actor, $automation);
     }
 
-    /** Whether the user the agent works for may write in the chat. */
+    /**
+     * Whether the user the agent works for may write in the chat.
+     */
     private function mayWriteThroughUser(Actor $agent, RecordReference $chat): bool
     {
         return array_any($this->usersOf($agent), fn (Actor $user): bool => $this->places->mayWrite($user, $chat));
@@ -317,7 +349,9 @@ final readonly class AutomationAccess
         return $users;
     }
 
-    /** Whether this user owns each agent responsible for the definition. */
+    /**
+     * Whether this user owns each agent responsible for the definition.
+     */
     private function isResponsible(Actor $actor, Automation $automation): bool
     {
         $ids = $this->agentIds($automation);

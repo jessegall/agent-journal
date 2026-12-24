@@ -39,11 +39,15 @@ use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Sleep;
 use Override;
 
-/** Runs check commands in the same project sources used for project work. */
+/**
+ * Runs check commands in the same project sources used for project work.
+ */
 #[RequiresOptionalDomain(AutomationDomain::class)]
 final readonly class ProjectCheckRunner implements CheckRunner
 {
-    /** The image of the existing linked-folder command runner. */
+    /**
+     * The image of the existing linked-folder command runner.
+     */
     private const string IMAGE = 'journal-folder-work';
 
     public function __construct(
@@ -93,9 +97,12 @@ final readonly class ProjectCheckRunner implements CheckRunner
             ->all();
         $owners[] = $actor->actorId();
 
-        $current = $home->isOf(Inbox::class)
-            ? Project::query()->withAssignment($home->id)->option()->filter($this->mayRun($actor, ?))
-            : new None();
+        if ($home->isOf(Inbox::class)) {
+            $current = Project::query()->withAssignment($home->id)->option()->filter($this->mayRun($actor, ?));
+        } else {
+            $current = new None();
+        }
+
         $projects = Project::query()->whereIn('actor_id', $owners)->newestNumberFirst()->limit(100)->get();
         $choices = [];
 
@@ -144,25 +151,37 @@ final readonly class ProjectCheckRunner implements CheckRunner
         } catch (RequestException $failure) {
             report($failure);
 
-            return new CheckResultData(CheckStatus::CouldNotRun, reason: __('automation.check.reason.cannot_start'));
+            return CheckResultData::from([
+                'status' => CheckStatus::CouldNotRun,
+                'reason' => __('automation.check.reason.cannot_start'),
+            ]);
         }
     }
 
-    /** The project and the project that owns its folder must both allow the command. */
+    /**
+     * The project and the project that owns its folder must both allow the command.
+     */
     private function mayRun(Actor $actor, Project $project): bool
     {
         return $this->policy->update($actor, $project) && $this->policy->update($actor, $project->holdingProject());
     }
 
-    /** The project as a check target. */
+    /**
+     * The project as a check target.
+     */
     private static function choice(Project $project): CreationOptionData
     {
         $target = RecordReference::to(Project::class, $project->id);
 
-        return new CreationOptionData($target->toText(), $project->name, new None());
+        return CreationOptionData::from([
+            'value' => $target->toText(),
+            'label' => $project->name,
+        ]);
     }
 
-    /** Enqueues work on the linked machine and follows it until it ends or the machine drops out. */
+    /**
+     * Enqueues work on the linked machine and follows it until it ends or the machine drops out.
+     */
     private function onMachine(Actor $actor, Project $project, string $command): CheckResultData
     {
         $digest = $project->findLink()->flatMap(static fn (ProjectLink $link) => $link->agents_key_digest);
@@ -202,7 +221,9 @@ final readonly class ProjectCheckRunner implements CheckRunner
         return self::waiting();
     }
 
-    /** Runs in a temporary container with the project's current source mounted. */
+    /**
+     * Runs in a temporary container with the project's current source mounted.
+     */
     private function inContainer(Project $project, string $command): CheckResultData
     {
         $storage = $project->checkoutSource();
@@ -242,15 +263,22 @@ final readonly class ProjectCheckRunner implements CheckRunner
             ?, $output))->getOrCall(static fn (): CheckResultData => CheckResultData::timedOut($output));
     }
 
-    /** The folder is temporarily unreachable. */
+    /**
+     * The folder is temporarily unreachable.
+     */
     private static function waiting(): CheckResultData
     {
-        return new CheckResultData(CheckStatus::Waiting);
+        return CheckResultData::from(['status' => CheckStatus::Waiting]);
     }
 
-    /** A reachable machine has lost or replaced the folder. */
+    /**
+     * A reachable machine has lost or replaced the folder.
+     */
     private static function missingFolder(): CheckResultData
     {
-        return new CheckResultData(CheckStatus::CouldNotRun, reason: __('automation.check.reason.folder_missing'));
+        return CheckResultData::from([
+            'status' => CheckStatus::CouldNotRun,
+            'reason' => __('automation.check.reason.folder_missing'),
+        ]);
     }
 }

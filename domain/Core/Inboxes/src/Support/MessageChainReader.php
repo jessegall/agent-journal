@@ -7,7 +7,9 @@ namespace Domain\Core\Inboxes\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\CauseChain;
 use App\Engine\Bus\Data\ChainData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Dto\RunOrigin;
@@ -52,13 +54,15 @@ final readonly class MessageChainReader
     {
         $causes = [...$this->chain->current(), ...$answered, ...$this->causesReadBy($writer, $runId)];
 
-        return Option::fromValue(array_first($causes))
-            ->map(static fn (ChainData $cause): ChainData => array_reduce(
-                array_slice($causes, 1),
-                static fn (ChainData $joined, ChainData $other): ChainData => $joined->joinedWith($other),
-                $cause,
-            ))
-            ->map(static fn (ChainData $cause): ChainData => $cause->deeper());
+        foreach (Option::fromValue(array_first($causes)) as $chain) {
+            foreach (array_slice($causes, 1) as $other) {
+                $chain = $chain->joinedWith($other);
+            }
+
+            return new Some($chain->deeper());
+        }
+
+        return new None();
     }
 
     /**

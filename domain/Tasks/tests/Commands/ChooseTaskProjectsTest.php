@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands;
 
-use Domain\Tasks\Enums\TaskPlace;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Http\Data\DialogReferenceData;
@@ -18,6 +17,7 @@ use Domain\Tasks\Commands\UndoTaskProjects\UndoTaskProjectsCommand;
 use Domain\Tasks\Data\ChooseTaskProjectsData;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\MoveTaskData;
+use Domain\Tasks\Enums\TaskPlace;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Http\Dialogs\ChooseTaskProjectsDialog;
 use Domain\Tasks\Models\Task;

@@ -49,11 +49,7 @@ abstract class RulesPageLayout extends ListPageLayout
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
-        return PageNoticeData::from([
-            'icon' => Icon::Lines,
-            'title' => __('rules.empty_notice.title'),
-            'text' => __('rules.empty_notice.text'),
-        ]);
+        return PageNoticeData::of(Icon::Lines, __('rules.empty_notice.title'), __('rules.empty_notice.text'));
     }
 
     /**

@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Extensions;
 
-use Domain\Chat\ChatDomain;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use Domain\Tasks\Contracts\MessageAddress;
+use Domain\Chat\ChatDomain;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
+use Domain\Tasks\Contracts\MessageAddress;
 use Override;
 
 /**

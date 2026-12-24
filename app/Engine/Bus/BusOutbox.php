@@ -7,6 +7,7 @@ namespace App\Engine\Bus;
 use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
+use Carbon\CarbonImmutable;
 use Closure;
 use Error;
 use Illuminate\Contracts\Encryption\DecryptException;
@@ -15,7 +16,6 @@ use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Log\Context\Repository;
-use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -61,7 +61,7 @@ final readonly class BusOutbox
                 $rows[] = [
                     'id' => $ids[$place],
                     'message' => $stored,
-                    'created_at' => Date::now(),
+                    'created_at' => CarbonImmutable::now(),
                 ];
             }
         }
@@ -92,7 +92,7 @@ final readonly class BusOutbox
      */
     public function renew(array $ids): void
     {
-        $this->database->table('bus_outbox')->whereIn('id', $ids)->update(['created_at' => Date::now()]);
+        $this->database->table('bus_outbox')->whereIn('id', $ids)->update(['created_at' => CarbonImmutable::now()]);
     }
 
     /**
@@ -137,7 +137,7 @@ final readonly class BusOutbox
     private function leftMessages(): Builder
     {
         return $this->database->table('bus_outbox')
-            ->where('created_at', '<', Date::now()->subSeconds(self::LEFT_AFTER_SECONDS));
+            ->where('created_at', '<', CarbonImmutable::now()->subSeconds(self::LEFT_AFTER_SECONDS));
     }
 
     /**

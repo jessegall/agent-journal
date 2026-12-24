@@ -54,9 +54,7 @@ final readonly class QuestionPanelItemSource implements PanelItemSource
     #[Override]
     public function readerStateOf(string $recordId): Option
     {
-        $question = Option::fromValue(Question::query()->find($recordId));
-
-        return $question->map(self::stateOf(...));
+        return Question::findById($recordId)->map(self::stateOf(...));
     }
 
     /**

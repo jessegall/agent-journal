@@ -58,7 +58,9 @@ final readonly class NamedIfScan extends CodeValidator
         return $findings;
     }
 
-    /** @return Generator<mixed, Expr> */
+    /**
+     * @return Generator<mixed, Expr>
+     */
     public static function conditionsIn(ParsedFile $file): Generator
     {
         foreach (NodeIndex::find($file->statements, self::isConditional(...)) as $statement) {

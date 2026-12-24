@@ -1059,7 +1059,9 @@ final class CodeValidatorRegistry
             self::keep($memoKey, $known, is_string($validator));
         }
 
-        /** @var array<string, list<TFinding>> $findings */
+        /**
+         * @var array<string, list<TFinding>> $findings
+         */
         $findings = array_filter(array_replace(array_fill_keys($files, null), $known), is_array(...));
         $findings = array_intersect_key($findings, array_flip($files));
 

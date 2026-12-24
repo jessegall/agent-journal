@@ -142,7 +142,7 @@ final readonly class DriverWorkSignals
         return $this->database->transaction(function () use ($runId, $offer): Option {
             $run = self::terminalRuns()->whereKey($runId)->notEnded()->lockForUpdate()->option();
 
-            return $run->flatMap(fn (DriverRun $found): Option => $this->writeSignal($found, $offer));
+            return $run->flatMap($this->writeSignal(?, $offer));
         });
     }
 
@@ -173,7 +173,11 @@ final readonly class DriverWorkSignals
     {
         $name = self::nameOf($run);
         $path = $this->folder.'/'.$name;
-        $previous = $this->files->isFile($path) ? $this->files->get($path) : '';
+        if ($this->files->isFile($path)) {
+            $previous = $this->files->get($path);
+        } else {
+            $previous = '';
+        }
 
         if ($previous === '' && ! $offer) {
             return new None();

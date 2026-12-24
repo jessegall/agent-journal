@@ -21,7 +21,9 @@ use Tools\Refactoring\PHP\Support\RefactorToolRegistry;
  */
 final class ToolFixtureRecorder extends RefactorTool implements ArgumentReceiver
 {
-    /** @param list<string> $tools */
+    /**
+     * @param  list<string>  $tools
+     */
     public function __construct(private readonly array $tools = []) {}
 
     #[Override]

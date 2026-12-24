@@ -115,7 +115,9 @@ final readonly class StateEffectScan extends CodeValidator
         $inStates = str_contains($file->path, '/States/');
 
         foreach (NodeIndex::find($file->statements, self::isStatePiece(?, $inStates)) as $type) {
-            /** @var Stmt\Class_|Stmt\Trait_ $type */
+            /**
+             * @var Stmt\Class_|Stmt\Trait_ $type
+             */
             $name = self::identifier($type->name);
 
             foreach ($type->getMethods() as $method) {
@@ -176,7 +178,9 @@ final readonly class StateEffectScan extends CodeValidator
             return 'calls '.$call->name->toString();
         }
 
-        /** @var Expr\MethodCall|Expr\NullsafeMethodCall|Expr\StaticCall $call */
+        /**
+         * @var Expr\MethodCall|Expr\NullsafeMethodCall|Expr\StaticCall $call
+         */
         $class = $call instanceof Expr\StaticCall && $call->class instanceof Name ? $call->class->toString().'::' : '';
 
         return 'calls '.$class.self::identifier($call->name);

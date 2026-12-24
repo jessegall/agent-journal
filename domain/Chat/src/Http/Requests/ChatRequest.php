@@ -143,8 +143,8 @@ class ChatRequest extends RecordRequest implements ConversationChat
      */
     public function cardKey(): Option
     {
-        return Option::fromValue($this->header(OpenChildCardController::CARD_HEADER)
-            ?? $this->validated(self::CARD_FIELD));
+        return Option::fromValue($this->header(OpenChildCardController::CARD_HEADER))
+            ->orElse($this->optionalString(self::CARD_FIELD));
     }
 
     /**

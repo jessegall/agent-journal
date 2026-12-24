@@ -33,7 +33,9 @@ final class StartDueChecksTest extends EngineTestCase
 {
     use MakesAutomations;
 
-    /** The longest an image may take to build, in seconds. */
+    /**
+     * The longest an image may take to build, in seconds.
+     */
     private const int BUILD_SECONDS = 1800;
 
     public function test_a_scheduled_check_fires_once_until_a_pass_and_keeps_the_output(): void
@@ -223,7 +225,9 @@ final class StartDueChecksTest extends EngineTestCase
         $this->assertGreaterThan($job->timeout, config('queue.connections.long.retry_after'));
     }
 
-    /** The trigger of a shell check in a project owned by the acting user. */
+    /**
+     * The trigger of a shell check in a project owned by the acting user.
+     */
     private function trigger(int $interval): CheckTriggerData
     {
         $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new('Release')));
@@ -232,7 +236,9 @@ final class StartDueChecksTest extends EngineTestCase
         return new CheckTriggerData($target->toText(), 'npm test', $interval);
     }
 
-    /** Delivers the outcome of the reserved attempt without executing an external command. */
+    /**
+     * Delivers the outcome of the reserved attempt without executing an external command.
+     */
     private function finish(AutomationResource $check, CheckResultData $result, bool $byHand = false): void
     {
         $stored = $this->stored($check->id);
@@ -241,7 +247,9 @@ final class StartDueChecksTest extends EngineTestCase
         $this->dispatch(new FinishCheckCommand($check->id, $attempt, $stored->edited_version, $result, $byHand));
     }
 
-    /** Starts the checks that are due on the controlled clock. */
+    /**
+     * Starts the checks that are due on the controlled clock.
+     */
     private function tick(): void
     {
         $this->app->call([new StartDueChecks(), 'handle']);

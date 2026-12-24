@@ -62,7 +62,9 @@ final readonly class MappedCollectionScan extends CodeValidator
         foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $declared) {
             $className = $declared->namespacedName?->toString() ?? '';
 
-            /** @var list<FunctionLike> $functions */
+            /**
+             * @var list<FunctionLike> $functions
+             */
             $functions = NodeIndex::find($declared->stmts, fn (Node $node) => $node instanceof Node\Stmt\ClassMethod);
 
             foreach ($functions as $function) {
@@ -92,7 +94,9 @@ final readonly class MappedCollectionScan extends CodeValidator
         $slots = [];
 
         foreach (NodeIndex::find($function->getStmts() ?? [], self::isBuild(...)) as $build) {
-            /** @var New_|StaticCall $build */
+            /**
+             * @var New_|StaticCall $build
+             */
             $class = self::classOf($build, $className);
 
             $slots = [...$slots, ...self::slotsOf($build, $class)];

@@ -42,7 +42,9 @@ final class ChatCardPlacement extends RootModel
      */
     public $timestamps = false;
 
-    /** @var array<string, mixed> */
+    /**
+     * @var array<string, mixed>
+     */
     protected $attributes = ['place' => 'button'];
 
     /**

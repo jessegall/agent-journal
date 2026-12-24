@@ -40,11 +40,13 @@ final class IndexTasksTool extends IndexTool
     #[Override]
     protected function query(Request $request): Builder
     {
-        $whose = $request->enum('whose', WhoseTasks::class) ?? WhoseTasks::Own;
+        $whose = $request->enum('whose', WhoseTasks::class, WhoseTasks::Own);
 
-        $tasks = $request->has('number')
-            ? Task::query()
-            : $this->holders->tasksFor($this->current->actor()->actorId(), $whose);
+        if ($request->has('number')) {
+            $tasks = Task::query();
+        } else {
+            $tasks = $this->holders->tasksFor($this->current->actor()->actorId(), $whose);
+        }
 
         return $tasks->with('holder')->withProject()->newestNumberFirst();
     }

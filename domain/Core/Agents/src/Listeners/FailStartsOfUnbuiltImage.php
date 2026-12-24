@@ -30,11 +30,13 @@ final readonly class FailStartsOfUnbuiltImage
     public function handle(DriverImageBuildFailed $failed): void
     {
         foreach (AgentStart::query()->withStatus(AgentStartStatus::Running)->get() as $start) {
-            if ($this->waitsFor($failed->providerKey, $start)) {
-                $failure = StartFailureData::ofBuild($failed->output);
-
-                $this->failer->fail($start, $failure);
+            if (! $this->waitsFor($failed->providerKey, $start)) {
+                continue;
             }
+
+            $failure = StartFailureData::ofBuild($failed->output);
+
+            $this->failer->fail($start, $failure);
         }
     }
 

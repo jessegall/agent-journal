@@ -38,6 +38,7 @@ use Domain\Delegation\Automation\StartSubagentData;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
 use Domain\Delegation\States\StartChildState;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
+use Illuminate\Contracts\Validation\Factory;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -122,7 +123,7 @@ final class StartChildStateTest extends EngineTestCase
         $rule = $this->dispatch(new CreateAutomationCommand($definition));
         $first = $this->dispatch(new RunAutomationNowCommand($rule->id, new RunNowData('recover')));
         $turn = $this->workInRun($parent, $home->id);
-        $saved = StartSubagentData::read($rule->action->input);
+        $saved = StartSubagentData::read($rule->action->input, app(Factory::class));
         $data = $saved->dispatchData($first->id);
         $command = new DispatchAgentCommand($saved->profile, $data);
         $child = $this->asActor($parent, fn () => $this->dispatch($command));
@@ -228,7 +229,9 @@ final class StartChildStateTest extends EngineTestCase
         $this->assertSame([$agent->actorId()], array_column($parents, 'value'));
     }
 
-    /** Sends the prompt hook from the chosen test driver run. */
+    /**
+     * Sends the prompt hook from the chosen test driver run.
+     */
     private function prompt(Actor $actor, DriverRun $turn): void
     {
         $call = HookCall::ofHookType(HookType::PromptSubmitted);
@@ -236,13 +239,17 @@ final class StartChildStateTest extends EngineTestCase
         $this->asActor($actor, fn () => $this->dispatch($command));
     }
 
-    /** The state of the saved run after any synchronous hook or queue work. */
+    /**
+     * The state of the saved run after any synchronous hook or queue work.
+     */
     private function runStatus(string $runId): RunStatus
     {
         return AutomationRun::query()->findOrFail($runId)->status;
     }
 
-    /** A scheduled automation with a fixed parent, profile and job. */
+    /**
+     * A scheduled automation with a fixed parent, profile and job.
+     */
     private function definition(Actor $parent, string $inboxId): CreateAutomationData
     {
         $place = RecordReference::to(Inbox::class, $inboxId);

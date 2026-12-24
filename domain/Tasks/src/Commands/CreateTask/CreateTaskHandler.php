@@ -86,7 +86,9 @@ final readonly class CreateTaskHandler extends CommandHandler
         return $task;
     }
 
-    /** Links the task in its creation transaction after checking the explicit chat. */
+    /**
+     * Links the task in its creation transaction after checking the explicit chat.
+     */
     private function linkToChat(Task $task, Actor $actor, string $inboxId): void
     {
         $writable = InboxFilters::writableBy($actor)->only($inboxId);

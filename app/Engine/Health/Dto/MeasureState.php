@@ -8,6 +8,7 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Health\Data\HealthCauseData;
 use App\Engine\Health\Enums\HealthMeasure;
 use App\Engine\Health\Enums\HealthStatus;
+use App\Engine\Health\Enums\HealthUnit;
 use App\Engine\Health\Models\HealthAlert;
 use App\Engine\Health\Models\HealthPoint;
 use App\Engine\Options\None;
@@ -40,6 +41,14 @@ final class MeasureState extends JournalDto
     public function measure(): HealthMeasure
     {
         return $this->point->measure;
+    }
+
+    /**
+     * The unit the measure is written in.
+     */
+    public function unit(): HealthUnit
+    {
+        return $this->measure()->unit();
     }
 
     /**

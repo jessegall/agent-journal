@@ -49,7 +49,11 @@ final readonly class OpenChildCardController
         $card = $route->defaults[self::CARD];
         $parent = $this->routes->parentRouteOf($card);
 
-        $named = $request->hasHeader(self::CARD_HEADER) ? [] : [self::CARD => ChildPlace::of($card)->key];
+        if ($request->hasHeader(self::CARD_HEADER)) {
+            $named = [];
+        } else {
+            $named = [self::CARD => ChildPlace::of($card)->key];
+        }
 
         // The route's own value names the class of the card, which is nothing for an address.
         $parameters = array_diff_key($route->originalParameters(), [self::CARD => $card]);
