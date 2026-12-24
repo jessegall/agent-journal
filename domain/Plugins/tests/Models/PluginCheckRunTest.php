@@ -20,6 +20,7 @@ use Domain\Plugins\Tests\Support\StagesPluginReleases;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\Support\Attributes\Tests;
@@ -258,7 +259,7 @@ final class PluginCheckRunTest extends EngineTestCase
 
         $projects = $this->createStub(ProjectsApi::class);
 
-        $projects->method('findFirst')->willReturn(new Some($this->createStub(ProjectContract::class)));
+        $projects->method('findMany')->willReturn(new Collection([$this->createStub(ProjectContract::class)]));
 
         $this->app->instance(ProjectsApi::class, $projects);
 

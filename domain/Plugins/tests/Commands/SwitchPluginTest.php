@@ -102,7 +102,7 @@ final class SwitchPluginTest extends EngineTestCase
         [$pluginId, $releaseId] = $this->approvedRelease();
         $projects = $this->createStub(ProjectsApi::class);
 
-        $projects->method('findFirst')->willReturn(new None());
+        $projects->method('findMany')->willReturn(new Collection());
 
         $this->app->instance(ProjectsApi::class, $projects);
 
@@ -117,7 +117,7 @@ final class SwitchPluginTest extends EngineTestCase
 
         $found = $this->createStub(ProjectsApi::class);
 
-        $found->method('findFirst')->willReturn(new Some($this->createStub(ProjectContract::class)));
+        $found->method('findMany')->willReturn(new Collection([$this->createStub(ProjectContract::class)]));
 
         $this->app->instance(ProjectsApi::class, $found);
 
@@ -179,7 +179,7 @@ final class SwitchPluginTest extends EngineTestCase
 
         $projects = $this->createStub(ProjectsApi::class);
 
-        $projects->method('findFirst')->willReturn(new Some($this->createStub(ProjectContract::class)));
+        $projects->method('findMany')->willReturn(new Collection([$this->createStub(ProjectContract::class)]));
 
         $this->app->instance(ProjectsApi::class, $projects);
 

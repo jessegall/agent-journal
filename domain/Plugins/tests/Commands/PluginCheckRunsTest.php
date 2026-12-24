@@ -30,6 +30,7 @@ use Domain\Plugins\Support\CodeCommandmentsChecker;
 use Domain\Plugins\Tests\Support\StagesPluginReleases;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
+use Illuminate\Support\Collection;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
@@ -187,7 +188,7 @@ final class PluginCheckRunsTest extends EngineTestCase
 
         $projects = $this->createStub(ProjectsApi::class);
 
-        $projects->method('findFirst')->willReturn(new Some($this->createStub(ProjectContract::class)));
+        $projects->method('findMany')->willReturn(new Collection([$this->createStub(ProjectContract::class)]));
         $projects->method('checkoutSourceOf')->willReturn(new Some(MountSource::of('journal-project-checkout')));
 
         $this->app->instance(ProjectsApi::class, $projects);

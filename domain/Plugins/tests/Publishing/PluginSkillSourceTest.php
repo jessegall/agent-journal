@@ -20,6 +20,7 @@ use Domain\Plugins\Publishing\PluginSkillSource;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Contracts\WorkingProjectReader;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -156,7 +157,7 @@ final class PluginSkillSourceTest extends EngineTestCase
 
         $projects = $this->createStub(ProjectsApi::class);
 
-        $projects->method('findFirst')->willReturn(new Some($this->createStub(ProjectContract::class)));
+        $projects->method('findMany')->willReturn(new Collection([$this->createStub(ProjectContract::class)]));
 
         $this->app->instance(ProjectsApi::class, $projects);
 
