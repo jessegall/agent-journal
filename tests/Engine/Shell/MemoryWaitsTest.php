@@ -57,7 +57,7 @@ final class MemoryWaitsTest extends AgentContainerTestCase
         $place = ['place' => '1st'];
         $amounts = ['free' => '1.0', 'needed' => '1.5'];
 
-        $this->assertSame(__('core.engine.shell.process_observation.queued_for_memory', $place), $receipt['statusLabel']);
+        $this->assertSame(__('core.engine.shell.process_observation.queued', $place), $receipt['statusLabel']);
         $this->assertSame(__('core.engine.shell.memory_wait.containers', $amounts), $receipt['waitReason']);
         Queue::assertPushed(TryProcessLineAgain::class, 1);
 

@@ -22,12 +22,12 @@ vi.mock("@inertiajs/vue3", () => ({
 const { useMissedReplies } = await import("./useMissedReplies");
 
 function reply(id: string): MissedReplyData {
-    return { id, at: "2026-12-23T12:00:00Z", text: `Reply ${id}` };
+    return { id, position: id, at: "2026-12-23T12:00:00Z", text: `Reply ${id}` };
 }
 
 /** A chat whose list shows the first 500 pixels; each message stands where `tops` says. */
 function chatWith(entryIds: string[], missedIds: string[]) {
-    const entries = ref(entryIds.map((id) => ({ id }) as ChatEntry));
+    const entries = ref(entryIds.map((id) => ({ id, position: id }) as ChatEntry));
     const missedReplies = ref(missedIds.map(reply));
     const list = ref<HTMLElement | null>(null);
     let replies!: ReturnType<typeof useMissedReplies>;
@@ -73,6 +73,19 @@ afterEach(() => {
 });
 
 describe("useMissedReplies", () => {
+    it("says that an older reply stands above when the first line on the page is no message", async () => {
+        const { entries, missedReplies, replies, view } = chatWith([], []);
+
+        entries.value = [{ id: "01A-process", position: "2026-12-23 14:00" } as ChatEntry];
+        missedReplies.value = [{ ...reply("01B"), position: "2026-12-23 12:00" }];
+
+        await nextTick();
+
+        expect(replies.missed.value.map(({ id, place }) => [id, place])).toEqual([["01B", "above"]]);
+
+        view.unmount();
+    });
+
     it("places each missed reply above or below what the list shows, also one that is not loaded", async () => {
         Object.assign(tops, { c: -300, d: 900 });
         const { replies } = chatWith(["b", "c", "d"], ["a", "c", "d", "e"]);

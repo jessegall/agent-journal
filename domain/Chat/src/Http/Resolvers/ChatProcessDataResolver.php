@@ -9,6 +9,7 @@ use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Models\Process;
+use App\Engine\Shell\Resources\ProcessResource;
 use App\Enums\Icon;
 use App\Http\Data\RecordReaderData;
 use App\Http\Menus\RecordMenu;
@@ -58,10 +59,23 @@ final readonly class ChatProcessDataResolver implements PageResolver, PlacedReso
         $card = CommandCardData::ofObservation($observation, $href, CarbonImmutable::now());
         $menu = RecordMenu::referenceTo($record);
 
-        $reader = RecordReaderData::ofStatus($card->title, $card->icon, $card->iconStatus->get(), $card->label)
+        $meta = self::metaOf($observation->process, $card->label);
+
+        $reader = RecordReaderData::ofStatus($card->title, $card->icon, $card->iconStatus->get(), $meta)
             ->withMenuReference($menu);
 
         return new ChatProcessData($reader, new Some($card));
+    }
+
+    /**
+     * The words under the name: what the process is, with the number agents call it by.
+     */
+    private static function metaOf(ProcessResource $process, string $label): string
+    {
+        return $process->number->map(static fn (int $number): string => __('chat.command_card.numbered_label', [
+            'type' => $label,
+            'number' => $number,
+        ]))->getOrElse($label);
     }
 
     /**
