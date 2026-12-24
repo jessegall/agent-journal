@@ -10,7 +10,7 @@ use App\Mcp\Attributes\StartsSubagent;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
-use Domain\Projects\Enums\DispatchMode;
+use Domain\Projects\Enums\WorkspaceMode;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -32,7 +32,7 @@ final class DispatchAgentTool extends CommandTool
     #[Override]
     public function schema(JsonSchema $schema): array
     {
-        $modes = array_column(DispatchMode::cases(), 'value');
+        $modes = array_column(WorkspaceMode::cases(), 'value');
         $providers = $this->providers->keys();
 
         return [

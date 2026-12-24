@@ -47,8 +47,8 @@ final readonly class StartChatHandler extends CommandHandler
     ) {}
 
     /**
-     * Creates the chat as the user, and leaves it once the first message is in it, so what the user writes there reaches
-     * only the new agent.
+     * Creates the chat as the user and writes the first message in it as the agent, which is no member: what the user
+     * writes there reaches only the new agent.
      *
      * @param  StartChatCommand  $command
      * @param  Actor  $actor
@@ -68,11 +68,7 @@ final readonly class StartChatHandler extends CommandHandler
 
         $inboxId = $conversation->inbox->id;
 
-        $this->inboxes->addMember($inboxId, $actor->actorId());
-
         $this->inboxes->send($inboxId, $data->message);
-
-        $this->inboxes->removeMember($inboxId, $actor->actorId());
 
         yield new MarkStartedChat($inboxId, $data->title, $this->run->origin());
 

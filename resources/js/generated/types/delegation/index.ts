@@ -1,10 +1,10 @@
-import { DispatchMode } from '../projects';
+import { WorkspaceMode } from '../projects';
 export type DispatchAgentData = {
 readonly role: string,
 readonly work: string,
 readonly model?: string,
 readonly effort?: string,
-readonly workspaceMode?: DispatchMode,
+readonly workspaceMode?: WorkspaceMode,
 readonly requestKey?: string,
 readonly task?: string,
 readonly image?: string,
@@ -20,7 +20,7 @@ readonly agentId: string,
 readonly name: string,
 readonly parentId: string,
 readonly inboxId: string,
-readonly workspaceMode: DispatchMode,
+readonly workspaceMode: WorkspaceMode,
 readonly isReadOnly: boolean,
 readonly checkout: undefined | null,
 readonly provider: string | null,

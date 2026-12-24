@@ -7,6 +7,7 @@ namespace Domain\Tasks\Jobs;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Records\RecordReference;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Dto\RecordNotice;
 use Domain\Tasks\Models\Task;
 
 /**
@@ -23,6 +24,6 @@ final readonly class HandTaskNotice implements Job
     {
         $record = RecordReference::to(Task::class, $this->taskId);
 
-        $agents->startWithLine($this->agentActorId, $record, $this->line);
+        $agents->startWith(new RecordNotice($this->agentActorId, $record, $this->line));
     }
 }

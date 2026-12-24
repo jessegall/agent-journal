@@ -22,7 +22,7 @@ use Domain\Delegation\Exceptions\DelegationRefused;
 use Domain\Delegation\Mcp\Tools\DispatchAgentTool;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Projects\Enums\CheckoutRole;
-use Domain\Projects\Enums\DispatchMode;
+use Domain\Projects\Enums\WorkspaceMode;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Exceptions\ProjectRefused;
@@ -294,7 +294,7 @@ final class DispatchAgentToolTest extends EngineTestCase
             'provider' => 'claude',
             'model' => $claude->models()[0]->value,
             'effort' => $claude->defaultEffort()->key(),
-            'workspace_mode' => DispatchMode::Direct->value,
+            'workspace_mode' => WorkspaceMode::Direct->value,
         ]);
     }
 
@@ -385,7 +385,7 @@ final class DispatchAgentToolTest extends EngineTestCase
             'profile' => $this->readerProfile(),
             'role' => 'Grace',
             'work' => self::WORK,
-            'workspaceMode' => DispatchMode::Worktree->value,
+            'workspaceMode' => WorkspaceMode::Worktree->value,
         ])
             ->assertHasErrors([ProjectRefused::noCheckout()->getMessage()]);
 

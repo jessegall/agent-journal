@@ -25,7 +25,7 @@ use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Dto\ImportDestination;
 use Domain\Projects\Dto\ProjectName;
-use Domain\Projects\Enums\DispatchMode;
+use Domain\Projects\Enums\WorkspaceMode;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Resources\ProjectResource;
@@ -93,7 +93,7 @@ final readonly class ProjectsApi implements Contracts\ProjectsApi, DomainApi
         string $runId,
         string $childActorId,
         string $inboxId,
-        DispatchMode $mode,
+        WorkspaceMode $mode,
     ): Option {
         $data = StartSubagentCheckoutData::new($mode);
 

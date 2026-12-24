@@ -11,7 +11,7 @@ use App\Engine\Options\Option;
 use Domain\Projects;
 use Domain\Projects\Dto\ImportDestination;
 use Domain\Projects\Dto\ProjectName;
-use Domain\Projects\Enums\DispatchMode;
+use Domain\Projects\Enums\WorkspaceMode;
 use Domain\Projects\ProjectFilters;
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Support\Collection;
@@ -58,14 +58,14 @@ interface ProjectsApi extends ResourceApi
      * @param  string  $runId
      * @param  string  $childActorId
      * @param  string  $inboxId
-     * @param  DispatchMode  $mode
+     * @param  WorkspaceMode  $mode
      * @return Option<ProjectCheckoutContract>
      */
     public function startSubagentCheckout(
         string $runId,
         string $childActorId,
         string $inboxId,
-        DispatchMode $mode,
+        WorkspaceMode $mode,
     ): Option;
 
     /**

@@ -11,7 +11,7 @@ use Domain\Core\Agents\Contracts\AgentAssignmentContract;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Dto\AgentChoice;
 use Domain\Projects\Contracts\ProjectCheckoutContract;
-use Domain\Projects\Enums\DispatchMode;
+use Domain\Projects\Enums\WorkspaceMode;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
@@ -25,7 +25,7 @@ final class DispatchedAgentData extends JournalData
      * @param  string  $name
      * @param  string  $parentId
      * @param  string  $inboxId
-     * @param  DispatchMode  $workspaceMode
+     * @param  WorkspaceMode  $workspaceMode
      * @param  bool  $isReadOnly
      * @param  Option<ProjectCheckoutContract>  $checkout  the project folder it works in; none when its parent works in none
      * @param  Option<string>  $provider  whose agent it is; none for one from before the journal kept this
@@ -40,7 +40,7 @@ final class DispatchedAgentData extends JournalData
         public readonly string $parentId,
         #[Ulid]
         public readonly string $inboxId,
-        public readonly DispatchMode $workspaceMode,
+        public readonly WorkspaceMode $workspaceMode,
         public readonly bool $isReadOnly,
         public readonly Option $checkout,
         public readonly Option $provider,
@@ -54,7 +54,7 @@ final class DispatchedAgentData extends JournalData
      * @param  AgentContract  $child
      * @param  AgentContract  $parent
      * @param  Option<ProjectCheckoutContract>  $checkout
-     * @param  DispatchMode  $mode
+     * @param  WorkspaceMode  $mode
      * @param  string  $inboxId
      * @param  AgentChoice  $choice
      * @return self
@@ -63,7 +63,7 @@ final class DispatchedAgentData extends JournalData
         AgentContract $child,
         AgentContract $parent,
         Option $checkout,
-        DispatchMode $mode,
+        WorkspaceMode $mode,
         string $inboxId,
         AgentChoice $choice,
     ): self {
@@ -73,7 +73,7 @@ final class DispatchedAgentData extends JournalData
             $parent->id,
             $inboxId,
             $mode,
-            $mode->is(DispatchMode::Direct),
+            $mode->is(WorkspaceMode::Direct),
             $checkout,
             new Some($choice->driver->key()),
             new Some($choice->model),
@@ -98,8 +98,8 @@ final class DispatchedAgentData extends JournalData
         AgentAssignmentContract $assignment,
     ): self {
         $mode = $assignment->workspaceMode
-            ->map(DispatchMode::from(...))
-            ->getOrCall(static fn (): DispatchMode => self::modeOf($checkout));
+            ->map(WorkspaceMode::from(...))
+            ->getOrCall(static fn (): WorkspaceMode => self::modeOf($checkout));
 
         return new self(
             $child->id,
@@ -107,7 +107,7 @@ final class DispatchedAgentData extends JournalData
             $parent->id,
             $assignment->inboxId,
             $mode,
-            $mode->is(DispatchMode::Direct),
+            $mode->is(WorkspaceMode::Direct),
             $checkout,
             $assignment->provider,
             $assignment->model,
@@ -119,18 +119,18 @@ final class DispatchedAgentData extends JournalData
      * What the checkout says of the mode: a share to read or a copy of its own.
      *
      * @param  Option<ProjectCheckoutContract>  $checkout
-     * @return DispatchMode
+     * @return WorkspaceMode
      */
-    private static function modeOf(Option $checkout): DispatchMode
+    private static function modeOf(Option $checkout): WorkspaceMode
     {
         $isWriter = $checkout->filterNot(
             static fn (ProjectCheckoutContract $held): bool => $held->isReadOnly,
         )->isDefined();
 
         if ($isWriter) {
-            return DispatchMode::Worktree;
+            return WorkspaceMode::Worktree;
         }
 
-        return DispatchMode::Direct;
+        return WorkspaceMode::Direct;
     }
 }

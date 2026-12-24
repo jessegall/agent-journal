@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Data;
 
 use App\Engine\Data\CommandData;
-use Domain\Projects\Enums\DispatchMode;
+use Domain\Projects\Enums\WorkspaceMode;
 
 /**
  * How a subagent works: in its parent's folder, only reading, or in a copy of its own.
@@ -13,13 +13,13 @@ use Domain\Projects\Enums\DispatchMode;
 final class StartSubagentCheckoutData extends CommandData
 {
     public function __construct(
-        public readonly DispatchMode $mode,
+        public readonly WorkspaceMode $mode,
     ) {}
 
     /**
      * The values, checked by their rules.
      */
-    public static function new(DispatchMode $mode): static
+    public static function new(WorkspaceMode $mode): static
     {
         return self::validateAndCreate(get_defined_vars());
     }

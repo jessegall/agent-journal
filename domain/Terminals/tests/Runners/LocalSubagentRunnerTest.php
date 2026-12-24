@@ -37,7 +37,7 @@ use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
 use Domain\Delegation\Data\DispatchAgentData;
 use Domain\Delegation\Data\DispatchedAgentData;
 use Domain\Delegation\Exceptions\DelegationRefused;
-use Domain\Projects\Enums\DispatchMode;
+use Domain\Projects\Enums\WorkspaceMode;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Commands\StartLocalSubagentAgain\StartLocalSubagentAgainCommand;
@@ -263,7 +263,7 @@ final class LocalSubagentRunnerTest extends EngineTestCase
             return $this->dispatch($command);
         });
 
-        $this->assertSame(DispatchMode::Worktree, $first->workspaceMode);
+        $this->assertSame(WorkspaceMode::Worktree, $first->workspaceMode);
         $this->assertEquals($first->toArray(), $again->toArray());
     }
 

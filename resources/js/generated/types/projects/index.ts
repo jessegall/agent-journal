@@ -117,7 +117,7 @@ selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
-export type DispatchMode = 'direct' | 'worktree';
+export type WorkspaceMode = 'direct' | 'worktree';
 export type DockerAction = 'enable' | 'disable';
 export type DockerFolderData = {
 readonly heading: string,
@@ -787,7 +787,7 @@ export type SetupProjectData = {
 readonly projectId: string,
 };
 export type StartSubagentCheckoutData = {
-readonly mode: DispatchMode,
+readonly mode: WorkspaceMode,
 };
 export type StorageContentsData = {
 readonly entries: StorageEntryData[],

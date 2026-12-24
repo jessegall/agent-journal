@@ -29,7 +29,7 @@ use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\StartSubagentCheckoutData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Enums\CheckoutRole;
-use Domain\Projects\Enums\DispatchMode;
+use Domain\Projects\Enums\WorkspaceMode;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Events\ProjectCheckoutAssigned;
@@ -78,7 +78,7 @@ final class StartSubagentCheckoutTest extends EngineTestCase
         $inboxId = $this->assignmentInbox($child);
         $preparedBefore = Queue::pushed(PrepareProjectCheckout::class)->count();
 
-        $this->createCheckout($runId, $child, $inboxId, DispatchMode::Direct);
+        $this->createCheckout($runId, $child, $inboxId, WorkspaceMode::Direct);
 
         $this->assertDatabaseHas('project_checkouts', [
             'actor_id' => $child->actorId(),
@@ -100,7 +100,7 @@ final class StartSubagentCheckoutTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $this->createCheckout($runId, $child, $inboxId, DispatchMode::Worktree);
+        $this->createCheckout($runId, $child, $inboxId, WorkspaceMode::Worktree);
 
         $this->assertDatabaseHas('project_checkouts', [
             'actor_id' => $child->actorId(),
@@ -171,7 +171,7 @@ final class StartSubagentCheckoutTest extends EngineTestCase
 
         $this->expectExceptionObject(ProjectRefused::noCheckout());
 
-        $this->createCheckout($runId, $child, $inboxId, DispatchMode::Direct);
+        $this->createCheckout($runId, $child, $inboxId, WorkspaceMode::Direct);
     }
 
     public function test_a_subagent_of_a_terminal_gets_its_own_copy_of_the_project_of_the_chat(): void
@@ -188,7 +188,7 @@ final class StartSubagentCheckoutTest extends EngineTestCase
 
         $child = $this->childActor();
         $inboxId = $this->assignmentInbox($child);
-        $this->createCheckout($this->terminalRunOn($user, $project), $child, $inboxId, DispatchMode::Direct);
+        $this->createCheckout($this->terminalRunOn($user, $project), $child, $inboxId, WorkspaceMode::Direct);
 
         $copy = ProjectCheckout::query()->activeOf($child->actorId())->firstOrFail();
 
@@ -214,7 +214,7 @@ final class StartSubagentCheckoutTest extends EngineTestCase
         $this->assertStringContainsString(route('projects.show', $project->id), $refusal->getMessage());
         $this->expectExceptionObject($refusal);
 
-        $this->createCheckout($runId, $child, $this->assignmentInbox($child), DispatchMode::Direct);
+        $this->createCheckout($runId, $child, $this->assignmentInbox($child), WorkspaceMode::Direct);
     }
 
     public function test_a_terminal_is_told_the_button_that_clones_the_repository_and_then_works_in_the_clone(): void
@@ -249,7 +249,7 @@ final class StartSubagentCheckoutTest extends EngineTestCase
 
         $child = $this->childActor();
         $runId = $this->terminalRunOn($user, $project->fresh());
-        $this->createCheckout($runId, $child, $this->assignmentInbox($child), DispatchMode::Worktree);
+        $this->createCheckout($runId, $child, $this->assignmentInbox($child), WorkspaceMode::Worktree);
 
         $copy = ProjectCheckout::query()->activeOf($child->actorId())->firstOrFail();
 
@@ -292,11 +292,11 @@ final class StartSubagentCheckoutTest extends EngineTestCase
         $child = $this->childActor();
         $inboxId = $this->assignmentInbox($child);
 
-        $this->assertTrue($this->createCheckout($runId, $child, $inboxId, DispatchMode::Direct)->isEmpty());
+        $this->assertTrue($this->createCheckout($runId, $child, $inboxId, WorkspaceMode::Direct)->isEmpty());
 
         $this->expectExceptionObject(ProjectRefused::noCheckout());
 
-        $this->createCheckout($runId, $child, $inboxId, DispatchMode::Worktree);
+        $this->createCheckout($runId, $child, $inboxId, WorkspaceMode::Worktree);
     }
 
     /**
@@ -316,7 +316,7 @@ final class StartSubagentCheckoutTest extends EngineTestCase
             $this->mountedRunOf($host, 'claude'),
             $child,
             $this->assignmentInbox($child),
-            DispatchMode::Worktree,
+            WorkspaceMode::Worktree,
         );
 
         return ProjectCheckout::query()->activeOf($child->actorId())->firstOrFail();
@@ -341,7 +341,7 @@ final class StartSubagentCheckoutTest extends EngineTestCase
     /**
      * Gives the subagent its folder from the run, in the mode it works in.
      */
-    private function createCheckout(string $runId, Actor $child, string $inboxId, DispatchMode $mode): Option
+    private function createCheckout(string $runId, Actor $child, string $inboxId, WorkspaceMode $mode): Option
     {
         $data = StartSubagentCheckoutData::new($mode);
 

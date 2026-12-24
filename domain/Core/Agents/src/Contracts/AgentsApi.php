@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Contracts;
 
+use Domain\Core\Agents\Data\AssignmentReceiptData;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\ResourceApi;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -115,11 +116,6 @@ interface AgentsApi extends ResourceApi
     public function startWith(AgentNotice $notice): void;
 
     /**
-     * Holds a line about a record for the agent as such work, and starts a turn of it when it runs none.
-     */
-    public function startWithLine(string $actorId, RecordReference $record, string $line): void;
-
-    /**
      * Takes back the held work of the source, such as that of a task another agent does now; nothing when the agent was
      * shown it already.
      */
@@ -148,22 +144,14 @@ interface AgentsApi extends ResourceApi
      * @param  string  $childId
      * @param  string  $inboxId
      * @param  string  $work
-     * @param  string  $subject  what the parent was working on then
-     * @param  string  $requestDigest  the digest that recognises the request
-     * @param  string  $inputDigest  the digest of the work the request names
+     * @param  AssignmentReceiptData  $receipt  what recognises the request again, and what the child was started on
      */
     public function assignSubagent(
         string $parentId,
         string $childId,
         string $inboxId,
         string $work,
-        string $subject,
-        string $requestDigest,
-        string $inputDigest,
-        string $provider,
-        string $model,
-        string $effort,
-        string $workspaceMode,
+        AssignmentReceiptData $receipt,
     ): void;
 
     /**

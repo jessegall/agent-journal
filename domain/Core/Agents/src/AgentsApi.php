@@ -36,7 +36,6 @@ use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Dto\AgentStatus;
-use Domain\Core\Agents\Dto\RecordNotice;
 use Domain\Core\Agents\Dto\SubagentActivity;
 use Domain\Core\Agents\Dto\TurnDeliveryAddress;
 use Domain\Core\Agents\Messages\AssignmentReader;
@@ -230,15 +229,6 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
      * {@inheritDoc}
      */
     #[Override]
-    public function startWithLine(string $actorId, RecordReference $record, string $line): void
-    {
-        $this->startWith(new RecordNotice($actorId, $record, $line));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function withdrawNotice(string $actorId, string $source): void
     {
         $this->commands->dispatch(new WithdrawAgentNoticeCommand($actorId, $source));
@@ -292,27 +282,9 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
         string $childId,
         string $inboxId,
         string $work,
-        string $subject,
-        string $requestDigest,
-        string $inputDigest,
-        string $provider,
-        string $model,
-        string $effort,
-        string $workspaceMode,
+        AssignmentReceiptData $receipt,
     ): void {
-        $data = AssignmentReceiptData::new(
-            $subject,
-            $requestDigest,
-            $inputDigest,
-            $provider,
-            $model,
-            $effort,
-            $workspaceMode,
-        );
-
-        $command = new AssignSubagentCommand($parentId, $childId, $inboxId, $work, $data);
-
-        $this->commands->dispatch($command);
+        $this->commands->dispatch(new AssignSubagentCommand($parentId, $childId, $inboxId, $work, $receipt));
     }
 
     /**
@@ -379,18 +351,7 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
     #[Override]
     public function nativeGiversOf(string $actorId): array
     {
-        $giverIds = [];
-        $agent = $this->walkedAgents->agentOf($actorId);
-
-        while ($agent->filter(static fn (Agent $child): bool => $child->isNative())->isDefined()) {
-            $agent = $agent->flatMap(static fn (Agent $child): Option => Option::fromValue($child->parent));
-            $giverIds = [
-                ...$giverIds,
-                ...$agent->map(static fn (Agent $giver): array => [$giver->actor_id])->getOrElse([]),
-            ];
-        }
-
-        return $giverIds;
+        return $this->walkedAgents->nativeGiversOf($actorId);
     }
 
     // ----------[ Internals ]----------

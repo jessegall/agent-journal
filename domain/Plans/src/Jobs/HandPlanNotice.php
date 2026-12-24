@@ -7,6 +7,7 @@ namespace Domain\Plans\Jobs;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Records\RecordReference;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Dto\RecordNotice;
 use Domain\Plans\Models\Plan;
 
 /**
@@ -23,6 +24,6 @@ final readonly class HandPlanNotice implements Job
     {
         $record = RecordReference::to(Plan::class, $this->planId);
 
-        $agents->startWithLine($this->agentActorId, $record, $this->line);
+        $agents->startWith(new RecordNotice($this->agentActorId, $record, $this->line));
     }
 }

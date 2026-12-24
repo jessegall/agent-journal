@@ -15,7 +15,7 @@ use Domain\Delegation\Data\DispatchAgentData;
 use Domain\Delegation\Data\DispatchedAgentData;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Support\ProfileAddressExtension;
-use Domain\Projects\Enums\DispatchMode;
+use Domain\Projects\Enums\WorkspaceMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
 use Illuminate\Support\Facades\Queue;
@@ -60,7 +60,7 @@ final class DispatchAgentTest extends EngineTestCase
 
         $this->assertSame([$child->id, $host->id], [$receipt->agentId, $receipt->parentId]);
 
-        $this->assertSame([DispatchMode::Direct, true, ProjectCheckoutStatus::Ready], [
+        $this->assertSame([WorkspaceMode::Direct, true, ProjectCheckoutStatus::Ready], [
             $receipt->workspaceMode,
             $receipt->isReadOnly,
             $receipt->checkout->get()->status,

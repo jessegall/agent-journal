@@ -21,7 +21,7 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\StartSubagentCheckoutData;
 use Domain\Projects\Dto\CheckoutLocation;
-use Domain\Projects\Enums\DispatchMode;
+use Domain\Projects\Enums\WorkspaceMode;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
@@ -65,7 +65,7 @@ final readonly class StartSubagentCheckoutHandler extends CommandHandler
 
         $worksInProject = $run->working_folder->reject(WorkingFolderReader::SCRATCH_FOLDER)->isDefined();
 
-        if ($data->mode->is(DispatchMode::Direct) && ! $worksInProject) {
+        if ($data->mode->is(WorkspaceMode::Direct) && ! $worksInProject) {
             return None::create();
         }
 
@@ -80,7 +80,7 @@ final readonly class StartSubagentCheckoutHandler extends CommandHandler
 
         $owner = $mounted->get();
 
-        if ($data->mode->is(DispatchMode::Direct)) {
+        if ($data->mode->is(WorkspaceMode::Direct)) {
             return new Some(ProjectCheckout::createShare(
                 $childActor,
                 $owner,

@@ -19,6 +19,7 @@ use Domain\Core\Agents\Exceptions\AgentChoiceRefused;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Events\InboxMemberRemoved;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
@@ -44,11 +45,15 @@ final class StartChatToolTest extends EngineTestCase
         $first = $this->conversation();
         $agent = $this->agentIn($first);
 
+        $this->recordEvents();
+
         $this->asActor($agent, function () use ($agent, $first): void {
             $this->workInRun($agent, $first->inbox->id);
 
             JournalServer::tool(StartChatTool::class, self::CHAT)->assertHasNoErrors();
         });
+
+        $this->assertNotRaised(InboxMemberRemoved::class);
 
         $started = Agent::query()->where('actor_id', '!=', $agent->actorId())->sole();
         $inboxes = $this->domain(InboxesApi::class);

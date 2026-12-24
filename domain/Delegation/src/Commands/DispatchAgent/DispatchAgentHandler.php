@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Delegation\Commands\DispatchAgent;
 
+use Domain\Core\Agents\Data\AssignmentReceiptData;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
@@ -36,7 +37,7 @@ use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Projects\Contracts\ProjectCheckoutContract;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
-use Domain\Projects\Enums\DispatchMode;
+use Domain\Projects\Enums\WorkspaceMode;
 use Domain\Projects\ProjectFilters;
 use Domain\Toolkits\Contracts\ToolkitsApi;
 
@@ -119,7 +120,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
                     $choice->model,
                     $choice->effort,
                     $data->role,
-                    $mode->is(DispatchMode::Worktree),
+                    $mode->is(WorkspaceMode::Worktree),
                 ),
             ))
             ->getOrCall(fn (): StartedConversationData => $this->startSubagent($choice, $data, $parent));
@@ -228,21 +229,19 @@ final readonly class DispatchAgentHandler extends CommandHandler
         AgentContract $parent,
         DispatchRequest $request,
         AgentChoice $choice,
-        DispatchMode $mode,
+        WorkspaceMode $mode,
     ): void {
-        $this->agents->assignSubagent(
-            $parent->id,
-            $child->id,
-            $inboxId,
-            $work,
+        $receipt = AssignmentReceiptData::new(
             $request->subject,
             $request->requestDigest,
             $request->inputDigest,
-            provider: $choice->driver->key(),
-            model: $choice->model,
-            effort: $choice->effort,
-            workspaceMode: $mode->value,
+            $choice->driver->key(),
+            $choice->model,
+            $choice->effort,
+            $mode->value,
         );
+
+        $this->agents->assignSubagent($parent->id, $child->id, $inboxId, $work, $receipt);
     }
 
     /**

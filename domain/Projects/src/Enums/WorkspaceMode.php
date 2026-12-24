@@ -9,7 +9,7 @@ use App\Engine\Domains\Concerns\ComparesSelf;
 /**
  * Where a journal subagent works: in its parent's checkout, or in a worktree of its own.
  */
-enum DispatchMode: string
+enum WorkspaceMode: string
 {
     use ComparesSelf;
 

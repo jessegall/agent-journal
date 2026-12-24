@@ -8,7 +8,7 @@ use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
 use App\Engine\Options\Option;
 use Domain\Delegation\Exceptions\DelegationRefused;
-use Domain\Projects\Enums\DispatchMode;
+use Domain\Projects\Enums\WorkspaceMode;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Regex;
@@ -32,7 +32,7 @@ final class DispatchAgentData extends CommandData
         #[Trimmed]
         #[Filled, Max(32)]
         public readonly string|Optional $effort = new Optional(),
-        public readonly DispatchMode|Optional $workspaceMode = new Optional(),
+        public readonly WorkspaceMode|Optional $workspaceMode = new Optional(),
         #[Trimmed]
         #[Filled, Max(120)]
         public readonly string|Optional $requestKey = new Optional(),
@@ -55,7 +55,7 @@ final class DispatchAgentData extends CommandData
         string $work,
         string|Optional $model = new Optional(),
         string|Optional $effort = new Optional(),
-        DispatchMode|Optional $workspaceMode = new Optional(),
+        WorkspaceMode|Optional $workspaceMode = new Optional(),
         string|Optional $requestKey = new Optional(),
         string|Optional $task = new Optional(),
         string|Optional $image = new Optional(),
@@ -68,19 +68,19 @@ final class DispatchAgentData extends CommandData
      * Where the subagent works: the mode the parent chose, or its parent's checkout for one that only reads and a
      * worktree for one that changes files; a writer in its parent's checkout is refused.
      */
-    public function modeFor(bool $writes): DispatchMode
+    public function modeFor(bool $writes): WorkspaceMode
     {
-        if ($this->workspaceMode instanceof DispatchMode) {
+        if ($this->workspaceMode instanceof WorkspaceMode) {
             self::assertModeFits($this->workspaceMode, $writes);
 
             return $this->workspaceMode;
         }
 
         if ($writes) {
-            return DispatchMode::Worktree;
+            return WorkspaceMode::Worktree;
         }
 
-        return DispatchMode::Direct;
+        return WorkspaceMode::Direct;
     }
 
     /**
@@ -88,7 +88,7 @@ final class DispatchAgentData extends CommandData
      */
     public function modeKey(): string
     {
-        if ($this->workspaceMode instanceof DispatchMode) {
+        if ($this->workspaceMode instanceof WorkspaceMode) {
             return $this->workspaceMode->value;
         }
 
@@ -158,9 +158,9 @@ final class DispatchAgentData extends CommandData
     /**
      * Refuses a writer in its parent's own checkout.
      */
-    private static function assertModeFits(DispatchMode $mode, bool $writes): void
+    private static function assertModeFits(WorkspaceMode $mode, bool $writes): void
     {
-        if ($writes && $mode->is(DispatchMode::Direct)) {
+        if ($writes && $mode->is(WorkspaceMode::Direct)) {
             throw DelegationRefused::writerNeedsTree();
         }
     }

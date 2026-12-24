@@ -7,6 +7,7 @@ namespace Domain\Profiles\Jobs;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Records\RecordReference;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Dto\RecordNotice;
 use Domain\Profiles\Models\AddressRequest;
 
 /**
@@ -23,6 +24,6 @@ final readonly class HandAddressDecision implements Job
     {
         $record = RecordReference::to(AddressRequest::class, $this->requestId);
 
-        $agents->startWithLine($this->agentActorId, $record, $this->line);
+        $agents->startWith(new RecordNotice($this->agentActorId, $record, $this->line));
     }
 }
