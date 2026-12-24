@@ -6,6 +6,7 @@ namespace Domain\Secrets\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Secrets\Contracts\SecretStorage;
@@ -50,11 +51,13 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
+ * @implements ApiRecordProvider<SecretResource>
+ *
  * @mixin \Eloquent
  */
 #[Table('secrets')]
 #[ReloadSignal(SecretEvent::class)]
-final class Secret extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
+final class Secret extends RootModel implements ActionableRecord, ApiRecordProvider, ListedRecord, ReadableRecord
 {
     use BelongsToOneActor;
 

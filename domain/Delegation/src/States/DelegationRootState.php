@@ -10,6 +10,7 @@ use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Contracts\StateBuilder;
 use Domain\Automation\AutomationDomain;
+use Domain\Automation\AutomationFilters;
 use Domain\Automation\Contracts\AutomationApi;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Delegation\Jobs\RequestChildStart;
@@ -36,7 +37,7 @@ final class DelegationRootState extends ActorState
     #[ForActor('actorId')]
     public function onRequestChildStart(RequestChildStart $event): Generator
     {
-        if (! $this->automations->runIsWaiting($event->requestId, $event->version)) {
+        if (! $this->automations->exists(AutomationFilters::waitingOnRun($event->requestId, $event->version))) {
             return;
         }
 

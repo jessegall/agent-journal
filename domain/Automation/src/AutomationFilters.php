@@ -27,6 +27,16 @@ final readonly class AutomationFilters extends ResourceFilters
     }
 
     /**
+     * The automation behind the run, while this attempt of it still waits for its work.
+     */
+    public static function waitingOnRun(string $runId, int $version): self
+    {
+        return self::all()->whereBounded(
+            static fn (ModelQuery $query): ModelQuery => $query->waitingOnRun($runId, $version),
+        );
+    }
+
+    /**
      * Keeps the automations that stand in the record.
      */
     public function in(RecordReference $place): self

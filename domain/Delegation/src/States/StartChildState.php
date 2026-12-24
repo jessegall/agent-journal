@@ -17,6 +17,7 @@ use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
 use Carbon\CarbonImmutable;
 use Domain\Automation\AutomationDomain;
+use Domain\Automation\AutomationFilters;
 use Domain\Automation\Contracts\AutomationApi;
 use Domain\Automation\Events\AutomationDeleted;
 use Domain\Automation\Events\AutomationRunEnded;
@@ -147,7 +148,7 @@ final class StartChildState extends ActorState
             return;
         }
 
-        if ($this->automations->runIsWaiting($event->requestId, $event->version)) {
+        if ($this->automations->exists(AutomationFilters::waitingOnRun($event->requestId, $event->version))) {
             yield $this->wakeParent();
         }
     }
@@ -181,7 +182,9 @@ final class StartChildState extends ActorState
     {
         $home = InboxSubject::of($this->inboxId);
 
-        if ($event->place === $home && ! $this->automations->runIsWaiting($this->requestId, $this->version)) {
+        $waiting = AutomationFilters::waitingOnRun($this->requestId, $this->version);
+
+        if ($event->place === $home && ! $this->automations->exists($waiting)) {
             $this->hasEnded = true;
         }
 

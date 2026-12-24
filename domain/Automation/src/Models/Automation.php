@@ -113,6 +113,7 @@ use Override;
  * @property-read int|null $runs_waiting_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> behindRuns(list<string> $runIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> waitingOnRun(string $runId, int $version)
  * @method static \App\Engine\Domains\ModelQuery<static> containingDefinition(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> due(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -1629,6 +1630,21 @@ final class Automation extends RootModel implements ApiRecordProvider
     protected function behindRuns(Builder $query, array $runIds): void
     {
         $query->whereIn('id', AutomationRun::query()->whereKey($runIds)->select('automation_id'));
+    }
+
+    /**
+     * Keeps the automation behind the run, while this attempt of it still waits for its work.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $runId
+     * @param  int  $version
+     */
+    #[Scope]
+    protected function waitingOnRun(Builder $query, string $runId, int $version): void
+    {
+        $waiting = AutomationRun::query()->waiting()->whereKey($runId)->where('version', $version);
+
+        $query->whereIn('id', $waiting->select('automation_id'));
     }
 
     /**

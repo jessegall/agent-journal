@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Secrets;
 
+use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\Contracts\DomainApi;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\Option;
-use App\Engine\Records\RecordReference;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use Domain\Secrets\Models\Secret;
 use Domain\Secrets\Resources\SecretResource;
-use Domain\Secrets\Support\SecretTokens;
 use Override;
 
 /**
@@ -18,18 +18,12 @@ use Override;
  */
 final readonly class SecretsApi implements Contracts\SecretsApi, DomainApi
 {
-    public function __construct(private SecretStorage $secrets, private SecretTokens $tokens) {}
-
     /**
-     * {@inheritDoc}
+     * @use AccessesResources<Secret, SecretResource, SecretFilters>
      */
-    #[Override]
-    public function findOwned(string $token, string $ownerId): Option
-    {
-        return $this->ownedBy($ownerId, $token)->map(
-            static fn (Secret $secret): SecretResource => $secret->asResource(),
-        );
-    }
+    use AccessesResources;
+
+    public function __construct(private SecretStorage $secrets) {}
 
     /**
      * {@inheritDoc}
@@ -37,23 +31,27 @@ final readonly class SecretsApi implements Contracts\SecretsApi, DomainApi
     #[Override]
     public function valueOf(string $token, string $ownerId): Option
     {
-        return $this->ownedBy($ownerId, $token)->map(fn (Secret $secret): string => $secret->openWith($this->secrets));
+        $owned = SecretFilters::standingFor($token)->ownedBy($ownerId);
+
+        return Option::fromValue($owned->recordsOf($this->records())->first())
+            ->map(fn (Secret $secret): string => $secret->openWith($this->secrets));
     }
 
     /**
-     * The secret of the owner the token stands for.
+     * Every secret.
      *
-     * @param  string  $ownerId
-     * @param  string  $token
-     * @return Option<Secret>
+     * @return ModelQuery<Secret>
      */
-    private function ownedBy(string $ownerId, string $token): Option
+    private function records(): ModelQuery
     {
-        return Option::fromArraysValue($this->tokens->tokensIn($token), $token)->flatMap(
-            static fn (string $name): Option => Secret::query()
-                ->forActorId($ownerId)
-                ->whereKey(RecordReference::fromText($name)->id)
-                ->option(),
-        );
+        return Secret::query();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    private function unfiltered(): SecretFilters
+    {
+        return SecretFilters::all();
     }
 }

@@ -25,11 +25,6 @@ interface AutomationApi extends ResourceApi
     public function resumeRun(string $runId, int $version, RunOrigin $origin): void;
 
     /**
-     * Whether the same attempt is still waiting for its work.
-     */
-    public function runIsWaiting(string $runId, int $version): bool;
-
-    /**
      * The integrations whose changes are all allowed for what the agent works on now: only while everything its turn is
      * about comes from automations that allow them.
      *

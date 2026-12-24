@@ -11,6 +11,7 @@ use Domain\Integrations\Contracts\KeySource;
 use Domain\Integrations\Data\KeyLinkData;
 use Domain\Secrets\Contracts\SecretContract;
 use Domain\Secrets\Contracts\SecretsApi;
+use Domain\Secrets\SecretFilters;
 use Domain\Secrets\SecretsDomain;
 use Override;
 
@@ -37,7 +38,9 @@ final readonly class SecretKeySource implements KeySource
     #[Override]
     public function linkTo(string $token, string $ownerId): Option
     {
-        return $this->secrets->findOwned($token, $ownerId)->map(static fn (SecretContract $secret): KeyLinkData => (
+        $owned = SecretFilters::standingFor($token)->ownedBy($ownerId);
+
+        return $this->secrets->findFirst($owned)->map(static fn (SecretContract $secret): KeyLinkData => (
             KeyLinkData::from([
                 'name' => $secret->name,
                 'href' => route('secrets.show', $secret->id),

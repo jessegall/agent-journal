@@ -4,28 +4,22 @@ declare(strict_types=1);
 
 namespace Domain\Secrets\Contracts;
 
-use App\Engine\Domains\Contracts\DomainApi;
+use App\Engine\Domains\Contracts\ResourceApi;
 use App\Engine\Options\Option;
 use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
 use Domain\Secrets;
+use Domain\Secrets\SecretFilters;
 use Illuminate\Container\Attributes\Bind;
 
 /**
- * The saved secrets of a user as other domains use them: by the token that stands for one, and only for its owner.
+ * The saved secrets as other domains use them. A find gives them closed; ask only for those of the user the work is for.
+ *
+ * @extends ResourceApi<SecretContract, SecretFilters>
  */
 #[Bind(Secrets\SecretsApi::class)]
-interface SecretsApi extends DomainApi
+interface SecretsApi extends ResourceApi
 {
-    /**
-     * The secret the token stands for; none when it is gone, or belongs to someone else.
-     *
-     * @param  string  $token
-     * @param  string  $ownerId
-     * @return Option<SecretContract>
-     */
-    public function findOwned(string $token, string $ownerId): Option;
-
     /**
      * The value itself, for a request the journal makes for the owner. It never goes to an agent or a page.
      *
