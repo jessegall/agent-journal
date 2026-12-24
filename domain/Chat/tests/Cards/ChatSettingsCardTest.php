@@ -72,6 +72,7 @@ final class ChatSettingsCardTest extends EngineTestCase
         Agent::query()->where('actor_id', $subagent->actorId())->firstOrFail()->forceFill([
             'parent_id' => $parent->id,
             'driver' => RelayDriver::class,
+            'model' => 'haiku',
         ])->saveQuietly();
 
         $chatId = $this->chatOf($user, $agent);

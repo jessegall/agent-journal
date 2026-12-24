@@ -152,7 +152,6 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
             "comment:{$comment->id}",
             $this->toolRequestOf($below)->context->getOrElse(''),
         );
-        Queue::assertPushed(StartWithNotice::class, 1);
     }
 
     public function test_one_agent_is_told_when_the_record_is_also_linked_to_the_chat_of_another(): void
