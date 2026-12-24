@@ -92,6 +92,7 @@ use Inertia\Testing\AssertableInertia;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[PageTest(ChatShowPage::class)]
@@ -1022,9 +1023,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $mark = ChatMark::query()->inInbox($chat->id)->firstOrFail();
 
-        for ($number = 0; $number < 51; $number++) {
-            $this->useTool($runId, $tool, ToolType::Journal);
-        }
+        $this->addCopies($this->useTool($runId, $tool, ToolType::Journal), 50);
 
         $dialog = DialogReferenceData::forRecord(MarkDialog::class, $mark->id);
 
@@ -1268,5 +1267,25 @@ final class ChatShowPageTest extends EngineTestCase
     private function panelTabCount(): int
     {
         return count($this->domain(ChildScreenRegistry::class)->tabsOf(ChatPanelPageLayout::class, ['inbox' => 'any']));
+    }
+
+    /**
+     * Adds this many copies of the call, each after the one before it.
+     */
+    #[WritesRecords('a long turn, which is only read and takes seconds to run call by call')]
+    private function addCopies(string $callId, int $count): void
+    {
+        $call = (array) DB::table('driver_run_hook_calls')->find($callId);
+        $copies = [];
+
+        for ($made = 1; $made <= $count; $made++) {
+            $copies[] = [
+                ...$call,
+                'id' => strtolower((string) Str::ulid()),
+                'number' => $call['number'] + $made,
+            ];
+        }
+
+        DB::table('driver_run_hook_calls')->insert($copies);
     }
 }

@@ -23,8 +23,8 @@ use Domain\Comments\Resources\CommentResource;
  *
  * @extends CommentCommand<CommentResource>
  */
-#[PageCommand(outcome: PageOutcome::NewRecord)]
 #[Policy(Comment::class, Authorize::Create)]
+#[PageCommand(outcome: PageOutcome::NewRecord)]
 final readonly class CreateCommentCommand extends CommentCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;
