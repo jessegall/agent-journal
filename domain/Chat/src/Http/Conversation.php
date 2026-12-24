@@ -80,7 +80,10 @@ final class Conversation
      */
     public function agentBar(): LiveProp
     {
-        return DataResolver::liveReadOfNamedEvents($this->valueOf(ChatAgentBarDataResolver::class), $this->agentBarEvents(...));
+        return DataResolver::liveReadOfNamedEvents(
+            $this->valueOf(ChatAgentBarDataResolver::class),
+            $this->agentBarEvents(...),
+        );
     }
 
     /**
@@ -231,7 +234,7 @@ final class Conversation
     }
 
     /**
-     * Reads the value of a resolver. The resolver is made only then, as most requests to a chat ask for one value of many.
+     * Reads the value of a resolver, which is made only then: most requests to a chat ask for one value of many.
      *
      * @param  class-string<PageResolver<mixed>>  $resolver
      * @return Closure(): mixed
