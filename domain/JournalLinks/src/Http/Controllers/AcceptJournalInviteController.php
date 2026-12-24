@@ -7,7 +7,7 @@ namespace Domain\JournalLinks\Http\Controllers;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\JournalLinks\Commands\AcceptJournalInvite\AcceptJournalInviteCommand;
-use Domain\JournalLinks\Data\Contract\AcceptAnswerData;
+use Domain\JournalLinks\Data\Contract\AcceptResponseData;
 use Domain\JournalLinks\Exceptions\JournalLinkRefused;
 use Domain\JournalLinks\Http\ContractRefused;
 use Domain\JournalLinks\Http\Requests\JournalInviteAcceptRequest;
@@ -25,19 +25,19 @@ final readonly class AcceptJournalInviteController
      */
     public function __invoke(JournalInviteAcceptRequest $request): JsonResponse
     {
-        $question = $request->question();
-        $invite = $request->inviteFor($question);
-        $command = new AcceptJournalInviteCommand($invite->id, $question);
+        $data = $request->question();
+        $invite = $request->inviteFor($data);
+        $command = new AcceptJournalInviteCommand($invite->id, $data);
 
         try {
-            $answer = $this->current->actingAs(
+            $response = $this->current->actingAs(
                 $invite->actor_id,
-                fn (): AcceptAnswerData => $this->commands->dispatch($command),
+                fn (): AcceptResponseData => $this->commands->dispatch($command),
             );
         } catch (JournalLinkRefused $refused) {
             throw ContractRefused::because($refused);
         }
 
-        return new JsonResponse($answer, JsonResponse::HTTP_CREATED);
+        return new JsonResponse($response, JsonResponse::HTTP_CREATED);
     }
 }

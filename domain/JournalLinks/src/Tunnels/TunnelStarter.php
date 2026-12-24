@@ -10,7 +10,7 @@ use Domain\JournalLinks\Models\JournalTunnel;
 use Illuminate\Process\Factory;
 
 /**
- * Starts the program of a tunnel with its key, and with nothing else the journal knows.
+ * Starts the program of a tunnel with its key, and without the settings of the journal.
  */
 final readonly class TunnelStarter
 {
@@ -21,36 +21,54 @@ final readonly class TunnelStarter
 
     public function __construct(
         private Factory $processes,
-        private TunnelProgramFinder $programs,
+        private TunnelClientFinder $clients,
         private TunnelKeySafe $keys,
     ) {}
 
     /**
      * Starts the program and gives it to follow.
      *
+     * @param  JournalTunnel  $tunnel
+     * @return RunningTunnel
+     *
      * @throws SecretServiceUnreachable
      * @throws SecretUnreadable
      */
     public function start(JournalTunnel $tunnel): RunningTunnel
     {
-        $program = $this->programs->programOf($tunnel->provider);
+        $client = $this->clients->clientOf($tunnel->provider);
 
-        $environment = [
-            ...self::withoutOwnSettings(),
-            ...$program->environment($tunnel, $this->keys->open($tunnel)),
-            'HOME' => self::FOLDER,
-        ];
-
-        $lines = new TunnelLineReader($program);
+        $lines = new TunnelLineReader($client);
 
         $process = $this->processes->newPendingProcess()
-            ->env($environment)
+            ->env($this->environmentFor($client, $tunnel))
             ->path(self::FOLDER)
             ->forever()
             ->quietly()
-            ->start($program->command($tunnel), $lines->take(...));
+            ->start($client->command($tunnel), $lines->record(...));
 
         return new RunningTunnel($process, $lines, $tunnel);
+    }
+
+    /**
+     * What the program gets in its environment, the key of the tunnel included.
+     *
+     * @param  TunnelClient  $client
+     * @param  JournalTunnel  $tunnel
+     * @return array<string, string|false>
+     *
+     * @throws SecretServiceUnreachable
+     * @throws SecretUnreadable
+     */
+    private function environmentFor(TunnelClient $client, JournalTunnel $tunnel): array
+    {
+        $key = $this->keys->open($tunnel);
+
+        return [
+            ...self::clearedSettings(),
+            ...$client->environment($tunnel, $key),
+            'HOME' => self::FOLDER,
+        ];
     }
 
     /**
@@ -58,7 +76,7 @@ final readonly class TunnelStarter
      *
      * @return array<string, false>
      */
-    private static function withoutOwnSettings(): array
+    private static function clearedSettings(): array
     {
         return array_fill_keys(array_keys([...getenv(), ...$_ENV]), false);
     }

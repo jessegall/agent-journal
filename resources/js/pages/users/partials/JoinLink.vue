@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, useTemplateRef } from "vue";
+import { computed, onMounted, useTemplateRef } from "vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Input from "@components/form/Input.vue";
 import Icon from "@components/icon/Icon.vue";
@@ -26,6 +26,12 @@ const row = useTemplateRef<HTMLElement>("row");
 
 const { outcome, copy } = useCopy();
 
+// ----------[ Computed ]----------
+
+const label = computed(() =>
+    outcome.value === "copied" ? translate("core.frontend.users.copied") : translate("core.frontend.users.copy_link"),
+);
+
 // ----------[ Lifecycle ]----------
 
 onMounted(() => {
@@ -50,7 +56,7 @@ function selectAll(event: FocusEvent): void {
         />
         <SecondaryButton class="min-w-24.5 flex-none justify-center" @click="copy(href)">
             <Icon :name="outcome === 'copied' ? 'tick' : 'copy'" :size="13" />
-            {{ translate(outcome === "copied" ? "core.frontend.users.copied" : "core.frontend.users.copy_link") }}
+            {{ label }}
         </SecondaryButton>
     </div>
 </template>

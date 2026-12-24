@@ -8,7 +8,7 @@ use App\Engine\Secrets\Contracts\SecretStorage;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\JournalLinks\Data\JoinJournalData;
 use Domain\JournalLinks\Enums\JournalLinkRole;
-use Domain\JournalLinks\Enums\JournalLinkState;
+use Domain\JournalLinks\Enums\JournalLinkStatus;
 use Domain\JournalLinks\Exceptions\JournalLinkRefused;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Models\RemoteMember;
@@ -39,14 +39,14 @@ final class JournalJoinerTest extends EngineTestCase
         $host = JournalLink::query()->where('role', JournalLinkRole::Host)->sole();
 
         $this->assertSame($host->id, $guest->host_link_id->get());
-        $this->assertSame([JournalLinkState::Active, JournalLinkState::Active], [$guest->state, $host->state]);
+        $this->assertSame([JournalLinkStatus::Active, JournalLinkStatus::Active], [$guest->state, $host->state]);
         $this->assertSame(self::HOST, $guest->address->get());
         $this->assertSame('Website', $this->domain(InboxesApi::class)->findOrFailById($guest->inbox_id->get())->label);
         $this->assertSame([$host->actor_id], $guest->members()->pluck('remote_id')->all());
         $this->assertSame([$guest->actor_id], $host->members()->pluck('remote_id')->all());
     }
 
-    public function test_a_lost_answer_is_asked_again_with_the_same_key(): void
+    public function test_a_lost_response_is_requested_again_with_the_same_key(): void
     {
         $this->actor();
 
@@ -77,7 +77,7 @@ final class JournalJoinerTest extends EngineTestCase
 
         $this->assertRefused('journal_link.not_reached', $this->linkOf($code));
 
-        $this->assertSame([JournalLinkState::Joining], JournalLink::query()->pluck('state')->all());
+        $this->assertSame([JournalLinkStatus::Joining], JournalLink::query()->pluck('state')->all());
         $this->assertSame(0, RemoteMember::queryUnder(JournalLink::query())->count());
     }
 
@@ -85,18 +85,20 @@ final class JournalJoinerTest extends EngineTestCase
     {
         $this->actor();
 
-        [$withdrawn, $expired, $used] = [LinkSecret::make(), LinkSecret::make(), LinkSecret::make()];
+        [$cancelled, $expired, $used] = [LinkSecret::make(), LinkSecret::make(), LinkSecret::make()];
 
         $host = $this->newActor();
 
-        $this->seedAsCommand($this->invite($host, $withdrawn)->withdraw(...));
+        $this->seedAsCommand($this->invite($host, $cancelled)->cancel(...));
+
         $this->invite($host, $expired, now()->subMinute());
+
         $usedInvite = $this->invite($host, $used);
         $link = $this->hostLink($host);
 
-        $this->seedAsCommand(static fn () => $usedInvite->useFor($link));
+        $this->seedAsCommand(static fn () => $usedInvite->assignJournalLink($link));
 
-        $this->assertRefused('journal_link.withdrawn', $this->linkOf($withdrawn));
+        $this->assertRefused('journal_link.withdrawn', $this->linkOf($cancelled));
         $this->assertRefused('journal_link.expired', $this->linkOf($expired));
         $this->assertRefused('journal_link.used', $this->linkOf($used));
         $this->assertRefused('journal_link.not_found', $this->linkOf(LinkSecret::make()));
@@ -115,12 +117,12 @@ final class JournalJoinerTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->fixedAnswer = Http::response(['link' => '../etc'], $status);
+        $this->fixedResponse = Http::response(['link' => '../etc'], $status);
 
         $this->assertRefused("journal_link.{$why}", $this->linkOf(LinkSecret::make()));
     }
 
-    public function test_an_address_inside_the_own_network_is_never_asked(): void
+    public function test_an_address_inside_the_own_network_gets_no_request(): void
     {
         $this->actor();
 

@@ -11,16 +11,15 @@ use Domain\JournalLinks\Commands\DropJoining\DropJoiningCommand;
 use Domain\JournalLinks\Commands\FinishJoining\FinishJoiningCommand;
 use Domain\JournalLinks\Commands\StartJoining\StartJoiningCommand;
 use Domain\JournalLinks\Data\Contract\AcceptRequestData;
-use Domain\JournalLinks\Data\Contract\JournalNameData;
 use Domain\JournalLinks\Data\JoinJournalData;
 use Domain\JournalLinks\Dto\InviteLink;
 use Domain\JournalLinks\Enums\JoinRefusal;
-use Domain\JournalLinks\Enums\JournalLinkState;
+use Domain\JournalLinks\Enums\JournalLinkStatus;
 use Domain\JournalLinks\Exceptions\JournalLinkRefused;
 use Domain\JournalLinks\Resources\JournalLinkResource;
 
 /**
- * Joins another journal with an invite, in three steps: keep the key, ask the other journal, open the chat. It is no
+ * Joins another journal with an invite, in three steps: keep the key, send the request, open the chat. It is no
  * command, so nothing here waits in the database while the other journal answers.
  */
 final readonly class JournalJoiner
@@ -29,8 +28,8 @@ final readonly class JournalJoiner
         private CommandBus $commands,
         private JournalLinkClient $client,
         private SecretStorage $secrets,
-        private ChatHosts $hosts,
-        private LocalMembers $members,
+        private ChatHostFinder $hosts,
+        private LocalMemberReader $members,
         private JournalName $name,
     ) {}
 
@@ -43,37 +42,54 @@ final readonly class JournalJoiner
         $invite = InviteLink::of($data->link);
         $link = $this->commands->dispatch(new StartJoiningCommand($invite));
 
-        if ($link->state->isNot(JournalLinkState::Joining)) {
-            return $link->inboxId->isDefined() ? $link : throw JournalLinkRefused::notJoined(JoinRefusal::Used);
+        if ($link->state->is(JournalLinkStatus::Joining)) {
+            return $this->finish($link, $invite);
         }
 
-        $answer = $this->client->accept($invite->address(), $this->questionOf($link, $invite));
-
-        if ($answer instanceof JoinRefusal) {
-            $this->dropWhenFinal($link, $answer);
-
-            throw JournalLinkRefused::notJoined($answer);
-        }
-
-        return $this->commands->dispatch(new FinishJoiningCommand($link->id, $answer));
+        return $this->joinedBefore($link);
     }
 
     /**
-     * What the other journal is asked: its code, the key of the link, this journal's name and who takes part.
+     * Sends the request, and opens the chat once the other journal let this one in.
+     */
+    private function finish(JournalLinkResource $link, InviteLink $invite): JournalLinkResource
+    {
+        $response = $this->client->accept($invite->address(), $this->questionOf($link, $invite));
+
+        if ($response instanceof JoinRefusal) {
+            $this->dropWhenFinal($link, $response);
+
+            throw JournalLinkRefused::notJoined($response);
+        }
+
+        return $this->commands->dispatch(new FinishJoiningCommand($link->id, $response));
+    }
+
+    /**
+     * The link that has its chat already; refused when that chat is gone.
+     */
+    private function joinedBefore(JournalLinkResource $link): JournalLinkResource
+    {
+        if ($link->inboxId->isEmpty()) {
+            throw JournalLinkRefused::notJoined(JoinRefusal::Used);
+        }
+
+        return $link;
+    }
+
+    /**
+     * What the other journal gets: its code, the key of the link, this journal's name and who takes part.
      */
     private function questionOf(JournalLinkResource $link, InviteLink $invite): AcceptRequestData
     {
-        $host = $this->hosts->of($link->actorId)->getOrThrow(JournalLinkRefused::nobodyToJoin());
+        $host = $this->hosts->of($link->actorId)->getOrThrow(JournalLinkRefused::withoutOwner());
         $key = $this->secrets->open($link->keyReference->get(), $link->actorId);
 
-        return new AcceptRequestData(
-            $invite->code,
-            $key,
-            new JournalNameData($this->name->value()),
-            $this->members->tell(array_map(static fn (Actor $member): string => $member->actorId(), $host->members)),
-            ContractVersion::KNOWN_KINDS,
-            ContractVersion::SPOKEN,
-        );
+        $memberIds = array_map(static fn (Actor $member): string => $member->actorId(), $host->members);
+
+        $members = $this->members->among($memberIds);
+
+        return AcceptRequestData::new($invite->code, $key, $this->name->toContract(), $members);
     }
 
     /**

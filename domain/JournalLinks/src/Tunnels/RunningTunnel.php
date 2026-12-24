@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Tunnels;
 
 use Domain\JournalLinks\Dto\TunnelReading;
-use Domain\JournalLinks\Enums\TunnelState;
+use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Illuminate\Contracts\Process\InvokedProcess;
 
@@ -42,11 +42,11 @@ final readonly class RunningTunnel
         $isRunning = $this->isRunning();
         $newest = $this->lines->newest;
 
-        if ($isRunning || $newest->state->is(TunnelState::Refused)) {
+        if ($isRunning || $newest->state->is(TunnelStatus::Refused)) {
             return $newest;
         }
 
-        return new TunnelReading(TunnelState::Stopped, $newest->address);
+        return new TunnelReading(TunnelStatus::Stopped, $newest->address);
     }
 
     /**
@@ -55,8 +55,8 @@ final readonly class RunningTunnel
      */
     public function serves(JournalTunnel $tunnel): bool
     {
-        $isAnswered = $this->lines->newest->state->isNot(TunnelState::Starting);
-        $isStartedAgain = $isAnswered && $tunnel->state->is(TunnelState::Starting);
+        $hasStarted = $this->lines->newest->state->isNot(TunnelStatus::Starting);
+        $isStartedAgain = $hasStarted && $tunnel->state->is(TunnelStatus::Starting);
 
         return ! $isStartedAgain
             && $this->tunnel->is($tunnel)

@@ -12,6 +12,7 @@ use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\JournalLinks\Data\Contract\ChangeData;
 use Domain\JournalLinks\Support\IncomingText;
 use Domain\JournalLinks\Support\SharedId;
+use Illuminate\Support\Str;
 
 /**
  * A message the other journal says was written or changed there, once all of it was checked.
@@ -24,7 +25,7 @@ final class IncomingMessage extends JournalDto
      * @param  string  $body
      * @param  int  $revision
      * @param  Option<string>  $repliesTo  the shared id of the message it answers; none when it answers none
-     * @param  bool  $requestsAnswer
+     * @param  bool  $needsReply
      * @param  list<LinkFile>  $files
      */
     private function __construct(
@@ -33,7 +34,7 @@ final class IncomingMessage extends JournalDto
         public readonly string $body,
         public readonly int $revision,
         public readonly Option $repliesTo,
-        public readonly bool $requestsAnswer,
+        public readonly bool $needsReply,
         public readonly array $files,
     ) {}
 
@@ -47,9 +48,11 @@ final class IncomingMessage extends JournalDto
     {
         $body = IncomingText::of($change->body);
         $files = LinkFile::listOf($change);
-        $isWhole = SharedId::isOne($change->message) && SharedId::isOne($change->writer) && self::fits($body, $files);
+        $isNamed = SharedId::isOne($change->message) && SharedId::isOne($change->writer);
+        $isRevision = is_int($change->revision) && $change->revision >= 1;
+        $isWhole = $isNamed && $isRevision && self::fits($body, $files);
 
-        if (! $isWhole || ! is_int($change->revision) || $change->revision < 1) {
+        if (! $isWhole) {
             return new None();
         }
 
@@ -75,8 +78,8 @@ final class IncomingMessage extends JournalDto
      */
     private static function fits(string $body, array $files): bool
     {
-        $isSaid = trim($body) !== '' || $files !== [];
+        $hasContent = $files !== [] || Str::of($body)->trim()->isNotEmpty();
 
-        return $isSaid && mb_strlen($body) <= CreateMessageData::BODY_LENGTH_LIMIT;
+        return $hasContent && mb_strlen($body) <= CreateMessageData::BODY_LENGTH_LIMIT;
     }
 }

@@ -7,11 +7,11 @@ namespace Domain\JournalLinks\Tests\Dto;
 use Domain\JournalLinks\Data\Contract\ChangeData;
 use Domain\JournalLinks\Dto\LinkFile;
 use PHPUnit\Framework\Attributes\TestWith;
-use PHPUnit\Framework\TestCase;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(LinkFile::class)]
-final class LinkFileTest extends TestCase
+final class LinkFileTest extends EngineTestCase
 {
     private const string ID = '01MAHFKM28G9R3SVPBA2RK6HR5';
 
@@ -22,18 +22,45 @@ final class LinkFileTest extends TestCase
     #[TestWith(["a\n[inbox=1].txt", 'a inbox=1 .txt'])]
     public function test_a_file_keeps_its_name_alone(string $given, string $expected): void
     {
-        $files = LinkFile::listOf($this->change([['id' => self::ID, 'name' => $given, 'size' => 3]]));
+        $files = LinkFile::listOf($this->change([[
+            'id' => self::ID,
+            'name' => $given,
+            'size' => 3,
+        ]]));
 
         $this->assertSame([$expected], array_column($files, 'name'));
     }
 
     public function test_what_is_not_told_whole_is_left_out_and_ten_files_cross_at_most(): void
     {
-        $file = ['id' => self::ID, 'name' => 'log.txt', 'size' => 3];
+        $file = [
+            'id' => self::ID,
+            'name' => 'log.txt',
+            'size' => 3,
+        ];
 
-        $wrong = ['log.txt', [...$file, 'id' => '../up'], [...$file, 'name' => 7], [...$file, 'size' => '3'], ['size' => 1]];
+        $wrong = [
+            'log.txt',
+            [
+                ...$file,
+                'id' => '../up',
+            ],
+            [
+                ...$file,
+                'name' => 7,
+            ],
+            [
+                ...$file,
+                'size' => '3',
+            ],
+            ['size' => 1],
+        ];
+
         $many = array_map(
-            static fn (int $number): array => [...$file, 'id' => substr(self::ID, 0, 24).$number],
+            static fn (int $number): array => [
+                ...$file,
+                'id' => substr(self::ID, 0, 24).$number,
+            ],
             range(10, 30),
         );
 
@@ -43,7 +70,7 @@ final class LinkFileTest extends TestCase
     }
 
     /**
-     * A message with what is told of its files.
+     * A message with what is sent about its files.
      */
     private function change(mixed $files): ChangeData
     {

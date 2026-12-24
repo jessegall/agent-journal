@@ -7,8 +7,8 @@ namespace Domain\JournalLinks\Data\Contract;
 use App\Engine\Data\CommandData;
 use Domain\JournalLinks\Dto\NewHostLink;
 use Domain\JournalLinks\Dto\NewRemoteMember;
+use Domain\JournalLinks\Support\ChangeTypeFilter;
 use Domain\JournalLinks\Support\ContractVersion;
-use Domain\JournalLinks\Support\KnownKinds;
 use Domain\JournalLinks\Support\LinkSecret;
 use SensitiveParameter;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -45,6 +45,32 @@ final class AcceptRequestData extends CommandData
     ) {}
 
     /**
+     * The request of this journal, with every type of change it understands.
+     *
+     * @param  string  $code
+     * @param  string  $key
+     * @param  JournalNameData  $journal
+     * @param  list<MemberData>  $members
+     * @return static
+     */
+    public static function new(
+        #[SensitiveParameter]
+        string $code,
+        #[SensitiveParameter]
+        string $key,
+        JournalNameData $journal,
+        array $members,
+    ): static {
+        return self::validateAndCreate([
+            'code' => $code,
+            'key' => $key,
+            'journal' => $journal->toArray(),
+            'members' => array_map(static fn (MemberData $member): array => $member->toArray(), $members),
+            'knows' => ContractVersion::KNOWN_TYPES,
+        ]);
+    }
+
+    /**
      * What the link is made with.
      */
     public function link(): NewHostLink
@@ -52,7 +78,7 @@ final class AcceptRequestData extends CommandData
         return new NewHostLink(
             $this->journal->safeName(),
             LinkSecret::digestOf($this->key),
-            KnownKinds::of($this->knows),
+            ChangeTypeFilter::of($this->knows),
         );
     }
 

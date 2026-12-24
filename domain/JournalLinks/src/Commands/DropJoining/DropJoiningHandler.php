@@ -6,7 +6,7 @@ namespace Domain\JournalLinks\Commands\DropJoining;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\JournalLinks\Enums\JournalLinkState;
+use Domain\JournalLinks\Enums\JournalLinkStatus;
 use Domain\JournalLinks\Jobs\EraseLinkKey;
 use Domain\JournalLinks\Models\JournalLink;
 use Generator;
@@ -22,7 +22,7 @@ final readonly class DropJoiningHandler extends CommandHandler
      */
     public function handle(JournalLink $link): Generator
     {
-        if ($link->state->isNot(JournalLinkState::Joining)) {
+        if ($link->state->isNot(JournalLinkStatus::Joining)) {
             return;
         }
 

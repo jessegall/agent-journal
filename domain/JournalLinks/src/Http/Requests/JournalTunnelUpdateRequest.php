@@ -4,34 +4,22 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Http\Requests;
 
-use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Actors\JournalOwners;
 use App\Engine\Options\Option;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
-use Domain\JournalLinks\Data\UpdateTunnelAccessData;
-use Domain\JournalLinks\Support\SavedTunnelKeyReader;
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\ValidationException;
 
 /**
  * What a tunnel is opened with, as an owner of the journal typed it: its server, its key, or the key they saved as a
  * secret.
  */
 #[Scoped]
-final class JournalTunnelUpdateRequest extends FormRequest
+final class JournalTunnelUpdateRequest extends JournalTunnelRequest
 {
     use ParsesOptionalInput;
 
     /**
-     * Only an owner opens the journal to the outside.
-     */
-    public function authorize(CurrentActor $current, JournalOwners $owners): bool
-    {
-        return $owners->includes($current->actor());
-    }
-
-    /**
+     * What the fields may hold; the command checks the server and the key themselves.
+     *
      * @return array<string, list<string>>
      */
     public function rules(): array
@@ -44,27 +32,32 @@ final class JournalTunnelUpdateRequest extends FormRequest
     }
 
     /**
-     * What was typed or chosen, for the command to check.
+     * The server the user named.
+     *
+     * @return Option<string>
      */
-    public function access(SavedTunnelKeyReader $saved, CurrentActor $current): UpdateTunnelAccessData
+    public function serverName(): Option
     {
-        $key = $this->optionalString('secret')
-            ->map(fn (string $token): string => self::savedKey($saved->valueOf($token, $current->actor()->actorId())))
-            ->orElse($this->optionalString('key'));
-
-        return UpdateTunnelAccessData::new($this->optionalString('server'), $key);
+        return $this->optionalString('server');
     }
 
     /**
-     * The key that was saved, refused when it is gone.
+     * The key the user typed.
      *
-     * @param  Option<string>  $saved
-     * @return string
+     * @return Option<string>
      */
-    private static function savedKey(Option $saved): string
+    public function typedKey(): Option
     {
-        return $saved->getOrCall(static fn (): never => throw ValidationException::withMessages([
-            'key' => __('journal-links.address.no_secret'),
-        ]));
+        return $this->optionalString('key');
+    }
+
+    /**
+     * What stands for the saved key the user chose.
+     *
+     * @return Option<string>
+     */
+    public function savedKeyToken(): Option
+    {
+        return $this->optionalString('secret');
     }
 }

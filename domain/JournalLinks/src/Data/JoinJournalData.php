@@ -17,8 +17,8 @@ final class JoinJournalData extends CommandData
 {
     public function __construct(
         #[Trimmed]
-        #[SensitiveParameter]
         #[Filled, Max(500)]
+        #[SensitiveParameter]
         public readonly string $link,
     ) {}
 

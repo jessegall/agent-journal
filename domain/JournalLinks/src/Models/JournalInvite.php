@@ -15,10 +15,10 @@ use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
 use Domain\JournalLinks\Dto\NewInvite;
 use Domain\JournalLinks\Enums\InviteRefusal;
+use Domain\JournalLinks\Events\JournalInviteCancelled;
 use Domain\JournalLinks\Events\JournalInviteCreated;
 use Domain\JournalLinks\Events\JournalInviteEvent;
 use Domain\JournalLinks\Events\JournalInviteUsed;
-use Domain\JournalLinks\Events\JournalInviteWithdrawn;
 use Domain\JournalLinks\Exceptions\JournalLinkRefused;
 use Domain\JournalLinks\Models\Concerns\Api\JournalInviteRelationApi;
 use Domain\JournalLinks\Resources\JournalInviteResource;
@@ -40,7 +40,7 @@ use Override;
  * @property string $label
  * @property string $code_digest
  * @property Carbon $expires_at
- * @property ClearableOption<string> $withdrawn_at
+ * @property ClearableOption<string> $cancelled_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read JournalLink|null $journalLink
@@ -77,7 +77,7 @@ final class JournalInvite extends RootModel
         return [
             'journal_link_id' => ClearableOption::class,
             'expires_at' => 'datetime',
-            'withdrawn_at' => ClearableOption::class,
+            'cancelled_at' => ClearableOption::class,
         ];
     }
 
@@ -91,7 +91,7 @@ final class JournalInvite extends RootModel
         // Two invites made at once wait for each other on the actor's row, so the limit holds.
         Models\Actor::query()->whereKey($actor->actorId())->lockForUpdate()->value('id');
 
-        self::assertMayOpenAnother($actor);
+        self::assertBelowLimit($actor);
 
         $created = new self();
 
@@ -111,21 +111,21 @@ final class JournalInvite extends RootModel
     /**
      * Closes the invite, so its link opens nothing any more; refused for one that is closed already.
      */
-    public function withdraw(): void
+    public function cancel(): void
     {
         $this->assertOpen();
 
-        $this->withdrawn_at = now();
+        $this->cancelled_at = now();
 
         $this->save();
 
-        $this->raise(new JournalInviteWithdrawn($this->id, $this->actor_id));
+        $this->raise(new JournalInviteCancelled($this->id, $this->actor_id));
     }
 
     /**
      * Uses the invite up for the link that was made with it; refused for one that is closed already.
      */
-    public function useFor(JournalLink $link): void
+    public function assignJournalLink(JournalLink $link): void
     {
         $this->assertOpen();
 
@@ -134,6 +134,21 @@ final class JournalInvite extends RootModel
         $this->save();
 
         $this->raise(new JournalInviteUsed($this->id, $this->actor_id));
+    }
+
+    /**
+     * Why the invite opens nothing any more; none for one that still works.
+     *
+     * @return Option<InviteRefusal>
+     */
+    public function refusal(): Option
+    {
+        return match (true) {
+            $this->journal_link_id->isDefined() => new Some(InviteRefusal::Used),
+            $this->cancelled_at->isDefined() => new Some(InviteRefusal::Cancelled),
+            $this->expires_at->isPast() => new Some(InviteRefusal::Expired),
+            default => None::create(),
+        };
     }
 
     // ----------[ Relations ]----------
@@ -151,21 +166,6 @@ final class JournalInvite extends RootModel
     // ----------[ Getters ]----------
 
     /**
-     * Why the invite opens nothing any more; none for one that still works.
-     *
-     * @return Option<InviteRefusal>
-     */
-    public function refusal(): Option
-    {
-        return match (true) {
-            $this->journal_link_id->isDefined() => new Some(InviteRefusal::Used),
-            $this->withdrawn_at->isDefined() => new Some(InviteRefusal::Withdrawn),
-            $this->expires_at->isPast() => new Some(InviteRefusal::Expired),
-            default => None::create(),
-        };
-    }
-
-    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -177,7 +177,7 @@ final class JournalInvite extends RootModel
     // ----------[ Asserts ]----------
 
     /**
-     * Refuses an invite that was used, withdrawn or not used in time.
+     * Refuses an invite that was used, cancelled or not used in time.
      */
     public function assertOpen(): void
     {
@@ -189,7 +189,7 @@ final class JournalInvite extends RootModel
     /**
      * Refuses another invite of an actor who has as many open as are allowed.
      */
-    private static function assertMayOpenAnother(Actor $actor): void
+    private static function assertBelowLimit(Actor $actor): void
     {
         if (self::query()->forActor($actor)->open()->count() >= self::OPEN_LIMIT) {
             throw JournalLinkRefused::tooManyInvites(self::OPEN_LIMIT);
@@ -206,7 +206,7 @@ final class JournalInvite extends RootModel
     #[Scope]
     protected function open(Builder $query): void
     {
-        $query->whereNull('journal_link_id')->whereNull('withdrawn_at')->where('expires_at', '>', now());
+        $query->whereNull('journal_link_id')->whereNull('cancelled_at')->where('expires_at', '>', now());
     }
 
     /**

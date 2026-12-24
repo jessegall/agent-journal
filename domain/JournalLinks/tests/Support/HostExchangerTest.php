@@ -19,13 +19,13 @@ use Domain\Core\Inboxes\MessageFilters;
 use Domain\JournalLinks\Commands\LeaveJournalLink\LeaveJournalLinkCommand;
 use Domain\JournalLinks\Data\JoinJournalData;
 use Domain\JournalLinks\Enums\JournalLinkRole;
-use Domain\JournalLinks\Enums\JournalLinkState;
-use Domain\JournalLinks\Jobs\CheckQuietLinks;
+use Domain\JournalLinks\Enums\JournalLinkStatus;
+use Domain\JournalLinks\Jobs\QuietLinkSweeper;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Models\LinkChange;
-use Domain\JournalLinks\Support\HeldFiles;
 use Domain\JournalLinks\Support\HostExchanger;
 use Domain\JournalLinks\Support\JournalJoiner;
+use Domain\JournalLinks\Support\LinkFileStore;
 use Domain\JournalLinks\Support\LinkSecret;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
@@ -64,9 +64,11 @@ final class HostExchangerTest extends EngineTestCase
 
         $inboxes = $this->domain(InboxesApi::class);
         $question = $this->write($this->guest, 'Which feilds?');
+
         $inboxes->updateMessage($this->guest->inbox_id->get(), $question, 'Which fields?');
 
         $shown = $this->messagesIn($this->host)[0];
+
         $this->assertSame('Which fields?', $shown->body);
 
         $this->as($this->host, fn () => $inboxes->send($shown->inboxId, 'Two.', new Some($shown->id)));
@@ -84,22 +86,24 @@ final class HostExchangerTest extends EngineTestCase
         $this->connect();
 
         $this->broken = 10;
+
         $bodies = array_map(static fn (int $number): string => "Message {$number}", range(1, 45));
 
         foreach ($bodies as $number => $body) {
             $this->write($this->guest, $body);
 
             if ($number === 5) {
-                $this->assertTrue($this->guest->refresh()->state->is(JournalLinkState::Away));
+                $this->assertTrue($this->guest->refresh()->state->is(JournalLinkStatus::Away));
             }
         }
 
         $this->lost = 1;
+
         $this->exchange();
         $this->exchange();
 
         $this->assertSame($bodies, $this->bodiesIn($this->host));
-        $this->assertTrue($this->guest->refresh()->state->is(JournalLinkState::Active));
+        $this->assertTrue($this->guest->refresh()->state->is(JournalLinkStatus::Active));
     }
 
     public function test_ids_of_records_and_keys_stay_here(): void
@@ -118,14 +122,16 @@ final class HostExchangerTest extends EngineTestCase
         $this->connect();
 
         $this->travel(2)->minutes();
-        dispatch_sync(new CheckQuietLinks());
 
-        $this->assertTrue($this->host->refresh()->state->is(JournalLinkState::Away));
+        dispatch_sync(new QuietLinkSweeper());
 
-        JournalLink::query()->whereKey($this->host->id)->update(['state' => JournalLinkState::Ended]);
+        $this->assertTrue($this->host->refresh()->state->is(JournalLinkStatus::Away));
+
+        JournalLink::query()->whereKey($this->host->id)->update(['state' => JournalLinkStatus::Ended]);
+
         $this->exchange();
 
-        $this->assertTrue($this->guest->refresh()->state->is(JournalLinkState::Ended));
+        $this->assertTrue($this->guest->refresh()->state->is(JournalLinkStatus::Ended));
         $this->assertTrue($this->guest->key_reference->isEmpty());
 
         $this->write($this->guest, 'Only here.');
@@ -133,35 +139,37 @@ final class HostExchangerTest extends EngineTestCase
         $this->assertSame([], $this->bodiesIn($this->host));
     }
 
-    public function test_a_guest_that_leaves_tells_its_host_also_when_that_was_away(): void
+    public function test_a_guest_that_leaves_notifies_its_host_also_when_that_was_away(): void
     {
         $this->connect();
 
         $this->write($this->guest, 'Goodbye.');
+
         $this->broken = 1;
+
         $this->leave($this->guest);
 
-        $this->assertTrue($this->guest->refresh()->state->is(JournalLinkState::Ended));
+        $this->assertTrue($this->guest->refresh()->state->is(JournalLinkStatus::Ended));
         $this->assertTrue($this->guest->key_reference->isDefined());
 
         $this->exchange();
 
         $this->assertTrue($this->guest->refresh()->key_reference->isEmpty());
-        $this->assertTrue($this->host->refresh()->state->is(JournalLinkState::Ended));
+        $this->assertTrue($this->host->refresh()->state->is(JournalLinkStatus::Ended));
 
         $this->write($this->host, 'Only here.');
 
         $this->assertSame(['Goodbye.'], $this->bodiesIn($this->guest));
     }
 
-    public function test_a_host_that_leaves_is_heard_at_the_next_question(): void
+    public function test_the_next_request_shows_that_a_host_left(): void
     {
         $this->connect();
 
         $this->leave($this->host);
         $this->exchange();
 
-        $this->assertTrue($this->guest->refresh()->state->is(JournalLinkState::Ended));
+        $this->assertTrue($this->guest->refresh()->state->is(JournalLinkStatus::Ended));
         $this->assertTrue($this->guest->key_reference->isEmpty());
     }
 
@@ -170,10 +178,12 @@ final class HostExchangerTest extends EngineTestCase
         $this->connect();
 
         $this->broken = 100;
-        $this->as($this->guest, fn () => $this->domain(InboxesApi::class)->delete($this->guest->inbox_id->get()));
-        dispatch_sync(new CheckQuietLinks());
 
-        $this->assertTrue($this->guest->refresh()->state->is(JournalLinkState::Ended));
+        $this->as($this->guest, fn () => $this->domain(InboxesApi::class)->delete($this->guest->inbox_id->get()));
+
+        dispatch_sync(new QuietLinkSweeper());
+
+        $this->assertTrue($this->guest->refresh()->state->is(JournalLinkStatus::Ended));
         $this->assertTrue($this->guest->key_reference->isDefined());
 
         $this->travel(25)->hours();
@@ -190,7 +200,7 @@ final class HostExchangerTest extends EngineTestCase
         $this->actor();
         $this->post(route('journal-links.leave', $this->guest->id))->assertNotFound();
 
-        $this->assertTrue($this->guest->refresh()->state->is(JournalLinkState::Active));
+        $this->assertTrue($this->guest->refresh()->state->is(JournalLinkStatus::Active));
     }
 
     public function test_a_reaction_crosses_once_and_is_taken_back_on_both_sides(): void
@@ -202,18 +212,22 @@ final class HostExchangerTest extends EngineTestCase
         $shown = $this->messagesIn($this->host)[0];
 
         $this->as($this->host, static fn () => $inboxes->addReaction($shown->inboxId, $shown->id, Reaction::Done));
+
         $this->lost = 1;
+
         $this->exchange();
         $this->exchange();
 
         $this->assertSame([Reaction::Done], $this->reactionsIn($this->guest));
 
         $this->as($this->host, static fn () => $inboxes->removeReaction($shown->inboxId, $shown->id, Reaction::Done));
+
         $this->as($this->guest, fn () => $inboxes->addReaction(
             $this->guest->inbox_id->get(),
             $question,
             Reaction::Eyes,
         ));
+
         $this->exchange();
 
         $this->assertSame([Reaction::Eyes], $this->reactionsIn($this->guest));
@@ -242,14 +256,16 @@ final class HostExchangerTest extends EngineTestCase
         $this->assertSame([Reaction::Party], $this->reactionsIn($this->host));
     }
 
-    public function test_a_journal_that_knows_no_reactions_is_sent_none(): void
+    public function test_a_journal_without_reactions_is_sent_none(): void
     {
         $this->connect();
 
         $this->write($this->guest, 'Does the new route work?');
 
         $this->host->refresh();
-        $this->host->known_kinds = ['message.written', 'message.deleted', 'link.ended'];
+
+        $this->host->known_types = ['message.written', 'message.deleted', 'link.ended'];
+
         $this->host->save();
 
         $shown = $this->messagesIn($this->host)[0];
@@ -275,6 +291,7 @@ final class HostExchangerTest extends EngineTestCase
 
         $this->as($this->guest, fn () => $this->domain(InboxesApi::class)
             ->updateMessage($this->guest->inbox_id->get(), $question, 'Which fields?'));
+
         $this->exchange();
 
         $this->assertTrue($this->awaitsOthers($this->guest));
@@ -291,14 +308,24 @@ final class HostExchangerTest extends EngineTestCase
 
         $this->write($this->guest, 'The log.', UploadedFile::fake()->createWithContent('log.txt', 'line 1'));
         $this->write($this->host, '', UploadedFile::fake()->createWithContent('answer.txt', 'line 2'));
+
         $this->exchange();
         $this->exchange();
 
         $this->assertSame(['The log.', ''], $this->bodiesIn($this->host));
         $this->assertSame(['The log.', ''], $this->bodiesIn($this->guest));
-        $this->assertSame(['log.txt' => 'line 1', 'answer.txt' => 'line 2'], $this->filesIn($this->host));
-        $this->assertSame(['log.txt' => 'line 1', 'answer.txt' => 'line 2'], $this->filesIn($this->guest));
-        $this->assertSame([], Storage::disk(HeldFiles::DISK)->allFiles());
+
+        $this->assertSame([
+            'log.txt' => 'line 1',
+            'answer.txt' => 'line 2',
+        ], $this->filesIn($this->host));
+
+        $this->assertSame([
+            'log.txt' => 'line 1',
+            'answer.txt' => 'line 2',
+        ], $this->filesIn($this->guest));
+
+        $this->assertSame([], Storage::disk(LinkFileStore::DISK)->allFiles());
     }
 
     public function test_a_file_waits_with_its_message_for_a_broken_line(): void
@@ -306,9 +333,10 @@ final class HostExchangerTest extends EngineTestCase
         $this->connect();
 
         $this->broken = 8;
+
         $this->write($this->guest, 'The log.', UploadedFile::fake()->createWithContent('log.txt', 'line 1'));
 
-        for ($asked = 0; $asked < 5; $asked++) {
+        for ($count = 0; $count < 5; $count++) {
             $this->exchange();
         }
 
@@ -321,10 +349,11 @@ final class HostExchangerTest extends EngineTestCase
         $this->connect();
 
         $this->brokenFiles = 100;
+
         $this->write($this->guest, 'The log.', UploadedFile::fake()->createWithContent('log.txt', 'line 1'));
         $this->write($this->guest, 'Got it?');
 
-        for ($asked = 0; $asked < 4; $asked++) {
+        for ($count = 0; $count < 4; $count++) {
             $this->exchange();
         }
 
@@ -405,7 +434,7 @@ final class HostExchangerTest extends EngineTestCase
     }
 
     /**
-     * The guest asks the host once.
+     * The guest exchanges with the host once.
      */
     private function exchange(): void
     {

@@ -29,22 +29,40 @@ final readonly class SyncRemoteMembersHandler extends CommandHandler
     public function handle(SyncRemoteMembersCommand $command, JournalLink $link): JournalLink
     {
         $given = new Collection($command->members)->keyBy('remoteId');
-        $known = $link->members()->with('root')->get()->keyBy('remote_id');
-        $room = max(0, self::MOST_EVER - $known->count());
+        $known = $link->membersByRemoteId();
 
-        foreach ($given->diffKeys($known)->take($room) as $new) {
-            $this->inboxes->addMember($link->inbox_id->get(), RemoteMember::create($link, $new)->actor_id);
+        $this->addNew($link, $given->diffKeys($known)->take(max(0, self::MOST_EVER - $known->count())));
+
+        foreach ($known->intersectByKeys($given) as $remoteId => $member) {
+            $this->keep($link, $member, $given[$remoteId]);
         }
 
-        foreach ($known as $remoteId => $member) {
-            if ($given->has($remoteId)) {
-                $this->keep($link, $member, $given[$remoteId]);
-            } elseif ($member->takesPart()) {
-                $this->part($link, $member);
-            }
+        foreach ($known->diffKeys($given)->filter(self::isMember(...)) as $member) {
+            $this->removeFromChat($link, $member);
         }
 
         return $link;
+    }
+
+    /**
+     * Lets those who are new into the chat.
+     *
+     * @param  JournalLink  $link
+     * @param  Collection<string, NewRemoteMember>  $members
+     */
+    private function addNew(JournalLink $link, Collection $members): void
+    {
+        foreach ($members as $new) {
+            $this->inboxes->addMember($link->inbox_id->get(), RemoteMember::create($link, $new)->actor_id);
+        }
+    }
+
+    /**
+     * Whether the member is in the chat now.
+     */
+    private static function isMember(RemoteMember $member): bool
+    {
+        return $member->isMember();
     }
 
     /**
@@ -52,7 +70,7 @@ final readonly class SyncRemoteMembersHandler extends CommandHandler
      */
     private function keep(JournalLink $link, RemoteMember $member, NewRemoteMember $now): void
     {
-        $isBack = ! $member->takesPart();
+        $isBack = ! $member->isMember();
 
         $member->follow($now);
 
@@ -64,7 +82,7 @@ final readonly class SyncRemoteMembersHandler extends CommandHandler
     /**
      * Takes the member out of the chat, unless someone here did so before.
      */
-    private function part(JournalLink $link, RemoteMember $member): void
+    private function removeFromChat(JournalLink $link, RemoteMember $member): void
     {
         $member->leave();
 

@@ -14,20 +14,20 @@ final class NewLinkedMessage extends JournalDto
     /**
      * @param  string  $messageId
      * @param  string  $sharedId
-     * @param  bool  $isOurs
+     * @param  bool  $isLocal
      * @param  int  $revision  which version of the words over there stands here
      */
     private function __construct(
         public readonly string $messageId,
         public readonly string $sharedId,
-        public readonly bool $isOurs,
+        public readonly bool $isLocal,
         public readonly int $revision = 1,
     ) {}
 
     /**
      * One written here, known over there by its id here.
      */
-    public static function ours(string $messageId): self
+    public static function local(string $messageId): self
     {
         return new self($messageId, $messageId, true);
     }
@@ -35,7 +35,7 @@ final class NewLinkedMessage extends JournalDto
     /**
      * One written over there.
      */
-    public static function theirs(string $messageId, string $sharedId, int $revision): self
+    public static function remote(string $messageId, string $sharedId, int $revision): self
     {
         return new self($messageId, $sharedId, false, $revision);
     }

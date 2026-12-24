@@ -12,7 +12,8 @@ use Domain\JournalLinks\Enums\LinkEnding;
 use Domain\JournalLinks\Models\JournalLink;
 
 /**
- * Closes a link for good and erases its key: the other journal closed it, was away too long or knows that it was left.
+ * Closes a link for good and erases its key: the other journal closed it, was away too long or got the notice that it
+ * was left.
  *
  * @extends JournalLinkCommand<JournalLink>
  */

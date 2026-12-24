@@ -8,7 +8,7 @@ use App\Engine\Options\Some;
 use Domain\JournalLinks\Commands\UpdateTunnelAccess\UpdateTunnelAccessCommand;
 use Domain\JournalLinks\Data\UpdateTunnelAccessData;
 use Domain\JournalLinks\Enums\TunnelProvider;
-use Domain\JournalLinks\Enums\TunnelState;
+use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
 use Domain\JournalLinks\Tunnels\TunnelKeySafe;
@@ -26,6 +26,7 @@ final class UpdateTunnelAccessTest extends EngineTestCase
     public function test_the_key_is_sealed_and_stands_nowhere_in_the_database(): void
     {
         $this->actingOwner();
+
         $this->fakeSecrets();
 
         $tunnel = $this->chosenTunnel(TunnelProvider::Ngrok, '2abc_theKey');
@@ -50,7 +51,7 @@ final class UpdateTunnelAccessTest extends EngineTestCase
 
         $this->assertFalse($secrets->holds($first));
         $this->assertSame('another-key', $this->app->make(TunnelKeySafe::class)->open($tunnel));
-        $this->assertSame(TunnelState::Starting, $tunnel->state);
+        $this->assertSame(TunnelStatus::Starting, $tunnel->state);
     }
 
     #[TestWith(['tunler.example.com'])]

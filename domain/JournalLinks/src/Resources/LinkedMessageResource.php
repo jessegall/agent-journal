@@ -25,7 +25,7 @@ final class LinkedMessageResource extends JournalResource
      * @param  string  $journalLinkId
      * @param  string  $messageId
      * @param  string  $sharedId
-     * @param  bool  $isOurs
+     * @param  bool  $isLocal
      * @param  int  $revision
      * @param  Option<string>  $deliveredAt
      * @param  Carbon  $createdAt
@@ -37,7 +37,7 @@ final class LinkedMessageResource extends JournalResource
         public readonly string $journalLinkId,
         public readonly string $messageId,
         public readonly string $sharedId,
-        public readonly bool $isOurs,
+        public readonly bool $isLocal,
         public readonly int $revision,
         public readonly Option $deliveredAt,
         public readonly Carbon $createdAt,

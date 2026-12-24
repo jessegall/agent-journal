@@ -13,8 +13,8 @@ use Override;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
- * Thrown for a question of another journal that gets no answer. The status says what its journal does next, and it is
- * never told more than that.
+ * Thrown for a request of another journal that gets no answer. The status decides what that journal does next, and it
+ * never gets more than that.
  */
 final class ContractRefused extends HttpException implements Responsable
 {
@@ -28,7 +28,7 @@ final class ContractRefused extends HttpException implements Responsable
     }
 
     /**
-     * A key that opens no link, or not this one; which of the two is not said.
+     * A key that opens no link, or not this one; which of the two stays unnamed.
      */
     public static function wrongKey(): self
     {
@@ -44,7 +44,7 @@ final class ContractRefused extends HttpException implements Responsable
     }
 
     /**
-     * A file the other journal cannot ask for; whether there is one is not said.
+     * A file the other journal cannot request; whether there is one stays unnamed.
      */
     public static function unknownFile(): self
     {
@@ -53,7 +53,7 @@ final class ContractRefused extends HttpException implements Responsable
 
     /**
      * An invite or a link that is over, for the reason the refusal names; or this journal has no room for another link,
-     * so it may be asked again later.
+     * so it may be requested again later.
      */
     public static function because(JournalLinkRefused $refused): self
     {
@@ -73,7 +73,7 @@ final class ContractRefused extends HttpException implements Responsable
     }
 
     /**
-     * A journal that speaks no version this one does.
+     * A journal that shares no version with this one.
      */
     public static function noSharedVersion(): self
     {

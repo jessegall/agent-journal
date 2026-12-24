@@ -10,7 +10,7 @@ use Domain\JournalLinks\Models\JournalInvite;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
- * Another journal that asks which chat the code of an invite opens.
+ * The request of another journal for which chat the code of an invite opens.
  */
 #[Scoped]
 final class JournalInvitePreviewRequest extends ContractRequest

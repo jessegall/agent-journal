@@ -15,12 +15,12 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 final readonly class ExchangeWithHost implements BusMessage, ShouldQueue
 {
     /**
-     * How many questions one worker asks at most; what is left goes with the next.
+     * How many exchanges one worker does at most; what is left goes with the next.
      */
     private const int MOST = 10;
 
     /**
-     * After how many seconds a worker asks no further question, as files can make one take long.
+     * After how many seconds a worker starts no further exchange, as files can make one take long.
      */
     private const int WORK_SECONDS = 30;
 
@@ -32,7 +32,7 @@ final readonly class ExchangeWithHost implements BusMessage, ShouldQueue
     public function __construct(public string $linkId) {}
 
     /**
-     * Asks and tells, unless another worker does so now.
+     * Exchanges, unless another worker does so now.
      */
     public function handle(HostExchanger $exchanger, CacheManager $cache): void
     {
@@ -42,16 +42,24 @@ final readonly class ExchangeWithHost implements BusMessage, ShouldQueue
             return;
         }
 
-        $endsAt = hrtime(true) + self::WORK_SECONDS * 1_000_000_000;
-
         try {
-            for ($asked = 0; $asked < self::MOST && hrtime(true) < $endsAt; $asked++) {
-                if (! $exchanger->exchange($this->linkId)) {
-                    return;
-                }
-            }
+            $this->exchangeAll($exchanger);
         } finally {
             $lock->release();
+        }
+    }
+
+    /**
+     * Exchanges until neither side has more, or this worker did its share.
+     */
+    private function exchangeAll(HostExchanger $exchanger): void
+    {
+        $endsAt = hrtime(true) + self::WORK_SECONDS * 1_000_000_000;
+
+        for ($count = 0; $count < self::MOST && hrtime(true) < $endsAt; $count++) {
+            if (! $exchanger->exchange($this->linkId)) {
+                return;
+            }
         }
     }
 }

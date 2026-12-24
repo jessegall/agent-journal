@@ -14,17 +14,18 @@ use App\Engine\Records\Attributes\ReloadSignal;
 use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Models\Inbox;
-use Domain\JournalLinks\Dto\HeardJournal;
+use Domain\JournalLinks\Data\ChangeLinkWorkData;
 use Domain\JournalLinks\Dto\JoinedHost;
+use Domain\JournalLinks\Dto\JournalReport;
 use Domain\JournalLinks\Dto\NewGuestLink;
 use Domain\JournalLinks\Dto\NewHostLink;
 use Domain\JournalLinks\Dto\NewLinkChange;
 use Domain\JournalLinks\Dto\NewLinkedMessage;
 use Domain\JournalLinks\Enums\JournalLinkRole;
-use Domain\JournalLinks\Enums\JournalLinkState;
-use Domain\JournalLinks\Enums\LinkChangeKind;
+use Domain\JournalLinks\Enums\JournalLinkStatus;
+use Domain\JournalLinks\Enums\LinkChangeType;
 use Domain\JournalLinks\Enums\LinkEnding;
-use Domain\JournalLinks\Events\JournalHeard;
+use Domain\JournalLinks\Events\JournalContacted;
 use Domain\JournalLinks\Events\JournalJoined;
 use Domain\JournalLinks\Events\JournalLinkCreated;
 use Domain\JournalLinks\Events\JournalLinkEnded;
@@ -56,20 +57,20 @@ use SensitiveParameter;
  * @property ClearableOption<string> $inbox_id
  * @property string $actor_id
  * @property JournalLinkRole $role
- * @property JournalLinkState $state
+ * @property JournalLinkStatus $state
  * @property string $journal_name
  * @property ClearableOption<string> $address
  * @property ClearableOption<string> $host_link_id
  * @property ClearableOption<string> $key_digest
  * @property ClearableOption<string> $key_reference
  * @property ClearableOption<string> $code_digest
- * @property list<string> $known_kinds
+ * @property list<string> $known_types
  * @property int $last_number
  * @property int $delivered_number
  * @property int $received_number
  * @property int $failed_tries
- * @property bool $may_work
- * @property ClearableOption<string> $heard_at
+ * @property bool $is_work_allowed
+ * @property ClearableOption<string> $last_contact_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property ClearableOption<LinkEnding> $ending
@@ -91,9 +92,9 @@ use SensitiveParameter;
  * @method static \App\Engine\Domains\ModelQuery<static> onlyTalking()
  * @method static \App\Engine\Domains\ModelQuery<static> openAs(\Domain\JournalLinks\Enums\JournalLinkRole $role)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- * @method static \App\Engine\Domains\ModelQuery<static> unheardSince(\Domain\JournalLinks\Enums\JournalLinkState $state, \Carbon\CarbonInterface $time)
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutContactSince(\Domain\JournalLinks\Enums\JournalLinkStatus $state, \Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> withCode(string $code)
- * @method static \App\Engine\Domains\ModelQuery<static> withHostToAsk()
+ * @method static \App\Engine\Domains\ModelQuery<static> withHostToReach()
  * @method static \App\Engine\Domains\ModelQuery<static> withoutChat()
  *
  * @mixin \Eloquent
@@ -123,7 +124,7 @@ final class JournalLink extends RootModel
     /**
      * How many hours a guest that left goes on telling a host it cannot reach.
      */
-    private const int HOURS_TO_TELL = 24;
+    private const int GOODBYE_HOURS = 24;
 
     /**
      * The values a new row starts with.
@@ -135,13 +136,13 @@ final class JournalLink extends RootModel
         'delivered_number' => 0,
         'received_number' => 0,
         'failed_tries' => 0,
-        'may_work' => false,
+        'is_work_allowed' => false,
     ];
 
     /**
      * {@inheritDoc}
      *
-     * @column known_kinds list<string>
+     * @column known_types list<string>
      */
     #[Override]
     protected function casts(): array
@@ -149,15 +150,15 @@ final class JournalLink extends RootModel
         return [
             'inbox_id' => ClearableOption::class,
             'role' => JournalLinkRole::class,
-            'state' => JournalLinkState::class,
+            'state' => JournalLinkStatus::class,
             'address' => ClearableOption::class,
             'host_link_id' => ClearableOption::class,
             'key_digest' => ClearableOption::class,
             'key_reference' => ClearableOption::class,
             'code_digest' => ClearableOption::class,
-            'known_kinds' => 'array',
-            'may_work' => 'boolean',
-            'heard_at' => ClearableOption::class,
+            'known_types' => 'array',
+            'is_work_allowed' => 'boolean',
+            'last_contact_at' => ClearableOption::class,
             'ending' => ClearableOption::asCast(LinkEnding::class),
             'ended_at' => ClearableOption::class,
         ];
@@ -180,7 +181,7 @@ final class JournalLink extends RootModel
      */
     public static function createForHost(Actor $actor, InboxContract $inbox, NewHostLink $joined): self
     {
-        self::assertHasRoom();
+        self::assertBelowLimit();
 
         $link = new self();
 
@@ -190,8 +191,8 @@ final class JournalLink extends RootModel
         $link->fillFromData($joined);
 
         $link->role = JournalLinkRole::Host;
-        $link->state = JournalLinkState::Active;
-        $link->heard_at = now();
+        $link->state = JournalLinkStatus::Active;
+        $link->last_contact_at = now();
 
         $link->save();
 
@@ -201,21 +202,21 @@ final class JournalLink extends RootModel
     }
 
     /**
-     * The link of the actor to a journal it asks to be let in by; refused while the journal has as many as are allowed.
+     * The link of the actor to a journal it wants to join; refused while the journal has as many as are allowed.
      */
-    public static function createForGuest(Actor $actor, NewGuestLink $asked): self
+    public static function createForGuest(Actor $actor, NewGuestLink $new): self
     {
-        self::assertHasRoom();
+        self::assertBelowLimit();
 
         $link = new self();
 
         $link->setActor($actor);
 
-        $link->fillFromData($asked);
+        $link->fillFromData($new);
 
         $link->role = JournalLinkRole::Guest;
-        $link->state = JournalLinkState::Joining;
-        $link->known_kinds = [];
+        $link->state = JournalLinkStatus::Joining;
+        $link->known_types = [];
 
         $link->save();
 
@@ -231,13 +232,13 @@ final class JournalLink extends RootModel
      */
     public function join(InboxContract $inbox, JoinedHost $host): void
     {
-        $this->changeState(JournalLinkState::Active);
+        $this->changeState(JournalLinkStatus::Active);
 
         $this->setInbox($inbox);
 
         $this->fillFromData($host);
 
-        $this->heard_at = now();
+        $this->last_contact_at = now();
 
         $this->save();
 
@@ -245,43 +246,43 @@ final class JournalLink extends RootModel
     }
 
     /**
-     * Keeps that the other journal was heard now and what it says about itself; refused once the link ended.
+     * Records a contact with the other journal and what it reports about itself; refused once the link ended.
      */
-    public function hear(HeardJournal $heard): void
+    public function recordContact(JournalReport $report): void
     {
-        $this->changeState(JournalLinkState::Active);
+        $this->changeState(JournalLinkStatus::Active);
 
-        $this->fillFromData($heard);
+        $this->fillFromData($report);
 
         $this->failed_tries = 0;
-        $this->heard_at = now();
+        $this->last_contact_at = now();
 
         $isShown = $this->isDirty(['state', 'journal_name']);
 
         $this->save();
 
         if ($isShown) {
-            $this->raise(new JournalHeard($this->id, $this->actor_id, $this->chatId()));
+            $this->raise(new JournalContacted($this->id, $this->actor_id, $this->chatId()));
         }
     }
 
     /**
-     * Keeps that a message changed here until the other journal has it; nothing when it waits already, or when the other
-     * journal does not understand such a change.
+     * Keeps that a message changed here until the other journal has it; nothing when it waits already, or when the
+     * other journal does not understand such a change.
      */
     public function noteChange(NewLinkChange $new): void
     {
-        $isKnown = in_array($new->kind->value, $this->known_kinds, true);
+        $isKnown = in_array($new->type->value, $this->known_types, true);
 
         if (! $isKnown || $this->isWaiting($new)) {
             return;
         }
 
-        $isNew = $new->kind->is(LinkChangeKind::Written)
+        $isNew = $new->type->is(LinkChangeType::Written)
             && $this->linkedMessages()->forMessage($new->messageId)->doesntExist();
 
         if ($isNew) {
-            $this->createLinkedMessage(NewLinkedMessage::ours($new->messageId));
+            $this->createLinkedMessage(NewLinkedMessage::local($new->messageId));
         }
 
         $this->last_number++;
@@ -290,38 +291,26 @@ final class JournalLink extends RootModel
 
         $this->createLinkChange($new);
 
-        if ($this->state->is(JournalLinkState::Away)) {
+        if ($this->state->is(JournalLinkStatus::Away)) {
             $this->raise(new LinkedMessageHeld($this->id, $this->actor_id, $this->chatId()));
         }
     }
 
     /**
-     * Whether the newest that waits about the same thing already says this.
-     */
-    private function isWaiting(NewLinkChange $new): bool
-    {
-        return $this->linkChanges()
-            ->aboutSameAs($new)
-            ->reorder('number', 'desc')
-            ->option()
-            ->filter(static fn (LinkChange $newest): bool => $newest->kind->is($new->kind))
-            ->isDefined();
-    }
-
-    /**
      * Forgets the changes the other journal has, up to the number. One that was put back from an older copy of itself
-     * may be asked for a number it gave before, so the count here never stays behind.
+     * may get a request for a number it gave before, so the count here never stays behind.
      */
     public function acknowledge(int $received): void
     {
         $delivered = $this->linkChanges()
             ->upTo($received)
-            ->where('kind', LinkChangeKind::Written)
+            ->ofWrittenMessages()
             ->pluck('message_id')
             ->values()
             ->all();
 
         $this->linkedMessages()->waitingAmong($delivered)->update(['delivered_at' => now()]);
+
         $this->linkChanges()->upTo($received)->delete();
 
         $this->last_number = max($this->last_number, $received);
@@ -337,7 +326,7 @@ final class JournalLink extends RootModel
     /**
      * Keeps which message here is the one of the other journal.
      */
-    public function linkTheirs(string $messageId, string $sharedId, int $revision): void
+    public function linkRemote(string $messageId, string $sharedId, int $revision): void
     {
         foreach ($this->linkedMessages()->withSharedId($sharedId)->option() as $known) {
             $known->keepRevision($revision);
@@ -345,7 +334,19 @@ final class JournalLink extends RootModel
             return;
         }
 
-        $this->createLinkedMessage(NewLinkedMessage::theirs($messageId, $sharedId, $revision));
+        $this->createLinkedMessage(NewLinkedMessage::remote($messageId, $sharedId, $revision));
+    }
+
+    /**
+     * Keeps whether the agents here may work for what is requested in the chat.
+     */
+    public function changeWork(ChangeLinkWorkData $data): void
+    {
+        $this->fillFromData($data);
+
+        $this->save();
+
+        $this->raise(new LinkWorkChanged($this->id, $this->actor_id, $this->chatId()));
     }
 
     /**
@@ -357,17 +358,17 @@ final class JournalLink extends RootModel
 
         $this->save();
 
-        if ($this->failed_tries >= self::TRIES_BEFORE_AWAY && $this->state->is(JournalLinkState::Active)) {
+        if ($this->failed_tries >= self::TRIES_BEFORE_AWAY && $this->state->is(JournalLinkStatus::Active)) {
             $this->markAway();
         }
     }
 
     /**
-     * Keeps that the other journal is not heard now.
+     * Keeps that nothing comes from the other journal now.
      */
     public function markAway(): void
     {
-        $this->changeState(JournalLinkState::Away);
+        $this->changeState(JournalLinkStatus::Away);
 
         $this->save();
 
@@ -375,12 +376,12 @@ final class JournalLink extends RootModel
     }
 
     /**
-     * Closes the link for good, from this side. What still waited goes, and the chat stays. A guest keeps its key, to
-     * tell the host.
+     * Closes the link for good, from this side: what still waited goes, and the chat stays. A guest keeps its key, to
+     * notify the host.
      */
     public function leave(LinkEnding $why = LinkEnding::Here): void
     {
-        $this->changeState(JournalLinkState::Ended);
+        $this->changeState(JournalLinkStatus::Ended);
 
         $this->ending = $why;
         $this->ended_at = now();
@@ -397,7 +398,7 @@ final class JournalLink extends RootModel
      */
     public function end(LinkEnding $why): void
     {
-        if ($this->state->isNot(JournalLinkState::Ended)) {
+        if ($this->state->isNot(JournalLinkStatus::Ended)) {
             $this->leave($why);
         }
 
@@ -429,13 +430,13 @@ final class JournalLink extends RootModel
     }
 
     /**
-     * What changed here and waits for the other journal, the first one first.
+     * What changed here and waits for the other journal.
      *
      * @return HasMany<LinkChange, $this>
      */
     public function linkChanges(): HasMany
     {
-        return $this->hasMany(LinkChange::class)->orderBy('number');
+        return $this->hasMany(LinkChange::class);
     }
 
     /**
@@ -451,11 +452,21 @@ final class JournalLink extends RootModel
     // ----------[ Predicates ]----------
 
     /**
+     * Whether the other journal takes the files of a message.
+     */
+    public function takesFiles(): bool
+    {
+        return in_array(ContractVersion::FILES, $this->known_types, true);
+    }
+
+    /**
      * Whether the key opens this link.
      */
     public function isOpenedBy(string $key): bool
     {
-        return hash_equals($this->key_digest->getOrElse(''), LinkSecret::digestOf($key));
+        $digest = LinkSecret::digestOf($key);
+
+        return $this->key_digest->filter(hash_equals(?, $digest))->isDefined();
     }
 
     /**
@@ -463,30 +474,119 @@ final class JournalLink extends RootModel
      */
     public function hasEnded(): bool
     {
-        return $this->state->is(JournalLinkState::Ended) || $this->inbox_id->isEmpty();
+        return $this->state->is(JournalLinkStatus::Ended) || $this->inbox_id->isEmpty();
     }
 
     /**
-     * Whether someone here left so long ago that the host is told no more.
+     * Whether someone here left so long ago that the host gets no notice of it any more.
      */
     public function isLeftLongAgo(): bool
     {
-        return $this->state->is(JournalLinkState::Ended)
-            && $this->updated_at?->isBefore(now()->subHours(self::HOURS_TO_TELL)) === true;
+        return $this->state->is(JournalLinkStatus::Ended)
+            && $this->updated_at?->isBefore(now()->subHours(self::GOODBYE_HOURS)) === true;
     }
 
     // ----------[ Getters ]----------
 
     /**
-     * Keeps whether the agents here may work for what is asked in the chat.
+     * The first changes that wait for the other journal, the first one first.
+     *
+     * @param  int  $limit
+     * @return Collection<int, LinkChange>
      */
-    public function letAgentsWork(bool $mayWork): void
+    public function waitingChanges(int $limit): Collection
     {
-        $this->may_work = $mayWork;
+        return $this->linkChanges()->oldestFirst()->limit($limit)->get();
+    }
 
-        $this->save();
+    /**
+     * The member with the id in the other journal; none for one that never took part.
+     *
+     * @param  string  $remoteId
+     * @return Option<RemoteMember>
+     */
+    public function memberWithRemoteId(string $remoteId): Option
+    {
+        return $this->members()->withRemoteId($remoteId)->option();
+    }
 
-        $this->raise(new LinkWorkChanged($this->id, $this->actor_id, $this->chatId()));
+    /**
+     * Everyone who ever took part from the other journal, by their id there.
+     *
+     * @return Collection<string, RemoteMember>
+     */
+    public function membersByRemoteId(): Collection
+    {
+        return $this->members()->with('root')->get()->keyBy('remote_id');
+    }
+
+    /**
+     * The first person of the other journal; none while only agents take part.
+     *
+     * @return Option<RemoteMember>
+     */
+    public function firstPerson(): Option
+    {
+        return $this->members()->peopleOldestFirst()->option();
+    }
+
+    /**
+     * The messages whose words the other journal does not have yet.
+     *
+     * @return list<string>
+     */
+    public function changedMessageIds(): array
+    {
+        return $this->linkChanges()->ofWrittenMessages()->pluck('message_id')->unique()->values()->all();
+    }
+
+    /**
+     * What both journals call the messages, by their id here.
+     *
+     * @param  list<string>  $messageIds
+     * @return array<string, string>
+     */
+    public function sharedIdsOf(array $messageIds): array
+    {
+        return $this->linkedMessages()->amongMessages($messageIds)->pluck('shared_id', 'message_id')->all();
+    }
+
+    /**
+     * Those of the messages written here that the other journal never got.
+     *
+     * @param  list<string>  $messageIds
+     * @return list<string>
+     */
+    public function undeliveredAmong(array $messageIds): array
+    {
+        return $this->linkedMessages()
+            ->notDelivered()
+            ->amongMessages($messageIds)
+            ->pluck('message_id')
+            ->values()
+            ->all();
+    }
+
+    /**
+     * The message with the shared id, whichever journal it was written in.
+     *
+     * @param  string  $sharedId
+     * @return Option<LinkedMessage>
+     */
+    public function messageWithSharedId(string $sharedId): Option
+    {
+        return $this->linkedMessages()->withSharedId($sharedId)->option();
+    }
+
+    /**
+     * The message of the other journal with the shared id; none for one written here.
+     *
+     * @param  string  $sharedId
+     * @return Option<LinkedMessage>
+     */
+    public function remoteMessage(string $sharedId): Option
+    {
+        return $this->linkedMessages()->withSharedId($sharedId)->writtenThere()->option();
     }
 
     /**
@@ -500,43 +600,43 @@ final class JournalLink extends RootModel
     }
 
     /**
-     * Whether the other journal takes the files of a message.
-     */
-    public function takesFiles(): bool
-    {
-        return in_array(ContractVersion::FILES, $this->known_kinds, true);
-    }
-
-    /**
      * The messages written here that the other journal did not get yet, the newest ones.
      *
      * @return list<string>
      */
     public function waitingMessageIds(): array
     {
-        return $this->linkedMessages()->notDelivered()->latest()->limit(self::WAITING_SHOWN)
-            ->pluck('message_id')->values()->all();
+        return $this->linkedMessages()
+            ->notDelivered()
+            ->newestFirst(self::WAITING_SHOWN)
+            ->pluck('message_id')
+            ->values()
+            ->all();
     }
 
     /**
-     * At which seconds of this minute the other journal is asked: every ten while it answers, once a minute while it is
-     * away, and once in ten minutes after a day.
+     * At which seconds of this minute the other journal gets a request: every ten while it answers, once a minute while
+     * it is away, and once in ten minutes after a day.
      *
      * @param  CarbonInterface  $now
      * @return list<int>
      */
     public function triesIn(CarbonInterface $now): array
     {
-        if ($this->state->is(JournalLinkState::Active) && $this->inbox_id->isDefined()) {
+        if ($this->state->is(JournalLinkStatus::Active) && $this->inbox_id->isDefined()) {
             return range(0, 50, 10);
         }
 
-        $isLongAway = $this->heard_at
+        $isLongAway = $this->last_contact_at
             ->map(Carbon::parse(...))
-            ->filter(static fn (Carbon $heard): bool => $heard->isAfter($now->subDay()))
+            ->filter(static fn (Carbon $contact): bool => $contact->isAfter($now->subDay()))
             ->isEmpty();
 
-        return $isLongAway && $now->minute % 10 !== 0 ? [] : [0];
+        if ($isLongAway && $now->minute % 10 !== 0) {
+            return [];
+        }
+
+        return [0];
     }
 
     /**
@@ -553,7 +653,7 @@ final class JournalLink extends RootModel
     /**
      * Refuses another link while the journal has as many as are allowed.
      */
-    private static function assertHasRoom(): void
+    private static function assertBelowLimit(): void
     {
         if (self::query()->notEnded()->count() >= self::LIMIT) {
             throw JournalLinkRefused::tooManyLinks(self::LIMIT);
@@ -563,11 +663,48 @@ final class JournalLink extends RootModel
     /**
      * Refuses a step the link cannot take from its state.
      */
-    private function assertMayBecome(JournalLinkState $next): void
+    private function assertCanBecome(JournalLinkStatus $next): void
     {
         if (! $this->state->canBecome($next)) {
             throw JournalLinkRefused::impossibleStep();
         }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Has the journal look again whether it shares chats, once the new link is saved.
+     */
+    private static function forgetLinkedJournals(self $link): void
+    {
+        $link->getConnection()->afterCommit(app(LinkedJournalsCache::class)->forget(...));
+    }
+
+    /**
+     * Brings the link in the state; nothing for one that is in it already.
+     */
+    private function changeState(JournalLinkStatus $next): void
+    {
+        if ($this->state->is($next)) {
+            return;
+        }
+
+        $this->assertCanBecome($next);
+
+        $this->state = $next;
+    }
+
+    /**
+     * Whether the newest that waits about the same subject already holds this.
+     */
+    private function isWaiting(NewLinkChange $new): bool
+    {
+        return $this->linkChanges()
+            ->withSubjectOf($new)
+            ->newestFirst()
+            ->option()
+            ->filter(static fn (LinkChange $newest): bool => $newest->type->is($new->type))
+            ->isDefined();
     }
 
     // ----------[ Scopes ]----------
@@ -580,7 +717,7 @@ final class JournalLink extends RootModel
     #[Scope]
     protected function notEnded(Builder $query): void
     {
-        $query->whereNotNull('inbox_id')->whereNot('state', JournalLinkState::Ended);
+        $query->whereNotNull('inbox_id')->whereNot('state', JournalLinkStatus::Ended);
     }
 
     /**
@@ -591,7 +728,7 @@ final class JournalLink extends RootModel
     #[Scope]
     protected function onlyTalking(Builder $query): void
     {
-        $query->where('may_work', false);
+        $query->where('is_work_allowed', false);
     }
 
     /**
@@ -615,20 +752,20 @@ final class JournalLink extends RootModel
     #[Scope]
     protected function openAs(Builder $query, JournalLinkRole $role): void
     {
-        $query->notEnded()->where('role', $role)->whereNot('state', JournalLinkState::Joining);
+        $query->notEnded()->where('role', $role)->whereNot('state', JournalLinkStatus::Joining);
     }
 
     /**
-     * Limits the query to the links whose host is asked: those that are open, and those that were left while the host
-     * does not know it yet.
+     * Limits the query to the links whose host gets requests: those that are open, and those that were left while the
+     * host did not notice it yet.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withHostToAsk(Builder $query): void
+    protected function withHostToReach(Builder $query): void
     {
         $query->where('role', JournalLinkRole::Guest)
-            ->whereNot('state', JournalLinkState::Joining)
+            ->whereNot('state', JournalLinkStatus::Joining)
             ->whereNotNull('key_reference');
     }
 
@@ -640,20 +777,20 @@ final class JournalLink extends RootModel
     #[Scope]
     protected function withoutChat(Builder $query): void
     {
-        $query->whereNull('inbox_id')->whereNotIn('state', [JournalLinkState::Joining, JournalLinkState::Ended]);
+        $query->whereNull('inbox_id')->whereNotIn('state', [JournalLinkStatus::Joining, JournalLinkStatus::Ended]);
     }
 
     /**
-     * Limits the query to the links in the state whose other journal was not heard since the time.
+     * Limits the query to the links in the state whose other journal sent nothing since the time.
      *
      * @param  Builder<self>  $query
-     * @param  JournalLinkState  $state
+     * @param  JournalLinkStatus  $state
      * @param  CarbonInterface  $time
      */
     #[Scope]
-    protected function unheardSince(Builder $query, JournalLinkState $state, CarbonInterface $time): void
+    protected function withoutContactSince(Builder $query, JournalLinkStatus $state, CarbonInterface $time): void
     {
-        $query->where('state', $state)->where('heard_at', '<', $time);
+        $query->where('state', $state)->where('last_contact_at', '<', $time);
     }
 
     /**
@@ -666,29 +803,5 @@ final class JournalLink extends RootModel
     protected function withCode(Builder $query, #[SensitiveParameter] string $code): void
     {
         $query->where('code_digest', LinkSecret::digestOf($code));
-    }
-
-    // ----------[ Internals ]----------
-
-    /**
-     * Has the journal look again whether it shares chats, once the new link is saved.
-     */
-    private static function forgetLinkedJournals(self $link): void
-    {
-        $link->getConnection()->afterCommit(app(LinkedJournalsCache::class)->forget(...));
-    }
-
-    /**
-     * Brings the link in the state; nothing for one that is in it already.
-     */
-    private function changeState(JournalLinkState $next): void
-    {
-        if ($this->state->is($next)) {
-            return;
-        }
-
-        $this->assertMayBecome($next);
-
-        $this->state = $next;
     }
 }

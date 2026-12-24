@@ -29,9 +29,19 @@ final class TunnelChoiceData extends JournalData
     ) {}
 
     /**
+     * Everything the tunnel can be.
+     *
+     * @return list<self>
+     */
+    public static function choices(): array
+    {
+        return [self::off(), ...array_values(self::collect(TunnelProvider::cases()))];
+    }
+
+    /**
      * No tunnel.
      */
-    public static function off(): self
+    private static function off(): self
     {
         $close = ReaderActionAddress::withoutRecord(CloseTunnelCommand::class, ReaderActionAddress::QUIET);
 
@@ -41,7 +51,7 @@ final class TunnelChoiceData extends JournalData
     /**
      * A tunnel through the service.
      */
-    public static function through(TunnelProvider $provider): self
+    public static function fromTunnelProvider(TunnelProvider $provider): self
     {
         $choose = ReaderActionAddress::withoutRecord(ChooseTunnelCommand::class, [
             'provider' => $provider,

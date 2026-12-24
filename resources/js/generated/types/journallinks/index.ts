@@ -1,13 +1,5 @@
 import { Reaction, InboxResource } from '../inboxes';
 import { PageComponentData } from '../core';
-export type AcceptAnswerData = {
-readonly link: string,
-readonly journal: JournalNameData,
-readonly members: MemberData[],
-readonly label: string,
-readonly speaks: number[],
-readonly knows: any[],
-};
 export type AcceptRequestData = {
 readonly code: string,
 readonly key: string,
@@ -16,16 +8,24 @@ readonly members: MemberData[],
 readonly knows: any[],
 readonly speaks: number[],
 };
+export type AcceptResponseData = {
+readonly link: string,
+readonly journal: JournalNameData,
+readonly members: MemberData[],
+readonly label: string,
+readonly speaks: number[],
+readonly knows: any[],
+};
 export type AddressSettingsData = {
 readonly address: string,
-readonly state: AddressState,
+readonly state: AddressStatus,
 readonly changedAt: string | null,
-readonly mayChange: boolean,
+readonly isTemporary: boolean,
 readonly chosen: string,
 readonly choices: TunnelChoiceData[],
 readonly access: TunnelAccessData | null,
 };
-export type AddressState = 'public' | 'not-public' | 'server-needed' | 'key-needed' | 'starting' | 'open' | 'refused' | 'stopped';
+export type AddressStatus = 'public' | 'not-public' | 'server-needed' | 'key-needed' | 'starting' | 'open' | 'refused' | 'stopped';
 export type ChangeData = {
 readonly number: number,
 readonly kind: string,
@@ -39,7 +39,7 @@ readonly reaction: any,
 readonly files: any,
 };
 export type ChangeLinkWorkData = {
-readonly mayWork: boolean,
+readonly isWorkAllowed: boolean,
 };
 export type ChatHost = {
 readonly owner: undefined,
@@ -63,11 +63,6 @@ readonly name: string,
 readonly size: number,
 readonly type: string,
 };
-export type HeardJournal = {
-readonly journalName: string,
-readonly knownKinds: string[],
-readonly receivedNumber: number,
-};
 export type IncomingMark = {
 readonly sharedId: string,
 readonly memberId: string,
@@ -80,7 +75,7 @@ readonly writerId: string,
 readonly body: string,
 readonly revision: number,
 readonly repliesTo: string | null,
-readonly requestsAnswer: boolean,
+readonly needsReply: boolean,
 readonly files: LinkFile[],
 };
 export type InviteJournalContentData = {
@@ -110,7 +105,7 @@ export type JoinRefusal = 'used' | 'withdrawn' | 'expired' | 'not_found' | 'not_
 export type JoinedHost = {
 readonly hostLinkId: string,
 readonly journalName: string,
-readonly knownKinds: string[],
+readonly knownTypes: string[],
 };
 export type JournalInviteItemData = {
 readonly id: string,
@@ -125,7 +120,7 @@ readonly actorId: string,
 readonly journalLinkId: string | null,
 readonly label: string,
 readonly expiresAt: string,
-readonly withdrawnAt: string | null,
+readonly cancelledAt: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly journalLink: JournalLinkResource | null,
@@ -135,26 +130,31 @@ readonly id: string,
 readonly inboxId: string | null,
 readonly actorId: string,
 readonly role: JournalLinkRole,
-readonly state: JournalLinkState,
+readonly state: JournalLinkStatus,
 readonly journalName: string,
 readonly address: string | null,
 readonly hostLinkId: string | null,
-readonly knownKinds: string[],
+readonly knownTypes: string[],
 readonly lastNumber: number,
 readonly deliveredNumber: number,
 readonly receivedNumber: number,
 readonly failedTries: number,
-readonly mayWork: boolean,
-readonly heardAt: string | null,
+readonly isWorkAllowed: boolean,
+readonly lastContactAt: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly inbox: InboxResource | null,
 readonly members: RemoteMemberResource[] | null,
 };
 export type JournalLinkRole = 'host' | 'guest';
-export type JournalLinkState = 'joining' | 'active' | 'away' | 'ended';
+export type JournalLinkStatus = 'joining' | 'active' | 'away' | 'ended';
 export type JournalNameData = {
 readonly name: string,
+};
+export type JournalReport = {
+readonly journalName: string,
+readonly knownTypes: string[],
+readonly receivedNumber: number,
 };
 export type JournalTunnelResource = {
 readonly id: string,
@@ -162,19 +162,18 @@ readonly provider: TunnelProvider,
 readonly name: string,
 readonly server: string | null,
 readonly isChosen: boolean,
-readonly state: TunnelState,
+readonly state: TunnelStatus,
 readonly address: string | null,
 readonly isAddressKept: boolean,
 readonly changedAt: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
 };
-export type LinkChangeKind = 'message.written' | 'message.deleted' | 'reaction.added' | 'reaction.removed' | 'message.read' | 'link.ended';
 export type LinkChangeResource = {
 readonly id: string,
 readonly journalLinkId: string,
 readonly number: number,
-readonly kind: LinkChangeKind,
+readonly type: LinkChangeType,
 readonly messageId: string,
 readonly revision: number,
 readonly actorId: string | null,
@@ -183,6 +182,7 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly root: JournalLinkResource | null,
 };
+export type LinkChangeType = 'message.written' | 'message.deleted' | 'reaction.added' | 'reaction.removed' | 'message.read' | 'link.ended';
 export type LinkEnding = 'here' | 'there' | 'quiet';
 export type LinkFile = {
 readonly id: string,
@@ -194,7 +194,7 @@ readonly id: string,
 readonly journalLinkId: string,
 readonly messageId: string,
 readonly sharedId: string,
-readonly isOurs: boolean,
+readonly isLocal: boolean,
 readonly revision: number,
 readonly deliveredAt: string | null,
 readonly createdAt: string,
@@ -206,7 +206,7 @@ readonly id: string,
 readonly label: string,
 readonly link: string,
 readonly expiresAt: string,
-readonly mayBreak: boolean,
+readonly isTemporary: boolean,
 };
 export type MemberData = {
 readonly id: string,
@@ -222,7 +222,7 @@ readonly keyReference: string,
 export type NewHostLink = {
 readonly journalName: string,
 readonly keyDigest: string,
-readonly knownKinds: string[],
+readonly knownTypes: string[],
 };
 export type NewInvite = {
 readonly label: string,
@@ -230,7 +230,7 @@ readonly codeDigest: string,
 readonly expiresAt: string,
 };
 export type NewLinkChange = {
-readonly kind: LinkChangeKind,
+readonly type: LinkChangeType,
 readonly messageId: string,
 readonly revision: number,
 readonly actorId: string | null,
@@ -239,41 +239,45 @@ readonly reaction: Reaction | null,
 export type NewLinkedMessage = {
 readonly messageId: string,
 readonly sharedId: string,
-readonly isOurs: boolean,
+readonly isLocal: boolean,
 readonly revision: number,
 };
 export type NewRemoteMember = {
 readonly remoteId: string,
 readonly name: string,
-readonly kind: RemoteMemberKind,
+readonly type: RemoteMemberType,
 };
-export type PreviewAnswerData = {
-readonly journal: JournalNameData,
-readonly label: string,
-readonly until: string,
+export type NgrokLogEntry = {
+readonly message: any | null,
+readonly url: any | null,
 };
 export type PreviewRequestData = {
 readonly code: string,
 readonly speaks: number[],
 };
-export type RemoteMemberKind = 'user' | 'agent';
+export type PreviewResponseData = {
+readonly journal: JournalNameData,
+readonly label: string,
+readonly until: string,
+};
 export type RemoteMemberResource = {
 readonly id: string,
 readonly actorId: string,
 readonly journalLinkId: string,
 readonly remoteId: string,
 readonly name: string,
-readonly kind: RemoteMemberKind,
+readonly type: RemoteMemberType,
 readonly leftAt: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly root: JournalLinkResource | null,
 };
+export type RemoteMemberType = 'user' | 'agent';
 export type TunnelAccessData = {
 readonly service: string,
 readonly href: string,
 readonly hasServer: boolean,
-readonly server: string,
+readonly server: string | null,
 readonly hasKey: boolean,
 readonly keyHint: string,
 readonly isRefused: boolean,
@@ -286,10 +290,10 @@ readonly href: string,
 };
 export type TunnelProvider = 'tunler' | 'ngrok';
 export type TunnelReading = {
-readonly state: TunnelState,
+readonly state: TunnelStatus,
 readonly address: string | null,
 };
-export type TunnelState = 'starting' | 'open' | 'refused' | 'stopped';
+export type TunnelStatus = 'starting' | 'open' | 'refused' | 'stopped';
 export type UpdateTunnelAccessData = {
 readonly server: string | null,
 readonly key: string | null,

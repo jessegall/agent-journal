@@ -27,8 +27,12 @@ final class OutsideName
     public static function of(string $given, int $length = self::LENGTH): string
     {
         $plain = Str::squish((string) preg_replace(self::LEFT_OUT, ' ', mb_scrub($given)));
-        $short = trim(mb_substr($plain, 0, $length));
+        $short = Str::of($plain)->substr(0, $length)->trim();
 
-        return $short === '' ? __('journal-links.unnamed') : $short;
+        if ($short->isEmpty()) {
+            return __('journal-links.unnamed');
+        }
+
+        return $short->toString();
     }
 }

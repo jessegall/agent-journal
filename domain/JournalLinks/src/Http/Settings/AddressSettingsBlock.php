@@ -14,8 +14,7 @@ use App\Http\Pages\Contracts\DomainSettingsBlock;
 use Domain\JournalLinks\Data\AddressSettingsData;
 use Domain\JournalLinks\Data\TunnelAccessData;
 use Domain\JournalLinks\Data\TunnelChoiceData;
-use Domain\JournalLinks\Enums\AddressState;
-use Domain\JournalLinks\Enums\TunnelProvider;
+use Domain\JournalLinks\Enums\AddressStatus;
 use Domain\JournalLinks\Events\JournalTunnelEvent;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Support\PublicAddress;
@@ -55,7 +54,7 @@ final readonly class AddressSettingsBlock implements DomainSettingsBlock
 
         $chosen = JournalTunnel::query()->chosen()->option();
 
-        return new Some($chosen->map($this->throughTunnel(...))->getOrCall($this->ownAddress(...)));
+        return new Some($chosen->map($this->throughTunnel(...))->getOrCall($this->publicAddress(...)));
     }
 
     /**
@@ -70,17 +69,14 @@ final readonly class AddressSettingsBlock implements DomainSettingsBlock
     /**
      * The journal at its own address.
      */
-    private function ownAddress(): AddressSettingsData
+    private function publicAddress(): AddressSettingsData
     {
-        return new AddressSettingsData(
-            address: $this->address->written(),
-            state: $this->address->isPublic() ? AddressState::Public : AddressState::NotPublic,
-            changedAt: new None(),
-            mayChange: false,
-            chosen: TunnelChoiceData::OFF,
-            choices: self::choices(),
-            access: new None(),
-        );
+        return AddressSettingsData::from([
+            'address' => $this->address->written(),
+            'state' => AddressStatus::ofPublicAddress($this->address),
+            'chosen' => TunnelChoiceData::OFF,
+            'choices' => TunnelChoiceData::choices(),
+        ]);
     }
 
     /**
@@ -88,27 +84,18 @@ final readonly class AddressSettingsBlock implements DomainSettingsBlock
      */
     private function throughTunnel(JournalTunnel $tunnel): AddressSettingsData
     {
-        $picker = $this->savedKeys->picker();
-        $state = AddressState::ofTunnel($tunnel);
+        $status = AddressStatus::ofTunnel($tunnel);
+        $address = $tunnel->address->filter(static fn (): bool => $status->hasAddress());
+        $access = TunnelAccessData::ofTunnel($tunnel, $this->savedKeys->picker());
 
-        return new AddressSettingsData(
-            address: $tunnel->address->filter(static fn (): bool => $state->hasAddress())->getOrCall($this->address->written(...)),
-            state: $state,
-            changedAt: $tunnel->changed_at,
-            mayChange: $tunnel->mayChangeAddress(),
-            chosen: $tunnel->provider->value,
-            choices: self::choices(),
-            access: new Some(TunnelAccessData::ofTunnel($tunnel, $picker)),
-        );
-    }
-
-    /**
-     * Everything the tunnel can be.
-     *
-     * @return list<TunnelChoiceData>
-     */
-    private static function choices(): array
-    {
-        return [TunnelChoiceData::off(), ...array_map(TunnelChoiceData::through(...), TunnelProvider::cases())];
+        return AddressSettingsData::from([
+            'address' => $address->getOrCall($this->address->written(...)),
+            'state' => $status,
+            'changedAt' => $tunnel->changed_at,
+            'isTemporary' => $tunnel->isAddressTemporary(),
+            'chosen' => $tunnel->provider->value,
+            'choices' => TunnelChoiceData::choices(),
+            'access' => $access,
+        ]);
     }
 }

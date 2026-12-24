@@ -6,10 +6,10 @@ namespace Domain\JournalLinks\Http\Dialogs;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\JournalOwners;
-use App\Engine\Domains\DomainRegistry;
 use App\Engine\Options\Option;
 use App\Http\Attributes\DialogComponent;
 use App\Http\Dialogs\Contracts\PageDialog;
+use App\Http\Support\DomainSettingsAddress;
 use Domain\JournalLinks\Data\InviteJournalContentData;
 use Domain\JournalLinks\Data\JournalInviteItemData;
 use Domain\JournalLinks\JournalLinksDomain;
@@ -38,14 +38,14 @@ final readonly class InviteJournalDialog implements PageDialog
     {
         $actor = $this->current->actor();
         $invites = JournalInvite::query()->forActor($actor)->open()->newestFirst()->get();
-        $settings = route('settings.domains.show', DomainRegistry::keyOf($this->domain));
+        $settingsHref = Option::when($this->owners->includes($actor), DomainSettingsAddress::of($this->domain));
 
-        return new InviteJournalContentData(
-            __('journal-links.invite.title'),
-            $this->address->written(),
-            $this->address->isPublic(),
-            array_values(JournalInviteItemData::collect($invites->all())),
-            Option::when($this->owners->includes($actor), $settings),
-        );
+        return InviteJournalContentData::from([
+            'title' => __('journal-links.invite.title'),
+            'address' => $this->address->written(),
+            'isPublic' => $this->address->isPublic(),
+            'invites' => JournalInviteItemData::collect($invites->all()),
+            'settingsHref' => $settingsHref,
+        ]);
     }
 }

@@ -9,11 +9,12 @@ use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
 use Domain\JournalLinks\Commands\JournalLinkCommand;
 use Domain\JournalLinks\Models\JournalLink;
+use Domain\JournalLinks\Resources\JournalLinkResource;
 
 /**
  * Keeps that the other journal could not be reached.
  *
- * @extends JournalLinkCommand<JournalLink>
+ * @extends JournalLinkCommand<JournalLinkResource>
  */
 #[Atomic]
 #[InternalCommand]

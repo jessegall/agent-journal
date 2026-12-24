@@ -9,7 +9,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Http\Data\DialogReferenceData;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\JournalLinks\Enums\LinkEnding;
-use Domain\JournalLinks\Enums\RemoteMemberKind;
+use Domain\JournalLinks\Enums\RemoteMemberType;
 use Domain\JournalLinks\Http\Dialogs\InviteJournalDialog;
 use Domain\JournalLinks\Http\Extensions\JournalChatConnection;
 use Domain\JournalLinks\Models\JournalLink;
@@ -37,15 +37,17 @@ final class JournalChatConnectionTest extends EngineTestCase
         $link = $this->linkOf($this->actor());
 
         $this->writeAs($this->remoteMember($link, 'Tobias'), $link, 'Hello.');
-        $this->writeAs($this->remoteMember($link, 'Bolt', RemoteMemberKind::Agent), $link, 'Hi.');
+        $this->writeAs($this->remoteMember($link, 'Bolt', RemoteMemberType::Agent), $link, 'Hi.');
 
         $entries = $this->propsOf($link)['entries']['items'];
 
         $this->assertSame(['Tobias', 'Bolt'], array_column(array_column($entries, 'author'), 'name'));
+
         $this->assertSame(
             ['Journal of Ada', 'Journal of Ada'],
             array_column(array_column($entries, 'author'), 'journalName'),
         );
+
         $this->assertSame([true, false], array_column(array_column($entries, 'author'), 'isPerson'));
     }
 
@@ -65,6 +67,7 @@ final class JournalChatConnectionTest extends EngineTestCase
         $this->assertNull($connected['ending']);
 
         $messageId = $this->writeAs($actor, $link, 'Are you there?');
+
         $this->seedAsCommand(static fn () => $link->refresh()->markAway());
 
         $connection = $this->connectionOf($link);
@@ -88,6 +91,7 @@ final class JournalChatConnectionTest extends EngineTestCase
 
         $this->seedAsCommand(static function () use ($here, $there, $quiet): void {
             $here->leave();
+
             $there->end(LinkEnding::There);
             $quiet->end(LinkEnding::Quiet);
         });
@@ -111,7 +115,8 @@ final class JournalChatConnectionTest extends EngineTestCase
     {
         $link = $this->hostLink($actor);
 
-        $link->known_kinds = ['message.written', 'message.deleted', 'link.ended'];
+        $link->known_types = ['message.written', 'message.deleted', 'link.ended'];
+
         $link->save();
 
         return $link;

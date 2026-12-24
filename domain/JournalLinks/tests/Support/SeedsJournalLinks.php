@@ -10,7 +10,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\JournalLinks\Dto\NewHostLink;
 use Domain\JournalLinks\Dto\NewInvite;
 use Domain\JournalLinks\Dto\NewRemoteMember;
-use Domain\JournalLinks\Enums\RemoteMemberKind;
+use Domain\JournalLinks\Enums\RemoteMemberType;
 use Domain\JournalLinks\Models\JournalInvite;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Models\RemoteMember;
@@ -26,7 +26,7 @@ use Tests\Support\EngineTestCase;
 trait SeedsJournalLinks
 {
     /**
-     * An invite of the actor that works for a day unless told otherwise.
+     * An invite of the actor that works for a day unless given otherwise.
      */
     private function invite(
         Actor $actor,
@@ -62,9 +62,9 @@ trait SeedsJournalLinks
     private function remoteMember(
         JournalLink $link,
         string $name = 'Ada',
-        RemoteMemberKind $kind = RemoteMemberKind::User,
+        RemoteMemberType $type = RemoteMemberType::User,
         string|null $remoteId = null,
     ): RemoteMember {
-        return RemoteMember::create($link, new NewRemoteMember($remoteId ?? (string) Str::ulid(), $name, $kind));
+        return RemoteMember::create($link, new NewRemoteMember($remoteId ?? (string) Str::ulid(), $name, $type));
     }
 }

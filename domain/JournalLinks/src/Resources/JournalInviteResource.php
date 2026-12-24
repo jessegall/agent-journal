@@ -28,7 +28,7 @@ final class JournalInviteResource extends JournalResource
      * @param  string  $label
      * @param  string  $codeDigest  names the code; it is never sent out
      * @param  Carbon  $expiresAt
-     * @param  Option<string>  $withdrawnAt
+     * @param  Option<string>  $cancelledAt
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  Option<JournalLinkResource>  $journalLink
@@ -41,7 +41,7 @@ final class JournalInviteResource extends JournalResource
         #[Hidden]
         public readonly string $codeDigest,
         public readonly Carbon $expiresAt,
-        public readonly Option $withdrawnAt,
+        public readonly Option $cancelledAt,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         #[RelatedResourceOf(JournalLink::class)]

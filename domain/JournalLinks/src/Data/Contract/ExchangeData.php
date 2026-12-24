@@ -7,11 +7,12 @@ namespace Domain\JournalLinks\Data\Contract;
 use App\Engine\Data\CommandData;
 use Domain\JournalLinks\Dto\NewRemoteMember;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
 
 /**
- * What one journal of a link tells the other, in a question and in its answer alike: who takes part there, how far it
+ * What one journal of a link sends the other, in a request and in its response alike: who takes part there, how far it
  * is with the changes of the other and what changed there itself.
  */
 final class ExchangeData extends CommandData
@@ -23,7 +24,7 @@ final class ExchangeData extends CommandData
      * @param  list<mixed>  $knows  the kinds of change it understands
      * @param  int  $received  the number of the newest change it has of the other
      * @param  list<ChangeData>  $changes
-     * @param  bool  $more  whether there are more changes, so the other asks again at once
+     * @param  bool  $hasMore  whether there are more changes, so the other exchanges again at once
      */
     public function __construct(
         public readonly JournalNameData $journal,
@@ -37,7 +38,8 @@ final class ExchangeData extends CommandData
         #[Max(20)]
         #[DataCollectionOf(ChangeData::class)]
         public readonly array $changes = [],
-        public readonly bool $more = false,
+        #[MapName('more')]
+        public readonly bool $hasMore = false,
     ) {}
 
     /**
@@ -53,6 +55,7 @@ final class ExchangeData extends CommandData
     /**
      * Its changes after the number, in their order.
      *
+     * @param  int  $number
      * @return list<ChangeData>
      */
     public function changesAfter(int $number): array
@@ -69,7 +72,10 @@ final class ExchangeData extends CommandData
      */
     public function withoutChanges(): self
     {
-        return new self($this->journal, $this->members, $this->speaks, $this->knows, $this->received, [], true);
+        return clone ($this, [
+            'changes' => [],
+            'hasMore' => true,
+        ]);
     }
 
     /**

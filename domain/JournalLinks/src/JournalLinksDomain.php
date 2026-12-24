@@ -14,6 +14,7 @@ use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\JournalLinks\Commands\AcceptJournalInvite\AcceptJournalInviteCommand;
+use Domain\JournalLinks\Commands\CancelJournalInvite\CancelJournalInviteCommand;
 use Domain\JournalLinks\Commands\ChangeLinkWork\ChangeLinkWorkCommand;
 use Domain\JournalLinks\Commands\ChooseTunnel\ChooseTunnelCommand;
 use Domain\JournalLinks\Commands\CloseTunnel\CloseTunnelCommand;
@@ -30,18 +31,17 @@ use Domain\JournalLinks\Commands\RecordTunnelState\RecordTunnelStateCommand;
 use Domain\JournalLinks\Commands\StartJoining\StartJoiningCommand;
 use Domain\JournalLinks\Commands\SyncRemoteMembers\SyncRemoteMembersCommand;
 use Domain\JournalLinks\Commands\UpdateTunnelAccess\UpdateTunnelAccessCommand;
-use Domain\JournalLinks\Commands\WithdrawJournalInvite\WithdrawJournalInviteCommand;
 use Domain\JournalLinks\Http\Extensions\JournalChatConnection;
-use Domain\JournalLinks\Http\Extensions\NewSharedChatEntries;
+use Domain\JournalLinks\Http\Extensions\SharedChatEntrySource;
 use Domain\JournalLinks\Http\Menus\LeaveChatMenuExtension;
 use Domain\JournalLinks\Http\Settings\AddressSettingsBlock;
-use Domain\JournalLinks\Jobs\CheckQuietLinks;
-use Domain\JournalLinks\Jobs\StartExchanges;
+use Domain\JournalLinks\Jobs\ExchangeStarter;
+use Domain\JournalLinks\Jobs\QuietLinkSweeper;
+use Domain\JournalLinks\Mcp\Tools\CancelJournalInviteTool;
 use Domain\JournalLinks\Mcp\Tools\CreateJournalInviteTool;
 use Domain\JournalLinks\Mcp\Tools\IndexJournalInvitesTool;
 use Domain\JournalLinks\Mcp\Tools\JoinJournalTool;
 use Domain\JournalLinks\Mcp\Tools\LeaveJournalTool;
-use Domain\JournalLinks\Mcp\Tools\WithdrawJournalInviteTool;
 use Domain\JournalLinks\Models\JournalInvite;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Models\JournalTunnel;
@@ -49,8 +49,8 @@ use Domain\JournalLinks\States\JournalLinksRootState;
 use Domain\JournalLinks\States\OutsiderTurnState;
 use Domain\JournalLinks\Support\InviteLifetime;
 use Domain\JournalLinks\Support\JournalName;
-use Domain\JournalLinks\Support\LookForLinkedMessages;
-use Domain\JournalLinks\Support\RemoteActorOrigins;
+use Domain\JournalLinks\Support\LinkedMessageListener;
+use Domain\JournalLinks\Support\RemoteActorReader;
 use Domain\JournalLinks\Support\SecretTunnelKeySource;
 use Domain\JournalLinks\Tunnels\TunnelKeeper;
 use Domain\Secrets\SecretsDomain;
@@ -67,7 +67,7 @@ use Override;
     ],
     commands: [
         CreateJournalInviteCommand::class,
-        WithdrawJournalInviteCommand::class,
+        CancelJournalInviteCommand::class,
         AcceptJournalInviteCommand::class,
         SyncRemoteMembersCommand::class,
         ReceiveExchangeCommand::class,
@@ -87,11 +87,11 @@ use Override;
     ],
     states: [JournalLinksRootState::class, OutsiderTurnState::class],
     extensions: [
-        RemoteActorOrigins::class,
-        LookForLinkedMessages::class,
-        StartExchanges::class,
-        CheckQuietLinks::class,
-        NewSharedChatEntries::class,
+        RemoteActorReader::class,
+        LinkedMessageListener::class,
+        ExchangeStarter::class,
+        QuietLinkSweeper::class,
+        SharedChatEntrySource::class,
         JournalChatConnection::class,
         LeaveChatMenuExtension::class,
         AddressSettingsBlock::class,
@@ -100,7 +100,7 @@ use Override;
     ],
     tools: [
         CreateJournalInviteTool::class,
-        WithdrawJournalInviteTool::class,
+        CancelJournalInviteTool::class,
         IndexJournalInvitesTool::class,
         JoinJournalTool::class,
         LeaveJournalTool::class,

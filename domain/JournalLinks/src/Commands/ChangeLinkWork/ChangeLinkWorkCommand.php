@@ -13,7 +13,8 @@ use Domain\JournalLinks\Data\ChangeLinkWorkData;
 use Domain\JournalLinks\Models\JournalLink;
 
 /**
- * Lets the agents here work for what is asked in a chat with another journal, or only talk there. Only a user does it.
+ * Lets the agents here work for what is requested in a chat with another journal, or only talk there. Only a user does
+ * it.
  *
  * @extends JournalLinkCommand<null>
  */

@@ -11,7 +11,7 @@ use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\JournalLinks\Enums\JournalLinkRole;
-use Domain\JournalLinks\Enums\JournalLinkState;
+use Domain\JournalLinks\Enums\JournalLinkStatus;
 use Domain\JournalLinks\Models\RemoteMember;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -31,20 +31,20 @@ final class JournalLinkResource extends JournalResource
      * @param  Option<string>  $inboxId
      * @param  string  $actorId
      * @param  JournalLinkRole  $role
-     * @param  JournalLinkState  $state
+     * @param  JournalLinkStatus  $state
      * @param  string  $journalName
      * @param  Option<string>  $address
      * @param  Option<string>  $hostLinkId
      * @param  Option<string>  $keyDigest  names the key; it is never sent out
      * @param  Option<string>  $keyReference  names the sealed key; it is never sent out
      * @param  Option<string>  $codeDigest  names the code while the journal joins; it is never sent out
-     * @param  list<string>  $knownKinds
+     * @param  list<string>  $knownTypes
      * @param  int  $lastNumber
      * @param  int  $deliveredNumber
      * @param  int  $receivedNumber
      * @param  int  $failedTries
-     * @param  bool  $mayWork
-     * @param  Option<string>  $heardAt
+     * @param  bool  $isWorkAllowed
+     * @param  Option<string>  $lastContactAt
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  Option<InboxResource>  $inbox
@@ -55,7 +55,7 @@ final class JournalLinkResource extends JournalResource
         public readonly Option $inboxId,
         public readonly string $actorId,
         public readonly JournalLinkRole $role,
-        public readonly JournalLinkState $state,
+        public readonly JournalLinkStatus $state,
         public readonly string $journalName,
         public readonly Option $address,
         public readonly Option $hostLinkId,
@@ -65,13 +65,13 @@ final class JournalLinkResource extends JournalResource
         public readonly Option $keyReference,
         #[Hidden]
         public readonly Option $codeDigest,
-        public readonly array $knownKinds,
+        public readonly array $knownTypes,
         public readonly int $lastNumber,
         public readonly int $deliveredNumber,
         public readonly int $receivedNumber,
         public readonly int $failedTries,
-        public readonly bool $mayWork,
-        public readonly Option $heardAt,
+        public readonly bool $isWorkAllowed,
+        public readonly Option $lastContactAt,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         #[RelatedResourceOf(Inbox::class)]

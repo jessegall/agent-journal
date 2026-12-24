@@ -63,7 +63,7 @@ final class JournalInviteControllersTest extends EngineTestCase
         $this->assertSame(0, RequestLogEntry::query()->count());
     }
 
-    public function test_only_who_made_an_invite_or_an_owner_withdraws_it(): void
+    public function test_only_who_made_an_invite_or_an_owner_cancels_it(): void
     {
         $this->withExceptionHandling();
 
@@ -71,11 +71,13 @@ final class JournalInviteControllersTest extends EngineTestCase
         $user = $this->actor();
 
         $this->post("/journal-invites/{$invite->id}/withdraw")->assertNotFound();
+
         $this->assertEquals(None::create(), $invite->refresh()->refusal());
 
         User::query()->whereKey($user->actorId())->update(['is_owner' => true]);
 
         $this->post("/journal-invites/{$invite->id}/withdraw")->assertRedirect();
-        $this->assertEquals(new Some(InviteRefusal::Withdrawn), $invite->refresh()->refusal());
+
+        $this->assertEquals(new Some(InviteRefusal::Cancelled), $invite->refresh()->refusal());
     }
 }

@@ -24,7 +24,7 @@ final class IndexJournalInvitesToolTest extends EngineTestCase
         $open = $this->invite($actor, $code);
         $closed = $this->invite($actor);
 
-        $this->seedAsCommand($closed->withdraw(...));
+        $this->seedAsCommand($closed->cancel(...));
 
         JournalServer::tool(IndexJournalInvitesTool::class, [])
             ->assertHasNoErrors()

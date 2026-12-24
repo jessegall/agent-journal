@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Tests\Tunnels;
 
 use App\Engine\Options\Some;
+use Domain\JournalLinks\Data\UpdateTunnelAccessData;
 use Domain\JournalLinks\Enums\TunnelProvider;
-use Domain\JournalLinks\Enums\TunnelState;
+use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
 use Domain\JournalLinks\Tunnels\RunningTunnel;
-use Domain\JournalLinks\Tunnels\TunlerProgram;
+use Domain\JournalLinks\Tunnels\TunlerClient;
 use Domain\JournalLinks\Tunnels\TunnelLineReader;
 use Illuminate\Process\FakeInvokedProcess;
 use Illuminate\Process\FakeProcessDescription;
@@ -40,7 +41,7 @@ final class RunningTunnelTest extends EngineTestCase
 
         $reading = $running->reading();
 
-        $this->assertSame(TunnelState::Stopped, $reading->state);
+        $this->assertSame(TunnelStatus::Stopped, $reading->state);
         $this->assertEquals(new Some('https://journal-abc.tunler.example'), $reading->address);
     }
 
@@ -50,7 +51,7 @@ final class RunningTunnelTest extends EngineTestCase
 
         $reading = $this->running($this->process($refusal), $this->tunnel())->reading();
 
-        $this->assertSame(TunnelState::Refused, $reading->state);
+        $this->assertSame(TunnelStatus::Refused, $reading->state);
     }
 
     public function test_it_serves_no_tunnel_that_is_opened_with_something_else(): void
@@ -62,7 +63,9 @@ final class RunningTunnelTest extends EngineTestCase
 
         $moved = JournalTunnel::of(TunnelProvider::Tunler);
 
-        $this->seedAsCommand(static fn () => $moved->moveTo('other.example'));
+        $access = UpdateTunnelAccessData::new(server: new Some('other.example'));
+
+        $this->seedAsCommand(static fn () => $moved->updateAccess($access));
 
         $this->assertFalse($running->serves($moved));
     }
@@ -73,6 +76,7 @@ final class RunningTunnelTest extends EngineTestCase
     private function tunnel(): JournalTunnel
     {
         $this->actingOwner();
+
         $this->fakeSecrets();
 
         return $this->chosenTunnel(TunnelProvider::Tunler);
@@ -91,9 +95,9 @@ final class RunningTunnelTest extends EngineTestCase
      */
     private function running(FakeInvokedProcess $process, JournalTunnel $tunnel): RunningTunnel
     {
-        $lines = new TunnelLineReader($this->app->make(TunlerProgram::class));
+        $lines = new TunnelLineReader($this->app->make(TunlerClient::class));
 
-        $process->withOutputHandler($lines->take(...));
+        $process->withOutputHandler($lines->record(...));
 
         return new RunningTunnel($process, $lines, $tunnel);
     }

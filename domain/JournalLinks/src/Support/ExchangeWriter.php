@@ -13,8 +13,7 @@ use Domain\Core\Inboxes\MessageFilters;
 use Domain\JournalLinks\Data\Contract\ChangeData;
 use Domain\JournalLinks\Data\Contract\ExchangeData;
 use Domain\JournalLinks\Data\Contract\FileData;
-use Domain\JournalLinks\Data\Contract\JournalNameData;
-use Domain\JournalLinks\Enums\LinkChangeKind;
+use Domain\JournalLinks\Enums\LinkChangeType;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Models\LinkChange;
 use Illuminate\Support\Collection;
@@ -33,7 +32,7 @@ final readonly class ExchangeWriter
     public function __construct(
         private InboxesApi $inboxes,
         private JournalName $name,
-        private LocalMembers $members,
+        private LocalMemberReader $members,
     ) {}
 
     /**
@@ -41,15 +40,17 @@ final readonly class ExchangeWriter
      */
     public function of(JournalLink $link): ExchangeData
     {
-        $waiting = $link->linkChanges()->limit(self::AT_ONCE + 1)->get();
+        $waiting = $link->waitingChanges(self::AT_ONCE + 1);
+
+        $changes = $this->write($link, $waiting->take(self::AT_ONCE));
 
         return new ExchangeData(
-            new JournalNameData($this->name->value()),
+            $this->name->toContract(),
             $this->members->of($link),
             ContractVersion::SPOKEN,
-            ContractVersion::KNOWN_KINDS,
+            ContractVersion::KNOWN_TYPES,
             $link->received_number,
-            $this->tell($link, $waiting->take(self::AT_ONCE)),
+            $changes,
             $waiting->count() > self::AT_ONCE,
         );
     }
@@ -59,13 +60,16 @@ final readonly class ExchangeWriter
      */
     public function goodbye(JournalLink $link): ExchangeData
     {
+        $members = $this->members->among([$link->actor_id]);
+        $ended = ChangeData::ended($link->last_number + 1);
+
         return new ExchangeData(
-            new JournalNameData($this->name->value()),
-            $this->members->tell([$link->actor_id]),
+            $this->name->toContract(),
+            $members,
             ContractVersion::SPOKEN,
-            ContractVersion::KNOWN_KINDS,
+            ContractVersion::KNOWN_TYPES,
             $link->received_number,
-            [ChangeData::ended($link->last_number + 1)],
+            [$ended],
             false,
         );
     }
@@ -77,55 +81,64 @@ final readonly class ExchangeWriter
      * @param  Collection<int, LinkChange>  $changes
      * @return list<ChangeData>
      */
-    private function tell(JournalLink $link, Collection $changes): array
+    private function write(JournalLink $link, Collection $changes): array
     {
         if ($changes->isEmpty()) {
             return [];
         }
 
-        $written = $changes->filter(static fn (LinkChange $change): bool => $change->kind->is(LinkChangeKind::Written));
+        $written = $changes->filter(static fn (LinkChange $change): bool => $change->type->is(LinkChangeType::Written));
+
         $filters = MessageFilters::inInbox($link->inbox_id->get())
             ->only($written->pluck('message_id')->unique()->values()->all())
             ->withQuoteAndFiles();
 
         $messages = $this->inboxes->findMessages($filters);
-        $answeredIds = $messages->map(
-            static fn (MessageContract $message): string => $message->repliesToMessageId->getOrElse(''),
-        );
 
-        $sharedIds = $this->sharedIdsOf($link, $changes->pluck('message_id')->concat($answeredIds));
+        $repliedIds = $messages->flatMap(static fn (MessageContract $message): array => [
+            ...$message->repliesToMessageId,
+        ]);
+
+        $namedIds = $changes->pluck('message_id')->concat($repliedIds)->filter()->unique()->values()->all();
+        $sharedIds = $link->sharedIdsOf($namedIds);
         $carried = $this->filesOf($link, $messages);
 
         return $changes
-            ->map(static fn (LinkChange $change): ChangeData => match ($change->kind) {
-                LinkChangeKind::Written, LinkChangeKind::Deleted => $messages->has($change->message_id)
-                    ? self::written($change, $messages[$change->message_id], $sharedIds, $carried)
-                    : ChangeData::deleted($change->number, $change->message_id),
-                LinkChangeKind::ReactionAdded, LinkChangeKind::ReactionRemoved, LinkChangeKind::Read => ChangeData::ofMember($change, $sharedIds[$change->message_id] ?? ''),
-                LinkChangeKind::Ended => ChangeData::ended($change->number),
+            ->map(static fn (LinkChange $change): ChangeData => match ($change->type) {
+                LinkChangeType::Ended => ChangeData::ended($change->number),
+                LinkChangeType::Written,
+                LinkChangeType::Deleted => self::wordsOf($change, $messages, $sharedIds, $carried),
+                default => ChangeData::ofMember($change, Option::fromArraysValue($sharedIds, $change->message_id)),
             })
             ->values()
             ->all();
     }
 
     /**
-     * What both journals call the messages, by their id here.
+     * The message of the change with the words it has now, or that it is gone.
      *
-     * @param  JournalLink  $link
-     * @param  Collection<array-key, string>  $messageIds
-     * @return array<string, string>
+     * @param  LinkChange  $change
+     * @param  Collection<string, covariant MessageContract>  $messages
+     * @param  array<string, string>  $sharedIds
+     * @param  Option<array<string, list<array<string, mixed>>>>  $carried
+     * @return ChangeData
      */
-    private function sharedIdsOf(JournalLink $link, Collection $messageIds): array
-    {
-        return $link->linkedMessages()
-            ->whereIn('message_id', $messageIds->filter()->unique()->values()->all())
-            ->pluck('shared_id', 'message_id')
-            ->all();
+    private static function wordsOf(
+        LinkChange $change,
+        Collection $messages,
+        array $sharedIds,
+        Option $carried = new None(),
+    ): ChangeData {
+        if ($messages->has($change->message_id)) {
+            return self::written($change, $messages[$change->message_id], $sharedIds, $carried);
+        }
+
+        return ChangeData::deleted($change->number, $change->message_id);
     }
 
     /**
-     * What is told of the files of the messages the other journal does not have yet, by the message; none when it takes no
-     * files.
+     * What is sent about the files of the messages the other journal does not have yet, by the message; none when it
+     * takes no files.
      *
      * @param  JournalLink  $link
      * @param  Collection<string, covariant MessageContract>  $messages
@@ -137,30 +150,26 @@ final readonly class ExchangeWriter
             return new None();
         }
 
-        $newIds = $link->linkedMessages()
-            ->notDelivered()
-            ->whereIn('message_id', $messages->keys()->all())
-            ->pluck('message_id')
-            ->all();
+        $newIds = $link->undeliveredAmong($messages->keys()->values()->all());
 
-        return new Some($messages->only($newIds)->map(self::toldFilesOf(...))->all());
+        return new Some($messages->only($newIds)->map(self::fileDataOf(...))->all());
     }
 
     /**
-     * What is told of the files of the message.
+     * What is sent about the files of the message.
      *
      * @param  MessageContract  $message
      * @return list<array<string, mixed>>
      */
-    private static function toldFilesOf(MessageContract $message): array
+    private static function fileDataOf(MessageContract $message): array
     {
-        $told = [];
+        $files = [];
 
         foreach ($message->attachedUploads() as $file) {
-            $told[] = FileData::of($file)->toArray();
+            $files[] = FileData::of($file)->toArray();
         }
 
-        return $told;
+        return $files;
     }
 
     /**
@@ -176,20 +185,25 @@ final readonly class ExchangeWriter
         LinkChange $change,
         MessageContract $message,
         array $sharedIds,
-        Option $carried,
+        Option $carried = new None(),
     ): ChangeData {
-        return new ChangeData(
-            $change->number,
-            $change->kind->value,
-            $message->id,
-            max($change->revision, $message->version),
-            $message->actorId,
-            $carried->isDefined() ? OutgoingText::of($message) : OutgoingText::withFileNames($message),
-            $message->repliesToMessageId
-                ->map(static fn (string $answeredId): string => $sharedIds[$answeredId] ?? '')
-                ->getOrElse(''),
-            $message->requestsAnswer,
-            files: $carried->map(static fn (array $files): array => $files[$message->id] ?? [])->getOrElse([]),
-        );
+        $body = $carried
+            ->map(static fn (): string => OutgoingText::of($message))
+            ->getOrCall(static fn (): string => OutgoingText::withFileNames($message));
+
+        $files = $carried->flatMap(Option::fromArraysValue(?, $message->id));
+        $repliesTo = $message->repliesToMessageId->flatMap(Option::fromArraysValue($sharedIds, ?));
+
+        return ChangeData::from([
+            'number' => $change->number,
+            'type' => $change->type->value,
+            'message' => $message->id,
+            'revision' => max($change->revision, $message->version),
+            'writer' => $message->actorId,
+            'body' => $body,
+            'repliesTo' => $repliesTo->getOrElse(''),
+            'requestsAnswer' => $message->requestsAnswer,
+            'files' => $files->getOrElse([]),
+        ]);
     }
 }

@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use Carbon\CarbonImmutable;
@@ -22,9 +23,8 @@ use Domain\Core\Agents\Commands\AnswerWaitingMessages\AnswerWaitingMessagesComma
 use Domain\Core\Agents\Contracts\HeldMessageReader;
 use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\JournalLinks\Commands\ChangeLinkWork\ChangeLinkWorkCommand;
-use Domain\JournalLinks\Enums\JournalLinkState;
+use Domain\JournalLinks\Enums\JournalLinkStatus;
 use Domain\JournalLinks\Enums\LinkEnding;
-use Domain\JournalLinks\Enums\RemoteMemberKind;
 use Domain\JournalLinks\Events\SharedChatEvent;
 use Domain\JournalLinks\Http\Dialogs\InviteJournalDialog;
 use Domain\JournalLinks\Models\JournalLink;
@@ -88,33 +88,67 @@ final readonly class JournalChatConnection implements ChatConnectionSource
      */
     private function shown(JournalLink $link): ChatConnectionData
     {
-        $isAway = $link->state->is(JournalLinkState::Away);
+        $isAway = $link->state->is(JournalLinkStatus::Away);
+        $heldMessages = $link->inbox_id->flatMap($this->held->heldIn(...));
 
-        return new ChatConnectionData(
-            $link->journal_name,
-            match ($link->state) {
-                JournalLinkState::Away => ChatConnectionState::Away,
-                JournalLinkState::Ended => ChatConnectionState::Ended,
-                default => ChatConnectionState::Connected,
-            },
-            $link->heard_at->filter(static fn (): bool => $isAway)->map(self::moment(...)),
-            $isAway ? $link->waitingMessageIds() : [],
-            $link->inbox_id->flatMap($this->held->heldIn(...))->map(
-                static fn (string $messageId): ChatHeldMessageData => self::heldMessage($link, $messageId),
-            ),
-            $this->policy->update($this->current->actor(), $link) ? self::workOptionsOf($link) : [],
-            Option::when($link->state->is(JournalLinkState::Ended), static fn (): ChatEndingData => self::ending($link)),
-        );
+        return ChatConnectionData::from([
+            'name' => $link->journal_name,
+            'state' => self::stateOf($link),
+            'since' => $link->last_contact_at->filter(static fn (): bool => $isAway)->map(self::isoTime(...)),
+            'waitingIds' => self::waitingIdsOf($link),
+            'held' => $heldMessages->map(self::heldMessage($link, ?)),
+            'workOptions' => $this->workOptionsOf($link),
+            'ending' => new Some($link)->filter(self::hasEnded(...))->map(self::ending(...)),
+        ]);
     }
 
     /**
-     * What the agents here may do in the chat, with the one that holds.
+     * Whether the link is over for good.
+     */
+    private static function hasEnded(JournalLink $link): bool
+    {
+        return $link->state->is(JournalLinkStatus::Ended);
+    }
+
+    /**
+     * How the line is, as a chat shows it.
+     */
+    private static function stateOf(JournalLink $link): ChatConnectionState
+    {
+        return match ($link->state) {
+            JournalLinkStatus::Away => ChatConnectionState::Away,
+            JournalLinkStatus::Ended => ChatConnectionState::Ended,
+            default => ChatConnectionState::Connected,
+        };
+    }
+
+    /**
+     * The messages that wait for the other journal; none while it is there.
+     *
+     * @param  JournalLink  $link
+     * @return list<string>
+     */
+    private static function waitingIdsOf(JournalLink $link): array
+    {
+        if ($link->state->isNot(JournalLinkStatus::Away)) {
+            return [];
+        }
+
+        return $link->waitingMessageIds();
+    }
+
+    /**
+     * What the agents here may do in the chat, with the one that holds; empty for who cannot choose it.
      *
      * @param  JournalLink  $link
      * @return list<ChatWorkOptionData>
      */
-    private static function workOptionsOf(JournalLink $link): array
+    private function workOptionsOf(JournalLink $link): array
     {
+        if (! $this->policy->update($this->current->actor(), $link)) {
+            return [];
+        }
+
         return [
             self::workOption($link, false, __('journal-links.work.only_talk')),
             self::workOption($link, true, __('journal-links.work.may_work')),
@@ -124,13 +158,14 @@ final readonly class JournalChatConnection implements ChatConnectionSource
     /**
      * One of both, with the action that chooses it.
      */
-    private static function workOption(JournalLink $link, bool $mayWork, string $label): ChatWorkOptionData
+    private static function workOption(JournalLink $link, bool $isWorkAllowed, string $label): ChatWorkOptionData
     {
-        $action = PageActionData::ofCommand($label, ChangeLinkWorkCommand::class, $link->id, [
-            'mayWork' => (int) $mayWork,
+        return ChatWorkOptionData::from([
+            'action' => PageActionData::ofCommand($label, ChangeLinkWorkCommand::class, $link->id, [
+                'isWorkAllowed' => (int) $isWorkAllowed,
+            ]),
+            'isChosen' => $link->is_work_allowed === $isWorkAllowed,
         ]);
-
-        return new ChatWorkOptionData($action, $link->may_work === $mayWork);
     }
 
     /**
@@ -138,11 +173,13 @@ final readonly class JournalChatConnection implements ChatConnectionSource
      */
     private static function heldMessage(JournalLink $link, string $messageId): ChatHeldMessageData
     {
-        return new ChatHeldMessageData($messageId, PageActionData::ofCommand(
-            __('journal-links.held.answer'),
-            AnswerWaitingMessagesCommand::class,
-            $link->inbox_id->get(),
-        ));
+        $label = __('journal-links.held.answer');
+        $inboxId = $link->inbox_id->get();
+
+        return ChatHeldMessageData::from([
+            'messageId' => $messageId,
+            'answer' => PageActionData::ofCommand($label, AnswerWaitingMessagesCommand::class, $inboxId),
+        ]);
     }
 
     /**
@@ -151,17 +188,18 @@ final readonly class JournalChatConnection implements ChatConnectionSource
     private static function ending(JournalLink $link): ChatEndingData
     {
         $why = $link->ending->getOrElse(LinkEnding::There);
+        $isTimeShown = $why->isNot(LinkEnding::Quiet);
 
-        return new ChatEndingData(
-            match ($why) {
+        return ChatEndingData::from([
+            'text' => match ($why) {
                 LinkEnding::Here => __('journal-links.ending.here'),
                 LinkEnding::There => __('journal-links.ending.there', ['name' => self::nameOf($link)]),
                 LinkEnding::Quiet => __('journal-links.ending.quiet'),
             },
-            $link->ended_at->filter(static fn (): bool => $why->isNot(LinkEnding::Quiet))->map(self::moment(...)),
-            __('journal-links.ending.again'),
-            DialogReferenceData::to(InviteJournalDialog::class),
-        );
+            'at' => $link->ended_at->filter(static fn (): bool => $isTimeShown)->map(self::isoTime(...)),
+            'actionLabel' => __('journal-links.ending.again'),
+            'dialog' => DialogReferenceData::to(InviteJournalDialog::class),
+        ]);
     }
 
     /**
@@ -169,18 +207,15 @@ final readonly class JournalChatConnection implements ChatConnectionSource
      */
     private static function nameOf(JournalLink $link): string
     {
-        return $link->members()
-            ->where('kind', RemoteMemberKind::User)
-            ->oldest('id')
-            ->option()
+        return $link->firstPerson()
             ->map(static fn (RemoteMember $member): string => $member->name)
             ->getOrElse($link->journal_name);
     }
 
     /**
-     * The moment as the page reads it.
+     * The time as the page reads it.
      */
-    private static function moment(string $at): string
+    private static function isoTime(string $at): string
     {
         return CarbonImmutable::parse($at)->toIso8601String();
     }

@@ -8,7 +8,7 @@ use App\Engine\Secrets\Contracts\SecretStorage;
 use Domain\JournalLinks\Commands\ChooseTunnel\ChooseTunnelCommand;
 use Domain\JournalLinks\Commands\CloseTunnel\CloseTunnelCommand;
 use Domain\JournalLinks\Enums\TunnelProvider;
-use Domain\JournalLinks\Enums\TunnelState;
+use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
 use Domain\JournalLinks\Tunnels\TunnelKeeper;
@@ -68,7 +68,7 @@ final class TunnelKeeperTest extends EngineTestCase
 
         $tunnel = JournalTunnel::of(TunnelProvider::Tunler);
 
-        $this->assertSame(TunnelState::Open, $tunnel->state);
+        $this->assertSame(TunnelStatus::Open, $tunnel->state);
         $this->assertSame(self::ADDRESS, $tunnel->openAddress()->get());
 
         Process::assertRanTimes(static fn (): bool => true, 1);
@@ -119,7 +119,7 @@ final class TunnelKeeperTest extends EngineTestCase
         $keeper->run();
         $keeper->run();
 
-        $this->assertSame(TunnelState::Refused, $tunnel->refresh()->state);
+        $this->assertSame(TunnelStatus::Refused, $tunnel->refresh()->state);
 
         $this->travel(5)->minutes();
 
@@ -144,7 +144,7 @@ final class TunnelKeeperTest extends EngineTestCase
         $keeper->run();
         $keeper->run();
 
-        $this->assertSame(TunnelState::Stopped, $tunnel->refresh()->state);
+        $this->assertSame(TunnelStatus::Stopped, $tunnel->refresh()->state);
 
         Process::assertRanTimes(static fn (): bool => true, 1);
 
@@ -171,7 +171,7 @@ final class TunnelKeeperTest extends EngineTestCase
         Process::assertRanTimes(static fn (): bool => true, 2);
     }
 
-    public function test_a_key_that_is_gone_from_the_storage_asks_for_another(): void
+    public function test_a_key_that_is_gone_from_the_storage_needs_another(): void
     {
         $keeper = $this->keeperOf(Process::describe()->runsFor(20));
 
@@ -181,7 +181,7 @@ final class TunnelKeeperTest extends EngineTestCase
 
         $keeper->run();
 
-        $this->assertSame(TunnelState::Refused, $tunnel->refresh()->state);
+        $this->assertSame(TunnelStatus::Refused, $tunnel->refresh()->state);
 
         Process::assertNothingRan();
     }

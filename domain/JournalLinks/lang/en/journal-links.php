@@ -168,6 +168,6 @@ return [
 
     // ----------[ Work ]----------
 
-    'work.may_work' => 'May work',
+    'work.is_work_allowed' => 'May work',
     'work.only_talk' => 'Only talk',
 ];

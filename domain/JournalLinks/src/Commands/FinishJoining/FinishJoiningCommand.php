@@ -8,7 +8,7 @@ use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
 use Domain\JournalLinks\Commands\JournalLinkCommand;
-use Domain\JournalLinks\Data\Contract\AcceptAnswerData;
+use Domain\JournalLinks\Data\Contract\AcceptResponseData;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Resources\JournalLinkResource;
 
@@ -24,6 +24,6 @@ final readonly class FinishJoiningCommand extends JournalLinkCommand
     public function __construct(
         #[Target(JournalLink::class)]
         public string $linkId,
-        public AcceptAnswerData $data,
+        public AcceptResponseData $data,
     ) {}
 }

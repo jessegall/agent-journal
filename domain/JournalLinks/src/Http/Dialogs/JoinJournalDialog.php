@@ -21,6 +21,6 @@ final readonly class JoinJournalDialog implements PageDialog
     #[Override]
     public function content(): JoinJournalContentData
     {
-        return new JoinJournalContentData(__('journal-links.frontend.join.title'));
+        return JoinJournalContentData::from(['title' => __('journal-links.frontend.join.title')]);
     }
 }

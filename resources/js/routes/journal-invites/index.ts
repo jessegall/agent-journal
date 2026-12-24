@@ -31,7 +31,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 })
 
 /**
-* @see \Domain\JournalLinks\Http\Controllers\WithdrawJournalInviteController::__invoke
+* @see \Domain\JournalLinks\Http\Controllers\CancelJournalInviteController::__invoke
 * @route '/journal-invites/{invite}/withdraw'
 */
 export const withdraw = (args: { invite: string | number } | [invite: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -45,7 +45,7 @@ withdraw.definition = {
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \Domain\JournalLinks\Http\Controllers\WithdrawJournalInviteController::__invoke
+* @see \Domain\JournalLinks\Http\Controllers\CancelJournalInviteController::__invoke
 * @route '/journal-invites/{invite}/withdraw'
 */
 withdraw.url = (args: { invite: string | number } | [invite: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -71,7 +71,7 @@ withdraw.url = (args: { invite: string | number } | [invite: string | number ] |
 }
 
 /**
-* @see \Domain\JournalLinks\Http\Controllers\WithdrawJournalInviteController::__invoke
+* @see \Domain\JournalLinks\Http\Controllers\CancelJournalInviteController::__invoke
 * @route '/journal-invites/{invite}/withdraw'
 */
 withdraw.post = (args: { invite: string | number } | [invite: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({

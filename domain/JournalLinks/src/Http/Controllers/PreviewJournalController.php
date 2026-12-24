@@ -22,13 +22,12 @@ final readonly class PreviewJournalController
     public function __construct(private InvitePreviewer $invites, private PageActionResponder $responses) {}
 
     /**
-     * Asks the other journal and goes back to the page with what it said.
+     * Reads the invite from the other journal and goes back to the page with it.
      */
     public function __invoke(JournalLinkStoreRequest $request): RedirectResponse
     {
-        return $this->responses->backWithValue(
-            self::READ,
-            $this->invites->preview($request->joining())->toArray(),
-        );
+        $preview = $this->invites->preview($request->joining());
+
+        return $this->responses->backWithValue(self::READ, $preview->toArray());
     }
 }

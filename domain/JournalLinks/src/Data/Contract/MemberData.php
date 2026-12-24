@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Data\Contract;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use Domain\JournalLinks\Dto\NewRemoteMember;
-use Domain\JournalLinks\Enums\RemoteMemberKind;
+use Domain\JournalLinks\Enums\RemoteMemberType;
 use Domain\JournalLinks\Support\OutsideName;
+use Spatie\LaravelData\Attributes\MapName;
 use Spatie\LaravelData\Attributes\Validation\Regex;
 
 /**
@@ -17,24 +19,33 @@ use Spatie\LaravelData\Attributes\Validation\Regex;
 final class MemberData extends JournalData
 {
     /**
-     * @param  string  $id  what their own journal knows them by
+     * @param  string  $id  their id in their own journal
      * @param  string  $name
-     * @param  string  $kind  user or agent; any other counts as a user
+     * @param  string  $type  user or agent; any other counts as a user
      */
     public function __construct(
         #[Regex('/^[0-9A-Za-z]{1,26}$/D')]
         public readonly string $id,
         public readonly string $name = '',
-        public readonly string $kind = RemoteMemberKind::User->value,
+        #[MapName('kind')]
+        public readonly string $type = RemoteMemberType::User->value,
     ) {}
+
+    /**
+     * An actor of this journal as the other one gets them.
+     */
+    public static function ofActor(Actor $actor, RemoteMemberType $type): self
+    {
+        return new self($actor->actorId(), OutsideName::of($actor->name()), $type->value);
+    }
 
     /**
      * The member as this journal keeps them.
      */
     public function remoteMember(): NewRemoteMember
     {
-        $kind = Option::fromValue(RemoteMemberKind::tryFrom($this->kind))->getOrElse(RemoteMemberKind::User);
+        $type = Option::fromValue(RemoteMemberType::tryFrom($this->type))->getOrElse(RemoteMemberType::User);
 
-        return new NewRemoteMember($this->id, OutsideName::of($this->name), $kind);
+        return new NewRemoteMember($this->id, OutsideName::of($this->name), $type);
     }
 }

@@ -13,7 +13,7 @@ use Domain\JournalLinks\Support\OutsideName;
 use Domain\JournalLinks\Support\SharedId;
 
 /**
- * A file of a message that crosses between two journals, once what is told of it was checked.
+ * A file of a message that crosses between two journals, once what was sent about it is checked.
  */
 final class LinkFile extends JournalDto
 {
@@ -26,6 +26,15 @@ final class LinkFile extends JournalDto
      * How many files of one message cross.
      */
     private const int MOST = 10;
+
+    /**
+     * What is read of a file, each empty until the other journal gives it.
+     */
+    private const array NOTHING = [
+        'id' => null,
+        'name' => null,
+        'size' => null,
+    ];
 
     /**
      * How long its name may be.
@@ -44,7 +53,7 @@ final class LinkFile extends JournalDto
     ) {}
 
     /**
-     * The files of the message the change is about; what is not told whole is left out.
+     * The files of the message the change is about; what is not sent whole is left out.
      *
      * @param  ChangeData  $change
      * @return list<self>
@@ -53,7 +62,7 @@ final class LinkFile extends JournalDto
     {
         $files = [];
 
-        foreach (is_array($change->files) ? array_slice($change->files, 0, self::MOST) : [] as $given) {
+        foreach (self::givenIn($change) as $given) {
             foreach (self::of($given) as $file) {
                 $files[$file->id] = $file;
             }
@@ -63,16 +72,33 @@ final class LinkFile extends JournalDto
     }
 
     /**
-     * The file as it was told; none when something of it is missing or not what it says it is.
+     * What the change says about files, as many as one message may have; nothing when that is no list.
+     *
+     * @param  ChangeData  $change
+     * @return array<array-key, mixed>
+     */
+    private static function givenIn(ChangeData $change): array
+    {
+        if (! is_array($change->files)) {
+            return [];
+        }
+
+        return array_slice($change->files, 0, self::MOST);
+    }
+
+    /**
+     * The file as it was given; none when something of it is missing or not what it says it is.
      *
      * @param  mixed  $given
      * @return Option<self>
      */
     private static function of(mixed $given): Option
     {
-        [$id, $name, $size] = is_array($given)
-            ? [$given['id'] ?? '', $given['name'] ?? '', $given['size'] ?? 0]
-            : ['', '', 0];
+        if (! is_array($given)) {
+            return new None();
+        }
+
+        ['id' => $id, 'name' => $name, 'size' => $size] = [...self::NOTHING, ...$given];
 
         if (! SharedId::isOne($id) || ! is_string($name) || ! is_int($size) || $size < 0) {
             return new None();

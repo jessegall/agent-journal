@@ -6,7 +6,7 @@ namespace Domain\JournalLinks\Tests\Commands;
 
 use Domain\JournalLinks\Commands\LeaveJournalLink\LeaveJournalLinkCommand;
 use Domain\JournalLinks\Commands\MarkLinkAway\MarkLinkAwayCommand;
-use Domain\JournalLinks\Enums\JournalLinkState;
+use Domain\JournalLinks\Enums\JournalLinkStatus;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -22,11 +22,11 @@ final class MarkLinkAwayTest extends EngineTestCase
 
         $this->dispatch(new MarkLinkAwayCommand($link->id));
 
-        $this->assertSame(JournalLinkState::Away, $link->refresh()->state);
+        $this->assertSame(JournalLinkStatus::Away, $link->refresh()->state);
 
         $this->dispatch(new LeaveJournalLinkCommand($link->id));
         $this->dispatch(new MarkLinkAwayCommand($link->id));
 
-        $this->assertSame(JournalLinkState::Ended, $link->refresh()->state);
+        $this->assertSame(JournalLinkStatus::Ended, $link->refresh()->state);
     }
 }

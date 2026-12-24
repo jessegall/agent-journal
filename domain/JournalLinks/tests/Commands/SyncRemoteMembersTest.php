@@ -9,7 +9,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\JournalLinks\Commands\SyncRemoteMembers\SyncRemoteMembersCommand;
 use Domain\JournalLinks\Dto\NewRemoteMember;
-use Domain\JournalLinks\Enums\RemoteMemberKind;
+use Domain\JournalLinks\Enums\RemoteMemberType;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Models\RemoteMember;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
@@ -34,7 +34,7 @@ final class SyncRemoteMembersTest extends EngineTestCase
         $this->sync($link, self::member('b', 'Bolt'));
 
         $this->assertNotContains($ada->actorId(), $this->idsIn($link));
-        $this->assertFalse($this->memberOf($link, 'a')->takesPart());
+        $this->assertFalse($this->memberOf($link, 'a')->isMember());
 
         $this->sync($link, self::member('a', 'Ada Lovelace'), self::member('b', 'Bolt'));
 
@@ -65,11 +65,11 @@ final class SyncRemoteMembersTest extends EngineTestCase
      */
     private static function member(string $remoteId, string $name): NewRemoteMember
     {
-        return new NewRemoteMember($remoteId, $name, RemoteMemberKind::User);
+        return new NewRemoteMember($remoteId, $name, RemoteMemberType::User);
     }
 
     /**
-     * Tells who takes part there now.
+     * Sends who takes part there now.
      */
     private function sync(JournalLink $link, NewRemoteMember ...$members): void
     {

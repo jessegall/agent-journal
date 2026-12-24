@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Support;
 
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Illuminate\Container\Attributes\Config;
 
 /**
- * The address of the journal itself, and whether other journals reach it there: https, on a name of the public internet.
- * The journal that joins checks for itself where the name leads.
+ * The address of the journal itself, and whether other journals reach it there: https, on a name of the public
+ * internet. The journal that joins checks for itself where the name leads.
  */
 final readonly class PublicAddress
 {
@@ -19,7 +20,7 @@ final readonly class PublicAddress
     private const string HOST_NAME = '/^([a-z0-9-]+\.)+([a-z][a-z0-9-]+)$/iD';
 
     /**
-     * The endings only a computer or a network of one's own answers to.
+     * The endings only a machine or a network of one's own answers to.
      */
     private const array INNER_ENDINGS = ['localhost', 'local', 'internal', 'lan', 'home', 'arpa', 'test', 'invalid'];
 
@@ -53,20 +54,21 @@ final readonly class PublicAddress
      */
     public function host(): Option
     {
-        $parts = parse_url($this->address) ?: [];
-        $path = Option::fromArraysValue($parts, 'path')->getOrElse('/');
-        $port = Option::fromArraysValue($parts, 'port')->getOrElse(self::HTTPS_PORT);
-        $scheme = Option::fromArraysValue($parts, 'scheme')->getOrElse('');
-        $host = strval(Option::fromArraysValue($parts, 'host')->getOrElse(''));
-        $extras = array_intersect_key($parts, array_flip(['user', 'pass', 'query', 'fragment']));
+        $components = parse_url($this->address) ?: [];
+        $path = Option::fromArraysValue($components, 'path')->getOrElse('/');
+        $port = Option::fromArraysValue($components, 'port')->getOrElse(self::HTTPS_PORT);
+        $scheme = Option::fromArraysValue($components, 'scheme');
+        $extras = array_intersect_key($components, array_flip(['user', 'pass', 'query', 'fragment']));
 
-        $isPublic = $scheme === 'https'
+        $isPublic = $scheme->isSameAs(new Some('https'))
             && $port === self::HTTPS_PORT
             && $path === '/'
-            && $extras === []
-            && self::isPublicName($host);
+            && $extras === [];
 
-        return Option::when($isPublic, $host);
+        return Option::fromArraysValue($components, 'host')
+            ->map(strval(...))
+            ->filter(static fn (): bool => $isPublic)
+            ->filter(self::isPublicName(...));
     }
 
     /**

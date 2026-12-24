@@ -7,7 +7,7 @@ namespace Domain\JournalLinks\Tests\Commands;
 use Domain\JournalLinks\Commands\ChooseTunnel\ChooseTunnelCommand;
 use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Enums\TunnelProvider;
-use Domain\JournalLinks\Enums\TunnelState;
+use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Events\JournalTunnelChanged;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Tests\Support\Attributes\CommandTest;
@@ -40,13 +40,13 @@ final class ChooseTunnelTest extends EngineTestCase
 
         $tunnel = JournalTunnel::of(TunnelProvider::Tunler);
 
-        $this->seedAsCommand(static fn () => $tunnel->follow(new TunnelReading(TunnelState::Refused)));
+        $this->seedAsCommand(static fn () => $tunnel->follow(new TunnelReading(TunnelStatus::Refused)));
 
         $this->dispatch(new ChooseTunnelCommand(TunnelProvider::Tunler));
 
         $again = JournalTunnel::of(TunnelProvider::Tunler);
 
-        $this->assertSame(TunnelState::Starting, $again->state);
+        $this->assertSame(TunnelStatus::Starting, $again->state);
         $this->assertSame($tunnel->name, $again->name);
         $this->assertMatchesRegularExpression('/^journal-[a-z0-9]{12}$/', $again->name);
     }

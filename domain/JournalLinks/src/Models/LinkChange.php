@@ -8,7 +8,7 @@ use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\JournalLinks\Dto\NewLinkChange;
-use Domain\JournalLinks\Enums\LinkChangeKind;
+use Domain\JournalLinks\Enums\LinkChangeType;
 use Domain\JournalLinks\Models\Concerns\Api\LinkChangeRelationApi;
 use Domain\JournalLinks\Models\Concerns\Api\LinkChangeRootApi;
 use Domain\JournalLinks\Resources\LinkChangeResource;
@@ -20,12 +20,13 @@ use Illuminate\Support\Carbon;
 use Override;
 
 /**
- * Something that changed here and waits until the other journal has it. It holds no words: those are read when it is sent.
+ * Something that changed here and waits until the other journal has it. It holds no words: those are read when it is
+ * sent.
  *
  * @property string $id
  * @property string $journal_link_id
  * @property int $number
- * @property LinkChangeKind $kind
+ * @property LinkChangeType $type
  * @property string $message_id
  * @property int $revision
  * @property ClearableOption<string> $actor_id
@@ -34,7 +35,7 @@ use Override;
  * @property Carbon|null $updated_at
  * @property-read JournalLink $root
  *
- * @method static \App\Engine\Domains\ModelQuery<static> aboutSameAs(\Domain\JournalLinks\Dto\NewLinkChange $new)
+ * @method static \App\Engine\Domains\ModelQuery<static> withSubjectOf(\Domain\JournalLinks\Dto\NewLinkChange $new)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -55,7 +56,7 @@ final class LinkChange extends ChildModel
     protected function casts(): array
     {
         return [
-            'kind' => LinkChangeKind::class,
+            'type' => LinkChangeType::class,
             'actor_id' => ClearableOption::class,
             'reaction' => ClearableOption::asCast(Reaction::class),
         ];
@@ -71,6 +72,7 @@ final class LinkChange extends ChildModel
         $change = new self();
 
         $change->setJournalLink($link);
+
         $change->fillFromData($new);
 
         $change->number = $link->last_number;
@@ -105,15 +107,37 @@ final class LinkChange extends ChildModel
     // ----------[ Scopes ]----------
 
     /**
-     * Limits the query to what waits about the same thing as this change: the message, or what one actor did with it.
+     * Gives the changes in the order they happened.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function oldestFirst(Builder $query): void
+    {
+        $query->orderBy('number');
+    }
+
+    /**
+     * Gives the changes with the newest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestFirst(Builder $query): void
+    {
+        $query->orderByDesc('number');
+    }
+
+    /**
+     * Limits the query to what waits about the same subject as this change: the message, or what one actor did with it.
      *
      * @param  Builder<self>  $query
      * @param  NewLinkChange  $new
      */
     #[Scope]
-    protected function aboutSameAs(Builder $query, NewLinkChange $new): void
+    protected function withSubjectOf(Builder $query, NewLinkChange $new): void
     {
-        $query->whereIn('kind', $new->kind->rivals())
+        $query->whereIn('type', $new->type->rivals())
             ->where('message_id', $new->messageId)
             ->where('revision', $new->revision);
 
@@ -124,6 +148,17 @@ final class LinkChange extends ChildModel
         foreach ($new->reaction as $reaction) {
             $query->where('reaction', $reaction);
         }
+    }
+
+    /**
+     * Limits the query to the messages that were written or changed.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofWrittenMessages(Builder $query): void
+    {
+        $query->where('type', LinkChangeType::Written);
     }
 
     /**

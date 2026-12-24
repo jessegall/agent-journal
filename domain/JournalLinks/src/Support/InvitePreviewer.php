@@ -12,7 +12,7 @@ use Domain\JournalLinks\Enums\JoinRefusal;
 use Domain\JournalLinks\Exceptions\JournalLinkRefused;
 
 /**
- * Asks another journal which chat its invite opens, so a user sees it before joining. Nothing is made or kept.
+ * Reads from another journal which chat its invite opens, so a user sees it before joining. Nothing is made or kept.
  */
 final readonly class InvitePreviewer
 {
@@ -24,12 +24,12 @@ final readonly class InvitePreviewer
     public function preview(JoinJournalData $data): InvitePreviewData
     {
         $invite = InviteLink::of($data->link);
-        $answer = $this->client->preview($invite->address(), new PreviewRequestData($invite->code));
+        $response = $this->client->preview($invite->address(), PreviewRequestData::new($invite->code));
 
-        if ($answer instanceof JoinRefusal) {
-            throw JournalLinkRefused::notJoined($answer);
+        if ($response instanceof JoinRefusal) {
+            throw JournalLinkRefused::notJoined($response);
         }
 
-        return InvitePreviewData::fromAnswer($answer);
+        return InvitePreviewData::from($response);
     }
 }

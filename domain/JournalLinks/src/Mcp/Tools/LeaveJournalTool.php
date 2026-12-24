@@ -19,13 +19,16 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 /**
- * Leaves a chat with another journal by its inbox, as that is what an agent knows of it.
+ * Leaves a chat with another journal by its inbox, as that is what an agent has of it.
  */
 #[Name('journal_links_leave')]
 #[UseWords('journal-links.mcp.leave.done')]
 #[Description('journal-links.mcp.leave.description')]
 final class LeaveJournalTool extends JournalTool
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function schema(JsonSchema $schema): array
     {

@@ -9,14 +9,14 @@ use App\Engine\Actors\JournalOwners;
 use Domain\JournalLinks\Models\JournalInvite;
 
 /**
- * An invite is withdrawn by who made it, or by an owner of the journal.
+ * An invite is cancelled by who made it, or by an owner of the journal.
  */
 final class JournalInvitePolicy
 {
     public function __construct(private JournalOwners $owners) {}
 
     /**
-     * Whether the actor may withdraw the invite.
+     * Whether the actor may cancel the invite.
      */
     public function delete(Actor $actor, JournalInvite $invite): bool
     {

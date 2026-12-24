@@ -14,6 +14,8 @@ use Illuminate\Foundation\Http\FormRequest;
 final class JournalInviteShowRequest extends FormRequest
 {
     /**
+     * Nothing is typed on this page.
+     *
      * @return array<string, mixed>
      */
     public function rules(): array

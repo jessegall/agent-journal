@@ -34,8 +34,11 @@ const LABEL_LENGTH = 120;
 
 // ----------[ State ]----------
 
-const form = useForm({ label: "" });
 const made = ref<MadeInviteData | null>(null);
+
+const form = useForm({
+    label: "",
+});
 
 // ----------[ Methods ]----------
 

@@ -7,7 +7,7 @@ namespace Domain\JournalLinks\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Http\Data\PageComponentData;
-use Domain\JournalLinks\Enums\TunnelState;
+use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -21,7 +21,7 @@ final class TunnelAccessData extends JournalData
      * @param  string  $service  the name of the service
      * @param  string  $href  where a new server or key is sent
      * @param  bool  $hasServer  whether the service runs on a server the user names
-     * @param  string  $server
+     * @param  Option<string>  $server
      * @param  bool  $hasKey
      * @param  string  $keyHint
      * @param  bool  $isRefused  whether the service does not take the key
@@ -31,7 +31,7 @@ final class TunnelAccessData extends JournalData
         public readonly string $service,
         public readonly string $href,
         public readonly bool $hasServer,
-        public readonly string $server,
+        public readonly Option $server,
         public readonly bool $hasKey,
         public readonly string $keyHint,
         public readonly bool $isRefused,
@@ -53,10 +53,10 @@ final class TunnelAccessData extends JournalData
             service: $provider->label(),
             href: route('journal-tunnels.update', $provider),
             hasServer: $provider->needsServer(),
-            server: $tunnel->server->getOrElse(''),
+            server: $tunnel->server,
             hasKey: $tunnel->key_reference->isDefined(),
             keyHint: $provider->keyHint(),
-            isRefused: $tunnel->state->is(TunnelState::Refused),
+            isRefused: $tunnel->state->is(TunnelStatus::Refused),
             picker: $picker,
         );
     }

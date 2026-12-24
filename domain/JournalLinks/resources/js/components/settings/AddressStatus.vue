@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import Spinner from "@components/feedback/Spinner.vue";
-import type { AddressState } from "@generated/types/journallinks";
+import type { AddressStatus } from "@generated/types/journallinks";
 import { messageTime } from "@shared/format";
 import { translate } from "@shared/translate";
 import { useNow } from "@shared/useNow";
@@ -14,12 +14,12 @@ import { useNow } from "@shared/useNow";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    state: AddressState;
+    state: AddressStatus;
     changedAt: string | null;
-    mayChange: boolean;
+    isTemporary: boolean;
 }>();
 
-const LOOKS: Record<AddressState, { tone: string; label: string; isRing?: boolean }> = {
+const DISPLAYS: Record<AddressStatus, { tone: string; label: string; isRing?: boolean }> = {
     public: { tone: "text-tone-good", label: translate("journal-links.frontend.address.states.public") },
     "not-public": {
         tone: "text-tone-warn",
@@ -48,11 +48,10 @@ const now = useNow();
 
 // ----------[ Computed ]----------
 
-const isPassing = computed(() => props.state === "open" && props.mayChange);
-const tone = computed(() => (isPassing.value ? "text-tone-warn" : LOOKS[props.state].tone));
-const isRing = computed(() => isPassing.value || LOOKS[props.state].isRing);
-
-const words = computed(() => [LOOKS[props.state].label, detail()].filter(Boolean).join(" · "));
+const isPassing = computed(() => props.state === "open" && props.isTemporary);
+const tone = computed(() => (isPassing.value ? "text-tone-warn" : DISPLAYS[props.state].tone));
+const isRing = computed(() => isPassing.value || DISPLAYS[props.state].isRing);
+const words = computed(() => [DISPLAYS[props.state].label, detail()].filter(Boolean).join(" · "));
 
 // ----------[ Methods ]----------
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Support;
 
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\JournalLinks\Exceptions\JournalLinkRefused;
 use Domain\JournalLinks\Models\JournalTunnel;
@@ -16,14 +15,14 @@ use Illuminate\Contracts\Routing\UrlGenerator;
  */
 final readonly class InviteAddress
 {
-    public function __construct(private PublicAddress $own, private UrlGenerator $urls) {}
+    public function __construct(private PublicAddress $publicAddress, private UrlGenerator $urls) {}
 
     /**
      * The address as it is, also when no other journal can reach it.
      */
     public function written(): string
     {
-        return $this->reachable()->getOrCall($this->own->written(...));
+        return $this->reachable()->getOrCall($this->publicAddress->written(...));
     }
 
     /**
@@ -37,10 +36,10 @@ final readonly class InviteAddress
     /**
      * Whether a link made now breaks once the tunnel starts again, as its service gives another address then.
      */
-    public function mayChange(): bool
+    public function isTemporary(): bool
     {
         return $this->openTunnel()
-            ->filter(static fn (JournalTunnel $tunnel): bool => $tunnel->mayChangeAddress())
+            ->filter(static fn (JournalTunnel $tunnel): bool => $tunnel->isAddressTemporary())
             ->isDefined();
     }
 
@@ -67,11 +66,11 @@ final readonly class InviteAddress
      */
     private function reachable(): Option
     {
-        $own = $this->own->isPublic() ? Option::fromValue($this->own->written()) : new None();
+        $public = Option::when($this->publicAddress->isPublic(), $this->publicAddress->written());
 
         return $this->openTunnel()
             ->flatMap(static fn (JournalTunnel $tunnel): Option => $tunnel->openAddress())
-            ->orElse($own);
+            ->orElse($public);
     }
 
     /**

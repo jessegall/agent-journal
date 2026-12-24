@@ -19,6 +19,6 @@ enum LinkEnding: string
     /** Someone of the other journal left, or deleted the chat. */
     case There = 'there';
 
-    /** Nothing was heard for too long. */
+    /** Nothing came from it for too long. */
     case Quiet = 'quiet';
 }

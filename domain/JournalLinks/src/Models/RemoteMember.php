@@ -10,7 +10,7 @@ use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use Domain\JournalLinks\Dto\NewRemoteMember;
-use Domain\JournalLinks\Enums\RemoteMemberKind;
+use Domain\JournalLinks\Enums\RemoteMemberType;
 use Domain\JournalLinks\Events\RemoteMemberLeft;
 use Domain\JournalLinks\Events\RemoteMemberUpdated;
 use Domain\JournalLinks\Models\Concerns\Api\RemoteMemberRelationApi;
@@ -30,7 +30,7 @@ use Override;
  * @property string $journal_link_id
  * @property string $remote_id
  * @property string $name
- * @property RemoteMemberKind $kind
+ * @property RemoteMemberType $type
  * @property ClearableOption<string> $left_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -57,7 +57,7 @@ final class RemoteMember extends ChildModel implements Actor
     protected function casts(): array
     {
         return [
-            'kind' => RemoteMemberKind::class,
+            'type' => RemoteMemberType::class,
             'left_at' => ClearableOption::class,
         ];
     }
@@ -128,7 +128,7 @@ final class RemoteMember extends ChildModel implements Actor
     /**
      * Whether the member is in the chat over there now.
      */
-    public function takesPart(): bool
+    public function isMember(): bool
     {
         return $this->left_at->isEmpty();
     }
@@ -156,5 +156,28 @@ final class RemoteMember extends ChildModel implements Actor
     protected function forActorIds(Builder $query, array $actorIds): void
     {
         $query->whereIn('actor_id', $actorIds);
+    }
+
+    /**
+     * Limits the query to the member with the id in the other journal.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $remoteId
+     */
+    #[Scope]
+    protected function withRemoteId(Builder $query, string $remoteId): void
+    {
+        $query->where('remote_id', $remoteId);
+    }
+
+    /**
+     * Limits the query to the members who are people, who was first in first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function peopleOldestFirst(Builder $query): void
+    {
+        $query->where('type', RemoteMemberType::User)->oldest('id');
     }
 }

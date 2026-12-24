@@ -25,12 +25,13 @@ final class JoinJournalControllerTest extends EngineTestCase
         $code = LinkSecret::make();
 
         $this->invite($this->newActor(), $code);
+
         $this->actor();
 
-        $answer = $this->post('/journal-links', ['link' => $this->linkOf($code)]);
+        $response = $this->post('/journal-links', ['link' => $this->linkOf($code)]);
         $guest = JournalLink::query()->where('role', JournalLinkRole::Guest)->sole();
 
-        $answer->assertRedirect(route('chats.show', $guest->inbox_id->get()));
+        $response->assertRedirect(route('chats.show', $guest->inbox_id->get()));
 
         $this->assertSame(0, RequestLogEntry::query()->count());
     }

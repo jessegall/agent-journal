@@ -24,7 +24,10 @@ final readonly class LinkSecret
      */
     public static function make(): string
     {
-        return rtrim(strtr(base64_encode(random_bytes(self::BYTES)), '+/', '-_'), '=');
+        $encoded = base64_encode(random_bytes(self::BYTES));
+        $safe = strtr($encoded, '+/', '-_');
+
+        return rtrim($safe, '=');
     }
 
     /**

@@ -8,7 +8,7 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
-use Domain\JournalLinks\Enums\RemoteMemberKind;
+use Domain\JournalLinks\Enums\RemoteMemberType;
 use Domain\JournalLinks\Models\JournalLink;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -27,7 +27,7 @@ final class RemoteMemberResource extends JournalResource
      * @param  string  $journalLinkId
      * @param  string  $remoteId
      * @param  string  $name
-     * @param  RemoteMemberKind  $kind
+     * @param  RemoteMemberType  $type
      * @param  Option<string>  $leftAt
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
@@ -39,7 +39,7 @@ final class RemoteMemberResource extends JournalResource
         public readonly string $journalLinkId,
         public readonly string $remoteId,
         public readonly string $name,
-        public readonly RemoteMemberKind $kind,
+        public readonly RemoteMemberType $type,
         public readonly Option $leftAt,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,

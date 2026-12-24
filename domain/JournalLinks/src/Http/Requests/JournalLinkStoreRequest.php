@@ -15,6 +15,8 @@ use Illuminate\Foundation\Http\FormRequest;
 final class JournalLinkStoreRequest extends FormRequest
 {
     /**
+     * That a link was pasted; the command checks the link itself.
+     *
      * @return array<string, list<string>>
      */
     public function rules(): array

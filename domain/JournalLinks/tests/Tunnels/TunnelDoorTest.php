@@ -16,11 +16,11 @@ use Tests\Support\EngineTestCase;
 #[Tests(TunnelDoor::class)]
 final class TunnelDoorTest extends EngineTestCase
 {
-    private const string OWN_SERVER = '.docker/web/Caddyfile';
+    private const string CUSTOM_SERVER = '.docker/web/Caddyfile';
 
     private const string CLUSTER = 'installer/helm/journal/files/Caddyfile';
 
-    #[TestWith([self::OWN_SERVER])]
+    #[TestWith([self::CUSTOM_SERVER])]
     #[TestWith([self::CLUSTER])]
     public function test_the_door_offers_the_addresses_another_journal_calls_and_no_other(string $file): void
     {
@@ -31,7 +31,7 @@ final class TunnelDoorTest extends EngineTestCase
         $this->assertMatchesRegularExpression('/^\s*respond (@other )?404$/m', $door);
     }
 
-    #[TestWith([self::OWN_SERVER])]
+    #[TestWith([self::CUSTOM_SERVER])]
     #[TestWith([self::CLUSTER])]
     public function test_nobody_is_signed_in_behind_the_door(string $file): void
     {
@@ -41,7 +41,7 @@ final class TunnelDoorTest extends EngineTestCase
     public function test_every_address_the_door_reaches_is_one_of_this_domain(): void
     {
         $routes = $this->app->make(Router::class)->getRoutes()->getRoutes();
-        $offered = self::offeredBy(self::doorIn(self::OWN_SERVER));
+        $offered = self::offeredBy(self::doorIn(self::CUSTOM_SERVER));
 
         $reached = array_filter($routes, static fn (Route $route): bool => Str::is($offered, "/{$route->uri()}"));
 
@@ -54,7 +54,7 @@ final class TunnelDoorTest extends EngineTestCase
 
     public function test_the_door_reaches_what_another_journal_calls(): void
     {
-        $offered = self::offeredBy(self::doorIn(self::OWN_SERVER));
+        $offered = self::offeredBy(self::doorIn(self::CUSTOM_SERVER));
 
         $calls = [
             route('journal-invites.show', 'code', absolute: false),

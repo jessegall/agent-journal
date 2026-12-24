@@ -33,9 +33,15 @@ const TYPING_MILLISECONDS = 300;
 
 const link = ref("");
 const invite = ref<InvitePreviewData | null>(null);
-const reading = useForm({ link: "" }).dontRemember("link");
-const joining = useForm({ link: "" }).dontRemember("link");
 let typing: number | undefined;
+
+const reading = useForm({
+    link: "",
+}).dontRemember("link");
+
+const joining = useForm({
+    link: "",
+}).dontRemember("link");
 
 // ----------[ Composables ]----------
 
@@ -63,14 +69,14 @@ function readSoon(): void {
 }
 
 function read(): void {
-    const asked = link.value;
+    const requested = link.value;
 
-    reading.link = asked;
+    reading.link = requested;
     reading.post(preview.url(), {
         preserveScroll: true,
         showProgress: false,
         onSuccess: (page) => {
-            if (asked === link.value) invite.value = readInviteIn(page.flash);
+            if (requested === link.value) invite.value = readInviteIn(page.flash);
         },
     });
 }

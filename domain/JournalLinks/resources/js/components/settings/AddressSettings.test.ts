@@ -29,7 +29,7 @@ const settings: AddressSettingsData = {
     address: "https://journal-abc.tunler.example",
     state: "open",
     changedAt: new Date().toISOString(),
-    mayChange: false,
+    isTemporary: false,
     chosen: "tunler",
     choices: [
         { value: "off", label: "Off", href: "/actions/close" },
@@ -58,7 +58,7 @@ describe("the address of the journal", () => {
     });
 
     it("warns for a service that gives another address at each start", () => {
-        expect(show({ mayChange: true }).get("[data-address-state]").text()).toBe("Open · New address at each start");
+        expect(show({ isTemporary: true }).get("[data-address-state]").text()).toBe("Open · New address at each start");
     });
 
     it("shows the own address without a tunnel and nothing to fill in", () => {

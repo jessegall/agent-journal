@@ -9,7 +9,7 @@ use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Enums\Reaction;
-use Domain\JournalLinks\Enums\LinkChangeKind;
+use Domain\JournalLinks\Enums\LinkChangeType;
 use Domain\JournalLinks\Models\JournalLink;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -26,7 +26,7 @@ final class LinkChangeResource extends JournalResource
      * @param  string  $id
      * @param  string  $journalLinkId
      * @param  int  $number
-     * @param  LinkChangeKind  $kind
+     * @param  LinkChangeType  $type
      * @param  string  $messageId
      * @param  int  $revision
      * @param  Option<string>  $actorId
@@ -39,7 +39,7 @@ final class LinkChangeResource extends JournalResource
         public readonly string $id,
         public readonly string $journalLinkId,
         public readonly int $number,
-        public readonly LinkChangeKind $kind,
+        public readonly LinkChangeType $type,
         public readonly string $messageId,
         public readonly int $revision,
         public readonly Option $actorId,

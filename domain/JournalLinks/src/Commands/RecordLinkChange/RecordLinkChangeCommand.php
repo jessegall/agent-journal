@@ -10,11 +10,12 @@ use App\Engine\Bus\Attributes\Target;
 use Domain\JournalLinks\Commands\JournalLinkCommand;
 use Domain\JournalLinks\Dto\NewLinkChange;
 use Domain\JournalLinks\Models\JournalLink;
+use Domain\JournalLinks\Resources\JournalLinkResource;
 
 /**
  * Keeps a change of a message here for the other journal.
  *
- * @extends JournalLinkCommand<JournalLink>
+ * @extends JournalLinkCommand<JournalLinkResource>
  */
 #[Atomic]
 #[InternalCommand]

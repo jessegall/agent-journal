@@ -6,7 +6,7 @@ namespace Domain\JournalLinks\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
-use Domain\JournalLinks\Enums\AddressState;
+use Domain\JournalLinks\Enums\AddressStatus;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -18,18 +18,18 @@ final class AddressSettingsData extends JournalData
 {
     /**
      * @param  string  $address
-     * @param  AddressState  $state
+     * @param  AddressStatus  $state
      * @param  Option<string>  $changedAt  since when a tunnel is as it is
-     * @param  bool  $mayChange  whether the tunnel gives another address at its next start
+     * @param  bool  $isTemporary  whether the tunnel gives another address at its next start
      * @param  string  $chosen  the value of the choice that holds
      * @param  list<TunnelChoiceData>  $choices
      * @param  Option<TunnelAccessData>  $access  none without a tunnel
      */
     public function __construct(
         public readonly string $address,
-        public readonly AddressState $state,
+        public readonly AddressStatus $state,
         public readonly Option $changedAt,
-        public readonly bool $mayChange,
+        public readonly bool $isTemporary,
         public readonly string $chosen,
         #[DataCollectionOf(TunnelChoiceData::class)]
         public readonly array $choices,

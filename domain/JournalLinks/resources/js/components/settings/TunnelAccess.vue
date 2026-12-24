@@ -9,7 +9,7 @@ import { translate } from "@shared/translate";
 
 /**
  * What the chosen tunnel is opened with: its server where it has one, and its key, typed or a saved secret. Enter or
- * leaving a field saves it. A key is never shown again: the empty field says that one is saved.
+ * leaving a field saves it. A key is never shown again: the empty field shows that one is saved.
  */
 
 // ----------[ Setup ]----------
@@ -22,8 +22,14 @@ const FIELD = "w-full @2xl/page:w-60";
 
 // ----------[ State ]----------
 
-const server = useForm({ server: props.access.server });
-const key = useForm({ key: "", secret: "" });
+const server = useForm({
+    server: props.access.server ?? "",
+});
+
+const key = useForm({
+    key: "",
+    secret: "",
+});
 
 // ----------[ Computed ]----------
 

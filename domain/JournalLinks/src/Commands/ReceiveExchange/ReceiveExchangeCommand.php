@@ -12,7 +12,7 @@ use Domain\JournalLinks\Data\Contract\ExchangeData;
 use Domain\JournalLinks\Models\JournalLink;
 
 /**
- * Takes what the other journal of a link says, and gives back what this one has for it.
+ * Takes what the other journal of a link sends, and gives back what this one has for it.
  *
  * @extends JournalLinkCommand<ExchangeData>
  */

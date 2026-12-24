@@ -26,9 +26,9 @@ final readonly class JoinJournalController
     {
         $link = $this->journals->join($request->joining());
 
-        return $this->responses->redirectWithNotice(
-            route('chats.show', $link->inboxId->get()),
-            __('journal-links.link.joined', ['journal' => $link->journalName]),
-        );
+        $chatHref = route('chats.show', $link->inboxId->get());
+        $notice = __('journal-links.link.joined', ['journal' => $link->journalName]);
+
+        return $this->responses->redirectWithNotice($chatHref, $notice);
     }
 }
