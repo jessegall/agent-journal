@@ -484,12 +484,12 @@ final class AgentsRootState extends ActorState
             ->flatMap($provider->effortReportedAs(...))
             ->map(static fn (DriverEffort $effort): string => $effort->key());
 
-        return new UsedChoiceData(
-            $agent->account_id,
-            $provider->key(),
-            $model->getOrElse($before->model),
-            $effort->getOrElse($before->effort),
-        );
+        return UsedChoiceData::from([
+            'accountId' => $agent->account_id,
+            'provider' => $provider->key(),
+            'model' => $model->getOrElse($before->model),
+            'effort' => $effort->getOrElse($before->effort),
+        ]);
     }
 
     /**

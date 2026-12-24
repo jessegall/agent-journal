@@ -14,6 +14,7 @@ return [
 
     // ----------[ Access ]----------
 
+    'access.not_owner' => 'Only the owner of this chat can do this',
     'access.reads_along' => 'Read only',
 
     // ----------[ Actions ]----------
@@ -143,7 +144,7 @@ return [
     'frontend.search.group' => ':searches searches · :results',
     'frontend.search.results' => '{0} No results|{1} 1 result|[2,*] :count results',
     'frontend.composables.use_chat_switcher_shortcut.find_a_chat' => 'Find or open a chat',
-    'frontend.layout.chat_panel_button.open' => 'Open :panel',
+    'frontend.layout.chat_panel_button.open' => 'Open side panel',
     'frontend.layout.hidden_tabs_button.label' => '{1} :count more chat|[2,*] :count more chats',
     'frontend.layout.hidden_tabs_button.needs_you' => 'Needs you',
     'frontend.display.activity_panel.one_line_each' => 'One line each',
@@ -405,6 +406,7 @@ return [
     'pin_refused.no_web_address' => 'Fill in a web address, such as https://example.com.',
     'pin_refused.not_pinned' => 'This is not pinned in this chat.',
     'pin_refused.of_another' => 'This is already pinned by someone else, so leave that pin as it is.',
+    'pin_refused.record_belongs_in_dock' => 'A pin opens a web address outside the journal. Put a record in the dock instead, with dock_items_create.',
 
     // ----------[ Empty Notice ]----------
 
@@ -526,8 +528,8 @@ return [
     'mcp.tools.create_dock_item.description' => 'Dock a record as a card above the message box of the chat you work in, so the user sees how it is now.',
     'mcp.tools.create_dock_item.done' => 'Docked a card',
     'mcp.tools.create_dock_item.record.description' => 'The record, such as memory:5 or task:12.',
-    'mcp.tools.create_pin.description' => 'Pin something that is ready at the top of the chat you work in, as one short line that opens it: a web page, a record or a message. Pinning the same again changes its words and puts it first.',
-    'mcp.tools.create_pin.destination.description' => 'What it opens: a web address that starts with https:// or http://, a record such as task:<id>, or a message of this chat as message:<id>.',
+    'mcp.tools.create_pin.description' => 'Pin a link to something outside the journal that is ready, at the top of the chat you work in: a design, a pull request, a page of the new site. It is one short line that opens it. A record of the journal goes in the dock. Pinning the same again changes its words and puts it first.',
+    'mcp.tools.create_pin.destination.description' => 'The web address it opens, which starts with https:// or http://.',
     'mcp.tools.create_pin.done' => 'Pinned something',
     'mcp.tools.create_pin.text.description' => 'A few words that say what is there, such as: The new booking page is ready. At most 120 characters.',
     'mcp.tools.create_mark.description' => 'Draws a mark in a chat about what you are doing.',

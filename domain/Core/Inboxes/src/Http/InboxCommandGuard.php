@@ -11,6 +11,7 @@ use App\Engine\Bus\Command;
 use App\Http\Contracts\PageCommandGuard;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\ChangeInboxAccess\ChangeInboxAccessCommand;
+use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
 use Domain\Core\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
@@ -38,9 +39,10 @@ final readonly class InboxCommandGuard implements PageCommandGuard
     ];
 
     /**
-     * The commands that change the chat's own settings, which only its owner may.
+     * The commands only the owner of the chat may run: deleting it, and changing its name and its members.
      */
-    private const array SETTINGS = [
+    private const array OF_OWNER = [
+        DeleteInboxCommand::class,
         RenameInboxCommand::class,
         AddInboxMemberCommand::class,
         RemoveInboxMemberCommand::class,
@@ -89,7 +91,7 @@ final readonly class InboxCommandGuard implements PageCommandGuard
             $command instanceof AddInboxMemberCommand => $this->policy->update($user, $inbox)
                 && $this->workers->isOpenTo($user, $command->memberId),
             $isLeaving, in_array($command::class, self::OWN, true) => $inbox->hasMember($user),
-            in_array($command::class, self::SETTINGS, true) => $this->policy->update($user, $inbox),
+            in_array($command::class, self::OF_OWNER, true) => $this->policy->update($user, $inbox),
             default => $inbox->mayWrite($user->actorId()),
         };
     }

@@ -102,6 +102,7 @@ use Override;
  * @property ClearableOption<StopReason> $stop_reason
  * @property ClearableOption<string> $stopper_actor_id
  * @property bool $is_short
+ * @property bool $is_external
  * @property ClearableOption<string> $without_reply_since
  * @property ClearableOption<string> $journal_work
  * @property ClearableOption<string> $work_subject
@@ -248,6 +249,7 @@ final class Process extends RootModel implements
         'stop_reason',
         'stopper_actor_id',
         'is_short',
+        'is_external',
         'journal_work',
         'work_subject',
         'created_at',
@@ -264,6 +266,7 @@ final class Process extends RootModel implements
         'type' => ProcessType::Command,
         'queue_order' => 0,
         'is_short' => false,
+        'is_external' => false,
     ];
 
     /**
@@ -275,6 +278,7 @@ final class Process extends RootModel implements
     protected $hidden = [
         'queue_order',
         'is_short',
+        'is_external',
         'asked_at',
         'kept_at',
         'without_reply_since',
@@ -308,6 +312,7 @@ final class Process extends RootModel implements
             'kept_at' => ClearableOption::class,
             'without_reply_since' => ClearableOption::class,
             'is_short' => 'boolean',
+            'is_external' => 'boolean',
             'stop_requested_at' => ClearableOption::class,
             'stop_failed_at' => ClearableOption::class,
             'idle_minutes' => ClearableOption::class,
@@ -724,7 +729,7 @@ final class Process extends RootModel implements
      */
     public function isMeantToWait(): bool
     {
-        return $this->type->is(ProcessType::Wait);
+        return $this->is_external || $this->type->is(ProcessType::Wait);
     }
 
     /**
@@ -1723,9 +1728,9 @@ final class Process extends RootModel implements
     }
 
     /**
-     * Limits the processes to those that hold a place in the line: the running ones that waited in it, except a server,
-     * which stays on for the others, and one that could not be stopped. A shell command its driver moved to the
-     * background started at once, so it holds none.
+     * Limits the processes to those that hold a place in the line: the running ones that waited in it, except those that
+     * start at once and one that could not be stopped. A shell command its driver moved to the background started at once
+     * too, so it holds none.
      *
      * @param  Builder<self>  $query
      */
@@ -1735,7 +1740,8 @@ final class Process extends RootModel implements
         $query->runningInBackground()
             ->startedByTool()
             ->whereNull('stop_failed_at')
-            ->where('type', '!=', ProcessType::Server);
+            ->whereNotIn('type', ProcessType::STARTING_AT_ONCE)
+            ->where('is_external', false);
     }
 
     /**
@@ -1888,14 +1894,17 @@ final class Process extends RootModel implements
     }
 
     /**
-     * Limits the processes to servers.
+     * Limits the processes to those that need no place in the line: the types that start at once, and one whose work runs
+     * on another machine.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function servers(Builder $query): void
+    protected function startingAtOnce(Builder $query): void
     {
-        $query->where('type', ProcessType::Server);
+        $query->where(static fn (Builder $processes): Builder => $processes
+            ->whereIn('type', ProcessType::STARTING_AT_ONCE)
+            ->orWhere('is_external', true));
     }
 
     /**

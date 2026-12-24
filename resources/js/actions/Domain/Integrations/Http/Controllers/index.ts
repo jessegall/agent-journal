@@ -2,6 +2,7 @@ import ShowConnectScriptController from './ShowConnectScriptController'
 import ShowCloneCredentialsController from './ShowCloneCredentialsController'
 import ShowPushCredentialsController from './ShowPushCredentialsController'
 import RelayGitController from './RelayGitController'
+import RelayGithubApiController from './RelayGithubApiController'
 import UpdateIntegrationAccountController from './UpdateIntegrationAccountController'
 import RenewIntegrationAccountController from './RenewIntegrationAccountController'
 import StoreIntegrationTokenController from './StoreIntegrationTokenController'
@@ -24,12 +25,15 @@ import RenewConnectCodeController from './RenewConnectCodeController'
 import DeleteIntegrationAccountController from './DeleteIntegrationAccountController'
 import AllowAllActionsInChatController from './AllowAllActionsInChatController'
 import StopAllowingAllActionsInChatController from './StopAllowingAllActionsInChatController'
+import ChooseChatGithubAccountController from './ChooseChatGithubAccountController'
+import StopUsingChatGithubAccountController from './StopUsingChatGithubAccountController'
 
 const Controllers = {
     ShowConnectScriptController: Object.assign(ShowConnectScriptController, ShowConnectScriptController),
     ShowCloneCredentialsController: Object.assign(ShowCloneCredentialsController, ShowCloneCredentialsController),
     ShowPushCredentialsController: Object.assign(ShowPushCredentialsController, ShowPushCredentialsController),
     RelayGitController: Object.assign(RelayGitController, RelayGitController),
+    RelayGithubApiController: Object.assign(RelayGithubApiController, RelayGithubApiController),
     UpdateIntegrationAccountController: Object.assign(UpdateIntegrationAccountController, UpdateIntegrationAccountController),
     RenewIntegrationAccountController: Object.assign(RenewIntegrationAccountController, RenewIntegrationAccountController),
     StoreIntegrationTokenController: Object.assign(StoreIntegrationTokenController, StoreIntegrationTokenController),
@@ -52,6 +56,8 @@ const Controllers = {
     DeleteIntegrationAccountController: Object.assign(DeleteIntegrationAccountController, DeleteIntegrationAccountController),
     AllowAllActionsInChatController: Object.assign(AllowAllActionsInChatController, AllowAllActionsInChatController),
     StopAllowingAllActionsInChatController: Object.assign(StopAllowingAllActionsInChatController, StopAllowingAllActionsInChatController),
+    ChooseChatGithubAccountController: Object.assign(ChooseChatGithubAccountController, ChooseChatGithubAccountController),
+    StopUsingChatGithubAccountController: Object.assign(StopUsingChatGithubAccountController, StopUsingChatGithubAccountController),
 }
 
 export default Controllers

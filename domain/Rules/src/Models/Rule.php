@@ -6,6 +6,7 @@ namespace Domain\Rules\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\UserActorType;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
@@ -125,13 +126,29 @@ final class Rule extends RootModel implements
     // ----------[ Mutations ]----------
 
     /**
-     * Changes the rule by the given values and raises its update event.
+     * Changes the rule by the given values for the actor and raises its update event.
      */
-    public function updateWith(UpdateRuleData $data): void
+    public function updateWith(UpdateRuleData $data, Actor $actor): void
     {
+        $this->assertChangeableBy($actor);
+
+        if ($data->status instanceof RuleStatus && $data->status->is(RuleStatus::Active)) {
+            $this->assertApprovableBy($actor);
+        }
+
         $this->fillFromData($data, fn (mixed $value) => $this->status->assertGiven($value, $this->endedRefusalOf(...)));
         $this->save();
         $this->raise(new RuleUpdated($this->id, $this->number));
+    }
+
+    /**
+     * Deletes the rule for the actor, who has to be a user when it holds.
+     */
+    public function deleteBy(Actor $actor): void
+    {
+        $this->assertChangeableBy($actor);
+
+        $this->delete();
     }
 
     /**
@@ -210,6 +227,28 @@ final class Rule extends RootModel implements
     public function recordActions(): RecordActionsData
     {
         return RuleActionsData::from($this);
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses anyone but a user the change of a rule that holds.
+     */
+    public function assertChangeableBy(Actor $actor): void
+    {
+        if ($this->status->is(RuleStatus::Active) && ! new UserActorType()->includes($actor)) {
+            throw RuleRefused::onlyUsersChange($this->number);
+        }
+    }
+
+    /**
+     * Refuses anyone but a user the approval of the rule.
+     */
+    public function assertApprovableBy(Actor $actor): void
+    {
+        if (! new UserActorType()->includes($actor)) {
+            throw RuleRefused::onlyUsersApprove($this->number);
+        }
     }
 
     // ----------[ Internals ]----------

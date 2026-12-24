@@ -336,7 +336,7 @@ final class DriverRun extends RootModel
 
             // What a native child reports is about its own context, never about that of the agent.
             if ($nativeSubagentKey->isEmpty()) {
-                $this->context_percent = $call->contextPercent()->orElse($this->context_percent);
+                $this->context_percent = $this->contextPercentAfter($call);
                 $this->working_folder = $this->working_folder->orElse($this->reportedFolderOf($call));
             }
 
@@ -1214,6 +1214,22 @@ final class DriverRun extends RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * How full the context is once the call came in; none right after a compaction, when the driver still reports the
+     * size from before it.
+     *
+     * @param  HookCall  $call
+     * @return Option<int>
+     */
+    private function contextPercentAfter(HookCall $call): Option
+    {
+        if ($call->isAfterCompaction()) {
+            return new None();
+        }
+
+        return $call->contextPercent()->orElse($this->context_percent);
+    }
 
     /**
      * The request of the tool the agent last answered with in this turn, in what the run works for.

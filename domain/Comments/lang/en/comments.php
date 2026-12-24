@@ -62,6 +62,7 @@ return [
 
     'refused.message_closed' => 'This message is gone or you cannot write in its chat.',
     'refused.quoted_more_than_once' => 'These words stand :count times in the text. Quote more words.',
+    'refused.record_closed' => 'This record is gone or you cannot open it.',
     'refused.reply_moved' => 'Comment :number is a reply, so it moves with the comment it replies to. Move that comment instead.',
     'refused.reply_on_other_record' => 'Comment :number was moved. Reload and reply again.',
     'refused.reply_resolved' => 'Comment :number is an answer. Resolve the comment that starts the talk: comment::parent.',
@@ -116,7 +117,6 @@ return [
     'frontend.section.title' => 'Comments',
     'frontend.section.waiting' => 'Unread',
     'frontend.text.answer' => 'Answer',
-    'frontend.text.answer_count' => '{1} 1 answer|[2,*] :count answers',
     'frontend.text.before' => 'Comment before',
     'frontend.text.count' => '{1} 1 comment|[2,*] :count comments',
     'frontend.text.gone' => 'Text no longer in document',

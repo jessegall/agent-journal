@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
  *
  * @phpstan-require-extends Request
  */
-trait ReadsNamedHeaders
+trait ResolvesNamedHeaders
 {
     /**
      * The headers with one of the names that the request holds.

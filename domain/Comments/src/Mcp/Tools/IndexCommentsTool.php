@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Mcp\Tools;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Mcp\IndexTool;
 use Domain\Comments\Http\Filters\CommentListFilter;
 use Domain\Comments\Models\Comment;
@@ -21,10 +22,12 @@ use Override;
 #[Description('comments.mcp.tools.index.description')]
 final class IndexCommentsTool extends IndexTool
 {
+    public function __construct(private readonly CurrentActor $current) {}
+
     #[Override]
     protected function query(Request $request): Builder
     {
-        return Comment::query()->newestNumberFirst();
+        return Comment::query()->visibleTo($this->current->actor())->newestNumberFirst();
     }
 
     #[Override]

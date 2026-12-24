@@ -135,18 +135,34 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
         Queue::assertPushed(StartWithNotice::class, 1);
     }
 
-    public function test_the_main_agent_is_told_too_of_what_a_user_writes_on_the_work_of_its_subagent(): void
+    public function test_only_the_main_agent_is_told_of_what_a_user_writes_on_the_work_of_a_subagent(): void
     {
         $main = $this->agentActor();
         $subagent = $this->agentActor();
+        $below = $this->agentActor();
 
         $this->makeSubagentOf($subagent, $main);
+        $this->makeSubagentOf($below, $subagent);
 
-        $comment = $this->commentOf($this->actor(), $this->taskOf($subagent));
+        $comment = $this->commentOf($this->actor(), $this->taskOf($below));
 
-        $this->assertSame([$subagent->actorId(), $main->actorId()], $this->toldOf($comment));
+        $this->assertSame([$main->actorId()], $this->toldOf($comment));
         $this->assertStringContainsString('your subagent', $this->toolRequestOf($main)->context->getOrElse(''));
-        $this->assertStringNotContainsString('your subagent', $this->toolRequestOf($subagent)->context->getOrElse(''));
+        $this->assertStringNotContainsString(
+            "comment:{$comment->id}",
+            $this->toolRequestOf($below)->context->getOrElse(''),
+        );
+    }
+
+    public function test_one_agent_is_told_when_the_record_is_also_linked_to_the_chat_of_another(): void
+    {
+        $user = $this->actor();
+        $holder = $this->agentActor();
+        $record = $this->taskOf($holder);
+
+        $this->linkToChatOf($record, $user, $this->agentActor());
+
+        $this->assertSame([$holder->actorId()], $this->toldOf($this->commentOf($user, $record)));
     }
 
     public function test_nobody_is_told_of_what_another_agent_writes_on_the_work_of_a_subagent(): void
@@ -277,7 +293,7 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
         $this->assertStringContainsString($message->id, $context);
     }
 
-    public function test_the_agents_of_the_chat_are_told_of_a_comment_on_a_message_of_a_user(): void
+    public function test_the_agent_of_the_chat_is_told_of_a_comment_on_a_message_of_a_user(): void
     {
         $user = $this->actor();
         $agent = $this->agentActor();

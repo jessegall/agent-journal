@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Routes;
 
 use App\Http\Actions\ReaderActionAddress;
-use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Chat\Policies\ChatPolicy;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -13,6 +13,7 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\ChangeInboxAccess\ChangeInboxAccessCommand;
+use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\RenameInbox\RenameInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\InboxAccess;
@@ -23,10 +24,10 @@ use Illuminate\Support\Facades;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
-use PHPUnit\Framework\Attributes\CoversClass;
+use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[CoversClass(ChatRequest::class)]
+#[Tests(ChatPolicy::class)]
 final class ChatOfAnotherUserTest extends EngineTestCase
 {
     use SeedsAccounts;
@@ -113,6 +114,31 @@ final class ChatOfAnotherUserTest extends EngineTestCase
         $this->post(ReaderActionAddress::of(ChangeInboxAccessCommand::class, $chat->id, $takingPart))->assertNotFound();
         $this->post($renaming)->assertNotFound();
         $this->assertEmpty($inboxes->findMany(InboxFilters::writableBy($guest)->only($chat->id)));
+    }
+
+    public function test_a_member_with_full_access_cannot_rename_set_or_delete_the_chat_of_another(): void
+    {
+        $owner = $this->actor();
+        $member = $this->newActor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $chat = $inboxes->create(label: 'Shared', members: [$owner, $member]);
+
+        $this->withExceptionHandling()->actingAs($member);
+        $this->current()->actAs($member);
+
+        $this->post(route('chats.rename', $chat->id), ['label' => 'Ours'])->assertForbidden();
+        $this->post(route('chats.settings.update', $chat->id), ['notifiesWhenBehind' => false])->assertForbidden();
+        $this->post(route('chats.delete', $chat->id))->assertForbidden();
+        $this->post(ReaderActionAddress::of(DeleteInboxCommand::class, $chat->id))->assertNotFound();
+
+        $this->assertSame('Shared', $inboxes->findMany(InboxFilters::all()->only($chat->id))[$chat->id]->label);
+
+        $this->actingAs($owner);
+        $this->current()->actAs($owner);
+
+        $this->post(route('chats.rename', $chat->id), ['label' => 'Mine'])->assertRedirect();
+        $this->post(route('chats.delete', $chat->id))->assertRedirect();
+        $this->assertEmpty($inboxes->findMany(InboxFilters::all()->only($chat->id)));
     }
 
     public function test_only_the_owner_changes_the_chat_and_its_agent_while_others_still_take_part(): void

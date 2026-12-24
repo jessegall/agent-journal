@@ -6,11 +6,9 @@ namespace Domain\Chat\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
-use App\Engine\Records\Contracts\RecordTypeRegistry;
-use App\Engine\Records\RecordReference;
 use Domain\Chat\Attributes\PinnableDestination;
 use Domain\Chat\Dto\PinDestination;
-use Illuminate\Container\Container;
+use Domain\Chat\Exceptions\ChatPinRefused;
 use Laravel\Mcp\Request;
 use Override;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -43,25 +41,17 @@ final class CreateChatPinData extends CommandData
     }
 
     /**
-     * The words and what they open as the tool gives them, a record named by its number refused.
+     * The words and the web address as the tool gives them; a record belongs in the dock, so an agent cannot pin one.
      */
     #[Override]
     public static function fromTool(Request $request): static
     {
         $destination = $request->string('destination')->trim()->toString();
 
-        foreach (new PinDestination($destination)->reference() as $reference) {
-            self::assertNamedById($reference);
+        if (new PinDestination($destination)->reference()->isDefined()) {
+            throw ChatPinRefused::recordBelongsInDock();
         }
 
         return self::new($request->string('text')->toString(), $destination);
-    }
-
-    /**
-     * Fails for a record named by its number.
-     */
-    private static function assertNamedById(RecordReference $reference): void
-    {
-        Container::getInstance()->make(RecordTypeRegistry::class)->referenceOf($reference->toText());
     }
 }

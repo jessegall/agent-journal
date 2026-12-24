@@ -350,7 +350,7 @@ final readonly class ScriptTriggerRunner
     }
 
     /**
-     * Whether the block runs for the actor: bound to its records and reached through its scope and type.
+     * Whether the block runs for the actor: open to it, bound to its records and reached through its scope and type.
      *
      * @param  CachedBlock  $cached
      * @param  list<string>  $records
@@ -366,7 +366,9 @@ final readonly class ScriptTriggerRunner
         Contracts\Actor $actor,
         RegisteredScope $type,
     ): bool {
-        return self::isBoundFor($cached, $records) && $this->runsFor($cached, $trigger, $actor, $type);
+        return $cached->isOpenTo($actor)
+            && self::isBoundFor($cached, $records)
+            && $this->runsFor($cached, $trigger, $actor, $type);
     }
 
     /**

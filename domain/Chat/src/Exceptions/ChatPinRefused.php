@@ -20,6 +20,14 @@ final class ChatPinRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for an agent that pins a record or a message of the journal, which the dock is for.
+     */
+    public static function recordBelongsInDock(): self
+    {
+        return new self('chat_pin.record_belongs_in_dock', __('chat.pin_refused.record_belongs_in_dock'));
+    }
+
+    /**
      * The refusal for an agent that pins one more than the agents of a chat may have there.
      *
      * @param  list<string>  $destinations  what the pins of the agents open

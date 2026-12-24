@@ -778,6 +778,22 @@ final class Inbox extends RootModel implements
     }
 
     /**
+     * Limits the query to the inboxes whose name, members and settings the actor may change: those that are the
+     * actor's, and of those without an owner the ones it takes part in.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     */
+    #[Scope]
+    protected function changeableBy(Builder $query, Actor $actor): void
+    {
+        $query->where(static function (Builder $inboxes) use ($actor): void {
+            $inboxes->where('owner_actor_id', $actor->actorId())
+                ->orWhere(static fn (Builder $unowned) => $unowned->whereNull('owner_actor_id')->withWriter($actor));
+        });
+    }
+
+    /**
      * Limits the query to the inboxes at least one of the actors is a member of.
      *
      * @param  Builder<self>  $query

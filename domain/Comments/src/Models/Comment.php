@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Models;
 
+use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
+use App\Engine\Actors\Concerns\SharedWithItsUser;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\JournalOwners;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
@@ -15,6 +18,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\Searchable;
+use App\Engine\Search\Contracts\PrivateRecord;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Http\Data\ListPageItemData;
@@ -40,6 +44,7 @@ use Domain\Comments\Events\CommentUpdated;
 use Domain\Comments\Exceptions\CommentRefused;
 use Domain\Comments\Models\Concerns\Api\CommentRelationApi;
 use Domain\Comments\Resources\CommentResource;
+use Domain\Comments\Support\HiddenRecordReader;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -98,12 +103,18 @@ use Override;
 #[SequenceNumber('number')]
 #[ReloadSignal(CommentEvent::class)]
 #[Mentionable(['comment'], ['number' => ColumnMatch::Number])]
-final class Comment extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SearchableRecord
+final class Comment extends RootModel implements
+    ActionableRecord,
+    ListedRecord,
+    PrivateRecord,
+    ReadableRecord,
+    SearchableRecord
 {
     use BelongsToOneActor;
     use CommentRelationApi;
     use MatchesNumber;
     use MatchesWords;
+    use SharedWithItsUser;
 
     protected const string WORDS_COLUMN = 'text';
 
@@ -484,6 +495,28 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     protected function startingThreads(Builder $query): void
     {
         $query->whereNull('parent_comment_id');
+    }
+
+    /**
+     * Keeps the comments the actor may see: those on a record it may see, and those of its user and the agents of that
+     * user. An owner of the journal sees them all.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     */
+    #[Scope]
+    protected function visibleTo(Builder $query, Actor $actor): void
+    {
+        if (app(JournalOwners::class)->includes($actor)) {
+            return;
+        }
+
+        $hidden = app(HiddenRecordReader::class)->hiddenFrom($actor);
+        $actorIds = app(ActorUserReader::class)->idsBeside($actor);
+
+        $query->where(static function (Builder $comments) use ($hidden, $actorIds): void {
+            $comments->whereNotIn('record', $hidden)->orWhereIn('actor_id', $actorIds);
+        });
     }
 
     /**

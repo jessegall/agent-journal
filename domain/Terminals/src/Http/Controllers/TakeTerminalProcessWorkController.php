@@ -154,7 +154,8 @@ final readonly class TakeTerminalProcessWorkController
     }
 
     /**
-     * The work with the line to type now: that of a setting chosen in the journal, or else the wake line; none without one.
+     * The work with the line to type now: that of a setting chosen in the journal, or else the one that starts a turn;
+     * none without one.
      *
      * @param  DriverRun  $run
      * @param  Request  $request
@@ -176,7 +177,7 @@ final readonly class TakeTerminalProcessWorkController
                 WakeTerminalDriverController::DELIVERY_METHOD_HEADER => WakeTerminalDriverController::SETTINGS_WAY,
             ];
 
-            foreach ($this->settingsLines->takeFor($run) as $line) {
+            foreach ($this->settingsLines->takeFor($run->id) as $line) {
                 return new Some(self::replyWithLine($work, $line, $headersOfSetting));
             }
         }
@@ -204,7 +205,9 @@ final readonly class TakeTerminalProcessWorkController
      */
     private static function replyWithLine(TerminalProcessWorkData $work, string $line, array $headers): JsonResponse
     {
-        return new JsonResponse([...$work->toArray(), 'line' => $line], headers: $headers);
+        $changes = $work->toArray();
+
+        return new JsonResponse([...$changes, 'line' => $line], headers: $headers);
     }
 
     /**

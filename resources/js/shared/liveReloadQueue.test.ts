@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const reload = vi.fn();
 
@@ -7,8 +7,15 @@ vi.mock("./automaticRequests", () => ({ reloadAutomatically: (options: unknown) 
 
 const { liveReloads } = await import("./liveReloadQueue");
 
+/** Tells the page of a live update as Inertia does, and gives whether the page may still use its values. */
+function isLeftToInertia(props: string[], payload: unknown): boolean {
+    return document.dispatchEvent(new CustomEvent("inertia:live", { cancelable: true, detail: { props, payload } }));
+}
+
 describe("liveReloadQueue", () => {
     let time = Date.now();
+
+    beforeAll(() => liveReloads.start());
 
     beforeEach(() => {
         reload.mockClear();
@@ -50,7 +57,6 @@ describe("liveReloadQueue", () => {
 
         expect(reload).toHaveBeenCalledTimes(1);
         expect(reload).toHaveBeenCalledWith({ only: ["layout", "agentMessageStates", "agentBar", "subagentStates"] });
-
     });
 
     it("applies Working and the end of the turn from the payload without reading", () => {
@@ -75,8 +81,16 @@ describe("liveReloadQueue", () => {
         expect(reload).toHaveBeenCalledWith({ only: ["pins"] });
     });
 
+    it("has Inertia use the values an update brings, and reads the props of one without values itself", () => {
+        expect(isLeftToInertia(["agentUsage"], { __inertia: { props: { agentUsage: null } } })).toBe(true);
+        expect(isLeftToInertia(["agentUsage"], {})).toBe(false);
+
+        vi.runOnlyPendingTimers();
+
+        expect(reload).toHaveBeenCalledExactlyOnceWith({ only: ["agentUsage"] });
+    });
+
     it("catches up on the affected props once when a hidden tab becomes visible", () => {
-        liveReloads.start();
         const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(false);
 
         liveReloads.takesOver(["newestEntries"], {});

@@ -6,12 +6,13 @@ import { dayTime } from "@shared/format";
 import { translate } from "@shared/translate";
 import { talksOf, type CommentTalk } from "../../commentTalks";
 import { openedKey, placedKeys } from "../../openComment";
+import CommentAnswers from "../comment/CommentAnswers.vue";
 import CommentField from "../comment/CommentField.vue";
 import type { TextCommentsData } from "@generated/types/comments";
 
 /**
- * All comments on a text: those on its words in the order of the text, those on words that are gone and those on the
- * whole, each of which opens in its place, and the field for a comment on the whole.
+ * All comments on a text with their answers: those on its words in the order of the text, those on words that are gone
+ * and those on the whole. Each opens in its place, and below them is the field for a comment on the whole.
  */
 
 // ----------[ Setup ]----------
@@ -48,14 +49,8 @@ const groups = computed(() =>
 
 // ----------[ Methods ]----------
 
-function aboutOf({ start, answers }: CommentTalk): string {
-    const parts = [start.authorName, dayTime(start.time, new Date())];
-
-    if (answers.length > 0) {
-        parts.push(translate("comments.frontend.text.answer_count", { count: answers.length }));
-    }
-
-    return parts.join(" · ");
+function aboutOf({ start }: CommentTalk): string {
+    return [start.authorName, dayTime(start.time, new Date())].join(" · ");
 }
 
 function open(talk: CommentTalk): void {
@@ -82,6 +77,13 @@ function open(talk: CommentTalk): void {
                     <span class="line-clamp-2 text-text">{{ talk.start.text }}</span>
                     <span class="mt-px block text-small text-text-3">{{ aboutOf(talk) }}</span>
                 </BaseButton>
+                <template v-if="talk.answers.length > 0">
+                    <CommentAnswers
+                        class="mt-1 mr-2 mb-2.5 ml-2 border-l border-line pl-3"
+                        :answers="talk.answers"
+                        :data-listed-answers="talk.key"
+                    />
+                </template>
             </template>
         </template>
         <CommentField

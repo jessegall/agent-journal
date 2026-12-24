@@ -20,6 +20,10 @@ final class ScriptReaderData extends RecordReaderData
     {
         $reader = self::titled($script->name)->withIcon(Icon::Command)->withMeta(__('scripts.reader_meta'));
 
+        if ($script->missing === [] && $script->needsApproval()) {
+            return $reader->withSubtitle(__('scripts.reader_needs_approval'));
+        }
+
         if ($script->missing === []) {
             return $reader;
         }

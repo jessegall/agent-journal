@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Tests\Pages;
 
+use App\Engine\Records\RecordReference;
 use App\Http\Data\DialogReferenceData;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Http\CommentReplyForm;
 use Domain\Comments\Http\Pages\CommentShowPage;
 use Domain\Comments\Resources\CommentResource;
+use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Illuminate\Support\Collection;
@@ -20,6 +23,8 @@ use Tests\Support\EngineTestCase;
 #[PageTest(CommentShowPage::class)]
 final class CommentShowPageTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     private const string REPLY = 'Done.';
 
     public function test_the_comment_shows_beside_the_list(): void
@@ -33,6 +38,23 @@ final class CommentShowPageTest extends EngineTestCase
             ->where('reader.meta', __('comments.from_comment.with_meta', ['number' => $comment->number]))
             ->where('reader.title', 'This needs a test.')
             ->where('reader.menu.groups.0.items.0.label', 'Reply'));
+    }
+
+    public function test_a_comment_on_a_chat_opens_only_for_who_may_open_that_chat(): void
+    {
+        $this->actor();
+
+        $chat = RecordReference::to(Inbox::class, $this->inboxWith($this->actor())->id);
+        $comment = $this->dispatch(new CreateCommentCommand(CreateCommentData::new('Only for us', $chat->toText())));
+
+        $this->withExceptionHandling();
+
+        $this->get("/comments/{$comment->id}")->assertOk();
+
+        $this->actor();
+
+        $this->get("/comments/{$comment->id}")->assertNotFound();
+        $this->get('/comments')->assertOk()->assertDontSee('Only for us');
     }
 
     public function test_the_reply_form_replies_to_the_comment(): void

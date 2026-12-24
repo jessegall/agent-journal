@@ -5,7 +5,8 @@ Use your shell for quick reads such as `ls` and `git status`.
 
 - Give it a short name, such as “frontend test suite”, its type, and the command without `&` or a filter on its output.
   The type is `test` for tests and checks, `build` for what makes files, `server` for what has to stay on, `wait` for
-  what mostly waits, such as for a time or for another machine, and `command` for the rest.
+  what only waits, such as for a time or for another machine, and `command` for the rest. A `server` and a `wait` start
+  at once.
 - Let the output stream, so the user sees it move: no quiet flag such as `--no-progress` or `--silent`, and nothing that
   holds lines back. A command that runs several after each other lets all of them write to this one output, each after a
   line that names it, never to files of their own.
@@ -13,11 +14,13 @@ Use your shell for quick reads such as `ls` and `git status`.
   one is no fault, so never start it twice or run it in your shell instead. `processes_read` shows what it waits for.
 - Set `isShort` for one that is done within a minute, such as the tests of one file. Short ones have a place of their
   own, so they do not wait for the long ones.
+- Set `isExternal` for one whose work runs on another machine, such as a deploy, tests on a server or a check at a
+  service. It starts at once, as it needs nothing here. A container on this machine is not external.
 - A shell command that takes long moves to the background. It holds no place in the line.
 - What a command leaves running ends with it, also what it started in a container, with `docker exec -d` or with `&`.
   Start what has to stay on as a `server`.
-- One that uses no processor time and prints nothing for 3 minutes is stopped as stuck, and you are told. A `server` and
-  a `wait` are not.
+- One that uses no processor time and prints nothing for 3 minutes is stopped as stuck, and you are told. A `server`, a
+  `wait` and an external one are not.
 - A container of `docker run -d` goes on. One with `test` in its name stops when your turn has been over for 5 minutes
   and nothing you started runs, and you are told. Every container of a subagent stops then, and is removed with its copy
   of the project.

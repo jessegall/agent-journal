@@ -114,9 +114,9 @@ final readonly class PluginToolDescription
      */
     public function defaultOf(string $field): Option
     {
-        $schema = $this->input['properties'][$field] ?? null;
-
-        return Option::fromValue(is_array($schema) ? $schema['default'] ?? null : null);
+        return Option::fromValue($this->input['properties'][$field] ?? null)
+            ->filter(is_array(...))
+            ->flatMap(static fn (array $schema): Option => Option::fromValue($schema['default'] ?? null));
     }
 
     /**

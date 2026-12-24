@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions;
 
+use App\Engine\Utils\ServiceKeyShape;
 use SensitiveParameter;
 
 /**
@@ -12,10 +13,9 @@ use SensitiveParameter;
 final readonly class MessageKeyFilter
 {
     /**
-     * What such a key looks like: its service's first letters and at least twenty more. The short
-     * sk- counts only at the start of a word, as it also stands in names such as disk-usage.
+     * What such a key looks like: the first letters of its service and at least twenty more.
      */
-    private const string PATTERN = '(?:ghp_|github_pat_|(?<![A-Za-z0-9])sk-|sk_live_)[A-Za-z0-9_-]{20,}';
+    private const string PATTERN = ServiceKeyShape::START.'[A-Za-z0-9_-]{20,}';
 
     /**
      * What such a key looks like, as an expression the browser reads too.

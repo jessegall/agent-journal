@@ -7,9 +7,9 @@ RUN apk add --no-cache git
 WORKDIR /source
 RUN git init --quiet . \
     && git fetch --quiet --depth 1 https://github.com/jessegall/code-commandments.git \
-        1051e7c1d083962883f38d96519bae2a33e769de \
+        936bf6ff2ea0ca2abd89a248a45d085d3cab8c4b \
     && git checkout --quiet FETCH_HEAD \
-    && CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=8.20.4" -o /commandments ./cmd/commandments
+    && CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=8.24.0" -o /commandments ./cmd/commandments
 
 FROM php:8.5-cli-alpine
 

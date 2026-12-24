@@ -36,7 +36,7 @@ final class ShowToldCommentTest extends EngineTestCase
         Queue::fake([StartWithNotice::class]);
     }
 
-    public function test_a_comment_told_to_two_agents_is_shown_once_in_the_chat_of_its_writer(): void
+    public function test_a_comment_an_agent_is_told_of_is_shown_once_in_the_chat_of_its_writer(): void
     {
         $user = $this->actor();
         $agent = $this->agentActor();
@@ -56,7 +56,7 @@ final class ShowToldCommentTest extends EngineTestCase
 
         $mark = ChatMark::query()->inInbox($chat->id)->sole();
 
-        $this->assertEqualsCanonicalizing([$agent->actorId(), $second->actorId()], $this->toldOf($comment));
+        $this->assertSame([$agent->actorId()], $this->toldOf($comment));
         $this->assertSame("comment:{$comment->id}", $mark->subject->get());
         $this->assertSame($user->actorId(), $mark->actor_id);
         $this->assertDatabaseMissing('chat_marks', ['inbox_id' => $other->id]);

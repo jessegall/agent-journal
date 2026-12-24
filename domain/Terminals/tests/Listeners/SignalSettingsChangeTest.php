@@ -9,13 +9,13 @@ use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Terminals\Listeners\SignalChosenSettings;
+use Domain\Terminals\Listeners\SignalSettingsChange;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(SignalChosenSettings::class)]
-final class SignalChosenSettingsTest extends EngineTestCase
+#[ListenerTest(SignalSettingsChange::class)]
+final class SignalSettingsChangeTest extends EngineTestCase
 {
     use StartsTerminalChats;
 

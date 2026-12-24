@@ -19,6 +19,7 @@ final class CreateBackgroundProcessData extends CommandData
      * @param  string  $command
      * @param  ProcessType  $type
      * @param  bool  $isShort  whether it is done within a minute, so it need not wait for the long ones
+     * @param  bool  $isExternal  whether its work runs on another machine, so it waits for nothing on this one
      */
     public function __construct(
         #[Max(120)]
@@ -27,6 +28,7 @@ final class CreateBackgroundProcessData extends CommandData
         public readonly string $command,
         public readonly ProcessType $type,
         public readonly bool $isShort = false,
+        public readonly bool $isExternal = false,
     ) {}
 
     /**
@@ -37,6 +39,7 @@ final class CreateBackgroundProcessData extends CommandData
         string $command,
         ProcessType $type = ProcessType::Command,
         bool $isShort = false,
+        bool $isExternal = false,
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }

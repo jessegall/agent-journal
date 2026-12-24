@@ -25,8 +25,7 @@ final class SensitiveTextMasker
     /**
      * What a key, a token or a login in an address looks like, wherever it stands.
      */
-    private const string VALUE_PATTERN = '~(?<![A-Za-z0-9])sk-[\w-]{16,}|sk_live_\w{16,}|'
-        .'gh[opusr]_\w{20,}|github_pat_\w{20,}|'
+    private const string VALUE_PATTERN = '~'.ServiceKeyShape::START.'[\w-]{16,}|'
         .'Bearer\s+[^\s"\']+|'
         .'eyJ[\w-]+\.[\w-]+\.[\w-]+|(?<=://)[^/\s:@]+:[^/\s@]+(?=@)~';
 
