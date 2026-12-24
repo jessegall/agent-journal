@@ -61,6 +61,13 @@
 		root * "{$APP_PUBLIC_PATH}"
 		encode @compressible zstd br gzip
 
+		# The name of a built page file changes with what it holds, so a browser never asks for the same one twice.
+		@built {
+			path /build/assets/*
+			file
+		}
+		header @built Cache-Control "public, max-age=31536000, immutable"
+
 		# Mercure configuration is injected here...
 		{$CADDY_SERVER_EXTRA_DIRECTIVES}
 

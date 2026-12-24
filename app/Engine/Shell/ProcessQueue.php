@@ -54,6 +54,24 @@ final readonly class ProcessQueue
     }
 
     /**
+     * How many slots there are, without the one for a short process.
+     */
+    public function slotCount(): int
+    {
+        return max(1, $this->settings->numberOf(self::LIMIT));
+    }
+
+    /**
+     * How many slots of the limit are used; the first short process that runs has the slot beside them.
+     */
+    public static function usedSlotCount(): int
+    {
+        $shortCount = Process::query()->usingQueueSlot()->short()->count();
+
+        return Process::query()->usingQueueSlot()->count() - min(1, $shortCount);
+    }
+
+    /**
      * Starts the short process that waits longest, unless a short one runs.
      *
      * @return Generator<int, StartProcess>
@@ -76,7 +94,7 @@ final readonly class ProcessQueue
      */
     private function fillFreeSlots(): Generator
     {
-        $free = max(1, $this->settings->numberOf(self::LIMIT)) - self::usedSlotCount();
+        $free = $this->slotCount() - self::usedSlotCount();
 
         if ($free < 1) {
             return;
@@ -85,16 +103,6 @@ final readonly class ProcessQueue
         $waiting = Process::query()->queuedInBackground()->oldest('queue_order')->limit($free)->get();
 
         yield from $this->startAll($waiting);
-    }
-
-    /**
-     * How many slots of the limit are used; the first short process that runs has the slot beside them.
-     */
-    private static function usedSlotCount(): int
-    {
-        $shortCount = Process::query()->usingQueueSlot()->short()->count();
-
-        return Process::query()->usingQueueSlot()->count() - min(1, $shortCount);
     }
 
     /**

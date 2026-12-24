@@ -64,8 +64,12 @@ final class NotesIndexPageTest extends EngineTestCase
         Bus::fake([ReloadServer::class]);
         $this->app->forgetInstance(CommandBus::class);
 
+        $this->assertSettingsSayWhatStays();
+
         $this->dispatch(new UpdateDomainSwitchCommand('test-extension', UpdateDomainSwitchData::new(false)));
         $this->restartDomains();
+
+        $this->assertSettingsSayWhatStays();
 
         $domains = $this->app->make(DomainRegistry::class);
 
@@ -85,6 +89,22 @@ final class NotesIndexPageTest extends EngineTestCase
     private function migrateNotes(): void
     {
         $this->artisan('migrate', ['--path' => new TestExtensionDomain()->migrations(), '--realpath' => true]);
+    }
+
+    /**
+     * Asserts that the switch of the package says what of it stays while it is off, and that of a domain does not.
+     */
+    private function assertSettingsSayWhatStays(): void
+    {
+        $line = __('core.pages.settings.domain_switch.package_line');
+
+        $this->get('/settings/domains/test-extension')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('domainSwitch.line', static fn (string $shown): bool => str_ends_with($shown, $line))
+            ->etc());
+
+        $this->get('/settings/domains/memory')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('domainSwitch.line', static fn (string $shown): bool => ! str_contains($shown, $line))
+            ->etc());
     }
 
     /**

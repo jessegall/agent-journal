@@ -36,7 +36,7 @@ final class ParsedTreeCache
     /**
      * How long a tree is kept: a tree of code that no longer exists drops out by itself.
      */
-    private const int TREE_SECONDS = 7 * 24 * 3600;
+    private const int TREE_SECONDS = 24 * 3600;
 
     /**
      * How many trees are looked up together.

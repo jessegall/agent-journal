@@ -34,6 +34,14 @@ final class AgentMessagesRequest extends RecordRequest
     #[Override]
     public function record(): InboxContract
     {
+        return once($this->shownInbox(...));
+    }
+
+    /**
+     * The inbox the address names, once the chat shows a box of it.
+     */
+    private function shownInbox(): InboxContract
+    {
         $isShown = ChatMark::query()
             ->inInbox((string) $this->route('inbox'))
             ->messageBoxesOf($this->recordId())

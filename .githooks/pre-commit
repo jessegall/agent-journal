@@ -1,9 +1,11 @@
 #!/bin/sh
-# Refuses a commit whose CLAUDE.md holds anything but the import of AGENTS.md, so the guidelines load once, and writes
-# the files made ahead of time, such as the terminal screens and the client's file list, into the commit.
+# Refuses a commit whose CLAUDE.md holds anything but the import of AGENTS.md, so the guidelines load once, or
+# whose guidelines changed without AGENTS.md, and writes the files made ahead of time, such as the terminal screens and
+# the client's file list, into the commit.
 
 main() {
     refuse_filled_claude_file
+    refuse_older_guidelines
     write_pregenerated_files
 }
 
@@ -12,6 +14,15 @@ refuse_filled_claude_file() {
     staged=$(git show :CLAUDE.md 2>/dev/null)
     if [ "$staged" != "@AGENTS.md" ]; then
         echo "CLAUDE.md must hold only the line @AGENTS.md: the guidelines live in AGENTS.md." >&2
+        exit 1
+    fi
+}
+
+# Every agent reads AGENTS.md, which is made from the guidelines: it changes in the same commit as they do.
+refuse_older_guidelines() {
+    git diff --cached --quiet -- .ai/guidelines && return
+    if git diff --cached --quiet -- AGENTS.md; then
+        echo "The guidelines changed: make AGENTS.md anew with composer guidelines, and commit both." >&2
         exit 1
     fi
 }

@@ -12,7 +12,9 @@ main() {
     case "${1:-}" in
         checkout)
             prepare_checkout "$project" "$folder" "${JOURNAL_CHECKOUT_BRANCH:-version-6}"
+            build_page_files "$project" "$folder"
             write_source_folder "$project" "$folder"
+            stop_vite "$project" "$folder"
             ;;
         local) write_source_folder "$project" "" ;;
         *) show_usage "$0" ;;
@@ -38,6 +40,20 @@ prepare_checkout() {
     fi
     [ -f "$folder/.installed-commit" ] || cp -p "$project/.installed-commit" "$folder/.installed-commit"
     cp -p "$project/.env" "$folder/.env"
+}
+
+# Builds the page files of the checkout and puts them in it, before anything of the running journal changes.
+build_page_files() {
+    cd "$1"
+    JOURNAL_SOURCE_FOLDER=$2 docker compose run --rm --no-deps updater \
+        sh -c 'sh .docker/dev/page-files.sh build HEAD && sh .docker/dev/page-files.sh serve'
+}
+
+# Stops Vite's service, which a checkout of its own does without, and removes the file that sends its pages there.
+stop_vite() {
+    cd "$1"
+    docker compose rm --stop --force vite
+    rm -f "$2/public/hot"
 }
 
 # Writes the folder the services take the code from in the project's settings; without one they take the project's own.

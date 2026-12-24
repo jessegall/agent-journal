@@ -51,7 +51,10 @@ final class ChatMenuTest extends EngineTestCase
             array_column($tab['items'], 'label'),
         );
 
-        $this->assertSame([route('chats.integrations', $chat->id)], array_column($cards['items'], 'key'));
+        $this->assertSame(
+            [route('chats.integrations', $chat->id), route('chats.settings', $chat->id)],
+            array_column($cards['items'], 'key'),
+        );
         $this->assertSame(route('chats.pin', $chat->id), $tab['items'][0]['action']['page']['href']);
         $this->assertSame('chat.set-tab-pin', $tab['items'][0]['action']['type']);
         $this->assertTrue($tab['items'][0]['action']['isPinned']);

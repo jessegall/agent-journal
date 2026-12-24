@@ -91,7 +91,9 @@ use Domain\Chat\Http\Menus\TerminalCommandMenu;
 use Domain\Chat\Http\Pages\AgentMessagesPage;
 use Domain\Chat\Http\Pages\ChatActivityPage;
 use Domain\Chat\Http\Pages\ChatFileEditsPage;
+use Domain\Chat\Http\Pages\ChatListedProcessPage;
 use Domain\Chat\Http\Pages\ChatNewPage;
+use Domain\Chat\Http\Pages\ChatProcessesPage;
 use Domain\Chat\Http\Pages\ChatProcessPage;
 use Domain\Chat\Http\Pages\ChatShowPage;
 use Domain\Chat\Http\Pages\ChatsIndexPage;
@@ -239,6 +241,8 @@ use Override;
         AgentMessagesPage::class,
         ChatTerminalPage::class,
         ChatProcessPage::class,
+        ChatProcessesPage::class,
+        ChatListedProcessPage::class,
         ChatFileEditsPage::class,
     ],
     extensions: [

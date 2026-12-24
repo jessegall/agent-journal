@@ -29,8 +29,7 @@ final readonly class RecordValue implements ScopeValue
     #[Override]
     public function of(Request $request, Container $container): string|array
     {
-        $recordRequest = $this->recordRequest::createFrom($request);
-        $value = $recordRequest->record()->{$this->method}();
+        $value = $container->make($this->recordRequest)->record()->{$this->method}();
 
         if (is_array($value)) {
             return array_values(array_filter($value, is_string(...)));

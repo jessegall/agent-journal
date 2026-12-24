@@ -50,9 +50,10 @@ final class FactCache
     private const string PREFIX = 'scan-facts:';
 
     /**
-     * How long an entry is kept after it was last written: a fingerprint nothing asks for again ages out.
+     * How long an entry is kept after it was last written: a fingerprint nothing asks for again ages out. A day, as the
+     * store shares the memory of the computer with everything else on it.
      */
-    private const int KEEP_SECONDS = 30 * 24 * 3600;
+    private const int KEEP_SECONDS = 24 * 3600;
 
     /**
      * What stands for the checkout's folder in a stored fact, so the main checkout and every worktree share one fact.
@@ -70,12 +71,12 @@ final class FactCache
      * but the files they changed. Keep it well above that: a run that needs more than the limit lets go of files it is
      * about to read.
      */
-    private const int FILE_VERSIONS = 24000;
+    private const int FILE_VERSIONS = 16000;
 
     /**
-     * How many versions of scans keep their facts: about three of each scan.
+     * How many versions of scans keep their facts: about two of each scan.
      */
-    private const int SCAN_VERSIONS = 1500;
+    private const int SCAN_VERSIONS = 1000;
 
     private static Repository|null $repository = null;
 

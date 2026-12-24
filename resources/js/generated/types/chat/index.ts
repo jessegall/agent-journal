@@ -1,5 +1,5 @@
 import { AddressRequestData } from '../profiles';
-import { Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageActionData, PageLinkData, DriverMarkData, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, CreationFormData, ReaderSettingData, TextBlockData, UsageData, AccountLimitsData, CreationFieldData, CreationOptionData, CardPlace, MenuItemData, DialogReferenceData, DialogHeight, RecordMomentData, FileChangeEntryData, PageNoticeData, PanelListData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, StateTone, BadgeData, PanelItemData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, DriverTextType } from '../core';
+import { Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageActionData, PageLinkData, DriverMarkData, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, CreationFormData, ReaderSettingData, TextBlockData, UsageData, AccountLimitsData, CreationFieldData, CreationOptionData, CardPlace, MenuItemData, DialogReferenceData, DialogHeight, RecordMomentData, FileChangeEntryData, PageNoticeData, ProcessListData, PanelListData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, StateTone, BadgeData, PanelItemData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, DriverTextType } from '../core';
 import { AgentStartStatus, StartStepStatus, SubagentMessageType, SubagentStatus, SubagentMessageContent } from '../agents';
 import { Limit, CheckDisplayData, TriggerType, RepeatData } from '../automation';
 export type AddressRequestCardData = {
@@ -514,6 +514,34 @@ readonly isUnread: boolean,
 readonly lineType: string | null,
 readonly section: string | null,
 };
+export type ChatListedProcessPage = {
+process: ChatProcessData,
+automationChoices: ChatAutomationChoicesData | null,
+chatSwitcher?: ChatSwitcherData,
+pins: ChatPinData[],
+layout: ChatLayoutData,
+cards: ChildCardData[],
+cardBadges: Record<string, ChildCardBadgeData>,
+cardContents?: Record<string, Record<string, unknown> | undefined>,
+panel: PagePanelData,
+openPanel: ChatPanelData | null,
+agentBar: ChatAgentBarData,
+agentStop: ChatStopData | null,
+agentStarts: AgentStartsData | null,
+entries: ChatEntryListData,
+newestEntries: ChatEntryChangesData | null,
+missedReplies: MissedReplyData[],
+agentMessageStates: AgentMessageStateData[],
+subagentStates: SubagentStateData[],
+agentActivity: ChatAgentActivityData[],
+agentText: ChatAgentTextData | null,
+dock: ChatDockData,
+agentMenu: ChatAgentMenuData | null,
+agentUsage: ChatAgentUsageData | null,
+conversation: ChatConversationData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
 export type ChatMarkDetailData = {
 readonly label: string,
 readonly value: string,
@@ -662,6 +690,34 @@ readonly card: CommandCardData | null,
 };
 export type ChatProcessPage = {
 process: ChatProcessData,
+automationChoices: ChatAutomationChoicesData | null,
+chatSwitcher?: ChatSwitcherData,
+pins: ChatPinData[],
+layout: ChatLayoutData,
+cards: ChildCardData[],
+cardBadges: Record<string, ChildCardBadgeData>,
+cardContents?: Record<string, Record<string, unknown> | undefined>,
+panel: PagePanelData,
+openPanel: ChatPanelData | null,
+agentBar: ChatAgentBarData,
+agentStop: ChatStopData | null,
+agentStarts: AgentStartsData | null,
+entries: ChatEntryListData,
+newestEntries: ChatEntryChangesData | null,
+missedReplies: MissedReplyData[],
+agentMessageStates: AgentMessageStateData[],
+subagentStates: SubagentStateData[],
+agentActivity: ChatAgentActivityData[],
+agentText: ChatAgentTextData | null,
+dock: ChatDockData,
+agentMenu: ChatAgentMenuData | null,
+agentUsage: ChatAgentUsageData | null,
+conversation: ChatConversationData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type ChatProcessesPage = {
+processes: ProcessListData,
 automationChoices: ChatAutomationChoicesData | null,
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
