@@ -17,7 +17,7 @@ use App\Engine\Options\Some;
 use Override;
 
 /**
- * Reads how long pages take: those people opened lately, or the front door itself when that is slower.
+ * Reads how long pages take: the ones opened lately, or the front door itself when that is slower.
  */
 final readonly class PageGauge implements HealthGauge
 {
