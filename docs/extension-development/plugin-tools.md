@@ -1,0 +1,70 @@
+# Tools of a plugin
+
+A plugin is not an extension: it is a folder with a `manifest.json`, and none of its code runs in the journal. It can
+still give agents tools. The journal reads them from the manifest and runs each in a container of its own.
+
+An agent has the tools of the plugins that are on in the project it works in, and no others. They come and go with the
+plugin, without a restart.
+
+## Declare a tool
+
+```json
+{
+    "key": "words",
+    "version": "1.0.0",
+    "manifestVersion": 2,
+    "protocolVersion": 1,
+    "permissions": ["tools.run"],
+    "files": ["tools/count.sh"],
+    "tools": [
+        {
+            "id": "count",
+            "title": "Count words",
+            "description": "Counts the words of a text. Use it before you shorten one.",
+            "input": {
+                "type": "object",
+                "properties": {"text": {"type": "string", "description": "The text."}},
+                "required": ["text"]
+            },
+            "runs": "now",
+            "command": ["sh", "tools/count.sh", "{input}"]
+        }
+    ]
+}
+```
+
+The agent calls it `words_count`: the key of the plugin, a line and the `id`.
+
+| Field | What it is |
+|---|---|
+| `id` | small letters, numbers and `_`; with the key of the plugin at most 48 characters |
+| `title` | what the user sees, at most 80 characters |
+| `description` | what it does and when to use it, at most 1,000 characters |
+| `input` | the fields, as JSON Schema of an object |
+| `runs` | `now` or `process` |
+| `command` | the program and its arguments, each a text of its own |
+
+A plugin has at most 10 tools. `manifestVersion` 2 and the permission `tools.run` are both needed. The user sees "Add
+tools" and the list of tools before they approve the plugin.
+
+## Now, or as a process
+
+**`now`** is for what is done at once. The agent waits for it, at most 25 seconds.
+
+- `{input}` in the command becomes the path of a JSON file with the fields the agent gave.
+- The files of the plugin below `tools/` are there, in the folder the command starts in.
+- What the command prints is what the agent gets. Any exit code but 0 is a failure.
+- There is no network, no key and no project.
+
+**`process`** is for a check of the project. It gets a card in the chat, a place in the line and Stop.
+
+- The plugin needs a `checker`, and the command names `{project}`.
+- The journal runs the checker over the whole project, or over the changes when the agent gives the field `reach` with
+  `changes`.
+- The agent gets the number of the check at once, and reads its findings with `plugin_checks_read`.
+
+## Good to know
+
+- **Nothing is sent outside.** A tool that wants to report something gives the text back, and the user decides.
+- **A profile with a list of journal tools** refuses the tools of a plugin.
+- **An older journal** refuses a manifest with `manifestVersion` 2. Keep 1 as long as you have no tools.
