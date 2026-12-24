@@ -16,7 +16,7 @@ function message(id: string, name: string, more: Partial<TalkMessageData> = {}):
     return {
         id,
         actorId: name,
-        author: { name, initials: name[0], mark: null, isPerson: false },
+        author: { name, initials: name[0], mark: null, isPerson: false, journalName: null },
         isBySubagent: false,
         isOwn: false,
         text: `Words of ${id}`,

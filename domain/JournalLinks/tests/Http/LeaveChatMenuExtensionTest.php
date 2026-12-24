@@ -32,7 +32,7 @@ final class LeaveChatMenuExtensionTest extends EngineTestCase
             json_encode($leave, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
         );
 
-        $link->leave();
+        $this->seedAsCommand(static fn () => $link->leave());
 
         $this->assertArrayNotHasKey('leave', $this->groupsOf($link));
     }

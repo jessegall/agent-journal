@@ -69,7 +69,7 @@ final class JournalChatConnectionTest extends EngineTestCase
         );
 
         $messageId = $this->writeAs($actor, $link, 'Are you there?');
-        $link->refresh()->markAway();
+        $this->seedAsCommand(static fn () => $link->refresh()->markAway());
 
         $connection = $this->connectionOf($link);
 
@@ -90,9 +90,11 @@ final class JournalChatConnectionTest extends EngineTestCase
 
         $this->remoteMember($there, 'Tobias');
 
-        $here->leave();
-        $there->end(LinkEnding::There);
-        $quiet->end(LinkEnding::Quiet);
+        $this->seedAsCommand(static function () use ($here, $there, $quiet): void {
+            $here->leave();
+            $there->end(LinkEnding::There);
+            $quiet->end(LinkEnding::Quiet);
+        });
 
         $ending = $this->connectionOf($there)['ending'];
 

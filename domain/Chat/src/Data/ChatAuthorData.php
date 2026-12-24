@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Engine\Actors\ActorOrigin;
+use App\Engine\Actors\Dto\ActorOrigin;
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Options\None;
