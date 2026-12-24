@@ -124,6 +124,10 @@ final readonly class PluginManifest
         $checker = Option::fromArraysValue($manifest, 'checker')
             ->map(CheckerDescription::declared(?, $files));
 
+        if ($checks === []) {
+            $checks = self::filesByChecker($checker);
+        }
+
         return new self(
             fields: $manifest,
             key: self::textOf($manifest['key'] ?? ''),
@@ -133,19 +137,19 @@ final readonly class PluginManifest
             protocolVersion: (int) ($manifest['protocolVersion'] ?? 0),
             permissions: self::textsOf($manifest['permissions'] ?? []),
             files: $files,
-            checks: $checks === [] ? self::checksOf($checker) : $checks,
+            checks: $checks,
             settings: $settings,
             checker: $checker,
         );
     }
 
     /**
-     * The one check of a release that names a checker and no checks of its own: every file that checker needs.
+     * The files the checker needs by its key, as the one check of a release that lists none.
      *
      * @param  Option<CheckerDescription>  $checker
      * @return array<string, list<string>>
      */
-    private static function checksOf(Option $checker): array
+    private static function filesByChecker(Option $checker = new None()): array
     {
         return $checker
             ->map(static fn (CheckerDescription $description): array => [$description->key => $description->files])
