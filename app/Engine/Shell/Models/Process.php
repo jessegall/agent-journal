@@ -102,10 +102,10 @@ use Override;
  * @property ClearableOption<StopReason> $stop_reason
  * @property ClearableOption<string> $stopper_actor_id
  * @property bool $is_short
- * @property bool $is_external
  * @property ClearableOption<string> $without_reply_since
  * @property ClearableOption<string> $journal_work
  * @property ClearableOption<string> $work_subject
+ * @property bool $is_external
  * @property-read DriverRun|null $run
  *
  * @method static \App\Engine\Domains\ModelQuery<static> aheadOf(Process $process)
@@ -150,10 +150,10 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> runningInFolders(list<string> $folders)
  * @method static \App\Engine\Domains\ModelQuery<static> runningInForegroundOf(string $runId)
  * @method static \App\Engine\Domains\ModelQuery<static> runningUnseenBy(string $runId, list<string> $liveIds, \Illuminate\Support\Carbon $before)
- * @method static \App\Engine\Domains\ModelQuery<static> servers()
  * @method static \App\Engine\Domains\ModelQuery<static> short()
  * @method static \App\Engine\Domains\ModelQuery<static> startedByTool()
  * @method static \App\Engine\Domains\ModelQuery<static> startedSince(\Carbon\CarbonInterface $time)
+ * @method static \App\Engine\Domains\ModelQuery<static> startingAtOnce()
  * @method static \App\Engine\Domains\ModelQuery<static> stoppingInCall(string $toolCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> stoppingOrStoppedInCall(string $toolCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> textNamedFirst(string $words)

@@ -185,7 +185,7 @@ export const texts = {
     "chat.frontend.form.composer_files.remove_the_file": "Remove file",
     "chat.frontend.form.refused_message.discard": "Discard",
     "chat.frontend.form.refused_message.not_sent": "Not sent",
-    "chat.frontend.layout.chat_panel_button.open": "Open :panel",
+    "chat.frontend.layout.chat_panel_button.open": "Open side panel",
     "chat.frontend.layout.hidden_tabs_button.label": "{1} :count more chat|[2,*] :count more chats",
     "chat.frontend.layout.hidden_tabs_button.needs_you": "Needs you",
     "chat.frontend.list.activity_item.refused": "Refused",
