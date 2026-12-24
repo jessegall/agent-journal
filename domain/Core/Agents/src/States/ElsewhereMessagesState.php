@@ -70,8 +70,8 @@ final class ElsewhereMessagesState extends NewMessagesState
     {
         $this->numbers = array_diff_key($this->numbers, $versions);
 
-        $given = MessageFilters::inInbox($this->inboxId)->only(array_keys($versions));
-        $ofUsers = $this->inboxes->messageHeaders($given)->filter($this->isOfUser(...));
+        $filters = MessageFilters::inInbox($this->inboxId)->only(array_keys($versions));
+        $ofUsers = $this->inboxes->messageHeaders($filters)->filter($this->isOfUser(...));
         $read = array_intersect_key($versions, $ofUsers->all());
 
         if ($read !== []) {

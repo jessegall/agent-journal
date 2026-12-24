@@ -47,9 +47,7 @@ final class GraphqlDocument
      */
     public static function mutationsIn(string $text): Option
     {
-        return self::tokensOf($text)->flatMap(
-            static fn (array $tokens): Option => new self($tokens)->mutations(),
-        );
+        return self::tokensOf($text)->flatMap(static fn (array $tokens): Option => new self($tokens)->mutations());
     }
 
     /**
@@ -115,15 +113,19 @@ final class GraphqlDocument
     private function fields(): Option
     {
         $names = [];
+
         $this->next++;
 
         while ($this->token() !== '}') {
             $name = $this->token();
+
             $this->next++;
 
             if ($this->token() === ':') {
                 $this->next++;
+
                 $name = $this->token();
+
                 $this->next++;
             }
 

@@ -3,6 +3,7 @@
 # option chosen is kept for the conversation's agent.
 set -u
 
+. "$JOURNAL_BUNDLE/lib/signed-request.sh"
 . "$JOURNAL_BUNDLE/lib/menu.sh"
 . "$JOURNAL_BUNDLE/lib/screen-requests.sh"
 

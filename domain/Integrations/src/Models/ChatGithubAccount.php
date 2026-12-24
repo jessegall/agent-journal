@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Models;
 
 use App\Engine\Domains\RootModel;
-use Domain\Integrations\Models\Concerns\Api\ChatGithubAccountRelationApi;
+use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Integrations\Resources\ChatGithubAccountResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -23,19 +23,13 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read IntegrationAccount $account
- *
- * @method static \App\Engine\Domains\ModelQuery<static> forAccount(string $accountId)
- * @method static \App\Engine\Domains\ModelQuery<static> forChat(string $inboxId)
- * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @property-read Inbox $inbox
  *
  * @mixin \Eloquent
  */
 #[Table('chat_github_accounts')]
 final class ChatGithubAccount extends RootModel
 {
-    use ChatGithubAccountRelationApi;
     // ----------[ Constructors ]----------
 
     /**
@@ -53,6 +47,16 @@ final class ChatGithubAccount extends RootModel
     }
 
     // ----------[ Relations ]----------
+
+    /**
+     * The inbox of the chat.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function inbox(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class);
+    }
 
     /**
      * The account the chat uses.

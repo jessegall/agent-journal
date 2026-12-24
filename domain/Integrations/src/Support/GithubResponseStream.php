@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
+use App\Engine\Http\BoundedStream;
 use App\Engine\Http\Exceptions\StreamLimitExceeded;
 use Closure;
 use Illuminate\Http\Client\Response;
@@ -60,6 +61,7 @@ final readonly class GithubResponseStream
     public function withinLimit(Closure $work): mixed
     {
         $limit = (int) ini_get('max_execution_time');
+
         set_time_limit(self::SECONDS_LIMIT);
 
         try {

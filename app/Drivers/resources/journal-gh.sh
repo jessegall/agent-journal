@@ -4,7 +4,7 @@
 #   gh [arguments...]   (JOURNAL_TOKEN in the environment, and JOURNAL_PROCESS in a background process)
 set -eu
 
-PROGRAMS=${JOURNAL_GH_PROGRAMS:-/usr/local/lib/gh}
+COMMANDS=${JOURNAL_GH_COMMANDS:-/usr/local/lib/gh}
 ORIGIN_FILE=${JOURNAL_ORIGIN_FILE:-/etc/journal/origin}
 
 FOLDER=
@@ -12,7 +12,7 @@ RELAY=
 
 main() {
     local origin status=0
-    [ -n "${JOURNAL_TOKEN:-}" ] || exec "$PROGRAMS/gh" "$@"
+    [ -n "${JOURNAL_TOKEN:-}" ] || exec "$COMMANDS/gh" "$@"
     read -r origin < "$ORIGIN_FILE"
     trap close EXIT
     trap 'exit 130' INT
@@ -42,17 +42,20 @@ write_config() {
 }
 
 run() {
-    PATH="$PROGRAMS/git:$PATH" \
+    PATH="$COMMANDS/git:$PATH" \
         GH_CONFIG_DIR="$FOLDER" \
         GH_TOKEN="${JOURNAL_PROCESS:-journal}:$JOURNAL_TOKEN" \
         GH_NO_UPDATE_NOTIFIER=1 \
         GH_NO_EXTENSION_UPDATE_NOTIFIER=1 \
         GH_PROMPT_DISABLED=1 \
-        "$PROGRAMS/gh" "$@"
+        "$COMMANDS/gh" "$@"
 }
 
 close() {
-    [ -z "$RELAY" ] || kill "$RELAY" 2>/dev/null || true
+    if [ -n "$RELAY" ]; then
+        kill "$RELAY" 2>/dev/null || true
+        wait "$RELAY" 2>/dev/null || true
+    fi
     [ -z "$FOLDER" ] || rm -rf "$FOLDER"
 }
 

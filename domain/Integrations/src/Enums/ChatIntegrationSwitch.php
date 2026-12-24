@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
+
 /**
  * What the switch of an integration does in a chat: a described service takes every action without asking, and a GitHub
  * account is the one the agents of the chat work with.
  */
 enum ChatIntegrationSwitch
 {
+    use ComparesSelf;
+
     case AllowAll;
     case UseGithub;
 

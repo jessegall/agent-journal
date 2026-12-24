@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
+use App\Engine\Records\Exceptions\RecordMissing;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Commands\ChooseChatGithubAccount\ChooseChatGithubAccountCommand;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Models\ChatGithubAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
-use Illuminate\Auth\Access\AuthorizationException;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
@@ -43,7 +43,7 @@ final class ChooseChatGithubAccountTest extends EngineTestCase
         $member = $this->newActor();
         $chatId = $this->domain(InboxesApi::class)->createFor($member, 'Work', [$member])->id;
 
-        $this->expectException(AuthorizationException::class);
+        $this->expectException(RecordMissing::class);
 
         $this->asActor($member, fn () => $this->dispatch(new ChooseChatGithubAccountCommand($account->id, $chatId)));
     }
@@ -58,7 +58,7 @@ final class ChooseChatGithubAccountTest extends EngineTestCase
         $owner = $this->newActor();
         $chatId = $this->domain(InboxesApi::class)->createFor($owner, 'Work', [$owner, $member])->id;
 
-        $this->expectExceptionObject(IntegrationAccountRefused::notOwnChat());
+        $this->expectExceptionObject(IntegrationAccountRefused::notChatOwner());
 
         $this->asActor($member, fn () => $this->dispatch(new ChooseChatGithubAccountCommand($account->id, $chatId)));
     }

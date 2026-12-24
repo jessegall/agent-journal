@@ -7,6 +7,7 @@ namespace Domain\Integrations\Http\Resolvers;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\PageActionData;
@@ -65,7 +66,7 @@ final readonly class ChatIntegrationsResolver implements PageResolver
             )->getOrElse(''),
             'isOwner' => $isOwner,
             'items' => $accounts
-                ->map(self::itemOf(?, $chatId, $chosenId, $isOwner))
+                ->map(self::itemOf(?, $chatId, $isOwner, $chosenId))
                 ->values()
                 ->all(),
             'manageHref' => route('integrations.index'),
@@ -91,20 +92,26 @@ final readonly class ChatIntegrationsResolver implements PageResolver
      *
      * @param  IntegrationAccount  $account
      * @param  string  $chatId
-     * @param  Option<string>  $chosenId  the GitHub account the chat works with
      * @param  bool  $isOwner
+     * @param  Option<string>  $chosenId  the GitHub account the chat works with
      * @return ChatIntegrationData
      */
     private static function itemOf(
         IntegrationAccount $account,
         string $chatId,
-        Option $chosenId,
         bool $isOwner,
+        Option $chosenId = new None(),
     ): ChatIntegrationData {
         $service = Option::fromValue($account->describedService);
         $actions = $service->map(static fn (DescribedService $found): array => $found->definition->actions)->getOrElse([]);
 
         $isBuiltIn = $service->isEmpty();
+        $title = $account->service_name;
+
+        if ($isBuiltIn) {
+            $title = $account->title();
+        }
+
         $isOn = $service->map(static fn (DescribedService $found): bool => $found->allowsAllIn([$chatId]))
             ->getOrElse($chosenId->select($account->id)->isDefined());
 
@@ -112,7 +119,7 @@ final readonly class ChatIntegrationsResolver implements PageResolver
 
         return ChatIntegrationData::from([
             'key' => $account->id,
-            'name' => $isBuiltIn ? $account->title() : $account->service_name,
+            'name' => $title,
             'state' => $account->readiness()->label(),
             'needsSignIn' => $account->status->isNot(IntegrationAccountStatus::Connected),
             'isBuiltIn' => $isBuiltIn,

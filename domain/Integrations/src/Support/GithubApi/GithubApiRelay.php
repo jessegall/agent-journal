@@ -10,7 +10,7 @@ use App\Engine\Http\Exceptions\StreamLimitExceeded;
 use App\Engine\Http\ResponseSizeLimit;
 use App\Engine\Options\Option;
 use Domain\Integrations\Http\Requests\RelayGithubApiRequest;
-use Domain\Integrations\Support\BoundedStream;
+use App\Engine\Http\BoundedStream;
 use Domain\Integrations\Support\GithubResponseStream;
 use GuzzleHttp\Psr7\Utils;
 use Illuminate\Http\Client\ConnectionException;
@@ -89,7 +89,7 @@ final readonly class GithubApiRelay
 
         $address = $response->header('Location');
 
-        // A repository that was renamed is read at its new address in the API, which needs the login again.
+        // The API sends the old name of a repository on to its new address, which needs the login again.
         if (parse_url($address, PHP_URL_HOST) === RelayGithubApiRequest::API_HOST) {
             return $client->get($address);
         }
@@ -110,16 +110,14 @@ final readonly class GithubApiRelay
             'User-Agent' => 'gh/journal',
         ];
 
-        $options = [
-            'decode_content' => false,
-            'stream' => $request->isReading(),
-        ];
-
         return $this->http->request()
             ->withHeaders($headers)
             ->withToken($token)
             ->timeout(GithubResponseStream::SECONDS_LIMIT)
-            ->withOptions($options);
+            ->withOptions([
+                'decode_content' => false,
+                'stream' => $request->isReading(),
+            ]);
     }
 
     /**

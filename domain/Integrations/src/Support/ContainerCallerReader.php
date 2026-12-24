@@ -6,7 +6,7 @@ namespace Domain\Integrations\Support;
 
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\DriverRun;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Contracts\ShellSegmentReader;
 use SensitiveParameter;
 

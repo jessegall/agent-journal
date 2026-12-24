@@ -217,7 +217,7 @@ final class Plugin extends RootModel
             ->option()
             ->getOrCall(static fn (): never => throw PluginRefused::grantMoved($data->grantRevision));
 
-        $choice->release->assertHasCheck($data->checkKey);
+        $choice->release->assertDeclares($data->checkKey);
 
         $earlier = $this->checkRuns()
             ->forWorkingFolder($data->workingFolder())

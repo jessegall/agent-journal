@@ -311,6 +311,7 @@ final class MessagesState extends ActorState
     {
         $subject = InboxSubject::of($event->inboxId);
         $run = $this->runs->openRunOfActor($this->actorId);
+
         $isWorkingElsewhere = $run
             ->filter(static fn (DriverRun $open): bool => $open->type->is(DriverRunType::Turn))
             ->filter(static fn (DriverRun $open): bool => $open->subject !== $subject)
