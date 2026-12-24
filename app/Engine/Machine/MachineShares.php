@@ -4,8 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Machine;
 
+use App\Engine\Machine\Dto\MachineDivision;
 use App\Engine\Machine\Dto\MachineMemory;
+use App\Engine\Machine\Dto\TotalRange;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Settings\Models\SettingValue;
+use App\Engine\Settings\StoredSettingValues;
 use Illuminate\Container\Attributes\Config;
 
 /**
@@ -14,6 +20,26 @@ use Illuminate\Container\Attributes\Config;
  */
 final readonly class MachineShares
 {
+    /**
+     * What Docker may use of the machine, in megabytes; calculated while nobody chose it.
+     */
+    public const string TOTAL = 'engine.docker_memory';
+
+    /**
+     * What agents and their commands may use together, in megabytes; calculated while nobody chose it.
+     */
+    public const string AGENT_MEMORY = 'engine.agent_memory';
+
+    /**
+     * How many agents in containers work at once; calculated while nobody chose it.
+     */
+    public const string AGENTS_AT_ONCE = 'engine.agents_at_once';
+
+    /**
+     * The bytes in a megabyte, the unit the memory settings count in.
+     */
+    public const int MEGABYTE = 1024 ** 2;
+
     /**
      * The bytes in a gigabyte.
      */
@@ -25,6 +51,26 @@ final readonly class MachineShares
     public const int HEAVY_COMMAND_BYTES = 1536 * 1024 ** 2;
 
     /**
+     * The memory an agent at work counts for.
+     */
+    private const int AGENT_BYTES = 768 * 1024 ** 2;
+
+    /**
+     * The most agents that work at once, however large the machine is.
+     */
+    public const int AGENTS_LIMIT = 12;
+
+    /**
+     * How many agents work at once on a machine that tells nothing about itself.
+     */
+    private const int AGENTS_AT_ONCE_UNKNOWN = 6;
+
+    /**
+     * The step in which the memory for Docker is given.
+     */
+    public const int TOTAL_STEP_BYTES = 512 * 1024 ** 2;
+
+    /**
      * The part of somebody's own computer that Docker may use, so their other programs keep the most of it.
      */
     private const float OWN_COMPUTER_PART = 5 / 12;
@@ -33,6 +79,21 @@ final readonly class MachineShares
      * The least Docker needs on somebody's own computer to run the journal at all.
      */
     private const int OWN_COMPUTER_LEAST_BYTES = 4 * self::GIGABYTE;
+
+    /**
+     * What somebody's own computer always keeps for its other programs.
+     */
+    private const int OWN_PROGRAMS_BYTES = 4 * self::GIGABYTE;
+
+    /**
+     * The least part of somebody's own computer that can be chosen for Docker.
+     */
+    private const float OWN_COMPUTER_LEAST_PART = 0.25;
+
+    /**
+     * The part of somebody's own computer past which Docker leaves little for their other programs.
+     */
+    private const float OWN_COMPUTER_COMFORTABLE_PART = 2 / 3;
 
     /**
      * The part of a server, or of what Docker may use, that stays free.
@@ -67,9 +128,113 @@ final readonly class MachineShares
     public function __construct(
         private MachineReader $machine,
         private ReportedMemoryCache $reports,
+        private StoredSettingValues $chosen,
         #[Config('journal.on_server')]
-        private bool $isOnServer,
+        public bool $isOnServer,
+        #[Config('journal.turns.most')]
+        private int $givenAgents,
     ) {}
+
+    /**
+     * All the memory of the computer the journal runs on; none where nothing tells it.
+     *
+     * @return Option<int>
+     */
+    public function computerBytes(): Option
+    {
+        $ofDocker = $this->machine->memory()->map(static fn (MachineMemory $memory): int => $memory->totalBytes);
+
+        return $this->isOnServer ? $ofDocker : $this->reports->totalBytes()->orElse($ofDocker);
+    }
+
+    /**
+     * What Docker may use now, divided; none where the machine is unknown.
+     *
+     * @return Option<MachineDivision>
+     */
+    public function division(): Option
+    {
+        return $this->totalBytes()->flatMap($this->divisionOf(...));
+    }
+
+    /**
+     * How that much memory for Docker is divided; none where the machine is unknown.
+     *
+     * @param  int  $totalBytes
+     * @return Option<MachineDivision>
+     */
+    public function divisionOf(int $totalBytes): Option
+    {
+        return $this->machine->cores()->map(static function (int $cores) use ($totalBytes): MachineDivision {
+            $threads = min(2 * $cores, intdiv(2 * $totalBytes, self::GIGABYTE), self::THREADS_LIMIT);
+
+            return new MachineDivision(
+                $totalBytes,
+                self::SERVICES_BYTES + max(self::THREADS_MINIMUM, $threads) * self::THREAD_BYTES,
+                max(intdiv(self::GIGABYTE, 2), (int) ($totalBytes * self::FREE_PART)),
+            );
+        });
+    }
+
+    /**
+     * What Docker may use when nobody chose it: nearly all of a server, and a part of somebody's own computer.
+     *
+     * @return Option<int>
+     */
+    public function calculatedTotalBytes(): Option
+    {
+        return $this->computerBytes()->map($this->isOnServer ? self::serverBytes(...) : self::ownComputerBytes(...));
+    }
+
+    /**
+     * What Docker may use, never more than the machine Docker has.
+     *
+     * @return Option<int>
+     */
+    public function totalBytes(): Option
+    {
+        $wanted = $this->chosenBytes(self::TOTAL)->orElse($this->calculatedTotalBytes());
+
+        return $this->machine->memory()->map(
+            static fn (MachineMemory $memory): int => min($memory->totalBytes, $wanted->getOrElse($memory->totalBytes)),
+        );
+    }
+
+    /**
+     * What can be chosen for Docker, from the least to the most, and the point past which little is left for other
+     * programs. A server has no other programs, so there the calculated part is the most and nothing is too much.
+     *
+     * @return Option<TotalRange>
+     */
+    public function totalRange(): Option
+    {
+        return $this->computerBytes()->map(function (int $computer): TotalRange {
+            $calculated = $this->isOnServer ? self::serverBytes($computer) : self::ownComputerBytes($computer);
+
+            if ($this->isOnServer) {
+                return new TotalRange(min(self::OWN_COMPUTER_LEAST_BYTES, $calculated), $calculated, new None());
+            }
+
+            return new TotalRange(
+                max(self::OWN_COMPUTER_LEAST_BYTES, (int) ($computer * self::OWN_COMPUTER_LEAST_PART)),
+                max($calculated, $computer - self::OWN_PROGRAMS_BYTES),
+                new Some((int) ($computer * self::OWN_COMPUTER_COMFORTABLE_PART)),
+            );
+        });
+    }
+
+    /**
+     * What agents and their commands may use together: the chosen part, or all the journal's services leave them.
+     *
+     * @return Option<int>
+     */
+    public function agentBytes(): Option
+    {
+        return $this->division()->map(fn (MachineDivision $division): int => min(
+            $division->agentBytes(),
+            $this->chosenBytes(self::AGENT_MEMORY)->getOrElse($division->agentBytes()),
+        ));
+    }
 
     /**
      * How many commands of agents run at once: one for every four processors, in at most half of the memory agents
@@ -79,49 +244,69 @@ final readonly class MachineShares
      */
     public function commandsAtOnce(): Option
     {
-        return $this->machine->cores()->flatMap(
-            fn (int $cores): Option => $this->machine->memory()->map($this->commandsWithin($cores, ?)),
-        );
+        return $this->agentBytes()->flatMap($this->commandsWithin(...));
     }
 
     /**
-     * How many commands run at once with these processors and this memory.
+     * How many commands run at once when agents have that much memory; none where the machine is unknown.
+     *
+     * @param  int  $agentBytes
+     * @return Option<int>
      */
-    private function commandsWithin(int $cores, MachineMemory $memory): int
+    public function commandsWithin(int $agentBytes): Option
     {
-        $byCores = (int) ceil($cores / self::CORES_PER_COMMAND);
-        $byMemory = intdiv($this->agentBytes($cores, $memory), 2 * self::HEAVY_COMMAND_BYTES);
+        return $this->machine->cores()->map(static function (int $cores) use ($agentBytes): int {
+            $byCores = (int) ceil($cores / self::CORES_PER_COMMAND);
+            $byMemory = intdiv($agentBytes, 2 * self::HEAVY_COMMAND_BYTES);
 
-        return max(1, min($byCores, $byMemory));
+            return max(1, min($byCores, $byMemory));
+        });
     }
 
     /**
-     * What is left for agents and their commands.
+     * How many agents in containers work at once: the number the installation gives, or as many as fit beside the
+     * commands, and always one.
      */
-    private function agentBytes(int $cores, MachineMemory $memory): int
+    public function agentsAtOnce(): int
     {
-        $docker = $this->dockerBytes($memory);
-        $threads = min(2 * $cores, intdiv(2 * $docker, self::GIGABYTE), self::THREADS_LIMIT);
-        $services = self::SERVICES_BYTES + max(self::THREADS_MINIMUM, $threads) * self::THREAD_BYTES;
-        $free = max(intdiv(self::GIGABYTE, 2), (int) ($docker * self::FREE_PART));
-
-        return max(0, $docker - $services - $free);
+        return Option::when($this->givenAgents > 0, $this->givenAgents)
+            ->orElse($this->agentBytes()->flatMap($this->agentsWithin(...)))
+            ->getOrElse(self::AGENTS_AT_ONCE_UNKNOWN);
     }
 
     /**
-     * What Docker may use: nearly all of a server, and a part of somebody's own computer, never more than the machine
-     * Docker has there.
+     * How many agents work at once when they have that much memory; none where the machine is unknown.
+     *
+     * @param  int  $agentBytes
+     * @return Option<int>
      */
-    private function dockerBytes(MachineMemory $memory): int
+    public function agentsWithin(int $agentBytes): Option
     {
-        if ($this->isOnServer) {
-            return $memory->totalBytes - max(self::GIGABYTE, (int) ($memory->totalBytes * self::FREE_PART));
-        }
+        return $this->commandsWithin($agentBytes)->map(static function (int $commands) use ($agentBytes): int {
+            $left = $agentBytes - $commands * self::HEAVY_COMMAND_BYTES;
 
-        return $this->reports->totalBytes()
-            ->map(self::ownComputerBytes(...))
-            ->map(static fn (int $bytes): int => min($memory->totalBytes, $bytes))
-            ->getOrElse($memory->totalBytes);
+            return max(1, min(self::AGENTS_LIMIT, intdiv($left, self::AGENT_BYTES)));
+        });
+    }
+
+    /**
+     * The memory a user chose for the setting; none while it is calculated.
+     *
+     * @param  string  $key
+     * @return Option<int>
+     */
+    private function chosenBytes(string $key): Option
+    {
+        return $this->chosen->find($key)
+            ->map(static fn (SettingValue $chosen): int => (int) $chosen->value * self::MEGABYTE);
+    }
+
+    /**
+     * What Docker may use of a server with this much memory.
+     */
+    private static function serverBytes(int $totalBytes): int
+    {
+        return self::wholeSteps($totalBytes - max(self::GIGABYTE, (int) ($totalBytes * self::FREE_PART)));
     }
 
     /**
@@ -129,6 +314,14 @@ final readonly class MachineShares
      */
     private static function ownComputerBytes(int $totalBytes): int
     {
-        return max(self::OWN_COMPUTER_LEAST_BYTES, (int) ($totalBytes * self::OWN_COMPUTER_PART));
+        return max(self::OWN_COMPUTER_LEAST_BYTES, self::wholeSteps((int) ($totalBytes * self::OWN_COMPUTER_PART)));
+    }
+
+    /**
+     * The memory rounded down to a whole step.
+     */
+    private static function wholeSteps(int $bytes): int
+    {
+        return $bytes - $bytes % self::TOTAL_STEP_BYTES;
     }
 }

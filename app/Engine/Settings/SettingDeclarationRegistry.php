@@ -78,6 +78,42 @@ final class SettingDeclarationRegistry
     }
 
     /**
+     * The settings for the memory of Docker and of the agents in it; none where the machine tells nothing about itself.
+     *
+     * @return list<SettingDeclaration>
+     */
+    private function memorySettings(): array
+    {
+        $settings = [];
+
+        foreach ($this->shares->calculatedTotalBytes() as $totalBytes) {
+            $settings[] = new SettingDeclaration(
+                MachineShares::TOTAL,
+                __('core.engine.settings.declaration_registry.engine_settings.docker_memory'),
+                __('core.engine.settings.declaration_registry.engine_settings.docker_memory_description'),
+                SettingGroup::Resources,
+                SettingType::Number,
+                default: intdiv($totalBytes, MachineShares::MEGABYTE),
+                unit: new Some(__('core.engine.settings.declaration_registry.engine_settings.megabytes')),
+            );
+        }
+
+        foreach ($this->shares->division() as $division) {
+            $settings[] = new SettingDeclaration(
+                MachineShares::AGENT_MEMORY,
+                __('core.engine.settings.declaration_registry.engine_settings.agent_memory'),
+                __('core.engine.settings.declaration_registry.engine_settings.agent_memory_description'),
+                SettingGroup::Resources,
+                SettingType::Number,
+                default: intdiv($division->agentBytes(), MachineShares::MEGABYTE),
+                unit: new Some(__('core.engine.settings.declaration_registry.engine_settings.megabytes')),
+            );
+        }
+
+        return $settings;
+    }
+
+    /**
      * The settings the engine's own parts read.
      *
      * @return list<SettingDeclaration>
@@ -153,13 +189,22 @@ final class SettingDeclarationRegistry
                 SettingType::Number,
                 default: SystemLogEntry::KEPT_DEFAULT,
             ),
+            ...$this->memorySettings(),
+            new SettingDeclaration(
+                MachineShares::AGENTS_AT_ONCE,
+                __('core.engine.settings.declaration_registry.engine_settings.agents_at_once'),
+                __('core.engine.settings.declaration_registry.engine_settings.agents_at_once_description'),
+                SettingGroup::Resources,
+                SettingType::Number,
+                default: $this->shares->agentsAtOnce(),
+            ),
             new SettingDeclaration(
                 ProcessQueue::LIMIT,
                 __('core.engine.settings.declaration_registry.engine_settings.processes_at_once'),
                 __('core.engine.settings.declaration_registry.engine_settings.processes_at_once_description', [
                     'count' => $commandsAtOnce,
                 ]),
-                SettingGroup::System,
+                SettingGroup::Resources,
                 SettingType::Number,
                 default: $commandsAtOnce,
             ),

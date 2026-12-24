@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions;
 
+use App\Engine\Machine\MachineShares;
+use App\Engine\Settings\Models\SettingValue;
+use App\Engine\Settings\StoredSettingValues;
 use App\Engine\Updates\Contracts\UpdateFolder;
 use Carbon\CarbonImmutable;
-use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Queue;
 use Illuminate\Process;
 use Illuminate\Queue\LuaScripts;
@@ -53,8 +55,8 @@ final class TurnDispatcher
     public function __construct(
         private readonly Process\Factory $processes,
         private readonly Queue\Factory $queues,
-        #[Config('journal.turns.most')]
-        private readonly int $most,
+        private readonly StoredSettingValues $chosen,
+        private readonly MachineShares $shares,
         private readonly UpdateFolder $updates,
         private readonly WaitingTurnLine $waiting,
         private readonly TurnLock $lock,
@@ -116,11 +118,29 @@ final class TurnDispatcher
      */
     private function startWorkers(int $ready, callable $writeOutput): void
     {
-        for ($started = 0; $started < $ready && count($this->workers) < $this->most; $started++) {
+        if ($ready < 1) {
+            return;
+        }
+
+        $most = $this->mostAtOnce();
+
+        for ($started = 0; $started < $ready && count($this->workers) < $most; $started++) {
             $process = $this->processes->newPendingProcess()->start(self::WORKER_COMMAND, $writeOutput);
 
             $this->workers[] = new TurnWorker($process, $this->round);
         }
+    }
+
+    /**
+     * How many agents may work at once now, as the user may have changed it since the last turn.
+     */
+    private function mostAtOnce(): int
+    {
+        $this->chosen->forget();
+
+        return $this->chosen->find(MachineShares::AGENTS_AT_ONCE)
+            ->map(static fn (SettingValue $chosen): int => (int) $chosen->value)
+            ->getOrCall($this->shares->agentsAtOnce(...));
     }
 
     /**

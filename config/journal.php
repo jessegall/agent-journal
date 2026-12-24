@@ -206,11 +206,12 @@ return [
     |--------------------------------------------------------------------------
     |
     | How many turns run at once: the turn dispatcher starts a worker for one
-    | turn at a time, never more than this many beside each other.
+    | turn at a time, never more than this many beside each other. Zero leaves
+    | it to the size of the machine; a number in the settings wins over both.
     |
     */
 
-    'turns' => ['most' => (int) env('JOURNAL_TURN_WORKERS', 6)],
+    'turns' => ['most' => (int) env('JOURNAL_TURN_WORKERS', 0)],
 
     /*
      * The owner's sign-in the database seeder makes for a development journal; the setup page makes it otherwise.
