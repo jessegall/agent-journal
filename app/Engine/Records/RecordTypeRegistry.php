@@ -90,6 +90,59 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function hiddenFrom(Actor $viewer, array $references): array
+    {
+        $hidden = [];
+
+        foreach (array_unique(array_column($references, 'type')) as $type) {
+            foreach ($this->findClassOf($type)->filter(self::isPrivate(...)) as $class) {
+                $ofType = array_filter($references, static fn (RecordReference $one): bool => $one->type === $type);
+
+                array_push($hidden, ...self::hiddenOf($class, $viewer, array_values($ofType)));
+            }
+        }
+
+        return $hidden;
+    }
+
+    /**
+     * The references to records of the private class that the viewer may not see.
+     *
+     * @param  class-string<PrivateRecord&RootModel>  $class
+     * @param  Actor  $viewer
+     * @param  list<RecordReference>  $references
+     * @return list<RecordReference>
+     */
+    private static function hiddenOf(string $class, Actor $viewer, array $references): array
+    {
+        $shown = $class::shownQuery()->whereKey(array_column($references, 'id'));
+
+        $class::limitToViewer($shown, $viewer);
+
+        $shownIds = $shown->textsOf('id');
+
+        $isHidden = static fn (RecordReference $reference): bool => ! self::isAmong($reference, $shownIds);
+
+        return array_values(array_filter($references, $isHidden));
+    }
+
+    /**
+     * Whether the records of the class belong to some users alone.
+     *
+     * @phpstan-assert-if-true class-string<PrivateRecord&RootModel> $class
+     *
+     * @param  string  $class
+     * @return bool
+     */
+    private static function isPrivate(string $class): bool
+    {
+        return Reflector::isStrictSubtype($class, PrivateRecord::class);
+    }
+
+    /**
      * Whether the reference names a record with one of the ids.
      *
      * @param  RecordReference  $reference
@@ -111,7 +164,7 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
     {
         $query = $class::shownQuery();
 
-        if (Reflector::isStrictSubtype($class, PrivateRecord::class)) {
+        if (self::isPrivate($class)) {
             /**
              * @var ModelQuery<PrivateRecord&RootModel> $private
              */
