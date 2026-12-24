@@ -94,8 +94,8 @@ final class ProcessesSettingsPageTest extends EngineTestCase
         $launcher->shouldReceive('outputOf')->andReturn(new Some("[ 12%] first\n[ 45%] second\n"));
 
         $this->get(route('settings.processes'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('processes.items.0.state.percentage', 45)
-            ->where('processes.items.1.state.percentage', null)
+            ->where('processes.items.0.state.progress', ['percentage' => 45, 'step' => 1])
+            ->where('processes.items.1.state.progress', null)
             ->etc());
     }
 

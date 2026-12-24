@@ -10,6 +10,7 @@ use App\Engine\Options\Option;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Enums\ProcessStage;
 use App\Engine\Shell\Resources\ProcessResource;
+use App\Http\Data\ProcessProgressData;
 use App\Http\Enums\IconStatus;
 use App\Http\Enums\StateTone;
 use Carbon\CarbonInterface;
@@ -131,13 +132,28 @@ enum ProcessOutcome: string
         return match ($this) {
             self::Queued => RecordCardValueData::text($observation->queuedLabel()),
             self::Starting => $label,
-            self::Running => RecordCardValueData::running($elapsedMs, __('chat.command_card.running')),
+            self::Running => RecordCardValueData::running($elapsedMs, __('chat.command_card.running'))
+                ->withProgress($observation->progress->map(ProcessProgressData::ofProgress(...))),
             self::Stopping => RecordCardValueData::running($elapsedMs, __('chat.command_card.stopping')),
             self::Success => RecordCardValueData::ended($elapsedMs, __('chat.command_card.passed')),
             self::Finished => RecordCardValueData::ended($elapsedMs, __('chat.command_card.finished')),
-            self::Stopped => RecordCardValueData::ended($elapsedMs, __('chat.command_card.stopped')),
+            self::Stopped => self::stoppedValueOf($observation, $elapsedMs),
             self::Failed => self::failedValueOf($observation, $elapsedMs),
         };
+    }
+
+    /**
+     * How long the stopped process ran, and how far it was when it said so.
+     */
+    private static function stoppedValueOf(ProcessObservation $observation, int $elapsedMs): RecordCardValueData
+    {
+        $label = $observation->lastPercentage()
+            ->map(static fn (int $percentage): string => __('chat.command_card.stopped_at', [
+                'percentage' => $percentage,
+            ]))
+            ->getOrElse(__('chat.command_card.stopped'));
+
+        return RecordCardValueData::ended($elapsedMs, $label);
     }
 
     /**
@@ -146,7 +162,14 @@ enum ProcessOutcome: string
     private static function failedValueOf(ProcessObservation $observation, int $elapsedMs): RecordCardValueData
     {
         $process = $observation->process;
-        $label = __('chat.command_card.failed', ['code' => $process->exitCode->get()]);
+        $code = $process->exitCode->get();
+
+        $label = $observation->lastPercentage()
+            ->map(static fn (int $percentage): string => __('chat.command_card.failed_at', [
+                'percentage' => $percentage,
+                'code' => $code,
+            ]))
+            ->getOrElse(__('chat.command_card.failed', ['code' => $code]));
 
         return RecordCardValueData::ended($elapsedMs, $label, StateTone::Danger);
     }

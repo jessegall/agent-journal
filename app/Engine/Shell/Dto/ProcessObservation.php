@@ -6,9 +6,11 @@ namespace App\Engine\Shell\Dto;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Shell\Enums\ProcessStage;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\StopReason;
+use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Resources\ProcessResource;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Arr;
@@ -29,7 +31,7 @@ final readonly class ProcessObservation
      * @param  Option<string>  $stopperName  none for a process nobody asked to stop
      * @param  Option<string>  $memoryReason  why the line waits for free memory; none for a process it does not hold up
      * @param  Option<ProcessOrigin>  $origin  whose it is and what it is shown with; none for one no chat shows
-     * @param  Option<int>  $percentage  how far it is with its work; none for one that does not print that
+     * @param  Option<ProcessProgress>  $progress  how far it is or was; none for one that does not print that
      */
     public function __construct(
         public ProcessResource $process,
@@ -39,8 +41,16 @@ final readonly class ProcessObservation
         public Option $stopperName = new None(),
         public Option $memoryReason = new None(),
         public Option $origin = new None(),
-        public Option $percentage = new None(),
+        public Option $progress = new None(),
     ) {}
+
+    /**
+     * The same observation with only the last characters of the output, as many as a reader shows.
+     */
+    public function withOutputEnd(): self
+    {
+        return clone ($this, ['process' => $this->process->withOutputEnd(Process::OUTPUT_END_CHARACTER_LIMIT)]);
+    }
 
     /**
      * The same observation with only the last lines of the output.
@@ -48,6 +58,23 @@ final readonly class ProcessObservation
     public function withLastLines(int $linesLimit): self
     {
         return clone ($this, ['process' => $this->process->withLastLines($linesLimit)]);
+    }
+
+    /**
+     * How far a process that did not end well was when it ended; none for one that runs, ended well, was done with its
+     * step, or did not print it.
+     *
+     * @return Option<int>
+     */
+    public function lastPercentage(): Option
+    {
+        $endedWell = $this->process->exitCode->isSameAs(new Some(0));
+
+        return $this->progress
+            ->filter(fn (ProcessProgress $progress): bool => $progress->isUnfinished()
+                && ! $endedWell
+                && ! $this->process->status->isPending())
+            ->map(static fn (ProcessProgress $progress): int => $progress->percentage);
     }
 
     /**
@@ -73,7 +100,7 @@ final readonly class ProcessObservation
             'number' => $process['number'],
             'status' => $this->stage()->value,
             'statusLabel' => $this->statusLabel($now),
-            'progress' => $this->percentage->map(static fn (int $percentage): string => "{$percentage}%")->getOrElse(null),
+            'progress' => $this->progressText()->getOrElse(null),
             'waitReason' => $this->memoryReason->getOrElse(null),
             'exitCode' => $process['exitCode'],
             'runningNow' => $this->holderLabels(),
@@ -81,6 +108,16 @@ final readonly class ProcessObservation
         ];
 
         return array_filter($details, static fn (mixed $value): bool => $value !== null && $value !== []);
+    }
+
+    /**
+     * How far the process is, as an agent reads it; none for one that does not print that.
+     *
+     * @return Option<string>
+     */
+    private function progressText(): Option
+    {
+        return $this->progress->map(static fn (ProcessProgress $progress): string => $progress->text());
     }
 
     /**

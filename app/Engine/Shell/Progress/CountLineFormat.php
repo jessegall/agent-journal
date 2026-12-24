@@ -8,8 +8,7 @@ use App\Engine\Shell\Contracts\ProgressFormat;
 use Override;
 
 /**
- * A count of steps out of a fixed number that opens a line or stands in brackets, as Ninja, Docker and npm print it. Only
- * the counts with the total of the last one belong to what the command does now.
+ * A count of steps out of a fixed number that opens a line or stands in brackets, as Ninja, Docker and npm print it.
  */
 final readonly class CountLineFormat implements ProgressFormat
 {
@@ -27,7 +26,6 @@ final readonly class CountLineFormat implements ProgressFormat
     public function percentagesIn(array $lines): array
     {
         $percentages = [];
-        $lastTotal = 0;
 
         foreach ($lines as $line) {
             if (preg_match(self::COUNT, $line, $found) !== 1) {
@@ -36,16 +34,9 @@ final readonly class CountLineFormat implements ProgressFormat
 
             [$count, $total] = [(int) $found[1], (int) $found[2]];
 
-            if ($total < self::FEWEST_STEPS || $count > $total) {
-                continue;
+            if ($total >= self::FEWEST_STEPS && $count <= $total) {
+                $percentages[] = intdiv($count * 100, $total);
             }
-
-            if ($total !== $lastTotal) {
-                $percentages = [];
-                $lastTotal = $total;
-            }
-
-            $percentages[] = intdiv($count * 100, $total);
         }
 
         return $percentages;

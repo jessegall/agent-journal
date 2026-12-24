@@ -7,9 +7,10 @@ namespace App\Http\Support;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Dto\ProcessObservation;
-use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Dto\ProcessProgress;
 use App\Engine\Shell\MemoryWaits;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
@@ -79,7 +80,7 @@ final readonly class ProcessListReader
         $positions = array_fill_keys($processes->pluck('id')->all(), 0);
         $positions = [...$positions, ...Process::queuePositions()];
         $names = $this->namesIn($processes);
-        $percentages = $this->percentagesOf($processes);
+        $progress = $this->progressOf($processes);
         $items = [];
 
         foreach ($processes as $process) {
@@ -92,7 +93,7 @@ final readonly class ProcessListReader
                 $queuePosition,
                 stopperName: $stopperName,
                 memoryReason: $this->waits->reasonFor($process),
-                percentage: Option::fromValue($percentages[$process->id] ?? null),
+                progress: Option::fromValue($progress[$process->id] ?? null),
             );
 
             $agentName = $names[$process->actor_id] ?? $process->actor_id;
@@ -104,23 +105,24 @@ final readonly class ProcessListReader
     }
 
     /**
-     * How far the processes that run are with their work, by id; those that do not print it are left out.
+     * How far each process is or was with its work, by id; those that ended well or do not print it are left out.
      *
      * @param  Collection<int, Process>  $processes
-     * @return array<string, int>
+     * @return array<string, ProcessProgress>
      */
-    private function percentagesOf(Collection $processes): array
+    private function progressOf(Collection $processes): array
     {
-        $running = $processes->filter(static fn (Process $process): bool => $process->status->is(ProcessStatus::Running));
-        $percentages = [];
+        $endedWell = new Some(0);
+        $followed = $processes->reject(static fn (Process $process): bool => $process->exit_code->isSameAs($endedWell));
+        $progress = [];
 
-        foreach ($this->processes->endsOf($running->pluck('id')->all()) as $observation) {
-            foreach ($observation->percentage as $percentage) {
-                $percentages[$observation->process->id] = $percentage;
+        foreach ($this->processes->endsOf($followed->pluck('id')->all()) as $observation) {
+            foreach ($observation->progress as $found) {
+                $progress[$observation->process->id] = $found;
             }
         }
 
-        return $percentages;
+        return $progress;
     }
 
     /**

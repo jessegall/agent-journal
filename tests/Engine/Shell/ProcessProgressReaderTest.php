@@ -23,7 +23,7 @@ final class ProcessProgressReaderTest extends EngineTestCase
     #[TestWith(["#7 [3/12] RUN go build\n#8 [6/12] RUN go test\n", 50])]
     public function test_it_reads_how_far_a_command_is_in_the_way_of_each_tool(string $output, int $percentage): void
     {
-        $this->assertSame($percentage, new ProcessProgressReader()->percentageOf($output)->getOrElse(-1));
+        $this->assertSame([$percentage, 1], self::readingOf($output));
     }
 
     #[TestWith(["Coverage: 87%\nAll files | 87%\n"])]
@@ -34,15 +34,34 @@ final class ProcessProgressReaderTest extends EngineTestCase
     #[TestWith([''])]
     public function test_a_number_that_does_not_rise_or_a_bar_that_is_gone_says_nothing(string $output): void
     {
-        $this->assertTrue(new ProcessProgressReader()->percentageOf($output)->isEmpty());
+        $this->assertTrue(new ProcessProgressReader()->progressIn($output)->isEmpty());
     }
 
-    public function test_a_next_step_starts_again_and_who_reads_the_output_sees_no_sequence(): void
+    public function test_a_command_that_starts_again_is_on_its_next_step(): void
     {
-        $reader = new ProcessProgressReader();
-        $steps = "[ 50%] a\n[100%] b\n[ 10%] c\n[ 20%] d\n";
+        $this->assertSame([20, 2], self::readingOf("[ 50%] a\n[100%] b\n[ 10%] c\n[ 20%] d\n"));
+        $this->assertSame([10, 2], self::readingOf("\e]9;4;1;45\x07\e]9;4;1;10\x07"));
+    }
 
-        $this->assertSame(20, $reader->percentageOf($steps)->get());
-        $this->assertSame('judges done', $reader->withoutSequences("judges \e]9;4;1;45\x07done"));
+    public function test_a_line_that_came_late_from_work_side_by_side_is_no_next_step(): void
+    {
+        $this->assertSame([50, 1], self::readingOf("#7 [4/12] RUN a\n#8 [6/12] RUN b\n#7 [5/12] RUN c\n"));
+    }
+
+    public function test_who_reads_the_output_sees_no_sequence(): void
+    {
+        $this->assertSame('judges done', new ProcessProgressReader()->withoutSequences("judges \e]9;4;1;45\x07done"));
+    }
+
+    /**
+     * The percentage and the step read from the output.
+     *
+     * @return array{int, int}
+     */
+    private static function readingOf(string $output): array
+    {
+        $progress = new ProcessProgressReader()->progressIn($output)->get();
+
+        return [$progress->percentage, $progress->step];
     }
 }

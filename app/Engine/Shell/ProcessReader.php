@@ -89,7 +89,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
         $ends = [];
 
         foreach ($processes as $process) {
-            $ends[] = $this->seenAs($process, $this->withOutputEnd($process));
+            $ends[] = $this->observationWithOutput($process)->withOutputEnd();
         }
 
         return $ends;
@@ -168,9 +168,8 @@ final readonly class ProcessReader implements Contracts\ProcessReader
             ->newestFirst()
             ->limit(self::PROCESSES_LIMIT)
             ->get()
-            ->map($this->withOutputEnd(...))
-            ->map($this->withoutSequences(...))
-            ->map(static fn (ProcessResource $process): ProcessResource => $process->withLastLines(self::LINES_LIMIT))
+            ->map($this->observationOf(...))
+            ->map(static fn (ProcessObservation $observation): ProcessResource => $observation->process)
             ->values()
             ->all();
     }
@@ -180,7 +179,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
      */
     private function observationOf(Process $process, int $linesLimit = self::LINES_LIMIT): ProcessObservation
     {
-        return $this->seenAs($process, $this->withOutputEnd($process))->withLastLines($linesLimit);
+        return $this->observationWithOutput($process)->withOutputEnd()->withLastLines($linesLimit);
     }
 
     /**
@@ -208,21 +207,8 @@ final readonly class ProcessReader implements Contracts\ProcessReader
             $stopperName,
             $this->waits->reasonFor($process),
             $process->origin(),
-            $this->percentageOf($resource),
+            $resource->output->flatMap($this->progress->progressIn(...)),
         );
-    }
-
-    /**
-     * How far a process that runs is with its work; none for one that ended or does not print that.
-     *
-     * @param  ProcessResource  $process
-     * @return Option<int>
-     */
-    private function percentageOf(ProcessResource $process): Option
-    {
-        return $process->output
-            ->filter(static fn (): bool => $process->status->is(ProcessStatus::Running))
-            ->flatMap($this->progress->percentageOf(...));
     }
 
     /**
@@ -265,38 +251,11 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     }
 
     /**
-     * The process with the end of what it printed: the end its row was read with once it ended, or the end of what it
-     * printed until now while it runs.
-     */
-    private function withOutputEnd(Process $found): ProcessResource
-    {
-        $process = $found->asResource();
-
-        if (self::isOutputSettled($process)) {
-            return $process;
-        }
-
-        $launcher = $this->drivers->processLauncherFor($found->processDriver());
-        $printed = $launcher->outputOf($found->machineActorId(), $process->id);
-        $end = $printed->map(self::endOf(...));
-
-        return $process->withOutput($end);
-    }
-
-    /**
      * Whether nothing more is to be read of what the process printed: it holds its output, or did not start yet.
      */
     private static function isOutputSettled(ProcessResource $process): bool
     {
         return $process->output->isDefined() || $process->status->is(ProcessStatus::Queued);
-    }
-
-    /**
-     * The last characters of a process's output that a reader shows.
-     */
-    private static function endOf(string $printed): string
-    {
-        return mb_substr($printed, -Process::OUTPUT_END_CHARACTER_LIMIT);
     }
 
     /**

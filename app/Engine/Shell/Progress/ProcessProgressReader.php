@@ -8,10 +8,11 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Contracts\ProgressFormat;
+use App\Engine\Shell\Dto\ProcessProgress;
 
 /**
- * Reads how far a command is from the end of what it printed. The sequence terminals know for it counts first (OSC 9;4),
- * as only a command that means it prints that. A number in ordinary text never counts: it has to rise.
+ * Reads how far a command is from what it printed. The sequence terminals know for it (OSC 9;4) counts first, as only a
+ * command that means it prints that. A number in ordinary text never counts: it has to rise.
  */
 final readonly class ProcessProgressReader
 {
@@ -26,9 +27,9 @@ final readonly class ProcessProgressReader
     private const array STATES_WITH_PERCENTAGE = ['1', '2', '4'];
 
     /**
-     * How many of the last lines are looked at.
+     * The state that takes the bar away.
      */
-    private const int LINES_LIMIT = 400;
+    private const string STATE_GONE = '0';
 
     /**
      * How many readings that rise it takes to be sure that a number says how far the command is.
@@ -36,24 +37,24 @@ final readonly class ProcessProgressReader
     private const int FEWEST_READINGS = 2;
 
     /**
-     * How far the command is, in whole percent; none for one that does not say.
+     * How far the command is; none for one that does not say.
      *
      * @param  string  $output
-     * @return Option<int>
+     * @return Option<ProcessProgress>
      */
-    public function percentageOf(string $output): Option
+    public function progressIn(string $output): Option
     {
         if (preg_match_all(self::SEQUENCE, $output, $sequences, PREG_SET_ORDER) > 0) {
-            return self::percentageOfSequence(array_last($sequences));
+            return self::progressOfSequences($sequences);
         }
 
-        $lines = array_slice(preg_split('/[\r\n]+/', $output, flags: PREG_SPLIT_NO_EMPTY) ?: [], -self::LINES_LIMIT);
+        $lines = preg_split('/[\r\n]+/', $output, flags: PREG_SPLIT_NO_EMPTY) ?: [];
 
         foreach (self::formats() as $format) {
-            $rising = self::lastRiseOf($format->percentagesIn($lines));
+            $percentages = $format->percentagesIn($lines);
 
-            if (count(array_unique($rising)) >= self::FEWEST_READINGS) {
-                return new Some((int) array_last($rising));
+            if (count(array_unique($percentages)) >= self::FEWEST_READINGS && self::hasRisen($percentages)) {
+                return new Some(self::progressOf($percentages));
             }
         }
 
@@ -69,20 +70,26 @@ final readonly class ProcessProgressReader
     }
 
     /**
-     * What the sequence says; none for one that takes the bar away or does not know how far it is.
+     * What the sequences say; none once the last one takes the bar away, or when none knows how far the command is.
      *
-     * @param  array<int, string>  $sequence
-     * @return Option<int>
+     * @param  list<array<int, string>>  $sequences
+     * @return Option<ProcessProgress>
      */
-    private static function percentageOfSequence(array $sequence): Option
+    private static function progressOfSequences(array $sequences): Option
     {
-        $isKnown = in_array($sequence[1], self::STATES_WITH_PERCENTAGE, strict: true) && isset($sequence[2]);
+        $percentages = [];
 
-        if (! $isKnown) {
+        foreach ($sequences as $sequence) {
+            if (in_array($sequence[1], self::STATES_WITH_PERCENTAGE, strict: true) && isset($sequence[2])) {
+                $percentages[] = min(100, (int) $sequence[2]);
+            }
+        }
+
+        if ($percentages === [] || array_last($sequences)[1] === self::STATE_GONE) {
             return new None();
         }
 
-        return new Some(min(100, (int) $sequence[2]));
+        return new Some(self::progressOf($percentages));
     }
 
     /**
@@ -96,23 +103,43 @@ final readonly class ProcessProgressReader
     }
 
     /**
-     * The readings since the last time they went back, as a next step of a command starts again.
+     * Whether a reading is higher than the one before it.
      *
      * @param  list<int>  $percentages
-     * @return list<int>
+     * @return bool
      */
-    private static function lastRiseOf(array $percentages): array
+    private static function hasRisen(array $percentages): bool
     {
-        $rise = [];
-
-        foreach ($percentages as $percentage) {
-            if ($rise !== [] && $percentage < array_last($rise)) {
-                $rise = [];
+        foreach (array_slice($percentages, 1) as $before => $percentage) {
+            if ($percentage > $percentages[$before]) {
+                return true;
             }
-
-            $rise[] = $percentage;
         }
 
-        return $rise;
+        return false;
+    }
+
+    /**
+     * How far the readings came. One far below the highest begins a next step; one a little below it only came late, from
+     * work that goes on side by side.
+     *
+     * @param  list<int>  $percentages
+     * @return ProcessProgress
+     */
+    private static function progressOf(array $percentages): ProcessProgress
+    {
+        $highest = 0;
+        $step = 1;
+
+        foreach ($percentages as $percentage) {
+            if ($percentage * 2 < $highest) {
+                $highest = 0;
+                $step++;
+            }
+
+            $highest = max($highest, $percentage);
+        }
+
+        return new ProcessProgress($highest, $step);
     }
 }

@@ -25,14 +25,14 @@ final class ProcessStateData extends JournalData
      * @param  StateTone  $tone
      * @param  Option<string>  $runningSince  when it started, for one that runs
      * @param  Option<int>  $elapsedMs  how long it ran, for one that ended by itself
-     * @param  Option<int>  $percentage  how far one that runs is with its work, when it prints that
+     * @param  Option<ProcessProgressData>  $progress  how far one that runs is with its work, when it prints that
      */
     public function __construct(
         public readonly string $words,
         public readonly StateTone $tone,
         public readonly Option $runningSince = new None(),
         public readonly Option $elapsedMs = new None(),
-        public readonly Option $percentage = new None(),
+        public readonly Option $progress = new None(),
     ) {}
 
     /**
@@ -46,9 +46,9 @@ final class ProcessStateData extends JournalData
             ProcessStage::Queued => new self($words, StateTone::Waiting),
             ProcessStage::Starting, ProcessStage::Stopping => new self($words, StateTone::Busy),
             ProcessStage::Running => self::ofRunning($observation),
-            ProcessStage::Stopped => new self($words, StateTone::Warn),
+            ProcessStage::Stopped => self::ofStopped($observation, $words),
             ProcessStage::Finished => $observation->process->exitCode
-                ->map(static fn (int $code): self => self::ofEnded($code, $observation->elapsedMs($now)))
+                ->map(static fn (int $code): self => self::ofEnded($observation, $code, $now))
                 ->getOrElse(new self($words, StateTone::Quiet)),
         };
     }
@@ -64,22 +64,44 @@ final class ProcessStateData extends JournalData
             $words,
             StateTone::Busy,
             $observation->process->startedAt,
-            percentage: $observation->percentage,
+            progress: $observation->progress->map(ProcessProgressData::ofProgress(...)),
         );
+    }
+
+    /**
+     * The state of a process that was stopped, in the words that say why, or how far it was when nobody knows why.
+     */
+    private static function ofStopped(ProcessObservation $observation, string $words): self
+    {
+        $isExplained = $observation->process->stopReason->isDefined();
+
+        $shown = $observation->lastPercentage()
+            ->filter(static fn (): bool => ! $isExplained)
+            ->map(static fn (int $percentage): string => __('core.process.states.stopped_at', [
+                'percentage' => $percentage,
+            ]))
+            ->getOrElse($words);
+
+        return new self($shown, StateTone::Warn);
     }
 
     /**
      * The state of a process that ended with the exit code.
      */
-    private static function ofEnded(int $exitCode, int $elapsedMs): self
+    private static function ofEnded(ProcessObservation $observation, int $exitCode, CarbonInterface $now): self
     {
-        $ran = new Some($elapsedMs);
+        $ran = new Some($observation->elapsedMs($now));
 
         if ($exitCode === 0) {
             return new self(__('core.process.states.passed'), StateTone::Good, elapsedMs: $ran);
         }
 
-        $words = __('core.process.states.failed', ['code' => $exitCode]);
+        $words = $observation->lastPercentage()
+            ->map(static fn (int $percentage): string => __('core.process.states.failed_at', [
+                'percentage' => $percentage,
+                'code' => $exitCode,
+            ]))
+            ->getOrElse(__('core.process.states.failed', ['code' => $exitCode]));
 
         return new self($words, StateTone::Danger, elapsedMs: $ran);
     }

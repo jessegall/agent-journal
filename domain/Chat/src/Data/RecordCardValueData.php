@@ -8,6 +8,7 @@ use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Http\Data\ProcessProgressData;
 use App\Http\Enums\StateTone;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -24,6 +25,7 @@ final class RecordCardValueData extends JournalData
      * @param  bool  $isCounting
      * @param  Option<string>  $phrase  the words around the time, with :time where it stands
      * @param  StateTone  $tone
+     * @param  Option<ProcessProgressData>  $progress  how far a running process is, shown as a bar
      */
     private function __construct(
         public readonly Option $text,
@@ -31,6 +33,7 @@ final class RecordCardValueData extends JournalData
         public readonly bool $isCounting,
         public readonly Option $phrase = new None(),
         public readonly StateTone $tone = StateTone::Quiet,
+        public readonly Option $progress = new None(),
     ) {}
 
     /**
@@ -55,6 +58,17 @@ final class RecordCardValueData extends JournalData
     public static function running(int $elapsedMs, string $phrase): self
     {
         return new self(new None(), new Some($elapsedMs), true, new Some($phrase), StateTone::Busy);
+    }
+
+    /**
+     * The same value with a bar that shows how far it is.
+     *
+     * @param  Option<ProcessProgressData>  $progress
+     * @return self
+     */
+    public function withProgress(Option $progress): self
+    {
+        return clone ($this, ['progress' => $progress]);
     }
 
     /**

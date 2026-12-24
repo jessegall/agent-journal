@@ -76,6 +76,16 @@ final class ProcessResource extends JournalResource
     }
 
     /**
+     * The same process with only the last characters of its output.
+     */
+    public function withOutputEnd(int $characterLimit): self
+    {
+        $end = $this->output->map(static fn (string $output): string => mb_substr($output, -$characterLimit));
+
+        return $this->withOutput($end);
+    }
+
+    /**
      * The same process with only the last lines of its output.
      */
     public function withLastLines(int $linesLimit): self
