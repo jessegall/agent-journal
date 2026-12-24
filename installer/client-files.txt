@@ -5,6 +5,7 @@ browser/open-page.json	resources/terminal/browser/open-page.json
 chat-values.jq	domain/Terminals/resources/terminal/chat-values.jq
 claude-channel.json	resources/terminal-drivers/claude/claude-channel.json
 claude-context-usage.jq	app/Drivers/Claude/resources/context-usage.jq
+claude-hook-facts.sh	app/Drivers/Claude/resources/hook-facts.sh
 claude-journal-command.md	resources/terminal-drivers/claude/claude-journal-command.md
 claude-mcp.json	resources/terminal-drivers/claude/claude-mcp.json
 claude-session-item.jq	resources/terminal-drivers/claude/claude-session-item.jq
@@ -54,6 +55,10 @@ lib/project-skills.sh	domain/Terminals/resources/terminal/lib/project-skills.sh
 lib/project-tools-commands.sh	domain/Projects/resources/terminal/lib/project-tools-commands.sh
 lib/run-locked.sh	domain/Projects/resources/terminal/lib/run-locked.sh
 lib/screen-requests.sh	domain/Terminals/resources/terminal/lib/screen-requests.sh
+lib/sessions/claude.sh	resources/terminal-drivers/claude/lib/sessions/claude.sh
+lib/sessions/codex.sh	resources/terminal-drivers/codex/lib/sessions/codex.sh
+lib/staying/claude.txt	resources/terminal-drivers/claude/lib/staying/claude.txt
+lib/staying/codex.txt	resources/terminal-drivers/codex/lib/staying/codex.txt
 lib/sweep-containers.sh	resources/terminal/lib/sweep-containers.sh
 lib/switch-key.sh	domain/Terminals/resources/terminal/lib/switch-key.sh
 lib/terminal-display.sh	domain/Terminals/resources/terminal/lib/terminal-display.sh
