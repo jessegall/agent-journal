@@ -136,8 +136,8 @@
         "pint": [
             "@lint"
         ],
-        "lint": "pint --parallel",
-        "lint:check": "pint --parallel --test",
+        "lint": "pint",
+        "lint:check": "pint --test",
         "ci:check": [
             "Composer\\Config::disableProcessTimeout",
             "@types:generate",
@@ -149,6 +149,7 @@
             "@php -d memory_limit=512M artisan typescript:transform"
         ],
         "guidelines": [
+            "@putenv BOOST_ENABLED=true",
             "@php artisan boost:update --no-discover --ignore-skills --no-interaction"
         ],
         "models:docs": [

@@ -65,8 +65,8 @@ final readonly class DomainSwitchDataResolver implements PageResolver
     }
 
     /**
-     * The line under the switch: that a core domain is always on, the domains that go off with one that is on, or those
-     * that come on with one that is off.
+     * The line under the switch: that a core domain is always on, or which domains switch with it. One of a package adds
+     * what stays of it while it is off.
      */
     private function lineOf(Domain $domain, bool $isOn): string
     {
@@ -74,6 +74,20 @@ final readonly class DomainSwitchDataResolver implements PageResolver
             return __('core.pages.settings.domain_switch.always_on');
         }
 
+        $line = $this->switchLineOf($domain, $isOn);
+
+        if (! DomainFolder::isPackage($domain)) {
+            return $line;
+        }
+
+        return trim($line.' '.__('core.pages.settings.domain_switch.package_line'));
+    }
+
+    /**
+     * The domains that go off with one that is on, or those that come on with one that is off.
+     */
+    private function switchLineOf(Domain $domain, bool $isOn): string
+    {
         if ($isOn) {
             return $this->offLineOf($domain);
         }

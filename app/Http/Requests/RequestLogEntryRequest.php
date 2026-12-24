@@ -20,7 +20,7 @@ final class RequestLogEntryRequest extends RecordRequest
     #[Override]
     public function record(): RequestLogEntry
     {
-        return RequestLogEntry::query()->findOrFail($this->recordId());
+        return once(fn (): RequestLogEntry => RequestLogEntry::query()->findOrFail($this->recordId()));
     }
 
     /**

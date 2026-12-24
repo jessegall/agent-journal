@@ -26,7 +26,9 @@ abstract class WrittenTextRequest extends RecordRequest
      */
     public function revision(): TextRevision
     {
-        return $this->record()->findRevision((int) $this->route('revision'))->getOrThrow(new NotFoundHttpException());
+        return once(fn (): TextRevision => $this->record()
+            ->findRevision((int) $this->route('revision'))
+            ->getOrThrow(new NotFoundHttpException()));
     }
 
     /**

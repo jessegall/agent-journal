@@ -61,7 +61,7 @@ final class UpdateScriptRequest extends ScriptRequest
     #[Override]
     public function record(): Script
     {
-        return Script::query()->findOrFail($this->recordId());
+        return once(fn (): Script => Script::query()->findOrFail($this->recordId()));
     }
 
     /**

@@ -19,6 +19,7 @@ enum SettingGroup: string
     case System = 'system';
     case SystemLog = 'system-log';
     case RequestLog = 'request-log';
+    case Processes = 'processes';
     case Services = 'services';
     case Domain = 'domain';
     case DisposableAgents = 'disposable-agents';
@@ -41,6 +42,7 @@ enum SettingGroup: string
             self::System => __('core.engine.settings.group.system.label'),
             self::SystemLog => __('core.engine.settings.group.system_log.label'),
             self::RequestLog => __('core.engine.settings.group.request_log.label'),
+            self::Processes => __('core.engine.settings.group.processes.label'),
             self::Services => __('core.engine.settings.group.services.label'),
             self::Domain => __('core.engine.settings.group.domain.label'),
             self::DisposableAgents => __('core.engine.settings.group.disposable_agents.label'),
@@ -57,6 +59,7 @@ enum SettingGroup: string
             self::System => __('core.engine.settings.group.system.line'),
             self::SystemLog => __('core.engine.settings.group.system_log.line'),
             self::RequestLog => __('core.engine.settings.group.request_log.line'),
+            self::Processes => __('core.engine.settings.group.processes.line'),
             self::Services => __('core.engine.settings.group.services.line'),
             self::Domain => __('core.engine.settings.group.domain.line'),
             self::DisposableAgents => __('core.engine.settings.group.disposable_agents.line'),

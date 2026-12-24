@@ -21,7 +21,7 @@ class CommentRequest extends RecordRequest
     #[Override]
     public function record(): Comment
     {
-        return Comment::query()->findOrFail($this->recordId());
+        return once(fn (): Comment => Comment::query()->findOrFail($this->recordId()));
     }
 
     /**

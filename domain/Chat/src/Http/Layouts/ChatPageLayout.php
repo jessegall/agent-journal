@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Layouts;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -16,6 +17,7 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Pages\PageObject;
 use App\Http\Screens\Contracts\ChildCardRegistry;
+use App\Http\Screens\Contracts\ChildScreenRegistry;
 use App\Http\Screens\Contracts\RootPageLayout;
 use App\Http\Screens\Contracts\Screen;
 use App\Http\Screens\Data\ChildCardBadgeData;
@@ -37,11 +39,13 @@ use Domain\Chat\Http\Dialogs\MarkDialog;
 use Domain\Chat\Http\Layouts\Concerns\HasConversation;
 use Domain\Chat\Http\Menus\ChatCardActions;
 use Domain\Chat\Http\Menus\ChatMenu;
+use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Resolvers\ChatPinsDataResolver;
 use Domain\Chat\Http\Resolvers\ChatSwitcherResolver;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\ChatCardPlaces;
 use Domain\Chat\Support\ChatTabReader;
+use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxContract;
@@ -86,6 +90,18 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
      * @var list<ChatTabData>
      */
     private array $chatTabs;
+
+    #[Hidden, FromContainer(ChatRequest::class)]
+    public ChatRequest $chatRequest;
+
+    #[Hidden, FromContainer(CurrentActor::class)]
+    public CurrentActor $current;
+
+    #[Hidden, FromContainer(ChildScreenRegistry::class)]
+    public ChildScreenRegistry $childScreens;
+
+    #[Hidden, FromContainer(RecordCardRegistry::class)]
+    public RecordCardRegistry $recordCards;
 
     #[Hidden, FromContainer(ChatAgentReader::class)]
     public ChatAgentReader $chatAgents;

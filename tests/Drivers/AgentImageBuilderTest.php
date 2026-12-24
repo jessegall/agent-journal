@@ -109,10 +109,10 @@ final class AgentImageBuilderTest extends EngineTestCase
 
         $this->assertContains('node.tar.xz', $paths);
         $this->assertContains('debs/jq_1.6-2.1+deb12u3_arm64.deb', $paths);
-        $this->assertContains('npm/tarballs/claude-code-linux-arm64-2.1.348.tgz', $paths);
-        $this->assertNotContains('npm/tarballs/claude-code-linux-arm64-musl-2.1.348.tgz', $paths);
-        $this->assertNotContains('npm/tarballs/claude-code-linux-x64-2.1.348.tgz', $paths);
-        $this->assertSame('sha512', $downloads->fetched['npm/tarballs/claude-code-2.1.348.tgz']->algorithm);
+        $this->assertContains('npm/tarballs/claude-code-linux-arm64-2.1.357.tgz', $paths);
+        $this->assertNotContains('npm/tarballs/claude-code-linux-arm64-musl-2.1.357.tgz', $paths);
+        $this->assertNotContains('npm/tarballs/claude-code-linux-x64-2.1.357.tgz', $paths);
+        $this->assertSame('sha512', $downloads->fetched['npm/tarballs/claude-code-2.1.357.tgz']->algorithm);
     }
 
     public function test_every_agent_gets_the_docker_client_compose_buildx_and_make(): void

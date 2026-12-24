@@ -37,6 +37,17 @@ final readonly class ChatPolicy
     }
 
     /**
+     * The chat with its members when it exists and the acting user may see it.
+     *
+     * @param  string  $chatId
+     * @return Option<InboxContract>
+     */
+    public function visibleInbox(string $chatId): Option
+    {
+        return Option::fromValue($this->visibleInboxes($this->current->actor(), [$chatId])->first());
+    }
+
+    /**
      * The existing chats the acting user may view, in the requested order.
      *
      * @param  list<string>  $chatIds
