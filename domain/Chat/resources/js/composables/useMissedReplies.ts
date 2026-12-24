@@ -7,8 +7,11 @@ import type { ChatEntry } from "../chatEntries";
 /** For how long a reply stands on the screen before it counts as seen, in milliseconds. */
 const SEEN_AFTER = 600;
 
-/** How far a reply has to reach into the list before it counts as on the screen, in pixels. */
+/** How far a reply reaches into the list, and its start may stand above it, to count as on the screen, in pixels. */
 const EDGE = 48;
+
+/** How far a reply may move while it still stands, as a part of the height of the list. */
+const STANDING_DISTANCE = 0.5;
 
 interface MissedReplyOptions {
     chatKey: () => string;
@@ -22,9 +25,13 @@ export type ReplyPlace = "above" | "below" | "shown";
 
 export type PlacedReply = MissedReplyData & { place: ReplyPlace };
 
+/** Since when a reply stands on the screen, and at which height. */
+type StandingReply = { since: number; top: number };
+
 /**
- * The replies the reader missed: where each stands, and which were on the screen. One that stood in the list for a
- * moment while the page was visible is read, and those are told together.
+ * The replies the reader missed: where each stands, and which were on the screen. One whose start stood in the list for
+ * a moment while the page was visible is read, and those are told together. One that only slides past, as when the list
+ * scrolls by itself, stays missed.
  */
 export function useMissedReplies({ chatKey, entries, missedReplies, list }: MissedReplyOptions) {
     const reading = useHttp<{ messages: string[] }>({ messages: [] });
@@ -32,6 +39,7 @@ export function useMissedReplies({ chatKey, entries, missedReplies, list }: Miss
     const lastSeenIds = ref<ReadonlySet<string>>(new Set());
     const arrivedIds = ref<ReadonlySet<string>>(new Set());
     const placed = shallowRef<readonly PlacedReply[]>([]);
+    const standing = new Map<string, StandingReply>();
     let timer: number | undefined;
     let frame: number | undefined;
 
@@ -51,8 +59,10 @@ export function useMissedReplies({ chatKey, entries, missedReplies, list }: Miss
         if (reply === null || box === undefined) return id < (entries()[0]?.id ?? "") ? "above" : "below";
 
         const { top, bottom } = reply.getBoundingClientRect();
+        // The reader watched one that came in being written, so its end is enough.
+        const isAbove = arrivedIds.value.has(id) ? bottom <= box.top + EDGE : top < box.top - EDGE;
 
-        if (bottom <= box.top + EDGE) return "above";
+        if (isAbove) return "above";
 
         return top >= box.bottom - EDGE ? "below" : "shown";
     }
@@ -68,29 +78,46 @@ export function useMissedReplies({ chatKey, entries, missedReplies, list }: Miss
     }
 
     function shownIds(): string[] {
+        if (document.visibilityState !== "visible") return [];
+
         return placed.value.filter((reply) => reply.place === "shown").map(({ id }) => id);
     }
 
-    function waitUntilSeen(): void {
-        const isAnyShown = shownIds().length > 0 && document.visibilityState === "visible";
+    /** Remembers since when each reply on the screen stands there; one that slides on begins anew. */
+    function noteStanding(): void {
+        const ids = shownIds();
+        const distanceLimit = (list.value?.getBoundingClientRect().height ?? 0) * STANDING_DISTANCE;
 
-        if (!isAnyShown) {
-            window.clearTimeout(timer);
-            timer = undefined;
+        for (const id of [...standing.keys()].filter((id) => !ids.includes(id))) standing.delete(id);
 
-            return;
+        for (const id of ids) {
+            const top = document.getElementById(`message-${id}`)?.getBoundingClientRect().top ?? 0;
+            const before = standing.get(id);
+
+            if (before === undefined || Math.abs(top - before.top) > distanceLimit) {
+                standing.set(id, { since: Date.now(), top });
+            }
         }
+    }
 
-        timer ??= window.setTimeout(tellSeen, SEEN_AFTER);
+    function waitUntilSeen(): void {
+        noteStanding();
+        window.clearTimeout(timer);
+
+        if (standing.size === 0) return;
+
+        const first = Math.min(...[...standing.values()].map(({ since }) => since));
+
+        timer = window.setTimeout(tellSeen, Math.max(0, first + SEEN_AFTER - Date.now()));
     }
 
     function tellSeen(): void {
-        timer = undefined;
-        place();
+        noteStanding();
 
-        const ids = shownIds();
+        const seenSince = Date.now() - SEEN_AFTER;
+        const ids = [...standing].filter(([, { since }]) => since <= seenSince).map(([id]) => id);
 
-        if (ids.length === 0) return;
+        if (ids.length === 0) return waitUntilSeen();
 
         lastSeenIds.value = new Set(ids);
         read(ids);

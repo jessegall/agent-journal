@@ -16,6 +16,12 @@ const AWAY_MILLISECONDS = 30_000;
 const GLIDE_LIMIT = 2;
 
 /**
+ * How long a list that was put at a place still fills up, in milliseconds: what comes in then is jumped to, so a list
+ * that just opened never scrolls before the eyes of the reader.
+ */
+const OPENING_MILLISECONDS = 1_000;
+
+/**
  * Keeps a scrolling list at its bottom, from the moment it shows and as new content arrives, gliding down a short way and
  * jumping a long one, unless the reader scrolled up: scrolling up away from the bottom stops following, and scrolling back
  * down, or leaving the list with the pointer for thirty seconds, starts it again. A list that is read while the pointer
@@ -32,6 +38,7 @@ export function useFollowBottom(
     let isGliding = false;
     let awayTimer: number | undefined;
     let lastScrollTop = 0;
+    let openedAt = Number.NEGATIVE_INFINITY;
 
     function isAtBottom(element: HTMLElement): boolean {
         return element.scrollHeight - element.scrollTop - element.clientHeight <= BOTTOM_DISTANCE_LIMIT;
@@ -50,8 +57,10 @@ export function useFollowBottom(
     function scrollBehaviourTo(element: HTMLElement): ScrollBehavior {
         const distance = element.scrollHeight - element.scrollTop - element.clientHeight;
         const isReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+        const isOpening = Date.now() - openedAt < OPENING_MILLISECONDS;
+        const isGlide = distance < element.clientHeight * GLIDE_LIMIT && !isReducedMotion && !isOpening;
 
-        return distance < element.clientHeight * GLIDE_LIMIT && !isReducedMotion ? "smooth" : "instant";
+        return isGlide ? "smooth" : "instant";
     }
 
     function startAwayTimer(): void {
@@ -113,6 +122,7 @@ export function useFollowBottom(
         if (list.value === null) return;
 
         isGliding = false;
+        openedAt = Date.now();
         list.value.scrollTo({ top, behavior: "instant" });
         lastScrollTop = list.value.scrollTop;
         isFollowing.value = isAtBottom(list.value);

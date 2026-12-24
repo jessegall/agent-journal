@@ -101,7 +101,7 @@ describe("useFollowBottom", () => {
         expect(following.value).toBe(true);
     });
 
-    it("does not glide on from a place above the bottom it was put at, such as the first unread message", async () => {
+    it("does not glide on from a place above the bottom it was put at, such as a message a link names", async () => {
         const view = await mountList();
         const element = view.find("[data-list]").element as HTMLElement;
         scrollList(element, 300);
@@ -115,6 +115,29 @@ describe("useFollowBottom", () => {
         expect(following.value).toBe(false);
         expect(element.scrollTo).toHaveBeenCalledOnce();
         expect(element.scrollTo).toHaveBeenCalledWith({ top: 300, behavior: "instant" });
+    });
+
+    it("jumps to what comes in right after it was put at its bottom, and glides to what comes later", async () => {
+        vi.useFakeTimers({ toFake: ["Date"] });
+        const view = await mountList();
+        const element = view.find("[data-list]").element as HTMLElement;
+        const scrollTo = vi.fn();
+        scrollList(element, 800);
+        element.scrollTo = scrollTo;
+
+        standAt(1000);
+        messages.value = [...messages.value, "second"];
+        await nextTick();
+        await nextTick();
+
+        expect(scrollTo).toHaveBeenLastCalledWith({ top: 1000, behavior: "instant" });
+
+        vi.setSystemTime(Date.now() + 5000);
+        messages.value = [...messages.value, "third"];
+        await nextTick();
+        await nextTick();
+
+        expect(scrollTo).toHaveBeenLastCalledWith({ top: 1000, behavior: "smooth" });
     });
 
     it("keeps following while it glides down to new content", async () => {

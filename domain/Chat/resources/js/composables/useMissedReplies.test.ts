@@ -114,6 +114,64 @@ describe("useMissedReplies", () => {
         expect(post).not.toHaveBeenCalled();
     });
 
+    it("tells nothing of the replies a list scrolls over, only of the one it comes to rest at", async () => {
+        Object.assign(tops, { a: 100, b: 700, c: 1300 });
+        const { view } = chatWith(["a", "b", "c"], ["a", "b", "c"]);
+        await nextTick();
+
+        for (let step = 0; step < 4; step++) {
+            vi.advanceTimersByTime(200);
+            for (const id of ["a", "b", "c"]) tops[id] = (tops[id] ?? 0) - 300;
+            view.element.dispatchEvent(new Event("scroll"));
+        }
+
+        expect(post).not.toHaveBeenCalled();
+
+        vi.advanceTimersByTime(1000);
+
+        expect(post).toHaveBeenCalledOnce();
+        expect(post.mock.calls[0]?.[1]).toEqual(["c"]);
+    });
+
+    it("tells of a reply that moves slowly up while the one below it grows", async () => {
+        Object.assign(tops, { a: 300 });
+        const { view } = chatWith(["a"], ["a"]);
+        await nextTick();
+
+        for (let step = 0; step < 4; step++) {
+            vi.advanceTimersByTime(200);
+            tops.a = (tops.a ?? 0) - 20;
+            view.element.dispatchEvent(new Event("scroll"));
+        }
+
+        expect(post).toHaveBeenCalledOnce();
+    });
+
+    it("keeps a reply missed whose start stands above the list, also when its end is on the screen", async () => {
+        Object.assign(tops, { a: -60 });
+        const { replies } = chatWith(["a"], ["a"]);
+        await nextTick();
+
+        vi.advanceTimersByTime(1000);
+
+        expect(post).not.toHaveBeenCalled();
+        expect(replies.missed.value.map(({ place }) => place)).toEqual(["above"]);
+    });
+
+    it("tells of a long reply that came in while the reader watched, though its start is above the list", async () => {
+        Object.assign(tops, { a: 100, b: -60 });
+        const { entries, missedReplies } = chatWith(["a"], []);
+        await nextTick();
+
+        entries.value = [...entries.value, { id: "b" } as ChatEntry];
+        missedReplies.value = [reply("b")];
+        await nextTick();
+        await nextTick();
+        vi.advanceTimersByTime(1000);
+
+        expect(post.mock.calls[0]?.[1]).toEqual(["b"]);
+    });
+
     it("waits until the page is visible", async () => {
         Object.assign(tops, { a: 100 });
         const visibility = vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
