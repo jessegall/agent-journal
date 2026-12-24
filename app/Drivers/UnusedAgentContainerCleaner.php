@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Drivers;
 
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Docker\Dto\ContainerSummary;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Presence\Contracts\PresenceReader;
 use App\Engine\Sessions\Models\DriverRun;
@@ -38,29 +37,32 @@ final readonly class UnusedAgentContainerCleaner
         $made = CarbonImmutable::now()->subMinutes(self::MINUTES_OLD);
 
         foreach ($this->docker->containers() as $container) {
-            if ($container->isRunning() && $container->isMadeBefore($made)) {
-                $this->stopUnused($container);
+            if (! $container->isRunning() || ! $container->isMadeBefore($made)) {
+                continue;
+            }
+
+            foreach ($container->actorId()->filter($this->isUnused(...)) as $actorId) {
+                $this->stopContainerOf($actorId);
             }
         }
     }
 
     /**
-     * Stops the container when it belongs to an agent that does not use it; a container that fails holds up no other.
+     * Stops the agent's container when nobody uses it still while its turn lock is held. One that fails holds up no
+     * other.
      */
-    private function stopUnused(ContainerSummary $container): void
+    private function stopContainerOf(string $actorId): void
     {
-        foreach ($container->actorId() as $actorId) {
-            if (! $this->isUnused($actorId) || ! $this->lock->hasTaken($actorId)) {
-                continue;
-            }
+        if (! $this->lock->hasTaken($actorId)) {
+            return;
+        }
 
-            try {
-                if ($this->isUnused($actorId)) {
-                    rescue(fn () => $this->launcher->stopAgentContainer($actorId));
-                }
-            } finally {
-                $this->lock->release($actorId);
+        try {
+            if ($this->isUnused($actorId)) {
+                rescue(fn () => $this->launcher->stopAgentContainer($actorId));
             }
+        } finally {
+            $this->lock->release($actorId);
         }
     }
 

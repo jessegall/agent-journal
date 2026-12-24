@@ -9,6 +9,7 @@ use App\Engine\Domains\Contracts\ApiRecord;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
+use App\Engine\Drivers\Data\CopyLagData;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Data\UsedChoiceData;
 
@@ -86,6 +87,13 @@ interface AgentContract extends Actor, ApiRecord
      * @var Option<string>
      */
     public Option $branch { get; }
+
+    /**
+     * How far its own copy of the project lies behind the branch it was made from; none while nobody counted.
+     *
+     * @var Option<CopyLagData>
+     */
+    public Option $copyLag { get; }
 
     /**
      * What it is there for, such as Code reviewer; none for an agent nobody gave a job as it started.

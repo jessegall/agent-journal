@@ -168,7 +168,10 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $chat = TerminalChat::query()->forAgent($child->actor_id)->sole();
 
         Agent::query()->whereKey($child->id)->update(['driver' => TerminalDriver::key()]);
-        Agent::query()->forActorId($parent->agent_actor_id)->update(['driver' => TerminalDriver::key()]);
+        Agent::query()->forActorId($parent->agent_actor_id)->update([
+            'driver' => TerminalDriver::key(),
+            'model' => 'gpt-6-luna',
+        ]);
         DriverRun::query()->forActorId($child->actor_id)->update(['driver' => TerminalDriver::key()]);
 
         $migration = require base_path(self::MIGRATION);

@@ -50,6 +50,7 @@ use Domain\Chat\Commands\RemoveRecordMarks\RemoveRecordMarksCommand;
 use Domain\Chat\Commands\ReplyToChatMark\ReplyToChatMarkCommand;
 use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
+use Domain\Chat\Commands\TellWhenBehind\TellWhenBehindCommand;
 use Domain\Chat\Commands\UndockChatItems\UndockChatItemsCommand;
 use Domain\Chat\Commands\UndockItem\UndockItemCommand;
 use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
@@ -141,6 +142,7 @@ use Domain\Chat\Models\DockItem;
 use Domain\Chat\States\ChatRootState;
 use Domain\Chat\Support\AgentTextFeed;
 use Domain\Chat\Support\ChatBelongings;
+use Domain\Chat\Support\ChatCopyLagRule;
 use Domain\Chat\Support\ChatReachRule;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Contracts\AgentWaitChangeEvent;
@@ -169,6 +171,7 @@ use Override;
         CreateChatCommand::class,
         PinChatCommand::class,
         LetSubagentsReadOutsideCommand::class,
+        TellWhenBehindCommand::class,
         UnpinChatCommand::class,
         MoveChatTabCommand::class,
         AddFavoriteChatCommand::class,
@@ -233,6 +236,7 @@ use Override;
         DockItem::class,
         AgentCompactionSetting::class,
         ChatReachRule::class,
+        ChatCopyLagRule::class,
         CommandCard::class,
         Http\ChatProcessAddress::class,
         ChatMenu::class,

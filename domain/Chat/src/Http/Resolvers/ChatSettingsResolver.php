@@ -27,9 +27,11 @@ final readonly class ChatSettingsResolver implements PageResolver
     public function resolve(): ChatSettingsData
     {
         $chatId = $this->request->recordId();
+        $settings = ChatSettings::ofChat($chatId);
 
         return ChatSettingsData::from([
-            'letsSubagentsReadOutside' => ChatSettings::ofChat($chatId)->lets_subagents_read_outside,
+            'letsSubagentsReadOutside' => $settings->lets_subagents_read_outside,
+            'tellsWhenBehind' => $settings->tells_when_behind,
             'isEditable' => $this->policy->write($chatId),
             'href' => route('chats.settings.update', $chatId),
         ]);
