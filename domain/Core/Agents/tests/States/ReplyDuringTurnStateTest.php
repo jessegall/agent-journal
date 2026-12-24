@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Tests\States;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Agents\States\ReplyDuringTurnState;
 use Domain\Core\Agents\Tests\Support\OwesReplies;
 use Domain\Core\Inboxes\Enums\Reaction;
@@ -236,5 +237,38 @@ final class ReplyDuringTurnStateTest extends EngineTestCase
         $this->assertSame(HookDecision::Deny, $refused->decision);
         $this->assertStringContainsString($messageId, $refused->reason->get());
         $this->assertNotSame(HookDecision::Deny, $this->listen(HookType::StopRequested, ToolType::Other)->decision);
+    }
+
+    public function test_an_answer_owed_during_a_turn_goes_on_after_the_split_of_its_state(): void
+    {
+        $file = '2027_01_13_140000_keep_an_answer_owed_during_a_turn_apart.php';
+        $migration = require base_path("domain/Core/Agents/database/migrations/{$file}");
+
+        $this->startTurn();
+        $this->write();
+        $this->listen(HookType::ToolFinished, ToolType::Shell);
+
+        $migration->down();
+        $before = $this->owedTypes();
+        $migration->up();
+
+        $this->assertSame(['agents.reply_to_message'], $before);
+        $this->assertSame(['agents.reply_during_turn'], $this->owedTypes());
+        $this->assertContains(HookDecision::Deny, $this->decisionsOfToolUses($this->limit() + 1));
+    }
+
+    /**
+     * The type of each answer the agent owes.
+     *
+     * @return list<string>
+     */
+    private function owedTypes(): array
+    {
+        return ActorFrame::query()
+            ->forActor($this->agent->actorId())
+            ->forTypes(['agents.reply_to_message', 'agents.reply_during_turn'])
+            ->toBase()
+            ->pluck('type')
+            ->all();
     }
 }
