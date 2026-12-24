@@ -49,7 +49,10 @@ final readonly class WorkAllowanceReader
             return [];
         }
 
-        return self::sharedBy(Automation::query()->behindRuns(array_values(array_unique($runIds)))->get());
+        $distinctIds = array_values(array_unique($runIds));
+        $automations = Automation::query()->behindRuns($distinctIds)->get();
+
+        return self::sharedBy($automations);
     }
 
     /**

@@ -64,7 +64,9 @@ function changeIntegrations(chosen: IntegrationsChange): void {
 <template>
     <div data-draft-fields>
         <FieldSection :title="translate('automation.frontend.chat.when')" :is-marked="changed === 'trigger'">
-            <template #side><ChangedMark v-if="changed === 'trigger'" @undo="undo" /></template>
+            <template #side>
+                <template v-if="changed === 'trigger'"><ChangedMark @undo="undo" /></template>
+            </template>
             <WhenFields
                 :trigger="fields.trigger ?? {}"
                 :choices="choices"
@@ -74,7 +76,9 @@ function changeIntegrations(chosen: IntegrationsChange): void {
             />
         </FieldSection>
         <FieldSection :title="translate('automation.frontend.chat.do')" :is-marked="changed === 'action'">
-            <template #side><ChangedMark v-if="changed === 'action'" @undo="undo" /></template>
+            <template #side>
+                <template v-if="changed === 'action'"><ChangedMark @undo="undo" /></template>
+            </template>
             <DoFields
                 :action-key="fields.action?.key ?? ''"
                 :input="fields.action?.input ?? {}"
@@ -90,13 +94,21 @@ function changeIntegrations(chosen: IntegrationsChange): void {
             :is-marked="changed === 'integrations'"
             @change="changeIntegrations"
         >
-            <template #side><ChangedMark v-if="changed === 'integrations'" @undo="undo" /></template>
+            <template #side>
+                <template v-if="changed === 'integrations'"><ChangedMark @undo="undo" /></template>
+            </template>
         </IntegrationsSection>
         <FieldSection :title="translate('automation.frontend.draft.limits')" :is-marked="changed === 'limit'">
-            <template #side><ChangedMark v-if="changed === 'limit'" @undo="undo" /></template>
+            <template #side>
+                <template v-if="changed === 'limit'"><ChangedMark @undo="undo" /></template>
+            </template>
             <LimitFields :fields="fields" @change="change" />
         </FieldSection>
-        <ApprovalSection v-if="draft.approvals.length > 0" :approvals="draft.approvals" />
-        <FieldNote v-if="refusals.form" tone="error" role="alert" class="mt-3">{{ refusals.form }}</FieldNote>
+        <template v-if="draft.approvals.length > 0">
+            <ApprovalSection :approvals="draft.approvals" />
+        </template>
+        <template v-if="refusals.form">
+            <FieldNote tone="error" role="alert" class="mt-3">{{ refusals.form }}</FieldNote>
+        </template>
     </div>
 </template>

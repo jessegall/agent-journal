@@ -79,10 +79,17 @@ export function merged<Whole extends object>(fields: Whole, change: object): Who
 
     for (const [name, value] of Object.entries(change)) {
         if (value === null) delete result[name];
-        else result[name] = isGroup(value) ? merged(isGroup(result[name]) ? result[name] : {}, value) : value;
+        else result[name] = mergedValue(result[name], value);
     }
 
     return result as Whole;
+}
+
+/** The value with the change in it: a group keeps its other fields, anything else is replaced. */
+function mergedValue(before: unknown, change: unknown): unknown {
+    if (!isGroup(change)) return change;
+
+    return merged(isGroup(before) ? before : {}, change);
 }
 
 /** Two changes as one, where a field that is forgotten stays in it, so that the server forgets it too. */

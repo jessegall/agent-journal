@@ -49,9 +49,11 @@ function toggle(day: number): void {
             <Icon name="caret" :size="14" class="text-text-3" />
         </template>
         <div data-setting-line>
-            <MenuItem v-for="day in WEEK" :key="day" :checked="days.includes(day)" @click="toggle(day)">
-                {{ weekdayName(day, "long") }}
-            </MenuItem>
+            <template v-for="day in WEEK" :key="day">
+                <MenuItem :checked="days.includes(day)" @click="toggle(day)">
+                    {{ weekdayName(day, "long") }}
+                </MenuItem>
+            </template>
         </div>
     </Menu>
 </template>

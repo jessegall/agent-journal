@@ -37,18 +37,17 @@ const TRIGGER =
             {{ translate("automation.frontend.draft.add") }}
         </template>
         <div data-setting-line>
-            <MenuItem
-                v-for="choice in choices.integrations"
-                :key="choice.reference"
-                :checked="used.has(choice.reference)"
-                @click="emit('toggle', choice.reference)"
-            >
-                <template #leading><Icon :name="choice.icon" :size="14" /></template>
-                {{ choice.name }}
-            </MenuItem>
+            <template v-for="choice in choices.integrations" :key="choice.reference">
+                <MenuItem :checked="used.has(choice.reference)" @click="emit('toggle', choice.reference)">
+                    <template #leading><Icon :name="choice.icon" :size="14" /></template>
+                    {{ choice.name }}
+                </MenuItem>
+            </template>
         </div>
         <template v-if="choices.connectHref">
-            <MenuSeparator v-if="choices.integrations.length > 0" />
+            <template v-if="choices.integrations.length > 0">
+                <MenuSeparator />
+            </template>
             <MenuItem :href="choices.connectHref">
                 <template #leading><Icon name="plus" :size="14" /></template>
                 {{ translate("automation.frontend.draft.connect") }}

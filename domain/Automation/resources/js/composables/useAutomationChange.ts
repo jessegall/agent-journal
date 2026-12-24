@@ -31,9 +31,9 @@ export function savedValues(automation: ChatAutomationData): AutomationValues {
 export function useAutomationChange(automation: () => ChatAutomationData) {
     const form = useForm({});
     const errors = computed<Record<string, string | undefined>>(() => form.errors);
-    let waiting: { values: Partial<AutomationValues>; onSaved?: () => void } | null = null;
+    let waiting: { values: Partial<AutomationValues>; onSaved: () => void } | null = null;
 
-    function change(values: Partial<AutomationValues>, onSaved?: () => void): void {
+    function change(values: Partial<AutomationValues>, onSaved: () => void = () => {}): void {
         if (form.processing) {
             waiting = { values: { ...waiting?.values, ...values }, onSaved };
 
@@ -46,7 +46,7 @@ export function useAutomationChange(automation: () => ChatAutomationData) {
             only: RELOADED,
             preserveScroll: true,
             preserveState: true,
-            onSuccess: () => onSaved?.(),
+            onSuccess: () => onSaved(),
             onFinish: () => void nextTick(sendWaiting),
         });
     }

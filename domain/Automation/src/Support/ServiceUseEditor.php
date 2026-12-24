@@ -44,6 +44,31 @@ final readonly class ServiceUseEditor
     ) {}
 
     /**
+     * The fields with their change of the integrations as it is stored, when they have one.
+     *
+     * @param  Actor  $editor
+     * @param  RecordReference  $home
+     * @param  ServiceUseBag  $before
+     * @param  array<string, mixed>  $fields
+     * @return array<string, mixed>
+     *
+     * @throws ValidationException
+     */
+    public function checkedIn(Actor $editor, RecordReference $home, ServiceUseBag $before, array $fields): array
+    {
+        $change = $fields['integrations'] ?? null;
+
+        if ($change === null) {
+            return $fields;
+        }
+
+        return [
+            ...$fields,
+            'integrations' => $this->checked($editor, $home, $before, $change),
+        ];
+    }
+
+    /**
      * The change as it is stored. Refused for an integration that is not one of the owner of the record, and for
      * changes that are all allowed by anyone but the owner of the integration.
      *

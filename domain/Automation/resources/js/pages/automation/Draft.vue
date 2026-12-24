@@ -45,7 +45,9 @@ const changes = useDraftChanges(() => props.draft);
             >
                 <WithChoices v-slot="{ choices }" :key="draft.place" :place="draft.place">
                     <DraftHeading :draft="draft" :choices="choices" :changes="changes" />
-                    <DraftFieldsForm v-if="draft.canChange" :draft="draft" :choices="choices" :changes="changes" />
+                    <template v-if="draft.canChange">
+                        <DraftFieldsForm :draft="draft" :choices="choices" :changes="changes" />
+                    </template>
                 </WithChoices>
             </article>
         </div>

@@ -51,16 +51,18 @@ function allow(key: string, changes: ChangePermission): void {
             <slot name="side" />
             <IntegrationsMenu :choices="choices" :used="used" @toggle="toggle" />
         </template>
-        <p v-if="integrations.length === 0" class="m-0 p-3.5 text-body text-text-3">
-            {{ translate("automation.frontend.draft.no_integrations") }}
-        </p>
-        <IntegrationItem
-            v-for="integration in integrations"
-            :key="integration.key"
-            :integration="integration"
-            class="not-first:border-t not-first:border-line"
-            @allow="allow(integration.key, $event)"
-            @remove="toggle(integration.key)"
-        />
+        <template v-if="integrations.length === 0">
+            <p class="m-0 p-3.5 text-body text-text-3">
+                {{ translate("automation.frontend.draft.no_integrations") }}
+            </p>
+        </template>
+        <template v-for="integration in integrations" :key="integration.key">
+            <IntegrationItem
+                :integration="integration"
+                class="not-first:border-t not-first:border-line"
+                @allow="allow(integration.key, $event)"
+                @remove="toggle(integration.key)"
+            />
+        </template>
     </FieldSection>
 </template>

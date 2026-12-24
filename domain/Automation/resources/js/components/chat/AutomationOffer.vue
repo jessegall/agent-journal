@@ -48,20 +48,22 @@ function take(): void {
 
 <template>
     <template v-if="draft">
-        <QuietLine
-            v-if="message === null"
-            icon="bolt"
-            :text="translate('automation.frontend.chat.make')"
-            class="mx-4"
-            data-make-automation
-            @click="take"
-        />
-        <ChosenWordsButton
-            v-else
-            icon="bolt"
-            :label="translate('automation.frontend.chat.when_this_is_said')"
-            data-automate-selection
-            @choose="take"
-        />
+        <template v-if="message === null">
+            <QuietLine
+                icon="bolt"
+                :text="translate('automation.frontend.chat.make')"
+                class="mx-4"
+                data-make-automation
+                @click="take"
+            />
+        </template>
+        <template v-else>
+            <ChosenWordsButton
+                icon="bolt"
+                :label="translate('automation.frontend.chat.when_this_is_said')"
+                data-automate-selection
+                @choose="take"
+            />
+        </template>
     </template>
 </template>

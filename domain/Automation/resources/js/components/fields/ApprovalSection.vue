@@ -17,16 +17,16 @@ defineProps<{
 
 <template>
     <FieldSection :title="translate('automation.frontend.draft.approval')" data-approval>
-        <FieldRecord
-            v-for="approval in approvals"
-            :key="approval.title"
-            :icon="approval.icon"
-            :title="approval.title"
-            :line="approval.line"
-            is-warning
-            class="not-first:border-t not-first:border-line"
-        >
-            <span class="text-small text-tone-warn">{{ translate("automation.frontend.draft.needs_you") }}</span>
-        </FieldRecord>
+        <template v-for="approval in approvals" :key="approval.title">
+            <FieldRecord
+                :icon="approval.icon"
+                :title="approval.title"
+                :line="approval.line"
+                is-warning
+                class="not-first:border-t not-first:border-line"
+            >
+                <span class="text-small text-tone-warn">{{ translate("automation.frontend.draft.needs_you") }}</span>
+            </FieldRecord>
+        </template>
     </FieldSection>
 </template>

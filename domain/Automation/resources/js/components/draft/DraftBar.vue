@@ -49,10 +49,12 @@ function goToLeft(): void {
 </script>
 
 <template>
-    <Menu v-if="draft.canChange" :label="translate('automation.frontend.draft.actions')" align="left">
-        <PageActionMenuItem :action="draft.run" />
-        <PageActionMenuItem :action="draft.delete" />
-    </Menu>
+    <template v-if="draft.canChange">
+        <Menu :label="translate('automation.frontend.draft.actions')" align="left">
+            <PageActionMenuItem :action="draft.run" />
+            <PageActionMenuItem :action="draft.delete" />
+        </Menu>
+    </template>
     <span class="flex-1" />
     <template v-if="draft.canChange">
         <span
@@ -63,18 +65,21 @@ function goToLeft(): void {
         >
             {{ saved }}
         </span>
-        <SecondaryButton v-if="hasFailed" size="touch" data-save-again @click="save">
-            {{ translate("automation.frontend.draft.try_again") }}
-        </SecondaryButton>
-        <BaseButton
-            v-else-if="firstLeft"
-            class="flex h-7 items-center gap-1.5 rounded-button px-2 text-field whitespace-nowrap text-tone-warn hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:h-11"
-            data-draft-left
-            @click="goToLeft"
-        >
-            <Icon name="alert" :size="14" />
-            {{ draft.leftLabel }}
-        </BaseButton>
+        <template v-if="hasFailed">
+            <SecondaryButton size="touch" data-save-again @click="save">
+                {{ translate("automation.frontend.draft.try_again") }}
+            </SecondaryButton>
+        </template>
+        <template v-else-if="firstLeft">
+            <BaseButton
+                class="flex h-7 items-center gap-1.5 rounded-button px-2 text-field whitespace-nowrap text-tone-warn hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:h-11"
+                data-draft-left
+                @click="goToLeft"
+            >
+                <Icon name="alert" :size="14" />
+                {{ draft.leftLabel }}
+            </BaseButton>
+        </template>
         <PageActionButton :action="draft.turnOn" :pending="isUnsaved && !hasFailed" is-primary size="touch" />
     </template>
 </template>

@@ -79,7 +79,9 @@ const permission = computed({
         <SwitchCase :value="control">
             <template #busy><Spinner size="sm" /></template>
             <template #help>
-                <PageActionButton v-if="integration.action" :action="integration.action" size="touch" />
+                <template v-if="integration.action">
+                    <PageActionButton :action="integration.action" size="touch" />
+                </template>
             </template>
             <template #choice>
                 <LineChoice

@@ -62,13 +62,14 @@ function open(): void {
             :class="{ 'min-h-21.5': words === '' }"
             @focus="open"
         />
-        <div
-            v-if="isLong && !isOpen"
-            class="absolute inset-x-0 bottom-0 flex h-19 items-end justify-center bg-linear-to-t from-raised from-45% to-transparent"
-        >
-            <SecondaryButton size="touch" class="bg-raised" data-show-all @click="open">
-                {{ translate("automation.frontend.draft.show_all") }}
-            </SecondaryButton>
-        </div>
+        <template v-if="isLong && !isOpen">
+            <div
+                class="absolute inset-x-0 bottom-0 flex h-19 items-end justify-center bg-linear-to-t from-raised from-45% to-transparent"
+            >
+                <SecondaryButton size="touch" class="bg-raised" data-show-all @click="open">
+                    {{ translate("automation.frontend.draft.show_all") }}
+                </SecondaryButton>
+            </div>
+        </template>
     </div>
 </template>

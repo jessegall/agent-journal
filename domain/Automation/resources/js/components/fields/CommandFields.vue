@@ -117,13 +117,19 @@ function intervalLabel(minutes: number): string {
             class="field-sizing-content w-full rounded-lg border border-border-2 bg-bg-2! px-3 py-2.25 font-mono text-small! hover:border-border-3 focus-visible:border-focus pointer-coarse:text-[16px]!"
             data-field="trigger.command"
         />
-        <p v-if="trigger.explanation" class="m-0 text-field text-text-3">{{ trigger.explanation }}</p>
+        <template v-if="trigger.explanation">
+            <p class="m-0 text-field text-text-3">{{ trigger.explanation }}</p>
+        </template>
         <div class="flex flex-wrap items-center gap-2">
             <SecondaryButton size="touch" :disabled="!canRun" data-preview-check @click="trial.run">
                 {{ translate("automation.frontend.check.run") }}
             </SecondaryButton>
-            <span v-if="outcome" class="text-field tabular-nums" :class="outcomeTone" role="status">{{ outcome }}</span>
+            <template v-if="outcome">
+                <span class="text-field tabular-nums" :class="outcomeTone" role="status">{{ outcome }}</span>
+            </template>
         </div>
-        <CheckOutput v-if="result" :output="result.output" :reason="result.reason" />
+        <template v-if="result">
+            <CheckOutput :output="result.output" :reason="result.reason" />
+        </template>
     </div>
 </template>

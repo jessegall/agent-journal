@@ -15,7 +15,7 @@ final readonly class DeleteAutomationDraftHandler extends CommandHandler
     /**
      * Deletes the draft and the hidden automation it was tried with.
      */
-    public function handle(DeleteAutomationDraftCommand $command, AutomationDraft $draft): void
+    public function handle(AutomationDraft $draft): void
     {
         foreach ($draft->lockedTrial() as $trial) {
             $trial->delete();

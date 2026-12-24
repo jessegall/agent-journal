@@ -58,30 +58,36 @@ const chat = computed({
         <IconTile :icon="icon" class="size-10" />
         <div class="min-w-0 flex-1">
             <h1 class="m-0 text-reader leading-6 font-semibold text-text">
-                <Input
-                    v-if="draft.canChange"
-                    v-model="name"
-                    :aria-label="translate('automation.frontend.chat.name')"
-                    :placeholder="translate('automation.frontend.chat.name')"
-                    bare
-                    maxlength="120"
-                    class="w-full text-[length:inherit]! pointer-coarse:min-h-11"
-                    data-automation-name
-                />
+                <template v-if="draft.canChange">
+                    <Input
+                        v-model="name"
+                        :aria-label="translate('automation.frontend.chat.name')"
+                        :placeholder="translate('automation.frontend.chat.name')"
+                        bare
+                        maxlength="120"
+                        class="w-full text-[length:inherit]! pointer-coarse:min-h-11"
+                        data-automation-name
+                    />
+                </template>
                 <template v-else>{{ draft.name }}</template>
             </h1>
             <div class="flex items-center gap-1.5 text-field text-text-3">
-                <DriverIcon v-if="draft.chatMark" :mark="draft.chatMark" :size="14" />
-                <Icon v-else name="speech" :size="13" />
-                <LineChoice
-                    v-if="draft.canChange"
-                    v-model="chat"
-                    :options="chats"
-                    :label="translate('automation.frontend.draft.chat')"
-                    is-bare
-                    class="-my-1 -ml-2 pointer-coarse:my-0"
-                    data-draft-chat
-                />
+                <template v-if="draft.chatMark">
+                    <DriverIcon :mark="draft.chatMark" :size="14" />
+                </template>
+                <template v-else>
+                    <Icon name="speech" :size="13" />
+                </template>
+                <template v-if="draft.canChange">
+                    <LineChoice
+                        v-model="chat"
+                        :options="chats"
+                        :label="translate('automation.frontend.draft.chat')"
+                        is-bare
+                        class="-my-1 -ml-2 pointer-coarse:my-0"
+                        data-draft-chat
+                    />
+                </template>
                 <template v-else>{{ draft.chat }}</template>
                 <span>{{ translate("automation.frontend.draft.label") }}</span>
             </div>

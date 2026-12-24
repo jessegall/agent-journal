@@ -94,13 +94,14 @@ const ending = computed({
             />
         </LimitLine>
         <LimitLine :term="translate('automation.frontend.repeat.until')">
-            <LineInput
-                v-if="ending === 'day'"
-                v-model="until"
-                type="date"
-                :label="translate('automation.frontend.repeat.until')"
-                data-repeat-until
-            />
+            <template v-if="ending === 'day'">
+                <LineInput
+                    v-model="until"
+                    type="date"
+                    :label="translate('automation.frontend.repeat.until')"
+                    data-repeat-until
+                />
+            </template>
             <LineChoice
                 v-model="ending"
                 :options="ENDS"

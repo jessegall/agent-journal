@@ -117,7 +117,7 @@ final readonly class ChatAutomationItemFactory
     {
         return ChatAutomationData::from([
             ...$this->standingOf($automation, __('automation.restricted')),
-            'trigger' => ChatAutomationTriggerData::from(['type' => TriggerType::Time]),
+            'trigger' => ['type' => TriggerType::Time],
             'when' => '',
             'actionKey' => '',
             'actionLabel' => '',

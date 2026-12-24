@@ -88,45 +88,47 @@ const phrase = computed({
             :label="translate('automation.frontend.chat.when')"
             data-field="trigger.type"
         />
-        <LineChoice
-            v-if="isListening"
-            v-model="source"
-            :options="sources"
-            :joint="translate('automation.frontend.draft.joint.in')"
-            :label="translate('automation.frontend.chat.in')"
-            data-automation-source
-        />
-        <CommandFields
-            v-if="trigger.type === 'check'"
-            :trigger="trigger"
-            :targets="choices.checkTargets"
-            :place="place"
-            @change="emit('change', $event)"
-            @type="emit('type', $event)"
-        />
+        <template v-if="isListening">
+            <LineChoice
+                v-model="source"
+                :options="sources"
+                :joint="translate('automation.frontend.draft.joint.in')"
+                :label="translate('automation.frontend.chat.in')"
+                data-automation-source
+            />
+        </template>
+        <template v-if="trigger.type === 'check'">
+            <CommandFields
+                :trigger="trigger"
+                :targets="choices.checkTargets"
+                :place="place"
+                @change="emit('change', $event)"
+                @type="emit('type', $event)"
+            />
+        </template>
     </FieldLine>
-    <FieldLine v-if="trigger.type === 'said'" is-branch>
-        <LineInput
-            v-model="phrase"
-            :label="translate('automation.frontend.chat.phrase')"
-            :placeholder="translate('automation.frontend.chat.phrase')"
-            :maxlength="80"
-            class="w-37.5"
-            data-field="trigger.phrase"
-        />
-        <LineChoice
-            v-if="source === HERE"
-            v-model="speaker"
-            :options="speakers"
-            :joint="translate('automation.frontend.draft.joint.by')"
-            :label="translate('automation.frontend.chat.said_by')"
-            data-automation-speaker
-        />
-    </FieldLine>
-    <TimeLines
-        v-if="trigger.type === 'time'"
-        :trigger="trigger"
-        @change="emit('change', $event)"
-        @type="emit('type', $event)"
-    />
+    <template v-if="trigger.type === 'said'">
+        <FieldLine is-branch>
+            <LineInput
+                v-model="phrase"
+                :label="translate('automation.frontend.chat.phrase')"
+                :placeholder="translate('automation.frontend.chat.phrase')"
+                :maxlength="80"
+                class="w-37.5"
+                data-field="trigger.phrase"
+            />
+            <template v-if="source === HERE">
+                <LineChoice
+                    v-model="speaker"
+                    :options="speakers"
+                    :joint="translate('automation.frontend.draft.joint.by')"
+                    :label="translate('automation.frontend.chat.said_by')"
+                    data-automation-speaker
+                />
+            </template>
+        </FieldLine>
+    </template>
+    <template v-if="trigger.type === 'time'">
+        <TimeLines :trigger="trigger" @change="emit('change', $event)" @type="emit('type', $event)" />
+    </template>
 </template>

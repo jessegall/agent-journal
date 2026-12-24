@@ -18,6 +18,10 @@ import RunHistory from "../history/RunHistory.vue";
  * The automation's trigger, switch, actions and history in the panel of its chat.
  */
 
+// ----------[ Types ]----------
+
+type Repeat = NonNullable<ChatAutomationData["trigger"]["repeat"]>;
+
 // ----------[ Setup ]----------
 
 const props = defineProps<{
@@ -47,41 +51,48 @@ const line = computed(() => {
     const limitLabel = limit === "none" ? null : translate(`automation.frontend.limit.${limit}`);
     const checkTime = check?.at ? dayTime(check.at, now.value) : null;
 
-    const parts = check ? [isOn ? null : status, check.label, checkTime] : [shownState, trigger.line];
+    const checkParts = [isOn ? null : status, check?.label ?? null, checkTime];
+    const parts = check ? checkParts : [shownState, trigger.line];
 
     return [...parts, actionLabel, limitLabel].filter((part) => part !== null).join(" · ");
 });
 
 const schedule = computed(() => {
     const { trigger } = props.automation;
-    if (trigger.type === "check") {
-        return trigger.everyMinutes === 0
-            ? translate("automation.frontend.check.hand")
-            : translate("automation.frontend.check.interval", { minutes: trigger.everyMinutes });
-    }
+    if (trigger.type === "check") return checkInterval(trigger.everyMinutes);
 
     if (trigger.localTime === null || trigger.repeat === null) return null;
 
     const { repeat } = trigger;
-    const interval = frequency(repeat);
-    const missed =
-        repeat.type !== "once"
-            ? translate(
-                  repeat.missedTimes === "only-last"
-                      ? "automation.frontend.repeat.missed_times_only_last"
-                      : "automation.frontend.repeat.missed_times_every_one",
-              )
-            : null;
+    const missed = repeat.type === "once" ? null : missedTimes(repeat);
     const end = repeat.until === null ? null : `${translate("automation.frontend.repeat.until")} ${repeat.until}`;
 
-    return [trigger.localTime.replace("T", " "), trigger.timezone, interval, end, missed]
+    return [trigger.localTime.replace("T", " "), trigger.timezone, frequency(repeat), end, missed]
         .filter((part) => part !== null)
         .join(" · ");
 });
 
+const needsAttention = computed(() => {
+    const { needsSomeone, check } = props.automation;
+
+    return needsSomeone || check?.status === "failing" || check?.status === "could_not_run";
+});
+
 // ----------[ Methods ]----------
 
-function frequency(repeat: NonNullable<ChatAutomationData["trigger"]["repeat"]>): string {
+function checkInterval(minutes: number): string {
+    if (minutes === 0) return translate("automation.frontend.check.hand");
+
+    return translate("automation.frontend.check.interval", { minutes });
+}
+
+function missedTimes(repeat: Repeat): string {
+    if (repeat.missedTimes === "only-last") return translate("automation.frontend.repeat.missed_times_only_last");
+
+    return translate("automation.frontend.repeat.missed_times_every_one");
+}
+
+function frequency(repeat: Repeat): string {
     if (repeat.type === "hours") {
         return translate("automation.frontend.chat.interval", { hours: repeat.hours });
     }
@@ -112,11 +123,7 @@ function flip(): void {
                 <span class="block truncate text-field font-medium text-text">{{ automation.title }}</span>
                 <span
                     class="block truncate text-meta"
-                    :class="
-                        automation.needsSomeone || ['failing', 'could_not_run'].includes(automation.check?.status ?? '')
-                            ? 'text-tone-warn'
-                            : 'text-text-3'
-                    "
+                    :class="needsAttention ? 'text-tone-warn' : 'text-text-3'"
                     data-automation-line
                 >
                     {{ line }}
@@ -131,62 +138,86 @@ function flip(): void {
                 />
             </template>
         </div>
-        <div v-if="automation.trigger.command && (isOpen || automation.hasReview)" class="grid min-w-0 gap-2 px-4 pb-3">
-            <CheckReview :trigger="automation.trigger" :interval="schedule" />
-            <p v-if="automation.hasReview && automation.madeBy" class="m-0 text-text-2" data-automation-maker>
-                {{ automation.madeBy }}
-            </p>
-            <div v-if="automation.approve || automation.decline" class="flex flex-wrap gap-2">
-                <PageActionButton v-if="automation.decline" :action="automation.decline" data-automation-decline />
-                <PageActionButton v-if="automation.approve" :action="automation.approve" data-automation-approve />
+        <template v-if="automation.trigger.command && (isOpen || automation.hasReview)">
+            <div class="grid min-w-0 gap-2 px-4 pb-3">
+                <CheckReview :trigger="automation.trigger" :interval="schedule" />
+                <template v-if="automation.hasReview && automation.madeBy">
+                    <p class="m-0 text-text-2" data-automation-maker>
+                        {{ automation.madeBy }}
+                    </p>
+                </template>
+                <template v-if="automation.approve || automation.decline">
+                    <div class="flex flex-wrap gap-2">
+                        <template v-if="automation.decline">
+                            <PageActionButton :action="automation.decline" data-automation-decline />
+                        </template>
+                        <template v-if="automation.approve">
+                            <PageActionButton :action="automation.approve" data-automation-approve />
+                        </template>
+                    </div>
+                </template>
             </div>
-        </div>
+        </template>
         <template v-if="isOpen">
             <div class="grid gap-3 px-4 pt-1 pb-4 text-small" data-automation-details>
-                <p
-                    v-if="automation.madeBy && !(automation.trigger.command && automation.hasReview)"
-                    class="m-0 text-text-2"
-                    data-automation-maker
-                >
-                    {{ automation.madeBy }}
-                </p>
-                <p v-if="schedule && !automation.trigger.command" class="m-0 text-text-2">{{ schedule }}</p>
+                <template v-if="automation.madeBy && !(automation.trigger.command && automation.hasReview)">
+                    <p class="m-0 text-text-2" data-automation-maker>
+                        {{ automation.madeBy }}
+                    </p>
+                </template>
+                <template v-if="schedule && !automation.trigger.command">
+                    <p class="m-0 text-text-2">{{ schedule }}</p>
+                </template>
                 <template v-if="automation.check">
                     <CheckOutput :output="automation.check.output" :reason="automation.check.reason" />
-                    <PageActionButton
-                        v-if="automation.check.run"
-                        :action="automation.check.run"
-                        size="touch"
-                        class="justify-self-start"
-                        data-run-check
-                    />
+                    <template v-if="automation.check.run">
+                        <PageActionButton
+                            :action="automation.check.run"
+                            size="touch"
+                            class="justify-self-start"
+                            data-run-check
+                        />
+                    </template>
                 </template>
-                <p v-if="automation.source" class="m-0 text-text-2">
-                    {{ translate("automation.frontend.chat.in") }} · {{ automation.source.label }}
-                </p>
-                <p v-if="automation.actionKey === 'chat.send_message'" class="m-0 text-text-2">
-                    {{ translate("automation.frontend.chat.to") }} ·
-                    {{ automation.destination?.label ?? translate("automation.frontend.chat.this_chat") }}
-                </p>
-                <p v-if="automation.recipient" class="m-0 text-text-2">
-                    {{ translate("automation.frontend.chat.to") }} · {{ automation.recipient }}
-                </p>
+                <template v-if="automation.source">
+                    <p class="m-0 text-text-2">
+                        {{ translate("automation.frontend.chat.in") }} · {{ automation.source.label }}
+                    </p>
+                </template>
+                <template v-if="automation.actionKey === 'chat.send_message'">
+                    <p class="m-0 text-text-2">
+                        {{ translate("automation.frontend.chat.to") }} ·
+                        {{ automation.destination?.label ?? translate("automation.frontend.chat.this_chat") }}
+                    </p>
+                </template>
+                <template v-if="automation.recipient">
+                    <p class="m-0 text-text-2">
+                        {{ translate("automation.frontend.chat.to") }} · {{ automation.recipient }}
+                    </p>
+                </template>
                 <template v-if="automation.text">
                     <p class="m-0 wrap-anywhere whitespace-pre-line text-text-2" v-text="automation.text" />
                 </template>
-                <dl v-if="Object.keys(automation.actionDetails).length" class="grid gap-1">
-                    <div v-for="(value, label) in automation.actionDetails" :key="label">
-                        <dt class="font-medium">{{ label }}</dt>
-                        <dd class="m-0 wrap-anywhere whitespace-pre-line text-text-2">{{ value }}</dd>
+                <template v-if="Object.keys(automation.actionDetails).length">
+                    <dl class="grid gap-1">
+                        <template v-for="(value, label) in automation.actionDetails" :key="label">
+                            <div>
+                                <dt class="font-medium">{{ label }}</dt>
+                                <dd class="m-0 wrap-anywhere whitespace-pre-line text-text-2">{{ value }}</dd>
+                            </div>
+                        </template>
+                    </dl>
+                </template>
+                <template v-if="!automation.trigger.command && (automation.approve || automation.decline)">
+                    <div class="flex gap-2">
+                        <template v-if="automation.approve">
+                            <PageActionButton :action="automation.approve" data-automation-approve />
+                        </template>
+                        <template v-if="automation.decline">
+                            <PageActionButton :action="automation.decline" data-automation-decline />
+                        </template>
                     </div>
-                </dl>
-                <div
-                    v-if="!automation.trigger.command && (automation.approve || automation.decline)"
-                    class="flex gap-2"
-                >
-                    <PageActionButton v-if="automation.approve" :action="automation.approve" data-automation-approve />
-                    <PageActionButton v-if="automation.decline" :action="automation.decline" data-automation-decline />
-                </div>
+                </template>
                 <template v-if="!automation.restricted">
                     <RunHistory
                         :automation-id="automation.id"

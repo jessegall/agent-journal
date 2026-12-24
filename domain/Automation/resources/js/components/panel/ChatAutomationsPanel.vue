@@ -40,14 +40,14 @@ function toggle(id: string): void {
     </template>
     <template v-else>
         <ul class="m-0 p-0" data-chat-automations>
-            <AutomationRow
-                v-for="automation in automations.items"
-                :key="automation.id"
-                :automation="automation"
-                :can-change="automations.canChange"
-                :is-open="openAutomationId === automation.id"
-                @toggle="toggle(automation.id)"
-            />
+            <template v-for="automation in automations.items" :key="automation.id">
+                <AutomationRow
+                    :automation="automation"
+                    :can-change="automations.canChange"
+                    :is-open="openAutomationId === automation.id"
+                    @toggle="toggle(automation.id)"
+                />
+            </template>
         </ul>
     </template>
     <template v-if="automations.canChange">

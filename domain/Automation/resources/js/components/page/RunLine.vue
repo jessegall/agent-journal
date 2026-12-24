@@ -33,11 +33,17 @@ const now = useNow();
                 class="inline-flex flex-none items-center gap-1.75"
                 :class="run.hasFailed ? 'text-danger-text' : 'text-text-2'"
             >
-                <Icon v-if="run.hasSucceeded" name="tick" :size="14" />
-                <Icon v-else-if="run.hasFailed" name="close" :size="14" />
+                <template v-if="run.hasSucceeded">
+                    <Icon name="tick" :size="14" />
+                </template>
+                <template v-else-if="run.hasFailed">
+                    <Icon name="close" :size="14" />
+                </template>
                 {{ run.outcome }}
             </span>
-            <small v-if="run.reason" class="min-w-0 py-1 text-small wrap-anywhere text-text-3">{{ run.reason }}</small>
+            <template v-if="run.reason">
+                <small class="min-w-0 py-1 text-small wrap-anywhere text-text-3">{{ run.reason }}</small>
+            </template>
             <span class="flex-1" />
             <template v-if="run.tryAgain">
                 <PageActionButton :action="run.tryAgain" size="touch" data-try-again />
@@ -52,6 +58,8 @@ const now = useNow();
                 </TextLink>
             </template>
         </div>
-        <CheckOutput v-if="run.output" :output="run.output" reason="" class="pb-2" />
+        <template v-if="run.output">
+            <CheckOutput :output="run.output" reason="" class="pb-2" />
+        </template>
     </li>
 </template>

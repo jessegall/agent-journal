@@ -30,16 +30,9 @@ final readonly class CreateAutomationDraftHandler extends CommandHandler
     public function handle(CreateAutomationDraftCommand $command, Actor $actor): AutomationDraft
     {
         $data = $command->data;
-        $fields = $this->fields->checked($data->fields);
-
-        if (isset($fields['integrations'])) {
-            $fields['integrations'] = $this->services->checked(
-                $actor,
-                RecordReference::fromText($data->place),
-                new ServiceUseBag(),
-                $fields['integrations'],
-            );
-        }
+        $given = $this->fields->checked($data->fields);
+        $home = RecordReference::fromText($data->place);
+        $fields = $this->services->checkedIn($actor, $home, new ServiceUseBag(), $given);
 
         $definition = new DraftDefinition()->with($fields);
 

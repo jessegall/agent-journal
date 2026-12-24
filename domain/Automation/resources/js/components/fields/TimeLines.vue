@@ -90,30 +90,33 @@ function changeTime(date: string, clock: string): void {
             :label="translate('automation.frontend.repeat.label')"
             data-repeat-type
         />
-        <DaysChoice
-            v-if="type === 'chosen_days'"
-            :days="repeat.days"
-            data-field="trigger.repeat.days"
-            @change="emit('change', { repeat: { days: $event } })"
-        />
-        <LineInput
-            v-if="type === 'hours'"
-            v-model.lazy="hours"
-            type="number"
-            min="1"
-            max="168"
-            :label="translate('automation.frontend.repeat.hours')"
-            class="w-14 text-center"
-            data-repeat-hours
-        />
-        <LineInput
-            v-if="hasDay"
-            v-model="day"
-            type="date"
-            :joint="dayJoint"
-            :label="translate('automation.frontend.draft.day')"
-            data-automation-day
-        />
+        <template v-if="type === 'chosen_days'">
+            <DaysChoice
+                :days="repeat.days"
+                data-field="trigger.repeat.days"
+                @change="emit('change', { repeat: { days: $event } })"
+            />
+        </template>
+        <template v-if="type === 'hours'">
+            <LineInput
+                v-model.lazy="hours"
+                type="number"
+                min="1"
+                max="168"
+                :label="translate('automation.frontend.repeat.hours')"
+                class="w-14 text-center"
+                data-repeat-hours
+            />
+        </template>
+        <template v-if="hasDay">
+            <LineInput
+                v-model="day"
+                type="date"
+                :joint="dayJoint"
+                :label="translate('automation.frontend.draft.day')"
+                data-automation-day
+            />
+        </template>
         <LineInput
             v-model="time"
             type="time"
@@ -131,5 +134,7 @@ function changeTime(date: string, clock: string): void {
             @update:model-value="emit('change', { timezone: $event })"
         />
     </FieldLine>
-    <NextTimesLine v-if="whole" :trigger="whole" />
+    <template v-if="whole">
+        <NextTimesLine :trigger="whole" />
+    </template>
 </template>
