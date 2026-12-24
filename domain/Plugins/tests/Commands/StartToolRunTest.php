@@ -10,6 +10,7 @@ use Domain\Plugins\Commands\StartToolRun\StartToolRunCommand;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Resources\PluginCheckRunResource;
+use Domain\Plugins\Resources\ProjectPluginResource;
 use Domain\Plugins\Tests\Support\SeedsImportedReleases;
 use Override;
 use Tests\Support\Attributes\CommandTest;
@@ -27,7 +28,7 @@ final class StartToolRunTest extends EngineTestCase
 
     private Actor $agent;
 
-    private string $projectPluginId;
+    private ProjectPluginResource $choice;
 
     #[Override]
     protected function setUp(): void
@@ -52,7 +53,7 @@ final class StartToolRunTest extends EngineTestCase
             ],
         ]);
 
-        $this->projectPluginId = $this->switchedOn($owner, $release, self::PROJECT)->id;
+        $this->choice = $this->switchedOn($owner, $release, self::PROJECT);
         $this->agent = $this->agentActor();
     }
 
@@ -87,9 +88,8 @@ final class StartToolRunTest extends EngineTestCase
      */
     private function startRun(): PluginCheckRunResource
     {
-        return $this->asActor(
-            $this->agent,
-            fn (): PluginCheckRunResource => $this->dispatch(new StartToolRunCommand($this->projectPluginId)),
-        );
+        $command = new StartToolRunCommand($this->choice->pluginId, $this->choice->id);
+
+        return $this->asActor($this->agent, fn (): PluginCheckRunResource => $this->dispatch($command));
     }
 }

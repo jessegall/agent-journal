@@ -67,7 +67,7 @@ final readonly class PluginToolRunner
             ->flatMap(static fn (string $given): Option => Option::fromValue(RunReach::tryFrom($given)))
             ->getOrElse(RunReach::Project);
 
-        $run = $this->commands->dispatch(new StartToolRunCommand($plugin->id, $reach));
+        $run = $this->commands->dispatch(new StartToolRunCommand($plugin->plugin_id, $plugin->id, $reach));
 
         return Response::text(__('plugins.mcp.declared_tool.started', ['run' => $run->id]));
     }
