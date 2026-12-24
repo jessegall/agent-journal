@@ -28,6 +28,12 @@ trait LimitsOrphans
             }
             LOOK_SECONDS=0.2
 
+            # Only a command of this test has a start: those of the tests that run beside it are in the same container.
+            print_start_of() {
+                [ "\$1" -eq 1 ] || tr '\\000' '\\n' < "/proc/\$1/environ" | grep -Fq -e '{$bundle}' || return 0
+                print_numbers "\$1" | cut -d ' ' -f 5
+            }
+
             SH);
     }
 

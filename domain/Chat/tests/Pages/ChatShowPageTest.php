@@ -28,6 +28,7 @@ use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Dto\TurnTextPiece;
+use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
@@ -508,6 +509,7 @@ final class ChatShowPageTest extends EngineTestCase
             $chat->id,
             DriverRun::hashOf('terminal'),
             TerminalDriver::class,
+            DriverRunType::Terminal,
             workingFolder: None::create(),
         );
 
