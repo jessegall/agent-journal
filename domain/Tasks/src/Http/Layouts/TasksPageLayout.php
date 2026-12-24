@@ -11,9 +11,6 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
-use App\Http\Data\CreationFieldData;
-use App\Http\Data\CreationFormData;
-use App\Http\Data\CreationOptionData;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
@@ -25,9 +22,9 @@ use App\Http\Filters\ListFilterGroup;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Projects\Contracts\ProjectRecords;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
-use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Http\Filters\TaskListFilter;
+use Domain\Tasks\Http\NewTaskForm;
 use Domain\Tasks\Http\OldTaskProjects;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLog;
@@ -70,6 +67,9 @@ abstract class TasksPageLayout extends ListPageLayout
 
     #[Hidden, FromContainer(TaskChoices::class)]
     public TaskChoices $choices;
+
+    #[Hidden, FromContainer(NewTaskForm::class)]
+    public NewTaskForm $newTask;
 
     #[Hidden, FromContainer(ActorNameReader::class)]
     public ActorNameReader $names;
@@ -346,41 +346,7 @@ abstract class TasksPageLayout extends ListPageLayout
     #[Override]
     final protected function creationForms(): array
     {
-        $fields = [
-            CreationFieldData::text(
-                'title',
-                __('tasks.creation_forms.label.title'),
-                __('tasks.creation_forms.placeholder.what_needs_doing'),
-            ),
-            CreationFieldData::multiline(
-                'brief',
-                __('tasks.creation_forms.label.brief'),
-                __('tasks.creation_forms.placeholder.what_done_looks'),
-            ),
-            CreationFieldData::choice(
-                'priority',
-                __('tasks.reader.priority'),
-                array_map(self::optionOf(...), array_reverse(TaskPriority::cases())),
-                new Some((string) TaskPriority::Normal->value),
-            ),
-            CreationFieldData::choice(
-                'holder',
-                __('tasks.creation_forms.label.holder'),
-                $this->choices->holders(),
-                $this->shownHolder()->orElse(new Some($this->choices->viewerId())),
-            ),
-            CreationFieldData::choice(
-                'project',
-                __('tasks.creation_forms.label.project'),
-                $this->choices->projects(),
-                $this->shownProject()->orElse(new Some(ProjectRecords::NO_PROJECT)),
-            ),
-        ];
-
-        $title = __('tasks.creation_forms.title');
-        $submit = __('tasks.creation_forms.submit');
-
-        return [CreationFormData::forCommand(CreateTaskCommand::class, $title, $fields, $submit)];
+        return [$this->newTask->formFor($this->shownHolder(), $this->shownProject())];
     }
 
     /**
@@ -463,17 +429,6 @@ abstract class TasksPageLayout extends ListPageLayout
             ->nextFirst()
             ->limit(self::LANDING_MAXIMUM)
             ->get();
-    }
-
-    /**
-     * A named priority as an option of the new task.
-     */
-    private static function optionOf(TaskPriority $priority): CreationOptionData
-    {
-        return CreationOptionData::from([
-            'value' => (string) $priority->value,
-            'label' => $priority->label(),
-        ]);
     }
 
     /**

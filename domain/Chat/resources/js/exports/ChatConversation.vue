@@ -38,6 +38,7 @@ import ChatTurn from "../components/conversation/ChatTurn.vue";
 import ChatDivider from "../components/conversation/ChatDivider.vue";
 import ChatEnding from "../components/conversation/ChatEnding.vue";
 import QuoteOffer from "../components/conversation/QuoteOffer.vue";
+import MessageExtensions from "../components/conversation/MessageExtensions.vue";
 import WordsOffers from "../components/conversation/WordsOffers.vue";
 import { timeLineOf } from "../components/conversation/chatTimes";
 import { open as openedChat } from "@generated/routes/chats";
@@ -70,7 +71,7 @@ const props = defineProps<
         | "missedReplies"
         | "subagentStates"
     > &
-        Partial<Pick<ChatShowPage, "wordsOffers">>
+        Partial<Pick<ChatShowPage, "wordsOffers" | "messageExtensions">>
 >();
 
 defineOptions({
@@ -403,6 +404,7 @@ defineExpose({
             class="chat-scroll relative min-h-0 flex-1 overflow-y-auto transition-opacity duration-[600ms]"
             :class="isStartAlone ? 'invisible opacity-0' : 'opacity-100'"
             role="log"
+            data-reader-scroll
             aria-live="off"
             :aria-label="conversation.title"
             @click="followReplyLine"
@@ -454,6 +456,9 @@ defineExpose({
                                 @edit="startEdit"
                                 @react="react"
                             />
+                            <template v-if="messageExtensions?.length && isMessage(turn.entry)">
+                                <MessageExtensions :extensions="messageExtensions" :message="turn.entry" />
+                            </template>
                         </div>
                     </template>
                     <template v-if="agentBar.change && changePlace === 'pending'">
@@ -531,7 +536,7 @@ defineExpose({
                         <WordsOffers
                             :offers="wordsOffers ?? []"
                             :words="words"
-                            :author-id="authorIdOf(messageId)"
+                            :message="{ id: messageId, authorId: authorIdOf(messageId) }"
                             @taken="letGo"
                         />
                     </template>
@@ -577,7 +582,7 @@ defineExpose({
             <ChatDock :key="shownDock.chatKey" :dock="shownDock" @emptied="composer?.focus()" />
             <ChatEnding v-if="connection?.ending" :ending="connection.ending" />
             <template v-else-if="conversation.mayWrite">
-                <WordsOffers :offers="wordsOffers ?? []" :words="typedWords" :author-id="null" />
+                <WordsOffers :offers="wordsOffers ?? []" :words="typedWords" :message="null" />
                 <ChatComposer
                     ref="composer"
                     v-model="draftBody"

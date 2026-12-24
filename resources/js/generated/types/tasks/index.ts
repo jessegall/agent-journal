@@ -1,5 +1,5 @@
-import { ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, BreadcrumbData, ReaderSectionData, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, PanelListData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData } from '../core';
-import { WordsOfferData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatStopData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, AgentMessageStateData, SubagentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+import { ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, BreadcrumbData, ReaderSectionData, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, PanelListData, DialogReferenceData, PageComponentData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconStatus, PageLinkData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData } from '../core';
+import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatStopData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, AgentMessageStateData, SubagentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 export type ActorTasksPage = {
 results: ListResultsData,
 frame: ListFrameData,
@@ -20,6 +20,7 @@ messages: ReaderSectionData,
 timeline: TimelineData,
 record: RecordReaderData,
 wordsOffers: WordsOfferData[],
+messageExtensions: MessageExtensionData[],
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout: ChatLayoutData,
@@ -50,6 +51,7 @@ export type ChatTasksPage = {
 currentTask: CurrentTaskData | null,
 items: PanelListData,
 wordsOffers: WordsOfferData[],
+messageExtensions: MessageExtensionData[],
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout: ChatLayoutData,
@@ -116,6 +118,10 @@ readonly title: string,
 readonly brief: string,
 readonly holder: string,
 readonly project: string,
+};
+export type MessageTaskOfferData = {
+readonly dialog: DialogReferenceData,
+readonly component: PageComponentData,
 };
 export type MoveTaskData = {
 readonly project: string,
@@ -316,6 +322,11 @@ detail: ListDetailData | null,
 selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
+};
+export type TextTaskOfferData = {
+readonly dialog: DialogReferenceData,
+readonly record: string,
+readonly component: PageComponentData,
 };
 export type TimelineData = {
 readonly title: string,

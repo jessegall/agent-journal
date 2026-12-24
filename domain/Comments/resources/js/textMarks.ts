@@ -11,6 +11,9 @@ export type TextMark = WordsPlace & { key: string };
 type CoveredPart = { mark: TextMark; from: number; to: number };
 
 const MARKED = "[data-comment-keys]";
+/** The text each piece was cut from to mark a part of it. */
+const wholeOf = new WeakMap<Text, Text>();
+
 const BLOCK = "p, li, h1, h2, h3, h4, h5, h6, pre, td, th, blockquote, dt, dd";
 
 /** The drawn text on one line, each letter with its place on the page. Buttons in it are no part of the text. */
@@ -66,15 +69,21 @@ export function drawMarks(plain: PlainText<LetterPlace>, marks: TextMark[]): voi
 
 /** Takes every mark out of the text, so it is as it was drawn. */
 export function clearMarks(root: HTMLElement): void {
-    const parents = new Set<Node>();
+    for (const mark of root.querySelectorAll(MARKED)) mark.replaceWith(...mark.childNodes);
 
-    for (const mark of root.querySelectorAll(MARKED)) {
-        if (mark.parentNode) parents.add(mark.parentNode);
+    for (const node of textNodesOf(root).reverse()) joinToWhole(node);
+}
 
-        mark.replaceWith(...mark.childNodes);
-    }
+/** Puts a piece that was cut from a text back at its end, so the text is the same one the page drew. */
+function joinToWhole(node: Text): void {
+    const whole = wholeOf.get(node);
+    const before = node.previousSibling;
+    const isNextPiece = before instanceof Text && (before === whole || wholeOf.get(before) === whole);
 
-    for (const parent of parents) parent.normalize();
+    if (whole === undefined || !isNextPiece) return;
+
+    before.data += node.data;
+    node.remove();
 }
 
 /** Shows which comment is open by a stronger mark on its words. */
@@ -136,9 +145,9 @@ function drawParts(node: Text, parts: CoveredPart[], reached: Set<string>): void
         const keys = parts.filter((part) => part.from <= from && part.to >= to).map(({ mark }) => mark.key);
 
         if (keys.length === 0) continue;
-        if (to < node.length) node.splitText(to);
+        if (to < node.length) cut(node, to);
 
-        const words = from > 0 ? node.splitText(from) : node;
+        const words = from > 0 ? cut(node, from) : node;
         const mark = markFor(keys);
 
         words.replaceWith(mark);
@@ -147,6 +156,15 @@ function drawParts(node: Text, parts: CoveredPart[], reached: Set<string>): void
     }
 
     for (const mark of drawn) reachOnce(mark, reached);
+}
+
+/** Cuts a text at the place, and keeps of what follows from which text it came. */
+function cut(node: Text, at: number): Text {
+    const piece = node.splitText(at);
+
+    wholeOf.set(piece, node);
+
+    return piece;
 }
 
 function markFor(keys: string[]): HTMLElement {

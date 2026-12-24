@@ -80,6 +80,16 @@ final readonly class CommentTalks
     }
 
     /**
+     * Those of the talks that are about a message of a chat.
+     */
+    public function onMessages(): self
+    {
+        $talks = array_filter($this->talks, static fn (array $talk): bool => $talk[0]->message_id->isDefined());
+
+        return new self(array_values($talks));
+    }
+
+    /**
      * The talks that are not dealt with yet.
      *
      * @return list<non-empty-list<Comment>>

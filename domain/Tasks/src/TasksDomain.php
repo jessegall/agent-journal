@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks;
 
-use Domain\Tasks\Http\Extensions\ChatMessageAddress;
-use Domain\Tasks\Support\TaskWorkers;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
@@ -48,8 +46,11 @@ use Domain\Tasks\Commands\StartNextTask\StartNextTaskCommand;
 use Domain\Tasks\Commands\UndoTaskProjects\UndoTaskProjectsCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Http\ChatTaskSource;
+use Domain\Tasks\Http\Extensions\ChatMessageAddress;
+use Domain\Tasks\Http\Extensions\MessageTaskOffer;
 use Domain\Tasks\Http\Extensions\ProjectTasksPart;
 use Domain\Tasks\Http\Extensions\TaskPlaceReaderExtension;
+use Domain\Tasks\Http\Extensions\TextTaskOffer;
 use Domain\Tasks\Http\Menus\AgentTasksMenuExtension;
 use Domain\Tasks\Http\Menus\ProjectTasksMenuExtension;
 use Domain\Tasks\Http\Menus\TaskPriorityMenu;
@@ -88,6 +89,7 @@ use Domain\Tasks\States\TasksRootState;
 use Domain\Tasks\Support\DispatchedTasks;
 use Domain\Tasks\Support\ProjectTasks;
 use Domain\Tasks\Support\TaskEndedSource;
+use Domain\Tasks\Support\TaskWorkers;
 use Override;
 
 /**
@@ -156,6 +158,8 @@ use Override;
         TaskReferenceMenuExtension::class,
         TaskWorkers::class,
         ChatMessageAddress::class,
+        MessageTaskOffer::class,
+        TextTaskOffer::class,
     ],
 )]
 final readonly class TasksDomain implements Domain

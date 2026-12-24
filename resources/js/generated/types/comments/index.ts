@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, PageComponentData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData } from '../core';
+import { PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, PageComponentData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, TextWordsOfferData } from '../core';
 export type CommentActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
@@ -104,6 +104,7 @@ readonly quote: string | null,
 readonly quoteBefore: string | null,
 readonly quoteAfter: string | null,
 readonly quoteStart: number | null,
+readonly messageId: string | null,
 readonly isResolved: boolean,
 readonly parentComment: CommentResource | null,
 readonly replies: CommentResource[],
@@ -153,6 +154,12 @@ readonly quote: string | null,
 readonly quoteBefore: string | null,
 readonly quoteAfter: string | null,
 readonly quoteStart: number | null,
+readonly messageId: string | null,
+};
+export type MessageCommentsData = {
+readonly title: string,
+readonly comments: CommentPanelData,
+readonly component: PageComponentData,
 };
 export type PanelCommentData = {
 readonly key: string,
@@ -163,6 +170,7 @@ readonly quote: string | null,
 readonly quoteBefore: string | null,
 readonly quoteAfter: string | null,
 readonly quoteStart: number | null,
+readonly messageId: string | null,
 readonly replyHref: string | null,
 readonly resolveHref: string | null,
 readonly reopenHref: string | null,
@@ -177,6 +185,7 @@ readonly actionKey: string,
 };
 export type TextCommentsData = {
 readonly comments: CommentPanelData,
+readonly offers: TextWordsOfferData[],
 readonly title: string,
 readonly count: number,
 readonly textComponent: PageComponentData,

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { pageComponent } from "@layouts/pageComponents";
 import type { WordsOfferData } from "@generated/types/chat";
+import type { OfferedMessage } from "../../exports/offeredMessage";
 
 /**
  * The buttons other domains add beside words in a chat, each drawn by its own domain: beside those typed in the message
@@ -12,8 +13,7 @@ import type { WordsOfferData } from "@generated/types/chat";
 defineProps<{
     offers: WordsOfferData[];
     words: string;
-    /** Who wrote the message the words were chosen in; null for words typed in the message field. */
-    authorId: string | null;
+    message: OfferedMessage | null;
 }>();
 
 const emit = defineEmits<{
@@ -28,7 +28,7 @@ const emit = defineEmits<{
         :key="offer.component.path"
         :offer="offer"
         :words="words"
-        :author-id="authorId"
+        :message="message"
         @taken="emit('taken')"
     />
 </template>

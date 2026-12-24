@@ -935,6 +935,8 @@ export const texts = {
     "secrets.frontend.picker.label": "Secret",
     "tasks.frontend.panel.current_task.last_on": "last on",
     "tasks.frontend.panel.current_task.working_on": "working on",
+    "tasks.frontend.words.from": "From :record",
+    "tasks.frontend.words.task": "Task",
     "toolkits.frontend.archive.add": "Add a program",
     "toolkits.frontend.archive.arguments": "Check with",
     "toolkits.frontend.archive.arguments_placeholder": "--version",

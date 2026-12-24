@@ -9,6 +9,8 @@ use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Events\CommentCreated;
 use Domain\Comments\Exceptions\CommentRefused;
+use Domain\Comments\Models\Comment;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Validation\ValidationException;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -79,6 +81,54 @@ final class CreateCommentTest extends EngineTestCase
             ),
             ValidationException::class,
         );
+
+        $this->assertDatabaseCount('comments', 0);
+    }
+
+    public function test_a_comment_on_a_message_and_its_replies_keep_the_message(): void
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+        $chat = $inboxes->create(label: 'Talk', members: [$this->actor()]);
+        $message = $inboxes->send($chat->id, 'Copy the files first.');
+        $data = CreateCommentData::new('Which files?', "inbox:{$chat->id}");
+
+        $start = $this->dispatch(new CreateCommentCommand($data->onMessage($message->id)));
+        $reply = $this->dispatch(new CreateCommentCommand($data, new Some($start->id)));
+
+        $this->assertSame($message->id, Comment::query()->findOrFail($start->id)->message_id->get());
+        $this->assertSame($message->id, Comment::query()->findOrFail($reply->id)->message_id->get());
+    }
+
+    public function test_a_comment_on_a_message_is_refused_to_who_may_not_write_in_its_chat(): void
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+        $chat = $inboxes->create(label: 'Talk', members: [$this->actor()]);
+        $message = $inboxes->send($chat->id, 'Copy the files first.');
+
+        $command = new CreateCommentCommand(
+            CreateCommentData::new('Which files?', "inbox:{$chat->id}")->onMessage($message->id),
+        );
+
+        $this->assertThrows(
+            fn () => $this->asActor($this->newActor(), fn () => $this->dispatch($command)),
+            CommentRefused::class,
+        );
+
+        $this->assertDatabaseCount('comments', 0);
+    }
+
+    public function test_a_comment_on_a_message_of_another_chat_or_of_no_chat_is_refused(): void
+    {
+        $user = $this->actor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $chat = $inboxes->create(label: 'Talk', members: [$user]);
+        $message = $inboxes->send($inboxes->create(label: 'Work', members: [$user])->id, 'Copy the files first.');
+
+        foreach (["inbox:{$chat->id}", 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'] as $record) {
+            $data = CreateCommentData::new('Which files?', $record)->onMessage($message->id);
+
+            $this->assertThrows(fn () => $this->dispatch(new CreateCommentCommand($data)), CommentRefused::class);
+        }
 
         $this->assertDatabaseCount('comments', 0);
     }

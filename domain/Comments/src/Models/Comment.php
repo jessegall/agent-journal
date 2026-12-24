@@ -67,6 +67,7 @@ use Override;
  * @property ClearableOption<string> $quote_before
  * @property ClearableOption<string> $quote_after
  * @property ClearableOption<int> $quote_start
+ * @property ClearableOption<string> $message_id
  * @property-read Comment|null $parentComment
  * @property-read Collection<int, CommentReceipt> $receipts
  * @property-read int|null $receipts_count
@@ -123,6 +124,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
             'quote_before' => ClearableOption::class,
             'quote_after' => ClearableOption::class,
             'quote_start' => ClearableOption::class,
+            'message_id' => ClearableOption::class,
             'is_resolved' => 'boolean',
         ];
     }
@@ -149,6 +151,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
 
         $comment->parent_comment_id = $repliesTo->map(self::idOf(...));
         $comment->record = $repliesTo->map(self::recordOf(...))->getOrElse($data->record);
+        $comment->message_id = $repliesTo->map(self::messageIdOf(...))->getOrElse($data->messageId);
 
         $comment->save();
 
@@ -426,6 +429,17 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     private static function recordOf(self $comment): string
     {
         return $comment->record;
+    }
+
+    /**
+     * The message the comment is about; none for a comment on any other record.
+     *
+     * @param  self  $comment
+     * @return Option<string>
+     */
+    private static function messageIdOf(self $comment): Option
+    {
+        return $comment->message_id;
     }
 
     /**

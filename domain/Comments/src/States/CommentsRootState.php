@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Comments\States;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
-use App\Engine\Records\RecordReference;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\State;
@@ -49,7 +48,7 @@ final class CommentsRootState extends ActorState
             yield $this->states->build(AnswerCommentsState::class, ['waitingIds' => [$comment->id]], $this->actorId);
 
             $writerName = $this->names->nameOf($comment->actor_id);
-            $subagentName = $this->audience->subagentOn(RecordReference::fromText($comment->record), $this->actorId);
+            $subagentName = $this->audience->subagentFor($comment, $this->actorId);
 
             yield new HandCommentToAgent(CommentNotice::of($this->actorId, $comment, $writerName, $subagentName));
         }

@@ -10,6 +10,7 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Reflection\Reflector;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ReaderExtension;
+use App\Http\Support\TextWordsOfferReader;
 use Domain\Comments\Attributes\CommentableRecord;
 use Domain\Comments\Attributes\TakesComments;
 use Domain\Comments\Data\RecordCommentsData;
@@ -27,6 +28,7 @@ final readonly class CommentsReaderExtension implements ReaderExtension
     public function __construct(
         private RecordTypeRegistry $recordTypes,
         private CommentPanelBuilder $panels,
+        private TextWordsOfferReader $offers,
     ) {}
 
     /**
@@ -42,7 +44,7 @@ final readonly class CommentsReaderExtension implements ReaderExtension
         $taken = $this->commentsOf($record);
 
         if ($taken->getOrElse(new TakesComments())->isOnText) {
-            return $reader->withTextPart(TextCommentsData::ofPanel($this->panels->panelOf($record)));
+            return $reader->withTextPart($this->textCommentsOn($record));
         }
 
         $panel = $this->panels->fullPanelOf($record);
@@ -66,6 +68,14 @@ final readonly class CommentsReaderExtension implements ReaderExtension
         }
 
         return [];
+    }
+
+    /**
+     * The comments over the text of the record, with what the domains offer for words chosen in it.
+     */
+    private function textCommentsOn(RecordReference $record): TextCommentsData
+    {
+        return TextCommentsData::ofPanel($this->panels->panelOf($record), $this->offers->offersOn($record));
     }
 
     /**

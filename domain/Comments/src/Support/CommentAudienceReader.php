@@ -12,13 +12,16 @@ use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
 use Domain\Comments\Contracts\RecordWorkers;
+use Domain\Comments\Models\Comment;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Enums\ArchiveFilter;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 
 /**
@@ -37,13 +40,28 @@ final readonly class CommentAudienceReader
     ) {}
 
     /**
+     * The actor ids of the agents the comment is for: those of its message, or else those of its record.
+     *
+     * @param  Comment  $comment
+     * @return list<string>
+     */
+    public function agentsFor(Comment $comment): array
+    {
+        $record = RecordReference::fromText($comment->record);
+
+        return $comment->message_id
+            ->map($this->agentsOfMessage($record->id, ?))
+            ->getOrCall(fn (): array => $this->agentsOn($record));
+    }
+
+    /**
      * The actor ids of the agents a comment on the record is for: the one it belongs to first, then those that work on it
      * and those of the chats it is linked to; none for a record of users alone.
      *
      * @param  RecordReference  $record
      * @return list<string>
      */
-    public function agentsOn(RecordReference $record): array
+    private function agentsOn(RecordReference $record): array
     {
         $workerIds = $this->records->findRecord($record)->map($this->workerIdsOf(...))->getOrElse([]);
 
@@ -89,19 +107,38 @@ final readonly class CommentAudienceReader
     }
 
     /**
-     * The name of the subagent of the agent that a comment on the record is for as well; none when there is none.
+     * The name of the subagent of the agent that the comment is for as well; none when there is none.
      *
-     * @param  RecordReference  $record
+     * @param  Comment  $comment
      * @param  string  $agentId
      * @return Option<string>
      */
-    public function subagentOn(RecordReference $record, string $agentId): Option
+    public function subagentFor(Comment $comment, string $agentId): Option
     {
-        $toldIds = $this->agentsOn($record);
-        $isNotified = static fn (AgentContract $agent): bool => in_array($agent->actorId, $toldIds, true);
+        $notified = $this->agents->findMany(AgentFilters::below($agentId))
+            ->whereIn('actorId', $this->agentsFor($comment));
 
-        return Option::fromValue($this->agents->findMany(AgentFilters::below($agentId))->first($isNotified))
-            ->map(static fn (AgentContract $agent): string => $agent->name);
+        return Option::fromValue($notified->first())->map(static fn (AgentContract $agent): string => $agent->name);
+    }
+
+    /**
+     * The agent that wrote the message, or the agents in its chat for a message no agent wrote.
+     *
+     * @param  string  $inboxId
+     * @param  string  $messageId
+     * @return list<string>
+     */
+    private function agentsOfMessage(string $inboxId, string $messageId): array
+    {
+        $headers = $this->inboxes->messageHeaders(MessageFilters::inInbox($inboxId)->only($messageId));
+        $writerIds = $headers->map(static fn (MessageHeader $message): string => $message->actorId)->values()->all();
+        $agentIds = $this->agentsAmong($writerIds);
+
+        if ($agentIds !== []) {
+            return $agentIds;
+        }
+
+        return $this->agentsAmong($this->inboxes->findMemberIds($inboxId));
     }
 
     /**

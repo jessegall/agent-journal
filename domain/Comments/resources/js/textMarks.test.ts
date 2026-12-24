@@ -34,6 +34,17 @@ describe("textMarks", () => {
         expect(root.innerHTML).toBe(HTML);
     });
 
+    it("keeps the pieces of text the page drew, so the page can change them later", () => {
+        const drawn = root.querySelector("strong")!.firstChild as Text;
+
+        drawMarks(readText(root), [mark("a", "data"), mark("b", "tab")]);
+        clearMarks(root);
+
+        expect(root.querySelector("strong")!.childNodes).toHaveLength(1);
+        expect(root.querySelector("strong")!.firstChild).toBe(drawn);
+        expect(drawn.data).toBe("database");
+    });
+
     it("names the comment on the fewest words first where two overlap", () => {
         drawMarks(readText(root), [mark("long", "Then the photos"), mark("short", "photos")]);
 

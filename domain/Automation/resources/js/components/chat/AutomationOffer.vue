@@ -17,8 +17,7 @@ import { saidDraft, suggestionOf } from "./automationDraft";
 const props = defineProps<{
     offer: AutomationOfferData;
     words: string;
-    /** Who wrote the message the words were chosen in; null for words typed in the message field. */
-    authorId: string | null;
+    message: { authorId: string } | null;
 }>();
 
 const emit = defineEmits<{
@@ -27,10 +26,10 @@ const emit = defineEmits<{
 
 // ----------[ Computed ]----------
 
-const speaker = computed(() => props.offer.speakers.find(({ value }) => value === props.authorId));
+const speaker = computed(() => props.offer.speakers.find(({ value }) => value === props.message?.authorId));
 
 const draft = computed(() =>
-    props.authorId === null
+    props.message === null
         ? suggestionOf(props.words, props.offer)
         : saidDraft(props.words, speaker.value?.value ?? null),
 );
@@ -50,7 +49,7 @@ function take(): void {
 <template>
     <template v-if="draft">
         <QuietLine
-            v-if="!authorId"
+            v-if="message === null"
             icon="bolt"
             :text="translate('automation.frontend.chat.make')"
             class="mx-4"

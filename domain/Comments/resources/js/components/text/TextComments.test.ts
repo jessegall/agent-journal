@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { nextTick } from "vue";
+import { defineComponent, h, nextTick } from "vue";
 import type { PanelCommentData, TextCommentsData } from "@generated/types/comments";
 import { standInForm, type SubmittedForm } from "@shared/testing/inertiaForms";
 
@@ -10,6 +10,18 @@ const submitted: SubmittedForm[] = [];
 vi.mock("@inertiajs/vue3", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@inertiajs/vue3")>()),
     useForm: standInForm(submitted),
+}));
+
+vi.mock("@layouts/pageComponents", () => ({
+    pageComponent: () =>
+        defineComponent({
+            props: { offer: { type: Object, required: true }, words: { type: String, required: true } },
+            emits: ["taken"],
+            setup:
+                (props, { emit }) =>
+                () =>
+                    h("button", { "data-offered": props.words, onClick: () => emit("taken") }),
+        }),
 }));
 
 const { default: TextComments } = await import("./TextComments.vue");
@@ -23,6 +35,7 @@ let view: VueWrapper;
 function comment(key: string, changes: Partial<PanelCommentData> = {}): PanelCommentData {
     return {
         key,
+        messageId: null,
         authorName: "Ada",
         time: "2026-12-21T10:00:00Z",
         text: `Text of ${key}`,
@@ -49,6 +62,7 @@ function partOf(comments: PanelCommentData[]): TextCommentsData {
         listComponent: component,
         actionKey: "comments.comment-form",
         comments: { comments, sendHref: "/comments" },
+        offers: [],
     };
 }
 
@@ -59,6 +73,19 @@ const WHOLE = comment("whole");
 
 function show(comments: PanelCommentData[]): void {
     view = mount(TextComments, { props: { part: partOf(comments), text }, attachTo: document.body });
+}
+
+async function choose(start: number, end: number): Promise<void> {
+    const words = text.querySelectorAll("p")[1].firstChild!;
+    const range = document.createRange();
+
+    range.setStart(words, start);
+    range.setEnd(words, end);
+    window.getSelection()?.removeAllRanges();
+    window.getSelection()?.addRange(range);
+    document.dispatchEvent(new Event("selectionchange"));
+    vi.runAllTimers();
+    await settle();
 }
 
 function marks(): HTMLElement[] {
@@ -162,16 +189,9 @@ describe("TextComments", () => {
         vi.useFakeTimers();
         show([]);
 
-        const words = text.querySelectorAll("p")[1].firstChild!;
-        const range = document.createRange();
+        await choose(9, 19);
 
-        range.setStart(words, 9);
-        range.setEnd(words, 19);
-        window.getSelection()?.removeAllRanges();
-        window.getSelection()?.addRange(range);
-        document.dispatchEvent(new Event("selectionchange"));
-        vi.runAllTimers();
-        await settle();
+        expect(view.find("[data-offered]").exists()).toBe(false);
 
         await press("[data-comment-offer]");
 
@@ -196,6 +216,26 @@ describe("TextComments", () => {
 
         expect(openedKey.value).toBe("sent");
         expect(view.get("[data-comment-talk]").text()).toContain("Text of sent");
+    });
+});
+
+describe("what other domains make of chosen words", () => {
+    it("stands under Comment with the words, and takes the choice away once it is taken", async () => {
+        vi.useFakeTimers();
+        show([]);
+
+        const component = { owner: "tasks", path: "offer" };
+        const offers = [{ component }] as unknown as TextCommentsData["offers"];
+
+        await view.setProps({ part: { ...partOf([]), offers } });
+        await choose(9, 19);
+
+        expect(view.get("[data-offered]").attributes("data-offered")).toBe("the files");
+
+        await press("[data-offered]");
+
+        expect(view.find("[data-offered]").exists()).toBe(false);
+        expect(view.find("[data-comment-card]").exists()).toBe(false);
     });
 });
 

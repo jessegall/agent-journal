@@ -187,7 +187,7 @@ it("offers what other domains make of the typed words, but not of a message that
     expect(offered()).toMatchObject({
         offers: [offer],
         words: "Every Friday at 16:00, tell me what we shipped",
-        authorId: null,
+        message: null,
     });
 
     await composer.vm.$emit("update:files", [new File(["a"], "a.txt")]);

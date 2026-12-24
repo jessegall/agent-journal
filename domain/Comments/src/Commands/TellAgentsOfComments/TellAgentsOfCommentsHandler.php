@@ -36,7 +36,6 @@ final readonly class TellAgentsOfCommentsHandler extends CommandHandler
     {
         $record = RecordReference::fromText($command->record);
         $talks = CommentTalks::onRecord($record)->open();
-        $workerIds = $this->audience->agentsOn($record);
 
         foreach ($talks as $talk) {
             $newest = $talk[array_key_last($talk)];
@@ -46,7 +45,7 @@ final readonly class TellAgentsOfCommentsHandler extends CommandHandler
             }
 
             $writerIds = array_map(static fn (Comment $comment): string => $comment->actor_id, $talk);
-            $agentIds = $this->audience->agentsAmong([...$workerIds, ...$writerIds]);
+            $agentIds = $this->audience->agentsAmong([...$this->audience->agentsFor($newest), ...$writerIds]);
 
             if (in_array($newest->actor_id, $agentIds, true)) {
                 continue;

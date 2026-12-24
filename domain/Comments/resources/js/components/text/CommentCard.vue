@@ -26,6 +26,7 @@ const props = defineProps<{
     position: number;
     count: number;
     sendHref: string;
+    values?: Record<string, string>;
 }>();
 
 const emit = defineEmits<{
@@ -63,7 +64,7 @@ const comments = computed(() => (props.talk === null ? [] : [props.talk.start, .
                 v-model="draft"
                 class="px-3 pb-3 pointer-coarse:px-4"
                 :href="sendHref"
-                :values="quoteValuesOf(written)"
+                :values="{ ...values, ...quoteValuesOf(written) }"
                 :placeholder="translate('comments.frontend.panel.write')"
                 :submit="translate('comments.frontend.panel.comment')"
                 starts-writing

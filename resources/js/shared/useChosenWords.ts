@@ -9,9 +9,12 @@ const STILL_MILLISECONDS = 100;
  */
 export function useChosenWords(textOf: (range: Range) => HTMLElement | null): {
     chosen: Readonly<Ref<Range | null>>;
+    /** The chosen words as they stand on the page, each block on a line of its own. */
+    words: Readonly<Ref<string>>;
     letGo: () => void;
 } {
     const chosen = shallowRef<Range | null>(null);
+    const words = shallowRef("");
     let isPressed = false;
     let waiting: number | undefined;
 
@@ -20,7 +23,10 @@ export function useChosenWords(textOf: (range: Range) => HTMLElement | null): {
         const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
         const text = range === null || range.collapsed ? null : textOf(range);
 
-        chosen.value = range === null || text === null ? null : wordsWithin(text, range);
+        const within = range === null || text === null ? null : wordsWithin(text, range);
+
+        words.value = within === null ? "" : String(selection).trim();
+        chosen.value = within;
     }
 
     function waitForStill(): void {
@@ -42,6 +48,7 @@ export function useChosenWords(textOf: (range: Range) => HTMLElement | null): {
     function letGo(): void {
         window.clearTimeout(waiting);
         window.getSelection()?.removeAllRanges();
+        words.value = "";
         chosen.value = null;
     }
 
@@ -60,7 +67,7 @@ export function useChosenWords(textOf: (range: Range) => HTMLElement | null): {
         document.removeEventListener("pointercancel", release, true);
     });
 
-    return { chosen, letGo };
+    return { chosen, words, letGo };
 }
 
 /**

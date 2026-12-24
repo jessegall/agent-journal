@@ -10,12 +10,15 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\Option;
 use Domain\Comments\Jobs\TellAgentsOfComment;
 use Domain\Comments\Models\Comment;
+use Domain\Comments\Support\MessageAccess;
 use Generator;
 
 /** Creates a comment and tells the agents who work on its record. */
 #[Handles(CreateCommentCommand::class)]
 final readonly class CreateCommentHandler extends CommandHandler
 {
+    public function __construct(private MessageAccess $messages) {}
+
     /**
      * Creates the comment for the actor with the next number, answering the comment it replies to, if any.
      *
@@ -26,6 +29,8 @@ final readonly class CreateCommentHandler extends CommandHandler
      */
     public function handle(CreateCommentCommand $command, Actor $actor, Option $parentComment): Generator
     {
+        $this->messages->requireFor($actor, $command->data);
+
         $comment = Comment::create($actor, $parentComment, $command->data);
 
         yield new TellAgentsOfComment($comment->id);

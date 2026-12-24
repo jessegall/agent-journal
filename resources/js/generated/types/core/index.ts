@@ -760,6 +760,7 @@ readonly markUrl: string,
 readonly hasBrandColours: boolean,
 };
 export type DriverOutputType = 'text' | 'turn_completed' | 'turn_failed';
+export type DriverReleaseStatus = 'found' | 'current' | 'replaced' | 'refused';
 export type DriverRunFileChangeResource = {
 readonly id: string,
 readonly driverRunId: string,
@@ -856,6 +857,7 @@ text: EditorTextData,
 title: string,
 panels: ChildScreenTabData[],
 quotePanel: ChildScreenTabData | null,
+wordsOffers: TextWordsOfferData[],
 panel: PagePanelData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
@@ -2246,6 +2248,7 @@ text: EditorTextData,
 title: string,
 panels: ChildScreenTabData[],
 quotePanel: ChildScreenTabData | null,
+wordsOffers: TextWordsOfferData[],
 panel: PagePanelData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
@@ -3118,6 +3121,9 @@ export type TextFileData = {
 readonly href: string,
 readonly name: string,
 readonly isImage: boolean,
+};
+export type TextWordsOfferData = {
+readonly component: PageComponentData,
 };
 export type ToolDescriptionData = {
 readonly purpose: string,

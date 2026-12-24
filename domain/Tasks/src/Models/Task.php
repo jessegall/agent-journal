@@ -54,6 +54,7 @@ use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Http\Dialogs\ChooseTaskProjectsDialog;
 use Domain\Tasks\Http\Dialogs\GiveTaskDialog;
 use Domain\Tasks\Http\Dialogs\MoveTaskDialog;
+use Domain\Tasks\Http\Dialogs\NewTaskDialog;
 use Domain\Tasks\Models\Concerns\Api\TaskRelationApi;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\Support\TaskProjectReader;
@@ -149,7 +150,7 @@ use ValueError;
 #[SequenceNumber('number')]
 #[ReloadSignal(TaskEvent::class)]
 #[Searchable('title', 'brief', 'outcome', 'logs.text')]
-#[Dialog(GiveTaskDialog::class, MoveTaskDialog::class, ChooseTaskProjectsDialog::class)]
+#[Dialog(NewTaskDialog::class, GiveTaskDialog::class, MoveTaskDialog::class, ChooseTaskProjectsDialog::class)]
 #[Mentionable(['task'], [
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,

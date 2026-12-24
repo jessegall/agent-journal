@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Editor } from "@tiptap/core";
-import { onBeforeUnmount, onMounted, reactive, ref } from "vue";
+import { nextTick, onBeforeUnmount, onMounted, reactive, ref } from "vue";
 import IconButton from "@components/button/IconButton.vue";
 import QuietSelect from "@components/form/QuietSelect.vue";
 import { wordsBetween } from "@shared/markedWords";
@@ -21,6 +21,10 @@ const props = defineProps<{
     quoteLabel?: string;
 }>();
 
+defineSlots<{
+    offers?: (props: { words: string; hide: () => void }) => unknown;
+}>();
+
 const emit = defineEmits<{
     quote: [words: QuotedWords];
 }>();
@@ -33,15 +37,16 @@ const BLOCK_CHOICES = [PLAIN_TEXT, ...TEXT_BLOCKS.filter((block) => block.isActi
 const STILL = 100;
 const ABOVE = 44;
 const HALF_WIDTH = 130;
-const V_FOCUS = { mounted: (field: HTMLElement) => field.focus() };
 
 // ----------[ State ]----------
 
 const isShown = ref(false);
 const isLinking = ref(false);
 const address = ref("");
+const linkField = ref<HTMLInputElement | null>(null);
 const position = reactive({ left: "0px", top: "0px" });
 const active = ref<string[]>([]);
+const words = ref("");
 const block = ref(PLAIN_TEXT.key);
 let waiting: ReturnType<typeof setTimeout> | undefined;
 
@@ -82,6 +87,7 @@ function show(): void {
     const middle = first.top === last.top ? (first.left + last.left) / 2 : first.left + HALF_WIDTH;
     const left = Math.min(Math.max(middle - HALF_WIDTH, 8), window.innerWidth - 2 * HALF_WIDTH - 8);
 
+    words.value = props.editor.state.doc.textBetween(from, to, "\n");
     position.left = `${left}px`;
     position.top = `${Math.max(first.top - ABOVE, 8)}px`;
     isShown.value = true;
@@ -120,7 +126,7 @@ function quote(): void {
     hide();
 }
 
-function openLinkField(): void {
+async function openLinkField(): Promise<void> {
     if (props.editor.isActive("link")) {
         props.editor.chain().focus().unsetLink().run();
 
@@ -129,6 +135,9 @@ function openLinkField(): void {
 
     address.value = "";
     isLinking.value = true;
+
+    await nextTick();
+    linkField.value?.focus();
 }
 
 function setLink(): void {
@@ -158,7 +167,7 @@ function pressKey(event: KeyboardEvent): void {
     if (isQuote) return quote();
 
     show();
-    openLinkField();
+    void openLinkField();
 }
 </script>
 
@@ -174,8 +183,8 @@ function pressKey(event: KeyboardEvent): void {
         >
             <template v-if="isLinking">
                 <input
+                    ref="linkField"
                     v-model="address"
-                    v-focus
                     :placeholder="translate('core.frontend.editor.marks.paste_link')"
                     :aria-label="translate('core.frontend.editor.marks.link')"
                     class="h-7 w-60 bg-transparent px-2 text-field text-text outline-none placeholder:text-text-4"
@@ -213,6 +222,7 @@ function pressKey(event: KeyboardEvent): void {
                 <template v-if="quoteLabel">
                     <IconButton icon="speech" size="lg" :label="quoteLabel" @mousedown.prevent @click="quote" />
                 </template>
+                <slot name="offers" :words="words" :hide="hide" />
             </template>
         </div>
     </Transition>

@@ -46,6 +46,14 @@ final readonly class CommentPanelBuilder
     }
 
     /**
+     * The comments on the messages of the chat that are not dealt with, without those on the chat itself.
+     */
+    public function messagePanelOf(RecordReference $chat): CommentPanelData
+    {
+        return $this->panelWith($chat, CommentTalks::onRecord($chat)->onMessages()->open());
+    }
+
+    /**
      * The talks as a page shows them, and where a new comment on the record is sent.
      *
      * @param  RecordReference  $record

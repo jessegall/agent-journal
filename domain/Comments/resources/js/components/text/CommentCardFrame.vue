@@ -42,7 +42,7 @@ const emit = defineEmits<{
                 v-if="isOpen"
                 role="dialog"
                 :aria-label="label"
-                class="absolute z-(--z-comment) w-[min(360px,100%)] rounded-menu border border-border-2 bg-raised text-text shadow-pop"
+                class="pointer-events-auto absolute z-(--z-comment) w-[min(360px,100%)] rounded-menu border border-border-2 bg-raised text-text shadow-pop"
                 :style="place"
                 data-comment-card-frame
             >

@@ -7,6 +7,7 @@ import TextEditor from "@components/editor/TextEditor.vue";
 import { useTextSaving } from "@components/editor/useTextSaving";
 import FloatingNotice from "@components/feedback/FloatingNotice.vue";
 import ActorAvatar from "@components/icon/ActorAvatar.vue";
+import TextWordsOffers from "@components/text/TextWordsOffers.vue";
 import EditorPageLayout from "@layouts/EditorPageLayout.vue";
 import { pageComponent } from "@layouts/pageComponents";
 import { provideEditorWords } from "@shared/editorWords";
@@ -14,7 +15,7 @@ import { dayTime } from "@shared/format";
 import type { QuotedWords } from "@shared/quotedWords";
 import { translate } from "@shared/translate";
 import { useViewer } from "@/composables/useViewer";
-import type { ChildScreenTabData, EditorTextData, PagePanelData } from "@generated/types/core";
+import type { ChildScreenTabData, EditorTextData, PagePanelData, TextWordsOfferData } from "@generated/types/core";
 
 /**
  * The page a document, a skill or an instruction is read and written on.
@@ -26,6 +27,7 @@ const props = defineProps<{
     text: EditorTextData;
     panels: ChildScreenTabData[];
     quotePanel: ChildScreenTabData | null;
+    wordsOffers: TextWordsOfferData[];
     panel: PagePanelData;
 }>();
 
@@ -145,6 +147,9 @@ function loadSavedText(): void {
                 <template #author>
                     <ActorAvatar :name="text.authorName" />
                     <span role="status">{{ authorLine }}</span>
+                </template>
+                <template #offers="{ words, hide }">
+                    <TextWordsOffers :offers="wordsOffers" :words="words" is-icon @taken="hide" />
                 </template>
             </TextEditor>
         </template>
