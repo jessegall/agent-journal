@@ -1,0 +1,317 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Automation\Models;
+
+use App\Engine\Actors\Concerns\BelongsToOneActor;
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Contracts\ApiRecordProvider;
+use App\Engine\Domains\RootModel;
+use App\Engine\Domains\TransactionLock;
+use App\Engine\Options\ClearableOption;
+use App\Engine\Options\Option;
+use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Records\RecordReference;
+use Domain\Automation\Events\AutomationDraftChanged;
+use Domain\Automation\Events\AutomationDraftCreated;
+use Domain\Automation\Events\AutomationDraftDeleted;
+use Domain\Automation\Events\AutomationDraftEvent;
+use Domain\Automation\Exceptions\AutomationRefused;
+use Domain\Automation\Resources\AutomationDraftResource;
+use Domain\Automation\Support\AutomationAccess;
+use Domain\Automation\Support\DraftDefinition;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
+use Override;
+
+/**
+ * An automation that is not finished: it holds only what is known so far, saves every change, and never runs by itself.
+ * It has no number until it is turned on. A draft is a root of its own in the Automation domain.
+ *
+ * @implements ApiRecordProvider<AutomationDraftResource>
+ *
+ * @property string $id
+ * @property string $actor_id
+ * @property string $place
+ * @property array<string, mixed> $fields
+ * @property ClearableOption<string> $agent_actor_id
+ * @property ClearableOption<string> $set_from
+ * @property ClearableOption<string> $automation_id
+ * @property ClearableOption<string> $request_key
+ * @property int $version
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> in(\App\Engine\Records\RecordReference $place)
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
+ * @mixin \Eloquent
+ */
+#[Table('automation_drafts')]
+#[ReloadSignal(AutomationDraftEvent::class)]
+final class AutomationDraft extends RootModel implements ApiRecordProvider
+{
+    use BelongsToOneActor;
+
+    /**
+     * The values a new row starts with.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'fields' => '{}',
+        'version' => 1,
+    ];
+
+    /**
+     * @var list<string>
+     */
+    protected $hidden = ['agent_actor_id', 'set_from', 'automation_id', 'request_key'];
+
+    /**
+     * {@inheritDoc}
+     *
+     * @column fields array<string, mixed>
+     * @column agent_actor_id \App\Engine\Options\ClearableOption<string>
+     * @column set_from \App\Engine\Options\ClearableOption<string>
+     * @column automation_id \App\Engine\Options\ClearableOption<string>
+     * @column request_key \App\Engine\Options\ClearableOption<string>
+     *
+     * @return array<string, string>
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return [
+            'fields' => 'array',
+            'agent_actor_id' => ClearableOption::class,
+            'set_from' => ClearableOption::class,
+            'automation_id' => ClearableOption::class,
+            'request_key' => ClearableOption::class,
+            'version' => 'integer',
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * A new draft in the record; the draft the actor already started there with the same request.
+     *
+     * @param  Actor  $actor
+     * @param  string  $place
+     * @param  DraftDefinition  $definition
+     * @param  Option<string>  $requestKey
+     * @param  AutomationAccess  $access
+     * @return self
+     */
+    public static function create(
+        Actor $actor,
+        string $place,
+        DraftDefinition $definition,
+        Option $requestKey,
+        AutomationAccess $access,
+    ): self {
+        foreach ($requestKey as $key) {
+            $actorId = $actor->actorId();
+
+            TransactionLock::named(self::query()->getConnection(), "automation-draft:{$actorId}:{$key}")->acquire();
+
+            $started = self::query()->forActorId($actorId)
+                ->where('place', $place)
+                ->where('request_key', $key)
+                ->option();
+
+            foreach ($started as $draft) {
+                return $draft;
+            }
+        }
+
+        $draft = new self();
+
+        $draft->setActor($actor);
+
+        $draft->place = $place;
+        $draft->fields = $definition->fields;
+        $draft->request_key = $requestKey;
+
+        $access->assertMayCreate($actor, $draft->homeReference());
+
+        $draft->keepEditor($actor, $access);
+        $draft->save();
+        $draft->raise(new AutomationDraftCreated($draft->id, $draft->place));
+
+        return $draft;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Fills in, changes or forgets only the given fields, whatever version they were changed on: what somebody else
+     * filled in meanwhile stays.
+     *
+     * @param  Actor  $editor
+     * @param  array<string, mixed>  $change
+     * @param  AutomationAccess  $access
+     */
+    public function change(Actor $editor, array $change, AutomationAccess $access): void
+    {
+        $this->fields = $this->definition()->with($change)->fields;
+
+        $this->keepEditor($editor, $access);
+        $this->saveNextVersion();
+    }
+
+    /**
+     * Moves the draft to another record.
+     */
+    public function moveTo(RecordReference $home): void
+    {
+        $this->raise(new AutomationDraftDeleted($this->id, $this->place));
+
+        $this->place = $home->toText();
+
+        $this->saveNextVersion();
+    }
+
+    /**
+     * Keeps the hidden automation the draft is tried with.
+     */
+    public function keepTrial(Automation $trial): void
+    {
+        $this->automation_id = $trial->id;
+
+        $this->save();
+
+        $this->raise(new AutomationDraftChanged($this->id, $this->place));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function delete(): bool
+    {
+        $deleted = (bool) parent::delete();
+
+        $this->raise(new AutomationDraftDeleted($this->id, $this->place));
+
+        return $deleted;
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * What is known of the automation so far.
+     */
+    public function definition(): DraftDefinition
+    {
+        return new DraftDefinition($this->fields);
+    }
+
+    /**
+     * The record the draft stands in.
+     */
+    public function homeReference(): RecordReference
+    {
+        return RecordReference::fromText($this->place);
+    }
+
+    /**
+     * The hidden automation the draft was tried with, locked for the running command; none before its first run.
+     *
+     * @return Option<Automation>
+     */
+    public function lockedTrial(): Option
+    {
+        return $this->automation_id->flatMap(
+            static fn (string $id): Option => Automation::query()->whereKey($id)->lockForUpdate()->option(),
+        );
+    }
+
+    /**
+     * The last time it was tried; none for a draft that never ran.
+     *
+     * @return Option<AutomationRun>
+     */
+    public function lastRun(): Option
+    {
+        return $this->automation_id->flatMap(
+            static fn (string $id): Option => AutomationRun::query()
+                ->where('automation_id', $id)
+                ->latest('id')
+                ->option(),
+        );
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): AutomationDraftResource
+    {
+        return AutomationDraftResource::from($this);
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses to act on another version of the draft than it has now, as nobody saw this one.
+     */
+    public function assertVersion(int $version): void
+    {
+        if ($this->version !== $version) {
+            throw AutomationRefused::draftChanged();
+        }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Remembers the last agent that changed the draft, whose user answers for it, and the chat it did so from.
+     */
+    private function keepEditor(Actor $editor, AutomationAccess $access): void
+    {
+        if (! $access->isAgent($editor)) {
+            return;
+        }
+
+        $this->agent_actor_id = $editor->actorId();
+
+        foreach ($access->otherChatOf($editor, $this->homeReference()) as $chat) {
+            $this->set_from = $chat->toText();
+        }
+    }
+
+    /**
+     * Saves the draft as its next version.
+     */
+    private function saveNextVersion(): void
+    {
+        $this->version++;
+
+        $this->save();
+
+        $this->raise(new AutomationDraftChanged($this->id, $this->place));
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the drafts that stand in the record.
+     *
+     * @param  Builder<self>  $query
+     * @param  RecordReference  $place
+     */
+    #[Scope]
+    protected function in(Builder $query, RecordReference $place): void
+    {
+        $query->where('place', $place->toText());
+    }
+}

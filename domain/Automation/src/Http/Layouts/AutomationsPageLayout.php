@@ -19,8 +19,10 @@ use App\Http\Filters\ListFilterGroup;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\TriggerType;
+use Domain\Automation\Events\AutomationDraftEvent;
 use Domain\Automation\Http\Support\AutomationHomePages;
 use Domain\Automation\Http\Support\AutomationListRows;
+use Domain\Automation\Http\Support\DraftListItems;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Support\CheckRunners;
 use Illuminate\Database\Eloquent\Builder;
@@ -46,6 +48,9 @@ abstract class AutomationsPageLayout extends ListPageLayout
 
     #[Hidden, FromContainer(CheckRunners::class)]
     public CheckRunners $checkRunners;
+
+    #[Hidden, FromContainer(DraftListItems::class)]
+    public DraftListItems $drafts;
 
     /** @var array<string, string> */
     private array $visiblePlaces;
@@ -139,7 +144,7 @@ abstract class AutomationsPageLayout extends ListPageLayout
         $names = $this->names->namesOf($makers) + $unknown;
         $statuses = [];
 
-        foreach (AutomationStatus::cases() as $status) {
+        foreach (AutomationStatus::listed() as $status) {
             $statuses[$status->value] = $status->label();
         }
 
@@ -148,6 +153,50 @@ abstract class AutomationsPageLayout extends ListPageLayout
             self::filterGroup('state', __('automation.page.state'), $statuses, 'status'),
             self::filterGroup('maker', __('automation.page.maker'), $names, 'actor_id'),
         ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function resultReloadSignals(): array
+    {
+        return [...parent::resultReloadSignals(), AutomationDraftEvent::class];
+    }
+
+    /**
+     * The drafts, which no count or page of the automations holds; none while a search, a state or a maker narrows the
+     * list.
+     *
+     * @return list<ListPageItemData>
+     */
+    #[Override]
+    final protected function itemsOnTop(): array
+    {
+        $chosen = [];
+
+        foreach ($this->filterGroups() as $group) {
+            $value = $group->chosenIn($this->address);
+
+            if ($value !== $group->firstValue()) {
+                $chosen[$group->name] = $value;
+            }
+        }
+
+        if ($this->searchWords() !== '' || array_diff_key($chosen, ['chat' => true]) !== []) {
+            return [];
+        }
+
+        $items = $this->drafts->of($this->menuViewer->actor(), Option::fromArraysValue($chosen, 'chat'));
+
+        if ($items !== []) {
+            $label = __('automation.draft.group');
+            $section = new ListSectionData(DraftListItems::SECTION, $label, count($items), false);
+
+            array_unshift($this->groups, $section);
+        }
+
+        return $items;
     }
 
     /**
@@ -193,7 +242,7 @@ abstract class AutomationsPageLayout extends ListPageLayout
     {
         $places = array_keys($this->visiblePlaces());
 
-        return Automation::query()->whereIn('place', $places);
+        return Automation::offeredQuery()->whereIn('place', $places);
     }
 
     /**

@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Automation\Mcp\Tools;
+
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
+use App\Engine\Bus\Command;
+use Domain\Automation\Commands\RunAutomationDraft\RunAutomationDraftCommand;
+use Domain\Automation\Data\RunNowData;
+use Domain\Automation\Mcp\DraftCommandTool;
+use Domain\Automation\Models\AutomationDraft;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Laravel\Mcp\Request;
+use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
+use Override;
+
+/**
+ * Runs a complete draft of the agent once.
+ */
+#[Name('automation_drafts_run')]
+#[Policy(AutomationDraft::class, Authorize::Update)]
+#[Description('automation.mcp.tools.draft_run.description')]
+final class RunAutomationDraftTool extends DraftCommandTool
+{
+    protected string $command = RunAutomationDraftCommand::class;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function schema(JsonSchema $schema): array
+    {
+        return [
+            ...self::versionedTarget($schema),
+            'requestKey' => $schema->string()->max(100)->description(__('automation.mcp.request_key'))->required(),
+        ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function commandOn(AutomationDraft $draft, Request $request): Command
+    {
+        $data = RunNowData::new($request->string('requestKey')->toString());
+
+        return new RunAutomationDraftCommand($draft->id, $request->integer('version'), $data);
+    }
+}

@@ -104,7 +104,7 @@ final readonly class AutomationListRows
         }
 
         return match ($record->status) {
-            AutomationStatus::On => $item,
+            AutomationStatus::On, AutomationStatus::Draft => $item,
             AutomationStatus::Off => $item->withIconStatus(IconStatus::Faint, $record->status->label()),
             AutomationStatus::Done => $item->withIconStatus(IconStatus::Done, $record->status->label()),
             AutomationStatus::NeedsYou => $item->withIconStatus(IconStatus::Waiting, $record->status->label()),

@@ -6,6 +6,11 @@ need a reminder to return to this chat. For a reminder, choose `chat.send_messag
 `automations_index`. Use `automations_update`, `automations_switch`, or `automations_delete` when the request
 changes. Use `automations_run` to do the work immediately within the limit. Reuse the request key if the answer is lost.
 
+When your user is still thinking about one, or something about it is not known yet, start a draft with
+`automation_drafts_create` and only what you know. Your user sees it as you fill it in and changes it too, so give
+`automation_drafts_update` only the fields that change. Both say what is `left`. With nothing left, your user turns it on,
+or you do with `automation_drafts_turn_on` when they ask for it.
+
 To run when someone says a word or phrase in this chat, give the trigger type `said` and the `phrase`. Give the
 speaker's `actorId` when only that speaker should set it off. A run cannot set off its own rule.
 

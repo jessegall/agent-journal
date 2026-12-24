@@ -43,13 +43,13 @@ final readonly class AutomationApi implements Contracts\AutomationApi, DomainApi
     }
 
     /**
-     * Every automation.
+     * Every automation; the hidden ones of the drafts are left out.
      *
      * @return ModelQuery<Automation>
      */
     private function records(): ModelQuery
     {
-        return Automation::query();
+        return Automation::offeredQuery();
     }
 
     /**

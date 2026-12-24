@@ -1,25 +1,23 @@
 <script setup lang="ts">
 import { useForm } from "@inertiajs/vue3";
 import { computed } from "vue";
-import ChipButton from "@components/button/ChipButton.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
-import CreationField from "@components/dialog/CreationField.vue";
-import type { CreationValue } from "@components/dialog/creationValues";
 import Field from "@components/form/Field.vue";
 import FieldNote from "@components/form/FieldNote.vue";
-import Select from "@components/form/Select.vue";
 import StepButtons from "@components/layout/StepButtons.vue";
 import type {
     ChatAutomationChoicesData,
     ChatAutomationData,
     ChatAutomationsData,
 } from "@generated/types/automation";
+import ActionFields from "../form/ActionFields.vue";
 import LimitField from "../form/LimitField.vue";
 import RepeatFields from "../form/RepeatFields.vue";
 import { translate } from "@shared/translate";
 import { ONCE, type AutomationDraft } from "./automationDraft";
 import CheckFields from "./CheckFields.vue";
+import { isWholeAction, sentInput } from "./sentAction";
 import TriggerFields from "./TriggerFields.vue";
 import { isWholeTrigger, sentTrigger, triggerValues } from "./triggerValues";
 
@@ -43,7 +41,6 @@ const emit = defineEmits<{
 }>();
 
 const VERSION = props.automation?.version;
-const SEND = "chat.send_message";
 
 // ----------[ State ]----------
 
@@ -57,9 +54,11 @@ const form = useForm({
     repeat: props.automation?.trigger.repeat ?? props.draft?.repeat ?? ONCE,
     limit: props.automation?.limit ?? "none",
     actionKey: props.automation?.actionKey || props.draft?.actionKey || props.choices.actions[0]?.value || "",
-    text: props.automation?.text ?? props.draft?.text ?? "",
-    actionInput: { ...props.automation?.actionInput } as Record<string, CreationValue>,
-    to: props.automation?.destination?.value ?? "",
+    input: {
+        ...props.automation?.actionInput,
+        text: props.automation?.text ?? props.draft?.text ?? "",
+        to: props.automation?.destination?.value ?? "",
+    } as Record<string, string>,
     title:
         props.automation?.restricted || props.automation?.trigger.hasDefaultName
             ? ""
@@ -70,11 +69,6 @@ const form = useForm({
 
 const errors = computed<Record<string, string | undefined>>(() => form.errors);
 const action = computed(() => props.choices.actions.find(({ value }) => value === form.actionKey));
-const destinations = computed(() => [
-    { value: "", label: translate("automation.frontend.chat.this_chat") },
-    ...props.choices.destinations,
-]);
-
 const isRepeatWhole = computed(
     () =>
         (form.repeat.type !== "chosen_days" || form.repeat.days.length > 0) &&
@@ -86,33 +80,10 @@ const isWhole = computed(
         isWholeTrigger(form.trigger) &&
         (form.trigger.type !== "time" || isRepeatWhole.value) &&
         (form.trigger.type === "check" || form.title.trim() !== "") &&
-        action.value !== undefined &&
-        (form.text.trim() !== "" || !action.value.needsText) &&
-        action.value.required.every((name) => actionValue(name).trim() !== ""),
-);
-
-const textLabel = computed(() =>
-    action.value?.needsText === false
-        ? translate("automation.frontend.chat.note")
-        : translate("automation.frontend.chat.text"),
+        isWholeAction(action.value, form.input),
 );
 
 // ----------[ Methods ]----------
-
-function actionValue(name: string): string {
-    const value = form.actionInput[name];
-    return typeof value === "string" ? value : "";
-}
-
-function sentInput(): Record<string, string> {
-    const fields = action.value?.fields ?? [];
-
-    if (fields.length === 0) {
-        return { text: form.text, ...(form.actionKey === SEND && form.to ? { to: form.to } : {}) };
-    }
-
-    return Object.fromEntries(fields.map(({ name }) => [name, actionValue(name)]));
-}
 
 function save(): void {
     if (!isWhole.value || form.processing) return;
@@ -122,7 +93,7 @@ function save(): void {
         place: props.automations.place,
         trigger: sentTrigger(values.trigger, values.repeat),
         limit: values.limit,
-        action: { key: values.actionKey, input: sentInput() },
+        action: { key: values.actionKey, input: sentInput(action.value, values.input) },
         version: VERSION,
     })).post(props.automation?.updateHref ?? props.automations.createHref, {
         only: props.only,
@@ -166,57 +137,13 @@ function save(): void {
             :errors="form.errors"
         />
         <LimitField v-model="form.limit" :error="errors.limit" />
-        <Field v-slot="{ id }" :label="translate('automation.frontend.chat.do')" :error="errors['action.key']">
-            <div :id="id" role="group" class="flex flex-wrap gap-1.5">
-                <ChipButton
-                    v-for="option in choices.actions"
-                    :key="option.value"
-                    size="lg"
-                    class="pointer-coarse:h-11"
-                    :pressed="form.actionKey === option.value"
-                    :data-automation-action="option.value"
-                    @click="form.actionKey = option.value"
-                >
-                    {{ option.label }}
-                </ChipButton>
-            </div>
-        </Field>
-        <CreationField
-            v-for="field in action?.fields ?? []"
-            :key="field.name"
-            :field="field"
-            :options="field.options"
-            :error="errors[`action.input.${field.name}`]"
-            :model-value="actionValue(field.name)"
-            @update:model-value="form.actionInput[field.name] = $event"
+        <ActionFields
+            v-model:action-key="form.actionKey"
+            v-model:input="form.input"
+            :choices="choices"
+            :errors="errors"
             @submit="save"
         />
-        <Field
-            v-if="form.actionKey === SEND"
-            v-slot="{ id, invalid }"
-            :label="translate('automation.frontend.chat.to')"
-            :error="errors['action.input.to'] ?? errors.to"
-        >
-            <Select
-                :id="id"
-                :model-value="form.to"
-                :options="destinations"
-                :placeholder="translate('automation.frontend.chat.this_chat')"
-                :invalid="invalid"
-                data-automation-to
-                @update:model-value="form.to = String($event ?? '')"
-            />
-        </Field>
-        <Field
-            v-if="!action?.fields.length"
-            v-model="form.text"
-            :label="textLabel"
-            :error="errors.text ?? errors['action.input.text']"
-            multiline
-            data-automation-text
-            @submit="save"
-        />
-        <FieldNote v-if="errors['action.input']" tone="error" role="alert">{{ errors["action.input"] }}</FieldNote>
         <Field
             v-if="form.trigger.type !== 'check'"
             v-model="form.title"

@@ -1,0 +1,144 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Automation\Support;
+
+use App\Engine\Options\Option;
+use Domain\Automation\Contracts\Action;
+use Domain\Automation\Contracts\ConfiguresAction;
+use Domain\Automation\Data\TimeTriggerData;
+use Domain\Automation\Enums\RepeatType;
+use Domain\Automation\Enums\TriggerType;
+use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Finds what a draft still needs before it can run, each as the path of its field, such as trigger.phrase.
+ */
+final readonly class DraftGaps
+{
+    public function __construct(private ActionRegistry $actions, private TriggerRegistry $triggers) {}
+
+    /**
+     * The fields that are still left to fill in, in the order the page shows them; none for a draft that is complete.
+     *
+     * @return list<string>
+     */
+    public function in(DraftDefinition $definition): array
+    {
+        return [...$this->triggerGaps($definition), ...$this->actionGaps($definition)];
+    }
+
+    /**
+     * Refuses a draft that is not complete, at each field that is left.
+     *
+     * @throws ValidationException
+     */
+    public function assertNone(DraftDefinition $definition): void
+    {
+        $left = $this->in($definition);
+
+        if ($left !== []) {
+            throw ValidationException::withMessages(array_fill_keys($left, __('automation.draft.fill_in')));
+        }
+    }
+
+    /**
+     * The names of the fields an action has: its own, or those of a text and the chat it goes to.
+     *
+     * @param  Option<Action>  $action
+     * @return list<string>
+     */
+    public static function inputNames(Option $action): array
+    {
+        return $action
+            ->filter(static fn (Action $one): bool => $one instanceof ConfiguresAction)
+            ->map(static fn (ConfiguresAction $one): array => array_keys($one->inputFields()))
+            ->getOrElse(['text', 'to']);
+    }
+
+    /**
+     * What is left of when it runs.
+     *
+     * @return list<string>
+     */
+    private function triggerGaps(DraftDefinition $definition): array
+    {
+        foreach ($definition->triggerType() as $type) {
+            return match ($type) {
+                TriggerType::Time => self::timeGaps($definition),
+                TriggerType::Said => SpokenWords::of($definition->textOf('trigger.phrase'))->longest()->isDefined()
+                    ? []
+                    : ['trigger.phrase'],
+                TriggerType::Event => $this->triggers->find($definition->textOf('trigger.key'))->isDefined()
+                    ? []
+                    : ['trigger.key'],
+                TriggerType::Check => self::emptyAmong($definition, ['trigger.target', 'trigger.command']),
+            };
+        }
+
+        return ['trigger.type'];
+    }
+
+    /**
+     * What is left of a time: the time itself, its zone, its days, or a later one when it is over.
+     *
+     * @return list<string>
+     */
+    private static function timeGaps(DraftDefinition $definition): array
+    {
+        $empty = self::emptyAmong($definition, ['trigger.localTime', 'trigger.timezone']);
+        $days = data_get($definition->fields, 'trigger.repeat.days', []);
+
+        if ($definition->textOf('trigger.repeat.type') === RepeatType::ChosenDays->value && $days === []) {
+            $empty[] = 'trigger.repeat.days';
+        }
+
+        if ($empty !== []) {
+            return $empty;
+        }
+
+        $timetable = new Timetable(TimeTriggerData::from($definition->trigger()));
+
+        return $timetable->firstAfter(Carbon::now())->isEmpty() ? ['trigger.localTime'] : [];
+    }
+
+    /**
+     * What is left of what it does.
+     *
+     * @return list<string>
+     */
+    private function actionGaps(DraftDefinition $definition): array
+    {
+        foreach ($definition->actionKey()->flatMap($this->actions->available(...)) as $action) {
+            $needed = $action instanceof ConfiguresAction
+                ? array_keys(array_filter($action->inputFields()))
+                : [];
+
+            if ($action->describe()->needsText) {
+                $needed[] = 'text';
+            }
+
+            $paths = array_map(static fn (string $name): string => "action.input.{$name}", $needed);
+
+            return self::emptyAmong($definition, $paths);
+        }
+
+        return ['action.key'];
+    }
+
+    /**
+     * The fields among these that nothing is filled in for.
+     *
+     * @param  list<string>  $fields
+     * @return list<string>
+     */
+    private static function emptyAmong(DraftDefinition $definition, array $fields): array
+    {
+        return array_values(array_filter(
+            $fields,
+            static fn (string $field): bool => $definition->textOf($field) === '',
+        ));
+    }
+}

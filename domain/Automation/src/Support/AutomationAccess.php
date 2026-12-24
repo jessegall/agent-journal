@@ -17,6 +17,7 @@ use Domain\Automation\Data\ActionData;
 use Domain\Automation\Data\TriggerData;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Models\Automation;
+use Domain\Automation\Models\AutomationDraft;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -69,6 +70,65 @@ final readonly class AutomationAccess
                     ]);
                 }
             }
+        }
+    }
+
+    /**
+     * Whether the actor is an agent, whose user answers for what it sets up.
+     */
+    public function isAgent(Actor $actor): bool
+    {
+        return $this->agentActors->includes($actor);
+    }
+
+    /**
+     * Whether the actor may see the draft: who may read in its home, and the agent that made it there for its user.
+     */
+    public function mayReadDraft(Actor $actor, AutomationDraft $draft): bool
+    {
+        return $this->places->mayRead($actor, $draft->homeReference()) || $this->mayChangeDraft($actor, $draft);
+    }
+
+    /**
+     * Whether the actor may change the draft: who may write in its home, and the agent that made it there for its user.
+     */
+    public function mayChangeDraft(Actor $actor, AutomationDraft $draft): bool
+    {
+        $home = $draft->homeReference();
+
+        return $this->places->mayWrite($actor, $home) || (
+            $draft->set_from->isDefined()
+            && $draft->actor_id === $actor->actorId()
+            && $this->mayWriteThroughUser($actor, $home)
+        );
+    }
+
+    /**
+     * Whether the actor may see every chat and folder the definition names besides its home.
+     */
+    public function mayReadDefinition(Actor $actor, DraftDefinition $definition): bool
+    {
+        $trigger = $definition->trigger();
+        $chats = [...$definition->input(['to']), ...array_intersect_key($trigger, ['source' => true])];
+
+        foreach ($chats as $id) {
+            if (! $this->places->mayRead($actor, RecordReference::to(Inbox::class, $id))) {
+                return false;
+            }
+        }
+
+        return RecordReference::findInText($trigger['target'] ?? '')
+            ->filterNot($this->checks->allowsTarget($actor, ?))
+            ->isEmpty();
+    }
+
+    /**
+     * Refuses to have a draft work for an agent that did not make it, as the work is done for its maker.
+     */
+    public function assertMayStartDraft(Actor $actor, AutomationDraft $draft): void
+    {
+        if ($this->isAgent($actor) && $draft->actor_id !== $actor->actorId()) {
+            throw AutomationRefused::draftOfSomeoneElse();
         }
     }
 

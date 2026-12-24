@@ -1,0 +1,111 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Automation\Tests\Pages;
+
+use App\Engine\Records\RecordReference;
+use Domain\Automation\Http\Pages\AutomationDraftPage;
+use Domain\Automation\Models\AutomationDraft;
+use Domain\Automation\Tests\Support\MakesAutomations;
+use Domain\Automation\Tests\Support\MakesDrafts;
+use Domain\Automation\Tests\Support\UsesAutomationTools;
+use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
+use Domain\Core\Inboxes\Models\Inbox;
+use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
+
+#[PageTest(AutomationDraftPage::class)]
+final class AutomationDraftPageTest extends EngineTestCase
+{
+    use MakesAutomations;
+    use MakesDrafts;
+    use UsesAutomationTools;
+
+    public function test_the_drafts_stand_on_top_of_the_list_with_what_is_left_and_outside_the_count(): void
+    {
+        [, $home] = $this->workingHome();
+
+        $draft = $this->draftIn(self::chat($home), ['trigger' => ['type' => 'said', 'phrase' => 'stuck']]);
+
+        $this->turnedOn($this->draftIn(self::chat($home), self::completeFields()));
+
+        $this->get('/automations')->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('results.total', 1)
+            ->has('results.items', 2)
+            ->where('results.items.0.key', $draft->id)
+            ->where('results.items.0.section', 'drafts')
+            ->where('results.items.0.label', __('automation.draft.new'))
+            ->where('results.items.0.iconStatusLabel', trans_choice('automation.draft.left', 1))
+            ->where('results.sections.0.total', 1)
+            ->where('results.sections.0.label', __('automation.draft.group')));
+
+        $this->get('/automations?state=on')->assertInertia(static fn (AssertableInertia $page) => $page
+            ->has('results.items', 1));
+    }
+
+    public function test_the_page_shows_what_is_known_and_saves_one_field_at_a_time(): void
+    {
+        [, $home] = $this->workingHome();
+
+        $draft = $this->draftIn(self::chat($home), self::completeFields());
+        $address = "/automations/{$draft->id}/draft";
+
+        $this->get($address)->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('draft.name', 'Good morning')
+            ->where('draft.trigger.localTime', '2027-02-01T10:00')
+            ->where('draft.left', [])
+            ->where('draft.canChange', true));
+
+        $this->from($address)
+            ->post("/actions/ChangeAutomationDraftCommand/{$draft->id}", ['fields' => ['title' => 'Morning']])
+            ->assertRedirect($address);
+
+        $changed = $this->storedDraft($draft->id);
+
+        $this->assertSame('Morning', $changed->definition()->title());
+        $this->assertSame('Good morning', $changed->definition()->textOf('action.input.text'));
+    }
+
+    public function test_nobody_else_sees_or_changes_the_draft_of_a_private_chat(): void
+    {
+        [, $home] = $this->workingHome();
+
+        $draft = $this->draftIn(self::chat($home), self::completeFields());
+        $other = $this->newActor();
+
+        $this->actingAs($other);
+        $this->current()->actAs($other);
+
+        $this->get('/automations')->assertInertia(static fn (AssertableInertia $page) => $page
+            ->has('results.items', 0));
+
+        $this->get("/automations/{$draft->id}/draft")->assertNotFound();
+
+        foreach (['ChangeAutomationDraftCommand', 'TurnOnAutomationDraftCommand', 'DeleteAutomationDraftCommand'] as $command) {
+            $this->post("/actions/{$command}/{$draft->id}", ['version' => 1])->assertNotFound();
+        }
+
+        $this->assertSame(1, $this->storedDraft($draft->id)->version);
+    }
+
+    public function test_a_draft_goes_with_its_chat(): void
+    {
+        [, $home] = $this->workingHome();
+
+        $this->draftIn(self::chat($home));
+
+        $this->dispatch(new DeleteInboxCommand($home));
+
+        $this->assertSame(0, AutomationDraft::query()->count());
+    }
+
+    /**
+     * The chat as a place.
+     */
+    private static function chat(string $inboxId): string
+    {
+        return RecordReference::to(Inbox::class, $inboxId)->toText();
+    }
+}

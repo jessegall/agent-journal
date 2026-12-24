@@ -612,9 +612,11 @@ abstract class ListPageLayout extends PageObject implements Screen
         $records = array_values($paginator->items());
         $listed = array_map($this->inItsSection(...), $this->itemsOf($records), $records);
 
+        $onTop = $paginator->onFirstPage() ? $this->itemsOnTop() : [];
+
         $items = array_map(
             static fn (ListPageItemData $item): ListPageItemData => $item->besideList($listState),
-            $listed,
+            [...$onTop, ...$listed],
         );
 
         $pager = ListPagePagerData::fromPaginator($paginator);
@@ -625,7 +627,7 @@ abstract class ListPageLayout extends PageObject implements Screen
             'items' => $items,
             'pager' => $pager,
             'total' => $total,
-            'isBlank' => $this->isBlank($total),
+            'isBlank' => $onTop === [] && $this->isBlank($total),
             'sections' => $sections,
         ]);
     }
@@ -646,6 +648,17 @@ abstract class ListPageLayout extends PageObject implements Screen
         $isChosen = fn (ListFilterGroup $group): bool => $group->chosenIn($this->address) !== $group->firstValue();
 
         return Option::fromValue($this->searchWords())->isDefined() || array_any($this->readFilterGroups(), $isChosen);
+    }
+
+    /**
+     * Items of another sort that stand above the records of the first page, such as drafts, and count in no total; none
+     * unless the page has them.
+     *
+     * @return list<ListPageItemData>
+     */
+    protected function itemsOnTop(): array
+    {
+        return [];
     }
 
     /**

@@ -15,6 +15,7 @@ use Domain\Automation\Data\ActionDescriptionData;
 use Domain\Automation\Enums\ReachDecision;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Models\Automation;
+use Domain\Automation\Models\AutomationDraft;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Resources\AutomationResource;
 use Domain\Automation\Resources\AutomationRunResource;
@@ -95,13 +96,39 @@ final readonly class AutomationToolAccess
     public function automationsIn(RecordReference $home): Builder
     {
         $actor = $this->current->actor();
-        $automations = Automation::query()->in($home);
+        $automations = Automation::offeredQuery()->in($home);
 
         if ($this->isElsewhere($home) && ! $this->places->mayWrite($actor, $home)) {
             return $automations->forActor($actor);
         }
 
         return $automations;
+    }
+
+    /**
+     * The drafts of the home; in another chat the actor does not take part in only those it made.
+     *
+     * @param  RecordReference  $home
+     * @return Builder<AutomationDraft>
+     */
+    public function draftsIn(RecordReference $home): Builder
+    {
+        $actor = $this->current->actor();
+        $drafts = AutomationDraft::query()->in($home);
+
+        if ($this->isElsewhere($home) && ! $this->places->mayWrite($actor, $home)) {
+            return $drafts->forActor($actor);
+        }
+
+        return $drafts;
+    }
+
+    /**
+     * Whether the tool actor may read every chat and folder the draft names.
+     */
+    public function mayReadDraft(AutomationDraft $draft): bool
+    {
+        return $this->access->mayReadDefinition($this->current->actor(), $draft->definition());
     }
 
     /** The automation in the home, without exposing records from elsewhere. */

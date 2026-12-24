@@ -28,6 +28,15 @@ return [
     'chat.turn_on' => 'Turn on',
     'chat.automate' => 'When this is said…',
 
+    // ----------[ Draft ]----------
+
+    'draft.delete_question' => 'Delete this draft?',
+    'draft.deleted' => 'Draft deleted',
+    'draft.fill_in' => 'Fill this in',
+    'draft.group' => 'Drafts',
+    'draft.left' => '{0} Ready|{1} 1 left|[2,*] :count left',
+    'draft.new' => 'New automation',
+
     // ----------[ Frontend ]----------
 
     'frontend.chat.anyone' => 'Anyone',
@@ -56,6 +65,7 @@ return [
     'frontend.chat.turn_on_again' => 'Choose a new time',
     'frontend.chat.when' => 'When',
     'frontend.chat.zone' => 'Time zone',
+    'frontend.draft.label' => 'Draft',
     'frontend.history.empty' => 'No runs yet',
     'frontend.history.failed' => 'History unavailable',
     'frontend.history.label' => 'Runs',
@@ -118,6 +128,9 @@ return [
     'mcp.create_place' => 'The inbox to listen in for words or send to at a time. Omit for this chat.',
     'mcp.days' => 'Days of the week, from 1 for Monday to 7 for Sunday.',
     'mcp.destination' => 'The inbox ID to send to. Omit for this chat.',
+    'mcp.draft' => 'The draft ID returned by automation_drafts_index.',
+    'mcp.draft_title' => 'The name. Leave it out and the draft is named after what it does.',
+    'mcp.draft_trigger' => 'When it runs. Set type to time, said, event or check, and give the fields of that type: time takes localTime, timezone and repeat; said takes phrase, actorId and source; event takes key, subject and source; check takes target, command, everyMinutes and explanation.',
     'mcp.event_key' => 'Event trigger key supplied by an installed domain.',
     'mcp.event_subject' => 'Optional record reference in the source chat.',
     'mcp.local_time' => 'Local time as YYYY-MM-DDTHH:mm.',
@@ -131,6 +144,12 @@ return [
     'mcp.timezone' => 'Time zone, such as Europe/Amsterdam.',
     'mcp.tools.create.description' => 'Creates an automation in your chat, or in another chat of your user.',
     'mcp.tools.delete.description' => 'Deletes an automation in your chat, or in another chat of your user.',
+    'mcp.tools.draft_create.description' => 'Starts a draft of an automation in your chat, or in another chat of your user, with what is known so far. Your user sees it at once and can fill in the rest. A draft never runs by itself.',
+    'mcp.tools.draft_delete.description' => 'Deletes a draft of an automation.',
+    'mcp.tools.draft_index.description' => 'Lists the drafts of automations in your chat, or in another chat of your user, each with its fields and what is left to fill in.',
+    'mcp.tools.draft_run.description' => 'Runs a complete draft of yours once, now. It stays a draft.',
+    'mcp.tools.draft_turn_on.description' => 'Turns a complete draft of yours into an automation. It waits for your user when it needs approval.',
+    'mcp.tools.draft_update.description' => 'Fills in or changes only the fields you give of a draft; the others stay as they are. Null empties a field.',
     'mcp.tools.index.description' => 'Lists automations in your chat, or in another chat of your user.',
     'mcp.tools.read.description' => 'Reads an automation and its latest result. For a check also what its last run printed and its exit code.',
     'mcp.tools.run.description' => 'Runs an automation now, within its limit. Of a check it runs the command once, outside its hourly or daily limit; read the result with automations_read.',
@@ -169,6 +188,8 @@ return [
     'refused.action_unavailable' => 'What it does is switched off in the journal. Choose something else.',
     'refused.changed_meanwhile' => ':title changed since you opened it. Open it again to see how it is now.',
     'refused.decision_required' => 'This automation needs approval.',
+    'refused.draft_changed' => 'The draft changed. Look at it again first.',
+    'refused.draft_of_someone_else' => 'Only who made this draft, or a user, starts it.',
     'refused.event_subject' => 'Choose a record in this chat.',
     'refused.limit_reached' => 'Its limit lets it run again at :time.',
     'refused.limit_reached.iso_format' => 'D MMM HH:mm:ss',
@@ -233,6 +254,7 @@ return [
     // ----------[ Status ]----------
 
     'status.done' => 'Done',
+    'status.draft' => 'Draft',
     'status.needs_you' => 'Needs you',
     'status.off' => 'Paused',
     'status.on' => 'On',
