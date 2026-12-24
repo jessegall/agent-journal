@@ -35,10 +35,12 @@ const shown = computed(() => (hasMore.value ? props.rules.slice(0, LIMIT) : prop
             <span class="tabular-nums">{{ translate("plugins.frontend.findings.of", progress) }}</span>
         </header>
         <ul class="m-0 grid list-none gap-x-6 px-4 py-1 sm:grid-cols-2 sm:px-6">
-            <li v-for="rule in shown" :key="rule" class="flex h-8 items-center gap-2.25 text-body text-text-2">
-                <Icon name="tick" :size="13" class="flex-none text-text-3" />
-                <span class="min-w-0 truncate" :title="rule">{{ rule }}</span>
-            </li>
+            <template v-for="rule in shown" :key="rule">
+                <li class="flex h-8 items-center gap-2.25 text-body text-text-2">
+                    <Icon name="tick" :size="13" class="flex-none text-text-3" />
+                    <span class="min-w-0 truncate" :title="rule">{{ rule }}</span>
+                </li>
+            </template>
             <template v-if="hasMore">
                 <li>
                     <BaseButton

@@ -43,9 +43,11 @@ const cardTarget = useMenuTarget(() => ({
         <p class="flex items-center gap-1.5 px-3 pt-3 text-small text-text-3">
             <RecordCardIcon :card="card" />
             <Link :href="card.href" class="truncate hover:text-text-2" data-record-card-link>{{ card.label }}</Link>
-            <TextLink v-if="card.author" :href="card.author.href" variant="quiet" class="min-w-0 truncate">
-                {{ card.author.label }}
-            </TextLink>
+            <template v-if="card.author">
+                <TextLink :href="card.author.href" variant="quiet" class="min-w-0 truncate">
+                    {{ card.author.label }}
+                </TextLink>
+            </template>
             <span class="ml-auto pl-4" />
             <template v-if="card.value">
                 <RecordCardValue :value="card.value" />

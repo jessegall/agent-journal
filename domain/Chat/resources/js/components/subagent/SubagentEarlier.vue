@@ -39,15 +39,17 @@ const isOpen = ref(false);
         </BaseButton>
         <template v-if="isOpen">
             <ol class="my-1 flex flex-col gap-2 border-l-2 border-line pl-2.5">
-                <li v-for="entry in entries" :key="entry.id" class="[overflow-wrap:anywhere]">
-                    <span class="flex text-small text-text-3">
-                        <span class="font-medium text-text-2">{{ entry.author.name }}</span>
-                        <time class="ml-auto text-meta tabular-nums" :datetime="entry.at">
-                            {{ clockTime(entry.at) }}
-                        </time>
-                    </span>
-                    <RichText class="text-field leading-[1.55]" :html="entry.html" />
-                </li>
+                <template v-for="entry in entries" :key="entry.id">
+                    <li class="[overflow-wrap:anywhere]">
+                        <span class="flex text-small text-text-3">
+                            <span class="font-medium text-text-2">{{ entry.author.name }}</span>
+                            <time class="ml-auto text-meta tabular-nums" :datetime="entry.at">
+                                {{ clockTime(entry.at) }}
+                            </time>
+                        </span>
+                        <RichText class="text-field leading-[1.55]" :html="entry.html" />
+                    </li>
+                </template>
             </ol>
         </template>
     </div>

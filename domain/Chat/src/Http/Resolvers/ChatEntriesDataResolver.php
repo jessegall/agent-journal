@@ -7,8 +7,6 @@ namespace Domain\Chat\Http\Resolvers;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\ChronologicalPosition;
-use App\Engine\Options\None;
-use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Contracts\ConversationChat;
 use Domain\Chat\Data\ChatEntryListData;
@@ -84,50 +82,33 @@ final readonly class ChatEntriesDataResolver implements PageResolver
     }
 
     /**
-     * The page a chat opens with: the one with the newest reply the viewer has not seen, else the newest one, which an
-     * open page always gets. Every unread message that is no such reply is taken as read.
+     * The page a chat opens with, always the newest one. Every unread message is taken as read, but for the replies to
+     * the viewer: those stay missed until they were on the screen.
      */
     private function firstPageOf(InboxContract $inbox): ChatEntryListData
     {
-        $missed = $this->current->acting()->flatMap($this->readAllButReplies($inbox, ?));
-        $newest = $this->pager->newest($inbox);
-
-        if (! $this->chat->isOpening()) {
-            return $this->shownPage($inbox, $newest);
+        foreach ($this->current->acting() as $viewer) {
+            $this->readAllButReplies($inbox, $viewer);
         }
 
-        foreach ($missed as $reply) {
-            if (! in_array($reply->id, $newest->messageIds(), true)) {
-                return $this->pageAround($inbox, $reply);
-            }
-
-            return $this->shownPage($inbox, $newest)->openedAt($reply->id);
-        }
-
-        return $this->shownPage($inbox, $newest);
+        return $this->shownPage($inbox, $this->pager->newest($inbox));
     }
 
     /**
      * Takes every unread message of the chat as read, but for the replies to the viewer.
-     *
-     * @param  InboxContract  $inbox
-     * @param  Actor  $viewer
-     * @return Option<MessageHeader> the newest of those replies
      */
-    private function readAllButReplies(InboxContract $inbox, Actor $viewer): Option
+    private function readAllButReplies(InboxContract $inbox, Actor $viewer): void
     {
         $filters = MessageFilters::inInbox($inbox->id)->unreadBy($viewer);
         $unread = $this->inboxes->messageHeaders($filters);
 
         if ($unread->isEmpty()) {
-            return new None();
+            return;
         }
 
         $replies = $this->inboxes->messageHeaders($filters->replyingTo($viewer));
         $versions = $unread->diffKeys($replies)->pluck('version', 'id')->all();
 
         $this->inboxes->read([$inbox->id], $versions);
-
-        return Option::fromValue($replies->sortBy('number')->last());
     }
 }

@@ -33,6 +33,18 @@ final readonly class AgentAccountReader
 
         $viewerId = $this->current->actor()->actorId();
 
-        return Account::query()->offeredTo($provider, [$viewerId], new Some($agent->accountId))->get();
+        return Account::query()
+            ->offeredTo($provider, [$viewerId], new Some($agent->accountId))
+            ->get()
+            ->filter(static fn (Account $account): bool => self::canUse($agent, $account))
+            ->values();
+    }
+
+    /**
+     * Whether the agent can go on with the account in the place it works now; the one it runs on always.
+     */
+    private static function canUse(AgentContract $agent, Account $account): bool
+    {
+        return $account->id === $agent->accountId || $agent->driver::driverOn($account->asResource())->isDefined();
     }
 }

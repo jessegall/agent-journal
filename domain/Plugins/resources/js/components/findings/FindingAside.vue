@@ -77,17 +77,21 @@ const others = computed(() => props.open.marks.filter((mark) => !mark.isListed))
                 {{ translate("plugins.frontend.findings.also") }}
             </h3>
             <ul class="m-0 list-none p-0">
-                <li v-for="mark in others" :key="mark.id">
-                    <Link
-                        :href="hrefOf(mark)"
-                        preserve-state
-                        class="-mx-2 flex h-7 items-center gap-2.5 rounded-control px-2 text-text hover:bg-hover"
-                        data-finding-other
-                    >
-                        <span class="w-6.5 flex-none text-right font-mono text-small text-text-3">{{ mark.line }}</span>
-                        <span class="truncate" :title="mark.rule">{{ mark.rule }}</span>
-                    </Link>
-                </li>
+                <template v-for="mark in others" :key="mark.id">
+                    <li>
+                        <Link
+                            :href="hrefOf(mark)"
+                            preserve-state
+                            class="-mx-2 flex h-7 items-center gap-2.5 rounded-control px-2 text-text hover:bg-hover"
+                            data-finding-other
+                        >
+                            <span class="w-6.5 flex-none text-right font-mono text-small text-text-3">
+                                {{ mark.line }}
+                            </span>
+                            <span class="truncate" :title="mark.rule">{{ mark.rule }}</span>
+                        </Link>
+                    </li>
+                </template>
             </ul>
         </template>
     </aside>

@@ -123,7 +123,9 @@ function run(item: MenuItemData): void {
                 :is-written="message.isByViewer"
                 removes-file-margin
             />
-            <AnswerRequested v-if="message.requestsAnswer" :class="{ 'self-end': message.isByViewer }" />
+            <template v-if="message.requestsAnswer">
+                <AnswerRequested :class="{ 'self-end': message.isByViewer }" />
+            </template>
             <template v-if="message.isEdited">
                 <span class="text-meta text-text-3" :class="{ 'self-end': message.isByViewer }" data-chat-edited>
                     {{ EDITED }}

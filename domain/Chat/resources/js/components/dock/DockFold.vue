@@ -1,15 +1,14 @@
 <script setup lang="ts">
 /**
- * A part of the dock that opens up from no height when it comes and folds shut when it goes, so what stands above the
- * dock moves along; with reduced motion it is there or gone at once. One that moves between the chat and the dock
- * rises into its place and is gone at once instead. What sticks inside it still sticks to its scroller.
+ * A part of the dock that slides up while it opens from no height, and folds shut when it goes, so what stands above
+ * the dock moves along; with reduced motion it is there or gone at once. It fades out sooner than it folds, as a card
+ * that goes back to the chat shows there by then. What sticks inside it still sticks to its scroller.
  */
 
 // ----------[ Setup ]----------
 
 defineProps<{
     isShown: boolean;
-    isMove?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -18,7 +17,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-    <Transition :name="isMove ? 'dock-rise' : 'dock-fold'" @before-leave="emit('leaving', $event)">
+    <Transition name="dock-fold" @before-leave="emit('leaving', $event)">
         <template v-if="isShown">
             <div class="dock-fold"><slot /></div>
         </template>
@@ -44,24 +43,23 @@ const emit = defineEmits<{
         opacity var(--duration-view) var(--ease-journal);
 }
 
+.dock-fold-leave-active {
+    transition-duration: var(--duration-view), var(--duration-hover);
+}
+
+.dock-fold-enter-active > * {
+    animation: dock-slide-up var(--duration-view) var(--ease-journal);
+}
+
 .dock-fold-enter-from,
 .dock-fold-leave-to {
     grid-template-rows: 0fr;
     opacity: 0;
 }
 
-.dock-rise-enter-active {
-    animation: dock-rise var(--duration-pop) var(--ease-journal);
-}
-
-.dock-rise-leave-active {
-    display: none;
-}
-
-@keyframes dock-rise {
+@keyframes dock-slide-up {
     from {
-        opacity: 0;
-        transform: translateY(4px);
+        transform: translateY(12px);
     }
 }
 
@@ -71,7 +69,7 @@ const emit = defineEmits<{
         transition: none;
     }
 
-    .dock-rise-enter-active {
+    .dock-fold-enter-active > * {
         animation: none;
     }
 }

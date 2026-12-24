@@ -30,25 +30,27 @@ function nameOf(mark: FindingMarkData): string {
 
 <template>
     <ul class="m-0 list-none p-0">
-        <li v-for="line in lines" :key="line.id">
-            <Link
-                :href="hrefOf(line.id)"
-                :only="['list']"
-                preserve-state
-                preserve-scroll
-                class="-mx-1 flex h-7 items-center gap-2.5 rounded-control pr-2 pl-3 font-mono text-small outline-none hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
-                :class="line.id === open?.id ? 'bg-sel text-text' : 'text-text-2'"
-                :aria-current="line.id === open?.id ? 'true' : undefined"
-                data-finding-list-line
-            >
-                <span
-                    class="w-8 flex-none text-right tabular-nums"
-                    :class="line.isNew ? 'text-tone-warn' : 'text-text-3'"
+        <template v-for="line in lines" :key="line.id">
+            <li>
+                <Link
+                    :href="hrefOf(line.id)"
+                    :only="['list']"
+                    preserve-state
+                    preserve-scroll
+                    class="-mx-1 flex h-7 items-center gap-2.5 rounded-control pr-2 pl-3 font-mono text-small outline-none hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+                    :class="line.id === open?.id ? 'bg-sel text-text' : 'text-text-2'"
+                    :aria-current="line.id === open?.id ? 'true' : undefined"
+                    data-finding-list-line
                 >
-                    {{ line.line }}
-                </span>
-                <span class="truncate">{{ nameOf(line) }}</span>
-            </Link>
-        </li>
+                    <span
+                        class="w-8 flex-none text-right tabular-nums"
+                        :class="line.isNew ? 'text-tone-warn' : 'text-text-3'"
+                    >
+                        {{ line.line }}
+                    </span>
+                    <span class="truncate">{{ nameOf(line) }}</span>
+                </Link>
+            </li>
+        </template>
     </ul>
 </template>

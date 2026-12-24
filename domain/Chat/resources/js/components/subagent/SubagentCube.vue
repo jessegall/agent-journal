@@ -39,13 +39,17 @@ const ink = computed(() => ({ "--ink": inkOf(props.mark) }));
         :data-new="isNew || undefined"
         data-subagent-cube
     >
-        <polygon v-for="face in plate" :key="face.look" :points="face.points" :data-plate="face.look" />
+        <template v-for="face in plate" :key="face.look">
+            <polygon :points="face.points" :data-plate="face.look" />
+        </template>
         <ellipse data-glow :cx="middle.x" :cy="middle.y" rx="38" ry="22" />
         <ellipse data-ring :cx="middle.x" :cy="middle.y" rx="40" ry="23" />
         <polygon data-shadow :points="shadow" />
         <g data-fall>
             <g data-cube>
-                <polygon v-for="face in cube" :key="face.look" :points="face.points" :data-side="face.look" />
+                <template v-for="face in cube" :key="face.look">
+                    <polygon :points="face.points" :data-side="face.look" />
+                </template>
                 <template v-if="mark">
                     <mask :id="maskId" style="mask-type: alpha">
                         <image :href="mark.markUrl" width="16" height="16" />

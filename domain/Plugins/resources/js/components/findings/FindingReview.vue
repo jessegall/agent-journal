@@ -74,22 +74,22 @@ const isBlank = computed(() => props.review.state === "given" && props.review.re
             </p>
         </template>
         <ul class="m-0 list-none divide-y divide-line border-t border-line p-0">
-            <li
-                v-for="(remark, index) in review.remarks"
-                :key="index"
-                class="flex items-start gap-3 px-4 py-2.5 sm:px-6"
-                data-finding-remark
-            >
-                <span class="min-w-0 flex-1">
-                    <span class="block truncate font-mono text-small text-text" :title="remark.path">
-                        {{ remark.line === 0 ? remark.path : `${remark.path}:${remark.line}` }}
+            <template v-for="(remark, index) in review.remarks" :key="index">
+                <li class="flex items-start gap-3 px-4 py-2.5 sm:px-6" data-finding-remark>
+                    <span class="min-w-0 flex-1">
+                        <span class="block truncate font-mono text-small text-text" :title="remark.path">
+                            {{ remark.line === 0 ? remark.path : `${remark.path}:${remark.line}` }}
+                        </span>
+                        <span class="block text-small wrap-anywhere text-text-2">{{ remark.text }}</span>
                     </span>
-                    <span class="block text-small wrap-anywhere text-text-2">{{ remark.text }}</span>
-                </span>
-                <span class="flex-none text-small" :class="remark.weight === 'high' ? 'text-tone-warn' : 'text-text-3'">
-                    {{ WEIGHTS[remark.weight] }}
-                </span>
-            </li>
+                    <span
+                        class="flex-none text-small"
+                        :class="remark.weight === 'high' ? 'text-tone-warn' : 'text-text-3'"
+                    >
+                        {{ WEIGHTS[remark.weight] }}
+                    </span>
+                </li>
+            </template>
         </ul>
         <template v-if="isBlank">
             <p class="m-0 px-4 py-4 text-body text-text-3 sm:px-6">

@@ -31,31 +31,33 @@ const { call, hasFailed, readCall } = useSubagentCall(() => props.callKey);
             <ChatTerminalLine :line="call.command" is-open @turn="emit('close')" />
         </ol>
     </template>
-    <div v-else class="flex flex-col gap-2.5 pt-1 pr-6 pb-3 pl-14 text-small" data-subagent-call>
-        <template v-if="call">
-            <template v-if="call.refusal">
-                <p class="text-danger" data-subagent-call-refusal>{{ call.refusal }}</p>
-            </template>
-            <JsonTree :heading="translate('chat.frontend.list.subagent_call.input')" :text="call.input" />
-            <template v-if="call.output">
-                <JsonTree :heading="translate('chat.frontend.list.subagent_call.output')" :text="call.output" />
+    <template v-else>
+        <div class="flex flex-col gap-2.5 pt-1 pr-6 pb-3 pl-14 text-small" data-subagent-call>
+            <template v-if="call">
+                <template v-if="call.refusal">
+                    <p class="text-danger" data-subagent-call-refusal>{{ call.refusal }}</p>
+                </template>
+                <JsonTree :heading="translate('chat.frontend.list.subagent_call.input')" :text="call.input" />
+                <template v-if="call.output">
+                    <JsonTree :heading="translate('chat.frontend.list.subagent_call.output')" :text="call.output" />
+                </template>
+                <template v-else>
+                    <p class="text-text-3" data-subagent-call-no-output>
+                        {{ translate("chat.frontend.list.subagent_call.no_output") }}
+                    </p>
+                </template>
             </template>
             <template v-else>
-                <p class="text-text-3" data-subagent-call-no-output>
-                    {{ translate("chat.frontend.list.subagent_call.no_output") }}
+                <p class="flex gap-2 text-text-3" role="status">
+                    <template v-if="hasFailed">
+                        {{ translate("chat.frontend.list.subagent_call.load_failed") }}
+                        <BaseButton class="underline" @click="readCall">
+                            {{ translate("core.frontend.words.retry") }}
+                        </BaseButton>
+                    </template>
+                    <template v-else>{{ translate("chat.frontend.list.subagent_call.loading") }}</template>
                 </p>
             </template>
-        </template>
-        <template v-else>
-            <p class="flex gap-2 text-text-3" role="status">
-                <template v-if="hasFailed">
-                    {{ translate("chat.frontend.list.subagent_call.load_failed") }}
-                    <BaseButton class="underline" @click="readCall">
-                        {{ translate("core.frontend.words.retry") }}
-                    </BaseButton>
-                </template>
-                <template v-else>{{ translate("chat.frontend.list.subagent_call.loading") }}</template>
-            </p>
-        </template>
-    </div>
+        </div>
+    </template>
 </template>

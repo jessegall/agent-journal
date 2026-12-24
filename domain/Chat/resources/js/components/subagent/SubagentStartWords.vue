@@ -43,26 +43,28 @@ const message = computed(() => props.entry.message);
                 </Chip>
             </template>
         </span>
-        <span
-            v-if="state"
-            class="[overflow-wrap:anywhere]"
-            :class="isLine ? 'truncate' : 'line-clamp-2'"
-            data-subagent-facts
-        >
-            {{ state.facts }}
-        </span>
-        <span
-            v-if="job"
-            class="text-body [overflow-wrap:anywhere] text-text-2"
-            :class="isLine ? 'line-clamp-1' : 'line-clamp-2'"
-            data-subagent-job
-        >
-            {{ job }}
-        </span>
-        <span v-if="state" class="mt-0.5 flex min-w-0 items-baseline gap-1.5" data-subagent-state>
-            <i class="size-1.5 flex-none self-center rounded-full" :class="DOTS[state.status] ?? 'bg-text-4'" />
-            <span class="min-w-0" :class="{ truncate: state.status === 'running' }">{{ state.label }}</span>
-            <span v-if="time" class="ml-auto flex-none pl-2 tabular-nums">{{ time }}</span>
-        </span>
+        <template v-if="state">
+            <span class="[overflow-wrap:anywhere]" :class="isLine ? 'truncate' : 'line-clamp-2'" data-subagent-facts>
+                {{ state.facts }}
+            </span>
+        </template>
+        <template v-if="job">
+            <span
+                class="text-body [overflow-wrap:anywhere] text-text-2"
+                :class="isLine ? 'line-clamp-1' : 'line-clamp-2'"
+                data-subagent-job
+            >
+                {{ job }}
+            </span>
+        </template>
+        <template v-if="state">
+            <span class="mt-0.5 flex min-w-0 items-baseline gap-1.5" data-subagent-state>
+                <i class="size-1.5 flex-none self-center rounded-full" :class="DOTS[state.status] ?? 'bg-text-4'" />
+                <span class="min-w-0" :class="{ truncate: state.status === 'running' }">{{ state.label }}</span>
+                <template v-if="time">
+                    <span class="ml-auto flex-none pl-2 tabular-nums">{{ time }}</span>
+                </template>
+            </span>
+        </template>
     </span>
 </template>

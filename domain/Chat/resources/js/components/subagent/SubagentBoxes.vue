@@ -41,15 +41,17 @@ function stateOf({ id, message }: SubagentMessageEntryData): SubagentStateData |
 </script>
 
 <template>
-    <SubagentStarts v-if="type === 'job'" :entries="entries" :states="states" :arrived-ids="arrivedIds" />
-    <SubagentList v-else-if="isList" :entries="entries" />
-    <div v-else class="flex w-full flex-col gap-4">
-        <SubagentBox
-            v-for="{ entry, earlier } in boxes"
-            :key="entry.id"
-            :entry="entry"
-            :earlier="earlier"
-            :state="stateOf(entry)"
-        />
-    </div>
+    <template v-if="type === 'job'">
+        <SubagentStarts :entries="entries" :states="states" :arrived-ids="arrivedIds" />
+    </template>
+    <template v-else-if="isList">
+        <SubagentList :entries="entries" />
+    </template>
+    <template v-else>
+        <div class="flex w-full flex-col gap-4">
+            <template v-for="{ entry, earlier } in boxes" :key="entry.id">
+                <SubagentBox :entry="entry" :earlier="earlier" :state="stateOf(entry)" />
+            </template>
+        </div>
+    </template>
 </template>

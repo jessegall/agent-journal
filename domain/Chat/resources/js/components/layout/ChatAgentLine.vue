@@ -35,15 +35,16 @@ defineProps<{
                 class="ml-auto"
                 data-chat-toolbar-place
             />
-            <span
-                v-if="bar.branch"
-                class="-ml-2 flex max-w-48 min-w-0 items-center gap-1.5 text-[11px] text-text-3"
-                :title="bar.branch"
-                data-chat-toolbar-branch
-            >
-                <Icon name="branch" :size="12" class="flex-none" />
-                <span class="truncate">{{ bar.branch }}</span>
-            </span>
+            <template v-if="bar.branch">
+                <span
+                    class="-ml-2 flex max-w-48 min-w-0 items-center gap-1.5 text-[11px] text-text-3"
+                    :title="bar.branch"
+                    data-chat-toolbar-branch
+                >
+                    <Icon name="branch" :size="12" class="flex-none" />
+                    <span class="truncate">{{ bar.branch }}</span>
+                </span>
+            </template>
         </template>
         <template v-if="workOptions?.length">
             <span class="flex flex-none" :class="{ 'ml-auto': !bar.location }">

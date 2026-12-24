@@ -42,19 +42,25 @@ function lift(event: DragEvent): void {
                 <span class="block truncate text-field text-text">{{ toolkit.name }}</span>
                 <span class="block truncate text-small text-text-3">{{ toolkit.commands }}</span>
             </button>
-            <span v-if="toolkit.isAdded" class="text-small text-text-3">
-                {{ translate("toolkits.frontend.image_editor.added") }}
-            </span>
-            <GhostButton v-else size="small" data-catalogue-add @click="emit('add', props.toolkit.key)">
-                {{ translate("toolkits.frontend.image_editor.add") }}
-            </GhostButton>
+            <template v-if="toolkit.isAdded">
+                <span class="text-small text-text-3">
+                    {{ translate("toolkits.frontend.image_editor.added") }}
+                </span>
+            </template>
+            <template v-else>
+                <GhostButton size="small" data-catalogue-add @click="emit('add', props.toolkit.key)">
+                    {{ translate("toolkits.frontend.image_editor.add") }}
+                </GhostButton>
+            </template>
         </div>
-        <div v-if="isOpen" class="flex flex-col gap-2 pt-2">
-            <pre
-                v-for="tool in toolkit.tools"
-                :key="tool.name"
-                class="overflow-x-auto rounded-control bg-bg-2 px-2 py-1.5 text-small text-text"
-            >{{ tool.recipe }}</pre>
-        </div>
+        <template v-if="isOpen">
+            <div class="flex flex-col gap-2 pt-2">
+                <template v-for="tool in toolkit.tools" :key="tool.name">
+                    <pre class="overflow-x-auto rounded-control bg-bg-2 px-2 py-1.5 text-small text-text">{{
+                        tool.recipe
+                    }}</pre>
+                </template>
+            </div>
+        </template>
     </div>
 </template>

@@ -64,33 +64,33 @@ const footer = computed((): Footer | null => {
         :data-type="message.type"
     >
         <SubagentHead :entry="entry" />
-        <h4 v-if="isReport" class="mt-1.5 text-body leading-[1.4] font-semibold text-text">
-            {{ translate("chat.frontend.list.subagent.report") }}
-        </h4>
-        <SubagentEarlier v-if="earlier.length > 0" :entries="earlier" />
-        <SubagentText
-            v-if="entry.text"
-            :key="entry.id"
-            :class="{ 'text-text': isReport || isQuestion }"
-            :entry="entry"
-        />
+        <template v-if="isReport">
+            <h4 class="mt-1.5 text-body leading-[1.4] font-semibold text-text">
+                {{ translate("chat.frontend.list.subagent.report") }}
+            </h4>
+        </template>
+        <template v-if="earlier.length > 0">
+            <SubagentEarlier :entries="earlier" />
+        </template>
+        <template v-if="entry.text">
+            <SubagentText :key="entry.id" :class="{ 'text-text': isReport || isQuestion }" :entry="entry" />
+        </template>
         <footer class="mt-1 flex min-h-6 items-center gap-2 text-small text-text-3">
-            <IconText
-                v-if="footer"
-                :icon="footer.icon"
-                :size="footer.size"
-                :text="footer.text"
-                :class="footer.look"
-                data-subagent-footer
-            />
-            <span
-                v-else-if="isQuestion"
-                class="inline-flex min-w-0 items-center gap-1.5 text-text-2"
-                data-subagent-footer
-            >
-                <i class="size-1.5 flex-none rounded-full bg-tone-warn motion-safe:animate-pulse" />
-                {{ translate("chat.frontend.list.message.answer_requested") }}
-            </span>
+            <template v-if="footer">
+                <IconText
+                    :icon="footer.icon"
+                    :size="footer.size"
+                    :text="footer.text"
+                    :class="footer.look"
+                    data-subagent-footer
+                />
+            </template>
+            <template v-else-if="isQuestion">
+                <span class="inline-flex min-w-0 items-center gap-1.5 text-text-2" data-subagent-footer>
+                    <i class="size-1.5 flex-none rounded-full bg-tone-warn motion-safe:animate-pulse" />
+                    {{ translate("chat.frontend.list.message.answer_requested") }}
+                </span>
+            </template>
             <Link
                 :href="entry.href"
                 preserve-scroll

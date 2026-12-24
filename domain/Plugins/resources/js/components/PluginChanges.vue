@@ -36,28 +36,27 @@ const count = computed(() => lines.value.filter(({ items }) => items.length > 0)
 <template>
     <PluginSection :title="translate('plugins.frontend.plugin_changes.title')" :count="count">
         <dl class="m-0 divide-y divide-line text-field">
-            <div
-                v-for="line in lines"
-                :key="line.label"
-                class="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1.5 py-2.5"
-                data-plugin-change
-            >
-                <dt class="w-32 flex-none text-small text-text-3">{{ line.label }}</dt>
-                <dd class="m-0 flex min-w-32 flex-1 flex-wrap gap-1.5">
-                    <Chip v-for="item in line.items" :key="`${item.sign}${item.name}`" variant="filled">
-                        <span class="mr-1 font-semibold" :class="item.tone">{{ item.sign }}</span>
-                        <span class="wrap-anywhere">{{ item.name }}</span>
-                    </Chip>
-                    <template v-if="line.items.length === 0">
-                        <span class="text-small text-text-3">
-                            {{ translate("plugins.frontend.plugin_changes.none") }}
-                        </span>
+            <template v-for="line in lines" :key="line.label">
+                <div class="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1.5 py-2.5" data-plugin-change>
+                    <dt class="w-32 flex-none text-small text-text-3">{{ line.label }}</dt>
+                    <dd class="m-0 flex min-w-32 flex-1 flex-wrap gap-1.5">
+                        <template v-for="item in line.items" :key="`${item.sign}${item.name}`">
+                            <Chip variant="filled">
+                                <span class="mr-1 font-semibold" :class="item.tone">{{ item.sign }}</span>
+                                <span class="wrap-anywhere">{{ item.name }}</span>
+                            </Chip>
+                        </template>
+                        <template v-if="line.items.length === 0">
+                            <span class="text-small text-text-3">
+                                {{ translate("plugins.frontend.plugin_changes.none") }}
+                            </span>
+                        </template>
+                    </dd>
+                    <template v-if="line.warning">
+                        <dd class="m-0"><StateBadge :label="line.warning" tone="warn" /></dd>
                     </template>
-                </dd>
-                <template v-if="line.warning">
-                    <dd class="m-0"><StateBadge :label="line.warning" tone="warn" /></dd>
-                </template>
-            </div>
+                </div>
+            </template>
         </dl>
     </PluginSection>
 </template>

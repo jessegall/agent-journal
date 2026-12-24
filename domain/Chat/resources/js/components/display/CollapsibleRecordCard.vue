@@ -132,15 +132,16 @@ function wash(): void {
                         {{ shown(card.title) }}
                     </Link>
                 </span>
-                <TextLink
-                    v-if="card.author"
-                    :href="card.author.href"
-                    :title="card.author.label"
-                    variant="quiet"
-                    class="relative min-w-0 max-w-[40%] truncate"
-                >
-                    {{ card.author.label }}
-                </TextLink>
+                <template v-if="card.author">
+                    <TextLink
+                        :href="card.author.href"
+                        :title="card.author.label"
+                        variant="quiet"
+                        class="relative min-w-0 max-w-[40%] truncate"
+                    >
+                        {{ card.author.label }}
+                    </TextLink>
+                </template>
                 <template v-if="card.value">
                     <RecordCardValue
                         class="pointer-events-none"

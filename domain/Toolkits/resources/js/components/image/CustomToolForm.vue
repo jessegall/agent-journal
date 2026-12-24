@@ -94,11 +94,17 @@ function save(): void {
             :label="translate('toolkits.frontend.image_editor.check')"
             :placeholder="translate('toolkits.frontend.image_editor.check_hint')"
         />
-        <div v-if="shownTest" class="flex flex-col gap-2" role="status" data-custom-tool-test>
-            <StateBadge :label="shownTest.state.label" :tone="shownTest.state.tone" :pulses="shownTest.isRunning" />
-            <pre v-if="shownTest.output" class="overflow-x-auto text-small text-danger">{{ shownTest.output }}</pre>
-        </div>
-        <p v-if="error" class="text-small text-danger" role="alert">{{ error }}</p>
+        <template v-if="shownTest">
+            <div class="flex flex-col gap-2" role="status" data-custom-tool-test>
+                <StateBadge :label="shownTest.state.label" :tone="shownTest.state.tone" :pulses="shownTest.isRunning" />
+                <template v-if="shownTest.output">
+                    <pre class="overflow-x-auto text-small text-danger">{{ shownTest.output }}</pre>
+                </template>
+            </div>
+        </template>
+        <template v-if="error">
+            <p class="text-small text-danger" role="alert">{{ error }}</p>
+        </template>
         <div class="flex justify-end gap-2">
             <GhostButton size="small" @click="emit('close')">
                 {{ translate("core.frontend.words.cancel") }}

@@ -474,14 +474,15 @@ defineExpose({
                         />
                     </template>
                     <Transition name="turn-writing" @before-leave="fadeWhereItStands">
-                        <div
-                            v-if="thought || reply.length > 0"
-                            class="flex flex-col"
-                            :class="pending?.isUnderReply ? 'mb-2' : 'mb-9'"
-                            data-turn-writing
-                        >
-                            <ChatAgentText :label="agentBar.thinkingLabel" :thought="thought" :reply="reply" />
-                        </div>
+                        <template v-if="thought || reply.length > 0">
+                            <div
+                                class="flex flex-col"
+                                :class="pending?.isUnderReply ? 'mb-2' : 'mb-9'"
+                                data-turn-writing
+                            >
+                                <ChatAgentText :label="agentBar.thinkingLabel" :thought="thought" :reply="reply" />
+                            </div>
+                        </template>
                     </Transition>
                     <template v-if="agentBar.change && changePlace === 'end'">
                         <AgentChangeLine class="mb-6" :change="agentBar.change" />
@@ -505,29 +506,23 @@ defineExpose({
                         />
                     </template>
                     <Transition name="agent-starts" @before-leave="fadeWhereItStands">
-                        <div
-                            v-if="shownStarts && !isStartShowing"
-                            ref="startsBlock"
-                            class="mb-9 w-full"
-                            data-chat-starts
-                        >
-                            <AgentStarts :starts="shownStarts" />
-                        </div>
+                        <template v-if="shownStarts && !isStartShowing">
+                            <div ref="startsBlock" class="mb-9 w-full" data-chat-starts>
+                                <AgentStarts :starts="shownStarts" />
+                            </div>
+                        </template>
                     </Transition>
-                    <div
-                        v-for="message in refused"
-                        :key="message.sent.key"
-                        class="mb-6 flex flex-col"
-                        data-turn-refused
-                    >
-                        <ChatRefusedMessage
-                            :text="message.sent.body"
-                            :reason="message.reason"
-                            @send-again="sendAgain(message.sent.key)"
-                            @put-back="putBackRefused(message.sent.key)"
-                            @discard="dropRefused(message.sent.key)"
-                        />
-                    </div>
+                    <template v-for="message in refused" :key="message.sent.key">
+                        <div class="mb-6 flex flex-col" data-turn-refused>
+                            <ChatRefusedMessage
+                                :text="message.sent.body"
+                                :reason="message.reason"
+                                @send-again="sendAgain(message.sent.key)"
+                                @put-back="putBackRefused(message.sent.key)"
+                                @discard="dropRefused(message.sent.key)"
+                            />
+                        </div>
+                    </template>
                 </div>
             </PageScroll>
             <template v-if="conversation.mayWrite">
@@ -559,28 +554,32 @@ defineExpose({
         >
             <template v-if="!isBlank && (!isFollowing || missed.length > 0)">
                 <div class="pointer-events-none absolute inset-x-0 bottom-full z-(--z-strip) mb-4 flex justify-center">
-                    <MissedReplies
-                        v-if="missed.length > 0"
-                        :replies="missed"
-                        :has-arrived="hasMissedArrived"
-                        :is-at-newest="isFollowing"
-                        @show="showMessage"
-                        @newest="goToNewest"
-                        @read-all="readAll"
-                    />
-                    <SecondaryButton
-                        v-else
-                        size="small"
-                        class="pointer-events-auto shadow-pop"
-                        data-to-newest
-                        @click="goToNewest"
-                    >
-                        <IconText icon="chevron-down" :text="toNewestLabel" />
-                    </SecondaryButton>
+                    <template v-if="missed.length > 0">
+                        <MissedReplies
+                            :replies="missed"
+                            :has-arrived="hasMissedArrived"
+                            :is-at-newest="isFollowing"
+                            @show="showMessage"
+                            @newest="goToNewest"
+                            @read-all="readAll"
+                        />
+                    </template>
+                    <template v-else>
+                        <SecondaryButton
+                            size="small"
+                            class="pointer-events-auto shadow-pop"
+                            data-to-newest
+                            @click="goToNewest"
+                        >
+                            <IconText icon="chevron-down" :text="toNewestLabel" />
+                        </SecondaryButton>
+                    </template>
                 </div>
             </template>
             <ChatDock :key="shownDock.chatKey" :dock="shownDock" @emptied="composer?.focus()" />
-            <ChatEnding v-if="connection?.ending" :ending="connection.ending" />
+            <template v-if="connection?.ending">
+                <ChatEnding :ending="connection.ending" />
+            </template>
             <template v-else-if="conversation.mayWrite">
                 <WordsOffers :offers="wordsOffers ?? []" :words="typedWords" :message="null" />
                 <ChatComposer
@@ -600,15 +599,16 @@ defineExpose({
                     @stop="stopTurn"
                 />
             </template>
-            <ChatAgentLine
-                v-if="!connection?.ending"
-                :bar="shownAgentBar"
-                :activity="activity"
-                :menu="agentMenu"
-                :usage="agentUsage"
-                :is-start-in-sight="areStartsInSight"
-                :work-options="connection?.workOptions"
-            />
+            <template v-if="!connection?.ending">
+                <ChatAgentLine
+                    :bar="shownAgentBar"
+                    :activity="activity"
+                    :menu="agentMenu"
+                    :usage="agentUsage"
+                    :is-start-in-sight="areStartsInSight"
+                    :work-options="connection?.workOptions"
+                />
+            </template>
         </div>
     </div>
 </template>

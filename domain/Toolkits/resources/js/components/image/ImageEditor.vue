@@ -148,31 +148,34 @@ function editFailedTool(): void {
                     </p>
                 </header>
 
-                <div
-                    v-if="image.changes.length > 0"
-                    class="flex items-center gap-3 rounded-card bg-bg-2 px-3 py-2"
-                    data-image-changes
-                >
-                    <span class="min-w-0 flex-1 truncate text-small text-text">{{ image.changes.join("   ") }}</span>
-                    <GhostButton size="small" :disabled="isSending" data-image-undo @click="undo">
-                        {{ translate("toolkits.frontend.image_editor.undo") }}
-                    </GhostButton>
-                    <PrimaryButton size="small" :disabled="!image.canBuild || isSending" @click="send(image.buildHref)">
-                        {{ translate("toolkits.frontend.image_editor.build") }}
-                    </PrimaryButton>
-                </div>
-                <p v-if="error" class="text-small text-danger" role="alert">{{ error }}</p>
+                <template v-if="image.changes.length > 0">
+                    <div class="flex items-center gap-3 rounded-card bg-bg-2 px-3 py-2" data-image-changes>
+                        <span class="min-w-0 flex-1 truncate text-small text-text">
+                            {{ image.changes.join("   ") }}
+                        </span>
+                        <GhostButton size="small" :disabled="isSending" data-image-undo @click="undo">
+                            {{ translate("toolkits.frontend.image_editor.undo") }}
+                        </GhostButton>
+                        <PrimaryButton
+                            size="small"
+                            :disabled="!image.canBuild || isSending"
+                            @click="send(image.buildHref)"
+                        >
+                            {{ translate("toolkits.frontend.image_editor.build") }}
+                        </PrimaryButton>
+                    </div>
+                </template>
+                <template v-if="error">
+                    <p class="text-small text-danger" role="alert">{{ error }}</p>
+                </template>
 
                 <div class="flex flex-col gap-2">
                     <h3 class="text-small font-semibold text-text-2">
                         {{ translate("toolkits.frontend.image_editor.toolkits") }}
                     </h3>
-                    <ImageToolkitBlock
-                        v-for="toolkit in image.toolkits"
-                        :key="toolkit.key"
-                        :toolkit="toolkit"
-                        @remove="remove"
-                    />
+                    <template v-for="toolkit in image.toolkits" :key="toolkit.key">
+                        <ImageToolkitBlock :toolkit="toolkit" @remove="remove" />
+                    </template>
                     <div
                         class="hidden items-center justify-center gap-2 @3xl:flex"
                         :class="dropClass"
@@ -193,44 +196,40 @@ function editFailedTool(): void {
                     </div>
                 </div>
 
-                <div v-if="image.isBuilding" class="flex items-center gap-2 text-small text-text-2" data-image-building>
-                    <Icon name="refresh" :size="14" class="animate-spin" />
-                    {{ translate("toolkits.frontend.image_editor.building") }}
-                </div>
-                <div
-                    v-if="image.failure"
-                    class="flex flex-col gap-2 rounded-card border border-line p-3"
-                    data-image-failed
-                >
-                    <p class="text-small font-semibold text-danger">
-                        {{ translate("toolkits.frontend.image_editor.failed") }}
-                    </p>
-                    <pre class="overflow-x-auto text-small text-text">{{ image.failure }}</pre>
-                    <p class="text-small text-text-3">{{ translate("toolkits.frontend.image_editor.keeps") }}</p>
-                    <div class="flex gap-2">
-                        <SecondaryButton
-                            v-if="image.failedTool"
-                            size="small"
-                            data-image-edit-tool
-                            @click="editFailedTool"
-                        >
-                            {{ translate("toolkits.frontend.image_editor.edit_tool") }}
-                        </SecondaryButton>
-                        <GhostButton
-                            v-if="image.retryHref"
-                            size="small"
-                            :disabled="isSending"
-                            @click="send(image.retryHref)"
-                        >
-                            {{ translate("core.frontend.words.retry") }}
-                        </GhostButton>
+                <template v-if="image.isBuilding">
+                    <div class="flex items-center gap-2 text-small text-text-2" data-image-building>
+                        <Icon name="refresh" :size="14" class="animate-spin" />
+                        {{ translate("toolkits.frontend.image_editor.building") }}
                     </div>
-                </div>
-                <div v-else-if="image.changes.length === 0 && image.canBuild">
-                    <SecondaryButton size="small" :disabled="isSending" @click="send(image.buildHref)">
-                        {{ translate("toolkits.frontend.image_editor.rebuild") }}
-                    </SecondaryButton>
-                </div>
+                </template>
+                <template v-if="image.failure">
+                    <div class="flex flex-col gap-2 rounded-card border border-line p-3" data-image-failed>
+                        <p class="text-small font-semibold text-danger">
+                            {{ translate("toolkits.frontend.image_editor.failed") }}
+                        </p>
+                        <pre class="overflow-x-auto text-small text-text">{{ image.failure }}</pre>
+                        <p class="text-small text-text-3">{{ translate("toolkits.frontend.image_editor.keeps") }}</p>
+                        <div class="flex gap-2">
+                            <template v-if="image.failedTool">
+                                <SecondaryButton size="small" data-image-edit-tool @click="editFailedTool">
+                                    {{ translate("toolkits.frontend.image_editor.edit_tool") }}
+                                </SecondaryButton>
+                            </template>
+                            <template v-if="image.retryHref">
+                                <GhostButton size="small" :disabled="isSending" @click="send(image.retryHref)">
+                                    {{ translate("core.frontend.words.retry") }}
+                                </GhostButton>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+                <template v-else-if="image.changes.length === 0 && image.canBuild">
+                    <div>
+                        <SecondaryButton size="small" :disabled="isSending" @click="send(image.buildHref)">
+                            {{ translate("toolkits.frontend.image_editor.rebuild") }}
+                        </SecondaryButton>
+                    </div>
+                </template>
             </section>
 
             <aside
@@ -253,30 +252,34 @@ function editFailedTool(): void {
                     {{ translate("toolkits.frontend.image_editor.catalogue") }}
                 </h3>
                 <SearchField v-model="search" :label="translate('toolkits.frontend.image_editor.search')" />
-                <div v-for="group in groups" :key="group.label" class="flex flex-col gap-1" data-catalogue-group>
-                    <h4 class="px-2 text-badge text-text-3">{{ group.label }}</h4>
-                    <CatalogueToolkit
-                        v-for="toolkit in group.toolkits"
-                        :key="toolkit.key"
-                        :toolkit="toolkit"
-                        @add="add"
+                <template v-for="group in groups" :key="group.label">
+                    <div class="flex flex-col gap-1" data-catalogue-group>
+                        <h4 class="px-2 text-badge text-text-3">{{ group.label }}</h4>
+                        <template v-for="toolkit in group.toolkits" :key="toolkit.key">
+                            <CatalogueToolkit :toolkit="toolkit" @add="add" />
+                        </template>
+                    </div>
+                </template>
+                <template v-if="groups.length === 0">
+                    <p class="px-2 text-small text-text-3">
+                        {{ translate("toolkits.frontend.image_editor.no_match") }}
+                    </p>
+                </template>
+                <template v-if="draft">
+                    <CustomToolForm
+                        :key="draftNumber"
+                        :draft="draft"
+                        :save-href="image.saveToolHref"
+                        :test-href="image.testToolHref"
+                        :test="image.test"
+                        @close="draft = null"
                     />
-                </div>
-                <p v-if="groups.length === 0" class="px-2 text-small text-text-3">
-                    {{ translate("toolkits.frontend.image_editor.no_match") }}
-                </p>
-                <CustomToolForm
-                    v-if="draft"
-                    :key="draftNumber"
-                    :draft="draft"
-                    :save-href="image.saveToolHref"
-                    :test-href="image.testToolHref"
-                    :test="image.test"
-                    @close="draft = null"
-                />
-                <SecondaryButton v-else size="small" data-new-tool @click="writeNewTool">
-                    {{ translate("toolkits.frontend.image_editor.new_tool") }}
-                </SecondaryButton>
+                </template>
+                <template v-else>
+                    <SecondaryButton size="small" data-new-tool @click="writeNewTool">
+                        {{ translate("toolkits.frontend.image_editor.new_tool") }}
+                    </SecondaryButton>
+                </template>
             </aside>
         </div>
     </div>

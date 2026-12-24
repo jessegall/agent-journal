@@ -52,16 +52,16 @@ const recordHref = computed(() => props.entries[0].href ?? firstMoment.value.hre
                 <span class="truncate">{{ firstMoment.title }}</span>
             </Link>
         </header>
-        <CommentAnswer
-            v-for="{ id, at, href, mark, moment } in entries"
-            :key="id"
-            class="comment-part"
-            :at="at"
-            :href="href ?? moment.href"
-            :mark="mark"
-            :moment="moment"
-            @open="openedKey = moment.comment.id"
-        />
+        <template v-for="{ id, at, href, mark, moment } in entries" :key="id">
+            <CommentAnswer
+                class="comment-part"
+                :at="at"
+                :href="href ?? moment.href"
+                :mark="mark"
+                :moment="moment"
+                @open="openedKey = moment.comment.id"
+            />
+        </template>
     </article>
 </template>
 

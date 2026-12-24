@@ -16,6 +16,8 @@ main() {
     folder=$(make_private_folder)
     # The waiter beside the driver leaves a waiting line here for the display to type.
     export JOURNAL_DISPLAY_FOLDER="$folder"
+    # Says that this display types the settings chosen in the journal, as one of an older client does not.
+    export JOURNAL_DISPLAY_TYPES_SETTINGS=yes
     saved_mode=$(stty -g < /dev/tty)
     trap 'stop_driver "$folder"; restore_terminal "$saved_mode" "$folder"; exit 130' INT HUP TERM
     make_pipes "$folder"
@@ -173,6 +175,7 @@ read_keys() {
         fi
         press_requested_escape "$folder"
         type_waiting_line "$folder"
+        type_settings_line "$folder"
         open_requested_settings "$folder"
         stop_disconnected_driver "$folder" "$driver_pid"
     done
@@ -230,18 +233,34 @@ press_requested_escape() {
     printf '\033' >&3
 }
 
-# Types the line the waiter left once nobody typed for a moment: the unsent text goes, the line is sent with Enter
-# after a pause (sooner reads as a paste), and the unsent text comes back.
+# Types the line the waiter left for the driver.
 type_waiting_line() {
-    local folder=$1 unsent
-    [ -s "$folder/wake-line" ] && is_quiet "$folder" || return 0
+    type_line "$1" "$1/wake-line"
+}
+
+# Types the line that sets the model or the effort. The driver may ask whether to switch, with yes chosen; on an empty
+# line the second Enter does nothing.
+type_settings_line() {
+    type_line "$1" "$1/settings-line" confirm
+}
+
+# Types the line of the file once nobody typed for a moment: the unsent text goes, the line is sent with Enter after a
+# pause (sooner reads as a paste), and the unsent text comes back: type_line <folder> <file> [confirm]
+type_line() {
+    local folder=$1 line=$2 unsent
+    [ -s "$line" ] && is_quiet "$folder" || return 0
     unsent=$(cat "$folder/unsent" 2>/dev/null)
     erase_text "$unsent" >&3
-    cat "$folder/wake-line" >&3
+    cat "$line" >&3
     sleep 0.2
     printf '\r' >&3
+    if [ "${3:-}" = confirm ]; then
+        sleep 1
+        printf '\r' >&3
+        sleep 0.2
+    fi
     printf '%s' "$unsent" >&3
-    rm -f "$folder/wake-line"
+    rm -f "$line"
 }
 
 is_quiet() {

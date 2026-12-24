@@ -70,30 +70,32 @@ function readAgain(): void {
 
 <template>
     <slot :option="section.option" :choose="connect" />
-    <div v-if="showsPanel" class="flex flex-col gap-4" data-new-chat-connecting>
-        <h2 class="m-0 text-body font-medium text-text">{{ section.words.title }}</h2>
-        <template v-if="section.command && section.expiresAt">
-            <WaitingCommand
-                :line="section.words.command"
-                :command="section.command"
-                :waiting-label="section.words.waiting"
-                :expires-label="section.words.expires"
-                :expires-at="section.expiresAt"
-                @expire="readAgain"
-            />
-        </template>
-        <template v-else-if="section.renewal">
-            <NoticePanel :title="section.words.endedTitle" :text="section.words.endedText" data-command-ended>
-                <PageActionButton :action="section.renewal" is-primary />
-            </NoticePanel>
-        </template>
-        <template v-if="section.command || section.renewal">
-            <div class="flex">
-                <GhostButton :pending="cancellation.processing" data-new-chat-cancel @click="cancel">
-                    {{ section.words.cancel }}
-                </GhostButton>
-            </div>
-        </template>
-    </div>
+    <template v-if="showsPanel">
+        <div class="flex flex-col gap-4" data-new-chat-connecting>
+            <h2 class="m-0 text-body font-medium text-text">{{ section.words.title }}</h2>
+            <template v-if="section.command && section.expiresAt">
+                <WaitingCommand
+                    :line="section.words.command"
+                    :command="section.command"
+                    :waiting-label="section.words.waiting"
+                    :expires-label="section.words.expires"
+                    :expires-at="section.expiresAt"
+                    @expire="readAgain"
+                />
+            </template>
+            <template v-else-if="section.renewal">
+                <NoticePanel :title="section.words.endedTitle" :text="section.words.endedText" data-command-ended>
+                    <PageActionButton :action="section.renewal" is-primary />
+                </NoticePanel>
+            </template>
+            <template v-if="section.command || section.renewal">
+                <div class="flex">
+                    <GhostButton :pending="cancellation.processing" data-new-chat-cancel @click="cancel">
+                        {{ section.words.cancel }}
+                    </GhostButton>
+                </div>
+            </template>
+        </div>
+    </template>
     <slot v-else name="notice" />
 </template>

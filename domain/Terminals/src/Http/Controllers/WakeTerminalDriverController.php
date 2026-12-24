@@ -38,6 +38,11 @@ final readonly class WakeTerminalDriverController
     public const string INTERRUPT_WAY = 'interrupt';
 
     /**
+     * The way of a line that sets the model or the effort of the driver, which is typed for its user and starts no turn.
+     */
+    public const string SETTINGS_WAY = 'settings';
+
+    /**
      * The longest time an idle waiter waits for work in one request.
      */
     private const int WAIT_SECONDS = 25;

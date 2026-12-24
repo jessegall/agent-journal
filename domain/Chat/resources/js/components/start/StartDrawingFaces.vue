@@ -13,5 +13,7 @@ defineProps<{
 </script>
 
 <template>
-    <polygon v-for="face in faces" :key="face.points" :points="face.points" :data-face="face.look" />
+    <template v-for="face in faces" :key="face.points">
+        <polygon :points="face.points" :data-face="face.look" />
+    </template>
 </template>

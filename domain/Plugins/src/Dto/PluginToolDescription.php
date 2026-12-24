@@ -107,6 +107,19 @@ final readonly class PluginToolDescription
     }
 
     /**
+     * What the plugin says a field holds when the agent leaves it out.
+     *
+     * @param  string  $field
+     * @return Option<mixed>
+     */
+    public function defaultOf(string $field): Option
+    {
+        $schema = $this->input['properties'][$field] ?? null;
+
+        return Option::fromValue(is_array($schema) ? $schema['default'] ?? null : null);
+    }
+
+    /**
      * Whether the value is a text of at most so many characters.
      */
     private static function isText(mixed $value, int $limit): bool

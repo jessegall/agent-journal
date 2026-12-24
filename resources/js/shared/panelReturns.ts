@@ -1,4 +1,5 @@
 import { keepStoredJson, readStoredJson } from "@shared/browserStorage";
+import { pathOf } from "@shared/pathOf";
 
 const STORAGE_KEY = "panel-returns";
 const KEPT = 50;
@@ -41,8 +42,4 @@ function isOnWayBack(returns: Returns, path: string, from: string): boolean {
 
 function storedReturns(): Returns {
     return readStoredJson("session", STORAGE_KEY, (decoded) => decoded as Returns | null) ?? {};
-}
-
-function pathOf(href: string): string {
-    return new URL(href, window.location.origin).pathname;
 }

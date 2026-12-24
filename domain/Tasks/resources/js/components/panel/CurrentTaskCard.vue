@@ -70,40 +70,40 @@ function workedFor(line: CurrentTaskLineData): string | null {
         data-current-task
         :data-alive="isAlive || undefined"
     >
-        <li v-for="line in lines" :key="line.key" class="col-span-full grid grid-cols-subgrid">
-            <Link
-                :href="line.href"
-                preserve-scroll
-                preserve-state
-                class="col-span-full grid min-h-7 grid-cols-subgrid items-center px-3 text-small text-text-2 outline-none hover:bg-text/4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus pointer-coarse:min-h-11"
-                :title="line.title"
-                data-current-task-line
-            >
-                <span
-                    class="relative size-1.5 rounded-full"
-                    :class="isAlive ? 'bg-tone-work' : 'bg-text-4'"
-                    aria-hidden="true"
+        <template v-for="line in lines" :key="line.key">
+            <li class="col-span-full grid grid-cols-subgrid">
+                <Link
+                    :href="line.href"
+                    preserve-scroll
+                    preserve-state
+                    class="col-span-full grid min-h-7 grid-cols-subgrid items-center px-3 text-small text-text-2 outline-none hover:bg-text/4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus pointer-coarse:min-h-11"
+                    :title="line.title"
+                    data-current-task-line
                 >
-                    <template v-if="isAlive">
-                        <span
-                            class="absolute inset-0 rounded-full bg-tone-work motion-safe:animate-ping motion-reduce:hidden"
-                        />
-                    </template>
-                </span>
-                <span class="truncate font-medium text-text" data-current-task-agent>
-                    {{ line.agentName }}
-                </span>
-                <span class="text-text-4 tabular-nums">
-                    #{{ line.number }}
-                </span>
-                <span class="truncate" data-current-task-title>{{ line.title }}</span>
-                <template v-if="workedFor(line)">
-                    <span class="text-right text-text-3 tabular-nums" data-current-task-started>
-                        {{ workedFor(line) }}
+                    <span
+                        class="relative size-1.5 rounded-full"
+                        :class="isAlive ? 'bg-tone-work' : 'bg-text-4'"
+                        aria-hidden="true"
+                    >
+                        <template v-if="isAlive">
+                            <span
+                                class="absolute inset-0 rounded-full bg-tone-work motion-safe:animate-ping motion-reduce:hidden"
+                            />
+                        </template>
                     </span>
-                </template>
-            </Link>
-        </li>
+                    <span class="truncate font-medium text-text" data-current-task-agent>
+                        {{ line.agentName }}
+                    </span>
+                    <span class="text-text-4 tabular-nums">#{{ line.number }}</span>
+                    <span class="truncate" data-current-task-title>{{ line.title }}</span>
+                    <template v-if="workedFor(line)">
+                        <span class="text-right text-text-3 tabular-nums" data-current-task-started>
+                            {{ workedFor(line) }}
+                        </span>
+                    </template>
+                </Link>
+            </li>
+        </template>
     </ul>
 </template>
 

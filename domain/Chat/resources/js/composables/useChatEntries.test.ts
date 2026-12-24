@@ -43,7 +43,7 @@ function list(items: ChatEntry[], given: Partial<ChatEntryListData> = {}): ChatE
         previousPosition: null,
         isAtEnd: true,
         changeCursor: "first",
-        firstUnreadKey: null,
+        openedAtKey: null,
         ...given,
     };
 }

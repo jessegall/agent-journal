@@ -21,11 +21,13 @@ use Illuminate\Container\Container;
 use Illuminate\Support\Arr;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\AcceptedIf;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What an agent of the profile may use. An empty list allows everything of its sort, but an empty list of addresses
  * opens none.
  */
+#[TypeScript]
 final class ProfileAccessData extends JournalData
 {
     /**

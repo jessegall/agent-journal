@@ -126,25 +126,20 @@ function readAll(): void {
                         {{ READ_ALL }}
                     </button>
                 </div>
-                <button
-                    v-for="reply in replies"
-                    :key="reply.id"
-                    type="button"
-                    :class="ROW"
-                    :data-missed-reply="reply.id"
-                    @click="choose(reply.id)"
-                >
-                    <time class="min-w-[34px] flex-none text-badge text-text-3 tabular-nums">
-                        {{ messageTime(reply.at, new Date()) }}
-                    </time>
-                    <span class="min-w-0 flex-1 truncate">{{ reply.text }}</span>
-                    <Icon
-                        name="chevron-down"
-                        :size="12"
-                        class="text-text-3"
-                        :class="{ 'rotate-180': reply.place === 'above' }"
-                    />
-                </button>
+                <template v-for="reply in replies" :key="reply.id">
+                    <button type="button" :class="ROW" :data-missed-reply="reply.id" @click="choose(reply.id)">
+                        <time class="min-w-[34px] flex-none text-badge text-text-3 tabular-nums">
+                            {{ messageTime(reply.at, new Date()) }}
+                        </time>
+                        <span class="min-w-0 flex-1 truncate">{{ reply.text }}</span>
+                        <Icon
+                            name="chevron-down"
+                            :size="12"
+                            class="text-text-3"
+                            :class="{ 'rotate-180': reply.place === 'above' }"
+                        />
+                    </button>
+                </template>
                 <template v-if="!isAtNewest">
                     <div class="-mx-1.5 my-1.5 h-px bg-line" role="separator" />
                     <button type="button" :class="[ROW, 'text-text-2']" @click="goToNewest">

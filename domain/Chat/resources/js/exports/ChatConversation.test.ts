@@ -128,7 +128,7 @@ function list(items: ChatEntry[] = []): ChatEntryListData {
         previousPosition: null,
         isAtEnd: true,
         changeCursor: "first",
-        firstUnreadKey: null,
+        openedAtKey: null,
     };
 }
 

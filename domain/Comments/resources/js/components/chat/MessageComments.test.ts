@@ -109,6 +109,24 @@ describe("the comments on the messages of a chat", () => {
         view.unmount();
     });
 
+    it("takes the highlight off the words once the comment on them is cancelled", async () => {
+        const view = mount(Page, { props: { comments: [] }, attachTo: document.body });
+
+        await settle();
+        writtenOnMessage.value = { messageId: "m1", words: { words: "the files", before: "", after: "", start: null } };
+        await settle();
+
+        expect(markedIn("m1")).toEqual(["the files"]);
+
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        await settle();
+
+        expect(view.find("textarea").exists()).toBe(false);
+        expect(markedIn("m1")).toEqual([]);
+
+        view.unmount();
+    });
+
     it("offers nothing for words that are being typed", () => {
         const offer = mount(CommentOffer, { props: { message: null } });
 

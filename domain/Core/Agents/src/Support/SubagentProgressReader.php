@@ -213,7 +213,11 @@ final readonly class SubagentProgressReader
     {
         $agentIds = $agents->pluck('id')->values()->all();
         $byId = $agents->keyBy('id');
-        $assignments = AgentAssignment::query()->forChildren($agentIds)->get()->load(['message', 'newestMessage']);
+        $assignments = AgentAssignment::query()
+            ->forChildren($agentIds)
+            ->withJobStart()
+            ->get()
+            ->load(['message', 'newestMessage']);
 
         $waiting = $this->waitingActorIds($assignments->pluck('child_actor_id')->values()->all());
 
