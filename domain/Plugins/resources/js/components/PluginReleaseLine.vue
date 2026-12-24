@@ -4,12 +4,12 @@ import DangerButton from "@components/button/DangerButton.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
+import SectionLine from "@components/list/SectionLine.vue";
 import type { PluginReleaseLineData } from "@generated/types/plugins";
 import { dayName } from "@shared/format";
 import { translate } from "@shared/translate";
 import { useNow } from "@shared/useNow";
 import PluginBand from "./PluginBand.vue";
-import PluginLine from "./PluginLine.vue";
 import { usePluginSend } from "../composables/pluginSend";
 
 /**
@@ -80,7 +80,7 @@ function revoke(): void {
         </li>
     </template>
     <template v-else>
-        <PluginLine icon="layers" :name="release.version" :line="lineOf(release)">
+        <SectionLine icon="layers" :name="release.version" :line="lineOf(release)">
             <template v-if="release.reviewHref">
                 <SecondaryButton size="touch" :href="release.reviewHref">
                     {{ translate("plugins.frontend.plugin_releases.review") }}
@@ -94,6 +94,6 @@ function revoke(): void {
                     {{ translate("plugins.frontend.plugin_releases.revoke") }}
                 </GhostButton>
             </template>
-        </PluginLine>
+        </SectionLine>
     </template>
 </template>

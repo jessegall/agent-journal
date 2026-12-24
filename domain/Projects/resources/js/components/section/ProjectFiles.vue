@@ -27,7 +27,7 @@ defineProps<{
                 </template>
             </ul>
             <template v-if="files.rows.length > 0">
-                <ul class="mt-3 divide-y divide-line border-t border-line pt-1">
+                <ul class="mt-3 border-t border-line pt-1">
                     <template v-for="row in files.rows" :key="row.key"><ProjectRow :row="row" /></template>
                 </ul>
             </template>

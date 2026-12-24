@@ -5,6 +5,7 @@ import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Icon from "@components/icon/Icon.vue";
+import SectionLine from "@components/list/SectionLine.vue";
 import type { PluginUpdatePage } from "@generated/types/plugins";
 import { translate } from "@shared/translate";
 import PluginBand from "../../components/PluginBand.vue";
@@ -12,7 +13,6 @@ import PluginBar from "../../components/PluginBar.vue";
 import PluginChanges from "../../components/PluginChanges.vue";
 import PluginColumns from "../../components/PluginColumns.vue";
 import PluginDetails from "../../components/PluginDetails.vue";
-import PluginLine from "../../components/PluginLine.vue";
 import PluginPage from "../../components/PluginPage.vue";
 import PluginRefusal from "../../components/PluginRefusal.vue";
 import PluginSection from "../../components/PluginSection.vue";
@@ -110,7 +110,7 @@ function clear(setting: string): void {
                 </template>
                 <PluginSection :title="translate('plugins.frontend.update.after')">
                     <ul>
-                        <PluginLine
+                        <SectionLine
                             icon="reset"
                             :name="translate('plugins.frontend.update.restore', { version: props.update.from })"
                             :line="translate('plugins.frontend.update.stays_possible')"

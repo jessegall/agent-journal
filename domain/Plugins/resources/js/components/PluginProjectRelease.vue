@@ -3,10 +3,10 @@ import { ref } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
+import SectionLine from "@components/list/SectionLine.vue";
 import type { ProjectPluginReleaseData } from "@generated/types/plugins";
 import { translate } from "@shared/translate";
 import PluginBand from "./PluginBand.vue";
-import PluginLine from "./PluginLine.vue";
 import PluginSection from "./PluginSection.vue";
 import { usePluginSend } from "../composables/pluginSend";
 
@@ -44,17 +44,17 @@ function restore(): void {
 <template>
     <PluginSection :title="translate('plugins.frontend.plugin_project_release.title')">
         <ul>
-            <PluginLine
+            <SectionLine
                 icon="layers"
                 :name="release.version"
                 :line="isOn ? translate('plugins.frontend.plugin_project_release.in_use') : undefined"
             />
             <template v-if="release.update">
-                <PluginLine icon="layers" :name="release.update.name" :line="release.update.line">
+                <SectionLine icon="layers" :name="release.update.name" :line="release.update.line">
                     <SecondaryButton size="touch" :href="release.update.href" data-plugin-update-link>
                         {{ translate("plugins.frontend.plugin_project_release.update") }}
                     </SecondaryButton>
-                </PluginLine>
+                </SectionLine>
             </template>
             <template v-if="release.previous && isAsked">
                 <li class="border-t border-line py-1.5">
@@ -78,11 +78,11 @@ function restore(): void {
                 </li>
             </template>
             <template v-else-if="release.previous">
-                <PluginLine icon="layers" :name="release.previous.name" :line="release.previous.line">
+                <SectionLine icon="layers" :name="release.previous.name" :line="release.previous.line">
                     <SecondaryButton size="touch" data-plugin-restore @click="isAsked = true">
                         {{ translate("plugins.frontend.plugin_project_release.restore") }}
                     </SecondaryButton>
-                </PluginLine>
+                </SectionLine>
             </template>
         </ul>
     </PluginSection>
