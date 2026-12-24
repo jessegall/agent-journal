@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
+use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Models\Process;
@@ -79,6 +81,21 @@ final class ProcessesSettingsPageTest extends EngineTestCase
             ->where('processes.items.1.stop.href', $stop)
             ->where('processes.items.1.href', route('settings.processes.show', $next))
             ->where('processes.hasOlder', false)
+            ->etc());
+    }
+
+    public function test_a_process_that_prints_how_far_it_is_shows_that_and_another_shows_nothing(): void
+    {
+        $this->start('running');
+        $this->start('next');
+
+        $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
+
+        $launcher->shouldReceive('outputOf')->andReturn(new Some("[ 12%] first\n[ 45%] second\n"));
+
+        $this->get(route('settings.processes'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('processes.items.0.state.percentage', 45)
+            ->where('processes.items.1.state.percentage', null)
             ->etc());
     }
 

@@ -29,6 +29,7 @@ final readonly class ProcessObservation
      * @param  Option<string>  $stopperName  none for a process nobody asked to stop
      * @param  Option<string>  $memoryReason  why the line waits for free memory; none for a process it does not hold up
      * @param  Option<ProcessOrigin>  $origin  whose it is and what it is shown with; none for one no chat shows
+     * @param  Option<int>  $percentage  how far it is with its work; none for one that does not print that
      */
     public function __construct(
         public ProcessResource $process,
@@ -38,6 +39,7 @@ final readonly class ProcessObservation
         public Option $stopperName = new None(),
         public Option $memoryReason = new None(),
         public Option $origin = new None(),
+        public Option $percentage = new None(),
     ) {}
 
     /**
@@ -71,6 +73,7 @@ final readonly class ProcessObservation
             'number' => $process['number'],
             'status' => $this->stage()->value,
             'statusLabel' => $this->statusLabel($now),
+            'progress' => $this->percentage->map(static fn (int $percentage): string => "{$percentage}%")->getOrElse(null),
             'waitReason' => $this->memoryReason->getOrElse(null),
             'exitCode' => $process['exitCode'],
             'runningNow' => $this->holderLabels(),

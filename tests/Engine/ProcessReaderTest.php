@@ -12,16 +12,22 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\ProcessReader;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\Attributes\EngineTest;
 
 #[EngineTest(ProcessReader::class)]
 final class ProcessReaderTest extends TestDomainTestCase
 {
+    use SeedsAccounts;
+    use StartsBackgroundProcesses;
+
     private const string COMMAND = 'echo hello';
 
     public function test_a_shell_call_before_and_after_keeps_a_finished_process_with_its_output(): void
@@ -53,6 +59,19 @@ final class ProcessReaderTest extends TestDomainTestCase
         $finish = new FinishProcessCommand($process->id, FinishProcessData::new());
 
         $this->assertThrows(fn () => $this->dispatch($finish), ProcessRefused::class);
+    }
+
+    public function test_a_process_that_runs_says_how_far_it_is_and_hides_what_it_printed_for_a_bar(): void
+    {
+        $processId = $this->backgroundProcessOf($this->agentActor(), 'chat', 'judge', 'make');
+        $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
+
+        $launcher->shouldReceive('outputOf')->andReturn(new Some("reads \e]9;4;1;45\x07files"));
+
+        $details = $this->app->make(ProcessReader::class)->read($processId, 5)->detailsAt(now());
+
+        $this->assertSame('45%', $details['progress']);
+        $this->assertSame('reads files', $details['output']);
     }
 
     public function test_the_end_of_a_megabyte_of_output_is_read_without_the_rest(): void

@@ -12,6 +12,7 @@ use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Dto\QueueSlotHolder;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Models\Process;
+use App\Engine\Shell\Progress\ProcessProgressReader;
 use App\Engine\Shell\Resources\ProcessResource;
 use Override;
 
@@ -33,6 +34,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
         private ProcessStartReader $starts,
         private QueueSlotReader $slots,
         private MemoryWaits $waits,
+        private ProcessProgressReader $progress,
     ) {}
 
     /**
@@ -101,7 +103,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     {
         $process = Process::query()->inBackgroundOf($subject)->whereKey($processId)->option();
 
-        return $process->map($this->withOutput(...));
+        return $process->map($this->withOutput(...))->map($this->withoutSequences(...));
     }
 
     /**
@@ -167,7 +169,8 @@ final readonly class ProcessReader implements Contracts\ProcessReader
             ->limit(self::PROCESSES_LIMIT)
             ->get()
             ->map($this->withOutputEnd(...))
-            ->map(fn (ProcessResource $process): ProcessResource => $process->withLastLines(self::LINES_LIMIT))
+            ->map($this->withoutSequences(...))
+            ->map(static fn (ProcessResource $process): ProcessResource => $process->withLastLines(self::LINES_LIMIT))
             ->values()
             ->all();
     }
@@ -177,9 +180,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
      */
     private function observationOf(Process $process, int $linesLimit = self::LINES_LIMIT): ProcessObservation
     {
-        $resource = $this->withOutputEnd($process)->withLastLines($linesLimit);
-
-        return $this->seenAs($process, $resource);
+        return $this->seenAs($process, $this->withOutputEnd($process))->withLastLines($linesLimit);
     }
 
     /**
@@ -191,7 +192,8 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     }
 
     /**
-     * The process in this form, with its place in the line, what runs before it and the name of who stopped it.
+     * The process in this form, with its place in the line, what runs before it, the name of who stopped it and how far
+     * its output says it is.
      */
     private function seenAs(Process $process, ProcessResource $resource): ProcessObservation
     {
@@ -199,14 +201,36 @@ final readonly class ProcessReader implements Contracts\ProcessReader
         $stopperName = $process->stopper_actor_id->map($this->names->nameOf(...));
 
         return new ProcessObservation(
-            $resource,
+            $this->withoutSequences($resource),
             $process->tool_call_id,
             $queuePosition,
             $this->holdersBefore($queuePosition),
             $stopperName,
             $this->waits->reasonFor($process),
             $process->origin(),
+            $this->percentageOf($resource),
         );
+    }
+
+    /**
+     * How far a process that runs is with its work; none for one that ended or does not print that.
+     *
+     * @param  ProcessResource  $process
+     * @return Option<int>
+     */
+    private function percentageOf(ProcessResource $process): Option
+    {
+        return $process->output
+            ->filter(static fn (): bool => $process->status->is(ProcessStatus::Running))
+            ->flatMap($this->progress->percentageOf(...));
+    }
+
+    /**
+     * The process with its output as a person reads it, without what it printed for a progress bar.
+     */
+    private function withoutSequences(ProcessResource $process): ProcessResource
+    {
+        return $process->withOutput($process->output->map($this->progress->withoutSequences(...)));
     }
 
     /**

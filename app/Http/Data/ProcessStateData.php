@@ -25,12 +25,14 @@ final class ProcessStateData extends JournalData
      * @param  StateTone  $tone
      * @param  Option<string>  $runningSince  when it started, for one that runs
      * @param  Option<int>  $elapsedMs  how long it ran, for one that ended by itself
+     * @param  Option<int>  $percentage  how far one that runs is with its work, when it prints that
      */
     public function __construct(
         public readonly string $words,
         public readonly StateTone $tone,
         public readonly Option $runningSince = new None(),
         public readonly Option $elapsedMs = new None(),
+        public readonly Option $percentage = new None(),
     ) {}
 
     /**
@@ -58,7 +60,12 @@ final class ProcessStateData extends JournalData
     {
         $words = __('core.engine.shell.process_observation.running');
 
-        return new self($words, StateTone::Busy, $observation->process->startedAt);
+        return new self(
+            $words,
+            StateTone::Busy,
+            $observation->process->startedAt,
+            percentage: $observation->percentage,
+        );
     }
 
     /**
