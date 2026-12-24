@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Resources;
 
-use App\Engine\Records\JournalResource;
-use App\Engine\Support\Attributes\Generated;
+use App\Engine\Attributes\Generated;
+use App\Engine\Data\JournalResource;
 use Illuminate\Support\Carbon;
 
 /**

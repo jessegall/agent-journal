@@ -277,6 +277,16 @@ final class Plugin extends RootModel
     }
 
     /**
+     * Its dashboards, one for each project that has one.
+     *
+     * @return HasMany<PluginDashboard, $this>
+     */
+    public function dashboards(): HasMany
+    {
+        return $this->hasMany(PluginDashboard::class, 'plugin_id');
+    }
+
+    /**
      * The reviews of its checks by an agent.
      *
      * @return HasMany<PluginReview, $this>

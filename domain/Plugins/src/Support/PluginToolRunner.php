@@ -47,7 +47,7 @@ final readonly class PluginToolRunner
         }
 
         try {
-            return self::responseOf($this->container->resultOf($plugin->release, $tool, $input));
+            return self::responseOf($this->container->resultOf($plugin->release, $tool->command, $input));
         } catch (ImageBuildFailed) {
             return Response::error(__('plugins.mcp.declared_tool.unavailable'));
         }

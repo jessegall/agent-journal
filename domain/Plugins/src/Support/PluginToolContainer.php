@@ -33,34 +33,57 @@ final readonly class PluginToolContainer
     private const int SECONDS_LIMIT = 25;
 
     /**
-     * The most bytes one environment variable takes once packed.
+     * The most bytes one environment variable takes once packed, and over how many of them the input may go.
      */
     private const int PACKED_BYTES_LIMIT = 120_000;
+
+    private const int INPUT_PIECES_LIMIT = 8;
+
+    /**
+     * The megabytes of what a command prints that Docker keeps: a dashboard of its largest size, written as a log.
+     */
+    private const int LOG_MEGABYTES = 4;
 
     public function __construct(private ShortLivedContainerRunner $containers, private PluginReleaseDisk $disk) {}
 
     /**
-     * How the command ended.
+     * How the command ended. It reads the project only when it names it and there is a copy of it.
      *
      * @param  PluginRelease  $release
-     * @param  PluginToolDescription  $tool
+     * @param  non-empty-list<string>  $command
      * @param  array<string, mixed>  $input
+     * @param  Option<string>  $snapshotFolder  the copy of the project in the volume of the snapshots
      * @return ContainerResult
      */
-    public function resultOf(PluginRelease $release, PluginToolDescription $tool, array $input): ContainerResult
-    {
+    public function resultOf(
+        PluginRelease $release,
+        array $command,
+        array $input,
+        Option $snapshotFolder = new None(),
+    ): ContainerResult {
         $environment = new EnvironmentVariableBag()
-            ->with('INPUT', self::packed((object) $input))
             ->with('FILES', self::packed((object) $this->filesOf($release)));
 
-        $command = array_map(
-            str_replace(PluginToolDescription::INPUT, self::INPUT_FILE, ?),
-            $tool->command,
+        foreach (self::piecesOf((object) $input) as $number => $piece) {
+            $environment = $environment->with("INPUT_{$number}", $piece);
+        }
+
+        $project = $snapshotFolder->map(static fn (string $folder): string => "/snapshots/{$folder}");
+
+        $line = str_replace(
+            [PluginToolDescription::INPUT, PluginToolDescription::PROJECT],
+            [self::INPUT_FILE, $project->getOrElse(PluginToolDescription::PROJECT)],
+            $command,
         );
 
-        $start = ContainerStart::shortLived(CodeCommandmentsChecker::IMAGE, $environment, [])
-            ->withCommand($command)
-            ->isolatedWithin(ContainerLimit::of(cores: 1, memory: 1));
+        $mounts = $project
+            ->map(static fn (): array => [MountSource::of(CheckoutSnapshotter::VOLUME)->readOnlyAt('/snapshots')])
+            ->getOrElse([]);
+
+        $start = ContainerStart::shortLived(CodeCommandmentsChecker::IMAGE, $environment, $mounts)
+            ->withCommand($line)
+            ->isolatedWithin(ContainerLimit::of(cores: 1, memory: 1))
+            ->withLogOf(self::LOG_MEGABYTES);
 
         return $this->containers->resultOfBuild(CodeCommandmentsChecker::DOCKERFILE, $start, self::SECONDS_LIMIT);
     }
@@ -89,12 +112,29 @@ final readonly class PluginToolContainer
      */
     private static function packed(object $values): string
     {
-        $packed = base64_encode((string) gzencode(json_encode($values, JSON_THROW_ON_ERROR)));
+        $pieces = self::piecesOf($values);
 
-        if (strlen($packed) > self::PACKED_BYTES_LIMIT) {
+        if (count($pieces) > 1) {
             throw PluginRefused::toolTooLarge();
         }
 
-        return $packed;
+        return $pieces[0];
+    }
+
+    /**
+     * The values as pieces of text that each fit in an environment variable; refused when there are too many.
+     *
+     * @return non-empty-list<string>
+     */
+    private static function piecesOf(object $values): array
+    {
+        $packed = base64_encode((string) gzencode(json_encode($values, JSON_THROW_ON_ERROR)));
+        $pieces = str_split($packed, self::PACKED_BYTES_LIMIT);
+
+        if (count($pieces) > self::INPUT_PIECES_LIMIT) {
+            throw PluginRefused::toolTooLarge();
+        }
+
+        return $pieces;
     }
 }

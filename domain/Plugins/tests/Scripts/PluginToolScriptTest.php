@@ -63,7 +63,8 @@ final class PluginToolScriptTest extends EngineTestCase
     {
         $environment = [
             'WORK_FOLDER' => $this->folder,
-            'INPUT' => self::packed(['text' => 'two words']),
+            'INPUT_0' => substr($input, 0, 10),
+            'INPUT_1' => substr($input, 10),
             'FILES' => self::packed(['tools/show.sh' => base64_encode('printf "shown: "; cat "$1"')]),
         ];
 
