@@ -41,6 +41,7 @@ final class SharedChatDialogsTest extends EngineTestCase
         $withdrawn = $this->invite($actor);
 
         $this->seedAsCommand(static fn () => $withdrawn->withdraw());
+
         $this->invite($actor, expiresAt: now()->subMinute());
         $this->invite($this->newActor());
 
@@ -57,12 +58,24 @@ final class SharedChatDialogsTest extends EngineTestCase
     {
         config(['app.url' => 'http://localhost']);
 
-        $this->actor();
+        $this->actingOwner();
+        $this->actingAs($this->newActor());
 
         $dialog = DialogReferenceData::to(InviteJournalDialog::class);
 
         $this->assertDialog('/files', $dialog, fn (AssertableInertia $page) => $page
             ->where('dialog.isPublic', false)
-            ->where('dialog.address', 'http://localhost'));
+            ->where('dialog.address', 'http://localhost')
+            ->where('dialog.settingsHref', null));
+    }
+
+    public function test_an_owner_is_led_to_the_settings_of_the_tunnel(): void
+    {
+        $this->actingOwner();
+
+        $dialog = DialogReferenceData::to(InviteJournalDialog::class);
+
+        $this->assertDialog('/files', $dialog, fn (AssertableInertia $page) => $page
+            ->where('dialog.settingsHref', route('settings.domains.show', 'journal-links')));
     }
 }

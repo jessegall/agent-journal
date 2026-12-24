@@ -1,6 +1,7 @@
 # The journal's front door in a cluster: 54708 serves users through the Ingress at the one host the journal answers to,
-# and 54700 takes only the calls agents make back to the journal. Every forwarded header is set here, never passed on: the visitor's
-# address is the first one, read from the right, that is no proxy of the cluster.
+# 54700 takes only the calls agents make back to the journal, and 54707 only what another journal sends through a tunnel.
+# Every forwarded header is set here, never passed on: the visitor's address is the first one, read from the right, that
+# is no proxy of the cluster.
 {
 	admin off
 	auto_https off
@@ -49,6 +50,21 @@
 
 	@callback path /hooks/* /shell-lines /shell-segments/* /run-texts /secret-values/* /line-tokens/* /file-changes /agent/mcp/v1 /integrations/imports/credentials /git/github/* /up
 	handle @callback {
+		reverse_proxy app:54706 {
+			import canonical
+		}
+	}
+	respond 404
+}
+
+# What another journal reaches through the tunnel its owner switched on, and nothing else of the journal: no page to sign
+# in on, and nobody is signed in here, whatever a visitor sends along. Its addresses carry secrets, so none is logged.
+:54707 {
+	log_skip
+	request_header -Cookie
+
+	@shared path /journal-invites/* /journal-links/*
+	handle @shared {
 		reverse_proxy app:54706 {
 			import canonical
 		}

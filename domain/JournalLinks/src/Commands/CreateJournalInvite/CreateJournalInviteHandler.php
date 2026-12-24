@@ -11,14 +11,14 @@ use Domain\JournalLinks\Data\CreateJournalInviteData;
 use Domain\JournalLinks\Data\MadeInviteData;
 use Domain\JournalLinks\Dto\NewInvite;
 use Domain\JournalLinks\Models\JournalInvite;
+use Domain\JournalLinks\Support\InviteAddress;
 use Domain\JournalLinks\Support\InviteLifetime;
 use Domain\JournalLinks\Support\LinkSecret;
-use Domain\JournalLinks\Support\PublicAddress;
 
 #[Handles(CreateJournalInviteCommand::class)]
 final readonly class CreateJournalInviteHandler extends CommandHandler
 {
-    public function __construct(private PublicAddress $address, private InviteLifetime $lifetime) {}
+    public function __construct(private InviteAddress $address, private InviteLifetime $lifetime) {}
 
     /**
      * Makes a code, keeps its digest and gives the link with it; nothing is made while no other journal can reach this
@@ -32,6 +32,12 @@ final readonly class CreateJournalInviteHandler extends CommandHandler
         $new = new NewInvite($data->label, LinkSecret::digestOf($code), $this->lifetime->end());
         $invite = JournalInvite::create($actor, $new);
 
-        return new MadeInviteData($invite->id, $invite->label, $link, $invite->expires_at);
+        return new MadeInviteData(
+            $invite->id,
+            $invite->label,
+            $link,
+            $invite->expires_at,
+            $this->address->mayChange(),
+        );
     }
 }

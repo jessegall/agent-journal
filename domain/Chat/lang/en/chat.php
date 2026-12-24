@@ -224,7 +224,6 @@ return [
     'frontend.reader.subagent_reader.files' => 'Files',
     'frontend.reader.subagent_reader.no_activity' => 'No activity',
     'frontend.reader.subagent_reader.no_commands' => 'No commands',
-    'frontend.reader.subagent_reader.no_files' => 'No files changed',
     'frontend.reader.subagent_reader.overview' => 'Overview',
     'frontend.reader.subagent_reader.terminal' => 'Terminal',
     'frontend.agent_menu.add_account' => 'Add an account',

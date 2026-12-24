@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\JournalLinks\Resources;
+
+use App\Engine\Attributes\Generated;
+use App\Engine\Data\JournalResource;
+use App\Engine\Options\Option;
+use Domain\JournalLinks\Enums\TunnelProvider;
+use Domain\JournalLinks\Enums\TunnelState;
+use Illuminate\Support\Carbon;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+
+/**
+ * A tunnel as it is sent out, without anything of its key.
+ */
+#[Generated('resource-shapes')]
+#[MapInputName(SnakeCaseMapper::class)]
+final class JournalTunnelResource extends JournalResource
+{
+    /**
+     * @param  string  $id
+     * @param  TunnelProvider  $provider
+     * @param  string  $name
+     * @param  Option<string>  $server
+     * @param  Option<string>  $keyReference  names the sealed key; it is never sent out
+     * @param  bool  $isChosen
+     * @param  TunnelState  $state
+     * @param  Option<string>  $address
+     * @param  bool  $isAddressKept
+     * @param  Option<string>  $changedAt
+     * @param  Carbon  $createdAt
+     * @param  Carbon  $updatedAt
+     */
+    public function __construct(
+        public readonly string $id,
+        public readonly TunnelProvider $provider,
+        public readonly string $name,
+        public readonly Option $server,
+        #[Hidden]
+        public readonly Option $keyReference,
+        public readonly bool $isChosen,
+        public readonly TunnelState $state,
+        public readonly Option $address,
+        public readonly bool $isAddressKept,
+        public readonly Option $changedAt,
+        public readonly Carbon $createdAt,
+        public readonly Carbon $updatedAt,
+    ) {}
+}

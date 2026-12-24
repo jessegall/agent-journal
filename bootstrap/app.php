@@ -69,7 +69,7 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // A credential, a sign-in code and a message, which may hold one, are never kept in the session to refill a form.
-        $exceptions->dontFlash(['token', 'secret', 'code', 'value', 'body']);
+        $exceptions->dontFlash(['token', 'secret', 'code', 'value', 'body', 'key']);
 
         // A refusal is an answer to whoever asked, not a failure of the journal.
         $exceptions->dontReport(DomainRefusal::class);

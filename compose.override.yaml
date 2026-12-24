@@ -138,6 +138,16 @@ services:
             - ./storage:/app/storage
             - /app/node_modules
 
+    background:
+        # The mounted project's .env is read by Laravel itself, as in the other services.
+        env_file: !reset []
+        image: ${COMPOSE_PROJECT_NAME}-development
+        command: ["sh", ".docker/dev/restart-on-change.sh", "php", "artisan", "journal:run-background"]
+        volumes:
+            - ${JOURNAL_SOURCE_FOLDER:-.}:/app
+            - ./storage:/app/storage
+            - /app/node_modules
+
     images:
         # The mounted project's .env is read by Laravel itself, as in the other services.
         env_file: !reset []

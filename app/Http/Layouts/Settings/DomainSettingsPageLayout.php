@@ -12,6 +12,8 @@ use App\Engine\Settings\Enums\SettingGroup;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\DomainSwitchData;
 use App\Http\Data\PageComponentData;
+use App\Http\Pages\Contracts\DomainSettingsBlock;
+use App\Http\Pages\Settings\DomainSettingsBlockReader;
 use App\Http\Pages\Settings\DomainSettingsPage;
 use App\Http\Pages\Settings\DomainSwitchDataResolver;
 use App\Http\Pages\Settings\SettingGroupData;
@@ -19,10 +21,13 @@ use App\Http\Requests\DomainRequest;
 use App\Http\Screens\Attributes\SettingsOf;
 use App\Http\Screens\Data\ChildScreenTabData;
 use Illuminate\Support\Collection;
+use Inertia\LiveProp;
 use Override;
+use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
+use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 
 /**
  * The page object of one domain's section of the settings: its switch, the settings it declares while it is on, and
@@ -33,11 +38,28 @@ abstract class DomainSettingsPageLayout extends SettingsPageLayout
     #[Hidden, FromContainer(DomainRequest::class)]
     public DomainRequest $request;
 
+    #[Hidden, FromContainer(DomainSettingsBlockReader::class)]
+    public DomainSettingsBlockReader $blocks;
+
     /**
      * The domain's switch, with the domains that go off or come on with it.
      */
     #[DataResolver(DomainSwitchDataResolver::class)]
     public ClosureLazy|DomainSwitchData $domainSwitch;
+
+    /**
+     * What the domain shows below its settings, read again as it changes; null for a domain with only its settings.
+     */
+    #[Computed]
+    #[LiteralTypeScriptType('Record<string, unknown> | null')]
+    public LiveProp $settingsBlock {
+        get => DataResolver::liveReadOfLate(
+            fn (): Option => $this->openBlock()->flatMap(static fn (DomainSettingsBlock $block): Option => $block->content()),
+            fn (): array => $this->openBlock()
+                ->map(static fn (DomainSettingsBlock $block): array => $block->reloadSignals())
+                ->getOrElse([]),
+        );
+    }
 
     /**
      * The domain under its name, with its settings.
@@ -106,6 +128,27 @@ abstract class DomainSettingsPageLayout extends SettingsPageLayout
         return Some::create(
             PageComponentData::ofPage(DomainSettingsPage::class, 'pages/settings/partials/DomainSwitch'),
         );
+    }
+
+    /**
+     * What the domain draws below its settings.
+     */
+    #[Override]
+    protected function sectionFooter(): Option
+    {
+        return $this->openBlock()
+            ->filter(static fn (DomainSettingsBlock $block): bool => $block->content()->isDefined())
+            ->map(static fn (DomainSettingsBlock $block): PageComponentData => $block->component());
+    }
+
+    /**
+     * The block of the open domain; none for a domain with only its settings.
+     *
+     * @return Option<DomainSettingsBlock>
+     */
+    private function openBlock(): Option
+    {
+        return $this->blocks->blockOf($this->request->domain());
     }
 
     /**

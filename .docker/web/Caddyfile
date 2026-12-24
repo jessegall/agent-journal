@@ -20,7 +20,7 @@
 	}
 
 	# A sign-in, a handoff or a credential request carries a secret in its address or body: it never reaches the log.
-	@secret path /login /login/code /setup/code /setup/open/* /join/* /settings/uninstall /settings/factory-reset /github/* /link/* /projects/link /projects/link/* /folder-work/* /accounts/logins/*/code /git/github/* /integrations/github/* /integrations/connect/* /integrations/*/credentials /integrations/*/approve /integrations/services/*/sign-in /integrations/services/*/remote-sign-in /integrations/remote-sign-in/* /setup/github/account /secrets /secrets/* /secret-values/* /line-tokens/* /plugins/*/checks/*/files /journal-invites /journal-invites/* /journal-links /journal-links/*
+	@secret path /login /login/code /setup/code /setup/open/* /join/* /settings/uninstall /settings/factory-reset /github/* /link/* /projects/link /projects/link/* /folder-work/* /accounts/logins/*/code /git/github/* /integrations/github/* /integrations/connect/* /integrations/*/credentials /integrations/*/approve /integrations/services/*/sign-in /integrations/services/*/remote-sign-in /integrations/remote-sign-in/* /setup/github/account /secrets /secrets/* /secret-values/* /line-tokens/* /plugins/*/checks/*/files /journal-invites /journal-invites/* /journal-links /journal-links/* /journal-tunnels/*
 	log_skip @secret
 
 	@terminal_work path /hooks/journal/terminal-work /hooks/journal/terminal-work/*
@@ -77,6 +77,15 @@
 :54701 {
 	@other not path /hooks/* /shell-lines /shell-segments/* /run-texts /secret-values/* /line-tokens/* /file-changes /agent/mcp/v1 /integrations/imports/credentials /git/github/* /terminal/sessions/sign /terminal/menus/v1/settings /up
 	respond @other 404
+	import journal
+}
+
+# What another journal reaches through the tunnel its owner switched on (domain/JournalLinks/src/Tunnels), and nothing
+# else of the journal: no page to sign in on, and nobody is signed in here, whatever a visitor sends along.
+:54707 {
+	@other not path /journal-invites/* /journal-links/*
+	respond @other 404
+	request_header -Cookie
 	import journal
 }
 

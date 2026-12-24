@@ -10,6 +10,7 @@ use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Actors\UserReader;
+use App\Engine\Background\Console\BackgroundRunner;
 use App\Engine\Bus;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Bus\HandlerRegistry;
@@ -35,6 +36,7 @@ use App\Engine\Drivers\DisposableAgents\DisposableUsageRecorder;
 use App\Engine\Drivers\Events\AgentContainerStopped;
 use App\Engine\Http\Contracts\DnsHostResolver;
 use App\Engine\Instructions\UpdatedInstructionSender;
+use App\Engine\Machine\Events\ResourcesApplied;
 use App\Engine\Options\Option;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Presence\Listeners\RecordRunStartSign;
@@ -77,7 +79,6 @@ use App\Engine\States\StateTypeRegistry;
 use App\Engine\Updates\Console\BuildCacheChoiceWriter;
 use App\Engine\Updates\Console\GithubKeyPrinter;
 use App\Engine\Updates\Console\UpdateChangeNotifier;
-use App\Engine\Machine\Events\ResourcesApplied;
 use App\Engine\Updates\Listeners\DivideMemory;
 use App\Engine\Updates\Listeners\WriteUpdateSwitch;
 use App\Events\ActorLeft;
@@ -258,6 +259,7 @@ final class EngineServiceProvider extends ServiceProvider
 
         if ($this->app->runningInConsole()) {
             $this->commands([
+                BackgroundRunner::class,
                 BuildCacheChoiceWriter::class,
                 GithubKeyPrinter::class,
                 SignalListenerRunner::class,
@@ -291,9 +293,11 @@ final class EngineServiceProvider extends ServiceProvider
         $schedule->call(AbandonedTurnCleaner::class)->everyMinute()->name('end-abandoned-turns');
         $schedule->call(EndedContainerCleaner::class)->everyMinute()->name('remove-ended-containers');
         $schedule->call(UnreportedProcessFinisher::class)->everyMinute()->name('finish-unreported-processes');
+
         $schedule->call(DriverWorkSignals::class.'@removeOrphans')
             ->everyTenMinutes()
             ->name('remove-old-driver-signals');
+
         $schedule->call(ProcessSupervisor::class)->everyMinute()->name('supervise-processes');
         $schedule->call(LeftMessageSender::class)->everyMinute()->name('send-left-messages')->withoutOverlapping();
         $schedule->call(RecordPruner::class)->everyFiveMinutes()->name('prune-records')->withoutOverlapping();
@@ -310,6 +314,7 @@ final class EngineServiceProvider extends ServiceProvider
             ->everyTenMinutes()
             ->name('remove-old-images')
             ->withoutOverlapping();
+
         $schedule->call(UpdatedInstructionSender::class)->everyMinute()->name('send-updated-instructions');
         $schedule->call(CompareEachPublication::dispatch(...))->everyFiveMinutes()->name('compare-publications');
 
@@ -437,6 +442,7 @@ final class EngineServiceProvider extends ServiceProvider
 
         $this->app->bind(Contracts\ActorNameReader::class, ActorNameReader::class);
         $this->app->bind(Contracts\UserReader::class, UserReader::class);
+
         $this->app->scoped(ActorResolver::class);
 
         $this->app->alias(ActorResolver::class, Contracts\ActorResolver::class);

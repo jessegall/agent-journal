@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Core\Agents\Tests\States;
+namespace Domain\Core\Agents\Tests\Support;
 
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -11,9 +11,8 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Models\ActorFrame;
 use App\Engine\States\StateTypeRegistry;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
-use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\States\HeldNoticesState;
-use Domain\Core\Agents\Tests\Support\SeedsAssignments;
+use Domain\Core\Agents\Support\CopyLagPrompt;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -21,8 +20,8 @@ use Tests\Support\EngineTestCase;
 /**
  * What the parent of an agent gets when files changed both in the agent's copy and on the branch it was made from.
  */
-#[Tests(AgentsRootState::class)]
-final class CopyLagNoticeTest extends EngineTestCase
+#[Tests(CopyLagPrompt::class)]
+final class CopyLagPromptTest extends EngineTestCase
 {
     use SeedsAssignments;
 

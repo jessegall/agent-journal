@@ -127,7 +127,7 @@ main() {
     done
 }
 
-# Goes on as the waiter of the newest client on this computer when that is another than this one's, so a terminal that
+# Goes on as the waiter of the newest client on this machine when that is another than this one's, so a terminal that
 # stays open works with the files of the journal after an update, without a restart:
 #   take_newer_files <times reader> <driver> <chat folder> <project folder>
 take_newer_files() {
