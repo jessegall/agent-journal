@@ -27,13 +27,13 @@ final readonly class StartToolRunHandler extends CommandHandler
      * Starts the check; refused in another project, and for a plugin that is off or adds no such tool.
      *
      * @param  StartToolRunCommand  $command
-     * @param  ProjectPlugin  $plugin
+     * @param  ProjectPlugin  $projectPlugin
      * @param  Actor  $actor
      * @return Generator<mixed, CreateJournalProcessCommand|RunPluginCheck, mixed, PluginCheckRun>
      */
-    public function handle(StartToolRunCommand $command, ProjectPlugin $plugin, Actor $actor): Generator
+    public function handle(StartToolRunCommand $command, ProjectPlugin $projectPlugin, Actor $actor): Generator
     {
-        $run = $this->starter->startByTool($plugin, $actor, $command->reach);
+        $run = $this->starter->startByTool($projectPlugin, $actor, $command->reach);
 
         yield $this->line->stepFor($run);
 

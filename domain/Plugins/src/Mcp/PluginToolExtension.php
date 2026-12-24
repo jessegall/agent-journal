@@ -27,6 +27,7 @@ final readonly class PluginToolExtension implements ToolExtension
     public function tools(): array
     {
         $tools = [];
+
         $projectIds = $this->current->acting()->flatMap(
             fn (Actor $agent): Option => $this->working->projectOf($agent->actorId()),
         );
