@@ -41,7 +41,7 @@ final class OfferedAction extends JournalDto
      */
     public function withoutApproval(): self
     {
-        return clone($this, ['needsApproval' => false]);
+        return clone ($this, ['needsApproval' => false]);
     }
 
     /**

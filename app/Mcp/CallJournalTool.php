@@ -114,6 +114,7 @@ final class CallJournalTool extends CallTool
     {
         $names = implode(', ', $unknown);
         $reason = __('core.mcp.unknown_arguments', ['names' => $names]);
+
         if (SensitiveTool::isOn($tool::class)) {
             $keptReason = __('core.mcp.command_tool.refused');
         } else {

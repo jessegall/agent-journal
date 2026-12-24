@@ -54,6 +54,7 @@ final readonly class RecordReference implements InstanceComparator
         }
 
         $class = Relation::getMorphedModel($segments[0]);
+
         if ($class === null) {
             $type = $segments[0];
         } else {

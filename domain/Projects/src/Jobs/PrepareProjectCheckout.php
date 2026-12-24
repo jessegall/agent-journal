@@ -140,6 +140,7 @@ final class PrepareProjectCheckout extends StorageJob
 
         $storage = $checkout->sharedStorage();
         $repository = $folders->gitFolderOf($storage->asResource());
+
         if ($storage->type->is(StorageType::Volume)) {
             $start = $git->newestOf($repository, $checkout->actor_id);
         } else {
