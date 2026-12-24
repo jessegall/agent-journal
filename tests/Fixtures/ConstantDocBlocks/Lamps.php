@@ -13,6 +13,10 @@ final class DeskLamp
      * The command that turns the lamp on.
      */
     private const string ON_COMMAND = 'lamp on';
+
+    /**
+     * The status file.
+     */
     private const string STATUS_FILE = 'lamp.json';
 }
 
