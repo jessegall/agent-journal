@@ -206,6 +206,7 @@ readonly hasFoldedBody: boolean,
 readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
+readonly titleLine?: string[],
 };
 export type DocumentReadingData = {
 readonly document: number,

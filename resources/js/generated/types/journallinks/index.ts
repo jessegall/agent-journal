@@ -1,4 +1,4 @@
-import { InboxResource } from '../inboxes';
+import { Reaction, InboxResource } from '../inboxes';
 export type AcceptAnswerData = {
 readonly link: string,
 readonly journal: JournalNameData,
@@ -23,6 +23,8 @@ readonly revision: any,
 readonly writer: any,
 readonly body: any,
 readonly repliesTo: any,
+readonly requestsAnswer: any,
+readonly reaction: any,
 };
 export type ChangeLinkWorkData = {
 readonly mayWork: boolean,
@@ -48,12 +50,19 @@ readonly journalName: string,
 readonly knownKinds: string[],
 readonly receivedNumber: number,
 };
+export type IncomingMark = {
+readonly sharedId: string,
+readonly memberId: string,
+readonly revision: number,
+readonly reaction: Reaction | null,
+};
 export type IncomingMessage = {
 readonly sharedId: string,
 readonly writerId: string,
 readonly body: string,
 readonly revision: number,
 readonly repliesTo: string | null,
+readonly requestsAnswer: boolean,
 };
 export type InviteJournalContentData = {
 readonly title: string,
@@ -127,7 +136,7 @@ export type JournalLinkState = 'joining' | 'active' | 'away' | 'ended';
 export type JournalNameData = {
 readonly name: string,
 };
-export type LinkChangeKind = 'message.written' | 'message.deleted' | 'link.ended';
+export type LinkChangeKind = 'message.written' | 'message.deleted' | 'reaction.added' | 'reaction.removed' | 'message.read' | 'link.ended';
 export type LinkChangeResource = {
 readonly id: string,
 readonly journalLinkId: string,
@@ -135,6 +144,8 @@ readonly number: number,
 readonly kind: LinkChangeKind,
 readonly messageId: string,
 readonly revision: number,
+readonly actorId: string | null,
+readonly reaction: Reaction | null,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly root: JournalLinkResource | null,
@@ -146,6 +157,7 @@ readonly journalLinkId: string,
 readonly messageId: string,
 readonly sharedId: string,
 readonly isOurs: boolean,
+readonly revision: number,
 readonly deliveredAt: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
@@ -182,11 +194,14 @@ export type NewLinkChange = {
 readonly kind: LinkChangeKind,
 readonly messageId: string,
 readonly revision: number,
+readonly actorId: string | null,
+readonly reaction: Reaction | null,
 };
 export type NewLinkedMessage = {
 readonly messageId: string,
 readonly sharedId: string,
 readonly isOurs: boolean,
+readonly revision: number,
 };
 export type NewRemoteMember = {
 readonly remoteId: string,

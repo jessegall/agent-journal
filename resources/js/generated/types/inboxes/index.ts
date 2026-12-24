@@ -79,6 +79,7 @@ readonly hasFoldedBody: boolean,
 readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
+readonly titleLine?: string[],
 };
 export type InboxResource = {
 readonly id: string,
@@ -138,6 +139,7 @@ export type MessageCopy = {
 readonly key: string | null,
 readonly revision: number,
 readonly writtenAt: undefined | null,
+readonly requestsAnswer: boolean,
 };
 export type MessageHeaderData = {
 readonly id: string,

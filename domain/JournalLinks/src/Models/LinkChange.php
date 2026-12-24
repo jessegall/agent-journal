@@ -22,12 +22,14 @@ use Override;
  * Something that changed here and waits until the other journal has it. It holds no words: those are read when it is sent.
  *
  * @property-read mixed $kind
+ * @property-read mixed $actor_id
+ * @property-read mixed $reaction
  * @property-read JournalLink $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> aboutSameAs(\Domain\JournalLinks\Dto\NewLinkChange $new)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- * @method static \App\Engine\Domains\ModelQuery<static> aboutSameAs(\Domain\JournalLinks\Dto\NewLinkChange $new)
  * @method static \App\Engine\Domains\ModelQuery<static> upTo(int $number)
  *
  * @mixin \Eloquent
