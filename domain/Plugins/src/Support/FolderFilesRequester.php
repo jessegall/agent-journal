@@ -117,9 +117,7 @@ final readonly class FolderFilesRequester
      */
     private function folderOf(string $projectId): Option
     {
-        $project = $this->projects->findMany(ProjectFilters::all()->only($projectId)->withConnection())->first();
-
-        return Option::fromValue($project)
+        return $this->projects->findFirst(ProjectFilters::all()->only($projectId)->withConnection())
             ->flatMap(static fn (ProjectContract $project): Option => $project->linkedFolder());
     }
 

@@ -55,9 +55,9 @@ final readonly class ShowSubagentMessage
     {
         return InboxSubject::inboxIdOf($created->subject)
             ->filter(fn (string $id): bool => $this->inboxes->findById($id)->isDefined())
-            ->filterNot(fn (string $inboxId): bool => $this->agents->findMany(
+            ->filterNot(fn (string $inboxId): bool => $this->agents->findFirst(
                 AgentFilters::givenWorkIn($inboxId),
-            )->isNotEmpty())
+            )->isDefined())
             ->orElse($this->userChat->of($this->actors->actorOf($created->parentActorId)));
     }
 }

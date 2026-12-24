@@ -27,7 +27,7 @@ final readonly class ChatAgentReader
     {
         $filters = AgentFilters::forActors($inbox->memberActorIds())->limit(1);
 
-        return Option::fromValue($this->agents->findMany($filters)->first());
+        return $this->agents->findFirst($filters);
     }
 
     /**

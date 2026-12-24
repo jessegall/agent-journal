@@ -30,7 +30,7 @@ final readonly class AgentUserChat
         $userIds = array_map(static fn (Actor $user): string => $user->actorId(), $this->users->all());
         $filters = InboxFilters::forActor($agent)->matching(ArchiveFilter::Active)->withAnyOf($userIds)->limit(1);
 
-        return Option::fromValue($this->inboxes->findMany($filters)->first())
+        return $this->inboxes->findFirst($filters)
             ->map(static fn (InboxContract $chat): string => $chat->id);
     }
 }

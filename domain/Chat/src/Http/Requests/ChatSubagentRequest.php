@@ -37,8 +37,8 @@ final class ChatSubagentRequest extends RecordRequest
         $subject = InboxSubject::of((string) $this->route('inbox'));
         $filters = AgentFilters::startedUnder($subject)->only([$this->recordId()]);
 
-        return $this->subagent ??= $this->makeApi(AgentsApi::class)->findMany($filters)->first()
-            ?? throw new NotFoundHttpException();
+        return $this->subagent ??= $this->makeApi(AgentsApi::class)->findFirst($filters)
+            ->getOrCall(static fn (): never => throw new NotFoundHttpException());
     }
 
     /**

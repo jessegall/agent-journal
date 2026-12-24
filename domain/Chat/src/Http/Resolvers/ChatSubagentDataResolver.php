@@ -180,7 +180,7 @@ final readonly class ChatSubagentDataResolver implements PageResolver
      */
     private function parentNameOf(AgentContract $agent): Option
     {
-        return Option::fromValue($this->agents->findMany(AgentFilters::parentOf($agent->actorId))->first())
+        return $this->agents->findFirst(AgentFilters::parentOf($agent->actorId))
             ->map(static fn (AgentContract $parent): string => $parent->name);
     }
 

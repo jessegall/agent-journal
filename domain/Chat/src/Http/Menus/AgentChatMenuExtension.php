@@ -126,6 +126,6 @@ final readonly class AgentChatMenuExtension implements MenuExtension
     {
         $filters = InboxFilters::forActor($agent)->limit(1);
 
-        return Option::fromValue($this->inboxes->findMany($filters)->first());
+        return $this->inboxes->findFirst($filters);
     }
 }

@@ -10,7 +10,6 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
-use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationOptionData;
@@ -174,12 +173,12 @@ final readonly class StartSubagent implements ConfiguresAction, DeferredAction
 
         $owner = $this->ownerOf($maker);
         $agents = AgentFilters::forActors($data->parent)->undismissed();
-        $parent = Option::fromValue($this->agents->findMany($agents)->first());
+        $parent = $this->agents->findFirst($agents);
         $agent = $parent->getOrThrow(DelegationRefused::parentUnavailable());
         $actor = $this->actors->actorOf($agent->actorId);
         $home = InboxFilters::writableBy($actor)->only($place->id);
 
-        if ($agent->ownerActorId->select($owner)->isEmpty() || $this->inboxes->findMany($home)->isEmpty()) {
+        if ($agent->ownerActorId->select($owner)->isEmpty() || $this->inboxes->findFirst($home)->isEmpty()) {
             throw DelegationRefused::parentUnavailable();
         }
 
@@ -196,7 +195,7 @@ final readonly class StartSubagent implements ConfiguresAction, DeferredAction
         }
 
         $agents = AgentFilters::forActors($id)->undismissed();
-        $agent = Option::fromValue($this->agents->findMany($agents)->first());
+        $agent = $this->agents->findFirst($agents);
         $reason = DelegationRefused::parentUnavailable();
 
         return $agent->getOrThrow($reason)->ownerActorId->getOrThrow($reason);

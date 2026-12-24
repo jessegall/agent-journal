@@ -65,7 +65,7 @@ final readonly class LocalSubagentAccountChooser
      */
     private function moveChatToLocal(TerminalChat $chat): void
     {
-        $agent = $this->agents->findMany(AgentFilters::forActors($chat->agent_actor_id))->sole();
+        $agent = $this->agents->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
         $account = Account::query()->findOrFail($agent->accountId);
 
         if ($account->isLocal()) {

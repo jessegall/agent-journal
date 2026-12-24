@@ -55,7 +55,7 @@ const { choose } = useHostedActions();
                     <Icon v-else-if="change.state === 'ready'" name="tick" :size="12" class="text-tone-good" />
                     <Icon v-else name="close" :size="11" />
                     <span v-if="change.label">{{ change.label }}</span>
-                    <span v-else class="sr-only">
+                    <span v-else-if="change.state === 'ready' || change.state === 'starting'" class="sr-only">
                         {{ translate(`chat.frontend.agent_change.${change.state}`) }}
                     </span>
                     <TextLink

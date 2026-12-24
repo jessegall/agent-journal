@@ -248,8 +248,8 @@ final readonly class AgentCheckRunner implements CheckRunner
      */
     private function agentNamed(string $id): Option
     {
-        return Option::fromValue($this->agents->findMany(AgentFilters::all()->only($id))->first())
-            ->orElse(Option::fromValue($this->agents->findMany(AgentFilters::forActors($id))->first()));
+        return $this->agents->findFirst(AgentFilters::all()->only($id))
+            ->orElse($this->agents->findFirst(AgentFilters::forActors($id)));
     }
 
     /**
