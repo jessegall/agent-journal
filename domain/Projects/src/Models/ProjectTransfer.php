@@ -62,6 +62,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forOperation(string $operationId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withDirection(\Domain\Projects\Enums\TransferDirection $direction)
  *
@@ -477,5 +478,20 @@ final class ProjectTransfer extends ChildModel
     protected function completed(Builder $query): void
     {
         $query->where('status', ProjectTransferStatus::Completed);
+    }
+
+    /**
+     * Limits the records to those that still wait or move their files.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function notEnded(Builder $query): void
+    {
+        $query->whereNotIn('status', [
+            ProjectTransferStatus::Completed,
+            ProjectTransferStatus::Incomplete,
+            ProjectTransferStatus::Failed,
+        ]);
     }
 }

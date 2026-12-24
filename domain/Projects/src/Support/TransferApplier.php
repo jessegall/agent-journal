@@ -211,6 +211,28 @@ final readonly class TransferApplier
     }
 
     /**
+     * The transfers something is kept for, by their ids.
+     *
+     * @return list<string>
+     */
+    public function stagedTransferIds(): array
+    {
+        if (! $this->files->isDirectory($this->transfersFolder)) {
+            return [];
+        }
+
+        return array_map(basename(...), $this->files->directories($this->transfersFolder));
+    }
+
+    /**
+     * Deletes everything kept for the transfer.
+     */
+    public function discard(string $transferId): void
+    {
+        $this->files->deleteDirectory("{$this->transfersFolder}/{$transferId}");
+    }
+
+    /**
      * What a clone is made from; each part that is not given is left to the script.
      *
      * @param  Option<string>  $remote
