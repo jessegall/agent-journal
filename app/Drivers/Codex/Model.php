@@ -13,7 +13,7 @@ use Spatie\TypeScriptTransformer\Attributes\Hidden;
 
 /**
  * The models of the Codex that ships with the journal, by their full names, as Codex has no name that picks the newest
- * version; the default first. A newer Codex lists its own: ModelList.
+ * version; the default first. A newer Codex lists its own: ModelReader.
  */
 #[Hidden]
 enum Model: string implements DriverModel

@@ -14,7 +14,7 @@ use Illuminate\Container\Attributes\Scoped;
  * journal and those a newer Codex lists itself.
  */
 #[Scoped]
-final class ModelList
+final class ModelReader
 {
     public function __construct(private readonly DriverReleaseLog $releases) {}
 

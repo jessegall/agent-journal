@@ -229,7 +229,7 @@ final readonly class CodexAccountProvider extends AccountProvider
     /**
      * The models of the Codex agents run on now.
      */
-    private static function modelReader(): ModelList
+    private static function modelReader(): ModelReader
     {
         return Container::getInstance()->make(ModelReader::class);
     }
