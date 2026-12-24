@@ -149,7 +149,12 @@ final readonly class FindingLineBuilder
      */
     public function goneFor(PluginCheckRun $run, FindingFilter $filter): Option
     {
-        return Option::when($run->isCompared() && ! $filter->isNarrowedInRule(), $run->gone ?? []);
+        /**
+         * @var array<string, int> $gone
+         */
+        $gone = $run->gone ?? [];
+
+        return Option::when($run->isCompared() && ! $filter->isNarrowedInRule(), $gone);
     }
 
     /**

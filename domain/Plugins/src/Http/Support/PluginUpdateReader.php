@@ -97,14 +97,16 @@ final readonly class PluginUpdateReader
             $release->id === $choice->release_id => __('plugins.update.in_use'),
             $isForeign => __('plugins.update.checks_unknown'),
             $needsOwner => __('plugins.refusals.grant_expanded'),
-            default => null,
+            default => '',
         };
 
-        return Option::fromValue($title)->map(static fn (string $words): PluginRefusalData => PluginRefusalData::from([
-            'title' => $words,
+        $refusal = PluginRefusalData::from([
+            'title' => $title,
             'detail' => $detail,
             'isWarning' => ! $isForeign,
-        ]));
+        ]);
+
+        return Option::when($title !== '', $refusal);
     }
 
     /**
@@ -175,8 +177,10 @@ final readonly class PluginUpdateReader
             ->reject(static fn (ProjectPlugin $other): bool => $other->is($choice))
             ->prepend($choice);
 
+        $projectIds = array_map(strval(...), $choices->pluck('project_id')->values()->all());
+
         $names = $this->projects
-            ->findMany(ProjectFilters::all()->only(array_map(strval(...), array_values($choices->pluck('project_id')->all()))))
+            ->findMany(ProjectFilters::all()->only($projectIds))
             ->mapWithKeys(static fn (ProjectContract $project): array => [$project->id => $project->name]);
 
         return $choices->map(static fn (ProjectPlugin $other): PluginUpdateProjectData => PluginUpdateProjectData::from([

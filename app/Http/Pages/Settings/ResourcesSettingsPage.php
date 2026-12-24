@@ -26,6 +26,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[Route('/settings/resources', 'settings.resources', ['auth'])]
 final class ResourcesSettingsPage extends SettingGroupPageLayout
 {
+    /**
+     * @var ClosureLazy|Option<ResourcesData>|ResourcesData
+     */
     #[DataResolver(ResourcesDataResolver::class)]
     public ClosureLazy|Option|ResourcesData $resources;
 

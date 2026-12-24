@@ -45,7 +45,7 @@ final class ProjectPluginSettingsRequest extends ProjectPluginRequest
     {
         $sent = Arr::map($this->array('settings'), $this->sentValue(...));
 
-        $paths = Option::when($this->has('paths'), fn (): array => array_values($this->array('paths')));
+        $paths = Option::when($this->has('paths'), fn (): array => array_map(strval(...), array_values($this->array('paths'))));
 
         $settings = Arr::except([...$choice->settings, ...$sent], $this->string('cleared')->toString());
 

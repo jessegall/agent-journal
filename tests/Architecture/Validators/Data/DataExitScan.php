@@ -483,8 +483,11 @@ final readonly class DataExitScan extends CodeValidator
                     continue;
                 }
 
-                foreach ($call->getArgs() as $argument) {
-                    array_push($types, ...self::typesOf($argument->value, $known, $properties, $returns));
+                foreach ($call->args as $argument) {
+                    // What a partial application such as json($order, ?) leaves open holds no value yet.
+                    if ($argument instanceof Node\Arg) {
+                        array_push($types, ...self::typesOf($argument->value, $known, $properties, $returns));
+                    }
                 }
             }
         }

@@ -38,8 +38,8 @@ final class FadedMemoriesMarkData extends JournalData
         [$removed, $faded] = collect($memories)->partition('isRemoved');
 
         return new self(
-            array_map(FadedMemoryData::fromFadedMemory(...), array_values($removed->all())),
-            array_map(FadedMemoryData::fromFadedMemory(...), array_values($faded->all())),
+            array_map(FadedMemoryData::fromFadedMemory(...), $removed->values()->all()),
+            array_map(FadedMemoryData::fromFadedMemory(...), $faded->values()->all()),
         );
     }
 }

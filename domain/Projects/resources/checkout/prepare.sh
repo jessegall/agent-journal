@@ -1,7 +1,6 @@
 #!/bin/sh
-# Reads the commit and branch of SOURCE (read), copies it to COPY on a branch from BRANCH (copy), adds, checks or
-# unregisters the worktree SOURCE of the repository at COMMON on BRANCH (worktree, verify, unregister), prints its
-# changed files (status), what would be lost with it (contents) or its newest commit, also at its remote (newest).
+# Works on the repository SOURCE as MODE says: read or newest (its commit and branch), copy (to COPY), worktree, verify or
+# unregister (the worktree SOURCE of COMMON on BRANCH), status (changed files) or contents (what would be lost with it).
 #   Exits 3 no Git, 4 no commit, 5 refused worktree.
 set -eu
 

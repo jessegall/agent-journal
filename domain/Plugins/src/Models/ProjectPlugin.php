@@ -280,7 +280,7 @@ final class ProjectPlugin extends ChildModel
     // ----------[ Relations ]----------
 
     /**
-     * {@inheritDoc}
+     * @return BelongsTo<Plugin, $this>
      */
     #[Override]
     public function root(): BelongsTo

@@ -56,6 +56,12 @@ parameters:
           path: app/Engine/Options/None.php
         # The bus fills the actor of an authenticated command after it is built, so no constructor does.
         - message: '#has an uninitialized readonly property \$authenticatedActorId#'
+        # A migration that was pushed is never edited, so a remark on one can no longer be repaired.
+        - identifier: return.type
+          path: domain/Profiles/database/migrations/2027_01_02_110000_move_toolkit_selections_to_images.php
+        # Collision marks its test command as final only in a comment, and offers no other way to change its arguments.
+        - identifier: class.extendsFinalByPhpDoc
+          path: tests/Support/Development/SingleProcessTestCommand.php
 
 services:
     -
