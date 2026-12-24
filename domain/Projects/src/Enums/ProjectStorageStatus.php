@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
+use App\Http\Enums\StateTone;
 
 /**
  * What the last inspection found of a storage.
@@ -37,6 +38,18 @@ enum ProjectStorageStatus: string
             self::Unlinking => __('projects.storage_status.label.unlinking'),
             self::WaitingForFiles => __('projects.storage_status.label.waiting_for_files'),
             self::Deleting => __('projects.storage_status.label.deleting'),
+        };
+    }
+
+    /**
+     * The colour of the state: good for files in use, danger for those the owner must give again, else waiting.
+     */
+    public function tone(): StateTone
+    {
+        return match (true) {
+            $this->is(self::Ready) => StateTone::Good,
+            $this->isReconnectable() => StateTone::Danger,
+            default => StateTone::Waiting,
         };
     }
 

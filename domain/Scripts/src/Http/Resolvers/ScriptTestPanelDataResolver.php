@@ -9,7 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Scripts\Data\ScriptTestPanelData;
-use Domain\Scripts\Http\Requests\ScriptTestRunRequest;
+use Domain\Scripts\Http\Requests\ScriptRunSelectionRequest;
 use Domain\Scripts\Models\ScriptTestRun;
 use Override;
 
@@ -25,7 +25,7 @@ final readonly class ScriptTestPanelDataResolver implements PageResolver
      */
     private const int RUNS_LIMIT = 20;
 
-    public function __construct(private ScriptTestRunRequest $request, private ActorNameReader $names) {}
+    public function __construct(private ScriptRunSelectionRequest $request, private ActorNameReader $names) {}
 
     /**
      * The Test tab's content; none without a test run.
@@ -66,7 +66,7 @@ final readonly class ScriptTestPanelDataResolver implements PageResolver
      */
     private function lineOf(ScriptTestRun $run): string
     {
-        $name = $this->names->namesOf([$run->actor_id])[$run->actor_id] ?? 'Someone';
+        $name = $this->names->namesOf([$run->actor_id])[$run->actor_id] ?? __('scripts.test_panel.unknown_runner');
         $copy = __('scripts.test_panel.line_of.copy.an_earlier_version');
 
         if ($run->source === $run->root->source) {

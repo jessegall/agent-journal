@@ -10,14 +10,15 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuReferenceData;
+use Domain\Chat\Enums\ChatTabStatus;
 use Domain\Chat\Http\Menus\ChatMenu;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One chat in the chat page's tabs: its inbox, its name, its address, how many of its messages the viewer has not read,
- * whether it waits for the viewer, whether it is pinned, how recently the viewer opened it, and its agent's mark and
- * state.
+ * whether it waits for the viewer, how it stands, whether it is pinned, how recently the viewer opened it, and its
+ * agent's mark.
  */
 #[TypeScript]
 final class ChatTabData extends JournalData implements Contextual
@@ -35,6 +36,7 @@ final class ChatTabData extends JournalData implements Contextual
      * @param  Option<string>  $moveUrl  none for a chat that is not started yet
      * @param  int  $count  the messages the viewer has not read
      * @param  bool  $isWaiting  whether a card docked in the chat waits for the viewer
+     * @param  Option<ChatTabStatus>  $displayStatus  how it stands; none without an agent or a waiting card
      * @param  bool  $isPinned  whether the viewer pinned the tab, so it stands first and stays
      * @param  int  $openedRank  0 for the chat the viewer opened last, 1 for the one before it, and so on
      * @param  Option<ChatAgentMarkData>  $agent  the chat's agent; none for a chat without one
@@ -49,6 +51,7 @@ final class ChatTabData extends JournalData implements Contextual
         public readonly Option $moveUrl,
         public readonly int $count,
         public readonly bool $isWaiting,
+        public readonly Option $displayStatus,
         public readonly bool $isPinned,
         public readonly int $openedRank,
         public readonly Option $agent,
@@ -106,6 +109,7 @@ final class ChatTabData extends JournalData implements Contextual
             new Some($moveUrl),
             $unreadCount,
             $isWaiting,
+            ChatTabStatus::ofChat($isWaiting, $agent),
             $isPinned,
             $openedRank,
             $agent,

@@ -74,6 +74,8 @@ use Domain\Projects\Enums\DockerAction;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\Enums\ProjectLinkStatus;
+use Domain\Projects\Enums\ProjectState;
+use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Enums\StoragePurpose;
@@ -1312,7 +1314,55 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         return $this->linkStatus()->filter(ProjectLinkStatus::Linked->is(...))->isDefined();
     }
 
+    /**
+     * Whether the files are the linked folder on a user's own machine, which this server cannot reach.
+     */
+    public function isOnlyOnComputer(ProjectStorage $storage): bool
+    {
+        return $storage->status->is(ProjectStorageStatus::NotChecked) && Option::fromValue($this->link)
+            ->filter(static fn (ProjectLink $link): bool => $link->holdsFolderOf($storage))
+            ->isDefined();
+    }
+
     // ----------[ Getters ]----------
+
+    /**
+     * The files that should be on this server and are not ready; none while others are ready to work in.
+     *
+     * @return Option<ProjectStorage>
+     */
+    public function awaitedStorage(): Option
+    {
+        if ($this->readySources->isNotEmpty()) {
+            return None::create();
+        }
+
+        return Option::fromValue($this->storages->reject($this->isOnlyOnComputer(...))->first());
+    }
+
+    /**
+     * How the project stands when it waits for no files on this server.
+     */
+    public function stateWhile(bool $isMachineOnline): ProjectState
+    {
+        if ($this->readySources->isNotEmpty()) {
+            return ProjectState::Ready;
+        }
+
+        if (! $isMachineOnline) {
+            return ProjectState::ComputerOffline;
+        }
+
+        if (! $this->isLinked()) {
+            return ProjectState::NoFiles;
+        }
+
+        $isWorkedIn = Option::fromValue($this->link)
+            ->filter(static fn (ProjectLink $link): bool => $link->allowsAgents() || $link->keeps_files)
+            ->isDefined();
+
+        return $isWorkedIn ? ProjectState::Ready : ProjectState::NoServerFiles;
+    }
 
     /**
      * The actors of the agents that work in the linked folder.

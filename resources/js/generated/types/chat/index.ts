@@ -1156,12 +1156,14 @@ readonly closeUrl: string | null,
 readonly moveUrl: string | null,
 readonly count: number,
 readonly isWaiting: boolean,
+readonly displayStatus: ChatTabStatus | null,
 readonly isPinned: boolean,
 readonly openedRank: number,
 readonly agent: ChatAgentMarkData | null,
 readonly contextMenu: MenuReferenceData | null,
 readonly position: number | null,
 };
+export type ChatTabStatus = 'waiting' | 'working' | 'idle' | 'offline';
 export type ChatTerminalLineData = {
 readonly key: string,
 readonly prompt: ChatTerminalPrompt,

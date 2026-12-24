@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Pages;
 
+use Domain\Chat\Enums\ChatTabStatus;
 use Domain\Chat\Http\Resolvers\ChatSwitcherResolver;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -31,10 +32,13 @@ final class ChatSwitcherResolverTest extends EngineTestCase
         $this->dockQuestion($waiting->id);
 
         $this->get("/chats/{$open->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('layout.tabs.0.displayStatus', null)
             ->where('layout.tabs.1.isWaiting', true)
+            ->where('layout.tabs.1.displayStatus', ChatTabStatus::Waiting->value)
             ->reloadOnly('chatSwitcher', fn (AssertableInertia $reload) => $reload
                 ->where('chatSwitcher.groups.0.label', __('chat.choices.needs_you'))
                 ->where('chatSwitcher.groups.0.items.0.key', $waiting->id)
+                ->where('chatSwitcher.groups.0.items.0.displayStatus', ChatTabStatus::Waiting->value)
                 ->where('chatSwitcher.groups.1.label', __('chat.choices.open'))
                 ->where('chatSwitcher.groups.1.items.0.key', $open->id)
                 ->where('chatSwitcher.previousKey', $waiting->id)

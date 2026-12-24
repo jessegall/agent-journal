@@ -7,4 +7,4 @@ namespace Domain\Scripts\Http\Requests;
 use Illuminate\Container\Attributes\Scoped;
 
 #[Scoped]
-final class ScriptTestRequest extends ScriptRequest {}
+final class ScriptTestRequest extends ScriptRunSelectionRequest {}

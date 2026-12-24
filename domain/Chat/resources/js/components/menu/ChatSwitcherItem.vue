@@ -21,21 +21,21 @@ const props = defineProps<{
 
 // ----------[ Computed ]----------
 
-const state = computed(() => (props.chat.isWaiting ? "waiting" : props.chat.agent?.status));
-
 const word = computed(() => {
-    if (state.value === undefined || state.value === "idle") {
+    const state = props.chat.displayStatus;
+
+    if (state === null || state === "idle") {
         return "";
     }
 
-    return agentStateWords[state.value];
+    return agentStateWords[state];
 });
 </script>
 
 <template>
     <MenuItem :id="id" option radio :checked="isCurrent" :href="chat.href">
         <template v-if="chat.agent" #leading>
-            <DriverMark :mark="chat.agent.mark" :size="12" :state="state" />
+            <DriverMark :mark="chat.agent.mark" :size="12" :state="chat.displayStatus ?? undefined" />
         </template>
         <span class="truncate">{{ chat.label }}</span>
         <template #trailing>

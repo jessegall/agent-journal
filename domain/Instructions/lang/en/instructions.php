@@ -69,7 +69,7 @@ return [
 
     // ----------[ Landing ]----------
 
-    'landing.way_line' => 'Write instructions that agents read at the start.',
+    'landing.way_line' => 'Write instructions for agents',
 
     // ----------[ Settings ]----------
 

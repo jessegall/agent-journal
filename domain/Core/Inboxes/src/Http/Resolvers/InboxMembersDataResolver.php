@@ -14,7 +14,7 @@ use Override;
 use Spatie\LaravelData\Optional;
 
 /**
- * The members of the inbox the address names, each by name, or by actor id when no source has the name.
+ * The members of the inbox the address names, each by name, or as a former member when nobody has the id any more.
  *
  * @implements PageResolver<ReaderSectionData>
  */
@@ -37,7 +37,7 @@ final readonly class InboxMembersDataResolver implements PageResolver
         $lines = [];
 
         foreach ($memberIds as $memberId) {
-            $text = Option::fromArraysValue($names, $memberId)->getOrElse($memberId);
+            $text = Option::fromArraysValue($names, $memberId)->getOrElse(__('inboxes.inbox_members.former_member'));
 
             $lines[] = ReaderLineData::from([
                 'text' => $text,
