@@ -80,6 +80,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
  * @method static \App\Engine\Domains\ModelQuery<static> notShared()
+ * @method static \App\Engine\Domains\ModelQuery<static> ownWorktrees()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> separateCopy()
  * @method static \App\Engine\Domains\ModelQuery<static> sharedForOccurrence(string $actorId, string $occurrence)
@@ -581,6 +582,17 @@ final class ProjectCheckout extends RootModel
     protected function worktreesOf(Builder $query, string $storageId): void
     {
         $query->where('mode', FolderMode::Worktree)->where('source_id', $storageId);
+    }
+
+    /**
+     * Limits the records to the worktrees made for one agent, without those it shares with a child of its own.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ownWorktrees(Builder $query): void
+    {
+        $query->where('mode', FolderMode::Worktree)->whereNull('shared_from_id');
     }
 
     /**

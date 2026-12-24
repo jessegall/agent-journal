@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Tests\Jobs;
+
+use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use Domain\Core\Agents\Data\DeleteAgentData;
+use Domain\Projects\Enums\FolderMode;
+use Domain\Projects\Jobs\LeftWorktreeCleanup;
+use Domain\Projects\Jobs\RemoveLeftWorktree;
+use Domain\Projects\Tests\Support\SeedsNativeHosts;
+use Illuminate\Support\Facades\Bus;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+
+#[Tests(LeftWorktreeCleanup::class)]
+final class LeftWorktreeCleanupTest extends EngineTestCase
+{
+    use SeedsNativeHosts;
+
+    public function test_the_worktree_of_a_deleted_agent_is_removed(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        [$agent, $checkout] = $this->hostWithCopy($project, $this->agentsDocker(), FolderMode::Worktree);
+
+        $this->dispatch(new DeleteAgentCommand($agent->id, DeleteAgentData::new()));
+        $this->runJob();
+
+        Bus::assertDispatched(
+            RemoveLeftWorktree::class,
+            static fn (RemoveLeftWorktree $job): bool => $job->storageId === $checkout->storage_id,
+        );
+    }
+
+    public function test_the_worktree_of_an_agent_that_is_still_there_stays(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+
+        $this->hostWithCopy($project, $this->agentsDocker(), FolderMode::Worktree);
+        $this->runJob();
+
+        Bus::assertNotDispatched(RemoveLeftWorktree::class);
+    }
+
+    public function test_a_separate_copy_of_a_deleted_agent_stays(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        [$agent] = $this->hostWithCopy($project, $this->agentsDocker(), FolderMode::SeparateCopy);
+
+        $this->dispatch(new DeleteAgentCommand($agent->id, DeleteAgentData::new()));
+        $this->runJob();
+
+        Bus::assertNotDispatched(RemoveLeftWorktree::class);
+    }
+
+    private function runJob(): void
+    {
+        Bus::fake([RemoveLeftWorktree::class]);
+
+        $this->app->call(new LeftWorktreeCleanup()->handle(...));
+    }
+}
