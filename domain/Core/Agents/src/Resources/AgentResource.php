@@ -11,6 +11,7 @@ use App\Engine\Drivers\Casts\DriverKeyTransformer;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
+use App\Engine\Drivers\Data\CopyLagData;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
 use Domain\Core\Agents\Contracts\AgentContract;
@@ -51,6 +52,7 @@ final class AgentResource extends JournalResource implements ActionNotice, Agent
      * @param  Option<string>  $nativeKey
      * @param  int  $compactWindow  how many tokens its context holds before it is compacted; 0 leaves it to the driver
      * @param  Option<string>  $branch  the Git branch it works on; none outside Git
+     * @param  Option<CopyLagData>  $copyLag  how far its own copy lies behind the branch it was made from
      * @param  Option<string>  $role  what it is there for, such as Code reviewer
      * @param  Option<UsedChoiceData>  $usedChoice  what its last turn ran on; none for an agent that had none yet
      * @param  bool  $isDismissed
@@ -79,6 +81,8 @@ final class AgentResource extends JournalResource implements ActionNotice, Agent
         public readonly Option $nativeKey,
         public readonly int $compactWindow,
         public readonly Option $branch,
+        #[Hidden]
+        public readonly Option $copyLag,
         public readonly Option $role,
         #[Hidden]
         public readonly Option $usedChoice,

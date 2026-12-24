@@ -31,14 +31,30 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
     #[Override]
     public function noticeOf(string $inboxId, string $agentActorId): Option
     {
-        if (! $this->runs->hasActiveRunIn($agentActorId, InboxSubject::of($inboxId))) {
-            return new Some(self::noticeWith(__('terminals.chat_notice.offline'), $inboxId));
+        $terminalInboxId = self::terminalInboxOf($agentActorId, $inboxId);
+
+        if (! $this->runs->hasActiveRunIn($agentActorId, InboxSubject::of($terminalInboxId))) {
+            return new Some(self::noticeWith(__('terminals.chat_notice.offline'), $terminalInboxId));
         }
 
-        return TerminalChat::query()->forAgent($agentActorId)->inInbox($inboxId)->connected()->option()
+        return TerminalChat::query()->forAgent($agentActorId)->inInbox($terminalInboxId)->connected()->option()
             ->filter(fn (TerminalChat $chat): bool => $chat->parent_actor_id->isEmpty()
                 && $this->terminals->needsUpdate($chat->driver_run_id))
-            ->map(static fn (): ChatNotice => self::noticeWith(__('terminals.chat_notice.older_files'), $inboxId));
+            ->map(static fn (): ChatNotice => self::noticeWith(
+                __('terminals.chat_notice.older_files'),
+                $terminalInboxId,
+            ));
+    }
+
+    /**
+     * The chat whose terminal the agent works in: this one, or its newest when this one has no terminal, as an agent hears
+     * the messages of every chat it is in.
+     */
+    private static function terminalInboxOf(string $agentActorId, string $inboxId): string
+    {
+        $inboxIds = TerminalChat::query()->forAgent($agentActorId)->latest('id')->pluck('inbox_id');
+
+        return $inboxIds->contains($inboxId) ? $inboxId : $inboxIds->first(default: $inboxId);
     }
 
     /**
