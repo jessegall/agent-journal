@@ -7,7 +7,7 @@ namespace Domain\Plugins\Support;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
-use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
+use Domain\Plugins\Commands\StartToolCheck\StartToolCheckCommand;
 use Domain\Plugins\Dto\PluginToolDescription;
 use Domain\Plugins\Enums\PluginToolRun;
 use Domain\Plugins\Enums\RunReach;
@@ -63,7 +63,7 @@ final readonly class PluginToolRunner
     {
         $isNarrow = ($input[self::REACH_FIELD] ?? null) === RunReach::Changes->value;
         $reach = $isNarrow ? RunReach::Changes : RunReach::Project;
-        $run = $this->commands->dispatch(new StartPluginCheckCommand($plugin->plugin_id, $plugin->project_id, $reach));
+        $run = $this->commands->dispatch(new StartToolCheckCommand($plugin->id, $reach));
 
         return Response::text(__('plugins.mcp.declared_tool.started', ['run' => $run->id]));
     }
