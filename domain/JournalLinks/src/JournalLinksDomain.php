@@ -34,6 +34,8 @@ use Domain\JournalLinks\Jobs\CheckQuietLinks;
 use Domain\JournalLinks\Jobs\StartExchanges;
 use Domain\JournalLinks\Mcp\Tools\CreateJournalInviteTool;
 use Domain\JournalLinks\Mcp\Tools\IndexJournalInvitesTool;
+use Domain\JournalLinks\Mcp\Tools\JoinJournalTool;
+use Domain\JournalLinks\Mcp\Tools\LeaveJournalTool;
 use Domain\JournalLinks\Mcp\Tools\WithdrawJournalInviteTool;
 use Domain\JournalLinks\Models\JournalInvite;
 use Domain\JournalLinks\Models\JournalLink;
@@ -76,7 +78,13 @@ use Override;
         JournalChatConnection::class,
         LeaveChatMenuExtension::class,
     ],
-    tools: [CreateJournalInviteTool::class, WithdrawJournalInviteTool::class, IndexJournalInvitesTool::class],
+    tools: [
+        CreateJournalInviteTool::class,
+        WithdrawJournalInviteTool::class,
+        IndexJournalInvitesTool::class,
+        JoinJournalTool::class,
+        LeaveJournalTool::class,
+    ],
 )]
 final readonly class JournalLinksDomain implements Domain
 {
