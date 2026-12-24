@@ -17,6 +17,7 @@ use Domain\Automation\Models\Automation;
 use Domain\Automation\Tests\Support\AutomatesChats;
 use Domain\Chat\Tests\Support\OpensCards;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\ChangeInboxAccess\ChangeInboxAccessCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
@@ -105,7 +106,7 @@ final class AutomationsCardTest extends EngineTestCase
         $this->assertNull($shown['items'][0]['approve']);
         $this->assertNull($shown['items'][0]['text']);
         $this->assertNull($shown['items'][0]['destination']);
-        $this->assertNotContains($destination, array_column($shown['destinations'], 'value'));
+        $this->assertNotContains($destination, array_column($this->choicesIn($home)['destinations'], 'value'));
 
         $history = $this->getJson(route('automations.history', $pending['id']))->assertSuccessful();
 
@@ -409,7 +410,7 @@ final class AutomationsCardTest extends EngineTestCase
 
         $this->assertSame([], $empty['items']);
         $this->assertTrue($empty['canChange']);
-        $this->assertContains(SendMessage::KEY, array_column($empty['actions'], 'value'));
+        $this->assertContains(SendMessage::KEY, array_column($this->choicesIn($chat->id)['actions'], 'value'));
 
         $sent = [
             'title' => 'Release watch',
@@ -471,6 +472,25 @@ final class AutomationsCardTest extends EngineTestCase
         $this->assertSame([], $this->automationsIn($chat->id)['items']);
     }
 
+    public function test_the_card_builds_no_agent_that_only_its_form_offers(): void
+    {
+        $chat = $this->inboxWith($this->actor(), $this->newActor());
+        $offered = $this->agentActor();
+        $built = [];
+
+        Agent::retrieved(static function (Agent $agent) use (&$built): void {
+            $built[] = $agent->actor_id;
+        });
+
+        $this->automationsIn($chat->id);
+
+        $this->assertNotContains($offered->actorId(), $built);
+
+        $this->choicesIn($chat->id);
+
+        $this->assertContains($offered->actorId(), $built);
+    }
+
     public function test_the_card_makes_an_automation_that_waits_for_the_words_of_a_member(): void
     {
         $this->withExceptionHandling();
@@ -479,7 +499,7 @@ final class AutomationsCardTest extends EngineTestCase
         $chat = $this->inboxWith($user, $this->newActor());
         $card = $this->automationsIn($chat->id);
 
-        $this->assertContains($user->actorId(), array_column($card['speakers'], 'value'));
+        $this->assertContains($user->actorId(), array_column($this->choicesIn($chat->id)['speakers'], 'value'));
 
         $sent = [
             'title' => 'Release watch',
@@ -540,13 +560,14 @@ final class AutomationsCardTest extends EngineTestCase
         $chat = $this->inboxWith($actor);
         $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new('Website')));
         $card = $this->automationsIn($chat->id);
-        $actions = array_column($card['actions'], null, 'value');
+        $choices = $this->choicesIn($chat->id);
+        $actions = array_column($choices['actions'], null, 'value');
 
         $fields = array_column($actions['tasks.create']['fields'], 'name');
 
         $this->assertSame(['title', 'brief', 'holder', 'project'], $fields);
-        $this->assertContains('tasks.completed', array_column($card['events'], 'value'));
-        $this->assertContains('questions.answered', array_column($card['events'], 'value'));
+        $this->assertContains('tasks.completed', array_column($choices['events'], 'value'));
+        $this->assertContains('questions.answered', array_column($choices['events'], 'value'));
 
         $input = [
             'title' => 'Check the release',
@@ -644,6 +665,18 @@ final class AutomationsCardTest extends EngineTestCase
     private function automationsIn(string $chatId): array
     {
         return $this->cardIn($chatId, AutomationsCard::class)['automations'];
+    }
+
+    /**
+     * What the form of the card lets someone choose from, as the browser reads it when the form opens.
+     *
+     * @return array<string, mixed>
+     */
+    private function choicesIn(string $chatId): array
+    {
+        $place = RecordReference::to(Inbox::class, $chatId)->toText();
+
+        return $this->postJson(route('automation_choices.show'), ['place' => $place])->assertSuccessful()->json();
     }
 
     /**

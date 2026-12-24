@@ -7,7 +7,7 @@ import type { ChatPanelData } from "@generated/types/chat";
 import { translate } from "@shared/translate";
 import { openAutomationId, pendingAutomationDraft } from "../../openAutomation";
 import type { AutomationDraft } from "../chat/automationDraft";
-import AutomationForm from "../chat/AutomationForm.vue";
+import AutomationEditor from "../chat/AutomationEditor.vue";
 import AutomationRow from "../chat/AutomationRow.vue";
 
 /**
@@ -70,7 +70,7 @@ function toggle(id: string): void {
 <template>
     <template v-if="edited">
         <h3 class="m-0 px-4 pt-3 text-field font-medium text-text">{{ formTitle }}</h3>
-        <AutomationForm
+        <AutomationEditor
             :key="formVersion"
             :automations="automations"
             :automation="editedAutomation"

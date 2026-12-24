@@ -40,7 +40,7 @@ final class AutomationShowPageTest extends EngineTestCase
             ->where('selectedKey', $automation->id)
             ->where('automationReader.automation.id', $automation->id)
             ->where('automationReader.openChat.href', route('chats.show', $chat->id))
-            ->has('automationReader.choices.actions'));
+            ->where('automationReader.automations.canChange', true));
 
         $history = $this->getJson(route('automations.history', $automation->id))->assertOk();
 
@@ -92,8 +92,7 @@ final class AutomationShowPageTest extends EngineTestCase
             ->where('automationReader.automation.trigger.eventKey', 'tasks.completed')
             ->where('automationReader.automation.trigger.line', __('tasks.automation.completed'))
             ->where('automationReader.automation.actionInput.project', $project->id)
-            ->where('automationReader.automation.actionDetails', static fn ($details) => $details->contains('Website'))
-            ->has('automationReader.choices.events', 2));
+            ->where('automationReader.automation.actionDetails', static fn ($details) => $details->contains('Website')));
     }
 
     public function test_editing_from_the_reader_keeps_the_selected_rule_and_its_list_filter(): void

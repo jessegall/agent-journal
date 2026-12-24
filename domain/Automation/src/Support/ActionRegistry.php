@@ -100,7 +100,19 @@ final readonly class ActionRegistry
      */
     public function forms(): array
     {
-        $configured = array_filter($this->all(), static fn (Action $action): bool => $action instanceof ConfiguresAction);
+        return $this->formsOf(array_keys($this->all()));
+    }
+
+    /**
+     * The form of each named action that has fields of its own, by its key.
+     *
+     * @param  list<string>  $keys
+     * @return array<string, ActionForm>
+     */
+    public function formsOf(array $keys): array
+    {
+        $actions = array_intersect_key($this->all(), array_flip($keys));
+        $configured = array_filter($actions, static fn (Action $action): bool => $action instanceof ConfiguresAction);
 
         return array_map(ActionForm::of(...), $configured);
     }

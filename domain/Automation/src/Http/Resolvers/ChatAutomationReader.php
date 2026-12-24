@@ -15,6 +15,7 @@ use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Contracts\AutomationContract;
 use Domain\Automation\Data\ActionDescriptionData;
 use Domain\Automation\Data\ChatAutomationActionData;
+use Domain\Automation\Data\ChatAutomationChoicesData;
 use Domain\Automation\Data\ChatAutomationEventData;
 use Domain\Automation\Data\ChatAutomationPlaceData;
 use Domain\Automation\Data\ChatAutomationsData;
@@ -55,7 +56,7 @@ final readonly class ChatAutomationReader
     ) {}
 
     /**
-     * The selected automations and the form choices for their chat.
+     * The selected automations of their chat, without what their form lets someone choose from.
      *
      * @param  RecordReference  $place
      * @param  Collection<string, covariant AutomationContract>  $automations
@@ -64,9 +65,7 @@ final readonly class ChatAutomationReader
     public function dataFor(RecordReference $place, Collection $automations): ChatAutomationsData
     {
         $viewer = $this->current->actor();
-        $canChange = $this->access->mayWrite($viewer, $place);
         $actions = $this->actions->descriptions();
-        $forms = $this->actions->forms();
         $events = $this->triggers->labels();
         $memberIds = $this->inboxes->findMemberIds($place->id);
         $names = $this->names->namesOf([...$memberIds, ...self::actorsIn($automations, $actions)]);
@@ -76,7 +75,7 @@ final readonly class ChatAutomationReader
             names: $names,
             events: $events,
             actions: $actions,
-            forms: $forms,
+            forms: $this->actions->formsOf(self::actionKeysIn($automations)),
             places: $this->visiblePlacesOf($viewer, $automations),
             reviews: $this->reviews->reviewsFor($viewer, self::idsOf($automations)),
             checks: $this->checks->displaysOf($viewer, self::idsOf($automations->filter(self::isCheck(...)))),
@@ -85,16 +84,43 @@ final readonly class ChatAutomationReader
 
         return new ChatAutomationsData(
             items: $automations->map($items->itemOf(...))->values()->all(),
-            actions: self::actionChoices($actions, $forms),
-            speakers: ChatAutomationSpeakerData::listOf($memberIds, $names),
-            canChange: $canChange,
+            canChange: $this->access->mayWrite($viewer, $place),
             place: $place->toText(),
             createHref: ReaderActionAddress::withoutRecord(CreateAutomationCommand::class),
-            destinations: $canChange ? $this->placeChoices(InboxFilters::writableBy($viewer), $place->id) : [],
-            sources: $canChange ? $this->placeChoices(InboxFilters::forActor($viewer), $place->id) : [],
-            events: self::eventChoices($events),
-            checkTargets: $canChange ? $this->runners->choices($viewer, $place) : [],
         );
+    }
+
+    /**
+     * What the form lets someone choose from in the chat, for a viewer who may write there.
+     */
+    public function choicesIn(RecordReference $place): ChatAutomationChoicesData
+    {
+        $viewer = $this->current->actor();
+        $memberIds = $this->inboxes->findMemberIds($place->id);
+
+        return new ChatAutomationChoicesData(
+            actions: self::actionChoices($this->actions->descriptions(), $this->actions->forms()),
+            speakers: ChatAutomationSpeakerData::listOf($memberIds, $this->names->namesOf($memberIds)),
+            events: self::eventChoices($this->triggers->labels()),
+            destinations: $this->placeChoices(InboxFilters::writableBy($viewer), $place->id),
+            sources: $this->placeChoices(InboxFilters::forActor($viewer), $place->id),
+            checkTargets: $this->runners->choices($viewer, $place),
+        );
+    }
+
+    /**
+     * The keys of the actions the automations do, each once.
+     *
+     * @param  Collection<string, covariant AutomationContract>  $automations
+     * @return list<string>
+     */
+    private static function actionKeysIn(Collection $automations): array
+    {
+        return $automations
+            ->map(static fn (AutomationContract $automation): string => $automation->action->key)
+            ->unique()
+            ->values()
+            ->all();
     }
 
     /**

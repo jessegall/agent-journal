@@ -8,7 +8,7 @@ import Reader from "@components/reader/Reader.vue";
 import RecordHeader from "@components/reader/RecordHeader.vue";
 import type { ChatAutomationReaderData } from "@generated/types/automation";
 import { translate } from "@shared/translate";
-import AutomationForm from "./AutomationForm.vue";
+import AutomationEditor from "./AutomationEditor.vue";
 import AutomationRow from "./AutomationRow.vue";
 
 /** An automation of a chat opened from the journal-wide list. */
@@ -44,7 +44,7 @@ watch(
                 title-on-page="seen"
             >
                 <PageActionButton :action="automationReader.openChat" size="touch" />
-                <Menu v-if="automationReader.choices.canChange" :label="automationReader.menuLabel">
+                <Menu v-if="automationReader.automations.canChange" :label="automationReader.menuLabel">
                     <MenuItem data-automation-edit @click="isEditing = true">
                         {{ translate("core.frontend.words.edit") }}
                     </MenuItem>
@@ -57,10 +57,10 @@ watch(
             <p class="mx-4 mt-2 mb-4 text-small text-text-3">
                 {{ automationReader.chat }} · {{ automationReader.maker }}
             </p>
-            <AutomationForm
+            <AutomationEditor
                 v-if="isEditing"
                 :key="automationReader.automation.id"
-                :automations="automationReader.choices"
+                :automations="automationReader.automations"
                 :automation="automationReader.automation"
                 :only="['automationReader', 'results', 'errors']"
                 @done="isEditing = false"
@@ -69,7 +69,7 @@ watch(
                 <AutomationRow
                     :key="automationReader.automation.id"
                     :automation="automationReader.automation"
-                    :can-change="automationReader.choices.canChange"
+                    :can-change="automationReader.automations.canChange"
                     :is-open="true"
                     in-reader
                     @edit="isEditing = true"

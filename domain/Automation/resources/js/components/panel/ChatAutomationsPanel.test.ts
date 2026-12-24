@@ -4,12 +4,18 @@ import { reactive } from "vue";
 import { beforeEach, expect, it, vi } from "vitest";
 import Select from "@components/form/Select.vue";
 import type { CreationFieldData, CreationOptionData } from "@generated/types/core";
-import type { ChatAutomationData, ChatAutomationsData, ChatAutomationTriggerData } from "@generated/types/automation";
+import type {
+    ChatAutomationChoicesData,
+    ChatAutomationData,
+    ChatAutomationsData,
+    ChatAutomationTriggerData,
+} from "@generated/types/automation";
 import type { ChatPanelData } from "@generated/types/chat";
 
 const choose = vi.fn();
 const post = vi.fn();
 const readHistory = vi.fn();
+const readChoices = vi.fn();
 let sentValues: () => unknown = () => null;
 let refusal: Record<string, string> = {};
 
@@ -18,7 +24,9 @@ vi.mock("@inertiajs/vue3", async (original) => ({
     useHttp: () => ({
         get: readHistory,
         cancel: vi.fn(),
-        transform: () => ({ post: vi.fn().mockResolvedValue(null) }),
+        transform: (values: () => unknown) => ({
+            post: (url: string) => (url === "/automation-choices" ? readChoices(values()) : Promise.resolve(null)),
+        }),
     }),
     useForm: (values: Record<string, unknown>) => {
         const form = reactive({
@@ -109,21 +117,24 @@ function automationOf(values: Partial<ChatAutomationData> = {}): ChatAutomationD
     };
 }
 
+const CHOICES: ChatAutomationChoicesData = {
+    actions: [
+        { value: "chat.send_message", label: "Send a message", needsText: true, fields: [], required: [] },
+        { value: "notifications.create", label: "Notify me", needsText: false, fields: [], required: [] },
+    ],
+    speakers: [{ value: "u1", label: "Sam" }],
+    events: [],
+    destinations: [{ value: "c2", label: "Release team" }],
+    sources: [{ value: "c2", label: "Release team" }],
+    checkTargets: [],
+};
+
 function draw(items: ChatAutomationData[], canChange = true) {
     const automations: ChatAutomationsData = {
         items,
-        actions: [
-            { value: "chat.send_message", label: "Send a message", needsText: true, fields: [], required: [] },
-            { value: "notifications.create", label: "Notify me", needsText: false, fields: [], required: [] },
-        ],
-        speakers: [{ value: "u1", label: "Sam" }],
-        events: [],
         canChange,
         place: "inbox:c1",
         createHref: "/actions/CreateAutomationCommand",
-        destinations: [{ value: "c2", label: "Release team" }],
-        sources: [{ value: "c2", label: "Release team" }],
-        checkTargets: [],
     };
 
     return mount(ChatAutomationsPanel, { props: { panel: PANEL, automations } });
@@ -133,6 +144,7 @@ beforeEach(() => {
     choose.mockClear();
     post.mockClear();
     readHistory.mockReset().mockResolvedValue({ runs: [], runNow: null });
+    readChoices.mockReset().mockResolvedValue(CHOICES);
     refusal = {};
     openAutomationId.value = null;
     pendingAutomationDraft.value = null;
@@ -150,7 +162,7 @@ it("opens a prefilled word trigger for its own chat and waits for Save", async (
         place: "inbox:c1",
         draft: { trigger: { type: "said", phrase: "Blocked", actorId: "u1" }, title: "Blocked" },
     };
-    await shown.vm.$nextTick();
+    await flushPromises();
 
     expect((shown.get("[data-automation-phrase] input").element as HTMLInputElement).value).toBe("Blocked");
     expect(post).not.toHaveBeenCalled();
@@ -179,6 +191,7 @@ it("makes a new automation from the time, the action and the name", async () => 
 
     expect(shown.text()).toContain("No automations");
     await shown.get("[data-automation-new]").trigger("click");
+    await flushPromises();
     await shown.get("input[data-automation-time]").setValue("2027-02-01T10:30");
     await shown.findAll("[data-limit] button")[1].trigger("click");
     await shown.get('[data-automation-action="notifications.create"]').trigger("click");
@@ -203,6 +216,7 @@ it("makes one that waits for a word, and sends nothing of the time that was type
     const shown = draw([]);
 
     await shown.get("[data-automation-new]").trigger("click");
+    await flushPromises();
     await shown.get("input[data-automation-time]").setValue("2027-02-01T10:30");
     await shown.get('[data-automation-trigger="said"]').trigger("click");
     await shown.get("[data-automation-text] textarea").setValue("What is missing?");
@@ -220,7 +234,6 @@ it("makes one that waits for a word, and sends nothing of the time that was type
 
 it("saves the task fields chosen for an event rule", async () => {
     const shown = draw([]);
-    const form = shown.props("automations");
     const option = (value: string, label: string): CreationOptionData => ({
         value,
         label,
@@ -246,29 +259,28 @@ it("saves the task fields chosen for an event rule", async () => {
         parentName: null,
         component: null,
     });
-    await shown.setProps({
-        automations: {
-            ...form,
-            events: [{ value: "tasks.completed", label: "Task completed" }],
-            actions: [
-                ...form.actions,
-                {
-                    value: "tasks.create",
-                    label: "Make task",
-                    needsText: false,
-                    required: ["title", "holder", "project"],
-                    fields: [
-                        field("title", "text"),
-                        field("brief", "multiline"),
-                        field("holder", "choice", [option("u1", "Sam")]),
-                        field("project", "choice", [option("p1", "Website")]),
-                    ],
-                },
-            ],
-        },
+    readChoices.mockResolvedValue({
+        ...CHOICES,
+        events: [{ value: "tasks.completed", label: "Task completed" }],
+        actions: [
+            ...CHOICES.actions,
+            {
+                value: "tasks.create",
+                label: "Make task",
+                needsText: false,
+                required: ["title", "holder", "project"],
+                fields: [
+                    field("title", "text"),
+                    field("brief", "multiline"),
+                    field("holder", "choice", [option("u1", "Sam")]),
+                    field("project", "choice", [option("p1", "Website")]),
+                ],
+            },
+        ],
     });
 
     await shown.get("[data-automation-new]").trigger("click");
+    await flushPromises();
     await shown.get('[data-automation-trigger="tasks.completed"]').trigger("click");
     const source = shown.getComponent(Select);
     source.vm.$emit("update:modelValue", "c2");
@@ -291,6 +303,23 @@ it("saves the task fields chosen for an event rule", async () => {
             },
         }),
     );
+});
+
+it("reads what one can choose from only once the form opens, and again after it failed", async () => {
+    readChoices.mockRejectedValueOnce(new Error("No connection"));
+    const shown = draw([automationOf()]);
+
+    await flushPromises();
+    expect(readChoices).not.toHaveBeenCalled();
+
+    await shown.get("[data-automation-new]").trigger("click");
+    await flushPromises();
+    expect(readChoices).toHaveBeenCalledExactlyOnceWith({ place: "inbox:c1" });
+    expect(shown.find("form").exists()).toBe(false);
+
+    await shown.get("[data-panel-failed] button").trigger("click");
+    await flushPromises();
+    expect(shown.find("[data-automation-action]").exists()).toBe(true);
 });
 
 it("says in its row what an automation waits for", () => {
@@ -335,6 +364,7 @@ it("opens a row in place and changes it in the same form, from the version it wa
     expect(choose).toHaveBeenCalledWith(runNow);
 
     await shown.get("[data-automation-edit]").trigger("click");
+    await flushPromises();
     await shown.setProps({ automations: { ...shown.props("automations"), items: [automationOf({ version: 4 })] } });
     await shown.get("[data-automation-name] input").setValue("Morning check");
     await shown.get("form").trigger("submit");
@@ -356,6 +386,7 @@ it("keeps what was typed when the automation changed meanwhile", async () => {
 
     await shown.get("[aria-expanded]").trigger("click");
     await shown.get("[data-automation-edit]").trigger("click");
+    await flushPromises();
     await shown.get("[data-automation-name] input").setValue("Morning check");
     await shown.get("form").trigger("submit");
 
@@ -372,6 +403,7 @@ it("switches one off at once, and asks for another time when its time is over", 
     expect(choose).toHaveBeenCalledWith(SWITCH);
 
     await switches[1].trigger("click");
+    await flushPromises();
     expect(choose).toHaveBeenCalledTimes(1);
     expect(shown.find("form").exists()).toBe(true);
 });
@@ -412,6 +444,7 @@ it("sends a different destination chosen in the message form", async () => {
     const shown = draw([]);
 
     await shown.get("[data-automation-new]").trigger("click");
+    await flushPromises();
     await shown.get("input[data-automation-time]").setValue("2027-02-01T10:30");
     await shown.get("[data-automation-name] input").setValue("Release watch");
     await shown.get("[data-automation-text] textarea").setValue("Ready");

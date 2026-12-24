@@ -10,7 +10,11 @@ import Field from "@components/form/Field.vue";
 import FieldNote from "@components/form/FieldNote.vue";
 import Select from "@components/form/Select.vue";
 import StepButtons from "@components/layout/StepButtons.vue";
-import type { ChatAutomationData, ChatAutomationsData } from "@generated/types/automation";
+import type {
+    ChatAutomationChoicesData,
+    ChatAutomationData,
+    ChatAutomationsData,
+} from "@generated/types/automation";
 import LimitField from "../form/LimitField.vue";
 import RepeatFields from "../form/RepeatFields.vue";
 import { translate } from "@shared/translate";
@@ -28,6 +32,7 @@ import { isWholeTrigger, sentTrigger, triggerValues } from "./triggerValues";
 
 const props = defineProps<{
     automations: ChatAutomationsData;
+    choices: ChatAutomationChoicesData;
     automation?: ChatAutomationData;
     draft?: AutomationDraft;
     only?: string[];
@@ -45,13 +50,13 @@ const SEND = "chat.send_message";
 const form = useForm({
     trigger: {
         ...triggerValues(props.automation?.trigger),
-        target: props.automation?.trigger.target ?? props.automations.checkTargets[0]?.value ?? "",
+        target: props.automation?.trigger.target ?? props.choices.checkTargets[0]?.value ?? "",
         source: props.automation?.source?.value ?? "",
         ...props.draft?.trigger,
     },
     repeat: props.automation?.trigger.repeat ?? props.draft?.repeat ?? ONCE,
     limit: props.automation?.limit ?? "none",
-    actionKey: props.automation?.actionKey || props.draft?.actionKey || props.automations.actions[0]?.value || "",
+    actionKey: props.automation?.actionKey || props.draft?.actionKey || props.choices.actions[0]?.value || "",
     text: props.automation?.text ?? props.draft?.text ?? "",
     actionInput: { ...props.automation?.actionInput } as Record<string, CreationValue>,
     to: props.automation?.destination?.value ?? "",
@@ -64,10 +69,10 @@ const form = useForm({
 // ----------[ Computed ]----------
 
 const errors = computed<Record<string, string | undefined>>(() => form.errors);
-const action = computed(() => props.automations.actions.find(({ value }) => value === form.actionKey));
+const action = computed(() => props.choices.actions.find(({ value }) => value === form.actionKey));
 const destinations = computed(() => [
     { value: "", label: translate("automation.frontend.chat.this_chat") },
-    ...props.automations.destinations,
+    ...props.choices.destinations,
 ]);
 
 const isRepeatWhole = computed(
@@ -132,10 +137,10 @@ function save(): void {
     <form class="flex flex-col gap-4 p-4" data-automation-form @submit.prevent="save">
         <TriggerFields
             v-model="form.trigger"
-            :speakers="automations.speakers"
-            :events="automations.events"
-            :sources="automations.sources"
-            :can-check="automations.checkTargets.length > 0 || form.trigger.type === 'check'"
+            :speakers="choices.speakers"
+            :events="choices.events"
+            :sources="choices.sources"
+            :can-check="choices.checkTargets.length > 0 || form.trigger.type === 'check'"
             :errors="errors"
         />
         <template v-if="form.trigger.type === 'check'">
@@ -148,7 +153,7 @@ function save(): void {
             />
             <CheckFields
                 v-model="form.trigger"
-                :targets="automations.checkTargets"
+                :targets="choices.checkTargets"
                 :place="automations.place"
                 :errors="errors"
             />
@@ -164,15 +169,15 @@ function save(): void {
         <Field v-slot="{ id }" :label="translate('automation.frontend.chat.do')" :error="errors['action.key']">
             <div :id="id" role="group" class="flex flex-wrap gap-1.5">
                 <ChipButton
-                    v-for="choice in automations.actions"
-                    :key="choice.value"
+                    v-for="option in choices.actions"
+                    :key="option.value"
                     size="lg"
                     class="pointer-coarse:h-11"
-                    :pressed="form.actionKey === choice.value"
-                    :data-automation-action="choice.value"
-                    @click="form.actionKey = choice.value"
+                    :pressed="form.actionKey === option.value"
+                    :data-automation-action="option.value"
+                    @click="form.actionKey = option.value"
                 >
-                    {{ choice.label }}
+                    {{ option.label }}
                 </ChipButton>
             </div>
         </Field>
