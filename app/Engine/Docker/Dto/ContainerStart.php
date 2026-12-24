@@ -6,7 +6,6 @@ namespace App\Engine\Docker\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Docker\Concerns\MergesEnvironment;
-use App\Engine\Docker\Exceptions\MountsRefused;
 use App\Engine\Docker\Support\ContainerDescriptor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;

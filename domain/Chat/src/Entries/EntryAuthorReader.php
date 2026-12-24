@@ -6,8 +6,8 @@ namespace Domain\Chat\Entries;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\ActorOriginReader;
-use App\Engine\Actors\Dto\ActorOrigin;
 use App\Engine\Actors\Contracts\UserReader;
+use App\Engine\Actors\Dto\ActorOrigin;
 use App\Engine\Actors\JournalActor;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\Option;

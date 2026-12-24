@@ -6,6 +6,7 @@ namespace Domain\Core\Inboxes\Models\Concerns\Api;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Attributes\Generated;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Data\CreateMessageData;
