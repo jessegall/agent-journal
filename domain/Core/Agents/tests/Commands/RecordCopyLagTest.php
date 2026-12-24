@@ -31,7 +31,7 @@ final class RecordCopyLagTest extends EngineTestCase
         $this->recordEvents();
         $this->fallBehind($agent, 'b2', 2, ['lamp.php']);
 
-        $lag = $agent->refresh()->copy_lag->getOrThrow();
+        $lag = $agent->refresh()->copy_lag->get();
 
         $this->assertSame(['main', 'b2', 2, ['lamp.php']], [$lag->base, $lag->commit, $lag->commits, $lag->files]);
         $this->assertRaised(

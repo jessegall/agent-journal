@@ -30,7 +30,7 @@ final class TerminalChatNoticeTest extends EngineTestCase
 
         $this->dispatch(new EndDriverRunCommand($run->id));
 
-        $notice = $notices->noticeOf($secondId, $terminal->agent_actor_id)->getOrThrow();
+        $notice = $notices->noticeOf($secondId, $terminal->agent_actor_id)->get();
 
         $this->assertSame(__('terminals.chat_notice.offline'), $notice->text);
         $this->assertStringContainsString($terminal->inbox_id, $notice->command);
