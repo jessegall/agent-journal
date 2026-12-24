@@ -64,7 +64,7 @@ final class AutomationsCard extends ChatCard
      * {@inheritDoc}
      */
     #[Override]
-    public function badgeSignals(): array
+    public static function badgeSignals(): array
     {
         return [AutomationEvent::class];
     }

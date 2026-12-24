@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
+use App\Engine\Presence\Events\PresenceEvent;
 use App\Http\Screens\ChildCardRegistry;
 use App\Http\Screens\ChildScreenRegistry;
 use App\Http\Screens\Exceptions\ChildScreenRefused;
@@ -35,6 +36,15 @@ final class ChildCardRegistryTest extends EngineTestCase
         $tabs = $this->domain(ChildScreenRegistry::class)->childrenOf(BoardPage::class);
 
         $this->assertSame([BoardNotesScreen::class], $tabs);
+    }
+
+    public function test_the_signals_of_the_cards_of_a_page_are_known_together(): void
+    {
+        $this->runDomain(CardBoardsDomain::class);
+
+        $signals = $this->domain(ChildCardRegistry::class)->badgeSignalsOf(BoardCard::class);
+
+        $this->assertSame([PresenceEvent::class], $signals);
     }
 
     public function test_only_the_cards_a_reload_names_are_read(): void

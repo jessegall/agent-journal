@@ -865,7 +865,7 @@ final class BoxLabelsCard extends ChatCard
     }
 
     #[Override]
-    public function badgeSignals(): array
+    public static function badgeSignals(): array
     {
         return [BoxLabelEvent::class];
     }

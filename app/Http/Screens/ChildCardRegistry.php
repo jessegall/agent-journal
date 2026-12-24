@@ -69,7 +69,7 @@ final readonly class ChildCardRegistry implements Contracts\ChildCardRegistry
     public function badgeSignalsOf(string $parent): array
     {
         $signals = array_map(
-            static fn (string $card): array => $card::from()->badgeSignals(),
+            static fn (string $card): array => $card::badgeSignals(),
             $this->children->of($parent),
         );
 

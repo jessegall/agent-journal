@@ -66,7 +66,7 @@ final class IntegrationsCard extends ChatCard
      * {@inheritDoc}
      */
     #[Override]
-    public function badgeSignals(): array
+    public static function badgeSignals(): array
     {
         return [IntegrationAccountEvent::class];
     }

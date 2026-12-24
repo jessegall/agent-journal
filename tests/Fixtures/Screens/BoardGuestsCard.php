@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Screens;
 
+use App\Engine\Presence\Events\PresenceEvent;
 use App\Enums\Icon;
 use App\Http\Screens\Attributes\ChildCard;
 use App\Http\Screens\Data\ChildCardBadgeData;
@@ -22,5 +23,14 @@ final class BoardGuestsCard extends BoardCard
     public function badge(): ChildCardBadgeData
     {
         return new ChildCardBadgeData(count: 2);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function badgeSignals(): array
+    {
+        return [PresenceEvent::class];
     }
 }
