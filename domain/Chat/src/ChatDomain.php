@@ -35,6 +35,7 @@ use Domain\Chat\Automation\ChatAutomationPage;
 use Domain\Chat\Automation\ChatPlaceAccess;
 use Domain\Chat\Automation\SendMessage;
 use Domain\Chat\Commands\AddFavoriteChat\AddFavoriteChatCommand;
+use Domain\Chat\Commands\CreateAgentChangeMark\CreateAgentChangeMarkCommand;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\CreateChatPin\CreateChatPinCommand;
@@ -189,6 +190,7 @@ use Override;
         CreateMessageBoxCommand::class,
         CreateSubagentMarkCommand::class,
         CreateChatMarkCommand::class,
+        CreateAgentChangeMarkCommand::class,
         RemoveRecordMarksCommand::class,
         DeleteChatMarkCommand::class,
         UpdateChatMarkCommand::class,

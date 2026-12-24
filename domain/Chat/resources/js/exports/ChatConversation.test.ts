@@ -476,6 +476,7 @@ it("draws a change the agent did not run on yet above the first message it did n
         });
     const page = shallowMount(ChatConversation, {
         props: { ...chat, agentBar: { ...agentBar, change }, entries: list([message("m1", true), message("m2", false)]) },
+        global: { renderStubDefaultSlot: true, stubs: { InfiniteScroll: false } },
     });
     const placesOf = (): string[] =>
         page

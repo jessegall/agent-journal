@@ -175,7 +175,7 @@ final class ShowAgentChangeTest extends EngineTestCase
      */
     private function runTurn(Option $messageId = new None()): void
     {
-        $choice = UsedChoiceData::ofAgent($this->domain(AgentsApi::class)->findOrFail($this->agent->id));
+        $choice = UsedChoiceData::ofAgent($this->domain(AgentsApi::class)->findOrFailById($this->agent->id));
 
         $this->dispatch(new RecordUsedChoiceCommand($this->agent->id, $choice, $this->chatId, $messageId));
     }
