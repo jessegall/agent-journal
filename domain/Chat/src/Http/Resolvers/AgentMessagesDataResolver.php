@@ -19,6 +19,7 @@ use Domain\Chat\Entries\ChatEntryReader;
 use Domain\Chat\Entries\Dto\ChatEntryPage;
 use Domain\Chat\Http\Requests\AgentMessagesRequest;
 use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Chat\Support\ShownMessageOpener;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
@@ -39,6 +40,7 @@ final readonly class AgentMessagesDataResolver implements PageResolver, PlacedRe
         private ChatEntryPager $pager,
         private InboxesApi $inboxes,
         private ChatEntryReader $entries,
+        private ShownMessageOpener $opener,
         private AgentMessageStateReader $states,
     ) {}
 
@@ -61,9 +63,14 @@ final readonly class AgentMessagesDataResolver implements PageResolver, PlacedRe
 
         $ownIds = array_intersect($inbox->memberActorIds(), $this->chat->record()->memberActorIds());
 
+        $page = $this->pageOf($inbox);
+        $entries = $this->entries->listOf($inbox, $page);
+
+        $this->opener->open($inbox, $page);
+
         return new AgentMessagesData(
             $reader,
-            $this->entries->listOf($inbox, $this->pageOf($inbox)),
+            $entries,
             array_values($ownIds),
         );
     }

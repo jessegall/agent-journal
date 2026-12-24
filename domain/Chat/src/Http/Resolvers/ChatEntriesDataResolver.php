@@ -14,6 +14,8 @@ use Domain\Chat\Contracts\ConversationChat;
 use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Entries\ChatEntryPager;
 use Domain\Chat\Entries\ChatEntryReader;
+use Domain\Chat\Entries\Dto\ChatEntryPage;
+use Domain\Chat\Support\ShownMessageOpener;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
@@ -31,6 +33,7 @@ final readonly class ChatEntriesDataResolver implements PageResolver
         private ConversationChat $chat,
         private ChatEntryPager $pager,
         private ChatEntryReader $reader,
+        private ShownMessageOpener $opener,
         private InboxesApi $inboxes,
         private CurrentActor $current,
     ) {}
@@ -44,7 +47,7 @@ final readonly class ChatEntriesDataResolver implements PageResolver
         $inbox = $this->chat->record();
 
         foreach ($this->chat->entryCursor() as $cursor) {
-            return $this->reader->listOf($inbox, $this->pager->at($inbox, $cursor));
+            return $this->shownPage($inbox, $this->pager->at($inbox, $cursor));
         }
 
         foreach ($this->chat->openedMessageId() as $messageId) {
@@ -59,13 +62,25 @@ final readonly class ChatEntriesDataResolver implements PageResolver
     }
 
     /**
+     * The entries of the page, whose messages the viewer has read from then on.
+     */
+    private function shownPage(InboxContract $inbox, ChatEntryPage $page): ChatEntryListData
+    {
+        $entries = $this->reader->listOf($inbox, $page);
+
+        $this->opener->open($inbox, $page);
+
+        return $entries;
+    }
+
+    /**
      * The page that stands around the message, with that message as the place it opens at.
      */
     private function pageAround(InboxContract $inbox, MessageHeader $message): ChatEntryListData
     {
         $position = ChronologicalPosition::at($message->createdAt, $message->id);
 
-        return $this->reader->listOf($inbox, $this->pager->around($inbox, $position))->openedAt($message->id);
+        return $this->shownPage($inbox, $this->pager->around($inbox, $position))->openedAt($message->id);
     }
 
     /**
@@ -78,7 +93,7 @@ final readonly class ChatEntriesDataResolver implements PageResolver
         $newest = $this->pager->newest($inbox);
 
         if (! $this->chat->isOpening()) {
-            return $this->reader->listOf($inbox, $newest);
+            return $this->shownPage($inbox, $newest);
         }
 
         foreach ($missed as $reply) {
@@ -86,10 +101,10 @@ final readonly class ChatEntriesDataResolver implements PageResolver
                 return $this->pageAround($inbox, $reply);
             }
 
-            return $this->reader->listOf($inbox, $newest)->openedAt($reply->id);
+            return $this->shownPage($inbox, $newest)->openedAt($reply->id);
         }
 
-        return $this->reader->listOf($inbox, $newest);
+        return $this->shownPage($inbox, $newest);
     }
 
     /**

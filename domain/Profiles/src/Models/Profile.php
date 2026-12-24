@@ -252,6 +252,33 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
         return $profile;
     }
 
+    /**
+     * A new profile of the actor with this profile's values, named as its copy; the agents stay on this profile.
+     */
+    public function duplicate(Actor $actor): self
+    {
+        $this->assertOffered();
+
+        $copyName = __('profiles.duplicate.name', ['name' => $this->name]);
+
+        $data = CreateProfileData::new(
+            mb_substr($copyName, 0, self::NAME_MAXIMUM),
+            $this->driver,
+            $this->model,
+            $this->brief,
+            $this->effort,
+            access: $this->access,
+            requirements: $this->asResource()->requirements,
+            excludedInstructions: $this->excluded_instructions,
+        );
+
+        $copy = self::create($actor, $data);
+
+        $copy->requestAddresses($actor, $data);
+
+        return $copy;
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -546,33 +573,6 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     public static function offeredQuery(): ModelQuery
     {
         return self::query()->offered();
-    }
-
-    /**
-     * A new profile of the actor with this profile's values, named as its copy; the agents stay on this profile.
-     */
-    public function duplicate(Actor $actor): self
-    {
-        $this->assertOffered();
-
-        $copyName = __('profiles.duplicate.name', ['name' => $this->name]);
-
-        $data = CreateProfileData::new(
-            mb_substr($copyName, 0, self::NAME_MAXIMUM),
-            $this->driver,
-            $this->model,
-            $this->brief,
-            $this->effort,
-            access: $this->access,
-            requirements: $this->asResource()->requirements,
-            excludedInstructions: $this->excluded_instructions,
-        );
-
-        $copy = self::create($actor, $data);
-
-        $copy->requestAddresses($actor, $data);
-
-        return $copy;
     }
 
     /**

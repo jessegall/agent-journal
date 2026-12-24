@@ -788,6 +788,120 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         return $this->startRepository($room);
     }
 
+    /**
+     * Writes down a volume for the project's files and the work that makes it, keeping the room it needs on a disk with that
+     * space; the volume it has already when it is requested again.
+     */
+    public function prepareVolume(VolumeRoom $room): StorageOperation
+    {
+        $preparing = $this->findPreparingOperation();
+
+        if ($preparing->isDefined()) {
+            return $preparing->get();
+        }
+
+        $operation = $this->startVolumeWork(StoragePurpose::Repository, $room, StorageOperationType::PrepareVolume);
+
+        $this->cancelUnusedLink();
+
+        return $operation;
+    }
+
+    /**
+     * Makes a volume for the project's files with a clone of its remote in it, or an empty Git repository without one;
+     * the project's files are there from then on.
+     */
+    public function startRepository(VolumeRoom $room): StorageOperation
+    {
+        $operation = $this->startVolumeWork(StoragePurpose::Repository, $room, StorageOperationType::PrepareRepository);
+
+        $this->cancelUnusedLink();
+
+        return $operation;
+    }
+
+    /**
+     * The work that restores the backup into a new volume beside the current files, keeping the room it needs on a disk
+     * with that space; the same work while it still goes on.
+     */
+    public function startRestoreOf(
+        ProjectBackup $backup,
+        VolumeRoom $room,
+    ): StorageOperation {
+        $backup->assertRestorable();
+
+        foreach ($backup->restore_operation_id->filter($this->hasRunningOperation(...)) as $runningId) {
+            return $this->getRunningOperation($runningId);
+        }
+
+        return $this->startVolumeWork(StoragePurpose::Restore, $room, StorageOperationType::Restore);
+    }
+
+    /**
+     * The work that restores a backup into a new volume that is the project's files from the start, keeping the room it
+     * needs on a disk with that space.
+     */
+    public function startRestoreAsFiles(VolumeRoom $room): StorageOperation
+    {
+        return $this->startVolumeWork(StoragePurpose::Repository, $room, StorageOperationType::Restore);
+    }
+
+    /**
+     * Gives the folder's own Docker store, made the first time it is requested, to the container as its live writer.
+     */
+    public function grantDocker(ProjectStorage $storage, DockerWriter $writer): FolderDocker
+    {
+        $store = $this->requestedDockerStoreOf($storage);
+
+        $store->grantTo($writer);
+
+        return $store;
+    }
+
+    /**
+     * Refuses the folder's own Docker store, made the first time it is requested, while the folder holds a link key.
+     */
+    public function refuseDocker(ProjectStorage $storage): FolderDocker
+    {
+        $store = $this->requestedDockerStoreOf($storage);
+
+        $store->refuse();
+
+        return $store;
+    }
+
+    /**
+     * The work that copies the project's current files into a new volume, keeping the room it needs on a disk with that
+     * space; refused while an agent writes in them.
+     *
+     * @param  VolumeRoom  $room
+     * @return StorageOperation
+     */
+    public function startCopyOfSource(VolumeRoom $room): StorageOperation
+    {
+        self::assertNotHeld($this->checkoutSource());
+
+        return $this->startCopyWork($room, StorageOperationType::Copy);
+    }
+
+    /**
+     * Makes the moved or restored volume the project's current files; the files it used before stay, and agents that
+     * worked in them start in the new ones next time. Refused while an agent writes in the current files.
+     *
+     * @param  ProjectStorage  $storage
+     * @return ProjectStorage
+     */
+    public function switchStorage(ProjectStorage $storage): ProjectStorage
+    {
+        $storage->assertSwitchable();
+
+        $this->firstReadySource()->forAll(self::assertNotHeld(...));
+
+        $this->useStorage($storage);
+
+        return $storage;
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -1380,88 +1494,6 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
-     * Writes down a volume for the project's files and the work that makes it, keeping the room it needs on a disk with that
-     * space; the volume it has already when it is requested again.
-     */
-    public function prepareVolume(VolumeRoom $room): StorageOperation
-    {
-        $preparing = $this->findPreparingOperation();
-
-        if ($preparing->isDefined()) {
-            return $preparing->get();
-        }
-
-        $operation = $this->startVolumeWork(StoragePurpose::Repository, $room, StorageOperationType::PrepareVolume);
-
-        $this->cancelUnusedLink();
-
-        return $operation;
-    }
-
-    /**
-     * Makes a volume for the project's files with a clone of its remote in it, or an empty Git repository without one;
-     * the project's files are there from then on.
-     */
-    public function startRepository(VolumeRoom $room): StorageOperation
-    {
-        $operation = $this->startVolumeWork(StoragePurpose::Repository, $room, StorageOperationType::PrepareRepository);
-
-        $this->cancelUnusedLink();
-
-        return $operation;
-    }
-
-    /**
-     * The work that restores the backup into a new volume beside the current files, keeping the room it needs on a disk
-     * with that space; the same work while it still goes on.
-     */
-    public function startRestoreOf(
-        ProjectBackup $backup,
-        VolumeRoom $room,
-    ): StorageOperation {
-        $backup->assertRestorable();
-
-        foreach ($backup->restore_operation_id->filter($this->hasRunningOperation(...)) as $runningId) {
-            return $this->getRunningOperation($runningId);
-        }
-
-        return $this->startVolumeWork(StoragePurpose::Restore, $room, StorageOperationType::Restore);
-    }
-
-    /**
-     * The work that restores a backup into a new volume that is the project's files from the start, keeping the room it
-     * needs on a disk with that space.
-     */
-    public function startRestoreAsFiles(VolumeRoom $room): StorageOperation
-    {
-        return $this->startVolumeWork(StoragePurpose::Repository, $room, StorageOperationType::Restore);
-    }
-
-    /**
-     * Gives the folder's own Docker store, made the first time it is requested, to the container as its live writer.
-     */
-    public function grantDocker(ProjectStorage $storage, DockerWriter $writer): FolderDocker
-    {
-        $store = $this->requestedDockerStoreOf($storage);
-
-        $store->grantTo($writer);
-
-        return $store;
-    }
-
-    /**
-     * Refuses the folder's own Docker store, made the first time it is requested, while the folder holds a link key.
-     */
-    public function refuseDocker(ProjectStorage $storage): FolderDocker
-    {
-        $store = $this->requestedDockerStoreOf($storage);
-
-        $store->refuse();
-
-        return $store;
-    }
-
-    /**
      * Every folder generation of the project that kept its own Docker.
      *
      * @return list<DockerStoreFolderData>
@@ -1504,38 +1536,6 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     public function linkCodeExpiresAt(): int
     {
         return $this->findLink()->map(static fn (ProjectLink $link): int => $link->codeEnd())->getOrElse(0);
-    }
-
-    /**
-     * The work that copies the project's current files into a new volume, keeping the room it needs on a disk with that
-     * space; refused while an agent writes in them.
-     *
-     * @param  VolumeRoom  $room
-     * @return StorageOperation
-     */
-    public function startCopyOfSource(VolumeRoom $room): StorageOperation
-    {
-        self::assertNotHeld($this->checkoutSource());
-
-        return $this->startCopyWork($room, StorageOperationType::Copy);
-    }
-
-    /**
-     * Makes the moved or restored volume the project's current files; the files it used before stay, and agents that
-     * worked in them start in the new ones next time. Refused while an agent writes in the current files.
-     *
-     * @param  ProjectStorage  $storage
-     * @return ProjectStorage
-     */
-    public function switchStorage(ProjectStorage $storage): ProjectStorage
-    {
-        $storage->assertSwitchable();
-
-        $this->firstReadySource()->forAll(self::assertNotHeld(...));
-
-        $this->useStorage($storage);
-
-        return $storage;
     }
 
     /**

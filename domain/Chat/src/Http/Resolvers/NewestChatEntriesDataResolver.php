@@ -22,6 +22,7 @@ use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Chat\Support\RecordMomentRegistry;
+use Domain\Chat\Support\ShownMessageOpener;
 use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\Models\Inbox;
 use Override;
@@ -44,6 +45,7 @@ final class NewestChatEntriesDataResolver implements PageResolver
         private readonly ConversationChat $chat,
         private readonly ChatEntryPager $pager,
         private readonly ChatEntryReader $reader,
+        private readonly ShownMessageOpener $opener,
         private readonly RecordCardRegistry $cards,
         private readonly RecordMomentRegistry $moments,
     ) {}
@@ -71,7 +73,11 @@ final class NewestChatEntriesDataResolver implements PageResolver
             ->map(fn (ChatChangeCursor $held): ChatEntryPage => $this->pager->changedIn($inbox, $page, $held->checkedAt))
             ->getOrElse($page);
 
-        return new Some($this->reader->changesOf($inbox, $page, $changed, $cursor, $lastRead));
+        $changes = $this->reader->changesOf($inbox, $page, $changed, $cursor, $lastRead);
+
+        $this->opener->open($inbox, $changed);
+
+        return new Some($changes);
     }
 
     /**
