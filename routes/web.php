@@ -23,6 +23,7 @@ use App\Http\Controllers\RunReaderActionController;
 use App\Http\Controllers\Settings\RequestFactoryResetController;
 use App\Http\Controllers\Settings\RequestUninstallController;
 use App\Http\Controllers\Settings\RequestUpdateController;
+use App\Http\Controllers\Settings\ApplyResourcesController;
 use App\Http\Controllers\Settings\ResetSettingController;
 use App\Http\Controllers\Settings\UpdateSettingController;
 use App\Http\Controllers\Setup\ConfirmTwoStepController;
@@ -84,6 +85,7 @@ Route::post('/users', AddUserController::class)->middleware('auth')->name('users
 Route::post('/users/{user}/role', ChangeUserRoleController::class)->middleware('auth')->name('users.role');
 Route::post('/users/{user}/delete', DeleteUserController::class)->middleware('auth')->name('users.delete');
 Route::post('/join/{user}', JoinAsUserController::class)->middleware(['guest', 'signed:relative'])->defaults(SensitiveRoute::DEFAULT, true)->name('join.store');
+Route::post('/settings/resources/apply', ApplyResourcesController::class)->middleware(['auth', OwnerGuard::class])->name('settings.resources.apply');
 Route::post('/settings/{setting}', UpdateSettingController::class)->middleware(['auth', OwnerGuard::class])->name('settings.update');
 Route::post('/settings/{setting}/reset', ResetSettingController::class)->middleware(['auth', OwnerGuard::class])->name('settings.reset');
 Route::post('/publications', PublishAgentFilesController::class)->middleware('auth')->name('publications.store');

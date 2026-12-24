@@ -1,0 +1,215 @@
+<script setup lang="ts">
+import { useForm } from "@inertiajs/vue3";
+import { computed, watch } from "vue";
+import PrimaryButton from "@components/button/PrimaryButton.vue";
+import SecondaryButton from "@components/button/SecondaryButton.vue";
+import { translate } from "@shared/translate";
+import { apply } from "@/routes/settings/resources";
+import type { ResourcesData } from "@/generated/types/core";
+import ResourceBar, { type ResourcePart } from "./ResourceBar.vue";
+import ResourceSlider from "./ResourceSlider.vue";
+import { countsOf, divisionOf, gigabytes, numbersBetween, stopsBetween } from "./resourceDivision";
+
+/**
+ * The Resources section: sliders for how much of the computer the journal, its agents and their commands may use. The
+ * division and the calculated values follow a slider while it moves; Apply shows once something changed.
+ */
+
+// ----------[ Types ]----------
+
+type Choices = {
+    total: number | null;
+    agentMemory: number | null;
+    agents: number | null;
+    commands: number | null;
+};
+
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    resources: ResourcesData;
+}>();
+
+defineOptions({
+    inheritAttrs: false,
+});
+
+// ----------[ State ]----------
+
+const form = useForm<Choices>(storedChoices());
+
+// ----------[ Computed ]----------
+
+const total = computed(() => form.total ?? props.resources.calculated);
+const division = computed(() => divisionOf(total.value, props.resources.divisions));
+const agentMemory = computed(() => Math.min(form.agentMemory ?? division.value.agents, division.value.agents));
+const counts = computed(() => countsOf(agentMemory.value, props.resources.counts));
+
+const totalStops = computed(() => {
+    const { least, most } = props.resources.total;
+
+    return stopsBetween(least, most, [props.resources.calculated, props.resources.current]);
+});
+
+const agentMemoryStops = computed(() =>
+    stopsBetween(Math.min(props.resources.agentMemory.least, division.value.agents), division.value.agents),
+);
+
+const isTight = computed(() => {
+    const { comfortable } = props.resources;
+
+    return comfortable !== null && total.value > comfortable;
+});
+
+const parts = computed<ResourcePart[]>(() => [
+    {
+        key: "journal",
+        label: translate("core.frontend.pages.settings.resources.journal"),
+        size: division.value.services,
+        inUse: props.resources.servicesInUse,
+    },
+    {
+        key: "agents",
+        label: translate("core.frontend.pages.settings.resources.agents_and_commands"),
+        size: agentMemory.value,
+        inUse: props.resources.agentsInUse,
+    },
+    {
+        key: "free",
+        label: translate("core.frontend.pages.settings.resources.free"),
+        size: Math.max(0, total.value - division.value.services - agentMemory.value),
+        inUse: null,
+    },
+    {
+        key: "others",
+        label: props.resources.isServer
+            ? translate("core.frontend.pages.settings.resources.system")
+            : translate("core.frontend.pages.settings.resources.your_programs"),
+        size: Math.max(0, props.resources.computer - total.value),
+        inUse: null,
+        isShort: isTight.value,
+    },
+]);
+
+// ----------[ Watchers ]----------
+
+watch(() => props.resources, showStored);
+
+// ----------[ Methods ]----------
+
+/**
+ * What stands now: the values of the user, and the memory Docker has while that is not the calculated one.
+ */
+function storedChoices(): Choices {
+    const { total, agentMemory, agents, commands, current, calculated } = props.resources;
+    const given = current === calculated ? null : current;
+
+    return {
+        total: total.chosen ?? given,
+        agentMemory: agentMemory.chosen,
+        agents: agents.chosen,
+        commands: commands.chosen,
+    };
+}
+
+function showStored(): void {
+    if (form.isDirty && !form.wasSuccessful) return;
+
+    form.defaults(storedChoices());
+    form.reset();
+}
+
+function cancel(): void {
+    form.reset();
+}
+
+function send(): void {
+    form.post(apply.url(), { preserveScroll: true, preserveState: true });
+}
+
+function writeTotal(value: number): string {
+    return translate("core.frontend.pages.settings.resources.of_computer", {
+        amount: gigabytes(value, true),
+        computer: gigabytes(props.resources.computer, true),
+    });
+}
+
+function writeWhole(value: number): string {
+    return translate("core.frontend.pages.settings.resources.gigabytes", { amount: gigabytes(value, true) });
+}
+
+function writeMemory(value: number): string {
+    return translate("core.frontend.pages.settings.resources.gigabytes", { amount: gigabytes(value) });
+}
+</script>
+
+<template>
+    <div class="flex flex-1 flex-col" data-resources>
+        <div class="flex max-w-190 flex-1 flex-col gap-8 px-4 pt-6 pb-10 @2xl/page:px-8">
+            <section>
+                <h3 class="mb-1.5 text-[13px] font-semibold text-text">
+                    {{ translate("core.frontend.pages.settings.resources.memory") }}
+                </h3>
+                <ResourceSlider
+                    v-model="form.total"
+                    :label="translate('core.frontend.pages.settings.resources.total')"
+                    :stops="totalStops"
+                    :calculated="resources.calculated"
+                    :scale="[0, resources.computer]"
+                    :warn-from="resources.comfortable"
+                    :write="writeTotal"
+                    :write-calculated="writeWhole"
+                    :disabled="form.processing"
+                />
+                <ResourceBar :parts="parts" />
+                <ResourceSlider
+                    v-model="form.agentMemory"
+                    class="mt-3.5"
+                    :label="translate('core.frontend.pages.settings.resources.agents_and_commands')"
+                    :stops="agentMemoryStops"
+                    :calculated="division.agents"
+                    :write="writeMemory"
+                    :write-calculated="writeMemory"
+                    :disabled="form.processing"
+                />
+            </section>
+            <section>
+                <h3 class="mb-1.5 text-[13px] font-semibold text-text">
+                    {{ translate("core.frontend.pages.settings.resources.at_once") }}
+                </h3>
+                <div class="grid grid-cols-1 gap-x-10 @2xl/page:grid-cols-2">
+                    <ResourceSlider
+                        v-model="form.agents"
+                        :label="translate('core.frontend.pages.settings.resources.agents')"
+                        :stops="numbersBetween(resources.agents.least, resources.agents.most)"
+                        :calculated="counts.agents"
+                        :write="String"
+                        :write-calculated="String"
+                        :disabled="form.processing"
+                    />
+                    <ResourceSlider
+                        v-model="form.commands"
+                        :label="translate('core.frontend.pages.settings.resources.commands')"
+                        :stops="numbersBetween(resources.commands.least, resources.commands.most)"
+                        :calculated="counts.commands"
+                        :write="String"
+                        :write-calculated="String"
+                        :disabled="form.processing"
+                    />
+                </div>
+            </section>
+        </div>
+        <template v-if="form.isDirty">
+            <div class="sticky bottom-0 border-t border-line bg-bg-2" data-resources-apply>
+                <div class="flex min-h-13 max-w-190 items-center justify-end gap-2 px-4 py-2 @2xl/page:px-8">
+                    <SecondaryButton size="small" :disabled="form.processing" @click="cancel">
+                        {{ translate("core.frontend.pages.settings.resources.cancel") }}
+                    </SecondaryButton>
+                    <PrimaryButton size="small" :disabled="form.processing" @click="send">
+                        {{ translate("core.frontend.pages.settings.resources.apply") }}
+                    </PrimaryButton>
+                </div>
+            </div>
+        </template>
+    </div>
+</template>

@@ -60,6 +60,7 @@ use App\Engine\Sessions\Models\DriverRunFileChange;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Settings\Commands\ResetSetting\ResetSettingCommand;
 use App\Engine\Settings\Commands\ResetSettings\ResetSettingsCommand;
+use App\Engine\Machine\Commands\ApplyResources\ApplyResourcesCommand;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Setups\Commands\RecordSetupProgress\RecordSetupProgressCommand;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
@@ -228,6 +229,7 @@ final class CoreClassRegistry
         SubmitAccountLoginCodeCommand::class,
         CancelAccountLoginCommand::class,
         UpdateSettingCommand::class,
+        ApplyResourcesCommand::class,
         ResetSettingCommand::class,
         ResetSettingsCommand::class,
         CloseWorkScopeCommand::class,

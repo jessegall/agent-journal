@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Pages\Settings;
 
+use App\Engine\Machine\MachineReader;
+use App\Engine\Machine\MachineShares;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageComponentData;
@@ -13,6 +14,8 @@ use App\Http\Data\ResourcesData;
 use App\Http\Layouts\Settings\SettingGroupPageLayout;
 use App\Http\Screens\Attributes\Route;
 use Override;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -26,13 +29,49 @@ final class ResourcesSettingsPage extends SettingGroupPageLayout
     #[DataResolver(ResourcesDataResolver::class)]
     public ClosureLazy|Option|ResourcesData $resources;
 
+    #[Hidden, FromContainer(MachineShares::class)]
+    public MachineShares $shares;
+
+    #[Hidden, FromContainer(MachineReader::class)]
+    public MachineReader $machine;
+
     /**
      * {@inheritDoc}
      */
     #[Override]
     protected function openSection(): SettingGroupData
     {
-        return $this->sectionOf(SettingGroup::Resources);
+        $section = $this->sectionOf(SettingGroup::Resources);
+
+        if (! $this->isMachineKnown()) {
+            return $section;
+        }
+
+        return SettingGroupData::from([
+            'key' => $section->key,
+            'title' => $section->title,
+            'line' => $this->machineLine(),
+            'settings' => [],
+        ]);
+    }
+
+    /**
+     * What the machine has, such as "24 GB memory · 8 cores".
+     */
+    private function machineLine(): string
+    {
+        return __('core.pages.settings.resources.machine', [
+            'memory' => (int) round($this->shares->computerBytes()->getOrElse(0) / MachineShares::GIGABYTE),
+            'cores' => $this->machine->cores()->getOrElse(1),
+        ]);
+    }
+
+    /**
+     * Whether the machine tells what it has; without that the settings stand there as plain numbers.
+     */
+    private function isMachineKnown(): bool
+    {
+        return $this->shares->totalRange()->isDefined() && $this->shares->division()->isDefined();
     }
 
     /**
@@ -50,6 +89,12 @@ final class ResourcesSettingsPage extends SettingGroupPageLayout
     #[Override]
     protected function sectionContent(): Option
     {
-        return Some::create(PageComponentData::ofPage(self::class, 'pages/settings/partials/Resources'));
+        return Option::when(
+            $this->isMachineKnown(),
+            static fn (): PageComponentData => PageComponentData::ofPage(
+                self::class,
+                'pages/settings/partials/Resources',
+            ),
+        );
     }
 }
