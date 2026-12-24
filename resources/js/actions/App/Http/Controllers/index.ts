@@ -2,6 +2,7 @@ import SignIn from './SignIn'
 import Settings from './Settings'
 import Users from './Users'
 import Publishing from './Publishing'
+import ShowProcessProgressController from './ShowProcessProgressController'
 import Setup from './Setup'
 import Accounts from './Accounts'
 import Hooks from './Hooks'
@@ -18,6 +19,7 @@ const Controllers = {
     Settings: Object.assign(Settings, Settings),
     Users: Object.assign(Users, Users),
     Publishing: Object.assign(Publishing, Publishing),
+    ShowProcessProgressController: Object.assign(ShowProcessProgressController, ShowProcessProgressController),
     Setup: Object.assign(Setup, Setup),
     Accounts: Object.assign(Accounts, Accounts),
     Hooks: Object.assign(Hooks, Hooks),
