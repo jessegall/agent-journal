@@ -164,8 +164,7 @@ final class CommandCardTest extends EngineTestCase
         $alone = new ProcessObservation($queued->process, $queued->requestId, 2, [], new Some($reason));
         $behind = new ProcessObservation($queued->process, $queued->requestId, 2, [$holder], new Some($reason));
 
-        $cardOf = static fn (ProcessObservation $observation): CommandCardData =>
-            CommandCardData::ofObservation($observation, '/chats', CarbonImmutable::now());
+        $cardOf = static fn (ProcessObservation $observation): CommandCardData => CommandCardData::ofObservation($observation, '/chats', CarbonImmutable::now());
 
         $this->assertSame('Queued · 2nd', $cardOf($alone)->value?->text->get());
         $this->assertSame($reason, $cardOf($alone)->emptyText);
