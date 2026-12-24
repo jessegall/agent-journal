@@ -676,7 +676,7 @@ final class DriverRun extends RootModel
      */
     public function hasSubagentAtWork(): bool
     {
-        return $this->observedRuns()->notEnded()->exists() || $this->runningSubagentIds() !== [];
+        return $this->observedRuns()->notEnded()->exists() || RunSubagents::of($this)->runningIds() !== [];
     }
 
     /**
@@ -987,8 +987,10 @@ final class DriverRun extends RootModel
      */
     public function toolCallsOfSubagent(Collection $requests): array
     {
+        $files = RunFiles::of($this);
+
         return array_map(
-            fn (DriverRunToolCall $call): DriverRunToolCall => $call->withFilePath($this->pathOfSubagent(...)),
+            static fn (DriverRunToolCall $call): DriverRunToolCall => $call->withFilePath($files->pathOfSubagent(...)),
             $this->toolCallsOf($requests),
         );
     }
