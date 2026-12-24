@@ -256,6 +256,8 @@ return [
     'frontend.project_menu.name' => 'Project name',
     'frontend.project_menu.workspace' => 'Workspace',
     'frontend.project_menu.search' => 'Search',
+    'frontend.panel.settings.branch' => 'Branch',
+    'frontend.panel.settings.notifies_when_behind' => 'Notify when behind',
     'frontend.panel.settings.subagents' => 'Subagents',
     'frontend.panel.settings.read_outside' => 'Read outside their folder',
 
@@ -588,6 +590,7 @@ return [
     'pages.subagents.did.write' => '{1} Changed :name|[2,*] Changed :count files',
     'pages.subagents.empty_notice.text' => 'Agents in this chat',
     'pages.subagents.empty_notice.title' => 'No agents yet',
+    'pages.subagents.behind' => ':count behind',
     'pages.subagents.interrupted_reason' => 'Parent session ended · No report',
     'pages.subagents.label' => 'Agents',
     'pages.subagents.needs_you' => 'Needs you',

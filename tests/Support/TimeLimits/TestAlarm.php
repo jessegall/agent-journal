@@ -33,7 +33,7 @@ final class TestAlarm
     /**
      * How long a test whose alarm rang may take to end.
      */
-    public const int SECONDS_TO_END = 20;
+    public const int ENDING_SECONDS = 20;
 
     private static TestTimedOut|null $rang = null;
 
@@ -167,7 +167,7 @@ final class TestAlarm
             posix_kill(getmypid() ?: 0, SIGKILL);
         });
 
-        pcntl_alarm(self::SECONDS_TO_END);
+        pcntl_alarm(self::ENDING_SECONDS);
     }
 
     /**

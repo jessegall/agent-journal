@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Engine\Drivers\Data\CopyLagData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Contracts\AgentContract;
@@ -46,11 +47,12 @@ final class SubagentFacts
     }
 
     /**
-     * The model and how hard that thinks, with where and how the agent runs in front of them.
+     * The model and how hard that thinks, with where and how the agent runs in front of them, and behind them how many
+     * commits its copy misses.
      */
     public static function ofModel(AgentContract $agent): string
     {
-        return implode(self::SEPARATOR, [...self::placeOf($agent), ...self::modelOf($agent)]);
+        return implode(self::SEPARATOR, [...self::placeOf($agent), ...self::modelOf($agent), ...self::lagOf($agent)]);
     }
 
     /**
@@ -73,6 +75,19 @@ final class SubagentFacts
     private static function modelOf(AgentContract $agent): array
     {
         return [$agent->model->label(), $agent->effort->label()];
+    }
+
+    /**
+     * How many commits the agent's own copy of the project misses; none for one that misses none.
+     *
+     * @param  AgentContract  $agent
+     * @return Option<string>
+     */
+    private static function lagOf(AgentContract $agent): Option
+    {
+        return $agent->copyLag
+            ->filter(static fn (CopyLagData $lag): bool => $lag->isBehind())
+            ->map(static fn (CopyLagData $lag): string => __('chat.pages.subagents.behind', ['count' => $lag->commits]));
     }
 
     /**

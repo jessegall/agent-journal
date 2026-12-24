@@ -16,13 +16,11 @@ final readonly class AgentCopyLagChanged implements AgentEvent
      * @param  string  $actorId
      * @param  int  $number
      * @param  CopyLagData  $lag
-     * @param  bool  $hasNewSharedFiles  whether both sides changed a file they did not before
      */
     public function __construct(
         public string $agentId,
         public string $actorId,
         public int $number,
         public CopyLagData $lag,
-        public bool $hasNewSharedFiles,
     ) {}
 }

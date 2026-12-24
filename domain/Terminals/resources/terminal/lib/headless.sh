@@ -210,7 +210,7 @@ prepare_subagent_folder() {
     copy=$(print_subagent_copy "$branch")
     if [ ! -d "$copy" ]; then
         mkdir -p "$(dirname "$copy")" || return 1
-        make_subagent_copy "$branch" "$copy" "$2" > /dev/null 2>&1 || return 1
+        make_subagent_copy "$branch" "$copy" "${2:-}" > /dev/null 2>&1 || return 1
     fi
     printf '%s\n' "$copy"
 }
@@ -221,7 +221,7 @@ print_subagent_copy() {
 }
 
 # The copy on the branch of its earlier work, or on a new one from the branch its parent works on, else from that of the
-# project folder. A new one remembers where it came from, so the hook can tell when it lies behind.
+# project folder. A new one remembers where it came from, so the hook can count what it misses.
 #   make_subagent_copy <branch> <folder> <branch its parent works on>
 make_subagent_copy() {
     local start=$3

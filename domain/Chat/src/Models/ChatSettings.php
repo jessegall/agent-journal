@@ -21,6 +21,7 @@ use Override;
  * @property string $id
  * @property string $inbox_id
  * @property bool $lets_subagents_read_outside
+ * @property bool $notifies_when_behind
  * @property-read Inbox $inbox
  *
  * @method static \App\Engine\Domains\ModelQuery<static> inChats(list<string> $inboxIds)
@@ -28,6 +29,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> silentWhenBehind()
  *
  * @mixin \Eloquent
  */
@@ -42,7 +44,7 @@ final class ChatSettings extends RootModel
     public $timestamps = false;
 
     /** @var array<string, mixed> */
-    protected $attributes = ['lets_subagents_read_outside' => false];
+    protected $attributes = ['lets_subagents_read_outside' => false, 'notifies_when_behind' => true];
 
     /**
      * {@inheritDoc}
@@ -50,7 +52,7 @@ final class ChatSettings extends RootModel
     #[Override]
     protected function casts(): array
     {
-        return ['lets_subagents_read_outside' => 'boolean'];
+        return ['lets_subagents_read_outside' => 'boolean', 'notifies_when_behind' => 'boolean'];
     }
 
     // ----------[ Constructors ]----------
@@ -78,6 +80,18 @@ final class ChatSettings extends RootModel
     public function letSubagentsReadOutside(bool $isAllowed): void
     {
         $this->lets_subagents_read_outside = $isAllowed;
+
+        $this->save();
+
+        $this->raise(new ChatSettingsUpdated($this->inbox_id));
+    }
+
+    /**
+     * Has the agent of the chat told that its copy of the project is behind, or keeps that quiet.
+     */
+    public function notifyWhenBehind(bool $isNotified): void
+    {
+        $this->notifies_when_behind = $isNotified;
 
         $this->save();
 
@@ -130,5 +144,16 @@ final class ChatSettings extends RootModel
     protected function lettingSubagentsReadOutside(Builder $query): void
     {
         $query->where('lets_subagents_read_outside', true);
+    }
+
+    /**
+     * Keeps those whose agent is not told that its copy of the project is behind.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function silentWhenBehind(Builder $query): void
+    {
+        $query->where('notifies_when_behind', false);
     }
 }

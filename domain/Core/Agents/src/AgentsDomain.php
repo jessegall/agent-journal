@@ -42,6 +42,7 @@ use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
 use Domain\Core\Agents\Commands\ReceiveInstruction\ReceiveInstructionCommand;
 use Domain\Core\Agents\Commands\RecordAgentBranch\RecordAgentBranchCommand;
 use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
+use Domain\Core\Agents\Commands\RecordCopyLag\RecordCopyLagCommand;
 use Domain\Core\Agents\Commands\RecordSubagentMessage\RecordSubagentMessageCommand;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\RecordUsedChoice\RecordUsedChoiceCommand;
@@ -54,7 +55,6 @@ use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Commands\WithdrawAgentNotice\WithdrawAgentNoticeCommand;
 use Domain\Core\Agents\Commands\WriteShownText\WriteShownTextCommand;
-use Domain\Core\Agents\Events\AgentCopyLagChanged;
 use Domain\Core\Agents\Http\AgentCommandGuard;
 use Domain\Core\Agents\Http\AgentRequestActor;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
@@ -90,7 +90,6 @@ use Domain\Core\Agents\Listeners\RecordReceivedInstruction;
 use Domain\Core\Agents\Listeners\RecordUsageReport;
 use Domain\Core\Agents\Listeners\ReplyAfterCommandsEnded;
 use Domain\Core\Agents\Listeners\ReplyAfterPreparation;
-use Domain\Core\Agents\Listeners\TellParentOfSharedChanges;
 use Domain\Core\Agents\Mcp\Tools\AwaitProcessTool;
 use Domain\Core\Agents\Mcp\Tools\CreateAgentTool;
 use Domain\Core\Agents\Mcp\Tools\DeleteAgentTool;
@@ -142,6 +141,7 @@ use Override;
         DismissSubagentCommand::class,
         ObserveNativeSubagentCommand::class,
         RecordAgentBranchCommand::class,
+        RecordCopyLagCommand::class,
         CreateAgentCommand::class,
         StartConversationCommand::class,
         UpdateAgentCommand::class,
@@ -266,7 +266,6 @@ final readonly class AgentsDomain implements Domain
     {
         return [
             AccountEvent::class => [MoveAgentsWithoutAccount::class],
-            AgentCopyLagChanged::class => [TellParentOfSharedChanges::class],
             BackgroundProcessEnded::class => [ReplyAfterCommandsEnded::class],
             ProcessLineMeasured::class => [NoticeProcessLine::class],
             AgentContainerStarted::class => [ReachStartOfDriver::class],

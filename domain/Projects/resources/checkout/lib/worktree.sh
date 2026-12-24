@@ -17,7 +17,7 @@ add_worktree() {
     verify_worktree
 }
 
-# Writes down which branch the worktree came from, so a hook can tell when it lies behind: the one at the remote when that
+# Writes down which branch the worktree came from, so a hook can count what it misses: the one at the remote when that
 # holds BASE, else the one the repository stands on.
 remember_base() {
     local branch base

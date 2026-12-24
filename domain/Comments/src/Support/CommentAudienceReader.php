@@ -98,9 +98,9 @@ final readonly class CommentAudienceReader
     public function subagentOn(RecordReference $record, string $agentId): Option
     {
         $toldIds = $this->agentsOn($record);
-        $isTold = static fn (AgentContract $agent): bool => in_array($agent->actorId, $toldIds, true);
+        $isNotified = static fn (AgentContract $agent): bool => in_array($agent->actorId, $toldIds, true);
 
-        return Option::fromValue($this->agents->findMany(AgentFilters::below($agentId))->first($isTold))
+        return Option::fromValue($this->agents->findMany(AgentFilters::below($agentId))->first($isNotified))
             ->map(static fn (AgentContract $agent): string => $agent->name);
     }
 

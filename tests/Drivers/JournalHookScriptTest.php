@@ -531,7 +531,7 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->assertArrayNotHasKey('journal_branch', File::json($received));
     }
 
-    public function test_a_copy_that_lies_behind_tells_how_far_at_the_start_of_a_turn(): void
+    public function test_how_far_a_copy_lies_behind_is_sent_at_the_start_of_a_turn(): void
     {
         $received = "{$this->checkout}/received.json";
 

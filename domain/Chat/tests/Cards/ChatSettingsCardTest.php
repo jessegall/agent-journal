@@ -15,6 +15,7 @@ use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Domain\Chat\Http\Cards\ChatSettingsCard;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Support\CopyLagPrompt;
 use Domain\Core\Agents\Support\SubagentReach;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -84,6 +85,28 @@ final class ChatSettingsCardTest extends EngineTestCase
         $this->assertFalse($this->isLineAllowed($subagent, 'cat /Users/ada/.ssh/config'));
     }
 
+    public function test_a_user_keeps_it_quiet_that_the_copy_of_one_subagent_is_behind(): void
+    {
+        $user = $this->actor();
+        $main = $this->agentActor();
+        $subagent = $this->agentActor();
+        $chatId = $this->chatOf($user, $main, $subagent);
+
+        $prompt = $this->domain(CopyLagPrompt::class);
+
+        $this->assertTrue($prompt->isWantedBy($subagent->actorId()));
+
+        $this->post("/chats/{$chatId}/settings", ['notifiesWhenBehind' => false])->assertRedirect();
+
+        $this->assertFalse($prompt->isWantedBy($subagent->actorId()));
+        $this->assertTrue($prompt->isWantedBy($main->actorId()));
+        $this->assertFalse($this->letsRead($main, '/Users/ada/project/README.md'));
+
+        $this->post("/chats/{$chatId}/settings", ['notifiesWhenBehind' => true]);
+
+        $this->assertTrue($prompt->isWantedBy($subagent->actorId()));
+    }
+
     /**
      * Whether the agent may run the line from its own folder.
      */
@@ -110,10 +133,10 @@ final class ChatSettingsCardTest extends EngineTestCase
     }
 
     /**
-     * A chat of the two, by its id.
+     * A chat of the user and the agents, by its id.
      */
-    private function chatOf(Actor $user, Actor $agent): string
+    private function chatOf(Actor $user, Actor ...$agents): string
     {
-        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $agent])->id;
+        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, ...$agents])->id;
     }
 }

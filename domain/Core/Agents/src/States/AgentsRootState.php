@@ -70,6 +70,7 @@ final class AgentsRootState extends ActorState
         private readonly WalkedAgentReader $agents,
         private readonly ProcessEndPrompt $processEnds,
         private readonly OutsiderReader $outsiders,
+        private readonly CopyLagPrompt $lagPrompt,
     ) {}
 
     // ----------[ Lifecycle ]----------
@@ -480,8 +481,8 @@ final class AgentsRootState extends ActorState
 
                 $steps[] = new RecordCopyLagCommand($agent->id, $lag);
 
-                if ($lag->isBehind()) {
-                    $steps[] = new ContextLine(CopyLagPrompt::of($lag));
+                foreach ($this->lagPrompt->forAgent($this->actorId, $lag) as $words) {
+                    $steps[] = new ContextLine($words);
                 }
             }
         }

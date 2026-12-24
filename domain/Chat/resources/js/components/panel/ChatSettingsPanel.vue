@@ -19,38 +19,54 @@ defineOptions({
     inheritAttrs: false,
 });
 
-const SUBAGENTS = translate("chat.frontend.panel.settings.subagents");
-const READ_OUTSIDE = translate("chat.frontend.panel.settings.read_outside");
+type Setting = "letsSubagentsReadOutside" | "notifiesWhenBehind";
+
+const GROUPS: { heading: string; setting: Setting; label: string }[] = [
+    {
+        heading: translate("chat.frontend.panel.settings.subagents"),
+        setting: "letsSubagentsReadOutside",
+        label: translate("chat.frontend.panel.settings.read_outside"),
+    },
+    {
+        heading: translate("chat.frontend.panel.settings.branch"),
+        setting: "notifiesWhenBehind",
+        label: translate("chat.frontend.panel.settings.notifies_when_behind"),
+    },
+];
 
 // ----------[ Composables ]----------
 
-const change = useForm({ letsSubagentsReadOutside: false });
+const change = useForm({});
 
 // ----------[ Methods ]----------
 
-function flipReadOutside(): void {
-    if (props.settings === undefined || !props.settings.isEditable || change.processing) return;
+function flip(setting: Setting): void {
+    const settings = props.settings;
 
-    change.letsSubagentsReadOutside = !props.settings.letsSubagentsReadOutside;
-    change.post(props.settings.href, { preserveScroll: true, preserveState: true });
+    if (settings === undefined || !settings.isEditable || change.processing) return;
+
+    change.transform(() => ({ [setting]: !settings[setting] }));
+    change.post(settings.href, { preserveScroll: true, preserveState: true });
 }
 </script>
 
 <template>
     <template v-if="settings">
         <div class="py-1.5" data-chat-settings>
-            <h3 class="px-4 pt-1.5 pb-1 text-small text-text-3">{{ SUBAGENTS }}</h3>
-            <BaseButton
-                class="flex min-h-10 w-full items-center gap-3 px-4 text-left text-field outline-none hover:bg-hover focus-visible:bg-hover pointer-coarse:min-h-14"
-                role="switch"
-                :aria-checked="settings.letsSubagentsReadOutside"
-                :disabled="!settings.isEditable || change.processing"
-                data-chat-setting="read-outside"
-                @click="flipReadOutside"
-            >
-                <span class="min-w-0 flex-1 truncate">{{ READ_OUTSIDE }}</span>
-                <SwitchMark :checked="settings.letsSubagentsReadOutside" />
-            </BaseButton>
+            <template v-for="group in GROUPS" :key="group.setting">
+                <h3 class="px-4 pt-1.5 pb-1 text-small text-text-3">{{ group.heading }}</h3>
+                <BaseButton
+                    class="flex min-h-10 w-full items-center gap-3 px-4 text-left text-field outline-none hover:bg-hover focus-visible:bg-hover pointer-coarse:min-h-14"
+                    role="switch"
+                    :aria-checked="settings[group.setting]"
+                    :disabled="!settings.isEditable || change.processing"
+                    :data-chat-setting="group.setting"
+                    @click="flip(group.setting)"
+                >
+                    <span class="min-w-0 flex-1 truncate">{{ group.label }}</span>
+                    <SwitchMark :checked="settings[group.setting]" />
+                </BaseButton>
+            </template>
         </div>
     </template>
 </template>
