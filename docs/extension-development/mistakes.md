@@ -1,0 +1,61 @@
+# When something goes wrong
+
+Look here first: at what you see, then at what it mostly is. To read the log of your journal, in its folder:
+
+```sh
+docker compose logs --tail 100 app
+```
+
+## The journal does not start, or every page fails
+
+| The message says | What to do |
+|---|---|
+| a class is not found | Composer does not know your package yet. Run `docker compose exec app composer reinstall acme/box-labels`, then restart |
+| `Domains may never require each other in a circle` | Two domains need each other. Take one of the two out of `dependencies()`, or make it [optional](domain-class.md#the-domains-yours-stands-on) |
+| `is named twice. Name it once, as required or as optional` | The same domain stands in both lists. Take one out |
+| `The record type … is named by both …` | Another domain has a record with that name. Give yours a longer one, such as `box_label` for `label` |
+| a command has no handler | Put a class with the same name and `Handler` at its end beside the command |
+
+Cannot find it? Take the line of your domain out of `domains` in `config/journal.php` and restart. The journal then
+starts without your extension, and your tables stay as they are.
+
+## Something of mine does not show
+
+| You miss | What it mostly is |
+|---|---|
+| the whole extension | The line in `domains` is missing, or its code is. The log then says `is listed but its code is gone` |
+| the whole extension, while the line is there | It is switched off in **Settings**, or a domain it requires is |
+| one page, tool, command or part | Its class is not in `#[Registers]` of [your domain class](domain-class.md#the-attribute-registers). The journal looks nowhere else |
+| my last change | The journal still has the old copy. Run [the command of the loop](first-extension.md#the-loop); `composer update` copies nothing |
+| my change in a Vue file | The page files are old. Restart `vite`, and load the page anew |
+| a word: I see `box_labels.title` in its place | The key is not in your language file, or the file is not named after your domain |
+| my own words for a page of the journal | Your line in `domains` stands above the domain whose words you change. The last one wins |
+
+## A page fails
+
+- **A table does not exist.** Run `docker compose exec app php artisan migrate`.
+- **Somebody gets "not found".** A record that a user may not see counts as missing. The model
+  [decides who may see it](records.md#who-may-see-it).
+- **A value is missing in Vue.** Run `docker compose exec app npm run types:generate`, and give the value its place on
+  the page class.
+- **It shows old values after a change.** Name the event of that change on the value, so the page
+  [keeps up](pages.md#pages-that-keep-up).
+
+## A test fails
+
+- **It worked, and now it does not.** Did you move to another commit of the journal? Look at
+  [what changed](journal-version.md#move-to-a-newer-commit) between the two.
+- **It is over its time limit.** A test that waits for real time, or reads a table row by row, is too slow. Move the
+  clock with `$this->travel(...)`, and read the rows at once.
+- **A check of the code fails.** Each message says which rule it is, where, and mostly which tool repairs it.
+
+## An update fails
+
+The old version stays, with your data. **Settings, System** shows what the update printed. Most often a migration
+fails on data that your own journal does not have. Try it on a copy with rows of the older version, repair it, and push
+again. A migration that ran somewhere never changes: write a new one.
+
+## Still stuck?
+
+[Tell us](https://github.com/jessegall/agent-journal/issues): what you wanted to make, the commit of the journal, and
+the message you got. Take out keys, addresses and names first: everybody can read it there.

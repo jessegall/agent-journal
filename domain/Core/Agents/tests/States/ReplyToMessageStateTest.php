@@ -284,7 +284,10 @@ final class ReplyToMessageStateTest extends EngineTestCase
         $second = $this->write();
 
         $this->read($first);
-        ActorFrame::query()->forActor($this->agent->actorId())->update(['data->isTaken' => false]);
+        ActorFrame::query()
+            ->forActor($this->agent->actorId())
+            ->forTypes(['agents.reply_to_message'])
+            ->update(['data->isTaken' => false]);
 
         $this->read($second);
         $this->answer($second);

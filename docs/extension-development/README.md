@@ -21,6 +21,22 @@ to know Laravel, and Vue only when you want to draw something yourself. You do n
 4. [Testing](testing.md): test a command and a page, and check the style and the types.
 5. [Which journal your extension fits](journal-version.md): the commit it is made on, and the way to a newer one.
 
+## Go deeper
+
+| You want to | Read |
+|---|---|
+| know what the domain class does | [The domain class](domain-class.md) |
+| keep something | [Records and tables](records.md) |
+| change something, and react to a change | [Commands and events](commands-and-events.md) |
+| show something | [Pages](pages.md) |
+| let users choose a value | [Settings](settings.md) |
+| give agents something to use or to know | [Tools and instructions for agents](agents.md) |
+| use what other domains have | [Work with other domains](other-domains.md) |
+| change words, colours or a page of the journal | [Change what is there](change-the-journal.md) |
+| let others install it | [Install, update and take out](install-and-update.md) |
+| find out why it does not work | [When something goes wrong](mistakes.md) |
+| look up a contract or a mark | [Lists](reference.md) |
+
 ## Words you meet
 
 | Word | What it means |
@@ -39,7 +55,7 @@ to know Laravel, and Vue only when you want to draw something yourself. You do n
 
 - [Developing the Journal](../../.ai/guidelines/developing-the-journal.md): how the journal's own code is written.
 - [A small extension](../../tests/Fixtures/Packages/test-extension) that the journal's own tests use. It has a page, a
-  tool, words, colours and a replaced Vue file.
+  word and a colour of its own, a replaced Vue file, and it disables a domain.
 - [The licence](../../LICENSE.md): you may use, change and pass on the journal for any purpose, except offering the
   journal, or a version of it, to others as a commercial product or hosted service.
 

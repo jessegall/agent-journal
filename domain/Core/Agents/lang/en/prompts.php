@@ -87,6 +87,10 @@ return [
 
     'process_ended' => 'Your process ":name" ended with code :code. Read what it printed with processes_read, process :process.',
 
+    // ----------[ Process Killed ]----------
+
+    'process_killed' => 'Your process ":name" (process :process) was killed, code 137. Often it needs more memory than it may use. Read what it printed with processes_read, then give it less to do at once.',
+
     // ----------[ Process Ended Without Code ]----------
 
     'process_ended_without_code' => 'Your process ":name" (process :process) ended, but with which code is not known. Read what it printed with processes_read.',

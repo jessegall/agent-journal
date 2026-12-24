@@ -670,19 +670,14 @@ docker compose exec app vendor/bin/phpunit vendor/acme/box-labels/tests
 
 ## The loop
 
-After a change you do this:
+After a change you do this, in the folder of the journal:
 
 ```sh
-docker compose exec app composer reinstall acme/box-labels
-docker compose restart app queue vite
+sh .docker/dev/extension.sh acme/box-labels
 ```
 
-Some changes need one more command between these two:
-
-| You changed | Run this in between |
-|---|---|
-| a migration | `docker compose exec app php artisan migrate` |
-| a page, its address, or another class with `#[TypeScript]` | `docker compose exec app npm run types:generate` |
+It copies the package, runs its migrations, writes the types of its pages and starts the journal again. Those are the
+four commands you ran in step 3. A package that is a Git clone in `vendor` is not copied: you change it right there.
 
 You need no restart to run your tests: they start the code anew each time.
 

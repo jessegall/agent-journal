@@ -262,6 +262,21 @@ final readonly class MachineShares
     }
 
     /**
+     * The most one container may use that an agent starts on this computer: as much as all agents together, so it never
+     * takes what the journal and other programs need. None on a server, whose agents work on computers of their own.
+     *
+     * @return Option<int>
+     */
+    public function containerBytes(): Option
+    {
+        if ($this->isOnServer) {
+            return None::create();
+        }
+
+        return $this->agentBytes()->map(static fn (int $bytes): int => max($bytes, self::GIGABYTE));
+    }
+
+    /**
      * How many commands of agents run at once: one for every four processors, in at most half of the memory agents
      * have, and always one; none where the machine is unknown.
      *

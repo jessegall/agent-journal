@@ -104,6 +104,7 @@ main() {
                     poll_fast=yes
                 fi
                 take_interrupt "$response.headers" "$folder"
+                keep_container_memory "$response.headers" "$folder"
                 [ "$now" -lt "$wake_retry" ] || wake_retry=0
                 if [ "$status" = 200 ]; then
                     take_reply "$origin" "$folder" "$response" "$root"
@@ -127,6 +128,15 @@ main() {
 # Reads the file without sending the run's bearer.
 read_signal() {
     curl -q --silent --fail --max-time 1 --max-redirs 0 -- "$1/hooks/journal/terminal-work/$2"
+}
+
+# Keeps how many bytes one container of the agent may use, for the journal's docker: <headers> <folder>
+keep_container_memory() {
+    local bytes
+    bytes=$(tr -d '\r' < "$1" | sed -n 's/^[Jj]ournal-[Cc]ontainer-[Mm]emory: *//p' | head -n 1)
+    case "$bytes" in '' | *[!0-9]*) return 0 ;; esac
+    printf '%s\n' "$bytes" > "$2/container-memory.new"
+    mv -f "$2/container-memory.new" "$2/container-memory"
 }
 
 # Accepts only an opaque file name and a numeric revision from the authenticated reply.

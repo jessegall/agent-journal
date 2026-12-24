@@ -12,6 +12,7 @@ use App\Engine\Drivers\Enums\DeliveryMethod;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\JournalPrompt;
+use App\Engine\Machine\MachineShares;
 use App\Engine\Machine\ReportedMemoryCache;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
@@ -301,6 +302,23 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
 
         $this->assertTrue($reports->isShort($run->actorId));
         $this->assertSame(25_769_803_776, $reports->totalBytes()->get());
+    }
+
+    public function test_a_waiter_that_tells_its_memory_hears_how_much_one_container_may_use(): void
+    {
+        $this->startedChat(self::TOKEN);
+
+        $shares = $this->app->make(MachineShares::class);
+        $told = $this->withToken(self::TOKEN)
+            ->withHeader(MachineMemoryRecorder::MEMORY_HEADER, 'total=25769803776,short=no')
+            ->post(route('terminals.processes'));
+
+        $told->assertHeader(MachineMemoryRecorder::CONTAINER_HEADER, (string) $shares->containerBytes()->get());
+
+        $this->flushHeaders();
+
+        $this->withToken(self::TOKEN)->post(route('terminals.processes'))
+            ->assertHeaderMissing(MachineMemoryRecorder::CONTAINER_HEADER);
     }
 
     public function test_a_command_the_driver_moved_to_the_background_is_no_lost_process_of_the_waiter(): void
