@@ -14,6 +14,7 @@ use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Resources\CommentResource;
 use Domain\Comments\Tests\Support\CommentsOnTask;
 use Domain\Core\Agents\Jobs\StartWithNotice;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
@@ -131,6 +132,31 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
         Queue::assertPushed(StartWithNotice::class, 1);
     }
 
+    public function test_the_main_agent_is_told_too_of_what_a_user_writes_on_the_work_of_its_subagent(): void
+    {
+        $main = $this->agentActor();
+        $subagent = $this->agentActor();
+
+        $this->makeSubagentOf($subagent, $main);
+
+        $comment = $this->commentOf($this->actor(), $this->taskOf($subagent));
+
+        $this->assertSame([$subagent->actorId(), $main->actorId()], $this->toldOf($comment));
+        $this->assertStringContainsString('your subagent', $this->toolRequestOf($main)->context->getOrElse(''));
+        $this->assertStringNotContainsString('your subagent', $this->toolRequestOf($subagent)->context->getOrElse(''));
+    }
+
+    public function test_the_main_agent_is_not_told_of_what_another_agent_writes_on_the_work_of_its_subagent(): void
+    {
+        $subagent = $this->agentActor();
+
+        $this->makeSubagentOf($subagent, $this->agentActor());
+
+        $comment = $this->commentOf($this->agentActor(), $this->taskOf($subagent));
+
+        $this->assertSame([$subagent->actorId()], $this->toldOf($comment));
+    }
+
     public function test_an_agent_is_not_told_of_its_own_comment(): void
     {
         $user = $this->actor();
@@ -205,6 +231,16 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
         $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Started)));
 
         $this->assertSame([$agent->actorId()], $this->toldOf($this->commentOf($user, "plan:{$plan->id}")));
+    }
+
+    /**
+     * Has the agent work for the other, as one it started does.
+     */
+    private function makeSubagentOf(Actor $agent, Actor $main): void
+    {
+        $parentId = Agent::query()->forActor($main)->sole()->id;
+
+        Agent::query()->forActor($agent)->sole()->forceFill(['parent_id' => $parentId])->saveQuietly();
     }
 
     /**

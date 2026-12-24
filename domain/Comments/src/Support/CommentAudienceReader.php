@@ -6,6 +6,7 @@ namespace Domain\Comments\Support;
 
 use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\HasWorkers;
 use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
@@ -64,6 +65,41 @@ final readonly class CommentAudienceReader
             ->all();
 
         return array_values(array_unique(array_intersect($actorIds, $agentIds)));
+    }
+
+    /**
+     * The agents, and behind them those they work for at any depth, each once: what a user says of the work of a subagent
+     * is for its main agent as well.
+     *
+     * @param  list<string>  $agentIds
+     * @return list<string>
+     */
+    public function withMainAgents(array $agentIds): array
+    {
+        $mainIds = [];
+
+        foreach ($agentIds as $agentId) {
+            $above = $this->agents->findMany(AgentFilters::above($agentId));
+            $mainIds = [...$mainIds, ...$above->map(static fn (AgentContract $agent): string => $agent->actorId)];
+        }
+
+        return array_values(array_unique([...$agentIds, ...$mainIds]));
+    }
+
+    /**
+     * The name of the subagent of the agent that a comment on the record is for as well; none when there is none.
+     *
+     * @param  RecordReference  $record
+     * @param  string  $agentId
+     * @return Option<string>
+     */
+    public function subagentOn(RecordReference $record, string $agentId): Option
+    {
+        $toldIds = $this->agentsOn($record);
+        $isTold = static fn (AgentContract $agent): bool => in_array($agent->actorId, $toldIds, true);
+
+        return Option::fromValue($this->agents->findMany(AgentFilters::below($agentId))->first($isTold))
+            ->map(static fn (AgentContract $agent): string => $agent->name);
     }
 
     /**
