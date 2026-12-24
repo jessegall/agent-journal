@@ -79,6 +79,7 @@ use Override;
  * @property DriverRunType $type
  * @property ClearableOption<string> $working_folder
  * @property bool $is_stop_requested
+ * @property bool $is_in_turn
  * @property int $times_cut_off
  * @property bool $is_to_go_on
  * @property ClearableOption<DriverImageData> $driver_image
@@ -173,8 +174,7 @@ final class DriverRun extends RootModel
     private const array CALL_FACTS = ['id', 'driver_run_id', 'number', 'event', 'refusal', 'turn_id', 'created_at'];
 
     /**
-     * The hook calls that keep a turn open, beside a stop the journal refused; isTurnOpen and the inTurn scope both read
-     * them, so the two agree.
+     * The hook calls that show a turn of a terminal that runs already, whose prompt the journal never saw.
      *
      * @var list<HookType>
      */
@@ -205,6 +205,7 @@ final class DriverRun extends RootModel
     protected $attributes = [
         'is_ended' => false,
         'is_stop_requested' => false,
+        'is_in_turn' => false,
         'times_cut_off' => 0,
         'is_to_go_on' => false,
     ];
@@ -225,6 +226,7 @@ final class DriverRun extends RootModel
             'driver' => DriverCast::class,
             'is_ended' => 'boolean',
             'is_stop_requested' => 'boolean',
+            'is_in_turn' => 'boolean',
             'times_cut_off' => 'integer',
             'is_to_go_on' => 'boolean',
             'reused_token_hash' => ClearableOption::class,
@@ -257,6 +259,10 @@ final class DriverRun extends RootModel
         $run->work_scope_id = new Some($scope->id);
 
         $run->fillFromData($data);
+
+        // A headless run is one turn, from its start to its end.
+        $run->is_in_turn = $run->type->isNot(DriverRunType::Terminal);
+
         $run->save();
 
         $run->raise(new DriverRunStarted($run->id, $run->actor_id, $run->subject, $run->type, $run->working_folder));
@@ -293,6 +299,7 @@ final class DriverRun extends RootModel
         $run->token_hash = self::hashOf(Str::random(64));
         $run->driver = $host->driver;
         $run->type = DriverRunType::Observed;
+        $run->is_in_turn = true;
         $run->working_folder = $host->working_folder;
 
         $run->save();
@@ -330,8 +337,8 @@ final class DriverRun extends RootModel
 
     /**
      * Records one hook call of the run, after the ones it has, and links the native child it shows to the tool call that
-     * started it. It keeps the context fill the call reports, and lets a terminal's next prompt undo a stop of the turn
-     * before, unless a newer call was recorded first.
+     * started it. It keeps whether a turn runs and the context fill the call reports, and lets a terminal's next prompt
+     * undo a stop of the turn before, unless a newer call was recorded first.
      */
     public function listen(ObservedHookCall $observed): DriverRunHookCall
     {
@@ -343,6 +350,7 @@ final class DriverRun extends RootModel
         if (! $isLate) {
             $this->current_turn_id = Some::create($turnId)->filterNot($observed->endsTurn(...));
             $this->is_stop_requested = $this->is_stop_requested && ! $this->isNewTerminalTurn($call);
+            $this->is_in_turn = $this->isInTurnAfter($observed);
 
             // What a native child reports is about its own context, never about that of the agent.
             if ($nativeSubagentKey->isEmpty()) {
@@ -393,6 +401,7 @@ final class DriverRun extends RootModel
         }
 
         $this->is_ended = true;
+        $this->is_in_turn = false;
         $this->context_percent = $contextPercent->orElse($this->context_percent);
 
         $this->save();
@@ -459,9 +468,11 @@ final class DriverRun extends RootModel
         $this->assertOpen();
         $this->assertWorksOn($turnId);
 
-        $endedTurnId = $this->current_turn_id->filter(fn (): bool => $this->type->is(DriverRunType::Terminal));
+        $isTerminal = $this->type->is(DriverRunType::Terminal);
+        $endedTurnId = $this->current_turn_id->filter(static fn (): bool => $isTerminal);
 
         $this->is_stop_requested = true;
+        $this->is_in_turn = $this->is_in_turn && ! $isTerminal;
         $this->current_turn_id = $this->current_turn_id->filter(static fn (): bool => $endedTurnId->isEmpty());
 
         $this->save();
@@ -714,18 +725,19 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Whether a turn of the driver runs now: nobody stopped it, and its newest prompt or stop opens one. Without either,
-     * its newest hook call decides.
+     * Whether a turn runs now: a headless run until it ends, and a terminal from a prompt until its stop.
      */
     public function isTurnOpen(): bool
     {
-        if ($this->is_stop_requested) {
-            return false;
-        }
+        return $this->is_in_turn;
+    }
 
-        return $this->isOpenByBound()->getOrCall(
-            fn (): bool => $this->newestCallMade()->map(self::isTurnCall(...))->getOrElse(false),
-        );
+    /**
+     * Whether the last turn of the run never came to its stop and nobody stopped it, also asked once the run has ended.
+     */
+    public function hasUnfinishedTurn(): bool
+    {
+        return ! $this->is_stop_requested && $this->newestTurnBound()->filter(self::opensTurn(...))->isDefined();
     }
 
     /**
@@ -736,15 +748,9 @@ final class DriverRun extends RootModel
     {
         $silentSince = CarbonImmutable::now()->subMinutes(self::SILENT_TURN_MINUTES);
 
-        $newest = $this->newestCallMade()->filter(
-            static fn (DriverRunHookCall $call): bool => $silentSince->isBefore($call->created_at),
-        );
-
-        if ($this->is_stop_requested || $newest->isEmpty()) {
-            return false;
-        }
-
-        return $this->isOpenByBound()->getOrCall(static fn (): bool => self::isTurnCall($newest->get()));
+        return $this->is_in_turn && $this->newestCallMade()
+            ->filter(static fn (DriverRunHookCall $call): bool => $silentSince->isBefore($call->created_at))
+            ->isDefined();
     }
 
     /**
@@ -876,7 +882,7 @@ final class DriverRun extends RootModel
      */
     private function hasDriverStopped(): bool
     {
-        return $this->isOpenByBound()->select(false)->isDefined();
+        return $this->newestTurnBound()->filterNot(self::opensTurn(...))->isDefined();
     }
 
     /**
@@ -1692,68 +1698,6 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Limits the runs to terminal runs in a turn: nobody stopped it, and their newest prompt or stop is a prompt or a stop
-     * it refused; a run with neither yet is in a turn while its newest hook call belongs to one. isTurnOpen reads the same.
-     *
-     * @param  Builder<self>  $run
-     */
-    private static function terminalRunInTurn(Builder $run): void
-    {
-        $run->where('type', DriverRunType::Terminal)->where('is_stop_requested', false);
-
-        self::limitToOpenTurn($run, self::TURN_EVENTS);
-    }
-
-    /**
-     * Keeps the runs whose newest prompt or stop is a prompt or a refused stop; of a run with neither, whose newest hook
-     * call is one of the turn events or a refused stop.
-     *
-     * @param  Builder<self>  $runs
-     * @param  list<HookType>  $turnEvents
-     * @return void
-     */
-    private static function limitToOpenTurn(Builder $runs, array $turnEvents): void
-    {
-        $events = array_map(static fn (HookType $type): string => $type->value, $turnEvents);
-        $marks = array_fill(0, count($events), '?');
-        $placeholders = implode(', ', $marks);
-
-        $newestBoundOpensTurn = 'select h.event = ? or h.refusal is not null from driver_run_hook_calls h'
-            .' where h.driver_run_id = driver_runs.id and h.event in (?, ?) order by h.number desc limit 1';
-
-        $lastCallKeepsTurnOpen = "select h.event in ({$placeholders}) or (h.event = ? and h.refusal is not null)"
-            .' from driver_run_hook_calls h where h.driver_run_id = driver_runs.id order by h.number desc limit 1';
-
-        $runs->whereRaw("coalesce(({$newestBoundOpensTurn}), ({$lastCallKeepsTurnOpen}), false) = true", [
-            HookType::PromptSubmitted->value,
-            HookType::PromptSubmitted->value,
-            HookType::StopRequested->value,
-            ...$events,
-            HookType::StopRequested->value,
-        ]);
-    }
-
-    /**
-     * Limits the runs to headless turns whose agent gives signs.
-     *
-     * @param  Builder<self>  $run
-     */
-    private static function headlessTurnOfOnlineActor(Builder $run): void
-    {
-        $run->where('type', DriverRunType::Turn)->whereExists(self::onlineActorOf(...));
-    }
-
-    /**
-     * Limits the presences to the run's actor while it is online.
-     */
-    private static function onlineActorOf(Query\Builder $presence): void
-    {
-        $presence->from('actor_presences')
-            ->whereColumn('actor_presences.actor_id', 'driver_runs.actor_id')
-            ->where('is_online', true);
-    }
-
-    /**
      * The key of a native child: the same for all its hook calls, and distinct for every session and child.
      */
     private function nativeSubagentKeyOf(NativeSubagentIdentity $child): string
@@ -1839,16 +1783,6 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Whether the newest prompt or stop leaves a turn open; none for a run without either.
-     *
-     * @return Option<bool>
-     */
-    private function isOpenByBound(): Option
-    {
-        return $this->newestTurnBounds()->select(self::CALL_FACTS)->option()->map(self::opensTurn(...));
-    }
-
-    /**
      * Whether the prompt or stop leaves a turn open: a prompt, or a stop the journal refused.
      */
     private static function opensTurn(DriverRunHookCall $bound): bool
@@ -1857,14 +1791,34 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Whether the hook call leaves a turn open.
+     * The newest prompt or stop of the run, without what its driver sent with it.
+     *
+     * @return Option<DriverRunHookCall>
      */
-    private static function isTurnCall(DriverRunHookCall $call): bool
+    private function newestTurnBound(): Option
     {
-        $event = HookType::from($call->event);
-        $isRefusedStop = $event->is(HookType::StopRequested) && $call->refusal->isDefined();
+        return $this->newestTurnBounds()->select(self::CALL_FACTS)->option();
+    }
 
-        return $isRefusedStop || $event->isOneOf(...self::TURN_EVENTS);
+    /**
+     * Whether a turn runs after the hook call. Without the prompt of a terminal's turn, as after an update of the
+     * journal, its first call that only a turn makes shows it.
+     */
+    private function isInTurnAfter(ObservedHookCall $observed): bool
+    {
+        if ($this->type->isNot(DriverRunType::Terminal)) {
+            return $this->is_in_turn;
+        }
+
+        if ($this->is_stop_requested || $observed->endsTurn()) {
+            return false;
+        }
+
+        $isWork = array_any(self::TURN_EVENTS, $observed->call->isOf(...));
+
+        return $this->is_in_turn
+            || $observed->opensTurn()
+            || ($isWork && $this->newestTurnBounds()->doesntExist());
     }
 
     // ----------[ Scopes ]----------
@@ -2064,18 +2018,14 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Limits the runs to those in the middle of a turn: a headless run until it ends, while its agent gives signs (a run a
-     * lost worker left open is in none), and a terminal run from a prompt until a stop it was let through, however long
-     * its terminal stays open between turns.
+     * Limits the runs to those in the middle of a turn, as isTurnOpen says of one.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function inTurn(Builder $query): void
     {
-        $query->notEnded()->where(static fn (Builder $run) => $run
-            ->where(self::headlessTurnOfOnlineActor(...))
-            ->orWhere(self::terminalRunInTurn(...)));
+        $query->where('is_in_turn', true);
     }
 
     /**

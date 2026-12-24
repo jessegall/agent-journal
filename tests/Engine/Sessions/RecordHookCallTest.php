@@ -294,6 +294,36 @@ final class RecordHookCallTest extends EngineTestCase
         $this->assertFalse(DriverRun::query()->whereKey($runId)->inTurn()->exists());
     }
 
+    public function test_a_headless_run_is_one_turn_from_its_start_to_its_end(): void
+    {
+        $runId = $this->startRun(DriverRunType::Turn);
+        $run = static fn (): DriverRun => DriverRun::query()->findOrFail($runId);
+
+        $this->assertTrue($run()->isTurnOpen());
+
+        $this->record($runId, 'Stop');
+
+        $this->assertTrue($run()->isTurnOpen());
+        $this->assertTrue(DriverRun::query()->whereKey($runId)->inTurn()->exists());
+
+        $this->dispatch(new EndDriverRunCommand($runId));
+
+        $this->assertFalse($run()->isTurnOpen());
+    }
+
+    public function test_the_end_of_a_session_ends_the_turn_and_is_no_finished_one(): void
+    {
+        $runId = $this->startRun(DriverRunType::Terminal);
+
+        $this->record($runId, 'UserPromptSubmit');
+        $this->record($runId, 'SessionEnd');
+
+        $run = DriverRun::query()->findOrFail($runId);
+
+        $this->assertFalse($run->isTurnOpen());
+        $this->assertTrue($run->hasUnfinishedTurn());
+    }
+
     public function test_a_call_recorded_late_belongs_to_the_turn_before_and_changes_nothing_of_the_run(): void
     {
         $runId = $this->startRun(DriverRunType::Terminal);
