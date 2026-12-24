@@ -137,6 +137,6 @@ final class ChatGithubAccount extends RootModel
     #[Scope]
     protected function forAccountOwner(Builder $query, string $ownerActorId): void
     {
-        $query->whereIn('account_id', IntegrationAccount::query()->forOwners([$ownerActorId])->select('id'));
+        $query->whereHas('account', static fn (Builder $accounts) => $accounts->forOwners([$ownerActorId]));
     }
 }

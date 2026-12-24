@@ -240,9 +240,7 @@ final readonly class IntegrationsDomain implements Domain, GithubKeySource
     #[Override]
     public function listeners(): array
     {
-        return [
-            ActorLeft::class => [RemoveChatGithubAccountsOfDeletedUser::class],
-        ];
+        return [ActorLeft::class => [RemoveChatGithubAccountsOfDeletedUser::class]];
     }
 
     #[Override]
