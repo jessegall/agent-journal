@@ -7,7 +7,7 @@ namespace Domain\Chat\Commands\NotifyWhenBehind;
 use Domain\Chat\Commands\ChatCommand;
 
 /**
- * Has the agent of a chat told that its copy of the project is behind, or keeps that quiet.
+ * Turns the notices that the copy of the chat's agent is behind on or off.
  *
  * @extends ChatCommand<null>
  */

@@ -65,6 +65,37 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $this->assertGreaterThanOrEqual(2, $this->requestsTo($report, $signal)->count());
     }
 
+    public function test_it_goes_on_as_the_waiter_of_a_newer_client_without_a_restart(): void
+    {
+        $folder = sys_get_temp_dir().'/waiter-'.Str::random(8);
+        $newer = 'c0ffee1';
+
+        File::ensureDirectoryExists("{$folder}/chat");
+        File::ensureDirectoryExists("{$folder}/{$newer}");
+
+        $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
+            'REPORT_FILE' => "{$folder}/report.jsonl",
+        ]);
+
+        File::put("{$folder}/origin", $journal->address()."\n");
+        File::put("{$folder}/{$newer}/wait-for-work.sh", 'ls "$2" > "$3/left"; echo "$*" > "$3/taken"');
+
+        $waiter = $this->waiterIn($folder, 'codex');
+        $driver = 'sh "$0" codex "$1" "$2" & until test -d "$1/wake.lock"; do sleep 0.1; done; '
+            .'printf "%s\n" "$3" > "$2/current"; until test -s "$2/taken"; do sleep 0.1; done';
+
+        $result = Process::env([
+            'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
+            'JOURNAL_TOKEN' => self::RUN_TOKEN,
+        ])->timeout(30)->run(['sh', '-c', $driver, $waiter, "{$folder}/chat", $folder, $newer]);
+
+        $journal->stop();
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertSame("codex {$folder}/chat {$folder}\n", File::get("{$folder}/taken"));
+        $this->assertStringNotContainsString('wake.lock', File::get("{$folder}/left"));
+    }
+
     public function test_a_missing_signal_returns_to_polling_without_disconnecting(): void
     {
         $folder = sys_get_temp_dir().'/waiter-'.Str::random(8);

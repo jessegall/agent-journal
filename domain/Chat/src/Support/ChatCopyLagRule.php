@@ -30,10 +30,11 @@ final readonly class ChatCopyLagRule implements CopyLagRule
     #[Override]
     public function isBehindOnPurpose(string $actorId): bool
     {
-        $chats = $this->inboxes->findMany(InboxFilters::forActor($this->actors->actorOf($actorId)));
+        $filters = InboxFilters::forActor($this->actors->actorOf($actorId))->withMembers();
+        $chats = $this->inboxes->findMany($filters);
 
         // The chat of a subagent has its parent in it too, whose own copy the setting is not about.
-        $chatIds = $chats->filter(fn (InboxContract $chat): bool => $this->isShownIn($chat, $actorId))->pluck('id');
+        $chatIds = $chats->filter($this->isShownIn(?, $actorId))->pluck('id');
 
         return ChatSettings::query()->inChats($chatIds->values()->all())->silentWhenBehind()->exists();
     }

@@ -6,6 +6,7 @@ namespace App\Engine\Drivers\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
+use Spatie\LaravelData\Attributes\Validation\Present;
 
 /**
  * How far an agent's own copy of a project lies behind the branch it was made from.
@@ -22,6 +23,7 @@ final class CopyLagData extends JournalData
         public readonly string $base,
         public readonly string $commit,
         public readonly int $commits,
+        #[Present]
         public readonly array $files,
     ) {}
 

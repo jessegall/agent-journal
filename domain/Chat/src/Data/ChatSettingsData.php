@@ -15,7 +15,7 @@ final class ChatSettingsData extends JournalData
 {
     /**
      * @param  bool  $letsSubagentsReadOutside
-     * @param  bool  $notifiesWhenBehind  whether its agent hears that its copy of the project is behind
+     * @param  bool  $notifiesWhenBehind  whether its agent gets a notice when its copy of the project is behind
      * @param  bool  $isEditable  whether the viewer may change them
      * @param  string  $href  where a change is sent
      */

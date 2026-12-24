@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Requests;
 
-use App\Engine\Options\Option;
 use Domain\Chat\Http\Requests\Concerns\ChecksChatInput;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -28,33 +27,34 @@ final class UpdateChatSettingsRequest extends ChatRequest implements ChecksChatI
     }
 
     /**
-     * Whether the subagents of the chat may read outside their folder; none when that was not changed.
-     *
-     * @return Option<bool>
+     * Whether the request changes where the subagents of the chat may read.
      */
-    public function letsSubagentsReadOutside(): Option
+    public function changesReach(): bool
     {
-        return $this->sentSwitch('letsSubagentsReadOutside');
+        return $this->has('letsSubagentsReadOutside');
     }
 
     /**
-     * Whether the agent of the chat hears that its copy is behind; none when that was not changed.
-     *
-     * @return Option<bool>
+     * Whether the subagents of the chat may read outside their folder.
      */
-    public function notifiesWhenBehind(): Option
+    public function letsSubagentsReadOutside(): bool
     {
-        return $this->sentSwitch('notifiesWhenBehind');
+        return $this->boolean('letsSubagentsReadOutside');
     }
 
     /**
-     * The switch as it was sent; none when it was not.
-     *
-     * @param  string  $name
-     * @return Option<bool>
+     * Whether the request changes the notices that a copy is behind.
      */
-    private function sentSwitch(string $name): Option
+    public function changesNotices(): bool
     {
-        return Option::when($this->has($name), fn (): bool => $this->boolean($name));
+        return $this->has('notifiesWhenBehind');
+    }
+
+    /**
+     * Whether the agent of the chat gets a notice when its copy is behind.
+     */
+    public function notifiesWhenBehind(): bool
+    {
+        return $this->boolean('notifiesWhenBehind');
     }
 }
