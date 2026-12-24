@@ -29,7 +29,6 @@ final class GraphqlDocumentTest extends EngineTestCase
                 ['addComment', 'deleteIssue'],
             ],
             'a change in a second part' => ["# mutation\nquery { a }\nmutation X { mergePullRequest { y } }", ['mergePullRequest']],
-            'a text over several lines' => ['mutation { addComment(body: """a "b" } \""" c""") { x } }', ['addComment']],
         ];
     }
 
@@ -50,6 +49,10 @@ final class GraphqlDocumentTest extends EngineTestCase
     {
         return [
             'nothing' => [''],
+            'a text over several lines' => ['mutation { addComment(body: """a""") { x } }'],
+            'a change behind a text with more quotes at its end' => [
+                'query a { b(c: ["""x"""""" "]) { d } } mutation e { deleteRef { f } } #"""]) { d } }',
+            ],
             'a fragment among the changes' => ['mutation { ...a } fragment a on Mutation { deleteRepository { x } }'],
             'a change that never ends' => ['mutation { addComment(input: {}) { x }'],
             'a mark it does not know' => ['mutation { addComment } %'],

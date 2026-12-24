@@ -147,9 +147,10 @@ final class RelayGithubApiControllerTest extends EngineTestCase
             'variables' => (object) [],
         ], JSON_THROW_ON_ERROR);
 
-        $this->githubRequest('POST', 'api.github.com/graphql', $allowed)->assertOk();
+        $this->githubRequest('POST', 'api.github.com/graphql?query=mutation', $allowed)->assertOk();
 
-        Http::assertSent(static fn (Request $sent): bool => $sent->body() === $allowed);
+        Http::assertSent(static fn (Request $sent): bool => $sent->body() === $allowed
+            && $sent->url() === 'https://api.github.com/graphql');
 
         $refused = json_encode(['query' => 'mutation { deleteIssue(input: {}) { x } }'], JSON_THROW_ON_ERROR);
 
