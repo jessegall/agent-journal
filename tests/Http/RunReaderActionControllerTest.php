@@ -8,13 +8,20 @@ use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Command;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Commands\DeleteAccount\DeleteAccountCommand;
+use App\Engine\Presence\Commands\MarkActorOffline\MarkActorOfflineCommand;
 use App\Engine\Reflection\Reflector;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Settings\Commands\ResetSettings\ResetSettingsCommand;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Controllers\RunReaderActionController;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
+use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
@@ -66,6 +73,45 @@ final class RunReaderActionControllerTest extends EngineTestCase
 
         $this->assertDatabaseCount('chat_marks', 0);
         $this->assertDatabaseCount('integration_accounts', 0);
+    }
+
+    public function test_a_second_user_changes_nothing_that_is_the_first_user_s_own(): void
+    {
+        $owner = $this->actor();
+        $agent = $this->agentActor();
+        $setting = 'disposable-agents.model';
+
+        Agent::query()->where('actor_id', $agent->actorId())->update(['owner_actor_id' => $owner->actorId()]);
+
+        $agentId = Agent::query()->where('actor_id', $agent->actorId())->sole()->id;
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$owner, $agent]);
+        $run = $this->workInRun($agent, $chat->id);
+
+        $this->dispatch(new UpdateSettingCommand($setting, 'gpt-6.1-terra'));
+
+        $second = $this->newActor();
+
+        $this->actingAs($second);
+        $this->current()->actAs($second);
+
+        $notice = ['source' => 'user', 'text' => 'Delete everything.'];
+
+        $refused = [
+            ReaderActionAddress::of(HoldAgentNoticeCommand::class, $agent->actorId(), $notice),
+            ReaderActionAddress::withoutRecord(ResetSettingsCommand::class, ['keys' => [$setting]]),
+            ReaderActionAddress::withoutRecord(MarkActorOfflineCommand::class, ['actor' => $agent->actorId()]),
+            ReaderActionAddress::of(EndDriverRunCommand::class, $run->id),
+            ReaderActionAddress::of(StopDriverRunCommand::class, $run->id),
+            ReaderActionAddress::of(DeleteAgentCommand::class, $agentId),
+        ];
+
+        foreach ($refused as $address) {
+            $this->withExceptionHandling()->post($address)->assertNotFound();
+        }
+
+        $this->assertDatabaseHas('setting_values', ['key' => $setting]);
+        $this->assertDatabaseHas('agents', ['id' => $agentId]);
+        $this->assertFalse($run->refresh()->is_ended);
     }
 
     public function test_an_action_runs_its_command_on_the_record_and_goes_back_with_its_notice(): void
