@@ -9,7 +9,7 @@ namespace Domain\JournalLinks\Support;
  */
 final class SharedId
 {
-    private const string FORM = '/^[0-9a-z]{26}$/iD';
+    public const string FORM = '/^[0-9a-z]{26}$/iD';
 
     /**
      * Whether the value is written as an id is.

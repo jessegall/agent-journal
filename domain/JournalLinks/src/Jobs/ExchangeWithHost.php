@@ -20,6 +20,11 @@ final readonly class ExchangeWithHost implements BusMessage, ShouldQueue
     private const int MOST = 10;
 
     /**
+     * After how many seconds a worker asks no further question, as files can make one take long.
+     */
+    private const int WORK_SECONDS = 30;
+
+    /**
      * After how many seconds the link is free again when a worker was lost.
      */
     private const int LOCK_SECONDS = 90;
@@ -37,8 +42,10 @@ final readonly class ExchangeWithHost implements BusMessage, ShouldQueue
             return;
         }
 
+        $endsAt = hrtime(true) + self::WORK_SECONDS * 1_000_000_000;
+
         try {
-            for ($asked = 0; $asked < self::MOST; $asked++) {
+            for ($asked = 0; $asked < self::MOST && hrtime(true) < $endsAt; $asked++) {
                 if (! $exchanger->exchange($this->linkId)) {
                     return;
                 }

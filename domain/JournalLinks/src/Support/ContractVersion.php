@@ -20,6 +20,12 @@ final class ContractVersion
     public const array SPOKEN = [1];
 
     /**
+     * Said between the kinds of change by a journal that takes the files of a message; one that does not is told their
+     * names in its text.
+     */
+    public const string FILES = 'message.files';
+
+    /**
      * The kinds of change this journal understands.
      *
      * @var list<string>
@@ -31,6 +37,7 @@ final class ContractVersion
         LinkChangeKind::ReactionRemoved->value,
         LinkChangeKind::Read->value,
         LinkChangeKind::Ended->value,
+        self::FILES,
     ];
 
     /**

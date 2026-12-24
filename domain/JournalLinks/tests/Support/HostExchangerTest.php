@@ -6,11 +6,13 @@ namespace Domain\JournalLinks\Tests\Support;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use Closure;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageReactionContract;
+use Domain\Core\Inboxes\Contracts\UploadContract;
 use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\MessageFilters;
@@ -21,10 +23,13 @@ use Domain\JournalLinks\Enums\JournalLinkState;
 use Domain\JournalLinks\Jobs\CheckQuietLinks;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Models\LinkChange;
+use Domain\JournalLinks\Support\HeldFiles;
 use Domain\JournalLinks\Support\HostExchanger;
 use Domain\JournalLinks\Support\JournalJoiner;
 use Domain\JournalLinks\Support\LinkSecret;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Storage;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -277,6 +282,53 @@ final class HostExchangerTest extends EngineTestCase
         $this->assertFalse($this->awaitsOthers($this->guest));
     }
 
+    public function test_a_file_of_either_side_stands_under_its_message_on_the_other(): void
+    {
+        $this->connect();
+
+        $this->write($this->guest, 'The log.', UploadedFile::fake()->createWithContent('log.txt', 'line 1'));
+        $this->write($this->host, '', UploadedFile::fake()->createWithContent('answer.txt', 'line 2'));
+        $this->exchange();
+        $this->exchange();
+
+        $this->assertSame(['The log.', ''], $this->bodiesIn($this->host));
+        $this->assertSame(['The log.', ''], $this->bodiesIn($this->guest));
+        $this->assertSame(['log.txt' => 'line 1', 'answer.txt' => 'line 2'], $this->filesIn($this->host));
+        $this->assertSame(['log.txt' => 'line 1', 'answer.txt' => 'line 2'], $this->filesIn($this->guest));
+        $this->assertSame([], Storage::disk(HeldFiles::DISK)->allFiles());
+    }
+
+    public function test_a_file_waits_with_its_message_for_a_broken_line(): void
+    {
+        $this->connect();
+
+        $this->broken = 8;
+        $this->write($this->guest, 'The log.', UploadedFile::fake()->createWithContent('log.txt', 'line 1'));
+
+        for ($asked = 0; $asked < 5; $asked++) {
+            $this->exchange();
+        }
+
+        $this->assertSame(['The log.'], $this->bodiesIn($this->host));
+        $this->assertSame(['log.txt' => 'line 1'], $this->filesIn($this->host));
+    }
+
+    public function test_a_file_that_never_comes_through_is_named_and_holds_nothing_up(): void
+    {
+        $this->connect();
+
+        $this->brokenFiles = 100;
+        $this->write($this->guest, 'The log.', UploadedFile::fake()->createWithContent('log.txt', 'line 1'));
+        $this->write($this->guest, 'Got it?');
+
+        for ($asked = 0; $asked < 4; $asked++) {
+            $this->exchange();
+        }
+
+        $this->assertSame(["The log.\n\nFile: log.txt", 'Got it?'], $this->bodiesIn($this->host));
+        $this->assertSame([], $this->filesIn($this->host));
+    }
+
     public function test_that_a_writer_needs_an_answer_crosses(): void
     {
         $this->connect();
@@ -310,11 +362,27 @@ final class HostExchangerTest extends EngineTestCase
     /**
      * Writes in the chat of the link as who shared it there, and gives the id of the message.
      */
-    private function write(JournalLink $link, string $body): string
+    private function write(JournalLink $link, string $body, UploadedFile ...$files): string
     {
         return $this->as($link, fn (): string => $this->domain(InboxesApi::class)
-            ->send($link->inbox_id->get(), $body)
+            ->send($link->inbox_id->get(), $body, new None(), new None(), new None(), ...$files)
             ->id);
+    }
+
+    /**
+     * What the files in the chat of the link hold, by their names.
+     *
+     * @param  JournalLink  $link
+     * @return array<string, string>
+     */
+    private function filesIn(JournalLink $link): array
+    {
+        $filters = MessageFilters::inInbox($link->inbox_id->get())->withQuoteAndFiles();
+
+        return $this->domain(InboxesApi::class)->findMessages($filters)
+            ->flatMap(static fn (MessageContract $message): Collection => $message->attachedUploads())
+            ->mapWithKeys(static fn (UploadContract $file): array => [$file->name => $file->readableText()->get()])
+            ->all();
     }
 
     /**

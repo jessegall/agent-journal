@@ -19,7 +19,13 @@ final readonly class OnlyTalk
     /**
      * The tools that read the chat and answer in it, each only when it names that chat.
      */
-    private const array CHAT_TOOLS = ['messages_create', 'messages_index', 'messages_read', 'message_reactions_add'];
+    private const array CHAT_TOOLS = [
+        'messages_create',
+        'messages_index',
+        'messages_read',
+        'message_reactions_add',
+        'uploads_read',
+    ];
 
     /**
      * The tools the journal itself has an agent use, which change nothing for anyone else.

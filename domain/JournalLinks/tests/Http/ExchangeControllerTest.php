@@ -9,6 +9,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\JournalLinks\Enums\JournalLinkState;
 use Domain\JournalLinks\Http\Controllers\ExchangeController;
 use Domain\JournalLinks\Models\JournalLink;
+use Domain\JournalLinks\Support\ContractVersion;
 use Domain\JournalLinks\Support\LinkSecret;
 use Domain\JournalLinks\Tests\Support\AsksTheHost;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
@@ -34,7 +35,7 @@ final class ExchangeControllerTest extends EngineTestCase
 
         $this->exchange($link, $key, $this->question('exchange-question'))->assertOk()->assertExactJson([
             'speaks' => [1],
-            'knows' => ['message.written', 'message.deleted', 'link.ended'],
+            'knows' => ContractVersion::KNOWN_KINDS,
             'journal' => ['name' => 'journal.example'],
             'members' => [['id' => $user->actorId(), 'name' => 'Tester', 'kind' => 'user']],
             'received' => 0,

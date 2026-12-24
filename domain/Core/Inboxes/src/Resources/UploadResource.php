@@ -198,6 +198,21 @@ final class UploadResource extends JournalResource implements UploadContract
      * {@inheritDoc}
      */
     #[Override]
+    public function openStored(): Option
+    {
+        if (! $this->isStored()) {
+            return None::create();
+        }
+
+        $stream = Upload::disk()->readStream($this->storedPath);
+
+        return Option::when(is_resource($stream), $stream);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function show(): StreamedResponse
     {
         if (! $this->isShownInline()) {

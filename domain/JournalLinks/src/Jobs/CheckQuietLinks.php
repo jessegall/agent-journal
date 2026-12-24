@@ -14,12 +14,13 @@ use Domain\JournalLinks\Enums\JournalLinkRole;
 use Domain\JournalLinks\Enums\JournalLinkState;
 use Domain\JournalLinks\Enums\LinkEnding;
 use Domain\JournalLinks\Models\JournalLink;
+use Domain\JournalLinks\Support\HeldFiles;
 use Domain\JournalLinks\Support\LinkedJournalsCache;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
  * Marks a guest that asks nothing any more as away, closes a link nothing was heard on for a month, and leaves one whose
- * chat was deleted.
+ * chat was deleted. It also clears away files whose message never came.
  */
 #[RunEvery(1)]
 final class CheckQuietLinks implements BusMessage, ShouldQueue
@@ -37,8 +38,10 @@ final class CheckQuietLinks implements BusMessage, ShouldQueue
     /**
      * Looks at every link once; nothing in a journal that shares no chat.
      */
-    public function handle(CommandBus $commands, LinkedJournalsCache $links): void
+    public function handle(CommandBus $commands, LinkedJournalsCache $links, HeldFiles $held): void
     {
+        $held->dropOld();
+
         if (! $links->isAnyLinked()) {
             return;
         }
