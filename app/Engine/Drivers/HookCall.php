@@ -6,6 +6,7 @@ namespace App\Engine\Drivers;
 
 use App\Engine\Drivers\Accounts\Data\RecordUsageLimitsData;
 use App\Engine\Drivers\Accounts\Data\UsageLimitData;
+use App\Engine\Drivers\Data\CopyLagData;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -45,6 +46,11 @@ final readonly class HookCall
      * The payload key the hook relay adds with the Git branch of the folder the agent works in.
      */
     private const string BRANCH = 'journal_branch';
+
+    /**
+     * How far the agent's own copy lies behind, as the hook script counted it.
+     */
+    private const string LAG = 'journal_lag';
 
     /**
      * The payload key the hook relay adds at the start of a session with the texts of the manifests of the project.
@@ -486,6 +492,16 @@ final readonly class HookCall
         $branch = $this->payload[self::BRANCH] ?? null;
 
         return Option::fromValue(is_string($branch) && Option::fromValue($branch)->isDefined() ? $branch : null);
+    }
+
+    /**
+     * How far the agent's own copy of the project lies behind the branch it was made from; none outside such a copy.
+     *
+     * @return Option<CopyLagData>
+     */
+    public function copyLag(): Option
+    {
+        return CopyLagData::ofHook($this->payload[self::LAG] ?? null);
     }
 
     /**

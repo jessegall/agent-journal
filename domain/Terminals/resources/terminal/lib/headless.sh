@@ -71,7 +71,7 @@ start_subagent() {
     command -v "$driver" > /dev/null 2>&1 ||
         refuse_subagent "$values" "$(print_text launcher.program_missing driver "$(start_value "$values" driverLabel)")"
     branch=$(start_value "$values" branch)
-    JOURNAL_PROJECT_ROOT=$(prepare_subagent_folder "$branch") ||
+    JOURNAL_PROJECT_ROOT=$(prepare_subagent_folder "$branch" "$(start_value "$values" startBranch)") ||
         refuse_subagent "$values" "$(print_text launcher.copy_failed)"
     start_driver "$1" "$values" "$(start_value "$values" token)"
 }
@@ -200,6 +200,7 @@ read_turn_failure() {
 
 # The folder the subagent works in: its parent's when it has no branch, or a copy of the project of its own, which stays
 # as it is between two runs. Only the check of every minute takes it away, once the subagent is dismissed or deleted.
+#   prepare_subagent_folder <branch> <branch its parent works on>
 prepare_subagent_folder() {
     local branch=$1 copy
     if [ -z "$branch" ]; then
@@ -209,7 +210,7 @@ prepare_subagent_folder() {
     copy=$(print_subagent_copy "$branch")
     if [ ! -d "$copy" ]; then
         mkdir -p "$(dirname "$copy")" || return 1
-        make_subagent_copy "$branch" "$copy" > /dev/null 2>&1 || return 1
+        make_subagent_copy "$branch" "$copy" "$2" > /dev/null 2>&1 || return 1
     fi
     printf '%s\n' "$copy"
 }
@@ -219,13 +220,19 @@ print_subagent_copy() {
         "$HOME" "$(printf '%s' "$1" | tr / -)" "$(basename "$JOURNAL_PROJECT_ROOT")"
 }
 
-# The copy on the branch of its earlier work, or on a new one from the project's current commit.
+# The copy on the branch of its earlier work, or on a new one from the branch its parent works on, else from that of the
+# project folder. A new one remembers where it came from, so the hook can tell when it lies behind.
+#   make_subagent_copy <branch> <folder> <branch its parent works on>
 make_subagent_copy() {
+    local start=$3
     git -C "$JOURNAL_PROJECT_ROOT" worktree prune
     if git -C "$JOURNAL_PROJECT_ROOT" show-ref --verify --quiet "refs/heads/$1"; then
         git -C "$JOURNAL_PROJECT_ROOT" worktree add "$2" "$1"
     else
-        git -C "$JOURNAL_PROJECT_ROOT" worktree add -b "$1" "$2" HEAD
+        { [ -n "$start" ] && git -C "$JOURNAL_PROJECT_ROOT" show-ref --verify --quiet "refs/heads/$start"; } ||
+            start=$(git -C "$JOURNAL_PROJECT_ROOT" symbolic-ref --quiet --short HEAD) || start=
+        git -C "$JOURNAL_PROJECT_ROOT" worktree add -b "$1" "$2" "${start:-HEAD}"
+        [ -z "$start" ] || git -C "$JOURNAL_PROJECT_ROOT" config "branch.$1.journalBase" "$start"
     fi
     copy_terminal_guides "$JOURNAL_PROJECT_ROOT" "$2"
 }

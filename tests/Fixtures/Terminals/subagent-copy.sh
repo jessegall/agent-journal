@@ -11,7 +11,7 @@ export HOME
 
 mkdir -p "$JOURNAL_PROJECT_ROOT"
 cd "$JOURNAL_PROJECT_ROOT" || exit 1
-git init -q
+git init -q -b main
 git config user.email ada@example.com
 git config user.name Ada
 printf 'AGENTS.md\n/.claude\n/.agents\n/.codex\n/vendor\n' > .gitignore
@@ -45,5 +45,12 @@ done
 mkdir vendor
 : > vendor/library
 [ "$(prepare_subagent_folder "$branch")" = "$copy" ] && [ -f "$copy/vendor/library" ] && echo 'library kept'
+git -C "$project" commit -q --allow-empty -m second
+git -C "$project" branch lamps
+git -C "$project" reset -q --hard HEAD~1
+other=$(prepare_subagent_folder journal/bob-2 lamps) || exit 1
+printf 'from %s and %s\n' "$(git -C "$copy" config branch.journal/ada-1.journalBase)" \
+    "$(git -C "$other" config branch.journal/bob-2.journalBase)"
+[ "$(git -C "$other" rev-parse HEAD)" = "$(git -C "$project" rev-parse lamps)" ] && echo 'starts at its parent'
 git -C "$project" worktree remove "$copy"
 cd "$(prepare_subagent_folder "$branch")" && printf 'again on %s\n' "$(git branch --show-current)"

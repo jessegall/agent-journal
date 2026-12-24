@@ -27,6 +27,7 @@ final class TerminalSubagentStartData extends JournalData
      * @param  string  $effort
      * @param  string  $skipFlag  the driver's own flag to skip its permission questions; blank when it keeps them
      * @param  string  $branch  the branch of its own copy of the project; blank to work in the folder of its parent
+     * @param  string  $startBranch  the branch its parent works on, from which a new copy starts; blank when nobody knows it
      * @param  string  $previousRun  the run whose session it goes on with; blank for a new one
      * @param  Option<string>  $loginKey  the key with which its launcher alone gets the login of its account
      */
@@ -39,6 +40,7 @@ final class TerminalSubagentStartData extends JournalData
         public readonly string $effort,
         public readonly string $skipFlag,
         public readonly string $branch,
+        public readonly string $startBranch,
         public readonly string $previousRun,
         #[SensitiveParameter]
         public readonly Option $loginKey,

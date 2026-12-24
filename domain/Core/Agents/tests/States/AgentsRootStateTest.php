@@ -152,6 +152,34 @@ final class AgentsRootStateTest extends EngineTestCase
         }
     }
 
+    public function test_an_agent_whose_copy_fell_behind_is_told_once_for_each_state(): void
+    {
+        $actor = $this->agentActor();
+
+        $said = [];
+
+        foreach ([['a1', 2, ['lamp.php']], ['a1', 2, ['lamp.php']], ['b2', 3, []], ['b2', 0, []]] as [$commit, $commits, $files]) {
+            $lag = ['base' => 'main', 'commit' => $commit, 'commits' => $commits, 'files' => $files];
+
+            $call = new HookCall(
+                'UserPromptSubmit',
+                ['journal_lag' => $lag],
+                ToolType::Other,
+                shellCall: None::create(),
+                toolSummary: None::create(),
+            );
+
+            $reply = $this->dispatch(new ListenHookCommand($actor->actorId(), $call));
+
+            $said[] = $reply->context->getOrElse('');
+        }
+
+        $this->assertStringContainsString('misses 2 commits of main. Both changed lamp.php.', $said[0]);
+        $this->assertStringNotContainsString('misses', $said[1]);
+        $this->assertStringContainsString('misses 3 commits of main.', $said[2]);
+        $this->assertStringNotContainsString('misses', $said[3]);
+    }
+
     public function test_an_agent_is_told_when_a_process_it_started_ends_or_is_stopped(): void
     {
         Queue::fake([DeliverNotice::class]);

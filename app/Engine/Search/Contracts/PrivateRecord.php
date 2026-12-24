@@ -18,7 +18,7 @@ interface PrivateRecord
     /**
      * Keeps the records the viewer may see.
      *
-     * @param  ModelQuery<static>  $query
+     * @param  ModelQuery<RootModel&static>  $query
      * @param  Actor  $viewer
      * @return void
      */

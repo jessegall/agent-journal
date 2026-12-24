@@ -30,6 +30,9 @@ START_SECONDS=${JOURNAL_START_SECONDS:-40}
 MANIFESTS='composer.json package.json Makefile justfile pyproject.toml Cargo.toml'
 MANIFEST_BYTES=65536
 
+# The most files that changed on both sides a hook names.
+LAG_FILES=20
+
 main() {
     local protocol hook_type failure limit origin folder status code
     protocol=$1
@@ -61,6 +64,7 @@ main() {
     add_known_window "$folder/payload"
     add_reported_window "$folder/payload"
     add_branch "$folder/payload"
+    add_lag "$folder/payload"
     add_manifests "$folder/payload"
     keep_session "$folder/payload"
     ! is_journal_tool "$folder/payload" || failure=0
@@ -255,6 +259,32 @@ add_branch() {
         git -c safe.directory='*' -C "$folder" rev-parse --short HEAD 2> /dev/null) || return 0
     [ -n "$branch" ] || return 0
     jq --arg branch "$branch" '. + {journal_branch: $branch}' "$1" > "$1.placed" && mv "$1.placed" "$1"
+}
+
+# How far the agent's own copy lies behind the branch it was made from, at the start of a turn: the commits it misses, and
+# the files both sides changed since. Only a copy the journal made names that branch.
+add_lag() {
+    local folder base commits both
+    folder=$(jq -r 'select(.hook_event_name == "UserPromptSubmit" and (.agent_id | not)) | .cwd // empty' "$1" \
+        2> /dev/null) || return 0
+    [ -n "$folder" ] && command -v git > /dev/null 2>&1 || return 0
+    base=$(git_in "$folder" config --get "branch.$(git_in "$folder" symbolic-ref --quiet --short HEAD).journalBase") ||
+        return 0
+    commits=$(git_in "$folder" rev-list --count "HEAD..$base") || return 0
+    { git_in "$folder" diff --name-only "$base...HEAD" && git_in "$folder" diff --name-only HEAD; } |
+        sort -u > "$1.changed" || return 0
+    both=$(git_in "$folder" diff --name-only "HEAD...$base" | sort -u | comm -12 "$1.changed" - | head -n "$LAG_FILES")
+    jq --arg base "$base" --arg commit "$(git_in "$folder" rev-parse --short "$base")" --argjson commits "$commits" \
+        --arg files "$both" '. + {journal_lag: {
+            base: $base, commit: $commit, commits: $commits, files: ($files | split("\n") | map(select(. != "")))
+        }}' "$1" > "$1.lagging" && mv "$1.lagging" "$1"
+}
+
+# Runs Git in a folder that may belong to another user, such as in a container, without what it says on an error.
+git_in() {
+    local folder=$1
+    shift
+    git -c safe.directory='*' -c core.quotePath=false -C "$folder" "$@" 2> /dev/null
 }
 
 # Send manifests from the working folder or Git root at session start. Leave out oversized files.

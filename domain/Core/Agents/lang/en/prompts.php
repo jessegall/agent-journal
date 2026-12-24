@@ -136,6 +136,10 @@ return [
 
     // ----------[ Subagent Silent ]----------
 
+    'copy_behind' => '{1} Your copy misses 1 commit of :base.|[2,*] Your copy misses :count commits of :base.',
+    'copy_behind_files' => 'Both changed :files. Take :base in with a merge before you go on.',
+    'copy_behind_none' => 'None touches a file you changed. Merge :base before you finish.',
+    'subagent_copy_behind' => '{1} The copy of :name misses 1 commit of :base, and both changed :files. Have it merge :base.|[2,*] The copy of :name misses :count commits of :base, and both changed :files. Have it merge :base.',
     'subagent_silent' => ':name has done nothing for :minutes minutes on its work in inbox :inbox. Read its chat, then send it on or stop it.',
 
     // ----------[ Subagent Stopped Unreported ]----------

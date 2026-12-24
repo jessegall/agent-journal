@@ -114,13 +114,19 @@ final class DriverServiceProvider extends ServiceProvider
     }
 
     /**
-     * Schedules the end of what commands left in containers, and the removal of image builds' scratch.
+     * Schedules the end of what commands left in containers and of containers nobody uses, and the removal of image
+     * builds' scratch.
      */
     private static function scheduleCleaning(Schedule $schedule): void
     {
         $schedule->call(AgentContainerSweeper::class)
             ->everyFiveMinutes()
             ->name('sweep-agent-containers')
+            ->withoutOverlapping();
+
+        $schedule->call(UnusedAgentContainerCleaner::class)
+            ->everyMinute()
+            ->name('stop-unused-agent-containers')
             ->withoutOverlapping();
 
         $schedule->call(ImageScratchCleaner::class)->hourly()->name('remove-image-scratch');
