@@ -569,6 +569,14 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
+     * Whether somebody is connecting the account right now: its one-time code can still be used.
+     */
+    public function isSigningIn(): bool
+    {
+        return $this->isWaitingOnCode();
+    }
+
+    /**
      * Whether the account waits for a token a user pastes on its service's token page, as the service has no command
      * line way.
      */

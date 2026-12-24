@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { clockTime, dateTime, duration, runTime, span, timeAgo, dayTime } from "./format";
+import { clockTime, dateTime, dayTime, duration, fullDayTime, runTime, shortMoment, span, timeAgo } from "./format";
 
 it("writes a moment in the viewer's own zone", () => {
     const at = "2026-11-03T12:19:00+00:00";
@@ -54,4 +54,37 @@ it("writes how long ago something was, and its day once that is over a day ago",
 it("counts from 0 s when the start lies ahead of the viewer's clock", () => {
     expect(runTime(-900)).toBe("0 s");
     expect(runTime(41_900)).toBe("41 s");
+});
+
+it("writes a moment before or after now in full", () => {
+    const now = new Date(2026, 11, 24, 12, 0);
+    const morning = new Date(2026, 11, 24, 8, 45).toISOString();
+    const yesterday = new Date(2026, 11, 23, 8, 45).toISOString();
+    const tomorrow = new Date(2026, 11, 25, 8, 45);
+    const words = (options: Intl.DateTimeFormatOptions) => tomorrow.toLocaleDateString(undefined, options);
+
+    expect(fullDayTime(morning, now)).toBe(`Today ${clockTime(morning)}`);
+    expect(fullDayTime(yesterday, now)).toBe(`Yesterday ${clockTime(yesterday)}`);
+    expect(fullDayTime(tomorrow.toISOString(), now)).toBe(
+        [
+            words({ weekday: "short" }),
+            words({ day: "numeric", month: "short" }),
+            clockTime(tomorrow.toISOString()),
+        ].join(" "),
+    );
+});
+
+it("writes a moment before or after now as short as it can be", () => {
+    const now = new Date(2026, 11, 24, 12, 0);
+    const today = new Date(2026, 11, 24, 13, 50);
+    const friday = new Date(2026, 11, 25, 8, 45);
+    const nextYear = new Date(2027, 2, 1, 9, 0);
+
+    expect(shortMoment(today.toISOString(), now)).toBe(clockTime(today.toISOString()));
+    expect(shortMoment(friday.toISOString(), now)).toBe(
+        `${friday.toLocaleDateString(undefined, { weekday: "short" })} ${clockTime(friday.toISOString())}`,
+    );
+    expect(shortMoment(nextYear.toISOString(), now)).toBe(
+        `${nextYear.toLocaleDateString(undefined, { day: "numeric", month: "short" })} ${clockTime(nextYear.toISOString())}`,
+    );
 });

@@ -9,6 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use Domain\Automation\Enums\Limit;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -20,12 +21,14 @@ final class ChatAutomationData extends JournalData
 {
     /**
      * @param  string  $id
+     * @param  int  $number
      * @param  string  $title
      * @param  string  $status
      * @param  bool  $isOn
      * @param  bool  $needsSomeone  whether it waits for someone to change it
      * @param  Option<string>  $nextAt  the moment it runs next; none when it waits for words
      * @param  ChatAutomationTriggerData  $trigger  what it waits for
+     * @param  string  $when  what it waits for, as one line
      * @param  string  $actionKey
      * @param  string  $actionLabel
      * @param  Option<string>  $text  what it says; none when it needs no text
@@ -46,15 +49,18 @@ final class ChatAutomationData extends JournalData
      * @param  Option<string>  $recipient
      * @param  Option<string>  $madeBy  who made it; none for the viewer's own
      * @param  Option<CheckDisplayData>  $check
+     * @param  list<AutomationIntegrationData>  $integrations
      */
     public function __construct(
         public readonly string $id,
+        public readonly int $number,
         public readonly string $title,
         public readonly string $status,
         public readonly bool $isOn,
         public readonly bool $needsSomeone,
         public readonly Option $nextAt,
         public readonly ChatAutomationTriggerData $trigger,
+        public readonly string $when,
         public readonly string $actionKey,
         public readonly string $actionLabel,
         public readonly Option $text,
@@ -77,5 +83,7 @@ final class ChatAutomationData extends JournalData
         #[LiteralTypeScriptType('Record<string, string>')]
         public readonly array $actionDetails = [],
         public readonly Option $check = new None(),
+        #[DataCollectionOf(AutomationIntegrationData::class)]
+        public readonly array $integrations = [],
     ) {}
 }

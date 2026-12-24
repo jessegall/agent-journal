@@ -220,6 +220,15 @@ interface AgentsApi extends ResourceApi
     public function nativeGiversOf(string $actorId): array;
 
     /**
+     * The messages the agent's running turn is about: those it was started with and those it read in its inbox since.
+     * None for an agent that runs no turn, and for one in a terminal, where its user may have typed something else.
+     *
+     * @param  string  $actorId
+     * @return list<string>
+     */
+    public function messagesOfTurn(string $actorId): array;
+
+    /**
      * Links the record once to the agent that read it; nothing for an actor that is no agent.
      */
     public function linkRecord(RecordReference $record, string $actorId): void;

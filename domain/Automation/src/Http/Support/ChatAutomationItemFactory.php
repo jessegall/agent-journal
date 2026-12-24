@@ -17,6 +17,7 @@ use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
 use Domain\Automation\Commands\UpdateAutomation\UpdateAutomationCommand;
 use Domain\Automation\Contracts\AutomationContract;
 use Domain\Automation\Data\ActionDescriptionData;
+use Domain\Automation\Data\AutomationIntegrationData;
 use Domain\Automation\Data\ChatAutomationData;
 use Domain\Automation\Data\ChatAutomationPlaceData;
 use Domain\Automation\Data\ChatAutomationTriggerData;
@@ -24,9 +25,11 @@ use Domain\Automation\Data\CheckDisplayData;
 use Domain\Automation\Data\ReachReview;
 use Domain\Automation\Data\TimeTriggerData;
 use Domain\Automation\Dto\ActionForm;
+use Domain\Automation\Dto\ServiceStanding;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\Limit;
 use Domain\Automation\Enums\TriggerType;
+use Domain\Automation\Support\ServiceUses;
 use Illuminate\Support\Carbon;
 
 /**
@@ -44,6 +47,7 @@ final readonly class ChatAutomationItemFactory
      * @param  array<string, ReachReview>  $reviews  by the id of the automation
      * @param  array<string, CheckDisplayData>  $checks  by the id of the automation
      * @param  array<string, string>  $insertedTextNames  the name of each secret by its token
+     * @param  array<string, ServiceStanding>  $integrations  by the reference an automation names each with
      */
     public function __construct(
         private string $viewerId,
@@ -55,6 +59,7 @@ final readonly class ChatAutomationItemFactory
         private array $reviews,
         private array $checks,
         private array $insertedTextNames,
+        private array $integrations = [],
     ) {}
 
     /**
@@ -110,6 +115,7 @@ final readonly class ChatAutomationItemFactory
 
         return new ChatAutomationData(
             id: $automation->id,
+            number: $automation->number,
             title: $title,
             status: $automation->status->label(),
             isOn: $isOn,
@@ -118,6 +124,7 @@ final readonly class ChatAutomationItemFactory
                 ? new None()
                 : $automation->nextAt->map(static fn (string $at): string => Carbon::parse($at)->toIso8601String()),
             trigger: $trigger,
+            when: $restricted ? '' : $automation->trigger->pageLabel($this->names, $this->events),
             actionKey: $actionKey,
             actionLabel: $actionLabel,
             text: $text,
@@ -148,6 +155,22 @@ final readonly class ChatAutomationItemFactory
             recipient: $restricted ? new None() : $recipient,
             madeBy: $madeBy,
             check: $restricted ? new None() : $check,
+            integrations: $restricted ? [] : $this->integrationsOf($automation),
+        );
+    }
+
+    /**
+     * The integrations it uses.
+     *
+     * @param  AutomationContract  $automation
+     * @return list<AutomationIntegrationData>
+     */
+    private function integrationsOf(AutomationContract $automation): array
+    {
+        return AutomationIntegrationData::listOf(
+            new ServiceUses($automation->integrations),
+            $this->integrations,
+            $this->viewerId,
         );
     }
 

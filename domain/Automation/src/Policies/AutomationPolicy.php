@@ -14,7 +14,7 @@ use Domain\Core\Inboxes\Models\Inbox;
 
 /**
  * An automation is seen by who may read the record it stands in, and changed by who may write there. The agent that set
- * it from another chat of its user may do both.
+ * it from another chat of its user may do both. The hidden one of a draft is reached only through that draft.
  */
 final readonly class AutomationPolicy
 {
@@ -40,6 +40,10 @@ final readonly class AutomationPolicy
      */
     public function view(Actor $actor, Automation $automation): bool
     {
+        if ($automation->isTrial()) {
+            return false;
+        }
+
         return $this->places->mayRead($actor, $automation->homeReference()) || $this->update($actor, $automation);
     }
 
@@ -48,7 +52,7 @@ final readonly class AutomationPolicy
      */
     public function update(Actor $actor, Automation $automation): bool
     {
-        return $this->access->mayWriteInHome($actor, $automation);
+        return ! $automation->isTrial() && $this->access->mayWriteInHome($actor, $automation);
     }
 
     /**

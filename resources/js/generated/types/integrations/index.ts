@@ -1281,3 +1281,8 @@ readonly status: RepositoryPublicationStatus,
 readonly repository?: string,
 readonly note: string | null,
 };
+export type WorkAllowance = {
+readonly accountId: string,
+readonly version: number,
+readonly allowedBy: string,
+};

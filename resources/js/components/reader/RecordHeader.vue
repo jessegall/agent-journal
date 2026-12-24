@@ -11,7 +11,7 @@ import { useShownPaths } from "@shared/shownPath";
  * A record's header on one line, as high as the header of the list beside it: its icon showing its state, its kind and
  * number, which make way for its title cut short once the title on the page is out of sight, its menu directly after
  * it, then its actions and Close. Without a title on the page both stand here. The `close` slot takes the
- * place of Close, for a page that is left another way.
+ * place of Close, for a page that is left another way, and the `menu` slot that of the menu of its record.
  */
 
 // ----------[ Setup ]----------
@@ -78,9 +78,11 @@ const navigation = useRecordNavigation();
                 {{ shown(title) }}
             </component>
         </template>
-        <template v-if="contextMenu">
-            <ItemMenuButton :mark="contextMenu.mark" :subject="title" :menu="menu" />
-        </template>
+        <slot name="menu">
+            <template v-if="contextMenu">
+                <ItemMenuButton :mark="contextMenu.mark" :subject="title" :menu="menu" />
+            </template>
+        </slot>
         <span class="flex-1" />
         <div class="flex flex-none items-center gap-1" data-reader-actions><slot /></div>
         <slot name="close"><RecordClose /></slot>

@@ -51,7 +51,7 @@ final class IntegrationDefinitionData extends JournalData
         );
 
         return Option::fromValue($names)
-            ->map(static fn (array $given): string => implode(' · ', $given))
+            ->map(implode(' · ', ?))
             ->getOrElse(__('integrations.sign_in_names.none'));
     }
 
@@ -82,6 +82,25 @@ final class IntegrationDefinitionData extends JournalData
             $this->actions,
             static fn (IntegrationActionData $action): bool => ! $action->isRead && $action->version === $version,
         );
+    }
+
+    /**
+     * Whether an action that does more than read is new or changed since the version.
+     */
+    public function changesWritesAfter(int $version): bool
+    {
+        return array_any(
+            $this->actions,
+            static fn (IntegrationActionData $action): bool => ! $action->isRead && $action->version > $version,
+        );
+    }
+
+    /**
+     * Whether it has an action that does more than read.
+     */
+    public function hasWrites(): bool
+    {
+        return $this->changesWritesAfter(0);
     }
 
     /**

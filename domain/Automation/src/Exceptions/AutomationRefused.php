@@ -79,6 +79,22 @@ final class AutomationRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for a draft that was changed after the page or the agent read it.
+     */
+    public static function draftChanged(): self
+    {
+        return new self('automation.draft_changed', __('automation.refused.draft_changed'));
+    }
+
+    /**
+     * The refusal for an agent that wants a draft of somebody else to run.
+     */
+    public static function draftOfSomeoneElse(): self
+    {
+        return new self('automation.draft_of_someone_else', __('automation.refused.draft_of_someone_else'));
+    }
+
+    /**
      * The refusal for an action whose domain is off, or was taken away.
      */
     public static function actionUnavailable(): self

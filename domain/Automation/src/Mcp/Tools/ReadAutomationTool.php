@@ -93,6 +93,7 @@ final class ReadAutomationTool extends JournalTool
             'trigger' => $automation->trigger,
             'limit' => $automation->limit->value,
             'action' => self::actionOf($automation, $access),
+            'integrations' => $access->integrationsOf($automation),
             'nextAt' => $automation->next_at->getOrElse(null),
             'upcomingTriggerTimes' => $upcoming,
             'lastRun' => $latest->getOrElse(null),

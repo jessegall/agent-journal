@@ -12,6 +12,7 @@ use App\Engine\Domains\JournalClass;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Reflection\Reflector;
+use App\Enums\Icon;
 use Domain\Automation\Attributes\TriggeredOn;
 use Domain\Automation\Contracts\Trigger;
 use Domain\Automation\Data\TriggerData;
@@ -63,6 +64,16 @@ final readonly class TriggerRegistry
     }
 
     /**
+     * The icons of the installed keys.
+     *
+     * @return array<string, Icon>
+     */
+    public function icons(): array
+    {
+        return array_map(static fn (JournalClass $entry): Icon => $entry->make()->icon(), $this->classes());
+    }
+
+    /**
      * Refuses an unavailable trigger or a subject outside its place.
      */
     public function assertFits(TriggerData $trigger, Actor $actor, RecordReference $home): void
@@ -76,7 +87,7 @@ final readonly class TriggerRegistry
                 $subject = RecordReference::findInText($text);
 
                 $reaches = $this->places->mayRead($actor, $place)
-                    && $subject->filter(static fn (RecordReference $one): bool => $provider->reaches($place, $one))
+                    && $subject->filter($provider->reaches($place, ?))
                         ->isDefined();
 
                 if (! $reaches) {

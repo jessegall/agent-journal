@@ -17,6 +17,7 @@ use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Support\AutomationAccess;
+use Domain\Automation\Support\AutomationServices;
 use Domain\Automation\Support\HistoryPruner;
 use Domain\Automation\Support\RunWorker;
 use Domain\Automation\Support\TriggerRegistry;
@@ -30,11 +31,12 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
         private HistoryPruner $history,
         private AutomationAccess $access,
         private TriggerRegistry $triggers,
+        private AutomationServices $services,
     ) {}
 
     /**
-     * The run with its receipt; cancelled when the automation changed or was switched off since it started, and refused
-     * when its maker may no longer write where it stands.
+     * The run with its receipt; cancelled when the automation changed or was switched off since it started, refused
+     * when its maker may no longer write where it stands, and failed when an integration it uses has no sign-in.
      *
      * @param  PerformAutomationRunCommand  $command
      * @param  Automation  $automation
@@ -71,6 +73,14 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
             $automation->lostReach($needsDecision);
 
             $automation->fail($run, $failure);
+
+            $automation->keepNewestRuns($this->history->kept());
+
+            return $run;
+        }
+
+        foreach ($this->services->obstaclesOf($automation->services(), $automation->homeReference()) as $obstacle) {
+            $automation->fail($run, FailureData::because($obstacle));
 
             $automation->keepNewestRuns($this->history->kept());
 

@@ -18,6 +18,19 @@ enum AutomationStatus: string
     case NeedsYou = 'needs_you';
     case Done = 'done';
 
+    // Only tried from a draft; no list shows it.
+    case Draft = 'draft';
+
+    /**
+     * The states an automation of the list can have.
+     *
+     * @return list<self>
+     */
+    public static function listed(): array
+    {
+        return [self::On, self::Off, self::NeedsYou, self::Done];
+    }
+
     /**
      * The words a user reads.
      */
@@ -28,6 +41,7 @@ enum AutomationStatus: string
             self::Off => __('automation.status.off'),
             self::NeedsYou => __('automation.status.needs_you'),
             self::Done => __('automation.status.done'),
+            self::Draft => __('automation.status.draft'),
         };
     }
 }

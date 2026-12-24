@@ -10,6 +10,8 @@ use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Integrations\Contracts\ActionOfferSource;
+use Domain\Integrations\Contracts\WorkAllowanceSource;
+use Domain\Integrations\Dto\WorkAllowance;
 use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Support\ChatOwnerAccounts;
 
@@ -54,8 +56,12 @@ final readonly class OfferedActionReader
             ->values()
             ->all();
 
+        $allowances = $this->allowancesFor($actorId);
+
         foreach ($this->ownerAccounts->usableBy($agent) as $service) {
-            $helped = $service->allowsAllIn($chatIds)
+            $isAllowed = $service->allowsAllIn($chatIds) || array_any($allowances, $service->isCoveredBy(...));
+
+            $helped = $isAllowed
                 ? $service->offersAllowedOutright()
                 : $service->offersWithApproval();
 
@@ -65,6 +71,23 @@ final readonly class OfferedActionReader
         }
 
         return array_values($offers);
+    }
+
+    /**
+     * What is allowed for the work the agent does now.
+     *
+     * @param  string  $actorId
+     * @return list<WorkAllowance>
+     */
+    private function allowancesFor(string $actorId): array
+    {
+        $allowances = [];
+
+        foreach ($this->journal->extensions()->implementing(WorkAllowanceSource::class)->make() as $source) {
+            array_push($allowances, ...$source->allowancesFor($actorId));
+        }
+
+        return $allowances;
     }
 
     /**

@@ -21,6 +21,7 @@ use App\Engine\Docker\Exceptions\ExecStreamFailed;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Docker\Exceptions\MountsRefused;
 use App\Engine\Docker\Exceptions\VolumeRefused;
+use App\Engine\Http\ExecutionLimit;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -56,7 +57,10 @@ final readonly class DockerService implements Contracts\DockerService
         $deadline = CarbonImmutable::now()->addSeconds(self::BUILD_SECONDS_LIMIT);
         $earlier = $this->client->inspectImage($image->name());
 
-        $this->buildWithOutput($image, $deadline, self::discard(...));
+        ExecutionLimit::during(
+            self::BUILD_SECONDS_LIMIT,
+            fn () => $this->buildWithOutput($image, $deadline, self::discard(...)),
+        );
 
         foreach ($earlier as $replaced) {
             $this->client->removeNamelessImage($replaced->id);
@@ -338,7 +342,10 @@ final readonly class DockerService implements Contracts\DockerService
     #[Override]
     public function waitForExit(string $containerId, int $seconds): int
     {
-        return $this->client->waitForContainer($containerId, $seconds);
+        return ExecutionLimit::during(
+            $seconds,
+            fn (): int => $this->client->waitForContainer($containerId, $seconds),
+        );
     }
 
     /**

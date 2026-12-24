@@ -7,6 +7,7 @@ namespace Domain\Automation\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Enums\Icon;
 use Domain\Automation\Enums\TriggerType;
 use Illuminate\Validation\ValidationException;
 use Override;
@@ -83,6 +84,29 @@ abstract class TriggerData extends JournalData implements PropertyMorphableData
     public function sourceInbox(): Option
     {
         return None::create();
+    }
+
+    /**
+     * The icon of what it waits for.
+     *
+     * @param  array<string, Icon>  $events  the icons of the installed events by their key
+     * @return Icon
+     */
+    public function icon(array $events): Icon
+    {
+        return $this->type->icon();
+    }
+
+    /**
+     * The trigger as the page of its automation says it, with everything that is set.
+     *
+     * @param  array<string, string>  $names  the names of the speakers by actor id
+     * @param  array<string, string>  $events  the installed labels by event key
+     * @return string
+     */
+    public function pageLabel(array $names, array $events): string
+    {
+        return $this->listLabel($names, $events);
     }
 
     /**

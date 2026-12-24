@@ -77,6 +77,7 @@ final class CreateAutomationTest extends EngineTestCase
     public function test_a_repeat_without_a_time_ahead_is_refused(array $repeat): void
     {
         $this->actor();
+
         $repeatData = RepeatData::from($repeat);
 
         $this->assertThrows(
@@ -138,7 +139,8 @@ final class CreateAutomationTest extends EngineTestCase
     #[DataProvider('incompleteValues')]
     public function test_values_that_make_no_automation_are_refused(array $changes): void
     {
-        $changed = array_map(static fn (mixed $value): mixed => value($value), $changes);
+        $changed = array_map(value(?), $changes);
+
         $values = [
             'title' => 'Release watch',
             'place' => $this->deskOf($this->actor()),
@@ -151,6 +153,18 @@ final class CreateAutomationTest extends EngineTestCase
             static fn () => CreateAutomationData::new(...$values),
             ValidationException::class,
         );
+    }
+
+    public function test_one_without_a_name_gets_the_first_line_of_what_it_says(): void
+    {
+        $data = CreateAutomationData::new(
+            title: '  ',
+            place: $this->deskOf($this->actor()),
+            trigger: self::timeIn('2027-02-01T10:30'),
+            action: self::action("What is missing?\nLook in every folder."),
+        );
+
+        $this->assertSame('What is missing?', $this->dispatch(new CreateAutomationCommand($data))->title);
     }
 
     public function test_a_phrase_nobody_can_say_is_refused(): void
@@ -197,7 +211,6 @@ final class CreateAutomationTest extends EngineTestCase
     public static function incompleteValues(): array
     {
         return [
-            'no name' => [['title' => '  ']],
             'no record to stand in' => [['place' => 'nowhere']],
             'no time' => [['trigger' => static fn () => TimeTriggerData::from([
                 'localTime' => 'tomorrow',

@@ -102,6 +102,7 @@ final class AutomationToolFields
             'trigger' => $trigger->required(),
             'limit' => $schema->string()->enum(Limit::class),
             'action' => $action->required(),
+            'integrations' => $schema->object()->description(__('automation.mcp.integrations')),
         ];
     }
 

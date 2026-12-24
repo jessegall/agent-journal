@@ -44,6 +44,7 @@ final class AutomationResource extends JournalResource implements AutomationCont
      * @param  Option<string>  $lastRunAt
      * @param  int  $editedVersion
      * @param  int  $historyVersion
+     * @param  array<string, array<string, mixed>>  $integrations
      * @param  Option<Collection<int, AutomationRunResource>>  $runs
      */
     public function __construct(
@@ -64,6 +65,7 @@ final class AutomationResource extends JournalResource implements AutomationCont
         public readonly Option $lastRunAt,
         public readonly int $editedVersion,
         public readonly int $historyVersion,
+        public readonly array $integrations,
         #[RelatedResourceOf(AutomationRun::class)]
         public readonly Option $runs,
     ) {}

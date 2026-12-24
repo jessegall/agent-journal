@@ -87,12 +87,14 @@ const SWITCH = { label: "Turn off", disabledReason: null };
 function automationOf(values: Partial<ChatAutomationData> = {}): ChatAutomationData {
     return {
         id: "a1",
+        number: 881,
         title: "Release watch",
         status: "On",
         isOn: true,
         needsSomeone: false,
         nextAt: "2027-02-01T09:30:00+00:00",
         trigger: { ...TIME, localTime: "2027-02-01T10:30", timezone: "Europe/Amsterdam" },
+        when: "1 Feb 2027 10:30 · Amsterdam",
         actionKey: "chat.send_message",
         actionLabel: "Send a message",
         actionInput: {},
@@ -113,6 +115,7 @@ function automationOf(values: Partial<ChatAutomationData> = {}): ChatAutomationD
         recipient: null,
         madeBy: null,
         check: null,
+        integrations: [],
         ...values,
     };
 }
@@ -127,6 +130,8 @@ const CHOICES: ChatAutomationChoicesData = {
     destinations: [{ value: "c2", label: "Release team" }],
     sources: [{ value: "c2", label: "Release team" }],
     checkTargets: [],
+    integrations: [],
+    connectHref: "",
 };
 
 function draw(items: ChatAutomationData[], canChange = true) {
@@ -290,7 +295,9 @@ it("saves the task fields chosen for an event rule", async () => {
     await shown.get('[data-creation-field="brief"] textarea').setValue("Record the result.");
     expect(shown.get("[data-automation-save]").attributes("disabled")).toBeDefined();
     shown.get('[data-creation-field="holder"]').getComponent(Select).vm.$emit("update:modelValue", "u1");
+    await flushPromises();
     shown.get('[data-creation-field="project"]').getComponent(Select).vm.$emit("update:modelValue", "p1");
+    await flushPromises();
     await shown.get("form").trigger("submit");
 
     expect(post).toHaveBeenCalledWith(

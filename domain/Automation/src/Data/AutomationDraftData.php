@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Automation\Data;
+
+use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Http\Data\PageActionData;
+use Domain\Automation\Enums\Limit;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * A draft as its page shows it: what is known, what is left, and what the viewer may do with it.
+ */
+#[TypeScript]
+final class AutomationDraftData extends JournalData
+{
+    /**
+     * @param  string  $id
+     * @param  int  $version
+     * @param  string  $title  the name someone gave it; empty for none
+     * @param  string  $name  the name it has now, also when it comes from what it does
+     * @param  string  $chat
+     * @param  string  $place
+     * @param  DraftTriggerData  $trigger
+     * @param  string  $actionKey
+     * @param  array<string, string>  $actionInput
+     * @param  Limit  $limit
+     * @param  list<AutomationIntegrationData>  $integrations
+     * @param  list<string>  $left  the fields that are still to be filled in, such as trigger.phrase
+     * @param  string  $leftLabel
+     * @param  bool  $restricted  whether it names a chat or a folder the viewer may not see
+     * @param  bool  $canChange
+     * @param  string  $changeHref
+     * @param  string  $moveHref
+     * @param  PageActionData  $turnOn
+     * @param  PageActionData  $run
+     * @param  PageActionData  $delete
+     * @param  Option<DraftRunData>  $lastRun
+     */
+    public function __construct(
+        public readonly string $id,
+        public readonly int $version,
+        public readonly string $title,
+        public readonly string $name,
+        public readonly string $chat,
+        public readonly string $place,
+        public readonly DraftTriggerData $trigger,
+        public readonly string $actionKey,
+        #[LiteralTypeScriptType('Record<string, string>')]
+        public readonly array $actionInput,
+        public readonly Limit $limit,
+        #[DataCollectionOf(AutomationIntegrationData::class)]
+        public readonly array $integrations,
+        public readonly array $left,
+        public readonly string $leftLabel,
+        public readonly bool $restricted,
+        public readonly bool $canChange,
+        public readonly string $changeHref,
+        public readonly string $moveHref,
+        public readonly PageActionData $turnOn,
+        public readonly PageActionData $run,
+        public readonly PageActionData $delete,
+        public readonly Option $lastRun = new None(),
+    ) {}
+}

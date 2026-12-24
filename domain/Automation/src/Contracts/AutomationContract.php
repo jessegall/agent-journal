@@ -22,6 +22,11 @@ interface AutomationContract extends ApiRecord
     public string $actorId { get; }
 
     /**
+     * The number a user knows it by.
+     */
+    public int $number { get; }
+
+    /**
      * What it is called.
      */
     public string $title { get; }
@@ -64,6 +69,13 @@ interface AutomationContract extends ApiRecord
      * Which state of the run history the card represents.
      */
     public int $historyVersion { get; }
+
+    /**
+     * The integrations it uses, by their reference.
+     *
+     * @var array<string, array<string, mixed>>
+     */
+    public array $integrations { get; }
 
     /**
      * Which version of it this is.

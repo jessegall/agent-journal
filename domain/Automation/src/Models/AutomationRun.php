@@ -61,6 +61,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> failed()
  * @method static \App\Engine\Domains\ModelQuery<static> forOccurrence(string $key)
  * @method static \App\Engine\Domains\ModelQuery<static> historiesOver(int $kept)
+ * @method static \App\Engine\Domains\ModelQuery<static> lastWorkOf(list<string> $automationIds)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -373,6 +374,22 @@ final class AutomationRun extends RootModel
     protected function ended(Builder $query): void
     {
         $query->whereNot('status', RunStatus::Waiting);
+    }
+
+    /**
+     * Keeps of each automation the last run that did its work or failed.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $automationIds
+     */
+    #[Scope]
+    protected function lastWorkOf(Builder $query, array $automationIds): void
+    {
+        $query->selectRaw('distinct on (automation_id) automation_runs.*')
+            ->whereIn('automation_id', $automationIds)
+            ->whereIn('status', [RunStatus::Succeeded, RunStatus::Failed])
+            ->orderBy('automation_id')
+            ->orderByDesc('id');
     }
 
     /**

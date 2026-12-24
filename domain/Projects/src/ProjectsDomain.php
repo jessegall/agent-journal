@@ -100,6 +100,7 @@ use Domain\Projects\Instructions\ProjectFolderPlaceholder;
 use Domain\Projects\Instructions\ProjectInstructionSource;
 use Domain\Projects\Instructions\ProjectNamePlaceholder;
 use Domain\Projects\Jobs\AbandonedWorktreeCleanup;
+use Domain\Projects\Jobs\EndedTransferCleanup;
 use Domain\Projects\Jobs\InspectInstallationStorage;
 use Domain\Projects\Jobs\ReadFolderAccess;
 use Domain\Projects\Jobs\RemakeableVolumeCleanup;
@@ -269,6 +270,7 @@ use Override;
         InspectInstallationStorage::class,
         StopIdleProjectDocker::class,
         AbandonedWorktreeCleanup::class,
+        EndedTransferCleanup::class,
     ],
 )]
 final readonly class ProjectsDomain implements Domain

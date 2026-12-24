@@ -101,6 +101,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> onlyVersionColumns()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> readBy(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> readSinceBy(\App\Engine\Actors\Contracts\Actor $actor, \Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> replying()
  * @method static \App\Engine\Domains\ModelQuery<static> replyingTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> requestingReplyFrom(\App\Engine\Actors\Contracts\Actor $actor)
@@ -870,6 +871,24 @@ final class Message extends ChildModel implements ApiRecordProvider
     protected function readBy(Builder $query, Actor $actor): void
     {
         $query->whereNot(static fn (Builder $messages) => $messages->unreadBy($actor));
+    }
+
+    /**
+     * Keeps the messages the actor read at the time or after it, and not before.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     * @param  CarbonInterface  $time
+     */
+    #[Scope]
+    protected function readSinceBy(Builder $query, Actor $actor, CarbonInterface $time): void
+    {
+        $actorId = $actor->actorId();
+
+        $query->whereHas(
+            'readers',
+            static fn (Builder $readers) => $readers->where('actor_id', $actorId)->where('created_at', '>=', $time),
+        );
     }
 
     /**

@@ -19,6 +19,7 @@ use Domain\Integrations\Data\DescribedServiceData;
 use Domain\Integrations\Data\IntegrationActionData;
 use Domain\Integrations\Data\IntegrationDefinitionData;
 use Domain\Integrations\Dto\SealedIntegration;
+use Domain\Integrations\Dto\WorkAllowance;
 use Domain\Integrations\Enums\IntegrationReach;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Events\IntegrationAccountEvent;
@@ -241,6 +242,17 @@ final class DescribedService extends RootModel implements ConnectedService
     public function allowsAllIn(array $inboxIds): bool
     {
         return array_intersect($this->allowed_chats, $inboxIds) !== [];
+    }
+
+    /**
+     * Whether its owner allowed everything it does for the work, and none of its actions that do more than read is new
+     * or changed since.
+     */
+    public function isCoveredBy(WorkAllowance $allowance): bool
+    {
+        return $allowance->accountId === $this->account_id
+            && $allowance->allowedBy === $this->account->owner_actor_id
+            && ! $this->definition->changesWritesAfter($allowance->version);
     }
 
     // ----------[ Getters ]----------

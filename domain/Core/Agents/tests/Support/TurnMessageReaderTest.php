@@ -1,0 +1,109 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Tests\Support;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Models\DriverRun;
+use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
+use Domain\Core\Agents\Dto\DeliveryObservation;
+use Domain\Core\Agents\Enums\TurnDeliveryStatus;
+use Domain\Core\Agents\Support\TurnMessageReader;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Contracts\MessageHeader;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
+
+#[EngineTest(TurnMessageReader::class)]
+final class TurnMessageReaderTest extends EngineTestCase
+{
+    use SeedsAccounts;
+
+    private Actor $agent;
+
+    private string $chatId;
+
+    public function test_a_turn_is_about_what_it_was_handed_and_what_the_agent_read_since(): void
+    {
+        $this->startChat();
+
+        $earlier = $this->said('Earlier');
+
+        $this->read($earlier);
+        $this->travel(1)->minutes();
+
+        $this->workInRun($this->agent, $this->chatId);
+
+        $handed = $this->said('Now');
+        $observation = new DeliveryObservation('now', [$handed->id], TurnDeliveryStatus::Accepted);
+
+        $this->dispatch(new RecordTurnDeliveryCommand($this->agent->actorId(), $this->chatId, $observation));
+
+        $meanwhile = $this->said('Meanwhile');
+
+        $this->assertSame([$handed->id], $this->idsOfTurn());
+
+        $this->read($meanwhile);
+
+        $this->assertSame([$handed->id, $meanwhile->id], $this->idsOfTurn());
+    }
+
+    public function test_an_agent_without_a_turn_and_one_in_a_terminal_have_none(): void
+    {
+        $this->startChat();
+
+        $this->assertSame([], $this->idsOfTurn());
+
+        $run = $this->workInRun($this->agent, $this->chatId);
+
+        $this->read($this->said('Now'));
+
+        $this->assertCount(1, $this->idsOfTurn());
+
+        DriverRun::query()->whereKey($run->id)->update(['type' => DriverRunType::Terminal]);
+
+        $this->assertSame([], $this->idsOfTurn());
+    }
+
+    /**
+     * A chat of the acting user with an agent.
+     */
+    private function startChat(): void
+    {
+        $user = $this->actor();
+
+        $this->agent = $this->agentActor();
+        $this->chatId = $this->domain(InboxesApi::class)->create('Talk', $user, $this->agent)->id;
+    }
+
+    /**
+     * The message the acting user writes.
+     */
+    private function said(string $text): MessageHeader
+    {
+        return $this->domain(InboxesApi::class)->send($this->chatId, $text);
+    }
+
+    /**
+     * Has the agent read the message.
+     */
+    private function read(MessageHeader $message): void
+    {
+        $this->asActor(
+            $this->agent,
+            fn () => $this->domain(InboxesApi::class)->read($this->chatId, [$message->id => $message->version]),
+        );
+    }
+
+    /**
+     * The messages the turn of the agent is about.
+     *
+     * @return list<string>
+     */
+    private function idsOfTurn(): array
+    {
+        return $this->app->make(TurnMessageReader::class)->idsOf($this->agent->actorId());
+    }
+}

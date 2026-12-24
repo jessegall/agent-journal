@@ -6,6 +6,7 @@ namespace Domain\Integrations\Support;
 
 use App\Engine\Http\BoundedStream;
 use App\Engine\Http\Exceptions\StreamLimitExceeded;
+use App\Engine\Http\ExecutionLimit;
 use Closure;
 use Illuminate\Http\Client\Response;
 use Psr\Http\Message\StreamInterface;
@@ -51,7 +52,7 @@ final readonly class GithubResponseStream
     }
 
     /**
-     * Does the work with the time one request may take, and gives the worker its own limit back.
+     * Does the work with the time one answer of GitHub may take.
      *
      * @template TResult
      *
@@ -60,15 +61,7 @@ final readonly class GithubResponseStream
      */
     public function withinLimit(Closure $work): mixed
     {
-        $limit = (int) ini_get('max_execution_time');
-
-        set_time_limit(self::SECONDS_LIMIT);
-
-        try {
-            return $work();
-        } finally {
-            set_time_limit($limit);
-        }
+        return ExecutionLimit::during(self::SECONDS_LIMIT, $work);
     }
 
     /**
