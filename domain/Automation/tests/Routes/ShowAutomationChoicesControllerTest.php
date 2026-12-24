@@ -8,6 +8,7 @@ use App\Engine\Records\RecordReference;
 use Domain\Automation\Actions\SendMessage;
 use Domain\Automation\Http\Controllers\ShowAutomationChoicesController;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Auth\AuthenticationException;
 use Tests\Support\Attributes\Tests;
@@ -53,7 +54,7 @@ final class ShowAutomationChoicesControllerTest extends EngineTestCase
         $this->assertThrows(fn () => $this->postJson('/automation-choices'), AuthenticationException::class);
     }
 
-    private static function placeOf(Inbox $chat): string
+    private static function placeOf(InboxResource $chat): string
     {
         return RecordReference::to(Inbox::class, $chat->id)->toText();
     }
