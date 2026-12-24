@@ -159,7 +159,7 @@ describe("useMissedReplies", () => {
     });
 
     it("tells of a long reply that came in while the reader watched, though its start is above the list", async () => {
-        Object.assign(tops, { a: 100, b: -60 });
+        Object.assign(tops, { a: 100, b: -50 });
         const { entries, missedReplies } = chatWith(["a"], []);
         await nextTick();
 

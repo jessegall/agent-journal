@@ -65,8 +65,8 @@ tools" and the list of tools before they approve the plugin.
 **`process`** is for a check of the project. It gets a card in the chat, a place in the line and Stop.
 
 - The plugin needs a `checker`, and the command names `{project}`.
-- The journal runs the checker over the whole project, or over the changes when the agent gives the field `reach` with
-  `changes`.
+- The field `reach` says what the checker reads: `changes` or `project`. When the agent leaves it out, the `default` of
+  that field in your manifest counts, and without one the whole project.
 - The agent gets the number of the check at once, and reads its findings with `plugin_checks_read`.
 
 ## Good to know
