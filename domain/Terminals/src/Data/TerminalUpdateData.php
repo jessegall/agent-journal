@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Data;
 
+use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Terminals\Enums\UpdateAnswer;
 use Domain\Terminals\Enums\UpdateFailure;
+use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 
 /**
  * How a terminal stands with the files of the journal, as it said with its last sign.
@@ -27,7 +29,9 @@ final class TerminalUpdateData extends JournalData
         public readonly bool $needsUpdate,
         public readonly bool $needsRestart,
         public readonly bool $canAsk,
+        #[WithCastAndTransformer(OptionCast::class, UpdateAnswer::class)]
         public readonly Option $answer = new None(),
+        #[WithCastAndTransformer(OptionCast::class, UpdateFailure::class)]
         public readonly Option $failure = new None(),
         public readonly bool $isAsked = false,
     ) {}

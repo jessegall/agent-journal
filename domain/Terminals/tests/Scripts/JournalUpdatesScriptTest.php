@@ -33,6 +33,8 @@ final class JournalUpdatesScriptTest extends EngineTestCase
 
         $this->world = RecordedDocker::missing();
 
+        $this->world->addExecutable('sha256sum', "#!/bin/sh\nexec /usr/bin/sha256sum \"\$@\"\n");
+
         $this->journalHas($this->app->make(TerminalBundle::class)->contents());
     }
 

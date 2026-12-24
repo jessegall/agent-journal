@@ -44,6 +44,11 @@ final class TerminalUpdateTest extends EngineTestCase
     private const float WAIT_SECONDS = 40.0;
 
     /**
+     * How long a screen stays the same once it is drawn.
+     */
+    private const int SETTLED_MICROSECONDS = 300_000;
+
+    /**
      * A driver that notes the files it was started with, and runs until something ends it.
      */
     private const string DRIVER = <<<'SHELL'
@@ -143,10 +148,9 @@ final class TerminalUpdateTest extends EngineTestCase
 
         $this->dispatch(new AskAboutTerminalUpdatesCommand($chat->id));
 
-        $question = __('terminals.menus.updates.explain');
-
-        $this->waitUntil(fn (): bool => str_contains((string) $this->session?->screen()->text(), $question));
+        $this->waitUntil(fn (): bool => $this->hasSettledOn(__('terminals.menus.updates.explain')));
         $this->session?->press('down');
+        $this->waitUntil(fn (): bool => $this->hasSettledOn('› ○ '.__('terminals.menus.updates.always')));
         $this->session?->press('enter');
 
         $yes = "{$this->journalFolder()}/always";
@@ -156,6 +160,18 @@ final class TerminalUpdateTest extends EngineTestCase
         $this->assertSame("{$this->server->origin()}\n", File::get($yes));
 
         $this->waitUntil(fn (): bool => count($this->starts()) === 2);
+    }
+
+    /**
+     * Whether the terminal shows the text and draws nothing more, so it reads the keys.
+     */
+    private function hasSettledOn(string $text): bool
+    {
+        $shown = $this->session?->screen()->text() ?? '';
+
+        usleep(self::SETTLED_MICROSECONDS);
+
+        return str_contains($shown, $text) && $this->session?->screen()->text() === $shown;
     }
 
     /**

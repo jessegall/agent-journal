@@ -48,8 +48,9 @@ final class RenewClientMenu extends TerminalMenu
 
         return [
             Menu::header($this->title(), '{state.journal}'),
-            Menu::confirm($this->text('prompt'), $this->text('note'), $later, $update, $always),
-            Menu::confirmKeys(),
+            Menu::lead([$this->text('prompt'), $this->text('note')]),
+            Menu::list('answers', [$later, $update, $always]),
+            Menu::choiceKeys(),
         ];
     }
 }

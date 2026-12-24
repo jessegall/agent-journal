@@ -15,7 +15,7 @@ final class RenewClientMenuTest extends EngineTestCase
     public function test_the_update_waits_for_a_yes(): void
     {
         $response = $this->app->make(RenewClientMenu::class)->toMenuResponse();
-        $items = $response->sections[1]->items;
+        $items = $response->sections[2]->items;
 
         $this->assertSame('renew-client', $response->key);
         $this->assertSame(MenuAction::cancel()->selection(), $items[0]->onSelect);
