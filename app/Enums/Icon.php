@@ -75,6 +75,7 @@ enum Icon: string
     case Close = 'close';
     case Tab = 'tab';
     case Plug = 'plug';
+    case Power = 'power';
     case Link = 'link';
     case Invite = 'userplus';
     case Note = 'note';

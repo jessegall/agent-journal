@@ -19,12 +19,15 @@ use App\Http\Data\CreationOptionData;
 use Domain\Automation\Attributes\ActionKey;
 use Domain\Automation\AutomationDomain;
 use Domain\Automation\Contracts\ChecksActionReach;
-use Domain\Automation\Contracts\ConfiguresAction;
+use Domain\Automation\Contracts\FillsInInput;
 use Domain\Automation\Contracts\LinksReceipts;
 use Domain\Automation\Data\ActionData;
 use Domain\Automation\Data\ActionDescriptionData;
 use Domain\Automation\Data\OutcomeData;
 use Domain\Automation\Dto\Execution;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Contracts\ProjectRecords;
 use Domain\Projects\Contracts\WorkingProjectReader;
@@ -44,7 +47,7 @@ use Override;
  */
 #[ActionKey('tasks.create')]
 #[RequiresOptionalDomain(AutomationDomain::class)]
-final readonly class MakeTask implements ChecksActionReach, ConfiguresAction, LinksReceipts
+final readonly class MakeTask implements ChecksActionReach, FillsInInput, LinksReceipts
 {
     public function __construct(
         private CommandBus $commands,
@@ -54,6 +57,8 @@ final readonly class MakeTask implements ChecksActionReach, ConfiguresAction, Li
         private TaskProjects $projects,
         private WorkingProjectReader $workingProjects,
         private Factory $validators,
+        private InboxesApi $inboxes,
+        private AgentsApi $agents,
     ) {}
 
     #[Override]
@@ -134,6 +139,28 @@ final readonly class MakeTask implements ChecksActionReach, ConfiguresAction, Li
         $projectId = $this->projects->named($data->project)->getOrThrow(TaskRefused::projectGone());
 
         return $data->withIds($holder->actorId(), $projectId);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function filledIn(Actor $actor, RecordReference $place, array $input): array
+    {
+        $members = $this->inboxes->findMemberIds($place->id);
+        $holder = $actor->actorId();
+
+        foreach ($this->agents->findFirst(AgentFilters::forActors($members)->undismissed()) as $agent) {
+            $holder = $agent->actorId;
+        }
+
+        $input['holder'] ??= $holder;
+
+        foreach ($this->workingProjects->projectOf($holder) as $project) {
+            $input['project'] ??= $project;
+        }
+
+        return $input;
     }
 
     #[Override]

@@ -11,7 +11,7 @@ use App\Engine\Records\Attributes\RecordReferenceText;
 use Spatie\LaravelData\Attributes\Validation\Max;
 
 /**
- * What a draft starts with: the record it stands in, and the fields that are known already.
+ * What a draft starts with: the record it stands in, the example it comes from, and the fields that are known already.
  */
 final class CreateAutomationDraftData extends CommandData
 {
@@ -19,6 +19,7 @@ final class CreateAutomationDraftData extends CommandData
      * @param  string  $place
      * @param  array<string, mixed>  $fields  title, limit, trigger and action, each with only what is known
      * @param  Option<string>  $requestKey
+     * @param  Option<string>  $example  the key of the example it is filled in from; the fields go over it
      */
     public function __construct(
         #[RecordReferenceText]
@@ -26,6 +27,8 @@ final class CreateAutomationDraftData extends CommandData
         public readonly array $fields = [],
         #[Max(100)]
         public readonly Option $requestKey = new None(),
+        #[Max(40)]
+        public readonly Option $example = new None(),
     ) {}
 
     /**

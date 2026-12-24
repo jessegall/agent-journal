@@ -20,6 +20,11 @@ export function startDraft({ place, createHref }: NewAutomationPlace, fields: Dr
     router.post(createHref, { place, fields });
 }
 
+/** Starts a draft that is filled in from an example, and opens its page. */
+export function startExample({ place, createHref }: NewAutomationPlace, example: string): void {
+    router.post(createHref, { place, example, fields: { trigger: { timezone: viewerZone() } } });
+}
+
 /** What an empty draft starts with: a message every morning. */
 function freshFields(): DraftFields {
     const timezone = viewerZone();

@@ -24,24 +24,29 @@ type ComposerControl = {
 
 // ----------[ Setup ]----------
 
-const props = withDefaults(defineProps<{
-    placeholder: string;
-    idleAction: "send" | "stop" | "stopping" | "rest";
-    sendLabel: string;
-    stopLabel?: string;
-    isSending: boolean;
-    controls: ComposerControl[];
-    gridClass: string;
-    rows: number;
-    isReadonly?: boolean;
-    isSendable?: boolean;
-    disablesUnavailable?: boolean;
-    filesClass?: string;
-    keyLineClass?: string;
-    actionAttrs?: Record<string, string | boolean>;
-}>(), {
-    isSendable: true,
-});
+const props = withDefaults(
+    defineProps<{
+        placeholder: string;
+        idleAction: "send" | "stop" | "stopping" | "rest";
+        sendLabel: string;
+        stopLabel?: string;
+        isSending: boolean;
+        controls: ComposerControl[];
+        gridClass: string;
+        rows: number;
+        isReadonly?: boolean;
+        isSendable?: boolean;
+        disablesUnavailable?: boolean;
+        filesClass?: string;
+        keyLineClass?: string;
+        actionAttrs?: Record<string, string | boolean>;
+        focuses?: boolean;
+    }>(),
+    {
+        isSendable: true,
+        focuses: true,
+    },
+);
 
 const emit = defineEmits<{
     send: [];
@@ -71,11 +76,13 @@ const action = computed(() => {
 
     return hasContent.value ? "send" : props.idleAction;
 });
-const isReady = computed(() => action.value === "send" && hasContent.value && props.isSendable && foundKey.value === null);
+const isReady = computed(
+    () => action.value === "send" && hasContent.value && props.isSendable && foundKey.value === null,
+);
 const isStop = computed(() => action.value === "stop" || action.value === "stopping");
 const isBusy = computed(() => action.value === "sending" || action.value === "stopping");
 const isDisabled = computed(() => props.disablesUnavailable && action.value === "send" && !isReady.value);
-const label = computed(() => isStop.value && props.stopLabel ? props.stopLabel : props.sendLabel);
+const label = computed(() => (isStop.value && props.stopLabel ? props.stopLabel : props.sendLabel));
 
 // ----------[ Watchers ]----------
 
@@ -83,7 +90,9 @@ watch(body, fitLayout, { flush: "post" });
 
 // ----------[ Lifecycle ]----------
 
-onMounted(focus);
+onMounted(() => {
+    if (props.focuses) focus();
+});
 
 // ----------[ Methods ]----------
 
@@ -141,7 +150,9 @@ defineExpose({ action, focus, send });
         />
     </template>
     <ComposerInsertedLine :text="body" />
-    <template v-if="files.length > 0"><ComposerFiles :class="filesClass" :files="files" @remove-file="remove" /></template>
+    <template v-if="files.length > 0">
+        <ComposerFiles :class="filesClass" :files="files" @remove-file="remove" />
+    </template>
     <div class="grid min-w-0 items-center" :class="gridClass">
         <template v-for="control in controls" :key="control.part">
             <SwitchCase :value="control.part">

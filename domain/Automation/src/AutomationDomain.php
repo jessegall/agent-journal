@@ -44,6 +44,7 @@ use Domain\Automation\Http\Cards\AutomationsCard;
 use Domain\Automation\Http\ChatAutomationPage;
 use Domain\Automation\Http\Menus\AutomationMessageMenuExtension;
 use Domain\Automation\Http\Pages\AutomationDraftPage;
+use Domain\Automation\Http\Pages\AutomationNewPage;
 use Domain\Automation\Http\Pages\AutomationShowPage;
 use Domain\Automation\Http\Pages\AutomationsIndexPage;
 use Domain\Automation\Jobs\PruneAutomationHistories;
@@ -132,7 +133,13 @@ use Override;
         TurnOnAutomationDraftTool::class,
         DeleteAutomationDraftTool::class,
     ],
-    pages: [AutomationsIndexPage::class, AutomationShowPage::class, AutomationDraftPage::class, AutomationsCard::class],
+    pages: [
+        AutomationsIndexPage::class,
+        AutomationNewPage::class,
+        AutomationShowPage::class,
+        AutomationDraftPage::class,
+        AutomationsCard::class,
+    ],
     extensions: [
         AgentCheckRunner::class,
         AutomationCommandGuard::class,

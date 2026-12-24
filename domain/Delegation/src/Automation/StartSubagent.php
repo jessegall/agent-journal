@@ -16,8 +16,8 @@ use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationOptionData;
 use Domain\Automation\Attributes\ActionKey;
 use Domain\Automation\AutomationDomain;
-use Domain\Automation\Contracts\ConfiguresAction;
 use Domain\Automation\Contracts\DeferredAction;
+use Domain\Automation\Contracts\FillsInInput;
 use Domain\Automation\Data\ActionData;
 use Domain\Automation\Data\ActionDescriptionData;
 use Domain\Automation\Data\OutcomeData;
@@ -41,7 +41,7 @@ use Override;
  */
 #[ActionKey(self::KEY)]
 #[RequiresOptionalDomain(AutomationDomain::class)]
-final readonly class StartSubagent implements ConfiguresAction, DeferredAction
+final readonly class StartSubagent implements DeferredAction, FillsInInput
 {
     /**
      * The key a saved automation uses for this action.
@@ -152,6 +152,32 @@ final readonly class StartSubagent implements ConfiguresAction, DeferredAction
         $this->assertAvailable($data, $place, $actor);
 
         return $data->fields();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function filledIn(Actor $actor, RecordReference $place, array $input): array
+    {
+        $members = AgentFilters::forActors($this->inboxes->findMemberIds($place->id));
+        $agents = $members->ownedBy($this->ownerOf($actor))->undismissed();
+
+        foreach ($this->agents->findFirst($agents) as $agent) {
+            $input['parent'] ??= $agent->actorId;
+        }
+
+        $name = $input['profile'] ?? '';
+
+        unset($input['profile']);
+
+        foreach ($this->profiles->findMany(ProfileFilters::all()->limit(self::CHOICES)) as $profile) {
+            if (mb_strtolower($profile->name) === mb_strtolower($name)) {
+                return [...$input, 'profile' => $profile->id];
+            }
+        }
+
+        return $input;
     }
 
     /**
