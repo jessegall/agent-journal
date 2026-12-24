@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Models;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Docker\Dto\VolumeReservation;
@@ -43,6 +44,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -351,6 +353,107 @@ final class ProjectStorage extends ChildModel
         return $this->belongsTo(Project::class, 'project_id');
     }
 
+    /**
+     * The locks the actor holds on the storage itself.
+     *
+     * @param  string  $actorId
+     * @return HasMany<StorageLock, $this>
+     */
+    public function locksOf(string $actorId): HasMany
+    {
+        return $this->hasMany(StorageLock::class, 'storage_id')->forActor($actorId);
+    }
+
+    /**
+     * The backups of the storage that were restored as a trial.
+     *
+     * @return HasMany<ProjectBackup, $this>
+     */
+    public function testedBackups(): HasMany
+    {
+        return $this->hasMany(ProjectBackup::class, 'storage_id')->restoreTested();
+    }
+
+    /**
+     * The checkouts that still work in the storage.
+     *
+     * @return HasMany<ProjectCheckout, $this>
+     */
+    public function activeCheckouts(): HasMany
+    {
+        return $this->hasMany(ProjectCheckout::class, 'storage_id')->notEnded();
+    }
+
+    /**
+     * The worktrees still worked in that share the repository of the storage.
+     *
+     * @return HasMany<ProjectCheckout, $this>
+     */
+    public function activeWorktrees(): HasMany
+    {
+        return $this->hasMany(ProjectCheckout::class, 'source_id')->worktreesOf($this->id)->notEnded();
+    }
+
+    /**
+     * The checkouts ever made in the storage, leaving out the shares of them.
+     *
+     * @return HasMany<ProjectCheckout, $this>
+     */
+    public function unsharedCheckouts(): HasMany
+    {
+        return $this->hasMany(ProjectCheckout::class, 'storage_id')->notShared();
+    }
+
+    /**
+     * The work still going on in the storage.
+     *
+     * @return HasMany<StorageOperation, $this>
+     */
+    public function runningOperations(): HasMany
+    {
+        return $this->hasMany(StorageOperation::class, 'storage_id')->running();
+    }
+
+    /**
+     * The work still going on that ends the journal's access to the storage.
+     *
+     * @return HasMany<StorageOperation, $this>
+     */
+    public function runningUnlinks(): HasMany
+    {
+        return $this->hasMany(StorageOperation::class, 'storage_id')->unlinking()->running();
+    }
+
+    /**
+     * The work that makes the storage's volume.
+     *
+     * @return HasMany<StorageOperation, $this>
+     */
+    public function volumePreparations(): HasMany
+    {
+        return $this->hasMany(StorageOperation::class, 'storage_id')->prepareVolume();
+    }
+
+    /**
+     * The work that fills the storage from outside, also when it ended.
+     *
+     * @return HasMany<StorageOperation, $this>
+     */
+    public function fills(): HasMany
+    {
+        return $this->hasMany(StorageOperation::class, 'storage_id')->filling();
+    }
+
+    /**
+     * The work still going on that fills the storage from outside.
+     *
+     * @return HasMany<StorageOperation, $this>
+     */
+    public function runningFills(): HasMany
+    {
+        return $this->hasMany(StorageOperation::class, 'storage_id')->filling()->running();
+    }
+
     // ----------[ Predicates ]----------
 
     /**
@@ -378,7 +481,7 @@ final class ProjectStorage extends ChildModel
         return $this->type->is(StorageType::Volume)
             && $this->status->is(ProjectStorageStatus::Ready)
             && $this->purpose->isNot(StoragePurpose::Repository)
-            && ! $this->root->hasActiveWorktreesOf($this->id);
+            && ! $this->hasActiveWorktrees();
     }
 
     /**
@@ -518,6 +621,55 @@ final class ProjectStorage extends ChildModel
         }
     }
 
+    /**
+     * Refuses a lock while a backup of the storage is made or another actor writes near it; never to the actor that has
+     * its lock there already.
+     */
+    public function assertLockableBy(Actor $actor): void
+    {
+        if ($this->hasLocksOf($actor->actorId())) {
+            return;
+        }
+
+        if ($this->getRunningOperations()->contains(static fn (StorageOperation $work): bool => $work->isBackup())) {
+            throw ProjectRefused::backupRunning();
+        }
+
+        $this->assertNotHeldByOthers($actor->actorId());
+    }
+
+    /**
+     * Refuses while any agent writes in the storage, in a folder around it or in one inside it, naming one that does.
+     */
+    public function assertNotHeld(): void
+    {
+        foreach (StorageLock::queryUnder(Project::query())->heldNear($this)->option() as $lock) {
+            throw ProjectRefused::folderLockedBy($lock->holder_name);
+        }
+    }
+
+    /**
+     * Refuses while another actor writes in the storage, in a folder around it or in one inside it, naming one that does.
+     */
+    public function assertNotHeldByOthers(string $actorId): void
+    {
+        $locks = StorageLock::queryUnder(Project::query())->heldNear($this)->heldByOthersThan($actorId);
+
+        foreach ($locks->option() as $lock) {
+            throw ProjectRefused::folderLockedBy($lock->holder_name);
+        }
+    }
+
+    /**
+     * Refuses while other work goes on in the storage.
+     */
+    public function assertNoWork(): void
+    {
+        if ($this->hasRunningOperations()) {
+            throw ProjectRefused::folderBusy();
+        }
+    }
+
     // ----------[ Internals ]----------
 
     /**
@@ -545,7 +697,7 @@ final class ProjectStorage extends ChildModel
      */
     private function copyLabel(): string
     {
-        foreach ($this->root->getActiveCheckoutsOn($this->id) as $checkout) {
+        foreach ($this->getActiveCheckouts() as $checkout) {
             foreach ($checkout->branch as $branch) {
                 return __('projects.storage.label.copy_on_branch', ['branch' => $branch]);
             }

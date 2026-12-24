@@ -23,7 +23,7 @@ trait ReservesImportVolumes
     private function reserveImportVolume(Project $project): Generator
     {
         $fill = $project->reserveImportDestination($this->volumes->room());
-        $preparing = $project->firstVolumePreparationOf($fill->storage_id)->get();
+        $preparing = $project->getStorage($fill->storage_id)->firstVolumePreparations()->get();
 
         yield from $preparing->type->jobFor($project->id, $preparing->id);
 

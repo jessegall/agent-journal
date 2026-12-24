@@ -45,7 +45,7 @@ final class RestoreBackupIntoVolume extends StorageJob
         ProjectBackupRunner $backups,
         SecretStorage $secrets,
     ): StorageStepResultData {
-        $backup = $project->firstBackupsRestoredBy($operation->id)->getOrThrow(ProjectRefused::backupUnsaved());
+        $backup = $operation->firstRestoredBackups()->getOrThrow(ProjectRefused::backupUnsaved());
         $installation = Installation::of($installationId);
         $reservation = $project->getStorage($operation->storage_id)->reservation($installation);
         $volume = $docker->ensureVolume($reservation);

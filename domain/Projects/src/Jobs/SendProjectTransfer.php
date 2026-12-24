@@ -132,6 +132,6 @@ class SendProjectTransfer extends CopyFilesIntoVolume
      */
     protected static function transferOf(Project $project, StorageOperation $operation): ProjectTransfer
     {
-        return $project->getTransfersOfOperation($operation->id)->firstOrFail();
+        return $operation->getTransfers()->firstOrFail();
     }
 }

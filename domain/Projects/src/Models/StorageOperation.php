@@ -27,6 +27,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -206,6 +207,46 @@ final class StorageOperation extends ChildModel
         return $this->belongsTo(Project::class, 'project_id');
     }
 
+    /**
+     * The backup the work writes.
+     *
+     * @return HasMany<ProjectBackup, $this>
+     */
+    public function backups(): HasMany
+    {
+        return $this->hasMany(ProjectBackup::class, 'operation_id');
+    }
+
+    /**
+     * The backup the work restores.
+     *
+     * @return HasMany<ProjectBackup, $this>
+     */
+    public function restoredBackups(): HasMany
+    {
+        return $this->hasMany(ProjectBackup::class, 'restore_operation_id');
+    }
+
+    /**
+     * The transfer whose chosen files the work sends.
+     *
+     * @return HasMany<ProjectTransfer, $this>
+     */
+    public function transfers(): HasMany
+    {
+        return $this->hasMany(ProjectTransfer::class, 'operation_id');
+    }
+
+    /**
+     * The checkouts the work prepares, leaving out the shares of them that native children hold.
+     *
+     * @return HasMany<ProjectCheckout, $this>
+     */
+    public function checkouts(): HasMany
+    {
+        return $this->hasMany(ProjectCheckout::class, 'operation_id')->notShared();
+    }
+
     // ----------[ Predicates ]----------
 
     /**
@@ -230,6 +271,14 @@ final class StorageOperation extends ChildModel
     public function hasFailed(): bool
     {
         return $this->status->is(StorageOperationStatus::Failed);
+    }
+
+    /**
+     * Whether the work makes a backup.
+     */
+    public function isBackup(): bool
+    {
+        return $this->type->is(StorageOperationType::Backup);
     }
 
     // ----------[ Getters ]----------
