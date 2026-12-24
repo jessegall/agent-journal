@@ -26,6 +26,7 @@ final class RecordCardValueData extends JournalData
      * @param  Option<string>  $phrase  the words around the time, with :time where it stands
      * @param  StateTone  $tone
      * @param  Option<ProcessProgressData>  $progress  how far a running process is, shown as a bar
+     * @param  Option<string>  $processId  the running process whose progress the page keeps reading
      */
     private function __construct(
         public readonly Option $text,
@@ -34,6 +35,7 @@ final class RecordCardValueData extends JournalData
         public readonly Option $phrase = new None(),
         public readonly StateTone $tone = StateTone::Quiet,
         public readonly Option $progress = new None(),
+        public readonly Option $processId = new None(),
     ) {}
 
     /**
@@ -61,14 +63,15 @@ final class RecordCardValueData extends JournalData
     }
 
     /**
-     * The same value with a bar that shows how far it is.
+     * The same value for the running process, with a bar once it prints how far it is.
      *
+     * @param  string  $processId
      * @param  Option<ProcessProgressData>  $progress
      * @return self
      */
-    public function withProgress(Option $progress): self
+    public function ofProcess(string $processId, Option $progress): self
     {
-        return clone ($this, ['progress' => $progress]);
+        return clone ($this, ['progress' => $progress, 'processId' => new Some($processId)]);
     }
 
     /**

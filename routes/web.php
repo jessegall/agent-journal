@@ -34,6 +34,7 @@ use App\Http\Controllers\Setup\RecordSetupProgressController;
 use App\Http\Controllers\Setup\SaveSetupCodeController;
 use App\Http\Controllers\Setup\SaveSetupEmailController;
 use App\Http\Controllers\Setup\SaveSetupNameController;
+use App\Http\Controllers\ShowProcessProgressController;
 use App\Http\Controllers\SignIn\ConfirmSignInCodeController;
 use App\Http\Controllers\SignIn\SignInController;
 use App\Http\Controllers\SignIn\SignOutController;
@@ -90,6 +91,7 @@ Route::post('/settings/resources/apply', ApplyResourcesController::class)->middl
 Route::post('/settings/{setting}', UpdateSettingController::class)->middleware(['auth', OwnerGuard::class])->name('settings.update');
 Route::post('/settings/{setting}/reset', ResetSettingController::class)->middleware(['auth', OwnerGuard::class])->name('settings.reset');
 Route::post('/publications', PublishAgentFilesController::class)->middleware('auth')->name('publications.store');
+Route::get('/processes/progress', ShowProcessProgressController::class)->middleware('auth')->name('processes.progress');
 
 Route::get('/setup/open/{code}', OpenSetupController::class)->middleware('guest')->defaults(SensitiveRoute::DEFAULT, true)->name('setup.open');
 Route::post('/setup/code', SaveSetupCodeController::class)->middleware([

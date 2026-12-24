@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";
+import ProcessProgressBar from "@components/feedback/ProcessProgressBar.vue";
+import { useTimeLeft } from "@/composables/useTimeLeft";
 import { runTime } from "@shared/format";
+import { useProcessProgress } from "@shared/processProgress";
+import { translate } from "@shared/translate";
 import type { RecordCardValueData } from "@generated/types/chat";
 import type { StateTone } from "@generated/types/core";
 
 /**
  * A card's one value in even figures: its words, or how long its record ran, counted on each second while it runs;
  * quiet, unless it says that the record is busy, waits for you or failed. On a narrow card the time leaves out the
- * seconds after a minute.
+ * seconds after a minute. A process that prints how far it is shows that as a bar.
  */
 
 // ----------[ Setup ]----------
@@ -30,10 +34,29 @@ const receivedAt = ref(Date.now());
 const now = ref(Date.now());
 let timer: ReturnType<typeof setInterval> | undefined;
 
+// ----------[ Composables ]----------
+
+const progress = useProcessProgress(
+    () => props.value.processId ?? null,
+    () => props.value.progress ?? null,
+);
+const { minutesLeft } = useTimeLeft(() => progress.value, elapsedMs);
+
 // ----------[ Computed ]----------
 
 const shown = computed(() => props.value.text ?? wordedTime(runTime(elapsedMs())));
 const shownNarrow = computed(() => props.value.text ?? wordedTime(runTime(elapsedMs(), false)));
+
+const progressNote = computed(() => {
+    if (minutesLeft.value !== null) {
+        return translate("core.frontend.process.time_left", { minutes: minutesLeft.value });
+    }
+
+    const step = progress.value?.step ?? 1;
+    const time = runTime(elapsedMs());
+
+    return step === 1 ? time : `${translate("core.frontend.process.step", { step })} · ${time}`;
+});
 
 // ----------[ Watchers ]----------
 
@@ -68,7 +91,8 @@ function elapsedMs(): number {
 
 <template>
     <span class="shrink-0 text-small tabular-nums" :class="COLOURS[value.tone] ?? 'text-text-3'" data-record-card-value>
-        <template v-if="shown === shownNarrow">{{ shown }}</template>
+        <template v-if="progress"><ProcessProgressBar :progress="progress" :note="progressNote" /></template>
+        <template v-else-if="shown === shownNarrow">{{ shown }}</template>
         <template v-else>
             <span class="@max-[480px]:hidden">{{ shown }}</span>
             <span class="hidden @max-[480px]:inline" data-record-card-value-narrow>{{ shownNarrow }}</span>

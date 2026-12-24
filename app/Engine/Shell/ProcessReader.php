@@ -9,8 +9,10 @@ use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\Option;
 use App\Engine\Records\Exceptions\RecordMissing;
 use App\Engine\Shell\Dto\ProcessObservation;
+use App\Engine\Shell\Dto\ProcessProgress;
 use App\Engine\Shell\Dto\QueueSlotHolder;
 use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Progress\ProcessProgressReader;
 use App\Engine\Shell\Resources\ProcessResource;
@@ -207,8 +209,21 @@ final readonly class ProcessReader implements Contracts\ProcessReader
             $stopperName,
             $this->waits->reasonFor($process),
             $process->origin(),
-            $resource->output->flatMap($this->progress->progressIn(...)),
+            $this->progressOfOutput($resource),
         );
+    }
+
+    /**
+     * How far the output of the process says it is; none for a server, which has no end.
+     *
+     * @param  ProcessResource  $process
+     * @return Option<ProcessProgress>
+     */
+    private function progressOfOutput(ProcessResource $process): Option
+    {
+        return $process->output
+            ->filter(static fn (): bool => $process->type->isNot(ProcessType::Server))
+            ->flatMap($this->progress->progressIn(...));
     }
 
     /**

@@ -7,10 +7,7 @@ namespace App\Http\Support;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
-use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Dto\ProcessObservation;
-use App\Engine\Shell\Dto\ProcessProgress;
 use App\Engine\Shell\MemoryWaits;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
@@ -41,7 +38,7 @@ final readonly class ProcessListReader
         private ProcessQueue $queue,
         private PanelListRequest $request,
         private MemoryWaits $waits,
-        private ProcessReader $processes,
+        private ProcessProgressReader $progress,
     ) {}
 
     /**
@@ -80,7 +77,7 @@ final readonly class ProcessListReader
         $positions = array_fill_keys($processes->pluck('id')->all(), 0);
         $positions = [...$positions, ...Process::queuePositions()];
         $names = $this->namesIn($processes);
-        $progress = $this->progressOf($processes);
+        $progress = $this->progress->progressOf($processes);
         $items = [];
 
         foreach ($processes as $process) {
@@ -102,27 +99,6 @@ final readonly class ProcessListReader
         }
 
         return $items;
-    }
-
-    /**
-     * How far each process is or was with its work, by id; those that ended well or do not print it are left out.
-     *
-     * @param  Collection<int, Process>  $processes
-     * @return array<string, ProcessProgress>
-     */
-    private function progressOf(Collection $processes): array
-    {
-        $endedWell = new Some(0);
-        $followed = $processes->reject(static fn (Process $process): bool => $process->exit_code->isSameAs($endedWell));
-        $progress = [];
-
-        foreach ($this->processes->endsOf($followed->pluck('id')->all()) as $observation) {
-            foreach ($observation->progress as $found) {
-                $progress[$observation->process->id] = $found;
-            }
-        }
-
-        return $progress;
     }
 
     /**

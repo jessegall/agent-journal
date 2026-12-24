@@ -49,4 +49,22 @@ describe("RecordCardValue", () => {
         expect(running.get("span > span").text()).toBe("Running · 1 min 1 s");
         expect(running.get("[data-record-card-value-narrow]").text()).toBe("Running · 1 min");
     });
+
+    it("shows how far a process is as a bar, with its running time before it", () => {
+        const running = mount(RecordCardValue, {
+            props: {
+                value: {
+                    text: null,
+                    elapsedMs: 74_000,
+                    isCounting: true,
+                    phrase: "Running · :time",
+                    tone: "busy",
+                    progress: { percentage: 10, step: 2 },
+                    processId: null,
+                },
+            },
+        });
+
+        expect(running.text()).toBe("Step 2 · 1 min 14 s10%");
+    });
 });

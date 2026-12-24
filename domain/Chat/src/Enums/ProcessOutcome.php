@@ -9,6 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Enums\ProcessStage;
+use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Http\Data\ProcessProgressData;
 use App\Http\Enums\IconStatus;
@@ -132,14 +133,28 @@ enum ProcessOutcome: string
         return match ($this) {
             self::Queued => RecordCardValueData::text($observation->queuedLabel()),
             self::Starting => $label,
-            self::Running => RecordCardValueData::running($elapsedMs, __('chat.command_card.running'))
-                ->withProgress($observation->progress->map(ProcessProgressData::ofProgress(...))),
+            self::Running => self::runningValueOf($observation, $elapsedMs),
             self::Stopping => RecordCardValueData::running($elapsedMs, __('chat.command_card.stopping')),
             self::Success => RecordCardValueData::ended($elapsedMs, __('chat.command_card.passed')),
             self::Finished => RecordCardValueData::ended($elapsedMs, __('chat.command_card.finished')),
             self::Stopped => self::stoppedValueOf($observation, $elapsedMs),
             self::Failed => self::failedValueOf($observation, $elapsedMs),
         };
+    }
+
+    /**
+     * How long the process runs, with how far it is; a server has no end to be on its way to.
+     */
+    private static function runningValueOf(ProcessObservation $observation, int $elapsedMs): RecordCardValueData
+    {
+        $process = $observation->process;
+        $value = RecordCardValueData::running($elapsedMs, __('chat.command_card.running'));
+
+        if ($process->type->is(ProcessType::Server)) {
+            return $value;
+        }
+
+        return $value->ofProcess($process->id, $observation->progress->map(ProcessProgressData::ofProgress(...)));
     }
 
     /**
