@@ -54,10 +54,10 @@ final readonly class ChatOwnerAccounts
     private function accountsFor(Actor $actor): ModelQuery
     {
         $chats = $this->inboxes->findMany(InboxFilters::forActor($actor));
-        $shownIds = $this->userChats->shownFor($actor->actorId(), new None())->getIterator()->getArrayCopy();
+        $shownIds = iterator_to_array($this->userChats->shownFor($actor->actorId(), new None()));
 
         $ownerIds = $chats
-            ->flatMap(static fn (InboxContract $chat): array => $chat->ownerActorId->getIterator()->getArrayCopy())
+            ->flatMap(static fn (InboxContract $chat): array => iterator_to_array($chat->ownerActorId))
             ->reject(static fn (string $ownerId): bool => $ownerId === $actor->actorId())
             ->unique()
             ->values()

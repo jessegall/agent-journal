@@ -30,6 +30,8 @@ trait SeedsChanges
 
     protected string $chatId;
 
+    protected string $profileId;
+
     /**
      * Seals nothing for real, and starts the chat in which the agent may prepare an alert.
      */
@@ -41,7 +43,7 @@ trait SeedsChanges
         $this->agent = $this->newActor();
         $this->account = $this->weatherAccount($this->owner);
 
-        $this->offer($this->agent, prepares: [$this->nameOf($this->account, 'createAlert')]);
+        $this->profileId = $this->offer($this->agent, prepares: [$this->nameOf($this->account, 'createAlert')]);
 
         $this->chatId = $this->domain(InboxesApi::class)
             ->create(label: 'Weather', members: [$this->owner, $this->agent])

@@ -12,6 +12,9 @@ use Domain\Integrations\Events\IntegrationChangeDecided;
 use Domain\Integrations\Exceptions\IntegrationChangeRefused;
 use Domain\Integrations\Jobs\SendIntegrationChange;
 use Domain\Integrations\Tests\Support\SeedsChanges;
+use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
+use Domain\Profiles\Data\ProfileAccessData;
+use Domain\Profiles\Data\UpdateProfileData;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
@@ -102,7 +105,9 @@ final class AllowIntegrationChangeTest extends EngineTestCase
 
         $change = $this->preparedChange();
 
-        $this->offer($this->agent);
+        $noGrants = UpdateProfileData::new(access: ProfileAccessData::from(['grants' => []]));
+
+        $this->dispatch(new UpdateProfileCommand($this->profileId, $noGrants, changesGrants: true));
         $this->domain(InboxesApi::class)->delete($this->chatId);
         $this->dispatch(new AllowIntegrationChangeCommand($change->id));
 

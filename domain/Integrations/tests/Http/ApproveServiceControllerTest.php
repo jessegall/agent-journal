@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Http;
 
-use App\Engine\Options\None;
-use App\Engine\Options\Some;
 use Domain\Integrations\Data\ServiceDraftData;
 use Domain\Integrations\Enums\IntegrationProposalStatus;
 use Domain\Integrations\Enums\IntegrationReach;
@@ -46,7 +44,7 @@ final class ApproveServiceControllerTest extends EngineTestCase
 
         $this->assertSame('My weather', $account->service_name);
         $this->assertSame(['forecast'], array_column($account->describedDefinition()->actions, 'key'));
-        $this->assertEquals(new Some($this->chatId), $account->inbox_id);
+        $this->assertSame($this->chatId, $account->inbox_id->get());
         $this->assertTrue($account->secret_reference->isDefined());
         $this->assertSame(IntegrationProposalStatus::Approved, $proposal->fresh()->status);
     }
@@ -67,7 +65,7 @@ final class ApproveServiceControllerTest extends EngineTestCase
             'chosen' => ['isAll' => true],
         ]);
 
-        $this->assertEquals(new None(), IntegrationAccount::query()->sole()->inbox_id);
+        $this->assertTrue(IntegrationAccount::query()->sole()->inbox_id->isEmpty());
     }
 
     /**
