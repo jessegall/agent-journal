@@ -12,7 +12,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 /**
  * Looks for newer releases of the drivers and brings those that work into use.
  */
-final class UpdateDrivers implements BusMessage, ShouldBeUnique, ShouldQueue
+final class RunDriverUpdate implements BusMessage, ShouldBeUnique, ShouldQueue
 {
     /**
      * It builds images, so it runs on an image worker.

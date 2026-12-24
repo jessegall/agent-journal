@@ -32,7 +32,7 @@ final readonly class DriverReleaseLog
     private const string TABLE = 'driver_releases';
 
     /**
-     * How long a release waits after it was found: a bad one is mostly withdrawn within hours.
+     * How long a release waits after it was found: a bad one is mostly taken back within hours.
      */
     private const int WAITING_HOURS = 12;
 
@@ -100,7 +100,7 @@ final readonly class DriverReleaseLog
         $models = $this->withStatus($driver, DriverReleaseStatus::Current)->value('models');
 
         return Option::fromValue($models)
-            ->map(static fn (string $names): array => json_decode($names, true, flags: JSON_THROW_ON_ERROR))
+            ->map(static fn (string $names): array => array_values(json_decode($names, true, flags: JSON_THROW_ON_ERROR)))
             ->getOrElse([]);
     }
 

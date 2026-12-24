@@ -19,9 +19,11 @@ return new class extends Migration
 
             $table->string('driver', 40);
             $table->string('version', 60);
+
             $table->text('package_json');
             $table->text('package_lock');
             $table->jsonb('models')->nullable();
+
             $table->string('status', 20);
             $table->text('refusal')->nullable();
 

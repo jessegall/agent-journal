@@ -6,7 +6,7 @@ namespace App\Drivers;
 
 use App\Drivers;
 use App\Drivers\Console\AgentImageBuildStarter;
-use App\Drivers\Jobs\UpdateDrivers;
+use App\Drivers\Jobs\RunDriverUpdate;
 use App\Drivers\Listeners\StopOfflineAgentContainer;
 use App\Drivers\Listeners\StopRequestedTurn;
 use App\Drivers\Listeners\SweepAtStart;
@@ -133,7 +133,7 @@ final class DriverServiceProvider extends ServiceProvider
 
         $schedule->call(ImageScratchCleaner::class)->hourly()->name('remove-image-scratch');
 
-        $schedule->call(static fn (QueueingDispatcher $jobs) => $jobs->dispatch(new UpdateDrivers()))
+        $schedule->call(static fn (QueueingDispatcher $jobs) => $jobs->dispatch(new RunDriverUpdate()))
             ->everySixHours()
             ->name('update-drivers');
     }

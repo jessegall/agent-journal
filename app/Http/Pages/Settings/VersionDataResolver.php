@@ -124,7 +124,7 @@ final readonly class VersionDataResolver implements PageResolver
     {
         $values = ['version' => $version, 'newer' => $newer->version];
 
-        if ($newer->status === DriverReleaseStatus::Refused) {
+        if ($newer->status->is(DriverReleaseStatus::Refused)) {
             return __('core.pages.settings.version.driver_failed', $values);
         }
 

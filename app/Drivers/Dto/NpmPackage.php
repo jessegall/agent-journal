@@ -18,22 +18,24 @@ final readonly class NpmPackage
     private const array LOCKED_FIELDS = ['cpu', 'license', 'bin', 'engines', 'optionalDependencies', 'os'];
 
     /**
+     * @param  string  $name
+     * @param  string  $version
      * @param  array<string, mixed>  $fields
      */
     private function __construct(public string $name, public string $version, private array $fields) {}
 
     /**
-     * The package the registry's answer describes, whose file lies in the registry under a digest.
+     * The package the registry describes with the fields, whose file lies in the registry under a digest.
      *
-     * @param  array<string, mixed>  $answer
+     * @param  array<string, mixed>  $fields
      * @param  string  $registry
      * @return self
      *
      * @throws DriverLockRefused
      */
-    public static function fromAnswer(array $answer, string $registry): self
+    public static function fromRegistry(array $fields, string $registry): self
     {
-        $package = new self($answer['name'], $answer['version'], $answer);
+        $package = new self($fields['name'], $fields['version'], $fields);
 
         $isInRegistry = str_starts_with($package->file(), "{$registry}/");
         $hasDigest = str_starts_with($package->digest(), 'sha512-');
@@ -62,7 +64,12 @@ final readonly class NpmPackage
      */
     public function machinePackages(): array
     {
-        return array_map(self::packageAndVersion(...), $this->fields['optionalDependencies'] ?? []);
+        $wanted = $this->fields['optionalDependencies'] ?? [];
+
+        return array_combine(
+            array_keys($wanted),
+            array_map(self::packageAndVersion(...), array_keys($wanted), $wanted),
+        );
     }
 
     /**
@@ -100,12 +107,14 @@ final readonly class NpmPackage
      * The package and the version in what a package says it installs: 1.2.0 under its name, or npm:name@1.2.0 for a
      * package that goes by another name.
      *
+     * @param  string  $folder
+     * @param  string  $wanted
      * @return array{string, string}
      */
-    private static function packageAndVersion(string $wanted): array
+    private static function packageAndVersion(string $folder, string $wanted): array
     {
         if (! str_starts_with($wanted, 'npm:')) {
-            return ['', $wanted];
+            return [$folder, $wanted];
         }
 
         $location = (int) strrpos($wanted, '@');

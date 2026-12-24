@@ -18,7 +18,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 
 /**
- * Keeps every driver on its newest release: it finds the release, waits until nobody withdrew it, builds its image beside
+ * Keeps every driver on its newest release: it finds the release, waits until it proved to stay, builds its image beside
  * the one in use, and has agents start on it once the driver runs in there. A release that does not work is left out.
  */
 final readonly class DriverUpdater

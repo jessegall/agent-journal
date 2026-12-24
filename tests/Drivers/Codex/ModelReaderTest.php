@@ -6,15 +6,15 @@ namespace Tests\Drivers\Codex;
 
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\Codex\Model;
-use App\Drivers\Codex\ModelList;
+use App\Drivers\Codex\ModelReader;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\DriverReleaseLog;
 use App\Engine\Drivers\Dto\DriverLock;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ModelList::class)]
-final class ModelListTest extends EngineTestCase
+#[Tests(ModelReader::class)]
+final class ModelReaderTest extends EngineTestCase
 {
     public function test_the_models_that_ship_with_the_journal_are_there_from_the_start(): void
     {

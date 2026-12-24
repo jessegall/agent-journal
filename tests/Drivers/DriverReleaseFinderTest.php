@@ -85,7 +85,7 @@ final class DriverReleaseFinderTest extends EngineTestCase
      */
     private function registryHas(string $package, string $version, array $fields): void
     {
-        $answer = [
+        $description = [
             'name' => $package,
             'version' => $version,
             'dist' => ['tarball' => self::FILES."/{$version}.tgz", 'integrity' => "sha512-{$version}"],
@@ -94,10 +94,10 @@ final class DriverReleaseFinderTest extends EngineTestCase
 
         $address = "https://registry.npmjs.org/{$package}/";
 
-        Http::fake([$address.$version => Http::response($answer)]);
+        Http::fake([$address.$version => Http::response($description)]);
 
         if ($version === '2.0.0') {
-            Http::fake([$address.'latest' => Http::response($answer)]);
+            Http::fake([$address.'latest' => Http::response($description)]);
         }
     }
 }

@@ -50,10 +50,13 @@ final class ModelList
     {
         return once(function (): array {
             $newest = [];
+            $shipped = array_column(Model::cases(), 'value');
+            $listed = $this->releases->currentModels(CodexAccountProvider::KEY);
 
-            foreach ([...array_column(Model::cases(), 'value'), ...$this->releases->currentModels(CodexAccountProvider::KEY)] as $name) {
+            foreach ([...$shipped, ...$listed] as $name) {
                 foreach (ListedModel::named($name) as $model) {
                     $known = $newest[$model->family] ?? $model;
+
                     $newest[$model->family] = $model->isNewerThan($known) ? $model : $known;
                 }
             }

@@ -31,11 +31,11 @@ final readonly class ListedModel implements DriverModel
      */
     public static function named(string $name): Option
     {
-        if (preg_match(self::NAME, $name, $parts) !== 1) {
+        if (preg_match(self::NAME, $name, $matched) !== 1) {
             return new None();
         }
 
-        return new Some(new self($name, $parts[1], $parts[2]));
+        return new Some(new self($name, $matched[1], $matched[2]));
     }
 
     /**

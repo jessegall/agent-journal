@@ -186,7 +186,7 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
     abstract public function models(): array;
 
     /**
-     * The command that prints the names of the models the driver in an image knows, one on each line; nothing for a
+     * The command that prints the names of the models the driver in an image runs, one on each line; nothing for a
      * driver whose names always pick the newest version.
      *
      * @return list<string>
