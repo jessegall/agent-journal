@@ -46,24 +46,24 @@ use Override;
  * @property ClearableOption<string> $finished_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property ClearableOption<ChainData> $chain
  * @property int $times
  * @property ClearableOption<string> $scheduled_until
  * @property RunCause $cause
  * @property ClearableOption<string> $action_key
- * @property ClearableOption<string> $event_subject
- * @property ClearableOption<string> $check_output
+ * @property ClearableOption<ChainData> $chain
  * @property ClearableOption<string> $source_place
  * @property ClearableOption<string> $destination_place
+ * @property ClearableOption<string> $event_subject
+ * @property ClearableOption<string> $check_output
  * @property-read Automation $automation
  *
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
  * @method static \App\Engine\Domains\ModelQuery<static> failed()
  * @method static \App\Engine\Domains\ModelQuery<static> forOccurrence(string $key)
+ * @method static \App\Engine\Domains\ModelQuery<static> historiesOver(int $kept)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- * @method static \App\Engine\Domains\ModelQuery<static> historiesOver(int $kept)
  * @method static \App\Engine\Domains\ModelQuery<static> waiting()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> withAutomation()

@@ -85,27 +85,30 @@ use Override;
  * @property int $version
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property ClearableOption<string> $said_word
- * @property ClearableOption<string> $said_actor_id
- * @property ClearableOption<string> $event_key
  * @property ClearableOption<string> $slot_at
  * @property Limit $limit
  * @property ClearableOption<string> $last_run_at
- * @property ClearableOption<string> $request_key
  * @property int $edited_version
  * @property int $history_version
+ * @property ClearableOption<string> $request_key
+ * @property ClearableOption<string> $said_word
+ * @property ClearableOption<string> $said_actor_id
  * @property ReachDecision $decision
  * @property ClearableOption<string> $editor_actor_id
  * @property ClearableOption<string> $approver_actor_id
  * @property ClearableOption<string> $said_place
  * @property ClearableOption<string> $destination
- * @property ClearableOption<string> $set_from
+ * @property ClearableOption<string> $event_key
  * @property ClearableOption<string> $check_at
  * @property ClearableOption<string> $check_attempt
  * @property ClearableOption<CheckStateData> $check_state
+ * @property ClearableOption<string> $set_from
  * @property-read Collection<int, AutomationRun> $runs
  * @property-read int|null $runs_count
+ * @property-read Collection<int, AutomationRun> $runsWaiting
+ * @property-read int|null $runs_waiting_count
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> containingDefinition(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> due(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -115,8 +118,9 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingForAnyWords()
- * @method static \App\Engine\Domains\ModelQuery<static> waitingForWords(string $place, list<string> $words, string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingForEvent(string $place, string $key)
+ * @method static \App\Engine\Domains\ModelQuery<static> waitingForSpeaker(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> waitingForWords(string $place, list<string> $words, string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  *
  * @mixin \Eloquent

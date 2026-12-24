@@ -37,21 +37,21 @@ trait ProjectGithubAccountAccountApi
     /**
      * Links the record's account, without saving.
      *
-     * @param  IntegrationAccount|Option<IntegrationAccount>  $integrationAccount
+     * @param  IntegrationAccount  $integrationAccount
      * @return void
      */
-    protected function setAccount(IntegrationAccount|Option $integrationAccount): void
+    protected function setAccount(IntegrationAccount $integrationAccount): void
     {
-        $this->account()->associate(Option::ensure($integrationAccount)->getOrElse(null));
+        $this->account()->associate($integrationAccount);
     }
 
     /**
      * Links the record's account and saves the record.
      *
-     * @param  IntegrationAccount|Option<IntegrationAccount>  $integrationAccount
+     * @param  IntegrationAccount  $integrationAccount
      * @return void
      */
-    public function assignAccount(IntegrationAccount|Option $integrationAccount): void
+    public function assignAccount(IntegrationAccount $integrationAccount): void
     {
         $this->setAccount($integrationAccount);
 

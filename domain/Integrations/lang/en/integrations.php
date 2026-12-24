@@ -346,6 +346,7 @@ return [
     'project_account.notice' => 'GitHub connection saved',
     'project_account.submit' => 'Save',
     'project_account.title' => 'GitHub connection for :repository',
+
     // ----------[ Proposal ]----------
 
     'proposal.asks_owner' => 'asks the owner first',

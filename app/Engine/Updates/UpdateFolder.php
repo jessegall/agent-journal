@@ -94,7 +94,9 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
     #[Override]
     public function status(): UpdateStatus
     {
-        $statusFile = Option::fromValue($this->folder.'/status')->filter($this->files->exists(...))->map($this->files->get(...));
+        $statusFile = Option::fromValue($this->folder.'/status')
+            ->filter($this->files->exists(...))
+            ->flatMap($this->textOf(...));
 
         $requested = $this->requestedAt();
         $installedStatus = UpdateStatus::ofInstalled($this->installedCommit(), $requested);
@@ -289,5 +291,16 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
         $request = Option::fromValue($this->folder.'/request')->filter($this->files->exists(...));
 
         return $request->map($this->files->lastModified(...))->map(CarbonImmutable::createFromTimestamp(...));
+    }
+
+    /**
+     * The text of a file of the updater; none while the updater puts a new one in its place, as the read fails then.
+     *
+     * @param  string  $path
+     * @return Option<string>
+     */
+    private function textOf(string $path): Option
+    {
+        return Option::fromValue($this->files->get($path), noneValue: false);
     }
 }

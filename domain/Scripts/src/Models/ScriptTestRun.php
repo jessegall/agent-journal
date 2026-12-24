@@ -44,6 +44,8 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> replaced()
+ * @method static \App\Engine\Domains\ModelQuery<static> startedLastFirst()
  *
  * @mixin \Eloquent
  */

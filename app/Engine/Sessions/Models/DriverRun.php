@@ -79,9 +79,6 @@ use Override;
  * @property DriverRunType $type
  * @property ClearableOption<string> $working_folder
  * @property bool $is_stop_requested
- * @property bool $is_in_turn
- * @property int $times_cut_off
- * @property bool $is_to_go_on
  * @property ClearableOption<DriverImageData> $driver_image
  * @property ClearableOption<string> $current_turn_id
  * @property ClearableOption<int> $context_percent
@@ -90,6 +87,8 @@ use Override;
  * @property ClearableOption<string> $work_scope_id
  * @property ClearableOption<string> $host_run_id
  * @property ClearableOption<string> $native_key
+ * @property int $times_cut_off
+ * @property bool $is_to_go_on
  * @property-read Collection<int, DriverRunHookCall> $awaitingSubagentRequests
  * @property-read int|null $awaiting_subagent_requests_count
  * @property-read Collection<int, DriverRunFileChange> $fileChanges
@@ -107,6 +106,7 @@ use Override;
  * @property-read int|null $observed_runs_count
  * @property-read Collection<int, DriverRunHookCall> $refusedStops
  * @property-read int|null $refused_stops_count
+ * @property-read bool $is_in_turn
  *
  * @method static \App\Engine\Domains\ModelQuery<static> active()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -123,13 +123,14 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newestOfActors(list<string> $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> newestOfEach(list<string> $actorIds, list<string> $subjects)
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
  * @method static \App\Engine\Domains\ModelQuery<static> notStopRequested()
+ * @method static \App\Engine\Domains\ModelQuery<static> observedQuietSince(\Carbon\CarbonInterface $since)
  * @method static \App\Engine\Domains\ModelQuery<static> onImages(list<string> $digests)
  * @method static \App\Engine\Domains\ModelQuery<static> openInFolders(list<string> $folders)
  * @method static \App\Engine\Domains\ModelQuery<static> openOfActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> openOfNative(string $nativeKey)
- * @method static \App\Engine\Domains\ModelQuery<static> observedQuietSince(\Carbon\CarbonInterface $since)
  * @method static \App\Engine\Domains\ModelQuery<static> openTurnsStartedBefore(\Carbon\CarbonInterface $started)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> reportingContext()

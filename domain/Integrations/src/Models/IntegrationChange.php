@@ -61,6 +61,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> outdated()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> sending()
+ * @method static \App\Engine\Domains\ModelQuery<static> sendingInTime()
  * @method static \App\Engine\Domains\ModelQuery<static> waiting()
  *
  * @mixin \Eloquent

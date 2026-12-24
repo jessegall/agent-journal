@@ -76,52 +76,70 @@ use ValueError;
  *
  * @property string $id
  * @property string $actor_id
- * @property ClearableOption<string> $holder_actor_id
- * @property bool $needs_holder
- * @property ClearableOption<string> $giver_actor_id
- * @property int $holder_revision
- * @property ClearableOption<string> $project_id
- * @property bool $is_project_known
- * @property int $project_changes
  * @property int $number
  * @property string $title
  * @property ClearableOption<string> $brief
  * @property TaskStatus $status
- * @property int $priority
  * @property ClearableOption<string> $outcome
- * @property ClearableOption<string> $started_at
- * @property TaskStart $start
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Carbon|null $holder_wrote_at
+ * @property int $priority
+ * @property ClearableOption<int> $complexity
+ * @property ClearableOption<string> $holder_actor_id
+ * @property bool $needs_holder
+ * @property ClearableOption<string> $started_at
+ * @property ClearableOption<string> $project_id
+ * @property bool $is_project_known
+ * @property int $project_changes
+ * @property ClearableOption<string> $giver_actor_id
+ * @property int $holder_revision
+ * @property TaskStart $start
  * @property-read Models\Actor|null $holder
+ * @property-read Collection<int, TaskLog> $importantLogs
+ * @property-read int|null $important_logs_count
  * @property-read TaskLog|null $lastLog
  * @property-read Collection<int, TaskLog> $logs
  * @property-read int|null $logs_count
+ * @property-read Collection<int, TaskLog> $logsInOrder
+ * @property-read int|null $logs_in_order_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forAnyone()
  * @method static \App\Engine\Domains\ModelQuery<static> forPanelList()
  * @method static \App\Engine\Domains\ModelQuery<static> forWorkLine()
  * @method static \App\Engine\Domains\ModelQuery<static> free()
- * @method static \App\Engine\Domains\ModelQuery<static> heldBy(string ...$actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> heldBy(string $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> heldByAnyOf(list<string> $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> holderIds()
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> lastChangedFirst(int $count)
  * @method static \App\Engine\Domains\ModelQuery<static> lowestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> namedByAny(list<string> $names)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> needingHolder()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> nextFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
- * @method static \App\Engine\Domains\ModelQuery<static> notHeldBy(string ...$actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> notHeldBy(string $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> notOfOtherProjects(\App\Engine\Options\Option<string> $projectId)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofNoProject()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofOtherProjects(\App\Engine\Options\Option<string> $projectId)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofProject(string $projectId)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofUnknownProject()
+ * @method static \App\Engine\Domains\ModelQuery<static> partsHoldingWords(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> startedLowestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> starting(\Domain\Tasks\Enums\TaskStart $start)
+ * @method static \App\Engine\Domains\ModelQuery<static> titledFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withProject()
  * @method static \App\Engine\Domains\ModelQuery<static> withStatuses(\Domain\Tasks\Enums\TaskStatus $statuses)
+ * @method static \App\Engine\Domains\ModelQuery<static> workableIn(\App\Engine\Options\Option<string> $projectId)
  *
  * @mixin \Eloquent
  */

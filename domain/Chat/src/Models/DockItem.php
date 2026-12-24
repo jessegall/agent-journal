@@ -49,7 +49,10 @@ use Spatie\LaravelData\Optional;
  * @property Carbon|null $updated_at
  * @property-read Inbox $inbox
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> closed()
+ * @method static \App\Engine\Domains\ModelQuery<static> closedLastFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> forCardedTypes(list<string> $types)
+ * @method static \App\Engine\Domains\ModelQuery<static> forCommands()
  * @method static \App\Engine\Domains\ModelQuery<static> forRecordIn(string $inboxId, \App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> inShownOrder()

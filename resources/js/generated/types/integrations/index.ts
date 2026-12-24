@@ -94,6 +94,13 @@ readonly action: string,
 readonly request: PreparedRequestData,
 readonly inboxId: string | null,
 };
+export type CreateIntegrationProposalData = {
+readonly reason: string,
+readonly openapi: string,
+readonly name: string | null,
+readonly address: string | null,
+readonly actions: string[],
+};
 export type CreateRepositoryImportData = {
 readonly repository: string,
 readonly commit: string | null,
@@ -528,6 +535,24 @@ export type IntegrationPagesData = {
 readonly connect: IntegrationConnect,
 readonly lists: string[],
 };
+export type IntegrationProposalResource = {
+readonly id: string,
+readonly accountId: string | null,
+readonly actorId: string,
+readonly deciderActorId: string,
+readonly inboxId: string,
+readonly baseVersion: number | null,
+readonly name: string,
+readonly reason: string,
+readonly reading: ServiceReadingData,
+readonly status: IntegrationProposalStatus,
+readonly expiresAt: string,
+readonly decidedAt: string | null,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly account: IntegrationAccountResource | null,
+};
+export type IntegrationProposalStatus = 'waiting' | 'approved' | 'denied' | 'expired' | 'replaced';
 export type IntegrationReadAccess = {
 readonly service: IntegrationManifestData,
 readonly tokenReference: string,
@@ -601,6 +626,10 @@ selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type LeftOutAction = {
+readonly key: string,
+readonly reason: string,
+};
 export type ManifestDiagnostic = {
 readonly file: string,
 readonly field: string,
@@ -610,6 +639,13 @@ export type ManifestProblem = 'folder_unreadable' | 'not_regular_file' | 'file_n
 export type ManifestReading = {
 readonly services: Record<string, IntegrationManifestData>,
 readonly diagnostics: ManifestDiagnostic[],
+};
+export type NewProposal = {
+readonly deciderActorId: string,
+readonly inboxId: string,
+readonly name: string,
+readonly reason: string,
+readonly reading: ServiceReadingData,
 };
 export type OAuthGrantData = {
 readonly clientId: string,
@@ -644,6 +680,10 @@ readonly repository: string,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly account: IntegrationAccountResource | null,
+};
+export type ProposedService = {
+readonly reading: ServiceReadingData,
+readonly leftOut: LeftOutAction[],
 };
 export type PushAttempt = {
 readonly containerName: string,

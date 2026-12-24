@@ -52,6 +52,7 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> backup()
  * @method static \App\Engine\Domains\ModelQuery<static> filling()
+ * @method static \App\Engine\Domains\ModelQuery<static> finishedMove()
  * @method static \App\Engine\Domains\ModelQuery<static> forStorage(string $storageId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()

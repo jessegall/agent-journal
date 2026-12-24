@@ -7,7 +7,6 @@ namespace Domain\Core\Agents\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Data\DataCollection;
-use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Options\ClearableOption;
@@ -39,21 +38,21 @@ use Override;
  * @property string $inbox_id
  * @property StartCause $cause
  * @property AgentStartStatus $status
- * @property DataCollection<int, StartProgressData> $steps
+ * @property \App\Engine\Data\DataCollection<int, $steps
  * @property ClearableOption<StartFailureData> $failure
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Inbox $inbox
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> exceptCauseUnlessStatus(\Domain\Core\Agents\Enums\StartCause $cause, \Domain\Core\Agents\Enums\AgentStartStatus $status)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> overlappingStatuses(list<\Domain\Core\Agents\Enums\AgentStartStatus> $statuses)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withStatus(\Domain\Core\Agents\Enums\AgentStartStatus $status)
- * @method static ModelQuery<static> exceptCauseUnlessStatus(StartCause $cause, AgentStartStatus $status)
- * @method static ModelQuery<static> overlappingStatuses(list<AgentStartStatus> $statuses)
  *
  * @mixin \Eloquent
  */

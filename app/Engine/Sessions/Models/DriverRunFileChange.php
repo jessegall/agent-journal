@@ -43,7 +43,7 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> byAgentItself()
  * @method static \App\Engine\Domains\ModelQuery<static> bySubagent(string $key)
- * @method static ModelQuery<static> createdUnderName(string $name, Option<string> $since)
+ * @method static \App\Engine\Domains\ModelQuery<static> createdUnderName(string $name, \App\Engine\Options\Option<string> $since)
  * @method static \App\Engine\Domains\ModelQuery<static> madeSince(\Carbon\CarbonInterface $since)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()

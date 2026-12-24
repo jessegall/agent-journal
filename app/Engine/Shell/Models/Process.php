@@ -104,7 +104,7 @@ use Override;
  * @property ClearableOption<string> $without_reply_since
  * @property-read DriverRun $run
  *
- * @method static \App\Engine\Domains\ModelQuery<static> aheadOf(\App\Engine\Shell\Models\Process $process)
+ * @method static \App\Engine\Domains\ModelQuery<static> aheadOf(Process $process)
  * @method static \App\Engine\Domains\ModelQuery<static> awaitingStart()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
@@ -148,6 +148,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> servers()
  * @method static \App\Engine\Domains\ModelQuery<static> short()
  * @method static \App\Engine\Domains\ModelQuery<static> startedByTool()
+ * @method static \App\Engine\Domains\ModelQuery<static> startedSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> stoppingInCall(string $toolCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> stoppingOrStoppedInCall(string $toolCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> textNamedFirst(string $words)

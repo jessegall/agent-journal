@@ -110,6 +110,7 @@ use Override;
  * @property int $compact_window
  * @property-read Account $account
  * @property-read \App\Engine\Actors\Models\Actor $actor
+ * @property-read AgentAssignment|null $assignment
  * @property-read Collection<int, Agent> $children
  * @property-read int|null $children_count
  * @property-read NativeOccurrence|null $nativeOccurrence
@@ -140,6 +141,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> onAccount(string $accountId)
  * @method static \App\Engine\Domains\ModelQuery<static> outsideAccounts(list<string> $accountIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> ownedBy(string $ownerActorId)
  * @method static \App\Engine\Domains\ModelQuery<static> parentOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> possiblyAtWork(list<string> $waitingActorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> query()

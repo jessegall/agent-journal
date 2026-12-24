@@ -21,6 +21,15 @@ use Override;
  * @property string $id
  * @property string $inbox_id
  * @property bool $lets_subagents_read_outside
+ * @property-read Inbox $inbox
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> inChats(list<string> $inboxIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> lettingSubagentsReadOutside()
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
+ * @mixin \Eloquent
  */
 #[Table('chat_settings')]
 final class ChatSettings extends RootModel

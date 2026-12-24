@@ -23,6 +23,18 @@ use Override;
 
 /**
  * Someone of another journal who takes part in one chat here: an actor of its own, and never a user or an agent.
+ *
+ * @property-read mixed $kind
+ * @property-read mixed $left_at
+ * @property-read \App\Engine\Actors\Models\Actor $actor
+ * @property-read JournalLink $root
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
+ * @mixin \Eloquent
  */
 #[Table('remote_members')]
 final class RemoteMember extends ChildModel implements Actor

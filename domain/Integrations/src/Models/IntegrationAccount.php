@@ -96,10 +96,10 @@ use Override;
  * @property ClearableOption<string> $connection_hash
  * @property ClearableOption<string> $reads_hash
  * @property string $owner_actor_id
- * @property list<string> $allowed_chats
  * @property int $version
  * @property ClearableOption<string> $name
  * @property ClearableOption<IntegrationDefinitionData> $definition
+ * @property array<array-key, mixed> $allowed_chats
  * @property-read Option<string> $connect_command
  * @property-read Collection<int, RepositoryImport> $imports
  * @property-read int|null $imports_count
@@ -117,6 +117,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> described()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forOwners(list<string> $ownerIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forProvider(string $provider)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)

@@ -118,12 +118,12 @@ use Override;
  * @property string $actor_id
  * @property int $number
  * @property string $name
- * @property string $short_name
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property bool $is_docker_allowed
  * @property string|null $joined_project_id
  * @property ClearableOption<string> $remote
+ * @property string $short_name
  * @property ClearableOption<string> $branch
  * @property-read Collection<int, ProjectBackup> $backups
  * @property-read int|null $backups_count
@@ -148,6 +148,14 @@ use Override;
  * @property-read StorageOperation|null $preparingOperation
  * @property-read Collection<int, ProjectStorage> $readySources
  * @property-read int|null $ready_sources_count
+ * @property-read Collection<int, ProjectBackup> $recentBackups
+ * @property-read int|null $recent_backups_count
+ * @property-read Collection<int, ProjectCheckout> $recentCopies
+ * @property-read int|null $recent_copies_count
+ * @property-read Collection<int, StorageOperation> $recentMoves
+ * @property-read int|null $recent_moves_count
+ * @property-read Collection<int, ProjectTransfer> $recentTransfers
+ * @property-read int|null $recent_transfers_count
  * @property-read StorageOperation|null $runningBackup
  * @property-read Collection<int, StorageOperation> $runningOperations
  * @property-read int|null $running_operations_count
@@ -170,6 +178,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> havingFoldersAwaitingAccess()
  * @method static \App\Engine\Domains\ModelQuery<static> havingRunningOperations()
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingCheckout(string $checkoutId)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingFolder(string $machine, string $folder, string $exceptId)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingLinkOfDigest(string $digest)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
@@ -187,8 +196,8 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> waitingOnLinkCode(string $code)
  * @method static \App\Engine\Domains\ModelQuery<static> withAssignment(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> withCheckout(string $checkoutId)
- * @method static \App\Engine\Domains\ModelQuery<static> withFolderAt(string $location)
  * @method static \App\Engine\Domains\ModelQuery<static> withFolderAgent(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> withFolderAt(string $location)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withReadySource()
  * @method static \App\Engine\Domains\ModelQuery<static> withStorage(string $storageId)

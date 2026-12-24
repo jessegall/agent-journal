@@ -358,6 +358,11 @@ export type MessageBatch = {
 readonly text: string,
 readonly versions: Record<string, number>,
 };
+export type MessageWriter = {
+readonly name: string,
+readonly label: string,
+readonly isOutside: boolean,
+};
 export type NativeOccurrenceResource = {
 readonly id: string,
 readonly hostActorId: string,

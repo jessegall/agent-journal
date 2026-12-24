@@ -66,6 +66,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> existingForAgents()
  * @method static \App\Engine\Domains\ModelQuery<static> forChildActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forChildren(list<string> $childIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> forChildrenPossiblyAtWork()
  * @method static \App\Engine\Domains\ModelQuery<static> forInbox(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> forInboxes(list<string> $inboxIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forParentActor(string $actorId)

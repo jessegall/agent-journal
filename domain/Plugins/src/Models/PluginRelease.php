@@ -22,11 +22,37 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Support\Carbon;
 use Override;
 
 /**
  * One exact release of a plugin, pinned by its digest, with the capabilities the journal owner approved. It never
  * changes once it is there.
+ *
+ * @property string $id
+ * @property string $plugin_id
+ * @property string $version
+ * @property ClearableOption<string> $commit
+ * @property int $manifest_version
+ * @property int $protocol_version
+ * @property string $digest
+ * @property array<array-key, mixed> $manifest
+ * @property array<array-key, mixed> $capabilities
+ * @property CarbonImmutable|null $approved_at
+ * @property CarbonImmutable|null $revoked_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property PluginSourceType $source_type
+ * @property string $source_location
+ * @property ClearableOption<string> $source_revision
+ * @property-read Plugin $root
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> retired()
+ *
+ * @mixin \Eloquent
  */
 #[Table('plugin_releases')]
 final class PluginRelease extends ChildModel

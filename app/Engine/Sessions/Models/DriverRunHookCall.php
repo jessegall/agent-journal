@@ -52,6 +52,7 @@ use Override;
  * @property ClearableOption<string> $turn_id
  * @property ClearableOption<string> $native_subagent_key
  * @property ClearableOption<string> $dispatched_subagent_key
+ * @property string|null $delivery_subject
  * @property-read DriverRun $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> after(int $number)

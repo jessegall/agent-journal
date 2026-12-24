@@ -19,9 +19,17 @@ use Override;
  *
  * @property string $id
  * @property string $actor_id
- * @property array<string, int> $task_changes
+ * @property array<string, $task_changes
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> past()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> undoable()
  *
  * @mixin \Eloquent
  */

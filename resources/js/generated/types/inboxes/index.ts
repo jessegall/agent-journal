@@ -134,6 +134,11 @@ selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type MessageCopy = {
+readonly key: string | null,
+readonly revision: number,
+readonly writtenAt: undefined | null,
+};
 export type MessageHeaderData = {
 readonly id: string,
 readonly inboxId: string,

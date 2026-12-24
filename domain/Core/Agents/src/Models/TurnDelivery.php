@@ -56,11 +56,13 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestWaitingForActors(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> replaced()
  * @method static \App\Engine\Domains\ModelQuery<static> sending()
  * @method static \App\Engine\Domains\ModelQuery<static> unsettled()
  * @method static \App\Engine\Domains\ModelQuery<static> waiting()
- * @method static \App\Engine\Domains\ModelQuery<static> newestWaitingForActors(list<string> $actorIds)
  *
  * @mixin \Eloquent
  */

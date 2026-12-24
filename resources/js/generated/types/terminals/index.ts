@@ -7,6 +7,10 @@ readonly continueCode: string,
 export type ClientCommitData = {
 readonly commit: string | null,
 };
+export type ComposeProject = {
+readonly branch: string,
+readonly name: string,
+};
 export type ContinuationProofData = {
 readonly secretDigest: string,
 readonly version: number,

@@ -43,6 +43,11 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly parent: ActorFrameResource | null,
 };
+export type ActorOrigin = {
+readonly journalName: string,
+readonly isAgent: boolean,
+readonly place: undefined | null,
+};
 export type ActorPresenceResource = {
 readonly id: string,
 readonly actorId: string,
@@ -1140,6 +1145,11 @@ readonly actions: string,
 readonly createdAt: string,
 readonly updatedAt: string,
 };
+export type LeftCommand = {
+readonly container: string,
+readonly minutes: number,
+readonly name: string,
+};
 export type LengthAwarePaginator<TKey, TValue> = {
 data: TKey extends string ? Record<TKey, TValue> : TValue[],
 links: {
@@ -1319,10 +1329,24 @@ export type MachineCapacityData = {
 readonly cores: number,
 readonly memoryBytes: number,
 };
+export type MachineMemory = {
+readonly totalBytes: number,
+readonly availableBytes: number,
+};
 export type MarkdownBlock = {
 readonly html: string | null,
 readonly code: string | null,
 readonly language: string,
+};
+export type MemoryShortage = {
+readonly neededBytes: number,
+readonly freeBytes: number,
+readonly isOfComputer: boolean,
+};
+export type MemoryWait = {
+readonly processId: string,
+readonly since: number,
+readonly shortage: MemoryShortage,
 };
 export type MenuActionData = {
 type: string,
@@ -2119,6 +2143,10 @@ readonly state: string,
 readonly startedAt: string,
 readonly restarts: number,
 readonly health: string | null,
+};
+export type ReportedMemory = {
+readonly totalBytes: number,
+readonly isShort: boolean,
 };
 export type RequestActorData = {
 readonly name: string,

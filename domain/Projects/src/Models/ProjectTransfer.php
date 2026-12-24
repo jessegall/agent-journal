@@ -58,6 +58,7 @@ use Override;
  * @property list<string> $left_paths
  * @property-read Project $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> completed()
  * @method static \App\Engine\Domains\ModelQuery<static> forOperation(string $operationId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()

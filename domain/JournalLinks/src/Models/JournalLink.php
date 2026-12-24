@@ -29,6 +29,7 @@ use Domain\JournalLinks\Support\LinkSecret;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Override;
@@ -36,6 +37,31 @@ use SensitiveParameter;
 
 /**
  * One chat shared with one other journal: who shared it here, how the line is and how far each side is.
+ *
+ * @property-read mixed $inbox_id
+ * @property-read mixed $role
+ * @property-read mixed $state
+ * @property-read mixed $address
+ * @property-read mixed $host_link_id
+ * @property-read mixed $key_digest
+ * @property-read mixed $key_reference
+ * @property-read mixed $code_digest
+ * @property-read mixed $heard_at
+ * @property-read Inbox $inbox
+ * @property-read Collection<int, RemoteMember> $members
+ * @property-read int|null $members_count
+ * @property list<string> $known_kinds
+ * @property-read bool $may_work
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withCode(string $code)
+ *
+ * @mixin \Eloquent
  */
 #[Table('journal_links')]
 #[ReloadSignal(JournalLinkEvent::class)]

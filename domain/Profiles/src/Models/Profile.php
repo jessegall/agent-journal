@@ -88,16 +88,17 @@ use Spatie\LaravelData\Optional;
  * @property ProfileAccessData $access
  * @property DataCollection<int, ProfileRequirementData> $requirements
  * @property ClearableOption<string> $key
- * @property string|null $shipped_key
  * @property string|null $text_digest
  * @property ClearableOption<string> $text_actor_id
  * @property string $effort
  * @property list<string> $excluded_instructions
+ * @property string|null $shipped_key
  * @property ClearableOption<string> $toolkit_image_id
  * @property-read Collection<int, AgentProfile> $agents
  * @property-read int|null $agents_count
  * @property-read Models\Actor|null $textActor
  * @property-read Collection<int, AddressRequest> $waitingAddressRequests
+ * @property-read int|null $waiting_address_requests_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -117,6 +118,8 @@ use Spatie\LaravelData\Optional;
  * @method static \App\Engine\Domains\ModelQuery<static> orderedByName()
  * @method static \App\Engine\Domains\ModelQuery<static> pickingImage(string $imageId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> shippedAs(string $key)
+ * @method static \App\Engine\Domains\ModelQuery<static> shippedOutside(list<string> $keys)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withWaitingAddresses()
  *

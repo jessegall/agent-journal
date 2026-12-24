@@ -99,6 +99,8 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> readable()
  * @method static \App\Engine\Domains\ModelQuery<static> required()
+ * @method static \App\Engine\Domains\ModelQuery<static> shippedAs(string $key)
+ * @method static \App\Engine\Domains\ModelQuery<static> shippedOutside(list<string> $keys)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withoutText()
  * @method static \App\Engine\Domains\ModelQuery<static> written()

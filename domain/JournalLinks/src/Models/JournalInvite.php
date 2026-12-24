@@ -32,6 +32,22 @@ use Override;
 /**
  * An invite that opens one chat with one other journal, once. Its code is given to the actor who makes it and only its
  * digest is kept.
+ *
+ * @property-read mixed $journal_link_id
+ * @property-read mixed $withdrawn_at
+ * @property-read JournalLink $journalLink
+ * @property-read mixed $expires_at
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> open()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withCode(string $code)
+ *
+ * @mixin \Eloquent
  */
 #[Table('journal_invites')]
 #[ReloadSignal(JournalInviteEvent::class)]

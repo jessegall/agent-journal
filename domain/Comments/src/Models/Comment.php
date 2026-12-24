@@ -63,15 +63,15 @@ use Override;
  * @property Carbon|null $updated_at
  * @property ClearableOption<string> $parent_comment_id
  * @property ClearableOption<string> $quote
+ * @property bool $is_resolved
  * @property ClearableOption<string> $quote_before
  * @property ClearableOption<string> $quote_after
  * @property ClearableOption<int> $quote_start
- * @property bool $is_resolved
  * @property-read Comment|null $parentComment
- * @property-read Collection<int, Comment> $replies
- * @property-read int|null $replies_count
  * @property-read Collection<int, CommentReceipt> $receipts
  * @property-read int|null $receipts_count
+ * @property-read Collection<int, Comment> $replies
+ * @property-read int|null $replies_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -86,7 +86,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> onRecord(string $record)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> replying()
- * @method static \App\Engine\Domains\ModelQuery<static> replyingTo(\Illuminate\Database\Eloquent\Collection<int, \Domain\Comments\Models\Comment> $comments)
+ * @method static \App\Engine\Domains\ModelQuery<static> replyingTo(\Illuminate\Database\Eloquent\Collection $comments)
  * @method static \App\Engine\Domains\ModelQuery<static> startingThreads()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  *

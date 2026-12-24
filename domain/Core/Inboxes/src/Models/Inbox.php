@@ -87,7 +87,6 @@ use Override;
  * @property-read Collection<int, Upload> $uploads
  * @property-read int|null $uploads_count
  * @property-read int $unread_count
- * @property-read DataCollection<int, InboxMemberRow> $selected_members
  *
  * @method static \App\Engine\Domains\ModelQuery<static> archived()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
@@ -110,7 +109,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> withMember(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withSelectedMembers()
  * @method static \App\Engine\Domains\ModelQuery<static> withUnreadCount(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> withUserMember()
+ * @method static \App\Engine\Domains\ModelQuery<static> withUsers()
  * @method static \App\Engine\Domains\ModelQuery<static> withWriter(\App\Engine\Actors\Contracts\Actor $actor)
  *
  * @mixin \Eloquent
