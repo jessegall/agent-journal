@@ -53,7 +53,6 @@ final readonly class NotifyRecipient implements Action
         return ActionDescriptionData::from([
             'label' => __('notifications.automation.label'),
             'doneLabel' => __('notifications.automation.done'),
-            'needsText' => false,
             'namesRecipient' => true,
         ]);
     }

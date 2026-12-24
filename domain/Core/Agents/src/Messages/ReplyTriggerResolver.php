@@ -278,6 +278,7 @@ final readonly class ReplyTriggerResolver
      * @param  AgentAssignment  $work
      * @param  MessageHeader  $message
      * @param  list<string>  $answerIds
+     * @return bool
      */
     private function isTriggerOf(AgentAssignment $work, MessageHeader $message, array $answerIds): bool
     {

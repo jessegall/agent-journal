@@ -215,11 +215,11 @@ final class PluginRelease extends ChildModel
     /**
      * Asserts that this copy may run and has the check.
      */
-    public function assertHasCheck(string $checkKey): void
+    public function assertHasCheck(string $key): void
     {
-        $checks = PluginManifest::of($this->manifest)->checkIds();
+        $keys = PluginManifest::of($this->manifest)->checkIds();
 
-        if (! $this->isUsable() || ! in_array($checkKey, $checks, true)) {
+        if (! $this->isUsable() || ! in_array($key, $keys, true)) {
             throw PluginRefused::invalidCheck();
         }
     }

@@ -734,7 +734,7 @@ final class Task extends RootModel implements
      *
      * @param  Option<Actor>  $holder
      */
-    private function assertCanGoTo(Option $holder): void
+    private function assertCanGoTo(Option $holder = new None()): void
     {
         if ($holder->isEmpty() && $this->status->is(TaskStatus::Blocked)) {
             throw TaskRefused::blocked($this->number);
@@ -859,6 +859,8 @@ final class Task extends RootModel implements
         return Option::fromValue($isNumber ? (int) $found[1] : null);
     }
 
+    // ----------[ Scopes ]----------
+
     /**
      * Limits the tasks to those that hold the words, and the one whose number they name.
      *
@@ -866,18 +868,17 @@ final class Task extends RootModel implements
      * @param  list<string>  $attributes
      * @param  string  $words
      */
-    private static function limitToWords(Builder $query, array $attributes, string $words): void
+    #[Scope]
+    protected function namedOrHoldingWords(Builder $query, array $attributes, string $words): void
     {
-        $query->where(static fn (Builder $holding) => $holding->scopes([
-            'partsHoldingWords' => [$attributes, $words],
-        ]));
+        $scopes = ['partsHoldingWords' => [$attributes, $words]];
+
+        $query->where(static fn (Builder $holding) => $holding->scopes($scopes));
 
         foreach (self::numberNamedBy($words) as $number) {
             $query->orWhere('number', $number);
         }
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * Keeps the tasks one of the actors has.
@@ -1050,7 +1051,7 @@ final class Task extends RootModel implements
     #[Scope]
     protected function holdingWordsIn(Builder $query, array $attributes, string $words): void
     {
-        $query->where(self::limitToWords(?, $attributes, $words));
+        $query->where(static fn (Builder $tasks): Builder => $tasks->namedOrHoldingWords($attributes, $words));
     }
 
     /**

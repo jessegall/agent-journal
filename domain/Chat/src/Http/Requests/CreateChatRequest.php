@@ -107,11 +107,7 @@ final class CreateChatRequest extends ChatRequest
      */
     public function choices(): array
     {
-        return array_filter($this->array('choices'), static fn (string|null $value): bool => ! in_array(
-            $value,
-            [null, ''],
-            true,
-        ));
+        return array_filter($this->array('choices'), filled(...));
     }
 
     /**

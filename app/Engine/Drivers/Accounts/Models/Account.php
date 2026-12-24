@@ -511,7 +511,7 @@ final class Account extends RootModel
     }
 
     /**
-     * Limits the accounts to those that every one of the actors owns or was given.
+     * Limits the accounts to those each of the actors may use, as its owner or because it was given to them.
      *
      * @param  Builder<self>  $query
      * @param  array<array-key, string>  $actorIds
@@ -532,7 +532,7 @@ final class Account extends RootModel
      * @param  list<string>  $actorIds
      * @param  Option<string>  $currentId
      */
-    private static function limitToOffered(Builder $query, array $actorIds, Option $currentId): void
+    private static function limitToOffered(Builder $query, array $actorIds, Option $currentId = new None()): void
     {
         $query->allowedFor(...$actorIds);
 

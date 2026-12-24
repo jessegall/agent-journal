@@ -10,12 +10,12 @@ use App\Engine\Bus\CommandHandler;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Support\OwnerOnly;
 
-/**
- * Approves the release when an owner asks and its digest is the one they reviewed.
- */
 #[Handles(ApprovePluginReleaseCommand::class)]
 final readonly class ApprovePluginReleaseHandler extends CommandHandler
 {
+    /**
+     * Approves the release for an owner of the journal; refused when its digest is not the one they reviewed.
+     */
     public function handle(ApprovePluginReleaseCommand $command, PluginRelease $release, Actor $actor): PluginRelease
     {
         OwnerOnly::assert($actor);

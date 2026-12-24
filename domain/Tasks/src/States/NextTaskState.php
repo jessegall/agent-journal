@@ -159,9 +159,7 @@ final class NextTaskState extends ActorState implements RemindsAtStop
     #[ForActor('holderId')]
     public function onTaskNewsReported(TaskNewsReported $event): Generator
     {
-        $isForAgent = $event->holderId === $this->actorId && $event->causerId !== $this->actorId;
-
-        if (! $isForAgent || $this->worksOnAnotherTask($event->taskId)) {
+        if (! $this->isNewsForAgent($event) || $this->worksOnAnotherTask($event->taskId)) {
             return;
         }
 
@@ -176,6 +174,14 @@ final class NextTaskState extends ActorState implements RemindsAtStop
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether another actor gave, returned or moved a task for the agent.
+     */
+    private function isNewsForAgent(TaskNewsReported $event): bool
+    {
+        return $event->holderId === $this->actorId && $event->causerId !== $this->actorId;
+    }
 
     /**
      * Whether the agent has a started task besides the task named in the notice.
