@@ -41,6 +41,7 @@ final class ChatGithubAccount extends RootModel
 
         $chosen->inbox_id = $inboxId;
         $chosen->account_id = $account->id;
+
         $chosen->save();
 
         return $chosen;

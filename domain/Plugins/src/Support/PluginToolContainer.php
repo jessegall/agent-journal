@@ -54,7 +54,7 @@ final readonly class PluginToolContainer
             ->with('FILES', self::packed((object) $this->filesOf($release)));
 
         $command = array_map(
-            static fn (string $part): string => str_replace(PluginToolDescription::INPUT, self::INPUT_FILE, $part),
+            static fn (string $word): string => str_replace(PluginToolDescription::INPUT, self::INPUT_FILE, $word),
             $tool->command,
         );
 
@@ -68,6 +68,7 @@ final readonly class PluginToolContainer
     /**
      * The files of the release its tools may use, each as text that JSON takes, by their path.
      *
+     * @param  PluginRelease  $release
      * @return array<string, string>
      */
     private function filesOf(PluginRelease $release): array

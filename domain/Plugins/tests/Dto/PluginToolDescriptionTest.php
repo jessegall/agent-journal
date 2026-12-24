@@ -13,8 +13,7 @@ use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(PluginToolDescription::class)]
-#[Tests(PluginManifest::class)]
-final class PluginManifestToolsTest extends EngineTestCase
+final class PluginToolDescriptionTest extends EngineTestCase
 {
     private const array COUNT = [
         'id' => 'count',
@@ -25,7 +24,7 @@ final class PluginManifestToolsTest extends EngineTestCase
         'command' => ['sh', 'tools/count.sh', '{input}'],
     ];
 
-    private const array CHECK = [
+    private const array PROCESS = [
         ...self::COUNT,
         'id' => 'check',
         'runs' => 'process',
@@ -34,7 +33,7 @@ final class PluginManifestToolsTest extends EngineTestCase
 
     public function test_a_plugin_declares_tools_with_its_key_before_their_names(): void
     {
-        $tools = PluginManifest::fromJson(self::manifestWith([self::COUNT, self::CHECK]))->tools;
+        $tools = PluginManifest::fromJson(self::manifestWith([self::COUNT, self::PROCESS]))->tools;
 
         $this->assertSame(['words_count', 'words_check'], array_column($tools, 'name'));
         $this->assertSame(PluginToolRun::Process, $tools[1]->runs);
@@ -54,8 +53,8 @@ final class PluginManifestToolsTest extends EngineTestCase
             'fields that are no object' => [[[...self::COUNT, 'input' => ['type' => 'string']]], []],
             'no command' => [[[...self::COUNT, 'command' => []]], []],
             'the project in a tool that runs now' => [[[...self::COUNT, 'command' => ['ls', '{project}']]], []],
-            'a check that reads no project' => [[[...self::CHECK, 'command' => ['ls']]], []],
-            'a check without a checker' => [[self::CHECK], ['checker' => null]],
+            'a check that reads no project' => [[[...self::PROCESS, 'command' => ['ls']]], []],
+            'a check without a checker' => [[self::PROCESS], ['checker' => null]],
             'two of one name' => [[self::COUNT, self::COUNT], []],
             'the older format' => [[self::COUNT], ['manifestVersion' => 1]],
             'no permission' => [[self::COUNT], ['permissions' => ['project.read']]],

@@ -399,7 +399,7 @@ final class ProjectPlugin extends ChildModel
     /**
      * Whether the project's release adds a tool that runs as a check.
      */
-    public function hasCheckTool(): bool
+    public function hasProcessTool(): bool
     {
         return array_any(
             $this->tools(),

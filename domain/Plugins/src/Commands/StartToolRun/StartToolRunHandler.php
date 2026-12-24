@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Plugins\Commands\StartToolCheck;
+namespace Domain\Plugins\Commands\StartToolRun;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
@@ -18,17 +18,20 @@ use Generator;
 /**
  * Starts the check an agent wants by a tool of the plugin.
  */
-#[Handles(StartToolCheckCommand::class)]
-final readonly class StartToolCheckHandler extends CommandHandler
+#[Handles(StartToolRunCommand::class)]
+final readonly class StartToolRunHandler extends CommandHandler
 {
     public function __construct(private CheckStarter $starter, private CheckLine $line) {}
 
     /**
      * Starts the check; refused in another project, and for a plugin that is off or adds no such tool.
      *
+     * @param  StartToolRunCommand  $command
+     * @param  ProjectPlugin  $plugin
+     * @param  Actor  $actor
      * @return Generator<mixed, CreateJournalProcessCommand|RunPluginCheck, mixed, PluginCheckRun>
      */
-    public function handle(StartToolCheckCommand $command, ProjectPlugin $plugin, Actor $actor): Generator
+    public function handle(StartToolRunCommand $command, ProjectPlugin $plugin, Actor $actor): Generator
     {
         $run = $this->starter->startByTool($plugin, $actor, $command->reach);
 

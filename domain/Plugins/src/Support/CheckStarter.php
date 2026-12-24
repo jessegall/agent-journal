@@ -48,7 +48,7 @@ final readonly class CheckStarter
             ->select($plugin->project_id)
             ->isDefined();
 
-        if (! $isInProject || ! $plugin->isOn() || ! $plugin->hasCheckTool()) {
+        if (! $isInProject || ! $plugin->isOn() || ! $plugin->hasProcessTool()) {
             throw PluginRefused::notApproved($plugin->release->version);
         }
 

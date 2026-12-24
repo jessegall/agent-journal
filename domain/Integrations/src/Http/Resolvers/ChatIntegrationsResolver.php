@@ -130,7 +130,7 @@ final readonly class ChatIntegrationsResolver implements PageResolver
             'switch' => self::switchOf($account, $isBuiltIn)->map(
                 static fn (ChatIntegrationSwitch $switch): PageActionData => self::actionOf(
                     $switch,
-                    route($isOn ? $switch->offRoute() : $switch->onRoute(), [
+                    route($switch->routeFrom($isOn), [
                         'inbox' => $chatId,
                         'integration' => $account->id,
                     ]),

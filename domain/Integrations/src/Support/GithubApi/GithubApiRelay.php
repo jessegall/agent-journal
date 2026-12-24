@@ -96,7 +96,7 @@ final readonly class GithubApiRelay
 
         return $this->http
             ->toPublicUrl($address, new ResponseSizeLimit(self::FILE_LIMIT), GithubResponseStream::SECONDS_LIMIT)
-            ->get('');
+            ->get($address);
     }
 
     /**

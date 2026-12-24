@@ -40,6 +40,11 @@ final readonly class PluginToolDescription
 
     private const int COMMAND_LIMIT = 20;
 
+    /**
+     * What stands in a refusal for a tool without an id, which no id can be.
+     */
+    private const string UNNAMED = '?';
+
     private const string ID_PATTERN = '/^[a-z][a-z0-9_]{0,39}$/';
 
     private const array KNOWN_FIELDS = ['id', 'title', 'description', 'input', 'runs', 'command'];
@@ -70,8 +75,9 @@ final readonly class PluginToolDescription
     public static function declared(mixed $declared, string $pluginKey): self
     {
         $fields = is_array($declared) ? $declared : [];
-        $id = is_string($fields['id'] ?? null) ? $fields['id'] : '';
+        $id = is_string($fields['id'] ?? null) ? $fields['id'] : self::UNNAMED;
         $name = "{$pluginKey}_{$id}";
+
         $run = Option::fromArraysValue($fields, 'runs')
             ->filter(is_string(...))
             ->flatMap(static fn (string $runs): Option => Option::fromValue(PluginToolRun::tryFrom($runs)));
@@ -104,7 +110,7 @@ final readonly class PluginToolDescription
      */
     private static function isText(mixed $value, int $limit): bool
     {
-        return is_string($value) && trim($value) !== '' && mb_strlen($value) <= $limit;
+        return is_string($value) && filled($value) && mb_strlen($value) <= $limit;
     }
 
     /**
@@ -115,7 +121,7 @@ final readonly class PluginToolDescription
         return is_array($value)
             && ($value['type'] ?? null) === 'object'
             && is_array($value['properties'] ?? [])
-            && array_all($value['properties'] ?? [], is_array(...))
+            && array_all($value['properties'] ?? [], is_array(?))
             && strlen((string) json_encode($value)) <= self::INPUT_BYTES_LIMIT;
     }
 
@@ -129,7 +135,7 @@ final readonly class PluginToolDescription
             && $value !== []
             && array_is_list($value)
             && count($value) <= self::COMMAND_LIMIT
-            && array_all($value, static fn (mixed $part): bool => self::isText($part, self::TITLE_LIMIT));
+            && array_all($value, static fn (mixed $word): bool => self::isText($word, self::TITLE_LIMIT));
 
         if (! $isList || str_contains($value[0], '{')) {
             return false;
