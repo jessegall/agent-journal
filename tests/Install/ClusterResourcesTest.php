@@ -25,13 +25,13 @@ final class ClusterResourcesTest extends EngineTestCase
 
     public function test_an_update_fits_on_a_server_with_one_core(): void
     {
-        $asked = array_map(
+        $requested = array_map(
             static fn (array $container): int => (int) $container['requests']['cpu'],
             Yaml::parseFile(base_path('installer/helm/journal/values.yaml'))['resources'],
         );
 
-        $extra = $asked['app'] * (self::APPS_DURING_UPDATE - 1) + $asked['worker'] * (self::WORKERS - 1);
+        $extra = $requested['app'] * (self::APPS_DURING_UPDATE - 1) + $requested['worker'] * (self::WORKERS - 1);
 
-        $this->assertLessThanOrEqual(self::FREE_ON_ONE_CORE, array_sum($asked) + $extra);
+        $this->assertLessThanOrEqual(self::FREE_ON_ONE_CORE, array_sum($requested) + $extra);
     }
 }

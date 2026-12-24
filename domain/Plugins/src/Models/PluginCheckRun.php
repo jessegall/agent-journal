@@ -407,6 +407,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
      * Limits the runs to the earlier ones of the same check of the same plugin.
      *
      * @param  Builder<self>  $query
+     * @param  self  $run
      */
     #[Scope]
     protected function beforeRun(Builder $query, self $run): void

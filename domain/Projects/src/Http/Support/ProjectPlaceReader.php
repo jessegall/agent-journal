@@ -85,7 +85,7 @@ final readonly class ProjectPlaceReader
             ->reject(static fn (ProjectStorage $kept): bool => $kept->awaitsAccess())
             ->reject($project->isOnlyOnComputer(...))
             ->reject(self::isUnfilled(...))
-            ->map(self::placeOf($project, ?, $owners));
+            ->map(self::folderOf($project, ?, $owners));
 
         return ProjectFilesData::from([
             'title' => __('projects.reader.files'),
@@ -378,7 +378,7 @@ final readonly class ProjectPlaceReader
      * @param  array<string, string>  $owners  the name of the agent of each worktree, by the id of the worktree
      * @return ProjectRowData
      */
-    private static function placeOf(Project $project, ProjectStorage $storage, array $owners): ProjectRowData
+    private static function folderOf(Project $project, ProjectStorage $storage, array $owners): ProjectRowData
     {
         $use = Option::when(
             $storage->isSwitchable(),
@@ -400,7 +400,7 @@ final readonly class ProjectPlaceReader
         return ProjectRowData::from([
             'key' => $storage->id,
             'text' => $storage->label(),
-            'line' => self::placeLineOf($storage, Option::fromArraysValue($owners, $storage->id)),
+            'line' => self::folderLineOf($storage, Option::fromArraysValue($owners, $storage->id)),
             'actions' => [...$use, ...$reconnect, ...$delete],
         ]);
     }
@@ -412,7 +412,7 @@ final readonly class ProjectPlaceReader
      * @param  Option<string>  $owner
      * @return string
      */
-    private static function placeLineOf(ProjectStorage $storage, Option $owner = new None()): string
+    private static function folderLineOf(ProjectStorage $storage, Option $owner = new None()): string
     {
         if ($storage->isSwitchable()) {
             return __('projects.page.places.kept');
