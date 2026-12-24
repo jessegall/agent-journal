@@ -1370,6 +1370,20 @@ final class Process extends RootModel implements
         return new None();
     }
 
+    /**
+     * Limits the processes to those with the subject of their own, or in a run about it.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $subject
+     */
+    private static function limitToSubject(Builder $query, string $subject): void
+    {
+        $query->where('work_subject', $subject)
+            ->orWhereExists(static fn (Query\Builder $runs) => $runs->from('driver_runs')
+                ->whereColumn('driver_runs.id', 'processes.run_id')
+                ->where('driver_runs.subject', $subject));
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -1929,10 +1943,7 @@ final class Process extends RootModel implements
     #[Scope]
     protected function inRunsFor(Builder $query, string $subject): void
     {
-        $query->where(static fn (Builder $shown): Builder => $shown->where('work_subject', $subject)
-            ->orWhereExists(static fn (Query\Builder $runs) => $runs->from('driver_runs')
-                ->whereColumn('driver_runs.id', 'processes.run_id')
-                ->where('driver_runs.subject', $subject)));
+        $query->where(self::limitToSubject(?, $subject));
     }
 
     /**

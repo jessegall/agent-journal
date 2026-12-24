@@ -58,10 +58,22 @@ final readonly class CommandmentsConfig
      */
     public function judges(string $path): bool
     {
-        $holdsPath = static fn (string $pattern): bool => self::holds($pattern, $path);
-        $isWithin = $this->paths === [] || array_any($this->paths, $holdsPath);
+        if ($this->paths !== [] && ! self::isHeldByAny($this->paths, $path)) {
+            return false;
+        }
 
-        return $isWithin && ! array_any($this->excluded, $holdsPath);
+        return ! self::isHeldByAny($this->excluded, $path);
+    }
+
+    /**
+     * Whether one of the patterns holds the path.
+     *
+     * @param  list<string>  $patterns
+     * @param  string  $path
+     */
+    private static function isHeldByAny(array $patterns, string $path): bool
+    {
+        return array_any($patterns, self::holds(?, $path));
     }
 
     /**

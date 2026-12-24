@@ -33,9 +33,10 @@ final readonly class ProcessMenuExtension implements MenuExtension
     #[Override]
     public function addTo(MenuData $menu, MenuRequest $request): MenuData
     {
-        $isProcess = static fn (RecordReference $record): bool => $record->isOf(Process::class);
+        $reference = RecordReference::findInText($request->subject)
+            ->filter(static fn (RecordReference $record): bool => $record->isOf(Process::class));
 
-        foreach (RecordReference::findInText($request->subject)->filter($isProcess) as $record) {
+        foreach ($reference as $record) {
             foreach (Process::findById($record->id) as $process) {
                 return $menu->withGroup($this->openGroupOf($record))->withGroup(self::copyGroupOf($process));
             }

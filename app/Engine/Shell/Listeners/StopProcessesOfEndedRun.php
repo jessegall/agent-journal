@@ -68,11 +68,22 @@ final readonly class StopProcessesOfEndedRun
         $pending = Process::query()->pendingInBackground()->oldest('status');
 
         foreach ($run->work_scope_id->filter($run->spansItsWork(...)) as $workScopeId) {
-            return $pending->where(static fn (Builder $ending): Builder => $ending
-                ->inHostRun($run->id)
-                ->orWhere(static fn (Builder $earlier): Builder => $earlier->inWorkScope($workScopeId)))->get();
+            return $pending->where(self::limitToRunOrScope(?, $run->id, $workScopeId))->get();
         }
 
         return $pending->inHostRun($run->id)->get();
+    }
+
+    /**
+     * Limits the processes to those of the run, and those of the period of work it ended.
+     *
+     * @param  Builder<Process>  $query
+     * @param  string  $runId
+     * @param  string  $workScopeId
+     */
+    private static function limitToRunOrScope(Builder $query, string $runId, string $workScopeId): void
+    {
+        $query->inHostRun($runId)
+            ->orWhere(static fn (Builder $earlier): Builder => $earlier->inWorkScope($workScopeId));
     }
 }

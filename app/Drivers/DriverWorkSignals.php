@@ -142,7 +142,7 @@ final readonly class DriverWorkSignals
         return $this->database->transaction(function () use ($runId, $offer): Option {
             $run = self::terminalRuns()->whereKey($runId)->notEnded()->lockForUpdate()->option();
 
-            return $run->flatMap(fn (DriverRun $found): Option => $this->writeSignal($found, $offer));
+            return $run->flatMap($this->writeSignal(?, $offer));
         });
     }
 

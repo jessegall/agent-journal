@@ -849,6 +849,24 @@ final class Task extends RootModel implements
         return Option::fromValue($isNumber ? (int) $found[1] : null);
     }
 
+    /**
+     * Limits the tasks to those that hold the words, and the one whose number they name.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $attributes
+     * @param  string  $words
+     */
+    private static function limitToWords(Builder $query, array $attributes, string $words): void
+    {
+        $query->where(static fn (Builder $holding) => $holding->scopes([
+            'partsHoldingWords' => [$attributes, $words],
+        ]));
+
+        foreach (self::numberNamedBy($words) as $number) {
+            $query->orWhere('number', $number);
+        }
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -1022,15 +1040,7 @@ final class Task extends RootModel implements
     #[Scope]
     protected function holdingWordsIn(Builder $query, array $attributes, string $words): void
     {
-        $query->where(static function (Builder $matching) use ($attributes, $words): void {
-            $matching->where(static fn (Builder $holding) => $holding->scopes([
-                'partsHoldingWords' => [$attributes, $words],
-            ]));
-
-            foreach (self::numberNamedBy($words) as $number) {
-                $matching->orWhere('number', $number);
-            }
-        });
+        $query->where(self::limitToWords(?, $attributes, $words));
     }
 
     /**
@@ -1186,11 +1196,12 @@ final class Task extends RootModel implements
     #[Scope]
     protected function forWorkLine(Builder $query): void
     {
-        $holderLogs = static fn (Builder $logs) => $logs->whereColumn('task_logs.actor_id', 'tasks.holder_actor_id');
-
         $query
             ->select(['id', 'number', 'title', 'holder_actor_id', 'started_at', 'created_at'])
-            ->withMax(['logs as holder_wrote_at' => $holderLogs], 'created_at')
+            ->withMax([
+                'logs as holder_wrote_at' => static fn (Builder $logs) => $logs
+                    ->whereColumn('task_logs.actor_id', 'tasks.holder_actor_id'),
+            ], 'created_at')
             ->withCasts(['holder_wrote_at' => 'datetime']);
     }
 

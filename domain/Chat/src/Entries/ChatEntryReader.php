@@ -181,9 +181,9 @@ final readonly class ChatEntryReader
      */
     private static function isReplyTo(MessageContract $message, Actor $viewer): bool
     {
-        $isOfViewer = static fn (MessageContract $quoted): bool => $quoted->actorId === $viewer->actorId();
-
-        return $message->quotedMessage()->filter($isOfViewer)->isDefined();
+        return $message->quotedMessage()
+            ->filter(static fn (MessageContract $quoted): bool => $quoted->actorId === $viewer->actorId())
+            ->isDefined();
     }
 
     /**

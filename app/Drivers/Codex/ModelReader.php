@@ -48,23 +48,31 @@ final class ModelReader
      */
     private function newestByFamily(): array
     {
-        return once(function (): array {
-            $newest = [];
-            $shipped = array_column(Model::cases(), 'value');
-            $listed = $this->releases->currentModels(CodexAccountProvider::KEY);
+        return once($this->readNewestByFamily(...));
+    }
 
-            foreach ([...$shipped, ...$listed] as $name) {
-                foreach (ListedModel::named($name) as $model) {
-                    $known = $newest[$model->family] ?? $model;
+    /**
+     * The newest model of each family among those the journal ships and those Codex lists.
+     *
+     * @return array<string, DriverModel>
+     */
+    private function readNewestByFamily(): array
+    {
+        $newest = [];
+        $shipped = array_column(Model::cases(), 'value');
+        $listed = $this->releases->currentModels(CodexAccountProvider::KEY);
 
-                    $newest[$model->family] = $model->isNewerThan($known) ? $model : $known;
-                }
+        foreach ([...$shipped, ...$listed] as $name) {
+            foreach (ListedModel::named($name) as $model) {
+                $known = $newest[$model->family] ?? $model;
+
+                $newest[$model->family] = $model->isNewerThan($known) ? $model : $known;
             }
+        }
 
-            return array_map(
-                static fn (ListedModel $model): DriverModel => Model::tryFrom($model->key()) ?? $model,
-                $newest,
-            );
-        });
+        return array_map(
+            static fn (ListedModel $model): DriverModel => Model::tryFrom($model->key()) ?? $model,
+            $newest,
+        );
     }
 }

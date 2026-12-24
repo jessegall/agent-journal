@@ -643,9 +643,18 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private function isNarrowed(): bool
     {
-        $isChosen = fn (ListFilterGroup $group): bool => $group->chosenIn($this->address) !== $group->firstValue();
+        return Option::fromValue($this->searchWords())->isDefined() || $this->hasChosenFilter();
+    }
 
-        return Option::fromValue($this->searchWords())->isDefined() || array_any($this->readFilterGroups(), $isChosen);
+    /**
+     * Whether another choice than the first of a group is chosen.
+     */
+    private function hasChosenFilter(): bool
+    {
+        return array_any(
+            $this->readFilterGroups(),
+            fn (ListFilterGroup $group): bool => $group->chosenIn($this->address) !== $group->firstValue(),
+        );
     }
 
     /**

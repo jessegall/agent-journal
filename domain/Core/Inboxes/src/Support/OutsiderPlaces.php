@@ -7,7 +7,9 @@ namespace Domain\Core\Inboxes\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorOriginReader;
 use App\Engine\Actors\Dto\ActorOrigin;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -37,12 +39,13 @@ final readonly class OutsiderPlaces
      */
     public function inboxIdOf(Actor $actor): Option
     {
-        return $this->originOf($actor->actorId())->map(
-            static fn (ActorOrigin $origin): string => $origin->place
-                ->filter(static fn (RecordReference $place): bool => $place->isOf(Inbox::class))
-                ->getOrThrow(InboxRefused::outsiderElsewhere($actor->name()))
-                ->id,
-        );
+        foreach ($this->originOf($actor->actorId()) as $origin) {
+            $inbox = $origin->place->filter(static fn (RecordReference $place): bool => $place->isOf(Inbox::class));
+
+            return new Some($inbox->getOrThrow(InboxRefused::outsiderElsewhere($actor->name()))->id);
+        }
+
+        return new None();
     }
 
     /**

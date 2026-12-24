@@ -8,6 +8,7 @@ use App\Engine\Machine\Dto\MachineDivision;
 use App\Engine\Machine\Dto\TotalRange;
 use App\Engine\Machine\MachineReader;
 use App\Engine\Machine\MachineShares;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Settings\Models\SettingValue;
 use App\Engine\Settings\StoredSettingValues;
@@ -58,12 +59,11 @@ final readonly class ResourcesDataResolver implements PageResolver
     #[Override]
     public function resolve(): Option
     {
-        return $this->shares->totalRange()->flatMap(
-            fn (TotalRange $range): Option => Option::when(
-                $this->machine->cores()->isDefined(),
-                fn (): ResourcesData => $this->resourcesOf($range),
-            ),
-        );
+        if ($this->machine->cores()->isEmpty()) {
+            return new None();
+        }
+
+        return $this->shares->totalRange()->map($this->resourcesOf(...));
     }
 
     /**

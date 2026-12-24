@@ -50,10 +50,45 @@ final readonly class EndedCommandReader
         $kept = $requests->clone()->pluck('id')->all();
         $over = $requests->overBy($before)->pluck('id')->all();
 
-        $isEnded = static fn (string $callId, string $commandId): bool => in_array($callId, [...$ended, ...$over], true)
-            || (! in_array($callId, [...$followed, ...$kept], true) && self::isForgotten($callId, $commandId, $before));
+        $endedCalls = array_filter(
+            $calls,
+            self::isEnded(?, ?, [...$ended, ...$over], [...$followed, ...$kept], $before),
+            ARRAY_FILTER_USE_BOTH,
+        );
 
-        return array_map(strval(...), array_keys(array_filter($calls, $isEnded, ARRAY_FILTER_USE_BOTH)));
+        return array_map(strval(...), array_keys($endedCalls));
+    }
+
+    /**
+     * Whether the command of the call ended: its call did, or nothing keeps it and it is forgotten.
+     *
+     * @param  string  $callId
+     * @param  string  $commandId
+     * @param  list<string>  $endedIds
+     * @param  list<string>  $keptIds
+     * @param  Carbon  $before
+     */
+    private static function isEnded(
+        string $callId,
+        string $commandId,
+        array $endedIds,
+        array $keptIds,
+        Carbon $before,
+    ): bool {
+        if (in_array($callId, $endedIds, true)) {
+            return true;
+        }
+
+        return ! in_array($callId, $keptIds, true) && self::isForgotten($callId, $commandId, $before);
+    }
+
+    /**
+     * Whether the command started before the time and the journal keeps nothing of it.
+     */
+    private function isOldAndUnkept(string $commandId, Carbon $before): bool
+    {
+        return $this->segments->segment($commandId)->isEmpty()
+            && Ulid::fromString($commandId)->getDateTime() <= $before;
     }
 
     /**
@@ -66,10 +101,7 @@ final readonly class EndedCommandReader
     {
         $before = now()->subHours(self::UNOWNED_HOURS);
 
-        $isOldAndUnkept = fn (string $commandId): bool => $this->segments->segment($commandId)->isEmpty()
-            && Ulid::fromString($commandId)->getDateTime() <= $before;
-
-        $unkept = array_values(array_filter($commandIds, $isOldAndUnkept));
+        $unkept = array_values(array_filter($commandIds, $this->isOldAndUnkept(?, $before)));
 
         if ($unkept === []) {
             return [];

@@ -461,6 +461,36 @@ final class DriverRunHookCall extends ChildModel implements Prunable
         return $this->isAllowedRequest() && ! $call->isSubagentTool();
     }
 
+    /**
+     * Limits the query to a finish of the same call by the time.
+     */
+    private static function limitToFinishes(Query\Builder $calls, Carbon $time): void
+    {
+        self::finishOfSameCall($calls);
+
+        $calls->where('finishes.created_at', '<=', $time);
+    }
+
+    /**
+     * Limits the query to a later stop of the same subagent by the time.
+     */
+    private static function limitToStops(Query\Builder $calls, Carbon $time): void
+    {
+        self::laterStopOfSameSubagent($calls);
+
+        $calls->where('stops.created_at', '<=', $time);
+    }
+
+    /**
+     * Limits the query to the run of the call when it ended by the time.
+     */
+    private static function limitToEndedRuns(Query\Builder $runs, Carbon $time): void
+    {
+        self::endedRunOfCall($runs);
+
+        $runs->where('driver_runs.updated_at', '<=', $time);
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -771,25 +801,10 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     #[Scope]
     protected function overBy(Builder $query, Carbon $time): void
     {
-        $finishes = static function (Query\Builder $calls) use ($time): void {
-            self::finishOfSameCall($calls);
-            $calls->where('finishes.created_at', '<=', $time);
-        };
-
-        $stops = static function (Query\Builder $calls) use ($time): void {
-            self::laterStopOfSameSubagent($calls);
-            $calls->where('stops.created_at', '<=', $time);
-        };
-
-        $runs = static function (Query\Builder $ended) use ($time): void {
-            self::endedRunOfCall($ended);
-            $ended->where('driver_runs.updated_at', '<=', $time);
-        };
-
         $query->where(static fn (Builder $over): Builder => $over
-            ->whereExists($finishes)
-            ->orWhereExists($stops)
-            ->orWhereExists($runs));
+            ->whereExists(self::limitToFinishes(?, $time))
+            ->orWhereExists(self::limitToStops(?, $time))
+            ->orWhereExists(self::limitToEndedRuns(?, $time)));
     }
 
     /**

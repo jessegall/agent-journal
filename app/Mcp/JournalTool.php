@@ -43,7 +43,11 @@ abstract class JournalTool extends Tool
             static fn (Policy $policy): bool => is_a($subject, $policy->model, true),
         );
 
-        return $policies !== [] && array_all(
+        if ($policies === []) {
+            return false;
+        }
+
+        return array_all(
             $policies,
             static fn (Policy $policy): bool => $gate->allows($policy->ability, $subject),
         );

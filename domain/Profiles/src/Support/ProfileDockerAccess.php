@@ -26,7 +26,10 @@ final readonly class ProfileDockerAccess implements DockerAccess
     {
         $profiles = $this->profiles->holding($actorId);
 
-        return $profiles !== []
-            && array_all($profiles, static fn (Profile $profile): bool => $profile->access->allowsDocker());
+        if ($profiles === []) {
+            return false;
+        }
+
+        return array_all($profiles, static fn (Profile $profile): bool => $profile->access->allowsDocker());
     }
 }

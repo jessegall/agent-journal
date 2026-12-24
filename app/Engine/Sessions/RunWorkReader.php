@@ -24,7 +24,11 @@ final readonly class RunWorkReader
     {
         $pending = Process::query()->pendingInBackground()->startedByTool()->inHostRun($run->id);
 
-        return $pending->exists() || array_any(
+        if ($pending->exists()) {
+            return true;
+        }
+
+        return array_any(
             $this->journal->extensions()->implementing(RunWorkSource::class)->make(),
             static fn (RunWorkSource $source): bool => $source->hasWorkFor($run),
         );

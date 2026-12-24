@@ -165,12 +165,13 @@ final readonly class SpecificationWriter
      */
     private static function bodyOf(IntegrationActionData $action): array
     {
-        $isInBody = static fn (ActionFieldData $field): bool => $field->position->isOneOf(
-            ActionPosition::Body,
-            ActionPosition::WholeBody,
-        );
-
-        $fields = array_values(array_filter($action->fields, $isInBody));
+        $fields = array_values(array_filter(
+            $action->fields,
+            static fn (ActionFieldData $field): bool => $field->position->isOneOf(
+                ActionPosition::Body,
+                ActionPosition::WholeBody,
+            ),
+        ));
 
         $isRequired = array_any($fields, static fn (ActionFieldData $field): bool => $field->isRequired);
 

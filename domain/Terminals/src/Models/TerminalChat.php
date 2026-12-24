@@ -492,6 +492,34 @@ final class TerminalChat extends RootModel
         return $until->filter(static fn (Carbon $time): bool => $time->isFuture())->isDefined();
     }
 
+    /**
+     * Limits the chats to that of the run, and those of its agent in the same folder.
+     *
+     * @param  Builder<self>  $query
+     * @param  DriverRun  $run
+     */
+    private static function limitToRun(Builder $query, DriverRun $run): void
+    {
+        $query->where('driver_run_id', $run->id);
+
+        foreach ($run->working_folder as $folder) {
+            $query->orWhere(self::limitToAgentInFolder(?, $run->actor_id, $folder));
+        }
+    }
+
+    /**
+     * Limits the chats to those of the agent whose last run worked in the folder.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $agentActorId
+     * @param  string  $folder
+     */
+    private static function limitToAgentInFolder(Builder $query, string $agentActorId, string $folder): void
+    {
+        $query->where('agent_actor_id', $agentActorId)
+            ->whereHas('driverRun', static fn (Builder $last) => $last->where('working_folder', $folder));
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -738,14 +766,6 @@ final class TerminalChat extends RootModel
     #[Scope]
     protected function ofRunInTerminal(Builder $query, DriverRun $run): void
     {
-        $query->where(static function (Builder $matching) use ($run): void {
-            $matching->where('driver_run_id', $run->id);
-
-            foreach ($run->working_folder as $folder) {
-                $matching->orWhere(static fn (Builder $earlier) => $earlier
-                    ->where('agent_actor_id', $run->actor_id)
-                    ->whereHas('driverRun', static fn (Builder $last) => $last->where('working_folder', $folder)));
-            }
-        });
+        $query->where(self::limitToRun(?, $run));
     }
 }
