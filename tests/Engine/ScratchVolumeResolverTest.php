@@ -65,7 +65,7 @@ final class ScratchVolumeResolverTest extends EngineTestCase
         $this->assertNotSame($scratch, $temporary);
         $this->assertSame($temporary, $store->temporaryVolumeOf($this->actorId));
         $this->assertCount(2, $docker->volumes);
-        $this->assertSame($this->actorId, $docker->volumes[1]->storageId());
+        $this->assertSame($this->actorId, $docker->volumes[1]->storageId()->get());
     }
 
     public function test_a_scratch_volume_a_newer_version_made_is_neither_used_nor_made_again(): void

@@ -51,6 +51,7 @@ final class CommandBus implements Contracts\CommandBus
      * @param  DomainRegistry  $domains  leaves out a yielded message marked for an optional domain that is off
      * @param  DisplayDelivery  $displays
      * @param  BusOutbox  $outbox
+     * @param  MessagesBeingSent  $sending
      * @param  list<class-string<CommandMiddleware>>  $middleware  the steps every command passes, in order; each is
      *                                                             made for the request that runs the command
      */
@@ -65,6 +66,7 @@ final class CommandBus implements Contracts\CommandBus
         private readonly DomainRegistry $domains,
         private readonly DisplayDelivery $displays,
         private readonly BusOutbox $outbox,
+        private readonly MessagesBeingSent $sending,
         private readonly array $middleware,
     ) {
         $this->running = new None();
@@ -110,16 +112,22 @@ final class CommandBus implements Contracts\CommandBus
 
     /**
      * Sends every message the command collected, and then the event that they are sent. A failure stops none of the
-     * others. A message marked for recovery stays in the outbox when it fails.
+     * others. A message marked for recovery stays in the outbox when it fails. The outbox leaves them alone meanwhile,
+     * however long that takes.
      *
      * @param  array<int, string>  $keptIds  the id each kept message has in the outbox, by its place
      */
     private function sendCollected(array $keptIds): void
     {
         $messages = $this->messages->pullAll();
+        $sentIds = array_values($keptIds);
         $failure = new None();
 
+        $this->sending->add($sentIds);
+
         foreach ($messages as $position => $message) {
+            rescue($this->sending->holdOn(...));
+
             try {
                 $this->displays->attempt($message::class, fn () => $this->sendLoaded($message));
             } catch (Throwable $thrown) {
@@ -134,6 +142,8 @@ final class CommandBus implements Contracts\CommandBus
                 $failure = $failure->orElse(new Some($thrown));
             }
         }
+
+        $this->sending->remove($sentIds);
 
         $this->outbox->forget(array_values($keptIds));
 

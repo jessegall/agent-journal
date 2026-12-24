@@ -97,6 +97,38 @@ final readonly class CheckReport
     }
 
     /**
+     * The same report without what the project turned off: its findings and the rule among those that were checked.
+     */
+    public function followingConfig(CommandmentsConfig $config): self
+    {
+        $isOn = static fn (string $rule): bool => ! $config->isDisabled($rule);
+        $findings = array_values(array_filter($this->findings, static fn (array $row): bool => $isOn($row['rule'])));
+        $isComplete = $this->coverage['isComplete'] ?? false;
+
+        return new self(self::stateOf($findings, $isComplete), $findings, [
+            ...$this->coverage,
+            'checked' => array_values(array_filter($this->coverage['checked'], $isOn)),
+        ]);
+    }
+
+    /**
+     * The same report, which also says that the project's own settings could not be read and were not followed.
+     */
+    public function withUnreadableConfig(): self
+    {
+        $skipped = [
+            'file' => '.commandments/config.json',
+            'rule' => '',
+            'reason' => 'config-unreadable',
+        ];
+
+        return new self($this->state, $this->findings, [
+            ...$this->coverage,
+            'skipped' => [$skipped, ...$this->coverage['skipped']],
+        ]);
+    }
+
+    /**
      * Why the check gave no report at all; none when it gave one.
      *
      * @return Option<string>

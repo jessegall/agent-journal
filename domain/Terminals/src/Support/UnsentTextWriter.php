@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Support;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\RunTextLog;
@@ -51,25 +52,47 @@ final readonly class UnsentTextWriter implements MessagePreparation
      */
     private function writeTextsOf(RunOrigin $origin, string $inboxId): void
     {
-        $this->texts->writeUnwritten($origin, function (array $texts, Option $writtenAt) use ($origin, $inboxId): bool {
-            $body = implode("\n\n", $texts);
+        $this->texts->writeUnwritten(
+            $origin,
+            fn (array $texts, Option $writtenAt, string $key): bool => $this->writeMessage(
+                $origin,
+                $inboxId,
+                $texts,
+                $key,
+                $writtenAt,
+            ),
+        );
+    }
 
-            if (mb_strlen($body) > CreateMessageData::BODY_LENGTH_LIMIT) {
-                return false;
-            }
+    /**
+     * Writes the texts as one message of the agent, and says whether they fit in one. A text that reached the journal
+     * after a later message still stands where the agent wrote it.
+     *
+     * @param  RunOrigin  $origin
+     * @param  string  $inboxId
+     * @param  list<string>  $texts
+     * @param  string  $key
+     * @param  Option<CarbonImmutable>  $writtenAt
+     * @return bool
+     */
+    private function writeMessage(
+        RunOrigin $origin,
+        string $inboxId,
+        array $texts,
+        string $key,
+        Option $writtenAt = new None(),
+    ): bool {
+        $body = implode("\n\n", $texts);
 
-            // A text that reached the journal after a later message still stands where the agent wrote it.
-            $send = fn (): MessageHeader => $writtenAt
-                ->map(fn (CarbonImmutable $moment): MessageHeader => $this->inboxes->sendWritten(
-                    $inboxId,
-                    $body,
-                    new Some($moment),
-                ))
-                ->getOrCall(fn (): MessageHeader => $this->inboxes->send($inboxId, $body));
+        if (mb_strlen($body) > CreateMessageData::BODY_LENGTH_LIMIT) {
+            return false;
+        }
 
-            $this->current->actingAs($origin->actorId, $send);
+        $this->current->actingAs(
+            $origin->actorId,
+            fn (): MessageHeader => $this->inboxes->sendWritten($inboxId, $body, $writtenAt, new Some($key)),
+        );
 
-            return true;
-        });
+        return true;
     }
 }

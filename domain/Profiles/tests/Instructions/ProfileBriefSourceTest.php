@@ -36,7 +36,6 @@ final class ProfileBriefSourceTest extends EngineTestCase
         $source = $this->app->make(ProfileBriefSource::class);
 
         $mainProfile = $this->profile(['isMainAgent' => true, 'brief' => 'You are the main agent.']);
-        $reviewProfile = $this->profile(['brief' => 'Review the change.']);
 
         foreach ([$host->actorId, $child->actorId] as $actorId) {
             $this->dispatch(new AddProfileAgentCommand($mainProfile->id, $actorId));
@@ -44,8 +43,19 @@ final class ProfileBriefSourceTest extends EngineTestCase
 
         $this->assertNotEmpty($source->instructionsFor($host));
         $this->assertSame([], $source->instructionsFor($child));
+    }
 
-        $this->dispatch(new AddProfileAgentCommand($reviewProfile->id, $child->actorId));
+    public function test_a_subagent_reads_the_brief_of_a_profile_of_its_own(): void
+    {
+        $this->actor();
+
+        $host = $this->host();
+        $child = $this->startedChildOf($host, $this->runOf($host->actorId, 'claude'));
+        $source = $this->app->make(ProfileBriefSource::class);
+
+        $this->dispatch(
+            new AddProfileAgentCommand($this->profile(['brief' => 'Review the change.'])->id, $child->actorId),
+        );
 
         $this->assertSame(['Review the change.'], array_column($source->instructionsFor($child), 'text'));
     }

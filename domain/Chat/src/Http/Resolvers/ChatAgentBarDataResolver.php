@@ -19,9 +19,11 @@ use Domain\Chat\Contracts\ConversationChat;
 use Domain\Chat\Data\ChatAgentBarData;
 use Domain\Chat\Data\ChatAgentChoicesData;
 use Domain\Chat\Data\ChatAgentData;
+use Domain\Chat\Data\ChatAgentMenuData;
 use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Enums\RestingStatus;
 use Domain\Chat\Support\AgentAccountReader;
+use Domain\Chat\Support\AgentProfileReader;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\ProjectChoiceReader;
 use Domain\Core\Agents\Contracts\AgentContract;
@@ -54,6 +56,7 @@ final class ChatAgentBarDataResolver implements PageResolver
         private readonly Journal $journal,
         private readonly ProjectChoiceReader $projectChoices,
         private readonly AgentAccountReader $accounts,
+        private readonly AgentProfileReader $profiles,
     ) {}
 
     /**
@@ -69,13 +72,16 @@ final class ChatAgentBarDataResolver implements PageResolver
     }
 
     /**
-     * The chat's agent as its menu shows it; none for a chat without one.
+     * The menu of the chat's agent; none for a chat without one.
      *
-     * @return Option<ChatAgentData>
+     * @return Option<ChatAgentMenuData>
      */
-    public function agent(): Option
+    public function menu(): Option
     {
-        return $this->agentInChat()->map($this->chatAgentOf(...));
+        return $this->agentInChat()->map(fn (AgentContract $agent): ChatAgentMenuData => new ChatAgentMenuData(
+            $this->chatAgentOf($agent),
+            $this->profiles->profileOf($agent),
+        ));
     }
 
     /**

@@ -21,15 +21,16 @@ final readonly class ShellSegmentTokenValidator implements SegmentOwnerReader
     public function __construct(private ShellSegmentCache $segments, private DriverRunStore $runs) {}
 
     /**
-     * Whether the token was made for the segment itself, or for a run of the actor whose tool call holds it.
+     * Whether the token was made for the segment itself, or for the run that brings the calls of the actor who runs it.
      */
-    public function accepts(string $segmentId, string $token): bool
+    public function accepts(string $segmentId, #[SensitiveParameter] string $token): bool
     {
-        return $this->segments->acceptsToken($segmentId, $token) || $this->isFromRunOfOwner($segmentId, $token);
+        return $this->segments->acceptsToken($segmentId, $token) || $this->acceptsAll([$segmentId], $token);
     }
 
     /**
-     * Whether the token was made for a run of the actor whose tool calls hold every one of the segments.
+     * Whether the token was made for the run that brings the calls of the actors who run the segments: the agent's own,
+     * and those of the subagents its driver started itself.
      *
      * @param  list<string>  $segmentIds
      * @param  string  $token
@@ -37,16 +38,23 @@ final readonly class ShellSegmentTokenValidator implements SegmentOwnerReader
      */
     public function acceptsAll(array $segmentIds, #[SensitiveParameter] string $token): bool
     {
-        $owners = $this->runs->runWithToken($token)->map(static fn (DriverRun $run): string => $run->actor_id);
+        $actorIds = [];
 
-        if ($owners->isEmpty() || $segmentIds === []) {
+        foreach ($segmentIds as $segmentId) {
+            foreach ($this->segments->actorOf($segmentId) as $actorId) {
+                $actorIds[$segmentId] = $actorId;
+            }
+        }
+
+        if ($actorIds === [] || array_diff($segmentIds, array_keys($actorIds)) !== []) {
             return false;
         }
 
-        return array_all(
-            $segmentIds,
-            fn (string $segmentId): bool => $this->segments->actorOf($segmentId)->isSameAs($owners),
-        );
+        $callerIds = array_unique($actorIds);
+
+        return $this->runs->runWithToken($token)
+            ->filter(static fn (DriverRun $run): bool => array_all($callerIds, self::bringsCallsOf($run, ?)))
+            ->isDefined();
     }
 
     /**
@@ -65,13 +73,11 @@ final readonly class ShellSegmentTokenValidator implements SegmentOwnerReader
     }
 
     /**
-     * Whether the token names a run of the actor whose tool call holds the segment.
+     * Whether the calls of the actor come in with the token of the run: its own agent, or a subagent the run's driver
+     * started itself.
      */
-    private function isFromRunOfOwner(string $segmentId, string $token): bool
+    private static function bringsCallsOf(DriverRun $run, string $actorId): bool
     {
-        $run = $this->runs->runWithToken($token);
-        $owner = $this->segments->actorOf($segmentId);
-
-        return $run->isDefined() && $owner->isDefined() && $owner->get() === $run->get()->actor_id;
+        return DriverRun::query()->inHostRun($run->id)->forActorId($actorId)->exists();
     }
 }

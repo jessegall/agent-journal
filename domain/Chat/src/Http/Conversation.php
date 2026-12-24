@@ -15,7 +15,6 @@ use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Broadcasts\ChatAgentTurnShown;
 use Domain\Chat\Broadcasts\ChatAgentUsageShown;
 use Domain\Chat\Contracts\ConversationChat;
-use Domain\Chat\Data\ChatAgentData;
 use Domain\Chat\Data\ChatAgentMenuData;
 use Domain\Chat\Data\ChatAgentUsageData;
 use Domain\Chat\Data\ChatConversationData;
@@ -243,9 +242,7 @@ final class Conversation
     private function agentMenuOf(): Option
     {
         // Someone who reads along has nothing to choose for the agent.
-        return $this->agentBars()->agent()
-            ->filter(fn (): bool => $this->policy->write($this->chat->recordId()))
-            ->map(static fn (ChatAgentData $agent): ChatAgentMenuData => ChatAgentMenuData::from(['agent' => $agent]));
+        return $this->agentBars()->menu()->filter(fn (): bool => $this->policy->write($this->chat->recordId()));
     }
 
     /**

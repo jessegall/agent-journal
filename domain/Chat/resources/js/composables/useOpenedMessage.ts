@@ -26,6 +26,9 @@ export function useOpenedMessage(
         if (id === null) return;
 
         await nextTick();
+        await scrollsRestored();
+
+        if (id !== heldId.value) return;
 
         list.value?.querySelector(`[data-message-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: "center" });
         litId.value = id;
@@ -36,4 +39,14 @@ export function useOpenedMessage(
     onBeforeUnmount(() => window.clearTimeout(timer));
 
     return { openedId, litId };
+}
+
+/** Inertia puts every list back where it stood in the first frame after a visit: from the next one on a list may move. */
+async function scrollsRestored(): Promise<void> {
+    await nextFrame();
+    await nextFrame();
+}
+
+function nextFrame(): Promise<number> {
+    return new Promise((resolve) => window.requestAnimationFrame(resolve));
 }

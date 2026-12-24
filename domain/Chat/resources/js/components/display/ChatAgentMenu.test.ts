@@ -51,8 +51,10 @@ const choices = {
     saveHref: "/chats/1/agent",
 };
 
-function openMenu(shown: object) {
-    const menu = { label: "Agent menu", agent: { ...agent, ...shown } };
+const coordinator = { name: "Coordinator", line: "Development · Addresses 2", href: "/profiles/p1" };
+
+function openMenu(shown: object, profile: object = coordinator) {
+    const menu = { label: "Agent menu", agent: { ...agent, ...shown }, profile };
     const page = mount(hosted(ChatAgentMenu), { props: { menu, usage: null }, attachTo: document.body });
 
     void page.get("[data-agent-menu-trigger]").trigger("click");
@@ -91,5 +93,33 @@ it("shows a line in place of the choices for an agent in a terminal", async () =
 
     expect(document.querySelector("[data-agent-settings-note]")).not.toBeNull();
     expect(document.querySelector("[data-effort-track]")).toBeNull();
+    page.unmount();
+});
+
+it.each([
+    ["with choices", { choices, settingsNote: null }],
+    ["in a terminal", { choices: null, settingsNote: "Change it in the terminal" }],
+])("shows the profile of an agent %s, which opens it", async (_, shown) => {
+    const page = openMenu(shown);
+
+    await vi.advanceTimersByTimeAsync(10);
+
+    const profile = document.querySelector("[data-agent-profile]");
+
+    expect(profile?.textContent).toContain("Coordinator");
+    expect(profile?.textContent).toContain("Development · Addresses 2");
+    expect(profile?.querySelector("a")?.getAttribute("href")).toBe("/profiles/p1");
+    page.unmount();
+});
+
+it("shows that an agent has no profile, without a link", async () => {
+    const page = openMenu({ choices, settingsNote: null }, { name: "None", line: null, href: null });
+
+    await vi.advanceTimersByTimeAsync(10);
+
+    const profile = document.querySelector("[data-agent-profile]");
+
+    expect(profile?.textContent).toContain("None");
+    expect(profile?.querySelector("a")).toBeNull();
     page.unmount();
 });
