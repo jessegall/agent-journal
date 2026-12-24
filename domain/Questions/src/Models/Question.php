@@ -14,6 +14,7 @@ use App\Engine\Data\DataCollection;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\Ids;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
@@ -396,7 +397,7 @@ final class Question extends RootModel implements
             return;
         }
 
-        $inboxIds = app(InboxesApi::class)->findMany(InboxFilters::visibleTo($actor))->pluck('id');
+        $inboxIds = app(InboxesApi::class)->findMany(InboxFilters::visibleTo($actor), new Ids());
         $actorIds = app(ActorUserReader::class)->idsBeside($actor);
 
         $query->where(static function (Builder $questions) use ($inboxIds, $actorIds): void {

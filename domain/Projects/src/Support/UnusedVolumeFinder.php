@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Docker\Enums\VolumePurpose;
+use App\Engine\Domains\ActorIds;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -114,7 +115,7 @@ final readonly class UnusedVolumeFinder
     private function filesOfDeletedAgents(array $volumes, array $scratchVolumes): array
     {
         $actorIds = array_column($scratchVolumes, 'actor_id');
-        $agentIds = $this->agents->findMany(AgentFilters::forActors($actorIds))->pluck('actorId')->all();
+        $agentIds = $this->agents->findMany(AgentFilters::forActors($actorIds), new ActorIds());
         $files = [];
 
         $left = new Collection($scratchVolumes)->whereNotIn('actor_id', $agentIds)->all();
@@ -150,8 +151,9 @@ final readonly class UnusedVolumeFinder
             }
         }
 
-        $agents = $this->agents->findMany(AgentFilters::forActors(array_keys($volumesByActor)));
-        $left = array_diff_key($volumesByActor, $agents->keyBy('actorId')->all());
+        $filters = AgentFilters::forActors(array_keys($volumesByActor));
+        $agentIds = $this->agents->findMany($filters, new ActorIds());
+        $left = array_diff_key($volumesByActor, array_flip($agentIds));
 
         return array_values(array_map(self::leftAfterWork(...), $left));
     }

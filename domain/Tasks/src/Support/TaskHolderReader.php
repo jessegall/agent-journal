@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support;
 
+use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\ModelQuery;
 use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Enums\TaskStatus;
@@ -74,9 +74,6 @@ final readonly class TaskHolderReader
      */
     private function actorIdsOf(AgentFilters $filters): array
     {
-        return $this->agents->findMany($filters)
-            ->map(static fn (AgentContract $agent): string => $agent->actorId)
-            ->values()
-            ->all();
+        return $this->agents->findMany($filters, new ActorIds());
     }
 }

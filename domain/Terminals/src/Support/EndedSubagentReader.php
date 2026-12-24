@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Support;
 
+use App\Engine\Domains\ActorIds;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -65,7 +66,7 @@ final readonly class EndedSubagentReader
             ->all();
 
         $filters = AgentFilters::forActors(array_values($actorIds))->undismissed();
-        $shownActorIds = $this->agents->findMany($filters)->pluck('actorId')->all();
+        $shownActorIds = $this->agents->findMany($filters, new ActorIds());
 
         return array_keys(array_diff($actorIds, $shownActorIds));
     }

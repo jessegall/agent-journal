@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Listeners;
 
+use App\Engine\Domains\Ids;
 use App\Events\ActorLeft;
-use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 
@@ -21,8 +21,8 @@ final readonly class GiveChatsToHeir
      */
     public function handle(ActorLeft $left): void
     {
-        $chats = $this->inboxes->findMany(InboxFilters::ownedBy([$left->actorId]));
-
-        $chats->each(fn (InboxContract $chat) => $this->inboxes->addMember($chat->id, $left->heirId));
+        foreach ($this->inboxes->findMany(InboxFilters::ownedBy([$left->actorId]), new Ids()) as $chatId) {
+            $this->inboxes->addMember($chatId, $left->heirId);
+        }
     }
 }

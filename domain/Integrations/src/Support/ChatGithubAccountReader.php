@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Integrations\Support;
 
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Domains\Ids;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Contracts\UserChats;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Integrations\Dto\ContainerCaller;
@@ -49,10 +49,8 @@ final readonly class ChatGithubAccountReader
      */
     public function accountsFor(string $actorId): array
     {
-        $chatIds = $this->inboxes->findMany(InboxFilters::forActor($this->actors->actorOf($actorId)))
-            ->map(static fn (InboxContract $chat): string => $chat->id)
-            ->values()
-            ->all();
+        $filters = InboxFilters::forActor($this->actors->actorOf($actorId));
+        $chatIds = $this->inboxes->findMany($filters, new Ids());
 
         $shownIds = [...$chatIds, ...$this->chats->shownFor($actorId, new None())];
         $accounts = [];

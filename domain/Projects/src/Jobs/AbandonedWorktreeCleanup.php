@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\Attributes\RunEvery;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -27,7 +28,7 @@ final class AbandonedWorktreeCleanup implements BusMessage, ShouldQueue
         $checkouts = ProjectCheckout::query()->agentWorktrees()->notEnded()->get();
         $actorIds = $checkouts->toBase()->map(static fn (ProjectCheckout $checkout): string => $checkout->actor_id);
         $filters = AgentFilters::forActors($actorIds->values()->all())->undismissed();
-        $shownActorIds = $agents->findMany($filters)->pluck('actorId')->all();
+        $shownActorIds = $agents->findMany($filters, new ActorIds());
 
         foreach ($checkouts->whereNotIn('actor_id', $shownActorIds) as $checkout) {
             $jobs->dispatch(new RemoveAbandonedWorktree($checkout->project_id, $checkout->storage_id));

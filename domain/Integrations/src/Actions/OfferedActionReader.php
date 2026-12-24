@@ -6,7 +6,7 @@ namespace Domain\Integrations\Actions;
 
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Domains\Contracts\Journal;
-use Domain\Core\Inboxes\Contracts\InboxContract;
+use App\Engine\Domains\Ids;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Integrations\Contracts\ActionOfferSource;
@@ -51,10 +51,7 @@ final readonly class OfferedActionReader
 
         $agent = $this->actors->actorOf($actorId);
 
-        $chatIds = $this->inboxes->findMany(InboxFilters::forActor($agent))
-            ->map(static fn (InboxContract $chat): string => $chat->id)
-            ->values()
-            ->all();
+        $chatIds = $this->inboxes->findMany(InboxFilters::forActor($agent), new Ids());
 
         $allowances = $this->allowancesFor($actorId);
 

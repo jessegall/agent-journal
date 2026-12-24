@@ -6,6 +6,7 @@ namespace Domain\Projects\Http;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Domains\Ids;
 use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
@@ -106,8 +107,8 @@ final readonly class ProjectChatsPart implements PlacedProjectPagePart
         $filters = InboxFilters::forActor($this->current->actor())->withAnyOf($agentIds)->limit(self::FOLLOWED_MAXIMUM);
         $events = [];
 
-        foreach ($this->inboxes->findMany($filters) as $chat) {
-            $events[] = DataResolver::broadcastNameAt(InboxEvent::class, RecordReference::to(Inbox::class, $chat->id));
+        foreach ($this->inboxes->findMany($filters, new Ids()) as $chatId) {
+            $events[] = DataResolver::broadcastNameAt(InboxEvent::class, RecordReference::to(Inbox::class, $chatId));
         }
 
         foreach ($agentIds as $agentId) {

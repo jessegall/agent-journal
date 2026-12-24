@@ -7,6 +7,7 @@ namespace Domain\Comments\Http;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\UserReader;
+use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
@@ -104,7 +105,7 @@ final readonly class CommentMoments implements RecordMoments
         $replies = Comment::query()->replyingTo($comments);
         $writerIds = $replies->distinct()->pluck('actor_id')->map(strval(...))->values()->all();
         $filters = AgentFilters::forActors($writerIds);
-        $agentIds = $this->agents->findMany($filters)->pluck('actorId')->all();
+        $agentIds = $this->agents->findMany($filters, new ActorIds());
 
         $comments->load([
             'replies' => static fn (HasMany $replies) => $replies->whereIn('actor_id', $agentIds)

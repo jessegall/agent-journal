@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Resolvers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Domains\Ids;
 use App\Engine\Options\None;
 use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
@@ -20,7 +21,6 @@ use Domain\Chat\Models\ChatMark;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\SubagentMessageFilters;
-use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\InboxFilters;
@@ -85,10 +85,11 @@ final readonly class ChatSubagentConversationResolver implements PageResolver
     {
         $agent = $this->subagent->record();
 
-        $inboxes = $this->inboxes->findMany(InboxFilters::forActor($agent)->limit(self::INBOX_LIMIT))
-            ->map(static fn (InboxContract $inbox): RecordReference => RecordReference::to(Inbox::class, $inbox->id))
-            ->values()
-            ->all();
+        $filters = InboxFilters::forActor($agent)->limit(self::INBOX_LIMIT);
+        $inboxes = array_map(
+            static fn (string $inboxId): RecordReference => RecordReference::to(Inbox::class, $inboxId),
+            $this->inboxes->findMany($filters, new Ids()),
+        );
 
         return [
             DataResolver::broadcastNameAt(ChatEvent::class, $this->chat->place()),

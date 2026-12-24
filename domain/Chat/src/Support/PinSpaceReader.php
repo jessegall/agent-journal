@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\ActorIds;
 use Domain\Chat\Dto\PinDestination;
 use Domain\Chat\Dto\PinSpace;
 use Domain\Chat\Models\ChatPin;
 use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 
@@ -59,9 +59,8 @@ final readonly class PinSpaceReader
      */
     private function agentIdsAmong(array $actorIds): array
     {
-        return $this->agents->findMany(AgentFilters::forActors(array_values(array_unique($actorIds))))
-            ->map(static fn (AgentContract $agent): string => $agent->actorId)
-            ->values()
-            ->all();
+        $filters = AgentFilters::forActors(array_values(array_unique($actorIds)));
+
+        return $this->agents->findMany($filters, new ActorIds());
     }
 }

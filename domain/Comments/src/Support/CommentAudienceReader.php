@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Comments\Support;
 
 use App\Engine\Actors\Contracts\UserReader;
+use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
@@ -80,9 +81,7 @@ final readonly class CommentAudienceReader
             return [];
         }
 
-        $agentIds = $this->agents->findMany(AgentFilters::forActors($actorIds))
-            ->map(static fn (AgentContract $agent): string => $agent->actorId)
-            ->all();
+        $agentIds = $this->agents->findMany(AgentFilters::forActors($actorIds), new ActorIds());
 
         return array_values(array_unique(array_intersect($actorIds, $agentIds)));
     }
