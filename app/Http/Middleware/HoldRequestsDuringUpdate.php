@@ -39,6 +39,12 @@ final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
     ];
 
     /**
+     * The address of the tools of agents. A tool that is refused fails for its agent, so its call goes back to the same
+     * address until the update is over.
+     */
+    private const string TOOL_PATHS = 'agent/mcp/*';
+
+    /**
      * How long, in milliseconds, a request waits between two looks at the hold.
      */
     private const int LOOK_INTERVAL = 250;
@@ -83,7 +89,7 @@ final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
 
         $this->waitForUpdate();
 
-        if ($this->app->maintenanceMode()->active() && $this->hold->isHandedOver()) {
+        if ($this->app->maintenanceMode()->active() && $this->goesBack($request)) {
             return $this->sendBack($request);
         }
 
@@ -135,6 +141,14 @@ final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
     private function isHeld(int $waited): bool
     {
         return $waited < $this->waitLimit() && $this->app->maintenanceMode()->active() && ! $this->hold->isHandedOver();
+    }
+
+    /**
+     * Whether a request that waited goes back in place of being refused: the new app takes it over, or it calls a tool.
+     */
+    private function goesBack(Request $request): bool
+    {
+        return $this->hold->isHandedOver() || $request->is(self::TOOL_PATHS);
     }
 
     /**

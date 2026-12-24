@@ -96,6 +96,15 @@ final class HoldRequestsDuringUpdateTest extends EngineTestCase
         $this->get('/login')->assertServiceUnavailable()->assertHeader('Retry-After', 1);
     }
 
+    public function test_a_tool_of_an_agent_that_is_held_too_long_goes_back_and_is_never_refused(): void
+    {
+        $this->withExceptionHandling();
+
+        $this->app->maintenanceMode()->activate(['status' => 503]);
+
+        $this->postJson('/agent/mcp/v1')->assertStatus(307)->assertRedirect(url('/agent/mcp/v1'));
+    }
+
     public function test_a_held_request_is_refused_before_the_request_time_limit_cuts_it_off(): void
     {
         $this->withExceptionHandling();
