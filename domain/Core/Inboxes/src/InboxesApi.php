@@ -26,6 +26,7 @@ use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\DeleteUpload\DeleteUploadCommand;
 use Domain\Core\Inboxes\Commands\GiveInbox\GiveInboxCommand;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
+use Domain\Core\Inboxes\Commands\OpenDirectInbox\OpenDirectInboxCommand;
 use Domain\Core\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
@@ -71,8 +72,6 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
 
     public function __construct(
         private CommandBus $commands,
-        private SharedInboxResolver $shared,
-        private Support\MessageChainReader $causes,
         private InboxPreparer $preparer,
     ) {}
 
@@ -97,18 +96,9 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
      * {@inheritDoc}
      */
     #[Override]
-    public function causeOf(Actor $writer): Option
+    public function openDirect(Actor $actor, Actor $other): InboxContract
     {
-        return $this->causes->chainOf($writer);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function sharedBy(Actor $actor, Actor $other): string
-    {
-        return $this->shared->inboxIdBetween($actor, $other);
+        return $this->commands->dispatch(new OpenDirectInboxCommand([$actor->actorId(), $other->actorId()]));
     }
 
     /**

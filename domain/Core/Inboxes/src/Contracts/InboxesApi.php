@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Contracts;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Bus\Data\ChainData;
 use App\Engine\Domains\ById;
 use App\Engine\Domains\Contracts\ResourceApi;
 use App\Engine\Domains\Contracts\ResultFormat;
@@ -35,16 +34,6 @@ use Illuminate\Support\Collection;
 interface InboxesApi extends ResourceApi
 {
     /**
-     * The cause inherited from the acting writer's turn and any work already underway.
-     *
-     * @param  Actor  $writer
-     * @return Option<ChainData>
-     */
-    public function causeOf(Actor $writer): Option;
-
-    // ----------[ Inboxes ]----------
-
-    /**
      * The members the filters keep, in the format given.
      *
      * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|list<string>
@@ -59,9 +48,9 @@ interface InboxesApi extends ResourceApi
     ): Collection|LengthAwarePaginator|array;
 
     /**
-     * The id of the newest inbox only these two actors are in, made when they have none.
+     * Gives the inbox only these two actors are in, made when they have none; two calls at once make one.
      */
-    public function sharedBy(Actor $actor, Actor $other): string;
+    public function openDirect(Actor $actor, Actor $other): InboxContract;
 
     /**
      * Creates an inbox with these members.

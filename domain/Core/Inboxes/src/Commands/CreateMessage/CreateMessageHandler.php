@@ -6,6 +6,7 @@ namespace Domain\Core\Inboxes\Commands\CreateMessage;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
+use App\Engine\Bus\CauseReader;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -16,13 +17,12 @@ use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Jobs\MentionLinker;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
-use Domain\Core\Inboxes\Support\MessageChainReader;
 use Generator;
 
 #[Handles(CreateMessageCommand::class)]
 final readonly class CreateMessageHandler extends CommandHandler
 {
-    public function __construct(private MessageChainReader $causes, private RunDeliveries $deliveries) {}
+    public function __construct(private CauseReader $causes, private RunDeliveries $deliveries) {}
 
     /**
      * Creates the actor's message in the inbox with the next number, and looks for the records it names afterwards.
@@ -55,7 +55,7 @@ final readonly class CreateMessageHandler extends CommandHandler
 
         $answered = $repliesToMessage->flatMap(static fn (Message $given): Option => $given->chain);
 
-        foreach ($this->causes->chainOf($actor, [...$answered]) as $chain) {
+        foreach ($this->causes->causeOf($actor, [...$answered]) as $chain) {
             $message->keepChain($chain);
         }
 

@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Support;
 
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\Ids;
 use App\Engine\Drivers\Data\NativeSubagentData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -16,6 +17,8 @@ use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Commands\ObserveNativeSubagent\ObserveNativeSubagentCommand;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Enums\ArchiveFilter;
+use Domain\Core\Inboxes\InboxFilters;
 use Override;
 
 /**
@@ -50,10 +53,12 @@ final readonly class NativeParticipantSource implements RunParticipantSource
      */
     private function participant(Agent $child, Agent $parent): RunParticipant
     {
-        $inboxId = $this->inboxes->sharedBy(
-            $this->actors->actorOf($child->actor_id),
-            $this->actors->actorOf($parent->actor_id),
-        );
+        $actor = $this->actors->actorOf($child->actor_id);
+        $starter = $this->actors->actorOf($parent->actor_id);
+        $shared = InboxFilters::onlyBetween($actor, $starter)->matching(ArchiveFilter::Active)->limit(1);
+
+        $inboxId = Option::fromArraysValue($this->inboxes->findMany($shared, new Ids()), 0)
+            ->getOrCall(fn (): string => $this->inboxes->openDirect($actor, $starter)->id);
 
         return new RunParticipant($child->actor_id, $inboxId);
     }

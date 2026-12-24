@@ -18,8 +18,8 @@ final class OpenDirectInboxTest extends EngineTestCase
         $actorId = $this->newActor()->actorId();
         $otherId = $this->newActor()->actorId();
 
-        $first = $this->dispatch(new OpenDirectInboxCommand(CreateInboxData::new('Ada and Bo'), [$actorId, $otherId]));
-        $second = $this->dispatch(new OpenDirectInboxCommand(CreateInboxData::new('Bo and Ada'), [$otherId, $actorId]));
+        $first = $this->dispatch(new OpenDirectInboxCommand([$actorId, $otherId]));
+        $second = $this->dispatch(new OpenDirectInboxCommand([$otherId, $actorId]));
 
         $this->assertSame($first->id, $second->id);
         $this->assertDatabaseCount('inboxes', 1);
@@ -33,7 +33,7 @@ final class OpenDirectInboxTest extends EngineTestCase
             new CreateInboxCommand(CreateInboxData::new('Team'), [$actorId, $otherId, $this->newActor()->actorId()]),
         );
 
-        $direct = $this->dispatch(new OpenDirectInboxCommand(CreateInboxData::new('Ada and Bo'), [$actorId, $otherId]));
+        $direct = $this->dispatch(new OpenDirectInboxCommand([$actorId, $otherId]));
 
         $this->assertNotSame($room->id, $direct->id);
     }

@@ -36,6 +36,16 @@ final readonly class InboxFilters extends ResourceFilters
     }
 
     /**
+     * The inboxes only these two actors are in, the newest first.
+     */
+    public static function onlyBetween(Actor $actor, Actor $other): self
+    {
+        return self::all()->whereBounded(
+            static fn (ModelQuery $query): ModelQuery => $query->onlyBetween($actor, $other),
+        );
+    }
+
+    /**
      * The inboxes the actors own, the newest first.
      *
      * @param  list<string>  $actorIds

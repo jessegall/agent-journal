@@ -6,9 +6,9 @@ namespace Domain\Questions\Commands\AnswerQuestion;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
+use App\Engine\Bus\CauseReader;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Data\EventOrigin;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Questions\Data\AnswerQuestionData;
 use Domain\Questions\Jobs\UndockQuestion;
 use Domain\Questions\Jobs\WriteQuestionAnswer;
@@ -18,7 +18,7 @@ use Generator;
 #[Handles(AnswerQuestionCommand::class)]
 final readonly class AnswerQuestionHandler extends CommandHandler
 {
-    public function __construct(private InboxesApi $inboxes) {}
+    public function __construct(private CauseReader $causes) {}
 
     /**
      * Gives the question its answer, writes it in the chat of the question and takes the question out of the docks.
@@ -29,7 +29,7 @@ final readonly class AnswerQuestionHandler extends CommandHandler
         AnswerQuestionData $data,
         Actor $actor,
     ): Generator {
-        $chain = $this->inboxes->causeOf($actor);
+        $chain = $this->causes->causeOf($actor);
         $origin = EventOrigin::capture($actor, $chain);
 
         $question->answer($data, $origin);

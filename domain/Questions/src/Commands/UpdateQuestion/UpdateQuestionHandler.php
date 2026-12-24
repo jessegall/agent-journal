@@ -6,9 +6,9 @@ namespace Domain\Questions\Commands\UpdateQuestion;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
+use App\Engine\Bus\CauseReader;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Data\EventOrigin;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Jobs\UndockQuestion;
 use Domain\Questions\Models\Question;
@@ -17,7 +17,7 @@ use Generator;
 #[Handles(UpdateQuestionCommand::class)]
 final readonly class UpdateQuestionHandler extends CommandHandler
 {
-    public function __construct(private InboxesApi $inboxes) {}
+    public function __construct(private CauseReader $causes) {}
 
     /**
      * Updates the question with the given changes, and takes it out of the docks when it ended.
@@ -29,7 +29,7 @@ final readonly class UpdateQuestionHandler extends CommandHandler
         Actor $actor,
     ): Generator {
         if ($question->updateWith($data)) {
-            $chain = $this->inboxes->causeOf($actor);
+            $chain = $this->causes->causeOf($actor);
             $origin = EventOrigin::capture($actor, $chain);
 
             $question->recordAnswer($origin);

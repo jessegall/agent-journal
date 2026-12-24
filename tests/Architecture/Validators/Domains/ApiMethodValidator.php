@@ -63,8 +63,6 @@ final readonly class ApiMethodValidator extends CodeValidator
         'AutomationApi::runIsWaiting',
         'ChatApi::insertedTextNames',
         'ChatApi::visibleChats',
-        'InboxesApi::causeOf',
-        'InboxesApi::sharedBy',
         'ProfilesApi::grantedValues',
         'ProfilesApi::journalDispatchRefusal',
         'ProjectsApi::checkoutSourceOf',

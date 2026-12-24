@@ -6,6 +6,7 @@ namespace Domain\Core\Inboxes\Commands\WriteTurnReply;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
+use App\Engine\Bus\CauseReader;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Data\ChainData;
 use App\Engine\Options\None;
@@ -17,7 +18,6 @@ use Domain\Core\Inboxes\Dto\TaggedReplyText;
 use Domain\Core\Inboxes\Jobs\MentionLinker;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
-use Domain\Core\Inboxes\Support\MessageChainReader;
 use Generator;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
@@ -25,7 +25,7 @@ use Illuminate\Support\Collection;
 #[Handles(WriteTurnReplyCommand::class)]
 final readonly class WriteTurnReplyHandler extends CommandHandler
 {
-    public function __construct(private MessageChainReader $causes) {}
+    public function __construct(private CauseReader $causes) {}
 
     /**
      * Creates the actor's reply in the inbox, and the reply to each message a command names; gives the turn's reply, or
@@ -54,7 +54,7 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
         $named = self::messagesNamedBy($tagged->replies);
         $writtenReplies = $this->writtenRepliesTo($tagged->replies, $named, $inbox, $run, $actor, $repliesToMessage);
 
-        $chain = $this->causes->chainInRun($actor, $command->runId, self::chainsOf([$repliesToMessage, ...$named]));
+        $chain = $this->causes->causeInRun($actor, $command->runId, self::chainsOf([$repliesToMessage, ...$named]));
 
         self::keepChain($writtenReplies, $chain);
 

@@ -5,14 +5,12 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\WorkerAccess;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use Domain\Core\Inboxes\Commands\OpenDirectInbox\OpenDirectInboxCommand;
-use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Support\OutsiderPlaces;
@@ -26,7 +24,6 @@ final readonly class SharedInboxResolver
         private CommandBus $commands,
         private CurrentActor $current,
         private ActorResolver $actors,
-        private ActorNameReader $names,
         private RecordTypeRegistry $types,
         private OutsiderPlaces $places,
         private WorkerAccess $workers,
@@ -54,7 +51,7 @@ final readonly class SharedInboxResolver
      * The id of the newest inbox the two actors have alone, made when they have none; for someone of another
      * journal the one shared with it, refused for who is not in it.
      */
-    public function inboxIdBetween(Actor $actor, Actor $other): string
+    private function inboxIdBetween(Actor $actor, Actor $other): string
     {
         foreach ($this->places->inboxIdOf($other) as $inboxId) {
             return $this->sharedWith($actor, $other, $inboxId);
@@ -62,7 +59,9 @@ final readonly class SharedInboxResolver
 
         return Inbox::query()->onlyBetween($actor, $other)->notArchived()->newestFirst()->option()
             ->map(static fn (Inbox $shared): string => $shared->id)
-            ->getOrCall(fn (): string => $this->createBetween($actor, $other));
+            ->getOrCall(fn (): string => $this->commands->dispatch(
+                new OpenDirectInboxCommand([$actor->actorId(), $other->actorId()]),
+            )->id);
     }
 
     /**
@@ -89,20 +88,5 @@ final readonly class SharedInboxResolver
         $this->workers->assertOpenTo($sender, $recipientId);
 
         return $this->actors->actorOf($recipientId);
-    }
-
-    /**
-     * Makes an inbox for the two actors, named after them.
-     */
-    private function createBetween(Actor $actor, Actor $other): string
-    {
-        $memberIds = [$actor->actorId(), $other->actorId()];
-
-        $label = __('inboxes.shared_inbox_resolver.label', [
-            'actor' => $this->names->nameOf($actor->actorId()),
-            'other' => $this->names->nameOf($other->actorId()),
-        ]);
-
-        return $this->commands->dispatch(new OpenDirectInboxCommand(CreateInboxData::new($label), $memberIds))->id;
     }
 }

@@ -5,27 +5,31 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Commands\OpenDirectInbox;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Models;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Support\NewInboxOwner;
 use Domain\Core\Inboxes\Support\OutsiderPlaces;
 
 #[Handles(OpenDirectInboxCommand::class)]
 final readonly class OpenDirectInboxHandler extends CommandHandler
 {
-    public function __construct(private OutsiderPlaces $places) {}
+    public function __construct(
+        private OutsiderPlaces $places,
+        private ActorNameReader $names,
+        private NewInboxOwner $owners,
+    ) {}
 
     /**
      * Locks both actors in the same order every time, then looks again for their shared inbox before making one.
      *
-     * @param  CreateInboxData  $data
      * @param  list<Actor>  $members
      * @return Inbox
      */
-    public function handle(CreateInboxData $data, array $members): Inbox
+    public function handle(array $members): Inbox
     {
         $this->places->assertNoneOf($members);
 
@@ -37,8 +41,9 @@ final readonly class OpenDirectInboxHandler extends CommandHandler
             ->pluck('id');
 
         return Inbox::query()->onlyBetween($actor, $other)->notArchived()->newestFirst()->option()
-            ->getOrCall(static function () use ($data, $members, $actor): Inbox {
-                $inbox = Inbox::create($data, new Some($actor->actorId()));
+            ->getOrCall(function () use ($members, $actor, $other): Inbox {
+                $data = CreateInboxData::new($this->labelFor($actor, $other));
+                $inbox = Inbox::create($data, $this->owners->among([$actor->actorId(), $other->actorId()]));
 
                 foreach ($members as $member) {
                     $inbox->addMember($member);
@@ -46,5 +51,16 @@ final readonly class OpenDirectInboxHandler extends CommandHandler
 
                 return $inbox;
             });
+    }
+
+    /**
+     * The name of an inbox of the two actors.
+     */
+    private function labelFor(Actor $actor, Actor $other): string
+    {
+        return __('inboxes.shared_inbox_resolver.label', [
+            'actor' => $this->names->nameOf($actor->actorId()),
+            'other' => $this->names->nameOf($other->actorId()),
+        ]);
     }
 }

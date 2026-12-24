@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Automation\Tests\Actions;
 
 use App\Engine\Actors\JournalActor;
+use App\Engine\Bus\CauseReader;
 use App\Engine\Bus\Data\ChainData;
 use App\Engine\Bus\LeftMessageSender;
 use App\Engine\Options\None;
@@ -22,7 +23,6 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Core\Inboxes\Support\MessageChainReader;
 use Domain\Core\Inboxes\Support\MessageCreatedSource;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
@@ -38,7 +38,7 @@ use RuntimeException;
 use Tests\Support\EngineTestCase;
 
 #[CoversClass(MessageCreatedSource::class)]
-#[CoversClass(MessageChainReader::class)]
+#[CoversClass(CauseReader::class)]
 #[CoversClass(ShowAutomationRun::class)]
 final class SaidInChatTest extends EngineTestCase
 {
