@@ -7,6 +7,7 @@ namespace Domain\Integrations\Data;
 use App\Engine\Data\CommandData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use SensitiveParameter;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -47,10 +48,7 @@ final class DescribedServiceData extends CommandData
      */
     public function proposedBy(string $actorId): self
     {
-        return self::from([
-            ...$this->all(),
-            'proposerActorId' => $actorId,
-        ]);
+        return clone ($this, ['proposerActorId' => new Some($actorId)]);
     }
 
     /**

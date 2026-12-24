@@ -6,6 +6,7 @@ namespace Domain\Secrets;
 
 use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use Domain\Secrets\Models\Secret;
 use Domain\Secrets\Resources\SecretResource;
@@ -47,7 +48,10 @@ final readonly class SecretsApi implements Contracts\SecretsApi, DomainApi
     private function ownedBy(string $ownerId, string $token): Option
     {
         return Option::fromArraysValue($this->tokens->tokensIn($token), $token)->flatMap(
-            static fn (string $id): Option => Secret::query()->forActorId($ownerId)->whereKey($id)->option(),
+            static fn (string $name): Option => Secret::query()
+                ->forActorId($ownerId)
+                ->whereKey(RecordReference::fromText($name)->id)
+                ->option(),
         );
     }
 }
