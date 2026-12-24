@@ -10,8 +10,9 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
+use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
-use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
+use Domain\Automation\Commands\CreateAutomationDraft\CreateAutomationDraftCommand;
 use Domain\Automation\Contracts\AutomationContract;
 use Domain\Automation\Data\ActionDescriptionData;
 use Domain\Automation\Data\AutomationIntegrationData;
@@ -38,6 +39,7 @@ use Domain\Chat\Contracts\ChatApi;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Support\Collection;
 
 /**
@@ -92,7 +94,7 @@ final readonly class ChatAutomationReader
             'items' => $automations->map($items->itemOf(...))->values()->all(),
             'canChange' => $this->access->mayWrite($viewer, $place),
             'place' => $place->toText(),
-            'createHref' => ReaderActionAddress::withoutRecord(CreateAutomationCommand::class),
+            'createHref' => ReaderActionAddress::withoutRecord(CreateAutomationDraftCommand::class),
         ]);
     }
 
@@ -107,7 +109,7 @@ final readonly class ChatAutomationReader
         return ChatAutomationChoicesData::from([
             'actions' => self::actionChoices($this->actions->descriptions(), $this->actions->forms()),
             'speakers' => ChatAutomationSpeakerData::listOf($memberIds, $this->names->namesOf($memberIds)),
-            'events' => self::eventChoices($this->triggers->labels()),
+            'events' => self::eventChoices($this->triggers->labels(), $this->triggers->icons()),
             'destinations' => $this->placeChoices(InboxFilters::writableBy($viewer), $place->id),
             'sources' => $this->placeChoices(InboxFilters::forActor($viewer), $place->id),
             'checkTargets' => $this->runners->choices($viewer, $place),
@@ -173,6 +175,10 @@ final readonly class ChatAutomationReader
                 'value' => $key,
                 'label' => $action->label,
                 'needsText' => $action->needsText,
+                'icon' => $action->icon,
+                'sendsToChat' => $action->sendsToChat,
+                'namesRecipient' => $action->namesRecipient,
+                'joints' => $action->joints,
                 'fields' => $form->fields,
                 'required' => $form->required,
             ]);
@@ -185,9 +191,10 @@ final readonly class ChatAutomationReader
      * The events the form lets someone choose from.
      *
      * @param  array<string, string>  $events  the label of each event by its key
+     * @param  array<string, Icon>  $icons  the icon of each event by its key
      * @return list<ChatAutomationEventData>
      */
-    private static function eventChoices(array $events): array
+    private static function eventChoices(array $events, array $icons): array
     {
         $choices = [];
 
@@ -195,6 +202,7 @@ final readonly class ChatAutomationReader
             $choices[] = ChatAutomationEventData::from([
                 'value' => $key,
                 'label' => $label,
+                'icon' => $icons[$key],
             ]);
         }
 
@@ -302,6 +310,7 @@ final readonly class ChatAutomationReader
         return ChatAutomationPlaceData::from([
             'value' => $inbox->id,
             'label' => $inbox->label,
+            'place' => RecordReference::to(Inbox::class, $inbox->id)->toText(),
         ]);
     }
 

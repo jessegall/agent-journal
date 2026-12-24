@@ -236,7 +236,7 @@ readonly label: string,
 readonly icon: Icon,
 readonly href: string,
 readonly component: PageComponentData,
-readonly staysOnPhone: boolean,
+readonly isInMenu: boolean,
 readonly opensWithPage: boolean,
 readonly place: CardPlace,
 readonly placeHref?: string,
@@ -1219,7 +1219,7 @@ readonly PidsLimit?: number,
 readonly CapDrop?: string[],
 readonly Annotations?: Record<string, string>,
 };
-export type Icon = 'home' | 'speech' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'help' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'user' | 'id-card' | 'book' | 'folder' | 'github' | 'laptop' | 'file' | 'term' | 'toolbox' | 'layers' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal' | 'sun' | 'moon' | 'monitor' | 'wide' | 'branch' | 'lock' | 'pop-out' | 'pin' | 'plug' | 'link' | 'userplus' | 'note' | 'pencil' | 'trash';
+export type Icon = 'home' | 'speech' | 'float' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'help' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'user' | 'id-card' | 'book' | 'folder' | 'github' | 'laptop' | 'file' | 'term' | 'toolbox' | 'layers' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal' | 'sun' | 'moon' | 'appearance' | 'monitor' | 'wide' | 'branch' | 'lock' | 'pop-out' | 'pin' | 'star' | 'users' | 'close' | 'tab' | 'plug' | 'link' | 'userplus' | 'note' | 'pencil' | 'trash';
 export type IconStatus = 'open' | 'working' | 'testing' | 'waiting' | 'resting' | 'done' | 'cancelled' | 'failed' | 'faint' | 'loading';
 export type ImageChange = {
 readonly operation: ImageOperation,
@@ -1626,7 +1626,7 @@ readonly dangerous: boolean,
 readonly shortcut: string | null,
 readonly display: MenuItemDisplay | null,
 };
-export type MenuItemDisplay = 'collapsed' | 'expanded';
+export type MenuItemDisplay = 'collapsed' | 'expanded' | 'wide-window';
 export type MenuItemMark = 'chosen' | 'option' | 'ticked' | 'unticked' | 'done' | 'running' | 'waiting' | 'failed';
 export type MenuKeyData = {
 readonly key: string,
@@ -2492,6 +2492,7 @@ export type ResourcesData = {
 readonly isServer: boolean,
 readonly computer: number,
 readonly cores: number,
+readonly containerCores: number,
 readonly current: number,
 readonly calculated: number,
 readonly comfortable: number | null,
@@ -2874,7 +2875,6 @@ export type ShellCallProgress = {
 readonly segments: ShellSegmentTime[],
 };
 export type ShellData = {
-readonly actionsLabel: string,
 readonly searchLabel: string,
 readonly searchResultsLabel: string,
 readonly filterLabel: string,
@@ -2888,13 +2888,12 @@ readonly searchHint: string,
 readonly noResultsLabel: string,
 readonly expandSidebar: string,
 readonly collapseSidebar: string,
-readonly accountLabel: string,
 readonly pagesLabel: string,
 readonly ownerLabel: string,
 readonly memberLabel: string,
 readonly reconnecting: string,
 readonly retry: string,
-readonly accountMenu: MenuData,
+readonly journalMenu: MenuData,
 readonly menu: ShellMenuData,
 readonly menuOwners: string[],
 readonly projectFolders: string[],

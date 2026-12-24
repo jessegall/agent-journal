@@ -13,6 +13,7 @@ use App\Engine\Options\Some;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\RecordReference;
+use App\Enums\Icon;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationOptionData;
 use Domain\Automation\Attributes\ActionKey;
@@ -62,6 +63,12 @@ final readonly class MakeTask implements ChecksActionReach, ConfiguresAction, Li
             'label' => __('tasks.automation.make'),
             'doneLabel' => __('tasks.automation.made'),
             'assigneeField' => 'holder',
+            'icon' => Icon::Todos,
+            'outsideLabel' => __('tasks.automation.outside'),
+            'joints' => [
+                'holder' => __('tasks.automation.for'),
+                'project' => __('tasks.automation.in'),
+            ],
         ]);
     }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Http\Resolvers;
 
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -14,11 +15,13 @@ use Domain\Automation\Commands\DeleteAutomationDraft\DeleteAutomationDraftComman
 use Domain\Automation\Commands\MoveAutomationDraft\MoveAutomationDraftCommand;
 use Domain\Automation\Commands\RunAutomationDraft\RunAutomationDraftCommand;
 use Domain\Automation\Commands\TurnOnAutomationDraft\TurnOnAutomationDraftCommand;
+use Domain\Automation\Contracts\AutomationHomePage;
 use Domain\Automation\Data\AutomationDraftData;
 use Domain\Automation\Data\AutomationIntegrationData;
 use Domain\Automation\Data\DraftRunData;
 use Domain\Automation\Enums\Limit;
 use Domain\Automation\Http\Support\AutomationHomePages;
+use Domain\Automation\Http\Support\DraftApprovalReader;
 use Domain\Automation\Models\AutomationDraft;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Support\ActionRegistry;
@@ -41,6 +44,8 @@ final readonly class AutomationDraftReader
         private DraftGapFinder $gaps,
         private ServiceRegistry $services,
         private ActionRegistry $actions,
+        private DraftApprovalReader $approvals,
+        private ActorNameReader $actors,
         private CurrentActor $current,
     ) {}
 
@@ -56,7 +61,16 @@ final readonly class AutomationDraftReader
         $home = $draft->homeReference();
         $left = $this->gaps->in($definition, $home);
         $lastRun = $draft->lastRun();
-        $frame = self::frameOf($draft, $chat, $left, $lastRun);
+        $approvals = $this->approvals->approvalsOf($draft, $viewer);
+
+        $frame = [
+            ...self::frameOf($draft, $chat, $left, $lastRun),
+            'chatMark' => $this->homes->forType($home->type)->flatMap(
+                static fn (AutomationHomePage $page): Option => $page->agentMarkOf($home),
+            ),
+            'recipient' => $this->actors->nameOf($draft->actor_id),
+            'turnOn' => self::onlyComplete(self::turnOnActionOf($draft, $approvals !== []), $left),
+        ];
 
         if (! $this->access->mayReadDefinition($viewer, $definition)) {
             return self::restrictedData($frame);
@@ -79,6 +93,7 @@ final readonly class AutomationDraftReader
             'left' => $left,
             'canChange' => $this->access->mayChangeDraft($viewer, $draft),
             'lastRun' => $lastRun->map(DraftRunData::of(...)),
+            'approvals' => $approvals,
         ]);
     }
 
@@ -126,7 +141,6 @@ final readonly class AutomationDraftReader
             'leftLabel' => trans_choice('automation.draft.left', count($left)),
             'changeHref' => self::quietly(ChangeAutomationDraftCommand::class, $draft),
             'moveHref' => self::quietly(MoveAutomationDraftCommand::class, $draft),
-            'turnOn' => self::onlyComplete(self::turnOnActionOf($draft), $left),
             'run' => self::onlyComplete(self::runActionOf($draft, $lastRun), $left),
             'delete' => self::deleteActionOf($draft),
         ];
@@ -168,12 +182,14 @@ final readonly class AutomationDraftReader
     }
 
     /**
-     * Turns the draft into an automation as it is shown.
+     * Turns the draft into an automation as it is shown, which approves what an agent put in it.
      */
-    private static function turnOnActionOf(AutomationDraft $draft): PageActionData
+    private static function turnOnActionOf(AutomationDraft $draft, bool $isApproval): PageActionData
     {
+        $label = $isApproval ? __('automation.chat.approve') : __('automation.chat.turn_on');
+
         return PageActionData::ofCommand(
-            __('automation.chat.turn_on'),
+            $label,
             TurnOnAutomationDraftCommand::class,
             $draft->id,
             ['version' => $draft->version],

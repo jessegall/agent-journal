@@ -81,7 +81,7 @@ final readonly class ChatAutomationPage implements AutomationHomePage
             'automations' => $data,
             'automation' => $data->items[0],
             'chat' => $inbox->label,
-            'chatMark' => $this->markOf($inbox->id),
+            'chatMark' => $this->agentMarkOf($place),
             'readerLabel' => __('automation.page.record', ['number' => $automation->number]),
             'menuLabel' => __('core.page_action.menu_label'),
             'openChat' => PageActionData::visit(__('automation.page.open_chat'), $chat),
@@ -92,14 +92,12 @@ final readonly class ChatAutomationPage implements AutomationHomePage
     }
 
     /**
-     * The mark of the first agent in the chat; none for a chat without one.
-     *
-     * @param  string  $inboxId
-     * @return Option<DriverMarkData>
+     * {@inheritDoc}
      */
-    private function markOf(string $inboxId): Option
+    #[Override]
+    public function agentMarkOf(RecordReference $place): Option
     {
-        $members = $this->inboxes->findMemberIds($inboxId);
+        $members = $this->inboxes->findMemberIds($place->id);
 
         return $this->agents->findFirst(AgentFilters::forActors($members))
             ->map(fn (AgentContract $agent): DriverMarkData => $this->drivers->markOf($agent->driver));

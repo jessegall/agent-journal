@@ -92,6 +92,14 @@ final readonly class AutomationAccess
     }
 
     /**
+     * Whether an agent made the draft or changed it, so that its user answers for it.
+     */
+    public function isDraftOfAgent(AutomationDraft $draft): bool
+    {
+        return $draft->agent_actor_id->isDefined() || $this->agentActors->includesId($draft->actor_id);
+    }
+
+    /**
      * Whether the actor may see the draft: who may read in its home, and the agent that made it there for its user.
      */
     public function mayReadDraft(Actor $actor, AutomationDraft $draft): bool

@@ -17,10 +17,8 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Integrations\Automation\AccountServiceSource;
 use Domain\Integrations\Commands\AcceptIntegrationProposal\AcceptIntegrationProposalCommand;
-use Domain\Integrations\Commands\ChooseIntegrationReach\ChooseIntegrationReachCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Data\ActionChoiceData;
-use Domain\Integrations\Data\ChooseIntegrationReachData;
 use Domain\Integrations\Data\ServiceDraftData;
 use Domain\Integrations\Enums\IntegrationReach;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -110,6 +108,9 @@ final class AccountServiceSourceTest extends EngineTestCase
         ]);
 
         $gaps = $this->app->make(DraftGapFinder::class);
+        $signIn = $this->services()->standingsOf($draft->definition()->services(), $this->chat())[$reference]->action;
+
+        $this->assertSame(route('integrations.proposals.show', $proposal->id), $signIn->get()->href->get());
 
         $this->assertSame(["integrations.{$reference}"], $gaps->in($draft->definition(), $this->chat()));
 
@@ -140,10 +141,17 @@ final class AccountServiceSourceTest extends EngineTestCase
             $this->services()->obstaclesOf($services, $elsewhere),
         );
 
-        $this->dispatch(new ChooseIntegrationReachCommand(
-            $this->serviceOf($account)->id,
-            ChooseIntegrationReachData::new(IntegrationReach::AllChats),
-        ));
+        $standing = $this->services()->standingsOf($services, $elsewhere)[$service];
+        $foreign = AutomationIntegrationData::choice($standing, $this->agent->actorId());
+
+        $this->assertTrue($foreign->action->isEmpty());
+
+        $useHere = AutomationIntegrationData::choice($standing, $this->user->actorId())->action->get();
+
+        $this->assertSame('Use here', $useHere->label);
+
+        $this->actingAs($this->user);
+        $this->post($useHere->href->get())->assertSessionHasNoErrors();
 
         $this->assertSame([], $this->services()->obstaclesOf($services, $elsewhere));
     }

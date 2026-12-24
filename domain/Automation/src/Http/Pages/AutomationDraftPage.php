@@ -6,15 +6,14 @@ namespace Domain\Automation\Http\Pages;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
-use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Http\AppContext\BreadcrumbData;
 use App\Http\Attributes\DataResolver;
+use App\Http\Pages\PageObject;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
+use App\Http\Screens\Contracts\Screen;
 use Domain\Automation\Data\AutomationDraftData;
 use Domain\Automation\Events\AutomationDraftEvent;
-use Domain\Automation\Http\Layouts\AutomationsPageLayout;
 use Domain\Automation\Http\Requests\AutomationDraftRequest;
 use Domain\Automation\Http\Resolvers\AutomationDraftReader;
 use Domain\Automation\Models\AutomationDraft;
@@ -26,13 +25,13 @@ use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * A draft beside the list: what is filled in, each value changed where it stands, and what is left.
+ * A draft on a page of its own: what is filled in, each value changed where it stands, and what is left.
  */
 #[TypeScript]
 #[PageRequest(AutomationDraftRequest::class)]
 #[Policy(AutomationDraft::class, Authorize::Read)]
 #[Route('/automations/{draft}/draft', 'automation_drafts.show')]
-final class AutomationDraftPage extends AutomationsPageLayout
+final class AutomationDraftPage extends PageObject implements Screen
 {
     #[Hidden, FromContainer(AutomationDraftRequest::class)]
     public AutomationDraftRequest $request;
@@ -52,18 +51,18 @@ final class AutomationDraftPage extends AutomationsPageLayout
      * {@inheritDoc}
      */
     #[Override]
-    protected function selectedRecordKey(): Option
+    public function component(): string
     {
-        return new Some($this->request->recordId());
+        return 'automation/Draft';
     }
 
     /**
-     * {@inheritDoc}
+     * The name of the draft, for the browser's tab.
      */
     #[Override]
-    protected function slotComponent(): Option
+    public function title(): string
     {
-        return self::relativeComponent('components/draft/DraftReader');
+        return $this->reader->shownName($this->request->record()->definition());
     }
 
     /**
@@ -72,11 +71,11 @@ final class AutomationDraftPage extends AutomationsPageLayout
     #[Override]
     protected function stepsAbove(): array
     {
-        return [BreadcrumbData::to($this->title(), $this->listHref())];
+        return [BreadcrumbData::to(__('automation.page.title'), route('automations.index'))];
     }
 
     /**
-     * {@inheritDoc}
+     * The page has a header of its own, which holds the path.
      */
     #[Override]
     protected function showsTopBar(): bool

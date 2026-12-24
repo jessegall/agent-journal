@@ -10,6 +10,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
+use App\Enums\Icon;
 use Domain\Automation\Attributes\ActionKey;
 use Domain\Automation\Contracts\ActsInHome;
 use Domain\Automation\Contracts\LinksReceipts;
@@ -67,6 +68,8 @@ final readonly class SendMessage implements ActsInHome, LinksReceipts
             'label' => __('automation.chat.send_message.label'),
             'doneLabel' => __('automation.chat.send_message.done'),
             'needsText' => true,
+            'icon' => Icon::Speech,
+            'sendsToChat' => true,
         ]);
     }
 

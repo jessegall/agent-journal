@@ -28,6 +28,15 @@ return [
     'chat.turn_on' => 'Turn on',
     'chat.automate' => 'When this is said…',
 
+    // ----------[ Approval ]----------
+
+    'approval.changes' => 'Makes changes at once',
+    'approval.command' => 'Runs a command',
+    'approval.command_in' => 'In :target · :interval',
+    'approval.listens' => 'Reads another chat',
+    'approval.set_from' => 'Made in another chat',
+    'approval.writes' => 'Writes in another chat',
+
     // ----------[ Draft ]----------
 
     'draft.delete_question' => 'Delete this draft?',
@@ -41,22 +50,17 @@ return [
 
     'frontend.chat.anyone' => 'Anyone',
     'frontend.chat.at_a_time' => 'At a time',
-    'frontend.chat.create' => 'Create',
     'frontend.chat.do' => 'Do',
-    'frontend.chat.edit_title' => 'Edit automation',
     'frontend.chat.make' => 'Make automation',
     'frontend.chat.when_this_is_said' => 'When this is said…',
-    'frontend.chat.find_zone' => 'Find a time zone',
     'frontend.chat.in' => 'In',
     'frontend.chat.interval' => 'Every :hours h',
     'frontend.chat.name' => 'Name',
-    'frontend.chat.name_placeholder' => 'Release watch',
     'frontend.chat.new' => 'New',
     'frontend.chat.new_title' => 'New automation',
     'frontend.chat.note' => 'Text (optional)',
     'frontend.chat.phrase' => 'Word or words',
-    'frontend.chat.phrase_placeholder' => 'blocked',
-    'frontend.chat.said' => 'When this is said',
+    'frontend.chat.said' => 'Words said',
     'frontend.chat.said_by' => 'Said by',
     'frontend.chat.text' => 'Message',
     'frontend.chat.this_chat' => 'This chat',
@@ -66,7 +70,35 @@ return [
     'frontend.chat.when' => 'When',
     'frontend.chat.zone' => 'Time zone',
     'frontend.draft.actions' => 'More actions',
+    'frontend.draft.add' => 'Add',
+    'frontend.draft.add_integration' => 'Add integration',
+    'frontend.draft.approval' => 'Approval',
+    'frontend.draft.changed' => 'Changed',
+    'frontend.draft.changes' => 'Changes',
+    'frontend.draft.changes.allow' => 'Allow all',
+    'frontend.draft.changes.ask' => 'Ask you',
+    'frontend.draft.chat' => 'Chat',
+    'frontend.draft.connect' => 'Connect another',
+    'frontend.draft.day' => 'Day',
+    'frontend.draft.joint.at' => 'at',
+    'frontend.draft.joint.by' => 'by',
+    'frontend.draft.joint.from' => 'from',
+    'frontend.draft.joint.in' => 'in',
+    'frontend.draft.joint.on' => 'on',
+    'frontend.draft.joint.to' => 'to',
     'frontend.draft.label' => 'Draft',
+    'frontend.draft.limits' => 'Limits',
+    'frontend.draft.needs_you' => 'Needs you',
+    'frontend.draft.never' => 'Never',
+    'frontend.draft.no_integrations' => 'None',
+    'frontend.draft.not_saved' => 'Not saved',
+    'frontend.draft.on_day' => 'On a day',
+    'frontend.draft.only_reads' => 'Only reads',
+    'frontend.draft.reads_at_once' => 'Reads at once',
+    'frontend.draft.remove_integration' => 'Remove',
+    'frontend.draft.show_all' => 'Show all',
+    'frontend.draft.try_again' => 'Try again',
+    'frontend.draft.undo' => 'Undo',
     'frontend.history.empty' => 'No runs yet',
     'frontend.history.failed' => 'History unavailable',
     'frontend.history.label' => 'Runs',
@@ -74,7 +106,6 @@ return [
     'frontend.history.started_at' => 'Ran :time',
     'frontend.history.until' => 'to :time',
     'frontend.limit.daily' => 'Daily',
-    'frontend.limit.hint_once' => 'Ends after the first run',
     'frontend.limit.hourly' => 'Hourly',
     'frontend.limit.label' => 'At most',
     'frontend.limit.none' => 'No limit',
@@ -87,13 +118,10 @@ return [
     'frontend.page.text' => 'Text',
     'frontend.repeat.days' => 'On these days',
     'frontend.repeat.hours' => 'Hours between',
-    'frontend.repeat.hours_unit' => 'hours',
     'frontend.repeat.label' => 'Repeats',
     'frontend.repeat.missed_times' => 'Missed times',
     'frontend.repeat.missed_times_every_one' => 'Every one missed',
-    'frontend.repeat.missed_times_hint' => 'What happens with times that passed while the journal was off.',
     'frontend.repeat.missed_times_only_last' => 'Only the last',
-    'frontend.repeat.month_hint' => 'Skips a month without day :day.',
     'frontend.repeat.moved' => 'Clock changes',
     'frontend.repeat.next' => 'Next',
     'frontend.repeat.no_next' => 'No time is left.',
@@ -104,7 +132,6 @@ return [
     'frontend.repeat.type.once' => 'Once',
     'frontend.repeat.type.weekdays' => 'Weekdays',
     'frontend.repeat.until' => 'Ends after',
-    'frontend.repeat.until_hint' => 'Leave empty to go on.',
     'frontend.check.label' => 'Check fails',
     'frontend.check.command' => 'Command',
     'frontend.check.explained_by_nobody' => 'No explanation',
@@ -114,8 +141,6 @@ return [
     'frontend.check.secrets' => 'Uses',
     'frontend.check.every' => 'Every',
     'frontend.check.project' => 'Project',
-    'frontend.check.minutes' => 'Minutes',
-    'frontend.check.hours' => 'Hours',
     'frontend.check.hand' => 'Only by hand',
     'frontend.check.run' => 'Run check',
     'frontend.check.output' => 'Output',
@@ -124,7 +149,6 @@ return [
     'frontend.check.failing' => 'Failed',
     'frontend.check.could_not_run' => 'Could not run',
     'frontend.check.waiting' => 'Waiting for machine',
-    'frontend.check.name' => 'Name (optional)',
     'frontend.check.interval' => 'Every :minutes min',
 
     // ----------[ Mcp ]----------
@@ -252,14 +276,23 @@ return [
     'run_status.succeeded' => 'Done',
     'run_status.waiting' => 'Running',
 
-    // ----------[ Integrations ]----------
+    // ----------[ Change Permission ]----------
 
     'change_permission.allow' => 'Allow all',
     'change_permission.ask' => 'Ask you',
+
+    // ----------[ Service Gone ]----------
+
     'service_gone' => 'Integration',
+
+    // ----------[ Service Obstacle ]----------
+
     'service_obstacle.elsewhere' => ':name is not used in this chat',
     'service_obstacle.gone' => 'An integration is gone',
     'service_obstacle.no_sign_in' => ':name has no sign-in',
+
+    // ----------[ Service State ]----------
+
     'service_state.connected' => 'Connected',
     'service_state.elsewhere' => 'Not in this chat',
     'service_state.gone' => 'Gone',
@@ -293,10 +326,11 @@ return [
 
     // ----------[ Check ]----------
 
-    'check.by_hand' => 'Check · By hand',
-    'check.every_days' => '{1} Check · Every day|[2,*] Check · Every :count days',
-    'check.every_hours' => '{1} Check · Every hour|[2,*] Check · Every :count hours',
-    'check.every_minutes' => '{1} Check · Every minute|[2,*] Check · Every :count min',
+    'check.by_hand' => 'By hand',
+    'check.every_days' => '{1} Every day|[2,*] Every :count days',
+    'check.every_hours' => '{1} Every hour|[2,*] Every :count hours',
+    'check.every_minutes' => '{1} Every minute|[2,*] Every :count min',
+    'check.listed' => 'Check · :interval',
     'check.label' => 'Check fails',
     'check.default_title' => 'When :command fails',
     'check.run' => 'Run check',

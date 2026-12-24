@@ -20,12 +20,12 @@ final class AutomateMessageMenuActionData extends MenuActionData
      * @param  string  $phrase
      * @param  Option<string>  $speakerId  who said the words; none for someone who is not in the chat any more
      * @param  string  $place  the chat, as a new automation names it
-     * @param  string  $panelHref  the chat with its automations beside it
+     * @param  string  $createHref  starts a draft of a new one
      */
     public function __construct(
         public readonly string $phrase,
         public readonly Option $speakerId,
         public readonly string $place,
-        public readonly string $panelHref,
+        public readonly string $createHref,
     ) {}
 }

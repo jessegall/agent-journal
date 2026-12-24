@@ -154,6 +154,7 @@ final readonly class ChatAutomationItemFactory
             'needsSomeone' => $automation->status->is(AutomationStatus::NeedsYou),
             'version' => $automation->version,
             'updateHref' => ReaderActionAddress::of(UpdateAutomationCommand::class, $automation->id),
+            'href' => route('automations.show', $automation->id),
             'delete' => PageActionData::deleteThrough(
                 DeleteAutomationCommand::class,
                 $automation->id,

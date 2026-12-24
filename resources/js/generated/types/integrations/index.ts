@@ -1,4 +1,4 @@
-import { PageComponentData, StepProgressData, DialogChoiceData, PageActionData, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, Icon, CreationFormData, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ListFiltersData, ListPagePagerData, ListResultsData, ListFrameData, ListLandingData, DialogDraftData, ListDetailData, PageLinkData, CodeBlockData, RecordReaderData, ReaderChoiceData, ReaderLineData } from '../core';
+import { PageComponentData, StepProgressData, DialogChoiceData, PageActionData, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, Icon, CreationFormData, IconStatus, MenuReferenceData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ListPagePagerData, PageLinkData, CodeBlockData, RecordReaderData, ReaderChoiceData, ReaderLineData } from '../core';
 import { RecordCardStatus, RecordCardValueData, ChatPanelData } from '../chat';
 export type AccountTokenDialog = {
 tokenForm: IntegrationTokenFormData,
@@ -102,6 +102,14 @@ readonly text: string,
 readonly change: LineChange,
 readonly name: string | null,
 };
+export type ChatGithubAccountResource = {
+readonly id: string,
+readonly inboxId: string,
+readonly accountId: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly account: IntegrationAccountResource | null,
+};
 export type ChatIntegrationData = {
 readonly key: string,
 readonly name: string,
@@ -110,7 +118,7 @@ readonly needsSignIn: boolean,
 readonly isBuiltIn: boolean,
 readonly reads: number,
 readonly changes: number,
-readonly allowsAll: boolean,
+readonly isOn: boolean,
 readonly href: string,
 readonly switch: PageActionData | null,
 };
@@ -401,6 +409,18 @@ readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
 readonly section: string | null,
+};
+export type IntegrationAccountPageLayout = {
+results: ListResultsData,
+frame: ListFrameData,
+landing: ListLandingData | null,
+filters: ListFiltersData,
+dialogDraft: DialogDraftData | null,
+pendingAction: PageActionData | null,
+detail: ListDetailData | null,
+selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
 };
 export type IntegrationAccountReaderData = {
 readonly title: string,
@@ -1122,6 +1142,12 @@ readonly signIn: SavedSignInData | null,
 readonly proposalId: string | null,
 readonly restoredNumber: number | null,
 readonly isSignInOnly: boolean,
+};
+export type ServiceDraftDialog = {
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
 };
 export type ServiceReadingData = {
 readonly source: IntegrationSource,

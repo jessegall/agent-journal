@@ -10,13 +10,14 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Menus\Attributes\ExtendsMenu;
 use App\Http\Menus\Contracts\MenuExtension;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
-use Domain\Automation\Http\Cards\AutomationsCard;
+use Domain\Automation\Commands\CreateAutomationDraft\CreateAutomationDraftCommand;
 use Domain\Automation\Http\Menus\Actions\AutomateMessageMenuActionData;
 use Domain\Automation\Support\PlaceAccessRegistry;
 use Domain\Chat\ChatDomain;
@@ -83,7 +84,14 @@ final readonly class AutomationMessageMenuExtension implements MenuExtension
         $speakerId = Option::when($isMember, static fn (): string => $message->actorId);
         $chat = RecordReference::to(Inbox::class, $message->inboxId)->toText();
 
-        return new AutomateMessageMenuActionData($phrase, $speakerId, $chat, AutomationsCard::hrefIn($message->inboxId));
+        $createHref = ReaderActionAddress::withoutRecord(CreateAutomationDraftCommand::class);
+
+        return AutomateMessageMenuActionData::from([
+            'phrase' => $phrase,
+            'speakerId' => $speakerId,
+            'place' => $chat,
+            'createHref' => $createHref,
+        ]);
     }
 
     /**

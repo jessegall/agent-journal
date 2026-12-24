@@ -4,8 +4,8 @@ import QuietLine from "@components/list/QuietLine.vue";
 import ChosenWordsButton from "@components/text/ChosenWordsButton.vue";
 import type { AutomationOfferData } from "@generated/types/automation";
 import { translate } from "@shared/translate";
-import { openDraft } from "../../openAutomation";
-import { saidDraft, suggestionOf } from "./automationDraft";
+import { startDraft } from "../../openAutomation";
+import { spokenDraft, suggestionOf } from "./automationDraft";
 
 /**
  * Offers to make an automation: of a sentence typed in the message field that asks for one, or of words chosen in a
@@ -31,7 +31,7 @@ const speaker = computed(() => props.offer.speakers.find(({ value }) => value ==
 const draft = computed(() =>
     props.message === null
         ? suggestionOf(props.words, props.offer)
-        : saidDraft(props.words, speaker.value?.value ?? null),
+        : spokenDraft(props.words, speaker.value?.value ?? null),
 );
 
 // ----------[ Methods ]----------
@@ -42,7 +42,7 @@ function take(): void {
     if (taken === null) return;
 
     emit("taken");
-    openDraft(props.offer, taken);
+    startDraft(props.offer, taken);
 }
 </script>
 

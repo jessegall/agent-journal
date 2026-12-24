@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { router } from "@inertiajs/vue3";
 import CheckReview from "./CheckReview.vue";
 import { computed } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
@@ -27,7 +28,6 @@ const props = defineProps<{
 
 const emit = defineEmits<{
     toggle: [];
-    edit: [];
 }>();
 
 // ----------[ Composables ]----------
@@ -96,9 +96,8 @@ function frequency(repeat: NonNullable<ChatAutomationData["trigger"]["repeat"]>)
 }
 
 function flip(): void {
-    if (props.automation.switch === null) return emit("edit");
-
-    choose(props.automation.switch);
+    if (props.automation.switch === null) router.visit(props.automation.href);
+    else choose(props.automation.switch);
 }
 </script>
 
@@ -196,7 +195,7 @@ function flip(): void {
                 </template>
                 <template v-if="canChange">
                     <div class="flex gap-2">
-                        <SecondaryButton size="touch" data-automation-edit @click="emit('edit')">
+                        <SecondaryButton size="touch" :href="automation.href" data-automation-edit>
                             {{ translate("core.frontend.words.edit") }}
                         </SecondaryButton>
                         <PageActionButton :action="automation.delete" size="touch" is-outlined data-automation-delete />

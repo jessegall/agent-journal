@@ -56,7 +56,12 @@ final class AutomationDraftPageTest extends EngineTestCase
         $address = "/automations/{$draft->id}/draft";
 
         $this->get($address)->assertInertia(static fn (AssertableInertia $page) => $page
+            ->component('automation/Draft')
+            ->missing('results')
+            ->where('breadcrumbs.0.href', route('automations.index'))
             ->where('draft.name', 'Good morning')
+            ->where('draft.approvals', [])
+            ->where('draft.turnOn.label', __('automation.chat.turn_on'))
             ->where('draft.trigger.localTime', '2027-02-01T10:00')
             ->where('draft.left', [])
             ->where('draft.canChange', true));
@@ -96,6 +101,26 @@ final class AutomationDraftPageTest extends EngineTestCase
         }
 
         $this->assertSame(1, $this->storedDraft($draft->id)->version);
+    }
+
+    public function test_what_an_agent_put_in_it_beyond_its_chat_waits_for_the_approval_of_its_user(): void
+    {
+        [$agent, $home, $user] = $this->workingHome();
+
+        $other = $this->chatOf($user, $agent);
+        $draft = $this->draftIn(self::chat($home), self::completeFields());
+
+        $this->asActor($agent, fn () => $this->changed($draft, ['action' => ['input' => ['to' => $other]]]));
+
+        $this->get("/automations/{$draft->id}/draft")->assertInertia(static fn (AssertableInertia $page) => $page
+            ->has('draft.approvals', 1)
+            ->where('draft.approvals.0.title', __('automation.approval.writes'))
+            ->where('draft.turnOn.label', __('automation.chat.approve')));
+
+        $this->changed($draft, ['action' => ['input' => ['to' => null]]]);
+
+        $this->get("/automations/{$draft->id}/draft")->assertInertia(static fn (AssertableInertia $page) => $page
+            ->has('draft.approvals', 0));
     }
 
     /**

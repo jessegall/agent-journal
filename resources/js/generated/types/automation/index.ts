@@ -1,4 +1,4 @@
-import { PageActionData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, Icon, IconStatus, MenuReferenceData, PageComponentData, CreationFieldData, CreationOptionData, DriverMarkData, ChainData } from '../core';
+import { Icon, DriverMarkData, PageActionData, BreadcrumbData, IconStatus, MenuReferenceData, PageComponentData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, CreationFieldData, CreationOptionData, ChainData } from '../core';
 import { ChatPanelData } from '../chat';
 export type ActionData = {
 readonly key: string,
@@ -11,17 +11,26 @@ readonly doneLabel: string,
 readonly needsText: boolean,
 readonly namesRecipient: boolean,
 readonly assigneeField: string | null,
+readonly icon: Icon,
+readonly sendsToChat: boolean,
+readonly outsideLabel: string | null,
+readonly joints: Record<string, string>,
 };
 export type AutomateMessageMenuActionData = {
 readonly phrase: string,
 readonly speakerId: string | null,
 readonly place: string,
-readonly panelHref: string,
+readonly createHref: string,
 type: string,
 };
 export type AutomatedMessageData = {
 readonly text: string,
 readonly to: string | null,
+};
+export type AutomationApprovalData = {
+readonly icon: Icon,
+readonly title: string,
+readonly line: string,
 };
 export type AutomationDraftData = {
 readonly id: string,
@@ -29,6 +38,8 @@ readonly version: number,
 readonly title: string,
 readonly name: string,
 readonly chat: string,
+readonly chatMark: DriverMarkData | null,
+readonly recipient: string,
 readonly place: string,
 readonly trigger: DraftTriggerData,
 readonly actionKey: string,
@@ -45,17 +56,10 @@ readonly turnOn: PageActionData,
 readonly run: PageActionData,
 readonly delete: PageActionData,
 readonly lastRun: DraftRunData | null,
+readonly approvals: AutomationApprovalData[],
 };
 export type AutomationDraftPage = {
 draft: AutomationDraftData,
-results: ListResultsData,
-frame: ListFrameData,
-landing: ListLandingData | null,
-filters: ListFiltersData,
-dialogDraft: DialogDraftData | null,
-pendingAction: PageActionData | null,
-detail: ListDetailData | null,
-selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
@@ -83,6 +87,7 @@ readonly hasChanges: boolean,
 readonly changes: ChangePermission,
 readonly canManage: boolean,
 readonly href: string,
+readonly action: PageActionData | null,
 };
 export type AutomationListFilter = 'all' | 'on' | 'off' | 'done' | 'needs_you';
 export type AutomationListItemData = {
@@ -105,7 +110,7 @@ readonly section: string,
 };
 export type AutomationOfferData = {
 readonly place: string,
-readonly panelHref: string,
+readonly createHref: string,
 readonly actions: string[],
 readonly speakers: ChatAutomationSpeakerData[],
 readonly component: PageComponentData,
@@ -226,6 +231,10 @@ export type ChatAutomationActionData = {
 readonly value: string,
 readonly label: string,
 readonly needsText: boolean,
+readonly icon: Icon,
+readonly sendsToChat: boolean,
+readonly namesRecipient: boolean,
+readonly joints: Record<string, string>,
 readonly fields: CreationFieldData[],
 readonly required: string[],
 };
@@ -256,6 +265,7 @@ readonly version: number,
 readonly limit: Limit,
 readonly historyVersion: number,
 readonly updateHref: string,
+readonly href: string,
 readonly switch: PageActionData | null,
 readonly delete: PageActionData,
 readonly restricted: boolean,
@@ -274,10 +284,12 @@ readonly integrations: AutomationIntegrationData[],
 export type ChatAutomationEventData = {
 readonly value: string,
 readonly label: string,
+readonly icon: Icon,
 };
 export type ChatAutomationPlaceData = {
 readonly value: string,
 readonly label: string,
+readonly place: string,
 };
 export type ChatAutomationReaderData = {
 readonly automations: ChatAutomationsData,
@@ -468,6 +480,7 @@ readonly hasChanges: boolean,
 readonly version: number,
 readonly ownerActorId: string,
 readonly href: string,
+readonly action: PageActionData | null,
 };
 export type ServiceState = 'connected' | 'sign_in_needed' | 'signing_in' | 'elsewhere' | 'no_answer' | 'gone';
 export type SkippedTimesData = {

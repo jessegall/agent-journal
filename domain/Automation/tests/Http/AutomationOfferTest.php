@@ -22,7 +22,7 @@ final class AutomationOfferTest extends EngineTestCase
 
         $this->assertSame('components/chat/AutomationOffer', $offer['component']['path']);
         $this->assertSame("inbox:{$chat->id}", $offer['place']);
-        $this->assertSame(route('chats.automations', $chat->id), $offer['panelHref']);
+        $this->assertStringContainsString('CreateAutomationDraftCommand', $offer['createHref']);
         $this->assertSame('chat.send_message', $offer['actions'][2]);
         $this->assertSame($writer->actorId(), $offer['speakers'][0]['value']);
     }

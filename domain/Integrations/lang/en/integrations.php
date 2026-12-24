@@ -75,6 +75,12 @@ return [
     'action_refused.unreachable' => 'The service did not answer in time. A read can be tried again.',
     'action_refused.unsafe_output' => 'The answer is held back: it is too large, no text, or holds something that looks like a key.',
 
+    // ----------[ Automation ]----------
+
+    'automation.sign_in' => 'Sign in',
+    'automation.try_again' => 'Try again',
+    'automation.use_here' => 'Use here',
+
     // ----------[ Actions ]----------
 
     'actions.label' => 'Add integration',

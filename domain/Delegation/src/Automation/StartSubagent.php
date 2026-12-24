@@ -11,6 +11,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Records\RecordReference;
+use App\Enums\Icon;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationOptionData;
 use Domain\Automation\Attributes\ActionKey;
@@ -74,6 +75,11 @@ final readonly class StartSubagent implements ConfiguresAction, DeferredAction
             'doneLabel' => __('delegation.automation.started'),
             'needsText' => false,
             'assigneeField' => 'parent',
+            'icon' => Icon::Agents,
+            'joints' => [
+                'parent' => __('delegation.automation.by'),
+                'profile' => __('delegation.automation.with'),
+            ],
         ]);
     }
 

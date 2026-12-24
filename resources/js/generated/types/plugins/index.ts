@@ -273,6 +273,7 @@ export type PluginContentsData = {
 readonly rights: PluginRightData[],
 readonly checks: PluginCheckData[],
 readonly skills: string[],
+readonly tools: PluginToolData[],
 readonly details: PluginFactData[],
 };
 export type PluginCoverageData = {
@@ -568,6 +569,12 @@ export type PluginStepData = {
 readonly label: string,
 readonly href: string,
 };
+export type PluginToolData = {
+readonly name: string,
+readonly title: string,
+readonly description: string,
+};
+export type PluginToolRun = 'now' | 'process';
 export type PluginUpdateData = {
 readonly meta: string[],
 readonly from: string,

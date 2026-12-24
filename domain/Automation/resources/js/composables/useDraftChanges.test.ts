@@ -20,7 +20,15 @@ vi.mock("@inertiajs/vue3", () => ({
 const { useDraftChanges } = await import("./useDraftChanges");
 
 function draftWith(fields: object): AutomationDraftData {
-    return { title: null, limit: null, trigger: {}, actionKey: null, actionInput: {}, ...fields } as never;
+    return {
+        title: null,
+        limit: null,
+        trigger: {},
+        actionKey: null,
+        actionInput: {},
+        integrations: [],
+        ...fields,
+    } as never;
 }
 
 function hosted(fields: object = {}) {
@@ -101,6 +109,21 @@ describe("the changes of a draft", () => {
 
         expect(changes.fields.value.title).toBe("Too long");
         expect(changes.refusals.value).toEqual({ form: "Too long." });
+        expect(changes.hasFailed.value).toBe(true);
+    });
+
+    it("sends what the server never got again", () => {
+        const { changes } = hosted();
+
+        changes.change({ title: "One" });
+        posts[0]!.visit.onFinish();
+        expect(changes.hasFailed.value).toBe(true);
+
+        changes.save();
+        posts[1]!.visit.onSuccess({});
+        posts[1]!.visit.onFinish();
+        expect(posts[1]!.data).toEqual({ fields: { title: "One" } });
+        expect(changes.hasFailed.value).toBe(false);
     });
 
     it("saves what is left when its page closes", () => {

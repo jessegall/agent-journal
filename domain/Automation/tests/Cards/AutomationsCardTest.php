@@ -7,8 +7,10 @@ namespace Domain\Automation\Tests\Cards;
 use App\Engine\Options\Some;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\RecordReference;
+use App\Http\Actions\ReaderActionAddress;
 use App\Mcp\JournalServer;
 use Domain\Automation\Actions\SendMessage;
+use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\ReachDecision;
 use Domain\Automation\Http\Cards\AutomationsCard;
@@ -185,7 +187,7 @@ final class AutomationsCardTest extends EngineTestCase
         $source = $this->inboxWith($user);
         $card = $this->reachCardIn($home->id);
 
-        $this->fromChat($home->id)->post($card['createHref'], [
+        $this->fromChat($home->id)->post(self::creationAddress(), [
             'title' => 'Release watch',
             'place' => $card['place'],
             'trigger' => [
@@ -429,7 +431,7 @@ final class AutomationsCardTest extends EngineTestCase
             ],
         ];
 
-        $this->fromChat($chat->id)->post($empty['createHref'], $sent)->assertSessionHasNoErrors();
+        $this->fromChat($chat->id)->post(self::creationAddress(), $sent)->assertSessionHasNoErrors();
 
         $made = $this->automationsIn($chat->id)['items'][0];
 
@@ -517,7 +519,7 @@ final class AutomationsCardTest extends EngineTestCase
             ],
         ];
 
-        $this->fromChat($chat->id)->post($card['createHref'], $sent)->assertSessionHasNoErrors();
+        $this->fromChat($chat->id)->post(self::creationAddress(), $sent)->assertSessionHasNoErrors();
 
         $made = $this->automationsIn($chat->id)['items'][0];
 
@@ -578,7 +580,7 @@ final class AutomationsCardTest extends EngineTestCase
             'project' => $project->id,
         ];
 
-        $this->fromChat($chat->id)->post($card['createHref'], [
+        $this->fromChat($chat->id)->post(self::creationAddress(), [
             'title' => 'Release watch',
             'place' => $card['place'],
             'trigger' => [
@@ -640,7 +642,7 @@ final class AutomationsCardTest extends EngineTestCase
 
         $this->assertTrue($this->badgeIn($chat->id, AutomationsCard::class)['isHidden']);
 
-        $address = $this->automationsIn($chat->id)['createHref'];
+        $address = self::creationAddress();
 
         $this->withExceptionHandling()->fromChat($chat->id)->post($address, [
             'title' => 'Release watch',
@@ -687,5 +689,13 @@ final class AutomationsCardTest extends EngineTestCase
     private function fromChat(string $chatId): static
     {
         return $this->from(route('chats.show', $chatId));
+    }
+
+    /**
+     * The address that makes an automation at once.
+     */
+    private static function creationAddress(): string
+    {
+        return ReaderActionAddress::withoutRecord(CreateAutomationCommand::class);
     }
 }

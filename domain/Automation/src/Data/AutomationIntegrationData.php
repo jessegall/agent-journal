@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Domain\Automation\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Enums\Icon;
+use App\Http\Data\PageActionData;
 use Domain\Automation\Dto\ServiceStanding;
 use Domain\Automation\Enums\ChangePermission;
 use Domain\Automation\Enums\ServiceState;
@@ -29,6 +32,7 @@ final class AutomationIntegrationData extends JournalData
      * @param  ChangePermission  $changes  whether its changes need its owner first for this automation
      * @param  bool  $canManage  whether the viewer manages it, and so signs in and allows its changes
      * @param  string  $href  where its owner signs in; empty for one that is gone
+     * @param  Option<PageActionData>  $action  what the viewer can do about its state; none for who does not manage it
      */
     public function __construct(
         public readonly string $key,
@@ -41,6 +45,7 @@ final class AutomationIntegrationData extends JournalData
         public readonly ChangePermission $changes,
         public readonly bool $canManage,
         public readonly string $href,
+        public readonly Option $action,
     ) {}
 
     /**
@@ -85,6 +90,8 @@ final class AutomationIntegrationData extends JournalData
         ChangePermission $changes,
         string $viewerId,
     ): self {
+        $canManage = $standing->ownerActorId === $viewerId;
+
         return self::from([
             'key' => $key,
             'reference' => $standing->reference,
@@ -94,8 +101,9 @@ final class AutomationIntegrationData extends JournalData
             'stateLabel' => $standing->state->label(),
             'hasChanges' => $standing->hasChanges,
             'changes' => $changes,
-            'canManage' => $standing->ownerActorId === $viewerId,
+            'canManage' => $canManage,
             'href' => $standing->href,
+            'action' => $standing->action->filter(static fn (): bool => $canManage),
         ]);
     }
 

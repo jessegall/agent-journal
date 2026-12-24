@@ -7,6 +7,7 @@ namespace Domain\Notifications\Automation;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
+use App\Enums\Icon;
 use Domain\Automation\Attributes\ActionKey;
 use Domain\Automation\AutomationDomain;
 use Domain\Automation\Contracts\Action;
@@ -54,6 +55,7 @@ final readonly class NotifyRecipient implements Action
             'label' => __('notifications.automation.label'),
             'doneLabel' => __('notifications.automation.done'),
             'namesRecipient' => true,
+            'icon' => Icon::Bell,
         ]);
     }
 

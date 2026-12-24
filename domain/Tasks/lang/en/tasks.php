@@ -7,6 +7,9 @@ return [
 
     'automation.completed' => 'Task completed',
     'automation.make' => 'Make task',
+    'automation.for' => 'for',
+    'automation.in' => 'in',
+    'automation.outside' => 'Makes a task in another project',
     'automation.made' => 'Task created',
     'automation.needs_chat' => 'Choose a chat.',
 
