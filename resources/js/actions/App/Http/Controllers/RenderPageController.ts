@@ -633,6 +633,46 @@ RenderPageController576b9eb552441ad33548067b8fe839f1.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/resources'
+*/
+const RenderPageController3e20fa3903c2c75f5ebe9516098673fa = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController3e20fa3903c2c75f5ebe9516098673fa.url(options),
+    method: 'get',
+})
+
+RenderPageController3e20fa3903c2c75f5ebe9516098673fa.definition = {
+    methods: ["get","head"],
+    url: '/settings/resources',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/resources'
+*/
+RenderPageController3e20fa3903c2c75f5ebe9516098673fa.url = (options?: RouteQueryOptions) => {
+    return RenderPageController3e20fa3903c2c75f5ebe9516098673fa.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/resources'
+*/
+RenderPageController3e20fa3903c2c75f5ebe9516098673fa.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController3e20fa3903c2c75f5ebe9516098673fa.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/resources'
+*/
+RenderPageController3e20fa3903c2c75f5ebe9516098673fa.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController3e20fa3903c2c75f5ebe9516098673fa.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/settings/services/{container}'
 */
 const RenderPageController9ee0978c9db311c9c9a8656f9b107ee0 = (args: { container: string | number } | [container: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -7802,6 +7842,7 @@ const RenderPageController = {
     '/users': RenderPageController6e8299a085c11017e62ab420951fb27c,
     '/join/{user}': RenderPageControllerf88982a8edc1d8e3318ea3df571a4e04,
     '/settings/services': RenderPageController576b9eb552441ad33548067b8fe839f1,
+    '/settings/resources': RenderPageController3e20fa3903c2c75f5ebe9516098673fa,
     '/settings/services/{container}': RenderPageController9ee0978c9db311c9c9a8656f9b107ee0,
     '/settings/domains/{domain}': RenderPageControllerc71c89bc6f341ca499062e6df553db86,
     '/setup': RenderPageController2d4ca18360b2bcf78eaf4815fa03bc90,

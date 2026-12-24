@@ -366,6 +366,46 @@ services.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/resources'
+*/
+export const resources = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: resources.url(options),
+    method: 'get',
+})
+
+resources.definition = {
+    methods: ["get","head"],
+    url: '/settings/resources',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/resources'
+*/
+resources.url = (options?: RouteQueryOptions) => {
+    return resources.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/resources'
+*/
+resources.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: resources.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/resources'
+*/
+resources.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: resources.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/settings/domains/{domain}/store'
 */
 export const store = (args: { domain: string | number } | [domain: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -428,6 +468,7 @@ const settings = {
     requestLog: Object.assign(requestLog, requestLog127614),
     developer: Object.assign(developer, developer),
     services: Object.assign(services, services11ad26),
+    resources: Object.assign(resources, resources),
     domains: Object.assign(domains, domains),
     store: Object.assign(store, store),
 }

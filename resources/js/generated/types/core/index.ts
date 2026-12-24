@@ -1329,6 +1329,11 @@ export type MachineCapacityData = {
 readonly cores: number,
 readonly memoryBytes: number,
 };
+export type MachineDivision = {
+readonly totalBytes: number,
+readonly serviceBytes: number,
+readonly freeBytes: number,
+};
 export type MachineMemory = {
 readonly totalBytes: number,
 readonly availableBytes: number,
@@ -2245,6 +2250,59 @@ panel: PagePanelData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type ResourceChoiceData = {
+readonly key: string,
+readonly chosen: number | null,
+readonly least: number,
+readonly most: number,
+readonly step: number,
+};
+export type ResourceCountsData = {
+readonly memory: number,
+readonly agents: number,
+readonly commands: number,
+};
+export type ResourceDivisionData = {
+readonly total: number,
+readonly services: number,
+readonly free: number,
+readonly agents: number,
+};
+export type ResourcesData = {
+readonly isServer: boolean,
+readonly computer: number,
+readonly cores: number,
+readonly current: number,
+readonly calculated: number,
+readonly comfortable: number | null,
+readonly total: ResourceChoiceData,
+readonly agentMemory: ResourceChoiceData,
+readonly agents: ResourceChoiceData,
+readonly commands: ResourceChoiceData,
+readonly divisions: ResourceDivisionData[],
+readonly counts: ResourceCountsData[],
+readonly servicesInUse: number | null,
+readonly agentsInUse: number | null,
+};
+export type ResourcesSettingsPage = {
+resources: string | null | ResourcesData,
+title: string,
+section: SettingGroupData,
+sectionGroups: SectionLinkGroupData[],
+sectionComponent: PageComponentData | null,
+sectionFooterComponent: PageComponentData | null,
+changedLabel: string,
+savingLabel: string,
+savedLabel: string,
+searchLabel: string,
+clearSearchLabel: string,
+openSectionLabel: string,
+searchSections?: SettingSearchSectionData[],
+emptyText: string,
+panel: PagePanelData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
 export type RunParticipant = {
 readonly actorId: string,
 readonly recordId: string,
@@ -2447,7 +2505,7 @@ readonly unit: string | null,
 readonly isChanged: boolean,
 readonly choices: SettingChoiceData[],
 };
-export type SettingGroup = 'system' | 'system-log' | 'request-log' | 'processes' | 'services' | 'domain' | 'disposable-agents' | 'developer';
+export type SettingGroup = 'system' | 'resources' | 'system-log' | 'request-log' | 'processes' | 'services' | 'domain' | 'disposable-agents' | 'developer';
 export type SettingGroupData = {
 readonly key: string,
 readonly title: string,
@@ -2848,6 +2906,11 @@ readonly toolVersions: Record<string, string>,
 readonly descriptions: Record<string, ToolDescriptionData>,
 };
 export type ToolType = 'read' | 'write' | 'shell' | 'journal' | 'subagent' | 'skill' | 'other';
+export type TotalRange = {
+readonly leastBytes: number,
+readonly mostBytes: number,
+readonly comfortableBytes: number | null,
+};
 export type TypeShape = 'named' | 'union' | 'intersection';
 export type UnresolvedReason = 'unknown_program' | 'unknown_subcommand' | 'unknown_option' | 'unknown_wrapper_option' | 'interpreted_source' | 'dynamic_argument' | 'unresolved_executable' | 'unsupported_syntax' | 'uncertain_option';
 export type UnsupportedConstructNode = {

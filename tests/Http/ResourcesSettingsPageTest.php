@@ -119,12 +119,14 @@ final class ResourcesSettingsPageTest extends EngineTestCase
 
     public function test_only_an_owner_applies_and_no_number_is_out_of_reach(): void
     {
-        $this->actingOwner();
+        $this->withExceptionHandling();
 
         $address = route('settings.resources.apply');
 
-        $this->from(self::PAGE)->post($address, [...self::CALCULATED, 'agents' => 0])->assertSessionHasErrors('agents');
+        $this->actor();
+        $this->post($address, self::CALCULATED)->assertNotFound();
 
-        $this->actingAs($this->newActor())->post($address, self::CALCULATED)->assertNotFound();
+        $this->actingOwner();
+        $this->from(self::PAGE)->post($address, [...self::CALCULATED, 'agents' => 0])->assertSessionHasErrors('agents');
     }
 }
