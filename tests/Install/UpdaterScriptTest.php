@@ -421,6 +421,30 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->assertFileExists("{$updates}/reported");
     }
 
+    #[TestWith(['2147483648', true])]
+    #[TestWith(['134217728', false], 'less than the agents use now')]
+    #[TestWith(['all of it', false], 'no number')]
+    public function test_a_round_gives_the_agents_docker_the_memory_the_journal_chose(string $bytes, bool $isGiven): void
+    {
+        $this->docker = RecordedDocker::fromFile(dirname(__DIR__).'/Recordings/Docker/agents-limited.json');
+
+        $folder = $this->installation();
+        $updates = "{$folder}/storage/installation/updates";
+
+        file_put_contents("{$updates}/agent-memory", $bytes.PHP_EOL);
+
+        $run = $this->round();
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+
+        $given = array_filter(
+            $this->docker->calls(),
+            static fn (string $call): bool => str_contains($call, "update --memory {$bytes} --memory-swap {$bytes}"),
+        );
+
+        $this->assertSame($isGiven, $given !== []);
+    }
+
     public function test_a_round_without_docker_keeps_no_report(): void
     {
         $folder = $this->installation();

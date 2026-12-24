@@ -264,25 +264,29 @@ final readonly class MachineShares
     }
 
     /**
-     * How many agents in containers work at once: the number the installation gives, or as many as fit beside the
-     * commands, and always one.
+     * How many agents in containers work at once: as many as fit beside the commands, and always one.
      */
     public function agentsAtOnce(): int
     {
-        return Option::when($this->givenAgents > 0, $this->givenAgents)
-            ->orElse($this->agentBytes()->flatMap($this->agentsWithin(...)))
-            ->getOrElse(self::AGENTS_AT_ONCE_UNKNOWN);
+        return $this->agentBytes()
+            ->flatMap($this->agentsWithin(...))
+            ->getOrElse($this->givenAgents ?: self::AGENTS_AT_ONCE_UNKNOWN);
     }
 
     /**
-     * How many agents work at once when they have that much memory; none where the machine is unknown.
+     * How many agents work at once when they have that much memory, or the number the installation gives; none where the
+     * machine is unknown.
      *
      * @param  int  $agentBytes
      * @return Option<int>
      */
     public function agentsWithin(int $agentBytes): Option
     {
-        return $this->commandsWithin($agentBytes)->map(static function (int $commands) use ($agentBytes): int {
+        return $this->commandsWithin($agentBytes)->map(function (int $commands) use ($agentBytes): int {
+            if ($this->givenAgents > 0) {
+                return $this->givenAgents;
+            }
+
             $left = $agentBytes - $commands * self::HEAVY_COMMAND_BYTES;
 
             return max(1, min(self::AGENTS_LIMIT, intdiv($left, self::AGENT_BYTES)));

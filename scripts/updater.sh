@@ -45,6 +45,7 @@ run_round() {
         "$(read_status_value "$updates" started)" "$(read_status_value "$updates" target)" "$(read_status_value "$updates" finished)"
     [ "$newest" = "$known" ] || notify_update "$folder"
     write_services "$folder" "$updates"
+    limit_agents "$folder" "$updates"
     write_docker_alone "$folder" "$updates"
     ! runs_in_cluster "$folder" || share_updates_folder "$folder" "$updates"
     if [ -f "$updates/uninstall" ]; then
@@ -264,6 +265,21 @@ write_usage() {
     # shellcheck disable=SC2086
     docker stats --no-stream --format "{{.Name}}	{{.CPUPerc}}	{{.MemUsage}}" $2 > "$1/usage.new" 2> /dev/null || return 0
     mv -f "$1/usage.new" "$1/usage"
+}
+
+# Gives the agents' own Docker the most memory the journal chose for agents and their commands, when that changed; what
+# they use now stays below it, else a later round tries again.
+limit_agents() {
+    local folder=$1 updates=$2 bytes container used
+    ! runs_in_cluster "$folder" || return 0
+    bytes=$(head -n 1 "$updates/agent-memory" 2> /dev/null) || return 0
+    case $bytes in '' | *[!0-9]*) return 0 ;; esac
+    container=$(cd "$folder" && docker compose ps --quiet agent-docker 2> /dev/null) || return 0
+    [ -n "$container" ] || return 0
+    [ "$(docker inspect --format '{{.HostConfig.Memory}}' "$container" 2> /dev/null)" != "$bytes" ] || return 0
+    used=$(docker exec "$container" awk '$1 == "anon" { print $2 }' /sys/fs/cgroup/memory.stat 2> /dev/null) || used=0
+    [ "${used:-0}" -lt "$bytes" ] || return 0
+    docker update --memory "$bytes" --memory-swap "$bytes" "$container" > /dev/null 2>&1 || :
 }
 
 # The last thousand lines of each container's log, one file each, named after the container.

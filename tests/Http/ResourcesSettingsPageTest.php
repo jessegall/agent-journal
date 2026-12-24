@@ -1,0 +1,130 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Http;
+
+use App\Engine\Machine\Dto\ReportedMemory;
+use App\Engine\Machine\MachineShares;
+use App\Engine\Machine\ReportedMemoryCache;
+use App\Engine\Settings\Contracts\Settings;
+use App\Engine\Settings\Models\SettingValue;
+use App\Http\Controllers\Settings\ApplyResourcesController;
+use App\Http\Pages\Settings\ResourcesSettingsPage;
+use Illuminate\Filesystem\Filesystem;
+use Inertia\Testing\AssertableInertia;
+use Override;
+use Tests\Support\Attributes\ControllerTest;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
+use Tests\Support\WritesMachineFiles;
+
+#[PageTest(ResourcesSettingsPage::class)]
+#[ControllerTest(ApplyResourcesController::class)]
+final class ResourcesSettingsPageTest extends EngineTestCase
+{
+    use WritesMachineFiles;
+
+    private const string PAGE = '/settings/resources';
+
+    private const array CALCULATED = ['total' => null, 'agentMemory' => null, 'agents' => null, 'commands' => null];
+
+    private string $updates;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->updates = sys_get_temp_dir().'/journal-resources-'.bin2hex(random_bytes(4));
+        config(['journal.updates.folder' => $this->updates]);
+
+        $this->writeMachine(14, 14, 8);
+
+        $reports = $this->app->make(ReportedMemoryCache::class);
+        $reports->record('actor', new ReportedMemory(24 * MachineShares::GIGABYTE, isShort: false));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function tearDown(): void
+    {
+        $this->app->make(Filesystem::class)->deleteDirectory($this->updates);
+
+        parent::tearDown();
+    }
+
+    public function test_the_page_has_the_machine_what_can_be_chosen_and_the_division_for_each_choice(): void
+    {
+        $this->actingOwner();
+
+        $this->get(self::PAGE)->assertInertia(
+            fn (AssertableInertia $page) => $page
+                ->where('section.key', 'resources')
+                ->where('section.line', '24 GB memory · 8 cores')
+                ->where('section.settings', [])
+                ->where('resources.isServer', false)
+                ->where('resources.computer', 24 * 1024)
+                ->where('resources.current', 14 * 1024)
+                ->where('resources.calculated', 10 * 1024)
+                ->where('resources.comfortable', 16 * 1024)
+                ->where('resources.total.least', 6 * 1024)
+                ->where('resources.total.most', 20 * 1024)
+                ->where('resources.total.chosen', null)
+                ->where('resources.divisions.0.total', 6 * 1024)
+                ->where('resources.counts.0.agents', 1)
+                ->etc(),
+        );
+    }
+
+    public function test_apply_stores_what_was_chosen_together_and_tells_the_updater_the_memory_of_agents(): void
+    {
+        $this->actingOwner();
+
+        $this->from(self::PAGE)
+            ->post(route('settings.resources.apply'), [
+                'total' => 12288,
+                'agentMemory' => 4096,
+                'agents' => 3,
+                'commands' => null,
+            ])
+            ->assertRedirect(self::PAGE);
+
+        $settings = $this->app->make(Settings::class);
+
+        $this->assertSame(12288, $settings->numberOf(MachineShares::TOTAL));
+        $this->assertSame(3, $settings->numberOf(MachineShares::AGENTS_AT_ONCE));
+        $this->assertSame((string) (4 * MachineShares::GIGABYTE), trim((string) file_get_contents(
+            "{$this->updates}/agent-memory",
+        )));
+        $this->assertSame(3, SettingValue::query()->count());
+    }
+
+    public function test_back_to_calculated_removes_what_was_chosen(): void
+    {
+        $this->actingOwner();
+
+        $address = route('settings.resources.apply');
+
+        $this->from(self::PAGE)->post($address, [...self::CALCULATED, 'agents' => 2])->assertRedirect();
+        $this->from(self::PAGE)->post($address, self::CALCULATED)->assertRedirect();
+
+        $this->assertSame(0, SettingValue::query()->count());
+    }
+
+    public function test_only_an_owner_applies_and_no_number_is_out_of_reach(): void
+    {
+        $this->actingOwner();
+
+        $address = route('settings.resources.apply');
+
+        $this->from(self::PAGE)->post($address, [...self::CALCULATED, 'agents' => 0])->assertSessionHasErrors('agents');
+
+        $this->actingAs($this->newActor())->post($address, self::CALCULATED)->assertNotFound();
+    }
+}

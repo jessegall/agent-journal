@@ -8,6 +8,7 @@ use App\Engine\Machine\Dto\ReportedMemory;
 use App\Engine\Machine\MachineReader;
 use App\Engine\Machine\MachineShares;
 use App\Engine\Machine\ReportedMemoryCache;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -49,6 +50,77 @@ final class MachineSharesTest extends EngineTestCase
         $this->writeMachine($memory, $memory, $cores);
 
         $this->assertSame($commands, $this->app->make(MachineShares::class)->commandsAtOnce()->get());
+    }
+
+    #[TestWith([8, 4, 1])]
+    #[TestWith([16, 8, 3])]
+    #[TestWith([24, 8, 5])]
+    #[TestWith([64, 12, 12])]
+    public function test_agents_at_once_fit_beside_the_commands_in_the_part_of_the_computer_for_docker(
+        int $computer,
+        int $cores,
+        int $agents,
+    ): void {
+        $this->writeOwnComputer($computer, $cores);
+
+        $this->assertSame($agents, $this->app->make(MachineShares::class)->agentsAtOnce());
+    }
+
+    public function test_what_can_be_chosen_for_docker_leaves_an_own_computer_its_other_programs(): void
+    {
+        $this->writeOwnComputer(24, cores: 8);
+
+        $range = $this->app->make(MachineShares::class)->totalRange()->get();
+
+        $this->assertSame(6 * MachineShares::GIGABYTE, $range->leastBytes);
+        $this->assertSame(20 * MachineShares::GIGABYTE, $range->mostBytes);
+        $this->assertSame(16 * MachineShares::GIGABYTE, $range->comfortableBytes->get());
+    }
+
+    public function test_a_server_cannot_get_more_than_is_calculated_and_has_no_other_programs(): void
+    {
+        config(['journal.on_server' => true]);
+        $this->writeMachine(8, 8, 4);
+
+        $shares = $this->app->make(MachineShares::class);
+        $range = $shares->totalRange()->get();
+
+        $this->assertSame($shares->calculatedTotalBytes()->get(), $range->mostBytes);
+        $this->assertSame(7 * MachineShares::GIGABYTE, $range->mostBytes);
+        $this->assertTrue($range->comfortableBytes->isEmpty());
+    }
+
+    public function test_a_chosen_part_for_agents_lowers_the_numbers_at_once(): void
+    {
+        $this->writeOwnComputer(24, cores: 8);
+        $this->dispatch(new UpdateSettingCommand(MachineShares::AGENT_MEMORY, 3072));
+
+        $shares = $this->app->make(MachineShares::class);
+
+        $this->assertSame(3 * MachineShares::GIGABYTE, $shares->agentBytes()->get());
+        $this->assertSame(1, $shares->commandsAtOnce()->get());
+        $this->assertSame(2, $shares->agentsAtOnce());
+    }
+
+    public function test_a_number_of_agents_the_installation_gives_wins_over_the_machine(): void
+    {
+        config(['journal.turns.most' => 6]);
+        $this->writeOwnComputer(8, cores: 4);
+
+        $this->assertSame(6, $this->app->make(MachineShares::class)->agentsAtOnce());
+    }
+
+    /**
+     * Somebody's own computer with this much memory, on which Docker has the part that is calculated for it.
+     */
+    private function writeOwnComputer(int $gigabytes, int $cores): void
+    {
+        $docker = max(4, intdiv(5 * $gigabytes, 12));
+
+        $this->writeMachine($docker, $docker, $cores);
+
+        $reports = $this->app->make(ReportedMemoryCache::class);
+        $reports->record('actor', new ReportedMemory($gigabytes * MachineShares::GIGABYTE, isShort: false));
     }
 
     public function test_a_system_that_tells_nothing_about_itself_gives_no_number(): void

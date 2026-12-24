@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
+use App\Engine\Machine\MachineShares;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Sessions\TurnDispatcher;
 use App\Engine\Sessions\TurnLock;
 use App\Engine\Sessions\WaitingTurnLine;
@@ -176,6 +178,30 @@ final class TurnDispatcherTest extends EngineTestCase
         }
 
         Process::assertRanTimes(self::isTurnWorker(...), 2);
+    }
+
+    public function test_a_number_of_agents_a_user_chose_counts_from_the_next_turn_on(): void
+    {
+        Process::fake(['*' => Process::describe()->runsFor(self::LONG_RUN)]);
+
+        config(['journal.turns.most' => 1]);
+
+        $this->turns->pending = 5;
+
+        $dispatcher = $this->dispatcher();
+
+        $dispatcher->dispatch(self::ignoreOutput(...));
+        $dispatcher->dispatch(self::ignoreOutput(...));
+
+        Process::assertRanTimes(self::isTurnWorker(...), 1);
+
+        $this->dispatch(new UpdateSettingCommand(MachineShares::AGENTS_AT_ONCE, 3));
+
+        foreach (range(1, 4) as $ignored) {
+            $dispatcher->dispatch(self::ignoreOutput(...));
+        }
+
+        Process::assertRanTimes(self::isTurnWorker(...), 3);
     }
 
     public function test_a_turn_whose_delay_is_over_starts_a_worker_while_no_other_turn_is_ready(): void
