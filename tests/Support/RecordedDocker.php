@@ -10,6 +10,7 @@ use Symfony\Component\Process\Exception\ProcessSignaledException;
 use Symfony\Component\Process\Process;
 use Tests\Support\Dto\RecordedCall;
 use Tests\Support\Exceptions\RecordedCallMissing;
+use Tests\Support\LeftPrograms\LeftPrograms;
 
 /**
  * A fake docker program on the PATH of a shell script that responds from a real, sanitized recording, keeps every call,
@@ -70,6 +71,16 @@ final class RecordedDocker
      */
     private const int CUT_EXIT_CODE = 137;
 
+    /**
+     * The start of the name of each world's folder.
+     */
+    private const string HOME_PREFIX = 'journal-recorded-docker-';
+
+    /**
+     * The seconds after which a folder counts as left behind, as no test takes that long.
+     */
+    private const int LEFT_AFTER_SECONDS = 3600;
+
     private string $state;
 
     private string $bin;
@@ -86,6 +97,11 @@ final class RecordedDocker
 
         mkdir($this->state.'/answers', 0777, true);
         mkdir($this->bin, 0777, true);
+
+        file_put_contents($this->state.'/owner.pid', (string) getmypid());
+
+        // A test may break off, or make a world it never stops.
+        register_shutdown_function($this->stop(...));
 
         $this->linkTools();
 
@@ -193,8 +209,8 @@ final class RecordedDocker
     }
 
     /**
-     * The environment of a script this world runs in a terminal of its own: this world's PATH, home and docker state,
-     * and the given values.
+     * The environment of a script this world runs in a terminal of its own: this world's PATH, home and docker state, the
+     * mark by which what a test leaves running is ended, and the given values.
      *
      * @param  array<string, string>  $environment
      * @return array<string, string>
@@ -206,6 +222,7 @@ final class RecordedDocker
             'HOME' => $this->home,
             'TMPDIR' => $this->home,
             'FAKE_DOCKER_STATE' => $this->state,
+            LeftPrograms::MARK => (string) getmypid(),
         ], $environment);
     }
 
@@ -321,13 +338,35 @@ final class RecordedDocker
      */
     public function stop(): void
     {
+        if (! $this->files->isDirectory($this->state)) {
+            return;
+        }
+
         touch($this->state.'/released');
 
         foreach ($this->linesOf($this->state.'/servers.pid') as $pid) {
-            posix_kill((int) $pid, SIGTERM);
+            posix_kill((int) $pid, SIGKILL);
         }
 
         $this->files->deleteDirectory($this->home);
+    }
+
+    /**
+     * Removes the folders of worlds whose test run was killed or never stopped them.
+     */
+    public static function clearLeftWorlds(): void
+    {
+        $files = new Filesystem();
+
+        foreach ($files->glob(sys_get_temp_dir().'/'.self::HOME_PREFIX.'*') as $home) {
+            $isOld = (int) @filemtime($home) < time() - self::LEFT_AFTER_SECONDS;
+            $owner = @file_get_contents($home.'/docker-state/owner.pid');
+            $isLeft = $isOld || ($owner !== false && ! posix_kill((int) $owner, 0));
+
+            if ($isLeft) {
+                $files->deleteDirectory($home);
+            }
+        }
     }
 
     /**
@@ -352,7 +391,9 @@ final class RecordedDocker
      */
     private static function makeHome(): string
     {
-        $home = sys_get_temp_dir().'/journal-recorded-docker-'.bin2hex(random_bytes(6));
+        self::clearLeftWorlds();
+
+        $home = sys_get_temp_dir().'/'.self::HOME_PREFIX.bin2hex(random_bytes(6));
 
         mkdir($home, 0777, true);
 

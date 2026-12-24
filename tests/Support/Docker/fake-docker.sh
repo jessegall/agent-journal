@@ -117,20 +117,28 @@ finish_response() {
     exit "$code"
 }
 
-# What a started journal does: response /up on the port the .env of this folder names.
+# What a started journal does: response /up on the port the .env of this folder names. The page goes with the test that
+# made this world, also when that one is killed.
 serve_up_page() {
-    local port
+    local port page owner
     port=$(sed -n 's/^APP_PORT=//p' .env | tail -n 1)
+    owner=$(cat "$1/owner.pid")
     php -S "127.0.0.1:$port" "$1/router.php" >/dev/null 2>&1 </dev/null &
-    echo "$!" >> "$1/servers.pid"
+    page=$!
+    echo "$page" >> "$1/servers.pid"
+    (
+        while kill -0 "$page" && kill -0 "$owner"; do sleep 1; done
+        kill -0 "$owner" || kill -KILL "$page"
+    ) > /dev/null 2>&1 < /dev/null &
 }
 
-# What a stopped or broken journal does: no longer response on its port.
+# What a stopped or broken journal does: no longer response on its port. A script that lets nothing break it off gives
+# that to the page as well, so only a kill ends it.
 stop_up_page() {
     local pid
     [ -f "$1/servers.pid" ] || return 0
     while read -r pid; do
-        kill "$pid" 2>/dev/null || true
+        kill -KILL "$pid" 2>/dev/null || true
     done < "$1/servers.pid"
     : > "$1/servers.pid"
 }
