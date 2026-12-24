@@ -15,7 +15,6 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Http\Actions\ReaderActionAddress;
-use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\JournalLinks\Commands\ChangeLinkWork\ChangeLinkWorkCommand;
@@ -152,7 +151,7 @@ final class OnlyTalkTest extends EngineTestCase
     {
         $this->dispatch(new CreateDriverRunCommand(
             $this->agent->actorId(),
-            InboxSubject::of($inboxId),
+            $inboxId,
             DriverRun::hashOf('token'),
             StreamJsonDriver::class,
         ));
