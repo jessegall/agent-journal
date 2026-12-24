@@ -96,7 +96,7 @@ final class AnswerWithChangesTest extends EngineTestCase
 
         $this->assertSame([], $sent['props']['childPage']['kept']);
         $this->assertEqualsCanonicalizing(
-            ['books', 'covers', 'optional', 'details', 'summary', 'dialog'],
+            ['books', 'covers', 'optional', 'dialog'],
             $sent['props']['childPage']['dropped'],
         );
         $this->assertEquals($whole['props'], self::shownAfter($shown, $sent)['props']);
@@ -146,7 +146,12 @@ final class AnswerWithChangesTest extends EngineTestCase
      */
     private function pressed(string $address): TestResponse
     {
-        return $this->press($this->openWhole('/test-shelves/1'), 'post', $address)->assertOk();
+        $shown = $this->openWhole('/test-shelves/1');
+
+        // The action is a request of its own, which knows nothing of what was raised before it.
+        $this->app->forgetScopedInstances();
+
+        return $this->press($shown, 'post', $address)->assertOk();
     }
 
     /**

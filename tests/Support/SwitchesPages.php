@@ -106,15 +106,9 @@ trait SwitchesPages
             ...$asked,
         ];
 
-        $sent = $this->withHeaders($headers)->call(strtoupper($method), $address, $values);
+        $sent = $this->{$method}($address, $values, $headers);
 
-        if ($sent->isRedirect()) {
-            $sent = $this->withHeaders($headers)->get((string) $sent->headers->get('Location'));
-        }
-
-        $this->flushHeaders();
-
-        return $sent;
+        return $sent->isRedirect() ? $this->get((string) $sent->headers->get('Location'), $headers) : $sent;
     }
 
     /**

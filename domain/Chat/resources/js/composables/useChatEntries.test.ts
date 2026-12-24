@@ -2,6 +2,7 @@
 import { createApp, effectScope, nextTick, reactive } from "vue";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { HttpRequestConfig } from "@inertiajs/core";
+import { CHANGES } from "@shared/actionChanges";
 import type { ChatEntryChangesData, ChatEntryListData } from "@generated/types/chat";
 import type { ChatEntry } from "../chatEntries";
 import type { ConversationHost } from "../conversationHost";
@@ -142,6 +143,13 @@ describe("useChatEntries", () => {
         expect(headersOfRead(both)?.[CHANGE_CURSOR_HEADER]).toBe("c1:1,c2:5");
         expect(headersOfRead("openConversations.c2.newestEntries")?.[CHANGE_CURSOR_HEADER]).toBe("c2:5");
         expect(headersOfRead("newestEntries")?.[CHANGE_CURSOR_HEADER]).toBeUndefined();
+        expect(headersOfRead(CHANGES)?.[CHANGE_CURSOR_HEADER]).toBeUndefined();
+    });
+
+    it("says with an action how far the page holds the chat, as its answer brings only what changed", () => {
+        used(list([entry(1)], { changeCursor: "c1:1" }));
+
+        expect(headersOfRead(CHANGES)?.[CHANGE_CURSOR_HEADER]).toBe("c1:1");
     });
 
     it("starts again from a page that does not join the ones shown", async () => {

@@ -25,7 +25,7 @@ final readonly class ActionChangeStore
      */
     public function keep(string $actionId, ActionChanges $changes): void
     {
-        $this->cache->put($this->keyOf($actionId), $changes->groups, self::KEPT_SECONDS);
+        $this->cache->put($this->keyOf($actionId), ['groups' => $changes->groups], self::KEPT_SECONDS);
     }
 
     /**
@@ -36,8 +36,7 @@ final readonly class ActionChangeStore
      */
     public function take(string $actionId): Option
     {
-        return Option::fromValue($this->cache->pull($this->keyOf($actionId)))
-            ->map(static fn (array $groups): ActionChanges => new ActionChanges($groups));
+        return Option::fromValue($this->cache->pull($this->keyOf($actionId)))->map(ActionChanges::from(...));
     }
 
     /**
