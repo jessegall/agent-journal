@@ -31,6 +31,11 @@ final readonly class PluginToolContainer
     private const string INPUT_FILE = '/tmp/input.json';
 
     /**
+     * Where the container puts the files of the project the agent named.
+     */
+    private const string NAMED_FOLDER = '/tmp/named';
+
+    /**
      * Where the container sees the copy of the project.
      */
     private const string PROJECT_FOLDER = '/project';
@@ -61,6 +66,7 @@ final readonly class PluginToolContainer
      * @param  non-empty-list<string>  $command
      * @param  array<string, mixed>  $input
      * @param  Option<string>  $snapshotFolder  the copy of the project in the volume of the snapshots
+     * @param  array<string, string>  $namedFiles  the texts of the files of the project the agent named, by path
      * @return ContainerResult
      */
     public function resultOf(
@@ -68,6 +74,7 @@ final readonly class PluginToolContainer
         array $command,
         array $input,
         Option $snapshotFolder = new None(),
+        array $namedFiles = [],
     ): ContainerResult {
         $environment = new EnvironmentVariableBag()
             ->with('FILES', self::packed((object) $this->filesOf($release)));
@@ -76,9 +83,15 @@ final readonly class PluginToolContainer
             $environment = $environment->with("INPUT_{$number}", $piece);
         }
 
+        if ($namedFiles !== []) {
+            foreach (self::piecesOf((object) array_map(base64_encode(...), $namedFiles)) as $number => $piece) {
+                $environment = $environment->with("NAMED_{$number}", $piece);
+            }
+        }
+
         $line = str_replace(
-            [PluginToolDescription::INPUT, PluginToolDescription::PROJECT],
-            [self::INPUT_FILE, self::PROJECT_FOLDER],
+            [PluginToolDescription::INPUT, PluginToolDescription::PROJECT, PluginToolDescription::FILES],
+            [self::INPUT_FILE, self::PROJECT_FOLDER, self::NAMED_FOLDER],
             $command,
         );
 

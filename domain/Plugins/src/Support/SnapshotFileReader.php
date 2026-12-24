@@ -66,6 +66,36 @@ final readonly class SnapshotFileReader
     }
 
     /**
+     * The texts of the files at the paths, by path; one that is gone, too large or no text is left out.
+     *
+     * @param  PluginCheckRun  $run
+     * @param  non-empty-list<string>  $paths
+     * @param  int  $bytesLimit  the most bytes of one file
+     * @return array<string, string>
+     */
+    public function textsOf(PluginCheckRun $run, array $paths, int $bytesLimit): array
+    {
+        $environment = new EnvironmentVariableBag()
+            ->with('FILES', implode("\n", $paths))
+            ->with('MAX_BYTES', (string) $bytesLimit);
+
+        $printed = Option::fromValue($run->snapshot_folder)
+            ->flatMap($this->printed(?, $environment))
+            ->map(static fn (string $output): array => explode("\n", $output))
+            ->getOrElse([]);
+
+        $texts = [];
+
+        foreach ($paths as $position => $path) {
+            foreach (Option::fromValue($printed[$position] ?? '')->flatMap(self::unpacked(...)) as $text) {
+                $texts[$path] = $text;
+            }
+        }
+
+        return $texts;
+    }
+
+    /**
      * The text of the file in the folder of the volume, as a container printed it.
      *
      * @param  string  $folder
@@ -74,10 +104,19 @@ final readonly class SnapshotFileReader
      */
     private function read(string $folder, string $path): Option
     {
-        $environment = new EnvironmentVariableBag()
-            ->with('FOLDER', "/snapshots/{$folder}")
-            ->with('FILE', $path);
+        return $this->printed($folder, new EnvironmentVariableBag()->with('FILE', $path))->flatMap(self::unpacked(...));
+    }
 
+    /**
+     * What a container printed that sees the folder of the volume read only; none when it failed.
+     *
+     * @param  string  $folder
+     * @param  EnvironmentVariableBag  $values
+     * @return Option<string>
+     */
+    private function printed(string $folder, EnvironmentVariableBag $values): Option
+    {
+        $environment = $values->with('FOLDER', "/snapshots/{$folder}");
         $snapshots = MountSource::of(CheckoutSnapshotter::VOLUME)->readOnlyAt('/snapshots');
 
         $start = ContainerStart::shortLived(self::IMAGE, $environment, [$snapshots])
@@ -94,7 +133,7 @@ final readonly class SnapshotFileReader
             return new None();
         }
 
-        return self::unpacked($result->output);
+        return new Some($result->output);
     }
 
     /**

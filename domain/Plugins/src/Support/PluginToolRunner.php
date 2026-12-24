@@ -12,6 +12,7 @@ use Domain\Plugins\Commands\StartToolRun\StartToolRunCommand;
 use Domain\Plugins\Dto\PluginToolDescription;
 use Domain\Plugins\Enums\PluginToolRun;
 use Domain\Plugins\Enums\RunReach;
+use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\ProjectPlugin;
 use Laravel\Mcp\Response;
 
@@ -30,7 +31,11 @@ final readonly class PluginToolRunner
      */
     private const int OUTPUT_LIMIT = 20_000;
 
-    public function __construct(private CommandBus $commands, private PluginToolContainer $container) {}
+    public function __construct(
+        private CommandBus $commands,
+        private PluginToolContainer $container,
+        private NamedFileReader $named,
+    ) {}
 
     /**
      * What the tool gives the agent.
@@ -47,7 +52,12 @@ final readonly class PluginToolRunner
         }
 
         try {
-            return self::responseOf($this->container->resultOf($plugin->release, $tool->command, $input));
+            $files = $this->named->filesFor($plugin, $tool, $input);
+            $result = $this->container->resultOf($plugin->release, $tool->command, $input, namedFiles: $files);
+
+            return self::responseOf($result);
+        } catch (PluginRefused $refusal) {
+            return Response::error($refusal->getMessage());
         } catch (ImageBuildFailed) {
             return Response::error(__('plugins.mcp.declared_tool.unavailable'));
         }

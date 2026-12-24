@@ -270,6 +270,30 @@ final class PluginRefused extends DomainRefusal
     }
 
     /**
+     * For a file an agent named that no tool of a plugin gets.
+     */
+    public static function namedFile(string $path): self
+    {
+        return self::about($path, 'plugin.named_file', __('plugins.refused.named_file', ['path' => $path]));
+    }
+
+    /**
+     * For more files than a tool of a plugin gets.
+     */
+    public static function tooManyNamedFiles(int $limit): self
+    {
+        return new self('plugin.named_files_limit', __('plugins.refused.named_files_limit', ['limit' => $limit]));
+    }
+
+    /**
+     * For a tool that reads files of a project the plugin has no copy of.
+     */
+    public static function nothingChecked(): self
+    {
+        return new self('plugin.nothing_checked', __('plugins.refused.nothing_checked'));
+    }
+
+    /**
      * For a tool whose files or fields do not fit in its container.
      */
     public static function toolTooLarge(): self

@@ -78,6 +78,11 @@ final readonly class ReleaseWords
                 'line' => __('plugins.rights.read_line'),
                 'icon' => Icon::Documents,
             ]),
+            'project.read-named' => PluginRightData::from([
+                'label' => __('plugins.rights.read_named'),
+                'line' => __('plugins.rights.read_named_line'),
+                'icon' => Icon::Documents,
+            ]),
             'checks.run' => PluginRightData::from([
                 'label' => __('plugins.rights.check'),
                 'line' => __('plugins.rights.check_line'),
