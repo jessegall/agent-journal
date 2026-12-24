@@ -92,6 +92,8 @@ offline/switch-key.json	domain/Terminals/resources/terminal/offline/switch-key.j
 offline/unknown-folder.json	domain/Projects/resources/terminal/offline/unknown-folder.json
 private-files	domain/Projects/resources/terminal/private-files
 programs/docker	resources/terminal/programs/docker
+programs/killall	resources/terminal/programs/killall
+programs/pkill	resources/terminal/programs/pkill
 project-command.sh	domain/Projects/resources/terminal/project-command.sh
 project-tools.sh	domain/Projects/resources/terminal/project-tools.sh
 run-newest.sh	domain/Terminals/resources/terminal/run-newest.sh

@@ -130,7 +130,7 @@ return [
 
     'read_overview_first' => 'Read your overview with :tool first.',
 
-    // ----------[ Outside Own Folder ]----------
+    // ----------[ Ends Programs By Name ]----------
 
     'ends_programs_by_name' => 'Refused: this ends every program that fits a name, also the open ones of your user. Stop a process of your own with processes_stop, or end one exact number you checked with ps -p, such as kill 1234.',
 
