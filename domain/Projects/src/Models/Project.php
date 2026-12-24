@@ -583,9 +583,9 @@ final class Project extends RootModel implements
      */
     public function lockStorage(ProjectStorage $storage, Actor $actor, CreateStorageLockData $data): StorageLock
     {
-        $this->assertLockableBy($storage, $actor);
+        $storage->assertLockableBy($actor);
 
-        return $this->firstStorageLocksHeldOn($storage->id, $actor->actorId())
+        return $storage->firstLocksOf($actor->actorId())
             ->getOrCall(fn (): StorageLock => $this->createStorageLock($storage, $actor, $data));
     }
 
@@ -639,7 +639,7 @@ final class Project extends RootModel implements
     ): StorageOperation {
         $contents->assertAgreed($data->agreedDigest);
 
-        foreach ($this->firstRunningOperationsOn($storage->id) as $running) {
+        foreach ($storage->firstRunningOperations() as $running) {
             return $running;
         }
 
@@ -658,7 +658,7 @@ final class Project extends RootModel implements
      */
     public function unlinkStorage(ProjectStorage $storage): StorageOperation
     {
-        foreach ($this->getRunningUnlinkOf($storage->id) as $started) {
+        foreach ($storage->getRunningUnlinks() as $started) {
             return $started;
         }
 
@@ -686,7 +686,7 @@ final class Project extends RootModel implements
      */
     public function startBackupOf(ProjectStorage $source): StorageOperation
     {
-        $this->assertNoWorkOn($source);
+        $source->assertNoWork();
 
         return $this->createOperation($source, CreateStorageOperationData::of(StorageOperationType::Backup));
     }
@@ -882,7 +882,7 @@ final class Project extends RootModel implements
      */
     public function startCopyOfSource(VolumeRoom $room): StorageOperation
     {
-        self::assertNotHeld($this->checkoutSource());
+        $this->checkoutSource()->assertNotHeld();
 
         return $this->startCopyWork($room, StorageOperationType::Copy);
     }
@@ -898,7 +898,7 @@ final class Project extends RootModel implements
     {
         $storage->assertSwitchable();
 
-        $this->firstReadySource()->forAll(self::assertNotHeld(...));
+        $this->firstReadySource()->forAll(static fn (ProjectStorage $source) => $source->assertNotHeld());
 
         $this->useStorage($storage);
 
@@ -1074,17 +1074,6 @@ final class Project extends RootModel implements
     }
 
     /**
-     * The transfers whose chosen files the storage work sends.
-     *
-     * @param  string  $operationId
-     * @return HasMany<ProjectTransfer, $this>
-     */
-    public function transfersOfOperation(string $operationId): HasMany
-    {
-        return $this->hasMany(ProjectTransfer::class, 'project_id')->forOperation($operationId);
-    }
-
-    /**
      * The agents on the server that work in the project's linked folder.
      *
      * @return HasMany<ProjectFolderAgent, $this>
@@ -1116,18 +1105,6 @@ final class Project extends RootModel implements
     }
 
     /**
-     * The locks the actor holds on the storage itself.
-     *
-     * @param  string  $storageId
-     * @param  string  $actorId
-     * @return HasMany<StorageLock, $this>
-     */
-    public function storageLocksHeldOn(string $storageId, string $actorId): HasMany
-    {
-        return $this->hasMany(StorageLock::class, 'project_id')->onStorage($storageId)->forActor($actorId);
-    }
-
-    /**
      * Every backup of the project's files, the oldest first.
      *
      * @return HasMany<ProjectBackup, $this>
@@ -1145,17 +1122,6 @@ final class Project extends RootModel implements
     public function writtenBackups(): HasMany
     {
         return $this->hasMany(ProjectBackup::class, 'project_id')->withLocation()->oldest();
-    }
-
-    /**
-     * The backup the operation writes.
-     *
-     * @param  string  $operationId
-     * @return HasMany<ProjectBackup, $this>
-     */
-    public function backupsOfOperation(string $operationId): HasMany
-    {
-        return $this->hasMany(ProjectBackup::class, 'project_id')->forOperation($operationId);
     }
 
     /**
@@ -1241,17 +1207,6 @@ final class Project extends RootModel implements
     }
 
     /**
-     * The backups of the storage that came back whole when a restore of them was tested.
-     *
-     * @param  string  $storageId
-     * @return HasMany<ProjectBackup, $this>
-     */
-    public function testedBackupsOf(string $storageId): HasMany
-    {
-        return $this->hasMany(ProjectBackup::class, 'project_id')->forStorage($storageId)->restoreTested();
-    }
-
-    /**
      * Every folder that holds files of the project, never a volume.
      *
      * @return HasMany<ProjectStorage, $this>
@@ -1259,61 +1214,6 @@ final class Project extends RootModel implements
     public function folderStorages(): HasMany
     {
         return $this->hasMany(ProjectStorage::class, 'project_id')->folder();
-    }
-
-    /**
-     * The checkouts that still work in the storage.
-     *
-     * @param  string  $storageId
-     * @return HasMany<ProjectCheckout, $this>
-     */
-    public function activeCheckoutsOn(string $storageId): HasMany
-    {
-        return $this->hasMany(ProjectCheckout::class, 'project_id')->forStorage($storageId)->notEnded();
-    }
-
-    /**
-     * The worktrees still worked in that share the repository of the storage.
-     *
-     * @param  string  $storageId
-     * @return HasMany<ProjectCheckout, $this>
-     */
-    public function activeWorktreesOf(string $storageId): HasMany
-    {
-        return $this->hasMany(ProjectCheckout::class, 'project_id')->worktreesOf($storageId)->notEnded();
-    }
-
-    /**
-     * The checkouts ever made in the storage, leaving out the shares of them.
-     *
-     * @param  string  $storageId
-     * @return HasMany<ProjectCheckout, $this>
-     */
-    public function storageCheckoutsOf(string $storageId): HasMany
-    {
-        return $this->hasMany(ProjectCheckout::class, 'project_id')->forStorage($storageId)->notShared();
-    }
-
-    /**
-     * The backups the operation restores.
-     *
-     * @param  string  $operationId
-     * @return HasMany<ProjectBackup, $this>
-     */
-    public function backupsRestoredBy(string $operationId): HasMany
-    {
-        return $this->hasMany(ProjectBackup::class, 'project_id')->forRestoreOperation($operationId);
-    }
-
-    /**
-     * The checkouts the operation prepares, leaving out the shares of them that native children hold.
-     *
-     * @param  string  $operationId
-     * @return HasMany<ProjectCheckout, $this>
-     */
-    public function checkoutsOfOperation(string $operationId): HasMany
-    {
-        return $this->hasMany(ProjectCheckout::class, 'project_id')->forOperation($operationId)->notShared();
     }
 
     /**
@@ -1325,61 +1225,6 @@ final class Project extends RootModel implements
     {
         return $this->hasMany(ProjectStorage::class, 'project_id')->ready()->repository()
             ->oldest('id');
-    }
-
-    /**
-     * The work still going on on the storage.
-     *
-     * @param  string  $storageId
-     * @return HasMany<StorageOperation, $this>
-     */
-    public function runningOperationsOn(string $storageId): HasMany
-    {
-        return $this->hasMany(StorageOperation::class, 'project_id')->forStorage($storageId)->running();
-    }
-
-    /**
-     * The work still going on that ends the journal's access to the storage.
-     *
-     * @param  string  $storageId
-     * @return HasMany<StorageOperation, $this>
-     */
-    public function runningUnlinkOf(string $storageId): HasMany
-    {
-        return $this->hasMany(StorageOperation::class, 'project_id')->forStorage($storageId)->unlinking()->running();
-    }
-
-    /**
-     * The work that makes the storage's volume.
-     *
-     * @param  string  $storageId
-     * @return HasMany<StorageOperation, $this>
-     */
-    public function volumePreparationOf(string $storageId): HasMany
-    {
-        return $this->hasMany(StorageOperation::class, 'project_id')->forStorage($storageId)->prepareVolume();
-    }
-
-    /**
-     * The work that fills the storage from outside, also when it ended.
-     *
-     * @param  string  $storageId
-     * @return HasMany<StorageOperation, $this>
-     */
-    public function fillsOf(string $storageId): HasMany
-    {
-        return $this->hasMany(StorageOperation::class, 'project_id')->forStorage($storageId)->filling();
-    }
-
-    /**
-     * The work still going on that fills the storage from outside.
-     *
-     * @param  string  $storageId
-     * @return HasMany<StorageOperation, $this>
-     */
-    public function runningFillOf(string $storageId): HasMany
-    {
-        return $this->hasMany(StorageOperation::class, 'project_id')->forStorage($storageId)->filling()->running();
     }
 
     /**
@@ -1816,65 +1661,6 @@ final class Project extends RootModel implements
     }
 
     /**
-     * Refuses an agent the folder while a backup of it is made, so nothing writes in it then.
-     */
-    private function assertNoBackupRunningOn(ProjectStorage $storage): void
-    {
-        $isBackingUp = $this->getRunningOperationsOn($storage->id)->contains(self::isBackup(...));
-
-        if ($isBackingUp) {
-            throw ProjectRefused::backupRunning();
-        }
-    }
-
-    /**
-     * Refuses a lock while a backup of the storage is made or another actor writes near it; never to the actor that has
-     * its lock there already.
-     */
-    private function assertLockableBy(ProjectStorage $storage, Actor $actor): void
-    {
-        if ($this->hasStorageLocksHeldOn($storage->id, $actor->actorId())) {
-            return;
-        }
-
-        $this->assertNoBackupRunningOn($storage);
-
-        self::assertNotHeldByOthers($storage, $actor->actorId());
-    }
-
-    /**
-     * Refuses while any agent writes in the storage, in a folder around it or in one inside it, naming one that does.
-     */
-    private static function assertNotHeld(ProjectStorage $storage): void
-    {
-        foreach (StorageLock::queryUnder(self::query())->heldNear($storage)->option() as $lock) {
-            throw ProjectRefused::folderLockedBy($lock->holder_name);
-        }
-    }
-
-    /**
-     * Refuses while another actor writes in the storage, in a folder around it or in one inside it, naming one that does.
-     */
-    private static function assertNotHeldByOthers(ProjectStorage $storage, string $actorId): void
-    {
-        $locks = StorageLock::queryUnder(self::query())->heldNear($storage)->heldByOthersThan($actorId);
-
-        foreach ($locks->option() as $lock) {
-            throw ProjectRefused::folderLockedBy($lock->holder_name);
-        }
-    }
-
-    /**
-     * Refuses a storage while other work goes on in it.
-     */
-    private function assertNoWorkOn(ProjectStorage $storage): void
-    {
-        if ($this->hasRunningOperationsOn($storage->id)) {
-            throw ProjectRefused::folderBusy();
-        }
-    }
-
-    /**
      * Refuses a folder of the server where the installation reaches projects only through volumes.
      */
     private static function assertHostFoldersAvailable(HostFolderAvailability $hostFolders): void
@@ -2024,15 +1810,15 @@ final class Project extends RootModel implements
         }
 
         foreach ($result->writtenBackup as $written) {
-            $this->firstBackupsOfOperation($operation->id)->get()->markWritten($this, $written);
+            $operation->firstBackups()->get()->markWritten($this, $written);
         }
 
         foreach ($result->testedRestore as $tested) {
-            $this->firstBackupsOfOperation($operation->id)->get()->markTested($this, $tested);
+            $operation->firstBackups()->get()->markTested($this, $tested);
         }
 
         foreach ($result->preparedCheckout as $prepared) {
-            foreach ($this->getCheckoutsOfOperation($operation->id) as $checkout) {
+            foreach ($operation->getCheckouts() as $checkout) {
                 $checkout->confirm($this, $prepared);
             }
         }
@@ -2075,12 +1861,12 @@ final class Project extends RootModel implements
         }
 
         if ($operation->type->isTransfer()) {
-            foreach ($this->getTransfersOfOperation($operation->id) as $transfer) {
+            foreach ($operation->getTransfers() as $transfer) {
                 $transfer->fail($this);
             }
         }
 
-        foreach ($this->getCheckoutsOfOperation($operation->id) as $checkout) {
+        foreach ($operation->getCheckouts() as $checkout) {
             $checkout->fail($this);
         }
     }
@@ -2096,7 +1882,7 @@ final class Project extends RootModel implements
     {
         $data = UpdateStorageOperationData::failedWith($reason);
 
-        foreach ($this->getRunningFillOf($storage->id) as $fill) {
+        foreach ($storage->getRunningFills() as $fill) {
             $fill->updateWith($this, $data);
         }
     }
@@ -2106,7 +1892,7 @@ final class Project extends RootModel implements
      */
     private function completeTransferOf(StorageOperation $operation, ProjectStorage $storage): void
     {
-        foreach ($this->getTransfersOfOperation($operation->id) as $transfer) {
+        foreach ($operation->getTransfers() as $transfer) {
             if (! $transfer->is_separate_copy) {
                 $this->useStorage($storage);
             }
@@ -2158,14 +1944,6 @@ final class Project extends RootModel implements
     }
 
     /**
-     * Whether the operation makes a backup.
-     */
-    private static function isBackup(StorageOperation $operation): bool
-    {
-        return $operation->type->is(StorageOperationType::Backup);
-    }
-
-    /**
      * Keeps the facts of the storage's volume; one made to be filled from outside waits for its files, also after that
      * work failed.
      */
@@ -2173,7 +1951,7 @@ final class Project extends RootModel implements
     {
         $storage = $this->getStorage($storageId);
 
-        if ($this->hasFillsOf($storageId)) {
+        if ($storage->hasFills()) {
             $storage->recordVolumeWaitingForFiles($this, $volume);
 
             return;
@@ -2191,7 +1969,7 @@ final class Project extends RootModel implements
      */
     private function folderCheckoutFor(string $actorId, ProjectStorage $source): StorageOperation
     {
-        self::assertNotHeldByOthers($source, $actorId);
+        $source->assertNotHeldByOthers($actorId);
 
         return $this->createOperation($source, CreateStorageOperationData::of(StorageOperationType::PrepareCheckout));
     }
@@ -2267,7 +2045,7 @@ final class Project extends RootModel implements
     private function useStorage(ProjectStorage $storage): void
     {
         foreach ($this->firstReadySource() as $current) {
-            foreach ($this->getActiveCheckoutsOn($current->id) as $checkout) {
+            foreach ($current->getActiveCheckouts() as $checkout) {
                 $checkout->end($this);
             }
 

@@ -57,7 +57,7 @@ final class ReserveImportDestinationTest extends EngineTestCase
     {
         $project = $this->project();
         $fill = $this->dispatch(new ReserveImportDestinationCommand($project->id));
-        $preparing = $project->firstVolumePreparationOf($project->getOperation($fill->id)->storage_id)->get();
+        $preparing = $project->getStorage($project->getOperation($fill->id)->storage_id)->firstVolumePreparations()->get();
         $data = UpdateStorageOperationData::failedWith(new Some(self::REASON));
 
         $this->dispatch(new UpdateStorageOperationCommand($project->id, $preparing->id, $data));
@@ -124,7 +124,7 @@ final class ReserveImportDestinationTest extends EngineTestCase
     private function prepareVolumeOf(Project $project, StorageOperationResource $fill): void
     {
         $storageId = $project->getOperation($fill->id)->storage_id;
-        $preparing = $project->firstVolumePreparationOf($storageId)->get();
+        $preparing = $project->getStorage($storageId)->firstVolumePreparations()->get();
 
         $this->app->call(new PrepareProjectVolume($project->id, $preparing->id)->handle(...));
     }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Jobs;
 
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
@@ -54,7 +53,7 @@ final class BackUpProjectStorage extends StorageJob
         ProjectBackupRunner $backups,
         SecretStorage $secrets,
     ): StorageStepResultData {
-        $backup = $project->firstBackupsOfOperation($operation->id)->getOrThrow(ProjectRefused::backupUnsaved());
+        $backup = $operation->firstBackups()->getOrThrow(ProjectRefused::backupUnsaved());
         $storage = $project->getStorage($operation->storage_id);
         $source = $folders->sourceOf($storage->asResource());
         $report = $backups->backUp($source, $backup->id);
@@ -81,7 +80,7 @@ final class BackUpProjectStorage extends StorageJob
         ProjectBackupRunner $backups,
         SecretStorage $secrets,
     ): StorageStepResultData {
-        $backup = $project->firstBackupsOfOperation($operation->id)->getOrThrow(ProjectRefused::backupUnsaved());
+        $backup = $operation->firstBackups()->getOrThrow(ProjectRefused::backupUnsaved());
         $fault = self::restoreFaultOf($project, $backup, $folders, $backups, $secrets);
 
         $tested = TestedRestoreData::from([

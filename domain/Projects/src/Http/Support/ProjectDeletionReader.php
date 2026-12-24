@@ -85,7 +85,7 @@ final readonly class ProjectDeletionReader
      */
     private static function backupTextOf(Project $project, ProjectStorage $storage): string
     {
-        if ($project->hasTestedBackupsOf($storage->id)) {
+        if ($storage->hasTestedBackups()) {
             return __('projects.storage_delete_dialog.tested_backup');
         }
 

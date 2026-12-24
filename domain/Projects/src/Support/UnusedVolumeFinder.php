@@ -234,7 +234,7 @@ final readonly class UnusedVolumeFinder
     {
         $project = $storage->root;
 
-        $isInUse = $project->hasActiveCheckoutsOn($storage->id) || $project->hasRunningOperationsOn($storage->id);
+        $isInUse = $storage->hasActiveCheckouts() || $storage->hasRunningOperations();
 
         if ($isInUse) {
             return None::create();

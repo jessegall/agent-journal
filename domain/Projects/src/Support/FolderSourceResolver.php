@@ -43,7 +43,7 @@ final readonly class FolderSourceResolver
 
         $project = Project::query()->findOrFail($storage->projectId);
 
-        $shared = $project->firstStorageCheckoutsOf($storage->id)
+        $shared = $storage->firstUnsharedCheckouts()
             ->flatMap(static fn (ProjectCheckout $checkout): Option => Option::fromValue($checkout->source))
             ->getOrThrow(ProjectRefused::sourceUnreachable());
 

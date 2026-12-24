@@ -31,7 +31,7 @@ final class UnlinkProjectFolder extends StorageJob
      */
     private function awaitRunningWork(Project $project, StorageOperation $operation): StorageStepResultData
     {
-        $running = $project->getRunningOperationsOn($operation->storage_id);
+        $running = $project->getStorage($operation->storage_id)->getRunningOperations();
 
         if ($running->contains(static fn (StorageOperation $other): bool => $other->id !== $operation->id)) {
             throw StorageWorkWaiting::forRunningWork();
