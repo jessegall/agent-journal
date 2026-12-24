@@ -120,7 +120,7 @@ describe("liveReloadQueue", () => {
         liveReloads.begin("early");
         liveReloads.takesOver(["dock"], { cause: "early" });
         vi.advanceTimersByTime(2000);
-        liveReloads.end("early", true);
+        liveReloads.end("early", ["dock"]);
 
         // The live update of an action may also come after its answer.
         liveReloads.takesOver(["dock"], { cause: "early" });
@@ -129,21 +129,22 @@ describe("liveReloadQueue", () => {
         expect(reload).not.toHaveBeenCalled();
     });
 
-    it("reads what an action changed once its answer turns out not to hold it", () => {
+    it("reads what an action changed that its answer did not bring", () => {
         liveReloads.begin("lost");
-        liveReloads.takesOver(["dock"], { cause: "lost" });
+        liveReloads.takesOver(["dock", "pins"], { cause: "lost" });
 
         expect(reload).not.toHaveBeenCalled();
 
-        liveReloads.end("lost", false);
+        liveReloads.end("lost", ["pins"]);
 
         expect(reload).toHaveBeenCalledExactlyOnceWith({ only: ["dock"] });
     });
 
-    it("reads what an action changed of a window over the page as soon as the action ends", () => {
+    it("reads what an action changed beside its answer when the update comes last", () => {
         liveReloads.begin("window");
+        liveReloads.end("window", ["dock"]);
         liveReloads.takesOver(["dock", "openConversations.c1.newestEntries"], { cause: "window" });
-        liveReloads.end("window", true);
+        vi.runOnlyPendingTimers();
 
         expect(reload).toHaveBeenCalledExactlyOnceWith({ only: ["openConversations.c1.newestEntries"] });
     });

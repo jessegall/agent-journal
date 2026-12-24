@@ -1,6 +1,7 @@
 import { usePage } from "@inertiajs/vue3";
 import { isUrlMethodPair } from "@inertiajs/core";
 import type { Page, VisitOptions } from "@inertiajs/core";
+import { toRaw } from "vue";
 import { ACTION_HEADER, asksForChanges, CHANGES, newActionId } from "@shared/actionChanges";
 import { dropUnkept, keepShown, SHOWN_PAGE_HEADER } from "./childPage";
 import { shownAddress } from "./routerMiddleware";
@@ -13,8 +14,8 @@ export interface ActionFollower {
     /** Notes that the action is on its way. */
     begin(id: string): void;
 
-    /** Notes that the answer came, and whether it holds what the action changed of the page. */
-    end(id: string, holdsChanges: boolean): void;
+    /** Notes that the action ended, with the names of the live props its answer brought: none for one that brought none. */
+    end(id: string, brought: string[]): void;
 }
 
 /**
@@ -34,16 +35,16 @@ export class ActionAnswerMiddleware implements RouterMiddleware {
 
         const id = newActionId();
         const shown = shownAddress();
-        let holdsChanges = false;
+        let brought: string[] = [];
 
         const follow: Partial<VisitOptions> = {
             onBeforeUpdate: (page) => {
-                holdsChanges = takeAnswer(page, shown);
+                brought = takeAnswer(page, shown);
 
                 options.onBeforeUpdate?.(page);
             },
             onFinish: (visit) => {
-                this.follower.end(id, holdsChanges);
+                this.follower.end(id, brought);
 
                 options.onFinish?.(visit);
             },
@@ -58,28 +59,38 @@ export class ActionAnswerMiddleware implements RouterMiddleware {
 }
 
 /**
- * Makes the answer the page to show, and gives whether it holds what the action changed of the page shown.
+ * Makes the answer the page to show, and gives the names of the live props it brought of the page shown.
  */
-function takeAnswer(page: Page, shown: string): boolean {
-    if (page.component !== usePage().component) return false;
+function takeAnswer(page: Page, shown: string): string[] {
+    if (page.component !== usePage().component) return [];
 
     // The viewer went to another page of the same sort meanwhile, which the answer says nothing of.
     if (shownAddress() !== shown) {
         keepShown(page);
 
-        return false;
+        return [];
     }
 
     if (page.props.childPage !== undefined) {
         dropUnkept(page);
 
-        return false;
+        return [];
     }
 
     // An open dialog reads itself again when the page comes without it, as the action may have changed what it shows.
     delete page.props.dialog;
 
-    return true;
+    return broughtNames(page);
+}
+
+/**
+ * The names of the live props the answer brought: Inertia kept the listeners of all others from the page shown.
+ */
+function broughtNames(page: Page): string[] {
+    const shown = toRaw(usePage().liveProps) ?? {};
+    const live = toRaw(page.liveProps) ?? {};
+
+    return Object.keys(live).filter((name) => toRaw(live[name]) !== toRaw(shown[name]));
 }
 
 function partsOf({ href, options }: RouterCall) {

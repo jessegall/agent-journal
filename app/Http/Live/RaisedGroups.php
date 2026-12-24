@@ -36,6 +36,14 @@ final class RaisedGroups
     }
 
     /**
+     * Notes that the action was answered: what the request still changes after that is not in its answer.
+     */
+    public function answered(): void
+    {
+        $this->actionId = new None();
+    }
+
+    /**
      * Adds the names of the groups an event belongs to.
      *
      * @param  list<string>  $names

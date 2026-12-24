@@ -27,8 +27,8 @@ export class LiveReloadQueue {
     /** The actions of this tab on their way, each with the props its live updates made stale. */
     private readonly actions = new Map<string, Set<string>>();
 
-    /** The actions whose answer held what they changed of the page, the last ones. */
-    private answered: string[] = [];
+    /** The actions that were answered, the last ones, each with the props its answer brought. */
+    private readonly answered = new Map<string, readonly string[]>();
 
     private gatherTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -99,20 +99,18 @@ export class LiveReloadQueue {
     }
 
     /**
-     * Notes that the action was answered. What its live updates made stale is read after all when the answer did not
-     * hold it, and what stands beside the page at once.
+     * Notes that the action ended, with the props its answer brought. What its live updates made stale beside those is
+     * read at once.
      */
-    end(id: string, holdsChanges: boolean): void {
+    end(id: string, brought: string[]): void {
         const stale = [...(this.actions.get(id) ?? [])];
 
         this.actions.delete(id);
+        this.answered.set(id, brought);
+        [...this.answered.keys()].slice(0, -ANSWERED_LIMIT).forEach((old) => this.answered.delete(old));
 
-        if (holdsChanges) {
-            this.answered = [...this.answered, id].slice(-ANSWERED_LIMIT);
-            forgetStaleNames(stale);
-        } else {
-            this.gather(stale);
-        }
+        forgetStaleNames(brought);
+        this.gather(stale.filter((name) => !brought.includes(name)));
 
         if (this.gathered.size > 0) this.readGathered();
     }
@@ -178,20 +176,25 @@ export class LiveReloadQueue {
     }
 
     /**
-     * The props an action's answer does not bring: all of them for an update no action of this tab caused, else those
-     * that stand beside the page, such as in a window over it or in an open card.
+     * The props of the update to read: none while the action of this tab that caused it is on its way, as its answer
+     * may bring them, and those the answer did not bring once it came.
      */
     private unansweredOf(props: string[], cause: string | undefined): string[] {
-        const held = cause === undefined ? undefined : this.actions.get(cause);
+        if (cause === undefined) return props;
 
-        if (cause === undefined || (held === undefined && !this.answered.includes(cause))) return props;
+        const held = this.actions.get(cause);
 
-        const ofPage = props.filter(isOfPage);
+        if (held !== undefined) {
+            props.forEach((name) => held.add(name));
 
-        if (held) ofPage.forEach((name) => held.add(name));
-        else forgetStaleNames(ofPage);
+            return [];
+        }
 
-        return props.filter((name) => !isOfPage(name));
+        const brought = props.filter((name) => this.answered.get(cause)?.includes(name));
+
+        forgetStaleNames(brought);
+
+        return props.filter((name) => !brought.includes(name));
     }
 
     private hasReloadInFlight(props: string[]): boolean {
@@ -215,11 +218,6 @@ export class LiveReloadQueue {
 
 /** The queue of this tab. */
 export const liveReloads = new LiveReloadQueue();
-
-/** Whether the prop is a value of the page itself. */
-function isOfPage(name: string): boolean {
-    return !name.includes(".") && !belongsToTab(name);
-}
 
 /** The id of the action that caused the update; none for one that came another way. */
 function causeOf(payload: unknown): string | undefined {

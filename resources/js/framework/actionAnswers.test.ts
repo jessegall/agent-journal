@@ -122,7 +122,7 @@ describe("an action that names no props", () => {
 
         expect(shown()).toEqual({ live: "new", books: "books of 1" });
         expect(Object.keys(usePage().liveProps ?? {}).sort()).toEqual(["books", "live"]);
-        expect(follower.end).toHaveBeenCalledExactlyOnceWith(action.headers[ACTION_HEADER], true);
+        expect(follower.end).toHaveBeenCalledExactlyOnceWith(action.headers[ACTION_HEADER], ["live"]);
     });
 
     test("gives its errors to who sent it", async () => {
@@ -151,7 +151,7 @@ describe("an action that names no props", () => {
 
         expect(shown()).toEqual({ live: "live of 2" });
         expect(window.location.pathname).toBe("/shelves/2");
-        expect(follower.end).toHaveBeenCalledExactlyOnceWith(expect.any(String), false);
+        expect(follower.end).toHaveBeenCalledExactlyOnceWith(expect.any(String), []);
     });
 
     test("leaves the page the viewer went to meanwhile as it is", async () => {
@@ -162,7 +162,7 @@ describe("an action that names no props", () => {
 
         expect(shown()).toEqual({ live: "live of 2", books: "books of 2" });
         expect(window.location.pathname).toBe("/shelves/2");
-        expect(follower.end).toHaveBeenCalledExactlyOnceWith(expect.any(String), false);
+        expect(follower.end).toHaveBeenCalledExactlyOnceWith(expect.any(String), []);
     });
 
     test("ends for the follower when it is cancelled", async () => {
@@ -171,7 +171,7 @@ describe("an action that names no props", () => {
         router.cancelAll();
         await settle();
 
-        expect(follower.end).toHaveBeenCalledExactlyOnceWith(expect.any(String), false);
+        expect(follower.end).toHaveBeenCalledExactlyOnceWith(expect.any(String), []);
     });
 });
 

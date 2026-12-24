@@ -70,6 +70,7 @@ final readonly class AnswerWithChanges
             $response = $next($request);
 
             $this->store->keep($actionId, new ActionChanges($this->raised->all()));
+            $this->raised->answered();
 
             return $response;
         }

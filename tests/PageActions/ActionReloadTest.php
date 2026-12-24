@@ -6,8 +6,10 @@ namespace Tests\PageActions;
 
 use App\Http\AppContext\Resolvers\MenuReplyResolver;
 use Domain\Core\Inboxes\Enums\Reaction;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Inertia\Support\Header;
 use Override;
@@ -35,6 +37,13 @@ final class ActionReloadTest extends PageTestCase
      */
     private static array $pressed = [];
 
+    /**
+     * The names of the props live updates gave a new value since the action was pressed.
+     *
+     * @var list<string>
+     */
+    private array $sentLive = [];
+
     #[Override]
     protected static function opens(string $address): bool
     {
@@ -46,11 +55,15 @@ final class ActionReloadTest extends PageTestCase
     {
         $this->openJournal($address);
         $this->withExceptionHandling();
+        $this->keepSentValues();
 
         $records = [];
         $shown = $this->addressWith($address, $records);
 
         $this->fillChats($records);
+
+        // The page opens after everything was made, so only what an action changes is newer than the page.
+        $this->travel(5)->minutes();
 
         $this->openWhole($shown);
 
@@ -96,6 +109,22 @@ final class ActionReloadTest extends PageTestCase
         }
 
         $this->addToAssertionCount(1);
+    }
+
+    /**
+     * Keeps the names of the values that live updates bring to the page themselves, which no answer has to.
+     */
+    private function keepSentValues(): void
+    {
+        Event::listen('*', function (string $name, array $payload): void {
+            $event = $payload[0] ?? null;
+
+            if ($event instanceof ShouldBroadcast) {
+                $values = $event->broadcastWith()['__inertia']['props'] ?? [];
+
+                $this->sentLive = [...$this->sentLive, ...array_keys($values)];
+            }
+        });
     }
 
     /**
@@ -190,6 +219,8 @@ final class ActionReloadTest extends PageTestCase
      */
     private function lineOf(PressedAction $action, array $before): array
     {
+        $this->sentLive = [];
+
         $start = hrtime(true);
         $answer = $action->only === []
             ? $this->press($before, $action->method, $action->href, $action->values)
@@ -225,7 +256,7 @@ final class ActionReloadTest extends PageTestCase
             ...$line,
             'errors' => $sent['props']['errors'],
             'changed' => array_values($changed),
-            'missing' => array_values(array_diff($changed, array_keys($sent['props']))),
+            'missing' => array_values(array_diff($changed, array_keys($sent['props']), $this->sentLive)),
             'brought' => self::sizesOf($sent['props']),
         ];
     }
