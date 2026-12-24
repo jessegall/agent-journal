@@ -322,6 +322,17 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     // ----------[ Getters ]----------
 
     /**
+     * The values the script keeps that the viewer may see.
+     *
+     * @param  Actor  $viewer
+     * @return Collection<int, ScriptStoreValue>
+     */
+    public function storeValuesFor(Actor $viewer): Collection
+    {
+        return $this->storeValues()->visibleTo($viewer)->get();
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]

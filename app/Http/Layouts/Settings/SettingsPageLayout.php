@@ -39,18 +39,6 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  */
 abstract class SettingsPageLayout extends PageObject implements Screen
 {
-    /**
-     * The sections that show what the journal is doing, in the order they show, by the name of their page's route.
-     *
-     * @var array<string, SettingGroup>
-     */
-    private const array DIAGNOSTIC_SECTIONS = [
-        'settings.system-log' => SettingGroup::SystemLog,
-        'settings.request-log' => SettingGroup::RequestLog,
-        'settings.services' => SettingGroup::Services,
-        'settings.processes' => SettingGroup::Processes,
-    ];
-
     #[Hidden, FromContainer(ChildScreenRegistry::class)]
     public ChildScreenRegistry $childScreens;
 
@@ -248,7 +236,7 @@ abstract class SettingsPageLayout extends PageObject implements Screen
     {
         $journalLinks = $this->sectionLinksOf($this->journalSections->all());
         $domainLinks = array_map($this->domainLinkOf(...), $this->domains->switchableByTitle());
-        $diagnosticLinks = $this->sectionLinksOf(self::DIAGNOSTIC_SECTIONS);
+        $diagnosticLinks = $this->sectionLinksOf($this->journalSections->diagnostics());
 
         return [
             SectionLinkGroupData::from([

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
@@ -41,7 +42,7 @@ final class SearchTool extends JournalTool
      */
     private const int SHOWN_MATCH_LIMIT = 3;
 
-    public function __construct(private readonly Search $search) {}
+    public function __construct(private readonly Search $search, private readonly CurrentActor $current) {}
 
     /**
      * Finds the records that hold the words where the agent looks, with the places that hold them.
@@ -51,7 +52,7 @@ final class SearchTool extends JournalTool
         $record = Option::fromValue($request->string('record')->toString())->map($records->referenceOf(...));
 
         try {
-            $hits = $this->search->find(self::queryOf($request, $record));
+            $hits = $this->search->find($this->queryOf($request, $record));
         } catch (SearchRefused $refusal) {
             return Response::error($refusal->getMessage());
         }
@@ -68,13 +69,14 @@ final class SearchTool extends JournalTool
      * @param  Option<RecordReference>  $record
      * @return SearchQuery
      */
-    private static function queryOf(Request $request, Option $record = new None()): SearchQuery
+    private function queryOf(Request $request, Option $record = new None()): SearchQuery
     {
         $type = Option::fromValue($request->string('type')->toString());
         $attribute = Option::fromValue($request->string('attribute')->toString());
         $words = $request->string('words')->trim()->toString();
         $requested = max(1, $request->integer('limit', self::LIMIT));
-        $query = new SearchQuery($words, min($requested, self::LIMIT_MAXIMUM), $type, $attribute);
+        $viewer = $this->current->acting();
+        $query = new SearchQuery($words, min($requested, self::LIMIT_MAXIMUM), $type, $attribute, viewer: $viewer);
 
         return $record->map($query->within(...))->getOrElse($query);
     }

@@ -20,10 +20,10 @@ use App\Http\Controllers\Publishing\PublishAgentFilesController;
 use App\Http\Controllers\ReadTabController;
 use App\Http\Controllers\Records\DownloadRecordController;
 use App\Http\Controllers\RunReaderActionController;
+use App\Http\Controllers\Settings\ApplyResourcesController;
 use App\Http\Controllers\Settings\RequestFactoryResetController;
 use App\Http\Controllers\Settings\RequestUninstallController;
 use App\Http\Controllers\Settings\RequestUpdateController;
-use App\Http\Controllers\Settings\ApplyResourcesController;
 use App\Http\Controllers\Settings\ResetSettingController;
 use App\Http\Controllers\Settings\UpdateSettingController;
 use App\Http\Controllers\Setup\ConfirmTwoStepController;
@@ -81,9 +81,9 @@ Route::post('/settings/factory-reset', RequestFactoryResetController::class)->mi
     OwnerGuard::class,
     SignInThrottle::class.':password,password',
 ])->defaults(SensitiveRoute::DEFAULT, true)->name('settings.factory-reset');
-Route::post('/users', AddUserController::class)->middleware('auth')->name('users.store');
-Route::post('/users/{user}/role', ChangeUserRoleController::class)->middleware('auth')->name('users.role');
-Route::post('/users/{user}/delete', DeleteUserController::class)->middleware('auth')->name('users.delete');
+Route::post('/users', AddUserController::class)->middleware(['auth', OwnerGuard::class])->name('users.store');
+Route::post('/users/{user}/role', ChangeUserRoleController::class)->middleware(['auth', OwnerGuard::class])->name('users.role');
+Route::post('/users/{user}/delete', DeleteUserController::class)->middleware(['auth', OwnerGuard::class])->name('users.delete');
 Route::post('/join/{user}', JoinAsUserController::class)->middleware(['guest', 'signed:relative'])->defaults(SensitiveRoute::DEFAULT, true)->name('join.store');
 Route::post('/settings/resources/apply', ApplyResourcesController::class)->middleware(['auth', OwnerGuard::class])->name('settings.resources.apply');
 Route::post('/settings/{setting}', UpdateSettingController::class)->middleware(['auth', OwnerGuard::class])->name('settings.update');
@@ -140,6 +140,7 @@ Route::withoutMiddleware([
         Route::post('/hooks/{provider}', HookController::class)
             ->middleware([ActAsDriverRun::class, AnswerBeforeDisplays::class])
             ->name('hooks');
+
         Route::post('/shell-lines', ShellLineController::class)->middleware(ActAsDriverRun::class)->name('shell-lines');
         Route::post('/shell-segments/line', ShellLineReportController::class)->name('shell-segments.line');
         Route::post('/shell-segments/{segment}', ShellSegmentController::class)->name('shell-segments');

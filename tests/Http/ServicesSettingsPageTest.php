@@ -43,7 +43,7 @@ final class ServicesSettingsPageTest extends EngineTestCase
     {
         $this->writeReport(time());
 
-        $this->actor();
+        $this->actingOwner();
 
         $this->get(route('settings.services'))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('settings/Index')
@@ -78,7 +78,7 @@ final class ServicesSettingsPageTest extends EngineTestCase
 
         $this->writeReport(time());
 
-        $this->actor();
+        $this->actingOwner();
 
         $this->get(route('settings.services'))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('services.agents', 1)
@@ -94,7 +94,7 @@ final class ServicesSettingsPageTest extends EngineTestCase
 
         $this->writeReport(time());
 
-        $this->actor();
+        $this->actingOwner();
 
         $this->get(route('settings.services'))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('services.engine', 2)
@@ -105,7 +105,7 @@ final class ServicesSettingsPageTest extends EngineTestCase
 
     public function test_a_container_running_an_agents_driver_names_that_agent_whatever_its_name(): void
     {
-        $user = $this->actor();
+        $user = $this->actingOwner();
         $docker = new SeenDocker();
         $label = [ContainerStart::ACTOR_LABEL => $user->actorId()];
 
@@ -122,7 +122,7 @@ final class ServicesSettingsPageTest extends EngineTestCase
 
     public function test_a_silent_updater_is_named_and_one_that_never_reported_too(): void
     {
-        $this->actor();
+        $this->actingOwner();
 
         $this->get(route('settings.services'))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('services.engine', 0)

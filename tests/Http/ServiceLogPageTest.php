@@ -42,7 +42,7 @@ final class ServiceLogPageTest extends EngineTestCase
     {
         file_put_contents("{$this->folder}/logs/journal-fake-app-1", "2026-12-15T18:19:23.567393182Z   200    GET /up\nstarting\n");
 
-        $this->actor();
+        $this->actingOwner();
 
         $this->get(route('settings.services.log', 'journal-fake-app-1'))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('settings/Index')
@@ -64,7 +64,7 @@ final class ServiceLogPageTest extends EngineTestCase
     {
         file_put_contents("{$this->folder}/logs/journal-fake-web-1", "2026-12-15T18:19:23.567393182Z \e[34mINFO\e[0m\n");
 
-        $this->actor();
+        $this->actingOwner();
 
         $this->get(route('settings.services.log', 'journal-fake-web-1'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('serviceLog.lines.0.text', 'INFO')
@@ -81,7 +81,7 @@ final class ServiceLogPageTest extends EngineTestCase
 
         $this->app->instance(DockerService::class, $docker);
 
-        $this->actor();
+        $this->actingOwner();
 
         $values = [
             'container' => $probe->name,
@@ -95,7 +95,7 @@ final class ServiceLogPageTest extends EngineTestCase
 
     public function test_a_container_name_with_wrong_characters_is_refused(): void
     {
-        $this->actor();
+        $this->actingOwner();
         $this->withExceptionHandling();
 
         $this->get('/settings/services/bad%20name')->assertRedirect();

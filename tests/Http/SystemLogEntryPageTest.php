@@ -17,7 +17,7 @@ final class SystemLogEntryPageTest extends EngineTestCase
 
     public function test_an_entry_opens_its_details_in_the_panel_beside_the_log(): void
     {
-        $this->actor();
+        $this->actingOwner();
 
         $entryId = $this->loggedError('broken');
 
@@ -33,7 +33,8 @@ final class SystemLogEntryPageTest extends EngineTestCase
 
     public function test_an_entry_that_is_not_there_opens_the_log(): void
     {
-        $this->actor();
+        $this->actingOwner();
+
         $this->withExceptionHandling();
 
         $this->get(route('settings.system-log.show', '01JZZZZZZZZZZZZZZZZZZZZZZZ'))

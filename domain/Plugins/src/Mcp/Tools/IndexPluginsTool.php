@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Mcp\Tools;
 
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Actors\JournalOwners;
 use App\Mcp\IndexTool;
 use Domain\Plugins\Http\Filters\PluginListFilter;
 use Domain\Plugins\Models\Plugin;
@@ -21,10 +23,21 @@ use Override;
 #[Description('plugins.mcp.tools.index.description')]
 final class IndexPluginsTool extends IndexTool
 {
+    public function __construct(private readonly CurrentActor $current, private readonly JournalOwners $owners) {}
+
+    /**
+     * The plugins of the journal, for its owners and the agents that work for them alone.
+     */
     #[Override]
     protected function query(Request $request): Builder
     {
-        return Plugin::query()->orderBy('key');
+        $plugins = Plugin::query()->inKeyOrder();
+
+        if (! $this->owners->standBehind($this->current->actor())) {
+            $plugins->whereKey([]);
+        }
+
+        return $plugins;
     }
 
     #[Override]

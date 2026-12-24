@@ -19,6 +19,8 @@ final class MemoryIndexPageTest extends EngineTestCase
 {
     public function test_the_memories_show_newest_number_first(): void
     {
+        $this->actor();
+
         $this->memory();
 
         $newest = $this->memory();
@@ -32,8 +34,6 @@ final class MemoryIndexPageTest extends EngineTestCase
 
     private function memory(): MemoryResource
     {
-        $this->actor();
-
         return $this->dispatch(
             new CreateMemoryCommand(CreateMemoryData::new(text: 'Run only the domain tests.', weight: 9)),
         );

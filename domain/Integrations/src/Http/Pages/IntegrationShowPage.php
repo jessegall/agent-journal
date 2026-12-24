@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Pages;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Options\Option;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\RecordReader;
@@ -19,6 +21,7 @@ use Domain\Integrations\Http\Layouts\IntegrationsPageLayout;
 use Domain\Integrations\Http\Requests\IntegrationRequest;
 use Domain\Integrations\Http\Requests\IntegrationShowRequest;
 use Domain\Integrations\Http\Resolvers\IntegrationOverviewResolver;
+use Domain\Integrations\Models\IntegrationAccount;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -32,6 +35,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 #[PageRequest(IntegrationShowRequest::class)]
 #[Route('/integrations/{integration}', 'integrations.show')]
+#[Policy(IntegrationAccount::class, Authorize::Read)]
 final class IntegrationShowPage extends IntegrationsPageLayout
 {
     use HasRecordReader;

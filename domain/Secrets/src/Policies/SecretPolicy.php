@@ -8,15 +8,23 @@ use App\Engine\Actors\Contracts\Actor;
 use Domain\Secrets\Models\Secret;
 
 /**
- * Who may delete a secret: the person who gave it.
+ * Who may replace and delete a secret: the person who gave it.
  */
 final class SecretPolicy
 {
+    /**
+     * Whether the actor may give the secret another value.
+     */
+    public function update(Actor $actor, Secret $secret): bool
+    {
+        return $secret->actor_id === $actor->actorId();
+    }
+
     /**
      * Whether the actor may delete the secret.
      */
     public function delete(Actor $actor, Secret $secret): bool
     {
-        return $secret->actor_id === $actor->actorId();
+        return $this->update($actor, $secret);
     }
 }

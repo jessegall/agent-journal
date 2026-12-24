@@ -21,7 +21,9 @@ final class IntegrationAccountPolicy
      */
     public function view(Actor $actor, IntegrationAccount $account): bool
     {
-        return $account->actor_id === $actor->actorId() || $this->owners->includes($actor);
+        return $account->actor_id === $actor->actorId()
+            || $account->isOwnedBy($actor)
+            || $this->owners->includes($actor);
     }
 
     /**

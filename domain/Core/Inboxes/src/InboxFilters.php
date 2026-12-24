@@ -45,8 +45,8 @@ final readonly class InboxFilters extends ResourceFilters
     }
 
     /**
-     * The inboxes the actor may see, the newest first: those it is a member of, and every one for the owner of the
-     * journal.
+     * The inboxes the actor may see, the newest first: those it or its user is a member of, those the agents of
+     * that user keep among themselves, and every one for the owner of the journal.
      */
     public static function visibleTo(Actor $actor): self
     {

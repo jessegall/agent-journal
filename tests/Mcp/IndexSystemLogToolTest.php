@@ -18,7 +18,7 @@ final class IndexSystemLogToolTest extends EngineTestCase
 
     public function test_an_agent_finds_what_was_logged_by_its_severity_and_its_words(): void
     {
-        $this->actor();
+        $this->actingOwner();
 
         $this->loggedWarning('slow-answer');
         $this->loggedError('broken-answer');

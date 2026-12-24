@@ -26,15 +26,20 @@ final class ChatMemoriesPageTest extends EngineTestCase
 
     public function test_the_tab_lists_the_memories_of_the_agents_in_the_chat_each_opening_beside_it(): void
     {
+        $viewer = $this->actor();
         $agent = $this->agentActor();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor(), $agent])->id;
+        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$viewer, $agent])->id;
 
         $this->asActor($agent, fn () => $this->remember('Light', 2));
         $this->asActor($agent, fn () => $this->remember('Heavy', 8));
         $this->asActor($this->agentActor(), fn () => $this->remember('Of another', 5));
 
         $heavy = Memory::query()->where('text', 'Heavy')->sole();
-        $address = route('chats.memories.show', ['inbox' => $chatId, 'record' => $heavy->id]);
+
+        $address = route('chats.memories.show', [
+            'inbox' => $chatId,
+            'record' => $heavy->id,
+        ]);
 
         $this->get(route('chats.memories', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('panel.openKey', ChildScreen::of(ChatMemoriesPage::class)->key)
@@ -48,10 +53,27 @@ final class ChatMemoriesPageTest extends EngineTestCase
             ->has('record.title'));
     }
 
+    public function test_a_second_user_in_the_chat_finds_no_memories_of_an_agent_of_the_first(): void
+    {
+        $first = $this->actor();
+        $agent = $this->agentActor();
+        $second = $this->newActor();
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$first, $agent, $second]);
+
+        $this->asActor($agent, fn () => $this->remember('Heavy', 8));
+        $this->actingAs($second);
+        $this->current()->actAs($second);
+
+        $this->get(route('chats.memories', ['inbox' => $inbox->id]))->assertInertia(
+            fn (AssertableInertia $page) => $page->has('items.items', 0),
+        );
+    }
+
     public function test_a_permanent_memory_stands_first_in_a_group_of_its_own_and_a_user_lets_it_fade_again(): void
     {
+        $viewer = $this->actor();
         $agent = $this->agentActor();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor(), $agent])->id;
+        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$viewer, $agent])->id;
 
         $this->asActor($agent, fn () => $this->remember('Heavy', 8));
         $this->asActor($agent, fn () => $this->remember('For good', 2));

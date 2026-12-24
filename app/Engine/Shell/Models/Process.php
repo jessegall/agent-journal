@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
+use App\Engine\Actors\Concerns\SharedWithItsUser;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\JournalOwners;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
@@ -159,6 +159,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> textNamedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> unchangedSince(\Illuminate\Support\Carbon $since)
  * @method static \App\Engine\Domains\ModelQuery<static> usingQueueSlot()
+ * @method static \App\Engine\Domains\ModelQuery<static> visibleTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withMachineRuns()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withOutputEnd()
@@ -189,6 +190,7 @@ final class Process extends RootModel implements
         namedFirst as protected textNamedFirst;
     }
     use ProcessRelationApi;
+    use SharedWithItsUser;
 
     /**
      * The column that names a process in search.
@@ -929,17 +931,6 @@ final class Process extends RootModel implements
         ]);
 
         return new SearchHit($record, $title, $this->address());
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function limitToViewer(ModelQuery $query, Actor $viewer): void
-    {
-        if (! app(JournalOwners::class)->includes($viewer)) {
-            $query->forActor($viewer->actorId());
-        }
     }
 
     /**

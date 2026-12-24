@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Models;
 
+use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\JournalActorType;
 use App\Engine\Actors\JournalOwners;
@@ -112,6 +113,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> withUnreadCount(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withUsers()
  * @method static \App\Engine\Domains\ModelQuery<static> withWriter(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutUsers()
  *
  * @mixin \Eloquent
  */
@@ -374,8 +376,8 @@ final class Inbox extends RootModel implements
             $uploads[] = $this->createUpload($actor, $upload);
         }
 
-        $place = $writtenAt->map(fn (CarbonInterface $moment): CarbonInterface => $this->placeFor($actor, $moment));
-        $message = $this->createMessage($actor, $repliesTo, $data, $place);
+        $shownAt = $writtenAt->map($this->placeFor($actor, ?));
+        $message = $this->createMessage($actor, $repliesTo, $data, $shownAt);
 
         foreach ($uploads as $upload) {
             $upload->assignMessage($message);
@@ -397,7 +399,7 @@ final class Inbox extends RootModel implements
         $newest = $this->messages()->writtenByOthersThan($writer)->writtenSince($writtenAt)->max('created_at');
 
         return Option::fromValue($newest)
-            ->map(static fn (string $moment): CarbonInterface => Carbon::parse($moment))
+            ->map(Carbon::parse(?))
             ->getOrElse($writtenAt);
     }
 
@@ -667,6 +669,17 @@ final class Inbox extends RootModel implements
         return $messages->unreadBy($actor);
     }
 
+    /**
+     * Keeps the inboxes in which one of the agents talks without any user.
+     *
+     * @param  Builder<self>  $inboxes
+     * @param  list<string>  $agentIds
+     */
+    private static function keepAmongAgents(Builder $inboxes, array $agentIds): void
+    {
+        $inboxes->withAnyMember($agentIds)->withoutUsers();
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -705,8 +718,8 @@ final class Inbox extends RootModel implements
     }
 
     /**
-     * Limits the query to the inboxes the actor may see: those it is a member of, and every one for the owner of the
-     * journal, who reads along in each.
+     * Limits the query to the inboxes the actor may see: those it or the user it works for is a member of, and those the
+     * agents of that user keep among themselves. The owner of the journal reads along in each.
      *
      * @param  Builder<self>  $query
      * @param  Actor  $actor
@@ -714,9 +727,17 @@ final class Inbox extends RootModel implements
     #[Scope]
     protected function visibleTo(Builder $query, Actor $actor): void
     {
-        if (! app(JournalOwners::class)->includes($actor)) {
-            $query->withMember($actor);
+        if (app(JournalOwners::class)->includes($actor)) {
+            return;
         }
+
+        $users = app(ActorUserReader::class);
+        $memberIds = [$actor->actorId(), $users->userIdOf($actor->actorId())];
+        $agentIds = $users->idsBeside($actor);
+
+        $query->where(static function (Builder $inboxes) use ($memberIds, $agentIds): void {
+            $inboxes->withAnyMember($memberIds)->orWhere(self::keepAmongAgents(?, $agentIds));
+        });
     }
 
     /**
@@ -729,6 +750,17 @@ final class Inbox extends RootModel implements
     {
         $query->whereHas('members', static fn (Builder $members) => $members
             ->whereIn('actor_id', ActorModel::query()->users()->select('id')));
+    }
+
+    /**
+     * Limits the query to the inboxes without any user among their members.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withoutUsers(Builder $query): void
+    {
+        $query->whereNotIn('id', self::query()->withUsers()->select('id'));
     }
 
     /**

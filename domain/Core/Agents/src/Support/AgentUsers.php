@@ -22,4 +22,13 @@ final readonly class AgentUsers implements ActorUserSource
     {
         return Agent::ownerIdOf($actorId);
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function actorIdsOf(string $userId): array
+    {
+        return Agent::query()->ownedBy($userId)->pluck('actor_id')->values()->all();
+    }
 }

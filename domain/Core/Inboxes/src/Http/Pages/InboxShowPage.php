@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Http\Pages;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Options\Option;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\RecordReader;
@@ -19,6 +21,7 @@ use Domain\Core\Inboxes\Http\Requests\InboxRequest;
 use Domain\Core\Inboxes\Http\Requests\InboxShowRequest;
 use Domain\Core\Inboxes\Http\Resolvers\InboxMembersDataResolver;
 use Domain\Core\Inboxes\Http\Resolvers\InboxMessagesDataResolver;
+use Domain\Core\Inboxes\Models\Inbox;
 use Inertia\LiveProp;
 use Inertia\ScrollProp;
 use Override;
@@ -33,6 +36,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 #[Route('/inboxes/{inbox}', 'inboxes.show')]
 #[PageRequest(InboxShowRequest::class)]
+#[Policy(Inbox::class, Authorize::Read)]
 final class InboxShowPage extends InboxesPageLayout
 {
     use HasRecordReader;

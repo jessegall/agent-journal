@@ -4,23 +4,33 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Policies;
 
+use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Options\Option;
 use Domain\Core\Agents\Models\Agent;
 
 /**
- * Who may change an agent: its owner, or an agent working for that owner. An agent without an owner keeps the old
- * rule, anyone who may reach it.
+ * Who may read and change an agent: its owner, an agent working for that owner, or an owner of the journal. An agent
+ * without an owner keeps the old rule, anyone who may reach it.
  */
 final readonly class AgentPolicy
 {
+    public function __construct(private ActorUserReader $users) {}
+
+    /**
+     * Whether the actor may read what the agent keeps for itself, such as the values of its scripts.
+     */
+    public function view(Actor $actor, Agent $agent): bool
+    {
+        return $this->update($actor, $agent);
+    }
+
     /**
      * Whether the actor may change the agent's profile, model and instructions.
      */
     public function update(Actor $actor, Agent $agent): bool
     {
         return $agent->owner_actor_id
-            ->map(static fn (string $owner): bool => Agent::ownerIdFor($actor) === $owner)
+            ->map($this->users->manages($actor, ?))
             ->getOrElse(true);
     }
 

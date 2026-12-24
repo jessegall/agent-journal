@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Mcp\Tools;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Mcp\CommandTool;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
+use Domain\Questions\Models\Question;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -13,6 +16,7 @@ use Override;
 
 #[Name('questions_answer')]
 #[Description('questions.mcp.tools.answer.description.answers_an_open')]
+#[Policy(Question::class, Authorize::Update)]
 final class AnswerQuestionTool extends CommandTool
 {
     protected string $command = AnswerQuestionCommand::class;
