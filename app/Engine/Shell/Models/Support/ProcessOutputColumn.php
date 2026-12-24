@@ -19,7 +19,7 @@ final readonly class ProcessOutputColumn
     /**
      * The output column as its last characters, never half of one.
      *
-     * @return Expression<string>
+     * @return Expression<covariant literal-string>
      */
     public static function end(): Expression
     {
@@ -29,7 +29,7 @@ final readonly class ProcessOutputColumn
     /**
      * The output column left empty, for a list that shows no output.
      *
-     * @return Expression<string>
+     * @return Expression<covariant literal-string>
      */
     public static function none(): Expression
     {
