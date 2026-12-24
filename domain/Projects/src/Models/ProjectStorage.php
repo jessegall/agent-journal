@@ -12,10 +12,12 @@ use App\Engine\Docker\Enums\VolumeLabel;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Projects\StorageFormat;
 use Domain\Projects\Data\MoveProjectStorageData;
 use Domain\Projects\Data\ReconnectProjectStorageData;
 use Domain\Projects\Data\StorageInspectionData;
+use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Dto\CreateProjectStorageData;
 use Domain\Projects\Dto\Installation;
 use Domain\Projects\Enums\ProjectStorageStatus;
@@ -359,6 +361,37 @@ final class ProjectStorage extends ChildModel
         $this->raise(new ProjectStorageFilled($project->id, $project->number));
     }
 
+    /**
+     * Keeps the facts of the storage's volume; one made to be filled from outside waits for its files, also after that
+     * work failed.
+     */
+    public function keepVolume(Project $project, VolumeInspectionData $volume): void
+    {
+        if ($this->hasFills()) {
+            $this->recordVolumeWaitingForFiles($project, $volume);
+
+            return;
+        }
+
+        $this->recordVolume($project, $volume);
+    }
+
+    /**
+     * Ends the work that waited to fill the storage from outside, as its volume will never be made, with why when known.
+     *
+     * @param  Project  $project
+     * @param  Option<string>  $reason
+     * @return void
+     */
+    public function failFills(Project $project, Option $reason = new None()): void
+    {
+        $data = UpdateStorageOperationData::failedWith($reason);
+
+        foreach ($this->allRunningFills() as $fill) {
+            $fill->updateWith($project, $data);
+        }
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -648,7 +681,7 @@ final class ProjectStorage extends ChildModel
             return;
         }
 
-        if ($this->getRunningOperations()->contains(static fn (StorageOperation $work): bool => $work->isBackup())) {
+        if ($this->allRunningOperations()->contains(static fn (StorageOperation $work): bool => $work->isBackup())) {
             throw ProjectRefused::backupRunning();
         }
 
@@ -714,7 +747,7 @@ final class ProjectStorage extends ChildModel
      */
     private function copyLabel(): string
     {
-        foreach ($this->getActiveCheckouts() as $checkout) {
+        foreach ($this->allActiveCheckouts() as $checkout) {
             foreach ($checkout->branch as $branch) {
                 return __('projects.storage.label.copy_on_branch', ['branch' => $branch]);
             }
