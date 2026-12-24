@@ -91,6 +91,11 @@ final class RecordedDockerTest extends EngineTestCase
 
         $run->signal(SIGKILL);
 
+        // Asking takes the ended run from the list of processes; until then it still seems to be there.
+        while ($run->running()) {
+            Sleep::for(10)->milliseconds();
+        }
+
         $this->awaitEndOf($server);
 
         RecordedDocker::missing()->stop();

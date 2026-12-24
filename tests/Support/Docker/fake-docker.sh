@@ -127,7 +127,7 @@ serve_up_page() {
     page=$!
     echo "$page" >> "$1/servers.pid"
     (
-        while kill -0 "$page" && kill -0 "$owner"; do sleep 1; done
+        while kill -0 "$page" && kill -0 "$owner"; do sleep 0.1; done
         kill -0 "$owner" || kill -KILL "$page"
     ) > /dev/null 2>&1 < /dev/null &
 }

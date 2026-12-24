@@ -232,7 +232,7 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
         $this->backgroundProcessOf($subagent->agentActor, $subagent->inbox_id, 'server', 'php artisan serve');
 
         // Its terminal is still open, as the process would have ended with it.
-        TerminalChat::query()->whereKey($subagent->id)->update(['connected_until' => now()->addMinute()]);
+        TerminalChat::query()->whereKey($subagent->id)->update(['is_connected' => true]);
 
         $this->assertSame([[], []], $this->idleAmong($parent, $subagent));
     }
