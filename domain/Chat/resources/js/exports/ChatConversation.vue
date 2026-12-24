@@ -11,10 +11,11 @@ import { useChatScroll } from "../composables/useChatScroll";
 import { useAgentText } from "../composables/useAgentText";
 import { useAgentActivity } from "../composables/useAgentActivity";
 import AgentChangeLine from "../components/conversation/AgentChangeLine.vue";
-import { turnToJoin } from "../components/conversation/turnEntries";
+import { spaceBelowTurn, turnsOf, type ChatTurnGroup } from "../components/conversation/chatTurns";
 import { useChatMarks } from "../composables/useChatMarks";
 import { useChatEntries } from "../composables/useChatEntries";
 import { useDraft } from "../composables/useDraft";
+import { useMessageDraft } from "../composables/useMessageDraft";
 import { useShownStarts } from "../composables/useShownStarts";
 import { useStartShow } from "../composables/useStartShow";
 import { useSendQueue } from "../composables/useSendQueue";
@@ -40,24 +41,13 @@ import QuoteOffer from "../components/conversation/QuoteOffer.vue";
 import WordsOffers from "../components/conversation/WordsOffers.vue";
 import { timeLineOf } from "../components/conversation/chatTimes";
 import { open as openedChat } from "@generated/routes/chats";
-import type { AgentStartsData, ChatMessageEntryData, ChatReplyData, ChatShowPage } from "@generated/types/chat";
+import type { AgentStartsData, ChatShowPage } from "@generated/types/chat";
 
 /**
  * The conversation of one chat in any page or panel: its messages and marks in order, following the newest, with the
  * composer and the agent's line under them. A message that was not sent returns to the composer when that is still
  * untouched, and waits beside it otherwise.
  */
-
-// ----------[ Types ]----------
-
-type Turn = {
-    entry: ChatEntry;
-    marks: ChatEntry[];
-    continuesRun: boolean;
-    isNewest: boolean;
-    showsName: boolean;
-    timeLine: string | null;
-};
 
 // ----------[ Setup ]----------
 
@@ -94,11 +84,9 @@ const emit = defineEmits<{
 }>();
 
 const SCROLL_BUFFER = 600;
-const REPLY_TEXT_LENGTH = 140;
 
 // ----------[ State ]----------
 
-const replyingTo = ref<ChatReplyData | null>(null);
 let toldIds: ReadonlySet<string> = new Set();
 const messageLog = useTemplateRef<HTMLElement>("messageLog");
 const composer = useTemplateRef<InstanceType<typeof ChatComposer>>("composer");
@@ -134,8 +122,15 @@ const {
     sendAgain,
     sendUnsent,
     dropRefused,
-    refusedMessage,
 } = queue;
+const { replyingTo, addFiles, putBackRefused, replyTo, takeReply, quote, quoteWords } = useMessageDraft({
+    entries: () => shownEntries.value,
+    mayWrite: () => props.conversation.mayWrite,
+    body: draftBody,
+    files: draftFiles,
+    focus: focusMessageBox,
+    queue,
+});
 const { editingKey, isEditing, startEdit, editLast, saveChange, endEdit } = useMessageEdits({
     chatKey: () => props.conversation.key,
     entries: () => shownEntries.value,
@@ -222,38 +217,7 @@ const shownAgentBar = computed(() => shownAgentBarOf(props.agentBar, shownStop.v
 /** The words typed as a new message, which hold no files. */
 const typedWords = computed(() => (isEditing.value || draftFiles.value.length > 0 ? "" : draftBody.value));
 
-const turns = computed(() => {
-    const folded: Turn[] = [];
-    const now = new Date();
-    let previous: ChatEntry | undefined;
-    let previousSpeaker: ChatEntry | undefined;
-    const others = new Set(shownEntries.value.filter(isOthersMessage).map((entry) => entry.actorId));
-    const hasSeveralOthers = others.size > 1;
-
-    for (const entry of shownEntries.value) {
-        const joined = turnToJoin(folded, entry);
-
-        if (joined !== undefined) {
-            joined.marks.push(entry);
-        } else {
-            const timeLine = timeLineOf(entry.at, previous?.at, now);
-
-            folded.push({
-                entry,
-                marks: [entry],
-                continuesRun: timeLine === null && isSameAuthorMessage(previous, entry),
-                isNewest: entry.id === newestMessageId.value,
-                showsName: isNewSpeaker(previousSpeaker, entry, hasSeveralOthers),
-                timeLine,
-            });
-        }
-
-        previous = entry;
-        if (isOthersMessage(entry)) previousSpeaker = entry;
-    }
-
-    return folded;
-});
+const turns = computed(() => turnsOf(shownEntries.value, new Date()));
 
 /** The first message the agent did not take yet, which a change it has not run on yet stands above. */
 const firstUntakenId = computed(() => {
@@ -295,7 +259,6 @@ const pendingTimeLine = computed(() => {
 });
 
 const isBlank = computed(() => shownEntries.value.length === 0 && pending.value === null && refused.value.length === 0);
-const newestMessageId = computed(() => shownEntries.value.findLast(isMessage)?.id);
 
 // ----------[ Watchers ]----------
 
@@ -351,18 +314,10 @@ function newestOthersIdOf(): string | undefined {
     return shownEntries.value.findLast(isOthersMessage)?.id;
 }
 
-function addFiles(files: File[]): void {
-    if (!props.conversation.mayWrite) return;
-
-    draftFiles.value = [...draftFiles.value, ...files];
-    composer.value?.focus();
-}
-
 function writeMessage(): void {
     if (saveChange()) return;
 
-    send(replyingTo.value, forgetNamed);
-    replyingTo.value = null;
+    send(takeReply(), forgetNamed);
 
     if (isFollowing.value) void followAgain();
 }
@@ -375,18 +330,6 @@ function tellOfArrivals(): void {
     toldIds = arrivedIds.value;
 
     if (arrived.length > 0) emit("arrive", arrived);
-}
-
-function putBackRefused(key: string): void {
-    const message = refusedMessage(key);
-
-    if (message === undefined) return;
-
-    draftBody.value = draftBody.value === "" ? message.body : `${draftBody.value}\n\n${message.body}`;
-    draftFiles.value = [...draftFiles.value, ...message.files];
-    replyingTo.value = replyingTo.value ?? message.replyTo;
-    dropRefused(key);
-    void nextTick(() => composer.value?.focus());
 }
 
 function stopTurn(): void {
@@ -402,64 +345,8 @@ function stopTurn(): void {
     });
 }
 
-function replyTo(entry: ChatMessageEntryData): void {
-    replyingTo.value = {
-        id: entry.id,
-        authorName: entry.author.name,
-        text: readableTextOf(entry).replace(/\s+/g, " ").slice(0, REPLY_TEXT_LENGTH),
-        isByViewer: entry.isByViewer,
-    };
-    void nextTick(() => composer.value?.focus());
-}
-
-function quote(entry: ChatMessageEntryData): void {
-    addQuote(readableTextOf(entry));
-}
-
-/** The words of the message as the page shows them, without the marks of markdown; the viewer's own stay as typed. */
-function readableTextOf(entry: ChatMessageEntryData): string {
-    if (entry.isByViewer) return entry.text;
-
-    const shown = document.querySelector<HTMLElement>(`#message-${entry.id} [data-message-text]`);
-
-    return shown?.innerText.trim() || entry.text;
-}
-
-function quoteWords(messageId: string, words: string): void {
-    const entry = messageOf(messageId);
-
-    if (entry === undefined) return;
-
-    addQuote(words);
-    replyTo(entry);
-}
-
-function messageOf(messageId: string): ChatMessageEntryData | undefined {
-    return shownEntries.value.filter(isMessage).find(({ id }) => id === messageId);
-}
-
-function addQuote(text: string): void {
-    const quoted = text
-        .split("\n")
-        .map((line) => `> ${line}`)
-        .join("\n");
-    draftBody.value = draftBody.value === "" ? `${quoted}\n\n` : `${draftBody.value}\n\n${quoted}\n\n`;
-    void nextTick(() => composer.value?.focus());
-}
-
-function isNewSpeaker(previousSpeaker: ChatEntry | undefined, entry: ChatEntry, hasSeveralOthers: boolean): boolean {
-    if (!isOthersMessage(entry)) return false;
-
-    return previousSpeaker === undefined ? hasSeveralOthers : previousSpeaker.actorId !== entry.actorId;
-}
-
-function isSameAuthorMessage(previous: ChatEntry | undefined, entry: ChatEntry): boolean {
-    return (
-        previous !== undefined &&
-        previous.type === "message" &&
-        entry.type === "message" &&
-        previous.actorId === entry.actorId
-    );
+function authorIdOf(messageId: string): string {
+    return shownEntries.value.filter(isMessage).find(({ id }) => id === messageId)?.actorId ?? "";
 }
 
 function landsAnew(entry: ChatEntry): boolean {
@@ -469,20 +356,6 @@ function landsAnew(entry: ChatEntry): boolean {
     return arrivedIds.value.has(entry.id) && !writtenIds.value.has(entry.id) && !isStart;
 }
 
-function spaceBelow(index: number): string {
-    const next = index + 1;
-
-    if (isSubagentTurn(index) || isSubagentTurn(next)) return "mb-4";
-    if (turns.value[index]?.entry.type !== "message") return "mb-6";
-
-    return turns.value[next]?.continuesRun === true ? "mb-0" : "mb-2";
-}
-
-/** Whether the turn shows what an agent and its subagents wrote each other, whose branches span the space around it. */
-function isSubagentTurn(index: number): boolean {
-    return turns.value[index]?.entry.type === "subagent-message";
-}
-
 async function openAtNewest(): Promise<void> {
     stopLooking();
     await nextTick();
@@ -490,7 +363,7 @@ async function openAtNewest(): Promise<void> {
     startLooking();
 }
 
-function isLit(turn: Turn): boolean {
+function isLit(turn: ChatTurnGroup): boolean {
     return turn.marks.some(({ id }) => id === litId.value);
 }
 
@@ -558,7 +431,7 @@ defineExpose({
                         <div
                             class="relative flex flex-col gap-2"
                             :class="[
-                                spaceBelow(index),
+                                spaceBelowTurn(turns, index),
                                 { 'chat-message-land': landsAnew(turn.entry), 'chat-message-lit': isLit(turn) },
                             ]"
                             data-turn
@@ -658,7 +531,7 @@ defineExpose({
                         <WordsOffers
                             :offers="wordsOffers ?? []"
                             :words="words"
-                            :author-id="messageOf(messageId)?.actorId ?? ''"
+                            :author-id="authorIdOf(messageId)"
                             @taken="letGo"
                         />
                     </template>
