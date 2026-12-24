@@ -50,6 +50,17 @@ interface LinkReader
     public function idsLinkedTo(RecordReference $record, string $class): array;
 
     /**
+     * The ids of the records of the class that are linked to any of the records of the type, either way round, each once
+     * and in the order of their links.
+     *
+     * @param  class-string<DomainModel>  $type
+     * @param  list<string>  $ids
+     * @param  class-string<RootModel>  $class
+     * @return list<string>
+     */
+    public function idsLinkedToAny(string $type, array $ids, string $class): array;
+
+    /**
      * Whether a link joins the two records, either way round.
      */
     public function isLinked(RecordReference $one, RecordReference $different): bool;

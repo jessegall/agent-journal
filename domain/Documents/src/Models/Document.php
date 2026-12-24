@@ -86,9 +86,11 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> openTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> published()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withBodyStart()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withRevisionCount()
  * @method static \App\Engine\Domains\ModelQuery<static> withStatuses(\Domain\Documents\Enums\DocumentStatus $statuses)
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutBody()
  * @method static \App\Engine\Domains\ModelQuery<static> withoutText()
  * @method static \App\Engine\Domains\ModelQuery<static> written()
  * @method static \App\Engine\Domains\ModelQuery<static> writtenBy(list<string> $actorIds)
@@ -123,6 +125,11 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
      * The words column.
      */
     protected const string WORDS_COLUMN = 'title';
+
+    /**
+     * How many characters of the body its start holds, enough for a few lines once the marks of Markdown are gone.
+     */
+    private const int BODY_START = 2_000;
 
     /**
      * The values a new row starts with.
@@ -424,6 +431,37 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
     protected function withRevisionCount(Builder $query): void
     {
         $query->withCount('revisions');
+    }
+
+    /**
+     * Gives the documents without their body, for a list of titles.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withoutBody(Builder $query): void
+    {
+        $query->select([
+            'id',
+            'number',
+            'title',
+            'abstract',
+            'status',
+            'drafter_id',
+        ]);
+    }
+
+    /**
+     * Gives the documents with only the start of their body, and with none when an abstract says what they are about.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withBodyStart(Builder $query): void
+    {
+        $query->withoutBody()->selectRaw(<<<'SQL'
+            case when nullif(abstract, '') is null then left(body, ?) end as body
+            SQL, [self::BODY_START]);
     }
 
     /**

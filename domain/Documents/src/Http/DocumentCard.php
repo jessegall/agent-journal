@@ -25,6 +25,6 @@ final readonly class DocumentCard extends RecordCard
     #[Override]
     protected function recordsOf(array $recordIds): iterable
     {
-        return Document::offeredQuery()->withRevisionCount()->findMany($recordIds);
+        return Document::offeredQuery()->withBodyStart()->withRevisionCount()->findMany($recordIds);
     }
 }

@@ -44,8 +44,8 @@ final readonly class ChatDocumentSource implements ChatRecordSource
     {
         $agents = $this->agentsIn($inboxId);
         $actorIds = $agents->map(static fn (AgentContract $agent): string => $agent->actorId)->values()->all();
-        $linked = $agents->flatMap($this->documentIdsLinkedTo(?));
-
+        $agentIds = $agents->pluck('id')->values()->all();
+        $linked = $this->links->idsLinkedToAny(Agent::class, $agentIds, Document::class);
         $mentioned = $this->links->idsLinkedTo(RecordReference::to(Inbox::class, $inboxId), Document::class);
         $written = Document::offeredQuery()->writtenBy($actorIds)->pluck('id');
 
@@ -68,17 +68,6 @@ final readonly class ChatDocumentSource implements ChatRecordSource
         }
 
         return DataResolver::broadcastNamesAt([DocumentEvent::class, LinkEvent::class], $holders);
-    }
-
-    /**
-     * The documents linked to the agent.
-     *
-     * @param  AgentContract  $agent
-     * @return list<string>
-     */
-    private function documentIdsLinkedTo(AgentContract $agent): array
-    {
-        return $this->links->idsLinkedTo(RecordReference::to(Agent::class, $agent->id), Document::class);
     }
 
     /**

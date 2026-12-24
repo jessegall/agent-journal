@@ -20,7 +20,6 @@ use Domain\Tasks\Data\CurrentTaskLineData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Models\TaskLog;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Override;
@@ -138,8 +137,8 @@ final class CurrentTaskResolver implements PageResolver
             ->heldBy(...$actorIds)
             ->withStatuses(TaskStatus::Started)
             ->lastChangedFirst(self::TASKS_READ)
+            ->forWorkLine()
             ->get()
-            ->load('logs')
             ->sortByDesc(static fn (Task $task): int => self::workedOnAt($task)->getTimestamp())
             ->unique(self::holderIdOf(...))
             ->values()
@@ -161,22 +160,9 @@ final class CurrentTaskResolver implements PageResolver
     {
         $startedAt = $task->started_at->map(Carbon::parse(...))->getOrElse($task->created_at);
 
-        return self::lastLogOf($task)
-            ->map(static fn (TaskLog $log): Carbon => $log->created_at->max($startedAt))
+        return Option::fromValue($task->holder_wrote_at)
+            ->map(static fn (Carbon $wroteAt): Carbon => $wroteAt->max($startedAt))
             ->getOrElse($startedAt);
-    }
-
-    /**
-     * The last line the holder of the task wrote on it.
-     *
-     * @param  Task  $task
-     * @return Option<TaskLog>
-     */
-    private static function lastLogOf(Task $task): Option
-    {
-        return Option::fromValue(
-            $task->logs->where('actor_id', self::holderIdOf($task))->sortByDesc('number')->first(),
-        );
     }
 
     /**

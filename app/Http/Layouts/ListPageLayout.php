@@ -12,6 +12,7 @@ use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\ReloadSignalReader;
 use App\Engine\Reflection\Reflector;
 use App\Http\Attributes\DataResolver;
+use App\Http\Attributes\DiffersPerPage;
 use App\Http\Attributes\Scoped;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\DialogDraftData;
@@ -165,13 +166,13 @@ abstract class ListPageLayout extends PageObject implements Screen
 
     /**
      * What the page shows beside the list while none of its records is chosen, read again with the items; none for a page
-     * whose items open elsewhere.
+     * whose items open elsewhere or that shows one of them.
      *
      * @var LiveProp|ClosureLazy|Option<ListLandingData>
      */
-    #[Computed]
+    #[Computed, DiffersPerPage]
     public LiveProp|ClosureLazy|Option $landing {
-        get => $this->withEvents($this->landing(...));
+        get => $this->withEvents($this->shownLanding(...));
     }
 
     /**
@@ -334,6 +335,20 @@ abstract class ListPageLayout extends PageObject implements Screen
      * What the list says while it holds nothing, with its mark, title and line.
      */
     abstract protected function emptyNotice(): PageNoticeData;
+
+    /**
+     * The landing page; none while something of its own stands beside the list, as the landing page is not seen then.
+     *
+     * @return Option<ListLandingData>
+     */
+    private function shownLanding(): Option
+    {
+        if ($this->slotComponent()->isDefined()) {
+            return new None();
+        }
+
+        return $this->landing();
+    }
 
     /**
      * The landing page beside the list while none of its records is chosen, also while it has none: its line, its

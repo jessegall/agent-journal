@@ -76,6 +76,24 @@ final readonly class LinkReader implements Contracts\LinkReader
      * {@inheritDoc}
      */
     #[Override]
+    public function idsLinkedToAny(string $type, array $ids, string $class): array
+    {
+        $morphClass = new $type()->getMorphClass();
+
+        return Link::query()
+            ->joiningAny($morphClass, $ids, new $class()->getMorphClass())
+            ->oldest('id')
+            ->get()
+            ->map(static fn (Link $link): string => $link->endOutside($morphClass, $ids)->id)
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function isLinked(RecordReference $one, RecordReference $different): bool
     {
         return Link::query()->between($one, $different)->exists();

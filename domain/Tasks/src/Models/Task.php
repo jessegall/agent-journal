@@ -93,6 +93,7 @@ use ValueError;
  * @property TaskStart $start
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Carbon|null $holder_wrote_at
  * @property-read Models\Actor|null $holder
  * @property-read TaskLog|null $lastLog
  * @property-read Collection<int, TaskLog> $logs
@@ -103,6 +104,7 @@ use ValueError;
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forPanelList()
+ * @method static \App\Engine\Domains\ModelQuery<static> forWorkLine()
  * @method static \App\Engine\Domains\ModelQuery<static> free()
  * @method static \App\Engine\Domains\ModelQuery<static> heldBy(string ...$actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
@@ -1128,6 +1130,23 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     protected function lastChangedFirst(Builder $query, int $count): void
     {
         $query->latest('updated_at')->limit($count);
+    }
+
+    /**
+     * Gives the tasks with only what the line of a task in work shows, and in holder_wrote_at when its holder last wrote
+     * on it.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forWorkLine(Builder $query): void
+    {
+        $holderLogs = static fn (Builder $logs) => $logs->whereColumn('task_logs.actor_id', 'tasks.holder_actor_id');
+
+        $query
+            ->select(['id', 'number', 'title', 'holder_actor_id', 'started_at', 'created_at'])
+            ->withMax(['logs as holder_wrote_at' => $holderLogs], 'created_at')
+            ->withCasts(['holder_wrote_at' => 'datetime']);
     }
 
     /**

@@ -8,6 +8,9 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Agents\Enums\SubagentType;
+use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
@@ -16,11 +19,13 @@ use Domain\Tasks\Http\Pages\ActorTasksPage;
 use Domain\Tasks\Resources\TaskResource;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[PageTest(ActorTasksPage::class)]
 final class ActorTasksPageTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsAccounts;
     use SeedsAssignments;
 
@@ -64,6 +69,23 @@ final class ActorTasksPageTest extends EngineTestCase
         $this->assertSame(2, max(array_column($page['filters']['choices'], 'count')));
     }
 
+    public function test_the_page_asks_no_more_for_many_subagents_than_for_one(): void
+    {
+        $this->actor();
+
+        $accountId = $this->accountId();
+        $parent = $this->agentOn($accountId);
+        $uri = "/tasks/actors/{$parent->actorId()}";
+
+        $this->subagentsOf($parent, $accountId, 1);
+
+        $ofOne = $this->queriesOn('agents', fn (): mixed => $this->get($uri)->assertOk());
+
+        $this->subagentsOf($parent, $accountId, 4);
+
+        $this->assertSameSize($ofOne, $this->queriesOn('agents', fn (): mixed => $this->get($uri)->assertOk()));
+    }
+
     public function test_the_tasks_of_an_agent_lead_back_to_the_agent(): void
     {
         $this->actor();
@@ -75,6 +97,19 @@ final class ActorTasksPageTest extends EngineTestCase
             ->where('breadcrumbs.0.href', route('agents.index'))
             ->where('breadcrumbs.1.label', 'Ada')
             ->where('breadcrumbs.1.href', route('agents.show', $agent->id)));
+    }
+
+    /**
+     * Gives the agent as many subagents its driver started.
+     */
+    private function subagentsOf(AgentResource $parent, string $accountId, int $count): void
+    {
+        foreach (range(1, $count) as $_) {
+            Agent::query()->findOrFail($this->agentOn($accountId)->id)->forceFill([
+                'parent_id' => $parent->id,
+                'subagent_type' => SubagentType::Native,
+            ])->saveQuietly();
+        }
     }
 
     private function taskOf(Actor $actor): TaskResource
