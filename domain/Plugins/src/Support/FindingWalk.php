@@ -36,7 +36,9 @@ final readonly class FindingWalk
     {
         $walk = $this->walkOf($run, $filter);
 
-        /** @var object{id: string, path: string, step: int, total: int, previous_id: ?string, next_id: ?string}|null $found */
+        /**
+         * @var object{id: string, path: string, step: int, total: int, previous_id: ?string, next_id: ?string}|null $found
+         */
         $found = $this->database->query()->fromSub(clone $walk, 'walk')->where('id', $findingId)->first();
 
         return Option::fromValue($found)->map(fn (object $at): FindingStep => new FindingStep(

@@ -15,7 +15,9 @@ use Domain\Comments\Support\CommentAudienceReader;
 use Domain\Comments\Support\CommentTalks;
 use Generator;
 
-/** Records which agents are told about open comments. */
+/**
+ * Records which agents are told about open comments.
+ */
 #[Handles(TellAgentsOfCommentsCommand::class)]
 final readonly class TellAgentsOfCommentsHandler extends CommandHandler
 {

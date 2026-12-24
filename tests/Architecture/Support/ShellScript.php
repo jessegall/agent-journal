@@ -211,7 +211,9 @@ final class ShellScript
         return $faults;
     }
 
-    /** @return list<string> */
+    /**
+     * @return list<string>
+     */
     private function outputFaults(): array
     {
         $faults = [];

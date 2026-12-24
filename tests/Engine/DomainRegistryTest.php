@@ -93,7 +93,9 @@ final class DomainRegistryTest extends EngineTestCase
     {
         $gone = 'Domain\\Reminders\\GoneRemindersDomain';
 
-        /** @var class-string<Domain> $gone */
+        /**
+         * @var class-string<Domain> $gone
+         */
         $registry = $this->registryOf(TestDomain::class, $gone);
 
         $this->assertSame([TestDomain::class], $this->classesOf($registry));

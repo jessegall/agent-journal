@@ -183,7 +183,9 @@ final class NodeIndex
             self::$types[$node] = $known;
         }
 
-        /** @var list<TNode> $ofType */
+        /**
+         * @var list<TNode> $ofType
+         */
         $ofType = $known[$type];
 
         return $ofType;
@@ -227,7 +229,9 @@ final class NodeIndex
      */
     private static function layOut(Node $top): void
     {
-        /** @var WeakMap<Node, list<Node>> $layouts */
+        /**
+         * @var WeakMap<Node, list<Node>> $layouts
+         */
         $layouts = self::$layouts ?? new WeakMap();
         $layout = [];
 

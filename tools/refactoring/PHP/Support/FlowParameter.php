@@ -38,10 +38,14 @@ readonly class FlowParameter extends TreeMethod
      */
     public function name(): string
     {
-        /** @var Variable $variable */
+        /**
+         * @var Variable $variable
+         */
         $variable = $this->parameter->var;
 
-        /** @var string $name */
+        /**
+         * @var string $name
+         */
         $name = $variable->name;
 
         return $name;

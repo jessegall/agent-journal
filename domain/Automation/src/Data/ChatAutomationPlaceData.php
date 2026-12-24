@@ -7,7 +7,9 @@ namespace Domain\Automation\Data;
 use App\Engine\Data\JournalData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
-/** A chat the viewer can name as a source or destination. */
+/**
+ * A chat the viewer can name as a source or destination.
+ */
 #[TypeScript]
 final class ChatAutomationPlaceData extends JournalData
 {

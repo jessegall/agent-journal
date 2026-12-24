@@ -144,10 +144,14 @@ final class Automation extends RootModel implements ApiRecordProvider
      */
     private const int PRUNED_RUNS = 1000;
 
-    /** What the request key of a press on Run now starts with. */
+    /**
+     * What the request key of a press on Run now starts with.
+     */
     private const string RUN_NOW = 'after:';
 
-    /** After this many minutes a lost check worker can be replaced. */
+    /**
+     * After this many minutes a lost check worker can be replaced.
+     */
     private const int CHECK_LEASE_MINUTES = 10;
 
     /**
@@ -165,7 +169,9 @@ final class Automation extends RootModel implements ApiRecordProvider
         'integrations' => '{}',
     ];
 
-    /** @var list<string> */
+    /**
+     * @var list<string>
+     */
     protected $hidden = [
         'request_key',
         'decision',
@@ -479,7 +485,9 @@ final class Automation extends RootModel implements ApiRecordProvider
         $this->raise(new AutomationSwitched($this->id, $this->place, $this->status));
     }
 
-    /** Applies a decision to the version shown to the responsible user. */
+    /**
+     * Applies a decision to the version shown to the responsible user.
+     */
     public function decideReach(Actor $actor, int $version, bool $approved): void
     {
         $this->assertVersion($version);
@@ -498,7 +506,9 @@ final class Automation extends RootModel implements ApiRecordProvider
         $this->raise(new AutomationUpdated($this->id, $this->place));
     }
 
-    /** Removes the current permission when one of the places is lost. */
+    /**
+     * Removes the current permission when one of the places is lost.
+     */
     public function lostReach(bool $needsDecision = false): void
     {
         if ($this->decision->is(ReachDecision::Approved) || $needsDecision) {
@@ -848,7 +858,9 @@ final class Automation extends RootModel implements ApiRecordProvider
             && $run->version >= $this->edited_version;
     }
 
-    /** Whether the responsible user can answer the request. */
+    /**
+     * Whether the responsible user can answer the request.
+     */
     public function awaitsDecision(): bool
     {
         return $this->decision->is(ReachDecision::Pending);
@@ -862,7 +874,9 @@ final class Automation extends RootModel implements ApiRecordProvider
         return $this->status->is(AutomationStatus::Draft);
     }
 
-    /** Whether an agent set it while it worked in another chat, which leaves its user responsible for it. */
+    /**
+     * Whether an agent set it while it worked in another chat, which leaves its user responsible for it.
+     */
     public function isSetFromElsewhere(): bool
     {
         return $this->set_from->isDefined();
@@ -888,7 +902,9 @@ final class Automation extends RootModel implements ApiRecordProvider
 
     // ----------[ Getters ]----------
 
-    /** Where the current definition reads and writes. */
+    /**
+     * Where the current definition reads and writes.
+     */
     public function reach(): Reach
     {
         return Reach::of($this->trigger, $this->action, $this->homeReference());
@@ -978,7 +994,9 @@ final class Automation extends RootModel implements ApiRecordProvider
         }
     }
 
-    /** Refuses work until the responsible user approves this reach. */
+    /**
+     * Refuses work until the responsible user approves this reach.
+     */
     public function assertDecisionAllowsWork(): void
     {
         if (! $this->decision->permitsWork()) {
@@ -986,7 +1004,9 @@ final class Automation extends RootModel implements ApiRecordProvider
         }
     }
 
-    /** Refuses a stale change without describing a definition that reaches another inbox. */
+    /**
+     * Refuses a stale change without describing a definition that reaches another inbox.
+     */
     private function refuseChanged(): never
     {
         $title = $this->reach()->leavesHome() ? __('automation.restricted') : $this->title;
@@ -1033,14 +1053,18 @@ final class Automation extends RootModel implements ApiRecordProvider
         $this->decision = ReachDecision::Approved;
     }
 
-    /** Whether an agent changes it from another chat while no user decided on it yet. */
+    /**
+     * Whether an agent changes it from another chat while no user decided on it yet.
+     */
     private function isNewlySetFromElsewhere(Actor $editor, AutomationAccess $access): bool
     {
         return $this->decision->is(ReachDecision::None)
             && $access->otherChatOf($editor, $this->homeReference())->isDefined();
     }
 
-    /** Stores the places and asks again when the new definition needs permission. */
+    /**
+     * Stores the places and asks again when the new definition needs permission.
+     */
     private function keepReach(Actor $editor, AutomationAccess $access): void
     {
         $reach = $this->reach();
@@ -1086,7 +1110,9 @@ final class Automation extends RootModel implements ApiRecordProvider
         $this->scheduleCheck();
     }
 
-    /** Schedules the next attempt when the check is enabled and no attempt owns the schedule. */
+    /**
+     * Schedules the next attempt when the check is enabled and no attempt owns the schedule.
+     */
     private function scheduleCheck(bool $retry = false): void
     {
         if ($this->check_attempt->isDefined()) {

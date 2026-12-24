@@ -17,7 +17,9 @@ use Tools\Refactoring\PHP\Support\SourceEdit;
  */
 final class TrailingNullEdit
 {
-    /** @param NullFinding $finding */
+    /**
+     * @param  NullFinding  $finding
+     */
     public static function editFor(array $finding): SourceEdit|null
     {
         $call = $finding['call'];

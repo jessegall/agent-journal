@@ -152,7 +152,9 @@ final class CompletedTriggerTest extends EngineTestCase
         $this->assertTrue($run->receipt->isEmpty());
     }
 
-    /** Changes the task through the normal command. */
+    /**
+     * Changes the task through the normal command.
+     */
     private function changeStatus(string $id, TaskStatus $status): void
     {
         $data = UpdateTaskData::fromTaskStatus($status);

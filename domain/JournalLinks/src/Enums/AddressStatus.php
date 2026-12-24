@@ -17,15 +17,21 @@ enum AddressStatus: string
 {
     use ComparesSelf;
 
-    /** An address of its own on the internet. */
+    /**
+     * An address of its own on the internet.
+     */
     case Public = 'public';
 
     case NotPublic = 'not-public';
 
-    /** A tunnel is chosen, and the server it runs through is missing. */
+    /**
+     * A tunnel is chosen, and the server it runs through is missing.
+     */
     case ServerNeeded = 'server-needed';
 
-    /** A tunnel is chosen, and its key is missing. */
+    /**
+     * A tunnel is chosen, and its key is missing.
+     */
     case KeyNeeded = 'key-needed';
 
     case Starting = 'starting';

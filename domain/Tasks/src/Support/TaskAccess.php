@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support;
 
-use Domain\Tasks\Enums\TaskPlace;
-use Domain\Tasks\Enums\TaskHolding;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\UserActorType;
@@ -13,6 +11,8 @@ use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Projects\Contracts\WorkingProjectReader;
+use Domain\Tasks\Enums\TaskHolding;
+use Domain\Tasks\Enums\TaskPlace;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Models\Task;

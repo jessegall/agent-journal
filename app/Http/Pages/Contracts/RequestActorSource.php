@@ -8,7 +8,9 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
 use App\Http\Data\RequestActorData;
 
-/** Describes the actors of one domain that made a request, for the log of requests in the settings. */
+/**
+ * Describes the actors of one domain that made a request, for the log of requests in the settings.
+ */
 interface RequestActorSource
 {
     /**

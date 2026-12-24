@@ -231,7 +231,9 @@ final readonly class CheckedRecordsValidator extends CodeValidator
             return false;
         }
 
-        /** @var class-string $class */
+        /**
+         * @var class-string $class
+         */
         return self::isQueryMethod($class, $method);
     }
 

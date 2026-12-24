@@ -18,12 +18,16 @@ use Domain\Automation\Enums\CheckStatus;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Cache\CacheManager;
 
-/** Finds the installed runner that owns a check's target. */
+/**
+ * Finds the installed runner that owns a check's target.
+ */
 final readonly class CheckRunners
 {
     public function __construct(private Journal $journal, private CacheManager $cache) {}
 
-    /** Whether the check's target is available to this actor. */
+    /**
+     * Whether the check's target is available to this actor.
+     */
     public function allows(Actor $actor, CheckTriggerData $check): bool
     {
         $target = $check->targetReference();
@@ -31,7 +35,9 @@ final readonly class CheckRunners
         return $this->allowsTarget($actor, $target);
     }
 
-    /** Whether the actor can run in a current or previously recorded target. */
+    /**
+     * Whether the actor can run in a current or previously recorded target.
+     */
     public function allowsTarget(Actor $actor, RecordReference $target): bool
     {
         return $this->for($target)->filter(static fn (CheckRunner $runner): bool => $runner->allows($actor, $target))
@@ -64,7 +70,9 @@ final readonly class CheckRunners
         return $choices;
     }
 
-    /** Runs the command through the target's owner. */
+    /**
+     * Runs the command through the target's owner.
+     */
     public function run(Actor $actor, CheckTriggerData $check): CheckResultData
     {
         $target = $check->targetReference();

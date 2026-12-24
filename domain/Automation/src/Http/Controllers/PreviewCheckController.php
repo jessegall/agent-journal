@@ -10,12 +10,16 @@ use Domain\Automation\Http\Requests\PreviewCheckRequest;
 use Domain\Automation\Support\CheckRunners;
 use Illuminate\Auth\Access\AuthorizationException;
 
-/** Tries a check from the editor without running an automation action. */
+/**
+ * Tries a check from the editor without running an automation action.
+ */
 final readonly class PreviewCheckController
 {
     public function __construct(private CurrentActor $current, private CheckRunners $checks) {}
 
-    /** The result of the check visible to the person running it. */
+    /**
+     * The result of the check visible to the person running it.
+     */
     public function __invoke(PreviewCheckRequest $request): CheckResultData
     {
         $trigger = $request->trigger();

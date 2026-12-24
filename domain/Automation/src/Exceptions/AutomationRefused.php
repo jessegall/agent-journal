@@ -12,43 +12,57 @@ use Carbon\CarbonImmutable;
  */
 final class AutomationRefused extends DomainRefusal
 {
-    /** A check's action can only start from a failed check. */
+    /**
+     * A check's action can only start from a failed check.
+     */
     public static function runCheck(): self
     {
         return new self('automation.run_check', __('automation.check.refused.run_check'));
     }
 
-    /** One of the places cannot be used by the actor. */
+    /**
+     * One of the places cannot be used by the actor.
+     */
     public static function unavailableReach(): self
     {
         return new self('automation.unavailable_reach', __('automation.refused.unavailable_reach'), 'form');
     }
 
-    /** The agent or the user it works for cannot use one of the places, so nobody could approve the definition. */
+    /**
+     * The agent or the user it works for cannot use one of the places, so nobody could approve the definition.
+     */
     public static function unavailableToAgent(): self
     {
         return new self('automation.unavailable_to_agent', __('automation.refused.unavailable_to_agent'), 'form');
     }
 
-    /** The current definition cannot run without a human decision. */
+    /**
+     * The current definition cannot run without a human decision.
+     */
     public static function decisionRequired(): self
     {
         return new self('automation.decision_required', __('automation.refused.decision_required'), 'form');
     }
 
-    /** A tool has no verified home for its automation. */
+    /**
+     * A tool has no verified home for its automation.
+     */
     public static function withoutHome(): self
     {
         return new self('automation.without_home', __('automation.refused.without_home'));
     }
 
-    /** A tool would reach beyond the verified home. */
+    /**
+     * A tool would reach beyond the verified home.
+     */
     public static function outsideHome(): self
     {
         return new self('automation.outside_home', __('automation.refused.outside_home'));
     }
 
-    /** A tool names a chat the agent's own user does not take part in. */
+    /**
+     * A tool names a chat the agent's own user does not take part in.
+     */
     public static function notYourUsersChat(): self
     {
         return new self('automation.not_your_users_chat', __('automation.refused.not_your_users_chat'));
@@ -114,7 +128,9 @@ final class AutomationRefused extends DomainRefusal
         return new self('automation.still_running', __('automation.refused.still_running'));
     }
 
-    /** The assigned actor did not take the work before it expired. */
+    /**
+     * The assigned actor did not take the work before it expired.
+     */
     public static function actorDidNotStart(): self
     {
         return new self('automation.actor_did_not_start', __('automation.run.actor_did_not_start'));

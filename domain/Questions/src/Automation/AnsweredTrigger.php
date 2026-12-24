@@ -15,7 +15,9 @@ use Domain\Automation\Data\OccurrenceData;
 use Domain\Questions\Support\QuestionAnsweredSource;
 use Override;
 
-/** A question answered in the chat where it was shown. */
+/**
+ * A question answered in the chat where it was shown.
+ */
 #[RequiresOptionalDomain(AutomationDomain::class)]
 #[TriggeredOn('questions.answered', QuestionAnsweredSource::class)]
 final readonly class AnsweredTrigger implements Trigger

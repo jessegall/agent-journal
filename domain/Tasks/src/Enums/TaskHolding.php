@@ -13,8 +13,12 @@ enum TaskHolding: string
 {
     use ComparesSelf;
     case Held = 'held';
-    /** Whoever starts it. */
+    /**
+     * Whoever starts it.
+     */
     case Anyone = 'anyone';
-    /** Nobody, as who had it is gone; a user gives it to somebody. */
+    /**
+     * Nobody, as who had it is gone; a user gives it to somebody.
+     */
     case Lost = 'lost';
 }

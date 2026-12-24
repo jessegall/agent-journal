@@ -22,14 +22,18 @@ use Tests\Architecture\Support\DeclaredTypeReader;
 
 final readonly class IfQuestionScope
 {
-    /** @param array<string, string> $parameters */
+    /**
+     * @param  array<string, string>  $parameters
+     */
     private function __construct(
         public Stmt\ClassLike $class,
         public bool $isStatic,
         public array $parameters,
     ) {}
 
-    /** @param array<string, string> $reviewedTypes */
+    /**
+     * @param  array<string, string>  $reviewedTypes
+     */
     public static function for(Expr $condition, array $reviewedTypes = []): self|null
     {
         $class = DeclaredTypeReader::enclosing($condition, Stmt\ClassLike::class);
@@ -90,7 +94,9 @@ final readonly class IfQuestionScope
         return $parameters;
     }
 
-    /** @param array<string, string> $parameters */
+    /**
+     * @param  array<string, string>  $parameters
+     */
     private static function resemblesStateListener(Stmt\ClassLike $class, array $parameters): bool
     {
         $state = $class->namespacedName?->toString();

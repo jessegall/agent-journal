@@ -43,10 +43,14 @@ use Override;
  */
 final class ChatAgentBarDataResolver implements PageResolver
 {
-    /** @var Option<ChatStopData> */
+    /**
+     * @var Option<ChatStopData>
+     */
     private Option $stop;
 
-    /** @var Option<AgentContract> */
+    /**
+     * @var Option<AgentContract>
+     */
     private Option $foundAgent;
 
     public function __construct(

@@ -30,7 +30,9 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 
-/** Limits automation tools to the verified home of the acting agent and the other chats of its user. */
+/**
+ * Limits automation tools to the verified home of the acting agent and the other chats of its user.
+ */
 final readonly class AutomationToolAccess
 {
     public function __construct(
@@ -133,7 +135,9 @@ final readonly class AutomationToolAccess
         return $this->access->mayReadDefinition($this->current->actor(), $draft->definition());
     }
 
-    /** The automation in the home, without exposing records from elsewhere. */
+    /**
+     * The automation in the home, without exposing records from elsewhere.
+     */
     public function automationIn(RecordReference $home, string $automationId): Automation
     {
         return $this->automationsIn($home)->whereKey($automationId)->firstOrFail();
@@ -174,7 +178,9 @@ final readonly class AutomationToolAccess
         return $arguments;
     }
 
-    /** Whether the tool actor may read the other places in this definition. */
+    /**
+     * Whether the tool actor may read the other places in this definition.
+     */
     public function mayReadReach(Reach $reach): bool
     {
         $actor = $this->current->actor();
@@ -183,13 +189,17 @@ final readonly class AutomationToolAccess
             && $reach->check->filterNot($this->checks->allows($actor, ?))->isEmpty();
     }
 
-    /** Whether the tool actor may read the recorded places of a run. */
+    /**
+     * Whether the tool actor may read the recorded places of a run.
+     */
     public function mayReadRun(AutomationRun $run): bool
     {
         return $run->reachIsReadableBy($this->current->actor(), $this->places);
     }
 
-    /** Omits details of places the agent cannot read. */
+    /**
+     * Omits details of places the agent cannot read.
+     */
     public function safeResult(mixed $result): mixed
     {
         if ($result instanceof AutomationResource) {
@@ -219,7 +229,9 @@ final readonly class AutomationToolAccess
         return $result;
     }
 
-    /** Refuses agent control of work outside the chat without a decision on its reach. */
+    /**
+     * Refuses agent control of work outside the chat without a decision on its reach.
+     */
     public function assertMayStart(Automation $automation): void
     {
         $automation->assertDecisionAllowsWork();
@@ -232,7 +244,9 @@ final readonly class AutomationToolAccess
         }
     }
 
-    /** Whether the actor works in another chat than this one. */
+    /**
+     * Whether the actor works in another chat than this one.
+     */
     private function isElsewhere(RecordReference $home): bool
     {
         return $this->access->otherChatOf($this->current->actor(), $home)->isDefined();
@@ -254,7 +268,9 @@ final readonly class AutomationToolAccess
             ->filter(static fn (RecordReference $record): bool => $record->isOf(Inbox::class));
     }
 
-    /** Whether the action is available and stays in the home. */
+    /**
+     * Whether the action is available and stays in the home.
+     */
     public function actsInHome(string $key): bool
     {
         return Option::fromArraysValue($this->actions->all(), $key)

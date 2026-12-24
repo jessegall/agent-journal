@@ -45,7 +45,9 @@ final readonly class TomlDocument
      */
     private static function tablesIn(array $lines): array
     {
-        /** @var list<array{name: string, entries: array<string, string>}> $tables */
+        /**
+         * @var list<array{name: string, entries: array<string, string>}> $tables
+         */
         $tables = [];
 
         foreach ($lines as $line) {

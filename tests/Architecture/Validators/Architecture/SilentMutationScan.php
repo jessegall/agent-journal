@@ -272,7 +272,9 @@ final readonly class SilentMutationScan extends CodeValidator
              */
             private function silentModels(): array
             {
-                /** @var array<string, string> $reasons */
+                /**
+                 * @var array<string, string> $reasons
+                 */
                 $reasons = require base_path(self::SILENT_MODELS);
 
                 return array_keys($reasons);

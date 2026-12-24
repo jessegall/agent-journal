@@ -117,7 +117,9 @@ final readonly class InertiaHeaderScan extends CodeValidator
                 $this->assertSame('', self::scan([base_path(self::FIXTURES.'/NativeReload.php')]));
             }
 
-            /** @param list<string> $paths */
+            /**
+             * @param  list<string>  $paths
+             */
             private static function scan(array $paths): string
             {
                 $findings = CodeValidatorRegistry::findingsByFile(new InertiaHeaderScan(), $paths);

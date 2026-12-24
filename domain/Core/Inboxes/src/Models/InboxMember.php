@@ -54,7 +54,9 @@ final class InboxMember extends ChildModel
      */
     protected $dateFormat = 'Y-m-d H:i:s.u';
 
-    /** @var array<string, mixed> */
+    /**
+     * @var array<string, mixed>
+     */
     protected $attributes = [
         'access' => InboxAccess::Full,
         'is_hidden' => false,

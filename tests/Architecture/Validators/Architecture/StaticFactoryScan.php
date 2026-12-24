@@ -70,7 +70,9 @@ final readonly class StaticFactoryScan extends CodeValidator
         $printer = new Standard();
         $results = [];
 
-        /** @var list<FunctionLike&Node> $functions */
+        /**
+         * @var list<FunctionLike&Node> $functions
+         */
         $functions = NodeIndex::findInstanceOf($file->statements, FunctionLike::class);
 
         foreach ($functions as $function) {

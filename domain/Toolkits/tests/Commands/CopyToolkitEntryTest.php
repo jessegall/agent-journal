@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests\Commands;
 
-use Domain\Toolkits\Enums\ToolkitGroup;
 use Domain\Toolkits\Catalog\EntryReviewer;
 use Domain\Toolkits\Catalog\ToolkitDrafter;
 use Domain\Toolkits\Commands\CopyToolkitEntry\CopyToolkitEntryCommand;
@@ -13,6 +12,7 @@ use Domain\Toolkits\Data\CopyToolkitEntryData;
 use Domain\Toolkits\Data\ToolDefinitionData;
 use Domain\Toolkits\Data\UpdateToolkitEntryData;
 use Domain\Toolkits\Enums\EntryOrigin;
+use Domain\Toolkits\Enums\ToolkitGroup;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;

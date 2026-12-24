@@ -10,7 +10,9 @@ use Domain\Automation\Commands\AutomationCommand;
 use Domain\Automation\Data\CheckResultData;
 use Domain\Automation\Models\Automation;
 
-/** Delivers the outcome of one check attempt. @extends AutomationCommand<void> */
+/**
+ * Delivers the outcome of one check attempt. @extends AutomationCommand<void>
+ */
 #[InternalCommand]
 final readonly class FinishCheckCommand extends AutomationCommand
 {

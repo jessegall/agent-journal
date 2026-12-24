@@ -8,7 +8,9 @@ use App\Engine\Data\JournalDto;
 use Domain\Delegation\Data\DispatchAgentData;
 use Illuminate\Support\Facades\Validator;
 
-/** The parent and the work fixed in a subagent automation. */
+/**
+ * The parent and the work fixed in a subagent automation.
+ */
 final class StartSubagentData extends JournalDto
 {
     private function __construct(
@@ -54,7 +56,9 @@ final class StartSubagentData extends JournalDto
         ];
     }
 
-    /** The work with the same dispatch key for every attempt of the run. */
+    /**
+     * The work with the same dispatch key for every attempt of the run.
+     */
     public function dispatchData(string $runId): DispatchAgentData
     {
         $key = "automation:{$runId}";

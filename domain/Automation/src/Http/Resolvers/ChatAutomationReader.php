@@ -198,7 +198,9 @@ final readonly class ChatAutomationReader
         return $choices;
     }
 
-    /** Whether the automation waits for a command to fail. */
+    /**
+     * Whether the automation waits for a command to fail.
+     */
     private static function isCheck(AutomationContract $automation): bool
     {
         return $automation->trigger->check()->isDefined();
@@ -289,7 +291,9 @@ final readonly class ChatAutomationReader
         return $this->inboxes->findMany($filters->except($home))->map(self::placeOf(...))->values()->all();
     }
 
-    /** The label and id of a chat already known to be readable. */
+    /**
+     * The label and id of a chat already known to be readable.
+     */
     private static function placeOf(InboxContract $inbox): ChatAutomationPlaceData
     {
         return new ChatAutomationPlaceData($inbox->id, $inbox->label);

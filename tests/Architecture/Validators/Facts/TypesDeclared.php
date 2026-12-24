@@ -1662,7 +1662,9 @@ final readonly class TypesDeclared extends CodeValidator
              */
             private function overlaps(array $folders): array
             {
-                /** @var list<class-string> $classes */
+                /**
+                 * @var list<class-string> $classes
+                 */
                 $classes = array_column(
                     array_merge(
                         ...array_values(CodeValidatorRegistry::findingsInFolders(TypesDeclared::class, $folders)),
@@ -1865,7 +1867,9 @@ final readonly class TypesDeclared extends CodeValidator
                 return $property->type()->map(fn (DeclaredType $type) => $type->text)->getOrElse('');
             }
 
-            /** @param class-string $class */
+            /**
+             * @param  class-string  $class
+             */
             private static function locationOf(string $class): string
             {
                 $file = Reflector::of($class)->fileName()->get();

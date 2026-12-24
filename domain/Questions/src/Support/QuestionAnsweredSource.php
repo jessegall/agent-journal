@@ -16,13 +16,17 @@ use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Models\Question;
 use Override;
 
-/** Routes an answer to the chat in which the question is shown. */
+/**
+ * Routes an answer to the chat in which the question is shown.
+ */
 #[SourceOf(QuestionAnswered::class, hasWords: false)]
 final readonly class QuestionAnsweredSource implements EventSource
 {
     public function __construct(private InboxesApi $inboxes) {}
 
-    /** @param QuestionAnswered $event */
+    /**
+     * @param  QuestionAnswered  $event
+     */
     #[Override]
     public function routesOf(BusMessage $event): array
     {
@@ -39,7 +43,9 @@ final readonly class QuestionAnsweredSource implements EventSource
         return [];
     }
 
-    /** @param QuestionAnswered $event */
+    /**
+     * @param  QuestionAnswered  $event
+     */
     #[Override]
     public function routesFor(BusMessage $event, Actor $actor): array
     {
@@ -55,7 +61,9 @@ final readonly class QuestionAnsweredSource implements EventSource
         return [];
     }
 
-    /** Whether the question is still shown in this chat. */
+    /**
+     * Whether the question is still shown in this chat.
+     */
     public function reaches(RecordReference $place, RecordReference $subject): bool
     {
         if (! $place->isOf(Inbox::class) || ! $subject->isOf(Question::class)) {

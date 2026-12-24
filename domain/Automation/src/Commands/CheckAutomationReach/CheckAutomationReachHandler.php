@@ -10,13 +10,17 @@ use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Support\AutomationAccess;
 
-/** Stops active cross-inbox work when any of its actors loses access. */
+/**
+ * Stops active cross-inbox work when any of its actors loses access.
+ */
 #[Handles(CheckAutomationReachCommand::class)]
 final readonly class CheckAutomationReachHandler extends CommandHandler
 {
     public function __construct(private AutomationAccess $access) {}
 
-    /** Rechecks the current reach under the automation lock. */
+    /**
+     * Rechecks the current reach under the automation lock.
+     */
     public function handle(CheckAutomationReachCommand $command, Automation $automation): void
     {
         $canRun = $automation->decision->permitsWork()

@@ -16,7 +16,9 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
-/** Changes the definition of an automation in the verified home. */
+/**
+ * Changes the definition of an automation in the verified home.
+ */
 #[Name('automations_update')]
 #[Policy(Automation::class, Authorize::Update)]
 #[Description('automation.mcp.tools.update.description')]

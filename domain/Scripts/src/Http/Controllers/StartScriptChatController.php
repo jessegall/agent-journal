@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Http\Controllers;
 
-use Domain\Chat\Data\FirstMessageData;
-use Domain\Chat\Data\CreateChatData;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Drivers\Accounts\Models\Account;
@@ -14,6 +12,8 @@ use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatApi;
+use Domain\Chat\Data\CreateChatData;
+use Domain\Chat\Data\FirstMessageData;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Scripts\Http\Requests\StartScriptChatRequest;
 use Domain\Scripts\Support\ScriptEditorSetup;

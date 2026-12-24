@@ -56,7 +56,9 @@ final class Execution extends JournalDto
         return new self($run->id, $automation->title, $automation->actor_id, $home, $action);
     }
 
-    /** The record that identifies this run across attempts. */
+    /**
+     * The record that identifies this run across attempts.
+     */
     public function reference(): RecordReference
     {
         return RecordReference::to(AutomationRun::class, $this->runId);

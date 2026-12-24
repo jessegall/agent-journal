@@ -45,7 +45,9 @@ final class KeyedBuildReader
      */
     public static function classOf(StaticCall $build): string
     {
-        /** @var Name $class */
+        /**
+         * @var Name $class
+         */
         $class = $build->class;
 
         if (in_array($class->toLowerString(), ['self', 'static'], true)) {

@@ -18,7 +18,9 @@ use Domain\Tasks\Events\TaskEnded;
 use Domain\Tasks\Models\Task;
 use Override;
 
-/** A completion belongs to the chats that were linked when it happened and remain linked now. */
+/**
+ * A completion belongs to the chats that were linked when it happened and remain linked now.
+ */
 #[SourceOf(TaskEnded::class, hasWords: false)]
 final readonly class TaskEndedSource implements EventSource
 {
@@ -52,7 +54,9 @@ final readonly class TaskEndedSource implements EventSource
         return $routes;
     }
 
-    /** @param TaskEnded $event */
+    /**
+     * @param  TaskEnded  $event
+     */
     #[Override]
     public function routesFor(BusMessage $event, Actor $actor): array
     {
@@ -70,7 +74,9 @@ final readonly class TaskEndedSource implements EventSource
         return $routes;
     }
 
-    /** Whether the task still exists and is linked to this chat. */
+    /**
+     * Whether the task still exists and is linked to this chat.
+     */
     public function reaches(RecordReference $place, RecordReference $subject): bool
     {
         return $place->isOf(Inbox::class)

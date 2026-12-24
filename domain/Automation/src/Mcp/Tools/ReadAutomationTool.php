@@ -24,7 +24,9 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
-/** Reads the definition and latest result of an automation in the verified home. */
+/**
+ * Reads the definition and latest result of an automation in the verified home.
+ */
 #[Name('automations_read')]
 #[Description('automation.mcp.tools.read.description')]
 final class ReadAutomationTool extends JournalTool
@@ -41,7 +43,9 @@ final class ReadAutomationTool extends JournalTool
         ];
     }
 
-    /** The definition, available actions and latest outcome. */
+    /**
+     * The definition, available actions and latest outcome.
+     */
     public function handle(
         Request $request,
         RecordTypeRegistry $records,
@@ -137,7 +141,9 @@ final class ReadAutomationTool extends JournalTool
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     private static function outcomeOf(AutomationRun $run, AutomationToolAccess $access): array
     {
         return [

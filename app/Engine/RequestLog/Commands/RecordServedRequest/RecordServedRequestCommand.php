@@ -18,6 +18,8 @@ use App\Engine\RequestLog\Resources\RequestLogEntryResource;
  */
 final readonly class RecordServedRequestCommand extends Command
 {
-    /** @param Option<Actor> $actor */
+    /**
+     * @param  Option<Actor>  $actor
+     */
     public function __construct(public RecordServedRequestData $data, public Option $actor = new None()) {}
 }

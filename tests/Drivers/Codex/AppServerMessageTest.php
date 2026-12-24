@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Drivers\Codex;
 
 use App\Drivers\Codex\AppServerMessage;
-use App\Engine\Drivers\Enums\DriverTextType;
 use App\Drivers\JsonLine;
+use App\Engine\Drivers\Enums\DriverTextType;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 

@@ -19,10 +19,14 @@ use Illuminate\Container\Attributes\Bind;
 #[Bind(Automation\AutomationApi::class)]
 interface AutomationApi extends ResourceApi
 {
-    /** Continues a pending action from the live turn of its assigned actor. */
+    /**
+     * Continues a pending action from the live turn of its assigned actor.
+     */
     public function resumeRun(string $runId, int $version, RunOrigin $origin): void;
 
-    /** Whether the same attempt is still waiting for its work. */
+    /**
+     * Whether the same attempt is still waiting for its work.
+     */
     public function runIsWaiting(string $runId, int $version): bool;
 
     /**

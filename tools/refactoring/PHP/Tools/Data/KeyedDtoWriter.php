@@ -132,7 +132,9 @@ final class KeyedDtoWriter extends RefactorTool
      */
     private static function write(TreeFile $file, StaticCall $build, array $arguments): void
     {
-        /** @var Name $class */
+        /**
+         * @var Name $class
+         */
         $class = $build->class;
 
         $file->replace($build, new New_(clone $class, $arguments));

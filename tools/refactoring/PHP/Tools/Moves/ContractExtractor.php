@@ -217,7 +217,9 @@ final class ContractExtractor extends RefactorTool implements ArgumentReceiver
      */
     private static function declarationOf(ClassMethod $method): ClassMethod
     {
-        /** @var ClassMethod $declared */
+        /**
+         * @var ClassMethod $declared
+         */
         [$declared] = new NodeTraverser(new CloningVisitor())->traverse([$method]);
 
         $declared->stmts = null;

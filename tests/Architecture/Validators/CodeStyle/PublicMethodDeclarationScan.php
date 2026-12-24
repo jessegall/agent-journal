@@ -12,7 +12,9 @@ use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
-/** @extends CodeValidator<array{class: string, method: string}> */
+/**
+ * @extends CodeValidator<array{class: string, method: string}>
+ */
 final readonly class PublicMethodDeclarationScan extends CodeValidator
 {
 

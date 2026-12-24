@@ -12,12 +12,16 @@ use Domain\Automation\Models\Automation;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 
-/** Provides a real agent, its working chat, and a scheduled message. */
+/**
+ * Provides a real agent, its working chat, and a scheduled message.
+ */
 trait UsesAutomationTools
 {
     use SeedsAccounts;
 
-    /** @return array{Actor, string, Actor} */
+    /**
+     * @return array{Actor, string, Actor}
+     */
     private function workingHome(): array
     {
         $this->travelTo('2027-02-01T08:00:00Z');
@@ -31,7 +35,9 @@ trait UsesAutomationTools
         return [$agent, $home->id, $user];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     private static function definition(): array
     {
         return [
@@ -48,7 +54,9 @@ trait UsesAutomationTools
         ];
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * @return array<string, mixed>
+     */
     private static function creation(): array
     {
         return [
@@ -57,7 +65,9 @@ trait UsesAutomationTools
         ];
     }
 
-    /** The automation the agent made through the tool. */
+    /**
+     * The automation the agent made through the tool.
+     */
     private function createdBy(Actor $agent): Automation
     {
         $this->asActor($agent, static function (): void {
@@ -67,13 +77,17 @@ trait UsesAutomationTools
         return Automation::query()->sole();
     }
 
-    /** Another chat with only these members. */
+    /**
+     * Another chat with only these members.
+     */
     private function chatOf(Actor ...$members): string
     {
         return $this->domain(InboxesApi::class)->create(label: 'Other', members: array_values($members))->id;
     }
 
-    /** The automation the agent made through the tool in another chat than its own. */
+    /**
+     * The automation the agent made through the tool in another chat than its own.
+     */
     private function createdIn(string $chat, Actor $agent): Automation
     {
         $this->asActor($agent, static function () use ($chat): void {
@@ -86,7 +100,9 @@ trait UsesAutomationTools
         return Automation::query()->sole();
     }
 
-    /** The automation after its user gave the answer. */
+    /**
+     * The automation after its user gave the answer.
+     */
     private function decided(Automation $automation, Actor $user, bool $approved): Automation
     {
         $decision = new DecideAutomationReachCommand($automation->id, $automation->version, $approved);

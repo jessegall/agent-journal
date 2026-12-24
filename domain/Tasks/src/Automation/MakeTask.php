@@ -37,7 +37,9 @@ use Domain\Tasks\Support\TaskReceivers;
 use Illuminate\Validation\ValidationException;
 use Override;
 
-/** Creates the saved task in the automation's chat and keeps a link to the run that created it. */
+/**
+ * Creates the saved task in the automation's chat and keeps a link to the run that created it.
+ */
 #[ActionKey('tasks.create')]
 #[RequiresOptionalDomain(AutomationDomain::class)]
 final readonly class MakeTask implements ChecksActionReach, ConfiguresAction, LinksReceipts

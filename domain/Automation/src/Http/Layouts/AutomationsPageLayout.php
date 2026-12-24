@@ -52,10 +52,14 @@ abstract class AutomationsPageLayout extends ListPageLayout
     #[Hidden, FromContainer(DraftListItems::class)]
     public DraftListItems $drafts;
 
-    /** @var array<string, string> */
+    /**
+     * @var array<string, string>
+     */
     private array $visiblePlaces;
 
-    /** @var list<ListSectionData> */
+    /**
+     * @var list<ListSectionData>
+     */
     private array $groups = [];
 
     /**

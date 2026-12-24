@@ -892,7 +892,9 @@ final class Process extends RootModel implements
         return $this->name->getOrElse($this->command);
     }
 
-    /** The process address supplied by the first extension that can open it. */
+    /**
+     * The process address supplied by the first extension that can open it.
+     */
     #[Override]
     public function address(): string
     {

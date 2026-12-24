@@ -37,7 +37,9 @@ final class BlankComparison
             return null;
         }
 
-        /** @var BinaryOp $comparison */
+        /**
+         * @var BinaryOp $comparison
+         */
         return match (true) {
             BlankStringReader::isBlank($comparison->right) && ! BlankStringReader::isBlank($comparison->left) => $comparison->left,
             BlankStringReader::isBlank($comparison->left) && ! BlankStringReader::isBlank($comparison->right) => $comparison->right,

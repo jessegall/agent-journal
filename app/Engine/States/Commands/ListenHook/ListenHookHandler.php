@@ -33,7 +33,7 @@ final readonly class ListenHookHandler extends StateStackHandler
             return HookResponse::neutral();
         }
 
-        $result = yield from $this->walkKnownStack($actor, $stack,$hookType, $command->call);
+        $result = yield from $this->walkKnownStack($actor, $stack, $hookType, $command->call);
 
         return $result->response();
     }

@@ -119,7 +119,9 @@ final class ParsedTreeCache
         WalkTimer::add('cached tree reads', $treeRead);
 
         if (is_array($cached)) {
-            /** @var list<Stmt> $cached */
+            /**
+             * @var list<Stmt> $cached
+             */
             return $cached;
         }
 
@@ -176,7 +178,9 @@ final class ParsedTreeCache
             return null;
         }
 
-        /** @var list<Stmt> $tree */
+        /**
+         * @var list<Stmt> $tree
+         */
         return $tree;
     }
 

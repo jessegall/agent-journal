@@ -88,7 +88,9 @@ final class AutomationRun extends RootModel
         'cause' => RunCause::Time,
     ];
 
-    /** @var list<string> */
+    /**
+     * @var list<string>
+     */
     protected $hidden = ['source_place', 'destination_place'];
 
     /**
@@ -198,7 +200,9 @@ final class AutomationRun extends RootModel
         return $run;
     }
 
-    /** A run with the places the definition reached at the time. */
+    /**
+     * A run with the places the definition reached at the time.
+     */
     private static function forAutomation(Automation $automation): self
     {
         $run = new self();
@@ -213,7 +217,9 @@ final class AutomationRun extends RootModel
 
     // ----------[ Mutations ]----------
 
-    /** Publishes that the run is waiting to do its work. */
+    /**
+     * Publishes that the run is waiting to do its work.
+     */
     public function raiseStarted(Automation $automation): void
     {
         $this->raise(new AutomationRunStarted($automation->id, $automation->place, $this->id));
@@ -277,7 +283,9 @@ final class AutomationRun extends RootModel
 
     // ----------[ Getters ]----------
 
-    /** Whether the viewer may see the additional places involved in this run. */
+    /**
+     * Whether the viewer may see the additional places involved in this run.
+     */
     public function reachIsReadableBy(Actor $viewer, PlaceAccessRegistry $places): bool
     {
         foreach ([...$this->source_place, ...$this->destination_place] as $place) {

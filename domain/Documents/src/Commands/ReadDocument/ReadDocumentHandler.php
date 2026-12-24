@@ -14,13 +14,17 @@ use Domain\Documents\Models\Document;
 use Domain\Documents\Support\DocumentScopeReader;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
-/** Gives the requested part and keeps a link for an agent who receives it. */
+/**
+ * Gives the requested part and keeps a link for an agent who receives it.
+ */
 #[Handles(ReadDocumentCommand::class)]
 final readonly class ReadDocumentHandler extends CommandHandler
 {
     public function __construct(private DocumentScopeReader $scopes, private AgentsApi $agents) {}
 
-    /** Reads the requested part of a published document and links it to the agent. */
+    /**
+     * Reads the requested part of a published document and links it to the agent.
+     */
     public function handle(ReadDocumentCommand $command, Document $document, Actor $actor): DocumentReadingData
     {
         if ($document->isDraft()) {

@@ -12,13 +12,17 @@ use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Support\HistoryPruner;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
-/** Applies a reduced history count to automations even when they no longer run. */
+/**
+ * Applies a reduced history count to automations even when they no longer run.
+ */
 #[RunEvery(5)]
 final class PruneAutomationHistories implements BusMessage, ShouldQueue
 {
     private const int BATCH_SIZE = 50;
 
-    /** Prunes a batch of histories over their count. */
+    /**
+     * Prunes a batch of histories over their count.
+     */
     public function handle(CommandBus $commands, HistoryPruner $history): void
     {
         $kept = $history->kept();

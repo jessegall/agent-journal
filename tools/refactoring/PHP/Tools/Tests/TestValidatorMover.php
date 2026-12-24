@@ -1179,7 +1179,9 @@ final class TestValidatorMover extends RefactorTool implements FailureSkipper
             $arguments[] = $this->copy($argument, $environment, $class, $depth + 1);
         }
 
-        /** @var list<Arg> $arguments */
+        /**
+         * @var list<Arg> $arguments
+         */
         $local = $this->parameterValues($localFunction, self::flatten($arguments), $class, $depth);
 
         foreach ($localFunction->stmts ?? [] as $statement) {

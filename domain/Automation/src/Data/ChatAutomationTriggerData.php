@@ -91,7 +91,9 @@ final class ChatAutomationTriggerData extends JournalData
         return new self($said->type, phrase: new Some($said->phrase), actorId: $said->actorId, line: new Some($line));
     }
 
-    /** The event it waits for and its saved condition. */
+    /**
+     * The event it waits for and its saved condition.
+     */
     public static function ofEvent(EventTriggerData $event, string $label): self
     {
         return new self(

@@ -17,7 +17,9 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
-/** @extends CodeValidator<int> */
+/**
+ * @extends CodeValidator<int>
+ */
 final readonly class InboxOwnershipScan extends CodeValidator
 {
 

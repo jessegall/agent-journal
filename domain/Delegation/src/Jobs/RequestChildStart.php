@@ -10,7 +10,9 @@ use App\Engine\Bus\Contracts\Job;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 
-/** Gives an agent's stack the work of starting a subagent. */
+/**
+ * Gives an agent's stack the work of starting a subagent.
+ */
 final readonly class RequestChildStart implements Job
 {
     public function __construct(
@@ -20,7 +22,9 @@ final readonly class RequestChildStart implements Job
         public int $version,
     ) {}
 
-    /** Delivers the request once the chosen agent has its root states. */
+    /**
+     * Delivers the request once the chosen agent has its root states.
+     */
     public function handle(CommandBus $commands, CurrentActor $current): void
     {
         $roots = new PushRootStatesCommand($this->actorId);

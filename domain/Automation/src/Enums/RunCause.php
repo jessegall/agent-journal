@@ -19,7 +19,9 @@ enum RunCause: string
     case Event = 'event';
     case Check = 'check';
 
-    /** Whether the run came from an event reported by a domain. */
+    /**
+     * Whether the run came from an event reported by a domain.
+     */
     public function isEvent(): bool
     {
         return in_array($this, [self::Event, self::Said, self::Check], true);

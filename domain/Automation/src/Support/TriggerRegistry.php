@@ -20,19 +20,25 @@ use Domain\Automation\Exceptions\RegistrationConflict;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Validation\ValidationException;
 
-/** The event triggers supplied by enabled domains. */
+/**
+ * The event triggers supplied by enabled domains.
+ */
 final readonly class TriggerRegistry
 {
     public function __construct(private Journal $journal, private PlaceAccessRegistry $places) {}
 
-    /** @return Option<Trigger> The installed provider of the saved key. */
+    /**
+     * @return Option<Trigger> The installed provider of the saved key.
+     */
     public function find(string $key): Option
     {
         return Option::fromArraysValue($this->classes(), $key)
             ->map(static fn (JournalClass $entry): Trigger => $entry->make());
     }
 
-    /** @return list<string> The installed keys that wait for this event. */
+    /**
+     * @return list<string> The installed keys that wait for this event.
+     */
     public function keysFor(BusMessage $event): array
     {
         $keys = [];
@@ -49,7 +55,9 @@ final readonly class TriggerRegistry
         return $keys;
     }
 
-    /** @return array<string, string> The labels of the installed keys. */
+    /**
+     * @return array<string, string> The labels of the installed keys.
+     */
     public function labels(): array
     {
         return array_map(static fn (JournalClass $entry): string => $entry->make()->label(), $this->classes());
@@ -65,7 +73,9 @@ final readonly class TriggerRegistry
         return array_map(static fn (JournalClass $entry): Icon => $entry->make()->icon(), $this->classes());
     }
 
-    /** Refuses an unavailable trigger or a subject outside its place. */
+    /**
+     * Refuses an unavailable trigger or a subject outside its place.
+     */
     public function assertFits(TriggerData $trigger, Actor $actor, RecordReference $home): void
     {
         foreach ($trigger->event() as $condition) {
@@ -89,7 +99,9 @@ final readonly class TriggerRegistry
         }
     }
 
-    /** @return array<string, JournalClass<Trigger>> The providers indexed by their saved keys. */
+    /**
+     * @return array<string, JournalClass<Trigger>> The providers indexed by their saved keys.
+     */
     private function classes(): array
     {
         return $this->journal->extensions()->implementing(Trigger::class)

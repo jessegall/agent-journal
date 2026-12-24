@@ -360,7 +360,9 @@ final readonly class SingleImplementationValidator extends CodeValidator
                 $declarations = [];
 
                 foreach ($declarationsByFile as $path => $fileDeclarations) {
-                    /** @var list<array{type: string, name: string, implements: list<string>, isAbstract: bool, line: int}> $fileDeclarations */
+                    /**
+                     * @var list<array{type: string, name: string, implements: list<string>, isAbstract: bool, line: int}> $fileDeclarations
+                     */
                     foreach ($fileDeclarations as $declaration) {
                         $declarations[] = [
                             ...$declaration,

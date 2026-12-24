@@ -14,7 +14,9 @@ use Domain\Core\Agents\Enums\SubagentStatus;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\AgentAssignment;
 
-/** Closes a subagent's work once its report is there and the subagent has stopped. */
+/**
+ * Closes a subagent's work once its report is there and the subagent has stopped.
+ */
 final readonly class FinishedWorkCloser
 {
     public function __construct(

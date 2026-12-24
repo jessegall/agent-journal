@@ -11,19 +11,25 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
  */
 final class DelegationRefused extends DomainRefusal
 {
-    /** Refuses an automation outside a chat. */
+    /**
+     * Refuses an automation outside a chat.
+     */
     public static function needsChat(): self
     {
         return new self('delegation.chat_required', __('delegation.automation.needs_chat'));
     }
 
-    /** Refuses a parent the maker can no longer choose. */
+    /**
+     * Refuses a parent the maker can no longer choose.
+     */
     public static function parentUnavailable(): self
     {
         return new self('delegation.parent_unavailable', __('delegation.automation.parent_unavailable'));
     }
 
-    /** Refuses a profile no longer offered for a subagent. */
+    /**
+     * Refuses a profile no longer offered for a subagent.
+     */
     public static function profileUnavailable(): self
     {
         return new self('delegation.profile_unavailable', __('delegation.automation.profile_unavailable'));

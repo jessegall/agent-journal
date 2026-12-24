@@ -13,10 +13,14 @@ enum TunnelProvider: string
 {
     use ComparesSelf;
 
-    /** Runs on a server of the user's own, and gives the same address each time. */
+    /**
+     * Runs on a server of the user's own, and gives the same address each time.
+     */
     case Tunler = 'tunler';
 
-    /** Gives an address of its own, a new one at each start unless the account has a fixed one. */
+    /**
+     * Gives an address of its own, a new one at each start unless the account has a fixed one.
+     */
     case Ngrok = 'ngrok';
 
     /**
