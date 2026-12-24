@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Actions;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Integrations\Data\IntegrationActionData;
 use Domain\Integrations\Data\IntegrationDefinitionData;
@@ -24,6 +25,7 @@ final class OfferedAction extends JournalDto
      * @param  Option<string>  $signInReference  none for a public service
      * @param  string  $signInOwner
      * @param  bool  $needsApproval  whether the owner of the account allows each request
+     * @param  Option<string>  $tokenName  what the sign-in calls the one token that is sealed; none for a whole sign-in
      */
     public function __construct(
         #[Ulid]
@@ -34,6 +36,7 @@ final class OfferedAction extends JournalDto
         public readonly Option $signInReference,
         public readonly string $signInOwner,
         public readonly bool $needsApproval,
+        public readonly Option $tokenName = new None(),
     ) {}
 
     /**

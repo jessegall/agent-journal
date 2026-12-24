@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Contracts\UserChats;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Models\ChatGithubAccount;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -20,6 +24,7 @@ final readonly class ChatGithubAccountReader
     public function __construct(
         private UserChats $chats,
         private InboxesApi $inboxes,
+        private ActorResolver $actors,
     ) {}
 
     /**
@@ -34,6 +39,39 @@ final readonly class ChatGithubAccountReader
         $workedInId = $caller->subject->flatMap(InboxSubject::inboxIdOf(...));
 
         return $this->chats->shownFor($caller->actorId, $workedInId)->flatMap($this->accountIn(...));
+    }
+
+    /**
+     * The accounts of every chat the agent is in, and of the chat the work of a subagent is shown in, each once.
+     *
+     * @param  string  $actorId
+     * @return list<IntegrationAccount>
+     */
+    public function accountsFor(string $actorId): array
+    {
+        $chatIds = $this->inboxes->findMany(InboxFilters::forActor($this->actors->actorOf($actorId)))
+            ->map(static fn (InboxContract $chat): string => $chat->id)
+            ->values()
+            ->all();
+
+        $shownIds = [...$chatIds, ...$this->chats->shownFor($actorId, new None())];
+        $accounts = [];
+
+        foreach (ChatGithubAccount::query()->forChats($shownIds)->pluck('inbox_id') as $chatId) {
+            foreach ($this->accountIn($chatId)->filter(self::canClone(...)) as $account) {
+                $accounts[$account->id] = $account;
+            }
+        }
+
+        return array_values($accounts);
+    }
+
+    /**
+     * Whether the account can still sign in to GitHub.
+     */
+    private static function canClone(IntegrationAccount $account): bool
+    {
+        return $account->canClone();
     }
 
     /**

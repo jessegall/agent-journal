@@ -1,0 +1,114 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Tests\Actions;
+
+use App\Engine\Actors\Contracts\Actor;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Integrations\Actions\ActionRequestBuilder;
+use Domain\Integrations\Actions\ActionSender;
+use Domain\Integrations\Actions\GithubIssueOffers;
+use Domain\Integrations\Actions\OfferedAction;
+use Domain\Integrations\Actions\OfferedActionReader;
+use Domain\Integrations\Commands\ChooseChatGithubAccount\ChooseChatGithubAccountCommand;
+use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
+use Override;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+
+#[Tests(GithubIssueOffers::class)]
+final class GithubIssueOffersTest extends EngineTestCase
+{
+    use SeedsAccounts;
+    use SeedsIntegrations;
+
+    private Actor $owner;
+
+    private Actor $agent;
+
+    private string $chatId = '';
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->fakeSecrets();
+
+        Http::fake(['api.github.com/repos/octo-test/hello/issues' => Http::response(['number' => 12], 201)]);
+
+        $this->fakeGithub();
+
+        $this->owner = $this->actor();
+        $this->agent = $this->agentActor();
+        $this->chatId = $this->domain(InboxesApi::class)->createFor($this->owner, 'Work', [$this->owner, $this->agent])->id;
+    }
+
+    public function test_an_issue_waits_for_the_owner_and_goes_out_with_the_account_of_the_chat(): void
+    {
+        $this->chooseAccount();
+
+        [$offer] = $this->offers();
+
+        $this->assertTrue($offer->needsApproval);
+
+        $request = $this->app->make(ActionRequestBuilder::class)->build($offer->action, [
+            'owner' => 'octo-test',
+            'repository' => 'hello',
+            'title' => 'A rule reports a loop that runs once',
+            'body' => 'The exact text.',
+        ]);
+
+        $output = $this->app->make(ActionSender::class)->send($offer, $request, static function (): void {});
+
+        $this->assertSame('{"number":12}', $output->text);
+
+        Http::assertSent(static fn (Request $sent): bool => $sent->method() === 'POST'
+            && $sent->hasHeader('Authorization', 'Bearer '.self::FAKE_TOKEN)
+            && $sent->data() === [
+                'title' => 'A rule reports a loop that runs once',
+                'body' => 'The exact text.',
+            ]);
+    }
+
+    public function test_an_agent_without_an_account_in_its_chats_cannot_prepare_one(): void
+    {
+        $this->assertSame([], $this->offers());
+
+        $this->chooseAccount();
+
+        $this->assertCount(1, $this->offers());
+
+        $this->dispatch(new RemoveInboxMemberCommand($this->chatId, $this->owner->actorId()));
+
+        $this->assertSame([], $this->offers());
+    }
+
+    /**
+     * Chooses an account of the owner in the chat.
+     */
+    private function chooseAccount(): void
+    {
+        $account = $this->connectedAccount($this->owner);
+
+        $this->dispatch(new ChooseChatGithubAccountCommand($account->id, $this->chatId));
+    }
+
+    /**
+     * Every action the agent may use.
+     *
+     * @return list<OfferedAction>
+     */
+    private function offers(): array
+    {
+        return $this->app->make(OfferedActionReader::class)->all($this->agent->actorId());
+    }
+}

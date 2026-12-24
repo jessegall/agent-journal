@@ -48,7 +48,13 @@ final readonly class SignInReader
             return SavedSignInData::from(['values' => []]);
         }
 
-        $signIn = $this->store->open($offered->signInReference->get(), $offered->signInOwner);
+        $reference = $offered->signInReference->get();
+
+        foreach ($offered->tokenName as $name) {
+            return $this->store->openToken($reference, $offered->signInOwner, $name);
+        }
+
+        $signIn = $this->store->open($reference, $offered->signInOwner);
 
         if (! $signIn->hasExpired()) {
             return $signIn;

@@ -95,6 +95,18 @@ final class ChatGithubAccount extends RootModel
     }
 
     /**
+     * Keeps the accounts of the chats.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $inboxIds
+     */
+    #[Scope]
+    protected function forChats(Builder $query, array $inboxIds): void
+    {
+        $query->whereIn('inbox_id', $inboxIds);
+    }
+
+    /**
      * Keeps the choices of the account.
      *
      * @param  Builder<self>  $query

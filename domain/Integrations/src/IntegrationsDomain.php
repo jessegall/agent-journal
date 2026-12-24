@@ -21,6 +21,7 @@ use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Integrations\Actions\ActionApprovalGrant;
+use Domain\Integrations\Actions\GithubIssueOffers;
 use Domain\Integrations\Actions\ProfileActionOffers;
 use Domain\Integrations\Actions\ReadActionsGrant;
 use Domain\Integrations\Automation\AccountServices;
@@ -202,6 +203,7 @@ use Override;
         ReadActionsGrant::class,
         ActionApprovalGrant::class,
         ProfileActionOffers::class,
+        GithubIssueOffers::class,
         AutomationAllowances::class,
         AccountServices::class,
         SecretKeySource::class,
