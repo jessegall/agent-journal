@@ -68,7 +68,11 @@ final class PagePropsRecorder extends ResponseFactory
     {
         $isPage = $props instanceof PageObject;
         $page = $isPage ? $props::class : strval(enum_value($component));
-        $values = $props instanceof Arrayable ? $props->toArray() : [...$props];
+        $values = match (true) {
+            $props instanceof Arrayable => $props->toArray(),
+            is_array($props) => $props,
+            default => get_object_vars($props),
+        };
 
         $this->read = [];
         $this->types = [];
