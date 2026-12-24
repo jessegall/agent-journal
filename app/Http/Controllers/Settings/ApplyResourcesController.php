@@ -21,7 +21,7 @@ final readonly class ApplyResourcesController
     ) {}
 
     /**
-     * Applies the four sliders together and goes back to the page.
+     * Applies the sliders and the switch together and goes back to the page.
      */
     public function __invoke(ApplyResourcesRequest $request): RedirectResponse
     {
@@ -30,6 +30,7 @@ final readonly class ApplyResourcesController
             agentMegabytes: $request->chosen('agentMemory'),
             agentsAtOnce: $request->chosen('agents'),
             commandsAtOnce: $request->chosen('commands'),
+            waitsForMemory: $request->waitsForMemory(),
         ));
 
         return $this->responder->back();

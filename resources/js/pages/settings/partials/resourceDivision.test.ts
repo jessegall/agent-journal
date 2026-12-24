@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { countsOf, divisionOf, gigabytes, numbersBetween, stopsBetween } from "./resourceDivision";
+import {
+    countsOf,
+    divisionOf,
+    gigabytes,
+    megabytesIn,
+    numbersBetween,
+    stopsBetween,
+    wholeNumberIn,
+} from "./resourceDivision";
 
 describe("the sums behind the sliders of Resources", () => {
     it("stops at each gigabyte, at the most and at the extra values within them", () => {
@@ -24,6 +32,16 @@ describe("the sums behind the sliders of Resources", () => {
 
         expect(countsOf(3000, counts).agents).toBe(1);
         expect(countsOf(3072, counts).agents).toBe(2);
+    });
+
+    it("reads typed gigabytes and whole numbers, and nothing from other words", () => {
+        expect(megabytesIn("11.5")).toBe(11776);
+        expect(megabytesIn(" 11,5 ")).toBe(11776);
+        expect(megabytesIn("much")).toBeNull();
+        expect(megabytesIn("0")).toBeNull();
+        expect(wholeNumberIn("40")).toBe(40);
+        expect(wholeNumberIn("2.5")).toBeNull();
+        expect(wholeNumberIn("")).toBeNull();
     });
 
     it("writes gigabytes with one decimal, and a whole number plain when asked", () => {

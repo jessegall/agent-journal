@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Collection;
 /**
  * Gives running slots to waiting processes in the order they were added. One slot beside those of the limit is only for
  * a short one, so it need not wait for the long ones. While one runs, the next starts only when the machine has the memory
- * free that it needs.
+ * free that it needs, unless a user turned that off.
  */
 final readonly class ProcessQueue
 {
@@ -23,6 +23,11 @@ final readonly class ProcessQueue
      * The limit where nobody knows what the machine has.
      */
     public const int DEFAULT_LIMIT = 2;
+
+    /**
+     * Whether a process waits until the memory it needs is free; without it, it starts as soon as it has a slot.
+     */
+    public const string WAITS_FOR_MEMORY = 'engine.processes_wait_for_memory';
 
     /**
      * The setting for the minutes agents wait in line together before the main agent above them is warned.
@@ -125,6 +130,10 @@ final readonly class ProcessQueue
      */
     private function isHeldForMemory(Process $process): bool
     {
+        if (! $this->settings->isOn(self::WAITS_FOR_MEMORY)) {
+            return false;
+        }
+
         foreach ($this->memory->shortageFor($process) as $shortage) {
             $this->waits->hold($process, $shortage);
 

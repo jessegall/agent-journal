@@ -10,6 +10,7 @@ use App\Engine\Machine\MachineReader;
 use App\Engine\Machine\MachineShares;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Settings\Models\SettingValue;
 use App\Engine\Settings\StoredSettingValues;
 use App\Engine\Shell\ProcessQueue;
@@ -49,6 +50,7 @@ final readonly class ResourcesDataResolver implements PageResolver
         private MachineReader $machine,
         private MachineShares $shares,
         private StoredSettingValues $chosen,
+        private Settings $settings,
         private UpdateFolder $updates,
         private DockerMemoryFolder $docker,
     ) {}
@@ -100,6 +102,7 @@ final readonly class ResourcesDataResolver implements PageResolver
             ),
             'agents' => $this->choiceOf(MachineShares::AGENTS_AT_ONCE, 1, $mostAgents, 1),
             'commands' => $this->choiceOf(ProcessQueue::LIMIT, 1, $mostCommands, 1),
+            'waitsForMemory' => $this->settings->isOn(ProcessQueue::WAITS_FOR_MEMORY),
             'divisions' => $divisions,
             'counts' => $counts,
             'servicesInUse' => $this->inUse(isOfAgents: false),

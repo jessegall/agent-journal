@@ -216,6 +216,13 @@ final class SettingDeclarationRegistry
                 SettingType::Number,
                 default: $commandsAtOnce,
             ),
+            SettingDeclaration::switch(
+                ProcessQueue::WAITS_FOR_MEMORY,
+                __('core.engine.settings.declaration_registry.engine_settings.processes_wait_for_memory'),
+                __('core.engine.settings.declaration_registry.engine_settings.processes_wait_for_memory_description'),
+                SettingGroup::Resources,
+                isOnByDefault: true,
+            ),
             new SettingDeclaration(
                 ProcessQueue::WARN_AFTER_MINUTES,
                 __('core.engine.settings.declaration_registry.engine_settings.process_line_warning'),

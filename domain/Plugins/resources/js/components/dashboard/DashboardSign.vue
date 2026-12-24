@@ -14,7 +14,7 @@ defineProps<{
 }>();
 
 const SIGNS: Record<Exclude<DashboardTone, "neutral">, { icon: IconName; color: string }> = {
-    good: { icon: "done", color: "text-tone-good" },
+    good: { icon: "tick", color: "text-tone-good" },
     warn: { icon: "warn", color: "text-tone-warn" },
     danger: { icon: "alert", color: "text-danger-text" },
 };

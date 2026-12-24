@@ -28,6 +28,7 @@ final class ResourcesData extends JournalData
      * @param  ResourceChoiceData  $agentMemory
      * @param  ResourceChoiceData  $agents
      * @param  ResourceChoiceData  $commands
+     * @param  bool  $waitsForMemory  whether a process waits until the memory it needs is free
      * @param  list<ResourceDivisionData>  $divisions  one for every total that can be chosen
      * @param  list<ResourceCountsData>  $counts  from low to high, each from its memory on
      * @param  Option<int>  $servicesInUse  none when nothing reports it
@@ -47,6 +48,7 @@ final class ResourcesData extends JournalData
         public readonly ResourceChoiceData $agentMemory,
         public readonly ResourceChoiceData $agents,
         public readonly ResourceChoiceData $commands,
+        public readonly bool $waitsForMemory,
         #[DataCollectionOf(ResourceDivisionData::class)]
         public readonly array $divisions,
         #[DataCollectionOf(ResourceCountsData::class)]

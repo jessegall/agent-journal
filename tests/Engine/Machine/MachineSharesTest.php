@@ -132,6 +132,18 @@ final class MachineSharesTest extends EngineTestCase
         $this->assertSame(2, $shares->agentsAtOnce());
     }
 
+    public function test_a_choice_past_what_is_advised_counts_and_docker_never_wants_more_than_the_computer_has(): void
+    {
+        $this->writeOwnComputer(24, cores: 8);
+        $this->dispatch(new UpdateSettingCommand(MachineShares::AGENT_MEMORY, 64 * 1024));
+        $this->dispatch(new UpdateSettingCommand(MachineShares::TOTAL, 64 * 1024));
+
+        $shares = $this->app->make(MachineShares::class);
+
+        $this->assertSame(64 * MachineShares::GIGABYTE, $shares->agentBytes()->get());
+        $this->assertSame(24 * MachineShares::GIGABYTE, $shares->wantedTotalBytes()->get());
+    }
+
     public function test_a_number_of_agents_the_installation_gives_wins_over_the_machine(): void
     {
         config(['journal.turns.most' => 6]);

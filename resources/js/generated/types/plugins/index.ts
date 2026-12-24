@@ -16,9 +16,115 @@ export type CheckRunState = 'queued' | 'running' | 'passed' | 'findings' | 'inco
 export type CheckRuns = 'manual' | 'after_edits';
 export type CheckTrigger = 'manual' | 'edits' | 'schedule';
 export type CheckoutScope = 'own' | 'shared';
+export type DashboardBarData = {
+readonly label: string,
+readonly value: number,
+readonly note: string | null,
+readonly open: string | null,
+};
 export type DashboardBarOrder = 'value' | 'given';
+export type DashboardBarsBlockData = {
+type: 'bars',
+readonly items: DashboardBarData[],
+readonly title: string | null,
+readonly order: DashboardBarOrder,
+};
+export type DashboardBlockData = {
+type: DashboardBlockType,
+};
 export type DashboardBlockType = 'row' | 'card' | 'heading' | 'text' | 'number' | 'bars' | 'progress' | 'table' | 'list' | 'facts' | 'code' | 'file' | 'unsupported';
+export type DashboardCardBlockData = {
+type: 'card',
+readonly blocks: (DashboardSideBySideBlockData| DashboardCardBlockData| DashboardHeadingBlockData| DashboardTextBlockData| DashboardNumberBlockData| DashboardBarsBlockData| DashboardProgressBlockData| DashboardTableBlockData| DashboardListBlockData| DashboardFactsBlockData| DashboardCodeBlockData| DashboardFileBlockData| DashboardUnsupportedBlockData)[],
+readonly title: string | null,
+};
+export type DashboardCodeBlockData = {
+type: 'code',
+readonly text: string,
+readonly title: string | null,
+readonly firstLine: number | null,
+readonly marked: number[],
+};
+export type DashboardColumnData = {
+readonly key: string,
+readonly label: string,
+readonly type: DashboardValueType,
+};
+export type DashboardFactData = {
+readonly label: string,
+readonly value: number | string,
+readonly type: DashboardValueType,
+};
+export type DashboardFactsBlockData = {
+type: 'facts',
+readonly items: DashboardFactData[],
+readonly title: string | null,
+};
+export type DashboardFileBlockData = {
+type: 'file',
+readonly path: string,
+readonly line: number | null,
+};
+export type DashboardHeadingBlockData = {
+type: 'heading',
+readonly text: string,
+};
+export type DashboardListBlockData = {
+type: 'list',
+readonly items: DashboardListItemData[],
+readonly title: string | null,
+};
+export type DashboardListItemData = {
+readonly title: string,
+readonly note: string | null,
+readonly tone: DashboardTone | null,
+readonly open: string | null,
+};
+export type DashboardNumberBlockData = {
+type: 'number',
+readonly label: string,
+readonly value: number | string | null,
+readonly note: string | null,
+readonly since: string | null,
+readonly tone: DashboardTone | null,
+readonly open: string | null,
+};
+export type DashboardProgressBlockData = {
+type: 'progress',
+readonly items: DashboardProgressData[],
+readonly title: string | null,
+};
+export type DashboardProgressData = {
+readonly label: string,
+readonly value: number,
+readonly of: number,
+readonly tone: DashboardTone | null,
+readonly open: string | null,
+};
+export type DashboardSideBySideBlockData = {
+type: 'row',
+readonly blocks: (DashboardSideBySideBlockData| DashboardCardBlockData| DashboardHeadingBlockData| DashboardTextBlockData| DashboardNumberBlockData| DashboardBarsBlockData| DashboardProgressBlockData| DashboardTableBlockData| DashboardListBlockData| DashboardFactsBlockData| DashboardCodeBlockData| DashboardFileBlockData| DashboardUnsupportedBlockData)[],
+};
+export type DashboardTabData = {
+readonly label: string,
+readonly href: string,
+readonly isOpen: boolean,
+};
+export type DashboardTableBlockData = {
+type: 'table',
+readonly columns: DashboardColumnData[],
+readonly entries: Record<string, string | number | null>[],
+readonly title: string | null,
+readonly isSortable: boolean,
+};
+export type DashboardTextBlockData = {
+type: 'text',
+readonly html: string,
+};
 export type DashboardTone = 'neutral' | 'good' | 'warn' | 'danger';
+export type DashboardUnsupportedBlockData = {
+type: 'unsupported',
+};
 export type DashboardValueType = 'text' | 'number' | 'date' | 'path';
 export type FindingAgentData = {
 readonly value: string,
@@ -640,6 +746,26 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type PluginsPageLayout = {
+title: string,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type ProjectDashboardData = {
+readonly projectId: string,
+readonly pluginId: string,
+readonly pluginName: string,
+readonly tabs: DashboardTabData[],
+readonly title: string | null,
+readonly parent: BreadcrumbData | null,
+readonly blocks: (DashboardSideBySideBlockData| DashboardCardBlockData| DashboardHeadingBlockData| DashboardTextBlockData| DashboardNumberBlockData| DashboardBarsBlockData| DashboardProgressBlockData| DashboardTableBlockData| DashboardListBlockData| DashboardFactsBlockData| DashboardCodeBlockData| DashboardFileBlockData| DashboardUnsupportedBlockData)[],
+readonly madeAt: string | null,
+readonly newerCheckAt: string | null,
+readonly busySince: string | null,
+readonly failure: string | null,
+readonly refreshHref: string | null,
+};
+export type ProjectDashboardPage = {
+dashboard: ProjectDashboardData,
 title: string,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,

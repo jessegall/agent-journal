@@ -124,6 +124,41 @@ final class ResourcesSettingsPageTest extends EngineTestCase
         $this->assertSame(3, $this->storedChoices());
     }
 
+    public function test_numbers_past_every_advised_end_are_stored_as_they_are(): void
+    {
+        $this->actingOwner();
+
+        $this->from(self::PAGE)
+            ->post(route('settings.resources.apply'), [
+                'total' => 23 * 1024,
+                'agentMemory' => 64 * 1024,
+                'agents' => 600,
+                'commands' => 50,
+                'waitsForMemory' => false,
+            ])
+            ->assertRedirect(self::PAGE);
+
+        $settings = $this->app->make(Settings::class);
+
+        $this->assertSame(600, $settings->numberOf(MachineShares::AGENTS_AT_ONCE));
+        $this->assertSame(50, $settings->numberOf(ProcessQueue::LIMIT));
+        $this->assertFalse($settings->isOn(ProcessQueue::WAITS_FOR_MEMORY));
+
+        $this->get(self::PAGE)->assertInertia(
+            static fn (AssertableInertia $page) => $page
+                ->where('resources.agentMemory.chosen', 64 * 1024)
+                ->where('resources.commands.chosen', 50)
+                ->where('resources.waitsForMemory', false)
+                ->etc(),
+        );
+
+        $this->from(self::PAGE)
+            ->post(route('settings.resources.apply'), [...self::CALCULATED, 'waitsForMemory' => true])
+            ->assertRedirect(self::PAGE);
+
+        $this->assertTrue($settings->isOn(ProcessQueue::WAITS_FOR_MEMORY));
+    }
+
     public function test_back_to_calculated_removes_what_was_chosen(): void
     {
         $this->actingOwner();

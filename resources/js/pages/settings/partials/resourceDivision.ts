@@ -48,3 +48,21 @@ export function gigabytes(megabytes: number, isWholePlain = false): string {
 
     return isWholePlain && Number.isInteger(amount) ? String(amount) : amount.toFixed(1);
 }
+
+/**
+ * The megabytes in a typed number of gigabytes, such as 11.5 or 11,5; none for anything else and for less than one.
+ */
+export function megabytesIn(text: string): number | null {
+    const amount = Number(text.trim().replace(",", "."));
+
+    return Number.isFinite(amount) && amount >= 1 ? Math.round(amount * GIGABYTE) : null;
+}
+
+/**
+ * A typed whole number from one on; none for anything else.
+ */
+export function wholeNumberIn(text: string): number | null {
+    const amount = Number(text.trim());
+
+    return Number.isInteger(amount) && amount >= 1 ? amount : null;
+}

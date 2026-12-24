@@ -3,6 +3,7 @@ import { useForm } from "@inertiajs/vue3";
 import { computed, ref, watch } from "vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
+import SwitchLine from "@components/form/SwitchLine.vue";
 import Icon from "@components/icon/Icon.vue";
 import { translate } from "@shared/translate";
 import { apply } from "@/routes/settings/resources";
@@ -10,11 +11,20 @@ import type { ResourcesData } from "@/generated/types/core";
 import ResourceBar, { type ResourcePart } from "./ResourceBar.vue";
 import ResourceRestartDialog from "./ResourceRestartDialog.vue";
 import ResourceSlider from "./ResourceSlider.vue";
-import { countsOf, divisionOf, gigabytes, numbersBetween, stopsBetween } from "./resourceDivision";
+import {
+    countsOf,
+    divisionOf,
+    gigabytes,
+    megabytesIn,
+    numbersBetween,
+    stopsBetween,
+    wholeNumberIn,
+} from "./resourceDivision";
 
 /**
  * The Resources section: sliders for how much of the computer the journal, its agents and their commands may use. The
- * division and the calculated values follow a slider while it moves; Apply shows once something changed.
+ * division and the calculated values follow a slider while it moves; Apply shows once something changed. A number past
+ * what is advised is a warning and never refused.
  */
 
 // ----------[ Types ]----------
@@ -24,6 +34,7 @@ type Choices = {
     agentMemory: number | null;
     agents: number | null;
     commands: number | null;
+    waitsForMemory: boolean;
 };
 
 // ----------[ Setup ]----------
@@ -46,7 +57,7 @@ const isAsking = ref(false);
 
 const total = computed(() => form.total ?? props.resources.calculated);
 const division = computed(() => divisionOf(total.value, props.resources.divisions));
-const agentMemory = computed(() => Math.min(form.agentMemory ?? division.value.agents, division.value.agents));
+const agentMemory = computed(() => form.agentMemory ?? division.value.agents);
 const counts = computed(() => countsOf(agentMemory.value, props.resources.counts));
 
 const totalStops = computed(() => {
@@ -84,7 +95,7 @@ const parts = computed<ResourcePart[]>(() => [
     {
         key: "agents",
         label: translate("core.frontend.pages.settings.resources.agents_and_commands"),
-        size: agentMemory.value,
+        size: Math.min(agentMemory.value, total.value - division.value.services),
         inUse: props.resources.agentsInUse,
     },
     {
@@ -122,6 +133,7 @@ function storedChoices(): Choices {
         agentMemory: agentMemory.chosen,
         agents: agents.chosen,
         commands: commands.chosen,
+        waitsForMemory: props.resources.waitsForMemory,
     };
 }
 
@@ -147,6 +159,17 @@ function applyChoices(): void {
 function send(): void {
     isAsking.value = false;
     form.post(apply.url(), { preserveScroll: true, preserveState: true });
+}
+
+/** Docker can get all the computer has, and no more. */
+function readTotal(text: string): number | null {
+    const typed = megabytesIn(text);
+
+    return typed === null ? null : Math.min(typed, props.resources.computer);
+}
+
+function writeAmount(value: number): string {
+    return gigabytes(value, true);
 }
 
 function writeTotal(value: number): string {
@@ -181,6 +204,8 @@ function writeMemory(value: number): string {
                     :warn-from="resources.comfortable"
                     :write="writeTotal"
                     :write-calculated="writeWhole"
+                    :write-number="writeAmount"
+                    :read="readTotal"
                     :disabled="form.processing"
                 />
                 <ResourceBar :parts="parts" />
@@ -193,6 +218,8 @@ function writeMemory(value: number): string {
                     :calculated="division.agents"
                     :write="writeMemory"
                     :write-calculated="writeMemory"
+                    :write-number="writeAmount"
+                    :read="megabytesIn"
                     :disabled="form.processing"
                 />
             </section>
@@ -209,6 +236,8 @@ function writeMemory(value: number): string {
                         :calculated="counts.agents"
                         :write="String"
                         :write-calculated="String"
+                        :write-number="String"
+                        :read="wholeNumberIn"
                         :disabled="form.processing"
                     />
                     <ResourceSlider
@@ -218,8 +247,22 @@ function writeMemory(value: number): string {
                         :calculated="counts.commands"
                         :write="String"
                         :write-calculated="String"
+                        :write-number="String"
+                        :read="wholeNumberIn"
                         :disabled="form.processing"
                     />
+                    <div class="@2xl/page:col-start-2" data-resources-wait>
+                        <SwitchLine
+                            v-model="form.waitsForMemory"
+                            :label="translate('core.frontend.pages.settings.resources.wait_for_memory')"
+                            :disabled="form.processing"
+                        />
+                        <template v-if="!form.waitsForMemory">
+                            <p class="px-2 text-small text-tone-warn" role="status">
+                                {{ translate("core.frontend.pages.settings.resources.wait_for_memory_off") }}
+                            </p>
+                        </template>
+                    </div>
                 </div>
             </section>
         </div>

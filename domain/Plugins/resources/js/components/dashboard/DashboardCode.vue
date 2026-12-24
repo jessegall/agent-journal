@@ -36,7 +36,7 @@ const isCopied = computed(() => outcome.value === "copied");
         <header class="flex h-9 items-center gap-2 border-b border-line pr-1 pl-3.5">
             <h2 class="m-0 min-w-0 flex-1 truncate text-small font-medium text-text">{{ block.title }}</h2>
             <IconButton
-                :icon="isCopied ? 'done' : 'copy'"
+                :icon="isCopied ? 'tick' : 'copy'"
                 size="sm"
                 tooltip
                 :label="

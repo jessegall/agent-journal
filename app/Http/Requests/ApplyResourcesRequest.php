@@ -7,7 +7,8 @@ namespace App\Http\Requests;
 use App\Engine\Options\Option;
 
 /**
- * The four sliders of the Resources section, each with the value a user chose or nothing while it is calculated.
+ * The sliders of the Resources section, each with the value a user chose or nothing while it is calculated, and whether
+ * processes wait for memory. A slider may go past its end: nothing the user wants is refused.
  */
 final class ApplyResourcesRequest extends SettingRequest
 {
@@ -23,6 +24,7 @@ final class ApplyResourcesRequest extends SettingRequest
             'agentMemory' => ['present', 'nullable', 'integer', 'min:1024'],
             'agents' => ['present', 'nullable', 'integer', 'min:1'],
             'commands' => ['present', 'nullable', 'integer', 'min:1'],
+            'waitsForMemory' => ['sometimes', 'boolean'],
         ];
     }
 
@@ -35,5 +37,15 @@ final class ApplyResourcesRequest extends SettingRequest
     public function chosen(string $slider): Option
     {
         return Option::when($this->filled($slider), $this->integer($slider));
+    }
+
+    /**
+     * Whether processes wait for memory; none while that is not said or as it is by default.
+     *
+     * @return Option<bool>
+     */
+    public function waitsForMemory(): Option
+    {
+        return Option::when(! $this->boolean('waitsForMemory', true), false);
     }
 }

@@ -35,6 +35,7 @@ final readonly class ApplyResourcesHandler extends CommandHandler
             MachineShares::AGENT_MEMORY => $command->agentMegabytes,
             MachineShares::AGENTS_AT_ONCE => $command->agentsAtOnce,
             ProcessQueue::LIMIT => $command->commandsAtOnce,
+            ProcessQueue::WAITS_FOR_MEMORY => $command->waitsForMemory,
         ];
 
         foreach ($choices as $key => $chosen) {
@@ -48,7 +49,7 @@ final readonly class ApplyResourcesHandler extends CommandHandler
      * Gives the setting the chosen value, or its calculated one again when it had another.
      *
      * @param  string  $key
-     * @param  Option<int>  $chosen
+     * @param  Option<int>|Option<bool>  $chosen
      * @return Generator<int, SettingUpdated>
      */
     private function apply(string $key, Option $chosen): Generator

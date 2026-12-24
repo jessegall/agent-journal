@@ -579,6 +579,7 @@ readonly factsTitle: string,
 readonly fields: ReaderFieldData[],
 readonly removal?: ProjectSectionData,
 readonly hasWatchedComputer: boolean,
+readonly tabs: ProjectTabData[],
 };
 export type ProjectPlaceData = {
 readonly key: string,
@@ -696,6 +697,10 @@ export type ProjectSwitchData = {
 readonly isOn: boolean,
 readonly word: string,
 readonly action: PageActionData,
+};
+export type ProjectTabData = {
+readonly label: string,
+readonly href: string,
 };
 export type ProjectTransferResource = {
 readonly id: string,

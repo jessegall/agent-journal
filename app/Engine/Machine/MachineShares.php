@@ -213,13 +213,17 @@ final readonly class MachineShares
     }
 
     /**
-     * What Docker should have: what a user chose, or else what is calculated.
+     * What Docker should have: what a user chose, up to all the computer has, or else what is calculated.
      *
      * @return Option<int>
      */
     public function wantedTotalBytes(): Option
     {
-        return $this->chosenBytes(self::TOTAL)->orElse($this->calculatedTotalBytes());
+        $computer = $this->computerBytes();
+
+        return $this->chosenBytes(self::TOTAL)
+            ->map(static fn (int $chosen): int => min($chosen, $computer->getOrElse($chosen)))
+            ->orElse($this->calculatedTotalBytes());
     }
 
     /**
@@ -259,16 +263,17 @@ final readonly class MachineShares
     }
 
     /**
-     * What agents and their commands may use together: the chosen part, or all the journal's services leave them.
+     * What agents and their commands may use together: what a user chose, also when that is more than there is, or all
+     * the journal's services leave them.
      *
      * @return Option<int>
      */
     public function agentBytes(): Option
     {
-        return $this->division()->map(fn (MachineDivision $division): int => min(
-            $division->agentBytes(),
-            $this->chosenBytes(self::AGENT_MEMORY)->getOrElse($division->agentBytes()),
-        ));
+        return $this->division()->map(
+            fn (MachineDivision $division): int => $this->chosenBytes(self::AGENT_MEMORY)
+                ->getOrElse($division->agentBytes()),
+        );
     }
 
     /**

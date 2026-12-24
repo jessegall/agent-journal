@@ -110,6 +110,22 @@ final class MemoryWaitsTest extends AgentContainerTestCase
         $this->assertSame(ProcessStatus::Running, $this->statusOf($this->startTest()));
     }
 
+    public function test_with_the_wait_turned_off_waiting_commands_start_at_once_however_little_memory_is_free(): void
+    {
+        $this->threePlacesAtOnce();
+        $this->writeMachine(14, 1.0);
+
+        $first = $this->startTest();
+        $second = $this->startTest();
+
+        $this->assertSame(ProcessStatus::Queued, $this->statusOf($second));
+
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::WAITS_FOR_MEMORY, false));
+
+        $this->assertNotSame(ProcessStatus::Queued, $this->statusOf($first));
+        $this->assertNotSame(ProcessStatus::Queued, $this->statusOf($second));
+    }
+
     private function threePlacesAtOnce(): void
     {
         // The queue of the tests has no later: it would try the line again in the middle of the command that filled it.

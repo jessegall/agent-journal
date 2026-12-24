@@ -2,6 +2,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefa
 import releases from './releases'
 import projects from './projects'
 import checks from './checks'
+import dashboards from './dashboards'
 import findings from './findings'
 import add from './add'
 /**
@@ -106,6 +107,7 @@ const plugins = {
     releases: Object.assign(releases, releases),
     projects: Object.assign(projects, projects),
     checks: Object.assign(checks, checks),
+    dashboards: Object.assign(dashboards, dashboards),
     findings: Object.assign(findings, findings),
     index: Object.assign(index, index),
     add: Object.assign(add, add),

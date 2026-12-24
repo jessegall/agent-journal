@@ -3,10 +3,12 @@ import { computed } from "vue";
 import SliderTrack from "@components/form/SliderTrack.vue";
 import Icon from "@components/icon/Icon.vue";
 import { translate } from "@shared/translate";
+import ResourceNumber from "./ResourceNumber.vue";
 
 /**
  * One slider of the Resources section. Without a value of the user it stands at the calculated one and says so; with
- * one it has a dot before its name, a mark at the calculated value, and a button that goes back to it.
+ * one it has a dot before its name, a mark at the calculated value, and a button that goes back to it. The slider ends at
+ * what is advised; a number typed past that end stretches it and turns yellow.
  */
 
 // ----------[ Setup ]----------
@@ -19,6 +21,8 @@ const props = withDefaults(
         calculated: number;
         write: (value: number) => string;
         writeCalculated: (value: number) => string;
+        writeNumber: (value: number) => string;
+        read: (text: string) => number | null;
         scale?: [least: number, most: number] | null;
         warnFrom?: number | null;
         disabled?: boolean;
@@ -38,15 +42,15 @@ const chosen = defineModel<number | null>({ required: true });
 const isOwn = computed(() => chosen.value !== null && chosen.value !== props.calculated);
 
 const value = computed({
-    get: () => {
-        const most = props.stops[props.stops.length - 1] ?? props.calculated;
-
-        return Math.min(chosen.value ?? props.calculated, most);
-    },
+    get: () => chosen.value ?? props.calculated,
     set: (stop: number) => {
         chosen.value = stop === props.calculated ? null : stop;
     },
 });
+
+const advised = computed(() => props.stops[props.stops.length - 1] ?? props.calculated);
+const isOver = computed(() => value.value > advised.value);
+const shownStops = computed(() => (isOver.value ? [...props.stops, value.value] : props.stops));
 
 const valueText = computed(() => props.write(value.value));
 
@@ -54,6 +58,12 @@ const valueText = computed(() => props.write(value.value));
 
 function goBack(): void {
     chosen.value = null;
+}
+
+function take(text: string): void {
+    const typed = props.read(text);
+
+    if (typed !== null) value.value = typed;
 }
 </script>
 
@@ -86,19 +96,31 @@ function goBack(): void {
                     {{ translate("core.frontend.pages.settings.resources.calculated") }}
                 </span>
             </template>
-            <span class="text-text tabular-nums">{{ valueText }}</span>
+            <ResourceNumber
+                :label="label"
+                :text="valueText"
+                :written="writeNumber(value)"
+                :is-over="isOver"
+                :disabled="disabled"
+                @typed="take"
+            />
         </div>
         <SliderTrack
             v-model="value"
             :label="label"
             :value-text="valueText"
-            :stops="stops"
+            :stops="shownStops"
             :scale="scale"
             :mark="isOwn ? calculated : null"
-            :warn-from="warnFrom"
+            :warn-from="warnFrom ?? (isOver ? advised : null)"
             :disabled="disabled"
         />
-        <template v-if="note">
+        <template v-if="isOver">
+            <p class="text-small text-tone-warn" role="status" data-resource-over>
+                {{ translate("core.frontend.pages.settings.resources.advised", { value: writeCalculated(advised) }) }}
+            </p>
+        </template>
+        <template v-else-if="note">
             <p class="text-small text-text-4" data-resource-note>{{ note }}</p>
         </template>
     </div>
