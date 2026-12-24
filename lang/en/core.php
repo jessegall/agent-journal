@@ -684,6 +684,7 @@ return [
     'pages.settings.domain_switch.always_on_label' => 'Always on',
     'pages.settings.domain_switch.confirm_label' => 'Switch off',
     'pages.settings.domain_switch.confirm_title' => 'Switch off :label?',
+    'pages.settings.domain_switch.made_for' => 'Made for journal :commit.',
     'pages.settings.domain_switch.off_line' => '{0} |[1,*] Needed by :names.',
     'pages.settings.domain_switch.on_line' => '{0} |[1,*] Needs :names.',
     'pages.settings.domain_switch.package_line' => 'Words, colours and replaced pages stay until the package is removed.',
