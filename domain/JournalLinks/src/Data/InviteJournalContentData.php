@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -16,9 +17,10 @@ final class InviteJournalContentData extends JournalData
 {
     /**
      * @param  string  $title
-     * @param  string  $address  the address of this journal as it is set
+     * @param  string  $address  the address of this journal as it is now
      * @param  bool  $isPublic  whether another journal can reach it there
      * @param  list<JournalInviteItemData>  $invites
+     * @param  Option<string>  $settingsHref  where an owner of the journal opens a tunnel; none for anyone else
      */
     public function __construct(
         public readonly string $title,
@@ -26,5 +28,6 @@ final class InviteJournalContentData extends JournalData
         public readonly bool $isPublic,
         #[DataCollectionOf(JournalInviteItemData::class)]
         public readonly array $invites,
+        public readonly Option $settingsHref,
     ) {}
 }

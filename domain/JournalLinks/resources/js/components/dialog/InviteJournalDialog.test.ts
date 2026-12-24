@@ -24,6 +24,7 @@ const content: InviteJournalContentData = {
     address: "https://journal.example",
     isPublic: true,
     invites: [{ id: "01invite", label: "Release planning", expiresAt: TOMORROW, closed: null }],
+    settingsHref: null,
 };
 
 const made: MadeInviteData = {
@@ -31,6 +32,7 @@ const made: MadeInviteData = {
     label: "Website",
     link: "https://journal.example/journal-invites/secret",
     expiresAt: TOMORROW,
+    mayBreak: false,
 };
 
 let view: VueWrapper;
@@ -97,5 +99,33 @@ describe("inviting a journal", () => {
         expect(document.body.textContent).toContain("Needs a public address");
         expect(document.body.textContent).toContain("http://localhost");
         expect(button("Invite")).toBeUndefined();
+    });
+
+    it("leads an owner to the settings of the tunnel", async () => {
+        view = await mountOpenedDialog(InviteJournalDialog, {
+            ...content,
+            isPublic: false,
+            invites: [],
+            settingsHref: "/settings/domains/journal-links",
+        });
+
+        const link = document.body.querySelector<HTMLAnchorElement>("[data-set-up-tunnel]")!;
+
+        expect(link.getAttribute("href")).toBe("/settings/domains/journal-links");
+        expect(link.textContent?.trim()).toBe("Set up a tunnel");
+    });
+
+    it("warns at a link that breaks when the tunnel restarts", async () => {
+        view = await mountOpenedDialog(InviteJournalDialog, content);
+
+        await write("Website");
+        button("Invite").click();
+
+        submitted[0].options.onSuccess!({ flash: { madeJournalInvite: { ...made, mayBreak: true } } });
+        await flushPromises();
+
+        expect(document.body.querySelector("[data-invite-breaks]")?.textContent).toContain(
+            "Breaks when the tunnel restarts",
+        );
     });
 });

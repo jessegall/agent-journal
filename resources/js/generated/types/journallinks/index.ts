@@ -88,6 +88,7 @@ readonly title: string,
 readonly address: string,
 readonly isPublic: boolean,
 readonly invites: JournalInviteItemData[],
+readonly settingsHref: string | null,
 };
 export type InviteLink = {
 readonly host: string,
@@ -205,6 +206,7 @@ readonly id: string,
 readonly label: string,
 readonly link: string,
 readonly expiresAt: string,
+readonly mayBreak: boolean,
 };
 export type MemberData = {
 readonly id: string,

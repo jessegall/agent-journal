@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Http\Dialogs;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Actors\JournalOwners;
+use App\Engine\Domains\DomainRegistry;
+use App\Engine\Options\Option;
 use App\Http\Attributes\DialogComponent;
 use App\Http\Dialogs\Contracts\PageDialog;
 use Domain\JournalLinks\Data\InviteJournalContentData;
 use Domain\JournalLinks\Data\JournalInviteItemData;
+use Domain\JournalLinks\JournalLinksDomain;
 use Domain\JournalLinks\Models\JournalInvite;
-use Domain\JournalLinks\Support\PublicAddress;
+use Domain\JournalLinks\Support\InviteAddress;
 use Override;
 
 /**
@@ -19,7 +23,12 @@ use Override;
 #[DialogComponent('components/dialog/InviteJournalDialog')]
 final readonly class InviteJournalDialog implements PageDialog
 {
-    public function __construct(private PublicAddress $address, private CurrentActor $current) {}
+    public function __construct(
+        private InviteAddress $address,
+        private CurrentActor $current,
+        private JournalOwners $owners,
+        private JournalLinksDomain $domain,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -27,13 +36,16 @@ final readonly class InviteJournalDialog implements PageDialog
     #[Override]
     public function content(): InviteJournalContentData
     {
-        $invites = JournalInvite::query()->forActor($this->current->actor())->open()->newestFirst()->get();
+        $actor = $this->current->actor();
+        $invites = JournalInvite::query()->forActor($actor)->open()->newestFirst()->get();
+        $settings = route('settings.domains.show', DomainRegistry::keyOf($this->domain));
 
         return new InviteJournalContentData(
             __('journal-links.invite.title'),
             $this->address->written(),
             $this->address->isPublic(),
             array_values(JournalInviteItemData::collect($invites->all())),
+            Option::when($this->owners->includes($actor), $settings),
         );
     }
 }

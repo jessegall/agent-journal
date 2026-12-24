@@ -72,6 +72,12 @@ function takeBack(): void {
                 readonly
                 data-made-invite-link
             />
+            <template v-if="invite.mayBreak">
+                <p class="mt-2 flex items-center gap-1.5 text-small text-tone-warn" data-invite-breaks>
+                    <Icon name="warn" :size="13" />
+                    {{ translate("journal-links.frontend.invite.breaks") }}
+                </p>
+            </template>
         </div>
         <template #secondary>
             <GhostButton :pending="withdrawal.processing" @click="takeBack">
