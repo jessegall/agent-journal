@@ -52,11 +52,13 @@ export function useMissedReplies({ chatKey, entries, missedReplies, list }: Miss
         () => new Set([...left.value.map(({ id }) => id), ...lastSeenIds.value]),
     );
 
-    function placeOf(id: string): ReplyPlace {
+    function placeOf({ id, position }: MissedReplyData): ReplyPlace {
         const reply = document.getElementById(`message-${id}`);
         const box = list.value?.getBoundingClientRect();
 
-        if (reply === null || box === undefined) return id < (entries()[0]?.id ?? "") ? "above" : "below";
+        // The ids of other lines, such as a process card, tell no time, so its position says on which side one stands that
+        // is not on the page.
+        if (reply === null || box === undefined) return position < (entries()[0]?.position ?? "") ? "above" : "below";
 
         const { top, bottom } = reply.getBoundingClientRect();
         // The reader watched one that came in being written, so its end is enough.
@@ -69,7 +71,7 @@ export function useMissedReplies({ chatKey, entries, missedReplies, list }: Miss
 
     function place(): void {
         frame = undefined;
-        placed.value = left.value.map((reply) => ({ ...reply, place: placeOf(reply.id) }));
+        placed.value = left.value.map((reply) => ({ ...reply, place: placeOf(reply) }));
         waitUntilSeen();
     }
 
