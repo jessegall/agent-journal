@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { usePage } from "@inertiajs/vue3";
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
+import CloseButton from "@components/button/CloseButton.vue";
 import Sheet from "@components/dialog/Sheet.vue";
 import ContextMenuContent from "@components/menu/ContextMenuContent.vue";
 import Menu from "@components/menu/Menu.vue";
@@ -16,7 +17,7 @@ import { translate } from "@shared/translate";
 /**
  * The shell's one context menu: a right click, a long press, Shift+F10 or the Menu key anywhere opens the menu the
  * server sends, in place of the browser's: a field's or a selection's text menu, a marked record's menu with the page's
- * below it, or the page's menu. It shows in a sheet on a phone, and closes when its target goes away or the page changes.
+ * below it, or the page's menu. On a phone it is a sheet with the name of its record, and it closes when its target goes away or the page changes.
  */
 
 // ----------[ State ]----------
@@ -36,6 +37,7 @@ const page = usePage();
 
 const label = computed(() => page.props.shell.menu.label);
 const isSheetOpen = computed(() => isSheet.value && host.opened.value !== null);
+const title = computed(() => host.opened.value?.target.title);
 
 // ----------[ Watchers ]----------
 
@@ -128,6 +130,12 @@ function choose(item: MenuItemData): void {
     </Menu>
     <Sheet :is-open="isSheetOpen" :label="label" :raised="isRaised" @close="host.close">
         <template v-if="isSheetOpen">
+            <template v-if="title">
+                <header class="sticky top-0 z-1 flex h-13 flex-none bg-raised items-center border-b border-line px-1.5">
+                    <CloseButton :label="translate('core.frontend.words.close')" class="size-11!" @click="host.close" />
+                    <b class="min-w-0 truncate pl-1 text-[15px] font-semibold">{{ title }}</b>
+                </header>
+            </template>
             <div class="flex flex-col p-1.5"><ContextMenuContent in-sheet @choose="choose" /></div>
         </template>
     </Sheet>

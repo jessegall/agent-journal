@@ -41,6 +41,9 @@ final class ChatMenuTest extends EngineTestCase
             $actual,
         );
 
+        $this->assertSame(['star', 'users', 'pencil', 'link', 'records'], array_column($related['items'], 'icon'));
+        $this->assertSame(['pin', 'close', 'tab'], array_column($tab['items'], 'icon'));
+        $this->assertSame('trash', $delete['items'][0]['icon']);
         $this->assertSame(['chat' => $chat->id, 'type' => OpenChatMenuActionData::TYPENAME], $opening);
         $this->assertSame(route('chats.favorite', $chat->id), $related['items'][0]['action']['page']['href']);
         $this->assertSame(route('chats.archive', $chat->id), $related['items'][4]['action']['page']['href']);

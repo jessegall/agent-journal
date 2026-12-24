@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
@@ -38,8 +39,8 @@ final class ChatActionsData extends RecordActionsData
     public static function fromChat(InboxContract $chat, bool $isFavorite): self
     {
         return self::of([self::favoriteActionOf($chat, $isFavorite), self::usersActionOf($chat)])
-            ->withForm(__('core.frontend.words.rename'), self::renameFormOf($chat))
-            ->withForm(__('chat.pin_form.label'), self::pinFormOf($chat))
+            ->withForm(__('core.frontend.words.rename'), self::renameFormOf($chat), new Some(Icon::Edit))
+            ->withForm(__('chat.pin_form.label'), self::pinFormOf($chat), new Some(Icon::Link))
             ->withAction(self::archivingOf($chat))
             ->withDeleteAction(self::deleteOf($chat));
     }
@@ -96,7 +97,7 @@ final class ChatActionsData extends RecordActionsData
             'isPinned' => ! $isPinned,
         ]);
 
-        return MenuItemData::action($label, $label, $action);
+        return MenuItemData::action($label, $label, $action, Icon::Pin);
     }
 
     /**
@@ -104,7 +105,8 @@ final class ChatActionsData extends RecordActionsData
      */
     private static function closeTabOf(InboxContract $chat): PageActionData
     {
-        return PageActionData::post(__('chat.chat_actions.close_tab'), route('chats.close', $chat->id));
+        return PageActionData::post(__('chat.chat_actions.close_tab'), route('chats.close', $chat->id))
+            ->withIcon(Icon::Close);
     }
 
     /**
@@ -112,7 +114,8 @@ final class ChatActionsData extends RecordActionsData
      */
     private static function closeOtherTabsOf(InboxContract $chat): PageActionData
     {
-        return PageActionData::post(__('chat.chat_actions.close_other_tabs'), route('chats.closeOthers', $chat->id));
+        return PageActionData::post(__('chat.chat_actions.close_other_tabs'), route('chats.closeOthers', $chat->id))
+            ->withIcon(Icon::Tab);
     }
 
     /**
@@ -124,10 +127,11 @@ final class ChatActionsData extends RecordActionsData
             return PageActionData::post(
                 __('chat.chat_actions.remove_from_favorites'),
                 route('chats.unfavorite', $chat->id),
-            );
+            )->withIcon(Icon::Favorite);
         }
 
-        return PageActionData::post(__('chat.chat_actions.add_to_favorites'), route('chats.favorite', $chat->id));
+        return PageActionData::post(__('chat.chat_actions.add_to_favorites'), route('chats.favorite', $chat->id))
+            ->withIcon(Icon::Favorite);
     }
 
     /**
@@ -138,7 +142,7 @@ final class ChatActionsData extends RecordActionsData
         return PageActionData::dialog(
             __('chat.users.label'),
             DialogReferenceData::forRecord(ChatUsersDialog::class, $chat->id),
-        );
+        )->withIcon(Icon::Users);
     }
 
     /**
@@ -174,10 +178,12 @@ final class ChatActionsData extends RecordActionsData
     private static function archivingOf(InboxContract $chat): PageActionData
     {
         if ($chat->isArchived) {
-            return PageActionData::post(__('chat.chat_actions.unarchive'), route('chats.unarchive', $chat->id));
+            return PageActionData::post(__('chat.chat_actions.unarchive'), route('chats.unarchive', $chat->id))
+                ->withIcon(Icon::Records);
         }
 
-        return PageActionData::post(__('chat.chat_actions.archive'), route('chats.archive', $chat->id));
+        return PageActionData::post(__('chat.chat_actions.archive'), route('chats.archive', $chat->id))
+            ->withIcon(Icon::Records);
     }
 
     /**
@@ -186,6 +192,7 @@ final class ChatActionsData extends RecordActionsData
     private static function deleteOf(InboxContract $chat): PageActionData
     {
         return PageActionData::post(__('core.frontend.words.delete'), route('chats.delete', $chat->id))
+            ->withIcon(Icon::Delete)
             ->withConfirm(__('chat.chat_actions.delete_question'))
             ->withConfirmLine(__('chat.chat_actions.delete_line'));
     }
