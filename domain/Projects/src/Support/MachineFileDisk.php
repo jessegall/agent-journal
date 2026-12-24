@@ -10,6 +10,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Projects\Dto\FolderFile;
 use Domain\Projects\Exceptions\FolderFileRefused;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 
 /**
@@ -28,25 +29,24 @@ final readonly class MachineFileDisk
     private const int BYTES_LIMIT = 200000;
 
     /**
-     * Prints the file's version on the first line and its text after it; ends with 3 without the file and with 4 when it
-     * is too large.
+     * The script that prints a file with its version, given its path and the most bytes it may have.
      */
-    private const string READ = 'f=%s; [ -f "$f" ] || exit 3; [ "$(wc -c < "$f")" -le %d ] || exit 4; sha256sum < "$f" | cut -c1-64; cat -- "$f"';
+    private const string READ_SCRIPT = 'domain/Projects/resources/folder-file/read.sh';
 
     /**
-     * Writes the input in place of the file when the file still has the version, and prints the new one; ends with 5 when
-     * it has another. The new text takes its place in one step and keeps the rights of the file.
+     * The script that writes its input in place of a file, given its path and the version it still has to have. The new text
+     * takes its place in one step and keeps the rights of the file.
      */
-    private const string WRITE = 'f=%s; v=%s; mkdir -p -- "$(dirname -- "$f")" && n=$(mktemp -- "$(dirname -- "$f")/.journal-write.XXXXXX") || exit 1; cat > "$n"; now=new; [ ! -f "$f" ] || { now=$(sha256sum < "$f" | cut -c1-64); chmod --reference="$f" "$n"; }; [ "$now" != new ] || chmod 644 "$n"; [ "$now" = "$v" ] || { unlink "$n"; exit 5; }; mv -f -- "$n" "$f" && sha256sum < "$f" | cut -c1-64';
+    private const string WRITE_SCRIPT = 'domain/Projects/resources/folder-file/write.sh';
 
-    public function __construct(private MachineFolder $folder) {}
+    public function __construct(private MachineFolder $folder, private Filesystem $files) {}
 
     /**
      * The file as it is now; refused when it is not there, too large, or no text.
      */
     public function read(Actor $actor, string $path): FolderFile
     {
-        $command = sprintf(self::READ, escapeshellarg($path), self::BYTES_LIMIT);
+        $command = $this->commandOf(self::READ_SCRIPT, $path, (string) self::BYTES_LIMIT);
         $printed = $this->printedBy($actor, $command, $path);
 
         return new FolderFile(Str::before($printed, "\n"), Str::after($printed, "\n"));
@@ -57,9 +57,19 @@ final readonly class MachineFileDisk
      */
     public function write(Actor $actor, string $path, string $version, string $text): string
     {
-        $command = sprintf(self::WRITE, escapeshellarg($path), escapeshellarg($version));
+        $command = $this->commandOf(self::WRITE_SCRIPT, $path, $version);
 
         return trim($this->printedBy($actor, $command, $path, new Some($text)));
+    }
+
+    /**
+     * The line that runs the script on a machine that does not have it, with its arguments.
+     */
+    private function commandOf(string $script, string ...$arguments): string
+    {
+        $words = [$this->files->get(base_path($script)), 'sh', ...$arguments];
+
+        return 'sh -c '.implode(' ', array_map(escapeshellarg(...), $words));
     }
 
     /**

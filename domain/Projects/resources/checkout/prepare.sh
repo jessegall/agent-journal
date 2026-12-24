@@ -10,6 +10,10 @@ COPY_START=refs/journal/start
 # Where a worktree's repository is seen, the same in every container that sees the worktree.
 COMMON=${COMMON:-/projects/common/.git}
 
+. "$(dirname "$0")/lib/agent-guides.sh"
+. "$(dirname "$0")/lib/contents.sh"
+. "$(dirname "$0")/lib/worktree.sh"
+
 main() {
     local folder
     [ "$(id -u)" = "${AGENT_OWNER%:*}" ] || go_on_as_agent
@@ -81,61 +85,7 @@ make_copy() {
 
 # Copies the instructions and skills the drivers declared for this checkout.
 copy_checkout_guides() {
-    . "$(dirname "$0")/lib/agent-guides.sh"
     copy_agent_guides "$1" "$2" "${PROJECT_GUIDES:-}" checkout
-}
-
-# A worktree of the repository in the empty SOURCE on BRANCH at BASE, locked so no prune removes it; one added before
-# is only checked.
-add_worktree() {
-    local contents
-    git --git-dir="$COMMON" cat-file -e "$BASE^{commit}" 2>/dev/null || exit 4
-    if [ ! -f "$SOURCE/.git" ]; then
-        contents=$(ls -A "$SOURCE") || exit 5
-        [ -z "$contents" ] || exit 5
-        git --git-dir="$COMMON" worktree add --quiet \
-            --lock --reason "$LOCK_REASON" -b "$BRANCH" "$SOURCE" "$BASE" || exit 5
-    fi
-    copy_checkout_guides "$(dirname "$COMMON")" "$SOURCE"
-    verify_worktree
-}
-
-# Exits 5 unless SOURCE is the locked worktree of the repository at COMMON on BRANCH, still at BASE until it commits.
-verify_worktree() {
-    local common entry branch
-    [ -d "$COMMON" ] && [ ! -L "$COMMON" ] || exit 5
-    common=$(git -C "$SOURCE" rev-parse --path-format=absolute --git-common-dir) || exit 5
-    [ "$common" = "$COMMON" ] || exit 5
-    entry=$(git -C "$SOURCE" rev-parse --absolute-git-dir) || exit 5
-    case "$entry" in
-        "$COMMON"/worktrees/*) ;;
-        *) exit 5 ;;
-    esac
-    [ "$(cat "$entry/gitdir")" = "$SOURCE/.git" ] || exit 5
-    [ "$(cat "$entry/locked")" = "$LOCK_REASON" ] || exit 5
-    branch=$(git -C "$SOURCE" symbolic-ref HEAD) || exit 5
-    [ "$branch" = "refs/heads/$BRANCH" ] || exit 5
-    [ -z "${BASE:-}" ] || git -C "$SOURCE" merge-base --is-ancestor "$BASE" HEAD || exit 5
-}
-
-# Takes the worktree's folder entry out of the repository once it is proved to be this worktree; its branch stays. An entry
-# already gone, after an earlier try, is done.
-unregister_worktree() {
-    local entry
-    [ -f "$SOURCE/.git" ] || return 0
-    entry=$(sed -n 's/^gitdir: //p' "$SOURCE/.git")
-    [ -d "$entry" ] || return 0
-    verify_worktree
-    entry=$(git -C "$SOURCE" rev-parse --absolute-git-dir)
-    rm -r "$entry"
-}
-
-# Whether the folder is a worktree that shares another folder's repository, whose branches, stash and reflog stay there.
-is_linked_worktree() {
-    local folder common
-    folder=$(git -C "$1" rev-parse --absolute-git-dir 2>/dev/null) || return 1
-    common=$(git -C "$1" rev-parse --path-format=absolute --git-common-dir) || return 1
-    [ "$folder" != "$common" ]
 }
 
 # The branch name from BRANCH, with a number behind it when the original has that branch already.
@@ -146,128 +96,6 @@ free_branch() {
         number=$((number + 1))
     done
     printf '%s' "$name"
-}
-
-# One line per changed, staged or new file of the folder, taking no lock; nothing for a folder without Git.
-print_changes() {
-    local line
-    print_status "$1" 2>/dev/null | while IFS= read -r line; do
-        echo "changed ${line#???}"
-    done
-}
-
-# The status of Git, one path per line as it is written on disk, a renamed file as a new one and a deleted one.
-print_status() {
-    local folder=$1
-    shift
-    git --no-optional-locks -C "$folder" status --porcelain -z --no-renames "$@" | tr '\0' '\n'
-}
-
-# Every file, commit and stash that is only in the folder, one per line: staged, changed, new and ignored files, the
-# commits of this and other branches, the stash, and commits only the reflog still lists. Every file is new in a folder
-# without Git.
-print_contents() {
-    if ! git -C "$1" rev-parse --git-dir > /dev/null 2>&1; then
-        (cd "$1" && find . -type f | sort | while IFS= read -r path; do print_file new "${path#./}"; done)
-        return 0
-    fi
-    print_file_states "$1"
-    ! is_linked_worktree "$1" || return 0
-    print_branch_commits "$1"
-    print_side_branches "$1"
-    git -C "$1" stash list --format='stash 0 %gd %s'
-    print_reflog_commits "$1"
-}
-
-# A staged, changed, new or ignored file, from its two letters of git status.
-print_file_states() {
-    local line state path
-    print_status "$1" --untracked-files=all --ignored=matching | while IFS= read -r line; do
-        state=${line%"${line#??}"}
-        path=${line#???}
-        case "$state" in
-            '??') (cd "$1" && print_files new "$path") ;;
-            '!!') (cd "$1" && print_files ignored "$path") ;;
-            *)
-                [ "${state%?}" = ' ' ] || echo "staged 0 $path"
-                [ "${state#?}" = ' ' ] || echo "changed 0 $path"
-                ;;
-        esac
-    done
-}
-
-# Each file of a path Git names, one by one when it names a whole folder.
-print_files() {
-    local file
-    if [ -d "$2" ]; then
-        find "$2" -type f | sort | while IFS= read -r file; do print_file "$1" "$file"; done
-    else
-        print_file "$1" "$2"
-    fi
-}
-
-# A file with its size in bytes.
-print_file() {
-    echo "$1 $(stat -c %s "$2") $2"
-}
-
-# The current branch with the number of its commits no remote has; in a separate copy, those made since it was made.
-print_branch_commits() {
-    local count
-    count=$(git -C "$1" rev-list --count HEAD --not --remotes --glob='refs/journal/*' 2>/dev/null || echo 0)
-    [ "$count" = 0 ] || echo "commits $count $(git -C "$1" branch --show-current)"
-}
-
-# Each other branch with the number of its commits the current one does not have.
-print_side_branches() {
-    local branch count
-    git -C "$1" for-each-ref refs/heads --format='%(refname:short)' | while IFS= read -r branch; do
-        count=$(git -C "$1" rev-list --count "HEAD..$branch" 2>/dev/null || echo 0)
-        [ "$count" = 0 ] || echo "side $count $branch"
-    done
-}
-
-# Each commit that no branch, tag or stash holds any more, which only the reflog still lists.
-print_reflog_commits() {
-    local commit
-    git -C "$1" rev-list --reflog --not --all 2>/dev/null | while IFS= read -r commit; do
-        echo "reflog 0 $(git -C "$1" log -1 --format='%h %s' "$commit")"
-    done
-}
-
-# All that makes the folder what it is, for its fingerprint: the refs, the stash, the commits only the reflog lists and
-# the staged files by what they hold, and every other file by its mode and content.
-print_identity() {
-    if is_linked_worktree "$1"; then
-        git -C "$1" rev-parse --verify --quiet HEAD || true
-        git -C "$1" ls-files --stage
-        (cd "$1" && git ls-files -z --modified --others | print_file_identities)
-    elif git -C "$1" rev-parse --git-dir > /dev/null 2>&1; then
-        git -C "$1" for-each-ref
-        git -C "$1" rev-parse --verify --quiet HEAD || true
-        git -C "$1" stash list --format=%H
-        git -C "$1" rev-list --reflog --not --all 2>/dev/null || true
-        git -C "$1" ls-files --stage
-        (cd "$1" && git ls-files -z --modified --others | print_file_identities)
-    else
-        (cd "$1" && find . ! -type d -print0 | print_file_identities)
-    fi
-}
-
-# The mode, the content and for a link the target of each file whose path is given, ended by a zero byte; a path that
-# ends in a slash is a repository of its folder, whose files are read too.
-print_file_identities() {
-    local path list
-    list=$(mktemp)
-    tr '\0' '\n' | sort -u | while IFS= read -r path; do
-        case "$path" in
-            */) find "$path" ! -type d -print0 | tr '\0' '\n' | sort ;;
-            *) printf '%s\n' "$path" ;;
-        esac
-    done | tr '\n' '\0' > "$list"
-    xargs -0 -r stat -c '%f %N' < "$list" 2>/dev/null || true
-    xargs -0 -r sha256sum < "$list" 2>/dev/null || true
-    rm -f "$list"
 }
 
 # The commit and branch of the folder; both empty for a folder without Git or without a commit.

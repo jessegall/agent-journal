@@ -42,6 +42,24 @@ final class FolderWriteToolTest extends EngineTestCase
         $this->assertCount(1, File::allFiles($this->machineFolder, true));
     }
 
+    public function test_a_changed_file_keeps_its_rights(): void
+    {
+        [, $agent] = $this->agentOnMachine();
+
+        File::put("{$this->machineFolder}/run.sh", 'one');
+        File::chmod("{$this->machineFolder}/run.sh", 0750);
+
+        $this->write($agent, [
+            'file_path' => 'run.sh',
+            'version' => hash('sha256', 'one'),
+            'text' => 'two',
+        ])->assertOk();
+
+        clearstatcache();
+
+        $this->assertSame('0750', File::chmod("{$this->machineFolder}/run.sh"));
+    }
+
     public function test_a_file_the_user_changed_meanwhile_stays_as_it_is(): void
     {
         [, $agent] = $this->agentOnMachine();

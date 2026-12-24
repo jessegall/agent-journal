@@ -26,6 +26,17 @@ final readonly class SystemLogEntryPanelDataResolver implements PageResolver
     {
         $record = $this->request->record();
 
-        return SystemLogEntryPanelData::builder()->entry($record->asResource())->severityLabel(__('core.pages.settings.system_log.severity_label'))->sourceLabel(__('core.pages.settings.system_log.source_label'))->timesLabel(__('core.pages.settings.system_log.times_label'))->firstLabel(__('core.pages.settings.system_log.first_label'))->lastLabel(__('core.pages.settings.system_log.last_label'))->exceptionLabel(__('core.pages.settings.system_log.exception_label'))->fileLabel(__('core.pages.settings.system_log.file_label'))->dataLabel(__('core.pages.settings.system_log.data_label'))->traceLabel(__('core.pages.settings.system_log.trace_label'))->build();
+        return SystemLogEntryPanelData::builder()
+            ->entry($record->asResource())
+            ->severityLabel(__('core.pages.settings.system_log.severity_label'))
+            ->sourceLabel(__('core.pages.settings.system_log.source_label'))
+            ->timesLabel(__('core.pages.settings.system_log.times_label'))
+            ->firstLabel(__('core.pages.settings.system_log.first_label'))
+            ->lastLabel(__('core.pages.settings.system_log.last_label'))
+            ->exceptionLabel(__('core.pages.settings.system_log.exception_label'))
+            ->fileLabel(__('core.pages.settings.system_log.file_label'))
+            ->dataLabel(__('core.pages.settings.system_log.data_label'))
+            ->traceLabel(__('core.pages.settings.system_log.trace_label'))
+            ->build();
     }
 }
