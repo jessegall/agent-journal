@@ -236,7 +236,7 @@ final class MarkToolUseTest extends EngineTestCase
         $this->assertStringStartsWith('2', $details[0]['value']);
     }
 
-    public function test_a_journal_search_keeps_the_words_and_five_hits_on_its_original_mark(): void
+    public function test_a_journal_search_keeps_the_words_and_every_hit_on_its_original_mark(): void
     {
         $runId = $this->workInRun($this->current()->actor(), $this->chatId)->id;
         $rows = array_fill(0, 7, [
@@ -254,7 +254,13 @@ final class MarkToolUseTest extends EngineTestCase
         ], self::REQUEST_ID);
         $this->recordCall($runId, 'PostToolUse', [
             'tool_use_id' => 'toolu_9',
-            'tool_response' => json_encode($rows, JSON_THROW_ON_ERROR),
+            // An agent gives the answer of a journal tool as blocks of text.
+            'tool_response' => [
+                [
+                    'type' => 'text',
+                    'text' => json_encode($rows, JSON_THROW_ON_ERROR),
+                ],
+            ],
         ], self::FINISH_ID);
 
         $mark = ChatMark::query()->inInbox($this->chatId)->sole();
@@ -264,7 +270,7 @@ final class MarkToolUseTest extends EngineTestCase
         $this->assertSame('evening reminder', $search->words);
         $this->assertSame(__('chat.search_mark.record', ['record' => 'Talk']), $search->place);
         $this->assertSame(7, $search->count);
-        $this->assertCount(5, $search->hits);
+        $this->assertCount(7, $search->hits);
         $this->assertSame('Evening reminder', $search->hits[0]->title);
         $this->assertSame($rows[0]['href'], $search->hits[0]->href->get());
     }

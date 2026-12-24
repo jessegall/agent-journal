@@ -129,7 +129,7 @@ final class ChatGithubAccount extends RootModel
     }
 
     /**
-     * Keeps the choices of an account the actor owns.
+     * Keeps the choices of the actor's accounts.
      *
      * @param  Builder<self>  $query
      * @param  string  $ownerActorId

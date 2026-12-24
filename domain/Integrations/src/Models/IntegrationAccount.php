@@ -35,7 +35,6 @@ use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
-use Domain\Integrations\Actions\GithubIssueOffers;
 use Domain\Integrations\Contracts\ConnectedService;
 use Domain\Integrations\Data\CreateIntegrationCallData;
 use Domain\Integrations\Data\IntegrationAccountActionsData;
@@ -725,13 +724,17 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * The address the actions of the account go to: that of its described service, or of GitHub without one.
+     * The address the actions of the account go to: that of its described service, or of the
+     * one it is connected under. The name of its service stands in when neither is left.
      */
     public function actionAddress(): string
     {
         return $this->findDescribedService()
             ->map(static fn (DescribedService $service): string => $service->address())
-            ->getOrElse(GithubIssueOffers::ADDRESS);
+            ->orElse($this->approvedService()->map(
+                static fn (IntegrationManifestData $service): string => "https://{$service->host}",
+            ))
+            ->getOrElse($this->service_name);
     }
 
     /**

@@ -66,9 +66,9 @@ final readonly class SignInSeal
      */
     public function openToken(string $reference, string $owner, string $name): SavedSignInData
     {
-        return SavedSignInData::from([
-            'values' => [$name => $this->textOf($reference, $owner)],
-        ]);
+        $values = [$name => $this->textOf($reference, $owner)];
+
+        return SavedSignInData::from(['values' => $values]);
     }
 
     /**
