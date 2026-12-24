@@ -24,10 +24,16 @@ import { showToast } from "@shared/toasts";
 export type ContextMenuStatus = "loading" | "ready" | "unavailable" | "failed";
 
 /**
- * The element a menu opens on, its mark, the element focus goes back to when it closes, and the text selected when it
- * opened on a selection.
+ * The element a menu opens on, its mark, the element focus goes back to when it closes, the text selected when it
+ * opened on a selection, and the name of its record when it opened from the record's dots.
  */
-export type MenuTarget = { mark: string; element: HTMLElement; opener: HTMLElement; selectedText?: string };
+export type MenuTarget = {
+    mark: string;
+    element: HTMLElement;
+    opener: HTMLElement;
+    selectedText?: string;
+    title?: string;
+};
 
 /** Where on the screen a menu opens. */
 export type MenuPoint = { left: number; top: number };

@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use App\Http\Middleware\MachineRoute;
 use App\Http\Middleware\SensitiveRoute;
 use Domain\Chat\Http\Middleware\GuardChat;
 use Domain\Integrations\Http\Controllers\AllowAllActionsInChatController;
@@ -60,7 +61,7 @@ Route::post('/integrations/publications/credentials', ShowPushCredentialsControl
 
 // Git in an agent's container reaches GitHub here with the token of its run; the journal adds the login itself.
 Route::middleware([ActAsGitCaller::class, 'throttle:120,1,git-relay'])
-    ->withoutMiddleware(['auth', PreventRequestForgery::class])
+    ->withoutMiddleware(['auth', PreventRequestForgery::class, ...MachineRoute::BROWSER_MIDDLEWARE])
     ->group(static function (): void {
         $parts = [
             'owner' => '[A-Za-z0-9_-]+',
@@ -82,7 +83,7 @@ Route::middleware([ActAsGitCaller::class, 'throttle:120,1,git-relay'])
 // What the GitHub command line in a container sends to GitHub's own names; the front door writes the name before the
 // path (.docker/web/Caddyfile). No owner on GitHub has a dot in its name, so no repository has this address.
 Route::middleware([ActAsGithubCaller::class, 'throttle:600,1,github-api'])
-    ->withoutMiddleware(['auth', PreventRequestForgery::class])
+    ->withoutMiddleware(['auth', PreventRequestForgery::class, ...MachineRoute::BROWSER_MIDDLEWARE])
     ->any('/git/github/{host}/{path?}', RelayGithubApiController::class)
     ->where('host', 'api\.github\.com|uploads\.github\.com')
     ->where('path', '.*')
