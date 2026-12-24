@@ -114,7 +114,11 @@ final class CallJournalTool extends CallTool
     {
         $names = implode(', ', $unknown);
         $reason = __('core.mcp.unknown_arguments', ['names' => $names]);
-        $keptReason = SensitiveTool::isOn($tool::class) ? __('core.mcp.command_tool.refused') : $reason;
+        if (SensitiveTool::isOn($tool::class)) {
+            $keptReason = __('core.mcp.command_tool.refused');
+        } else {
+            $keptReason = $reason;
+        }
 
         foreach ($this->run->origin() as $origin) {
             $this->events->dispatch(new ToolRefused($tool->name(), $origin, $keptReason));

@@ -76,9 +76,11 @@ final class MessagesState extends ActorState
         }
 
         foreach ($this->assignmentWithWriterOf($event) as $assignment) {
-            yield $assignment->isGivenBy($this->actorId)
-                ? $this->subagentResultOf($event, $assignment)
-                : $this->assignmentWith($event, $assignment);
+            if ($assignment->isGivenBy($this->actorId)) {
+                yield $this->subagentResultOf($event, $assignment);
+            } else {
+                yield $this->assignmentWith($event, $assignment);
+            }
         }
 
         if ($this->triggers->isTrigger($event->messageId, $this->actors->actorOf($this->actorId))) {

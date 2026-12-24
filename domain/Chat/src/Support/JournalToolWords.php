@@ -64,7 +64,11 @@ final readonly class JournalToolWords
     {
         $action = Str::afterLast($name, '_');
         $subject = str_replace('_', ' ', Str::beforeLast($name, '_'));
-        $object = $action === 'index' ? $subject : self::oneOf($subject);
+        if ($action === 'index') {
+            $object = $subject;
+        } else {
+            $object = self::oneOf($subject);
+        }
 
         return Option::fromArraysValue(self::PAST_TENSES, $action)->map(
             static fn (string $past): string => "{$past} {$object}",

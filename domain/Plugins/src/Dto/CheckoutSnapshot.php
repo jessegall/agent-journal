@@ -122,7 +122,12 @@ final readonly class CheckoutSnapshot
      */
     public function filesToCheck(FilesToCheck $wanted): array
     {
-        $paths = $this->reach->is(RunReach::Project) ? array_keys($this->files) : $this->presentChanges();
+        if ($this->reach->is(RunReach::Project)) {
+            $paths = array_keys($this->files);
+        } else {
+            $paths = $this->presentChanges();
+        }
+
         $files = [];
 
         foreach ($paths as $path) {

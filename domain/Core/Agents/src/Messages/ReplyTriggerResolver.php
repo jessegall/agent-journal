@@ -190,9 +190,11 @@ final readonly class ReplyTriggerResolver
         $agentIds = [...self::agentIdsAmong($writerIds), ...array_keys($outsideAgents)];
         $knownIds = [...$agentIds, ...$this->userIdsAmong($writerIds), ...array_keys($origins), JournalActor::ID];
 
-        $followUpIds = $agentIds !== [] && $answerIds !== []
-            ? $this->inboxes->messageHeaders($filters->followingUp())->keys()->all()
-            : [];
+        if ($agentIds !== [] && $answerIds !== []) {
+            $followUpIds = $this->inboxes->messageHeaders($filters->followingUp())->keys()->all();
+        } else {
+            $followUpIds = [];
+        }
 
         $triggers = [];
 
@@ -209,9 +211,7 @@ final readonly class ReplyTriggerResolver
             }
 
             $isTrigger = Option::fromValue($assignments->first(self::sharedBy($message, $reader)))
-                ->map(fn (AgentAssignment $work): bool => $work->isGivenBy($message->actorId)
-                    ? $this->isActive($work)
-                    : in_array($message->id, $answerIds, true))
+                ->map($this->isTriggerOf(?, $message, $answerIds))
                 ->getOrElse($isAddressed);
 
             if ($isTrigger) {
@@ -271,6 +271,23 @@ final readonly class ReplyTriggerResolver
             $message->actorId,
             $readerId,
         );
+    }
+
+    /**
+     * Whether the message starts a turn between the two of the assignment: one of its giver while the work stands, and
+     * one of the subagent only among the answers.
+     *
+     * @param  AgentAssignment  $work
+     * @param  MessageHeader  $message
+     * @param  list<string>  $answerIds
+     */
+    private function isTriggerOf(AgentAssignment $work, MessageHeader $message, array $answerIds): bool
+    {
+        if ($work->isGivenBy($message->actorId)) {
+            return $this->isActive($work);
+        }
+
+        return in_array($message->id, $answerIds, true);
     }
 
     /**

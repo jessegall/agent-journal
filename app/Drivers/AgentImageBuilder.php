@@ -175,7 +175,11 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
     {
         $path = "{$provider->terminalFolder()}/lib/staying/{$provider->key()}.txt";
 
-        return $this->files->exists($path) ? $this->files->get($path) : '';
+        if ($this->files->exists($path)) {
+            return $this->files->get($path);
+        }
+
+        return '';
     }
 
     /**

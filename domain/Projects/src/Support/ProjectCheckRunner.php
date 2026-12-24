@@ -93,9 +93,12 @@ final readonly class ProjectCheckRunner implements CheckRunner
             ->all();
         $owners[] = $actor->actorId();
 
-        $current = $home->isOf(Inbox::class)
-            ? Project::query()->withAssignment($home->id)->option()->filter($this->mayRun($actor, ?))
-            : new None();
+        if ($home->isOf(Inbox::class)) {
+            $current = Project::query()->withAssignment($home->id)->option()->filter($this->mayRun($actor, ?));
+        } else {
+            $current = new None();
+        }
+
         $projects = Project::query()->whereIn('actor_id', $owners)->newestNumberFirst()->limit(100)->get();
         $choices = [];
 

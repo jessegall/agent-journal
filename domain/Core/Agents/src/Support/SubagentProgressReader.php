@@ -406,12 +406,8 @@ final readonly class SubagentProgressReader
             ->filter(static fn (DriverRun $last): bool => $last->is_ended && $last->spansItsWork())
             ->isDefined();
 
-        foreach ($mayWait ? $this->frames->statesOf($child) : [] as $state) {
-            $isWait = $state instanceof WaitingState && $state->isWaitingIn($assignment->inbox_id);
-
-            if ($isWait && (! $state->hasProcessEnded || ! $isClosed)) {
-                return new Some(new SubagentWait(__('agents.subagent_status.wait.process')));
-            }
+        if ($mayWait && $this->isWaitingForProcess($child, $assignment->inbox_id, $isClosed)) {
+            return new Some(new SubagentWait(__('agents.subagent_status.wait.process')));
         }
 
         if ($run->filter(self::isInTurn(...))->isDefined()) {
@@ -439,6 +435,22 @@ final readonly class SubagentProgressReader
         return Option::fromValue($working)
             ->map(static fn (Agent $agent): string => __('agents.subagent_status.wait.agent', ['name' => $agent->name]))
             ->map(static fn (string $words): SubagentWait => new SubagentWait($words));
+    }
+
+    /**
+     * Whether the subagent waits in the inbox for a process that goes on, or for the news of its end in an open terminal.
+     */
+    private function isWaitingForProcess(Agent $child, string $inboxId, bool $isClosed): bool
+    {
+        foreach ($this->frames->statesOf($child) as $state) {
+            $isWait = $state instanceof WaitingState && $state->isWaitingIn($inboxId);
+
+            if ($isWait && (! $state->hasProcessEnded || ! $isClosed)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

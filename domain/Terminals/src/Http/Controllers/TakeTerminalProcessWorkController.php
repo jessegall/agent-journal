@@ -96,7 +96,12 @@ final readonly class TakeTerminalProcessWorkController
         }
 
         $hasWork = $this->queue->hasWork($run->id);
-        $work = $hasWork ? $this->processesFor($run, $request) : new TerminalProcessWorkData([], []);
+        if ($hasWork) {
+            $work = $this->processesFor($run, $request);
+        } else {
+            $work = new TerminalProcessWorkData([], []);
+        }
+
         $this->lost->endFor($run, $request);
         $this->times->record($run->actor_id, $request);
         $this->memory->record($run->actor_id, $request);

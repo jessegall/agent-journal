@@ -68,7 +68,11 @@ final readonly class ActAsGitCaller
      */
     private function actorWithFetchKey(Request $request, #[SensitiveParameter] string $key): Option
     {
-        $service = $request->isMethod(Request::METHOD_GET) ? $request->query('service') : $request->route('operation');
+        if ($request->isMethod(Request::METHOD_GET)) {
+            $service = $request->query('service');
+        } else {
+            $service = $request->route('operation');
+        }
 
         if ($service !== GitService::UploadPack->value) {
             return new None();

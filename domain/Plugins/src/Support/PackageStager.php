@@ -61,9 +61,11 @@ final readonly class PackageStager
             return $source->atCommit($this->git->fetchInto($source, $staging));
         }
 
-        $folder = $source->source->is(PluginSourceType::Shipped)
-            ? $this->shipped->folderOf($source->location)
-            : $this->importedFolderOf($source->location);
+        if ($source->source->is(PluginSourceType::Shipped)) {
+            $folder = $this->shipped->folderOf($source->location);
+        } else {
+            $folder = $this->importedFolderOf($source->location);
+        }
 
         $this->copy($folder, $staging);
 

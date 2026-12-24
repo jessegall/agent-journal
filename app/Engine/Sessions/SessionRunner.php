@@ -531,7 +531,11 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         try {
             $run->send($start->promptWithCommands($prompt), $delivery->alsoTakenBy($collector->takePrompt(...)));
         } catch (Throwable $error) {
-            throw $collector->isInTurn() ? TurnBrokenOff::by($origin, $error) : $error;
+            if ($collector->isInTurn()) {
+                throw TurnBrokenOff::by($origin, $error);
+            }
+
+            throw $error;
         } finally {
             $run->stop();
         }

@@ -140,16 +140,34 @@ final readonly class ProjectPageReader
             ->filter(static fn (ProjectLink $link): bool => $link->allowsAgents())
             ->isDefined();
 
+        $facts = [];
+        $ways = [];
+
+        if ($isWorkedIn) {
+            $facts = self::factsOf($project, $agents);
+        }
+
+        if ($isEmpty) {
+            $ways = self::waysOf($project);
+        }
+
+        $agentSection = Option::when(
+            $hasAgentSection,
+            static fn (): ProjectSectionData => self::agentSectionOf($agents),
+        );
+
+        $dockerSection = Option::when($hasFiles, fn (): ProjectSectionData => $this->dockerSectionOf($project));
+
         return ProjectPageData::builder()
             ->state($this->stateOf($project))
-            ->facts($isWorkedIn ? self::factsOf($project, $agents) : [])
+            ->facts($facts)
             ->notices($this->notices->noticesOf($project))
             ->waysTitle(__('projects.page.ways.title'))
-            ->ways($isEmpty ? self::waysOf($project) : [])
+            ->ways($ways)
             ->files($files->getOrCall(Optional::create(...)))
-            ->agents($hasAgentSection ? self::agentSectionOf($agents) : Optional::create())
+            ->agents($agentSection->getOrCall(Optional::create(...)))
             ->chats(Optional::create())
-            ->docker($hasFiles ? $this->dockerSectionOf($project) : Optional::create())
+            ->docker($dockerSection->getOrCall(Optional::create(...)))
             ->backups(self::backupSectionOf($project)->getOrCall(Optional::create(...)))
             ->momentsTitle(__('projects.page.moments.title'))
             ->factsTitle(__('projects.page.about.title'))
@@ -258,6 +276,11 @@ final readonly class ProjectPageReader
     private function dockerSectionOf(Project $project): ProjectSectionData
     {
         $isOn = $project->is_docker_allowed;
+        $rows = [];
+
+        if ($isOn) {
+            $rows = array_map($this->dockerRowOf(...), $project->dockerStores->values()->all());
+        }
 
         $switch = ProjectSwitchData::from([
             'isOn' => $isOn,
@@ -269,7 +292,7 @@ final readonly class ProjectPageReader
             'title' => __('projects.docker.title'),
             'switch' => $switch,
             'text' => $isOn ? __('projects.page.docker.on_line') : __('projects.page.docker.off_line'),
-            'rows' => $isOn ? array_map($this->dockerRowOf(...), $project->dockerStores->values()->all()) : [],
+            'rows' => $rows,
         ]);
     }
 
@@ -300,6 +323,11 @@ final readonly class ProjectPageReader
     {
         $hasFiles = $project->readySources->isNotEmpty();
 
+        $backUp = Option::when(
+            $hasFiles,
+            static fn (): PageActionData => ProjectActionsData::backUpActionOf($project),
+        );
+
         $rows = [
             ...Option::fromValue($project->runningBackup)->map(self::runningBackupRowOf(...)),
             ...Option::fromValue($project->lastBackup)->map(self::lastBackupRowOf(...)),
@@ -307,7 +335,7 @@ final readonly class ProjectPageReader
 
         return Option::when($hasFiles || $rows !== [], static fn (): ProjectSectionData => ProjectSectionData::from([
             'title' => __('projects.reader.backups'),
-            'action' => $hasFiles ? ProjectActionsData::backUpActionOf($project) : Optional::create(),
+            'action' => $backUp->getOrCall(Optional::create(...)),
             'text' => $rows === [] ? __('projects.page.backups.none') : Optional::create(),
             'rows' => $rows,
         ]));

@@ -26,6 +26,10 @@ final readonly class PlanWorkers implements RecordWorkers
     #[Override]
     public function workerIdsOf(RootModel $record): Option
     {
-        return $record instanceof Plan ? new Some($record->workerIds()) : None::create();
+        if ($record instanceof Plan) {
+            return new Some($record->workerIds());
+        }
+
+        return None::create();
     }
 }

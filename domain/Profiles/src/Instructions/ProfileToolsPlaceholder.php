@@ -42,7 +42,9 @@ final readonly class ProfileToolsPlaceholder implements InstructionPlaceholder
         foreach ($this->profiles->holding($actor->actorId()) as $profile) {
             $allowed = $profile->access->journalTools;
 
-            $names = $allowed === [] ? $names : array_values(array_intersect($allowed, $names));
+            if ($allowed !== []) {
+                $names = array_values(array_intersect($allowed, $names));
+            }
         }
 
         $lines = array_map(static fn (string $name): string => "- {$name}", $names);

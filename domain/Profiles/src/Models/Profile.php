@@ -669,7 +669,11 @@ final class Profile extends RootModel implements
     private function assertAgentIsFree(Option $current = new None()): void
     {
         foreach ($current as $kept) {
-            throw $kept->key->isDefined() ? ProfileRefused::agentOfHidden() : ProfileRefused::chosenOnce($kept->name);
+            if ($kept->key->isDefined()) {
+                throw ProfileRefused::agentOfHidden();
+            }
+
+            throw ProfileRefused::chosenOnce($kept->name);
         }
     }
 

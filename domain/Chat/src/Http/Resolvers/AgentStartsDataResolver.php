@@ -159,9 +159,11 @@ final readonly class AgentStartsDataResolver implements PageResolver
         bool $isAlone,
         Option $waiting = new None(),
     ): AgentStartFailureData {
-        $label = $isAlone
-            ? __('core.frontend.words.try_again')
-            : __('agents.starts.try_again_with', ['name' => $agent->name]);
+        if ($isAlone) {
+            $label = __('core.frontend.words.try_again');
+        } else {
+            $label = __('agents.starts.try_again_with', ['name' => $agent->name]);
+        }
 
         $tryAgain = $waiting->map(
             static fn (TurnDeliveryAddress $delivery): PageActionData => PageActionData::ofCommand(

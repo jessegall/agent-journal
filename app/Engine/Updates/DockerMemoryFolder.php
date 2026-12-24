@@ -125,6 +125,10 @@ final readonly class DockerMemoryFolder
 
         $text = trim($this->files->get($path));
 
-        return $text === '' ? new None() : new Some($text);
+        if ($text === '') {
+            return new None();
+        }
+
+        return new Some($text);
     }
 }

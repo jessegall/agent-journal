@@ -54,7 +54,11 @@ final readonly class RecordReference implements InstanceComparator
         }
 
         $class = Relation::getMorphedModel($segments[0]);
-        $type = $class === null ? $segments[0] : Relation::getMorphAlias($class);
+        if ($class === null) {
+            $type = $segments[0];
+        } else {
+            $type = Relation::getMorphAlias($class);
+        }
 
         return new Some(new self((string) $type, $segments[1]));
     }

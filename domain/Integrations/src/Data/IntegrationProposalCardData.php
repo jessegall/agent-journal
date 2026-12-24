@@ -63,7 +63,12 @@ final class IntegrationProposalCardData extends RecordCardData
             IntegrationProposalDecisionData::from($integrationProposal),
         );
 
-        $value = $isWaiting ? RecordCardValueData::waitsForViewer() : RecordCardValueData::text($current->label());
+        if ($isWaiting) {
+            $value = RecordCardValueData::waitsForViewer();
+        } else {
+            $value = RecordCardValueData::text($current->label());
+        }
+
         $valued = $card->withValue($value);
 
         if ($current->isOneOf(IntegrationProposalStatus::Waiting, IntegrationProposalStatus::Approved)) {

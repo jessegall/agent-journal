@@ -232,7 +232,11 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
             array_unique(array_map(static fn (TaggedReplyBody $reply): string => $reply->inboxId, $replies)),
         );
 
-        $inboxes = $inboxIds === [] ? collect() : Inbox::query()->whereKey($inboxIds)->get()->keyBy('id');
+        if ($inboxIds === []) {
+            $inboxes = collect();
+        } else {
+            $inboxes = Inbox::query()->whereKey($inboxIds)->get()->keyBy('id');
+        }
 
         return array_map(static fn (TaggedReplyBody $reply): Option => Option::fromValue(
             $inboxes->get($reply->inboxId),

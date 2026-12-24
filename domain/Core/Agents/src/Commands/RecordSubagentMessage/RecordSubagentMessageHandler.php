@@ -35,7 +35,11 @@ final readonly class RecordSubagentMessageHandler extends CommandHandler
         }
 
         $isReport = $command->words->type->is(SubagentMessageType::Report);
-        $changedFiles = $isReport ? $this->countChangedFiles($agent) : 0;
+        if ($isReport) {
+            $changedFiles = $this->countChangedFiles($agent);
+        } else {
+            $changedFiles = 0;
+        }
 
         $message = SubagentMessage::create($agent, $command->words, $command->subject, $changedFiles);
 

@@ -33,10 +33,22 @@ final class UsageLimitData extends JournalData
     {
         return self::from([
             'windowMinutes' => $windowMinutes,
-            'usedPercent' => $usedPercent >= 100 ? 100 : (int) min(99, max(0, round($usedPercent))),
+            'usedPercent' => self::roundedPercentOf($usedPercent),
             'resetsAt' => CarbonImmutable::createFromTimestamp($resetsAt),
             'reportedAt' => CarbonImmutable::now(),
         ]);
+    }
+
+    /**
+     * The percent in whole numbers, which reaches 100 only when all of the limit is used.
+     */
+    private static function roundedPercentOf(float $usedPercent): int
+    {
+        if ($usedPercent >= 100) {
+            return 100;
+        }
+
+        return (int) min(99, max(0, round($usedPercent)));
     }
 
     /**

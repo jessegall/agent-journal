@@ -83,9 +83,13 @@ final readonly class RecordShellCall
             }
 
             foreach ($this->processes->findByToolCall($call->runId, $requestId) as $process) {
-                $this->commands->dispatch($call->isMovedToBackground
-                    ? new MoveProcessToBackgroundCommand($process->id)
-                    : new FinishProcessCommand($process->id, FinishProcessData::new(output: $shell->output)));
+                if ($call->isMovedToBackground) {
+                    $command = new MoveProcessToBackgroundCommand($process->id);
+                } else {
+                    $command = new FinishProcessCommand($process->id, FinishProcessData::new(output: $shell->output));
+                }
+
+                $this->commands->dispatch($command);
             }
         }
     }

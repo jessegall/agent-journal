@@ -67,9 +67,11 @@ final readonly class TerminalProjectAgents implements ProjectAgentSource
      */
     private static function workingAgentOf(TerminalChat $chat, AgentContract $agent, bool $isWorking): WorkingAgent
     {
-        $state = $isWorking
-            ? ReaderStateData::of(ChatAgentStatus::Working->label(), StateTone::Busy)
-            : ReaderStateData::of(ChatAgentStatus::Idle->label(), StateTone::Quiet);
+        if ($isWorking) {
+            $state = ReaderStateData::of(ChatAgentStatus::Working->label(), StateTone::Busy);
+        } else {
+            $state = ReaderStateData::of(ChatAgentStatus::Idle->label(), StateTone::Quiet);
+        }
 
         return new WorkingAgent(
             actorId: $agent->actorId,

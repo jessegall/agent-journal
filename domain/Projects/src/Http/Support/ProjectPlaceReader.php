@@ -145,11 +145,13 @@ final readonly class ProjectPlaceReader
             ...Option::when($hasServerFiles, static fn (): PageActionData => ProjectActionsData::getActionOf($project)),
         ];
 
+        $presence = Option::when($link->allowsAgents(), fn (): ReaderStateData => $this->presenceOf($link));
+
         return ProjectPlaceData::from([
             'key' => 'computer',
             'icon' => Icon::Laptop,
             'name' => $link->machine->getOrElse(__('projects.page.places.computer')),
-            'state' => $link->allowsAgents() ? $this->presenceOf($link) : Optional::create(),
+            'state' => $presence->getOrCall(Optional::create(...)),
             'location' => $link->folder->getOrCall(Optional::create(...)),
             'note' => $isNoteShown ? $link->agentWorkLine() : Optional::create(),
             'command' => ReaderFieldData::from([
@@ -213,6 +215,11 @@ final readonly class ProjectPlaceReader
         $isUsed = $storage->is($project->readySources->first());
         $isFolder = $storage->type->is(StorageType::Folder);
         $agentsNote = __('projects.page.places.agents_work_here');
+        $actions = [];
+
+        if ($isUsed && $isFolder) {
+            $actions[] = ProjectActionsData::moveActionOf($project);
+        }
 
         return ProjectPlaceData::from([
             'key' => ProjectPlaceData::SERVER,
@@ -224,7 +231,7 @@ final readonly class ProjectPlaceReader
             'space' => self::spaceOf($storage)
                 ->filter(static fn (): bool => $storage->status->is(ProjectStorageStatus::Ready))
                 ->getOrCall(Optional::create(...)),
-            'actions' => $isUsed && $isFolder ? [ProjectActionsData::moveActionOf($project)] : [],
+            'actions' => $actions,
         ]);
     }
 
