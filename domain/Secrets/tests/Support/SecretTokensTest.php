@@ -13,7 +13,7 @@ final class SecretTokensTest extends EngineTestCase
 {
     use SeedsSecrets;
 
-    public function test_the_token_of_a_saved_secret_is_found_once_with_its_id_and_other_marks_are_not(): void
+    public function test_the_token_of_a_saved_secret_is_found_once_with_its_name_and_other_marks_are_not(): void
     {
         $this->actor();
         $this->fakeSecrets();
@@ -24,6 +24,6 @@ final class SecretTokensTest extends EngineTestCase
         $command = "login '{$token}' {$token} [[task:{$secret->id}]] [[secret:no]]";
         $found = $this->domain(SecretTokens::class)->tokensIn($command);
 
-        $this->assertSame([$token => $secret->id], $found);
+        $this->assertSame([$token => "secret:{$secret->id}"], $found);
     }
 }

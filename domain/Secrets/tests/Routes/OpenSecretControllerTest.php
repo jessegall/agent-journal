@@ -57,15 +57,15 @@ final class OpenSecretControllerTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$user, $agent]);
 
-        $this->open($secret->id)->assertNotFound();
+        $this->open($secret->id)->assertForbidden();
 
         $this->asActor($agent, fn () => $inboxes->send($inbox->id, "I want {$token}."));
 
-        $this->open($secret->id)->assertNotFound();
+        $this->open($secret->id)->assertForbidden();
 
         $this->asActor($user, fn () => $inboxes->send($inbox->id, "Use {$token} for it."));
 
-        $this->open($secret->id, '01jddddddddddddddddddddddd')->assertNotFound();
+        $this->open($secret->id, '01jddddddddddddddddddddddd')->assertForbidden();
 
         $response = $this->open($secret->id)->assertOk();
 
@@ -102,7 +102,7 @@ final class OpenSecretControllerTest extends EngineTestCase
 
         $inboxes->send($inbox->id, $secret->asResource()->token());
 
-        $this->open($secret->id)->assertNotFound();
+        $this->open($secret->id)->assertForbidden();
     }
 
     public function test_a_command_of_a_native_subagent_gets_nothing(): void
@@ -129,7 +129,7 @@ final class OpenSecretControllerTest extends EngineTestCase
         $native = $this->segmentOf($agent, isOfSubagent: true);
 
         $this->open($secret->id, $ofAgent)->assertOk();
-        $this->open($secret->id, $native)->assertNotFound();
+        $this->open($secret->id, $native)->assertForbidden();
     }
 
     /**
@@ -160,6 +160,29 @@ final class OpenSecretControllerTest extends EngineTestCase
         return $agent;
     }
 
+    public function test_a_refused_agent_hears_what_it_can_do_and_a_wrapper_of_before_still_gets_the_value(): void
+    {
+        $this->fakeSecrets();
+        $this->withExceptionHandling();
+
+        $user = $this->actor();
+        $agent = $this->runningAgent();
+        $secret = $this->savedSecret(self::VALUE);
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $agent]);
+
+        $this->assertStringContainsString($secret->asResource()->token(), $this->open($secret->id)->assertForbidden()->content());
+
+        $this->asActor($user, fn () => $this->domain(InboxesApi::class)->send($inbox->id, $secret->asResource()->token()));
+
+        Auth::logout();
+
+        $headers = ['Authorization' => 'Bearer '.self::TOKEN, 'Journal-Segment' => self::PROCESS_ID];
+
+        foreach (["/secret-values/{$secret->id}", "/secret-values/secret:{$secret->id}"] as $address) {
+            $this->assertSame(self::VALUE, $this->post($address, headers: $headers)->assertOk()->content());
+        }
+    }
+
     /**
      * Asks for the value as the program that runs the agent's command does, which no user is signed in to.
      */
@@ -167,7 +190,7 @@ final class OpenSecretControllerTest extends EngineTestCase
     {
         Auth::logout();
 
-        return $this->post("/secret-values/{$secretId}", headers: [
+        return $this->post("/line-tokens/secret/{$secretId}", headers: [
             'Authorization' => 'Bearer '.self::TOKEN,
             'Journal-Segment' => $processId,
         ]);
