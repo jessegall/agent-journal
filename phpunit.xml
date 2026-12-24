@@ -136,6 +136,8 @@
         <env name="AGENT_IMAGE" value="" force="true"/>
         <env name="JOURNAL_PUBLISHING_ROOT" value="/tmp/journal-publishing-test" force="true"/>
         <env name="AGENTS_SECURITY_PROFILES" value="/etc/journal/security" force="true"/>
+        <!-- A machine of eight processors with room, so no test depends on how busy the computer is. -->
+        <env name="JOURNAL_MACHINE_FOLDER" value="tests/Fixtures/Machine" force="true"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>

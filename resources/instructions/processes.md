@@ -6,8 +6,8 @@ Use your shell for quick reads such as `ls` and `git status`.
 - Give it a short name, such as “frontend test suite”, its type, and the command without `&` or a filter on its output.
   The type is `test` for tests and checks, `build` for what makes files, `server` for what has to stay on, `wait` for
   what mostly waits, such as for a time or for another machine, and `command` for the rest.
-- Only a few run at once, counted over all agents. Yours waits its turn by itself: a queued one is no fault, so never
-  start it twice or run it in your shell instead. `processes_read` shows what runs before it.
+- Only a few run at once, counted over all agents. Yours waits its turn, and for enough free memory, by itself: a queued
+  one is no fault, so never start it twice or run it in your shell instead. `processes_read` shows what it waits for.
 - Set `isShort` for one that is done within a minute, such as the tests of one file. Short ones have a place of their
   own, so they do not wait for the long ones.
 - A shell command that takes long moves to the background. It holds no place in the line.

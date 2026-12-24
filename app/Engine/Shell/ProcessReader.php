@@ -36,6 +36,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
         private DriverRegistry $drivers,
         private ProcessStartReader $starts,
         private QueueSlotReader $slots,
+        private MemoryWaits $waits,
     ) {}
 
     /**
@@ -197,6 +198,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
             $queuePosition,
             $this->holdersBefore($queuePosition),
             $stopperName,
+            $this->waits->reasonFor($process),
         );
     }
 

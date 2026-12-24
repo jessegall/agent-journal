@@ -16,6 +16,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Casts\DriverCast;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Machine\MachineShares;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -932,6 +933,19 @@ final class Process extends RootModel implements
     }
 
     /**
+     * The memory the process counts for before anyone knows what it uses: a test run or a build that is not short takes
+     * three times that of any other.
+     */
+    public function expectedBytes(): int
+    {
+        if ($this->type->isHeavy() && ! $this->is_short) {
+            return MachineShares::HEAVY_COMMAND_BYTES;
+        }
+
+        return intdiv(MachineShares::HEAVY_COMMAND_BYTES, 3);
+    }
+
+    /**
      * The place in the shared queue, or zero once the process leaves it. A short one only waits for the short ones, as
      * they have a slot of their own.
      */
@@ -1490,6 +1504,20 @@ final class Process extends RootModel implements
     protected function awaitingStart(Builder $query): void
     {
         $query->whereNull('started_at');
+    }
+
+    /**
+     * Limits the processes to those that started after the time or are about to start.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $time
+     */
+    #[Scope]
+    protected function startedSince(Builder $query, CarbonInterface $time): void
+    {
+        $query->where(static function (Builder $starting) use ($time): void {
+            $starting->whereNull('started_at')->orWhere('started_at', '>', $time);
+        });
     }
 
     /**

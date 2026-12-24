@@ -12,7 +12,8 @@ use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Gives running slots to waiting processes in the order they were added. One slot beside those of the limit is only for
- * a short one, so it need not wait for the long ones.
+ * a short one, so it need not wait for the long ones. While one runs, the next starts only when the machine has the memory
+ * free that it needs.
  */
 final readonly class ProcessQueue
 {
@@ -22,7 +23,7 @@ final readonly class ProcessQueue
     public const string LIMIT = 'engine.processes_at_once';
 
     /**
-     * The default limit.
+     * The limit where nobody knows what the machine has.
      */
     public const int DEFAULT_LIMIT = 2;
 
@@ -36,7 +37,11 @@ final readonly class ProcessQueue
      */
     public const int WARN_AFTER_MINUTES_DEFAULT = 15;
 
-    public function __construct(private Settings $settings) {}
+    public function __construct(
+        private Settings $settings,
+        private FreeMemoryReader $memory,
+        private MemoryWaits $waits,
+    ) {}
 
     /**
      * Starts every server that waits, as one needs no slot, fills the slot for a short one and then the free slots with
@@ -88,13 +93,15 @@ final readonly class ProcessQueue
     }
 
     /**
-     * Starts the processes that wait longest, as many as there are free slots.
+     * Starts the processes that wait longest, as many as there are free slots and as fit in the free memory. The first
+     * always starts when no other runs, so the line never stands still.
      *
      * @return Generator<int, StartProcess>
      */
     private function fillFreeSlots(): Generator
     {
-        $free = $this->slotCount() - self::usedSlotCount();
+        $used = self::usedSlotCount();
+        $free = $this->slotCount() - $used;
 
         if ($free < 1) {
             return;
@@ -102,7 +109,30 @@ final readonly class ProcessQueue
 
         $waiting = Process::query()->queuedInBackground()->oldest('queue_order')->limit($free)->get();
 
-        yield from $this->startAll($waiting);
+        foreach ($waiting as $place => $process) {
+            if ($used + $place > 0 && $this->isHeldForMemory($process)) {
+                return;
+            }
+
+            yield from $this->start($process);
+
+            $this->waits->clear();
+        }
+    }
+
+    /**
+     * Whether the process has to wait for free memory; one that does is kept, so its agent reads why and the line is
+     * tried again.
+     */
+    private function isHeldForMemory(Process $process): bool
+    {
+        foreach ($this->memory->shortageFor($process) as $shortage) {
+            $this->waits->hold($process, $shortage);
+
+            return true;
+        }
+
+        return false;
     }
 
     /**
@@ -114,9 +144,22 @@ final readonly class ProcessQueue
     private function startAll(Collection $waiting): Generator
     {
         foreach ($waiting as $process) {
-            $process->reserve();
-
-            yield new StartProcess($process->id);
+            yield from $this->start($process);
         }
+    }
+
+    /**
+     * Reserves a slot for the process and starts it.
+     *
+     * @param  Process  $process
+     * @return Generator<int, StartProcess>
+     */
+    private function start(Process $process): Generator
+    {
+        $process->reserve();
+
+        $this->waits->release($process);
+
+        yield new StartProcess($process->id);
     }
 }
