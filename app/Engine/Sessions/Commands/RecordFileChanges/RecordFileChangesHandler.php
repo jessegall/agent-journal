@@ -8,6 +8,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Sessions\Data\RecordFileChangesData;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\RunFiles;
 
 #[Handles(RecordFileChangesCommand::class)]
 final readonly class RecordFileChangesHandler extends CommandHandler
@@ -19,7 +20,9 @@ final readonly class RecordFileChangesHandler extends CommandHandler
     {
         $nativeSubagentKey = $data->call->flatMap($run->callingSubagentKeyOf(...));
 
-        $run->recordFileChanges($run->withoutChangesOfOthers($data, $nativeSubagentKey), $nativeSubagentKey);
+        $own = RunFiles::of($run)->withoutChangesOfOthers($data, $nativeSubagentKey);
+
+        $run->recordFileChanges($own, $nativeSubagentKey);
 
         return $run;
     }

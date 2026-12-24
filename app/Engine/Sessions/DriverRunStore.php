@@ -408,7 +408,7 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     {
         $openRun = DriverRun::query()->openOfActor($actorId)->newestFirst()->option();
 
-        return $openRun->map(static fn (DriverRun $run): array => $run->changedFilePaths())->getOrElse([]);
+        return $openRun->map(static fn (DriverRun $run): array => RunFiles::of($run)->changedPaths())->getOrElse([]);
     }
 
     /**
@@ -557,7 +557,7 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
         $changes = [];
 
         foreach ($runs as $run) {
-            $changes = [...$changes, ...$run->newestProjectFileChanges(self::READ_LIMIT - count($changes))];
+            $changes = [...$changes, ...RunFiles::of($run)->newestInProject(self::READ_LIMIT - count($changes))];
 
             if (count($changes) >= self::READ_LIMIT) {
                 break;

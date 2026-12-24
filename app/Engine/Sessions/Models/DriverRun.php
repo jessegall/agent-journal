@@ -13,7 +13,6 @@ use App\Engine\Drivers\Casts\DriverCast;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\Data\DriverImageData;
-use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\Data\NativeSubagentData;
 use App\Engine\Drivers\Data\NativeSubagentMessageData;
 use App\Engine\Drivers\Dto\HookToolUse;
@@ -46,13 +45,11 @@ use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Exceptions\DriverRunRefused;
 use App\Engine\Sessions\Models\Concerns\Api\DriverRunRelationApi;
-use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use App\Engine\Sessions\ToolCallMatcher;
 use App\Engine\States\Enums\HookType;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
-use Closure;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -150,11 +147,6 @@ final class DriverRun extends RootModel
     use DriverRunRelationApi;
 
     /**
-     * The folder in a project where the journal keeps its own files.
-     */
-    private const string JOURNAL_FOLDER = '.journal/';
-
-    /**
      * The most requests, and the most finishes, read of one tool call id: two show a reused id against a single one.
      */
     private const int DRIVER_CALL_LIMIT = 2;
@@ -163,11 +155,6 @@ final class DriverRun extends RootModel
      * The most characters of a job a native child is named after.
      */
     private const int SUBAGENT_NAME_LIMIT = 120;
-
-    /**
-     * The most starts and stops of native children read to know which still run.
-     */
-    private const int SUBAGENT_EVENTS_LIMIT = 200;
 
     /**
      * The columns of a hook call that say what it was and when, without its payload.
@@ -1091,52 +1078,6 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * The paths of the files the run changed, each once in the order it was first changed: relative to the run's
-     * working folder, and whole for a file outside it.
-     *
-     * @return list<string>
-     */
-    public function changedFilePaths(): array
-    {
-        $folder = $this->working_folder->map(self::folderPrefixOf(...));
-
-        return $this->allFileChangesInOrder()
-            ->pluck('path')
-            ->unique()
-            ->map(self::pathWithin(?, $folder))
-            ->values()
-            ->all();
-    }
-
-    /**
-     * The newest changes the agent itself made to files in the run's working folder, by their path from it, the newest
-     * first; all of its changes for a run without a working folder. What it wrote elsewhere, in the journal's own
-     * folder or in the worktree of a native child that ended is left out.
-     *
-     * @param  int  $limit
-     * @return list<DriverRunFileChangeResource>
-     */
-    public function newestProjectFileChanges(int $limit): array
-    {
-        $runningIds = $this->runningSubagentIds();
-        $current = $this->getNewestFileChangesByAgent($limit)->reject($this->isInLeftWorktree(?, $runningIds));
-
-        return $this->projectFileChangesOf($current, $this->pathInProject(...));
-    }
-
-    /**
-     * The changes a native child made to files in the run's working folder, each named by its path from the child's own
-     * worktree or from that folder.
-     *
-     * @param  Collection<int, DriverRunFileChange>  $fileChanges
-     * @return list<DriverRunFileChangeResource>
-     */
-    public function projectFileChangesOfSubagent(Collection $fileChanges): array
-    {
-        return $this->projectFileChangesOf($fileChanges, $this->pathOfSubagent(...));
-    }
-
-    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -1215,39 +1156,6 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * The changes a look at the folder found, without the files somebody else in the same driver was recorded changing
-     * while the command ran: a native child that works beside the agent, or the agent beside a child.
-     *
-     * @param  RecordFileChangesData  $data
-     * @param  Option<string>  $nativeSubagentKey
-     * @return RecordFileChangesData
-     */
-    public function withoutChangesOfOthers(
-        RecordFileChangesData $data,
-        Option $nativeSubagentKey,
-    ): RecordFileChangesData {
-        $request = $data->call->flatMap(fn (string $id): Option => $this->toolCallsWithDriverIds([$id])->option());
-
-        foreach ($request as $call) {
-            $others = DriverRunFileChange::queryUnder(self::query()->inHostRun($this->machineRun()->id))
-                ->where('created_at', '>=', $call->created_at)
-                ->whereRaw("coalesce(native_subagent_key, '') <> ?", [$nativeSubagentKey->getOrElse('')])
-                ->pluck('path')
-                ->map($this->pathInProject(...))
-                ->all();
-
-            $changes = array_filter(
-                $data->changes,
-                fn (FileChangeData $change): bool => ! in_array($this->pathInProject($change->path), $others, true),
-            );
-
-            return RecordFileChangesData::new(array_values($changes), $data->call);
-        }
-
-        return $data;
-    }
-
-    /**
      * The native child whose start or stop the call reports; none for any other call.
      *
      * @param  HookCall  $call
@@ -1298,6 +1206,14 @@ final class DriverRun extends RootModel
         $call = $this->toolCallsWithDriverIds([$driverCallId])->option();
 
         return $call->flatMap(static fn (DriverRunHookCall $found): Option => $found->native_subagent_key);
+    }
+
+    /**
+     * How the driver of the run writes its hook payloads.
+     */
+    public function hooks(): ProviderHookProtocol
+    {
+        return Container::getInstance()->make(AccountProviderRegistry::class)->hooksOfDriver($this->driver);
     }
 
     // ----------[ Asserts ]----------
@@ -1500,14 +1416,6 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * How the driver of the run writes its hook payloads.
-     */
-    private function hooks(): ProviderHookProtocol
-    {
-        return Container::getInstance()->make(AccountProviderRegistry::class)->hooksOfDriver($this->driver);
-    }
-
-    /**
      * The request of the tool the hook call finished; none for one that names no tool or request.
      *
      * @param  DriverRunHookCall  $finish
@@ -1536,122 +1444,6 @@ final class DriverRun extends RootModel
     private function isActorsOpenRun(Actor $actor, string $driver): bool
     {
         return ! $this->is_ended && $this->actor_id === $actor->actorId() && $this->driver === $driver;
-    }
-
-    /**
-     * The folder with one slash at its end.
-     */
-    private static function folderPrefixOf(string $folder): string
-    {
-        return rtrim($folder, '/').'/';
-    }
-
-    /**
-     * Whether the file, named by its path from the working folder, lies outside that folder or in the journal's own.
-     */
-    private static function isOutsideProject(string $path): bool
-    {
-        return str_starts_with($path, '/') || str_starts_with($path, self::JOURNAL_FOLDER);
-    }
-
-    /**
-     * The changes that are of files in the run's working folder, each named as the closure names its path.
-     *
-     * @param  Collection<int, DriverRunFileChange>  $fileChanges
-     * @param  Closure(string): string  $nameOf
-     * @return list<DriverRunFileChangeResource>
-     */
-    private function projectFileChangesOf(Collection $fileChanges, Closure $nameOf): array
-    {
-        $changes = $fileChanges
-            ->toBase()
-            ->map(static fn (
-                DriverRunFileChange $change,
-            ): DriverRunFileChangeResource => $change->asResource()->withPath(
-                $nameOf($change->path),
-            ));
-
-        if ($this->working_folder->isEmpty()) {
-            return $changes->values()->all();
-        }
-
-        return $changes
-            ->reject(static fn (DriverRunFileChangeResource $change): bool => self::isOutsideProject($change->path))
-            ->values()
-            ->all();
-    }
-
-    /**
-     * The driver's own ids of the native children of the run that started and did not stop yet.
-     *
-     * @return list<string>
-     */
-    private function runningSubagentIds(): array
-    {
-        $calls = $this->hookCalls()->subagentStartsAndStopsNewestFirst()->limit(self::SUBAGENT_EVENTS_LIMIT)->get();
-        $isRunningById = [];
-
-        foreach ($calls->reverse() as $call) {
-            foreach ($this->nativeSubagentOf($call->payload) as $seen) {
-                $isRunningById[$seen->occurrence] = $seen->isStarted;
-            }
-        }
-
-        $running = array_filter($isRunningById);
-        $runningIds = [];
-
-        foreach (array_keys($running) as $id) {
-            $runningIds[] = (string) $id;
-        }
-
-        return $runningIds;
-    }
-
-    /**
-     * Whether the change lies in the worktree of a native child that is not among the running ones: a child that
-     * stopped, or one of an earlier run whose worktree is gone.
-     *
-     * @param  DriverRunFileChange  $change
-     * @param  list<string>  $runningIds
-     * @return bool
-     */
-    private function isInLeftWorktree(DriverRunFileChange $change, array $runningIds): bool
-    {
-        $childId = $this->hooks()->subagentOfWorktree($change->path);
-
-        return $childId->filterNot(in_array(?, $runningIds, true))->isDefined();
-    }
-
-    /**
-     * The path from the run's working folder when the file lies inside it, else whole.
-     */
-    private function pathInProject(string $path): string
-    {
-        return self::pathWithin($path, $this->working_folder->map(self::folderPrefixOf(...)));
-    }
-
-    /**
-     * The path of a file a native child used, from its own worktree when the file lies in one, else from the run's folder.
-     */
-    private function pathOfSubagent(string $path): string
-    {
-        return $this->pathInProject($this->hooks()->pathInSubagentWorktree($path));
-    }
-
-    /**
-     * The path relative to the folder when it lies inside it, else whole.
-     *
-     * @param  string  $path
-     * @param  Option<string>  $folder
-     * @return string
-     */
-    private static function pathWithin(string $path, Option $folder = new None()): string
-    {
-        foreach ($folder->filter(str_starts_with($path, ?)) as $prefix) {
-            return substr($path, strlen($prefix));
-        }
-
-        return $path;
     }
 
     /**
