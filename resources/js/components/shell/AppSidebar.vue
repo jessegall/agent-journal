@@ -66,10 +66,10 @@ function closeSheet(): void {
         >
             <Logo />
             <template v-if="!isMini">
-                <span class="min-w-0 flex-1 truncate font-semibold">{{ installation.name }}</span>
+                <span class="min-w-8 flex-1 truncate font-semibold">{{ installation.name }}</span>
             </template>
             <template v-if="!isMini">
-                <SidebarActions :shell="shell" />
+                <SidebarActions :shell="shell" class="min-w-0 flex-wrap justify-end" />
             </template>
             <IconButton
                 :icon="isMini ? 'sidebar-expand' : 'sidebar-collapse'"
