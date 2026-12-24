@@ -7,14 +7,14 @@ namespace App\Engine\Shell\Contracts;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Dto\ProcessObservation;
-use App\Engine\Shell\JournalProcessStore;
+use App\Engine\Shell\JournalProcessSupervisor;
 use Illuminate\Container\Attributes\Bind;
 
 /**
  * The processes that do work of the journal itself, each by the record it works on. The domain that does the work
  * reports its start here and its end with an event.
  */
-#[Bind(JournalProcessStore::class)]
+#[Bind(JournalProcessSupervisor::class)]
 interface JournalProcesses
 {
     /**

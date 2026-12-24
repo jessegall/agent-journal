@@ -34,7 +34,7 @@ final class CreateJournalProcessData extends CommandData
         #[Max(4000)]
         public readonly string $command,
         public readonly ProcessType $type,
-        public readonly Option $workSubject = new None(),
+        public readonly Option $workSubject,
     ) {}
 
     /**
