@@ -87,7 +87,8 @@ final class HealthAlert extends RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * The alert of a measure that went over its limit: the one that ended a moment ago, which returns, or a new one.
+     * The alert of a measure that went over its limit: the one that ended a moment ago, which returns, or a new one. A new
+     * one stays quiet for as long as the one before it was to be.
      */
     public static function openFor(HealthMeasure $measure): self
     {
@@ -108,6 +109,10 @@ final class HealthAlert extends RootModel
 
         $alert->measure = $measure;
         $alert->started_at = now();
+
+        foreach (self::query()->forMeasure($measure)->newestFirst()->limit(1)->option() as $previous) {
+            $alert->keepQuietAs($previous);
+        }
 
         $alert->save();
 
@@ -182,6 +187,16 @@ final class HealthAlert extends RootModel
     public static function deleteOld(): void
     {
         self::query()->endedBefore(CarbonImmutable::now()->subDays(self::DAYS_KEPT))->delete();
+    }
+
+    /**
+     * Stays quiet until the time the previous alert of the measure was kept quiet, when that is still to come.
+     */
+    private function keepQuietAs(self $previous): void
+    {
+        if ($previous->isIgnored()) {
+            $this->ignored_until = $previous->ignored_until->get();
+        }
     }
 
     // ----------[ Predicates ]----------
