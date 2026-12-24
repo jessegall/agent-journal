@@ -23,6 +23,7 @@ use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\StartChatData;
 use Domain\Chat\Exceptions\ChatStartRefused;
 use Domain\Chat\Jobs\MarkStartedChat;
+use Domain\Chat\Support\NewAgentChoices;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -31,7 +32,6 @@ use Domain\Core\Agents\Dto\AgentChoice;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
-use Domain\Chat\Support\NewAgentChoices;
 use Generator;
 use Spatie\LaravelData\Optional;
 

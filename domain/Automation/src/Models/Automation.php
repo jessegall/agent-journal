@@ -72,40 +72,42 @@ use Override;
  * Automation domain.
  *
  * @implements ApiRecordProvider<AutomationResource>
+ *
  * @property string $id
  * @property string $actor_id
  * @property int $number
  * @property string $title
  * @property string $place
  * @property AutomationStatus $status
- * @property \Domain\Automation\Data\TriggerData $trigger
- * @property \Domain\Automation\Data\ActionData $action
- * @property \App\Engine\Options\ClearableOption<string> $next_at
+ * @property TriggerData $trigger
+ * @property ActionData $action
+ * @property ClearableOption<string> $next_at
  * @property int $version
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property \App\Engine\Options\ClearableOption<string> $slot_at
+ * @property ClearableOption<string> $slot_at
  * @property Limit $limit
- * @property \App\Engine\Options\ClearableOption<string> $last_run_at
+ * @property ClearableOption<string> $last_run_at
  * @property int $edited_version
  * @property int $history_version
- * @property \App\Engine\Options\ClearableOption<string> $request_key
- * @property \App\Engine\Options\ClearableOption<string> $said_word
- * @property \App\Engine\Options\ClearableOption<string> $said_actor_id
+ * @property ClearableOption<string> $request_key
+ * @property ClearableOption<string> $said_word
+ * @property ClearableOption<string> $said_actor_id
  * @property ReachDecision $decision
- * @property \App\Engine\Options\ClearableOption<string> $editor_actor_id
- * @property \App\Engine\Options\ClearableOption<string> $approver_actor_id
- * @property \App\Engine\Options\ClearableOption<string> $said_place
- * @property \App\Engine\Options\ClearableOption<string> $destination
- * @property \App\Engine\Options\ClearableOption<string> $event_key
- * @property \App\Engine\Options\ClearableOption<string> $check_at
- * @property \App\Engine\Options\ClearableOption<string> $check_attempt
- * @property \App\Engine\Options\ClearableOption<\Domain\Automation\Data\CheckStateData> $check_state
- * @property \App\Engine\Options\ClearableOption<string> $set_from
- * @property-read Collection<int, \Domain\Automation\Models\AutomationRun> $runs
+ * @property ClearableOption<string> $editor_actor_id
+ * @property ClearableOption<string> $approver_actor_id
+ * @property ClearableOption<string> $said_place
+ * @property ClearableOption<string> $destination
+ * @property ClearableOption<string> $event_key
+ * @property ClearableOption<string> $check_at
+ * @property ClearableOption<string> $check_attempt
+ * @property ClearableOption<CheckStateData> $check_state
+ * @property ClearableOption<string> $set_from
+ * @property-read Collection<int, AutomationRun> $runs
  * @property-read int|null $runs_count
- * @property-read Collection<int, \Domain\Automation\Models\AutomationRun> $runsWaiting
+ * @property-read Collection<int, AutomationRun> $runsWaiting
  * @property-read int|null $runs_waiting_count
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> containingDefinition(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> due(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -120,6 +122,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> waitingForSpeaker(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingForWords(string $place, list<string> $words, string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ *
  * @mixin \Eloquent
  */
 #[Table('automations')]

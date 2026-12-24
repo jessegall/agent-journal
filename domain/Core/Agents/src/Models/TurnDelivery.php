@@ -41,12 +41,13 @@ use Override;
  * @property string $inbox_id
  * @property string $cause_key
  * @property list<string> $message_ids
- * @property \Domain\Core\Agents\Enums\TurnDeliveryStatus $status
+ * @property TurnDeliveryStatus $status
  * @property int $version
- * @property \App\Engine\Options\ClearableOption<string> $reason
+ * @property ClearableOption<string> $reason
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Inbox $inbox
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> accepted()
  * @method static \App\Engine\Domains\ModelQuery<static> containingAny(list<string> $messageIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -62,6 +63,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> sending()
  * @method static \App\Engine\Domains\ModelQuery<static> unsettled()
  * @method static \App\Engine\Domains\ModelQuery<static> waiting()
+ *
  * @mixin \Eloquent
  */
 #[KeepsNewest(self::KEPT)]

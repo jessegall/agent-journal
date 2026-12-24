@@ -61,17 +61,18 @@ use Override;
  * @property string $record
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property \App\Engine\Options\ClearableOption<string> $parent_comment_id
- * @property \App\Engine\Options\ClearableOption<string> $quote
+ * @property ClearableOption<string> $parent_comment_id
+ * @property ClearableOption<string> $quote
  * @property bool $is_resolved
- * @property \App\Engine\Options\ClearableOption<string> $quote_before
- * @property \App\Engine\Options\ClearableOption<string> $quote_after
- * @property \App\Engine\Options\ClearableOption<int> $quote_start
+ * @property ClearableOption<string> $quote_before
+ * @property ClearableOption<string> $quote_after
+ * @property ClearableOption<int> $quote_start
  * @property-read Comment|null $parentComment
- * @property-read Collection<int, \Domain\Comments\Models\CommentReceipt> $receipts
+ * @property-read Collection<int, CommentReceipt> $receipts
  * @property-read int|null $receipts_count
  * @property-read Collection<int, Comment> $replies
  * @property-read int|null $replies_count
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -88,6 +89,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> replyingTo(\Illuminate\Database\Eloquent\Collection $comments)
  * @method static \App\Engine\Domains\ModelQuery<static> startingThreads()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ *
  * @mixin \Eloquent
  */
 #[Table('comments')]

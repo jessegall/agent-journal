@@ -74,6 +74,7 @@ use Spatie\LaravelData\Optional;
  * The settings an agent starts with: which driver, model and effort it runs on, and the brief it starts from. The root of the Profiles domain.
  *
  * @implements ApiRecordProvider<ProfileResource>
+ *
  * @property string $id
  * @property string $actor_id
  * @property int $number
@@ -85,19 +86,20 @@ use Spatie\LaravelData\Optional;
  * @property Carbon|null $updated_at
  * @property bool $is_main_agent
  * @property ProfileAccessData $access
- * @property \App\Engine\Data\DataCollection<int, \Domain\Profiles\Data\ProfileRequirementData> $requirements
- * @property \App\Engine\Options\ClearableOption<string> $key
+ * @property DataCollection<int, ProfileRequirementData> $requirements
+ * @property ClearableOption<string> $key
  * @property string|null $text_digest
- * @property \App\Engine\Options\ClearableOption<string> $text_actor_id
+ * @property ClearableOption<string> $text_actor_id
  * @property string $effort
  * @property list<string> $excluded_instructions
  * @property string|null $shipped_key
- * @property \App\Engine\Options\ClearableOption<string> $toolkit_image_id
- * @property-read Collection<int, \Domain\Profiles\Models\AgentProfile> $agents
+ * @property ClearableOption<string> $toolkit_image_id
+ * @property-read Collection<int, AgentProfile> $agents
  * @property-read int|null $agents_count
- * @property-read \App\Engine\Actors\Models\Actor|null $textActor
- * @property-read Collection<int, \Domain\Profiles\Models\AddressRequest> $waitingAddressRequests
+ * @property-read Models\Actor|null $textActor
+ * @property-read Collection<int, AddressRequest> $waitingAddressRequests
  * @property-read int|null $waiting_address_requests_count
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -121,6 +123,7 @@ use Spatie\LaravelData\Optional;
  * @method static \App\Engine\Domains\ModelQuery<static> shippedOutside(list<string> $keys)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withWaitingAddresses()
+ *
  * @mixin \Eloquent
  */
 #[TakesComments]

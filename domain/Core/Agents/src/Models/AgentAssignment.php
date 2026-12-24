@@ -45,22 +45,23 @@ use Override;
  * @property string $message_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property \App\Engine\Options\ClearableOption<string> $received_message_id
- * @property \App\Engine\Options\ClearableOption<int> $received_message_number
- * @property \App\Engine\Options\ClearableOption<int> $received_message_version
- * @property \App\Engine\Options\ClearableOption<string> $provider
- * @property \App\Engine\Options\ClearableOption<string> $model
- * @property \App\Engine\Options\ClearableOption<string> $effort
- * @property \App\Engine\Options\ClearableOption<string> $workspace_mode
- * @property-read \Domain\Core\Agents\Models\Agent $child
+ * @property ClearableOption<string> $received_message_id
+ * @property ClearableOption<int> $received_message_number
+ * @property ClearableOption<int> $received_message_version
+ * @property ClearableOption<string> $provider
+ * @property ClearableOption<string> $model
+ * @property ClearableOption<string> $effort
+ * @property ClearableOption<string> $workspace_mode
+ * @property-read Agent $child
  * @property-read Actor $childActor
  * @property-read Inbox $inbox
  * @property-read Message $message
  * @property-read Collection<int, Message> $messages
  * @property-read int|null $messages_count
  * @property-read Message|null $newestMessage
- * @property-read \Domain\Core\Agents\Models\Agent $parent
+ * @property-read Agent $parent
  * @property-read Actor $parentActor
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> betweenActors(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> childIds()
  * @method static \App\Engine\Domains\ModelQuery<static> existingForAgents()
@@ -76,6 +77,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withoutReport()
+ *
  * @mixin \Eloquent
  */
 #[Table('agent_assignments')]

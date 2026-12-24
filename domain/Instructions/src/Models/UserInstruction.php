@@ -65,16 +65,17 @@ use Override;
  * @property string $name
  * @property string $body
  * @property string|null $text_digest
- * @property \App\Engine\Options\ClearableOption<string> $text_actor_id
+ * @property ClearableOption<string> $text_actor_id
  * @property bool $is_enabled
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property \App\Engine\Options\ClearableOption<string> $drafter_id
+ * @property ClearableOption<string> $drafter_id
  * @property int $text_version
  * @property float $position
- * @property-read Collection<int, \Domain\Instructions\Models\UserInstructionRevision> $revisions
+ * @property-read Collection<int, UserInstructionRevision> $revisions
  * @property-read int|null $revisions_count
- * @property-read \App\Engine\Actors\Models\Actor|null $textActor
+ * @property-read Models\Actor|null $textActor
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> draftedBy(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> enabled()
@@ -90,6 +91,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withoutText()
  * @method static \App\Engine\Domains\ModelQuery<static> written()
+ *
  * @mixin \Eloquent
  */
 #[TakesComments]

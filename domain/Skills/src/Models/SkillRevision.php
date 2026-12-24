@@ -28,7 +28,8 @@ use Override;
  * @property string $body
  * @property string $description
  * @property Carbon $created_at
- * @property-read \Domain\Skills\Models\Skill $root
+ * @property-read Skill $root
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -36,6 +37,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ *
  * @mixin \Eloquent
  */
 #[SequenceNumber('number')]

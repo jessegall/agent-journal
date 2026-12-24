@@ -42,7 +42,7 @@ use Override;
  * @property string $plugin_id
  * @property string $release_id
  * @property string $project_id
- * @property \App\Engine\Options\ClearableOption<string> $checkout_id
+ * @property ClearableOption<string> $checkout_id
  * @property string $actor_id
  * @property int $grant_revision
  * @property CheckRunState $state
@@ -63,9 +63,10 @@ use Override;
  * @property int $files_checked
  * @property int $files_total
  * @property-read int|null $findings_count
- * @property-read Collection<int, \Domain\Plugins\Models\PluginFinding> $findings
- * @property-read \Domain\Plugins\Models\PluginRelease $release
- * @property-read \Domain\Plugins\Models\Plugin $root
+ * @property-read Collection<int, PluginFinding> $findings
+ * @property-read PluginRelease $release
+ * @property-read Plugin $root
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
  * @method static \App\Engine\Domains\ModelQuery<static> forWorkingFolder(\Domain\Plugins\Dto\WorkingFolder $workingFolder)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -77,6 +78,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> queued()
  * @method static \App\Engine\Domains\ModelQuery<static> replaced()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingForFolder()
+ *
  * @mixin \Eloquent
  */
 #[KeepsNewest(self::KEPT)]

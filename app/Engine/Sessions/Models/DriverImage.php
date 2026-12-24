@@ -38,17 +38,18 @@ use Override;
  * @property string $content_key
  * @property string $private_tag
  * @property int $generation
- * @property \App\Engine\Options\ClearableOption<string> $owner_hash
+ * @property ClearableOption<string> $owner_hash
  * @property CarbonImmutable|null $expires_at
- * @property \App\Engine\Sessions\Enums\DriverImageStatus $status
- * @property \App\Engine\Options\ClearableOption<string> $image_digest
- * @property \App\Engine\Options\ClearableOption<string> $last_used_at
- * @property \App\Engine\Options\ClearableOption<string> $removed_at
+ * @property DriverImageStatus $status
+ * @property ClearableOption<string> $image_digest
+ * @property ClearableOption<string> $last_used_at
+ * @property ClearableOption<string> $removed_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property \App\Engine\Options\ClearableOption<string> $name
- * @property-read Collection<int, \App\Engine\Sessions\Models\DriverImageUse> $uses
+ * @property ClearableOption<string> $name
+ * @property-read Collection<int, DriverImageUse> $uses
  * @property-read int|null $uses_count
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> lastUsedFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -60,6 +61,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> withTag(string $tag)
  * @method static \App\Engine\Domains\ModelQuery<static> withTags(list<string> $tags)
  * @method static \App\Engine\Domains\ModelQuery<static> withoutKeys(list<string> $keys)
+ *
  * @mixin \Eloquent
  */
 #[Table('driver_images')]

@@ -29,10 +29,11 @@ use Override;
  * @property int $number
  * @property string $actor_id
  * @property string $title
- * @property \App\Engine\Options\ClearableOption<string> $abstract
- * @property \App\Engine\Options\ClearableOption<string> $body
+ * @property ClearableOption<string> $abstract
+ * @property ClearableOption<string> $body
  * @property Carbon $created_at
- * @property-read \Domain\Documents\Models\Document $root
+ * @property-read Document $root
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
@@ -41,6 +42,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ *
  * @mixin \Eloquent
  */
 #[SequenceNumber('number')]

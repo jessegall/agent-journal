@@ -146,7 +146,7 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
         $this->assertStringNotContainsString('your subagent', $this->toolRequestOf($subagent)->context->getOrElse(''));
     }
 
-    public function test_the_main_agent_is_not_told_of_what_another_agent_writes_on_the_work_of_its_subagent(): void
+    public function test_nobody_is_told_of_what_another_agent_writes_on_the_work_of_a_subagent(): void
     {
         $subagent = $this->agentActor();
 
@@ -154,7 +154,7 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
 
         $comment = $this->commentOf($this->agentActor(), $this->taskOf($subagent));
 
-        $this->assertSame([$subagent->actorId()], $this->toldOf($comment));
+        $this->assertSame([], $this->toldOf($comment));
     }
 
     public function test_an_agent_is_not_told_of_its_own_comment(): void

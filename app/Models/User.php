@@ -46,12 +46,14 @@ use SensitiveParameter;
  * @property bool $is_owner
  * @property CarbonImmutable|null $joined_at
  * @property-read \App\Engine\Actors\Models\Actor $actor
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> firstOwner()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> owners()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withEmail(string $email)
+ *
  * @mixin \Eloquent
  */
 #[Table('users')]

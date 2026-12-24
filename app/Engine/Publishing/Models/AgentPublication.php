@@ -38,12 +38,13 @@ use Override;
  * @property string $actor_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property \App\Engine\Options\ClearableOption<string> $selected_digest
+ * @property ClearableOption<string> $selected_digest
  * @property int $requested_number
- * @property \App\Engine\Options\ClearableOption<string> $delivery_failure
- * @property \App\Engine\Options\ClearableOption<string> $current_digest
- * @property-read Collection<int, \App\Engine\Publishing\Models\PublicationVersion> $newestVersion
+ * @property ClearableOption<string> $delivery_failure
+ * @property ClearableOption<string> $current_digest
+ * @property-read Collection<int, PublicationVersion> $newestVersion
  * @property-read int|null $newest_version_count
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> amongActors(\App\Engine\Options\Option<list<string>> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> behind()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
@@ -54,6 +55,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
  * @mixin \Eloquent
  */
 #[Table('agent_publications')]

@@ -80,29 +80,30 @@ use Override;
  * @property string $run_id
  * @property string $tool_call_id
  * @property string $command
- * @property \App\Engine\Options\ClearableOption<string> $output
+ * @property ClearableOption<string> $output
  * @property ProcessStatus $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property \App\Engine\Options\ClearableOption<string> $name
- * @property \App\Engine\Options\ClearableOption<int> $exit_code
- * @property \App\Engine\Options\ClearableOption<string> $working_folder
- * @property class-string<\App\Engine\Drivers\Contracts\Driver> $driver
- * @property \App\Engine\Options\ClearableOption<string> $started_at
+ * @property ClearableOption<string> $name
+ * @property ClearableOption<int> $exit_code
+ * @property ClearableOption<string> $working_folder
+ * @property class-string<Driver> $driver
+ * @property ClearableOption<string> $started_at
  * @property int $queue_order
- * @property \App\Engine\Options\ClearableOption<string> $native_subagent_key
- * @property \App\Engine\Options\ClearableOption<string> $asked_at
- * @property \App\Engine\Options\ClearableOption<string> $kept_at
- * @property \App\Engine\Options\ClearableOption<string> $stop_requested_at
- * @property \App\Engine\Options\ClearableOption<string> $stop_failed_at
+ * @property ClearableOption<string> $native_subagent_key
+ * @property ClearableOption<string> $asked_at
+ * @property ClearableOption<string> $kept_at
+ * @property ClearableOption<string> $stop_requested_at
+ * @property ClearableOption<string> $stop_failed_at
  * @property ProcessType $type
- * @property \App\Engine\Options\ClearableOption<int> $number
- * @property \App\Engine\Options\ClearableOption<int> $idle_minutes
- * @property \App\Engine\Options\ClearableOption<\App\Engine\Shell\Enums\StopReason> $stop_reason
- * @property \App\Engine\Options\ClearableOption<string> $stopper_actor_id
+ * @property ClearableOption<int> $number
+ * @property ClearableOption<int> $idle_minutes
+ * @property ClearableOption<StopReason> $stop_reason
+ * @property ClearableOption<string> $stopper_actor_id
  * @property bool $is_short
- * @property \App\Engine\Options\ClearableOption<string> $without_reply_since
+ * @property ClearableOption<string> $without_reply_since
  * @property-read DriverRun $run
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> aheadOf(Process $process)
  * @method static \App\Engine\Domains\ModelQuery<static> awaitingStart()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
@@ -160,6 +161,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> withToolCall(string $runId, string $toolCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> withoutNumberOrEndedBefore(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> withoutOutput()
+ *
  * @mixin \Eloquent
  */
 #[Table('processes')]

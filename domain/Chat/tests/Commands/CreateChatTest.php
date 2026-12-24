@@ -15,12 +15,12 @@ use App\Engine\Records\LinkReader;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Contracts\NewAgentSetup;
-use Domain\Core\Agents\Dto\AgentChoice;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\FirstMessageData;
 use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Dto\AgentChoice;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -156,7 +156,7 @@ final class CreateChatTest extends EngineTestCase
             ),
         );
 
-        $this->dispatch(new CreateChatCommand($accountId, $data, None::create(), new Some($profile->id)));
+        $this->dispatch(new CreateChatCommand($accountId, $data, choices: ['profile' => $profile->id]));
 
         $agent = $this->app->make(ActorResolver::class)->actorOf(Agent::query()->firstOrFail()->actor_id);
 
@@ -214,7 +214,7 @@ final class CreateChatTest extends EngineTestCase
         $subject = new RecordReference('task', $task->id);
 
         $created = $this->dispatch(
-            new CreateChatCommand($accountId, $data, None::create(), None::create(), new Some($subject)),
+            new CreateChatCommand($accountId, $data, subject: new Some($subject)),
         );
 
         $chatIds = $this->app->make(LinkReader::class)->idsWithSubject($subject, Inbox::class);

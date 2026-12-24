@@ -32,16 +32,17 @@ use Override;
  * @property string $storage_id
  * @property string $operation_id
  * @property string $generation
- * @property \App\Engine\Options\ClearableOption<string> $location
- * @property \App\Engine\Options\ClearableOption<string> $digest
- * @property \App\Engine\Options\ClearableOption<string> $key_reference
+ * @property ClearableOption<string> $location
+ * @property ClearableOption<string> $digest
+ * @property ClearableOption<string> $key_reference
  * @property BackupDisk $disk
  * @property bool $is_restore_tested
- * @property \App\Engine\Options\ClearableOption<string> $restore_fault
- * @property \App\Engine\Options\ClearableOption<string> $restore_operation_id
+ * @property ClearableOption<string> $restore_fault
+ * @property ClearableOption<string> $restore_operation_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read \Domain\Projects\Models\Project $root
+ * @property-read Project $root
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> forOperation(string $operationId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRestoreOperation(string $restoreOperationId)
  * @method static \App\Engine\Domains\ModelQuery<static> forStorage(string $storageId)
@@ -50,6 +51,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> restoreTested()
  * @method static \App\Engine\Domains\ModelQuery<static> withLocation()
+ *
  * @mixin \Eloquent
  */
 #[Table('project_backups')]

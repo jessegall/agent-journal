@@ -34,20 +34,21 @@ use Override;
  * waits for approves it.
  *
  * @property string $id
- * @property \App\Engine\Options\ClearableOption<string> $account_id
+ * @property ClearableOption<string> $account_id
  * @property string $actor_id
  * @property string $decider_actor_id
  * @property string $inbox_id
- * @property \App\Engine\Options\ClearableOption<int> $base_version
+ * @property ClearableOption<int> $base_version
  * @property string $name
  * @property string $reason
- * @property \Domain\Integrations\Data\ServiceReadingData $reading
+ * @property ServiceReadingData $reading
  * @property IntegrationProposalStatus $status
  * @property Carbon $expires_at
- * @property \App\Engine\Options\ClearableOption<string> $decided_at
+ * @property ClearableOption<string> $decided_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read \Domain\Integrations\Models\IntegrationAccount|null $account
+ * @property-read IntegrationAccount|null $account
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> endedWithoutIntegration()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -56,6 +57,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> waiting()
+ *
  * @mixin \Eloquent
  */
 #[KeepsNewest(self::KEPT)]

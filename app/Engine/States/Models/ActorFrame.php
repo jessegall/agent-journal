@@ -30,8 +30,9 @@ use Override;
  * @property array<array-key, mixed> $data
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property \App\Engine\Options\ClearableOption<string> $parent_id
+ * @property ClearableOption<string> $parent_id
  * @property-read ActorFrame|null $parent
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActors(list<string> $actorIds)
@@ -40,6 +41,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> topFirst()
+ *
  * @mixin \Eloquent
  */
 #[Table('actor_frames')]

@@ -24,20 +24,22 @@ use Override;
  *
  * @property string $id
  * @property string $agent_id
- * @property \App\Engine\Options\ClearableOption<string> $message_id
+ * @property ClearableOption<string> $message_id
  * @property SubagentMessageType $type
  * @property bool $is_by_subagent
- * @property \App\Engine\Options\ClearableOption<string> $title
- * @property \App\Engine\Options\ClearableOption<string> $body
+ * @property ClearableOption<string> $title
+ * @property ClearableOption<string> $body
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property int $changed_files
- * @property-read \Domain\Core\Agents\Models\Agent $agent
+ * @property-read Agent $agent
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> forMessage(string $messageId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withSubagent(string $agentId)
+ *
  * @mixin \Eloquent
  */
 #[Table('subagent_messages')]

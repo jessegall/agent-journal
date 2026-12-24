@@ -51,21 +51,22 @@ use Override;
  * @property ProjectCheckoutStatus $status
  * @property string $operation_id
  * @property string $generation
- * @property \App\Engine\Options\ClearableOption<string> $start_commit
- * @property \App\Engine\Options\ClearableOption<string> $branch
+ * @property ClearableOption<string> $start_commit
+ * @property ClearableOption<string> $branch
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property CheckoutRole $role
- * @property \App\Engine\Options\ClearableOption<string> $shared_from_id
- * @property \App\Engine\Options\ClearableOption<string> $occurrence
- * @property \App\Engine\Options\ClearableOption<string> $assignment_inbox_id
+ * @property ClearableOption<string> $shared_from_id
+ * @property ClearableOption<string> $occurrence
+ * @property ClearableOption<string> $assignment_inbox_id
  * @property string $source_generation
  * @property CarbonImmutable $chosen_at
  * @property-read Inbox|null $assignmentInbox
- * @property-read \Domain\Projects\Models\Project $project
+ * @property-read Project $project
  * @property-read ProjectCheckout|null $sharedFrom
- * @property-read \Domain\Projects\Models\ProjectStorage $source
- * @property-read \Domain\Projects\Models\ProjectStorage $storage
+ * @property-read ProjectStorage $source
+ * @property-read ProjectStorage $storage
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> activeOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -83,6 +84,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> sharedForOccurrence(string $actorId, string $occurrence)
  * @method static \App\Engine\Domains\ModelQuery<static> withStatus(\Domain\Projects\Enums\ProjectCheckoutStatus $status)
  * @method static \App\Engine\Domains\ModelQuery<static> worktreesOf(string $storageId)
+ *
  * @mixin \Eloquent
  */
 #[Table('project_checkouts')]

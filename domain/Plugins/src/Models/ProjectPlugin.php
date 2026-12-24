@@ -39,7 +39,7 @@ use Override;
  * @property string $plugin_id
  * @property string $release_id
  * @property string $project_id
- * @property \App\Engine\Options\ClearableOption<string> $checkout_id
+ * @property ClearableOption<string> $checkout_id
  * @property ProjectPluginState $state
  * @property int $grant_revision
  * @property array<array-key, mixed> $settings
@@ -47,14 +47,15 @@ use Override;
  * @property Carbon|null $updated_at
  * @property array<array-key, mixed> $permissions
  * @property bool $managers_may_update
- * @property \App\Engine\Options\ClearableOption<string> $previous_release_id
+ * @property ClearableOption<string> $previous_release_id
  * @property array<array-key, mixed> $previous_settings
  * @property array<array-key, mixed> $previous_permissions
  * @property array<array-key, mixed> $eligible_paths
  * @property CheckRuns $check_runs
- * @property-read \Domain\Plugins\Models\PluginRelease|null $previousRelease
- * @property-read \Domain\Plugins\Models\PluginRelease $release
- * @property-read \Domain\Plugins\Models\Plugin $root
+ * @property-read PluginRelease|null $previousRelease
+ * @property-read PluginRelease $release
+ * @property-read Plugin $root
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> forProject(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> forWorkingFolder(\Domain\Plugins\Dto\WorkingFolder $workingFolder)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -62,6 +63,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> onUnderGrant(string $pluginId, string $projectId, int $revision)
  * @method static \App\Engine\Domains\ModelQuery<static> onWithoutRelease(string $releaseId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
  * @mixin \Eloquent
  */
 #[Table('project_plugins')]
