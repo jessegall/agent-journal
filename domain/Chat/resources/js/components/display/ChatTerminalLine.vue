@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { useElementVisibility } from "@vueuse/core";
+import { computed, useTemplateRef, watch } from "vue";
 import CommandOutput from "./CommandOutput.vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import type { ChatTerminalLineData } from "@generated/types/chat";
@@ -8,11 +9,10 @@ import { expandable, provideMenuCapability } from "@shared/menuActions";
 import { translate } from "@shared/translate";
 import { splitMark, useMenuTarget } from "@shared/useContextMenu";
 import { useShownPaths } from "@shared/shownPath";
-import { useSubagentCall } from "../../composables/useSubagentCall";
 
 /**
  * One command in the terminal beside a chat, opening to the whole command with what it printed; its menu does the same
- * and copies the command.
+ * and copies the command. What it printed is read once the open line is in sight.
  */
 
 // ----------[ Setup ]----------
@@ -20,33 +20,52 @@ import { useSubagentCall } from "../../composables/useSubagentCall";
 const props = defineProps<{
     line: ChatTerminalLineData;
     isOpen: boolean;
+    readOutput?: string | null;
+    hasFailed?: boolean;
 }>();
 
 const emit = defineEmits<{
     turn: [];
+    read: [];
 }>();
+
+// ----------[ State ]----------
+
+const root = useTemplateRef<HTMLElement>("root");
 
 // ----------[ Composables ]----------
 
 const { shown } = useShownPaths();
 
-const { call, isReading, hasFailed, readCall } = useSubagentCall(
-    () => props.line.key,
-    () => props.isOpen && props.line.isOutputLeftOut,
-);
+const isInSight = useElementVisibility(root);
 
 // ----------[ Computed ]----------
 
-const output = computed(() => props.line.output ?? call.value?.command?.output ?? null);
+const output = computed(() => props.line.refusal ?? props.line.output ?? props.readOutput ?? null);
+
+const isMissingOutput = computed(
+    () => props.isOpen && props.line.isOutputLeftOut && props.line.refusal === null && props.readOutput === undefined,
+);
 
 const lineTarget = useMenuTarget(() => ({
     ...splitMark(props.line.contextMenu?.mark ?? ""),
     capabilities: [provideMenuCapability(expandable, { isExpanded: props.isOpen, toggle: () => emit("turn") })],
 }));
+
+// ----------[ Watchers ]----------
+
+watch(
+    () => isMissingOutput.value && isInSight.value,
+    (isWanted) => {
+        if (isWanted) emit("read");
+    },
+    { immediate: true },
+);
 </script>
 
 <template>
     <li
+        ref="root"
         class="group/line relative"
         :class="line.refusal === null ? '' : 'text-term-error'"
         :data-chat-terminal-line="line.prompt"
@@ -78,19 +97,14 @@ const lineTarget = useMenuTarget(() => ({
                 <ItemMenuButton :mark="lineTarget.mark" :subject="shown(line.text)" />
             </span>
         </template>
-        <template v-if="isOpen && (line.refusal ?? output)">
-            <CommandOutput
-                class="pl-7 text-term-out"
-                :text="line.refusal ?? output"
-                empty-text=""
-                data-chat-terminal-output
-            />
+        <template v-if="isOpen && output">
+            <CommandOutput class="pl-7 text-term-out" :text="output" empty-text="" data-chat-terminal-output />
         </template>
-        <template v-else-if="isOpen && (isReading || hasFailed)">
+        <template v-else-if="isMissingOutput">
             <p class="flex gap-2 pr-3 pb-1 pl-10 text-term-dim" role="status" data-chat-terminal-reading>
                 <template v-if="hasFailed">
                     {{ translate("chat.frontend.display.terminal_line.load_failed") }}
-                    <BaseButton class="font-[inherit] underline" @click="readCall">
+                    <BaseButton class="font-[inherit] underline" @click="emit('read')">
                         {{ translate("core.frontend.words.retry") }}
                     </BaseButton>
                 </template>

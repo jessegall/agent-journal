@@ -1058,6 +1058,7 @@ hasTopBar: boolean,
 };
 export type ChatSubagentTerminalPage = {
 subagentCommands: ChatTerminalLineData[],
+terminalOutputs?: TerminalOutputData[],
 subagent: ChatSubagentData,
 subagentTabs: ChildScreenTabData[],
 subagentTab: string,
@@ -1123,6 +1124,7 @@ readonly processLabel: string | null,
 };
 export type ChatTerminalPage = {
 items: ChatTerminalLineData[],
+terminalOutputs?: TerminalOutputData[],
 wordsOffers: WordsOfferData[],
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
@@ -1729,6 +1731,10 @@ readonly textBlocks: TextBlockData[],
 readonly attachments: ChatAttachmentData[],
 readonly changes: string | null,
 readonly requestsAnswer: boolean,
+};
+export type TerminalOutputData = {
+readonly key: string,
+readonly output: string | null,
 };
 export type UndockItemData = {
 readonly version?: number,

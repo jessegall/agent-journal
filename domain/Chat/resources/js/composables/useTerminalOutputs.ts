@@ -1,0 +1,52 @@
+import { router } from "@inertiajs/vue3";
+import { nextTick, reactive } from "vue";
+import type { TerminalOutputData } from "@generated/types/chat";
+
+/**
+ * What the lines of a terminal printed, read from the server once a line wants it. Lines that want theirs at the same
+ * moment, as when all are open, are read together.
+ */
+export function useTerminalOutputs() {
+    const outputs = reactive(new Map<string, string | null>());
+    const failedKeys = reactive(new Set<string>());
+    const askedKeys = new Set<string>();
+
+    let waitingKeys: string[] = [];
+
+    function readOutput(key: string): void {
+        if (outputs.has(key) || askedKeys.has(key)) return;
+
+        if (waitingKeys.length === 0) void nextTick(readWaiting);
+
+        askedKeys.add(key);
+        failedKeys.delete(key);
+        waitingKeys.push(key);
+    }
+
+    function readWaiting(): void {
+        const keys = waitingKeys;
+
+        waitingKeys = [];
+
+        router.reload({
+            only: ["terminalOutputs"],
+            data: { outputs: keys.join(",") },
+            preserveErrors: true,
+            preserveUrl: true,
+            onSuccess: ({ props }) => {
+                const read = (props.terminalOutputs as TerminalOutputData[] | undefined) ?? [];
+
+                for (const { key, output } of read) outputs.set(key, output);
+            },
+            onFinish: () => {
+                for (const key of keys) {
+                    askedKeys.delete(key);
+
+                    if (!outputs.has(key)) failedKeys.add(key);
+                }
+            },
+        });
+    }
+
+    return { outputs, failedKeys, readOutput };
+}

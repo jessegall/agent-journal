@@ -3,35 +3,26 @@ import { ref, watch } from "vue";
 import type { SubagentCallData } from "@generated/types/chat";
 
 /**
- * What a line of a subagent's work stands for, read from the server once it is wanted. Another line empties it, and an
- * answer that comes after that is dropped.
+ * What a line of a subagent's work stands for, read from the server. Another line empties it, and an answer that comes
+ * after that is dropped.
  */
-export function useSubagentCall(key: () => string, isWanted: () => boolean) {
+export function useSubagentCall(key: () => string) {
     const call = ref<SubagentCallData | null>(null);
-    const isReading = ref(false);
     const hasFailed = ref(false);
 
     let reading = 0;
 
-    watch(key, forget);
-    watch([key, isWanted], readWhenWanted, { immediate: true });
+    watch(key, readAnother, { immediate: true });
 
-    function forget(): void {
-        reading++;
+    function readAnother(): void {
         call.value = null;
-        isReading.value = false;
-        hasFailed.value = false;
-    }
-
-    function readWhenWanted(): void {
-        if (isWanted() && call.value === null && !isReading.value) readCall();
+        readCall();
     }
 
     function readCall(): void {
         const asked = key();
         const ticket = ++reading;
 
-        isReading.value = true;
         hasFailed.value = false;
 
         router.reload({
@@ -48,11 +39,10 @@ export function useSubagentCall(key: () => string, isWanted: () => boolean) {
             onFinish: () => {
                 if (ticket !== reading) return;
 
-                isReading.value = false;
                 hasFailed.value = call.value === null;
             },
         });
     }
 
-    return { call, isReading, hasFailed, readCall };
+    return { call, hasFailed, readCall };
 }

@@ -296,6 +296,21 @@ final class ChatSubagentPageTest extends EngineTestCase
             ->where('subagentCalls.0.key', $address['call'])
             ->where('subagentCalls.0.command.text', 'grep x')
             ->where('subagentCalls.0.command.output', 'ten'));
+
+        $outputs = new ReloadRequest(
+            route('chats.subagents.terminal', [
+                'inbox' => $chatId,
+                'record' => $child->id,
+                'outputs' => $address['call'],
+            ]),
+            $page['component'],
+            $page['version'],
+            only: 'terminalOutputs',
+        );
+
+        $outputs()->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('terminalOutputs', 1)
+            ->where('terminalOutputs.0.output', 'ten'));
     }
 
     public function test_a_journal_tool_opens_to_what_it_was_given_and_answered(): void

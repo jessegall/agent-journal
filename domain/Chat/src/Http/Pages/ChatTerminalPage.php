@@ -11,10 +11,13 @@ use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\PanelComponent;
 use Domain\Chat\Attributes\EmptyNotice;
 use Domain\Chat\Data\ChatTerminalLineData;
+use Domain\Chat\Data\TerminalOutputData;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Requests\ChatTerminalRequest;
 use Domain\Chat\Http\Resolvers\ChatTerminalDataResolver;
+use Inertia\Inertia;
 use Inertia\LiveProp;
+use Inertia\OptionalProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -40,6 +43,16 @@ final class ChatTerminalPage extends ChatPanelPageLayout
     #[DataCollectionOf(ChatTerminalLineData::class)]
     public LiveProp|array $items {
         get => DataResolver::liveReadOfNamedEvents($this->lines->resolve(...), $this->lines->reloadEvents(...));
+    }
+
+    /**
+     * What the lines the viewer opened printed.
+     *
+     * @var OptionalProp|list<TerminalOutputData>
+     */
+    #[Computed, DataCollectionOf(TerminalOutputData::class)]
+    public OptionalProp|array $terminalOutputs {
+        get => Inertia::optional($this->lines->outputs(...));
     }
 
     #[Hidden, FromContainer(ChatTerminalDataResolver::class)]

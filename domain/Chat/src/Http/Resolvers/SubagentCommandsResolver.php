@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
+use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\ChatTerminalLineData;
+use Domain\Chat\Data\TerminalOutputData;
 use Domain\Chat\Http\Requests\ChatSubagentRequest;
 use Domain\Chat\Support\SubagentActivityReader;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -32,8 +34,26 @@ final readonly class SubagentCommandsResolver implements PageResolver
     #[Override]
     public function resolve(): array
     {
-        $calls = $this->agents->subagentActivityOf($this->request->record()->id)->toolCalls;
+        return array_reverse($this->activities->commandsOf($this->calls()));
+    }
 
-        return array_reverse($this->activities->commandsOf($calls));
+    /**
+     * What the lines the viewer opened printed.
+     *
+     * @return list<TerminalOutputData>
+     */
+    public function outputs(): array
+    {
+        return $this->activities->outputsOf($this->calls(), $this->request->terminalOutputKeys());
+    }
+
+    /**
+     * What the subagent did with its tools, the newest first.
+     *
+     * @return list<DriverRunToolCall>
+     */
+    private function calls(): array
+    {
+        return $this->agents->subagentActivityOf($this->request->record()->id)->toolCalls;
     }
 }
