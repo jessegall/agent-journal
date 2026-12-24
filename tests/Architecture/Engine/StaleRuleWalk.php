@@ -10,15 +10,15 @@ use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
- * One process first indexes the project: it parses every file. Only then do several processes start, which share the
- * indexed files and hand each to every rule without facts.
+ * One process first indexes the project: it parses every file. Only then does the walk start, in a process of its own,
+ * which hands each indexed file to every rule without facts.
  */
 final class StaleRuleWalk
 {
     /**
-     * How many processes share the files.
+     * How many processes share the files: one, as each takes about 400 MB and a core from everything else on the computer.
      */
-    private const int WALKERS = 6;
+    private const int WALKERS = 1;
 
     /**
      * Reads every file for the rules; nothing starts when there are none.
