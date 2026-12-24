@@ -104,7 +104,7 @@ final readonly class TaskAccess
      */
     private function assertAgentThere(Actor $actor): void
     {
-        if ($this->agents->findFirst(AgentFilters::forActors($actor->actorId()))->isEmpty()) {
+        if (! $this->agents->exists(AgentFilters::forActors($actor->actorId()))) {
             throw TaskRefused::strangeActor();
         }
     }
@@ -123,7 +123,7 @@ final readonly class TaskAccess
      */
     private function isSubagent(Actor $actor): bool
     {
-        return $this->agents->findFirst(AgentFilters::above($actor->actorId()))->isDefined();
+        return $this->agents->exists(AgentFilters::above($actor->actorId()));
     }
 
     /**

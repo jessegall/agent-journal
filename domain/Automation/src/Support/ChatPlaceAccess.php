@@ -39,6 +39,6 @@ final readonly class ChatPlaceAccess implements PlaceAccess
     #[Override]
     public function mayWrite(Actor $actor, string $recordId): bool
     {
-        return $this->inboxes->findFirst(InboxFilters::writableBy($actor)->only($recordId))->isDefined();
+        return $this->inboxes->exists(InboxFilters::writableBy($actor)->only($recordId));
     }
 }

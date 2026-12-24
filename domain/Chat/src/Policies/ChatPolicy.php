@@ -86,7 +86,7 @@ final readonly class ChatPolicy
 
         $filters = InboxFilters::changeableBy($this->current->actor())->only($chatId);
 
-        return $this->inboxes->findFirst($filters)->isDefined();
+        return $this->inboxes->exists($filters);
     }
 
     /**
@@ -98,7 +98,7 @@ final readonly class ChatPolicy
             return false;
         }
 
-        return $this->inboxes->findFirst(InboxFilters::writableBy($this->current->actor())->only($chatId))->isDefined();
+        return $this->inboxes->exists(InboxFilters::writableBy($this->current->actor())->only($chatId));
     }
 
     /**

@@ -51,6 +51,6 @@ final readonly class CreateMessageDispatch implements ScriptCommand
         $actor = $this->current->actor();
 
         return new UserActorType()->includes($actor)
-            && $this->inboxes->findFirst(InboxFilters::writableBy($actor)->only($inboxId))->isDefined();
+            && $this->inboxes->exists(InboxFilters::writableBy($actor)->only($inboxId));
     }
 }

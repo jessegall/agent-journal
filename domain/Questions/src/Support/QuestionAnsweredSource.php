@@ -53,7 +53,7 @@ final readonly class QuestionAnsweredSource implements EventSource
             $place = RecordReference::fromText($route->place);
             $visible = InboxFilters::visibleTo($actor)->only($place->id);
 
-            if ($this->inboxes->findFirst($visible)->isDefined()) {
+            if ($this->inboxes->exists($visible)) {
                 return [$route];
             }
         }

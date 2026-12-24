@@ -12,7 +12,9 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
 /**
- * The shape the records of a find are given in.
+ * How much of each record a find gives back. It decides what is read as well.
+ *
+ * @template-covariant TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|list<string>
  */
 interface ResultFormat
 {
@@ -25,11 +27,11 @@ interface ResultFormat
      * @param  ResourceFilters<TModel>  $filters
      * @param  ModelQuery<TModel>  $query
      * @param  Closure(TModel): TRecord  $recordOf
-     * @return Collection<string, TRecord>|LengthAwarePaginator<int, TRecord>
+     * @return TResult
      */
     public function read(
         ResourceFilters $filters,
         ModelQuery $query,
         Closure $recordOf,
-    ): Collection|LengthAwarePaginator;
+    ): Collection|LengthAwarePaginator|array;
 }

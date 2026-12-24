@@ -62,7 +62,7 @@ final readonly class BoxAgentMessage
      */
     private function isShownAsSubagent(string $inboxId): bool
     {
-        return $this->agents->findFirst(AgentFilters::givenWorkIn($inboxId))->isDefined()
+        return $this->agents->exists(AgentFilters::givenWorkIn($inboxId))
             && ChatMark::query()->messageBoxesOf($inboxId)->doesntExist();
     }
 

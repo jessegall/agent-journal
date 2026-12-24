@@ -116,25 +116,59 @@ abstract readonly class ResourceFilters
 
         $this->assertBounded();
 
-        $records = $this->applyTo($query)->get();
+        $records = $this->applyTo($query)->get()->toBase();
+        $found = $records->keyBy(static fn (Model $record): string => $record->getKey());
 
-        return $this->inRequestedOrder($records);
+        return $this->inRequestedOrder($found);
     }
 
     /**
-     * The records by their id, in the order of the ids given, or else in their own order.
+     * One column of the records of the query that fit the chain, in the order of the chain, without building a record;
+     * refused for a chain that loads more or could read every record there is.
      *
-     * @param  Collection<int, TModel>  $records
-     * @return Collection<string, TModel>
+     * @param  ModelQuery<TModel>  $query
+     * @param  string  $column
+     * @return list<string>
      */
-    private function inRequestedOrder(Collection $records): Collection
+    final public function textsOf(ModelQuery $query, string $column): array
     {
-        $found = $records->toBase()->keyBy(static fn (Model $record): string => $record->getKey());
+        if ($this->matchesNothing()) {
+            return [];
+        }
 
+        $this->assertBounded();
+        $this->assertLoadsNothing();
+
+        $texts = $this->applyTo($query)->pluck($column, $query->getModel()->getKeyName());
+
+        return $this->inRequestedOrder($texts)->values()->all();
+    }
+
+    /**
+     * Whether at least one record of the query fits the chain. It stops at the first, so the chain needs no bound.
+     *
+     * @param  ModelQuery<TModel>  $query
+     * @return bool
+     */
+    final public function matchesAnyOf(ModelQuery $query): bool
+    {
+        return ! $this->matchesNothing() && $this->applyTo($query)->exists();
+    }
+
+    /**
+     * What was read of the records by their id, in the order of the ids given, or else in their own order.
+     *
+     * @template TValue
+     *
+     * @param  Collection<string, TValue>  $found
+     * @return Collection<string, TValue>
+     */
+    private function inRequestedOrder(Collection $found): Collection
+    {
         foreach ($this->ids as $ids) {
             $positions = array_flip($ids);
 
-            return $found->sortBy(static fn (Model $record): int => $positions[$record->getKey()]);
+            return $found->sortBy(static fn (mixed $value, string $id): int => $positions[$id]);
         }
 
         if ($this->isReversed) {

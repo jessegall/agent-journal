@@ -49,6 +49,6 @@ final readonly class QuestionPolicy
     {
         $inboxIds = [...$question->inbox_id, ...$question->shown_inbox_id];
 
-        return $this->inboxes->findFirst(InboxFilters::writableBy($actor)->only($inboxIds))->isDefined();
+        return $this->inboxes->exists(InboxFilters::writableBy($actor)->only($inboxIds));
     }
 }

@@ -30,7 +30,7 @@ final readonly class ReturnTasksHandler extends CommandHandler
      */
     public function handle(ReturnTasksCommand $command): Generator
     {
-        if ($this->agents->findFirst(AgentFilters::forActors($command->parentActorId))->isEmpty()) {
+        if (! $this->agents->exists(AgentFilters::forActors($command->parentActorId))) {
             return;
         }
 

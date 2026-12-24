@@ -57,7 +57,7 @@ final readonly class WorkingFolderReader
      */
     private function holdsCheckout(string $projectId, string $checkoutId): bool
     {
-        return $this->projects->findMany(ProjectFilters::holdingCheckout($checkoutId)->only($projectId))->isNotEmpty();
+        return $this->projects->exists(ProjectFilters::holdingCheckout($checkoutId)->only($projectId));
     }
 
     /**

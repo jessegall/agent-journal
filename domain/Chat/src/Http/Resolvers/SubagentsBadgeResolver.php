@@ -48,6 +48,6 @@ final readonly class SubagentsBadgeResolver implements PageResolver
     {
         $filters = AgentFilters::startedUnder($this->request->runSubject())->undismissed();
 
-        return $this->agents->findFirst($filters)->isDefined();
+        return $this->agents->exists($filters);
     }
 }

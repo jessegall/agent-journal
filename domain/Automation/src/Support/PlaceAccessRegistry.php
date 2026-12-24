@@ -55,7 +55,7 @@ final readonly class PlaceAccessRegistry
     public function mayListen(Actor $actor, RecordReference $place): bool
     {
         return $place->isOf(Inbox::class)
-            && $this->inboxes->findFirst(InboxFilters::forActor($actor)->only($place->id))->isDefined();
+            && $this->inboxes->exists(InboxFilters::forActor($actor)->only($place->id));
     }
 
     /**

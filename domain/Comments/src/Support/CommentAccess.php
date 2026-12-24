@@ -54,7 +54,7 @@ final readonly class CommentAccess
             return false;
         }
 
-        if ($this->inboxes->findFirst(InboxFilters::writableBy($actor)->only($chat->id))->isEmpty()) {
+        if (! $this->inboxes->exists(InboxFilters::writableBy($actor)->only($chat->id))) {
             return false;
         }
 

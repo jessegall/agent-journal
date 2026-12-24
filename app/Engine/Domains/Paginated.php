@@ -11,6 +11,8 @@ use Override;
 
 /**
  * Gives one page of the records that fit the filters, the page the address names, with its pager.
+ *
+ * @implements ResultFormat<LengthAwarePaginator<int, mixed>>
  */
 final readonly class Paginated implements ResultFormat
 {

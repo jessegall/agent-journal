@@ -21,6 +21,6 @@ final readonly class TurnDeliveryPolicy
      */
     public function update(Actor $actor, TurnDelivery $delivery): bool
     {
-        return $this->inboxes->findFirst(InboxFilters::writableBy($actor)->only($delivery->inbox_id))->isDefined();
+        return $this->inboxes->exists(InboxFilters::writableBy($actor)->only($delivery->inbox_id));
     }
 }

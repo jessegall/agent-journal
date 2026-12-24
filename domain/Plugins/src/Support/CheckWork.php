@@ -66,7 +66,7 @@ final readonly class CheckWork implements JournalWork
     #[Override]
     public function isStoppableBy(RecordReference $work, Actor $actor): bool
     {
-        $isUser = $this->agents->findMany(AgentFilters::forActors([$actor->actorId()]))->isEmpty();
+        $isUser = ! $this->agents->exists(AgentFilters::forActors([$actor->actorId()]));
 
         return $isUser || self::runOf($work)
             ->filter(static fn (PluginCheckRun $run): bool => ! $run->state->isEnded())

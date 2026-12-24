@@ -19,7 +19,7 @@ use Illuminate\Support\Collection;
 use Override;
 
 /**
- * The four finds of a ResourceApi, from the query of the domain's root and the start of its filters.
+ * The finds of a ResourceApi, from the query of the domain's root and the start of its filters.
  *
  * @template TModel of RootModel&ApiRecordProvider<TRecord>
  * @template TRecord of ApiRecord
@@ -82,15 +82,17 @@ trait AccessesResources
     /**
      * {@inheritDoc}
      *
+     * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|list<string>
+     *
      * @param  TFilters  $filters
-     * @param  ResultFormat  $format
-     * @return ($format is Paginated ? LengthAwarePaginator<int, covariant TRecord> : Collection<string, covariant TRecord>)
+     * @param  ResultFormat<TResult>  $format
+     * @return ($format is ById ? Collection<string, covariant TRecord> : ($format is Paginated ? LengthAwarePaginator<int, covariant TRecord> : TResult))
      */
     #[Override]
     public function findMany(
         ResourceFilters $filters,
         ResultFormat $format = new ById(),
-    ): Collection|LengthAwarePaginator {
+    ): Collection|LengthAwarePaginator|array {
         $this->assertFittingFilters($filters);
 
         return $format->read($filters, $this->records(), self::recordOf(...));
@@ -106,6 +108,20 @@ trait AccessesResources
     public function findFirst(ResourceFilters $filters): Option
     {
         return Option::fromValue($this->findMany($filters->limit(1))->first());
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @param  TFilters  $filters
+     * @return bool
+     */
+    #[Override]
+    public function exists(ResourceFilters $filters): bool
+    {
+        $this->assertFittingFilters($filters);
+
+        return $filters->matchesAnyOf($this->records());
     }
 
     /**

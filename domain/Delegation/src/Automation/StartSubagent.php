@@ -211,7 +211,7 @@ final readonly class StartSubagent implements ConfiguresAction, DeferredAction
         $actor = $this->actors->actorOf($agent->actorId);
         $home = InboxFilters::writableBy($actor)->only($place->id);
 
-        if ($agent->ownerActorId->select($owner)->isEmpty() || $this->inboxes->findFirst($home)->isEmpty()) {
+        if ($agent->ownerActorId->select($owner)->isEmpty() || ! $this->inboxes->exists($home)) {
             throw DelegationRefused::parentUnavailable();
         }
 

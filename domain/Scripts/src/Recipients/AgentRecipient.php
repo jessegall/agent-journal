@@ -26,7 +26,7 @@ final readonly class AgentRecipient implements ScriptRecipient
     #[Override]
     public function includes(Actor $actor): bool
     {
-        return $this->agents->findFirst(AgentFilters::forActors($actor->actorId()))->isDefined();
+        return $this->agents->exists(AgentFilters::forActors($actor->actorId()));
     }
 
     #[Override]

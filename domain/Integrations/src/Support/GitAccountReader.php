@@ -111,6 +111,6 @@ final readonly class GitAccountReader
     {
         $filters = InboxFilters::forActor($agent)->alsoWith($this->actors->actorOf($userId))->limit(1);
 
-        return $this->inboxes->findFirst($filters)->isDefined();
+        return $this->inboxes->exists($filters);
     }
 }

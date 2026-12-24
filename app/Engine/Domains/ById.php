@@ -11,6 +11,8 @@ use Override;
 
 /**
  * Gives every record that fits the filters, by its id.
+ *
+ * @implements ResultFormat<Collection<string, mixed>>
  */
 final readonly class ById implements ResultFormat
 {

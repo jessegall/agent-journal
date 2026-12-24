@@ -58,12 +58,22 @@ interface ResourceApi extends DomainApi
     /**
      * The records that fit the filters, in the format given.
      *
+     * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|list<string>
+     *
      * @param  TFilters  $filters
-     * @param  ResultFormat  $format
-     * @return ($format is Paginated ? LengthAwarePaginator<int, covariant TRecord> : Collection<string, covariant TRecord>)
+     * @param  ResultFormat<TResult>  $format
+     * @return ($format is ById ? Collection<string, covariant TRecord> : ($format is Paginated ? LengthAwarePaginator<int, covariant TRecord> : TResult))
      */
     public function findMany(
         ResourceFilters $filters,
         ResultFormat $format = new ById(),
-    ): Collection|LengthAwarePaginator;
+    ): Collection|LengthAwarePaginator|array;
+
+    /**
+     * Whether at least one record fits the filters.
+     *
+     * @param  TFilters  $filters
+     * @return bool
+     */
+    public function exists(ResourceFilters $filters): bool;
 }

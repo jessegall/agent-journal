@@ -293,7 +293,7 @@ final class NextTaskState extends ActorState implements RemindsAtStop
      */
     private function taskInsteadOfStopping(): Option
     {
-        if ($this->agents->findFirst(AgentFilters::parentOf($this->actorId))->isDefined()) {
+        if ($this->agents->exists(AgentFilters::parentOf($this->actorId))) {
             return new None();
         }
 

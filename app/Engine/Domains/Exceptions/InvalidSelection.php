@@ -52,6 +52,14 @@ final class InvalidSelection extends InvalidArgumentException
     }
 
     /**
+     * The actors are asked of records that belong to none.
+     */
+    public static function withoutActor(): self
+    {
+        return new self('These records belong to no actor.');
+    }
+
+    /**
      * The filters select another kind of record than the one read.
      */
     public static function ofAnotherRecord(): self

@@ -66,6 +66,6 @@ final readonly class ProfileBriefSource implements InstructionSource
      */
     private function isSubagent(Actor $actor): bool
     {
-        return $this->agents->findFirst(AgentFilters::parentOf($actor->actorId()))->isDefined();
+        return $this->agents->exists(AgentFilters::parentOf($actor->actorId()));
     }
 }

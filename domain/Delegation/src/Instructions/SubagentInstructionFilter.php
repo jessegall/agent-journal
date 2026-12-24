@@ -36,7 +36,7 @@ final readonly class SubagentInstructionFilter implements InstructionFilter
             return [self::DISPATCH, self::CHOOSING_A_MODEL];
         }
 
-        $isSubagent = $this->agents->findFirst(AgentFilters::parentOf($actor->actorId()))->isDefined();
+        $isSubagent = $this->agents->exists(AgentFilters::parentOf($actor->actorId()));
 
         if ($isSubagent) {
             return [self::CHOOSING_A_MODEL];
