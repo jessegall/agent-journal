@@ -11,7 +11,6 @@ use App\Http\Enums\IconStatus;
 use Domain\Chat\Commands\UndockItem\UndockItemCommand;
 use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Dto\DockItemActionPair;
-use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Enums\RecordCardStatus;
 use Domain\Chat\Models\DockItem;
 use Domain\Core\Inboxes\Contracts\InboxContract;
@@ -75,11 +74,6 @@ final class DockItemData extends JournalData
             'version' => $item->version,
         ];
 
-        $closeValues = [
-            ...$values,
-            'closer' => DockItemCloser::User,
-        ];
-
         $pinValues = [
             ...$values,
             'state' => ['isPinned' => (int) ! $item->is_pinned],
@@ -96,7 +90,7 @@ final class DockItemData extends JournalData
             __('chat.dock.close_label'),
             UndockItemCommand::class,
             $item->inbox_id,
-            $closeValues,
+            $values,
         );
 
         return new DockItemActionPair($pin, $close);
