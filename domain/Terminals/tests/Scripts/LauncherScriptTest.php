@@ -81,7 +81,7 @@ final class LauncherScriptTest extends EngineTestCase
 
         $this->assertContains("config={$config}", $arguments);
         $this->assertSame('user', $arguments[(int) array_search('--setting-sources', $arguments, true) + 1]);
-        $this->assertContains("{$config}/instructions.md", $arguments);
+        $this->assertContains('--append-system-prompt', $arguments);
         $this->assertFileExists("{$config}/settings.json");
         $this->assertSame("mine\n", file_get_contents("{$config}/skills/mine/SKILL.md"));
         $this->assertDirectoryDoesNotExist("{$home}/.local/state/journal");
@@ -91,22 +91,20 @@ final class LauncherScriptTest extends EngineTestCase
     {
         $home = $this->startIn('claude');
         $expected = implode("\n", [
-            __('terminals.terminal_texts.launcher.chat_instructions'),
-            '',
             __('terminals.terminal_texts.launcher.project_instructions', ['file' => 'CLAUDE.md']),
             '',
             'Write every date as 24 December.',
             'Round no amount.',
-            'See `@AGENTS.md`, @gone.md, @../outside.md and @link.md.',
-            '',
+            'See `@AGENTS.md` and `@gone.md` `@../outside.md` `@link.md` `@~/outside.md`',
             '',
             __('terminals.terminal_texts.launcher.project_instructions', ['file' => 'CLAUDE.local.md']),
             '',
             'Only on this machine.',
             '',
+            '',
         ]);
 
-        $instructions = (string) file_get_contents("{$home}/project/.journal/server/chats/chatone/instructions.md");
+        $instructions = (string) file_get_contents("{$home}/project/.journal/server/chats/chatone/CLAUDE.md");
 
         $this->assertSame($expected, $instructions);
     }
@@ -179,8 +177,8 @@ final class LauncherScriptTest extends EngineTestCase
                 'sonnet',
                 '--effort',
                 'high',
-                '--append-system-prompt-file',
-                "{$this->docker?->home}/config/instructions.md",
+                '--append-system-prompt',
+                __('terminals.terminal_texts.launcher.chat_instructions'),
                 '--dangerously-skip-permissions',
                 '--chrome',
                 self::CHROME_VALUE,

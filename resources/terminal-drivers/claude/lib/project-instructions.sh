@@ -1,23 +1,23 @@
 # The instruction files of the project the agent works in. Claude reads none of them itself here: it starts with only
 # the settings of the chat folder, so that no setting, hook or server of the project loads.
 
-# Writes what the agent gets at its start: who writes in the chat, and then each instruction file of the project under
-# its name, with the files it imports filled in:
-#   write_instructions <project root> <file>
-write_instructions() {
+# Writes the instruction files of the project, each under its name and with the files it imports filled in, to the file
+# Claude reads as the instructions of its user, as do the subagents it starts itself; nothing for a project without any:
+#   write_project_instructions <project root> <file>
+write_project_instructions() {
     local root=$1 file=$2 name text
-    print_text launcher.chat_instructions > "$file" || return 1
+    rm -f -- "$file"
 
     for name in CLAUDE.md .claude/CLAUDE.md CLAUDE.local.md; do
         text=$(print_expanded "$root" "$name") || return 1
         [ -n "$text" ] || continue
-        printf '\n\n%s\n\n%s\n' "$(print_text launcher.project_instructions file "$name")" "$text" >> "$file" ||
-            return 1
+        printf '%s\n\n%s\n\n' "$(print_text launcher.project_instructions file "$name")" "$text" >> "$file" || return 1
     done
 }
 
 # Prints the file with every import outside code replaced by the text of the file it names, four files deep, as Claude
-# does. An import that leads out of the project, also by a link, and one that is not there stay as they are written.
+# does. An import that leads out of the project, also by a link, and one that is not there become code, so that Claude
+# does not look for them beside the file it gets.
 #   print_expanded <project root> <file>
 print_expanded() (
     cd "$1" && root=$(pwd -P) || return 1
@@ -52,7 +52,7 @@ print_expanded() (
         }
         function expanded(text, from, depth,    result, before, word, target) {
             result = ""
-            while (match(text, /(^|[ \t])@[A-Za-z0-9._\/+-]+/)) {
+            while (match(text, /(^|[ \t])@[^ \t]+/)) {
                 before = substr(text, 1, RSTART - 1)
                 word = substr(text, RSTART, RLENGTH)
                 text = substr(text, RSTART + RLENGTH)
@@ -61,7 +61,7 @@ print_expanded() (
                 target = target ~ /^\// ? "" : plain((folder_of(from) == "" ? "" : folder_of(from) "/") target)
                 printf "%s%s", result, before; result = ""
                 target = depth == 0 ? "" : real_of(target)
-                if (target == "" || (target in open_files)) { printf "%s", word; continue }
+                if (target == "" || (target in open_files)) { printf "`%s`", word; continue }
                 print_file(target, depth - 1)
             }
             return result text

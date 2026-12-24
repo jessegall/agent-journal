@@ -14,12 +14,12 @@ install_test_client() {
     printf '%s\n' "$HOME/data/journal/test"
 }
 
-# The instruction files of the project: imports of a file of its own, of one that is not there, of one outside the project
-# and of a link that leads out of it, and one that stands in code.
+# The instruction files of the project: imports of a file of its own, of one that is not there, of two outside the
+# project and of a link that leads out of it, and one that stands in code.
 write_project_instructions() {
     printf 'outside\n' > "$HOME/outside.md"
     ln -s "$HOME/outside.md" "$1/link.md"
-    printf '@AGENTS.md\nSee `@AGENTS.md`, @gone.md, @../outside.md and @link.md.\n' > "$1/CLAUDE.md"
+    printf '@AGENTS.md\nSee `@AGENTS.md` and @gone.md @../outside.md @link.md @~/outside.md\n' > "$1/CLAUDE.md"
     printf 'Write every date as 24 December.\n@.claude/deeper.md\n' > "$1/AGENTS.md"
     printf 'Round no amount.\n' > "$1/.claude/deeper.md"
     printf 'Only on this machine.\n' > "$1/CLAUDE.local.md"
