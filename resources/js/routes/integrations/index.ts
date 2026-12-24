@@ -5,6 +5,8 @@ import git from './git'
 import approve from './approve'
 import token from './token'
 import services from './services'
+import proposals from './proposals'
+import versions from './versions'
 import remoteSignIn from './remote-sign-in'
 import changes from './changes'
 /**
@@ -93,6 +95,55 @@ connect.url = (options?: RouteQueryOptions) => {
 */
 connect.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: connect.url(options),
+    method: 'post',
+})
+
+/**
+* @see \Domain\Integrations\Http\Controllers\StartSignInAgainController::__invoke
+* @route '/integrations/{integration}/sign-in-again'
+*/
+export const signInAgain = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: signInAgain.url(args, options),
+    method: 'post',
+})
+
+signInAgain.definition = {
+    methods: ["post"],
+    url: '/integrations/{integration}/sign-in-again',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Integrations\Http\Controllers\StartSignInAgainController::__invoke
+* @route '/integrations/{integration}/sign-in-again'
+*/
+signInAgain.url = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { integration: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            integration: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        integration: args.integration,
+    }
+
+    return signInAgain.definition.url
+            .replace('{integration}', parsedArgs.integration.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Integrations\Http\Controllers\StartSignInAgainController::__invoke
+* @route '/integrations/{integration}/sign-in-again'
+*/
+signInAgain.post = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: signInAgain.url(args, options),
     method: 'post',
 })
 
@@ -251,6 +302,64 @@ show.head = (args: { integration: string | number } | [integration: string | num
     method: 'head',
 })
 
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/{integration}/calls'
+*/
+export const calls = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: calls.url(args, options),
+    method: 'get',
+})
+
+calls.definition = {
+    methods: ["get","head"],
+    url: '/integrations/{integration}/calls',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/{integration}/calls'
+*/
+calls.url = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { integration: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            integration: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        integration: args.integration,
+    }
+
+    return calls.definition.url
+            .replace('{integration}', parsedArgs.integration.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/{integration}/calls'
+*/
+calls.get = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: calls.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/{integration}/calls'
+*/
+calls.head = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: calls.url(args, options),
+    method: 'head',
+})
+
 const integrations = {
     script: Object.assign(script, script),
     imports: Object.assign(imports, imports),
@@ -260,10 +369,14 @@ const integrations = {
     approve: Object.assign(approve, approve),
     token: Object.assign(token, token),
     services: Object.assign(services, services),
+    proposals: Object.assign(proposals, proposals),
+    signInAgain: Object.assign(signInAgain, signInAgain),
+    versions: Object.assign(versions, versions),
     remoteSignIn: Object.assign(remoteSignIn, remoteSignIn),
     index: Object.assign(index, index),
     list: Object.assign(list, list),
     show: Object.assign(show, show),
+    calls: Object.assign(calls, calls),
     changes: Object.assign(changes, changes),
 }
 

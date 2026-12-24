@@ -11,7 +11,6 @@ use Domain\Integrations\Actions\OfferedAction;
 use Domain\Integrations\Actions\OfferedActionReader;
 use Domain\Integrations\Commands\FinishIntegrationChange\FinishIntegrationChangeCommand;
 use Domain\Integrations\Data\FinishIntegrationChangeData;
-use Domain\Integrations\Enums\IntegrationChangeStatus;
 use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Models\IntegrationChange;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -60,9 +59,9 @@ final class SendIntegrationChange implements Job, ShouldQueue
                 $offers->get($change->actor_id, $change->action)
             ));
         } catch (ActionRefused $refused) {
-            return FinishIntegrationChangeData::new($refused->outcome(), $refused->getMessage());
+            return FinishIntegrationChangeData::ofRefusal($refused);
         }
 
-        return FinishIntegrationChangeData::new(IntegrationChangeStatus::Sent, $sent->text);
+        return FinishIntegrationChangeData::ofOutput($sent);
     }
 }

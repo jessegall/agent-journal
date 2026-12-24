@@ -20,6 +20,37 @@ final class SpecificationRefused extends DomainRefusal
     private const string SPECIFICATION = 'spec';
 
     /**
+     * The code of an address nothing could be read at.
+     */
+    private const string UNREACHABLE = 'spec.unreachable';
+
+    /**
+     * The code of a text that cannot be read.
+     */
+    private const string UNREADABLE = 'spec.unreadable';
+
+    /**
+     * The code of a text that is something else than a spec.
+     */
+    private const string VERSION = 'spec.version';
+
+    /**
+     * Whether nothing could be read at the address.
+     */
+    public function isUnreachable(): bool
+    {
+        return $this->refusal === self::UNREACHABLE;
+    }
+
+    /**
+     * Whether what was read is no spec.
+     */
+    public function isUnknownText(): bool
+    {
+        return in_array($this->refusal, [self::UNREADABLE, self::VERSION], true);
+    }
+
+    /**
      * A text that is neither JSON nor YAML, or that is nested too deeply.
      *
      * @param  Option<Throwable>|Throwable  $cause
@@ -27,7 +58,7 @@ final class SpecificationRefused extends DomainRefusal
      */
     public static function unreadable(Option|Throwable $cause = new None()): self
     {
-        return new self('spec.unreadable', __('integrations.spec_refused.unreadable'), self::SPECIFICATION, previous: $cause);
+        return new self(self::UNREADABLE, __('integrations.spec_refused.unreadable'), self::SPECIFICATION, previous: $cause);
     }
 
     /**
@@ -35,7 +66,7 @@ final class SpecificationRefused extends DomainRefusal
      */
     public static function unsupportedVersion(): self
     {
-        return new self('spec.version', __('integrations.spec_refused.version'), self::SPECIFICATION);
+        return new self(self::VERSION, __('integrations.spec_refused.version'), self::SPECIFICATION);
     }
 
     /**
@@ -70,6 +101,6 @@ final class SpecificationRefused extends DomainRefusal
      */
     public static function unreachable(Option|Throwable $cause = new None()): self
     {
-        return new self('spec.unreachable', __('integrations.spec_refused.unreachable'), self::SPECIFICATION, previous: $cause);
+        return new self(self::UNREACHABLE, __('integrations.spec_refused.unreachable'), self::SPECIFICATION, previous: $cause);
     }
 }

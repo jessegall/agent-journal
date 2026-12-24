@@ -6,17 +6,15 @@ namespace Domain\Integrations\Policies;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\JournalOwners;
-use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\InboxFilters;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Support\ChatOwnerAccounts;
 
 /**
  * A connection gives its data to the actor it is for, and is changed by its owner alone.
  */
 final class IntegrationAccountPolicy
 {
-    public function __construct(private InboxesApi $inboxes, private JournalOwners $owners) {}
+    public function __construct(private ChatOwnerAccounts $accounts, private JournalOwners $owners) {}
 
     /**
      * Whether the actor may read what the service gives with the account.
@@ -28,13 +26,11 @@ final class IntegrationAccountPolicy
 
     /**
      * Whether the actor may call the account's service: its own account, or the account of the person who owns a chat
-     * the actor is in, so an agent works with what its user connected.
+     * the actor is in and the account is used in, so an agent works with what its user connected.
      */
     public function use(Actor $actor, IntegrationAccount $account): bool
     {
-        return $this->view($actor, $account)
-            || $this->inboxes->findMany(InboxFilters::forActor($actor))
-                ->contains(static fn (InboxContract $chat): bool => $chat->ownerActorId->getOrElse('') === $account->owner_actor_id);
+        return $this->view($actor, $account) || $this->accounts->includes($actor, $account);
     }
 
     /**

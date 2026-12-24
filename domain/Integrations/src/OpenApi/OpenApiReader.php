@@ -40,15 +40,24 @@ final readonly class OpenApiReader
      * @param  string  $text
      * @param  Option<string>  $source  the address the spec was read from; none for a pasted one
      * @param  Option<string>  $address  the address the owner gives for the service, in place of the one in the spec
+     * @param  Option<string>  $fallback  the address of the service when the spec names none
      * @return ServiceReadingData
      *
      * @throws SpecificationRefused
      */
-    public function read(string $text, Option $source = new None(), Option $address = new None()): ServiceReadingData
-    {
+    public function read(
+        string $text,
+        Option $source = new None(),
+        Option $address = new None(),
+        Option $fallback = new None(),
+    ): ServiceReadingData {
         $document = SpecificationDocument::of($text);
         $servers = new SpecificationServerReader($document, $source);
-        $destination = $address->orElse($servers->address())->getOrThrow(SpecificationRefused::withoutAddress());
+
+        $destination = $address->orElse($servers->address())
+            ->orElse($fallback)
+            ->getOrThrow(SpecificationRefused::withoutAddress());
+
         $operations = new SpecificationOperationReader($document, $servers, $destination);
 
         $actions = $this->actionsOf($document, $operations);

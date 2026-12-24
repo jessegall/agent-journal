@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Tests\PageSwitches;
 
 use Domain\Integrations\Models\IntegrationChange;
+use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Tests\Support\SeedsChanges;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Domain\Integrations\Tests\Support\SeedsProposals;
 use Override;
 use Tests\Support\Attributes\EveryPageTest;
 
@@ -19,8 +21,11 @@ final class IntegrationPageSwitchTest extends PageSwitchTestCase
     use OpensSecondRecords;
     use SeedsChanges;
     use SeedsIntegrations;
+    use SeedsProposals;
 
     private IntegrationChange $change;
+
+    private IntegrationProposal $proposed;
 
     /**
      * The one account GitHub gives a user, once it is connected.
@@ -37,6 +42,10 @@ final class IntegrationPageSwitchTest extends PageSwitchTestCase
     protected function openJournal(string $address): void
     {
         $this->change = $this->preparedChange();
+
+        $this->propose()->assertHasNoErrors();
+
+        $this->proposed = IntegrationProposal::query()->sole();
 
         // Each service has its own address book, and here the pages of both are read.
         $this->setUpSeedsIntegrations();
@@ -60,6 +69,7 @@ final class IntegrationPageSwitchTest extends PageSwitchTestCase
             'integrations/{integration}' => $this->accountOf(),
             'integrations/{integration}/lists/{tool}' => 'repositories',
             'integrations/changes/{change}' => $this->change->id,
+            'integrations/proposals/{proposal}' => $this->proposed->id,
         };
     }
 

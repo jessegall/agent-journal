@@ -1,15 +1,18 @@
 <script setup lang="ts">
+import KeyField from "./KeyField.vue";
+import ReplacedText from "./ReplacedText.vue";
 import ServiceForm from "./ServiceForm.vue";
 import StepButtons from "@components/layout/StepButtons.vue";
 import { useForm } from "@inertiajs/vue3";
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import CopyableText from "@components/display/CopyableText.vue";
 import Field from "@components/form/Field.vue";
-import FieldNote from "@components/form/FieldNote.vue";
 import Select from "@components/form/Select.vue";
+import { translate } from "@shared/translate";
+import { useDialog } from "@shared/useDialog";
 import type { ServiceSignInFormData } from "@generated/types/integrations";
 
 /**
@@ -28,6 +31,8 @@ defineOptions({
 
 // ----------[ State ]----------
 
+const savedKeys = ref<Record<string, { name: string; token: string } | null>>({});
+
 const form = useForm({
     choice: props.signInForm.ways[0]?.key ?? "",
     values: {} as Record<string, string>,
@@ -39,22 +44,45 @@ const page = useForm({
     scopes: "",
 }).dontRemember("secret");
 
+const refusal = useForm({});
+
+// ----------[ Composables ]----------
+
+const { close } = useDialog();
+
 // ----------[ Computed ]----------
 
 const ways = computed(() => props.signInForm.ways.map((offered) => ({ value: offered.key, label: offered.label })));
 const way = computed(() => props.signInForm.ways.find((offered) => offered.key === form.choice));
 const isPageReady = computed(() => !props.signInForm.givenClient || page.client.trim() !== "");
-const isFilled = computed(() => way.value?.fields.every((field) => form.values[field.name]) ?? false);
+
+const isFilled = computed(
+    () => way.value?.fields.every((field) => form.values[field.name] || savedKeys.value[field.name]) ?? false,
+);
 
 // ----------[ Methods ]----------
 
 function store(): void {
-    form.post(props.signInForm.storeHref, {
+    form.transform((typed) => ({ ...typed, keys: chosenTokens() })).post(props.signInForm.storeHref, {
         only: ["errors"],
         preserveScroll: true,
         preserveState: true,
-        onFinish: () => form.reset("values"),
+        onSuccess: finish,
     });
+}
+
+function chosenTokens(): Record<string, string> {
+    const names = way.value?.fields.map((field) => field.name) ?? [];
+
+    return Object.fromEntries(
+        names.flatMap((name) => (savedKeys.value[name] ? [[name, savedKeys.value[name].token]] : [])),
+    );
+}
+
+function finish(): void {
+    form.reset("values");
+
+    if (props.signInForm.cancelLabel) close();
 }
 
 function skip(): void {
@@ -63,6 +91,10 @@ function skip(): void {
         preserveScroll: true,
         preserveState: true,
     });
+}
+
+function refuse(): void {
+    refusal.post(props.signInForm.refuseHref!, { preserveScroll: true, preserveState: true, onSuccess: close });
 }
 
 function openPage(): void {
@@ -74,7 +106,10 @@ function openPage(): void {
 </script>
 
 <template>
-    <ServiceForm class="p-4" :line="signInForm.line" data-service-sign-in-form @submit="store">
+    <ServiceForm class="p-4" data-service-sign-in-form @submit="store">
+        <template v-if="signInForm.address">
+            <ReplacedText :label="signInForm.addressLabel" :replaced="signInForm.address" />
+        </template>
         <template v-if="signInForm.givenClient">
             <Field v-slot="{ id }" :label="signInForm.givenClient.returnLabel">
                 <CopyableText :id="id" :text="signInForm.givenClient.returnAddress" />
@@ -104,12 +139,30 @@ function openPage(): void {
             </Field>
         </template>
         <template v-for="field in way?.fields" :key="field.name">
-            <Field v-model="form.values[field.name]" :label="field.label" :secret="field.isSecret" @submit="store" />
-        </template>
-        <template v-if="form.errors.values">
-            <FieldNote tone="error" role="alert">{{ form.errors.values }}</FieldNote>
+            <template v-if="field.isSecret">
+                <KeyField
+                    v-model="form.values[field.name]"
+                    v-model:saved="savedKeys[field.name]"
+                    :label="field.label"
+                    :hint="form.errors.values ? undefined : signInForm.note"
+                    :error="form.errors.values"
+                    :picker="signInForm.keyPicker"
+                    @submit="store"
+                />
+            </template>
+            <template v-else>
+                <Field v-model="form.values[field.name]" :label="field.label" @submit="store" />
+            </template>
         </template>
         <StepButtons class="ml-auto">
+            <template v-if="signInForm.refuseHref">
+                <GhostButton :disabled="refusal.processing" data-service-sign-in-refuse @click="refuse">
+                    {{ translate("integrations.frontend.proposal_review.refuse") }}
+                </GhostButton>
+            </template>
+            <template v-if="signInForm.cancelLabel">
+                <GhostButton data-service-sign-in-cancel @click="close">{{ signInForm.cancelLabel }}</GhostButton>
+            </template>
             <template v-if="signInForm.skipLabel">
                 <GhostButton data-service-sign-in-skip @click="skip">{{ signInForm.skipLabel }}</GhostButton>
             </template>

@@ -61,14 +61,12 @@ abstract class CommandTool extends JournalTool
 
             $this->authorize($command);
 
-            $result = $commands->dispatch($command);
+            $output = $this->outputOf($commands->dispatch($command));
         } catch (RecordNamedByNumber|RecordMissing|ModelNotFoundException|AuthorizationException $failure) {
             return $this->missingResponseOf($failure, $run, $events);
         } catch (DomainRefusal $refusal) {
             return $this->refusalOf($refusal, $run, $events);
         }
-
-        $output = $this->outputOf($result);
 
         if ($output instanceof JournalResource) {
             $output = ToolReceipt::ofCall($this, $request)->fieldsOf($output);
@@ -165,7 +163,7 @@ abstract class CommandTool extends JournalTool
 
     /**
      * What the tool answers with: what its command gave back, or that it is done when that is nothing, unless the tool
-     * says more. Of a record the agent only gets the receipt.
+     * says more, or refuses the call after all. Of a record the agent only gets the receipt.
      */
     protected function outputOf(mixed $result): mixed
     {

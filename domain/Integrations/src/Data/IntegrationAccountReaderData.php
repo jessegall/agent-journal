@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Data;
 
+use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Options\Option;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\IntegrationVersion;
+use Illuminate\Container\Container;
 
 /**
  * An integration account as the reader beside its list shows it, built from the model.
@@ -41,7 +45,7 @@ final class IntegrationAccountReaderData extends RecordReaderData
             ->withSectionWhenSet(__('integrations.lists.title'), self::listLinesOf($integrationAccount));
 
         foreach ($integrationAccount->definition as $definition) {
-            return self::withDescribed($reader, $definition);
+            return self::withDescribed($reader, $integrationAccount, $definition);
         }
 
         if ($integrationAccount->approvedService()->isEmpty()) {
@@ -52,10 +56,11 @@ final class IntegrationAccountReaderData extends RecordReaderData
     }
 
     /**
-     * The reader with the address of the described service and the actions it offers.
+     * The reader with who set the described service up, its address and the actions it offers.
      */
     private static function withDescribed(
         RecordReaderData $reader,
+        IntegrationAccount $account,
         IntegrationDefinitionData $definition,
     ): RecordReaderData {
         $lines = array_map(
@@ -70,7 +75,26 @@ final class IntegrationAccountReaderData extends RecordReaderData
 
         return $reader->withField(__('integrations.account.address'), $definition->destination)
             ->withSectionWhenSet($title, $lines)
-            ->withFact(__('integrations.account.profiles_hint'));
+            ->withFact(self::creditOf($account));
+    }
+
+    /**
+     * Who made the service: the agent that proposed its first version with who approved it, or its owner alone.
+     */
+    private static function creditOf(IntegrationAccount $account): string
+    {
+        $names = Container::getInstance()->make(ActorNameReader::class);
+        $first = $account->versions()->orderBy('number')->option();
+
+        $approver = $first->map(static fn (IntegrationVersion $version): string => $version->approver_actor_id)
+            ->getOrElse($account->owner_actor_id);
+
+        return $first->flatMap(static fn (IntegrationVersion $version): Option => $version->proposer_actor_id)
+            ->map(static fn (string $proposer): string => __('integrations.account.proposed', [
+                'agent' => $names->nameOf($proposer),
+                'name' => $names->nameOf($approver),
+            ]))
+            ->getOrElse(__('integrations.account.set_up', ['name' => $names->nameOf($approver)]));
     }
 
     /**

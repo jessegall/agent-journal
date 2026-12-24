@@ -20,11 +20,7 @@ const REQUEST_LABEL = translate("integrations.frontend.exports.card_body.request
 
 <template>
     <div data-change-card-body>
-        <CardTerminal
-            :content="card.decision.request.key"
-            starts-at-top
-            :label="REQUEST_LABEL"
-        >
+        <CardTerminal :content="card.decision.request.key" starts-at-top :label="REQUEST_LABEL">
             <pre
                 class="px-3 pt-2 pb-2.5 font-[inherit] text-[11.5px] leading-[1.6] wrap-anywhere whitespace-pre-wrap text-term-out"
                 data-change-request

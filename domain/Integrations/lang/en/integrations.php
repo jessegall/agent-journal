@@ -11,8 +11,9 @@ return [
     'account.from_integration_account.with_field_when_set.run_this_line' => 'Run this command to connect',
     'account.from_integration_account.with_meta' => 'Integration :number',
     'account.imports' => 'Imports',
-    'account.profiles_hint' => 'Actions require profile permission',
+    'account.proposed' => 'Set up by :agent · Approved by :name',
     'account.recipient' => 'For',
+    'account.set_up' => 'Set up by :name',
     'account.state' => 'State',
     'account.title' => ':service',
     'account.title_with_login' => ':service · :login',
@@ -39,6 +40,7 @@ return [
     'account_refused.throttled' => ':provider asks the journal to wait. Try again in a few minutes.',
     'account_refused.token_refused' => ':provider does not accept the token.',
     'account_refused.unavailable' => 'This service is not offered right now, or its file changed how it signs in. Connect the account again.',
+    'account_refused.without_chat' => 'This integration belongs to no chat.',
     'account_refused.wrong_answer' => ':provider answered in a way the journal cannot use. Try again later.',
 
     // ----------[ Account Resource ]----------
@@ -49,6 +51,17 @@ return [
 
     'account_status.label.connected' => 'Connected',
     'account_status.label.waiting_for_its' => 'Waiting for token',
+
+    // ----------[ Action Change ]----------
+
+    'action_change.changed' => 'Changed',
+    'action_change.count_changed' => ':count changed',
+    'action_change.count_new' => ':count new',
+    'action_change.count_removed' => ':count removed',
+    'action_change.count_unchanged' => ':count unchanged',
+    'action_change.new' => 'New',
+    'action_change.removed' => 'Removed',
+    'action_change.unchanged' => 'Unchanged',
 
     // ----------[ Action Refused ]----------
 
@@ -80,6 +93,17 @@ return [
 
     'attributes.repository_name.validate' => 'Enter repository as owner/name',
 
+    // ----------[ Call Outcome ]----------
+
+    'call_outcome.denied' => 'Denied',
+    'call_outcome.done' => 'Done',
+    'call_outcome.no_answer' => 'No answer',
+    'call_outcome.refused' => 'Refused',
+
+    // ----------[ Calls ]----------
+
+    'calls.all' => 'All calls',
+
     // ----------[ Change ]----------
 
     'change.allow' => 'Allow once',
@@ -89,8 +113,18 @@ return [
     'change.refuse' => 'Deny',
     'change.service' => 'Service',
 
+    // ----------[ Change Review ]----------
+
+    'change_review.changed_by' => 'Changed by :name',
+    'change_review.show_new' => 'Show new',
+    'change_review.title' => 'Change :name',
+    'change_review.you_changed' => 'You changed :name',
+
     // ----------[ Frontend ]----------
 
+    'frontend.calls.title' => 'Calls',
+    'frontend.change_review.close' => 'Close',
+    'frontend.change_review.ends_allow_all' => 'Turns off Allow all',
     'frontend.exports.card_body.request' => 'Request',
     'frontend.chat_panel.owner' => 'Owner',
     'frontend.chat_panel.you' => 'You',
@@ -108,6 +142,23 @@ return [
     'frontend.chat_panel.empty.title' => 'No integrations',
     'frontend.chat_panel.empty.text' => 'Connect one to let agents use it.',
     'frontend.chat_panel.empty.action' => 'Open Integrations',
+    'frontend.overview.actions' => 'Actions',
+    'frontend.overview.address' => 'Address',
+    'frontend.overview.all_calls' => 'All',
+    'frontend.overview.calls' => 'Calls',
+    'frontend.overview.history' => 'History',
+    'frontend.overview.sign_in' => 'Sign-in',
+    'frontend.overview.state' => 'State',
+    'frontend.overview.used_in' => 'Used in',
+    'frontend.proposal_reading.address' => 'Address',
+    'frontend.proposal_reading.retry' => 'Try again',
+    'frontend.proposal_review.address' => 'Requests go to',
+    'frontend.proposal_review.approve' => 'Approve',
+    'frontend.proposal_review.more' => 'More of :name',
+    'frontend.proposal_review.name' => 'Name',
+    'frontend.proposal_review.reach' => 'Used in',
+    'frontend.proposal_review.refuse' => 'Deny',
+    'frontend.sign_in_form.remove_secret' => 'Remove secret',
 
     // ----------[ Change Message ]----------
 
@@ -149,6 +200,18 @@ return [
     'empty_notice.text' => 'Connected services',
     'empty_notice.title' => 'No integrations yet',
 
+    // ----------[ Field Types ]----------
+
+    'field_types.any' => 'Any value',
+    'field_types.array' => 'List',
+    'field_types.boolean' => 'Yes or no',
+    'field_types.integer' => 'Whole number',
+    'field_types.maximum' => 'up to :number',
+    'field_types.minimum' => 'from :number',
+    'field_types.number' => 'Number',
+    'field_types.object' => 'Fields',
+    'field_types.string' => 'Text',
+
     // ----------[ Form ]----------
 
     'form.clone' => 'Clone repository',
@@ -179,6 +242,19 @@ return [
 
     'grants.asks.label' => 'Actions requiring approval',
     'grants.reads.label' => 'Integration reads',
+
+    // ----------[ History ]----------
+
+    'history.added' => 'Added',
+    'history.by' => 'By :name',
+    'history.new_sign_in' => 'New sign-in',
+    'history.proposed' => 'By :agent · Approved by :name',
+    'history.restored' => 'Version :number restored',
+    'history.unchanged' => 'Unchanged',
+    'history.undo' => 'Undo',
+    'history.undo_line' => 'Version :number comes back.',
+    'history.undo_question' => 'Undo version :number?',
+    'history.version' => 'Version :number',
 
     // ----------[ Installation Address Refused ]----------
 
@@ -233,10 +309,14 @@ return [
     'mcp.tools.create_account.provider.description' => 'The service. GitHub when left out.',
     'mcp.tools.create_proposal.actions.description' => 'The keys of the actions to offer; all of them when left out.',
     'mcp.tools.create_proposal.address.description' => 'The https address of the service, when the spec names none.',
-    'mcp.tools.create_proposal.description' => 'Proposes a new integration for your user to approve. Describe the service as a small OpenAPI 3 spec with only the actions you need. Give each action an operationId, a summary and a description that says when to use it. Name the kind of sign-in under securitySchemes and never put a key anywhere: the user fills it in. Nothing works until the user approves.',
-    'mcp.tools.create_proposal.name.description' => 'What the integration is called; the title of the spec when left out.',
-    'mcp.tools.create_proposal.openapi.description' => 'The text of the spec, as JSON or YAML, at most 200 KB.',
+    'mcp.tools.create_proposal.description' => 'Proposes a new integration, or a change to one, for your user to approve. Describe the service as a small OpenAPI 3 spec with only the actions you need. Give each action an operationId, a summary and a description that says when to use it. Has the service a spec or an MCP server of its own? Then give only its address, as openapiUrl or mcpUrl. To change an integration, name it and give only the actions that are new or different; the others stay. Name the kind of sign-in under securitySchemes and never put a key anywhere: the user fills it in. Nothing works until the user approves.',
+    'mcp.tools.create_proposal.integration.description' => 'The id of the integration to change; left out for a new one.',
+    'mcp.tools.create_proposal.mcp_url.description' => 'The https address of an MCP server, in place of a spec, for a new integration. The journal reads its tools once your user presses Review.',
+    'mcp.tools.create_proposal.name.description' => 'What the integration is called; the title of the spec, or the host of the address, when left out.',
+    'mcp.tools.create_proposal.openapi.description' => 'The text of the spec, as JSON or YAML, at most 200 KB; left out for a change that only removes actions or gives another name.',
+    'mcp.tools.create_proposal.openapi_url.description' => 'The https address of an OpenAPI 3 spec, in place of openapi, for a new integration. The journal reads it once your user presses Review.',
     'mcp.tools.create_proposal.reason.description' => 'One line for the user: what you want to do with it.',
+    'mcp.tools.create_proposal.remove_actions.description' => 'The keys of the actions to take away from the integration you change.',
     'mcp.tools.create_repository_import.account.description' => 'The id of the connected integration account.',
     'mcp.tools.create_repository_import.branch.description' => 'The name of the branch to clone, such as develop. Leave it out for the default branch of the repository.',
     'mcp.tools.create_repository_import.description' => 'Clones a repository the connected account can read, and makes a project of it once it is cloned.',
@@ -285,7 +365,13 @@ return [
     'not_ready.connected' => 'This service offers no lists.',
     'not_ready.missing' => 'Connect :provider first: create an account and send its link to a user.',
     'not_ready.ready' => 'Ready to read.',
+    'not_ready.sign_in_refused' => 'The service refused the saved sign-in. Sign in again.',
     'not_ready.waiting' => 'Open the account link to finish signing in.',
+
+    // ----------[ Overview ]----------
+
+    'overview.refused' => ':sign_in refused',
+    'overview.secret' => 'Secret',
 
     // ----------[ Pages ]----------
 
@@ -351,17 +437,51 @@ return [
 
     'proposal.asks_owner' => 'asks the owner first',
     'proposal.at_once' => 'at once',
+    'proposal.count_asking' => '{1} 1 asks you|[2,*] :count ask you',
+    'proposal.count_at_once' => ':count at once',
+    'proposal.key_needed' => 'Key needed',
+    'proposal.label' => 'Integration',
+    'proposal.new_address' => 'New address',
+    'proposal.new_name' => 'New name',
+    'proposal.not_read' => 'Not read yet',
+    'proposal.proposed_by' => 'Proposed by',
+    'proposal.refuse' => 'Deny',
+    'proposal.review' => 'Review',
     'proposal.sign_in' => ':ways, filled in by the user',
+    'proposal.source.mcp' => 'MCP server',
+    'proposal.source.openapi' => 'OpenAPI',
+
+    // ----------[ Proposal Message ]----------
+
+    'proposal_message.approved' => 'I approved “:name”.',
+    'proposal_message.denied' => 'I denied “:name”.',
+
+    // ----------[ Proposal Reading ]----------
+
+    'proposal_reading.no_actions' => 'No actions found',
+    'proposal_reading.not_reached' => 'Not reached',
+    'proposal_reading.status' => 'Reading :host',
 
     // ----------[ Proposal Refused ]----------
 
     'proposal_refused.actions' => 'None of the actions can be offered. :reasons',
+    'proposal_refused.address_not_alone' => 'Give openapiUrl or mcpUrl alone, with only a name and a reason. To describe the service or to change an integration, use openapi.',
     'proposal_refused.ended' => 'This proposal changed. Open it again.',
+    'proposal_refused.integration' => 'Your user has no integration with this id. Find it with integrations_index.',
     'proposal_refused.key' => 'Leave the key out. The user fills it in.',
+    'proposal_refused.no_change' => 'Nothing changes. Give an action that is new or different, or one to remove.',
+    'proposal_refused.no_service' => 'Describe the service as an OpenAPI spec.',
     'proposal_refused.no_user' => 'No user can approve this here.',
     'proposal_refused.size' => 'The spec is larger than 200 KB. Describe only the actions you need.',
+    'proposal_refused.source' => 'This integration is an MCP server, so a spec cannot change it.',
     'proposal_refused.switched_off' => 'The user sets up integrations here. Say what you need.',
     'proposal_refused.unknown_actions' => 'The spec has no action :keys. Name an action by its operationId.',
+    'proposal_refused.unknown_removed' => 'The integration has no action :keys. Read its keys with integration_definitions_read.',
+
+    // ----------[ Proposal Review ]----------
+
+    'proposal_review.asks_you' => 'Asks you',
+    'proposal_review.at_once' => 'At once',
 
     // ----------[ Proposal Status ]----------
 
@@ -397,12 +517,19 @@ return [
     'reader_extension.cloning' => 'Cloning',
     'reader_extension.cloning_value' => ':repository, :branch at :commit',
 
+    // ----------[ Reach ]----------
+
+    'reach.all_chats' => 'All my chats',
+    'reach.no_chat' => 'No chat',
+    'reach.this_chat' => 'This chat',
+
     // ----------[ Readiness ]----------
 
     'readiness.approval_needed' => 'Reads wait for approval',
     'readiness.changed' => 'Connect again',
     'readiness.connected' => 'Connected',
     'readiness.ready' => 'Ready',
+    'readiness.sign_in_refused' => 'Sign in again',
     'readiness.waiting' => 'Waiting to connect',
 
     // ----------[ Reclone Menu ]----------
@@ -473,14 +600,19 @@ return [
     'service_draft_refused.actions' => 'Choose at least one action.',
     'service_draft_refused.expired' => 'This took too long, or was started in another browser. Start again.',
     'service_draft_refused.sign_in' => 'This address is new. Sign in again.',
+    'service_draft_refused.sign_in_refused' => 'Refused by :host',
     'service_draft_refused.sign_in_values' => 'Fill in every field, without line breaks.',
     'service_draft_refused.source' => 'Give a spec, an address or a file: one of them.',
 
     // ----------[ Service Sign In ]----------
 
+    'service_sign_in.address' => 'Address',
+    'service_sign_in.cancel' => 'Cancel',
     'service_sign_in.keep' => 'Keep sign-in',
-    'service_sign_in.line' => 'These go to :host and nowhere else. The journal keeps them sealed, and no agent sees them.',
+    'service_sign_in.note' => 'Only for :host · Hidden from agents',
+    'service_sign_in.or_token' => 'Or a token',
     'service_sign_in.page' => 'Sign in at :host',
+    'service_sign_in.sign_in' => 'Sign in',
     'service_sign_in.submit' => 'Continue',
     'service_sign_in.title' => 'Sign in to :name',
     'service_sign_in.way' => 'Sign in with',
@@ -490,6 +622,9 @@ return [
 
     'settings.agents_propose.description' => 'You approve each one before it works.',
     'settings.agents_propose.label' => 'Agents propose integrations',
+    'settings.calls_kept.description' => 'The newest calls agents made of integrations. Older ones are deleted.',
+    'settings.calls_kept.label' => 'Integration calls kept',
+    'settings.calls_kept.unit' => 'calls',
     'settings.proposals_kept.description' => 'The newest proposals that were denied, expired or replaced. Older ones are deleted.',
     'settings.proposals_kept.label' => 'Ended proposals kept',
     'settings.proposals_kept.unit' => 'proposals',
@@ -507,6 +642,14 @@ return [
     'sign_in_fields.password' => 'Password',
     'sign_in_fields.query' => 'Key for :name',
     'sign_in_fields.user' => 'User name',
+
+    // ----------[ Sign In Names ]----------
+
+    'sign_in_names.basic' => 'User name and password',
+    'sign_in_names.bearer' => 'Token',
+    'sign_in_names.header' => 'Key',
+    'sign_in_names.none' => 'None',
+    'sign_in_names.query' => 'Key in the address',
 
     // ----------[ Sign In Types ]----------
 

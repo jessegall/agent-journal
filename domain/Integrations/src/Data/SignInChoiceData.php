@@ -40,6 +40,29 @@ final class SignInChoiceData extends JournalData
     }
 
     /**
+     * The one way to sign in that needs all the parts; empty for what needs no sign-in.
+     *
+     * @param  list<SignInCredentialData>  $credentials
+     * @return list<self>
+     */
+    public static function choicesOf(array $credentials): array
+    {
+        if ($credentials === []) {
+            return [];
+        }
+
+        return [self::of($credentials)];
+    }
+
+    /**
+     * Whether both sign in with the same kinds of values in the same places, whatever a spec calls them.
+     */
+    public function isSameWayAs(self $other): bool
+    {
+        return $this->positions() === $other->positions();
+    }
+
+    /**
      * The way as a user reads it.
      */
     public function label(): string
@@ -50,5 +73,22 @@ final class SignInChoiceData extends JournalData
         );
 
         return Arr::join($labels, ', ', ' '.__('integrations.sign_in_types.and').' ');
+    }
+
+    /**
+     * Where a request carries each value of it, in one order.
+     *
+     * @return list<string>
+     */
+    private function positions(): array
+    {
+        $positions = array_map(
+            static fn (SignInCredentialData $credential): string => $credential->position(),
+            $this->credentials,
+        );
+
+        sort($positions);
+
+        return $positions;
     }
 }

@@ -10,11 +10,13 @@ use App\Engine\Bus\Command;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Integrations\Data\CallIntegrationActionData;
+use Domain\Integrations\Exceptions\ActionRefused;
 
 /**
- * Sends an offered action or prepares it for its owner's approval.
+ * Sends an offered action or prepares it for its owner's approval. What the service does not do comes back as the
+ * refusal, so the call is still kept.
  *
- * @extends Command<array<string, mixed>>
+ * @extends Command<ActionRefused|array<string, mixed>>
  */
 #[Atomic]
 #[InternalCommand]

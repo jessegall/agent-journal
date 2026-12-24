@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import GhostButton from "@components/button/GhostButton.vue";
 import SkeletonBar from "@components/feedback/SkeletonBar.vue";
+import ActionList from "./ActionList.vue";
 import ReviewedActionItem from "./ReviewedActionItem.vue";
+import { useActionTicks } from "./useActionTicks";
 import type { ActionChoiceData, ReviewedActionListData } from "@generated/types/integrations";
 
 /**
@@ -20,18 +22,11 @@ defineProps<{
 
 const chosen = defineModel<ActionChoiceData>({ required: true });
 
+// ----------[ Composables ]----------
+
+const { isTicked, tick } = useActionTicks(chosen);
+
 // ----------[ Methods ]----------
-
-function isTicked(key: string): boolean {
-    return chosen.value.isAll !== chosen.value.except.includes(key);
-}
-
-function tick(key: string): void {
-    const others = chosen.value.except.filter((excepted) => excepted !== key);
-    const isExcepted = others.length !== chosen.value.except.length;
-
-    chosen.value = { ...chosen.value, except: isExcepted ? others : [...others, key] };
-}
 
 function tickEvery(isAll: boolean): void {
     chosen.value = { isAll, except: [] };
@@ -46,13 +41,11 @@ function tickEvery(isAll: boolean): void {
             <GhostButton data-tick-none @click="tickEvery(false)">{{ noneLabel }}</GhostButton>
         </div>
         <template v-if="listing">
-            <ul
-                class="m-0 flex max-h-72 list-none flex-col divide-y divide-border overflow-y-auto rounded-card border border-border p-0"
-            >
+            <ActionList class="max-h-72 overflow-y-auto">
                 <template v-for="action in listing.items" :key="action.key">
                     <ReviewedActionItem :action="action" :is-ticked="isTicked(action.key)" @tick="tick(action.key)" />
                 </template>
-            </ul>
+            </ActionList>
         </template>
         <template v-else>
             <SkeletonBar />

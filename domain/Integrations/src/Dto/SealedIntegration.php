@@ -17,10 +17,12 @@ final class SealedIntegration extends JournalDto
     /**
      * @param  DescribedServiceData  $service
      * @param  Option<string>  $signInReference  none for a public service, and for one that keeps the sign-in it has
+     * @param  Option<string>  $keyToken  the saved key the sign-in points at
      */
     public function __construct(
         public readonly DescribedServiceData $service,
         public readonly Option $signInReference = new None(),
+        public readonly Option $keyToken = new None(),
     ) {}
 
     /**

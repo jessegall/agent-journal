@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
+use App\Engine\Options\Option;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
@@ -18,7 +19,7 @@ use SensitiveParameter;
  */
 final readonly class SignInSeal
 {
-    public function __construct(private SecretStorage $secrets) {}
+    public function __construct(private SecretStorage $secrets, private LinkedKeyReader $keys) {}
 
     /**
      * The reference of the sealed sign-in.
@@ -33,11 +34,14 @@ final readonly class SignInSeal
      */
     public function sealIntegration(DescribedServiceData $service, string $owner): SealedIntegration
     {
-        return new SealedIntegration($service, $service->signIn->map($this->seal(?, $owner)));
+        $reference = $service->signIn->map($this->seal(?, $owner));
+        $keyToken = $service->signIn->flatMap(static fn (SavedSignInData $signIn): Option => $signIn->keyToken());
+
+        return new SealedIntegration($service, $reference, $keyToken);
     }
 
     /**
-     * The sign-in the reference names.
+     * The sign-in the reference names, with the saved keys it points at filled in.
      *
      * @param  string  $reference
      * @param  string  $owner
@@ -48,7 +52,7 @@ final readonly class SignInSeal
     public function open(string $reference, string $owner): SavedSignInData
     {
         try {
-            return SavedSignInData::from($this->secrets->open($reference, $owner));
+            return $this->keys->filledIn(SavedSignInData::from($this->secrets->open($reference, $owner)));
         } catch (SecretUnreadable $failed) {
             throw ActionRefused::signedOut($failed);
         } catch (SecretServiceUnreachable $failed) {

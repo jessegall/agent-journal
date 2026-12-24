@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Integrations\Exceptions;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use Throwable;
 
 /**
  * Thrown when a service that is being added or replaced cannot go on to its next step.
@@ -21,10 +24,15 @@ final class ServiceDraftRefused extends DomainRefusal
 
     /**
      * A sign-in that is not filled in whole, or that holds a character no request can carry.
+     *
+     * @param  Option<Throwable>|Throwable  $cause
+     * @return self
      */
-    public static function signInIncomplete(): self
+    public static function signInIncomplete(Option|Throwable $cause = new None()): self
     {
-        return new self('service_draft.sign_in_values', __('integrations.service_draft_refused.sign_in_values'), 'values');
+        $message = __('integrations.service_draft_refused.sign_in_values');
+
+        return new self('service_draft.sign_in_values', $message, 'values', previous: $cause);
     }
 
     /**
@@ -33,6 +41,16 @@ final class ServiceDraftRefused extends DomainRefusal
     public static function signInMissing(): self
     {
         return new self('service_draft.sign_in', __('integrations.service_draft_refused.sign_in'));
+    }
+
+    /**
+     * A sign-in the service turned down when it was tried.
+     */
+    public static function signInRefused(string $host, Throwable $cause): self
+    {
+        $message = __('integrations.service_draft_refused.sign_in_refused', ['host' => $host]);
+
+        return new self('service_draft.sign_in_refused', $message, 'values', previous: $cause);
     }
 
     /**

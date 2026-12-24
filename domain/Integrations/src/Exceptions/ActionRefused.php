@@ -7,6 +7,7 @@ namespace Domain\Integrations\Exceptions;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Integrations\Enums\CallOutcome;
 use Domain\Integrations\Enums\IntegrationChangeStatus;
 use Throwable;
 
@@ -28,6 +29,27 @@ final class ActionRefused extends DomainRefusal
         'action.unreachable' => IntegrationChangeStatus::Unknown,
         'action.unsafe_output' => IntegrationChangeStatus::Sent,
     ];
+
+    /**
+     * What each refusal says about a request that reached the service; every other one means that none left.
+     */
+    private const array CALLS = [
+        'action.unreachable' => CallOutcome::NoAnswer,
+        'action.unsafe_output' => CallOutcome::Done,
+        'action.throttled' => CallOutcome::Refused,
+        'action.sign_in_missing' => CallOutcome::Refused,
+        self::SIGNED_OUT => CallOutcome::Refused,
+    ];
+
+    /**
+     * What came of the call of the service that ended with this refusal; none when nothing was sent.
+     *
+     * @return Option<CallOutcome>
+     */
+    public function callOutcome(): Option
+    {
+        return Option::fromArraysValue(self::CALLS, $this->refusal);
+    }
 
     /**
      * What came of a change that ended with this refusal.

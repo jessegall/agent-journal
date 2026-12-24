@@ -36,6 +36,46 @@ final class IntegrationProposalRefused extends DomainRefusal
     }
 
     /**
+     * A new integration without a spec.
+     */
+    public static function withoutService(): self
+    {
+        return new self('integration_proposal.no_service', __('integrations.proposal_refused.no_service'));
+    }
+
+    /**
+     * An address to read later, given with a description, a change or a second address.
+     */
+    public static function addressNotAlone(): self
+    {
+        return new self('proposal.address_not_alone', __('integrations.proposal_refused.address_not_alone'));
+    }
+
+    /**
+     * An integration to change that the user has not, or that the agent does not reach.
+     */
+    public static function unknownIntegration(): self
+    {
+        return new self('integration_proposal.integration', __('integrations.proposal_refused.integration'));
+    }
+
+    /**
+     * A spec for an integration whose actions are the tools of an MCP server.
+     */
+    public static function newSource(): self
+    {
+        return new self('integration_proposal.source', __('integrations.proposal_refused.source'));
+    }
+
+    /**
+     * A change after which the integration is what it was.
+     */
+    public static function withoutChange(): self
+    {
+        return new self('integration_proposal.no_change', __('integrations.proposal_refused.no_change'));
+    }
+
+    /**
      * A spec of more bytes than an agent may send.
      */
     public static function tooLarge(): self
@@ -51,9 +91,27 @@ final class IntegrationProposalRefused extends DomainRefusal
      */
     public static function unknownActions(array $keys): self
     {
+        $named = ['keys' => implode(', ', $keys)];
+
         return new self(
             'integration_proposal.unknown_actions',
-            __('integrations.proposal_refused.unknown_actions', ['keys' => implode(', ', $keys)]),
+            __('integrations.proposal_refused.unknown_actions', $named),
+        );
+    }
+
+    /**
+     * Actions to take away that the integration has not.
+     *
+     * @param  list<string>  $keys
+     * @return self
+     */
+    public static function unknownRemovedActions(array $keys): self
+    {
+        $named = ['keys' => implode(', ', $keys)];
+
+        return new self(
+            'integration_proposal.unknown_removed',
+            __('integrations.proposal_refused.unknown_removed', $named),
         );
     }
 

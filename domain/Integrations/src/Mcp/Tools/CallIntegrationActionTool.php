@@ -8,6 +8,7 @@ use App\Mcp\Attributes\SensitiveTool;
 use App\Mcp\CommandTool;
 use Domain\Integrations\Actions\OfferedActionReader;
 use Domain\Integrations\Commands\CallIntegrationAction\CallIntegrationActionCommand;
+use Domain\Integrations\Exceptions\ActionRefused;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -34,5 +35,18 @@ final class CallIntegrationActionTool extends CommandTool
             'arguments' => $schema->object()
                 ->description(__('integrations.mcp.tools.call_action.arguments.description')),
         ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function outputOf(mixed $result): mixed
+    {
+        if ($result instanceof ActionRefused) {
+            throw $result;
+        }
+
+        return parent::outputOf($result);
     }
 }

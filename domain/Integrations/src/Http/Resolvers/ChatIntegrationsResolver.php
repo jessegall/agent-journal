@@ -22,6 +22,8 @@ use Override;
 
 /**
  * The integrations of the chat's owner, as the chat's Integrations card lists them.
+ *
+ * @implements PageResolver<ChatIntegrationsData>
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class ChatIntegrationsResolver implements PageResolver
@@ -44,7 +46,7 @@ final readonly class ChatIntegrationsResolver implements PageResolver
 
         $accounts = $ownerId === ''
             ? collect()
-            : IntegrationAccount::query()->where('owner_actor_id', $ownerId)->orderBy('number')->get();
+            : IntegrationAccount::query()->forOwners([$ownerId])->usedInOneOf([$chatId])->orderBy('number')->get();
 
         return new ChatIntegrationsData(
             ownerName: $ownerId === '' ? '' : $this->actors->actorOf($ownerId)->name(),

@@ -13,12 +13,17 @@ use Domain\Integrations\Actions\ActionRequestBuilder;
 use Domain\Integrations\Actions\ActionSender;
 use Domain\Integrations\Actions\OfferedAction;
 use Domain\Integrations\Actions\OfferedActionReader;
+use Domain\Integrations\Commands\CreateIntegrationCall\CreateIntegrationCallCommand;
 use Domain\Integrations\Commands\CreateIntegrationChange\CreateIntegrationChangeCommand;
+use Domain\Integrations\Data\CreateIntegrationCallData;
 use Domain\Integrations\Data\CreateIntegrationChangeData;
 use Domain\Integrations\Data\PreparedRequestData;
+use Domain\Integrations\Enums\CallOutcome;
 use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Exceptions\IntegrationChangeRefused;
+use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\InstallationAddress;
+use Generator;
 
 /**
  * Does an action for an agent: sends a read at once, and prepares anything its owner allows first.
@@ -36,16 +41,17 @@ final readonly class CallIntegrationActionHandler extends CommandHandler
     ) {}
 
     /**
-     * The answer of the service, or where the owner decides about the prepared change.
+     * The answer of the service, or where the owner decides about the prepared change; the call of a service is kept,
+     * also when it is refused.
      *
      * @param  CallIntegrationActionCommand  $command
      * @param  Actor  $actor
-     * @return array<string, mixed>
+     * @return Generator<mixed, CreateIntegrationCallCommand, mixed, ActionRefused|array<string, mixed>>
      *
      * @throws ActionRefused
      * @throws IntegrationChangeRefused
      */
-    public function handle(CallIntegrationActionCommand $command, Actor $actor): array
+    public function handle(CallIntegrationActionCommand $command, Actor $actor): Generator
     {
         $reference = $command->data->action;
         $offer = $this->offers->get($actor->actorId(), $reference);
@@ -55,16 +61,58 @@ final readonly class CallIntegrationActionHandler extends CommandHandler
             return $this->prepare($offer, $request);
         }
 
-        $output = $this->sender->send($offer, $request, fn (): OfferedAction => (
-            $this->offers->get($actor->actorId(), $reference)
-        ));
+        try {
+            $output = $this->sender->send($offer, $request, fn (): OfferedAction => $this->offers->get($actor->actorId(), $reference));
+        } catch (ActionRefused $refused) {
+            foreach ($refused->callOutcome() as $outcome) {
+                yield from $this->keepCall($offer, $actor, $outcome, $refused->isSignedOut());
+            }
 
-        $this->offers->get($actor->actorId(), $reference);
+            return $refused;
+        }
+
+        yield from $this->keepCall($offer, $actor, $output->callOutcome());
+
+        try {
+            $this->offers->get($actor->actorId(), $reference);
+        } catch (ActionRefused $cancelled) {
+            return $cancelled;
+        }
 
         return [
             'external' => true,
             ...$output->toArray(),
         ];
+    }
+
+    /**
+     * Keeps the call the actor made of the action, unless its integration is gone by now.
+     *
+     * @param  OfferedAction  $offer
+     * @param  Actor  $actor
+     * @param  CallOutcome  $outcome
+     * @param  bool  $isSignInRefused
+     * @return Generator<int, CreateIntegrationCallCommand, mixed, void>
+     */
+    private function keepCall(
+        OfferedAction $offer,
+        Actor $actor,
+        CallOutcome $outcome,
+        bool $isSignInRefused = false,
+    ): Generator {
+        if (IntegrationAccount::findById($offer->accountId)->isEmpty()) {
+            return;
+        }
+
+        $data = CreateIntegrationCallData::new(
+            $actor->actorId(),
+            $offer->action->label,
+            $outcome,
+            $this->inbox->id(),
+            $isSignInRefused,
+        );
+
+        yield new CreateIntegrationCallCommand($offer->accountId, $data);
     }
 
     /**

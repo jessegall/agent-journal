@@ -21,12 +21,15 @@ use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Integrations\Actions\ActionApprovalGrant;
 use Domain\Integrations\Actions\ProfileActionOffers;
 use Domain\Integrations\Actions\ReadActionsGrant;
+use Domain\Integrations\Commands\AcceptIntegrationProposal\AcceptIntegrationProposalCommand;
 use Domain\Integrations\Commands\AllowAllActionsInChat\AllowAllActionsInChatCommand;
 use Domain\Integrations\Commands\AllowIntegrationChange\AllowIntegrationChangeCommand;
 use Domain\Integrations\Commands\CallIntegrationAction\CallIntegrationActionCommand;
+use Domain\Integrations\Commands\ChooseIntegrationReach\ChooseIntegrationReachCommand;
 use Domain\Integrations\Commands\ChooseProjectGithubAccount\ChooseProjectGithubAccountCommand;
 use Domain\Integrations\Commands\CreateDescribedAccount\CreateDescribedAccountCommand;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
+use Domain\Integrations\Commands\CreateIntegrationCall\CreateIntegrationCallCommand;
 use Domain\Integrations\Commands\CreateIntegrationChange\CreateIntegrationChangeCommand;
 use Domain\Integrations\Commands\CreateIntegrationProposal\CreateIntegrationProposalCommand;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
@@ -40,6 +43,7 @@ use Domain\Integrations\Commands\RenameIntegrationAccount\RenameIntegrationAccou
 use Domain\Integrations\Commands\RenewConnectCode\RenewConnectCodeCommand;
 use Domain\Integrations\Commands\RenewIntegrationAccount\RenewIntegrationAccountCommand;
 use Domain\Integrations\Commands\RenewSignIn\RenewSignInCommand;
+use Domain\Integrations\Commands\RestoreIntegrationDefinition\RestoreIntegrationDefinitionCommand;
 use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
 use Domain\Integrations\Commands\StartPushAttempt\StartPushAttemptCommand;
 use Domain\Integrations\Commands\StartRepositoryReimport\StartRepositoryReimportCommand;
@@ -51,12 +55,15 @@ use Domain\Integrations\Commands\UpdateRepositoryPublication\UpdateRepositoryPub
 use Domain\Integrations\Http\AccountRecipientReaderExtension;
 use Domain\Integrations\Http\Cards\IntegrationsCard;
 use Domain\Integrations\Http\IntegrationChangeCard;
+use Domain\Integrations\Http\IntegrationProposalCard;
 use Domain\Integrations\Http\Menus\GithubRepositoriesMenu;
 use Domain\Integrations\Http\Menus\ProjectGithubAccountMenuExtension;
 use Domain\Integrations\Http\Menus\PublishProjectMenuExtension;
 use Domain\Integrations\Http\Menus\RecloneMenuExtension;
+use Domain\Integrations\Http\Pages\IntegrationCallsPage;
 use Domain\Integrations\Http\Pages\IntegrationChangePage;
 use Domain\Integrations\Http\Pages\IntegrationListPage;
+use Domain\Integrations\Http\Pages\IntegrationProposalPage;
 use Domain\Integrations\Http\Pages\IntegrationShowPage;
 use Domain\Integrations\Http\Pages\IntegrationsIndexPage;
 use Domain\Integrations\Http\Pages\Setups\GithubCommandSetupPage;
@@ -83,13 +90,16 @@ use Domain\Integrations\Mcp\Tools\ReadIntegrationDefinitionTool;
 use Domain\Integrations\Mcp\Tools\ReadIntegrationProposalTool;
 use Domain\Integrations\Mcp\Tools\ReadIntegrationTool;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\IntegrationCall;
 use Domain\Integrations\Models\IntegrationChange;
 use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Support\OwnerGithubKeyReader;
 use Domain\Integrations\Support\RunningCloneWork;
+use Domain\Integrations\Support\SecretKeySource;
 use Domain\Integrations\Support\ServiceFileValidator;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\ProjectsDomain;
+use Domain\Secrets\SecretsDomain;
 use Illuminate\Container\Container;
 use Override;
 
@@ -100,6 +110,7 @@ use Override;
 #[Registers(
     models: [
         'integration' => IntegrationAccount::class,
+        'integration_call' => IntegrationCall::class,
         'integration_change' => IntegrationChange::class,
         'integration_proposal' => IntegrationProposal::class,
     ],
@@ -114,7 +125,10 @@ use Override;
         DeleteIntegrationAccountCommand::class,
         CreateDescribedAccountCommand::class,
         UpdateDescribedAccountCommand::class,
+        RestoreIntegrationDefinitionCommand::class,
+        ChooseIntegrationReachCommand::class,
         RenewSignInCommand::class,
+        CreateIntegrationCallCommand::class,
         CreateIntegrationChangeCommand::class,
         CallIntegrationActionCommand::class,
         AllowIntegrationChangeCommand::class,
@@ -122,6 +136,7 @@ use Override;
         FinishIntegrationChangeCommand::class,
         DeleteOutdatedIntegrationChangeCommand::class,
         CreateIntegrationProposalCommand::class,
+        AcceptIntegrationProposalCommand::class,
         RefuseIntegrationProposalCommand::class,
         CreateRepositoryImportCommand::class,
         UpdateRepositoryImportCommand::class,
@@ -151,7 +166,9 @@ use Override;
         IntegrationsCard::class,
         IntegrationListPage::class,
         IntegrationShowPage::class,
+        IntegrationCallsPage::class,
         IntegrationChangePage::class,
+        IntegrationProposalPage::class,
         GithubSetupPage::class,
         GithubCommandSetupPage::class,
         GithubTokenSetupPage::class,
@@ -174,9 +191,12 @@ use Override;
         ReadActionsGrant::class,
         ActionApprovalGrant::class,
         ProfileActionOffers::class,
+        SecretKeySource::class,
         IntegrationChangeCard::class,
+        IntegrationProposalCard::class,
         DeleteOldIntegrationChange::class,
         IntegrationProposal::class,
+        IntegrationCall::class,
     ],
 )]
 final readonly class IntegrationsDomain implements Domain, GithubKeySource
@@ -198,7 +218,7 @@ final readonly class IntegrationsDomain implements Domain, GithubKeySource
     {
         return new DependencyDeclaration(
             required: [InboxesDomain::class, AgentsDomain::class, ProjectsDomain::class],
-            optional: [ProfilesDomain::class, ChatDomain::class],
+            optional: [ProfilesDomain::class, ChatDomain::class, SecretsDomain::class],
         );
     }
 
@@ -237,6 +257,13 @@ final readonly class IntegrationsDomain implements Domain, GithubKeySource
                 __('integrations.settings.proposals_kept.description'),
                 IntegrationProposal::KEPT_DEFAULT,
                 __('integrations.settings.proposals_kept.unit'),
+            ),
+            SettingDeclaration::number(
+                IntegrationCall::KEPT,
+                __('integrations.settings.calls_kept.label'),
+                __('integrations.settings.calls_kept.description'),
+                IntegrationCall::KEPT_DEFAULT,
+                __('integrations.settings.calls_kept.unit'),
             ),
         ];
     }

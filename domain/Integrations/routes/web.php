@@ -3,24 +3,30 @@
 declare(strict_types=1);
 use App\Http\Middleware\SensitiveRoute;
 use Domain\Integrations\Http\Controllers\AllowAllActionsInChatController;
+use Domain\Integrations\Http\Controllers\ApproveChangeController;
+use Domain\Integrations\Http\Controllers\ApproveServiceController;
 use Domain\Integrations\Http\Controllers\ChooseGithubAccountSetupController;
 use Domain\Integrations\Http\Controllers\ChooseGithubRepositorySetupController;
 use Domain\Integrations\Http\Controllers\ConnectGithubTokenSetupController;
 use Domain\Integrations\Http\Controllers\CreateRepositoryImportSetupController;
 use Domain\Integrations\Http\Controllers\DeleteIntegrationAccountController;
 use Domain\Integrations\Http\Controllers\FinishRemoteSignInController;
+use Domain\Integrations\Http\Controllers\ReadProposedServiceController;
 use Domain\Integrations\Http\Controllers\ReadServiceController;
 use Domain\Integrations\Http\Controllers\RelayGitController;
 use Domain\Integrations\Http\Controllers\RenewConnectCodeController;
 use Domain\Integrations\Http\Controllers\RenewIntegrationAccountController;
+use Domain\Integrations\Http\Controllers\ReviewProposalController;
 use Domain\Integrations\Http\Controllers\SaveServiceController;
 use Domain\Integrations\Http\Controllers\ShowCloneCredentialsController;
 use Domain\Integrations\Http\Controllers\ShowConnectScriptController;
 use Domain\Integrations\Http\Controllers\ShowPushCredentialsController;
 use Domain\Integrations\Http\Controllers\StartRemoteSignInController;
+use Domain\Integrations\Http\Controllers\StartSignInAgainController;
 use Domain\Integrations\Http\Controllers\StopAllowingAllActionsInChatController;
 use Domain\Integrations\Http\Controllers\StoreIntegrationTokenController;
 use Domain\Integrations\Http\Controllers\StoreServiceSignInController;
+use Domain\Integrations\Http\Controllers\UndoIntegrationVersionController;
 use Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController;
 use Domain\Integrations\Http\Middleware\ActAsGitCaller;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -88,6 +94,9 @@ Route::post('/integrations/connect/{provider}/{integration?}', StoreIntegrationT
 Route::post('/integrations/services/{source}/read/{integration?}', ReadServiceController::class)
     ->middleware('throttle:30,1')
     ->name('integrations.services.read');
+Route::post('/integrations/services/{draft}/read-proposed', ReadProposedServiceController::class)
+    ->middleware('throttle:30,1')
+    ->name('integrations.services.read-proposed');
 Route::post('/integrations/services/{draft}/sign-in', StoreServiceSignInController::class)
     ->middleware('throttle:20,1')
     ->defaults(SensitiveRoute::DEFAULT, true)
@@ -98,6 +107,18 @@ Route::post('/integrations/services/{draft}/remote-sign-in', StartRemoteSignInCo
     ->name('integrations.services.remote-sign-in');
 Route::post('/integrations/services/{draft}/save', SaveServiceController::class)
     ->name('integrations.services.save');
+Route::post('/integrations/services/{draft}/approve', ApproveServiceController::class)
+    ->name('integrations.services.approve');
+Route::post('/integrations/services/{draft}/approve-change', ApproveChangeController::class)
+    ->name('integrations.services.approve-change');
+Route::post('/integrations/proposals/{proposal}/review', ReviewProposalController::class)
+    ->middleware('throttle:30,1')
+    ->name('integrations.proposals.review');
+Route::post('/integrations/{integration}/sign-in-again', StartSignInAgainController::class)
+    ->name('integrations.sign-in-again');
+Route::post('/integrations/{integration}/versions/{version}/undo', UndoIntegrationVersionController::class)
+    ->whereNumber('version')
+    ->name('integrations.versions.undo');
 Route::get('/integrations/remote-sign-in/return', FinishRemoteSignInController::class)
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('integrations.remote-sign-in.return');

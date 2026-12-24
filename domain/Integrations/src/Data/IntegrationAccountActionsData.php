@@ -69,7 +69,7 @@ final class IntegrationAccountActionsData extends RecordActionsData
         if ($integrationAccount->definition->isDefined()) {
             $replace = self::openingOf(__('integrations.source.replace'), ServiceSourceDialog::class, $integrationAccount);
 
-            return $actions->withPrimaryAction($replace);
+            return self::withSignInAgain($actions->withAction($replace), $integrationAccount);
         }
 
         if ($integrationAccount->readiness()->is(IntegrationReadiness::ApprovalNeeded)) {
@@ -85,6 +85,21 @@ final class IntegrationAccountActionsData extends RecordActionsData
         }
 
         return $actions;
+    }
+
+    /**
+     * The actions with signing in again first, once the service refused the saved key.
+     */
+    private static function withSignInAgain(self $actions, IntegrationAccount $integrationAccount): self
+    {
+        if ($integrationAccount->readiness()->isNot(IntegrationReadiness::SignInRefused)) {
+            return $actions;
+        }
+
+        return $actions->withPrimaryAction(PageActionData::post(
+            __('integrations.service_sign_in.sign_in'),
+            route('integrations.sign-in-again', $integrationAccount->id),
+        ));
     }
 
     /**

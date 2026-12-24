@@ -6,11 +6,9 @@ namespace Domain\Integrations\Tests\Commands;
 
 use App\Engine\Options\Some;
 use Domain\Integrations\Commands\UpdateDescribedAccount\UpdateDescribedAccountCommand;
-use Domain\Integrations\Data\ActionChoiceData;
 use Domain\Integrations\Data\ServiceDraftData;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Exceptions\ServiceDraftRefused;
-use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsServices;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -29,7 +27,7 @@ final class UpdateDescribedAccountTest extends EngineTestCase
         $forecast = $this->nameOf($account, 'forecast');
         $alert = $this->nameOf($account, 'createAlert');
 
-        $this->replace($account, $this->draftWithChangedAlert($account));
+        $this->replaceService($account, $this->draftWithChangedAlert($account));
 
         $this->assertSame($forecast, $this->nameOf($account->fresh(), 'forecast'));
         $this->assertNotSame($alert, $this->nameOf($account->fresh(), 'createAlert'));
@@ -42,11 +40,11 @@ final class UpdateDescribedAccountTest extends EngineTestCase
         $account = $this->weatherAccount($this->actor());
         $alert = $this->nameOf($account, 'createAlert');
 
-        $this->replace($account, $this->draftWithChangedAlert($account));
+        $this->replaceService($account, $this->draftWithChangedAlert($account));
 
         $changed = $account->fresh();
 
-        $this->replace($changed, $this->weatherDraft($this->weatherSpecification(), new Some($changed)));
+        $this->replaceService($changed, $this->weatherDraft($this->weatherSpecification(), new Some($changed)));
 
         $this->assertNotSame($alert, $this->nameOf($account->fresh(), 'createAlert'));
     }
@@ -59,7 +57,7 @@ final class UpdateDescribedAccountTest extends EngineTestCase
         $reference = $account->secret_reference->get();
         $draft = $this->weatherDraft($this->weatherSpecification(), new Some($account));
 
-        $this->replace($account, $draft->keepingSignInOf($account->describedDefinition()));
+        $this->replaceService($account, $draft->keepingSignInOf($account->describedDefinition()));
 
         $this->assertSame($reference, $account->fresh()->secret_reference->get());
 
@@ -75,7 +73,7 @@ final class UpdateDescribedAccountTest extends EngineTestCase
             ServiceDraftRefused::class,
         );
 
-        $this->assertThrows(fn () => $this->replace($account, $withoutSignIn), ServiceDraftRefused::class);
+        $this->assertThrows(fn () => $this->replaceService($account, $withoutSignIn), ServiceDraftRefused::class);
     }
 
     public function test_a_new_sign_in_erases_the_one_before(): void
@@ -84,7 +82,7 @@ final class UpdateDescribedAccountTest extends EngineTestCase
         $account = $this->weatherAccount($this->actor());
         $previous = $account->secret_reference->get();
 
-        $this->replace($account, $this->weatherDraft($this->weatherSpecification(), new Some($account)));
+        $this->replaceService($account, $this->weatherDraft($this->weatherSpecification(), new Some($account)));
 
         $this->assertFalse($secrets->holds($previous));
         $this->assertTrue($secrets->holds($account->fresh()->secret_reference->get()));
@@ -97,37 +95,15 @@ final class UpdateDescribedAccountTest extends EngineTestCase
         $account = $this->weatherAccount($this->actor());
         $old = $this->weatherDraft($this->weatherSpecification(), new Some($account));
 
-        $this->replace($account, $old);
+        $this->replaceService($account, $old);
 
-        $this->assertThrows(fn () => $this->replace($account, $old), IntegrationAccountRefused::class);
+        $this->assertThrows(fn () => $this->replaceService($account, $old), IntegrationAccountRefused::class);
 
         $current = $this->weatherDraft($this->weatherSpecification(), new Some($account->fresh()));
 
         $this->assertThrows(
-            fn () => $this->asActor($this->newActor(), fn () => $this->replace($account, $current)),
+            fn () => $this->asActor($this->newActor(), fn () => $this->replaceService($account, $current)),
             Throwable::class,
         );
-    }
-
-    /**
-     * The service with an alert that takes other values.
-     */
-    private function draftWithChangedAlert(IntegrationAccount $account): ServiceDraftData
-    {
-        $specification = json_decode($this->weatherSpecification(), true, flags: JSON_THROW_ON_ERROR);
-
-        $specification['components']['schemas']['Alert']['properties']['level']['maximum'] = 9;
-
-        return $this->weatherDraft(json_encode($specification, JSON_THROW_ON_ERROR), new Some($account));
-    }
-
-    /**
-     * Saves everything the draft can do in the place of what the account offered.
-     */
-    private function replace(IntegrationAccount $account, ServiceDraftData $draft): void
-    {
-        $service = $draft->toService('Weather', ActionChoiceData::from(['isAll' => true]));
-
-        $this->dispatch(new UpdateDescribedAccountCommand($account->id, $service));
     }
 }

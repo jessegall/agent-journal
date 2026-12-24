@@ -68,6 +68,7 @@ return [
     'frontend.form.value' => 'Value',
     'frontend.menu.label' => 'Insert secret',
     'frontend.menu.new_secret' => 'New secret',
+    'frontend.picker.label' => 'Secret',
 
     // ----------[ Grant ]----------
 

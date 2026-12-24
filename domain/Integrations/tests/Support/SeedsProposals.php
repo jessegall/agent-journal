@@ -7,7 +7,12 @@ namespace Domain\Integrations\Tests\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Mcp\JournalServer;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Integrations\Commands\AcceptIntegrationProposal\AcceptIntegrationProposalCommand;
+use Domain\Integrations\Data\ActionChoiceData;
+use Domain\Integrations\Data\ServiceDraftData;
+use Domain\Integrations\Enums\IntegrationReach;
 use Domain\Integrations\Mcp\Tools\CreateIntegrationProposalTool;
+use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationProposal;
 use Laravel\Mcp\Server\Testing\TestResponse;
 use Tests\Support\EngineTestCase;
@@ -43,7 +48,8 @@ trait SeedsProposals
     }
 
     /**
-     * What the agent is told when it proposes the weather service, with the given arguments in place of the usual ones.
+     * What the agent is told when it proposes the weather service, with the given arguments in place of the usual ones;
+     * one that is null is left out.
      *
      * @param  array<string, mixed>  $arguments
      * @return TestResponse
@@ -53,11 +59,11 @@ trait SeedsProposals
         return $this->asActor($this->agent, function () use ($arguments): TestResponse {
             $this->workInRun($this->agent, $this->chatId);
 
-            return JournalServer::tool(CreateIntegrationProposalTool::class, [
+            return JournalServer::tool(CreateIntegrationProposalTool::class, array_filter([
                 'openapi' => $this->weatherSpecification(),
                 'reason' => 'Look up the weather',
                 ...$arguments,
-            ]);
+            ], static fn (mixed $argument): bool => $argument !== null));
         });
     }
 
@@ -71,5 +77,21 @@ trait SeedsProposals
         $this->propose()->assertHasNoErrors();
 
         return IntegrationProposal::query()->sole();
+    }
+
+    /**
+     * The proposed weather service, approved for the reach.
+     */
+    protected function approvedIntegration(IntegrationReach $reach): IntegrationAccount
+    {
+        $proposal = $this->proposal();
+        $draft = ServiceDraftData::ofProposal($proposal);
+
+        $service = $draft->withSignIn($draft->reading->signIns[0]->key, $this->weatherSignIn())
+            ->toService('Weather', ActionChoiceData::from(['isAll' => true]), $reach->inboxOf($this->chatId));
+
+        $this->dispatch(new AcceptIntegrationProposalCommand($proposal->id, $service));
+
+        return IntegrationAccount::query()->sole();
     }
 }

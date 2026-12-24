@@ -37,6 +37,26 @@ final class ReadActionData extends JournalData
     ) {}
 
     /**
+     * An action an integration offers already, as it would be read again.
+     */
+    public static function fromIntegrationAction(IntegrationActionData $action): self
+    {
+        $signIns = array_map(
+            static fn (SignInChoiceData $choice): string => $choice->key,
+            SignInChoiceData::choicesOf($action->signIn),
+        );
+
+        return self::from([
+            'key' => $action->key,
+            'label' => $action->label,
+            'detail' => $action->request(),
+            'action' => $action,
+            'signIns' => $signIns,
+            'isPublic' => $signIns === [],
+        ]);
+    }
+
+    /**
      * The action as it signs in the chosen way; none when the journal cannot do it, or not with that way.
      *
      * @param  Option<SignInChoiceData>  $choice
@@ -61,6 +81,49 @@ final class ReadActionData extends JournalData
         return self::from([
             ...$this->all(),
             'signIns' => [...$this->signIns, $choice->key],
+        ]);
+    }
+
+    /**
+     * The action as one that signs in with the ways, when it signs in at all.
+     *
+     * @param  list<string>  $keys
+     * @return self
+     */
+    public function signingInWithKeys(array $keys): self
+    {
+        if ($this->signIns === []) {
+            return $this;
+        }
+
+        return self::from([
+            ...$this->all(),
+            'signIns' => $keys,
+        ]);
+    }
+
+    /**
+     * The action as one of a service that signs in one way only, which the specification names with the replaced keys; one the journal
+     * cannot do when it needs another way.
+     *
+     * @param  string  $key
+     * @param  list<string>  $replacedKeys
+     * @return self
+     */
+    public function signingInOnlyWith(string $key, array $replacedKeys): self
+    {
+        if (array_intersect($this->signIns, $replacedKeys) !== []) {
+            return $this->signingInWithKeys([$key]);
+        }
+
+        if ($this->isPublic || $this->signIns === []) {
+            return $this->signingInWithKeys([]);
+        }
+
+        return self::from([
+            ...$this->except('action')->all(),
+            'signIns' => [],
+            'reason' => __('integrations.unavailable_action.other_sign_in'),
         ]);
     }
 

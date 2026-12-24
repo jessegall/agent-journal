@@ -9,10 +9,12 @@ use Domain\Core\Inboxes\MessageFilters;
 use Domain\Integrations\Actions\ActionApprovalGrant;
 use Domain\Integrations\Actions\ReadActionsGrant;
 use Domain\Integrations\Commands\AllowIntegrationChange\AllowIntegrationChangeCommand;
+use Domain\Integrations\Enums\CallOutcome;
 use Domain\Integrations\Enums\IntegrationChangeStatus;
 use Domain\Integrations\Events\IntegrationChangeDecided;
 use Domain\Integrations\Exceptions\IntegrationChangeRefused;
 use Domain\Integrations\Jobs\SendIntegrationChange;
+use Domain\Integrations\Models\IntegrationCall;
 use Domain\Integrations\Tests\Support\SeedsChanges;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Data\ProfileAccessData;
@@ -41,6 +43,7 @@ final class AllowIntegrationChangeTest extends EngineTestCase
 
         $this->assertSame(IntegrationChangeStatus::Sent, $change->fresh()->status);
         $this->assertRaised(IntegrationChangeDecided::class);
+        $this->assertSame(CallOutcome::Done, IntegrationCall::query()->sole()->outcome);
 
         Http::assertSentCount(1);
 
@@ -66,7 +69,9 @@ final class AllowIntegrationChangeTest extends EngineTestCase
         $change = $this->preparedChange();
 
         $this->dispatch(new AllowIntegrationChangeCommand($change->id));
+
         $this->travel(6)->minutes();
+
         $this->app->call([new SendIntegrationChange($change->id), 'handle']);
 
         Http::assertNothingSent();
@@ -156,7 +161,10 @@ final class AllowIntegrationChangeTest extends EngineTestCase
     private function takeActionsAway(): void
     {
         $profile = Profile::query()->forAgent($this->agent->actorId())->sole();
-        $nothing = [ReadActionsGrant::KEY => [], ActionApprovalGrant::KEY => []];
+        $nothing = [
+            ReadActionsGrant::KEY => [],
+            ActionApprovalGrant::KEY => [],
+        ];
         $data = UpdateProfileData::new(access: ProfileAccessData::from(['grants' => $nothing]));
 
         $this->dispatch(new UpdateProfileCommand($profile->id, $data, changesGrants: true));

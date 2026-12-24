@@ -37,6 +37,7 @@ final readonly class GrowingTableValidator extends CodeValidator
             'Draft',
             'Inbox',
             'InboxMember',
+            'IntegrationVersion',
             'Link',
             'Memory',
             'Message',

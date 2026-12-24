@@ -39,6 +39,23 @@ final class IntegrationDefinitionData extends JournalData
     }
 
     /**
+     * What the service is signed in to with, as a user reads it.
+     */
+    public function signInLabel(): string
+    {
+        $names = array_map(
+            static fn (SignInCredentialData $credential): string => (
+                __("integrations.sign_in_names.{$credential->type->value}")
+            ),
+            $this->signIn,
+        );
+
+        return Option::fromValue($names)
+            ->map(static fn (array $given): string => implode(' · ', $given))
+            ->getOrElse(__('integrations.sign_in_names.none'));
+    }
+
+    /**
      * Whether a sign-in of the other definition is one for this one: the same credentials, sent to the same address.
      */
     public function signsInAs(self $other): bool
@@ -46,6 +63,25 @@ final class IntegrationDefinitionData extends JournalData
         $credentials = $this->toArray()['signIn'];
 
         return $this->destination === $other->destination && $credentials === $other->toArray()['signIn'];
+    }
+
+    /**
+     * Whether it can go on with the sign-in of the other definition, or needs none.
+     */
+    public function takesSignInOf(self $other): bool
+    {
+        return $this->signIn === [] || $this->signsInAs($other);
+    }
+
+    /**
+     * Whether an action that does more than read is new or changed in the version.
+     */
+    public function changesWritesIn(int $version): bool
+    {
+        return array_any(
+            $this->actions,
+            static fn (IntegrationActionData $action): bool => ! $action->isRead && $action->version === $version,
+        );
     }
 
     /**

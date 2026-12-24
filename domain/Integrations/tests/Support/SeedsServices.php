@@ -8,10 +8,12 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Http\Contracts\DnsHostResolver;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Integrations\Actions\ActionApprovalGrant;
 use Domain\Integrations\Actions\ActionReference;
 use Domain\Integrations\Actions\ReadActionsGrant;
 use Domain\Integrations\Commands\CreateDescribedAccount\CreateDescribedAccountCommand;
+use Domain\Integrations\Commands\UpdateDescribedAccount\UpdateDescribedAccountCommand;
 use Domain\Integrations\Data\ActionChoiceData;
 use Domain\Integrations\Data\SavedSignInData;
 use Domain\Integrations\Data\ServiceDraftData;
@@ -22,6 +24,7 @@ use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Support\Str;
+use Inertia\Support\SessionKey;
 use Tests\Support\EngineTestCase;
 use Tests\Support\NamedHostResolver;
 
@@ -43,6 +46,11 @@ trait SeedsServices
      * The address of the weather service.
      */
     protected const string WEATHER_URL = 'https://api.weather.example/v1';
+
+    /**
+     * The address the weather service moves to.
+     */
+    protected const string MOVED_URL = 'https://api.weather.example/v2';
 
     /**
      * The address of an MCP server.
@@ -180,6 +188,28 @@ trait SeedsServices
     }
 
     /**
+     * The service with an alert that takes other values.
+     */
+    protected function draftWithChangedAlert(IntegrationAccount $account): ServiceDraftData
+    {
+        $specification = json_decode($this->weatherSpecification(), true, flags: JSON_THROW_ON_ERROR);
+
+        $specification['components']['schemas']['Alert']['properties']['level']['maximum'] = 9;
+
+        return $this->weatherDraft(json_encode($specification, JSON_THROW_ON_ERROR), new Some($account));
+    }
+
+    /**
+     * Saves everything the draft can do in the place of what the account offered.
+     */
+    protected function replaceService(IntegrationAccount $account, ServiceDraftData $draft): void
+    {
+        $service = $draft->toService('Weather', ActionChoiceData::from(['isAll' => true]));
+
+        $this->dispatch(new UpdateDescribedAccountCommand($account->id, $service));
+    }
+
+    /**
      * The drafts of the signed in browser, which every request of the test comes from.
      */
     protected function drafts(): ServiceDraftCache
@@ -191,6 +221,14 @@ trait SeedsServices
         $this->withCookie($session->getName(), $session->getId());
 
         return $this->app->make(ServiceDraftCache::class);
+    }
+
+    /**
+     * The id of the record the dialog is about that the last request opened.
+     */
+    protected function openedDialogRecord(): string
+    {
+        return data_get(session(SessionKey::FLASH_DATA), 'dialog.recordId');
     }
 
     /**

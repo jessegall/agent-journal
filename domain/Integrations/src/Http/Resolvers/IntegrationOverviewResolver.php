@@ -1,0 +1,129 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Http\Resolvers;
+
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Domains\ModelQuery;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Http\Pages\Contracts\PageResolver;
+use Domain\Integrations\Data\IntegrationActionLineData;
+use Domain\Integrations\Data\IntegrationDefinitionData;
+use Domain\Integrations\Data\IntegrationOverviewData;
+use Domain\Integrations\Data\KeyLinkData;
+use Domain\Integrations\Http\Requests\IntegrationRequest;
+use Domain\Integrations\Http\Support\IntegrationCallReader;
+use Domain\Integrations\Http\Support\IntegrationHistoryReader;
+use Domain\Integrations\Http\Support\IntegrationReachReader;
+use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\IntegrationCall;
+use Domain\Integrations\Policies\IntegrationAccountPolicy;
+use Domain\Integrations\Support\LinkedKeyReader;
+use Illuminate\Support\Carbon;
+use Override;
+
+/**
+ * Reads what the page of a described integration shows.
+ *
+ * @implements PageResolver<Option<IntegrationOverviewData>>
+ */
+final readonly class IntegrationOverviewResolver implements PageResolver
+{
+    /**
+     * How many of the last calls stand on the page.
+     */
+    private const int SHOWN_CALLS = 3;
+
+    public function __construct(
+        private IntegrationRequest $request,
+        private IntegrationHistoryReader $history,
+        private IntegrationCallReader $calls,
+        private IntegrationReachReader $reaches,
+        private LinkedKeyReader $keys,
+        private IntegrationAccountPolicy $policy,
+        private CurrentActor $current,
+    ) {}
+
+    /**
+     * The integration; none for one whose service has a file in the journal.
+     *
+     * @return Option<IntegrationOverviewData>
+     */
+    #[Override]
+    public function resolve(): Option
+    {
+        $account = $this->request->account();
+
+        return $account->definition->map($this->overviewOf($account, ?));
+    }
+
+    /**
+     * What the integration offers now, its history and its last calls.
+     */
+    private function overviewOf(IntegrationAccount $account, IntegrationDefinitionData $definition): IntegrationOverviewData
+    {
+        $refusedAt = $account->sign_in_refused_at->map(static fn (string $at): string => (
+            Carbon::parse($at)->toIso8601String()
+        ));
+
+        $calls = $this->visibleCallsOf($account);
+        $shown = $calls->clone()->limit(self::SHOWN_CALLS)->get()->toBase();
+
+        return new IntegrationOverviewData(
+            state: $account->readiness()->label(),
+            refusal: $refusedAt->map(static fn (): string => __('integrations.overview.refused', [
+                'sign_in' => $definition->signInLabel(),
+            ])),
+            refusedAt: $refusedAt,
+            address: $definition->destination,
+            signIn: $account->key_token->isDefined()
+                ? __('integrations.overview.secret')
+                : $definition->signInLabel(),
+            signInKey: $this->keyOf($account),
+            usedIn: $this->reaches->usedIn($account),
+            reaches: $this->reaches->choicesOf($account),
+            actions: array_values(IntegrationActionLineData::collect($definition->actions)),
+            versions: $this->history->linesOf($account),
+            versionCount: $account->versions()->count(),
+            calls: $this->calls->linesOf($shown),
+            callCount: $calls->count(),
+            callsHref: route('integrations.calls', $account->id),
+        );
+    }
+
+    /**
+     * The saved key the integration signs in with, for its owner, who alone can open it.
+     *
+     * @param  IntegrationAccount  $account
+     * @return Option<KeyLinkData>
+     */
+    private function keyOf(IntegrationAccount $account): Option
+    {
+        $ownerId = $account->owner_actor_id;
+
+        if (! $account->isOwnedBy($this->current->actor())) {
+            return new None();
+        }
+
+        return Option::fromOption($account->key_token)->flatMap($this->keys->linkTo(?, $ownerId));
+    }
+
+    /**
+     * The calls of the integration, for who may read it; none for anyone else.
+     *
+     * @param  IntegrationAccount  $account
+     * @return ModelQuery<IntegrationCall>
+     */
+    private function visibleCallsOf(IntegrationAccount $account): ModelQuery
+    {
+        $calls = $this->calls->callsOf($account);
+
+        if ($this->policy->view($this->current->actor(), $account)) {
+            return $calls;
+        }
+
+        return $calls->whereKey([]);
+    }
+}
