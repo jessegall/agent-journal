@@ -1013,9 +1013,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     #[Scope]
     protected function listed(Builder $query): void
     {
-        $internalIds = Container::getInstance()->make(InternalAgentReader::class)->actorIds();
-
-        $query->whereNotIn('actor_id', $internalIds);
+        Container::getInstance()->make(InternalAgentReader::class)->excludeFrom($query);
     }
 
     /**

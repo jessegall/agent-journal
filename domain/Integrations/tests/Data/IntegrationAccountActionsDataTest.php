@@ -49,7 +49,7 @@ final class IntegrationAccountActionsDataTest extends EngineTestCase
         $actions = IntegrationAccountActionsData::from($account);
         $reader = $account->toRecordReader();
 
-        $this->assertSame([], $actions->forms);
+        $this->assertSame(['Rename octo-test'], array_column($actions->forms, 'title'));
         $this->assertTrue($actions->delete->isDefined());
         $this->assertFalse($account->canClone());
         $this->assertContains(__('integrations.account.unavailable'), $reader->facts);

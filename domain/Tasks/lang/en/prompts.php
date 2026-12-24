@@ -6,7 +6,7 @@ return [
     'dispatched' => 'This work is :task. It is yours: read it with task_overview, start it with tasks_update, log on it and finish it.',
     'given' => ':from gave you :task. It is yours now: start it with tasks_update when you go on with it, and read it with task_overview.',
     'given_back' => ':task is yours again, as the work of :from is over. Finish it, give it to somebody else or cancel it.',
-    'left_to_choice' => '{1} One open task left a plan that was not approved, so it was not started: ask your user before you start it, see tasks_index.|[2,*] :count open tasks left a plan that was not approved, so none was started: ask your user before you start one, see tasks_index.',
+    'left_to_choice' => '{1} One open task left a plan that was not approved: ask your user before you start it, see tasks_index.|[2,*] :count open tasks left a plan that was not approved: ask your user before you start one, see tasks_index.',
     'log_before_edit' => 'First write where :task stands with task_logs_create; then this edit goes through.',
     'subagent_log_before_edit' => 'Log where your task stands with task_logs_create; then this edit goes through.',
     'subagent_log_now' => 'You made :count edits without a log: write where your task stands with task_logs_create.',

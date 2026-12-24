@@ -172,6 +172,7 @@ return [
     'mcp.tools.read_overview.done' => 'Read the overview',
     'mcp.tools.stop_agent_processes.agent.description' => 'The id of an agent below you; your own processes when left out.',
     'mcp.tools.stop_agent_processes.description' => 'Stops all processes of an agent at once, also its servers: first those that wait in the line, so none of them starts, then those that run. The agent is told once.',
+    'mcp.tools.stop_agent_processes.done' => 'Stopped all its processes',
     'mcp.tools.stop_agent_processes.line' => 'Process :process · :name · :status',
     'mcp.tools.stop_agent_processes.none' => 'Nothing runs or waits in the line.',
     'mcp.tools.update.agent.description' => 'The id of the agent.',
