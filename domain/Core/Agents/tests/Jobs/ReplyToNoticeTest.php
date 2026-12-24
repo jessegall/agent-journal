@@ -80,7 +80,7 @@ final class ReplyToNoticeTest extends EngineTestCase
         $held = ActorFrame::query()->where('actor_id', $agent->actorId())->get()
             ->first(static fn (ActorFrame $frame): bool => $frame->type === 'agents.held_notices');
 
-        $this->assertContains(self::NOTICE, $held->data['heldNotices']);
+        $this->assertContains(self::NOTICE, array_column($held->data['heldNotices'], 'text'));
     }
 
     public function test_a_notice_waits_for_the_next_message_of_an_agent_whose_turn_was_stopped(): void
@@ -107,7 +107,7 @@ final class ReplyToNoticeTest extends EngineTestCase
             ->first(static fn (ActorFrame $frame): bool => $frame->type === 'agents.held_notices');
 
         $this->assertSame([], $this->messagesIn($inbox->id));
-        $this->assertContains(self::NOTICE, $held->data['heldNotices']);
+        $this->assertContains(self::NOTICE, array_column($held->data['heldNotices'], 'text'));
     }
 
     public function test_an_agent_deleted_while_its_driver_starts_never_gets_the_notice(): void

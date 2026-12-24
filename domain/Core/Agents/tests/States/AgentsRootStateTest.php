@@ -85,9 +85,10 @@ final class AgentsRootStateTest extends EngineTestCase
             'unannounced' => [],
         ])]);
 
-        $migration = require base_path('domain/Core/Agents/database/migrations/2026_12_24_100000_split_agent_frames.php');
+        $folder = base_path('domain/Core/Agents/database/migrations');
 
-        $migration->up();
+        (require "{$folder}/2026_12_24_100000_split_agent_frames.php")->up();
+        (require "{$folder}/2027_01_13_130000_keep_what_belongs_to_a_held_notice_with_it.php")->up();
 
         $converted = ActorFrame::query()->forActor($actorId)->forTypes([
             'agents.published_text',

@@ -23,6 +23,7 @@ use App\Engine\States\OnDelivery;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
+use Domain\Core\Agents\Data\HeldNoticeData;
 use Domain\Core\Agents\Events\AgentNoticesShown;
 use Domain\Core\Agents\Events\AgentNoticeWithdrawn;
 use Domain\Core\Agents\States\Concerns\ForgetsLeftInboxes;
@@ -47,25 +48,11 @@ final class HeldNoticesState extends ActorState
     private const int WAKE_RETRY_SECONDS = 60;
 
     /**
-     * The text of each held notice, by its source.
+     * The held notices by their source, each as HeldNoticeData writes it.
      *
-     * @var array<string, string>
+     * @var array<string, array<string, mixed>>
      */
     public array $heldNotices = [];
-
-    /**
-     * The inbox of each held notice about a message, by its source.
-     *
-     * @var array<string, string>
-     */
-    public array $heldInboxIds = [];
-
-    /**
-     * The version of the message each held notice about one holds, by its source.
-     *
-     * @var array<string, int>
-     */
-    public array $heldVersions = [];
 
     /**
      * When the driver was last signalled for the held notices; none while it was not.
@@ -98,11 +85,6 @@ final class HeldNoticesState extends ActorState
     {
         if ($incoming instanceof self) {
             $this->heldNotices = [...$this->heldNotices, ...$incoming->heldNotices];
-
-            $this->heldInboxIds = [...$this->heldInboxIds, ...$incoming->heldInboxIds];
-
-            $this->heldVersions = [...$this->heldVersions, ...$incoming->heldVersions];
-
             $this->wakeSentAt = new None();
 
             $this->signals->changedForActor($this->actorId);
@@ -228,14 +210,24 @@ final class HeldNoticesState extends ActorState
     // ----------[ Internals ]----------
 
     /**
+     * The held notices by their source.
+     *
+     * @return array<string, HeldNoticeData>
+     */
+    private function notices(): array
+    {
+        return array_map(HeldNoticeData::from(...), $this->heldNotices);
+    }
+
+    /**
      * The held notices as lines, let go once the agent is shown them: a refused tool shows only its refusal.
      *
      * @return Generator<mixed, ContextLine|OnDelivery>
      */
     private function noticeLines(): Generator
     {
-        foreach ($this->heldNotices as $text) {
-            yield new ContextLine($text);
+        foreach ($this->notices() as $notice) {
+            yield new ContextLine($notice->text);
         }
 
         yield new OnDelivery($this->release(...));
@@ -248,21 +240,23 @@ final class HeldNoticesState extends ActorState
      */
     private function release(): Generator
     {
-        $inboxIds = array_values(array_unique($this->heldInboxIds));
+        $inboxIds = [];
         $versions = [];
 
-        foreach ($this->heldVersions as $source => $version) {
-            $versions[RecordReference::fromText($source)->id] = $version;
+        foreach ($this->notices() as $source => $notice) {
+            array_push($inboxIds, ...$notice->inboxId);
+
+            foreach ($notice->version as $version) {
+                $versions[RecordReference::fromText($source)->id] = $version;
+            }
         }
 
         yield new AgentNoticesShown($this->actorId, array_keys($this->heldNotices));
 
         $this->heldNotices = [];
-        $this->heldInboxIds = [];
-        $this->heldVersions = [];
 
         if ($versions !== []) {
-            yield new ReadShownMessagesCommand($inboxIds, $versions);
+            yield new ReadShownMessagesCommand(array_values(array_unique($inboxIds)), $versions);
         }
     }
 
@@ -271,7 +265,7 @@ final class HeldNoticesState extends ActorState
      */
     private function forget(string $source): void
     {
-        unset($this->heldNotices[$source], $this->heldInboxIds[$source], $this->heldVersions[$source]);
+        unset($this->heldNotices[$source]);
     }
 
     /**
@@ -279,8 +273,10 @@ final class HeldNoticesState extends ActorState
      */
     private function forgetInbox(string $inboxId): void
     {
-        foreach (array_keys($this->heldInboxIds, $inboxId, true) as $source) {
-            $this->forget($source);
+        foreach ($this->notices() as $source => $notice) {
+            if ($notice->isIn($inboxId)) {
+                $this->forget($source);
+            }
         }
     }
 

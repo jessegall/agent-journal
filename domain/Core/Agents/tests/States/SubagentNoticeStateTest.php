@@ -233,7 +233,10 @@ final class SubagentNoticeStateTest extends EngineTestCase
             ->where('actor_id', $actorId)
             ->where('type', StateTypeRegistry::nameOfClass(HeldNoticesState::class))
             ->option()
-            ->map(static fn (ActorFrame $frame): array => $frame->data['heldNotices'] ?? [])
+            ->map(static fn (ActorFrame $frame): array => array_map(
+                static fn (array $notice): string => $notice['text'],
+                $frame->data['heldNotices'] ?? [],
+            ))
             ->getOrElse([]);
     }
 

@@ -22,6 +22,7 @@ use App\Engine\States\StackWalk;
 use App\Engine\States\StateBuilder;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Data\HeldNoticeData;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Dto\TextNotice;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
@@ -148,11 +149,10 @@ final class HeldNoticesStateTest extends EngineTestCase
 
         $this->dispatch(new HoldAgentNoticeCommand($agent->actorId(), $data));
 
-        $state = $this->app->make(StateBuilder::class)->build(HeldNoticesState::class, [
-            'heldNotices' => [$data->source => $data->text],
-            'heldInboxIds' => [$data->source => $inbox->id],
-            'heldVersions' => [$data->source => 1],
-        ], $agent->actorId());
+        $notices = [$data->source => new HeldNoticeData($data->text, new Some($inbox->id), new Some(1))->toArray()];
+
+        $state = $this->app->make(StateBuilder::class)
+            ->build(HeldNoticesState::class, ['heldNotices' => $notices], $agent->actorId());
 
         $refusingState = new BoxValidationState();
 
@@ -163,7 +163,7 @@ final class HeldNoticesStateTest extends EngineTestCase
             ->requestStates([$state, $refusingState], HookType::ToolRequested, $this->toolCall());
 
         $this->assertSame(HookDecision::Deny, $walk->decision);
-        $this->assertSame([$data->source => $data->text], $state->heldNotices);
+        $this->assertSame($notices, $state->heldNotices);
         $this->assertSame([], $walk->messages);
     }
 
