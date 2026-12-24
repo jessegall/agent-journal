@@ -10,6 +10,7 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
+use App\Engine\Records\Events\RecordTransferred;
 use App\Enums\Icon;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
@@ -32,6 +33,7 @@ use Domain\Plans\Http\Pages\PlanTasksPage;
 use Domain\Plans\Http\PlanCard;
 use Domain\Plans\Http\PlanPanelItemSource;
 use Domain\Plans\Listeners\CompleteFinishedPlan;
+use Domain\Plans\Listeners\HandTasksOfPlanOver;
 use Domain\Plans\Listeners\StartPlanOfStartedTask;
 use Domain\Plans\Marks\CreatedPlanMark;
 use Domain\Plans\Mcp\Tools\AddPhaseTaskTool;
@@ -129,6 +131,7 @@ final readonly class PlansDomain implements Domain
             TaskEnded::class => [CompleteFinishedPlan::class],
             TaskDeleted::class => [CompleteFinishedPlan::class],
             PlanTaskRemoved::class => [CompleteFinishedPlan::class],
+            RecordTransferred::class => [HandTasksOfPlanOver::class],
         ];
     }
 

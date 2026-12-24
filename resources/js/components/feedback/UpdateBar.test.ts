@@ -63,13 +63,13 @@ describe("update bar", () => {
         expect(loadedAfter.find("[data-update-reload]").exists()).toBe(false);
     });
 
-    it("hides a failed update's bar when it is closed", async () => {
+    it("says that a failed update's bar is closed", async () => {
         const view = mount(UpdateBar, {
             props: { bar: bar({ status: "failed", stepNumber: 0 }), isPageOlder: true },
         });
 
         await view.get("[aria-label='Hide this notice']").trigger("click");
 
-        expect(view.find("[data-update-bar]").exists()).toBe(false);
+        expect(view.emitted("close")).toHaveLength(1);
     });
 });

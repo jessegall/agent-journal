@@ -5,9 +5,11 @@ import type { ChildCardData } from "@/generated/types/core";
 import { pageComponent } from "@layouts/pageComponents";
 import { providePanelListPlace } from "@shared/panelListPlace";
 import { cardValueName, useCardContent } from "@shared/useCardContent";
+import { useKeptContent } from "@shared/useKeptContent";
 
 /**
  * What a floating card holds, drawn by the component the card names and read while it is open, wherever the card opens.
+ * Its content stays while it is read again.
  */
 
 // ----------[ Setup ]----------
@@ -26,6 +28,12 @@ const { hasFailed, read } = useCardContent(
     () => props.card.href,
 );
 
+const { shown, isRefreshing } = useKeptContent(
+    props.card.key,
+    () => props.content,
+    () => props.isOpen,
+);
+
 // ----------[ Lifecycle ]----------
 
 providePanelListPlace({
@@ -36,9 +44,9 @@ providePanelListPlace({
 </script>
 
 <template>
-    <PanelPage :is-loading="content === undefined" :has-failed="hasFailed" @try-again="read">
+    <PanelPage :is-loading="shown === null" :is-refreshing="isRefreshing" :has-failed="hasFailed" @try-again="read">
         <ScrollPane>
-            <component :is="pageComponent(card.component)" v-bind="content" />
+            <component :is="pageComponent(card.component)" v-bind="shown" />
         </ScrollPane>
     </PanelPage>
 </template>
