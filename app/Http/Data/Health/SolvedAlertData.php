@@ -15,12 +15,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class SolvedAlertData extends JournalData
 {
-    /**
-     * @param  string  $id
-     * @param  string  $title
-     * @param  CarbonImmutable  $startedAt
-     * @param  CarbonImmutable  $endedAt
-     */
     public function __construct(
         public readonly string $id,
         public readonly string $title,

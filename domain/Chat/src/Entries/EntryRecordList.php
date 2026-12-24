@@ -60,8 +60,9 @@ final readonly class EntryRecordList
     public function madeOf(MessageContract $message): array
     {
         $made = [];
+        $records = $this->madeRecords[$message->id] ?? [];
 
-        foreach ($this->madeRecords[$message->id] ?? [] as $record) {
+        foreach ($records as $record) {
             foreach ($this->cardOf($record) as $card) {
                 foreach ($this->addressOf($message->inboxId, $record) as $address) {
                     $made[] = ChatMessageRecordData::ofCard($card, $address);

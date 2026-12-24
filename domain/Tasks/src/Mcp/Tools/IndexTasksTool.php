@@ -40,7 +40,7 @@ final class IndexTasksTool extends IndexTool
     #[Override]
     protected function query(Request $request): Builder
     {
-        $whose = $request->enum('whose', WhoseTasks::class) ?? WhoseTasks::Own;
+        $whose = $request->enum('whose', WhoseTasks::class, WhoseTasks::Own);
 
         if ($request->has('number')) {
             $tasks = Task::query();

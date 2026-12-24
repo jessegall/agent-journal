@@ -42,11 +42,13 @@ final readonly class CallerResolver
      */
     public function runOfHook(DriverRun $host, HookCall $call): Option
     {
-        foreach (RunSubagents::of($host)->reportIn($call) as $seen) {
+        $subagents = RunSubagents::of($host);
+
+        foreach ($subagents->reportIn($call) as $seen) {
             return new Some($this->runOfReport($host, $seen));
         }
 
-        foreach (RunSubagents::of($host)->atWorkIn($call) as $seen) {
+        foreach ($subagents->atWorkIn($call) as $seen) {
             return $this->runOfTool($host, $call, $seen);
         }
 

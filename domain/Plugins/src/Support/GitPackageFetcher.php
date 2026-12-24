@@ -128,7 +128,7 @@ final readonly class GitPackageFetcher
         $parts = parse_url($repository);
         $parts = is_array($parts) ? $parts : [];
 
-        $isPlainHttps = ($parts['scheme'] ?? '') === 'https' && ($parts['host'] ?? '') !== ''
+        $isPlainHttps = isset($parts['scheme'], $parts['host']) && $parts['scheme'] === 'https'
             && ! isset($parts['user']) && ! isset($parts['pass']) && ! isset($parts['query'])
             && ! isset($parts['fragment']);
 

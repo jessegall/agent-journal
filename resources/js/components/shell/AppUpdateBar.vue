@@ -30,7 +30,7 @@ const bar = computed(() => page.props.updateBar);
 // The headline names the version, and this bar stays for as long as its page is not loaded anew.
 const HEADLINE_AT_LOAD = bar.value?.headline;
 const isPageOlder = computed(() => bar.value?.headline !== HEADLINE_AT_LOAD);
-const isCovered = computed(() => bar.value?.status !== "working" && (health.value?.alerts.length ?? 0) > 0);
+const isCovered = computed(() => bar.value?.status !== "working" && Boolean(health.value?.alerts.length));
 const isReloadWaiting = computed(() => versionReloader.isWaiting.value);
 
 // ----------[ Watchers ]----------

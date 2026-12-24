@@ -100,7 +100,7 @@ final readonly class WaitingTurnLine
     }
 
     /**
-     * @return string
+     * The key of the agents that wait in the queue.
      */
     private function agentsKey(RedisQueue $queue): string
     {

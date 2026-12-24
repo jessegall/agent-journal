@@ -13,14 +13,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class GivenClientFormData extends JournalData
 {
-    /**
-     * @param  string  $clientLabel
-     * @param  string  $secretLabel
-     * @param  string  $scopesLabel
-     * @param  string  $scopesHint
-     * @param  string  $returnLabel
-     * @param  string  $returnAddress
-     */
     public function __construct(
         public readonly string $clientLabel,
         public readonly string $secretLabel,

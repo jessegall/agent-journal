@@ -14,9 +14,5 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ChatWorkOptionData extends JournalData
 {
-    /**
-     * @param  PageActionData  $action
-     * @param  bool  $isChosen
-     */
     public function __construct(public readonly PageActionData $action, public readonly bool $isChosen) {}
 }

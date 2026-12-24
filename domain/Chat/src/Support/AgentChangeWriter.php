@@ -69,11 +69,20 @@ final readonly class AgentChangeWriter
             default => __('chat.agent_change.effort'),
         };
 
-        return implode(self::SEPARATOR, [
-            $subject,
-            ...($isOtherAccount ? [$account->label] : []),
-            ...($isOtherModel ? [$model] : []),
-            ...($isOtherEffort ? [$effort] : []),
-        ]);
+        $words = [$subject];
+
+        if ($isOtherAccount) {
+            $words[] = $account->label;
+        }
+
+        if ($isOtherModel) {
+            $words[] = $model;
+        }
+
+        if ($isOtherEffort) {
+            $words[] = $effort;
+        }
+
+        return implode(self::SEPARATOR, $words);
     }
 }

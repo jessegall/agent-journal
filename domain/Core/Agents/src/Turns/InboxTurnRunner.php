@@ -140,12 +140,8 @@ final readonly class InboxTurnRunner
     }
 
     /**
-     * Runs the turn on the prompt, which holds these messages, oldest first: the agent has read exactly those once its
-     * driver takes the prompt, and its reply is to the newest of them, or for its user when that one answers the agent.
-     * A subagent answers what it received last of its parent, and nothing while it only waits for a command. A turn
-     * that ends without a reply, such as one that failed, writes nothing; of one that broke off, what the user could
-     * read stays, and the agent goes on in a turn of its own. An agent that is deleted before its driver has the prompt
-     * never gets it.
+     * Runs the turn on the prompt, which holds these messages, oldest first. The agent has read them once its driver
+     * takes the prompt, and its reply is to the newest of them; a turn that ends without a reply writes nothing.
      *
      * @param  string  $actorId
      * @param  string  $inboxId

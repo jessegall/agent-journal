@@ -14,9 +14,5 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ChatHeldMessageData extends JournalData
 {
-    /**
-     * @param  string  $messageId
-     * @param  PageActionData  $answer
-     */
     public function __construct(public readonly string $messageId, public readonly PageActionData $answer) {}
 }

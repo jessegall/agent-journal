@@ -115,9 +115,12 @@ final readonly class TakeTerminalProcessWorkController
             $headers[self::POLL_HEADER] = 'yes';
         }
 
-        $needsFastPoll = $isWorking || $takesWake === 'no' || $hasWork;
+        $needsFastPoll = $isWorking
+            || $takesWake === 'no'
+            || $hasWork
+            || $this->subagents->hasWaiting($run->actor_id);
 
-        if ($usesSignal && ($needsFastPoll || $this->subagents->hasWaiting($run->actor_id))) {
+        if ($usesSignal && $needsFastPoll) {
             $headers[self::POLL_HEADER] = 'yes';
         }
 

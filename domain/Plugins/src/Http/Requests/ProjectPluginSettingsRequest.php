@@ -54,9 +54,9 @@ final class ProjectPluginSettingsRequest extends ProjectPluginRequest
         return UpdateProjectPluginSettingsData::new(
             $settings,
             $paths->getOrElse($choice->eligible_paths),
-            $this->enum('checkRuns', CheckRuns::class) ?? $choice->check_runs,
+            $this->enum('checkRuns', CheckRuns::class, $choice->check_runs),
             $this->integer('seenRevision'),
-            $this->enum('wholeRuns', RunSchedule::class) ?? $choice->whole_runs,
+            $this->enum('wholeRuns', RunSchedule::class, $choice->whole_runs),
         );
     }
 

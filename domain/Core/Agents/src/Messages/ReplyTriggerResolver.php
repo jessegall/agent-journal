@@ -168,10 +168,8 @@ final readonly class ReplyTriggerResolver
     }
 
     /**
-     * The messages that want a reply of the reader: of users, agents, the journal and those who take part from another
-     * journal, never of anyone else. Between an agent and its subagent the parent's do, while that work still stands,
-     * and the subagent's answers. An agent of another journal follows the rules of one here, so two agents end their
-     * talk.
+     * The messages that want a reply of the reader. Between an agent and its subagent those are the parent's while that
+     * work still stands, and the subagent's answers.
      *
      * @param  Collection<string, covariant MessageHeader>  $messages
      * @param  Actor  $reader

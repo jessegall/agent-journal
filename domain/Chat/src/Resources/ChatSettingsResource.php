@@ -16,11 +16,6 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 #[MapInputName(SnakeCaseMapper::class)]
 final class ChatSettingsResource extends JournalResource
 {
-    /**
-     * @param  string  $id
-     * @param  string  $inboxId
-     * @param  bool  $letsSubagentsReadOutside
-     */
     public function __construct(
         public readonly string $id,
         public readonly string $inboxId,

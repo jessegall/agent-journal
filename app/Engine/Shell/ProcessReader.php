@@ -232,7 +232,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     {
         $process = $found->asResource();
 
-        if ($process->output->isDefined() || $process->status->is(ProcessStatus::Queued)) {
+        if (self::isOutputSettled($process)) {
             return $process;
         }
 
@@ -249,7 +249,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     {
         $process = $found->asResource();
 
-        if ($process->output->isDefined() || $process->status->is(ProcessStatus::Queued)) {
+        if (self::isOutputSettled($process)) {
             return $process;
         }
 
@@ -258,6 +258,14 @@ final readonly class ProcessReader implements Contracts\ProcessReader
         $end = $printed->map(self::endOf(...));
 
         return $process->withOutput($end);
+    }
+
+    /**
+     * Whether nothing more is to be read of what the process printed: it holds its output, or did not start yet.
+     */
+    private static function isOutputSettled(ProcessResource $process): bool
+    {
+        return $process->output->isDefined() || $process->status->is(ProcessStatus::Queued);
     }
 
     /**
