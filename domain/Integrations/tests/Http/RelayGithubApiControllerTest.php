@@ -10,7 +10,6 @@ use App\Engine\Http\Contracts\DnsHostResolver;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
-use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -78,7 +77,7 @@ final class RelayGithubApiControllerTest extends EngineTestCase
 
         $this->dispatch(new CreateDriverRunCommand(
             $this->agent->actorId(),
-            InboxSubject::of($this->chatId),
+            $this->chatId,
             DriverRun::hashOf(self::TOKEN),
             driver: StreamJsonDriver::class,
             workingFolder: None::create(),
@@ -148,9 +147,10 @@ final class RelayGithubApiControllerTest extends EngineTestCase
             'variables' => (object) [],
         ], JSON_THROW_ON_ERROR);
 
-        $this->githubRequest('POST', 'api.github.com/graphql', $allowed)->assertOk();
+        $this->githubRequest('POST', 'api.github.com/graphql?query=mutation', $allowed)->assertOk();
 
-        Http::assertSent(static fn (Request $sent): bool => $sent->body() === $allowed);
+        Http::assertSent(static fn (Request $sent): bool => $sent->body() === $allowed
+            && $sent->url() === 'https://api.github.com/graphql');
 
         $refused = json_encode(['query' => 'mutation { deleteIssue(input: {}) { x } }'], JSON_THROW_ON_ERROR);
 

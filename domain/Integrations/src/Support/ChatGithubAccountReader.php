@@ -53,6 +53,6 @@ final readonly class ChatGithubAccountReader
 
         return ChatGithubAccount::query()->forChat($inboxId)->option()
             ->map(static fn (ChatGithubAccount $chosen): IntegrationAccount => $chosen->account)
-            ->filter(static fn (IntegrationAccount $account): bool => in_array($account->actor_id, $memberIds, true));
+            ->filter(static fn (IntegrationAccount $account): bool => in_array($account->owner_actor_id, $memberIds, true));
     }
 }

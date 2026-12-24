@@ -7,7 +7,8 @@ import { useMenuHost } from "@shared/useContextMenu";
 
 /**
  * The visible way into a record's menu: an ellipsis named after the record that opens, below itself, the menu
- * of its mark; a menu the page holds already opens at once. Between square controls it is square like them.
+ * of its mark; a menu the page holds already opens at once. On a phone the title, else that name, stands above the
+ * menu. Between square controls it is square like them.
  */
 
 // ----------[ Setup ]----------
@@ -16,10 +17,12 @@ const props = withDefaults(
     defineProps<{
         mark: string;
         subject: string;
+        title?: string;
         menu?: MenuData | null;
         square?: boolean;
     }>(),
     {
+        title: undefined,
         menu: null,
         square: false,
     },
@@ -42,7 +45,7 @@ function openMenu(event: MouseEvent): void {
     const bounds = button.getBoundingClientRect();
 
     host.open(
-        { mark: props.mark, element: button, opener: button },
+        { mark: props.mark, element: button, opener: button, title: props.title ?? props.subject },
         { left: bounds.left, top: bounds.bottom },
         props.menu,
     );

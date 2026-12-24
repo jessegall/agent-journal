@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, onUpdated, ref, useTemplateRef, watch } from "vue";
+import { PHONE_WIDTH } from "@/composables/useSidebar";
 import Tab from "@components/tabs/Tab.vue";
 import Tabs from "@components/tabs/Tabs.vue";
 import type { ChatLayoutData, ChatTabData } from "@generated/types/chat";
 import ChatTabLabel from "./ChatTabLabel.vue";
 import HiddenTabsButton from "./HiddenTabsButton.vue";
+import PhoneChatName from "./PhoneChatName.vue";
 
 /**
  * The chats you have open, each a tab that can be closed or dragged to another place. The tabs that do not fit go behind
- * a number at the end, the one opened longest ago first, but never a chat that needs you. What the slot gives stands
- * right after them.
+ * a number at the end, the one opened longest ago first, but never a chat that needs you. A phone shows the open chat
+ * alone. What the slot gives stands right after them.
  */
 
 // ----------[ Setup ]----------
@@ -34,6 +36,7 @@ const TAB_GAP = 2;
 const band = useTemplateRef<HTMLElement>("band");
 const hiddenKeys = ref<string[]>([]);
 const bandWidth = ref(0);
+const isPhone = ref(window.matchMedia(PHONE_WIDTH).matches);
 const widths = new Map<string, number>();
 const observer = new ResizeObserver(measureBand);
 
@@ -41,6 +44,8 @@ const observer = new ResizeObserver(measureBand);
 
 const shownTabs = computed(() => props.layout.tabs.filter((tab) => !hiddenKeys.value.includes(tab.key)));
 const hiddenTabs = computed(() => props.layout.tabs.filter((tab) => hiddenKeys.value.includes(tab.key)));
+const openTab = computed(() => props.layout.tabs.find((tab) => tab.key === props.layout.currentKey));
+const otherTabs = computed(() => props.layout.tabs.filter((tab) => tab.key !== props.layout.currentKey));
 const isAlone = computed(() => props.layout.tabs.length === 1);
 
 // ----------[ Watchers ]----------
@@ -64,6 +69,7 @@ onBeforeUnmount(() => observer.disconnect());
 // ----------[ Methods ]----------
 
 function measureBand(): void {
+    isPhone.value = window.matchMedia(PHONE_WIDTH).matches;
     bandWidth.value = Math.max(0, (band.value?.clientWidth ?? 0) - BUTTON_WIDTH);
 }
 
@@ -119,41 +125,46 @@ function openSwitcherFromKey(event: KeyboardEvent): void {
 
 <template>
     <div ref="band" class="flex min-w-0 flex-1 items-center gap-1" data-chat-tabs-band>
-        <Tabs
-            variant="bare"
-            :label="layout.tabsLabel"
-            :model-value="layout.currentKey"
-            :has-panels="false"
-            keeps-page-state
-            reorderable
-            class="min-w-0"
-            @close="emit('closeTab', $event)"
-            @move="(key, before) => emit('moveTab', key, before)"
-        >
-            <template #tabs>
-                <template v-for="tab in shownTabs" :key="tab.key">
-                    <Tab
-                        bare
-                        pill
-                        :closable="!tab.isPinned"
-                        :data-context-menu="tab.contextMenu?.mark"
-                        :alone="isAlone"
-                        :value="tab.key"
-                        :label="tab.label"
-                        :href="tab.key === layout.currentKey ? undefined : tab.href"
-                        :data-chat-tab="tab.key"
-                        :aria-haspopup="tab.key === layout.currentKey ? 'listbox' : undefined"
-                        @click="tab.key === layout.currentKey && openSwitcher($event)"
-                        @keydown="tab.key === layout.currentKey && openSwitcherFromKey($event)"
-                    >
-                        <ChatTabLabel :tab="tab" :is-open="tab.key === layout.currentKey" />
-                    </Tab>
+        <template v-if="isPhone && openTab">
+            <PhoneChatName :tab="openTab" :hidden-tabs="otherTabs" @open="emit('openSwitcher', $event)" />
+        </template>
+        <template v-else>
+            <Tabs
+                variant="bare"
+                :label="layout.tabsLabel"
+                :model-value="layout.currentKey"
+                :has-panels="false"
+                keeps-page-state
+                reorderable
+                class="min-w-0"
+                @close="emit('closeTab', $event)"
+                @move="(key, before) => emit('moveTab', key, before)"
+            >
+                <template #tabs>
+                    <template v-for="tab in shownTabs" :key="tab.key">
+                        <Tab
+                            bare
+                            pill
+                            :closable="!tab.isPinned"
+                            :data-context-menu="tab.contextMenu?.mark"
+                            :alone="isAlone"
+                            :value="tab.key"
+                            :label="tab.label"
+                            :href="tab.key === layout.currentKey ? undefined : tab.href"
+                            :data-chat-tab="tab.key"
+                            :aria-haspopup="tab.key === layout.currentKey ? 'listbox' : undefined"
+                            @click="tab.key === layout.currentKey && openSwitcher($event)"
+                            @keydown="tab.key === layout.currentKey && openSwitcherFromKey($event)"
+                        >
+                            <ChatTabLabel :tab="tab" :is-open="tab.key === layout.currentKey" />
+                        </Tab>
+                    </template>
                 </template>
-            </template>
-            <template v-if="hiddenTabs.length > 0" #end>
-                <HiddenTabsButton :tabs="hiddenTabs" @open="emit('openSwitcher', $event)" />
-            </template>
-        </Tabs>
+                <template v-if="hiddenTabs.length > 0" #end>
+                    <HiddenTabsButton :tabs="hiddenTabs" @open="emit('openSwitcher', $event)" />
+                </template>
+            </Tabs>
+        </template>
         <slot />
     </div>
 </template>

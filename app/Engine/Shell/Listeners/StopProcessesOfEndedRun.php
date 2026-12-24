@@ -84,6 +84,6 @@ final readonly class StopProcessesOfEndedRun
     private static function limitToRunOrScope(Builder $query, string $runId, string $workScopeId): void
     {
         $query->inHostRun($runId)
-            ->orWhere(static fn (Builder $earlier): Builder => $earlier->inWorkScope($workScopeId));
+            ->orWhere(static fn (Builder $scoped): Builder => $scoped->inWorkScope($workScopeId));
     }
 }

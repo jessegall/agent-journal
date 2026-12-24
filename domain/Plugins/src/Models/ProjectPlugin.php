@@ -399,22 +399,12 @@ final class ProjectPlugin extends ChildModel
     /**
      * Whether the project's release adds a tool that runs as a check.
      */
-    public function hasCheckTool(): bool
+    public function hasProcessTool(): bool
     {
         return array_any(
             $this->tools(),
             static fn (PluginToolDescription $tool): bool => $tool->runs->is(PluginToolRun::Process),
         );
-    }
-
-    /**
-     * The tools the project's release adds for its agents.
-     *
-     * @return list<PluginToolDescription>
-     */
-    public function tools(): array
-    {
-        return PluginManifest::of($this->release->manifest)->tools;
     }
 
     /**
@@ -435,6 +425,16 @@ final class ProjectPlugin extends ChildModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The tools the project's release adds for its agents.
+     *
+     * @return list<PluginToolDescription>
+     */
+    public function tools(): array
+    {
+        return PluginManifest::of($this->release->manifest)->tools;
+    }
 
     /**
      * What an owner approved for the reviews of its checks; none while the plugin is off, and none once its grant is

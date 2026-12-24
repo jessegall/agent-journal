@@ -55,13 +55,19 @@ class RelayGithubApiRequest extends GitRequest
     }
 
     /**
-     * GitHub's address the request goes to, with its query.
+     * GitHub's address the request goes to, with its query; a GraphQL request says all it does in its body.
      */
     public function address(): string
     {
-        $query = Option::fromValue($this->getQueryString())->map(static fn (string $text): string => "?{$text}");
+        $address = "https://{$this->githubHost()}/{$this->rawPath()}";
 
-        return "https://{$this->githubHost()}/{$this->rawPath()}{$query->getOrElse('')}";
+        if ($this->isGraphql()) {
+            return $address;
+        }
+
+        return Option::fromValue($this->getQueryString())
+            ->map(static fn (string $query): string => "{$address}?{$query}")
+            ->getOrElse($address);
     }
 
     /**

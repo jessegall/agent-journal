@@ -7,6 +7,7 @@ namespace Domain\Toolkits\Catalog;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Toolkits\Data\EntryDefinitionData;
+use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Data\ToolkitVersionData;
 use Domain\Toolkits\Dto\ArchiveReview;
@@ -96,13 +97,14 @@ final readonly class EntryReviewer
      * The review of an entry the installed release ships, which nobody had to see first.
      *
      * @param  FrozenEntryData  $candidate
+     * @param  array<string, FrozenEntryData>  $saved  entries just saved, by their pin, which are not read again
      * @return EntryReview
      *
      * @throws ToolkitRefused
      */
-    public function shipped(FrozenEntryData $candidate): EntryReview
+    public function shipped(FrozenEntryData $candidate, array $saved): EntryReview
     {
-        return $this->review('release', $candidate);
+        return $this->review('release', $candidate, saved: $saved);
     }
 
     /**
@@ -198,13 +200,18 @@ final readonly class EntryReviewer
      * @param  string  $operation
      * @param  FrozenEntryData  $candidate
      * @param  Option<string>  $preview  the fingerprint its author saw; none for a review that stands as its own
+     * @param  array<string, FrozenEntryData>  $saved
      * @return EntryReview
      *
      * @throws ToolkitRefused
      */
-    private function review(string $operation, FrozenEntryData $candidate, Option $preview = new None()): EntryReview
-    {
-        $closure = $this->resolver->closureOf($candidate, $this->catalogue->entries(...));
+    private function review(
+        string $operation,
+        FrozenEntryData $candidate,
+        Option $preview = new None(),
+        array $saved = [],
+    ): EntryReview {
+        $closure = $this->resolver->closureOf($candidate, $this->entriesOf(?, $saved));
         $heads = ToolkitEntry::query()->available()->withKeys($closure->keys())->pluck('version', 'key')->all();
 
         $fingerprint = ToolkitDigest::of([
@@ -217,6 +224,27 @@ final readonly class EntryReviewer
         $isKeyTaken = $this->catalogue->isKeyTaken($candidate->reference->key);
 
         return EntryReview::of($candidate, $closure, $fingerprint, $isKeyTaken, $preview);
+    }
+
+    /**
+     * The entries of the pins, from those just saved and else from the catalogue.
+     *
+     * @param  list<EntryReferenceData>  $pins
+     * @param  array<string, FrozenEntryData>  $saved
+     * @return array<string, FrozenEntryData>
+     */
+    private function entriesOf(array $pins, array $saved): array
+    {
+        $names = array_map(static fn (EntryReferenceData $pin): string => $pin->pin(), $pins);
+        $byPin = array_combine($names, $pins);
+        $missing = array_diff_key($byPin, $saved);
+        $found = array_intersect_key($saved, $byPin);
+
+        if ($missing === []) {
+            return $found;
+        }
+
+        return [...$found, ...$this->catalogue->entries(array_values($missing))];
     }
 
     /**

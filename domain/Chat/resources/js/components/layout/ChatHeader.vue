@@ -37,7 +37,12 @@ const emit = defineEmits<{
             @open-switcher="emit('openSwitcher', $event)"
         >
             <template v-if="layout.contextMenu">
-                <ItemMenuButton :mark="layout.contextMenu.mark" :subject="layout.menuSubject" data-chat-toolbar-menu />
+                <ItemMenuButton
+                    :mark="layout.contextMenu.mark"
+                    :subject="layout.menuSubject"
+                    :title="layout.title"
+                    data-chat-toolbar-menu
+                />
             </template>
         </ChatTabs>
         <slot />

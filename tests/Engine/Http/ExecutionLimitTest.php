@@ -14,20 +14,20 @@ use Tests\Support\EngineTestCase;
 #[EngineTest(ExecutionLimit::class)]
 final class ExecutionLimitTest extends EngineTestCase
 {
-    private int $earlierLimit;
+    private int $limitBefore;
 
     #[Override]
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->earlierLimit = self::limit();
+        $this->limitBefore = self::limit();
     }
 
     #[Override]
     protected function tearDown(): void
     {
-        set_time_limit($this->earlierLimit);
+        set_time_limit($this->limitBefore);
 
         parent::tearDown();
     }

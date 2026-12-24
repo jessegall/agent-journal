@@ -141,7 +141,8 @@ final readonly class PluginManifest
             $settings[(string) $key] = PluginSettingField::declared((string) $key, $declaration);
         }
 
-        $key = self::textOf($manifest['key'] ?? '');
+        $key = self::textOf($manifest['key'] ?? null);
+
         $tools = array_map(
             PluginToolDescription::declared(?, $key),
             array_values((array) ($manifest['tools'] ?? [])),
@@ -354,18 +355,32 @@ final readonly class PluginManifest
         }
 
         $names = array_column($this->tools, 'name');
-        $isAllowed = $this->manifestVersion === self::TOOLS_VERSION
-            && in_array(self::TOOLS_PERMISSION, $this->permissions, true)
-            && count($names) <= self::TOOLS_LIMIT;
 
         foreach ($this->tools as $position => $tool) {
-            $isRunnable = $tool->runs->is(PluginToolRun::Now) || $this->checker->isDefined();
             $isFirst = array_search($tool->name, $names, true) === $position;
 
-            if (! $isAllowed || ! $isRunnable || ! $isFirst) {
+            if (! $this->allowsTools() || ! $this->isRunnable($tool) || ! $isFirst) {
                 throw PluginRefused::invalidTool($tool->id);
             }
         }
+    }
+
+    /**
+     * Whether the format and the permissions of the manifest let it add tools, and as many as it does.
+     */
+    private function allowsTools(): bool
+    {
+        return $this->manifestVersion === self::TOOLS_VERSION
+            && in_array(self::TOOLS_PERMISSION, $this->permissions, true)
+            && count($this->tools) <= self::TOOLS_LIMIT;
+    }
+
+    /**
+     * Whether something can run the tool: one that runs as a process needs the checker of the plugin.
+     */
+    private function isRunnable(PluginToolDescription $tool): bool
+    {
+        return $tool->runs->is(PluginToolRun::Now) || $this->checker->isDefined();
     }
 
     /**

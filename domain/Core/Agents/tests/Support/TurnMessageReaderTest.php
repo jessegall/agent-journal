@@ -29,9 +29,9 @@ final class TurnMessageReaderTest extends EngineTestCase
     {
         $this->startChat();
 
-        $firstMessage = $this->sent('Earlier');
+        $before = $this->sent('Earlier');
 
-        $this->read($firstMessage);
+        $this->read($before);
         $this->travel(1)->minutes();
 
         $this->workInRun($this->agent, $this->chatId);

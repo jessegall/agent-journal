@@ -75,17 +75,18 @@ function openSearch(): void {
         <header class="flex h-11 flex-none items-center gap-1 px-2" :class="{ 'justify-center': isMini }">
             <JournalMenu v-model:open="isMenuOpen" :shell="shell" :is-mini="isMini" />
             <template v-if="!isMini">
-                <IconButton
-                    round
-                    size="lg"
-                    icon="search"
-                    :label="shell.searchLabel"
-                    :tooltip-text="searchHint"
-                    haspopup="dialog"
-                    class="ml-auto"
-                    data-search-button
-                    @click="openSearch"
-                />
+                <span class="ml-auto inline-flex">
+                    <IconButton
+                        round
+                        size="lg"
+                        icon="search"
+                        :label="shell.searchLabel"
+                        :tooltip-text="searchHint"
+                        haspopup="dialog"
+                        data-search-button
+                        @click="openSearch"
+                    />
+                </span>
             </template>
         </header>
         <NavigationList :is-mini="isMini">
@@ -108,14 +109,15 @@ function openSearch(): void {
             <template v-for="(section, index) in footerSections" :key="index">
                 <component :is="section" :is-mini="isMini" />
             </template>
-            <IconButton
-                round
-                size="lg"
-                :icon="isMini ? 'sidebar-expand' : 'sidebar-collapse'"
-                :label="isMini ? shell.expandSidebar : shell.collapseSidebar"
-                :class="{ 'ml-auto': !isMini }"
-                @click="toggle"
-            />
+            <span class="inline-flex" :class="{ 'ml-auto': !isMini }">
+                <IconButton
+                    round
+                    size="lg"
+                    :icon="isMini ? 'sidebar-expand' : 'sidebar-collapse'"
+                    :label="isMini ? shell.expandSidebar : shell.collapseSidebar"
+                    @click="toggle"
+                />
+            </span>
         </footer>
     </aside>
     <Sheet :is-open="isOpenOnPhone" :label="shell.pagesLabel" @close="closeSheet">
@@ -123,15 +125,16 @@ function openSearch(): void {
             <div class="flex max-h-[80dvh] flex-col">
                 <header class="flex h-13 flex-none items-center border-b border-line px-1.5">
                     <JournalMenu v-model:open="isPhoneMenuOpen" :shell="shell" />
-                    <IconButton
-                        icon="search"
-                        size="lg"
-                        :label="shell.searchLabel"
-                        haspopup="dialog"
-                        class="mr-2 ml-auto"
-                        data-search-button
-                        @click="openSearch"
-                    />
+                    <span class="mr-2 ml-auto inline-flex">
+                        <IconButton
+                            icon="search"
+                            size="lg"
+                            :label="shell.searchLabel"
+                            haspopup="dialog"
+                            data-search-button
+                            @click="openSearch"
+                        />
+                    </span>
                 </header>
                 <NavigationList :is-mini="false">
                     <template v-for="(section, index) in sections" :key="index">

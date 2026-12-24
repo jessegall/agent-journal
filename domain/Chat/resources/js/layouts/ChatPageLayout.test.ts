@@ -92,6 +92,16 @@ describe("ChatPageLayout", () => {
         currentLayout = undefined;
     });
 
+    it("shows the open chat alone on a phone, with how many other chats are open", async () => {
+        vi.stubGlobal("matchMedia", () => ({ matches: true }));
+        const other = { ...layout.tabs[0]!, key: "01JBBBBBBBBBBBBBBBBBBBBBBB", label: "Other", isPinned: true };
+        const twoChats = { ...layout, tabs: [...layout.tabs, other] };
+        const view = mount(menuHosted(ChatPageLayout), { props: { layout: twoChats, panel }, slots });
+
+        expect(view.findAll("[data-chat-tab]").map((tab) => tab.text())).toEqual(["Talk +1"]);
+        vi.unstubAllGlobals();
+    });
+
     it("draws one header with the chat's name, and at the right the chat's menu and then the panel button", () => {
         const page = mount(menuHosted(ChatPageLayout), { props: { layout, panel }, slots });
 

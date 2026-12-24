@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Tests\Support;
 
+use Domain\Projects\Contracts\WorkingProjectReader;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Models\User;
@@ -196,5 +198,18 @@ trait SeedsImportedReleases
         $command = new UpdateProjectPluginSettingsCommand($choice->pluginId, $choice->id, $data);
 
         return $this->asActor($owner, fn (): ProjectPluginResource => $this->dispatch($command));
+    }
+
+    /**
+     * Lets every agent work in the project.
+     */
+    protected function workInProject(string $projectId): void
+    {
+        $working = $this->createStub(WorkingProjectReader::class);
+
+        $working->method('projectOf')->willReturn(new Some($projectId));
+        $working->method('checkoutOf')->willReturn(new None());
+
+        $this->app->instance(WorkingProjectReader::class, $working);
     }
 }

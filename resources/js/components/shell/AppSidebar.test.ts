@@ -210,7 +210,7 @@ describe("the sidebar", () => {
         const items = menu.findAll('[role="menuitem"]').map((entry) => entry.text());
 
         expect(items.slice(0, 2)).toEqual(["Settings", "Users"]);
-        expect(items).toContain("AppearanceSystem");
+        expect(items).toContain("Appearance System");
         expect(items.at(-1)).toBe("Sign out");
         expect(menu.get("[data-menu-viewer]").text()).toContain("Sam Rivers");
         expect(menu.get("[data-installed-version]").text()).toBe(page.props.installation.versionLabel);

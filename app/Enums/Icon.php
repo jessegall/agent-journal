@@ -70,6 +70,10 @@ enum Icon: string
     case Lock = 'lock';
     case OpenOutside = 'pop-out';
     case Pin = 'pin';
+    case Favorite = 'star';
+    case Users = 'users';
+    case Close = 'close';
+    case Tab = 'tab';
     case Plug = 'plug';
     case Link = 'link';
     case Invite = 'userplus';

@@ -342,10 +342,7 @@ final readonly class DockerService implements Contracts\DockerService
     #[Override]
     public function waitForExit(string $containerId, int $seconds): int
     {
-        return ExecutionLimit::during(
-            $seconds,
-            fn (): int => $this->client->waitForContainer($containerId, $seconds),
-        );
+        return ExecutionLimit::during($seconds, fn (): int => $this->client->waitForContainer($containerId, $seconds));
     }
 
     /**

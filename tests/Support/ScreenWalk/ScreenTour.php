@@ -30,6 +30,11 @@ final class ScreenTour
      */
     private const string CURSOR = '›';
 
+    /**
+     * How long the user waits before looking again whether the cursor moved.
+     */
+    private const int LOOK_MICROSECONDS = 20_000;
+
     public readonly ScreenMap $map;
 
     /**
@@ -186,9 +191,7 @@ final class ScreenTour
         $steps = count($screen->moves) + count($screen->fields);
 
         while ($steps-- > 0 && ! self::standsOn($session, $move->label)) {
-            $session->press('down');
-
-            usleep(150_000);
+            self::moveDown($session);
         }
 
         if (! self::standsOn($session, $move->label)) {
@@ -196,6 +199,21 @@ final class ScreenTour
         }
 
         $session->press('enter');
+    }
+
+    /**
+     * Presses the down key and looks until the cursor moved, as a busy machine draws it later.
+     */
+    private static function moveDown(TerminalSession $session): void
+    {
+        $before = $session->screen()->text();
+        $deadline = microtime(true) + ScreenReader::PATIENCE_SECONDS;
+
+        $session->press('down');
+
+        do {
+            usleep(self::LOOK_MICROSECONDS);
+        } while ($session->screen()->text() === $before && microtime(true) < $deadline);
     }
 
     /**
