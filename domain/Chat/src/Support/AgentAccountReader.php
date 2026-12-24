@@ -33,6 +33,35 @@ final readonly class AgentAccountReader
 
         $viewerId = $this->current->actor()->actorId();
 
-        return Account::query()->offeredTo($provider, [$viewerId], new Some($agent->accountId))->get();
+        $offered = Account::query()
+            ->offeredTo($provider, [$viewerId], new Some($agent->accountId))
+            ->get()
+            ->filter(self::canUse($agent, ?))
+            ->values();
+
+        if ($offered->contains('id', $agent->accountId)) {
+            return $offered;
+        }
+
+        return $offered->concat(self::ownOf($agent));
+    }
+
+    /**
+     * The account the agent runs on, which is not offered to others when it is the user's own on their machine.
+     *
+     * @param  AgentContract  $agent
+     * @return Collection<int, Account>
+     */
+    private static function ownOf(AgentContract $agent): Collection
+    {
+        return Account::query()->whereKey($agent->accountId)->get();
+    }
+
+    /**
+     * Whether the agent can go on with the account in the place it works now; the one it runs on always.
+     */
+    private static function canUse(AgentContract $agent, Account $account): bool
+    {
+        return $account->id === $agent->accountId || $agent->driver::driverOn($account->asResource())->isDefined();
     }
 }

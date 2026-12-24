@@ -8,6 +8,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Integrations\Enums\GitService;
 use Domain\Integrations\Http\Requests\Concerns\HasContainerCaller;
+use Domain\Integrations\Http\Requests\Concerns\ResolvesNamedHeaders;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -19,6 +20,7 @@ use Illuminate\Support\Str;
 class RelayGitRequest extends GitRequest
 {
     use HasContainerCaller;
+    use ResolvesNamedHeaders;
 
     /**
      * The part of the address that reads the list of branches.
@@ -81,15 +83,7 @@ class RelayGitRequest extends GitRequest
      */
     public function passedHeaders(): array
     {
-        $headers = [];
-
-        foreach (self::PASSED_HEADERS as $name) {
-            foreach (Option::fromValue($this->header($name)) as $value) {
-                $headers[$name] = $value;
-            }
-        }
-
-        return $headers;
+        return $this->headersNamed(self::PASSED_HEADERS);
     }
 
     /**

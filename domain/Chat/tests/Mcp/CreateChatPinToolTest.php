@@ -19,7 +19,7 @@ final class CreateChatPinToolTest extends EngineTestCase
     use SeedsChatPins;
     use SeedsDockItems;
 
-    public function test_an_agent_pins_a_page_and_a_record_in_the_chat_it_works_in(): void
+    public function test_an_agent_pins_a_page_in_the_chat_it_works_in(): void
     {
         $chatId = $this->workingChat();
 
@@ -28,24 +28,17 @@ final class CreateChatPinToolTest extends EngineTestCase
             'destination' => 'https://example.com/booking',
         ])->assertHasNoErrors();
 
-        $this->travel(1)->seconds();
-
-        JournalServer::tool(CreateChatPinTool::class, [
-            'text' => 'Try the reminder',
-            'destination' => $this->taskRecord(),
-        ])->assertHasNoErrors();
-
-        $this->assertSame(['Try the reminder', 'The new page is ready'], $this->pinnedTextsIn($chatId));
+        $this->assertSame(['The new page is ready'], $this->pinnedTextsIn($chatId));
     }
 
-    public function test_a_record_named_by_its_number_is_refused(): void
+    public function test_a_record_is_refused_with_the_dock_named_instead(): void
     {
         $this->workingChat();
 
-        JournalServer::tool(
-            CreateChatPinTool::class,
-            ['text' => 'Try it', 'destination' => 'task:12'],
-        )->assertHasErrors();
+        foreach ([$this->taskRecord(), 'task:12'] as $record) {
+            JournalServer::tool(CreateChatPinTool::class, ['text' => 'Try it', 'destination' => $record])
+                ->assertHasErrors([__('chat.pin_refused.record_belongs_in_dock')]);
+        }
 
         $this->assertDatabaseCount('chat_pins', 0);
     }

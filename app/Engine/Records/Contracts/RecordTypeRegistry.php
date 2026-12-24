@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Records\Contracts;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\DomainModel;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
@@ -61,6 +62,15 @@ interface RecordTypeRegistry
      * @return list<RecordReference>
      */
     public function withoutHidden(string $class, array $references): array;
+
+    /**
+     * The references to private records the viewer may not see, or that are gone.
+     *
+     * @param  Actor  $viewer
+     * @param  list<RecordReference>  $references
+     * @return list<RecordReference>
+     */
+    public function hiddenFrom(Actor $viewer, array $references): array;
 
     /**
      * The records the references name, in the order of the references, each type read at once; one that is gone, or that no

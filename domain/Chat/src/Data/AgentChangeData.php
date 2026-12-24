@@ -10,10 +10,12 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use Domain\Chat\Enums\AgentChangeState;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The line of a chat that says its agent goes on with another account, model or effort.
  */
+#[TypeScript]
 final class AgentChangeData extends JournalData
 {
     /**

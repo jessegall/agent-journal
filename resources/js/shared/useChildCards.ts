@@ -4,6 +4,7 @@ import type { CardPlace, ChildCardData } from "@/generated/types/core";
 import { visitAutomatically } from "@shared/automaticRequests";
 import { opensPage } from "@shared/childPage";
 import { keepOpenTab, takeOpenTab } from "@shared/openTabs";
+import { pathOf } from "@shared/pathOf";
 import { useCardWindows } from "@shared/useCardWindows";
 import { PHONE_BAR, useMediaMatch } from "@shared/useMediaMatch";
 
@@ -133,8 +134,4 @@ export function useChildCards(cards: () => ChildCardData[], pageHref: () => stri
     }
 
     return { isOpen, setOpen, opensAt };
-}
-
-function pathOf(href: string): string {
-    return new URL(href, window.location.origin).pathname;
 }

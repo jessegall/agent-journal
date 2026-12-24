@@ -37,7 +37,7 @@ agents.project_profile_skipped	Projects will not get a Docker of their own: this
 agents.refused	The journal did not allow this. Link the folder again from its project page.
 agents.stopped	Agents no longer work in :folder.
 agents.unsafe_address	The journal at :address is not secure. Use an address with https.
-agents.usage	{0} Usage: journal agents allow|{1} status|[2,*] stop.
+agents.usage	Usage: journal agents allow, status or stop.
 connection.in_git	journal: Git keeps the journal connection of this folder:
 connection.leftover_logins	journal: earlier chats left logins inside this project:
 connection.logins_out_of_git	Take those out of Git with git rm --cached, and sign in to the driver again to replace the login.

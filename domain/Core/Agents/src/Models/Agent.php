@@ -1006,6 +1006,10 @@ final class Agent extends RootModel implements
             return $account->provider->agentDriver();
         }
 
+        if ($account->id === $this->account_id) {
+            return $this->driver;
+        }
+
         return $this->driver::driverOn($account->asResource())
             ->getOrThrow(AgentRefused::accountUnusable($this->name, $account->label));
     }

@@ -33,6 +33,16 @@ final class ChatActionsData extends RecordActionsData
     }
 
     /**
+     * What a user who takes part in the chat of another can do: all that its owner can, but not rename or delete it.
+     */
+    public static function forMember(InboxContract $chat, bool $isFavorite): self
+    {
+        return self::of([self::favoriteActionOf($chat, $isFavorite), self::usersActionOf($chat)])
+            ->withForm(__('chat.pin_form.label'), self::pinFormOf($chat), new Some(Icon::Link))
+            ->withAction(self::archivingOf($chat));
+    }
+
+    /**
      * Adding the chat to the viewer's favorites or removing it, inviting others, renaming it, pinning a link at its top
      * and moving it in or out of the archive, and Delete last.
      */

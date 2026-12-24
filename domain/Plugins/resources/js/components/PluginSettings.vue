@@ -20,7 +20,9 @@ defineProps<{
     <template v-if="fields.length > 0">
         <PluginSection :title="translate('plugins.frontend.plugin_settings.title')" :count="fields.length">
             <div class="divide-y divide-line">
-                <PluginSetting v-for="field in fields" :key="field.key" :field="field" :disabled="disabled" />
+                <template v-for="field in fields" :key="field.key">
+                    <PluginSetting :field="field" :disabled="disabled" />
+                </template>
             </div>
         </PluginSection>
     </template>

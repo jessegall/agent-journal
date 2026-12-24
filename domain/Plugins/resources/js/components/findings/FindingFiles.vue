@@ -89,35 +89,37 @@ function press(event: KeyboardEvent): void {
 
 <template>
     <div class="flex-1 border-t border-line pt-2 pb-20" data-finding-files @keydown="press">
-        <section v-for="group in folders" :key="group.folder" :aria-label="group.folder">
-            <BaseButton
-                class="flex h-8.5 w-full items-center gap-2 px-4 text-small text-text-3 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:px-6"
-                :aria-expanded="!shut.includes(group.folder)"
-                data-finding-folder
-                @click="flip(group.folder)"
-            >
-                <Icon :name="shut.includes(group.folder) ? 'chevron' : 'chevron-down'" :size="12" />
-                <Icon name="folder" :size="14" />
-                <span class="truncate font-mono font-medium text-text-2">{{ group.folder }}</span>
-                <span class="tabular-nums">{{ numberText(group.count) }}</span>
-            </BaseButton>
-            <template v-if="!shut.includes(group.folder)">
-                <ul class="m-0 list-none p-0">
-                    <FindingFileItem
-                        v-for="file in group.files"
-                        :key="file.path"
-                        :file="file"
-                        :is-picked="selection.isPicked(file.path)"
-                        :is-open="openedPath === file.path"
-                        :lines="linesOf(file)"
-                        :href-of="hrefOf"
-                        @pick="pick(file)"
-                        @open="emit('open', openedPath === file.path ? null : file.path)"
-                        @menu="menu?.openAt(file, $event)"
-                    />
-                </ul>
-            </template>
-        </section>
+        <template v-for="group in folders" :key="group.folder">
+            <section :aria-label="group.folder">
+                <BaseButton
+                    class="flex h-8.5 w-full items-center gap-2 px-4 text-small text-text-3 outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus sm:px-6"
+                    :aria-expanded="!shut.includes(group.folder)"
+                    data-finding-folder
+                    @click="flip(group.folder)"
+                >
+                    <Icon :name="shut.includes(group.folder) ? 'chevron' : 'chevron-down'" :size="12" />
+                    <Icon name="folder" :size="14" />
+                    <span class="truncate font-mono font-medium text-text-2">{{ group.folder }}</span>
+                    <span class="tabular-nums">{{ numberText(group.count) }}</span>
+                </BaseButton>
+                <template v-if="!shut.includes(group.folder)">
+                    <ul class="m-0 list-none p-0">
+                        <template v-for="file in group.files" :key="file.path">
+                            <FindingFileItem
+                                :file="file"
+                                :is-picked="selection.isPicked(file.path)"
+                                :is-open="openedPath === file.path"
+                                :lines="linesOf(file)"
+                                :href-of="hrefOf"
+                                @pick="pick(file)"
+                                @open="emit('open', openedPath === file.path ? null : file.path)"
+                                @menu="menu?.openAt(file, $event)"
+                            />
+                        </template>
+                    </ul>
+                </template>
+            </section>
+        </template>
         <template v-if="more > 0">
             <Link
                 :href="moreHref"

@@ -40,6 +40,14 @@ final class CommentRefused extends DomainRefusal
     }
 
     /**
+     * The refusal of a comment on a record the writer may not see.
+     */
+    public static function recordClosed(): self
+    {
+        return new self('comment.record_closed', __('comments.refused.record_closed'));
+    }
+
+    /**
      * The refusal of dealing with a reply, which goes with the comment that starts its talk.
      */
     public static function replyResolved(int $number, string $parentId): self

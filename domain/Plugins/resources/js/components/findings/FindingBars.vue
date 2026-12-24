@@ -70,27 +70,36 @@ const lineClass = computed(() => [
             </template>
         </header>
         <ul class="m-0 list-none p-0">
-            <li v-for="group in shown" :key="group.value">
-                <Link :href="hrefOf(group.value)" :class="lineClass" data-finding-bar>
-                    <span class="min-w-0 truncate max-sm:flex-1 sm:flex-none" :class="nameClass" :title="group.label">
-                        {{ group.label }}
-                    </span>
-                    <span class="min-w-0 max-sm:order-last max-sm:mt-1 max-sm:basis-full sm:flex-1" aria-hidden="true">
+            <template v-for="group in shown" :key="group.value">
+                <li>
+                    <Link :href="hrefOf(group.value)" :class="lineClass" data-finding-bar>
                         <span
-                            class="block h-1.25 min-w-0.75 rounded-[2px] bg-tone-work sm:h-2"
-                            :style="{ width: barWidth(group.count, longest) }"
+                            class="min-w-0 truncate max-sm:flex-1 sm:flex-none"
+                            :class="nameClass"
+                            :title="group.label"
+                        >
+                            {{ group.label }}
+                        </span>
+                        <span
+                            class="min-w-0 max-sm:order-last max-sm:mt-1 max-sm:basis-full sm:flex-1"
+                            aria-hidden="true"
+                        >
+                            <span
+                                class="block h-1.25 min-w-0.75 rounded-[2px] bg-tone-work sm:h-2"
+                                :style="{ width: barWidth(group.count, longest) }"
+                            />
+                        </span>
+                        <FindingBarCounts
+                            :count="group.count"
+                            :total="total"
+                            :has-new="hasChanges"
+                            :has-gone="hasGone"
+                            :added="group.new"
+                            :gone="group.gone"
                         />
-                    </span>
-                    <FindingBarCounts
-                        :count="group.count"
-                        :total="total"
-                        :has-new="hasChanges"
-                        :has-gone="hasGone"
-                        :added="group.new"
-                        :gone="group.gone"
-                    />
-                </Link>
-            </li>
+                    </Link>
+                </li>
+            </template>
             <template v-if="hasMore">
                 <li>
                     <BaseButton
@@ -107,12 +116,14 @@ const lineClass = computed(() => [
                     </BaseButton>
                 </li>
             </template>
-            <li v-for="folder in unchecked" :key="folder" class="pointer-events-none" :class="lineClass">
-                <span class="min-w-0 flex-1 truncate" :class="nameClass" :title="folder">{{ folder }}</span>
-                <span class="flex-none text-small text-tone-warn">
-                    {{ translate("plugins.frontend.findings.not_checked") }}
-                </span>
-            </li>
+            <template v-for="folder in unchecked" :key="folder">
+                <li class="pointer-events-none" :class="lineClass">
+                    <span class="min-w-0 flex-1 truncate" :class="nameClass" :title="folder">{{ folder }}</span>
+                    <span class="flex-none text-small text-tone-warn">
+                        {{ translate("plugins.frontend.findings.not_checked") }}
+                    </span>
+                </li>
+            </template>
         </ul>
     </section>
 </template>

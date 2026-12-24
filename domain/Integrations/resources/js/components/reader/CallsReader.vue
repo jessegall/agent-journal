@@ -75,7 +75,9 @@ const days = computed(() => {
                 <section :aria-label="day.name" data-call-day>
                     <h3 class="px-6 pb-1 text-small text-text-3">{{ day.name }}</h3>
                     <ul class="m-0 list-none p-0 [&>li:first-child]:border-t-0">
-                        <CallLine v-for="call in day.calls" :key="call.id" :call="call" />
+                        <template v-for="call in day.calls" :key="call.id">
+                            <CallLine :call="call" />
+                        </template>
                     </ul>
                 </section>
             </template>

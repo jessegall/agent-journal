@@ -29,7 +29,7 @@ final class SubagentProgress extends JournalDto
      * @param  Option<string>  $work  the whole text of its work
      * @param  Option<ToolType>  $currentTool  none while it uses no tool
      * @param  Option<string>  $result  what it wrote when it was done
-     * @param  CarbonImmutable  $startedAt
+     * @param  CarbonImmutable  $startedAt  when it took up the job it is on, not its first start
      * @param  CarbonImmutable  $changedAt
      * @param  Option<SubagentWait>  $waitingFor
      */
@@ -58,7 +58,7 @@ final class SubagentProgress extends JournalDto
             $report->work,
             $report->currentTool,
             $result,
-            $occurrence->created_at->toImmutable(),
+            $occurrence->started_at,
             $occurrence->updated_at->toImmutable(),
         );
     }
@@ -86,7 +86,7 @@ final class SubagentProgress extends JournalDto
             $assignment->brief(),
             new None(),
             $result,
-            $assignment->created_at->toImmutable(),
+            $assignment->jobStartedAt(),
             $changedAt,
             $waitingFor,
         );

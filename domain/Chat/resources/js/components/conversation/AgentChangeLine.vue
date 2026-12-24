@@ -36,9 +36,11 @@ const { choose } = useHostedActions();
             class="contents @max-[480px]:block @max-[480px]:max-w-68 @max-[480px]:min-w-0 @max-[480px]:text-center @max-[480px]:text-balance"
         >
             <span>
-                <span v-if="change.mark" class="mr-1.25 -mt-0.5 inline-block align-middle">
-                    <DriverIcon :mark="change.mark" :size="12" />
-                </span>
+                <template v-if="change.mark">
+                    <span class="mr-1.25 -mt-0.5 inline-block align-middle">
+                        <DriverIcon :mark="change.mark" :size="12" />
+                    </span>
+                </template>
                 {{ change.text }}
             </span>
             <span class="flex items-center whitespace-nowrap @max-[480px]:inline">
@@ -46,25 +48,37 @@ const { choose } = useHostedActions();
                     class="-ml-1 inline-flex items-center gap-1.25 @max-[480px]:ml-1 @max-[480px]:h-4 @max-[480px]:align-top"
                     :class="{ 'text-danger-text': change.state === 'failed' }"
                 >
-                    <span
-                        v-if="change.state === 'queued'"
-                        class="size-2.75 flex-none rounded-full border-[1.5px] border-current/45"
-                        aria-hidden="true"
-                    ></span>
-                    <Spinner v-else-if="change.state === 'starting'" class="text-text-2" />
-                    <Icon v-else-if="change.state === 'ready'" name="tick" :size="12" class="text-tone-good" />
-                    <Icon v-else name="close" :size="11" />
-                    <span v-if="change.label">{{ change.label }}</span>
-                    <span v-else-if="change.state === 'ready' || change.state === 'starting'" class="sr-only">
-                        {{ translate(`chat.frontend.agent_change.${change.state}`) }}
-                    </span>
-                    <TextLink
-                        v-if="change.action"
-                        class="relative ml-0.75 font-medium after:absolute after:-inset-x-2 after:-inset-y-1.5"
-                        @click="choose(change.action)"
-                    >
-                        {{ change.action.label }}
-                    </TextLink>
+                    <template v-if="change.state === 'queued'">
+                        <span
+                            class="size-2.75 flex-none rounded-full border-[1.5px] border-current/45"
+                            aria-hidden="true"
+                        ></span>
+                    </template>
+                    <template v-else-if="change.state === 'starting'">
+                        <Spinner class="text-text-2" />
+                    </template>
+                    <template v-else-if="change.state === 'ready'">
+                        <Icon name="tick" :size="12" class="text-tone-good" />
+                    </template>
+                    <template v-else>
+                        <Icon name="close" :size="11" />
+                    </template>
+                    <template v-if="change.label">
+                        <span>{{ change.label }}</span>
+                    </template>
+                    <template v-else-if="change.state === 'ready' || change.state === 'starting'">
+                        <span class="sr-only">
+                            {{ translate(`chat.frontend.agent_change.${change.state}`) }}
+                        </span>
+                    </template>
+                    <template v-if="change.action">
+                        <TextLink
+                            class="relative ml-0.75 font-medium after:absolute after:-inset-x-2 after:-inset-y-1.5"
+                            @click="choose(change.action)"
+                        >
+                            {{ change.action.label }}
+                        </TextLink>
+                    </template>
                 </span>
                 <span class="ml-3 h-px min-w-4 flex-1 bg-line @max-[480px]:hidden" aria-hidden="true"></span>
             </span>

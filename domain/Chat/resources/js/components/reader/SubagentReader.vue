@@ -6,6 +6,7 @@ import PanelPage from "@components/panel/PanelPage.vue";
 import RecordReader from "@components/reader/RecordReader.vue";
 import PanelTabs from "@components/tabs/PanelTabs.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
+import { pathOf } from "@shared/pathOf";
 import { useRecordPageVisit } from "@shared/recordPageVisit";
 import { translate } from "@shared/translate";
 import type {
@@ -78,12 +79,6 @@ useTabScroll(
     () => (active.value === "chat" ? props.messages.at(-1)?.id : props.commands.at(-1)?.key),
     () => active.value === "chat" && openedId.value !== null,
 );
-
-// ----------[ Methods ]----------
-
-function pathOf(href: string): string {
-    return new URL(href, window.location.origin).pathname;
-}
 </script>
 
 <template>
@@ -105,7 +100,9 @@ function pathOf(href: string): string {
                 />
                 <PanelPage :is-loading="visit !== null" :has-failed="visit?.hasFailed" @try-again="tryAgain">
                     <SwitchCase :value="active">
-                        <template #overview><SubagentOverview v-if="overview" :overview="overview" /></template>
+                        <template #overview>
+                            <template v-if="overview"><SubagentOverview :overview="overview" /></template>
+                        </template>
                         <template #chat>
                             <template v-if="messages.length > 0">
                                 <AgentTalk :messages="messages" :lit-id="litId" />

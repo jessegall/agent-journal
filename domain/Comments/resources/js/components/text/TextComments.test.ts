@@ -263,4 +263,19 @@ describe("TextCommentList", () => {
         expect(list.emitted("done")).toHaveLength(1);
         view.unmount();
     });
+
+    it("shows the answers below their comment, and of a long talk the last ones until the rest is opened", async () => {
+        const answers = ["one", "two", "three", "four"].map((key) => comment(key, { replyHref: null }));
+        const list = mount(TextCommentList, { props: { part: partOf([WHOLE, ...answers]) } });
+        const listed = list.get('[data-listed-answers="whole"]');
+
+        expect(listed.findAll("[data-comment-words]")).toHaveLength(2);
+        expect(listed.text()).toContain("Text of four");
+        expect(listed.text()).not.toContain("Text of one");
+
+        await listed.get("[data-more-answers]").trigger("click");
+
+        expect(listed.findAll("[data-comment-words]")).toHaveLength(4);
+        expect(listed.text()).toContain("Text of one");
+    });
 });

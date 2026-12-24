@@ -50,10 +50,10 @@ export function useChatScroll(options: ChatScrollOptions) {
     function standAtNewest(): void {
         if (showNamed()) return;
 
-        const { firstUnreadKey } = entryWindow();
-        const firstUnread = firstUnreadKey === null ? null : document.getElementById(`message-${firstUnreadKey}`);
+        const { openedAtKey } = entryWindow();
+        const opened = openedAtKey === null ? null : document.getElementById(`message-${openedAtKey}`);
 
-        standAt(firstUnread === null ? (messageLog.value?.scrollHeight ?? 0) : topOf(firstUnread));
+        standAt(opened === null ? (messageLog.value?.scrollHeight ?? 0) : topOf(opened));
     }
 
     /** How far the list scrolls to show the message at its top, with some air above it. */
@@ -108,7 +108,9 @@ export function useChatScroll(options: ChatScrollOptions) {
 
         if (message === null) return false;
 
-        message.scrollIntoView({ block: "center" });
+        const isTallerThanList = message.offsetHeight > (messageLog.value?.clientHeight ?? 0);
+
+        message.scrollIntoView({ block: isTallerThanList ? "start" : "center" });
         standAt(messageLog.value?.scrollTop ?? 0);
         message.focus({ preventScroll: true });
 

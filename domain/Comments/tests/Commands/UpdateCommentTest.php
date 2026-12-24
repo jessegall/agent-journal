@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Comments\Tests\Commands;
 
 use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Commands\UpdateComment\UpdateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
@@ -13,12 +14,16 @@ use Domain\Comments\Events\CommentUpdated;
 use Domain\Comments\Exceptions\CommentRefused;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Resources\CommentResource;
+use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(UpdateCommentCommand::class)]
 final class UpdateCommentTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     private const string SECOND_RECORD = 'task:01JBBBBBBBBBBBBBBBBBBBBBBB';
 
     private const string SAMPLE_CURRENT_NEEDS_TWO = 'This needs two tests.';
@@ -50,6 +55,18 @@ final class UpdateCommentTest extends EngineTestCase
             'id' => $reply->id,
             'record' => self::SECOND_RECORD,
         ]);
+    }
+
+    public function test_a_comment_cannot_move_to_a_chat_its_writer_may_not_open(): void
+    {
+        $this->actor();
+
+        $chat = RecordReference::to(Inbox::class, $this->inboxWith($this->actor())->id);
+        $comment = $this->comment();
+        $move = new UpdateCommentCommand($comment->id, UpdateCommentData::new(record: $chat->toText()));
+
+        $this->assertThrows(fn () => $this->dispatch($move), CommentRefused::class);
+        $this->assertDatabaseMissing('comments', ['record' => $chat->toText()]);
     }
 
     public function test_a_reply_cannot_move_away_from_its_parent(): void

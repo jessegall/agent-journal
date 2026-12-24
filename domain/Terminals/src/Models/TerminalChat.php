@@ -9,6 +9,7 @@ use App\Engine\Actors\Models;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
 use Carbon\CarbonInterface;
 use Domain\Core\Agents\InboxSubject;
@@ -64,6 +65,8 @@ use Override;
  * @property ClearableOption<string> $parent_actor_id
  * @property ClearableOption<string> $copy_branch
  * @property bool $is_in_copy
+ * @property ClearableOption<string> $typed_model
+ * @property ClearableOption<string> $typed_effort
  * @property-read Models\Actor $agentActor
  * @property-read DriverRun $driverRun
  * @property-read Inbox $inbox
@@ -137,6 +140,8 @@ final class TerminalChat extends RootModel
      * @column continue_secret_digest \App\Engine\Options\ClearableOption<string>
      * @column continue_machine \App\Engine\Options\ClearableOption<string>
      * @column continue_until \App\Engine\Options\ClearableOption<string>
+     * @column typed_model \App\Engine\Options\ClearableOption<string>
+     * @column typed_effort \App\Engine\Options\ClearableOption<string>
      */
     #[Override]
     protected function casts(): array
@@ -155,6 +160,8 @@ final class TerminalChat extends RootModel
             'is_in_copy' => 'boolean',
             'parent_actor_id' => ClearableOption::class,
             'copy_branch' => ClearableOption::class,
+            'typed_model' => ClearableOption::class,
+            'typed_effort' => ClearableOption::class,
         ];
     }
 
@@ -205,6 +212,23 @@ final class TerminalChat extends RootModel
         $this->save();
 
         $this->raise(new TerminalChatConnectionRenewed($this->id, $this->agent_actor_id));
+    }
+
+    /**
+     * Keeps the model and the effort the journal typed in the driver, which does not run on them yet.
+     *
+     * @param  Option<string>  $model
+     * @param  Option<string>  $effort
+     * @return void
+     */
+    public function recordTypedSettings(Option $model = new None(), Option $effort = new None()): void
+    {
+        $this->clearAll($this->typed_model, $this->typed_effort);
+
+        $model->forAll(fn (string $model) => $this->typed_model = new Some($model));
+        $effort->forAll(fn (string $effort) => $this->typed_effort = new Some($effort));
+
+        $this->save();
     }
 
     /**

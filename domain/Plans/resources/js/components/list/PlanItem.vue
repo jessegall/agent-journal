@@ -20,12 +20,9 @@ defineProps<{
         <template #subline>
             <span class="flex min-w-0 flex-col gap-1">
                 <PlanProgressLine :line="item.line" :progress="item.progress" />
-                <PlanProgressBar
-                    v-if="item.progress.total"
-                    class="h-1 text-text-2"
-                    :label="item.label"
-                    :progress="item.progress"
-                />
+                <template v-if="item.progress.total">
+                    <PlanProgressBar class="h-1 text-text-2" :label="item.label" :progress="item.progress" />
+                </template>
             </span>
         </template>
     </ListPageItem>

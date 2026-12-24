@@ -17,8 +17,8 @@ use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\BusyPeriod;
 use App\Engine\Drivers\Enums\DeliveryMethod;
 use App\Engine\Drivers\Enums\RunLifetime;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use Override;
 
 /**
@@ -73,7 +73,7 @@ final readonly class TerminalDriver implements Contracts\LaunchableDriver, Contr
     #[Override]
     public static function settingsNote(): Option
     {
-        return Some::create(__('core.drivers.terminal_settings_note'));
+        return new None();
     }
 
     #[Override]
@@ -116,5 +116,17 @@ final readonly class TerminalDriver implements Contracts\LaunchableDriver, Contr
     public static function resumesSessions(): bool
     {
         return false;
+    }
+
+    #[Override]
+    public static function modelLine(string $model): string
+    {
+        return '/model '.$model;
+    }
+
+    #[Override]
+    public static function effortLine(string $effort): string
+    {
+        return '/model --reasoning='.$effort;
     }
 }

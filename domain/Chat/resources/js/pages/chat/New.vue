@@ -75,8 +75,7 @@ function addAccount(): void {
 <template>
     <ChatPageLayout :layout="layout" :panel="panel">
         <div
-            class="mx-auto mt-[26vh] mb-6 flex min-h-0 w-[calc(100%_-_2rem)] max-w-162 flex-1 flex-col gap-3
-                overflow-y-auto max-[760px]:my-2 max-[760px]:w-[calc(100%_-_1rem)] max-[760px]:justify-end"
+            class="mx-auto mt-[26vh] mb-6 flex min-h-0 w-[calc(100%_-_2rem)] max-w-162 flex-1 flex-col gap-3 overflow-y-auto max-[760px]:my-2 max-[760px]:w-[calc(100%_-_1rem)] max-[760px]:justify-end"
             data-new-chat-page
         >
             <component :is="startSection" :section="form.startSection">
@@ -113,15 +112,19 @@ function addAccount(): void {
                     </NewChatComposer>
                 </template>
                 <template #notice>
-                    <div v-if="line" class="flex flex-col gap-2">
-                        <NewChatLine
-                            :text="line.text"
-                            :action="line.action"
-                            :is-refusal="line.isRefusal"
-                            @act="addAccount"
-                        />
-                        <TerminalCommand v-if="line.command" :command="line.command" />
-                    </div>
+                    <template v-if="line">
+                        <div class="flex flex-col gap-2">
+                            <NewChatLine
+                                :text="line.text"
+                                :action="line.action"
+                                :is-refusal="line.isRefusal"
+                                @act="addAccount"
+                            />
+                            <template v-if="line.command">
+                                <TerminalCommand :command="line.command" />
+                            </template>
+                        </div>
+                    </template>
                 </template>
             </component>
             <template v-if="form.entries.length > 0">

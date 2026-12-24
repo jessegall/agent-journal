@@ -146,9 +146,7 @@ final readonly class AgentImageLockReader
      */
     private function node(string $platform): LockedFile
     {
-        [[$file, $digest, $url]] = $this->lockLines($this->sharedFolder($platform).'/node.lock');
-
-        return LockedFile::of($url, 'node.tar.xz', 'sha256', $digest);
+        return $this->archiveOf('node.lock', $platform, 'node.tar.xz');
     }
 
     /**
@@ -156,9 +154,17 @@ final readonly class AgentImageLockReader
      */
     private function githubCommandLine(string $platform): LockedFile
     {
-        [[$file, $digest, $url]] = $this->lockLines($this->sharedFolder($platform).'/gh.lock');
+        return $this->archiveOf('gh.lock', $platform, 'gh.tar.gz');
+    }
 
-        return LockedFile::of($url, 'gh.tar.gz', 'sha256', $digest);
+    /**
+     * The one archive the shared lock names, under its name in the build folder.
+     */
+    private function archiveOf(string $lock, string $platform, string $name): LockedFile
+    {
+        [[$file, $digest, $url]] = $this->lockLines("{$this->sharedFolder($platform)}/{$lock}");
+
+        return LockedFile::of($url, $name, 'sha256', $digest);
     }
 
     /**

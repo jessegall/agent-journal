@@ -111,7 +111,9 @@ const comments = computed(() => (props.talk === null ? [] : [props.talk.start, .
                         <p class="line-clamp-2 border-l-2 border-border-3 pl-2">{{ talk?.start.quote }}</p>
                     </div>
                 </template>
-                <CommentWords v-for="comment in comments" :key="comment.key" :comment="comment" />
+                <template v-for="comment in comments" :key="comment.key">
+                    <CommentWords :comment="comment" />
+                </template>
             </div>
             <CommentField
                 v-model="draft"

@@ -18,7 +18,9 @@ defineProps<{
     <SectionLine icon="tick" :name="check.id">
         <template #under>
             <span class="mt-1 flex flex-wrap gap-1">
-                <Chip v-for="path in check.paths" :key="path" variant="filled" class="font-mono">{{ path }}</Chip>
+                <template v-for="path in check.paths" :key="path">
+                    <Chip variant="filled" class="font-mono">{{ path }}</Chip>
+                </template>
             </span>
         </template>
     </SectionLine>

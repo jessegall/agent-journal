@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace Domain\Scripts\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Scripts\Enums\ScriptType;
 use Domain\Scripts\Language\Grammar\ScriptParser;
+use Domain\Scripts\Language\RegisteredScope;
 use Domain\Scripts\Nodes\BlockNode;
 use Domain\Scripts\Nodes\StoreNode;
+use Domain\Scripts\Scopes\MeScope;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
 /**
@@ -70,6 +74,17 @@ final class CompiledScriptData extends JournalData
         $blocks = array_filter($this->blocks, static fn (BlockNode $block): bool => $block->trigger === $trigger);
 
         return array_values($blocks);
+    }
+
+    /**
+     * Whether a block runs for others than the writer of the script.
+     */
+    public function reachesOthers(): bool
+    {
+        $writerOnly = new RegisteredScope(new MeScope())->name();
+        $scopes = array_map(static fn (BlockNode $block): Option => $block->scope, $this->blocks);
+
+        return array_any($scopes, static fn (Option $scope): bool => ! $scope->isSameAs(new Some($writerOnly)));
     }
 
     /**

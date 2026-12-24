@@ -57,12 +57,9 @@ function show(view: { important?: string; lines?: number }): void {
         <template v-for="[day, entries] in days" :key="day">
             <p class="px-6 pt-3 pb-1.25 text-small font-medium text-text-3" data-timeline-day>{{ day }}</p>
             <ol class="m-0 list-none px-6 pt-1">
-                <LogTimelineEntry
-                    v-for="entry in entries"
-                    :key="entry.id"
-                    :entry="entry"
-                    :important-label="timeline.importantLabel"
-                />
+                <template v-for="entry in entries" :key="entry.id">
+                    <LogTimelineEntry :entry="entry" :important-label="timeline.importantLabel" />
+                </template>
             </ol>
         </template>
         <template v-if="timeline.nextLineCount">

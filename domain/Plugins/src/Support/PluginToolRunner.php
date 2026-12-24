@@ -43,7 +43,7 @@ final readonly class PluginToolRunner
     public function run(ProjectPlugin $plugin, PluginToolDescription $tool, array $input): Response
     {
         if ($tool->runs->is(PluginToolRun::Process)) {
-            return $this->startRun($plugin, $input);
+            return $this->startRun($plugin, $tool, $input);
         }
 
         try {
@@ -54,15 +54,18 @@ final readonly class PluginToolRunner
     }
 
     /**
-     * Starts the check of the plugin on the project, and says how to read it.
+     * Starts the check of the plugin on the project, and says how to read it. What it reads is what the agent gave, else
+     * the default the plugin names, else the whole project.
      *
      * @param  ProjectPlugin  $plugin
+     * @param  PluginToolDescription  $tool
      * @param  array<string, mixed>  $input
      * @return Response
      */
-    private function startRun(ProjectPlugin $plugin, array $input): Response
+    private function startRun(ProjectPlugin $plugin, PluginToolDescription $tool, array $input): Response
     {
-        $reach = Option::fromArraysValue($input, self::REACH_FIELD)
+        $reach = Option::fromValue($input[self::REACH_FIELD] ?? null)
+            ->orElse($tool->defaultOf(self::REACH_FIELD))
             ->filter(is_string(...))
             ->flatMap(static fn (string $given): Option => Option::fromValue(RunReach::tryFrom($given)))
             ->getOrElse(RunReach::Project);

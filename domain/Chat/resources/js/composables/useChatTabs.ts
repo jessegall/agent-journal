@@ -1,6 +1,7 @@
 import { router, useForm } from "@inertiajs/vue3";
 import { computed, onUnmounted, ref, type ComputedRef } from "vue";
 import { opensPage } from "@shared/childPage";
+import { pathOf } from "@shared/pathOf";
 import type { ChatLayoutData, ChatTabData } from "@generated/types/chat";
 
 /** The chats you have open as they show now, and what closes and moves them. */
@@ -132,8 +133,4 @@ function inOrder(tabs: ChatTabData[], order: string[] | null): ChatTabData[] {
     if (order === null) return tabs;
 
     return tabs.toSorted((one, other) => order.indexOf(one.key) - order.indexOf(other.key));
-}
-
-function pathOf(href: string): string {
-    return new URL(href, window.location.origin).pathname;
 }

@@ -141,7 +141,9 @@ function create(): void {
                     :aria-describedby="describedBy"
                 />
             </Field>
-            <FieldNote v-if="remoteBranches?.failure" tone="error" role="alert">{{ remoteBranches.failure }}</FieldNote>
+            <template v-if="remoteBranches?.failure">
+                <FieldNote tone="error" role="alert">{{ remoteBranches.failure }}</FieldNote>
+            </template>
         </template>
     </SetupStepBody>
 </template>

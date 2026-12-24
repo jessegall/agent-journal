@@ -31,21 +31,17 @@ const groups = computed(() =>
     <div data-faded-memories>
         <template v-for="group in groups" :key="group.label">
             <ListGroup :label="group.label" :count="group.memories.length" />
-            <Link
-                v-for="memory in group.memories"
-                :key="memory.number"
-                :href="memory.href"
-                class="group/link block outline-none"
-                data-faded-memory
-            >
-                <ListItem variant="panel" opens static>
-                    <template #title>
-                        <span class="mr-1.5 text-text-4 tabular-nums">#{{ memory.number }}</span>
-                        <span>{{ memory.text }}</span>
-                    </template>
-                    <template #subline>{{ memory.line }}</template>
-                </ListItem>
-            </Link>
+            <template v-for="memory in group.memories" :key="memory.number">
+                <Link :href="memory.href" class="group/link block outline-none" data-faded-memory>
+                    <ListItem variant="panel" opens static>
+                        <template #title>
+                            <span class="mr-1.5 text-text-4 tabular-nums">#{{ memory.number }}</span>
+                            <span>{{ memory.text }}</span>
+                        </template>
+                        <template #subline>{{ memory.line }}</template>
+                    </ListItem>
+                </Link>
+            </template>
         </template>
     </div>
 </template>

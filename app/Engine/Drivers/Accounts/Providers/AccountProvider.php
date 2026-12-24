@@ -455,13 +455,24 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
     }
 
     /**
+     * The effort a driver of the provider reports itself on; none when the provider does not know it.
+     *
+     * @param  string  $reported
+     * @return Option<DriverEffort>
+     */
+    public function effortReportedAs(string $reported): Option
+    {
+        $isReported = static fn (DriverEffort $known): bool => $known->key() === $reported;
+
+        return Option::fromValue(array_find($this->efforts(), $isReported));
+    }
+
+    /**
      * The provider's effort of the name; refused when the provider has no effort of that name.
      */
     public function effortOf(string $name): DriverEffort
     {
-        $effort = array_find($this->efforts(), static fn (DriverEffort $known): bool => $known->key() === $name);
-
-        return $effort ?? throw DriverSettingRefused::effortUnknown($this->key(), $name);
+        return $this->effortReportedAs($name)->getOrThrow(DriverSettingRefused::effortUnknown($this->key(), $name));
     }
 
     /**

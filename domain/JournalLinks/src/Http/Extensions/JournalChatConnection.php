@@ -150,7 +150,7 @@ final readonly class JournalChatConnection implements ChatConnectionSource
 
         return [
             self::workOption($link, false, __('journal-links.work.only_talk')),
-            self::workOption($link, true, __('journal-links.work.may_work')),
+            self::workOption($link, true, __('journal-links.work.is_work_allowed')),
         ];
     }
 

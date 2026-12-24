@@ -106,6 +106,19 @@ final readonly class PluginToolDescription
     }
 
     /**
+     * What the plugin says a field holds when the agent leaves it out.
+     *
+     * @param  string  $field
+     * @return Option<mixed>
+     */
+    public function defaultOf(string $field): Option
+    {
+        return Option::fromValue($this->input['properties'][$field] ?? null)
+            ->filter(is_array(...))
+            ->flatMap(static fn (array $schema): Option => Option::fromValue($schema['default'] ?? null));
+    }
+
+    /**
      * Whether the value describes the fields of an object, in no more bytes than every agent can read.
      */
     private static function isInput(mixed $value): bool

@@ -23,17 +23,18 @@ defineProps<{
 </script>
 
 <template>
-    <MessageReplyLine v-if="replyTo" :message="replyTo" />
-    <MessageFiles
-        v-if="attachments?.length || files?.length"
-        :attachments="attachments"
-        :files="files"
-        :class="{ 'mb-0': removesFileMargin && !text }"
-    />
+    <template v-if="replyTo">
+        <MessageReplyLine :message="replyTo" />
+    </template>
+    <template v-if="attachments?.length || files?.length">
+        <MessageFiles :attachments="attachments" :files="files" :class="{ 'mb-0': removesFileMargin && !text }" />
+    </template>
     <div class="contents" data-message-text>
         <slot name="text">
             <template v-if="isWritten">
-                <WrittenMessage v-if="text" :key="text" :text="text" />
+                <template v-if="text">
+                    <WrittenMessage :key="text" :text="text" />
+                </template>
             </template>
             <template v-else-if="blocks?.length"><TextBlocks :blocks="blocks" /></template>
             <template v-else-if="html !== undefined"><RichText class="text-body" :html="html" /></template>

@@ -31,10 +31,12 @@ const counts = computed(() => [
 
 <template>
     <p class="m-0 flex flex-wrap gap-x-4.5 text-body text-text-3 tabular-nums">
-        <span v-for="{ count, word } in counts" :key="word">
-            <b class="font-medium text-text">{{ count }}</b>
-            {{ word }}
-        </span>
+        <template v-for="{ count, word } in counts" :key="word">
+            <span>
+                <b class="font-medium text-text">{{ count }}</b>
+                {{ word }}
+            </span>
+        </template>
         <span class="font-medium text-text max-sm:hidden">{{ shareText(rule.count, total) }}</span>
         <template v-if="rule.new">
             <span class="text-tone-warn">

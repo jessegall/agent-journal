@@ -57,14 +57,10 @@ function pick(option: ChatWorkOptionData): void {
             />
         </template>
         <p class="m-0 px-3 pt-2 pb-1 text-small text-text-3">{{ translate("chat.frontend.connection.agents_here") }}</p>
-        <MenuItem
-            v-for="option in options"
-            :key="option.action.label"
-            radio
-            :checked="option.isChosen"
-            @click="pick(option)"
-        >
-            {{ option.action.label }}
-        </MenuItem>
+        <template v-for="option in options" :key="option.action.label">
+            <MenuItem radio :checked="option.isChosen" @click="pick(option)">
+                {{ option.action.label }}
+            </MenuItem>
+        </template>
     </Popover>
 </template>

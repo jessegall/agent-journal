@@ -574,6 +574,55 @@ rename.post = (args: { inbox: string | number } | [inbox: string | number ] | st
 })
 
 /**
+* @see \Domain\Chat\Http\Controllers\DeleteChatController::__invoke
+* @route '/chats/{inbox}/delete'
+*/
+export const deleteMethod = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: deleteMethod.url(args, options),
+    method: 'post',
+})
+
+deleteMethod.definition = {
+    methods: ["post"],
+    url: '/chats/{inbox}/delete',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Chat\Http\Controllers\DeleteChatController::__invoke
+* @route '/chats/{inbox}/delete'
+*/
+deleteMethod.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { inbox: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+    }
+
+    return deleteMethod.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Chat\Http\Controllers\DeleteChatController::__invoke
+* @route '/chats/{inbox}/delete'
+*/
+deleteMethod.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: deleteMethod.url(args, options),
+    method: 'post',
+})
+
+/**
 * @see \Domain\Chat\Http\Controllers\ArchiveChatController::__invoke
 * @route '/chats/{inbox}/archive'
 */
@@ -668,55 +717,6 @@ unarchive.url = (args: { inbox: string | number } | [inbox: string | number ] | 
 */
 unarchive.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: unarchive.url(args, options),
-    method: 'post',
-})
-
-/**
-* @see \Domain\Chat\Http\Controllers\DeleteChatController::__invoke
-* @route '/chats/{inbox}/delete'
-*/
-export const deleteMethod = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: deleteMethod.url(args, options),
-    method: 'post',
-})
-
-deleteMethod.definition = {
-    methods: ["post"],
-    url: '/chats/{inbox}/delete',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \Domain\Chat\Http\Controllers\DeleteChatController::__invoke
-* @route '/chats/{inbox}/delete'
-*/
-deleteMethod.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { inbox: args }
-    }
-
-    if (Array.isArray(args)) {
-        args = {
-            inbox: args[0],
-        }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-        inbox: args.inbox,
-    }
-
-    return deleteMethod.definition.url
-            .replace('{inbox}', parsedArgs.inbox.toString())
-            .replace(/\/+$/, '') + queryParams(options)
-}
-
-/**
-* @see \Domain\Chat\Http\Controllers\DeleteChatController::__invoke
-* @route '/chats/{inbox}/delete'
-*/
-deleteMethod.post = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: deleteMethod.url(args, options),
     method: 'post',
 })
 
@@ -1684,13 +1684,13 @@ const chats = {
     favorite: Object.assign(favorite, favorite),
     unfavorite: Object.assign(unfavorite, unfavorite),
     uploads: Object.assign(uploads, uploads),
-    messages: Object.assign(messages, messages),
-    agent: Object.assign(agent, agent),
     rename: Object.assign(rename, rename),
     settings: Object.assign(settings, settings),
+    delete: Object.assign(deleteMethod, deleteMethod),
+    messages: Object.assign(messages, messages),
+    agent: Object.assign(agent, agent),
     archive: Object.assign(archive, archive),
     unarchive: Object.assign(unarchive, unarchive),
-    delete: Object.assign(deleteMethod, deleteMethod),
     integrations: Object.assign(integrations, integrations),
     index: Object.assign(index, index),
     new: Object.assign(newMethod, newMethod),

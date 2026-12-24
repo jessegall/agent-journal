@@ -16,11 +16,7 @@ defineProps<{
 </script>
 
 <template>
-    <component
-        :is="pageComponent(extension.component)"
-        v-for="extension in extensions"
-        :key="extension.component.path"
-        :extension="extension"
-        :message="message"
-    />
+    <template v-for="extension in extensions" :key="extension.component.path">
+        <component :is="pageComponent(extension.component)" :extension="extension" :message="message" />
+    </template>
 </template>

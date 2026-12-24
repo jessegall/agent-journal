@@ -671,7 +671,7 @@ return [
     'terminal_texts.agents.refused' => 'The journal did not allow this. Link the folder again from its project page.',
     'terminal_texts.agents.stopped' => 'Agents no longer work in :folder.',
     'terminal_texts.agents.unsafe_address' => 'The journal at :address is not secure. Use an address with https.',
-    'terminal_texts.agents.usage' => '{0} Usage: journal agents allow|{1} status|[2,*] stop.',
+    'terminal_texts.agents.usage' => 'Usage: journal agents allow, status or stop.',
     'terminal_texts.stub.changed_address' => 'journal: :folder now names another journal than the one you linked, at :address. If you changed it yourself, link the folder again from its project page.',
     'terminal_texts.stub.not_connected' => 'journal: this folder is not linked to a journal; paste its line from the Projects page here.',
     'terminal_texts.stub.not_linked' => 'journal: :server is not a server linked to this project.',
