@@ -9,7 +9,6 @@ use App\Engine\Actors\Contracts\UserReader;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\InboxFilters;
 use Domain\JournalLinks\Data\Contract\MemberData;
 use Domain\JournalLinks\Enums\RemoteMemberKind;
 use Domain\JournalLinks\Models\JournalLink;
@@ -39,13 +38,7 @@ final readonly class LocalMembers
      */
     public function of(JournalLink $link): array
     {
-        $filters = InboxFilters::all()->withMembers()->only($link->inbox_id->get());
-
-        foreach ($this->inboxes->findMany($filters) as $inbox) {
-            return $this->tell($inbox->memberActorIds());
-        }
-
-        return [];
+        return $this->tell($this->inboxes->findMemberIds($link->inbox_id->get()));
     }
 
     /**

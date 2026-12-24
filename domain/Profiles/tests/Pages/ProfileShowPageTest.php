@@ -141,7 +141,7 @@ final class ProfileShowPageTest extends EngineTestCase
         $forms = array_column($response->inertiaProps('reader.menu.forms'), 'url');
 
         $this->assertNotContains(route('profiles.update', $profile->id), $forms);
-        $this->assertContains(__('core.page_action.delete'), array_column($items, 'label'));
+        $this->assertContains(__('core.frontend.words.delete'), array_column($items, 'label'));
     }
 
     public function test_the_preview_shows_what_the_first_agent_would_read_without_the_pieces_left_out(): void
@@ -231,7 +231,7 @@ final class ProfileShowPageTest extends EngineTestCase
         ), fn (AssertableInertia $dialog) => $dialog
             ->where('dialog.agents.0.note', __('core.publishing.review.internal'))
             ->where('dialog.agents.0.failure', 'The disk is full.')
-            ->where('dialog.agents.0.retry.label', __('core.publishing.review.retry')));
+            ->where('dialog.agents.0.retry.label', __('core.frontend.words.try_again')));
     }
 
     public function test_the_profile_offers_duplicate_and_its_agents(): void

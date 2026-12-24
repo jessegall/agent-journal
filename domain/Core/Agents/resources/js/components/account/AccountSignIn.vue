@@ -213,7 +213,7 @@ function cancelRunningLogin(): void {
             <span class="flex-1" />
             <template v-if="isInDialog && (shownStep === 'choose' || dialog.isRenewal)">
                 <GhostButton @click="emit('done')">
-                    {{ translate("agents.frontend.account_sign_in.cancel") }}
+                    {{ translate("core.frontend.words.cancel") }}
                 </GhostButton>
             </template>
             <SwitchCase :value="isConnecting ? 'none' : nextStep">

@@ -205,7 +205,7 @@ function flip(): void {
                 <template v-if="canChange && !inReader">
                     <div class="flex gap-2">
                         <SecondaryButton size="touch" data-automation-edit @click="emit('edit')">
-                            {{ translate("chat.frontend.automations.edit") }}
+                            {{ translate("core.frontend.words.edit") }}
                         </SecondaryButton>
                         <PageActionButton :action="automation.delete" size="touch" is-outlined data-automation-delete />
                     </div>

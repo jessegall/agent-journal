@@ -25,7 +25,7 @@ usePoll(POLL_INTERVAL, { only: ["dialog"], preserveUrl: true }, { background: "p
 <template>
     <OpenedDialog
         :title="translate('core.frontend.settings.update_log_dialog.title')"
-        :close-label="translate('core.frontend.settings.update_log_dialog.close')"
+        :close-label="translate('core.frontend.words.close')"
         size="lg"
         body-height="tall"
     >

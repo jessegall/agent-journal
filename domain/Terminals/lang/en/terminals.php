@@ -6,13 +6,13 @@ return [
     // ----------[ Continuation ]----------
 
     'continuation.allow' => 'Allow',
-    'continuation.another_request' => 'Another terminal has asked since. Check its code and allow it.',
-    'continuation.changed' => 'This conversation changed. Choose it again in the terminal.',
+    'continuation.another_request' => 'Another terminal asks now · Check its code',
+    'continuation.changed' => 'Conversation changed · Choose it again in the terminal',
     'continuation.code' => 'Code :code',
     'continuation.ended' => 'No longer waiting',
     'continuation.line' => ':chat in the terminal on :machine',
     'continuation.not_allowed' => 'This terminal may not continue this conversation.',
-    'continuation.not_requested' => 'No terminal is waiting to continue this conversation. Try again from the terminal.',
+    'continuation.not_requested' => 'No terminal is waiting · Try again from the terminal',
     'continuation.notice_title' => 'Terminal waiting',
     'continuation.still_open' => 'Open in another terminal',
     'continuation.waiting' => 'Waiting',
@@ -137,7 +137,6 @@ return [
     'menus.switch_key.off' => 'Off',
     'menus.switch_key.off_explain' => 'Off · All keys go to the driver · Open settings with journal settings',
     'menus.switch_key.title' => 'Switch key',
-    'menus.transfer.again' => 'Try again',
     'menus.transfer.comparing' => 'Comparing your files',
     'menus.transfer.completed.text' => 'Files received',
     'menus.transfer.completed.title' => 'Done',
@@ -164,13 +163,13 @@ return [
     // ----------[ Refused ]----------
 
     'refused.account_missing' => 'Connect a :driver account first. The journal cannot use your machine\'s sign-in.',
-    'refused.not_connected' => 'The terminal of this chat is not connected now, so nothing can start in it.',
-    'refused.still_open' => 'This conversation is still open in a terminal. Close it there first.',
+    'refused.not_connected' => 'Terminal not connected · Nothing can start in it',
+    'refused.still_open' => 'Still open in a terminal · Close it there first',
 
     // ----------[ Run Without ]----------
 
     'run_without.label' => 'Run without terminal',
-    'run_without.question' => 'Run this agent without the terminal? It then runs in the journal and cannot go back to the terminal.',
+    'run_without.question' => 'Run without the terminal? The agent cannot go back to it.',
     'run_without.still_open' => 'Close the terminal first.',
 
     // ----------[ Subagent ]----------

@@ -58,7 +58,7 @@ final class ServiceSourceFormData extends JournalData
             ->addressLabel(__('integrations.source.address'))
             ->addressHint(__('integrations.source.address_hint'))
             ->submit(__('integrations.source.submit'))
-            ->cancel(__('integrations.approve.cancel'))
+            ->cancel(__('core.frontend.words.cancel'))
             ->readHref($href)
             ->build();
     }

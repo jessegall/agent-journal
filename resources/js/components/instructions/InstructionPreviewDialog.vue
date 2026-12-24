@@ -20,7 +20,7 @@ const props = defineProps<{
 
 const TITLE = translate("core.frontend.instructions.instruction_preview_dialog.title");
 const AGENT = translate("core.frontend.instructions.instruction_preview_dialog.agent");
-const CLOSE = translate("core.frontend.instructions.instruction_preview_dialog.close");
+const CLOSE = translate("core.frontend.words.close");
 
 // ----------[ State ]----------
 

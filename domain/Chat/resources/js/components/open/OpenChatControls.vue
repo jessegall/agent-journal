@@ -44,7 +44,7 @@ const emit = defineEmits<{
         </template>
         <IconButton
             icon="close"
-            :label="translate('chat.frontend.open_chat.close')"
+            :label="translate('core.frontend.words.close')"
             data-close-chat
             @click="emit('close')"
         />

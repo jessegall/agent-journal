@@ -86,7 +86,7 @@ final readonly class DockCardMenu implements LazyMenu
      */
     private function openItemsOf(DockItem $item, Model $record): array
     {
-        $label = $record instanceof AddressedRecord ? $record->openLabel() : __('chat.dock.open_label');
+        $label = $record instanceof AddressedRecord ? $record->openLabel() : __('core.frontend.words.open');
         $items = [];
 
         foreach ($this->itemCards->itemsOf([$item]) as $shown) {

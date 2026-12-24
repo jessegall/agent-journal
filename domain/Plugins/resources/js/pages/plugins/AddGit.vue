@@ -66,7 +66,7 @@ function review(): void {
                     />
                 </div>
                 <PrimaryButton type="submit" class="self-start max-sm:w-full" :pending="form.processing">
-                    {{ translate(refusal ? "plugins.frontend.add_git.retry" : "plugins.frontend.add_git.review") }}
+                    {{ translate(refusal ? "core.frontend.words.retry" : "plugins.frontend.add_git.review") }}
                 </PrimaryButton>
             </form>
         </PluginSection>

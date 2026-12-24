@@ -60,7 +60,7 @@ const keys = computed(() => [
                 icon="back"
                 size="lg"
                 class="sm:hidden"
-                :label="translate('plugins.frontend.findings.back')"
+                :label="translate('core.frontend.words.back')"
                 :href="closeHref"
             />
             <Icon name="file" :size="14" class="flex-none text-text-3 max-sm:hidden" />
@@ -106,7 +106,7 @@ const keys = computed(() => [
                 icon="close"
                 size="lg"
                 class="max-sm:hidden"
-                :label="translate('plugins.frontend.findings.close')"
+                :label="translate('core.frontend.words.close')"
                 :href="closeHref"
             />
             <Menu :label="translate('plugins.frontend.findings.actions')" class="sm:hidden">

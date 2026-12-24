@@ -36,7 +36,7 @@ final class BackupCodesSetupPage extends SetupStepPageLayout
 
     #[Computed]
     public ClosureLazy|string $copyLabel {
-        get => Lazy::closure(fn (): string => __('core.pages.setups.first_account.backup_codes.copy_label'));
+        get => Lazy::closure(fn (): string => __('core.frontend.words.copy'));
     }
 
     #[Computed]

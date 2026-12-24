@@ -37,7 +37,7 @@ final class ChatUsersData extends JournalData
      */
     #[Computed]
     public string $closeLabel {
-        get => __('chat.users.close_label');
+        get => __('core.frontend.words.close');
     }
 
     /**

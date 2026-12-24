@@ -61,7 +61,7 @@ const rows = computed(() => [
         </dl>
         <DialogFooter>
             <SecondaryButton size="small" @click="emit('close')">
-                {{ translate("core.frontend.pages.settings.resources.cancel") }}
+                {{ translate("core.frontend.words.cancel") }}
             </SecondaryButton>
             <PrimaryButton size="small" data-resource-restart-confirm @click="emit('confirm')">
                 {{ translate("core.frontend.pages.settings.resources.restart.confirm") }}

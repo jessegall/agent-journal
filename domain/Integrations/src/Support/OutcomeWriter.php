@@ -9,9 +9,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatApi;
-use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\InboxFilters;
 
 /**
  * Writes what a user decided in the chat of the agent that waits for it, so the agent goes on.
@@ -30,9 +28,7 @@ final readonly class OutcomeWriter
      */
     public function write(string $inboxId, string $userId, RecordReference $record, string $text): void
     {
-        $inbox = $this->inboxes->findMany(InboxFilters::all()->withMembers()->only($inboxId))->get($inboxId);
-
-        if (! $inbox instanceof InboxContract || ! in_array($userId, $inbox->memberActorIds(), true)) {
+        if (! in_array($userId, $this->inboxes->findMemberIds($inboxId), true)) {
             return;
         }
 

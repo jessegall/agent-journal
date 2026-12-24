@@ -24,7 +24,7 @@ const emit = defineEmits<{
     <template v-if="hasFailed">
         <EmptyState :title="translate('core.frontend.panel.content.failed')" class="flex-1" data-panel-failed>
             <SecondaryButton size="small" @click="emit('tryAgain')">
-                {{ translate("core.frontend.panel.content.try_again") }}
+                {{ translate("core.frontend.words.try_again") }}
             </SecondaryButton>
         </EmptyState>
     </template>

@@ -57,7 +57,7 @@ const comments = computed(() => (props.talk === null ? [] : [props.talk.start, .
         <template #new>
             <header :class="HEADER">
                 <span class="flex-1">{{ translate("comments.frontend.text.new") }}</span>
-                <CloseButton :label="translate('comments.frontend.text.close')" @click="emit('close')" />
+                <CloseButton :label="translate('core.frontend.words.close')" @click="emit('close')" />
             </header>
             <CommentField
                 v-model="draft"
@@ -101,7 +101,7 @@ const comments = computed(() => (props.talk === null ? [] : [props.talk.start, .
                     data-comment-resolve
                     @click="emit('resolve')"
                 />
-                <CloseButton :label="translate('comments.frontend.text.close')" @click="emit('close')" />
+                <CloseButton :label="translate('core.frontend.words.close')" @click="emit('close')" />
             </header>
             <div class="grid max-h-65 gap-3 overflow-y-auto px-3 pointer-coarse:px-4" data-comment-talk>
                 <template v-if="isGone">
@@ -122,7 +122,7 @@ const comments = computed(() => (props.talk === null ? [] : [props.talk.start, .
         </template>
         <template #resolved>
             <ResolvedLine class="pr-1.5 pl-3" @undo="emit('undo')">
-                <CloseButton :label="translate('comments.frontend.text.close')" @click="emit('close')" />
+                <CloseButton :label="translate('core.frontend.words.close')" @click="emit('close')" />
             </ResolvedLine>
         </template>
     </SwitchCase>

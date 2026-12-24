@@ -112,7 +112,7 @@ function press(event: KeyboardEvent): void {
                     :placeholder="FIND_LABEL"
                     class="min-w-0 flex-1 text-title"
                 />
-                <IconButton icon="close" :label="translate('chat.frontend.open_chat.close')" @click="emit('close')" />
+                <IconButton icon="close" :label="translate('core.frontend.words.close')" @click="emit('close')" />
             </div>
             <ListBox
                 :id="LIST_ID"

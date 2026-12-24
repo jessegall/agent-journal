@@ -88,7 +88,7 @@ abstract class SecretsPageLayout extends ListPageLayout
         ];
 
         $title = __('secrets.creation_forms.title');
-        $submit = __('secrets.creation_forms.submit');
+        $submit = __('core.frontend.words.save');
 
         $dialog = DialogReferenceData::to(CreateSecretCommand::class);
 

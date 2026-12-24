@@ -63,7 +63,7 @@ final class IntegrationAccountActionsData extends RecordActionsData
         }
 
         $actions = self::of([])
-            ->withForm(__('integrations.form.rename'), self::renameForm($integrationAccount))
+            ->withForm(__('core.frontend.words.rename'), self::renameForm($integrationAccount))
             ->withDeleteAction(self::disconnectOf($integrationAccount));
 
         if ($integrationAccount->isDescribed()) {

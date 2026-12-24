@@ -73,9 +73,7 @@ return [
     'agent_projects.add_copy' => 'Add a copy',
     'agent_projects.added' => 'Project added · Agent works there from its next message',
     'agent_projects.beside' => 'Added · :folder',
-    'agent_projects.close_label' => 'Close',
     'agent_projects.line' => 'The agent can read and write in every project it has.',
-    'agent_projects.remove' => 'Remove',
     'agent_projects.title' => 'Projects of :agent',
     'agent_projects.works_here' => 'Works here · :folder',
 
@@ -132,7 +130,6 @@ return [
     'choices.copy.unavailable' => 'Only for a project with Git',
     'choices.folder.busy' => 'Another agent is working here',
     'choices.folder.line' => 'Work directly in the project\'s files',
-    'choices.local_start.cancel_label' => 'Cancel',
     'choices.local_start.connecting_title' => 'Connecting a local project',
     'choices.local_start_command_line' => 'Run this in your project\'s folder. It links the folder and starts the chat there.',
     'choices.local_start_label' => 'On your computer',
@@ -216,19 +213,15 @@ return [
 
     // ----------[ Frontend ]----------
 
-    'frontend.checkout.checkout_changes_dialog.close' => 'Close',
     'frontend.checkout.checkout_changes_dialog.nothing_changed' => 'No changes since last commit',
     'frontend.checkout.checkout_changes_dialog.title' => 'Changed files',
-    'frontend.docker.project_docker_dialog.close' => 'Close',
     'frontend.docker.project_docker_dialog.title' => 'Docker',
-    'frontend.form.folder_field.cancel' => 'Cancel',
     'frontend.form.folder_field.choose_a_folder' => 'Choose a folder',
     'frontend.form.folder_field.no_folder_chosen' => 'No folder chosen',
     'frontend.form.folder_field.no_folders_here' => 'No folders here',
     'frontend.form.folder_field.reading_folders' => 'Loading folders',
     'frontend.form.folder_field.search_folders' => 'Search folders',
     'frontend.form.folder_field.select' => 'Select',
-    'frontend.transfer.transfer_dialog.close' => 'Close',
     'frontend.transfer.transfer_dialog.unsupported' => 'Cannot be moved',
 
     // ----------[ Get Files Dialog ]----------
@@ -246,6 +239,30 @@ return [
 
     'instructions.project_folder' => 'The folder the agent finds its project in',
     'instructions.project_name' => 'The name of the project the agent works in',
+
+    // ----------[ Link Script ]----------
+
+    'link_script.confirm' => 'Link :folder to the journal at :address? Press Enter to link it, or Ctrl+C to stop.',
+    'link_script.curl_missing' => 'curl is missing',
+    'link_script.failed' => 'The link failed: :reason.',
+    'link_script.in_git' => 'the folder .journal is already in Git: take it out with git rm -r --cached .journal, then run the line again',
+    'link_script.installing' => 'Installing the journal command on this machine.',
+    'link_script.key_in_git' => 'Git would not leave the journal\'s key out: add .journal/ to the project\'s .gitignore, then run the line again',
+    'link_script.linked' => 'This folder is linked to the journal at :address.',
+    'link_script.no_commit' => 'the journal\'s release holds no commit',
+    'link_script.no_exclude_file' => 'Git did not say where its exclude file is',
+    'link_script.not_downloaded' => 'the journal\'s release could not be downloaded: check your internet connection and run the line again',
+    'link_script.not_installed' => 'the journal command could not be installed',
+    'link_script.not_linked' => 'the folder was not linked: run the line again to link it',
+    'link_script.not_noted' => 'the link could not be noted on this machine',
+    'link_script.not_on_path' => ':folder is not on your PATH; add it, or start a chat here with: :folder/journal',
+    'link_script.not_unpacked' => 'the journal\'s release could not be unpacked',
+    'link_script.old_function_removed' => 'Removed the old journal function from :file; open a new terminal before you run journal.',
+    'link_script.older_folder_kept' => 'the older .journal folder could not be renamed',
+    'link_script.older_folder_renamed' => 'The older .journal folder was renamed to :name.',
+    'link_script.other_program' => 'Another program called journal is in :folder and was left alone; start a chat here with: sh .journal/journal',
+    'link_script.refused' => 'the journal refused the link: make a new link line on the project\'s page',
+    'link_script.tar_missing' => 'tar is missing',
 
     // ----------[ Link Status ]----------
 
@@ -364,7 +381,6 @@ return [
     'pages.setups.connected.title' => 'Project connected',
     'pages.setups.folder' => 'Folders in :home_folder',
     'pages.setups.folder.bridge_note' => 'Turn on the system bridge in the installer to let the journal show your folders here.',
-    'pages.setups.folder.cancel_label' => 'Cancel',
     'pages.setups.folder.empty_text' => 'No folders inside',
     'pages.setups.folder.line' => 'Select a project folder',
     'pages.setups.folder.loading_text' => 'Loading folders',
@@ -377,7 +393,6 @@ return [
     'pages.setups.folder.search_label' => 'Search folders',
     'pages.setups.folder.select_label' => 'Choose',
     'pages.setups.folder.title' => 'Choose a folder',
-    'pages.setups.folder.try_again_label' => 'Try again',
     'pages.setups.local.bridge_note' => 'Turn on the system bridge in the installer to let the journal show your folders here.',
     'pages.setups.local.command_line' => 'Run this in your project\'s folder:',
     'pages.setups.local.continue_label' => 'Continue',
@@ -583,7 +598,6 @@ return [
     'storage_delete_dialog.branch_commits' => 'Commits only here',
     'storage_delete_dialog.changed' => 'Changed files',
     'storage_delete_dialog.commits' => ':count commit|:count commits',
-    'storage_delete_dialog.delete' => 'Delete',
     'storage_delete_dialog.deleting' => 'Deleting when no agent is using it…',
     'storage_delete_dialog.files' => 'Files',
     'storage_delete_dialog.ignored' => 'Ignored files',
@@ -775,7 +789,6 @@ return [
     'page.places.never_sent' => 'Never sent',
     'page.places.no_server_files' => 'No files here yet. Send them, so agents can also work while your computer is off.',
     'page.places.no_server_files_clone' => 'No files here yet. Clone the repository or send the files, so agents can also work while your computer is off.',
-    'page.places.open' => 'Open',
     'page.places.server' => 'This server',
     'page.places.use' => 'Use these',
     'page.removal.delete' => 'Delete this project',

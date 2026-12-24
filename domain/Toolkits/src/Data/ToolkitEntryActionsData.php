@@ -31,7 +31,7 @@ final class ToolkitEntryActionsData extends RecordActionsData
             return $actions;
         }
 
-        $copy = self::opening(CopyToolkitDialog::class, __('toolkits.actions.copy'), $entry);
+        $copy = self::opening(CopyToolkitDialog::class, __('core.frontend.words.copy'), $entry);
         $copyable = $actions->withPrimaryAction($copy);
 
         if ($entry->origin->isNot(EntryOrigin::Local)) {
@@ -39,7 +39,7 @@ final class ToolkitEntryActionsData extends RecordActionsData
         }
 
         return $copyable
-            ->withPrimaryAction(self::opening(EditToolkitDialog::class, __('toolkits.actions.edit'), $entry))
+            ->withPrimaryAction(self::opening(EditToolkitDialog::class, __('core.frontend.words.edit'), $entry))
             ->withDeleteAction(self::removal($entry));
     }
 
@@ -48,7 +48,7 @@ final class ToolkitEntryActionsData extends RecordActionsData
      */
     private static function removal(ToolkitEntry $entry): PageActionData
     {
-        $label = __('toolkits.actions.remove');
+        $label = __('core.frontend.words.remove');
 
         $values = [
             'version' => $entry->version,

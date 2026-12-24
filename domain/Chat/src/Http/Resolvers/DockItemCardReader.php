@@ -90,7 +90,10 @@ final readonly class DockItemCardReader
         $positions = [];
 
         foreach ($items as $id => $item) {
-            foreach ($marks->where('inbox_id', $item->inbox_id)->where('subject', $item->record) as $mark) {
+            $ofItem = $marks->where('inbox_id', $item->inbox_id)
+                ->filter(static fn (ChatMark $mark): bool => $mark->showsRecord($item->record));
+
+            foreach ($ofItem as $mark) {
                 $positions[$id] = DockItemPositionData::ofMark($mark);
             }
         }

@@ -125,7 +125,7 @@ final class ServiceSignInFormData extends JournalData
         }
 
         if ($draft->isSignInOnly) {
-            return ['cancelLabel' => __('integrations.service_sign_in.cancel')];
+            return ['cancelLabel' => __('core.frontend.words.cancel')];
         }
 
         if ($draft->restoredNumber->isDefined()) {

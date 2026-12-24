@@ -222,7 +222,7 @@ function editFailedTool(): void {
                             :disabled="isSending"
                             @click="send(image.retryHref)"
                         >
-                            {{ translate("toolkits.frontend.image_editor.retry") }}
+                            {{ translate("core.frontend.words.retry") }}
                         </GhostButton>
                     </div>
                 </div>
@@ -241,7 +241,7 @@ function editFailedTool(): void {
                 <div class="-ml-2 flex items-center gap-1 @3xl:hidden">
                     <IconButton
                         icon="back"
-                        :label="translate('toolkits.frontend.image_editor.back')"
+                        :label="translate('core.frontend.words.back')"
                         data-image-back
                         @click="isCataloguing = false"
                     />

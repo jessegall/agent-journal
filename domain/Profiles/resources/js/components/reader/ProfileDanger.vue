@@ -42,10 +42,10 @@ function confirm(): void {
                         {{ translate("profiles.frontend.profile_danger.question", { name }) }}
                     </span>
                     <DangerButton size="small" data-profile-delete-confirm @click="confirm">
-                        {{ translate("profiles.frontend.profile_danger.delete") }}
+                        {{ translate("core.frontend.words.delete") }}
                     </DangerButton>
                     <GhostButton size="small" @click="isAsking = false">
-                        {{ translate("profiles.frontend.profile_danger.cancel") }}
+                        {{ translate("core.frontend.words.cancel") }}
                     </GhostButton>
                 </template>
                 <template v-else>
@@ -53,7 +53,7 @@ function confirm(): void {
                         {{ translate("profiles.frontend.profile_danger.delete_profile") }}
                     </span>
                     <DangerOutlineButton size="small" data-profile-delete @click="isAsking = true">
-                        {{ translate("profiles.frontend.profile_danger.delete") }}
+                        {{ translate("core.frontend.words.delete") }}
                     </DangerOutlineButton>
                 </template>
             </div>

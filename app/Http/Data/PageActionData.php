@@ -188,7 +188,7 @@ final class PageActionData extends JournalData
      */
     public static function deleteThrough(string $command, string $recordId, string $confirm, string $notice): self
     {
-        return self::ofCommand(__('core.page_action.delete'), $command, $recordId, ['notice' => $notice])
+        return self::ofCommand(__('core.frontend.words.delete'), $command, $recordId, ['notice' => $notice])
             ->withConfirm($confirm)
             ->asDangerous();
     }

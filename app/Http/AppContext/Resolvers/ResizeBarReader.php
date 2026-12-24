@@ -109,13 +109,13 @@ final readonly class ResizeBarReader
     {
         if ($resize->canCancel()) {
             return new Some(PageActionData::post(
-                __('core.pages.settings.resize_bar.cancel'),
+                __('core.frontend.words.cancel'),
                 ReaderActionAddress::withoutRecord(CancelDockerMemoryCommand::class),
             ));
         }
 
         return Option::when($resize->state->is(UpdateBarStatus::Failed), static fn (): PageActionData => PageActionData::post(
-            __('core.pages.settings.resize_bar.try_again'),
+            __('core.frontend.words.try_again'),
             ReaderActionAddress::withoutRecord(RequestDockerMemoryCommand::class),
         ));
     }

@@ -81,7 +81,6 @@ return [
     // ----------[ Approve ]----------
 
     'approve.action' => 'Approve reads',
-    'approve.cancel' => 'Cancel',
     'approve.git_line' => 'Git access for projects stays as it is.',
     'approve.line' => 'Agents and pages may read these lists of :name as :login, from :host.',
     'approve.submit' => 'Approve',
@@ -123,7 +122,6 @@ return [
     // ----------[ Frontend ]----------
 
     'frontend.calls.title' => 'Calls',
-    'frontend.change_review.close' => 'Close',
     'frontend.change_review.ends_allow_all' => 'Turns off Allow all',
     'frontend.exports.card_body.request' => 'Request',
     'frontend.chat_panel.owner' => 'Owner',
@@ -151,7 +149,6 @@ return [
     'frontend.overview.state' => 'State',
     'frontend.overview.used_in' => 'Used in',
     'frontend.proposal_reading.address' => 'Address',
-    'frontend.proposal_reading.retry' => 'Try again',
     'frontend.proposal_review.address' => 'Requests go to',
     'frontend.proposal_review.approve' => 'Approve',
     'frontend.proposal_review.more' => 'More of :name',
@@ -219,7 +216,6 @@ return [
     'form.clone_form.submit' => 'Clone',
     'form.disconnect' => 'Disconnect',
     'form.disconnect.with_confirm' => 'Disconnect :label :number for :recipient? The saved token will be deleted.',
-    'form.rename' => 'Rename',
 
     // ----------[ Github Menu ]----------
 
@@ -402,13 +398,11 @@ return [
     'pages.setups.github_connecting.failed_text' => 'Clone failed',
     'pages.setups.github_connecting.folder_step' => 'Preparing the folder',
     'pages.setups.github_connecting.title' => 'Connecting',
-    'pages.setups.github_connecting.try_again_label' => 'Try again',
     'pages.setups.github_repositories.line' => 'Signed in as :login',
     'pages.setups.github_repositories.loading_text' => 'Loading repositories',
     'pages.setups.github_repositories.no_match_text' => 'No matching repositories',
     'pages.setups.github_repositories.search_label' => 'Search repositories',
     'pages.setups.github_repositories.title' => 'Choose a repository',
-    'pages.setups.github_repositories.try_again_label' => 'Try again',
     'pages.setups.github_repository_preview.branch_label' => 'Branch',
     'pages.setups.github_repository_preview.line' => 'Selected branch cloned into a new project',
     'pages.setups.github_repository_preview.primary.label' => 'Clone',
@@ -430,7 +424,6 @@ return [
     'project_account.gone_title' => 'GitHub connection removed',
     'project_account.label' => 'GitHub connection',
     'project_account.notice' => 'GitHub connection saved',
-    'project_account.submit' => 'Save',
     'project_account.title' => 'GitHub connection for :repository',
 
     // ----------[ Proposal ]----------
@@ -584,7 +577,6 @@ return [
     'review.none' => 'None',
     'review.note' => 'Actions require profile permission',
     'review.search' => 'Search actions',
-    'review.submit' => 'Save',
 
     // ----------[ Running Work ]----------
 
@@ -602,7 +594,6 @@ return [
     // ----------[ Service Sign In ]----------
 
     'service_sign_in.address' => 'Address',
-    'service_sign_in.cancel' => 'Cancel',
     'service_sign_in.keep' => 'Keep sign-in',
     'service_sign_in.note' => 'Only for :host · Hidden from agents',
     'service_sign_in.or_token' => 'Or a token',

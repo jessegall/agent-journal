@@ -15,6 +15,7 @@ use Domain\Projects\Models\Project;
 use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\Tests;
@@ -483,6 +484,21 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $project = Project::query()->findOrFail($created->id);
 
         return $project->findLink()->get()->oneTimeCode()->get();
+    }
+
+    public function test_no_text_of_the_script_holds_what_a_shell_reads_as_its_own(): void
+    {
+        $texts = array_filter(
+            Lang::get('projects'),
+            static fn (string $key): bool => str_starts_with($key, 'link_script.'),
+            ARRAY_FILTER_USE_KEY,
+        );
+
+        $this->assertNotEmpty($texts);
+
+        foreach ($texts as $key => $text) {
+            $this->assertDoesNotMatchRegularExpression('/["$`\\\\]/', $text, $key);
+        }
     }
 
     /**

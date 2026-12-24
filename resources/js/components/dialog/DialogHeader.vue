@@ -32,6 +32,6 @@ const emit = defineEmits<{
             </slot>
         </div>
         <slot name="trailing" />
-        <CloseButton :label="translate('core.frontend.dialog.header.close')" @click="emit('close')" />
+        <CloseButton :label="translate('core.frontend.words.close')" @click="emit('close')" />
     </header>
 </template>

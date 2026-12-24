@@ -15,7 +15,6 @@ return [
     'actions.deleted' => 'Rule deleted',
     'actions.edit' => 'Edit rule',
     'actions.label' => 'New rule',
-    'actions.save' => 'Save',
     'actions.saved' => 'Rule saved',
     'actions.text_label' => 'Rule',
     'actions.text_placeholder' => 'Rule',

@@ -45,7 +45,7 @@ const isOpen = ref(false);
             <IconButton
                 icon="close"
                 size="sm"
-                :label="translate('toolkits.frontend.image_editor.remove')"
+                :label="translate('core.frontend.words.remove')"
                 data-image-remove
                 @click="emit('remove', props.toolkit.key)"
             />

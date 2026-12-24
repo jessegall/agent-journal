@@ -5,11 +5,8 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Support;
 
 use App\Engine\Actors\Contracts\ActorOriginReader;
-use App\Engine\Options\Option;
 use Domain\Core\Agents\Contracts;
-use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\InboxFilters;
 use Override;
 
 /**
@@ -25,13 +22,6 @@ final readonly class OutsiderReader implements Contracts\OutsiderReader
     #[Override]
     public function isIn(string $inboxId): bool
     {
-        $filters = InboxFilters::all()->withMembers()->only($inboxId);
-        $inbox = $this->inboxes->findMany($filters)->get($inboxId);
-
-        $memberIds = Option::fromValue($inbox)
-            ->map(static fn (InboxContract $record): array => $record->memberActorIds())
-            ->getOrElse([]);
-
-        return $this->origins->originsOf($memberIds) !== [];
+        return $this->origins->originsOf($this->inboxes->findMemberIds($inboxId)) !== [];
     }
 }

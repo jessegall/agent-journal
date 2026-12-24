@@ -62,7 +62,7 @@ function choose(path: string): void {
         :empty-text="translate('projects.frontend.form.folder_field.no_folders_here')"
         :no-chosen-text="translate('projects.frontend.form.folder_field.no_folder_chosen')"
         :select-label="translate('projects.frontend.form.folder_field.select')"
-        :cancel-label="translate('projects.frontend.form.folder_field.cancel')"
+        :cancel-label="translate('core.frontend.words.cancel')"
         @expand="picker.expand"
         @search="picker.search"
         @select="choose"

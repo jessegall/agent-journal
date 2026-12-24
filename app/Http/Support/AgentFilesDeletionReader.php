@@ -50,7 +50,7 @@ final readonly class AgentFilesDeletionReader implements Contracts\AgentFilesDel
             'notice' => __('core.agent_files_dialog.deleted'),
         ];
 
-        $label = __('core.page_action.delete');
+        $label = __('core.frontend.words.delete');
         $delete = PageActionData::ofCommand($label, DeleteScratchVolumeCommand::class, $scratch->id, $values);
 
         return DeletionData::of($scratch->id, $title, $line, [$section], $delete);

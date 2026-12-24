@@ -60,7 +60,7 @@ const details = computed(() => {
             <PageActionButton :action="run.tryAgain" data-try-again />
         </template>
         <template v-else-if="run.href">
-            <TextLink :href="run.href" data-run-link>{{ translate("automation.frontend.history.open") }}</TextLink>
+            <TextLink :href="run.href" data-run-link>{{ translate("core.frontend.words.open") }}</TextLink>
         </template>
     </li>
 </template>

@@ -23,11 +23,11 @@ const emit = defineEmits<{
     <ComposerLine tone="danger" role="alert" data-chat-found-key>
         <span class="min-w-0 flex-1">{{ translate("chat.frontend.form.composer.key_found") }}</span>
         <GhostButton size="small" data-chat-remove-key @click.stop="emit('remove')">
-            {{ translate("chat.frontend.form.composer.remove_key") }}
+            {{ translate("core.frontend.words.remove") }}
         </GhostButton>
         <template v-if="isSavable">
             <GhostButton size="small" data-chat-save-key @click.stop="emit('save')">
-                {{ translate("chat.frontend.form.composer.save_key") }}
+                {{ translate("core.frontend.words.save") }}
             </GhostButton>
         </template>
     </ComposerLine>

@@ -30,7 +30,7 @@ final class ChatMenuTest extends EngineTestCase
         $expected = [
             __('chat.chat_actions.add_to_favorites'),
             __('chat.users.label'),
-            __('chat.chat_actions.rename'),
+            __('core.frontend.words.rename'),
             __('chat.pin_form.label'),
             __('chat.chat_actions.archive'),
         ];

@@ -220,10 +220,10 @@ function save(): void {
         </template>
         <StepButtons class="ml-auto">
             <GhostButton data-automation-cancel @click="emit('done')">
-                {{ translate("chat.frontend.automations.cancel") }}
+                {{ translate("core.frontend.words.cancel") }}
             </GhostButton>
             <PrimaryButton type="submit" :pending="form.processing" :disabled="!isWhole" data-automation-save>
-                {{ translate(automation ? "chat.frontend.automations.save" : "chat.frontend.automations.create") }}
+                {{ translate(automation ? "core.frontend.words.save" : "chat.frontend.automations.create") }}
             </PrimaryButton>
         </StepButtons>
     </form>

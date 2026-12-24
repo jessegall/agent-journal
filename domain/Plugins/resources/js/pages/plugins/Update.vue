@@ -62,7 +62,7 @@ function clear(setting: string): void {
     <PluginPage>
         <template #bar>
             <PluginBar :steps="breadcrumbs" :title="title">
-                <GhostButton :href="back">{{ translate("plugins.frontend.update.cancel") }}</GhostButton>
+                <GhostButton :href="back">{{ translate("core.frontend.words.cancel") }}</GhostButton>
                 <PrimaryButton
                     :pending="update.processing"
                     :disabled="!props.update.form.isReady"

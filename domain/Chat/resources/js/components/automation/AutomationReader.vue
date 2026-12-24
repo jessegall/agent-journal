@@ -41,7 +41,7 @@ watch(() => props.automationReader.automation.id, () => { isEditing.value = fals
                 <PageActionButton :action="automationReader.openChat" size="touch" />
                 <Menu v-if="automationReader.choices.canChange" :label="automationReader.menuLabel">
                     <MenuItem data-automation-edit @click="isEditing = true">
-                        {{ translate("chat.frontend.automations.edit") }}
+                        {{ translate("core.frontend.words.edit") }}
                     </MenuItem>
                     <PageActionMenuItem :action="automationReader.automation.delete" />
                 </Menu>

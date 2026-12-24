@@ -10,7 +10,6 @@ use App\Engine\Actors\CurrentActor;
 use App\Engine\Actors\UserActorType;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\ChronologicalPosition;
-use App\Engine\Options\Option;
 use Domain\Chat\Commands\CreateChatPin\CreateChatPinCommand;
 use Domain\Chat\Commands\DeleteChatPin\DeleteChatPinCommand;
 use Domain\Chat\Data\CreateChatPinData;
@@ -18,11 +17,9 @@ use Domain\Chat\Models\ChatPin;
 use Domain\Chat\Support\MessageLinkReader;
 use Domain\Chat\Support\PinSpaceReader;
 use Domain\Core\Agents\AgentActorType;
-use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Events\MessageCreated;
-use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Support\LazyCollection;
 
@@ -73,14 +70,7 @@ final readonly class PinMessageLinks
      */
     private function hasUser(string $inboxId): bool
     {
-        $filters = InboxFilters::all()->withMembers()->only($inboxId);
-        $inbox = $this->inboxes->findMany($filters)->get($inboxId);
-
-        $members = Option::fromValue($inbox)
-            ->map(static fn (InboxContract $record): array => $record->memberActorIds())
-            ->getOrElse([]);
-
-        return new UserActorType()->includesAnyOf($members);
+        return new UserActorType()->includesAnyOf($this->inboxes->findMemberIds($inboxId));
     }
 
     /**

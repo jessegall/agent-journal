@@ -76,7 +76,7 @@ async function showRefusal(): Promise<void> {
                             :disabled="isCreating"
                             data-new-profile-cancel
                         >
-                            {{ translate("profiles.frontend.new_profile.cancel") }}
+                            {{ translate("core.frontend.words.cancel") }}
                         </GhostButton>
                     </span>
                     <PrimaryButton

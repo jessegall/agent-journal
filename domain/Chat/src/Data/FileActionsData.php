@@ -40,7 +40,7 @@ final class FileActionsData extends RecordActionsData
     private static function deleteOf(UploadContract $upload): PageActionData
     {
         $href = route('chats.uploads.delete', [$upload->inboxId, $upload->id]);
-        $delete = PageActionData::post(__('core.page_action.delete'), $href);
+        $delete = PageActionData::post(__('core.frontend.words.delete'), $href);
 
         return $delete->withConfirm(__('chat.file_actions.delete_confirm'));
     }

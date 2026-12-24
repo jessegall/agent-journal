@@ -20,7 +20,7 @@ const emit = defineEmits<{
     close: [];
 }>();
 
-const CLOSE = translate("projects.frontend.transfer.transfer_dialog.close");
+const CLOSE = translate("core.frontend.words.close");
 </script>
 
 <template>

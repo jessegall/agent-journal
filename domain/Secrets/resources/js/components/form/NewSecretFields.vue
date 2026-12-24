@@ -66,9 +66,9 @@ function save(): void {
             />
         </template>
         <div class="flex justify-end gap-2">
-            <GhostButton @click="emit('cancel')">{{ translate("secrets.frontend.form.cancel") }}</GhostButton>
+            <GhostButton @click="emit('cancel')">{{ translate("core.frontend.words.cancel") }}</GhostButton>
             <PrimaryButton :pending="form.processing" data-save-secret @click="save">
-                {{ translate("secrets.frontend.form.save") }}
+                {{ translate("core.frontend.words.save") }}
             </PrimaryButton>
         </div>
     </div>

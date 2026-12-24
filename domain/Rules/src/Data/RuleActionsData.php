@@ -40,7 +40,7 @@ final class RuleActionsData extends RecordActionsData
             DialogReferenceData::to(UpdateRuleCommand::class),
             __('rules.actions.edit'),
             [$text],
-            __('rules.actions.save'),
+            __('core.frontend.words.save'),
             $address,
         );
 

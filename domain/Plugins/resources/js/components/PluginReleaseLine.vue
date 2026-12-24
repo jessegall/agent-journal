@@ -71,7 +71,7 @@ function revoke(): void {
                 :detail="costOf(release)"
             >
                 <GhostButton size="small" @click="isAsked = false">
-                    {{ translate("plugins.frontend.plugin_releases.cancel") }}
+                    {{ translate("core.frontend.words.cancel") }}
                 </GhostButton>
                 <DangerButton size="small" data-plugin-revoke-confirm @click="revoke">
                     {{ translate("plugins.frontend.plugin_releases.revoke") }}

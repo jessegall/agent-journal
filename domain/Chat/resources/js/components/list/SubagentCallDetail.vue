@@ -54,7 +54,7 @@ const { call, hasFailed, readCall } = useSubagentCall(
                 <template v-if="hasFailed">
                     {{ translate("chat.frontend.list.subagent_call.load_failed") }}
                     <BaseButton class="underline" @click="readCall">
-                        {{ translate("chat.frontend.list.subagent_call.retry") }}
+                        {{ translate("core.frontend.words.retry") }}
                     </BaseButton>
                 </template>
                 <template v-else>{{ translate("chat.frontend.list.subagent_call.loading") }}</template>

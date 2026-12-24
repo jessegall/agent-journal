@@ -111,7 +111,7 @@ final readonly class AgentProjectsDialog implements PageDialog
         $line = __($lineKey, ['folder' => $checkout->mode->label()]);
 
         $remove = PageActionData::ofCommand(
-            __('projects.agent_projects.remove'),
+            __('core.frontend.words.remove'),
             EndProjectCheckoutCommand::class,
             $checkout->project_id,
             ['checkout' => $checkout->id],

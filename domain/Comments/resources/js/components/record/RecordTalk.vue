@@ -101,7 +101,7 @@ watch(
                 @keydown.esc.stop="emit('stop')"
             >
                 <GhostButton size="small" class="pointer-coarse:h-10" @click="emit('stop')">
-                    {{ translate("comments.frontend.section.cancel") }}
+                    {{ translate("core.frontend.words.cancel") }}
                 </GhostButton>
             </CommentField>
         </template>

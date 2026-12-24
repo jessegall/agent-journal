@@ -15,7 +15,7 @@ withDefaults(
         closeLabel?: string;
     }>(),
     {
-        closeLabel: () => translate("core.frontend.dialog.header.close"),
+        closeLabel: () => translate("core.frontend.words.close"),
     },
 );
 

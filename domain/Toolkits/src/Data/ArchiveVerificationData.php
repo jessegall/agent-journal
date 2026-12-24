@@ -34,7 +34,7 @@ final class ArchiveVerificationData extends JournalData
             'archive' => $archive->asResource(),
             'line' => self::lineOf($archive),
             'save' => PageActionData::ofCommand(
-                __('toolkits.archive.save'),
+                __('core.frontend.words.save'),
                 ImportToolkitArchiveCommand::class,
                 $archive->id,
             ),

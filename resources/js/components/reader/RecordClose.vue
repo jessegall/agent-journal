@@ -17,7 +17,7 @@ const navigation = useRecordNavigation();
     <template v-if="navigation.close">
         <span :class="{ '@max-2xl/page:hidden': !navigation.isInPanel }">
             <CloseButton
-                :label="translate('core.frontend.reader.record_close.close')"
+                :label="translate('core.frontend.words.close')"
                 :href="navigation.close.href"
                 :preserve-scroll="navigation.isInPanel"
                 :preserve-state="navigation.isInPanel"

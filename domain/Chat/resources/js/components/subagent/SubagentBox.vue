@@ -100,7 +100,7 @@ const footer = computed((): Footer | null => {
                 :aria-label="translate('chat.frontend.list.subagent.open_named', { name: message.name })"
                 data-subagent-open
             >
-                {{ translate("chat.frontend.list.subagent.open") }}
+                {{ translate("core.frontend.words.open") }}
                 <Icon name="chevron" :size="12" />
             </Link>
         </footer>

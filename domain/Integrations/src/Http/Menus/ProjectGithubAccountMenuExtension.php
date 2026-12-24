@@ -91,7 +91,7 @@ final readonly class ProjectGithubAccountMenuExtension implements MenuExtension
             DialogReferenceData::to(ChooseProjectGithubAccountCommand::class),
             $title,
             [$field],
-            __('integrations.project_account.submit'),
+            __('core.frontend.words.save'),
             $address,
         );
     }

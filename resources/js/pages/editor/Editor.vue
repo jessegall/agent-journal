@@ -58,7 +58,7 @@ const notice = computed(() => {
     if (state.value === "failed") {
         const text = refusal.value ?? translate("core.frontend.editor.not_saved_notice");
 
-        return { text, action: translate("core.frontend.editor.try_again"), run: save };
+        return { text, action: translate("core.frontend.words.try_again"), run: save };
     }
 
     if (state.value === "changed") {

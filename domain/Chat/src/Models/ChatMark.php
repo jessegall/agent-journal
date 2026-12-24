@@ -501,6 +501,14 @@ final class ChatMark extends RootModel implements Prunable
     }
 
     /**
+     * Whether the mark gives this record its place in the chat.
+     */
+    public function showsRecord(string $record): bool
+    {
+        return $this->type->is(ChatMarkType::Record) && $this->subject->select($record)->isDefined();
+    }
+
+    /**
      * Whether the mark is something the agent and its subagent wrote each other.
      */
     public function isSubagentMessage(): bool

@@ -273,7 +273,7 @@ final readonly class PublicationReviewReader implements Contracts\PublicationRev
     {
         $href = route('publications.store', ['actors' => [$agent->actorId]]);
 
-        return PageActionData::post(__('core.publishing.review.retry'), $href, ['review']);
+        return PageActionData::post(__('core.frontend.words.try_again'), $href, ['review']);
     }
 
     /**

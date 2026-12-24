@@ -64,7 +64,7 @@ final readonly class AccountMenu implements LazyMenu
      */
     private static function itemsOf(Account $account): array
     {
-        $rename = MenuItemData::action('rename', __('agents.account.rename'), RenameAccountMenuActionData::from());
+        $rename = MenuItemData::action('rename', __('core.frontend.words.rename'), RenameAccountMenuActionData::from());
 
         if ($account->isLocal()) {
             return [$rename];
@@ -91,7 +91,7 @@ final readonly class AccountMenu implements LazyMenu
             'consequence' => self::consequenceOf($account),
         ]);
 
-        return PageActionData::post(__('agents.account.remove'), $href)->withConfirm($confirm);
+        return PageActionData::post(__('core.frontend.words.delete'), $href)->withConfirm($confirm);
     }
 
     /**

@@ -16,7 +16,7 @@ const props = withDefaults(
         copiedLabel?: string;
     }>(),
     {
-        copyLabel: () => translate("core.frontend.display.copyable_text.copy"),
+        copyLabel: () => translate("core.frontend.words.copy"),
         copiedLabel: () => translate("core.frontend.display.copyable_text.copied"),
     },
 );

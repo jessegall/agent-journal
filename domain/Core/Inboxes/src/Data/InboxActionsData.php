@@ -24,7 +24,7 @@ final class InboxActionsData extends RecordActionsData
         $resource = $inbox->asResource();
 
         return self::of([])
-            ->withForm(__('inboxes.inbox_actions.rename'), self::renameForm($resource))
+            ->withForm(__('core.frontend.words.rename'), self::renameForm($resource))
             ->withDelete(
                 DeleteInboxCommand::class,
                 $inbox->id,

@@ -33,6 +33,20 @@ final class InboxesApiTest extends EngineTestCase
      */
     private const int QUERIES_OF_MENTIONS = 2;
 
+    public function test_the_members_of_an_inbox_are_found_and_one_that_is_gone_has_none(): void
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+        $members = [$this->actor(), $this->agentActor()];
+        $inboxId = $inboxes->create('Talk', $members)->id;
+
+        $this->assertEqualsCanonicalizing(
+            array_map(static fn (Actor $member): string => $member->actorId(), $members),
+            $inboxes->findMemberIds($inboxId),
+        );
+
+        $this->assertSame([], $inboxes->findMemberIds('01jgone0000000000000000000'));
+    }
+
     public function test_sending_a_message_takes_no_more_queries_than_it_needs(): void
     {
         Queue::fake();

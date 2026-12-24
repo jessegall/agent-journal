@@ -74,7 +74,7 @@ defineEmits<{
                 data-comment-open
                 @click="$emit('open')"
             >
-                {{ translate("comments.frontend.chat.open") }}
+                {{ translate("core.frontend.words.open") }}
                 <Icon name="chevron" :size="12" />
             </Link>
         </div>

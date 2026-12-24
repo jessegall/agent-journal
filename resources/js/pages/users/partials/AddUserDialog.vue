@@ -112,7 +112,7 @@ function add(): void {
             </template>
             <template v-else>
                 <GhostButton @click="emit('close', undefined)">
-                    {{ translate("core.frontend.users.cancel") }}
+                    {{ translate("core.frontend.words.cancel") }}
                 </GhostButton>
                 <PrimaryButton type="submit" :form="FORM_ID" :pending="form.processing">
                     {{ translate("core.frontend.users.submit") }}

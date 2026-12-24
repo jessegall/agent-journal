@@ -106,7 +106,7 @@ async function give(): Promise<void> {
             <IconButton
                 icon="close"
                 size="sm"
-                :label="translate('profiles.frontend.profile_entry.cancel')"
+                :label="translate('core.frontend.words.cancel')"
                 @click="close"
             />
         </div>

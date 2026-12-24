@@ -44,6 +44,14 @@ interface InboxesApi extends ResourceApi
     // ----------[ Inboxes ]----------
 
     /**
+     * The ids of the actors in the inbox; empty for an inbox that is gone.
+     *
+     * @param  string  $inboxId
+     * @return list<string>
+     */
+    public function findMemberIds(string $inboxId): array;
+
+    /**
      * The id of the newest inbox only these two actors are in, made when they have none.
      */
     public function sharedBy(Actor $actor, Actor $other): string;

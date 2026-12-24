@@ -26,7 +26,7 @@ const props = defineProps<{
 }>();
 
 const WIDTHS: Record<DialogHeight, DialogSize> = { short: "sm", middle: "md", tall: "lg" };
-const CLOSE = translate("chat.frontend.dialog.mark.close");
+const CLOSE = translate("core.frontend.words.close");
 
 // ----------[ Composables ]----------
 

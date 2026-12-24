@@ -41,7 +41,7 @@ final class AgentProjectsDialogTest extends EngineTestCase
             ->has('dialog.projects', 3)
             ->where('dialog.projects.0.line', __('projects.agent_projects.works_here', ['folder' => $folder]))
             ->where('dialog.projects.1.line', __('projects.agent_projects.beside', ['folder' => $folder]))
-            ->where('dialog.projects.1.action.label', __('projects.agent_projects.remove'))
+            ->where('dialog.projects.1.action.label', __('core.frontend.words.remove'))
             ->where('dialog.projects.2.action.label', __('projects.agent_projects.add')));
     }
 }

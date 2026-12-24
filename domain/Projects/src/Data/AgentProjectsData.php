@@ -29,7 +29,7 @@ final class AgentProjectsData extends JournalData
      */
     #[Computed]
     public string $closeLabel {
-        get => __('projects.agent_projects.close_label');
+        get => __('core.frontend.words.close');
     }
 
     /**

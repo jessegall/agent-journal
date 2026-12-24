@@ -31,7 +31,7 @@ final class ScriptActionsData extends RecordActionsData
 
         return self::of([])
             ->withPrimaryAction(self::testOf($script))
-            ->withForm(__('scripts.actions.rename'), $rename)
+            ->withForm(__('core.frontend.words.rename'), $rename)
             ->withDelete(
                 DeleteScriptCommand::class,
                 $script->id,

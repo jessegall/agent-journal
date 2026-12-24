@@ -72,7 +72,7 @@ final class CreationFormData extends JournalData
             'title' => $title,
             'fields' => $fields,
             'submit' => $submit,
-            'cancel' => __('core.creation_form.cancel'),
+            'cancel' => __('core.frontend.words.cancel'),
             'url' => $url,
         ]);
     }
@@ -104,7 +104,7 @@ final class CreationFormData extends JournalData
     {
         $title = __('core.creation_form.rename.title', ['name' => $name]);
         $nameLabel = __('core.creation_form.name_label');
-        $submit = __('core.creation_form.save');
+        $submit = __('core.frontend.words.save');
         $fields = [CreationFieldData::text($field, $nameLabel, $name, Option::fromValue($name))];
 
         return self::of($dialog, $title, $fields, $submit, $url);

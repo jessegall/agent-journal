@@ -27,9 +27,7 @@ use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Dto\AgentChoice;
-use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\InboxFilters;
 use Generator;
 
 #[Handles(StartChatCommand::class)]
@@ -127,14 +125,7 @@ final readonly class StartChatHandler extends CommandHandler
      */
     private function userOf(string $inboxId, string $accountId): Option
     {
-        $filters = InboxFilters::all()->withMembers()->only($inboxId);
-        $inbox = $this->inboxes->findMany($filters)->get($inboxId);
-
-        $memberIds = Option::fromValue($inbox)
-            ->map(static fn (InboxContract $record): array => $record->memberActorIds())
-            ->getOrElse([]);
-
-        $members = array_map($this->actors->actorOf(...), $memberIds);
+        $members = array_map($this->actors->actorOf(...), $this->inboxes->findMemberIds($inboxId));
 
         $users = array_values(array_filter($members, new UserActorType()->includes(...)));
         $account = Account::query()->findOrFail($accountId);
