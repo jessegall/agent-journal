@@ -170,4 +170,6 @@ return [
 
     'work.is_work_allowed' => 'May work',
     'work.only_talk' => 'Only talk',
+    'work.uses' => 'Uses :names',
+    'work.uses_nothing' => 'No integrations',
 ];

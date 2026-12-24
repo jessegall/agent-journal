@@ -6,6 +6,7 @@ namespace Domain\JournalLinks\Http\Extensions;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -23,6 +24,7 @@ use Domain\Core\Agents\Commands\AnswerWaitingMessages\AnswerWaitingMessagesComma
 use Domain\Core\Agents\Contracts\HeldMessageReader;
 use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\JournalLinks\Commands\ChangeLinkWork\ChangeLinkWorkCommand;
+use Domain\JournalLinks\Contracts\LinkedWorkSource;
 use Domain\JournalLinks\Enums\JournalLinkStatus;
 use Domain\JournalLinks\Enums\LinkEnding;
 use Domain\JournalLinks\Events\SharedChatEvent;
@@ -43,6 +45,7 @@ final readonly class JournalChatConnection implements ChatConnectionSource
         private HeldMessageReader $held,
         private CurrentActor $current,
         private JournalLinkPolicy $policy,
+        private Journal $journal,
     ) {}
 
     /**
@@ -148,22 +151,53 @@ final readonly class JournalChatConnection implements ChatConnectionSource
             return [];
         }
 
+        $used = $link->inbox_id->map($this->usedLineOf(...));
+
         return [
             self::workOption($link, false, __('journal-links.work.only_talk')),
-            self::workOption($link, true, __('journal-links.work.is_work_allowed')),
+            self::workOption($link, true, __('journal-links.work.is_work_allowed'), $used),
         ];
     }
 
     /**
-     * One of both, with the action that chooses it.
+     * What the agents can use in the chat once they may work there.
      */
-    private static function workOption(JournalLink $link, bool $isWorkAllowed, string $label): ChatWorkOptionData
+    private function usedLineOf(string $inboxId): string
     {
+        $names = [];
+
+        foreach ($this->journal->extensions()->implementing(LinkedWorkSource::class)->make() as $source) {
+            $names = [...$names, ...$source->namesFor($inboxId)];
+        }
+
+        if ($names === []) {
+            return __('journal-links.work.uses_nothing');
+        }
+
+        return __('journal-links.work.uses', ['names' => implode(', ', $names)]);
+    }
+
+    /**
+     * One of both, with the action that chooses it.
+     *
+     * @param  JournalLink  $link
+     * @param  bool  $isWorkAllowed
+     * @param  string  $label
+     * @param  Option<string>  $line
+     * @return ChatWorkOptionData
+     */
+    private static function workOption(
+        JournalLink $link,
+        bool $isWorkAllowed,
+        string $label,
+        Option $line = new None(),
+    ): ChatWorkOptionData {
         return ChatWorkOptionData::from([
             'action' => PageActionData::ofCommand($label, ChangeLinkWorkCommand::class, $link->id, [
                 'isWorkAllowed' => (int) $isWorkAllowed,
             ]),
             'isChosen' => $link->is_work_allowed === $isWorkAllowed,
+            'line' => $line,
         ]);
     }
 

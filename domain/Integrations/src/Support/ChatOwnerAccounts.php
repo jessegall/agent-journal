@@ -46,8 +46,22 @@ final readonly class ChatOwnerAccounts
      */
     public function usableBy(Actor $actor, TurnChats $chats): array
     {
+        return array_values(array_filter(
+            $this->usedIn($chats),
+            static fn (DescribedService $service): bool => $service->account->owner_actor_id !== $actor->actorId(),
+        ));
+    }
+
+    /**
+     * The described services an agent can use in a turn that counts for the chats.
+     *
+     * @param  TurnChats  $chats
+     * @return list<DescribedService>
+     */
+    public function usedIn(TurnChats $chats): array
+    {
         return DescribedService::query()
-            ->forAccounts($this->accountsIn($chats, $actor)->withStatus(IntegrationAccountStatus::Connected))
+            ->forAccounts($this->accountsIn($chats)->withStatus(IntegrationAccountStatus::Connected))
             ->byName()
             ->get()
             ->filter(fn (DescribedService $service): bool => $this->limits->allow(
@@ -65,22 +79,21 @@ final readonly class ChatOwnerAccounts
     {
         $chats = $this->turns->chatsOf($actor->actorId());
 
-        return $this->accountsIn($chats, $actor)->whereKey($account->id)->exists()
+        return $account->owner_actor_id !== $actor->actorId()
+            && $this->accountsIn($chats)->whereKey($account->id)->exists()
             && $this->limits->allow($account, $chats->limitingIds);
     }
 
     /**
-     * The accounts of the people the offering chats are for, other than the actor's own, that are used in one of them.
+     * The accounts of the people the offering chats are for that are used in one of them.
      *
      * @param  TurnChats  $chats
-     * @param  Actor  $actor
      * @return ModelQuery<IntegrationAccount>
      */
-    private function accountsIn(TurnChats $chats, Actor $actor): ModelQuery
+    private function accountsIn(TurnChats $chats): ModelQuery
     {
         $ownerIds = $this->inboxes->findMany(InboxFilters::all()->only($chats->offeringIds))
             ->flatMap(static fn (InboxContract $chat): array => iterator_to_array($chat->ownerActorId))
-            ->reject(static fn (string $ownerId): bool => $ownerId === $actor->actorId())
             ->unique()
             ->values()
             ->all();

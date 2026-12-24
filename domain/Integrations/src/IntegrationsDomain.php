@@ -84,6 +84,7 @@ use Domain\Integrations\Http\ProjectRepositoryPart;
 use Domain\Integrations\Http\Setups\GithubSetupOption;
 use Domain\Integrations\Jobs\DeleteOldIntegrationChange;
 use Domain\Integrations\Jobs\ResumeCloneWork;
+use Domain\Integrations\JournalLinks\SharedChatIntegrations;
 use Domain\Integrations\Listeners\RemoveChatGithubAccountsOfDeletedUser;
 use Domain\Integrations\Mcp\Tools\CallIntegrationActionTool;
 use Domain\Integrations\Mcp\Tools\CreateIntegrationAccountTool;
@@ -106,6 +107,7 @@ use Domain\Integrations\Support\OwnerGithubKeyReader;
 use Domain\Integrations\Support\RunningCloneWork;
 use Domain\Integrations\Support\SecretKeySource;
 use Domain\Integrations\Support\ServiceFileValidator;
+use Domain\JournalLinks\JournalLinksDomain;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\ProjectsDomain;
 use Domain\Secrets\SecretsDomain;
@@ -206,6 +208,7 @@ use Override;
         AutomationAllowanceSource::class,
         AccountServiceSource::class,
         GithubIssueOfferSource::class,
+        SharedChatIntegrations::class,
         SecretKeySource::class,
         IntegrationChangeCard::class,
         IntegrationProposalCard::class,
@@ -233,7 +236,13 @@ final readonly class IntegrationsDomain implements Domain, GithubKeySource
     {
         return new DependencyDeclaration(
             required: [InboxesDomain::class, AgentsDomain::class, ProjectsDomain::class],
-            optional: [AutomationDomain::class, ProfilesDomain::class, ChatDomain::class, SecretsDomain::class],
+            optional: [
+                AutomationDomain::class,
+                ProfilesDomain::class,
+                ChatDomain::class,
+                SecretsDomain::class,
+                JournalLinksDomain::class,
+            ],
         );
     }
 

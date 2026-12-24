@@ -51,6 +51,14 @@ final class JournalChatConnectionTest extends EngineTestCase
         $this->assertSame([true, false], array_column(array_column($entries, 'author'), 'isPerson'));
     }
 
+    public function test_the_choice_to_let_agents_work_says_what_they_can_use_there(): void
+    {
+        $options = $this->propsOf($this->linkOf($this->actor()))['connection']['workOptions'];
+
+        $this->assertNull($options[0]['line']);
+        $this->assertSame(__('journal-links.work.uses_nothing'), $options[1]['line']);
+    }
+
     public function test_the_chat_says_since_when_the_other_journal_is_away_and_what_waits(): void
     {
         $this->freezeSecond();

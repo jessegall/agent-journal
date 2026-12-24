@@ -9,7 +9,7 @@ import { useHostedActions } from "@shared/usePageActions";
 
 /**
  * What the agents here may do in a chat shared with another place: a button with the choice that holds, and both in its
- * menu.
+ * menu, each with what it opens to the other place.
  */
 
 // ----------[ Setup ]----------
@@ -45,7 +45,7 @@ function pick(option: ChatWorkOptionData): void {
         :label="translate('chat.frontend.connection.agents_here')"
         align="right"
         side="above"
-        :width="200"
+        :width="240"
     >
         <template #trigger="{ open, toggle, panelId }">
             <ComposerButton
@@ -59,7 +59,10 @@ function pick(option: ChatWorkOptionData): void {
         <p class="m-0 px-3 pt-2 pb-1 text-small text-text-3">{{ translate("chat.frontend.connection.agents_here") }}</p>
         <template v-for="option in options" :key="option.action.label">
             <MenuItem radio :checked="option.isChosen" @click="pick(option)">
-                {{ option.action.label }}
+                <span class="block truncate">{{ option.action.label }}</span>
+                <template v-if="option.line">
+                    <span class="block text-small font-normal whitespace-normal text-text-3">{{ option.line }}</span>
+                </template>
             </MenuItem>
         </template>
     </Popover>
