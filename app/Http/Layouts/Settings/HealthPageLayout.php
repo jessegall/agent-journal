@@ -10,6 +10,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Http\Attributes\DataResolver;
+use App\Http\Attributes\DiffersPerPage;
 use App\Http\Data\Health\HealthData;
 use App\Http\Data\PageComponentData;
 use App\Http\Pages\Settings\HealthDataResolver;
@@ -26,6 +27,10 @@ use Override;
 #[ParentPage(HealthSettingsPage::class)]
 abstract class HealthPageLayout extends SettingGroupPageLayout
 {
+    /**
+     * The measures by group, with a mark on the open one, which is why each page reads them anew.
+     */
+    #[DiffersPerPage]
     #[DataResolver(HealthDataResolver::class, reloadSignals: [HealthMeasured::class, HealthEvent::class])]
     public LiveProp|HealthData $healthMeasures;
 

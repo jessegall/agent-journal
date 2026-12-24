@@ -105,7 +105,7 @@ abstract class NotesPageLayout extends ListPageLayout
      *
      * @return Option<string>
      */
-    protected function shownProject(): Option
+    private function shownProject(): Option
     {
         $project = $this->address->groupValue(self::PROJECT);
         $isProject = in_array($project, array_column($this->projects->choices(), 'value'), true);
