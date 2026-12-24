@@ -568,22 +568,14 @@ final class ProjectShowPageTest extends EngineTestCase
 
         $folder = FolderMode::ProjectFolder->label();
 
-        $writerLine = __('projects.agents_reader_extension.line', [
-            'place' => "{$folder} main",
-            'state' => __('projects.agents_reader_extension.writing'),
-        ]);
-
-        $isWriterLine = static fn (array $line): bool => $line['text'] === 'Ada'
-            && $line['line'] === $writerLine
-            && $line['action']['dialog']['key'] === DialogReferenceData::to(CheckoutChangesDialog::class)->key;
-
-        $isAgentSection = static fn (
-            array $section,
-        ): bool => $section['title'] === __('projects.agents_reader_extension.section')
-            && collect($section['lines'])->contains($isWriterLine);
+        $isWriter = static fn (array $row): bool => $row['text'] === 'Ada'
+            && $row['line'] === "{$folder} main"
+            && $row['state']['label'] === __('projects.agents_reader_extension.writing')
+            && $row['actions'][0]['dialog']['key'] === DialogReferenceData::to(CheckoutChangesDialog::class)->key;
 
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.factSections', fn (Collection $sections): bool => $sections->contains($isAgentSection)));
+            ->where('sections.agents.title', __('projects.agents_reader_extension.section'))
+            ->where('sections.agents.rows', fn (Collection $rows): bool => $rows->contains($isWriter)));
 
         $reference = DialogReferenceData::forRecord(
             CheckoutChangesDialog::class,
