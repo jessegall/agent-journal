@@ -1281,7 +1281,7 @@ final class ChatShowPageTest extends EngineTestCase
         for ($made = 1; $made <= $count; $made++) {
             $copies[] = [
                 ...$call,
-                'id' => strtolower((string) Str::ulid()),
+                'id' => (string) Str::ulid(),
                 'number' => $call['number'] + $made,
             ];
         }
