@@ -13,10 +13,13 @@ use Domain\Integrations\Data\ReadActionData;
 use Domain\Integrations\Dto\NewProposal;
 use Domain\Integrations\Dto\ProposedService;
 use Domain\Integrations\Exceptions\IntegrationProposalRefused;
+use Domain\Integrations\Jobs\DockNewIntegrationProposal;
 use Domain\Integrations\Models\IntegrationProposal;
+use Domain\Integrations\Support\InstallationAddress;
 use Domain\Integrations\Support\OutsideText;
 use Domain\Integrations\Support\ProposalDeciderReader;
 use Domain\Integrations\Support\ProposedServiceReader;
+use Generator;
 
 /**
  * Keeps what an agent proposes until its user decides. Nothing is sent to the service, and nothing of it works yet.
@@ -28,6 +31,7 @@ final readonly class CreateIntegrationProposalHandler extends CommandHandler
         private Settings $settings,
         private ProposalDeciderReader $deciders,
         private ProposedServiceReader $services,
+        private InstallationAddress $address,
     ) {}
 
     /**
@@ -35,11 +39,11 @@ final readonly class CreateIntegrationProposalHandler extends CommandHandler
      *
      * @param  CreateIntegrationProposalData  $data
      * @param  Actor  $actor
-     * @return array<string, mixed>
+     * @return Generator<mixed, DockNewIntegrationProposal, mixed, array<string, mixed>>
      *
      * @throws IntegrationProposalRefused
      */
-    public function handle(CreateIntegrationProposalData $data, Actor $actor): array
+    public function handle(CreateIntegrationProposalData $data, Actor $actor): Generator
     {
         if (! $this->settings->switchOf(IntegrationProposal::ENABLED)) {
             throw IntegrationProposalRefused::switchedOff();
@@ -56,7 +60,9 @@ final readonly class CreateIntegrationProposalHandler extends CommandHandler
             $service->reading,
         ));
 
-        return self::factsOf($proposal, $service);
+        yield new DockNewIntegrationProposal($proposal->id);
+
+        return $this->factsOf($proposal, $service);
     }
 
     /**
@@ -66,11 +72,12 @@ final readonly class CreateIntegrationProposalHandler extends CommandHandler
      * @param  ProposedService  $service
      * @return array<string, mixed>
      */
-    private static function factsOf(IntegrationProposal $proposal, ProposedService $service): array
+    private function factsOf(IntegrationProposal $proposal, ProposedService $service): array
     {
         return [
             'proposal' => $proposal->id,
             'state' => $proposal->status->value,
+            'link' => $this->address->route('integrations.proposals.show', ['proposal' => $proposal->id]),
             'address' => $service->reading->destination,
             'signIn' => $service->reading->signInWords(),
             'actions' => array_map(self::factsOfAction(...), $service->reading->actions),

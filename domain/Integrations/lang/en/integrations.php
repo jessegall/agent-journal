@@ -108,6 +108,12 @@ return [
     'frontend.chat_panel.empty.title' => 'No integrations',
     'frontend.chat_panel.empty.text' => 'Connect one to let agents use it.',
     'frontend.chat_panel.empty.action' => 'Open Integrations',
+    'frontend.proposal_review.address' => 'Requests go to',
+    'frontend.proposal_review.approve' => 'Approve',
+    'frontend.proposal_review.more' => 'More of :name',
+    'frontend.proposal_review.name' => 'Name',
+    'frontend.proposal_review.reach' => 'Used in',
+    'frontend.proposal_review.refuse' => 'Deny',
 
     // ----------[ Change Message ]----------
 
@@ -148,6 +154,18 @@ return [
 
     'empty_notice.text' => 'Connected services',
     'empty_notice.title' => 'No integrations yet',
+
+    // ----------[ Field Types ]----------
+
+    'field_types.any' => 'Any value',
+    'field_types.array' => 'List',
+    'field_types.boolean' => 'Yes or no',
+    'field_types.integer' => 'Whole number',
+    'field_types.maximum' => 'up to :number',
+    'field_types.minimum' => 'from :number',
+    'field_types.number' => 'Number',
+    'field_types.object' => 'Fields',
+    'field_types.string' => 'Text',
 
     // ----------[ Form ]----------
 
@@ -351,7 +369,19 @@ return [
 
     'proposal.asks_owner' => 'asks the owner first',
     'proposal.at_once' => 'at once',
+    'proposal.count_asking' => '{1} 1 asks you|[2,*] :count ask you',
+    'proposal.count_at_once' => ':count at once',
+    'proposal.key_needed' => 'Key needed',
+    'proposal.label' => 'Integration',
+    'proposal.proposed_by' => 'Proposed by',
+    'proposal.refuse' => 'Deny',
+    'proposal.review' => 'Review',
     'proposal.sign_in' => ':ways, filled in by the user',
+
+    // ----------[ Proposal Message ]----------
+
+    'proposal_message.approved' => 'I approved “:name”.',
+    'proposal_message.denied' => 'I denied “:name”.',
 
     // ----------[ Proposal Refused ]----------
 
@@ -362,6 +392,11 @@ return [
     'proposal_refused.size' => 'The spec is larger than 200 KB. Describe only the actions you need.',
     'proposal_refused.switched_off' => 'The user sets up integrations here. Say what you need.',
     'proposal_refused.unknown_actions' => 'The spec has no action :keys. Name an action by its operationId.',
+
+    // ----------[ Proposal Review ]----------
+
+    'proposal_review.asks_you' => 'Asks you',
+    'proposal_review.at_once' => 'At once',
 
     // ----------[ Proposal Status ]----------
 
@@ -396,6 +431,11 @@ return [
     'reader_extension.clone_failed' => 'Clone failed',
     'reader_extension.cloning' => 'Cloning',
     'reader_extension.cloning_value' => ':repository, :branch at :commit',
+
+    // ----------[ Reach ]----------
+
+    'reach.all_chats' => 'All my chats',
+    'reach.this_chat' => 'This chat',
 
     // ----------[ Readiness ]----------
 
@@ -478,8 +518,9 @@ return [
 
     // ----------[ Service Sign In ]----------
 
+    'service_sign_in.address' => 'Address',
     'service_sign_in.keep' => 'Keep sign-in',
-    'service_sign_in.line' => 'These go to :host and nowhere else. The journal keeps them sealed, and no agent sees them.',
+    'service_sign_in.note' => 'Only for :host · Hidden from agents',
     'service_sign_in.page' => 'Sign in at :host',
     'service_sign_in.submit' => 'Continue',
     'service_sign_in.title' => 'Sign in to :name',

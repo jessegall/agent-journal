@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
-use App\Http\Data\DialogReferenceData;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Integrations\Data\SavedSignInData;
 use Domain\Integrations\Data\ServiceDraftData;
 use Domain\Integrations\Data\SignInChoiceData;
 use Domain\Integrations\Exceptions\ServiceDraftRefused;
-use Domain\Integrations\Http\Dialogs\ServiceReviewDialog;
 use Domain\Integrations\Http\Requests\StoreServiceSignInRequest;
+use Domain\Integrations\Http\Support\ServiceStep;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ServiceDraftCache;
 use Domain\Integrations\Support\ServiceReader;
@@ -52,7 +51,7 @@ final readonly class StoreServiceSignInController
 
         $this->drafts->keep($signedIn);
 
-        return $this->responses->backWithDialog(DialogReferenceData::forRecord(ServiceReviewDialog::class, $draft));
+        return $this->responses->backWithDialog(ServiceStep::reviewOf($signedIn));
     }
 
     /**

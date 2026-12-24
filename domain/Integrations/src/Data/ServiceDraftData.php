@@ -11,6 +11,7 @@ use App\Engine\Options\Option;
 use Domain\Integrations\Enums\IntegrationSource;
 use Domain\Integrations\Exceptions\ServiceDraftRefused;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\IntegrationProposal;
 use Illuminate\Support\Str;
 use SensitiveParameter;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -29,6 +30,7 @@ final class ServiceDraftData extends JournalData
      * @param  int  $version  the version of the account it replaces
      * @param  Option<string>  $signInKey  the way to sign in that was chosen
      * @param  Option<SavedSignInData>  $signIn  none for a public service, and to keep the sign-in the account has
+     * @param  Option<string>  $proposalId  the proposal of an agent it is the review of
      */
     public function __construct(
         #[Ulid]
@@ -42,6 +44,7 @@ final class ServiceDraftData extends JournalData
         #[SensitiveParameter]
         #[WithCastAndTransformer(OptionCast::class, SavedSignInData::class)]
         public readonly Option $signIn = new None(),
+        public readonly Option $proposalId = new None(),
     ) {}
 
     /**
@@ -65,6 +68,22 @@ final class ServiceDraftData extends JournalData
             'id' => $id,
             'reading' => $reading,
             ...$account->getOrElse(['accountId' => $id]),
+        ]);
+    }
+
+    /**
+     * The draft with which the user reviews what an agent proposed.
+     */
+    public static function ofProposal(IntegrationProposal $proposal): self
+    {
+        $id = Str::lower((string) Str::ulid());
+
+        return self::from([
+            'id' => $id,
+            'reading' => $proposal->reading->named($proposal->name),
+            'accountId' => $id,
+            'isReplacement' => false,
+            'proposalId' => $proposal->id,
         ]);
     }
 
@@ -170,12 +189,16 @@ final class ServiceDraftData extends JournalData
      *
      * @param  string  $name
      * @param  ActionChoiceData  $chosen
+     * @param  Option<string>  $inboxId  the one chat it is used in; none for every chat of its owner
      * @return DescribedServiceData
      *
      * @throws ServiceDraftRefused when no action is left
      */
-    public function toService(string $name, ActionChoiceData $chosen): DescribedServiceData
-    {
+    public function toService(
+        string $name,
+        ActionChoiceData $chosen,
+        Option $inboxId = new None(),
+    ): DescribedServiceData {
         $choice = $this->choice();
 
         $definition = IntegrationDefinitionData::from([
@@ -191,6 +214,7 @@ final class ServiceDraftData extends JournalData
             'definition' => $definition,
             'signIn' => $this->signIn,
             'version' => $this->version,
+            'inboxId' => $inboxId,
         ]);
     }
 

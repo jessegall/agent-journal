@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Dialogs;
 
+use App\Engine\Options\Option;
 use App\Http\Attributes\StepComponent;
+use App\Http\Data\StepProgressData;
 use App\Http\Dialogs\StepDialog;
 use App\Http\Requests\DialogRequest;
 use Domain\Integrations\Data\ServiceDraftData;
@@ -46,6 +48,18 @@ final class ServiceSignInDialog extends StepDialog
                 $this->signIn->returnAddress(),
             ),
         );
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function stepProgress(): Option
+    {
+        return $this->draft()->proposalId->map(static fn (): StepProgressData => StepProgressData::from([
+            'step' => 1,
+            'count' => 2,
+        ]));
     }
 
     /**

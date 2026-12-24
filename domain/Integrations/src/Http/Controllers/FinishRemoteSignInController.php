@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Controllers;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
-use App\Http\Data\DialogReferenceData;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Integrations\Data\ServiceDraftData;
-use Domain\Integrations\Http\Dialogs\ServiceReviewDialog;
 use Domain\Integrations\Http\Requests\IntegrationRemoteSignInReturnRequest;
+use Domain\Integrations\Http\Support\ServiceStep;
 use Domain\Integrations\RemoteMcp\RemoteSignIn;
 use Domain\Integrations\Support\ServiceDraftCache;
 use Domain\Integrations\Support\ServiceReader;
@@ -36,14 +35,14 @@ final readonly class FinishRemoteSignInController
         $list = route('integrations.index');
 
         try {
-            $this->drafts->keep($this->signedIn($this->drafts->get($id)));
+            $draft = $this->signedIn($this->drafts->get($id));
+
+            $this->drafts->keep($draft);
         } catch (DomainRefusal $refused) {
             return $this->responses->redirectWithNotice($list, $refused->getMessage());
         }
 
-        $review = DialogReferenceData::forRecord(ServiceReviewDialog::class, $id);
-
-        return $this->responses->redirectWithDialog($list, $review);
+        return $this->responses->redirectWithDialog($list, ServiceStep::reviewOf($draft));
     }
 
     /**

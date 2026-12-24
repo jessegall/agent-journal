@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Data;
 
 use App\Engine\Data\CommandData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use SensitiveParameter;
 use Spatie\LaravelData\Attributes\Validation\Filled;
@@ -23,6 +24,7 @@ final class DescribedServiceData extends CommandData
      * @param  IntegrationDefinitionData  $definition
      * @param  Option<SavedSignInData>  $signIn  none for a public service, and for one that keeps the sign-in it has
      * @param  int  $version  the version of the account it replaces
+     * @param  Option<string>  $inboxId  the one chat a new account is used in; none for every chat of its owner
      */
     public function __construct(
         #[Ulid]
@@ -33,6 +35,7 @@ final class DescribedServiceData extends CommandData
         #[SensitiveParameter]
         public readonly Option $signIn,
         public readonly int $version = 1,
+        public readonly Option $inboxId = new None(),
     ) {}
 
     /**

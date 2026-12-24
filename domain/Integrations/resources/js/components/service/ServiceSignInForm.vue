@@ -74,7 +74,8 @@ function openPage(): void {
 </script>
 
 <template>
-    <ServiceForm class="p-4" :line="signInForm.line" data-service-sign-in-form @submit="store">
+    <ServiceForm class="p-4" data-service-sign-in-form @submit="store">
+        <Field :model-value="signInForm.address" :label="signInForm.addressLabel" readonly />
         <template v-if="signInForm.givenClient">
             <Field v-slot="{ id }" :label="signInForm.givenClient.returnLabel">
                 <CopyableText :id="id" :text="signInForm.givenClient.returnAddress" />
@@ -104,7 +105,13 @@ function openPage(): void {
             </Field>
         </template>
         <template v-for="field in way?.fields" :key="field.name">
-            <Field v-model="form.values[field.name]" :label="field.label" :secret="field.isSecret" @submit="store" />
+            <Field
+                v-model="form.values[field.name]"
+                :label="field.label"
+                :hint="field.isSecret ? signInForm.note : undefined"
+                :secret="field.isSecret"
+                @submit="store"
+            />
         </template>
         <template v-if="form.errors.values">
             <FieldNote tone="error" role="alert">{{ form.errors.values }}</FieldNote>

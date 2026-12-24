@@ -13,6 +13,12 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Pruning\Attributes\KeepsNewest;
 use App\Engine\Pruning\Contracts\Prunable;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Http\Data\RecordActionsData;
+use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ActionableRecord;
+use App\Http\Pages\Contracts\ReadableRecord;
+use Domain\Integrations\Data\IntegrationProposalActionsData;
+use Domain\Integrations\Data\IntegrationProposalReaderData;
 use Domain\Integrations\Data\ServiceReadingData;
 use Domain\Integrations\Dto\NewProposal;
 use Domain\Integrations\Enums\IntegrationProposalStatus;
@@ -45,6 +51,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> waiting()
  *
@@ -53,7 +60,7 @@ use Override;
 #[KeepsNewest(self::KEPT)]
 #[Table('integration_proposals')]
 #[ReloadSignal(IntegrationProposalEvent::class)]
-final class IntegrationProposal extends RootModel implements Prunable
+final class IntegrationProposal extends RootModel implements ActionableRecord, Prunable, ReadableRecord
 {
     use BelongsToOneActor;
     use IntegrationProposalRelationApi;
@@ -136,13 +143,23 @@ final class IntegrationProposal extends RootModel implements Prunable
     // ----------[ Mutations ]----------
 
     /**
+     * Ends the proposal as the integration it became; refused as denying it is.
+     */
+    public function approve(Actor $actor, IntegrationAccount $account): void
+    {
+        $this->assertDecidableBy($actor);
+
+        $this->setAccount($account);
+
+        $this->end(IntegrationProposalStatus::Approved);
+    }
+
+    /**
      * Ends the proposal without saving anything; refused for anyone but the user it waits for, and once it ended.
      */
     public function refuse(Actor $actor): void
     {
-        $this->assertHeldBy($this->decider_actor_id, $actor);
-
-        $this->assertWaiting();
+        $this->assertDecidableBy($actor);
 
         $this->end(IntegrationProposalStatus::Denied);
     }
@@ -203,6 +220,24 @@ final class IntegrationProposal extends RootModel implements Prunable
     }
 
     /**
+     * The proposal with its service, its agent and how far it is.
+     */
+    #[Override]
+    public function toRecordReader(): RecordReaderData
+    {
+        return IntegrationProposalReaderData::from($this);
+    }
+
+    /**
+     * Reviewing it and denying it.
+     */
+    #[Override]
+    public function recordActions(): RecordActionsData
+    {
+        return IntegrationProposalActionsData::from($this);
+    }
+
+    /**
      * Every proposal that ended without an integration; an approved one stays as long as its integration.
      */
     #[Override]
@@ -214,10 +249,12 @@ final class IntegrationProposal extends RootModel implements Prunable
     // ----------[ Asserts ]----------
 
     /**
-     * Refuses a proposal that ended.
+     * Refuses anyone but the user the proposal waits for, as if there is no such proposal, and a proposal that ended.
      */
-    private function assertWaiting(): void
+    public function assertDecidableBy(Actor $actor): void
     {
+        $this->assertHeldBy($this->decider_actor_id, $actor);
+
         if (! $this->isWaiting()) {
             throw IntegrationProposalRefused::ended();
         }

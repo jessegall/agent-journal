@@ -7,6 +7,7 @@ namespace Domain\Integrations\Http\Requests;
 use App\Http\Requests\RecordRequest;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationChange;
+use Domain\Integrations\Models\IntegrationProposal;
 use Illuminate\Container\Attributes\Scoped;
 use Override;
 
@@ -20,7 +21,7 @@ class IntegrationRequest extends RecordRequest
      * The account the address names, read once for the visit; not found when it does not exist.
      */
     #[Override]
-    public function record(): IntegrationAccount|IntegrationChange
+    public function record(): IntegrationAccount|IntegrationChange|IntegrationProposal
     {
         return $this->account();
     }

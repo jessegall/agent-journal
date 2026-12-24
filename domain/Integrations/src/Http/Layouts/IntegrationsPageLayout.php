@@ -26,6 +26,7 @@ use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Enums\IntegrationSource;
 use Domain\Integrations\Http\Dialogs\AccountTokenDialog;
 use Domain\Integrations\Http\Dialogs\AddIntegrationDialog;
+use Domain\Integrations\Http\Dialogs\ProposalReviewDialog;
 use Domain\Integrations\Http\Dialogs\ReadApprovalDialog;
 use Domain\Integrations\Http\Dialogs\ServiceReviewDialog;
 use Domain\Integrations\Http\Dialogs\ServiceSignInDialog;
@@ -51,6 +52,7 @@ use Spatie\LaravelData\Attributes\Hidden;
     ServiceSourceDialog::class,
     ServiceSignInDialog::class,
     ServiceReviewDialog::class,
+    ProposalReviewDialog::class,
 )]
 abstract class IntegrationsPageLayout extends ListPageLayout
 {

@@ -52,6 +52,17 @@ final class ServiceReadingData extends JournalData
     }
 
     /**
+     * The same service under the name.
+     */
+    public function named(string $name): self
+    {
+        return self::from([
+            ...$this->all(),
+            'name' => $name,
+        ]);
+    }
+
+    /**
      * The same service with only the actions, and the ways to sign in they use.
      *
      * @param  list<ReadActionData>  $actions

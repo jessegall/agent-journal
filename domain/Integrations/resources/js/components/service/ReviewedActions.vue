@@ -2,6 +2,7 @@
 import GhostButton from "@components/button/GhostButton.vue";
 import SkeletonBar from "@components/feedback/SkeletonBar.vue";
 import ReviewedActionItem from "./ReviewedActionItem.vue";
+import { useActionTicks } from "./useActionTicks";
 import type { ActionChoiceData, ReviewedActionListData } from "@generated/types/integrations";
 
 /**
@@ -20,18 +21,11 @@ defineProps<{
 
 const chosen = defineModel<ActionChoiceData>({ required: true });
 
+// ----------[ Composables ]----------
+
+const { isTicked, tick } = useActionTicks(chosen);
+
 // ----------[ Methods ]----------
-
-function isTicked(key: string): boolean {
-    return chosen.value.isAll !== chosen.value.except.includes(key);
-}
-
-function tick(key: string): void {
-    const others = chosen.value.except.filter((excepted) => excepted !== key);
-    const isExcepted = others.length !== chosen.value.except.length;
-
-    chosen.value = { ...chosen.value, except: isExcepted ? others : [...others, key] };
-}
 
 function tickEvery(isAll: boolean): void {
     chosen.value = { isAll, except: [] };

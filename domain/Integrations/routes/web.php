@@ -3,6 +3,7 @@
 declare(strict_types=1);
 use App\Http\Middleware\SensitiveRoute;
 use Domain\Integrations\Http\Controllers\AllowAllActionsInChatController;
+use Domain\Integrations\Http\Controllers\ApproveServiceController;
 use Domain\Integrations\Http\Controllers\ChooseGithubAccountSetupController;
 use Domain\Integrations\Http\Controllers\ChooseGithubRepositorySetupController;
 use Domain\Integrations\Http\Controllers\ConnectGithubTokenSetupController;
@@ -13,6 +14,7 @@ use Domain\Integrations\Http\Controllers\ReadServiceController;
 use Domain\Integrations\Http\Controllers\RelayGitController;
 use Domain\Integrations\Http\Controllers\RenewConnectCodeController;
 use Domain\Integrations\Http\Controllers\RenewIntegrationAccountController;
+use Domain\Integrations\Http\Controllers\ReviewProposalController;
 use Domain\Integrations\Http\Controllers\SaveServiceController;
 use Domain\Integrations\Http\Controllers\ShowCloneCredentialsController;
 use Domain\Integrations\Http\Controllers\ShowConnectScriptController;
@@ -98,6 +100,11 @@ Route::post('/integrations/services/{draft}/remote-sign-in', StartRemoteSignInCo
     ->name('integrations.services.remote-sign-in');
 Route::post('/integrations/services/{draft}/save', SaveServiceController::class)
     ->name('integrations.services.save');
+Route::post('/integrations/services/{draft}/approve', ApproveServiceController::class)
+    ->name('integrations.services.approve');
+Route::post('/integrations/proposals/{proposal}/review', ReviewProposalController::class)
+    ->middleware('throttle:30,1')
+    ->name('integrations.proposals.review');
 Route::get('/integrations/remote-sign-in/return', FinishRemoteSignInController::class)
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('integrations.remote-sign-in.return');

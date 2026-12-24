@@ -19,7 +19,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ServiceSignInFormData extends JournalData
 {
     /**
-     * @param  string  $line
+     * @param  string  $addressLabel
+     * @param  string  $address
+     * @param  string  $note  where the values go and who sees them
      * @param  string  $wayLabel
      * @param  list<SignInWayData>  $ways
      * @param  string  $storeHref
@@ -30,7 +32,9 @@ final class ServiceSignInFormData extends JournalData
      * @param  Option<GivenClientFormData>  $givenClient  none when the page needs no client of the user's
      */
     public function __construct(
-        public readonly string $line,
+        public readonly string $addressLabel,
+        public readonly string $address,
+        public readonly string $note,
         public readonly string $wayLabel,
         #[DataCollectionOf(SignInWayData::class)]
         public readonly array $ways,
@@ -51,7 +55,9 @@ final class ServiceSignInFormData extends JournalData
         $host = (string) parse_url($draft->destination(), PHP_URL_HOST);
 
         return self::from([
-            'line' => __('integrations.service_sign_in.line', ['host' => $host]),
+            'addressLabel' => __('integrations.service_sign_in.address'),
+            'address' => $draft->destination(),
+            'note' => __('integrations.service_sign_in.note', ['host' => $host]),
             'wayLabel' => __('integrations.service_sign_in.way'),
             'ways' => SignInWayData::collect($draft->reading->signIns),
             'storeHref' => route('integrations.services.sign-in', $draft->id),

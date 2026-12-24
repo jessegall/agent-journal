@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
-use App\Http\Data\DialogReferenceData;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Integrations\Data\ServiceDraftData;
 use Domain\Integrations\Data\ServiceReadingData;
 use Domain\Integrations\Enums\IntegrationSource;
-use Domain\Integrations\Http\Dialogs\ServiceReviewDialog;
-use Domain\Integrations\Http\Dialogs\ServiceSignInDialog;
 use Domain\Integrations\Http\Requests\ReadServiceRequest;
+use Domain\Integrations\Http\Support\ServiceStep;
 use Domain\Integrations\Support\ServiceDraftCache;
 use Domain\Integrations\Support\ServiceReader;
 use Illuminate\Http\RedirectResponse;
@@ -38,9 +36,7 @@ final readonly class ReadServiceController
 
         $this->drafts->keep($draft);
 
-        $step = $reading->signIns === [] ? ServiceReviewDialog::class : ServiceSignInDialog::class;
-
-        return $this->responses->backWithDialog(DialogReferenceData::forRecord($step, $draft->id));
+        return $this->responses->backWithDialog(ServiceStep::firstOf($draft));
     }
 
     /**

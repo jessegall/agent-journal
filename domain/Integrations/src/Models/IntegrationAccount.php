@@ -74,32 +74,22 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\UniqueConstraintViolationException;
-use Illuminate\Support\Carbon;
 use Override;
 
 /**
  * An actor's account with an outside service: it waits for its token behind a one-time code, then holds the service's
  * login and the reference of the sealed token. The root of the Integrations domain.
  *
- * @property string $id
- * @property string $actor_id
- * @property int $number
- * @property string $provider
- * @property IntegrationAccountStatus $status
- * @property ClearableOption<string> $code_digest
- * @property Carbon $code_expires_at
- * @property ClearableOption<string> $login
- * @property ClearableOption<string> $remote_id
- * @property ClearableOption<string> $secret_reference
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
- * @property ClearableOption<string> $connection_hash
- * @property ClearableOption<string> $reads_hash
- * @property string $owner_actor_id
- * @property int $version
- * @property ClearableOption<string> $name
- * @property ClearableOption<IntegrationDefinitionData> $definition
- * @property array<array-key, mixed> $allowed_chats
+ * @property-read mixed $status
+ * @property-read mixed $code_digest
+ * @property-read mixed $login
+ * @property-read mixed $remote_id
+ * @property-read mixed $secret_reference
+ * @property-read mixed $connection_hash
+ * @property-read mixed $reads_hash
+ * @property-read mixed $name
+ * @property-read mixed $definition
+ * @property-read mixed $inbox_id
  * @property-read Option<string> $connect_command
  * @property-read Collection<int, RepositoryImport> $imports
  * @property-read int|null $imports_count
@@ -110,6 +100,8 @@ use Override;
  * @property-read string $service_name
  * @property-read Collection<int, RepositoryImport> $waitingImports
  * @property-read int|null $waiting_imports_count
+ * @property-read mixed $code_expires_at
+ * @property-read mixed $allowed_chats
  *
  * @method static \App\Engine\Domains\ModelQuery<static> approvedFor(\Domain\Integrations\Data\IntegrationManifestData $service)
  * @method static \App\Engine\Domains\ModelQuery<static> connectedToGithub(\App\Engine\Actors\Contracts\Actor $actor)
@@ -125,6 +117,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> usedInOneOf(list<string> $inboxIds)
  * @method static \App\Engine\Domains\ModelQuery<static> visibleTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingOnCode(string $code)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
@@ -213,6 +206,7 @@ final class IntegrationAccount extends RootModel implements
             'name' => ClearableOption::class,
             'definition' => ClearableOption::asCast(IntegrationDefinitionData::class),
             'allowed_chats' => 'array',
+            'inbox_id' => ClearableOption::class,
         ];
     }
 
@@ -307,6 +301,10 @@ final class IntegrationAccount extends RootModel implements
 
         foreach ($sealed->signInReference as $reference) {
             $account->secret_reference = $reference;
+        }
+
+        foreach ($service->inboxId as $inboxId) {
+            $account->inbox_id = $inboxId;
         }
 
         $account->save();
@@ -1362,6 +1360,20 @@ final class IntegrationAccount extends RootModel implements
     protected function forOwners(Builder $query, array $ownerIds): void
     {
         $query->whereIn('owner_actor_id', $ownerIds);
+    }
+
+    /**
+     * Limits the query to the accounts that are used in one of the chats, or in every chat of their owner.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $inboxIds
+     */
+    #[Scope]
+    protected function usedInOneOf(Builder $query, array $inboxIds): void
+    {
+        $query->where(static fn (Builder $reach): Builder => $reach
+            ->whereNull('inbox_id')
+            ->orWhereIn('inbox_id', $inboxIds));
     }
 
     /**

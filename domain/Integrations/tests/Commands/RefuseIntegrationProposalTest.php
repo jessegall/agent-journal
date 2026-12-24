@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Commands;
 
 use App\Engine\Records\Exceptions\RecordMissing;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\MessageFilters;
 use Domain\Integrations\Commands\RefuseIntegrationProposal\RefuseIntegrationProposalCommand;
 use Domain\Integrations\Enums\IntegrationProposalStatus;
 use Domain\Integrations\Exceptions\IntegrationProposalRefused;
@@ -26,6 +28,13 @@ final class RefuseIntegrationProposalTest extends EngineTestCase
 
         $this->assertSame(IntegrationProposalStatus::Denied, $proposal->fresh()->status);
         $this->assertSame(0, IntegrationAccount::query()->count());
+
+        $messages = $this->domain(InboxesApi::class)->findMessages(MessageFilters::inInbox($this->chatId)->last(5));
+
+        $this->assertSame(
+            [__('integrations.proposal_message.denied', ['name' => 'Weather'])],
+            $messages->pluck('body')->values()->all(),
+        );
 
         $this->expectExceptionObject(IntegrationProposalRefused::ended());
 

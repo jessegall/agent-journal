@@ -18,6 +18,10 @@ readonly sentName: string,
 readonly isRequired: boolean,
 readonly schema: Record<string, any>,
 };
+export type ActionFieldLineData = {
+readonly name: string,
+readonly type: string,
+};
 export type ActionInput = {
 readonly fields: ActionFieldData[],
 readonly format: BodyFormat,
@@ -116,6 +120,7 @@ readonly name: string,
 readonly definition: IntegrationDefinitionData,
 readonly signIn: SavedSignInData | null,
 readonly version: number,
+readonly inboxId: string | null,
 };
 export type FinishIntegrationChangeData = {
 readonly outcome: IntegrationChangeStatus,
@@ -376,6 +381,7 @@ readonly readsHash: string | null,
 readonly version: number,
 readonly name: string | null,
 readonly definition: IntegrationDefinitionData | null,
+readonly inboxId: string | null,
 readonly connectCommand: string | null,
 readonly recipientName: string,
 readonly serviceName: string,
@@ -535,6 +541,77 @@ export type IntegrationPagesData = {
 readonly connect: IntegrationConnect,
 readonly lists: string[],
 };
+export type IntegrationProposalActionsData = {
+readonly actions: PageActionData[],
+readonly primaryActions: PageActionData[],
+readonly forms: CreationFormData[],
+readonly delete: PageActionData | null,
+};
+export type IntegrationProposalCardData = {
+readonly decision: IntegrationProposalDecisionData,
+readonly label: string,
+readonly title: string,
+readonly icon: Icon,
+readonly badge: ReaderStateData,
+readonly status: RecordCardStatus,
+readonly href: string,
+readonly body?: PageComponentData,
+readonly contextMenu: MenuReferenceData | null,
+readonly value?: RecordCardValueData,
+readonly iconStatus: IconStatus | null,
+readonly action: PageActionData | null,
+readonly standsInChat?: boolean,
+readonly author?: PageLinkData,
+};
+export type IntegrationProposalDecisionData = {
+readonly address: string,
+readonly reason: string,
+readonly facts: string,
+readonly review: PageActionData | null,
+readonly refuse: PageActionData | null,
+};
+export type IntegrationProposalPage = {
+reader: RecordReaderData,
+decision: IntegrationProposalDecisionData,
+results: ListResultsData,
+frame: ListFrameData,
+landing: ListLandingData | null,
+filters: ListFiltersData,
+dialogDraft: DialogDraftData | null,
+pendingAction: PageActionData | null,
+detail: ListDetailData | null,
+selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type IntegrationProposalReaderData = {
+readonly title: string,
+readonly icon?: Icon,
+readonly meta?: string,
+readonly subtitle?: string,
+readonly facts: string[],
+readonly contextMenu: MenuReferenceData | null,
+readonly menu: MenuData | null,
+readonly fields: ReaderFieldData[],
+readonly settings: ReaderSettingData[],
+readonly body?: string,
+readonly bodyHtml?: string,
+readonly textBlocks: TextBlockData[],
+readonly sections: ReaderSectionData[],
+readonly factSections: ReaderSectionData[],
+readonly notices: ReaderNoticeData[],
+readonly outline?: ReaderOutlineData,
+readonly emptyText?: string,
+readonly foldedFacts?: string,
+readonly iconStatus?: IconStatus,
+readonly state?: ReaderStateData,
+readonly bodyTitle?: string,
+readonly leadingSection?: ReaderSectionData,
+readonly hasFoldedBody: boolean,
+readonly textPart?: ReaderTextPartData,
+readonly sectionPart?: ReaderSectionPartData,
+readonly badge: BadgeData | null,
+};
 export type IntegrationProposalResource = {
 readonly id: string,
 readonly accountId: string | null,
@@ -553,6 +630,11 @@ readonly updatedAt: string,
 readonly account: IntegrationAccountResource | null,
 };
 export type IntegrationProposalStatus = 'waiting' | 'approved' | 'denied' | 'expired' | 'replaced';
+export type IntegrationReach = 'this_chat' | 'all_chats';
+export type IntegrationReachOptionData = {
+readonly value: IntegrationReach,
+readonly label: string,
+};
 export type IntegrationReadAccess = {
 readonly service: IntegrationManifestData,
 readonly tokenReference: string,
@@ -680,6 +762,33 @@ readonly repository: string,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly account: IntegrationAccountResource | null,
+};
+export type ProposalReviewDialog = {
+proposalForm: ProposalReviewFormData,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
+};
+export type ProposalReviewFormData = {
+readonly name: string,
+readonly address: string,
+readonly reaches: IntegrationReachOptionData[],
+readonly groups: ProposedActionGroupData[],
+readonly approveHref: string,
+readonly refuseHref: string,
+};
+export type ProposedActionData = {
+readonly key: string,
+readonly label: string,
+readonly request: string,
+readonly description: string | null,
+readonly fields: ActionFieldLineData[],
+readonly reason: string | null,
+};
+export type ProposedActionGroupData = {
+readonly title: string,
+readonly actions: ProposedActionData[],
 };
 export type ProposedService = {
 readonly reading: ServiceReadingData,
@@ -810,6 +919,7 @@ readonly isReplacement: boolean,
 readonly version: number,
 readonly signInKey: string | null,
 readonly signIn: SavedSignInData | null,
+readonly proposalId: string | null,
 };
 export type ServiceReadingData = {
 readonly source: IntegrationSource,
@@ -853,7 +963,9 @@ shownStep: StepProgressData | null,
 closeValues: Record<string, string>,
 };
 export type ServiceSignInFormData = {
-readonly line: string,
+readonly addressLabel: string,
+readonly address: string,
+readonly note: string,
 readonly wayLabel: string,
 readonly ways: SignInWayData[],
 readonly storeHref: string,

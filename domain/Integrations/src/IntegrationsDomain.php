@@ -20,6 +20,7 @@ use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Integrations\Actions\ActionApprovalGrant;
 use Domain\Integrations\Actions\ReadActionsGrant;
+use Domain\Integrations\Commands\AcceptIntegrationProposal\AcceptIntegrationProposalCommand;
 use Domain\Integrations\Commands\AllowAllActionsInChat\AllowAllActionsInChatCommand;
 use Domain\Integrations\Commands\AllowIntegrationChange\AllowIntegrationChangeCommand;
 use Domain\Integrations\Commands\CallIntegrationAction\CallIntegrationActionCommand;
@@ -34,8 +35,8 @@ use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccou
 use Domain\Integrations\Commands\DeleteOutdatedIntegrationChange\DeleteOutdatedIntegrationChangeCommand;
 use Domain\Integrations\Commands\FinishIntegrationChange\FinishIntegrationChangeCommand;
 use Domain\Integrations\Commands\RefuseIntegrationChange\RefuseIntegrationChangeCommand;
-use Domain\Integrations\Commands\RenameIntegrationAccount\RenameIntegrationAccountCommand;
 use Domain\Integrations\Commands\RefuseIntegrationProposal\RefuseIntegrationProposalCommand;
+use Domain\Integrations\Commands\RenameIntegrationAccount\RenameIntegrationAccountCommand;
 use Domain\Integrations\Commands\RenewConnectCode\RenewConnectCodeCommand;
 use Domain\Integrations\Commands\RenewIntegrationAccount\RenewIntegrationAccountCommand;
 use Domain\Integrations\Commands\RenewSignIn\RenewSignInCommand;
@@ -50,12 +51,14 @@ use Domain\Integrations\Commands\UpdateRepositoryPublication\UpdateRepositoryPub
 use Domain\Integrations\Http\AccountRecipientReaderExtension;
 use Domain\Integrations\Http\Cards\IntegrationsCard;
 use Domain\Integrations\Http\IntegrationChangeCard;
+use Domain\Integrations\Http\IntegrationProposalCard;
 use Domain\Integrations\Http\Menus\GithubRepositoriesMenu;
 use Domain\Integrations\Http\Menus\ProjectGithubAccountMenuExtension;
 use Domain\Integrations\Http\Menus\PublishProjectMenuExtension;
 use Domain\Integrations\Http\Menus\RecloneMenuExtension;
 use Domain\Integrations\Http\Pages\IntegrationChangePage;
 use Domain\Integrations\Http\Pages\IntegrationListPage;
+use Domain\Integrations\Http\Pages\IntegrationProposalPage;
 use Domain\Integrations\Http\Pages\IntegrationShowPage;
 use Domain\Integrations\Http\Pages\IntegrationsIndexPage;
 use Domain\Integrations\Http\Pages\Setups\GithubCommandSetupPage;
@@ -121,6 +124,7 @@ use Override;
         FinishIntegrationChangeCommand::class,
         DeleteOutdatedIntegrationChangeCommand::class,
         CreateIntegrationProposalCommand::class,
+        AcceptIntegrationProposalCommand::class,
         RefuseIntegrationProposalCommand::class,
         CreateRepositoryImportCommand::class,
         UpdateRepositoryImportCommand::class,
@@ -151,6 +155,7 @@ use Override;
         IntegrationListPage::class,
         IntegrationShowPage::class,
         IntegrationChangePage::class,
+        IntegrationProposalPage::class,
         GithubSetupPage::class,
         GithubCommandSetupPage::class,
         GithubTokenSetupPage::class,
@@ -173,6 +178,7 @@ use Override;
         ReadActionsGrant::class,
         ActionApprovalGrant::class,
         IntegrationChangeCard::class,
+        IntegrationProposalCard::class,
         DeleteOldIntegrationChange::class,
         IntegrationProposal::class,
     ],
