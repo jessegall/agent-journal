@@ -42,7 +42,7 @@ vi.mock("@inertiajs/vue3", () => ({
 const { default: ShellSection } = await import("./ShellSection.vue");
 const { shownToasts } = await import("@shared/toasts");
 
-describe("the notification bell", () => {
+describe("the notifications in the sidebar", () => {
     it("counts each alert on the health of the journal too", async () => {
         const unread = page.props.unreadNotifications;
 
@@ -93,7 +93,7 @@ describe("the notification bell", () => {
 
         const bell = view.get("[data-notification-bell]");
         expect(bell.attributes("aria-label")).toBe("Notifications");
-        expect(bell.text()).toBe("");
+        expect(bell.text()).toBe("Notifications");
     });
 
     it("shows a notification that arrives while the page is open as a toast", async () => {

@@ -44,6 +44,17 @@ final readonly class OpenChatMenuExtension implements MenuExtension
     }
 
     /**
+     * The item that takes a chat off its own page and opens it over the others.
+     */
+    public static function undockItemOf(string $chatId): MenuItemData
+    {
+        $action = OpenChatMenuActionData::from(['chat' => $chatId]);
+
+        return MenuItemData::action('undock', __('chat.frontend.open_chat.undock'), $action, Icon::Float)
+            ->whenWindowIsWide();
+    }
+
+    /**
      * The item that opens the chat, or the list to choose one from.
      *
      * @param  Option<string>  $chatId
@@ -53,6 +64,6 @@ final readonly class OpenChatMenuExtension implements MenuExtension
     {
         $action = OpenChatMenuActionData::from(['chat' => $chatId]);
 
-        return MenuItemData::action('open-chat', __('chat.frontend.open_chat.label'), $action, Icon::Speech);
+        return MenuItemData::action('open-chat', __('chat.frontend.open_chat.label'), $action, Icon::Float);
     }
 }

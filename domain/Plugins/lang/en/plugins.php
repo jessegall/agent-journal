@@ -69,7 +69,9 @@ return [
     'refused.invalid_manifest' => 'The manifest needs a key and a version.',
     'refused.invalid_paths' => 'Use at most 50 file patterns inside the project.',
     'refused.invalid_setting' => 'The manifest declares the setting :key in a way the journal does not know.',
+    'refused.invalid_tool' => 'The manifest declares the tool :id in a way the journal does not know.',
     'refused.missing_file' => 'The package names :path, but holds no such file.',
+    'refused.newer_manifest' => 'This plugin needs a newer journal. Update the journal first.',
     'refused.no_findings' => 'No finding is left to give.',
     'refused.not_approved' => 'Release :version is not approved yet.',
     'refused.not_https' => 'Use a public https address without a login.',
@@ -90,6 +92,7 @@ return [
     'refused.tasks_off' => 'The tasks of this journal are off.',
     'refused.too_large' => 'The package has too many files or is too large.',
     'refused.too_many_tasks' => 'At most :limit files become a task of their own.',
+    'refused.tool_too_large' => 'This is too much for one call of the tool. Give it less.',
     'refused.unknown_field' => 'The manifest holds :field, which the journal does not know.',
     'refused.unknown_package' => 'The journal ships no plugin :key.',
     'refused.unknown_permission' => 'The package asks for :permission, which the journal does not know.',
@@ -229,6 +232,8 @@ return [
     'rights.read_line' => 'Projects it is on for',
     'rights.share' => 'Share skills',
     'rights.share_line' => 'With agents in the project',
+    'rights.tools' => 'Add tools',
+    'rights.tools_line' => 'For agents in the project',
 
     // ----------[ Facts ]----------
 
@@ -421,6 +426,7 @@ return [
     'frontend.plugin_rights.title' => 'May do',
     'frontend.plugin_settings.title' => 'Settings',
     'frontend.plugin_skills.title' => 'Skills',
+    'frontend.plugin_tools.title' => 'Tools',
     'frontend.plugin_steps.label' => 'Steps',
     'frontend.plugin_steps.project' => 'Project',
     'frontend.plugin_steps.review' => 'Review',
@@ -468,6 +474,9 @@ return [
 
     // ----------[ Mcp ]----------
 
+    'mcp.declared_tool.out_of_time' => 'The tool did not end in time. Give it less, or try again.',
+    'mcp.declared_tool.started' => 'The check :run is started. Read it with plugin_checks_read; you hear when it ends.',
+    'mcp.declared_tool.unavailable' => 'The tools of plugins cannot start now. Try again later.',
     'mcp.tools.approve_release.description' => 'Approves a staged release of a plugin with the digest you reviewed. Owners only.',
     'mcp.tools.approve_release.done' => 'Approved a plugin release',
     'mcp.tools.approve_release.plugin.description' => 'The id of the plugin.',

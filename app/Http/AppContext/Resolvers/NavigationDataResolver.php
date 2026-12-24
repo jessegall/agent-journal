@@ -75,6 +75,7 @@ final readonly class NavigationDataResolver implements PageResolver
                 'settings',
                 __('core.app_context.navigation.navigation_of.label.settings'),
                 Icon::Settings,
+                isInSidebar: false,
             ),
         ];
 
@@ -83,6 +84,7 @@ final readonly class NavigationDataResolver implements PageResolver
                 'users.index',
                 __('core.app_context.navigation.navigation_of.label.users'),
                 Icon::User,
+                isInSidebar: false,
             ));
         }
 

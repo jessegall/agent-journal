@@ -15,6 +15,7 @@ domain works only while that domain runs, so name the domain in `dependencies()`
 |---|---|---|
 | a part of what an agent reads when it starts | [`OverviewSection`](../../app/Engine/Overview/Contracts/OverviewSection.php) | [`TaskOverviewSection`](../../domain/Tasks/src/Overview/TaskOverviewSection.php) |
 | something added to what an agent reads of a record | [`OverviewExtension`](../../app/Mcp/Contracts/OverviewExtension.php) | [`CommentsOverviewExtension`](../../domain/Comments/src/Mcp/CommentsOverviewExtension.php) |
+| tools that not every agent has, such as those of one project | [`ToolExtension`](../../app/Mcp/Contracts/ToolExtension.php) | [`PluginToolExtension`](../../domain/Plugins/src/Mcp/PluginToolExtension.php) |
 | instructions of your own | [`InstructionSource`](../../app/Engine/Instructions/Contracts/InstructionSource.php) | [`UserInstructionSource`](../../domain/Instructions/src/Instructions/UserInstructionSource.php) |
 | leave a piece of the instructions out for some agents | [`InstructionFilter`](../../app/Engine/Instructions/Contracts/InstructionFilter.php) | [`SubagentInstructionFilter`](../../domain/Delegation/src/Instructions/SubagentInstructionFilter.php) |
 | a word between double braces in instructions | [`InstructionPlaceholder`](../../app/Engine/Instructions/Contracts/InstructionPlaceholder.php) | [`ContainerPlaceholder`](../../app/Engine/Instructions/Placeholders/ContainerPlaceholder.php) |

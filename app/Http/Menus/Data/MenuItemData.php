@@ -181,6 +181,14 @@ final class MenuItemData extends JournalData
     }
 
     /**
+     * The item, shown only in a window wider than a phone.
+     */
+    public function whenWindowIsWide(): self
+    {
+        return clone ($this, ['display' => new Some(MenuItemDisplay::WideWindow)]);
+    }
+
+    /**
      * The action of an item of the page's action; none for one that opens a submenu.
      *
      * @param  PageActionData  $page

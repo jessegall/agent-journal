@@ -1,15 +1,12 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
 import { computed } from "vue";
-import { index } from "@/routes/chats";
-import SecondaryButton from "@components/button/SecondaryButton.vue";
-import Icon from "@components/icon/Icon.vue";
+import IconButton from "@components/button/IconButton.vue";
 import { translate } from "@shared/translate";
 import { useOpenChats } from "../../composables/useOpenChats";
 
 /**
- * On the page of a chat: Undock goes to the list of chats with this one open over it and every page after, and Dock
- * ends that.
+ * On the page of a chat: Undock opens the chat over every page from now on, and Dock ends that. A phone has it in the
+ * menu of the sidebar alone.
  */
 
 // ----------[ Setup ]----------
@@ -23,7 +20,7 @@ const UNDOCK_LABEL = translate("chat.frontend.open_chat.undock");
 
 // ----------[ Composables ]----------
 
-const { isOpen, open, close } = useOpenChats();
+const { isOpen, undock, close } = useOpenChats();
 
 // ----------[ Computed ]----------
 
@@ -34,14 +31,19 @@ const floats = computed(() => isOpen(props.chatKey));
 function toggle(): void {
     if (floats.value) return close(props.chatKey);
 
-    open(props.chatKey);
-    router.visit(index.url());
+    undock(props.chatKey);
 }
 </script>
 
 <template>
-    <SecondaryButton size="small" class="max-[760px]:hidden" data-float-chat @click="toggle">
-        <Icon :name="floats ? 'dock' : 'float'" size="md" />
-        {{ floats ? DOCK_LABEL : UNDOCK_LABEL }}
-    </SecondaryButton>
+    <IconButton
+        round
+        size="lg"
+        :icon="floats ? 'dock' : 'float'"
+        :label="floats ? DOCK_LABEL : UNDOCK_LABEL"
+        :pressed="floats"
+        class="max-[760px]:hidden"
+        data-float-chat
+        @click="toggle"
+    />
 </template>

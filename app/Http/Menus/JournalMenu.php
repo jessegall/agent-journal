@@ -15,46 +15,47 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
 
 /**
- * The menu of the signed-in user: the colour scheme, full screen, the keyboard help and sign out.
+ * The menu under the name of the journal: its settings and users, how it looks in this browser, and signing out.
  */
-final readonly class AccountMenu
+final readonly class JournalMenu
 {
-    public const string KEY = 'account';
+    public const string KEY = 'journal';
 
     /**
-     * The subject: the signed-in user the menu is about.
+     * The subject: the installation the menu is about.
      */
-    public const string SUBJECT = 'signed-in';
+    public const string SUBJECT = 'installation';
 
     /**
-     * The menu, with the address signing out posts to.
+     * The menu, with the pages it leads to and the address signing out posts to.
+     *
+     * @param  list<PageActionData>  $pages
+     * @param  string  $signOutHref
+     * @return MenuData
      */
-    public static function of(string $signOutHref): MenuData
+    public static function of(array $pages, string $signOutHref): MenuData
     {
-        $signOut = PageActionData::post(__('core.app_context.account_menu.of.sign_out'), $signOutHref);
+        $signOut = PageActionData::post(__('core.app_context.journal_menu.sign_out'), $signOutHref);
 
         return MenuData::forSubject(self::KEY, self::SUBJECT, [
-            MenuGroupData::items('scheme', [
-                self::schemeItem('system', __('core.app_context.account_menu.of.system'), Icon::Monitor),
-                self::schemeItem('light', __('core.app_context.account_menu.of.light'), Icon::Sun),
-                self::schemeItem('dark', __('core.app_context.account_menu.of.dark'), Icon::Moon),
-            ]),
+            MenuGroupData::ofActions('pages', $pages),
             MenuGroupData::items('browser', [
+                self::appearanceItem(),
                 MenuItemData::action(
                     'full-screen',
-                    __('core.app_context.account_menu.of.full_screen'),
+                    __('core.app_context.journal_menu.full_screen'),
                     FullScreenMenuActionData::from(),
                     Icon::Wide,
                 ),
                 MenuItemData::action(
                     'keyboard-help',
-                    __('core.app_context.account_menu.of.keyboard_help'),
+                    __('core.app_context.journal_menu.keyboard_help'),
                     KeyboardHelpMenuActionData::from(),
                     Icon::Keyboard,
                 )
                     ->withShortcut('?'),
             ]),
-            MenuGroupData::items('sign-out', [
+            MenuGroupData::items('viewer', [
                 MenuItemData::action(
                     'sign-out',
                     $signOut->label,
@@ -63,6 +64,18 @@ final readonly class AccountMenu
                 ),
             ]),
         ]);
+    }
+
+    /**
+     * The item that opens the colour schemes to choose from.
+     */
+    private static function appearanceItem(): MenuItemData
+    {
+        return MenuItemData::options('appearance', __('core.app_context.journal_menu.appearance'), [
+            self::schemeItem('system', __('core.app_context.journal_menu.system'), Icon::Monitor),
+            self::schemeItem('light', __('core.app_context.journal_menu.light'), Icon::Sun),
+            self::schemeItem('dark', __('core.app_context.journal_menu.dark'), Icon::Moon),
+        ], Icon::Appearance);
     }
 
     /**

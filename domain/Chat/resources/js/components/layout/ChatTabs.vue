@@ -8,7 +8,8 @@ import HiddenTabsButton from "./HiddenTabsButton.vue";
 
 /**
  * The chats you have open, each a tab that can be closed or dragged to another place. The tabs that do not fit go behind
- * a number at the end, the one opened longest ago first, but never a chat that needs you.
+ * a number at the end, the one opened longest ago first, but never a chat that needs you. What the slot gives stands
+ * right after them.
  */
 
 // ----------[ Setup ]----------
@@ -24,6 +25,7 @@ const emit = defineEmits<{
 }>();
 
 const NUMBER_WIDTH = 52;
+const BUTTON_WIDTH = 32;
 const UNKNOWN_TAB_WIDTH = 150;
 const TAB_GAP = 2;
 
@@ -62,7 +64,7 @@ onBeforeUnmount(() => observer.disconnect());
 // ----------[ Methods ]----------
 
 function measureBand(): void {
-    bandWidth.value = band.value?.clientWidth ?? 0;
+    bandWidth.value = Math.max(0, (band.value?.clientWidth ?? 0) - BUTTON_WIDTH);
 }
 
 function remember(): void {
@@ -116,7 +118,7 @@ function openSwitcherFromKey(event: KeyboardEvent): void {
 </script>
 
 <template>
-    <div ref="band" class="flex min-w-0 flex-1 items-center" data-chat-tabs-band>
+    <div ref="band" class="flex min-w-0 flex-1 items-center gap-1" data-chat-tabs-band>
         <Tabs
             variant="bare"
             :label="layout.tabsLabel"
@@ -152,5 +154,6 @@ function openSwitcherFromKey(event: KeyboardEvent): void {
                 <HiddenTabsButton :tabs="hiddenTabs" @open="emit('openSwitcher', $event)" />
             </template>
         </Tabs>
+        <slot />
     </div>
 </template>

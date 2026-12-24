@@ -126,29 +126,28 @@ describe("the sidebar", () => {
         expect(view.find('nav[aria-label="Pages"]').text()).not.toContain("Help");
     });
 
-    it("counts the alerts on the journal's health beside the page that holds them", () => {
-        page.props.navigation = {
-            items: [
-                item({ key: "boards.list", label: "Boards", url: "/boards" }),
-                item({ key: "settings", label: "Settings", url: "/settings" }),
-            ],
-            groups: [],
-        };
+    it("marks a health near or over its limit at the name, and counts it beside the settings in the menu", async () => {
+        const summary = { alerts: [{}, {}], near: [{}], solved: null, href: "http://localhost:54700/settings/health" };
+        page.props.health = summary;
 
-        page.props.health = {
-            alerts: [{}, {}],
-            near: [{}],
-            solved: null,
-            href: "http://localhost:54700/settings/health",
-        };
+        const view = mount(menuHosted(AppSidebar), { props: { shell }, global: { stubs: { Teleport: true } } });
 
-        const view = mount(menuHosted(AppSidebar), { props: { shell } });
+        expect(view.get("[data-health-dot]").attributes("data-health-dot")).toBe("over");
+
+        await view.get('button[aria-label="Journal"]').trigger("click");
 
         expect(view.get('a[href="/settings"] [data-health-count="over"]').text()).toContain("2");
         expect(view.get('a[href="/settings"] [data-health-count="near"]').text()).toContain("1");
-        expect(view.find('a[href="/boards"] [data-health-count="over"]').exists()).toBe(false);
+        expect(view.find('a[href="/users"] [data-health-count]').exists()).toBe(false);
+
+        page.props.health = { ...summary, alerts: [] };
+        await view.vm.$nextTick();
+        expect(view.get("[data-health-dot]").attributes("data-health-dot")).toBe("near");
 
         page.props.health = null;
+        await view.vm.$nextTick();
+        expect(view.find("[data-health-dot]").exists()).toBe(false);
+        view.unmount();
     });
 
     it("leaves out a page kept for the command palette alone", () => {
@@ -172,7 +171,7 @@ describe("the sidebar", () => {
         expect(view.find('a[href="/rules"]').exists()).toBe(false);
     });
 
-    it("is 216 px wide, marks the current page with a bar as well as its colour, and folds to a 48 px rail", async () => {
+    it("is 240 px wide, marks the current page with its colour, and folds to a 48 px rail that holds the search", async () => {
         page.props.navigation = {
             items: [
                 item({ key: "boards.list", label: "Boards", url: "/boards" }),
@@ -184,31 +183,49 @@ describe("the sidebar", () => {
 
         const view = mount(menuHosted(AppSidebar), { props: { shell }, global: { stubs: { Teleport: true } } });
 
-        expect(view.get("aside").classes()).toContain("w-54");
+        expect(view.get("aside").classes()).toContain("w-60");
         expect(view.get('a[aria-current="page"]').classes()).toContain("bg-sel");
-        expect(view.findAll("[data-current-marker]")).toHaveLength(1);
-        expect(view.get('a[href="/rules"]').find("[data-current-marker]").exists()).toBe(false);
+        expect(view.get('a[href="/rules"]').classes()).not.toContain("bg-sel");
+        expect(view.find("nav [data-search-button]").exists()).toBe(false);
 
         await view.get('button[aria-label="Collapse sidebar"]').trigger("click");
 
         expect(view.get("aside").classes()).toContain("w-12");
+        expect(view.find("nav [data-search-button]").exists()).toBe(true);
+        expect(view.get('a[href="/rules"]').attributes("aria-label")).toBe("Rules");
         await view.get('button[aria-label="Expand sidebar"]').trigger("click");
         view.unmount();
     });
 
-    it("opens the account menu from the sidebar with the version at its top right and sign out in it", async () => {
+    it("shows the whole name of the journal, which opens its menu with who is signed in and the version", async () => {
         const view = mount(menuHosted(AppSidebar), { props: { shell }, global: { stubs: { Teleport: true } } });
-        const account = view.get('button[aria-label="Account"]');
-        expect(account.text()).toContain("Sam Rivers");
-        expect(view.find('[role="menu"]').exists()).toBe(false);
-        expect(view.find("[data-installed-version]").exists()).toBe(false);
+        const name = view.get('button[aria-label="Journal"]');
 
-        await account.trigger("click");
+        expect(name.text()).toContain("Journal");
+        expect(view.find('[role="menu"]').exists()).toBe(false);
+
+        await name.trigger("click");
+
         const menu = view.get('[role="menu"]');
-        expect(view.get("[data-installed-version]").text()).toBe(page.props.installation.versionLabel);
-        expect(menu.get('[role="menuitemradio"][aria-checked="true"]').text()).toBe("System");
-        expect(menu.findAll('[role="menuitem"]').map((entry) => entry.text())).toContain("Sign out");
+        const items = menu.findAll('[role="menuitem"]').map((entry) => entry.text());
+
+        expect(items.slice(0, 2)).toEqual(["Settings", "Users"]);
+        expect(items).toContain("AppearanceSystem");
+        expect(items.at(-1)).toBe("Sign out");
+        expect(menu.get("[data-menu-viewer]").text()).toContain("Sam Rivers");
+        expect(menu.get("[data-installed-version]").text()).toBe(page.props.installation.versionLabel);
         view.unmount();
+    });
+
+    it("shows a guest the name without a menu", () => {
+        page.props.viewer.type = "guest";
+
+        const view = mount(menuHosted(AppSidebar), { props: { shell } });
+
+        expect(view.get("aside header").text()).toContain("Journal");
+        expect(view.find('button[aria-label="Journal"]').exists()).toBe(false);
+
+        page.props.viewer.type = "owner";
     });
 
     it("draws the icon of a page at 16 px, as the design does", () => {

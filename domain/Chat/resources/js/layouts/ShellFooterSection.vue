@@ -1,13 +1,17 @@
 <script setup lang="ts">
-import IconButton from "@components/button/IconButton.vue";
+import SidebarRow from "@components/shell/SidebarRow.vue";
 import { translate } from "@shared/translate";
 import { useOpenChats } from "../composables/useOpenChats";
 
 /**
- * Chat's part of the actions above the pages of the side bar: Open chat, over the page the viewer is on.
+ * Chat's part of the foot of the sidebar: Open chat, over the page the viewer is on.
  */
 
 // ----------[ Setup ]----------
+
+defineProps<{
+    isMini?: boolean;
+}>();
 
 const emit = defineEmits<{
     opened: [];
@@ -29,11 +33,13 @@ function openChooser(): void {
 </script>
 
 <template>
-    <IconButton
-        icon="speech"
+    <SidebarRow
+        icon="float"
         :label="LABEL"
-        :tooltip-text="`${LABEL}  ${SHORTCUT}`"
-        haspopup="dialog"
+        :is-mini="isMini"
+        :title="`${LABEL}  ${SHORTCUT}`"
+        :class="isMini ? 'w-8' : 'max-[760px]:flex-1'"
+        aria-haspopup="dialog"
         data-open-chat-button
         @click="openChooser"
     />

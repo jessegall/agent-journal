@@ -37,7 +37,7 @@ const label = computed(() =>
 <template>
     <BaseButton
         class="relative inline-flex h-7 min-w-7 items-center justify-center gap-1.5 rounded-full text-field text-text-3 tabular-nums hover:bg-hover hover:text-text focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus aria-expanded:bg-sel aria-expanded:text-text pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-2 pointer-coarse:before:content-['']"
-        :class="{ 'px-2': count > 0, 'max-[760px]:hidden': !card.staysOnPhone }"
+        :class="{ 'px-2': count > 0, 'max-[760px]:hidden': card.isInMenu }"
         :aria-label="label"
         :title="label"
         aria-haspopup="dialog"

@@ -70,6 +70,7 @@ final class ResourcesSettingsPageTest extends EngineTestCase
                 ->where('section.line', '24 GB memory · 8 cores')
                 ->where('section.settings', [])
                 ->where('resources.isServer', false)
+                ->where('resources.containerCores', 4)
                 ->where('resources.computer', 24 * 1024)
                 ->where('resources.current', 14 * 1024)
                 ->where('resources.calculated', 10 * 1024)

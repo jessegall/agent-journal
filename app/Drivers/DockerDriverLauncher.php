@@ -28,6 +28,7 @@ use App\Engine\Drivers\Events\AgentContainerStopped;
 use App\Engine\Drivers\Exceptions\CommandsStillRunning;
 use App\Engine\Drivers\Exceptions\DriverImagePreparing;
 use App\Engine\Drivers\Exceptions\DriverStartRefused;
+use App\Engine\Machine\MachineShares;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -108,6 +109,7 @@ final readonly class DockerDriverLauncher implements DriverLauncher
         private ProcessReader $processes,
         private DriverCommandWriter $writer,
         private KeptDriverLauncher $keptDrivers,
+        private MachineShares $shares,
         #[Config('journal.accounts.driver_stdio_root')]
         private string $stdioRoot,
         #[Config('journal.docker.journal_address')]
@@ -401,7 +403,8 @@ final readonly class DockerDriverLauncher implements DriverLauncher
 
         $labels = [self::IMAGE_LABEL => $imageId];
 
-        $container = $this->journalContainerOf($imageId, $name, self::IDLE_COMMAND, $mounts, $start);
+        $container = $this->journalContainerOf($imageId, $name, self::IDLE_COMMAND, $mounts, $start)
+            ->limitedTo($this->shares->limitPerContainer());
 
         return $this->extended($container, $start)->withLabels($labels)->withDigestLabel();
     }

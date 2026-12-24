@@ -18,9 +18,11 @@ use Domain\Plugins\Data\UpdateProjectPluginData;
 use Domain\Plugins\Data\UpdateProjectPluginSettingsData;
 use Domain\Plugins\Dto\FilesToCheck;
 use Domain\Plugins\Dto\PluginManifest;
+use Domain\Plugins\Dto\PluginToolDescription;
 use Domain\Plugins\Dto\PluginSettingField;
 use Domain\Plugins\Dto\WorkingFolder;
 use Domain\Plugins\Enums\CheckRuns;
+use Domain\Plugins\Enums\PluginToolRun;
 use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Enums\RunSchedule;
 use Domain\Plugins\Events\ProjectPluginReviewSet;
@@ -392,6 +394,27 @@ final class ProjectPlugin extends ChildModel
     public function isOn(): bool
     {
         return $this->state->is(ProjectPluginState::On);
+    }
+
+    /**
+     * Whether the project's release adds a tool that runs as a check.
+     */
+    public function hasCheckTool(): bool
+    {
+        return array_any(
+            $this->tools(),
+            static fn (PluginToolDescription $tool): bool => $tool->runs->is(PluginToolRun::Process),
+        );
+    }
+
+    /**
+     * The tools the project's release adds for its agents.
+     *
+     * @return list<PluginToolDescription>
+     */
+    public function tools(): array
+    {
+        return PluginManifest::of($this->release->manifest)->tools;
     }
 
     /**

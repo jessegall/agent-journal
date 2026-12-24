@@ -112,7 +112,7 @@ Your domain class names your PHP classes. Some files are found by their place in
 | `config/*.php` | settings of the installation, merged into the config of the same name |
 | `database/migrations/` | tables; the domain class names this folder |
 | `resources/js/pages/`, `components/`, `exports/` | Vue files a page can name |
-| `resources/js/layouts/FrameSection.vue`, `ShellSection.vue` | Vue files drawn around every page |
+| `resources/js/layouts/FrameSection.vue`, `ShellSection.vue`, `ShellFooterSection.vue` | Vue files drawn around every page |
 | `resources/js/menuActions.ts` | what a menu item does in the browser |
 | `resources/css/journal.css` | colours |
 | `resources/instructions/*.md` | instructions for agents |

@@ -1,24 +1,36 @@
 <script setup lang="ts">
 import { usePage } from "@inertiajs/vue3";
 import { computed, ref, watch } from "vue";
-import IconButton from "@components/button/IconButton.vue";
 import CountBadge from "@components/display/CountBadge.vue";
 import Popover from "@components/menu/Popover.vue";
+import SidebarRow from "@components/shell/SidebarRow.vue";
 import NotificationList from "../components/layout/NotificationList.vue";
+import { ANCHOR_GAP } from "@/composables/fixedPosition";
 import { useHealth } from "@shared/health";
 import { showToast } from "@shared/toasts";
 import { translate } from "@shared/translate";
 import type { NotificationBellPropsData } from "@generated/types/notifications";
 
 /**
- * The notification bell in the top bar: the signed-in actor's unread count together with the alerts on the journal's health, and a list of
- * the newest notifications that opens beside it, each opening its notification, with a link to them all. Its texts
- * come from the server. A notification that arrives while the page is open shows as a toast.
+ * Notifications as the first row of the sidebar: how many are unread, together with the alerts on the journal's health,
+ * and the newest ones in a panel beside it. One that arrives while the page is open also shows as a toast.
  */
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    isMini?: boolean;
+}>();
+
+/**
+ * From the end of the row to the panel, over the edge of the sidebar.
+ */
+const PANEL_GAP = 15;
 
 // ----------[ State ]----------
 
 const isOpen = ref(false);
+const point = ref<{ x: number; y: number } | undefined>(undefined);
 const seenKeys = new Set<string>();
 
 // ----------[ Composables ]----------
@@ -55,16 +67,36 @@ watch(recent, (items) => {
 // ----------[ Lifecycle ]----------
 
 recent.value.forEach((item) => seenKeys.add(item.key));
+
+// ----------[ Methods ]----------
+
+function openBeside(event: MouseEvent): void {
+    const row = (event.currentTarget as HTMLElement).getBoundingClientRect();
+
+    point.value = { x: row.right + PANEL_GAP, y: row.top - 2 * ANCHOR_GAP };
+    isOpen.value = !isOpen.value;
+}
 </script>
 
 <template>
-    <Popover v-model:open="isOpen" :label="bell.label" align="right" :width="400">
-        <template #trigger="{ toggle }">
-            <IconButton dense icon="bell" :label="label" haspopup="dialog" data-notification-bell @click="toggle">
-                <template #badge>
-                    <CountBadge class="pointer-events-none absolute -top-1 -right-1" :count="count" />
-                </template>
-            </IconButton>
+    <Popover v-model:open="isOpen" :label="bell.label" :point="point" :width="400" raised sheet-on-phone>
+        <template #trigger>
+            <SidebarRow
+                icon="bell"
+                :label="bell.label"
+                :is-mini="isMini"
+                :is-held="isOpen"
+                :aria-label="label"
+                :aria-expanded="isOpen"
+                aria-haspopup="dialog"
+                data-notification-bell
+                @click="openBeside"
+            >
+                <CountBadge
+                    :count="count"
+                    :class="{ 'pointer-events-none absolute -top-[3px] -right-[5px] ring-2 ring-side': isMini }"
+                />
+            </SidebarRow>
         </template>
         <NotificationList v-model:is-open="isOpen" :recent="recent" :bell="bell" />
     </Popover>

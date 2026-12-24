@@ -1,11 +1,11 @@
 import type { MenuActionData, MenuItemData, ShellData } from "@/generated/types/all";
 
-function menuItem(key: string, label: string, icon: MenuItemData["icon"], action: object): MenuItemData {
+function menuItem(key: string, label: string, icon: MenuItemData["icon"], action: object | null): MenuItemData {
     return {
         key,
         label,
         icon,
-        action: action as MenuActionData,
+        action: action as MenuActionData | null,
         items: [],
         disabledReason: null,
         dangerous: false,
@@ -14,8 +14,29 @@ function menuItem(key: string, label: string, icon: MenuItemData["icon"], action
     };
 }
 
+function pageAction(label: string, href: string, method: "get" | "post"): object {
+    return {
+        type: "page",
+        page: {
+            label,
+            href,
+            icon: null,
+            dialog: null,
+            isDrafted: false,
+            options: [],
+            optionsLabel: null,
+            only: [],
+            method,
+            confirm: null,
+            isDownload: false,
+            isDangerous: false,
+            disabledReason: null,
+            key: href,
+        },
+    };
+}
+
 export const shell: ShellData = {
-    actionsLabel: "Actions",
     searchLabel: "Search",
     searchResultsLabel: "Search results",
     filterLabel: "Filter by type",
@@ -29,64 +50,40 @@ export const shell: ShellData = {
     noResultsLabel: "No records match.",
     expandSidebar: "Expand sidebar",
     collapseSidebar: "Collapse sidebar",
-    accountLabel: "Account",
     pagesLabel: "Pages",
     ownerLabel: "Owner",
     memberLabel: "Folder member",
     reconnecting: "Reconnecting…",
     retry: "Retry",
-    accountMenu: {
-        key: "account",
-        subject: "",
+    journalMenu: {
+        key: "journal",
+        subject: "installation",
         groups: [
             {
-                key: "scheme",
+                key: "pages",
                 items: [
-                    menuItem("scheme-system", "System", "monitor", { type: "appearance", scheme: "system" }),
-                    menuItem("scheme-light", "Light", "sun", { type: "appearance", scheme: "light" }),
-                    menuItem("scheme-dark", "Dark", "moon", { type: "appearance", scheme: "dark" }),
+                    menuItem("/settings", "Settings", "settings", pageAction("Settings", "/settings", "get")),
+                    menuItem("/users", "Users", "user", pageAction("Users", "/users", "get")),
                 ],
             },
             {
                 key: "browser",
                 items: [
+                    {
+                        ...menuItem("appearance", "Appearance", "appearance", null),
+                        items: [
+                            menuItem("scheme-system", "System", "monitor", { type: "appearance", scheme: "system" }),
+                            menuItem("scheme-light", "Light", "sun", { type: "appearance", scheme: "light" }),
+                            menuItem("scheme-dark", "Dark", "moon", { type: "appearance", scheme: "dark" }),
+                        ],
+                    },
                     menuItem("full-screen", "Full screen", "wide", { type: "full-screen" }),
                     menuItem("keyboard-help", "Keyboard shortcuts", "keyboard", { type: "keyboard-help" }),
                 ],
             },
             {
-                key: "sign-out",
-                items: [
-                    {
-                        key: "sign-out",
-                        label: "Sign out",
-                        icon: "sign-out",
-                        action: {
-                            type: "page",
-                            page: {
-                                label: "Sign out",
-                                href: "/logout",
-                                icon: null,
-                                dialog: null,
-                                isDrafted: false,
-                                options: [],
-                                optionsLabel: null,
-                                only: [],
-                                method: "post",
-                                confirm: null,
-                                isDownload: false,
-                                isDangerous: false,
-                                disabledReason: null,
-                                key: "/logout",
-                            },
-                        } as MenuActionData,
-                        items: [],
-                        disabledReason: null,
-                        dangerous: false,
-                        shortcut: null,
-                        display: null,
-                    },
-                ],
+                key: "viewer",
+                items: [menuItem("sign-out", "Sign out", "sign-out", pageAction("Sign out", "/logout", "post"))],
             },
         ],
         forms: [],

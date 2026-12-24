@@ -29,7 +29,7 @@ function cardOf(key: string, opensWithPage = false, place: CardPlace = "button")
         icon: "agents",
         href: `http://localhost:3000/pages/1/${key}`,
         component: { owner: null, path: "" },
-        staysOnPhone: true,
+        isInMenu: false,
         opensWithPage,
         place,
     };
