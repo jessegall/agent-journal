@@ -36,6 +36,7 @@ use Domain\Memory\States\MemoryRootState;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\States\ClosingWordsState;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
@@ -500,6 +501,26 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->assertSame(
             ['And the other folder?'],
             array_column(array_slice($this->messagesOf($chat), $before), 'body'),
+        );
+    }
+
+    public function test_closing_words_shown_again_once_nothing_remembers_the_turn_are_not_written_twice(): void
+    {
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $origin = DriverRun::query()->findOrFail($run->id)->origin();
+        $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
+
+        Cache::flush();
+
+        $shown = RunTextPieceData::new('shown', 0, self::SAMPLE_CLOSING_WORDS);
+        $this->app->make(RunTextLog::class)->add($origin, $shown);
+
+        $this->domain(InboxesApi::class)->send($chat->inbox_id, 'And the other folder?');
+
+        $this->assertSame(
+            [self::SAMPLE_CLOSING_WORDS, 'And the other folder?'],
+            array_column(array_slice($this->messagesOf($chat), -2), 'body'),
         );
     }
 
