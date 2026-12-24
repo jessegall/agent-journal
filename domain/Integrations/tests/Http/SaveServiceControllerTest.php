@@ -37,8 +37,9 @@ final class SaveServiceControllerTest extends EngineTestCase
         $account = IntegrationAccount::query()->findOrFail($draft->accountId);
 
         $this->assertSame('My weather', $account->service_name);
-        $this->assertSame(['forecast'], array_column($account->describedDefinition()->actions, 'key'));
+        $this->assertSame(['forecast'], array_column($this->serviceOf($account)->definition->actions, 'key'));
         $this->assertTrue($account->secret_reference->isDefined());
+
         $this->assertStringNotContainsString(
             self::WEATHER_KEY,
             json_encode($account->getAttributes(), JSON_THROW_ON_ERROR),

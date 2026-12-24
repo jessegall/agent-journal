@@ -12,7 +12,7 @@ use Domain\Integrations\Http\Controllers\ReadProposedServiceController;
 use Domain\Integrations\Http\Dialogs\ProposalReadingDialog;
 use Domain\Integrations\Http\Dialogs\ProposalReviewDialog;
 use Domain\Integrations\Http\Dialogs\ServiceSignInDialog;
-use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Tests\Support\PlaysRemoteServer;
 use Domain\Integrations\Tests\Support\SeedsProposals;
@@ -56,7 +56,7 @@ final class ReadProposedServiceControllerTest extends EngineTestCase
         ])->assertSessionHasNoErrors();
 
         $proposal = IntegrationProposal::query()->sole();
-        $offered = IntegrationAccount::query()->sole()->describedDefinition();
+        $offered = DescribedService::query()->sole()->definition;
 
         $this->assertSame(
             array_column($offered->actions, 'key'),

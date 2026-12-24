@@ -185,6 +185,16 @@ readonly inboxId: string | null,
 readonly proposerActorId: string | null,
 readonly restoredNumber: number | null,
 };
+export type DescribedServiceResource = {
+readonly id: string,
+readonly accountId: string,
+readonly version: number,
+readonly definition: IntegrationDefinitionData,
+readonly inboxId: string | null,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly account: IntegrationAccountResource | null,
+};
 export type FinishIntegrationChangeData = {
 readonly outcome: IntegrationChangeStatus,
 readonly output: string,
@@ -436,7 +446,6 @@ readonly ownerActorId: string,
 readonly number: number,
 readonly provider: string,
 readonly status: IntegrationAccountStatus,
-readonly type: IntegrationAccountType,
 readonly codeDigest: string | null,
 readonly codeExpiresAt: string,
 readonly login: string | null,
@@ -445,10 +454,7 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly connectionHash: string | null,
 readonly readsHash: string | null,
-readonly version: number,
 readonly name: string | null,
-readonly definition: IntegrationDefinitionData | null,
-readonly inboxId: string | null,
 readonly keyToken: string | null,
 readonly signInRefusedAt: string | null,
 readonly connectCommand: string | null,
@@ -459,7 +465,6 @@ readonly newestImports: RepositoryImportResource[],
 readonly waitingImports: RepositoryImportResource[],
 };
 export type IntegrationAccountStatus = 'waiting' | 'connected';
-export type IntegrationAccountType = 'shipped' | 'described';
 export type IntegrationActionData = {
 readonly key: string,
 readonly label: string,
@@ -746,7 +751,7 @@ readonly titleLine?: string[],
 };
 export type IntegrationProposalResource = {
 readonly id: string,
-readonly accountId: string | null,
+readonly serviceId: string | null,
 readonly actorId: string,
 readonly deciderActorId: string,
 readonly inboxId: string,
@@ -759,7 +764,7 @@ readonly expiresAt: string,
 readonly decidedAt: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
-readonly account: IntegrationAccountResource | null,
+readonly service: DescribedServiceResource | null,
 };
 export type IntegrationProposalStatus = 'waiting' | 'approved' | 'denied' | 'expired' | 'replaced';
 export type IntegrationReach = 'this_chat' | 'all_chats';
@@ -823,7 +828,7 @@ readonly undo: PageActionData | null,
 };
 export type IntegrationVersionResource = {
 readonly id: string,
-readonly accountId: string,
+readonly serviceId: string,
 readonly number: number,
 readonly approverActorId: string,
 readonly proposerActorId: string | null,
@@ -831,7 +836,7 @@ readonly restoredNumber: number | null,
 readonly name: string,
 readonly definition: IntegrationDefinitionData,
 readonly createdAt: string,
-readonly root: IntegrationAccountResource | null,
+readonly root: DescribedServiceResource | null,
 };
 export type IntegrationsCard = {
 integrations: ChatIntegrationsData,
@@ -969,7 +974,7 @@ readonly title: string,
 readonly actions: ProposedActionData[],
 };
 export type ProposedChange = {
-readonly accountId: string,
+readonly serviceId: string,
 readonly baseVersion: number,
 };
 export type ProposedService = {

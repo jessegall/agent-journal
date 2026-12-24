@@ -45,7 +45,7 @@ use Override;
  * waits for approves it.
  *
  * @property string $id
- * @property ClearableOption<string> $account_id
+ * @property ClearableOption<string> $service_id
  * @property string $actor_id
  * @property string $decider_actor_id
  * @property string $inbox_id
@@ -58,10 +58,10 @@ use Override;
  * @property ClearableOption<string> $decided_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read IntegrationAccount|null $account
+ * @property-read DescribedService|null $service
  *
  * @method static \App\Engine\Domains\ModelQuery<static> approved()
- * @method static \App\Engine\Domains\ModelQuery<static> changing(IntegrationAccount $account)
+ * @method static \App\Engine\Domains\ModelQuery<static> changing(DescribedService $service)
  * @method static \App\Engine\Domains\ModelQuery<static> endedWithoutIntegration()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -115,7 +115,7 @@ final class IntegrationProposal extends RootModel implements ActionableRecord, P
     protected function casts(): array
     {
         return [
-            'account_id' => ClearableOption::class,
+            'service_id' => ClearableOption::class,
             'base_version' => ClearableOption::class,
             'reading' => ServiceReadingData::class,
             'status' => IntegrationProposalStatus::class,
@@ -149,7 +149,7 @@ final class IntegrationProposal extends RootModel implements ActionableRecord, P
         $proposal->reading = $new->reading;
 
         foreach ($new->change as $change) {
-            $proposal->account_id = $change->accountId;
+            $proposal->service_id = $change->serviceId;
             $proposal->base_version = $change->baseVersion;
         }
 
@@ -165,17 +165,17 @@ final class IntegrationProposal extends RootModel implements ActionableRecord, P
     // ----------[ Mutations ]----------
 
     /**
-     * Ends the proposal as the integration it became; refused as denying it is. One that gave only an address keeps what
+     * Ends the proposal as the service it became; refused as denying it is. One that gave only an address keeps what
      * was approved.
      */
-    public function approve(Actor $actor, IntegrationAccount $account): void
+    public function approve(Actor $actor, DescribedService $service): void
     {
         $this->assertDecidableBy($actor);
 
-        $this->setAccount($account);
+        $this->setService($service);
 
         if ($this->reading->isUnread()) {
-            $this->reading = ServiceReadingData::ofDefinition($this->name, $account->describedDefinition());
+            $this->reading = ServiceReadingData::ofDefinition($this->name, $service->definition);
         }
 
         $this->end(IntegrationProposalStatus::Approved);
@@ -194,13 +194,13 @@ final class IntegrationProposal extends RootModel implements ActionableRecord, P
     // ----------[ Relations ]----------
 
     /**
-     * The integration the proposal became.
+     * The service the proposal became, or changes.
      *
-     * @return BelongsTo<IntegrationAccount, $this>
+     * @return BelongsTo<DescribedService, $this>
      */
-    public function account(): BelongsTo
+    public function service(): BelongsTo
     {
-        return $this->belongsTo(IntegrationAccount::class);
+        return $this->belongsTo(DescribedService::class);
     }
 
     // ----------[ Predicates ]----------
@@ -252,11 +252,7 @@ final class IntegrationProposal extends RootModel implements ActionableRecord, P
      */
     public function replacedDefinition(): Option
     {
-        return Option::fromOption($this->base_version)->flatMap(
-            fn (int $number): Option => $this->findAccount()->flatMap(
-                static fn (IntegrationAccount $account): Option => $account->definitionAt($number),
-            ),
-        );
+        return $this->findService()->flatMap($this->definitionBefore(...));
     }
 
     /**
@@ -282,7 +278,7 @@ final class IntegrationProposal extends RootModel implements ActionableRecord, P
             return new None();
         }
 
-        return self::query()->waiting()->changing($this->getAccount())->newestFirst()->option();
+        return self::query()->waiting()->changing($this->getService())->newestFirst()->option();
     }
 
     /**
@@ -348,12 +344,23 @@ final class IntegrationProposal extends RootModel implements ActionableRecord, P
     }
 
     /**
+     * What the service offered in the version the agent read.
+     *
+     * @param  DescribedService  $service
+     * @return Option<IntegrationDefinitionData>
+     */
+    private function definitionBefore(DescribedService $service): Option
+    {
+        return Option::fromOption($this->base_version)->flatMap($service->definitionAt(...));
+    }
+
+    /**
      * Whether the new one changes the same integration, or adds the same service.
      */
     private function isForSameServiceAs(NewProposal $new): bool
     {
         foreach ($new->change as $change) {
-            return $this->isChange() && $this->account_id->isSameAs(new Some($change->accountId));
+            return $this->isChange() && $this->service_id->isSameAs(new Some($change->serviceId));
         }
 
         if ($this->isChange()) {
@@ -412,15 +419,15 @@ final class IntegrationProposal extends RootModel implements ActionableRecord, P
     }
 
     /**
-     * Limits the query to the proposals that change the integration.
+     * Limits the query to the proposals that change the service.
      *
      * @param  Builder<self>  $query
-     * @param  IntegrationAccount  $account
+     * @param  DescribedService  $service
      */
     #[Scope]
-    protected function changing(Builder $query, IntegrationAccount $account): void
+    protected function changing(Builder $query, DescribedService $service): void
     {
-        $query->whereNotNull('base_version')->where('account_id', $account->id);
+        $query->whereNotNull('base_version')->where('service_id', $service->id);
     }
 
     /**

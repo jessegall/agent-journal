@@ -8,9 +8,7 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
-use Domain\Integrations\Data\IntegrationDefinitionData;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
-use Domain\Integrations\Enums\IntegrationAccountType;
 use Domain\Integrations\Models\RepositoryImport;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -34,7 +32,6 @@ final class IntegrationAccountResource extends JournalResource
      * @param  int  $number
      * @param  string  $provider
      * @param  IntegrationAccountStatus  $status
-     * @param  IntegrationAccountType  $type
      * @param  Option<string>  $codeDigest
      * @param  Carbon  $codeExpiresAt
      * @param  Option<string>  $login
@@ -43,10 +40,7 @@ final class IntegrationAccountResource extends JournalResource
      * @param  Carbon  $updatedAt
      * @param  Option<string>  $connectionHash
      * @param  Option<string>  $readsHash
-     * @param  int  $version
      * @param  Option<string>  $name
-     * @param  Option<IntegrationDefinitionData>  $definition
-     * @param  Option<string>  $inboxId
      * @param  Option<string>  $keyToken
      * @param  Option<string>  $signInRefusedAt
      * @param  Option<string>  $connectCommand
@@ -64,7 +58,6 @@ final class IntegrationAccountResource extends JournalResource
         public readonly int $number,
         public readonly string $provider,
         public readonly IntegrationAccountStatus $status,
-        public readonly IntegrationAccountType $type,
         public readonly Option $codeDigest,
         public readonly Carbon $codeExpiresAt,
         public readonly Option $login,
@@ -73,10 +66,7 @@ final class IntegrationAccountResource extends JournalResource
         public readonly Carbon $updatedAt,
         public readonly Option $connectionHash,
         public readonly Option $readsHash,
-        public readonly int $version,
         public readonly Option $name,
-        public readonly Option $definition,
-        public readonly Option $inboxId,
         public readonly Option $keyToken,
         public readonly Option $signInRefusedAt,
         public readonly Option $connectCommand,

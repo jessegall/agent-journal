@@ -9,6 +9,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Integrations\Commands\StopAllowingAllActionsInChat\StopAllowingAllActionsInChatCommand;
 use Domain\Integrations\Http\Requests\ChatIntegrationStopRequest;
+use Domain\Integrations\Models\DescribedService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -25,7 +26,9 @@ final readonly class StopAllowingAllActionsInChatController
      */
     public function __invoke(ChatIntegrationStopRequest $request, string $inbox, string $integration): RedirectResponse
     {
-        $this->commands->dispatch(new StopAllowingAllActionsInChatCommand($integration, $inbox));
+        $service = DescribedService::ofAccount($integration);
+
+        $this->commands->dispatch(new StopAllowingAllActionsInChatCommand($service->id, $inbox));
 
         $cardHref = route('chats.integrations', ['inbox' => $inbox]);
 

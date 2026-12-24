@@ -18,10 +18,10 @@ use Illuminate\Support\Carbon;
 use Override;
 
 /**
- * What a described integration offered from one save to the next, with who proposed it and who approved it.
+ * What a described service offered from one save to the next, with who proposed it and who approved it.
  *
  * @property string $id
- * @property string $account_id
+ * @property string $service_id
  * @property int $number
  * @property string $approver_actor_id
  * @property ClearableOption<string> $proposer_actor_id
@@ -29,7 +29,7 @@ use Override;
  * @property string $name
  * @property IntegrationDefinitionData $definition
  * @property Carbon $created_at
- * @property-read IntegrationAccount $root
+ * @property-read DescribedService $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -68,22 +68,23 @@ final class IntegrationVersion extends ChildModel
     // ----------[ Constructors ]----------
 
     /**
-     * The integration as it was just saved. Made only by its account.
+     * The integration as it was just saved. Made only by its service.
      *
-     * @param  IntegrationAccount  $account
+     * @param  DescribedService  $described
      * @param  Actor  $approver
      * @param  DescribedServiceData  $service
      * @return self
      */
-    public static function create(IntegrationAccount $account, Actor $approver, DescribedServiceData $service): self
+    public static function create(DescribedService $described, Actor $approver, DescribedServiceData $service): self
     {
         $version = new self();
 
-        $version->account_id = $account->id;
-        $version->number = $account->version;
+        $version->setDescribedService($described);
+
+        $version->number = $described->version;
         $version->approver_actor_id = $approver->actorId();
         $version->name = $service->name;
-        $version->definition = $account->describedDefinition();
+        $version->definition = $described->definition;
 
         foreach ($service->proposerActorId as $proposerId) {
             $version->proposer_actor_id = $proposerId;
@@ -101,12 +102,12 @@ final class IntegrationVersion extends ChildModel
     // ----------[ Relations ]----------
 
     /**
-     * @return BelongsTo<IntegrationAccount, $this>
+     * @return BelongsTo<DescribedService, $this>
      */
     #[Override]
     public function root(): BelongsTo
     {
-        return $this->belongsTo(IntegrationAccount::class, 'account_id');
+        return $this->belongsTo(DescribedService::class, 'service_id');
     }
 
     // ----------[ Getters ]----------

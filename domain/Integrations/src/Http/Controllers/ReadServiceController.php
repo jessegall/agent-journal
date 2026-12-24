@@ -27,12 +27,12 @@ final readonly class ReadServiceController
 
     /**
      * Keeps what was read and goes on to signing in, or straight to the review of a service without a sign-in. Reading one
-     * anew names the account it replaces.
+     * anew names the account of the one it replaces.
      */
     public function __invoke(ReadServiceRequest $request, IntegrationSource $source): RedirectResponse
     {
         $reading = $this->readingOf($request, $source);
-        $draft = ServiceDraftData::ofReading($reading, $request->replacedAccount());
+        $draft = ServiceDraftData::ofReading($reading, $request->replacedService());
 
         $this->drafts->keep($draft);
 

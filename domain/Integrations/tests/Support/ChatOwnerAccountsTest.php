@@ -63,7 +63,7 @@ final class ChatOwnerAccountsTest extends EngineTestCase
     private function isUsable(Actor $actor, IntegrationAccount $account): bool
     {
         $isUsable = $this->app->make(IntegrationAccountPolicy::class)->use($actor, $account);
-        $found = array_column($this->app->make(ChatOwnerAccounts::class)->usableBy($actor), 'id');
+        $found = array_column($this->app->make(ChatOwnerAccounts::class)->usableBy($actor), 'account_id');
 
         $this->assertSame($isUsable, in_array($account->id, $found, true));
 

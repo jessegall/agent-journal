@@ -9,7 +9,7 @@ use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use Domain\Integrations\Data\IntegrationDefinitionData;
-use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\DescribedService;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -23,7 +23,7 @@ final class IntegrationVersionResource extends JournalResource
 {
     /**
      * @param  string  $id
-     * @param  string  $accountId
+     * @param  string  $serviceId
      * @param  int  $number
      * @param  string  $approverActorId
      * @param  Option<string>  $proposerActorId
@@ -31,11 +31,11 @@ final class IntegrationVersionResource extends JournalResource
      * @param  string  $name
      * @param  IntegrationDefinitionData  $definition
      * @param  Carbon  $createdAt
-     * @param  Option<IntegrationAccountResource>  $root
+     * @param  Option<DescribedServiceResource>  $root
      */
     public function __construct(
         public readonly string $id,
-        public readonly string $accountId,
+        public readonly string $serviceId,
         public readonly int $number,
         public readonly string $approverActorId,
         public readonly Option $proposerActorId,
@@ -43,7 +43,7 @@ final class IntegrationVersionResource extends JournalResource
         public readonly string $name,
         public readonly IntegrationDefinitionData $definition,
         public readonly Carbon $createdAt,
-        #[RelatedResourceOf(IntegrationAccount::class)]
+        #[RelatedResourceOf(DescribedService::class)]
         public readonly Option $root,
     ) {}
 }

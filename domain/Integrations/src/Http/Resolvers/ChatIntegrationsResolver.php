@@ -17,6 +17,7 @@ use Domain\Integrations\Data\ChatIntegrationData;
 use Domain\Integrations\Data\ChatIntegrationsData;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Http\Cards\IntegrationsCard;
+use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
 use Override;
 
@@ -48,6 +49,7 @@ final readonly class ChatIntegrationsResolver implements PageResolver
         $accounts = IntegrationAccount::query()
             ->forOwners([...$owner])
             ->usedInOneOf([$chatId])
+            ->withDescribedService()
             ->orderBy('number')
             ->get();
 
@@ -58,7 +60,7 @@ final readonly class ChatIntegrationsResolver implements PageResolver
             isOwner: $isOwner,
             items: $accounts
                 ->map(
-                    fn (IntegrationAccount $account): ChatIntegrationData => $this->itemOf($account, $chatId, $isOwner),
+                    $this->itemOf(?, $chatId, $isOwner),
                 )
                 ->values()
                 ->all(),
@@ -85,8 +87,12 @@ final readonly class ChatIntegrationsResolver implements PageResolver
      */
     private function itemOf(IntegrationAccount $account, string $chatId, bool $isOwner): ChatIntegrationData
     {
-        $allowsAll = $account->allowsAllIn([$chatId]);
-        $actions = $account->definition->map(static fn ($definition): array => $definition->actions)->getOrElse([]);
+        $service = Option::fromValue($account->describedService);
+        $actions = $service->map(static fn (DescribedService $found): array => $found->definition->actions)->getOrElse([]);
+
+        $allowsAll = $service->filter(static fn (DescribedService $found): bool => $found->allowsAllIn([$chatId]))
+            ->isDefined();
+
         $reads = count(array_filter($actions, static fn ($action): bool => $action->isRead));
 
         return new ChatIntegrationData(
@@ -94,13 +100,13 @@ final readonly class ChatIntegrationsResolver implements PageResolver
             name: $account->service_name,
             state: $account->readiness()->label(),
             needsSignIn: $account->status->isNot(IntegrationAccountStatus::Connected),
-            isBuiltIn: ! $account->isDescribed(),
+            isBuiltIn: $service->isEmpty(),
             reads: $reads,
             changes: count($actions) - $reads,
             allowsAll: $allowsAll,
             href: route('integrations.show', ['integration' => $account->id]),
             switch: Option::when(
-                $account->isDescribed(),
+                $service->isDefined(),
                 self::switchOf($account, $chatId, $allowsAll, $isOwner),
             ),
         );

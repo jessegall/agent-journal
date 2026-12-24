@@ -19,7 +19,7 @@ use Domain\Integrations\Dto\ServiceDifference;
 use Domain\Integrations\Enums\IntegrationSource;
 use Domain\Integrations\Exceptions\IntegrationProposalRefused;
 use Domain\Integrations\Exceptions\SpecificationRefused;
-use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\OpenApi\OpenApiReader;
 
 /**
@@ -45,7 +45,7 @@ final readonly class ProposedServiceReader
      * offer with it.
      *
      * @param  CreateIntegrationProposalData  $data
-     * @param  Option<IntegrationAccount>  $changed
+     * @param  Option<DescribedService>  $changed
      * @return ProposedService
      *
      * @throws IntegrationProposalRefused
@@ -102,10 +102,9 @@ final readonly class ProposedServiceReader
     /**
      * What the integration would offer with the change, signing in as it does unless the change names another way.
      */
-    private function changeOf(IntegrationAccount $account, CreateIntegrationProposalData $data): ProposedService
+    private function changeOf(DescribedService $service, CreateIntegrationProposalData $data): ProposedService
     {
-        $definition = $account->describedDefinition();
-        $current = ServiceReadingData::ofDefinition($account->displayName(), $definition);
+        $current = ServiceReadingData::ofDefinition($service->account->displayName(), $service->definition);
 
         self::assertRemovesActionsOf($current, $data->removeActions);
 
@@ -115,7 +114,7 @@ final readonly class ProposedServiceReader
 
         $reading = $current->changedBy($given->reading, $data->removeActions);
 
-        self::assertChanges($account, $reading, $data);
+        self::assertChanges($service, $reading, $data);
 
         return new ProposedService($reading, $given->leftOut);
     }
@@ -216,14 +215,14 @@ final readonly class ProposedServiceReader
     /**
      * Refuses a change that leaves the integration without actions, or as it was.
      *
-     * @param  IntegrationAccount  $account
+     * @param  DescribedService  $service
      * @param  ServiceReadingData  $reading
      * @param  CreateIntegrationProposalData  $data
      *
      * @throws IntegrationProposalRefused
      */
     private static function assertChanges(
-        IntegrationAccount $account,
+        DescribedService $service,
         ServiceReadingData $reading,
         CreateIntegrationProposalData $data,
     ): void {
@@ -231,11 +230,13 @@ final readonly class ProposedServiceReader
             throw IntegrationProposalRefused::withoutActions([]);
         }
 
-        $definition = $account->describedDefinition();
+        $definition = $service->definition;
         $difference = ServiceDifference::between($definition->actions, $reading->offeredActions());
+
         $isRenamed = $data->name
-            ->filter(static fn (string $name): bool => $name !== $account->displayName())
+            ->filter(static fn (string $name): bool => $name !== $service->account->displayName())
             ->isDefined();
+
         $isMoved = $reading->destination !== $definition->destination;
         $isChanged = $isRenamed || $isMoved || $difference->changes() !== [];
 

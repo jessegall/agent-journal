@@ -12,7 +12,7 @@ use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Commands\ChooseIntegrationReach\ChooseIntegrationReachCommand;
 use Domain\Integrations\Enums\IntegrationReach;
-use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\DescribedService;
 
 /**
  * Reads in which chats an integration is used, and what its owner can make of that.
@@ -24,13 +24,13 @@ final readonly class IntegrationReachReader
     /**
      * Where the integration is used, by the name of its chat.
      */
-    public function usedIn(IntegrationAccount $account): string
+    public function usedIn(DescribedService $service): string
     {
-        if ($account->inbox_id->isEmpty()) {
+        if ($service->inbox_id->isEmpty()) {
             return IntegrationReach::AllChats->label();
         }
 
-        return $this->chatOf($account)
+        return $this->chatOf($service)
             ->map(static fn (InboxContract $chat): string => $chat->label)
             ->getOrElse(__('integrations.reach.no_chat'));
     }
@@ -38,53 +38,53 @@ final readonly class IntegrationReachReader
     /**
      * Its own chat and every chat, for its owner; none when there is nothing to choose.
      *
-     * @param  IntegrationAccount  $account
+     * @param  DescribedService  $service
      * @return list<ReaderChoiceData>
      */
-    public function choicesOf(IntegrationAccount $account): array
+    public function choicesOf(DescribedService $service): array
     {
-        $chats = $this->chatOf($account);
-        $isUsedInOne = $account->inbox_id->isDefined();
+        $chats = $this->chatOf($service);
+        $isUsedInOne = $service->inbox_id->isDefined();
 
         $hasChoice = $chats->isDefined() || $isUsedInOne;
 
-        if (! $hasChoice || ! $account->isOwnedBy($this->current->actor())) {
+        if (! $hasChoice || ! $service->account->isOwnedBy($this->current->actor())) {
             return [];
         }
 
         $choices = [];
 
         foreach ($chats as $chat) {
-            $choices[] = self::choice($account, $chat->label, IntegrationReach::OneChat, $isUsedInOne);
+            $choices[] = self::choice($service, $chat->label, IntegrationReach::OneChat, $isUsedInOne);
         }
 
         $every = IntegrationReach::AllChats;
 
-        return [...$choices, self::choice($account, $every->label(), $every, ! $isUsedInOne)];
+        return [...$choices, self::choice($service, $every->label(), $every, ! $isUsedInOne)];
     }
 
     /**
      * The chat the integration belongs to; none when it is gone.
      *
-     * @param  IntegrationAccount  $account
+     * @param  DescribedService  $service
      * @return Option<InboxContract>
      */
-    private function chatOf(IntegrationAccount $account): Option
+    private function chatOf(DescribedService $service): Option
     {
-        return $account->firstInboxId()->flatMap($this->inboxes->findById(?));
+        return $service->firstInboxId()->flatMap($this->inboxes->findById(?));
     }
 
     /**
      * One place to use the integration in.
      */
     private static function choice(
-        IntegrationAccount $account,
+        DescribedService $service,
         string $label,
         IntegrationReach $reach,
         bool $isCurrent,
     ): ReaderChoiceData {
         $values = ['reach' => $reach];
-        $action = PageActionData::ofCommand($label, ChooseIntegrationReachCommand::class, $account->id, $values);
+        $action = PageActionData::ofCommand($label, ChooseIntegrationReachCommand::class, $service->id, $values);
 
         return ReaderChoiceData::ofAction($action, $isCurrent);
     }

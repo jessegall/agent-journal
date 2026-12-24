@@ -12,6 +12,7 @@ use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
+use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
 
 /**
@@ -23,15 +24,16 @@ final readonly class ChatOwnerAccounts
     public function __construct(private InboxesApi $inboxes, private UserChats $userChats) {}
 
     /**
-     * The accounts of described services the actor may use for the people its chats are for, other than its own.
+     * The described services the actor may use for the people its chats are for, other than its own, each with its account.
      *
      * @param  Actor  $actor
-     * @return list<IntegrationAccount>
+     * @return list<DescribedService>
      */
     public function usableBy(Actor $actor): array
     {
-        return $this->accountsFor($actor)->described()
-            ->withStatus(IntegrationAccountStatus::Connected)
+        return DescribedService::query()
+            ->forAccounts($this->accountsFor($actor)->withStatus(IntegrationAccountStatus::Connected))
+            ->byName()
             ->get()
             ->values()
             ->all();

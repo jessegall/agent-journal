@@ -33,9 +33,9 @@ final class ProposeIntegrationChangeTest extends EngineTestCase
         sort($actions);
 
         $this->assertSame(['createAlert', 'forecast', 'warnings'], $actions);
-        $this->assertSame($this->account->id, $proposal->account_id->get());
-        $this->assertSame($this->account->version, $proposal->base_version->get());
-        $this->assertSame(1, $this->account->fresh()->version);
+        $this->assertSame($this->account->id, $proposal->getService()->account_id);
+        $this->assertSame($this->serviceOf($this->account)->version, $proposal->base_version->get());
+        $this->assertSame(1, $this->serviceOf($this->account)->version);
     }
 
     public function test_an_action_is_removed_without_a_spec(): void

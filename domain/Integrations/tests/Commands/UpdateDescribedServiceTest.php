@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Commands;
 
 use App\Engine\Options\Some;
-use Domain\Integrations\Commands\UpdateDescribedAccount\UpdateDescribedAccountCommand;
+use Domain\Integrations\Commands\UpdateDescribedService\UpdateDescribedServiceCommand;
 use Domain\Integrations\Data\ServiceDraftData;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Exceptions\ServiceDraftRefused;
@@ -14,8 +14,8 @@ use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 use Throwable;
 
-#[CommandTest(UpdateDescribedAccountCommand::class)]
-final class UpdateDescribedAccountTest extends EngineTestCase
+#[CommandTest(UpdateDescribedServiceCommand::class)]
+final class UpdateDescribedServiceTest extends EngineTestCase
 {
     use SeedsServices;
 
@@ -57,7 +57,7 @@ final class UpdateDescribedAccountTest extends EngineTestCase
         $reference = $account->secret_reference->get();
         $draft = $this->weatherDraft($this->weatherSpecification(), new Some($account));
 
-        $this->replaceService($account, $draft->keepingSignInOf($account->describedDefinition()));
+        $this->replaceService($account, $draft->keepingSignInOf($this->serviceOf($account)->definition));
 
         $this->assertSame($reference, $account->fresh()->secret_reference->get());
 
@@ -69,7 +69,7 @@ final class UpdateDescribedAccountTest extends EngineTestCase
         $withoutSignIn = ServiceDraftData::from($moved->except('signIn')->all());
 
         $this->assertThrows(
-            static fn () => $moved->keepingSignInOf($account->describedDefinition()),
+            fn () => $moved->keepingSignInOf($this->serviceOf($account)->definition),
             ServiceDraftRefused::class,
         );
 

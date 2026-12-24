@@ -9,6 +9,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Integrations\Commands\AllowAllActionsInChat\AllowAllActionsInChatCommand;
 use Domain\Integrations\Http\Requests\ChatIntegrationAllowRequest;
+use Domain\Integrations\Models\DescribedService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -25,7 +26,9 @@ final readonly class AllowAllActionsInChatController
      */
     public function __invoke(ChatIntegrationAllowRequest $request, string $inbox, string $integration): RedirectResponse
     {
-        $this->commands->dispatch(new AllowAllActionsInChatCommand($integration, $inbox));
+        $service = DescribedService::ofAccount($integration);
+
+        $this->commands->dispatch(new AllowAllActionsInChatCommand($service->id, $inbox));
 
         $cardHref = route('chats.integrations', ['inbox' => $inbox]);
 

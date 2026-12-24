@@ -7,7 +7,7 @@ namespace Domain\Integrations\Tests\RemoteMcp;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Some;
 use App\Mcp\JournalServer;
-use Domain\Integrations\Commands\CreateDescribedAccount\CreateDescribedAccountCommand;
+use Domain\Integrations\Commands\CreateDescribedService\CreateDescribedServiceCommand;
 use Domain\Integrations\Data\ActionChoiceData;
 use Domain\Integrations\Data\OAuthGrantData;
 use Domain\Integrations\Data\SavedSignInData;
@@ -147,7 +147,7 @@ final class RemoteToolCallerTest extends EngineTestCase
     {
         $service = $draft->toService('Weather tools', ActionChoiceData::from(['isAll' => true]));
 
-        $this->asActor($this->newActor(), fn () => $this->dispatch(new CreateDescribedAccountCommand($service)));
+        $this->asActor($this->newActor(), fn () => $this->dispatch(new CreateDescribedServiceCommand($service)));
 
         $account = IntegrationAccount::query()->findOrFail($draft->accountId);
         $agent = $this->newActor();

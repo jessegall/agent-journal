@@ -12,5 +12,5 @@ use App\Engine\Attributes\Generated;
 #[Generated('model-api')]
 trait IntegrationProposalRelationApi
 {
-    use IntegrationProposalAccountApi;
+    use IntegrationProposalServiceApi;
 }
