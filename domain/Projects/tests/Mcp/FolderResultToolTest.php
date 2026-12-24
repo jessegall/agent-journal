@@ -45,28 +45,6 @@ final class FolderResultToolTest extends EngineTestCase
         $this->follow($agent, ['id' => $work])->assertHasErrors([__('projects.refused.unknown_folder_work')]);
     }
 
-    public function test_an_agent_that_knows_no_stop_tool_yet_stops_only_its_own_command(): void
-    {
-        [$project, $agent] = $this->agentOnMachine();
-
-        $this->isMachineBusy = true;
-
-        $queue = $this->app->make(FolderWorkQueue::class);
-        $digest = ProjectLink::digestOf($this->agentsKeyOf($project));
-        $workId = $queue->add($digest, $agent->actorId(), 'sleep 60');
-        $foreignId = $queue->add($digest, $this->newActor()->actorId(), 'sleep 60');
-
-        $queue->take($digest);
-        $queue->take($digest);
-
-        $this->follow($agent, ['id' => $workId, 'stop' => true])->assertOk();
-        $this->follow($agent, ['id' => $foreignId, 'stop' => true])
-            ->assertHasErrors([__('projects.refused.unknown_folder_work')]);
-
-        $this->assertFalse($queue->keepOutput($digest, $workId, 'so far'));
-        $this->assertTrue($queue->keepOutput($digest, $foreignId, 'so far'));
-    }
-
     /**
      * Follows a command with the tool as the agent.
      *

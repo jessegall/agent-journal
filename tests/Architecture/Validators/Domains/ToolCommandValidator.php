@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandBuilder;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Reflection\ReflectedParameter;
@@ -37,7 +38,8 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Tools\Domains\ToolCommandWriter;
 
 /**
- * Journal tools that write must run a command and use the standard command builder where it fits.
+ * Journal tools that write must run a command and use the standard command builder where it fits, and one that says it
+ * only reads runs none.
  * Each fault is "place<TAB>class".
  *
  * @extends CodeValidator<string>
@@ -59,7 +61,7 @@ final readonly class ToolCommandValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'tool-command:2';
+        return 'tool-command:3';
     }
 
     /**
@@ -72,6 +74,10 @@ final readonly class ToolCommandValidator extends CodeValidator
 
         foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             if (self::writesWithoutCommand($class)) {
+                $faults[] = "{$file->path}:{$class->getStartLine()}\t{$class->name}";
+            }
+
+            if (self::readsWithCommand($class)) {
                 $faults[] = "{$file->path}:{$class->getStartLine()}\t{$class->name}";
             }
 
@@ -102,6 +108,7 @@ final readonly class ToolCommandValidator extends CodeValidator
     public function message(): string
     {
         return 'A journal tool marked Write must extend CommandTool. Name its command in $command. '
+            .'One marked Read changes nothing: move what it changes to a tool of its own. '
             .'Use php tools/refactor tool-commands --apply to remove a commandFor() that repeats the standard builder.';
     }
 
@@ -116,15 +123,38 @@ final readonly class ToolCommandValidator extends CodeValidator
 
         $parent = CodebaseTree::resolvedNameOf($class->extends);
 
-        return array_any(NodeIndex::findInstanceOf($class->attrGroups, Attribute::class), self::marksWrite(...))
+        return self::isMarked($class, ToolType::Write)
             && ParsedFile::matchesType($parent, JournalTool::class)
             && ! ParsedFile::matchesType($parent, CommandTool::class);
     }
 
     /**
-     * Whether the attribute declares that the tool writes.
+     * Whether a journal tool that declares it reads makes a command itself.
      */
-    private static function marksWrite(Attribute $attribute): bool
+    private static function readsWithCommand(Class_ $class): bool
+    {
+        return self::isMarked($class, ToolType::Read)
+            && array_any(NodeIndex::findInstanceOf($class->stmts, New_::class), self::makesCommand(...));
+    }
+
+    private static function makesCommand(New_ $made): bool
+    {
+        return $made->class instanceof Name
+            && ParsedFile::matchesType(CodebaseTree::resolvedNameOf($made->class), Command::class);
+    }
+
+    /**
+     * Whether an attribute of the tool declares that it does this.
+     */
+    private static function isMarked(Class_ $class, ToolType $type): bool
+    {
+        return array_any(
+            NodeIndex::findInstanceOf($class->attrGroups, Attribute::class),
+            static fn (Attribute $attribute): bool => self::marks($attribute, $type),
+        );
+    }
+
+    private static function marks(Attribute $attribute, ToolType $type): bool
     {
         $value = $attribute->args[0]->value ?? null;
 
@@ -133,7 +163,7 @@ final readonly class ToolCommandValidator extends CodeValidator
             && $value->class instanceof Name
             && CodebaseTree::resolvedNameOf($value->class) === ToolType::class
             && $value->name instanceof Identifier
-            && $value->name->toString() === ToolType::Write->name;
+            && $value->name->toString() === $type->name;
     }
 
     /**
@@ -283,7 +313,8 @@ final readonly class ToolCommandValidator extends CodeValidator
     // ----------[ Tests ]----------
 
     /**
-     * A write outside CommandTool and a commandFor() that repeats the base are found.
+     * A write outside CommandTool, a command in a tool that only reads, and a commandFor() that repeats the base are
+     * found.
      */
     #[Override]
     public function tests(): CodeValidatorTestCase
@@ -309,6 +340,11 @@ final readonly class ToolCommandValidator extends CodeValidator
                         'a tool marked Write needs a command tool base',
                         [self::FOLDER.'/CloseTaskTool.php', self::FOLDER.'/WriteNoteTool.php'],
                         [self::FOLDER."/WriteNoteTool.php:11\tWriteNoteTool"],
+                    ),
+                    new FixtureCase(
+                        'a tool marked Read makes no command',
+                        [self::FOLDER.'/ListNotesTool.php', self::FOLDER.'/FollowNoteTool.php'],
+                        [self::FOLDER."/FollowNoteTool.php:13\tFollowNoteTool"],
                     ),
                 ];
             }
