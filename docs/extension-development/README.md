@@ -39,7 +39,7 @@ to know Laravel, and Vue only when you want to draw something yourself. You do n
 
 - [Developing the Journal](../../.ai/guidelines/developing-the-journal.md): how the journal's own code is written.
 - [A small extension](../../tests/Fixtures/Packages/test-extension) that the journal's own tests use. It has a page, a
-  tool, words, colours and a replaced Vue file.
+  word and a colour of its own, a replaced Vue file, and it disables a domain.
 - [The licence](../../LICENSE.md): you may use, change and pass on the journal for any purpose, except offering the
   journal, or a version of it, to others as a commercial product or hosted service.
 
