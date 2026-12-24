@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Engine\Updates;
 
 use App\Engine\Machine\MachineShares;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Updates\Dto\DockerResize;
 use Carbon\CarbonImmutable;
@@ -20,6 +19,7 @@ final readonly class DockerMemoryFolder
 {
     public function __construct(
         private Filesystem $files,
+        private SharedFileReader $shared,
         private MachineShares $shares,
         #[Config('journal.updates.folder')]
         private string $folder,
@@ -89,11 +89,13 @@ final readonly class DockerMemoryFolder
     {
         $now = CarbonImmutable::now();
 
+        $requestedAt = $this->shared->writtenAt("{$this->folder}/docker-memory");
+
         return $this->textOf('docker-memory')
             ->map(fn (string $megabytes): DockerResize => DockerResize::requested(
                 intdiv($this->shares->givenTotalBytes()->getOrElse(0), MachineShares::MEGABYTE),
                 (int) $megabytes,
-                CarbonImmutable::createFromTimestamp($this->files->lastModified("{$this->folder}/docker-memory")),
+                $requestedAt->getOrElse($now),
             ))
             ->orElse($this->textOf('docker-resize')->flatMap(DockerResize::ofFile(...)))
             ->filter(static fn (DockerResize $resize): bool => $resize->isShownAt($now));
@@ -116,12 +118,6 @@ final readonly class DockerMemoryFolder
      */
     private function textOf(string $name): Option
     {
-        $path = "{$this->folder}/{$name}";
-
-        if (! $this->files->exists($path)) {
-            return new None();
-        }
-
-        return Option::fromValue(trim($this->files->get($path)));
+        return $this->shared->textOf("{$this->folder}/{$name}")->map(trim(...))->flatMap(Option::fromValue(...));
     }
 }

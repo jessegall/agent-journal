@@ -104,7 +104,7 @@ final class ProjectSource extends JournalDto
     public static function siteOf(string $remote): Option
     {
         $repository = self::repositoryOf($remote);
-        $isFamiliar = str_contains($remote, self::FAMILIAR_HOST);
+        $isFamiliar = str_starts_with(self::hostAndPathOf($remote), self::FAMILIAR_HOST.'/');
 
         return Option::when($isFamiliar, 'https://'.self::FAMILIAR_HOST."/{$repository}");
     }

@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Updates;
 
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Updates\Dto\ContainerUsage;
 use App\Engine\Updates\Dto\ReportedContainer;
@@ -52,6 +50,7 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
 
     public function __construct(
         private Filesystem $files,
+        private SharedFileReader $shared,
         private Settings $settings,
         #[Config('journal.updates.folder')]
         private string $folder,
@@ -276,7 +275,7 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
      */
     private function fileText(string $name): Option
     {
-        return $this->readWhileThere("{$this->folder}/{$name}", $this->files->get(...));
+        return $this->shared->textOf("{$this->folder}/{$name}");
     }
 
     /**
@@ -309,7 +308,7 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
      */
     private function installedCommit(): Option
     {
-        return $this->readWhileThere(base_path('.installed-commit'), $this->files->get(...))->map(trim(...));
+        return $this->shared->textOf(base_path('.installed-commit'))->map(trim(...));
     }
 
     /**
@@ -319,32 +318,6 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
      */
     private function requestedAt(): Option
     {
-        return $this->readWhileThere("{$this->folder}/request", $this->files->lastModified(...))
-            ->map(CarbonImmutable::createFromTimestamp(...));
-    }
-
-    /**
-     * What the reader gives of a file of the updater; none when it is not there, also when the updater takes it away or
-     * puts a new one in its place just while it is read.
-     *
-     * @template TRead
-     *
-     * @param  string  $path
-     * @param  callable(string): (TRead|false)  $read
-     * @return Option<TRead>
-     */
-    private function readWhileThere(string $path, callable $read): Option
-    {
-        if (! $this->files->exists($path)) {
-            return new None();
-        }
-
-        $found = rescue(static fn (): mixed => $read($path), false, report: false);
-
-        if ($found === false) {
-            return new None();
-        }
-
-        return new Some($found);
+        return $this->shared->writtenAt("{$this->folder}/request");
     }
 }
