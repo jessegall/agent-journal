@@ -12,6 +12,7 @@ use Domain\Integrations\Commands\AcceptIntegrationProposal\AcceptIntegrationProp
 use Domain\Integrations\Commands\RefuseIntegrationProposal\RefuseIntegrationProposalCommand;
 use Domain\Integrations\Data\ActionChoiceData;
 use Domain\Integrations\Data\DescribedServiceData;
+use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\ServiceDraftData;
 use Domain\Integrations\Enums\IntegrationProposalStatus;
 use Domain\Integrations\Exceptions\IntegrationProposalRefused;
@@ -39,6 +40,12 @@ final class AcceptIntegrationProposalTest extends EngineTestCase
         $this->assertSame($this->chatId, $account->inbox_id->get());
         $this->assertSame(IntegrationProposalStatus::Approved, $proposal->fresh()->status);
         $this->assertSame($account->id, $proposal->fresh()->getAccount()->id);
+        $this->assertTrue($account->isDescribed());
+
+        // No checked file of the journal speaks for a service its owner described, whatever its key looks like.
+        $account->provider = IntegrationManifestData::GITHUB;
+
+        $this->assertTrue($account->approvedService()->isEmpty());
 
         $this->assertSame(
             [__('integrations.proposal_message.approved', ['name' => 'Weather'])],

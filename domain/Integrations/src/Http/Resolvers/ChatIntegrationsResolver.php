@@ -94,13 +94,13 @@ final readonly class ChatIntegrationsResolver implements PageResolver
             name: $account->service_name,
             state: $account->readiness()->label(),
             needsSignIn: $account->status->isNot(IntegrationAccountStatus::Connected),
-            isBuiltIn: $account->definition->isEmpty(),
+            isBuiltIn: ! $account->isDescribed(),
             reads: $reads,
             changes: count($actions) - $reads,
             allowsAll: $allowsAll,
             href: route('integrations.show', ['integration' => $account->id]),
             switch: Option::when(
-                $account->definition->isDefined(),
+                $account->isDescribed(),
                 self::switchOf($account, $chatId, $allowsAll, $isOwner),
             ),
         );

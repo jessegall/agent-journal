@@ -60,7 +60,6 @@ final class DeleteIntegrationAccountTest extends EngineTestCase
         $approval = RenewIntegrationAccountData::new(
             self::FAKE_TOKEN,
             $service->readsHash(),
-            IntegrationAccount::NO_READS,
         );
 
         $this->dispatch(new RenewIntegrationAccountCommand($account->id, $approval));

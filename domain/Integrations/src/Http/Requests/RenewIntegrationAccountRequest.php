@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Requests;
 
+use App\Engine\Options\Option;
 use Domain\Integrations\Data\RenewIntegrationAccountData;
 use Domain\Integrations\Models\IntegrationAccount;
 use Illuminate\Container\Attributes\Scoped;
@@ -43,7 +44,7 @@ final class RenewIntegrationAccountRequest extends IntegrationRequest
         return RenewIntegrationAccountData::new(
             $this->string('token')->toString(),
             $this->string('approval')->toString(),
-            $this->string('previous')->toString(),
+            Option::when($this->filled('previous'), $this->string('previous')->toString()),
         );
     }
 

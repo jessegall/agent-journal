@@ -74,8 +74,11 @@ final readonly class IntegrationApprovalResolver implements PageResolver
         $values = [
             'integration' => $account->id,
             'approval' => $service->readsHash(),
-            'previous' => $account->reads_hash->getOrElse(IntegrationAccount::NO_READS),
         ];
+
+        foreach ($account->reads_hash as $previous) {
+            $values['previous'] = $previous;
+        }
 
         $expiry = now()->addMinutes(self::SIGNED_MINUTES);
 

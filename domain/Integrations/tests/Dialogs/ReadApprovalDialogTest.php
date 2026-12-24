@@ -78,7 +78,6 @@ final class ReadApprovalDialogTest extends EngineTestCase
         $address = route('integrations.approve.store', [
             'integration' => $account->id,
             'approval' => 'x',
-            'previous' => 'none',
         ]);
 
         $this->withExceptionHandling()->post($address, ['token' => 'fake-token-for-tests'])->assertForbidden();

@@ -82,7 +82,6 @@ final class RenewIntegrationAccountTest extends EngineTestCase
         $data = RenewIntegrationAccountData::new(
             'fake-token-for-tests',
             str_repeat('a', 64),
-            IntegrationAccount::NO_READS,
         );
 
         Http::fake();
@@ -134,7 +133,6 @@ final class RenewIntegrationAccountTest extends EngineTestCase
         return RenewIntegrationAccountData::new(
             'fake-token-for-tests',
             $account->service()->readsHash(),
-            IntegrationAccount::NO_READS,
         );
     }
 

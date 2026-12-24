@@ -105,7 +105,7 @@ final class IntegrationAccountReaderData extends RecordReaderData
      */
     private static function listLinesOf(IntegrationAccount $account): array
     {
-        if ($account->definition->isDefined() || $account->readiness()->isNot(IntegrationReadiness::Ready)) {
+        if ($account->isDescribed() || $account->readiness()->isNot(IntegrationReadiness::Ready)) {
             return [];
         }
 

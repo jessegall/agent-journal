@@ -10,6 +10,7 @@ use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use Domain\Integrations\Data\IntegrationDefinitionData;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
+use Domain\Integrations\Enums\IntegrationAccountType;
 use Domain\Integrations\Models\RepositoryImport;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -33,6 +34,7 @@ final class IntegrationAccountResource extends JournalResource
      * @param  int  $number
      * @param  string  $provider
      * @param  IntegrationAccountStatus  $status
+     * @param  IntegrationAccountType  $type
      * @param  Option<string>  $codeDigest
      * @param  Carbon  $codeExpiresAt
      * @param  Option<string>  $login
@@ -62,6 +64,7 @@ final class IntegrationAccountResource extends JournalResource
         public readonly int $number,
         public readonly string $provider,
         public readonly IntegrationAccountStatus $status,
+        public readonly IntegrationAccountType $type,
         public readonly Option $codeDigest,
         public readonly Carbon $codeExpiresAt,
         public readonly Option $login,

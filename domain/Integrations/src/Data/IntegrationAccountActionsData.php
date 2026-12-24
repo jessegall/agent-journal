@@ -66,7 +66,7 @@ final class IntegrationAccountActionsData extends RecordActionsData
             ->withForm(__('integrations.form.rename'), self::renameForm($integrationAccount))
             ->withDeleteAction(self::disconnectOf($integrationAccount));
 
-        if ($integrationAccount->definition->isDefined()) {
+        if ($integrationAccount->isDescribed()) {
             $replace = self::openingOf(
                 __('integrations.source.replace'),
                 ServiceSourceDialog::class,

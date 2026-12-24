@@ -52,6 +52,7 @@ use Domain\Integrations\Dto\IntegrationIdentity;
 use Domain\Integrations\Dto\SealedIntegration;
 use Domain\Integrations\Dto\SealedIntegrationToken;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
+use Domain\Integrations\Enums\IntegrationAccountType;
 use Domain\Integrations\Enums\IntegrationReach;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Events\ConnectCodeRenewed;
@@ -182,16 +183,6 @@ final class IntegrationAccount extends RootModel implements
     private const int RECENT_IMPORT_LIMIT = 10;
 
     /**
-     * The state an agent is given for a service it holds no account of.
-     */
-    public const string MISSING = 'missing';
-
-    /**
-     * The fingerprint an approval page names for an account whose reads were never approved.
-     */
-    public const string NO_READS = 'none';
-
-    /**
      * What the key of a described service starts with; the id of its account follows.
      */
     private const string DESCRIBED = 'i:';
@@ -203,6 +194,7 @@ final class IntegrationAccount extends RootModel implements
      */
     protected $attributes = [
         'status' => IntegrationAccountStatus::Waiting,
+        'type' => IntegrationAccountType::Shipped,
         'version' => 1,
     ];
 
@@ -214,6 +206,7 @@ final class IntegrationAccount extends RootModel implements
     {
         return [
             'status' => IntegrationAccountStatus::class,
+            'type' => IntegrationAccountType::class,
             'code_expires_at' => 'datetime',
             'code_digest' => ClearableOption::class,
             'login' => ClearableOption::class,
@@ -314,6 +307,7 @@ final class IntegrationAccount extends RootModel implements
         $account->setOwnerActor($actor);
 
         $account->provider = self::describedProviderOf($service->accountId);
+        $account->type = IntegrationAccountType::Described;
         $account->status = IntegrationAccountStatus::Connected;
         $account->code_expires_at = now();
         $account->name = $service->name;
@@ -684,8 +678,16 @@ final class IntegrationAccount extends RootModel implements
      */
     public function takesNewToken(): bool
     {
-        return $this->definition->isEmpty()
+        return ! $this->isDescribed()
             && $this->readiness()->isOneOf(IntegrationReadiness::ApprovalNeeded, IntegrationReadiness::Ready);
+    }
+
+    /**
+     * Whether the account is of a service its owner described, and not of one that ships with the journal.
+     */
+    public function isDescribed(): bool
+    {
+        return $this->type->is(IntegrationAccountType::Described);
     }
 
     /**
@@ -859,12 +861,16 @@ final class IntegrationAccount extends RootModel implements
 
     /**
      * The service the account was connected under, as its checked file offers it now; none when the file is gone or
-     * now connects somewhere else.
+     * now connects somewhere else, and for a service its owner described, which has no file.
      *
      * @return Option<IntegrationManifestData>
      */
     public function approvedService(): Option
     {
+        if ($this->isDescribed()) {
+            return new None();
+        }
+
         $services = Container::getInstance()->make(IntegrationRegistry::class);
 
         return $services->find($this->provider)->filter($this->isGrantedFor(...));
@@ -946,7 +952,7 @@ final class IntegrationAccount extends RootModel implements
             return IntegrationReadiness::SignInRefused;
         }
 
-        if ($this->definition->isDefined()) {
+        if ($this->isDescribed()) {
             return IntegrationReadiness::Connected;
         }
 
@@ -1338,7 +1344,7 @@ final class IntegrationAccount extends RootModel implements
     private function isTakingToken(RenewIntegrationAccountData $data): bool
     {
         return $this->takesNewToken()
-            && $this->reads_hash->getOrElse(self::NO_READS) === $data->previous
+            && $this->reads_hash->isSameAs($data->previous)
             && $this->service()->readsHash() === $data->approval;
     }
 
@@ -1368,7 +1374,7 @@ final class IntegrationAccount extends RootModel implements
             return IntegrationReadiness::Connected;
         }
 
-        $isApproved = $this->reads_hash->getOrElse(self::NO_READS) === $service->readsHash();
+        $isApproved = $this->reads_hash->isSameAs(new Some($service->readsHash()));
 
         if ($isApproved) {
             return IntegrationReadiness::Ready;
@@ -1422,7 +1428,7 @@ final class IntegrationAccount extends RootModel implements
      */
     private function nameOfService(): string
     {
-        if ($this->definition->isDefined()) {
+        if ($this->isDescribed()) {
             return $this->name->getOrElse($this->provider);
         }
 
@@ -1535,7 +1541,7 @@ final class IntegrationAccount extends RootModel implements
     #[Scope]
     protected function described(Builder $query): void
     {
-        $query->whereNotNull('definition')->orderBy('name')->orderBy('number');
+        $query->where('type', IntegrationAccountType::Described)->orderBy('name')->orderBy('number');
     }
 
     /**
@@ -1547,7 +1553,8 @@ final class IntegrationAccount extends RootModel implements
     #[Scope]
     protected function approvedFor(Builder $query, IntegrationManifestData $service): void
     {
-        $query->where('provider', $service->key)
+        $query->where('type', IntegrationAccountType::Shipped)
+            ->where('provider', $service->key)
             ->where('status', IntegrationAccountStatus::Connected)
             ->where('connection_hash', $service->connectionHash())
             ->whereNotNull('secret_reference');

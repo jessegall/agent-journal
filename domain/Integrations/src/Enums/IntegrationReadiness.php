@@ -8,13 +8,15 @@ use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Http\Enums\IconStatus;
 
 /**
- * How far an account is from being read: waiting to connect, connected under a file that changed, connected without
- * reads, waiting for its reads to be approved, ready to read, or turned down by its service until its owner signs in again.
+ * How far a service is from being read: without any account, waiting to connect, connected under a file that changed,
+ * connected without reads, waiting for its reads to be approved, ready to read, or turned down by its service until its
+ * owner signs in again.
  */
 enum IntegrationReadiness: string
 {
     use ComparesSelf;
 
+    case Missing = 'missing';
     case Waiting = 'waiting';
     case Changed = 'changed';
     case Connected = 'connected';
@@ -36,7 +38,11 @@ enum IntegrationReadiness: string
     public function iconStatus(): IconStatus
     {
         return match ($this) {
-            self::Waiting, self::Changed, self::ApprovalNeeded, self::SignInRefused => IconStatus::Waiting,
+            self::Missing,
+            self::Waiting,
+            self::Changed,
+            self::ApprovalNeeded,
+            self::SignInRefused => IconStatus::Waiting,
             self::Connected, self::Ready => IconStatus::Open,
         };
     }
