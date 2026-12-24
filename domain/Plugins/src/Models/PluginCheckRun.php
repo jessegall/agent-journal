@@ -51,7 +51,6 @@ use Override;
  * @property string|null $snapshot_folder
  * @property string|null $snapshot_digest
  * @property string|null $head
- * @property Collection<int, PluginFinding> $findings
  * @property array<array-key, mixed>|null $coverage
  * @property string|null $reason
  * @property CarbonImmutable|null $ended_at
@@ -63,7 +62,8 @@ use Override;
  * @property CarbonImmutable|null $started_at
  * @property int $files_checked
  * @property int $files_total
- * @property-read int $findings_count
+ * @property-read int|null $findings_count
+ * @property-read Collection<int, PluginFinding> $findings
  * @property-read PluginRelease $release
  * @property-read Plugin $root
  *

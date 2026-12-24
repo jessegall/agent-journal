@@ -38,21 +38,23 @@ trait JournalLinkInboxApi
     /**
      * Links the record's inbox, without saving.
      *
-     * @param  InboxContract  $inbox
+     * @param  InboxContract|Option<InboxContract>  $inbox
      * @return void
      */
-    protected function setInbox(InboxContract $inbox): void
+    protected function setInbox(InboxContract|Option $inbox): void
     {
-        $this->inbox_id = $inbox->id;
+        $this->inbox_id = Option::ensure($inbox)
+            ->map(static fn (InboxContract $given): string => $given->id)
+            ->getOrElse(null);
     }
 
     /**
      * Links the record's inbox and saves the record.
      *
-     * @param  InboxContract  $inbox
+     * @param  InboxContract|Option<InboxContract>  $inbox
      * @return void
      */
-    public function assignInbox(InboxContract $inbox): void
+    public function assignInbox(InboxContract|Option $inbox): void
     {
         $this->setInbox($inbox);
 

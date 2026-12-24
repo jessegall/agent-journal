@@ -19,13 +19,21 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Override;
 
 /**
  * Someone of another journal who takes part in one chat here: an actor of its own, and never a user or an agent.
  *
- * @property-read mixed $kind
- * @property-read mixed $left_at
+ * @property string $id
+ * @property string $actor_id
+ * @property string $journal_link_id
+ * @property string $remote_id
+ * @property string $name
+ * @property RemoteMemberKind $kind
+ * @property ClearableOption<string> $left_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  * @property-read \App\Engine\Actors\Models\Actor $actor
  * @property-read JournalLink $root
  *

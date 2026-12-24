@@ -38,7 +38,7 @@ use Override;
  * @property string $inbox_id
  * @property StartCause $cause
  * @property AgentStartStatus $status
- * @property \App\Engine\Data\DataCollection<int, $steps
+ * @property DataCollection<int, StartProgressData> $steps
  * @property ClearableOption<StartFailureData> $failure
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -65,7 +65,6 @@ final class AgentStart extends RootModel
     /**
      * @column status \Domain\Core\Agents\Enums\AgentStartStatus
      * @column cause \Domain\Core\Agents\Enums\StartCause
-     * @column steps \App\Engine\Data\DataCollection<int, \Domain\Core\Agents\Data\StartProgressData>
      * @column failure \App\Engine\Options\ClearableOption<\Domain\Core\Agents\Data\StartFailureData>
      *
      * @return array<string, string>

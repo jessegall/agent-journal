@@ -32,19 +32,28 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Override;
 
 /**
  * An integration an agent proposes, as it read the service from the spec it wrote. Nothing of it works until the user it
  * waits for approves it.
  *
- * @property-read mixed $account_id
- * @property-read mixed $base_version
+ * @property string $id
+ * @property ClearableOption<string> $account_id
+ * @property string $actor_id
+ * @property string $decider_actor_id
+ * @property string $inbox_id
+ * @property ClearableOption<int> $base_version
+ * @property string $name
+ * @property string $reason
  * @property ServiceReadingData $reading
- * @property-read mixed $status
- * @property-read mixed $decided_at
- * @property-read IntegrationAccount $account
- * @property-read mixed $expires_at
+ * @property IntegrationProposalStatus $status
+ * @property Carbon $expires_at
+ * @property ClearableOption<string> $decided_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read IntegrationAccount|null $account
  *
  * @method static \App\Engine\Domains\ModelQuery<static> endedWithoutIntegration()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
