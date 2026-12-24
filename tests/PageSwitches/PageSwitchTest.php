@@ -70,6 +70,7 @@ use Illuminate\Support\Collection;
 use Override;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\EveryPageTest;
+use Tests\Support\RecordsHealth;
 use Tests\Support\SeedsSystemLog;
 
 /**
@@ -79,6 +80,7 @@ use Tests\Support\SeedsSystemLog;
 final class PageSwitchTest extends PageSwitchTestCase
 {
     use OpensSecondRecords;
+    use RecordsHealth;
     use RecordsNativeChildren;
     use SeedsDockItems;
     use SeedsNotifications;
@@ -186,7 +188,7 @@ final class PageSwitchTest extends PageSwitchTestCase
             'scripts/{script}/chat/{inbox}' => $this->scriptChat($records['scripts/{script}']),
             'secrets/{secret}' => $this->secret(),
             'settings/domains/{domain}' => $this->made === 1 ? 'scripts' : 'memory',
-            'settings/health/{measure}' => HealthMeasure::cases()[$this->made % 2]->value,
+            'settings/health/{measure}' => $this->healthMeasure(),
             'settings/processes/{process}' => $this->backgroundProcess(),
             'settings/request-log/{entry}' => $this->servedRequest(),
             'settings/services/{container}' => "journal-fake-app-{$this->made}",
@@ -337,9 +339,21 @@ final class PageSwitchTest extends PageSwitchTestCase
 
     private function note(): string
     {
-        $data = CreateNoteData::new(title: "Address {$this->made}", text: 'The server is 203.0.113.7.');
+        $data = CreateNoteData::new("Address {$this->made}", 'The server is 203.0.113.7.', $this->project());
 
         return $this->dispatch(new CreateNoteCommand($data))->id;
+    }
+
+    /**
+     * A measure the journal keeps, which has a page once it was measured.
+     */
+    private function healthMeasure(): string
+    {
+        $measure = HealthMeasure::cases()[$this->made % 2];
+
+        $this->measure($measure, 50);
+
+        return $measure->value;
     }
 
     private function plan(): string
