@@ -32,6 +32,9 @@ return [
     'agent_bar.until_back' => 'Until the agent is back',
     'agent_bar.waiting_label' => 'Waiting',
     'agent_bar.working_label' => 'Working',
+
+    // ----------[ Agent Change ]----------
+
     'agent_change.account' => 'Account',
     'agent_change.effort' => 'Effort',
     'agent_change.model' => 'Model',

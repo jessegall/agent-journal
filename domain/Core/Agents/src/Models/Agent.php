@@ -107,10 +107,10 @@ use Override;
  * @property ClearableOption<string> $native_key
  * @property ClearableOption<string> $branch
  * @property ClearableOption<string> $role
- * @property ClearableOption<UsedChoiceData> $used_choice
  * @property bool $is_dismissed
  * @property string|null $owner_actor_id
  * @property int $compact_window
+ * @property-read mixed $used_choice
  * @property-read Account $account
  * @property-read \App\Engine\Actors\Models\Actor $actor
  * @property-read AgentAssignment|null $assignment

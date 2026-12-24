@@ -8,6 +8,7 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
 use App\Engine\Options\Option;
+use Domain\Chat\Data\AgentChangeData;
 use Domain\Chat\Data\ChatAgentBarData;
 use Domain\Chat\Data\ChatAgentData;
 use Domain\Chat\Data\ChatStopData;
@@ -154,6 +155,17 @@ final class ChatAgentBarDataBuilding extends ValueBuilding
     public function branch(mixed $branch): self
     {
         return $this->with('branch', $branch);
+    }
+
+    /**
+     * The builder with the change set.
+     *
+     * @param  Option<AgentChangeData>|AgentChangeData  $change
+     * @return self
+     */
+    public function change(mixed $change): self
+    {
+        return $this->with('change', $change);
     }
 
     /**

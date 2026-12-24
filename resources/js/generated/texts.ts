@@ -74,6 +74,8 @@ export const texts = {
     "automation.frontend.repeat.type.weekdays": "Weekdays",
     "automation.frontend.repeat.until": "Ends after",
     "automation.frontend.repeat.until_hint": "Leave empty to go on.",
+    "chat.frontend.agent_change.ready": "Ready",
+    "chat.frontend.agent_change.starting": "Starting",
     "chat.frontend.agent_menu.add_account": "Add an account",
     "chat.frontend.agent_menu.context_and_usage": "Context and usage",
     "chat.frontend.agent_menu.effort": "Effort",

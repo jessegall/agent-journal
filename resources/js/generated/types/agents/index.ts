@@ -518,3 +518,9 @@ readonly model?: string,
 readonly effort?: string,
 readonly compactWindow?: number,
 };
+export type UsedChoiceData = {
+readonly accountId: string,
+readonly provider: string,
+readonly model: string,
+readonly effort: string,
+};
