@@ -254,7 +254,9 @@ final class ScriptPromptStateTest extends EngineTestCase
     {
         $start = strtok(__('agents.prompts.own_script'), '.');
 
-        return $response->context->filter(static fn (string $context): bool => str_contains($context, $start))->isDefined();
+        return $response->context
+            ->filter(static fn (string $context): bool => str_contains($context, $start))
+            ->isDefined();
     }
 
     /**

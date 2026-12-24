@@ -111,6 +111,7 @@ final class PackProjectTransferTest extends EngineTestCase
      */
     private static function isPack(ContainerStart $start): bool
     {
-        return $start->image === 'journal-file-transfer' && ($start->environment->valueOf('MODE')->getOrElse('')) === 'pack';
+        return $start->image === 'journal-file-transfer'
+            && ($start->environment->valueOf('MODE')->getOrElse('')) === 'pack';
     }
 }

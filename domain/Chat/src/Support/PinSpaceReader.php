@@ -32,7 +32,8 @@ final readonly class PinSpaceReader
         $agentIds = $this->agentIdsAmong([$actor->actorId(), ...$pins->pluck('actor_id')->all()]);
 
         $agentPins = $pins->filter(
-            static fn (ChatPin $pin): bool => in_array($pin->actor_id, $agentIds, true) && $pin->destination !== $destination,
+            static fn (ChatPin $pin): bool => in_array($pin->actor_id, $agentIds, true)
+                && $pin->destination !== $destination,
         );
 
         $opened = $agentPins->map(static fn (ChatPin $pin): PinDestination => $pin->opened())->values()->all();

@@ -27,7 +27,12 @@ final readonly class CodeBlockMenu
      */
     public static function forText(string $subject, string $code): MenuData
     {
-        $copy = MenuItemData::action('copy-code', __('core.http.menus.code_block_menu.copy'), CopyTextMenuActionData::from(['text' => $code]), Icon::Copy);
+        $copy = MenuItemData::action(
+            'copy-code',
+            __('core.http.menus.code_block_menu.copy'),
+            CopyTextMenuActionData::from(['text' => $code]),
+            Icon::Copy,
+        );
 
         return MenuData::forSubject(self::KEY, $subject, [MenuGroupData::items('clipboard', [$copy])]);
     }

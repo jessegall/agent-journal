@@ -34,7 +34,10 @@ final readonly class ChatPinReader
      */
     public function pinsIn(string $inboxId): array
     {
-        return $this->itemsOf($inboxId, ChatPin::query()->inInbox($inboxId)->lastPinnedFirst()->with('openings')->get());
+        return $this->itemsOf(
+            $inboxId,
+            ChatPin::query()->inInbox($inboxId)->lastPinnedFirst()->with('openings')->get(),
+        );
     }
 
     /**

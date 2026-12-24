@@ -136,7 +136,12 @@ use Spatie\LaravelData\Optional;
     'number' => ColumnMatch::Number,
     'name' => ColumnMatch::CloseText,
 ])]
-final class Profile extends RootModel implements ActionableRecord, ApiRecordProvider, ListedRecord, ReadableRecord, SearchableRecord
+final class Profile extends RootModel implements
+    ActionableRecord,
+    ApiRecordProvider,
+    ListedRecord,
+    ReadableRecord,
+    SearchableRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;

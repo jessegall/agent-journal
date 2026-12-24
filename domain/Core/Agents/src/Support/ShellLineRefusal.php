@@ -107,6 +107,7 @@ final readonly class ShellLineRefusal
             return false;
         }
 
-        return in_array(Action::Verification, $segment->actions, true) || in_array(Action::Build, $segment->actions, true);
+        return in_array(Action::Verification, $segment->actions, true)
+            || in_array(Action::Build, $segment->actions, true);
     }
 }

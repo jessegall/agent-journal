@@ -25,7 +25,8 @@ use Domain\Projects\Models\Project;
 #[PageCommand(outcome: PageOutcome::NewRecord)]
 #[Policy(IntegrationAccount::class, Authorize::Use)]
 #[Policy(Project::class, Authorize::Update)]
-final readonly class CreateRepositoryPublicationCommand extends RepositoryPublicationCommand implements AuthenticatedCommand
+final readonly class CreateRepositoryPublicationCommand extends RepositoryPublicationCommand implements
+    AuthenticatedCommand
 {
     use HasAuthenticatedActor;
 

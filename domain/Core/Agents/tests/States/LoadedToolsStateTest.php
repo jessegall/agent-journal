@@ -54,7 +54,10 @@ final class LoadedToolsStateTest extends EngineTestCase
         $notice = $this->startTurn()->context->get();
 
         $this->assertStringContainsString(self::CHANGED, $notice);
-        $this->assertStringContainsString(__('core.mcp.tool_changes.input_gone', ['input' => self::OLD_INPUT]), $notice);
+        $this->assertStringContainsString(
+            __('core.mcp.tool_changes.input_gone', ['input' => self::OLD_INPUT]),
+            $notice,
+        );
         $this->assertStringNotContainsString(ReadOverviewTool::NAME, $notice);
         $this->assertTrue($this->startTurn()->context->isEmpty());
     }
@@ -103,8 +106,9 @@ final class LoadedToolsStateTest extends EngineTestCase
     }
 
     #[DataProvider('startsWithoutDescriptions')]
-    public function test_a_session_that_starts_without_descriptions_gets_no_notice_of_what_was_loaded_before(string $source): void
-    {
+    public function test_a_session_that_starts_without_descriptions_gets_no_notice_of_what_was_loaded_before(
+        string $source,
+    ): void {
         $this->readOlderList();
         $this->loadTools([self::CHANGED]);
         $this->hook(['hook_event_name' => 'SessionStart', 'source' => $source]);

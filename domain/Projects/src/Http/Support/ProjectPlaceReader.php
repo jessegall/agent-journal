@@ -186,7 +186,9 @@ final readonly class ProjectPlaceReader
             return __('projects.page.places.never_sent');
         }
 
-        $sent = $project->recentTransfers->first(static fn (ProjectTransfer $transfer): bool => $transfer->direction->is(
+        $sent = $project->recentTransfers->first(static fn (
+            ProjectTransfer $transfer,
+        ): bool => $transfer->direction->is(
             TransferDirection::Send,
         ));
 

@@ -32,7 +32,9 @@ trait ChatMarkReplyMessageApi
      */
     public function findReplyMessage(): Option
     {
-        return $this->replyMessage()->option()->map(static fn (Message $message): MessageHeader => $message->asResource());
+        return $this->replyMessage()
+            ->option()
+            ->map(static fn (Message $message): MessageHeader => $message->asResource());
     }
 
     /**

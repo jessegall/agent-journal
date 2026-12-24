@@ -268,7 +268,9 @@ final class StateTypeRegistry
     private static function assertOneRootPerActorType(string $domain, array $states): void
     {
         $actorTypes = array_merge(...array_map(self::actorTypeOf(...), $states));
-        $repeated = array_keys(array_filter(array_count_values($actorTypes), static fn (int $count): bool => $count > 1));
+        $repeated = array_keys(
+            array_filter(array_count_values($actorTypes), static fn (int $count): bool => $count > 1),
+        );
 
         foreach ($repeated as $actorType) {
             throw StateRefused::secondRoot($domain, $actorType);

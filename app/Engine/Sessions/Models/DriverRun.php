@@ -1565,7 +1565,9 @@ final class DriverRun extends RootModel
     {
         $changes = $fileChanges
             ->toBase()
-            ->map(static fn (DriverRunFileChange $change): DriverRunFileChangeResource => $change->asResource()->withPath(
+            ->map(static fn (
+                DriverRunFileChange $change,
+            ): DriverRunFileChangeResource => $change->asResource()->withPath(
                 $nameOf($change->path),
             ));
 
@@ -1736,7 +1738,9 @@ final class DriverRun extends RootModel
         return NativeSubagentData::from([
             'key' => $this->nativeSubagentKeyOf($seen->identity()),
             'name' => $this->nameOf($seen),
-            'model' => $this->requestOf($seen)->flatMap(static fn (DriverRunHookCall $request): Option => $request->askedModel()),
+            'model' => $this->requestOf($seen)->flatMap(
+                static fn (DriverRunHookCall $request): Option => $request->askedModel(),
+            ),
             'sessionDigest' => $seen->sessionDigest(),
             'occurrence' => $seen->occurrence,
             'sequence' => $sequence > 0 ? $sequence : $this->newestHookCallNumber(),

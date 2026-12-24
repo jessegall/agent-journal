@@ -156,7 +156,10 @@ final class AgentStart extends RootModel
             static fn (StartProgressData $progress): bool => $progress->status->is($status),
         );
 
-        return array_map(static fn (StartProgressData $progress): StartStep => $progress->step, array_values($matching));
+        return array_map(
+            static fn (StartProgressData $progress): StartStep => $progress->step,
+            array_values($matching),
+        );
     }
 
     /**

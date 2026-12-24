@@ -22,7 +22,8 @@ use Domain\Integrations\Resources\IntegrationAccountResource;
  */
 #[PageCommand]
 #[Policy(IntegrationAccount::class, Authorize::Update)]
-final readonly class RestoreIntegrationDefinitionCommand extends IntegrationAccountCommand implements AuthenticatedCommand
+final readonly class RestoreIntegrationDefinitionCommand extends IntegrationAccountCommand implements
+    AuthenticatedCommand
 {
     use HasAuthenticatedActor;
 

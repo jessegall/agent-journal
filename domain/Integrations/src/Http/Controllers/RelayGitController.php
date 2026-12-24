@@ -178,8 +178,11 @@ final readonly class RelayGitController
     /**
      * Why no account reaches the repository, as plain text, which Git prints.
      */
-    private static function refusalOf(GitAccountChoice $accounts, RelayGitRequest $request, GitService $service): Response
-    {
+    private static function refusalOf(
+        GitAccountChoice $accounts,
+        RelayGitRequest $request,
+        GitService $service,
+    ): Response {
         $refusal = $accounts->ofProject
             ->map(self::refusalFor(?, $request->repository(), $service))
             ->getOrCall(static fn (): IntegrationAccountRefused => IntegrationAccountRefused::noneReaches(

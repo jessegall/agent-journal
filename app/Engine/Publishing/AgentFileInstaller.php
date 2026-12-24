@@ -126,7 +126,11 @@ final readonly class AgentFileInstaller
         foreach ($inUse->filesInUse() as $published) {
             $path = PublicationPath::fromKey($published->destination);
 
-            foreach ($this->publisher->read($inUse->actor_id, $inUse->selected_digest->get(), $path->relative) as $text) {
+            foreach ($this->publisher->read(
+                $inUse->actor_id,
+                $inUse->selected_digest->get(),
+                $path->relative,
+            ) as $text) {
                 $files[] = PublishedAgentFile::of($path, $text, PublicationMode::Automatically);
             }
         }

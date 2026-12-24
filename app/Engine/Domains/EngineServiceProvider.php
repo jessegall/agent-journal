@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Engine\Domains;
 
 use App\Drivers\DriverWorkSignals;
-use App\Engine\Actors;
 use App\Engine\Actors\ActorNameReader;
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts;
@@ -28,7 +27,6 @@ use App\Engine\Domains;
 use App\Engine\Domains\Attributes\RunEvery;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Exceptions\RecordTypeTaken;
-use App\Engine\Drivers;
 use App\Engine\Drivers\Accounts\Listeners\GiveAccountsOfDeletedUser;
 use App\Engine\Drivers\Accounts\UsageReceiptLog;
 use App\Engine\Drivers\Contracts\HookLog;
@@ -38,12 +36,9 @@ use App\Engine\Drivers\Events\AgentContainerStopped;
 use App\Engine\Http\Contracts\DnsHostResolver;
 use App\Engine\Instructions\UpdatedInstructionSender;
 use App\Engine\Options\Option;
-use App\Engine\Presence;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Presence\Listeners\RecordRunStartSign;
-use App\Engine\Projects;
 use App\Engine\Pruning\RecordPruner;
-use App\Engine\Publishing;
 use App\Engine\Publishing\Attributes\Publishes;
 use App\Engine\Publishing\Jobs\CompareEachPublication;
 use App\Engine\Publishing\Listeners\CompareChange;
@@ -51,7 +46,6 @@ use App\Engine\Publishing\Listeners\PublishChange;
 use App\Engine\Publishing\Listeners\UpdateFilesAtStart;
 use App\Engine\Queue\RecordWorkerHeartbeat;
 use App\Engine\Queue\UniqueJobDispatcher;
-use App\Engine\Records;
 use App\Engine\Reflection;
 use App\Engine\Reflection\ReflectorCache;
 use App\Engine\RequestLog\Queries\QueryRecorder;
@@ -68,7 +62,6 @@ use App\Engine\Sessions\PreparedStartRegistry;
 use App\Engine\Sessions\ReplacedImageCleaner;
 use App\Engine\Settings;
 use App\Engine\Settings\Events\SettingUpdated;
-use App\Engine\Shell;
 use App\Engine\Shell\Console\SignalListenerRunner;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Listeners\FillRaisedProcessLine;
@@ -295,7 +288,9 @@ final class EngineServiceProvider extends ServiceProvider
         $schedule->call(AbandonedTurnCleaner::class)->everyMinute()->name('end-abandoned-turns');
         $schedule->call(EndedContainerCleaner::class)->everyMinute()->name('remove-ended-containers');
         $schedule->call(UnreportedProcessFinisher::class)->everyMinute()->name('finish-unreported-processes');
-        $schedule->call(DriverWorkSignals::class.'@removeOrphans')->everyTenMinutes()->name('remove-old-driver-signals');
+        $schedule->call(DriverWorkSignals::class.'@removeOrphans')
+            ->everyTenMinutes()
+            ->name('remove-old-driver-signals');
         $schedule->call(ProcessSupervisor::class)->everyMinute()->name('supervise-processes');
         $schedule->call(LeftMessageSender::class)->everyMinute()->name('send-left-messages')->withoutOverlapping();
         $schedule->call(RecordPruner::class)->everyFiveMinutes()->name('prune-records')->withoutOverlapping();
@@ -308,7 +303,10 @@ final class EngineServiceProvider extends ServiceProvider
             ->name('count-disposable-usage')
             ->withoutOverlapping();
 
-        $schedule->call(ReplacedImageCleaner::class)->everyTenMinutes()->name('remove-old-images')->withoutOverlapping();
+        $schedule->call(ReplacedImageCleaner::class)
+            ->everyTenMinutes()
+            ->name('remove-old-images')
+            ->withoutOverlapping();
         $schedule->call(UpdatedInstructionSender::class)->everyMinute()->name('send-updated-instructions');
         $schedule->call(CompareEachPublication::dispatch(...))->everyFiveMinutes()->name('compare-publications');
 
@@ -317,7 +315,9 @@ final class EngineServiceProvider extends ServiceProvider
         foreach ($extensions->withAttribute(RunEvery::class)->all() as $job) {
             $minutes = $job->attribute(RunEvery::class)->minutes;
 
-            $schedule->call($this->dispatchScheduledJob(...), ['job' => $job->name])->cron("*/{$minutes} * * * *")->name($job->name);
+            $schedule->call($this->dispatchScheduledJob(...), ['job' => $job->name])
+                ->cron("*/{$minutes} * * * *")
+                ->name($job->name);
         }
     }
 

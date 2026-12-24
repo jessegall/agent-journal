@@ -132,7 +132,10 @@ final class OpenApiReaderTest extends EngineTestCase
     {
         $this->assertRefused(SpecificationRefused::unreadable(), 'just a sentence');
         $this->assertRefused(SpecificationRefused::unreadable(), '{"openapi": ');
-        $this->assertRefused(SpecificationRefused::unreadable(), "openapi: 3.1.0\ninfo: &a { title: One }\npaths: *a\n");
+        $this->assertRefused(
+            SpecificationRefused::unreadable(),
+            "openapi: 3.1.0\ninfo: &a { title: One }\npaths: *a\n",
+        );
 
         $this->assertRefused(SpecificationRefused::unsupportedVersion(), $this->weatherSpecification([
             'openapi' => '4.0.0',
@@ -146,7 +149,9 @@ final class OpenApiReaderTest extends EngineTestCase
         $this->assertRefused(SpecificationRefused::withoutAddress(), $specification);
 
         $named = $this->app->make(OpenApiReader::class)->read($specification, address: new Some(self::WEATHER_URL));
-        $beside = $this->app->make(OpenApiReader::class)->read($specification, new Some('https://api.weather.example/spec.json'));
+        $beside = $this->app
+            ->make(OpenApiReader::class)
+            ->read($specification, new Some('https://api.weather.example/spec.json'));
 
         $this->assertSame(self::WEATHER_URL, $named->destination);
         $this->assertSame(self::WEATHER_URL, $beside->destination);

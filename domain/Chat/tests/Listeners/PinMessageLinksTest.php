@@ -73,7 +73,10 @@ final class PinMessageLinksTest extends EngineTestCase
 
     public function test_the_links_an_agent_gives_are_pinned_in_their_order_with_the_words_of_the_message(): void
     {
-        $this->write($this->agent, 'See the [**design**](https://design.example/page) and https://www.docs.example/start.');
+        $this->write(
+            $this->agent,
+            'See the [**design**](https://design.example/page) and https://www.docs.example/start.',
+        );
 
         $this->assertSame([
             'https://design.example/page' => 'design',

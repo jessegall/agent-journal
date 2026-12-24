@@ -88,7 +88,12 @@ final class ShellChangesScriptTest extends EngineTestCase
             ['kept.txt', 'update', 1, 0],
             ['old.txt', 'delete', 0, 1],
         ], array_map(
-            static fn (array $change): array => [$change['path'], $change['type'], $change['added'], $change['removed']],
+            static fn (array $change): array => [
+                $change['path'],
+                $change['type'],
+                $change['added'],
+                $change['removed'],
+            ],
             $report['changes'],
         ));
         $this->assertSame(['type' => 'add', 'text' => 'three'], $report['changes'][1]['entries'][2]);
@@ -146,7 +151,9 @@ final class ShellChangesScriptTest extends EngineTestCase
             'JOURNAL_SERVER_FOLDER' => "{$this->home}/server",
             'JOURNAL_PROJECT_ROOT' => "{$this->home}/project",
             'JOURNAL_TOKEN' => 'token',
-        ])->run(['sh', dirname(__DIR__, 2).'/resources/terminal/shell-changes.sh', $step, $step === 'before' ? $payload : $call]);
+        ])->run(['sh', dirname(__DIR__, 2).'/resources/terminal/shell-changes.sh', $step, $step === 'before'
+            ? $payload
+            : $call]);
 
         $this->assertSame(0, $result->exitCode(), $result->errorOutput());
     }

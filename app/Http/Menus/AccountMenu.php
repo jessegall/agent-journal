@@ -43,12 +43,27 @@ final readonly class AccountMenu
                 self::schemeItem('dark', __('core.app_context.account_menu.of.dark'), Icon::Moon),
             ]),
             MenuGroupData::items('browser', [
-                MenuItemData::action('full-screen', __('core.app_context.account_menu.of.full_screen'), FullScreenMenuActionData::from(), Icon::Wide),
-                MenuItemData::action('keyboard-help', __('core.app_context.account_menu.of.keyboard_help'), KeyboardHelpMenuActionData::from(), Icon::Keyboard)
+                MenuItemData::action(
+                    'full-screen',
+                    __('core.app_context.account_menu.of.full_screen'),
+                    FullScreenMenuActionData::from(),
+                    Icon::Wide,
+                ),
+                MenuItemData::action(
+                    'keyboard-help',
+                    __('core.app_context.account_menu.of.keyboard_help'),
+                    KeyboardHelpMenuActionData::from(),
+                    Icon::Keyboard,
+                )
                     ->withShortcut('?'),
             ]),
             MenuGroupData::items('sign-out', [
-                MenuItemData::action('sign-out', $signOut->label, PageMenuActionData::from(['page' => $signOut]), Icon::SignOut),
+                MenuItemData::action(
+                    'sign-out',
+                    $signOut->label,
+                    PageMenuActionData::from(['page' => $signOut]),
+                    Icon::SignOut,
+                ),
             ]),
         ]);
     }
@@ -58,6 +73,11 @@ final readonly class AccountMenu
      */
     private static function schemeItem(string $scheme, string $label, Icon $icon): MenuItemData
     {
-        return MenuItemData::action("scheme-{$scheme}", $label, AppearanceMenuActionData::from(['scheme' => $scheme]), $icon);
+        return MenuItemData::action(
+            "scheme-{$scheme}",
+            $label,
+            AppearanceMenuActionData::from(['scheme' => $scheme]),
+            $icon,
+        );
     }
 }

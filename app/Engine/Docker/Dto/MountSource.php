@@ -37,7 +37,9 @@ final class MountSource extends JournalDto
      */
     public function folder(string $path): self
     {
-        $innerFolder = $this->innerFolder->map(static fn (string $outer): string => "{$outer}/{$path}")->getOrElse($path);
+        $innerFolder = $this->innerFolder->map(
+            static fn (string $outer): string => "{$outer}/{$path}",
+        )->getOrElse($path);
 
         return new self($this->name, new Some($innerFolder));
     }

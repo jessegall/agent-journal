@@ -16,7 +16,9 @@ final class StateRefused extends LogicException
      */
     public static function missingValue(string $class, string $name): self
     {
-        return new self("{$class} is built without its value {$name}, which it has no default for and may not be blank.");
+        return new self(
+            "{$class} is built without its value {$name}, which it has no default for and may not be blank.",
+        );
     }
 
     /**
@@ -32,7 +34,9 @@ final class StateRefused extends LogicException
      */
     public static function secondRoot(string $domain, string $actorType): self
     {
-        return new self("{$domain} registers two root states for {$actorType}: one domain has one root state per actor type.");
+        return new self(
+            "{$domain} registers two root states for {$actorType}: one domain has one root state per actor type.",
+        );
     }
 
     /**
@@ -72,6 +76,8 @@ final class StateRefused extends LogicException
      */
     public static function strangeYield(string $receiver, string $yielded): self
     {
-        return new self("{$receiver} yielded a {$yielded}; a state yields answers, context lines, states and commands.");
+        return new self(
+            "{$receiver} yielded a {$yielded}; a state yields answers, context lines, states and commands.",
+        );
     }
 }

@@ -67,7 +67,10 @@ final class ChooseIntegrationReachTest extends EngineTestCase
         $overview = $this->get(route('integrations.show', $account->id))->inertiaProps('overview');
 
         $this->assertSame('Weather', $overview['usedIn']);
-        $this->assertSame(['Weather', IntegrationReach::AllChats->label()], array_column($overview['reaches'], 'label'));
+        $this->assertSame(
+            ['Weather', IntegrationReach::AllChats->label()],
+            array_column($overview['reaches'], 'label'),
+        );
         $this->assertSame([true, false], array_column($overview['reaches'], 'isCurrent'));
     }
 

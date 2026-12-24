@@ -133,7 +133,9 @@ final readonly class SystemBridge implements Contracts\SystemBridge
         $read = 0;
         $level = [$this->mount];
 
-        for ($depth = 0; $depth < self::SEARCH_DEPTH_LIMIT && $level !== [] && $read < self::SEARCH_FOLDER_LIMIT; $depth++) {
+        for ($depth = 0; $depth < self::SEARCH_DEPTH_LIMIT
+            && $level !== []
+            && $read < self::SEARCH_FOLDER_LIMIT; $depth++) {
             $next = [];
 
             foreach ($level as $folder) {

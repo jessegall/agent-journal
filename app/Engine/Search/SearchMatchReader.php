@@ -113,7 +113,9 @@ final readonly class SearchMatchReader
         $value = $holder->getAttribute($column);
         $lines = Option::ensure($value)->map(explode("\n", ?))->getOrElse([]);
         $isColumnOfHolder = $attribute === $column;
-        $section = Option::fromValue($holder->getAttribute('number'))->filterNot(static fn (): bool => $isColumnOfHolder);
+        $section = Option::fromValue($holder->getAttribute('number'))->filterNot(
+            static fn (): bool => $isColumnOfHolder,
+        );
         $matches = [];
 
         foreach ($lines as $index => $line) {

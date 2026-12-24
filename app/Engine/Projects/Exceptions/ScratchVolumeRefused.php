@@ -16,7 +16,10 @@ final class ScratchVolumeRefused extends DomainRefusal
      */
     public static function filesChangedSinceLooked(): self
     {
-        return new self('scratch_volume.files_changed', __('core.engine.projects.scratch_volume_refused.files_changed_since_looked'));
+        return new self(
+            'scratch_volume.files_changed',
+            __('core.engine.projects.scratch_volume_refused.files_changed_since_looked'),
+        );
     }
 
     /**

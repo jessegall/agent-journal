@@ -35,7 +35,9 @@ final class PublicationPath extends JournalDto
         $names = explode('/', $relative);
         $folderNames = array_filter($names, self::hasCharacters(...));
         $refused = array_intersect($names, [...self::REFUSED_NAMES, ...self::loginFileNames()]);
-        $isAbsolute = str_starts_with($relative, '/') || str_starts_with($relative, '~') || str_contains($relative, '\\');
+        $isAbsolute = str_starts_with($relative, '/')
+            || str_starts_with($relative, '~')
+            || str_contains($relative, '\\');
 
         $isRefused = $isAbsolute || $refused !== [] || count($folderNames) < count($names);
 

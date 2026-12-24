@@ -28,7 +28,9 @@ final readonly class RecordAccountUsageHandler extends CommandHandler
             }
         }
 
-        $measuredAt = $command->receipt->map(static fn (UsageReceipt $receipt): CarbonInterface => $receipt->measuredAt);
+        $measuredAt = $command->receipt->map(
+            static fn (UsageReceipt $receipt): CarbonInterface => $receipt->measuredAt,
+        );
 
         $account->recordUsage($data, $measuredAt->getOrElse(now()));
 

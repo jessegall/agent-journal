@@ -9,7 +9,6 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\AgentChangeData;
-use Domain\Chat\Data\RecordMomentData;
 use Domain\Chat\Data\AgentMessageData;
 use Domain\Chat\Data\ChatAttachmentData;
 use Domain\Chat\Data\ChatAuthorData;
@@ -18,6 +17,7 @@ use Domain\Chat\Data\ChatMessageRecordData;
 use Domain\Chat\Data\ChatReactionData;
 use Domain\Chat\Data\ChatReplyData;
 use Domain\Chat\Data\RecordCardData;
+use Domain\Chat\Data\RecordMomentData;
 use Domain\Chat\Data\SubagentMessageData;
 use Domain\Chat\Dto\SubagentTalk;
 use Domain\Chat\Entries\Dto\MessageBox;
@@ -261,7 +261,10 @@ final readonly class ChatEntryFactory
                 $content->isBySubagent,
                 $content->title->orElse($talk->subagent->role),
                 $this->authorOf($talk->subagent->actorId)->mark,
-                Option::when($changedFiles > 0, static fn (): string => trans_choice('chat.subagent_message.files', $changedFiles)),
+                Option::when(
+                    $changedFiles > 0,
+                    static fn (): string => trans_choice('chat.subagent_message.files', $changedFiles),
+                ),
                 $talk->state,
             ),
             $content->requestsAnswer,

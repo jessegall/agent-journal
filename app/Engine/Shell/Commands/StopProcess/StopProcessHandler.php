@@ -69,7 +69,8 @@ final readonly class StopProcessHandler extends CommandHandler
         if ($this->isLost($process, [$command->processId, ...$segments->ids()], $launcher)) {
             $output = $launcher->outputOf($process->machineActorId(), $command->processId);
 
-            // In a container the stop leaves a trace of all it could not end; what runs at a terminal only its waiter sees.
+            // In a container the stop leaves a trace of all it could not end; what runs at a terminal only its waiter
+            // sees.
             $isEndUnknown = ! $process->worksInAgentContainer();
 
             $process->stop(StopProcessData::fromUnseenEnd($output), $isEndUnknown);

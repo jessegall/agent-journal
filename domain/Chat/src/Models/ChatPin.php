@@ -177,7 +177,9 @@ final class ChatPin extends RootModel
      */
     public function isNewFor(Actor $actor): bool
     {
-        $isOpened = $this->openings->contains(fn (ChatPinOpening $opening): bool => $opening->actor_id === $actor->actorId()
+        $isOpened = $this->openings->contains(fn (
+            ChatPinOpening $opening,
+        ): bool => $opening->actor_id === $actor->actorId()
             && $opening->opened_at->gte($this->pinned_at));
 
         return ! $isOpened && $this->actor_id !== $actor->actorId();

@@ -29,7 +29,10 @@ final readonly class OpenChatMenuExtension implements MenuExtension
     #[Override]
     public function addTo(MenuData $menu, MenuRequest $request): MenuData
     {
-        return $menu->withItemIn(PageMenu::SEARCH, self::itemFor()->withShortcut(__('chat.frontend.open_chat.shortcut')));
+        return $menu->withItemIn(
+            PageMenu::SEARCH,
+            self::itemFor()->withShortcut(__('chat.frontend.open_chat.shortcut')),
+        );
     }
 
     /**

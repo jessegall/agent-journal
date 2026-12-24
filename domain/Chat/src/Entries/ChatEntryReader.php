@@ -107,7 +107,9 @@ final readonly class ChatEntryReader
         Option $lastRead = new None(),
     ): ChatEntryChangesData {
         $items = $this->itemsOf($inbox, $changed, $cursor);
-        $unseen = $lastRead->map(static fn (ChatChangeCursor $held): array => $held->lackedIn($items))->getOrElse($items);
+        $unseen = $lastRead->map(
+            static fn (ChatChangeCursor $held): array => $held->lackedIn($items),
+        )->getOrElse($items);
         $holding = $cursor->holding($items);
 
         return ChatEntryChangesData::ofPage($inbox->id, $page, $unseen, $holding->toText());

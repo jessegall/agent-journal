@@ -55,7 +55,10 @@ final class UpdateTaskTool extends CommandTool
                 ->min(TaskPriority::LOWEST)
                 ->max(TaskPriority::HIGHEST)
                 ->description(__('tasks.mcp.tools.create.priority.description')),
-            'complexity' => $schema->integer()->min(1)->max(5)->description(__('tasks.mcp.tools.create.complexity.description')),
+            'complexity' => $schema->integer()
+                ->min(1)
+                ->max(5)
+                ->description(__('tasks.mcp.tools.create.complexity.description')),
         ];
     }
 

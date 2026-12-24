@@ -107,7 +107,9 @@ final readonly class OutsidePathReader
             ->values()->all();
 
         $briefFilters = MessageFilters::acrossInboxes()->only($briefIds);
-        $newestFilters = MessageFilters::acrossInboxes()->forActor($this->actors->actorOf($actorId))->last(self::MESSAGES_READ);
+        $newestFilters = MessageFilters::acrossInboxes()
+            ->forActor($this->actors->actorOf($actorId))
+            ->last(self::MESSAGES_READ);
 
         return $this->inboxes->findMessages($briefFilters)
             ->concat($this->inboxes->findMessages($newestFilters))

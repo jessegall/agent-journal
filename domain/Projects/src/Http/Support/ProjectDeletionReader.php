@@ -45,11 +45,16 @@ final readonly class ProjectDeletionReader
     {
         $contents = $this->storageContents->contentsOf($storage->asResource());
 
-        $delete = PageActionData::ofCommand(__('projects.storage_delete_dialog.delete'), DeleteProjectStorageCommand::class, $project->id, [
-            'storage' => $storage->id,
-            'agreedDigest' => $contents->fingerprint,
-            'notice' => __('projects.storage_delete_dialog.deleting'),
-        ]);
+        $delete = PageActionData::ofCommand(
+            __('projects.storage_delete_dialog.delete'),
+            DeleteProjectStorageCommand::class,
+            $project->id,
+            [
+                'storage' => $storage->id,
+                'agreedDigest' => $contents->fingerprint,
+                'notice' => __('projects.storage_delete_dialog.deleting'),
+            ],
+        );
 
         $backupTitle = __('projects.storage_delete_dialog.backup');
 
@@ -129,7 +134,11 @@ final readonly class ProjectDeletionReader
             'label' => __('projects.project_delete_dialog.no_project'),
         ]);
 
-        $others = Project::query()->listable()->whereKeyNot($project->id)->orderBy('name')->get()->map(self::optionOf(...));
+        $others = Project::query()->listable()
+            ->whereKeyNot($project->id)
+            ->orderBy('name')
+            ->get()
+            ->map(self::optionOf(...));
 
         foreach ($this->journal->extensions()->implementing(ProjectRecords::class)->make() as $records) {
             foreach ($records->questionFor($project->id) as $question) {

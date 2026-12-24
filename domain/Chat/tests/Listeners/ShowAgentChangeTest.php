@@ -56,7 +56,10 @@ final class ShowAgentChangeTest extends EngineTestCase
 
         $this->accountId = $this->codexAccount('Agents');
         $this->agent = $this->agentOn($this->accountId);
-        $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Bike shop', members: [$user, $this->agent])->id;
+        $this->chatId = $this
+            ->domain(InboxesApi::class)
+            ->create(label: 'Bike shop', members: [$user, $this->agent])
+            ->id;
 
         $this->choose(...self::FIRST);
     }

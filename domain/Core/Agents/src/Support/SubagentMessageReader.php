@@ -54,7 +54,9 @@ final readonly class SubagentMessageReader
                     static fn (MessageContract $original): string => $original->body,
                 )->orElse($message->body);
 
-                $requestsAnswer = $linked->map(static fn (MessageContract $original): bool => $original->requestsAnswer)->getOrElse(false);
+                $requestsAnswer = $linked->map(
+                    static fn (MessageContract $original): bool => $original->requestsAnswer,
+                )->getOrElse(false);
 
                 $contents[$message->id] = SubagentMessageContent::of($message, $text, $requestsAnswer);
             }

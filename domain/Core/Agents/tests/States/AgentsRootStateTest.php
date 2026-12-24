@@ -172,7 +172,9 @@ final class AgentsRootStateTest extends EngineTestCase
         $start = fn (string $name) => $this->asActor($agent, function () use ($agent, $name) {
             $this->workInRun($agent, '01JBBBBBBBBBBBBBBBBBBBBBBB');
 
-            return $this->dispatch(new CreateBackgroundProcessCommand(CreateBackgroundProcessData::new($name, 'npm test')));
+            return $this->dispatch(
+                new CreateBackgroundProcessCommand(CreateBackgroundProcessData::new($name, 'npm test')),
+            );
         });
 
         $tests = $start('the tests');
@@ -188,7 +190,9 @@ final class AgentsRootStateTest extends EngineTestCase
             'code' => 3,
             'process' => $tests->number->get(),
         ]);
-        Queue::assertPushed(DeliverNotice::class, static fn (DeliverNotice $job): bool => $job->actorId === $agent->actorId()
+        Queue::assertPushed(DeliverNotice::class, static fn (
+            DeliverNotice $job,
+        ): bool => $job->actorId === $agent->actorId()
             && $job->inboxId === '01JBBBBBBBBBBBBBBBBBBBBBBB'
             && $job->notice === $ended);
 

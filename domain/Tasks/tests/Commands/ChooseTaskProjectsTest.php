@@ -138,11 +138,15 @@ final class ChooseTaskProjectsTest extends EngineTestCase
         $first = $this->oldTask($user, 'First');
         $second = $this->oldTask($user, 'Second');
 
-        $this->dispatch(new ChooseTaskProjectsCommand(ChooseTaskProjectsData::new(project: 'none', others: [$first->id])));
+        $this->dispatch(
+            new ChooseTaskProjectsCommand(ChooseTaskProjectsData::new(project: 'none', others: [$first->id])),
+        );
 
         $this->travel(31)->days();
 
-        $this->dispatch(new ChooseTaskProjectsCommand(ChooseTaskProjectsData::new(project: 'none', others: [$second->id])));
+        $this->dispatch(
+            new ChooseTaskProjectsCommand(ChooseTaskProjectsData::new(project: 'none', others: [$second->id])),
+        );
 
         $this->assertSame([$second->id], array_keys(TaskProjectChoice::query()->sole()->task_changes));
     }

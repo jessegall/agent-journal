@@ -464,7 +464,11 @@ final class DriverImage extends RootModel
 
         $query
             ->where(
-                static fn (Builder $built): Builder => $built->whereNull('expires_at')->orWhere('expires_at', '<', $now),
+                static fn (Builder $built): Builder => $built->whereNull('expires_at')->orWhere(
+                    'expires_at',
+                    '<',
+                    $now,
+                ),
             )
             ->whereDoesntHave('uses', static fn (Builder $uses): Builder => $uses->where('expires_at', '>', $now));
     }

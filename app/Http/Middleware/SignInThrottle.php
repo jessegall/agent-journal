@@ -63,7 +63,11 @@ final readonly class SignInThrottle
         $this->count("sign-in-address:{$address}", self::GUESSES_PER_ADDRESS, $noteField);
 
         if ($field === 'email') {
-            $this->count('sign-in-every-address:'.hash('sha256', self::emailOf($request)), self::GUESSES_PER_EMAIL, $noteField);
+            $this->count(
+                'sign-in-every-address:'.hash('sha256', self::emailOf($request)),
+                self::GUESSES_PER_EMAIL,
+                $noteField,
+            );
         }
 
         $this->count("sign-in-{$field}:".$this->guessedUserOf($request, $field), self::GUESSES_PER_MINUTE, $noteField);

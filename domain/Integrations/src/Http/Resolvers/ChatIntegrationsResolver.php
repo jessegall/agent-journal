@@ -52,10 +52,14 @@ final readonly class ChatIntegrationsResolver implements PageResolver
             ->get();
 
         return new ChatIntegrationsData(
-            ownerName: $owner->map(fn (string $ownerId): string => $this->actors->actorOf($ownerId)->name())->getOrElse(''),
+            ownerName: $owner->map(
+                fn (string $ownerId): string => $this->actors->actorOf($ownerId)->name(),
+            )->getOrElse(''),
             isOwner: $isOwner,
             items: $accounts
-                ->map(fn (IntegrationAccount $account): ChatIntegrationData => $this->itemOf($account, $chatId, $isOwner))
+                ->map(
+                    fn (IntegrationAccount $account): ChatIntegrationData => $this->itemOf($account, $chatId, $isOwner),
+                )
                 ->values()
                 ->all(),
             manageHref: route('integrations.index'),

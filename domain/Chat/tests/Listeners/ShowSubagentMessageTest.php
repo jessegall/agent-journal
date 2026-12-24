@@ -81,7 +81,11 @@ final class ShowSubagentMessageTest extends EngineTestCase
         $this->workId = $inboxes->create(label: 'Texts', members: [$this->parent, $this->child])->id;
 
         $data = AssignmentReceiptData::new(InboxSubject::of($this->chatId), hash('sha256', 'a'), hash('sha256', 'b'));
-        $assign = new AssignSubagentCommand($this->parent->id, $this->child->id, $this->workId, 'Write the texts.', $data);
+        $assign = new AssignSubagentCommand($this->parent
+            ->id, $this
+            ->child
+            ->id, $this
+            ->workId, 'Write the texts.', $data);
 
         $this->asActor($this->parent, fn (): mixed => $this->dispatch($assign));
     }
@@ -106,7 +110,10 @@ final class ShowSubagentMessageTest extends EngineTestCase
             ]))
             ->where('entries.items.2.subagentMessage.type', 'report')
             ->where('entries.items.2.author.name', $this->child->name)
-            ->where('entries.items.2.html', static fn (string $html): bool => str_contains($html, '<strong>five</strong>'))
+            ->where(
+                'entries.items.2.html',
+                static fn (string $html): bool => str_contains($html, '<strong>five</strong>'),
+            )
             ->where('subagentStates.0.agentId', $this->child->id)
             ->where('subagentStates.0.status', SubagentStatus::Finished->value));
 
@@ -153,7 +160,9 @@ final class ShowSubagentMessageTest extends EngineTestCase
 
         $this->dispatch(new RecordSubagentMessageCommand($this->child->id, $words, InboxSubject::of($this->chatId)));
 
-        $this->get("/chats/{$this->chatId}")->assertInertia(fn (AssertableInertia $page) => $page->has('entries.items', 1));
+        $this->get("/chats/{$this->chatId}")->assertInertia(
+            fn (AssertableInertia $page) => $page->has('entries.items', 1),
+        );
     }
 
     public function test_the_chat_shows_who_the_subagent_is_waiting_for(): void
@@ -184,7 +193,8 @@ final class ShowSubagentMessageTest extends EngineTestCase
 
         Event::assertDispatched(
             RecordsChanged::class,
-            static fn (RecordsChanged $change): bool => $change->group === $signal && in_array($viewerId, $change->userIds, true),
+            static fn (RecordsChanged $change): bool => $change->group === $signal
+                && in_array($viewerId, $change->userIds, true),
         );
     }
 

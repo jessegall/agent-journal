@@ -69,7 +69,10 @@ final readonly class NewAgentChoices
      */
     private function among(array $chosen): array
     {
-        $choices = array_filter($this->all(), static fn (NewAgentChoice $choice): bool => isset($chosen[$choice->key()]));
+        $choices = array_filter(
+            $this->all(),
+            static fn (NewAgentChoice $choice): bool => isset($chosen[$choice->key()]),
+        );
         $keys = array_map(static fn (NewAgentChoice $choice): string => $choice->key(), $choices);
 
         foreach (array_diff(array_keys($chosen), $keys) as $unknown) {

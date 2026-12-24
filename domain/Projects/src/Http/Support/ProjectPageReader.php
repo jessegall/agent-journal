@@ -363,7 +363,9 @@ final readonly class ProjectPageReader
                 'label' => __('projects.page.about.letters'),
                 'value' => $project->short_name,
             ]),
-            ...Option::fromValue($project->created_at)->map(static fn ($time): ReaderFieldData => ReaderFieldData::from([
+            ...Option::fromValue(
+                $project->created_at,
+            )->map(static fn ($time): ReaderFieldData => ReaderFieldData::from([
                 'label' => __('projects.page.about.added'),
                 'value' => $time->toIso8601String(),
                 'isTime' => true,

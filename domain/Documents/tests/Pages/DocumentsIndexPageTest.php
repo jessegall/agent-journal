@@ -69,7 +69,10 @@ final class DocumentsIndexPageTest extends EngineTestCase
 
         $this->get(route('documents.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('landing.ways.0.line', __('documents.landing.way_line'))
-            ->where('frame.actions.primary.href', ReaderActionAddress::withoutRecord(DraftDocumentCommand::class, ReaderActionAddress::QUIET))
+            ->where(
+                'frame.actions.primary.href',
+                ReaderActionAddress::withoutRecord(DraftDocumentCommand::class, ReaderActionAddress::QUIET),
+            )
             ->where('frame.forms', [])
             ->where('frame.menu.key', 'page'));
     }

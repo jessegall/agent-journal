@@ -214,7 +214,8 @@ final readonly class ProjectCheckRunner implements CheckRunner
         };
         $code = $this->containers->probeImage($start, BoundedCheck::SECONDS + 5, $receive);
 
-        return $code->map(BoundedCheck::resultOf(?, $output))->getOrCall(static fn (): CheckResultData => CheckResultData::timedOut($output));
+        return $code->map(BoundedCheck::resultOf(
+            ?, $output))->getOrCall(static fn (): CheckResultData => CheckResultData::timedOut($output));
     }
 
     /** The folder is temporarily unreachable. */

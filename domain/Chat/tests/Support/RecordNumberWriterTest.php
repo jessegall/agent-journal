@@ -73,6 +73,9 @@ final class RecordNumberWriterTest extends EngineTestCase
         $chat = $this->domain(InboxesApi::class)->create(label: 'Atlas', members: [$this->actor()]);
         $shown = '[the chat]('.route('chats.show', $chat->id).')';
 
-        $this->assertSame("I started {$shown}.", $this->app->make(RecordNumberWriter::class)->textOf("I started inbox:{$chat->id}."));
+        $this->assertSame("I started {$shown}.", $this
+            ->app
+            ->make(RecordNumberWriter::class)
+            ->textOf("I started inbox:{$chat->id}."));
     }
 }

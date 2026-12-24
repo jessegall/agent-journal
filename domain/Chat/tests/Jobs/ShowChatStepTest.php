@@ -37,14 +37,21 @@ final class ShowChatStepTest extends EngineTestCase
 
         Event::fake([ChatStepShown::class, RecordsChanged::class]);
 
-        $this->play($runId, 'claude', 'shell command', changes: ['tool_use_id' => 'toolu-ls', 'tool_input' => ['command' => 'ls']]);
+        $this->play(
+            $runId,
+            'claude',
+            'shell command',
+            changes: ['tool_use_id' => 'toolu-ls', 'tool_input' => ['command' => 'ls']],
+        );
 
         $sent = Event::dispatched(ChatStepShown::class)->last()[0];
         $shown = $this->get(route('chats.show', $chatId))->viewData('page')['props']['entries']['items'];
         $line = json_decode((string) json_encode($sent->broadcastWith()), true);
 
         $conversation = array_merge(...array_column($page['liveProps']['newestEntries']['listeners'], 'events'));
-        $sentGroups = Event::dispatched(RecordsChanged::class)->map(static fn (array $change): string => '.'.$change[0]->group);
+        $sentGroups = Event::dispatched(RecordsChanged::class)->map(
+            static fn (array $change): string => '.'.$change[0]->group,
+        );
 
         $this->assertSame([$viewer->actorId()], $sent->viewerIds);
         $this->assertSame($chatId, $line['inboxId']);
@@ -58,7 +65,9 @@ final class ShowChatStepTest extends EngineTestCase
 
         Event::fake([ChatStepShown::class, RecordsChanged::class]);
 
-        $this->dispatch(new CreateChatMarkCommand($chatId, CreateChatMarkData::new(ChatMarkType::Done, 'Ready'), new Some($runId)));
+        $this->dispatch(
+            new CreateChatMarkCommand($chatId, CreateChatMarkData::new(ChatMarkType::Done, 'Ready'), new Some($runId)),
+        );
 
         Event::assertNotDispatched(ChatStepShown::class);
 

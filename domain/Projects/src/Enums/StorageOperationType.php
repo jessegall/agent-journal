@@ -68,7 +68,9 @@ enum StorageOperationType: string
     public function failedLabel(): string
     {
         return match ($this) {
-            self::PrepareVolume, self::PrepareCheckout, self::PrepareRepository => __('projects.storage_operation_type.failed_label.prepare'),
+            self::PrepareVolume,
+            self::PrepareCheckout,
+            self::PrepareRepository => __('projects.storage_operation_type.failed_label.prepare'),
             self::Unlink => __('projects.storage_operation_type.failed_label.unlink'),
             self::Fill, self::Copy => __('projects.storage_operation_type.failed_label.copy'),
             self::Backup => __('projects.storage_operation_type.failed_label.backup'),

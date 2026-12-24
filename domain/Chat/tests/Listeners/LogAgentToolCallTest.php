@@ -173,8 +173,14 @@ final class LogAgentToolCallTest extends EngineTestCase
         $this->requestTool($runId, 'Bash', $command, new Some(ShellCall::requested('toolu_1', $command)));
 
         $this->assertCount(1, $this->recentOf($runId, $this->chatId));
-        $this->assertStringContainsString('-n needle notes.md', (string) json_encode($this->recentOf($runId, $this->chatId)));
-        $this->assertStringNotContainsString('/work/site', (string) json_encode($this->recentOf($runId, $this->chatId)));
+        $this->assertStringContainsString(
+            '-n needle notes.md',
+            (string) json_encode($this->recentOf($runId, $this->chatId)),
+        );
+        $this->assertStringNotContainsString(
+            '/work/site',
+            (string) json_encode($this->recentOf($runId, $this->chatId)),
+        );
     }
 
     public function test_a_tool_of_a_subagent_shows_nothing_in_the_chat_of_its_agent(): void

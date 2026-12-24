@@ -51,6 +51,8 @@ abstract class RequestLogPageLayout extends SettingGroupPageLayout
     #[Override]
     protected function sectionContent(): Option
     {
-        return Some::create(PageComponentData::ofPage(RequestLogSettingsPage::class, 'pages/settings/partials/RequestLog'));
+        return Some::create(
+            PageComponentData::ofPage(RequestLogSettingsPage::class, 'pages/settings/partials/RequestLog'),
+        );
     }
 }

@@ -50,7 +50,9 @@ final class GithubSetupPage extends SetupStepPageLayout
      */
     #[Computed]
     public ClosureLazy|NextStepData $commandStep {
-        get => Lazy::closure(fn (): NextStepData => NextStepData::at(route('setup.connect.github.command', absolute: false)));
+        get => Lazy::closure(
+            fn (): NextStepData => NextStepData::at(route('setup.connect.github.command', absolute: false)),
+        );
     }
 
     /**

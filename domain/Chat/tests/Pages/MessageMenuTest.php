@@ -52,7 +52,10 @@ final class MessageMenuTest extends EngineTestCase
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
-        $message = $this->domain(InboxesApi::class)->send($chat->id, "Start with **version 1.5** first. The rest waits.\n\nBye");
+        $message = $this->domain(InboxesApi::class)->send(
+            $chat->id,
+            "Start with **version 1.5** first. The rest waits.\n\nBye",
+        );
 
         $groups = array_column($this->open($message->id, $actor)->get()->toArray()['groups'], 'items', 'key');
 

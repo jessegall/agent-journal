@@ -112,7 +112,9 @@ abstract class SetupStepPageLayout extends PageObject implements RedirectingPage
      */
     final protected function stageAfter(): string
     {
-        return $this->position()->map(static fn (SetupPosition $position): string => $position->nextHref())->getOrElse(route('home'));
+        return $this->position()
+            ->map(static fn (SetupPosition $position): string => $position->nextHref())
+            ->getOrElse(route('home'));
     }
 
     /**

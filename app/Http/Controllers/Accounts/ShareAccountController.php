@@ -28,6 +28,8 @@ final readonly class ShareAccountController
     {
         $userId = Option::when($request->filled('user'), $request->string('user')->toString());
 
-        return $this->commands->dispatchAndGoBack(new ShareAccountCommand($target->id, $request->boolean('isAllowed'), $userId));
+        return $this->commands->dispatchAndGoBack(
+            new ShareAccountCommand($target->id, $request->boolean('isAllowed'), $userId),
+        );
     }
 }

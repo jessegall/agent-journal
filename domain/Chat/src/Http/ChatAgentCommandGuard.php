@@ -145,7 +145,9 @@ final readonly class ChatAgentCommandGuard implements PageCommandGuard
      */
     private static function isOwnedBy(AgentContract $agent, Actor $user): bool
     {
-        return $agent->ownerActorId->map(static fn (string $owner): bool => $owner === $user->actorId())->getOrElse(true);
+        return $agent->ownerActorId
+            ->map(static fn (string $owner): bool => $owner === $user->actorId())
+            ->getOrElse(true);
     }
 
     /**

@@ -21,7 +21,11 @@ use Generator;
 #[Handles(UpdatePlanCommand::class)]
 final readonly class UpdatePlanHandler extends CommandHandler
 {
-    public function __construct(private CurrentActor $current, private UserActorType $users, private PlanTaskStartChooser $starter) {}
+    public function __construct(
+        private CurrentActor $current,
+        private UserActorType $users,
+        private PlanTaskStartChooser $starter,
+    ) {}
 
     /**
      * Updates the plan, which only a user approves, and docks or closes its card by how its status changed. The tasks of

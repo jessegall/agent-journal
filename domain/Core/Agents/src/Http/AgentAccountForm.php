@@ -50,9 +50,10 @@ final readonly class AgentAccountForm
         $viewerId = Container::getInstance()->make(CurrentActor::class)->actor()->actorId();
 
         $accounts = Account::query()->held()->newestFirst()->get()
-            ->filter(static fn (Account $account): bool => $account->id === $agent->account_id || $account->isAllowedFor(
-                $viewerId,
-            ))
+            ->filter(static fn (Account $account): bool => $account->id === $agent->account_id
+                || $account->isAllowedFor(
+                    $viewerId,
+                ))
             ->filter(self::canMoveTo($agent, ?))
             ->values();
 

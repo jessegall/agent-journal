@@ -112,7 +112,12 @@ final readonly class AuthorizeRequest
     private function formOf(Route $route, string $entry): string
     {
         if (array_key_exists(RenderPageController::PAGE, $route->defaults)) {
-            $forms = $this->reflectors->make($entry)->property('request')->namedType()->map(static fn (string $form): array => [$form])->getOrElse([]);
+            $forms = $this->reflectors
+                ->make($entry)
+                ->property('request')
+                ->namedType()
+                ->map(static fn (string $form): array => [$form])
+                ->getOrElse([]);
         } else {
             $forms = $this->formsTakenBy($entry);
         }

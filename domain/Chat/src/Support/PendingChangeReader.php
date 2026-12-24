@@ -73,7 +73,9 @@ final readonly class PendingChangeReader
         $label = $failure->map(self::failureLabelOf(...))
             ->orElse(self::waitingLabelOf($state, AgentChangeWriter::isOnOtherProgram($used, $choice)));
 
-        $action = $failure->flatMap(fn (StartFailureData $failure): Option => $this->actionOf($failure, $agent, $inboxId));
+        $action = $failure->flatMap(
+            fn (StartFailureData $failure): Option => $this->actionOf($failure, $agent, $inboxId),
+        );
 
         return $this->words->changeOf($used, $choice, $state)->map(
             static fn (AgentChangeData $change): AgentChangeData => $change->explainedBy($label, $action),

@@ -24,7 +24,10 @@ final readonly class AgentFilesDialog extends DeleteDialog
      */
     public static function openActionOf(string $scratchVolumeId): PageActionData
     {
-        return PageActionData::dialog(__('core.agent_files_dialog.delete'), DialogReferenceData::forRecord(self::class, $scratchVolumeId));
+        return PageActionData::dialog(
+            __('core.agent_files_dialog.delete'),
+            DialogReferenceData::forRecord(self::class, $scratchVolumeId),
+        );
     }
 
     /**

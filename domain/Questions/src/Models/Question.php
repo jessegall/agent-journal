@@ -390,6 +390,8 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
     #[Scope]
     protected function forPanelList(Builder $query): void
     {
-        $query->select(['id', 'number', 'title', 'context', 'status', 'created_at', 'updated_at'])->latest('updated_at');
+        $query->select(
+            ['id', 'number', 'title', 'context', 'status', 'created_at', 'updated_at'],
+        )->latest('updated_at');
     }
 }

@@ -103,7 +103,9 @@ abstract class DomainSettingsPageLayout extends SettingsPageLayout
     #[Override]
     protected function sectionContent(): Option
     {
-        return Some::create(PageComponentData::ofPage(DomainSettingsPage::class, 'pages/settings/partials/DomainSwitch'));
+        return Some::create(
+            PageComponentData::ofPage(DomainSettingsPage::class, 'pages/settings/partials/DomainSwitch'),
+        );
     }
 
     /**

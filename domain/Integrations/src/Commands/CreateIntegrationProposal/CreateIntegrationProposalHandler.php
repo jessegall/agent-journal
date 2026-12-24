@@ -99,7 +99,10 @@ final readonly class CreateIntegrationProposalHandler extends CommandHandler
         $reason = OutsideText::plain($data->reason, 300)->getOrElse($service->reading->name);
 
         $change = $changed->map(
-            static fn (IntegrationAccount $account): ProposedChange => new ProposedChange($account->id, $account->version),
+            static fn (IntegrationAccount $account): ProposedChange => new ProposedChange(
+                $account->id,
+                $account->version,
+            ),
         );
 
         return new NewProposal(

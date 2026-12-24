@@ -7,9 +7,9 @@ namespace Domain\Comments\Tests\Listeners;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\RecordReference;
 use App\Http\Live\RecordsChanged;
-use Domain\Comments\Listeners\ShowToldComment;
 use Domain\Chat\Models\ChatMark;
 use Domain\Comments\Commands\TellAgentsOfComments\TellAgentsOfCommentsCommand;
+use Domain\Comments\Listeners\ShowToldComment;
 use Domain\Comments\Tests\Support\CommentsOnTask;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -61,7 +61,9 @@ final class ShowToldCommentTest extends EngineTestCase
         $this->assertSame($user->actorId(), $mark->actor_id);
         $this->assertDatabaseMissing('chat_marks', ['inbox_id' => $other->id]);
 
-        Event::assertDispatched(RecordsChanged::class, fn (RecordsChanged $change): bool => $change->group === 'ChatEvent'
+        Event::assertDispatched(RecordsChanged::class, fn (
+            RecordsChanged $change,
+        ): bool => $change->group === 'ChatEvent'
             && in_array($user->actorId(), $change->userIds, true));
     }
 
@@ -78,7 +80,10 @@ final class ShowToldCommentTest extends EngineTestCase
         $page = $this->get(route('chats.show', $chat->id));
         $comment = $this->commentOf($user, $record);
 
-        $this->assertStringContainsString('.ChatEvent', json_encode($page->viewData('page')['liveProps']['newestEntries']));
+        $this->assertStringContainsString(
+            '.ChatEvent',
+            json_encode($page->viewData('page')['liveProps']['newestEntries']),
+        );
 
         $page->assertInertia(fn (AssertableInertia $props) => $props
             ->has('entries.items', 0)

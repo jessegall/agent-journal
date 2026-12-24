@@ -42,7 +42,9 @@ final class FolderReadTool extends FolderTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'file_path' => $schema->string()->description(__('projects.mcp.tools.folder_read.file_path.description'))->required(),
+            'file_path' => $schema->string()
+                ->description(__('projects.mcp.tools.folder_read.file_path.description'))
+                ->required(),
         ];
     }
 }

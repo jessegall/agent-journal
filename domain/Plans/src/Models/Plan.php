@@ -99,7 +99,12 @@ use Override;
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,
 ])]
-final class Plan extends RootModel implements ActionableRecord, AddressedRecord, ListedRecord, ReadableRecord, SearchableRecord
+final class Plan extends RootModel implements
+    ActionableRecord,
+    AddressedRecord,
+    ListedRecord,
+    ReadableRecord,
+    SearchableRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;

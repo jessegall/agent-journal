@@ -90,7 +90,9 @@ final class UpdateTaskTest extends EngineTestCase
             ),
         );
         $renamed = $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::new(title: 'Fix both sockets')));
-        $started = $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Started)));
+        $started = $this->dispatch(
+            new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Started)),
+        );
 
         $this->assertSame('It waits for the release.', $blocked->outcome->get());
         $this->assertSame('It waits for the release.', $renamed->outcome->get());

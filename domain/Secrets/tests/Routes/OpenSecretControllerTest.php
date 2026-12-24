@@ -155,7 +155,9 @@ final class OpenSecretControllerTest extends EngineTestCase
     {
         $agent = $this->agentActor();
 
-        $this->app->make(ShellSegmentCache::class)->registerProcess($agent->actorId(), self::PROCESS_ID, 'deploy', self::TOKEN);
+        $this->app
+            ->make(ShellSegmentCache::class)
+            ->registerProcess($agent->actorId(), self::PROCESS_ID, 'deploy', self::TOKEN);
 
         return $agent;
     }
@@ -170,9 +172,15 @@ final class OpenSecretControllerTest extends EngineTestCase
         $secret = $this->savedSecret(self::VALUE);
         $inbox = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $agent]);
 
-        $this->assertStringContainsString($secret->asResource()->token(), $this->open($secret->id)->assertForbidden()->content());
+        $this->assertStringContainsString(
+            $secret->asResource()->token(),
+            $this->open($secret->id)->assertForbidden()->content(),
+        );
 
-        $this->asActor($user, fn () => $this->domain(InboxesApi::class)->send($inbox->id, $secret->asResource()->token()));
+        $this->asActor(
+            $user,
+            fn () => $this->domain(InboxesApi::class)->send($inbox->id, $secret->asResource()->token()),
+        );
 
         Auth::logout();
 

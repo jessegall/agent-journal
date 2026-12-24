@@ -120,7 +120,9 @@ final class UpdateDocumentTest extends EngineTestCase
 
         $this->write($document, 'Theirs.');
 
-        $this->dispatch(new UpdateDocumentCommand($document->id, UpdateDocumentData::new(body: 'Mine.'), isNewRevision: true));
+        $this->dispatch(
+            new UpdateDocumentCommand($document->id, UpdateDocumentData::new(body: 'Mine.'), isNewRevision: true),
+        );
 
         $this->assertDatabaseHas('document_revisions', [
             'number' => 1,

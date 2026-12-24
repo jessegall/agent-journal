@@ -224,7 +224,10 @@ final class ProcessRunnerScriptTest extends EngineTestCase
         File::ensureDirectoryExists("{$folder}/chat");
         File::ensureDirectoryExists("{$folder}/my project");
         File::ensureDirectoryExists("{$folder}/bundle/bin");
-        File::copy(base_path('app/Drivers/resources/journal-command-executor.sh'), "{$folder}/bundle/bin/journal-command-executor");
+        File::copy(
+            base_path('app/Drivers/resources/journal-command-executor.sh'),
+            "{$folder}/bundle/bin/journal-command-executor",
+        );
         File::chmod("{$folder}/bundle/bin/journal-command-executor", 0755);
 
         $project = realpath("{$folder}/my project");

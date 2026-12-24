@@ -76,7 +76,10 @@ final class ChatProcessesPageTest extends EngineTestCase
         $this->get(route('chats.processes', $this->chatId))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('processes.items', 1)
             ->where('processes.items.0.id', $first)
-            ->where('processes.items.0.state.words', __('core.engine.shell.process_observation.queued', ['place' => '2nd']))
+            ->where(
+                'processes.items.0.state.words',
+                __('core.engine.shell.process_observation.queued', ['place' => '2nd']),
+            )
             ->etc());
     }
 

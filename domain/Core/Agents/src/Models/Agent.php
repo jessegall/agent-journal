@@ -168,7 +168,14 @@ use Override;
     'number' => ColumnMatch::Number,
     'name' => ColumnMatch::ExactText,
 ])]
-final class Agent extends RootModel implements ActionableRecord, Actor, AddressedRecord, ApiRecordProvider, ListedRecord, ReadableRecord, SearchableRecord
+final class Agent extends RootModel implements
+    ActionableRecord,
+    Actor,
+    AddressedRecord,
+    ApiRecordProvider,
+    ListedRecord,
+    ReadableRecord,
+    SearchableRecord
 {
     use ActsAsActor;
     use AgentRelationApi {

@@ -22,8 +22,10 @@ final readonly class ChooseGithubAccountSetupController
     /**
      * Keeps the chosen account for the next steps and opens its repositories.
      */
-    public function __invoke(SetupConnectGithubAccountChooseRequest $request, IntegrationAccount $integration): RedirectResponse
-    {
+    public function __invoke(
+        SetupConnectGithubAccountChooseRequest $request,
+        IntegrationAccount $integration,
+    ): RedirectResponse {
         $integration->assertConnected();
 
         SetupGithubData::from(['accountId' => $integration->id])->keepIn($request->session());

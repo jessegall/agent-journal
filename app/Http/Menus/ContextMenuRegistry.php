@@ -146,7 +146,10 @@ final readonly class ContextMenuRegistry implements Contracts\ContextMenuRegistr
      */
     private function extensionsTo(string $key): array
     {
-        $extensions = $this->journal->extensions()->implementing(MenuExtension::class)->groupedBy(ExtendsMenu::class, 'menuKey');
+        $extensions = $this->journal
+            ->extensions()
+            ->implementing(MenuExtension::class)
+            ->groupedBy(ExtendsMenu::class, 'menuKey');
 
         return Option::fromArraysValue($extensions, $key)
             ->map(static fn (ClassSelection $group): array => $group->make())

@@ -62,7 +62,9 @@ final class GithubRepositoryPreviewSetupPage extends SetupStepPageLayout
      */
     #[Computed]
     public ClosureLazy|NextStepData $connectingStep {
-        get => Lazy::closure(fn (): NextStepData => NextStepData::at(route('setup.connect.github.connecting', absolute: false)));
+        get => Lazy::closure(
+            fn (): NextStepData => NextStepData::at(route('setup.connect.github.connecting', absolute: false)),
+        );
     }
 
     /**

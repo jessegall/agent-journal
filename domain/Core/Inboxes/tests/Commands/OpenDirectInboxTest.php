@@ -29,7 +29,9 @@ final class OpenDirectInboxTest extends EngineTestCase
     {
         $actorId = $this->newActor()->actorId();
         $otherId = $this->newActor()->actorId();
-        $room = $this->dispatch(new CreateInboxCommand(CreateInboxData::new('Team'), [$actorId, $otherId, $this->newActor()->actorId()]));
+        $room = $this->dispatch(
+            new CreateInboxCommand(CreateInboxData::new('Team'), [$actorId, $otherId, $this->newActor()->actorId()]),
+        );
 
         $direct = $this->dispatch(new OpenDirectInboxCommand(CreateInboxData::new('Ada and Bo'), [$actorId, $otherId]));
 

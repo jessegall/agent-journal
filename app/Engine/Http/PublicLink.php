@@ -80,7 +80,9 @@ final readonly class PublicLink
         $linkPort = isset($fields['port']) && $fields['port'] !== self::HTTPS_PORT;
         $isPlain = $isHttps && ! $hasLogin && ! $linkPort;
 
-        return Option::fromArraysValue($fields, 'host')->filter(self::isBareName(...))->filter(static fn (): bool => $isPlain);
+        return Option::fromArraysValue($fields, 'host')
+            ->filter(self::isBareName(...))
+            ->filter(static fn (): bool => $isPlain);
     }
 
     /**

@@ -130,6 +130,8 @@ final readonly class AgentFilters extends ResourceFilters
      */
     public function recentlyChanged(): self
     {
-        return $this->inOrder(static fn (ModelQuery $query): ModelQuery => $query->latest('updated_at')->newestNumberFirst());
+        return $this->inOrder(
+            static fn (ModelQuery $query): ModelQuery => $query->latest('updated_at')->newestNumberFirst(),
+        );
     }
 }

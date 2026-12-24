@@ -68,7 +68,10 @@ final class PerformCheck implements Job, ShouldBeUnique, ShouldQueue
                 }
             }
 
-            $finish = new FinishCheckCommand($this->automationId, $this->attempt, $this->version, $result, $this->manual);
+            $finish = new FinishCheckCommand($this->automationId, $this
+                ->attempt, $this
+                ->version, $result, $this
+                ->manual);
             $commands->dispatch($finish);
         }
     }

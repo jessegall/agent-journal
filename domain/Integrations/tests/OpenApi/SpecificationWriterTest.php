@@ -84,7 +84,10 @@ final class SpecificationWriterTest extends EngineTestCase
         $this->assertTrue($again->signsInAs($definition));
 
         foreach ($definition->actions as $position => $action) {
-            $this->assertTrue($again->actions[$position]->isSameAs($action), "{$action->key} reads back as another action");
+            $this->assertTrue(
+                $again->actions[$position]->isSameAs($action),
+                "{$action->key} reads back as another action",
+            );
             $this->assertSame($action->key, $again->actions[$position]->key);
             $this->assertSame($action->label, $again->actions[$position]->label);
         }

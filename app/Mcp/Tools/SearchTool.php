@@ -95,7 +95,9 @@ final class SearchTool extends JournalTool
 
         return [
             'words' => $schema->string()->description(__('core.mcp.tools.search.words.description'))->required(),
-            'type' => $schema->string()->enum(array_keys($attributes))->description(__('core.mcp.tools.search.type.description')),
+            'type' => $schema->string()
+                ->enum(array_keys($attributes))
+                ->description(__('core.mcp.tools.search.type.description')),
             'attribute' => $schema->string()->description(__('core.mcp.tools.search.attribute.description', [
                 'attributes' => implode('; ', $lines),
             ])),

@@ -128,7 +128,10 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
 
         $this->report($run->id, 'UserPromptSubmit', ['prompt' => 'Go on.']);
         $this->dispatch(
-            new HoldAgentNoticeCommand($run->actorId, HoldAgentNoticeData::new('message:7', 'Message 7 waits for you.')),
+            new HoldAgentNoticeCommand(
+                $run->actorId,
+                HoldAgentNoticeData::new('message:7', 'Message 7 waits for you.'),
+            ),
         );
 
         $this->withToken(self::TOKEN)->post(route('terminals.wake'))
@@ -151,7 +154,10 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
         $this->report($run->id, 'UserPromptSubmit', ['prompt' => 'Go on.']);
         $this->report($run->id, 'Stop', []);
         $this->dispatch(
-            new HoldAgentNoticeCommand($run->actorId, HoldAgentNoticeData::new('message:7', 'Message 7 waits for you.')),
+            new HoldAgentNoticeCommand(
+                $run->actorId,
+                HoldAgentNoticeData::new('message:7', 'Message 7 waits for you.'),
+            ),
         );
 
         $this->withToken(self::TOKEN)->post(route('terminals.wake'))->assertOk();
@@ -360,7 +366,11 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
 
         foreach (range(1, 3) as $send) {
             $poll()->assertJsonPath('starts.0.process', $process->id);
-            $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($process->id)->status, "send {$send}");
+            $this->assertSame(
+                ProcessStatus::Running,
+                Process::query()->findOrFail($process->id)->status,
+                "send {$send}",
+            );
             $this->travel(21)->seconds();
         }
 

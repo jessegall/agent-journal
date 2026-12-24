@@ -143,7 +143,8 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     private function isAboutFile(HookPayload $hook): bool
     {
         return $hook->toolName()
-            ->filter(static fn (string $name): bool => str_ends_with(static::TOOL_DETAILS[$name] ?? '', self::FILE_INPUT_END))
+            ->filter(static fn (string $name): bool => str_ends_with(static::TOOL_DETAILS[$name]
+                ?? '', self::FILE_INPUT_END))
             ->isDefined();
     }
 

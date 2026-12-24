@@ -16,6 +16,8 @@ final class ScreenRefused extends LogicException
      */
     public static function withoutRoute(string $page): self
     {
-        return new self("{$page} is listed as a screen but has no Route, and no layout it extends names its ParentPage.");
+        return new self(
+            "{$page} is listed as a screen but has no Route, and no layout it extends names its ParentPage.",
+        );
     }
 }

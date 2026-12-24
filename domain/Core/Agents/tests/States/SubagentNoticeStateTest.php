@@ -57,7 +57,10 @@ final class SubagentNoticeStateTest extends EngineTestCase
         $this->app->call([new NotifySubagentProgress(), 'handle']);
 
         $notices = $this->noticesOf($parent->actorId());
-        $expected = __('agents.prompts.subagent_silent', ['name' => $child->name, 'inbox' => $inboxId, 'minutes' => 10]);
+        $expected = __(
+            'agents.prompts.subagent_silent',
+            ['name' => $child->name, 'inbox' => $inboxId, 'minutes' => 10],
+        );
 
         $this->assertSame([$expected], array_values($notices));
     }
@@ -245,7 +248,10 @@ final class SubagentNoticeStateTest extends EngineTestCase
         $queries = $this->queriesOn('actor_frames', $work);
 
         return array_values(
-            array_filter($queries, static fn (string $sql): bool => str_starts_with($sql, 'select * from "actor_frames"')),
+            array_filter(
+                $queries,
+                static fn (string $sql): bool => str_starts_with($sql, 'select * from "actor_frames"'),
+            ),
         );
     }
 }

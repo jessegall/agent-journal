@@ -66,7 +66,8 @@ final readonly class ConfirmSignInCodeController
     {
         $recoveryCode = $request->recoveryCode();
 
-        $isBackupCode = Option::fromValue($recoveryCode)->isDefined() && in_array($recoveryCode, $user->recoveryCodes(), true);
+        $isBackupCode = Option::fromValue($recoveryCode)->isDefined()
+            && in_array($recoveryCode, $user->recoveryCodes(), true);
 
         if ($isBackupCode) {
             $user->replaceRecoveryCode($recoveryCode);

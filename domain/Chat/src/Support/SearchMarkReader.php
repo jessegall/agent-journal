@@ -73,7 +73,9 @@ final readonly class SearchMarkReader
      */
     private function placeOf(array $input): string
     {
-        $record = Option::fromArraysValue($input, 'record')->filter(is_string(...))->flatMap(RecordReference::findInText(...));
+        $record = Option::fromArraysValue($input, 'record')
+            ->filter(is_string(...))
+            ->flatMap(RecordReference::findInText(...));
 
         foreach ($record as $reference) {
             $shown = $this->records->findShownRecord($reference);

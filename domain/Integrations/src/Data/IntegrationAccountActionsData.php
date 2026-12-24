@@ -67,19 +67,31 @@ final class IntegrationAccountActionsData extends RecordActionsData
             ->withDeleteAction(self::disconnectOf($integrationAccount));
 
         if ($integrationAccount->definition->isDefined()) {
-            $replace = self::openingOf(__('integrations.source.replace'), ServiceSourceDialog::class, $integrationAccount);
+            $replace = self::openingOf(
+                __('integrations.source.replace'),
+                ServiceSourceDialog::class,
+                $integrationAccount,
+            );
 
             return self::withSignInAgain($actions->withAction($replace), $integrationAccount);
         }
 
         if ($integrationAccount->readiness()->is(IntegrationReadiness::ApprovalNeeded)) {
-            $approve = self::openingOf(__('integrations.approve.action'), ReadApprovalDialog::class, $integrationAccount);
+            $approve = self::openingOf(
+                __('integrations.approve.action'),
+                ReadApprovalDialog::class,
+                $integrationAccount,
+            );
 
             return $actions->withPrimaryAction($approve);
         }
 
         if ($integrationAccount->takesNewToken()) {
-            $replace = self::openingOf(__('integrations.new_token.title'), ReadApprovalDialog::class, $integrationAccount);
+            $replace = self::openingOf(
+                __('integrations.new_token.title'),
+                ReadApprovalDialog::class,
+                $integrationAccount,
+            );
 
             return $actions->withAction($replace);
         }

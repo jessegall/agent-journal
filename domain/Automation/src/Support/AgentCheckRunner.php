@@ -146,8 +146,12 @@ final readonly class AgentCheckRunner implements CheckRunner
      * @param  array<string, string>  $values
      * @return CheckResultData
      */
-    private function resultIn(Actor $agent, AccountProvider $provider, CheckScript $script, array $values): CheckResultData
-    {
+    private function resultIn(
+        Actor $agent,
+        AccountProvider $provider,
+        CheckScript $script,
+        array $values,
+    ): CheckResultData {
         $name = BoundedCheck::containerName();
         $folder = "{$this->sharedRoot}/{$name}";
 
@@ -191,8 +195,13 @@ final readonly class AgentCheckRunner implements CheckRunner
      * @param  list<Mount>  $mounts
      * @return ContainerStart
      */
-    private function startOf(Actor $agent, string $image, string $name, CheckScript $script, array $mounts): ContainerStart
-    {
+    private function startOf(
+        Actor $agent,
+        string $image,
+        string $name,
+        CheckScript $script,
+        array $mounts,
+    ): ContainerStart {
         $check = new BoundedCheck('"$0" 2>&1');
 
         $start = new ContainerStart(

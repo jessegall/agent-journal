@@ -445,8 +445,9 @@ final class ClosingWordsStateTest extends EngineTestCase
 
     #[TestWith([false])]
     #[TestWith([true])]
-    public function test_words_that_only_close_an_answer_in_the_chat_leave_no_question_elsewhere_open(bool $isRefusedBefore): void
-    {
+    public function test_words_that_only_close_an_answer_in_the_chat_leave_no_question_elsewhere_open(
+        bool $isRefusedBefore,
+    ): void {
         Queue::fake([ReplyToMessage::class]);
 
         $run = $this->startedChat();

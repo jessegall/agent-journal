@@ -71,7 +71,12 @@ final class CreateMessageTest extends EngineTestCase
         $copy = new MessageCopy(writtenAt: new Some(now()->subMinute()));
         $earlier = $inboxes->send($inbox->id, 'What it wrote before', copy: new Some($copy));
 
-        $order = Inbox::query()->findOrFail($inbox->id)->messages()->orderBy('created_at')->orderBy('id')->pluck('id')->all();
+        $order = Inbox::query()->findOrFail($inbox->id)
+            ->messages()
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->pluck('id')
+            ->all();
 
         $this->assertSame([$earlier->id, $later->id], $order);
     }
@@ -91,7 +96,12 @@ final class CreateMessageTest extends EngineTestCase
         $copy = new MessageCopy(writtenAt: new Some(now()->subMinute()));
         $late = $inboxes->send($inbox->id, 'What it wrote before', copy: new Some($copy));
 
-        $order = Inbox::query()->findOrFail($inbox->id)->messages()->orderBy('created_at')->orderBy('id')->pluck('id')->all();
+        $order = Inbox::query()->findOrFail($inbox->id)
+            ->messages()
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->pluck('id')
+            ->all();
 
         $this->assertSame([$question->id, $late->id, $answer->id], $order);
     }

@@ -404,7 +404,9 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     #[Scope]
     protected function heaviestFirst(Builder $query): void
     {
-        $query->orderByRaw('status = ? desc', [MemoryStatus::Permanent->value])->orderByDesc('weight')->orderBy('number');
+        $query->orderByRaw('status = ? desc', [MemoryStatus::Permanent->value])
+            ->orderByDesc('weight')
+            ->orderBy('number');
     }
 
     /**

@@ -236,7 +236,9 @@ final class ChatNewPage extends PageObject implements Screen
         $agent = $newest->flatMap($this->chatAgents->agentOf(...));
 
         $usedAccount = $agent->flatMap(
-            static fn (AgentContract $agent): Option => Option::fromValue($accounts->firstWhere('id', $agent->accountId)),
+            static fn (AgentContract $agent): Option => Option::fromValue(
+                $accounts->firstWhere('id', $agent->accountId),
+            ),
         );
 
         $account = $usedAccount->orElse(Option::fromValue($accounts->first()));

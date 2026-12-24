@@ -31,7 +31,10 @@ final readonly class OpenDirectInboxHandler extends CommandHandler
 
         [$actor, $other] = $members;
 
-        Models\Actor::query()->whereKey([$actor->actorId(), $other->actorId()])->orderBy('id')->lockForUpdate()->pluck('id');
+        Models\Actor::query()->whereKey([$actor->actorId(), $other->actorId()])
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->pluck('id');
 
         return Inbox::query()->onlyBetween($actor, $other)->notArchived()->newestFirst()->option()
             ->getOrCall(static function () use ($data, $members, $actor): Inbox {

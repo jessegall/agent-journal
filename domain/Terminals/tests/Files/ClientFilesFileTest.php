@@ -146,7 +146,9 @@ final class ClientFilesFileTest extends EngineTestCase
         $hook = base_path('app/Drivers/resources/journal-hook.sh');
         $prompt = json_encode(['prompt' => '/journal'], JSON_THROW_ON_ERROR);
 
-        $withoutLauncher = Process::env(['JOURNAL_ORIGIN_FILE' => '/nowhere', 'JOURNAL_BUNDLE' => base_path('resources/terminal')])
+        $withoutLauncher = Process::env(
+            ['JOURNAL_ORIGIN_FILE' => '/nowhere', 'JOURNAL_BUNDLE' => base_path('resources/terminal')],
+        )
             ->input($prompt)
             ->run(['sh', $hook, 'claude', 'UserPromptSubmit']);
 

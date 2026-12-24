@@ -16,7 +16,10 @@ final class DriverStartRefused extends DomainRefusal
      */
     public static function imageUnavailable(): self
     {
-        return new self('driver_start.image_unavailable', __('core.engine.drivers.driver_start_refused.image_unavailable'));
+        return new self(
+            'driver_start.image_unavailable',
+            __('core.engine.drivers.driver_start_refused.image_unavailable'),
+        );
     }
 
     /**

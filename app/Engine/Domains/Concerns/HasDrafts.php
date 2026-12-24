@@ -93,6 +93,8 @@ trait HasDrafts
     #[Scope]
     protected function openTo(Builder $query, Actor $actor): void
     {
-        $query->where(static fn (Builder $open): Builder => $open->published()->orWhere('drafter_id', $actor->actorId()));
+        $query->where(
+            static fn (Builder $open): Builder => $open->published()->orWhere('drafter_id', $actor->actorId()),
+        );
     }
 }

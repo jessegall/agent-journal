@@ -38,7 +38,9 @@ final readonly class SubagentTalkReader
         }
 
         $contents = array_filter(
-            $this->agents->findSubagentMessages(SubagentMessageFilters::all()->only($shown->pluck('subject')->values()->all())),
+            $this->agents->findSubagentMessages(
+                SubagentMessageFilters::all()->only($shown->pluck('subject')->values()->all()),
+            ),
             static fn (SubagentMessageContent $content): bool => $content->type->isNot(SubagentMessageType::End),
         );
 

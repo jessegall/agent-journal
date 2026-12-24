@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 return [
 
-    // The installation's projects folder on the user's machine, where the link script copies a linked project; none when
-    // the installation names no such folder.
+    // The installation's projects folder on the user's machine, where the link script copies a linked project; none
+    // when the installation names no such folder.
     'host_folder' => env('JOURNAL_PROJECTS_FOLDER'),
 
-    // Whether a project may use a folder of the server; off where agents reach projects only through volumes, such as on a
-    // cluster.
+    // Whether a project may use a folder of the server; off where agents reach projects only through volumes, such as
+    // on a cluster.
     'host_folders' => env('JOURNAL_HOST_FOLDERS', 'yes') === 'yes',
 
     // Where each project folder's own Docker keeps its images, volumes and socket inside the agents' Docker.

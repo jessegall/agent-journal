@@ -36,7 +36,9 @@ final readonly class AgentFilesDeletionReader implements Contracts\AgentFilesDel
     {
         $folder = $this->folders->folderOf($scratch->asResource());
         $title = __('core.agent_files_dialog.title');
-        $line = $folder->filter(self::isInUse(...))->map(self::inUseLine(...))->getOrElse(__('core.agent_files_dialog.line'));
+        $line = $folder->filter(self::isInUse(...))
+            ->map(self::inUseLine(...))
+            ->getOrElse(__('core.agent_files_dialog.line'));
 
         $section = ReaderSectionData::from([
             'title' => __('core.agent_files_dialog.files'),

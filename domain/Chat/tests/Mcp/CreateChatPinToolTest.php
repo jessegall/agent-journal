@@ -42,7 +42,10 @@ final class CreateChatPinToolTest extends EngineTestCase
     {
         $this->workingChat();
 
-        JournalServer::tool(CreateChatPinTool::class, ['text' => 'Try it', 'destination' => 'task:12'])->assertHasErrors();
+        JournalServer::tool(
+            CreateChatPinTool::class,
+            ['text' => 'Try it', 'destination' => 'task:12'],
+        )->assertHasErrors();
 
         $this->assertDatabaseCount('chat_pins', 0);
     }

@@ -106,7 +106,10 @@ final class CommentMomentsTest extends EngineTestCase
 
         $signal = "CommentEvent@comment:{$comment->id}";
 
-        $this->assertContains('.'.$signal, $page->viewData('page')['liveProps']['newestEntries']['listeners'][0]['events']);
+        $this->assertContains(
+            '.'.$signal,
+            $page->viewData('page')['liveProps']['newestEntries']['listeners'][0]['events'],
+        );
 
         Event::assertDispatched(RecordsChanged::class, fn (RecordsChanged $change): bool => $change->group === $signal
             && in_array($user->actorId(), $change->userIds, true));

@@ -21,7 +21,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
 /**
  * The terminal tab of a subagent beside its chat.
  */
-#[ChildScreen('terminal', 'chats.subagents.terminal', 'chat.frontend.reader.subagent_reader.terminal', Icon::Terminal, 50)]
+#[ChildScreen(
+    'terminal',
+    'chats.subagents.terminal',
+    'chat.frontend.reader.subagent_reader.terminal',
+    Icon::Terminal,
+    50,
+)]
 #[PageRequest(ChatSubagentTerminalRequest::class)]
 final class ChatSubagentTerminalPage extends ChatSubagentTabPageLayout
 {

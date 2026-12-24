@@ -233,7 +233,9 @@ final readonly class ProposedServiceReader
 
         $definition = $account->describedDefinition();
         $difference = ServiceDifference::between($definition->actions, $reading->offeredActions());
-        $isRenamed = $data->name->filter(static fn (string $name): bool => $name !== $account->displayName())->isDefined();
+        $isRenamed = $data->name
+            ->filter(static fn (string $name): bool => $name !== $account->displayName())
+            ->isDefined();
         $isMoved = $reading->destination !== $definition->destination;
         $isChanged = $isRenamed || $isMoved || $difference->changes() !== [];
 

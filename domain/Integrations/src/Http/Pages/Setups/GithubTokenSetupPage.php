@@ -47,7 +47,9 @@ final class GithubTokenSetupPage extends SetupStepPageLayout
      */
     #[Computed]
     public ClosureLazy|NextStepData $repositoriesStep {
-        get => Lazy::closure(fn (): NextStepData => NextStepData::at(route('setup.connect.github.repositories', absolute: false)));
+        get => Lazy::closure(
+            fn (): NextStepData => NextStepData::at(route('setup.connect.github.repositories', absolute: false)),
+        );
     }
 
     /**

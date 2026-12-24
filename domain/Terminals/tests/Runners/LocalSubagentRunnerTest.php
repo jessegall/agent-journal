@@ -277,7 +277,10 @@ final class LocalSubagentRunnerTest extends EngineTestCase
             ->post('/terminal/sessions/end', ['failure' => 'Not signed in.'])
             ->assertNoContent();
 
-        $this->assertStringContainsString('Not signed in.', $this->bodiesWrittenBy($receipt->inboxId, Agent::query()->findOrFail($receipt->agentId)->actor_id)[0]);
+        $this->assertStringContainsString(
+            'Not signed in.',
+            $this->bodiesWrittenBy($receipt->inboxId, Agent::query()->findOrFail($receipt->agentId)->actor_id)[0],
+        );
     }
 
     public function test_a_subagent_whose_session_ended_first_still_writes_its_parent_why_it_stopped_once(): void
@@ -381,7 +384,9 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $child = Agent::query()->findOrFail($receipt->agentId);
         $session = strtolower(TerminalChat::query()->forAgent($child->actor_id)->sole()->driver_run_id);
 
-        $this->withToken('a-terminal-token')->post(route('terminals.subagents'))->assertJsonPath('subagents.0.session', $session);
+        $this->withToken('a-terminal-token')
+            ->post(route('terminals.subagents'))
+            ->assertJsonPath('subagents.0.session', $session);
         $this->withToken('a-terminal-token')->post(route('terminals.subagents'))->assertExactJson(['subagents' => []]);
     }
 
@@ -410,13 +415,17 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $session = strtolower(TerminalChat::query()->forAgent($child->actor_id)->sole()->driver_run_id);
 
         $this->withToken('a-terminal-token')->post(route('terminals.processes'))->assertOk();
-        $this->withToken('a-terminal-token')->post(route('terminals.subagents'))->assertJsonPath('subagents.0.session', $session);
+        $this->withToken('a-terminal-token')
+            ->post(route('terminals.subagents'))
+            ->assertJsonPath('subagents.0.session', $session);
 
         $this->travel(31)->seconds();
 
         $starts = $this->withToken('a-terminal-token')->post(route('terminals.processes'))->assertOk()->json('starts');
         $this->assertStringContainsString('launcher.sh" subagents', end($starts)['command']);
-        $this->withToken('a-terminal-token')->post(route('terminals.subagents'))->assertJsonPath('subagents.0.session', $session);
+        $this->withToken('a-terminal-token')
+            ->post(route('terminals.subagents'))
+            ->assertJsonPath('subagents.0.session', $session);
         $this->withToken('a-terminal-token')->post(route('terminals.subagents'), ['started' => $session])->assertOk();
 
         $this->travel(31)->seconds();
@@ -476,7 +485,9 @@ final class LocalSubagentRunnerTest extends EngineTestCase
             $this->travel(31)->seconds();
 
             $this->withToken('a-terminal-token')->post(route('terminals.processes'));
-            $this->withToken('a-terminal-token')->post(route('terminals.subagents'))->assertExactJson(['subagents' => []]);
+            $this->withToken('a-terminal-token')
+                ->post(route('terminals.subagents'))
+                ->assertExactJson(['subagents' => []]);
         }
 
         $child = Agent::query()->findOrFail($receipt->agentId)->actor_id;
@@ -510,8 +521,10 @@ final class LocalSubagentRunnerTest extends EngineTestCase
 
     #[TestWith(['/Users/ada/.local/share/journal/worktrees/ada-builder/project', '/domain/Plugins'])]
     #[TestWith(['/Users/ada/project', '/src'])]
-    public function test_a_subagent_that_went_into_a_folder_of_its_own_can_go_back_and_no_further(string $folder, string $inside): void
-    {
+    public function test_a_subagent_that_went_into_a_folder_of_its_own_can_go_back_and_no_further(
+        string $folder,
+        string $inside,
+    ): void {
         $parent = $this->startedParent();
         $receipt = $this->dispatchedBy($parent);
         $start = $this->startsOf($parent)[0];
@@ -524,9 +537,14 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         ])->assertOk();
 
         $this->readOverviewAs($this->domain(ActorResolver::class)->actorOf($agent->actor_id));
-        DriverRun::query()->where('actor_id', $agent->actor_id)->sole()->forceFill(['working_folder' => '/Users/ada/project'])->save();
+        DriverRun::query()->where('actor_id', $agent->actor_id)
+            ->sole()
+            ->forceFill(['working_folder' => '/Users/ada/project'])
+            ->save();
 
-        $reply = fn (string $command): string => (string) $this->withToken($start->token)->postJson("/hooks/{$start->driver}", [
+        $reply = fn (
+            string $command,
+        ): string => (string) $this->withToken($start->token)->postJson("/hooks/{$start->driver}", [
             'hook_event_name' => 'PreToolUse',
             'session_id' => 'a-session',
             'cwd' => $folder.$inside,
@@ -662,7 +680,10 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $work = AgentAssignment::query()->where('child_actor_id', $childId)->sole();
 
         $this->readOverviewAs($child);
-        $this->asActor($child, fn () => $this->domain(InboxesApi::class)->read($work->inbox_id, [$work->message_id => 1]));
+        $this->asActor(
+            $child,
+            fn () => $this->domain(InboxesApi::class)->read($work->inbox_id, [$work->message_id => 1]),
+        );
 
         $ended = new HookCall('Stop', ['last_assistant_message' => $words], ToolType::Other);
         $response = $this->dispatch(new ListenHookCommand($childId, $ended));

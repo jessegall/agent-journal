@@ -74,7 +74,11 @@ final readonly class NavigationDataResolver implements PageResolver
         usort($entries, self::compareEntries(...));
 
         $appPages = [
-            new NavigationItem('settings', __('core.app_context.navigation.navigation_of.label.settings'), Icon::Settings),
+            new NavigationItem(
+                'settings',
+                __('core.app_context.navigation.navigation_of.label.settings'),
+                Icon::Settings,
+            ),
         ];
 
         if ($this->owner->passes()) {

@@ -58,7 +58,12 @@ final class SpecificationRefused extends DomainRefusal
      */
     public static function unreadable(Option|Throwable $cause = new None()): self
     {
-        return new self(self::UNREADABLE, __('integrations.spec_refused.unreadable'), self::SPECIFICATION, previous: $cause);
+        return new self(
+            self::UNREADABLE,
+            __('integrations.spec_refused.unreadable'),
+            self::SPECIFICATION,
+            previous: $cause,
+        );
     }
 
     /**
@@ -82,7 +87,11 @@ final class SpecificationRefused extends DomainRefusal
      */
     public static function tooManyActions(int $limit): self
     {
-        return new self('spec.actions', __('integrations.spec_refused.actions', ['limit' => $limit]), self::SPECIFICATION);
+        return new self(
+            'spec.actions',
+            __('integrations.spec_refused.actions', ['limit' => $limit]),
+            self::SPECIFICATION,
+        );
     }
 
     /**
@@ -101,6 +110,11 @@ final class SpecificationRefused extends DomainRefusal
      */
     public static function unreachable(Option|Throwable $cause = new None()): self
     {
-        return new self(self::UNREACHABLE, __('integrations.spec_refused.unreachable'), self::SPECIFICATION, previous: $cause);
+        return new self(
+            self::UNREACHABLE,
+            __('integrations.spec_refused.unreachable'),
+            self::SPECIFICATION,
+            previous: $cause,
+        );
     }
 }

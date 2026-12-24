@@ -224,7 +224,9 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
 
         $task = Task::query()->sole();
         $plan = $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Ship it', brief: 'Release it.')));
-        $phase = $this->dispatch(new CreatePhaseCommand($plan->id, CreatePhaseData::new(title: 'Build', goal: 'It runs.')));
+        $phase = $this->dispatch(
+            new CreatePhaseCommand($plan->id, CreatePhaseData::new(title: 'Build', goal: 'It runs.')),
+        );
 
         $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $task->id));
         $this->approvePlan($plan->id);

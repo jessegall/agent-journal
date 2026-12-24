@@ -51,7 +51,10 @@ final class AgentTextFeedTest extends EngineTestCase
 
         $queries = $this->queriesOn('inbox_members', function () use ($origin): void {
             foreach (range(1, 10) as $position) {
-                $this->feed()->receive($origin, new TurnTextPiece(DriverTextType::Thinking, 1, $position, 'I read it. '));
+                $this->feed()->receive(
+                    $origin,
+                    new TurnTextPiece(DriverTextType::Thinking, 1, $position, 'I read it. '),
+                );
             }
         });
 

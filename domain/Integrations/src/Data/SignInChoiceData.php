@@ -68,7 +68,9 @@ final class SignInChoiceData extends JournalData
     public function label(): string
     {
         $labels = array_map(
-            static fn (SignInCredentialData $credential): string => __("integrations.sign_in_types.{$credential->type->value}"),
+            static fn (SignInCredentialData $credential): string => __(
+                "integrations.sign_in_types.{$credential->type->value}",
+            ),
             $this->credentials,
         );
 

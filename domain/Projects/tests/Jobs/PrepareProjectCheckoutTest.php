@@ -85,7 +85,12 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
             $added->environment->valueOf('LOCK_REASON')->get(),
         ]);
 
-        $expected = WorktreeLayout::mountsOf(MountSource::of('/projects/atlas'), $storage->location, $storage->id, false);
+        $expected = WorktreeLayout::mountsOf(
+            MountSource::of('/projects/atlas'),
+            $storage->location,
+            $storage->id,
+            false,
+        );
 
         $this->assertEquals(
             $expected,

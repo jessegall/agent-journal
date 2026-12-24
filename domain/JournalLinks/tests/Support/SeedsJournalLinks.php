@@ -28,8 +28,11 @@ trait SeedsJournalLinks
     /**
      * An invite of the actor that works for a day unless told otherwise.
      */
-    private function invite(Actor $actor, string|null $code = null, CarbonInterface|null $expiresAt = null): JournalInvite
-    {
+    private function invite(
+        Actor $actor,
+        string|null $code = null,
+        CarbonInterface|null $expiresAt = null,
+    ): JournalInvite {
         $digest = LinkSecret::digestOf($code ?? LinkSecret::make());
 
         $new = new NewInvite('Website', $digest, $expiresAt ?? now()->addDay());
@@ -40,8 +43,11 @@ trait SeedsJournalLinks
     /**
      * A chat of the actor that another journal joined with the key.
      */
-    private function hostLink(Actor $actor, string|null $key = null, string $journalName = 'Journal of Ada'): JournalLink
-    {
+    private function hostLink(
+        Actor $actor,
+        string|null $key = null,
+        string $journalName = 'Journal of Ada',
+    ): JournalLink {
         $inbox = $this->domain(InboxesApi::class)->createFor($actor, 'Website', $actor);
         $digest = LinkSecret::digestOf($key ?? LinkSecret::make());
 

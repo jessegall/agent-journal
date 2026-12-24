@@ -19,7 +19,8 @@ use Domain\Integrations\Models\IntegrationAccount;
  * @extends IntegrationAccountCommand<null>
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class StopAllowingAllActionsInChatCommand extends IntegrationAccountCommand implements AuthenticatedCommand
+final readonly class StopAllowingAllActionsInChatCommand extends IntegrationAccountCommand implements
+    AuthenticatedCommand
 {
     use HasAuthenticatedActor;
 

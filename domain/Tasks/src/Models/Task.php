@@ -152,7 +152,13 @@ use ValueError;
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,
 ])]
-final class Task extends RootModel implements ActionableRecord, AddressedRecord, ApiRecordProvider, ListedRecord, ReadableRecord, SearchableRecord
+final class Task extends RootModel implements
+    ActionableRecord,
+    AddressedRecord,
+    ApiRecordProvider,
+    ListedRecord,
+    ReadableRecord,
+    SearchableRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;

@@ -75,7 +75,12 @@ use Override;
 #[SequenceNumber('number')]
 #[Searchable('title', 'text')]
 #[ReloadSignal(NotificationEvent::class)]
-final class Notification extends RootModel implements ActionableRecord, ListedRecord, PrivateRecord, ReadableRecord, SearchableRecord
+final class Notification extends RootModel implements
+    ActionableRecord,
+    ListedRecord,
+    PrivateRecord,
+    ReadableRecord,
+    SearchableRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;

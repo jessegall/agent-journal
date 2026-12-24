@@ -46,7 +46,9 @@ final readonly class BoxAgentMessage
     {
         $memberIds = $this->membersIn($created->inboxId);
 
-        if (count($memberIds) < 2 || new UserActorType()->includesAnyOf($memberIds) || $this->isShownAsSubagent($created->inboxId)) {
+        if (count($memberIds) < 2
+            || new UserActorType()->includesAnyOf($memberIds)
+            || $this->isShownAsSubagent($created->inboxId)) {
             return;
         }
 

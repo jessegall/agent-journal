@@ -77,7 +77,11 @@ final class AccountRefused extends DomainRefusal
      */
     public static function loginTakesNoCode(): self
     {
-        return new self('account.login_takes_no_code', __('core.engine.drivers.accounts.refused.login_takes_no_code'), 'code');
+        return new self(
+            'account.login_takes_no_code',
+            __('core.engine.drivers.accounts.refused.login_takes_no_code'),
+            'code',
+        );
     }
 
     /**

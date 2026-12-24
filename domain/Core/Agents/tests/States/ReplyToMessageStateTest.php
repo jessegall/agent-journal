@@ -301,7 +301,11 @@ final class ReplyToMessageStateTest extends EngineTestCase
         foreach (range(1, $this->limit() + 1) as $use) {
             $ofSubagent = $this->listen(HookType::ToolRequested, ToolType::Shell, $subagent);
 
-            $this->assertNotSame(HookDecision::Deny, $ofSubagent->decision, "Tool use {$use} of the subagent was refused.");
+            $this->assertNotSame(
+                HookDecision::Deny,
+                $ofSubagent->decision,
+                "Tool use {$use} of the subagent was refused.",
+            );
         }
 
         $this->assertStringNotContainsString($messageId, $toSubagent->context->getOrElse(''));
@@ -336,7 +340,10 @@ final class ReplyToMessageStateTest extends EngineTestCase
         $messageId = $this->write();
 
         $this->startTurn();
-        $this->asActor($this->agent, fn () => $this->dispatch(new ReadMessagesCommand([$this->inboxId], [$messageId => 1])));
+        $this->asActor(
+            $this->agent,
+            fn () => $this->dispatch(new ReadMessagesCommand([$this->inboxId], [$messageId => 1])),
+        );
 
         $this->assertNotContains(HookDecision::Deny, $this->decisionsOfToolUses($this->limit() + 1));
     }

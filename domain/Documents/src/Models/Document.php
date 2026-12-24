@@ -107,7 +107,14 @@ use Override;
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,
 ])]
-final class Document extends RootModel implements ActionableRecord, AddressedRecord, DownloadableRecord, ListedRecord, ReadableRecord, SearchableRecord, WrittenText
+final class Document extends RootModel implements
+    ActionableRecord,
+    AddressedRecord,
+    DownloadableRecord,
+    ListedRecord,
+    ReadableRecord,
+    SearchableRecord,
+    WrittenText
 {
     use BelongsToOneActor;
     use DocumentRelationApi;

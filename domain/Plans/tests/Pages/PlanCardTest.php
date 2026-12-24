@@ -66,7 +66,10 @@ final class PlanCardTest extends EngineTestCase
 
         $finished = $this->cardOf($planId);
         $after = $finished->value?->text->get();
-        $this->assertSame([1, 0, 2], [$finished->progress->done, $finished->progress->testing, $finished->progress->total]);
+        $this->assertSame(
+            [1, 0, 2],
+            [$finished->progress->done, $finished->progress->testing, $finished->progress->total],
+        );
 
         $this->assertSame(__('plans.card.from_plan.progress', [
             'finished' => 0,

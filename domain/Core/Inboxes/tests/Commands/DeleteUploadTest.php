@@ -88,7 +88,9 @@ final class DeleteUploadTest extends EngineTestCase
         Storage::fake('uploads');
 
         $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$this->actor()]);
-        $this->dispatch(new CreateUploadCommand($inbox->id, CreateUploadData::new(UploadedFile::fake()->create('notes.txt', 2))));
+        $this->dispatch(
+            new CreateUploadCommand($inbox->id, CreateUploadData::new(UploadedFile::fake()->create('notes.txt', 2))),
+        );
 
         try {
             DB::transaction(function () use ($inbox): void {

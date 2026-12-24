@@ -49,7 +49,10 @@ final class TaskOverviewToolTest extends EngineTestCase
         $message = $inboxes->send($chat->id, $body);
         $task = $this->task([$message->id]);
 
-        JournalServer::tool(TaskOverviewTool::class, ['task' => $task->id])->assertSee([$body, "message:{$message->id}"]);
+        JournalServer::tool(
+            TaskOverviewTool::class,
+            ['task' => $task->id],
+        )->assertSee([$body, "message:{$message->id}"]);
 
         $this->asActor(
             $this->newActor(),

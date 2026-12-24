@@ -100,7 +100,13 @@ use Override;
 #[TextColumns('name', 'body')]
 #[ReloadSignal(UserInstructionEvent::class)]
 #[Mentionable(['instruction'], ['name' => ColumnMatch::CloseText])]
-final class UserInstruction extends RootModel implements ActionableRecord, DownloadableRecord, ListedRecord, ReadableRecord, SearchableRecord, WrittenText
+final class UserInstruction extends RootModel implements
+    ActionableRecord,
+    DownloadableRecord,
+    ListedRecord,
+    ReadableRecord,
+    SearchableRecord,
+    WrittenText
 {
     use HasDrafts;
 

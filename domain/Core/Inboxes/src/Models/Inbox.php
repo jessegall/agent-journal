@@ -119,7 +119,13 @@ use Override;
 #[ReloadSignal(InboxEvent::class)]
 #[Searchable('label', 'messages.body', 'uploads.name')]
 #[Mentionable(['chat', 'inbox', 'conversation'], ['label' => ColumnMatch::CloseText])]
-final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvider, ListedRecord, PrivateRecord, ReadableRecord, SearchableRecord
+final class Inbox extends RootModel implements
+    ActionableRecord,
+    ApiRecordProvider,
+    ListedRecord,
+    PrivateRecord,
+    ReadableRecord,
+    SearchableRecord
 {
     use InboxRelationApi;
     use MatchesWords;

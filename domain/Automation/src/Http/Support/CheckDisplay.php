@@ -20,7 +20,11 @@ use Domain\Automation\Support\CheckRunners;
 /** Presents check status and output to a viewer authorized for its folder. */
 final readonly class CheckDisplay
 {
-    public function __construct(private AutomationPolicy $policy, private AutomationAccess $access, private CheckRunners $runners) {}
+    public function __construct(
+        private AutomationPolicy $policy,
+        private AutomationAccess $access,
+        private CheckRunners $runners,
+    ) {}
 
     /** @return Option<CheckDisplayData> The readable result, including a check that has yet to run. */
     public function of(Actor $viewer, Automation $automation): Option

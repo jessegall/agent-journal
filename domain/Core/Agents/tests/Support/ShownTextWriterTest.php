@@ -72,7 +72,10 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->runIn($agent, $this->actor());
 
         $this->freezeSecond();
-        $this->toolRequestOf($agent, ['journal_texts' => [['id' => 'a', 'text' => self::SAMPLE_LINE, 'secondsAgo' => 6]]]);
+        $this->toolRequestOf(
+            $agent,
+            ['journal_texts' => [['id' => 'a', 'text' => self::SAMPLE_LINE, 'secondsAgo' => 6]]],
+        );
 
         $message = DB::table('messages')->sole();
 

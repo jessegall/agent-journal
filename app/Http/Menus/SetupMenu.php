@@ -67,7 +67,10 @@ final readonly class SetupMenu implements LazyMenu
                 'change' => 'restart',
             ]);
 
-            $actions[] = PageActionData::post(__('core.pages.settings.setups_index.actions_of.label.restart'), $restartHref);
+            $actions[] = PageActionData::post(
+                __('core.pages.settings.setups_index.actions_of.label.restart'),
+                $restartHref,
+            );
         }
 
         return $actions;
@@ -82,8 +85,14 @@ final readonly class SetupMenu implements LazyMenu
      */
     public static function leadingActionsOf(Setup $setup, SetupRun $run): array
     {
-        $start = PageActionData::visit(__('core.pages.settings.setups_index.actions_of.label.start'), $setup->hrefOf(1));
-        $continue = PageActionData::visit(__('core.pages.settings.setups_index.actions_of.label.continue'), $setup->hrefOf($run->stage));
+        $start = PageActionData::visit(
+            __('core.pages.settings.setups_index.actions_of.label.start'),
+            $setup->hrefOf(1),
+        );
+        $continue = PageActionData::visit(
+            __('core.pages.settings.setups_index.actions_of.label.continue'),
+            $setup->hrefOf($run->stage),
+        );
 
         return match ($run->status) {
             SetupRunStatus::NotStarted, SetupRunStatus::Skipped => [$start],

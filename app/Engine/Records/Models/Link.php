@@ -249,10 +249,14 @@ final class Link extends RootModel
     {
         $query
             ->where(
-                static fn (Builder $links) => $links->where(self::endIs('source', $record))->where('target_type', $type),
+                static fn (Builder $links) => $links->where(
+                    self::endIs('source', $record),
+                )->where('target_type', $type),
             )
             ->orWhere(
-                static fn (Builder $links) => $links->where(self::endIs('target', $record))->where('source_type', $type),
+                static fn (Builder $links) => $links->where(
+                    self::endIs('target', $record),
+                )->where('source_type', $type),
             );
     }
 

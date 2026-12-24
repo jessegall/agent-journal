@@ -242,7 +242,9 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
      */
     private function fileText(string $name): Option
     {
-        return Option::fromValue("{$this->folder}/{$name}")->filter($this->files->exists(...))->map($this->files->get(...));
+        return Option::fromValue("{$this->folder}/{$name}")
+            ->filter($this->files->exists(...))
+            ->map($this->files->get(...));
     }
 
     /**

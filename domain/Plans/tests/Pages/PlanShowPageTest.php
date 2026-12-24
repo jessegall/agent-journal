@@ -52,7 +52,10 @@ final class PlanShowPageTest extends EngineTestCase
             ->where('phases.phases.0.isCurrent', true)
             ->where('phases.phases.0.progress.total', 1)
             ->where('phases.phases.0.tasks.0.text', "Task {$task->number} · Fix the socket")
-            ->where('reader.menu', static fn (mixed $menu): bool => ! str_contains((string) json_encode($menu), 'Approve')));
+            ->where(
+                'reader.menu',
+                static fn (mixed $menu): bool => ! str_contains((string) json_encode($menu), 'Approve'),
+            ));
     }
 
     public function test_a_phase_offers_add_task_and_its_form_adds_an_open_task(): void

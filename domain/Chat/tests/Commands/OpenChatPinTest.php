@@ -53,7 +53,9 @@ final class OpenChatPinTest extends EngineTestCase
         $chatId = $this->dockChat();
         $this->pin($chatId, 'https://example.com/booking');
 
-        $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page->where('pins.0.open', null));
+        $this->get("/chats/{$chatId}")->assertInertia(
+            fn (AssertableInertia $page) => $page->where('pins.0.open', null),
+        );
     }
 
     public function test_a_press_on_the_page_records_it_for_someone_who_only_reads_along(): void

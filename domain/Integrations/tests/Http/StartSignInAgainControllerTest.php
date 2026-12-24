@@ -57,7 +57,8 @@ final class StartSignInAgainControllerTest extends EngineTestCase
         Http::assertSentCount(2);
 
         Http::assertSent(static fn (Request $request): bool => (
-            $request->url() === self::WEATHER_URL.'/status' && $request->hasHeader('Authorization', 'Bearer another-key')
+            $request->url() === self::WEATHER_URL.'/status'
+                && $request->hasHeader('Authorization', 'Bearer another-key')
         ));
     }
 

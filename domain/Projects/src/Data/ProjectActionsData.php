@@ -131,9 +131,14 @@ final class ProjectActionsData extends RecordActionsData
      */
     public static function inspectionOf(Project $project): PageActionData
     {
-        return PageActionData::ofCommand(__('projects.actions.check_files'), StartStorageInspectionCommand::class, $project->id, [
-            'notice' => __('projects.actions.checking_files'),
-        ]);
+        return PageActionData::ofCommand(
+            __('projects.actions.check_files'),
+            StartStorageInspectionCommand::class,
+            $project->id,
+            [
+                'notice' => __('projects.actions.checking_files'),
+            ],
+        );
     }
 
     /**
@@ -282,10 +287,15 @@ final class ProjectActionsData extends RecordActionsData
      */
     public static function cancelActionOf(Project $project, ProjectStorage $storage): PageActionData
     {
-        return PageActionData::ofCommand(__('projects.actions.cancel_access'), CancelFolderAccessCommand::class, $project->id, [
-            'storage' => $storage->id,
-            'notice' => __('projects.actions.access_cancelled'),
-        ]);
+        return PageActionData::ofCommand(
+            __('projects.actions.cancel_access'),
+            CancelFolderAccessCommand::class,
+            $project->id,
+            [
+                'storage' => $storage->id,
+                'notice' => __('projects.actions.access_cancelled'),
+            ],
+        );
     }
 
     /**
@@ -392,9 +402,14 @@ final class ProjectActionsData extends RecordActionsData
      */
     public static function backUpActionOf(Project $project): PageActionData
     {
-        return PageActionData::ofCommand(__('projects.actions.back_up'), CreateProjectBackupCommand::class, $project->id, [
-            'notice' => __('projects.actions.backing_up'),
-        ]);
+        return PageActionData::ofCommand(
+            __('projects.actions.back_up'),
+            CreateProjectBackupCommand::class,
+            $project->id,
+            [
+                'notice' => __('projects.actions.backing_up'),
+            ],
+        );
     }
 
     /**
@@ -459,9 +474,14 @@ final class ProjectActionsData extends RecordActionsData
      */
     public static function storageActionOf(Project $project): PageActionData
     {
-        return PageActionData::ofCommand(__('projects.actions.make_place'), CreateProjectStorageCommand::class, $project->id, [
-            'notice' => __('projects.actions.making_place'),
-        ]);
+        return PageActionData::ofCommand(
+            __('projects.actions.make_place'),
+            CreateProjectStorageCommand::class,
+            $project->id,
+            [
+                'notice' => __('projects.actions.making_place'),
+            ],
+        );
     }
 
     /**

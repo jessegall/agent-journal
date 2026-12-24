@@ -48,8 +48,13 @@ final class ChatPinData extends JournalData
     /**
      * The pin with how its destination shows.
      */
-    public static function ofPin(ChatPin $pin, ShownDestination $shown, string $authorName, bool $mayClose, bool $isNew): self
-    {
+    public static function ofPin(
+        ChatPin $pin,
+        ShownDestination $shown,
+        string $authorName,
+        bool $mayClose,
+        bool $isNew,
+    ): self {
         return new self(
             $pin->id,
             $pin->text,

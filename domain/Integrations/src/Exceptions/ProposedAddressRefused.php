@@ -24,7 +24,12 @@ final class ProposedAddressRefused extends DomainRefusal
      */
     public static function notReached(Throwable $cause): self
     {
-        return new self('proposed_address.not_reached', __('integrations.proposal_reading.not_reached'), self::ADDRESS, $cause);
+        return new self(
+            'proposed_address.not_reached',
+            __('integrations.proposal_reading.not_reached'),
+            self::ADDRESS,
+            $cause,
+        );
     }
 
     /**
@@ -35,7 +40,12 @@ final class ProposedAddressRefused extends DomainRefusal
      */
     public static function withoutActions(Option|Throwable $cause = new None()): self
     {
-        return new self('proposed_address.no_actions', __('integrations.proposal_reading.no_actions'), self::ADDRESS, $cause);
+        return new self(
+            'proposed_address.no_actions',
+            __('integrations.proposal_reading.no_actions'),
+            self::ADDRESS,
+            $cause,
+        );
     }
 
     /**

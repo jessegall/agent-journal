@@ -40,7 +40,10 @@ final class WriteQuestionAnswerTest extends EngineTestCase
 
     public function test_an_answer_of_several_choices_starts_on_a_line_of_its_own(): void
     {
-        $this->assertStringEndsWith(": \n\n- Dutch\n- English", WriteQuestionAnswer::messageOf(3, "- Dutch\n- English"));
+        $this->assertStringEndsWith(
+            ": \n\n- Dutch\n- English",
+            WriteQuestionAnswer::messageOf(3, "- Dutch\n- English"),
+        );
     }
 
     public function test_the_job_run_twice_leaves_one_message(): void

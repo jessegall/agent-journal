@@ -70,7 +70,9 @@ final class NewestChatEntriesDataResolver implements PageResolver
         $lastRead = $this->lastReadOf($page, $cursor);
 
         $changed = $lastRead
-            ->map(fn (ChatChangeCursor $held): ChatEntryPage => $this->pager->changedIn($inbox, $page, $held->checkedAt))
+            ->map(
+                fn (ChatChangeCursor $held): ChatEntryPage => $this->pager->changedIn($inbox, $page, $held->checkedAt),
+            )
             ->getOrElse($page);
 
         $changes = $this->reader->changesOf($inbox, $page, $changed, $cursor, $lastRead);

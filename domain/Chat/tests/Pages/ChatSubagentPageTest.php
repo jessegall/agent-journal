@@ -69,9 +69,15 @@ final class ChatSubagentPageTest extends EngineTestCase
             ->where('panel.backHref', route('chats.subagents', ['inbox' => $chatId]))
             ->where('subagentTab', 'overview')
             ->has('subagentTabs', 5)
-            ->where('subagentTabs.0.href', route('chats.subagents.overview', ['inbox' => $chatId, 'record' => $child->id]))
+            ->where(
+                'subagentTabs.0.href',
+                route('chats.subagents.overview', ['inbox' => $chatId, 'record' => $child->id]),
+            )
             ->where('subagent.reader.title', $child->name)
-            ->where('subagent.reader.facts.1', static fn (string $facts): bool => str_contains($facts, self::RECORDED_TITLE))
+            ->where(
+                'subagent.reader.facts.1',
+                static fn (string $facts): bool => str_contains($facts, self::RECORDED_TITLE),
+            )
             ->where('subagent.reader.facts.1', static fn (string $facts): bool => str_contains($facts, $runsOn))
             ->where('subagent.reader.state.label', SubagentStatus::Running->label())
             ->where('subagent.reader.menu.groups.0.items.0.action.page.href', route('agents.show', $child->id))
@@ -82,7 +88,10 @@ final class ChatSubagentPageTest extends EngineTestCase
             ->where('subagent.stop', null)
             ->where('subagentOverview.work', self::RECORDED_WORK)
             ->has('subagentOverview.activity', 2)
-            ->where('subagentOverview.activity.1.words', trans_choice('chat.pages.subagents.did.read', 1, ['name' => 'notes.txt']))
+            ->where(
+                'subagentOverview.activity.1.words',
+                trans_choice('chat.pages.subagents.did.read', 1, ['name' => 'notes.txt']),
+            )
             ->has('subagentOverview.records', 0)
             ->has('subagentOverview.log', 0)
             ->missing('subagentFiles'));
@@ -122,7 +131,10 @@ final class ChatSubagentPageTest extends EngineTestCase
             ->where('subagentFiles.0.path', 'domain/Chat/x.vue'));
 
         $this->open($chatId, $child, 'chats.subagents.activity')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('subagentActivity.0.words', trans_choice('chat.pages.subagents.did.write', 1, ['name' => 'x.vue'])));
+            ->where(
+                'subagentActivity.0.words',
+                trans_choice('chat.pages.subagents.did.write', 1, ['name' => 'x.vue']),
+            ));
     }
 
     /**
@@ -231,7 +243,10 @@ final class ChatSubagentPageTest extends EngineTestCase
             ->where('subagentMessages.1.author.name', $child->name)
             ->where('subagentMessages.1.text', $text)
             ->where('subagentMessages.1.html', static fn (string $html): bool => str_contains($html, $link))
-            ->where('subagentMessages.1.textBlocks.0.html', static fn (string $html): bool => str_contains($html, $link)));
+            ->where(
+                'subagentMessages.1.textBlocks.0.html',
+                static fn (string $html): bool => str_contains($html, $link),
+            ));
 
         $this->open($chatId, $child, 'chats.subagents.activity')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('subagentActivity.0.words', 'php artisan test')
@@ -258,7 +273,12 @@ final class ChatSubagentPageTest extends EngineTestCase
             'call' => $terminal->inertiaProps('subagentCommands.0.key'),
         ];
         $page = $terminal->viewData('page');
-        $reload = new ReloadRequest(route('chats.subagents.terminal', $address), $page['component'], $page['version'], only: 'subagentCalls');
+        $reload = new ReloadRequest(
+            route('chats.subagents.terminal', $address),
+            $page['component'],
+            $page['version'],
+            only: 'subagentCalls',
+        );
         $reload()->assertInertia(fn (AssertableInertia $page) => $page
             ->has('subagentCalls', 1)
             ->where('subagentCalls.0.key', $address['call'])
@@ -295,7 +315,10 @@ final class ChatSubagentPageTest extends EngineTestCase
         $reload()->assertInertia(fn (AssertableInertia $page) => $page
             ->has('subagentCalls', 1)
             ->where('subagentCalls.0.input', json_encode($input, JSON_PRETTY_PRINT))
-            ->where('subagentCalls.0.output', static fn (string $text): bool => str_contains($text, 'Read the routes')));
+            ->where(
+                'subagentCalls.0.output',
+                static fn (string $text): bool => str_contains($text, 'Read the routes'),
+            ));
     }
 
     public function test_a_long_command_comes_short_with_its_line_and_whole_once_the_line_opens(): void
@@ -323,7 +346,9 @@ final class ChatSubagentPageTest extends EngineTestCase
         $page = $activity->viewData('page');
         $href = route('chats.subagents.activity', $address);
         $reload = new ReloadRequest($href, $page['component'], $page['version'], only: 'subagentCalls');
-        $reload()->assertInertia(fn (AssertableInertia $page) => $page->where('subagentCalls.0.command.text', $command));
+        $reload()->assertInertia(
+            fn (AssertableInertia $page) => $page->where('subagentCalls.0.command.text', $command),
+        );
     }
 
     public function test_a_tool_of_which_nothing_is_kept_does_not_open(): void
@@ -471,8 +496,11 @@ final class ChatSubagentPageTest extends EngineTestCase
      * @param  string  $routeName
      * @return TestResponse<Response>
      */
-    private function open(string $chatId, AgentResource $child, string $routeName = 'chats.subagents.show'): TestResponse
-    {
+    private function open(
+        string $chatId,
+        AgentResource $child,
+        string $routeName = 'chats.subagents.show',
+    ): TestResponse {
         return $this->get(route($routeName, [
             'inbox' => $chatId,
             'record' => $child->id,

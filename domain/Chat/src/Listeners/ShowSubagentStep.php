@@ -34,7 +34,9 @@ final readonly class ShowSubagentStep
 
         foreach ($this->agents->findMany(AgentFilters::forActors($call->actorId)->subagents()) as $agent) {
             foreach ($agent->ownerActorId as $ownerId) {
-                $this->events->dispatch(new SubagentStepShown($ownerId, $agent->id, $call->hookId, self::lineOf($call)));
+                $this->events->dispatch(
+                    new SubagentStepShown($ownerId, $agent->id, $call->hookId, self::lineOf($call)),
+                );
             }
         }
     }

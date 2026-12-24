@@ -217,7 +217,13 @@ use Override;
     GetFilesDialog::class,
     CloneRepositoryDialog::class,
 )]
-final class Project extends RootModel implements ActionableRecord, AddressedRecord, ApiRecordProvider, ListedRecord, ReadableRecord, SearchableRecord
+final class Project extends RootModel implements
+    ActionableRecord,
+    AddressedRecord,
+    ApiRecordProvider,
+    ListedRecord,
+    ReadableRecord,
+    SearchableRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -1192,7 +1198,10 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function recentTransfers(): HasMany
     {
-        return $this->hasMany(ProjectTransfer::class, 'project_id')->completed()->latest('updated_at')->limit(ProjectPageData::MOMENT_MAXIMUM);
+        return $this->hasMany(ProjectTransfer::class, 'project_id')
+            ->completed()
+            ->latest('updated_at')
+            ->limit(ProjectPageData::MOMENT_MAXIMUM);
     }
 
     /**
@@ -1202,7 +1211,10 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function recentCopies(): HasMany
     {
-        return $this->hasMany(ProjectCheckout::class, 'project_id')->separateCopy()->latest()->limit(ProjectPageData::MOMENT_MAXIMUM);
+        return $this->hasMany(ProjectCheckout::class, 'project_id')
+            ->separateCopy()
+            ->latest()
+            ->limit(ProjectPageData::MOMENT_MAXIMUM);
     }
 
     /**
@@ -1212,7 +1224,10 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function recentBackups(): HasMany
     {
-        return $this->hasMany(ProjectBackup::class, 'project_id')->withLocation()->latest()->limit(ProjectPageData::MOMENT_MAXIMUM);
+        return $this->hasMany(ProjectBackup::class, 'project_id')
+            ->withLocation()
+            ->latest()
+            ->limit(ProjectPageData::MOMENT_MAXIMUM);
     }
 
     /**
@@ -1222,7 +1237,10 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function recentMoves(): HasMany
     {
-        return $this->hasMany(StorageOperation::class, 'project_id')->finishedMove()->latest('updated_at')->limit(ProjectPageData::MOMENT_MAXIMUM);
+        return $this->hasMany(StorageOperation::class, 'project_id')
+            ->finishedMove()
+            ->latest('updated_at')
+            ->limit(ProjectPageData::MOMENT_MAXIMUM);
     }
 
     /**
@@ -2433,7 +2451,9 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
 
         $unjoined = self::query()->linkedByKeyDigest($digest)->whereNull('joined_project_id')->select('id');
 
-        $query->where(static fn (Builder $holding): Builder => $holding->whereIn('id', $linked)->orWhereIn('id', $unjoined));
+        $query->where(
+            static fn (Builder $holding): Builder => $holding->whereIn('id', $linked)->orWhereIn('id', $unjoined),
+        );
     }
 
     /**

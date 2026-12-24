@@ -44,7 +44,10 @@ final class ProfileSecretGrantTest extends EngineTestCase
 
         $this->assertSame([$secret->id], $shared->idsFor($agent->actorId()));
         $this->assertSame([], $shared->idsFor($outsider->actorId()));
-        $this->assertStringContainsString("{$secret->name}: `{$secret->token()}`", $placeholder->valueFor($agent)->get());
+        $this->assertStringContainsString(
+            "{$secret->name}: `{$secret->token()}`",
+            $placeholder->valueFor($agent)->get(),
+        );
         $this->assertTrue($placeholder->valueFor($outsider)->isEmpty());
     }
 

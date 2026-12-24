@@ -433,7 +433,9 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
             ->toBase()
             ->get(['driver_run_id', 'path']);
 
-        $actorIds = DriverRun::query()->whereKey($changes->pluck('driver_run_id')->unique()->all())->pluck('actor_id', 'id');
+        $actorIds = DriverRun::query()
+            ->whereKey($changes->pluck('driver_run_id')->unique()->all())
+            ->pluck('actor_id', 'id');
         $paths = [];
 
         foreach ($changes as $change) {

@@ -25,7 +25,10 @@ final class MachineMemoryScriptTest extends EngineTestCase
         $folder = sys_get_temp_dir().'/machine-memory-'.Str::random(8);
 
         File::ensureDirectoryExists($folder);
-        File::put("{$folder}/sysctl", "#!/bin/sh\ncase \"\$2\" in hw.memsize) echo 25769803776 ;; *) echo {$level} ;; esac\n");
+        File::put(
+            "{$folder}/sysctl",
+            "#!/bin/sh\ncase \"\$2\" in hw.memsize) echo 25769803776 ;; *) echo {$level} ;; esac\n",
+        );
         File::chmod("{$folder}/sysctl", 0755);
 
         $output = $this->readWith("{$folder}:".getenv('PATH'));
@@ -37,7 +40,10 @@ final class MachineMemoryScriptTest extends EngineTestCase
 
     public function test_linux_tells_all_its_memory(): void
     {
-        $this->assertMatchesRegularExpression('/^total=[1-9]\d+,short=(yes|no)\n$/', $this->readWith((string) getenv('PATH')));
+        $this->assertMatchesRegularExpression(
+            '/^total=[1-9]\d+,short=(yes|no)\n$/',
+            $this->readWith((string) getenv('PATH')),
+        );
     }
 
     private function readWith(string $path): string

@@ -44,7 +44,10 @@ final class ChatEntryData extends JournalData implements Contextual
         get => match ($this->type) {
             ChatEntryType::Message => new Some(MenuReferenceData::to(MessageMenu::class, $this->id)),
             ChatEntryType::Mark => new Some(MenuReferenceData::to(MarkMenu::class, $this->id)),
-            ChatEntryType::Card, ChatEntryType::Moment, ChatEntryType::AgentMessage, ChatEntryType::SubagentMessage => new None(),
+            ChatEntryType::Card,
+            ChatEntryType::Moment,
+            ChatEntryType::AgentMessage,
+            ChatEntryType::SubagentMessage => new None(),
         };
     }
 

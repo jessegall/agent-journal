@@ -67,7 +67,9 @@ final class CommandCardTest extends EngineTestCase
         $run = $this->workInRun($this->current()->actor(), $chatId);
         $process = $this->runShellCommand($run->id, ShellCall::requested('call-1', 'make'));
 
-        $this->dispatch(new FinishProcessCommand($process->id, FinishProcessData::new(0, implode("\n", range(1, 150)))));
+        $this->dispatch(
+            new FinishProcessCommand($process->id, FinishProcessData::new(0, implode("\n", range(1, 150)))),
+        );
 
         $lines = explode("\n", $this->cardOfProcess($process->id)->output->get());
 

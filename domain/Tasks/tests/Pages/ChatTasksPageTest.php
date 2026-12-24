@@ -146,7 +146,11 @@ final class ChatTasksPageTest extends EngineTestCase
 
         $ofItsTask = '.'.LiveGroup::listenedNameAt(TaskEvent::class, RecordReference::to(Task::class, $recordId));
 
-        foreach ([$list['liveProps']['items'], $record['liveProps']['record'], $record['liveProps']['timeline']] as $piece) {
+        foreach ([
+            $list['liveProps']['items'],
+            $record['liveProps']['record'],
+            $record['liveProps']['timeline'],
+        ] as $piece) {
             $events = array_merge(...array_column($piece['listeners'], 'events'));
 
             $this->assertContains($ofItsTask, $events);
@@ -161,8 +165,14 @@ final class ChatTasksPageTest extends EngineTestCase
         $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: $members)->id;
         $page = OpenChatPage::open($this, route('chats.tasks', ['inbox' => $chatId]));
 
-        $this->assertNotContains('currentTask', $page->readsFor(fn (): mixed => $this->startedTaskOf($this->host(), 'Elsewhere')));
-        $this->assertContains('currentTask', $page->readsFor(fn (): mixed => $this->startedTaskOf($host, 'Written on')));
+        $this->assertNotContains(
+            'currentTask',
+            $page->readsFor(fn (): mixed => $this->startedTaskOf($this->host(), 'Elsewhere')),
+        );
+        $this->assertContains(
+            'currentTask',
+            $page->readsFor(fn (): mixed => $this->startedTaskOf($host, 'Written on')),
+        );
         $this->assertSame('Written on', $page->props['currentTask']['title']);
     }
 
@@ -177,7 +187,10 @@ final class ChatTasksPageTest extends EngineTestCase
             $inTheChat = LiveGroup::listenedNameAt($changes, RecordReference::to(Inbox::class, $chatId));
 
             $this->assertStringContainsString(json_encode('.'.$inTheChat, JSON_THROW_ON_ERROR), $listeners);
-            $this->assertStringNotContainsString(json_encode('.'.LiveGroup::nameOf($changes), JSON_THROW_ON_ERROR), $listeners);
+            $this->assertStringNotContainsString(
+                json_encode('.'.LiveGroup::nameOf($changes), JSON_THROW_ON_ERROR),
+                $listeners,
+            );
         }
 
         foreach ([MessageEvent::class, ProcessEvent::class] as $changesNothing) {
