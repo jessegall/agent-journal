@@ -395,9 +395,20 @@ final class PluginCheckRun extends ChildModel implements Prunable
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofWholeProject(Builder $query): void
+    protected function forWholeProject(Builder $query): void
     {
         $query->where('reach', RunReach::Project);
+    }
+
+    /**
+     * Limits the runs to the earlier ones of the same check of the same plugin.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function beforeRun(Builder $query, self $run): void
+    {
+        $query->where('plugin_id', $run->plugin_id)->where('check_key', $run->check_key)->where('id', '<', $run->id);
     }
 
     /**
@@ -527,10 +538,8 @@ final class PluginCheckRun extends ChildModel implements Prunable
     {
         return self::queryUnder(Plugin::query())
             ->forWorkingFolder($this->workingFolder())
-            ->where('plugin_id', $this->plugin_id)
-            ->where('check_key', $this->check_key)
-            ->where('id', '<', $this->id)
-            ->ofWholeProject()
+            ->beforeRun($this)
+            ->forWholeProject()
             ->withResult()
             ->newestFirst()
             ->option()
