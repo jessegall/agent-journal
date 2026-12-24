@@ -120,14 +120,11 @@
     },
     "scripts": {
         "setup": [
-            "composer install",
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
+            "composer install",
             "@php artisan key:generate",
             "@php artisan migrate --force",
-            "@php artisan numbers:install",
-            "@php artisan skill:refresh",
-            "@php artisan agents:install",
-            "npm install",
+            "npm ci",
             "@types:generate",
             "npm run build"
         ],

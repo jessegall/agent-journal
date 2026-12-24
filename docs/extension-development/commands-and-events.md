@@ -1,0 +1,355 @@
+# Commands and events
+
+Every change in the journal goes the same way:
+
+```
+a form, a tool, a job  ──▶  command  ──▶  handler  ──▶  model  ──▶  event  ──▶  listeners, open pages
+                            what to do    who does it   the change   what happened
+```
+
+So a change works the same for a user and for an agent, and others can follow what happens without your code knowing them.
+
+## A command
+
+A command is one thing somebody asks for. It holds values and does nothing.
+
+**`src/Commands/UpdateBoxLabel/UpdateBoxLabelCommand.php`**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\BoxLabels\Commands\UpdateBoxLabel;
+
+use App\Engine\Bus\Attributes\Target;
+use App\Engine\Bus\Command;
+use Domain\BoxLabels\Data\UpdateBoxLabelData;
+use Domain\BoxLabels\Models\BoxLabel;
+use Domain\BoxLabels\Resources\BoxLabelResource;
+
+/**
+ * Changes a label.
+ *
+ * @extends Command<BoxLabelResource>
+ */
+final readonly class UpdateBoxLabelCommand extends Command
+{
+    public function __construct(
+        #[Target(BoxLabel::class)]
+        public string $labelId,
+        public UpdateBoxLabelData $data,
+    ) {}
+}
+```
+
+- `#[Target(BoxLabel::class)]` says that this id is a record. The journal finds it, locks it, and gives it to the handler.
+  Nobody else can change it until the command is done. A record that is not there is "not found".
+- `@extends Command<BoxLabelResource>` says what comes back, so PHPStan knows it.
+
+Does the handler need to know who asks? Let the command implement `AuthenticatedCommand` and use the trait
+`HasAuthenticatedActor`, as `CreateBoxLabelCommand` does in [Your first extension](first-extension.md). The journal fills
+in who is signed in. Nobody can pretend to be somebody else.
+
+## Its data
+
+What a person fills in stands in a data class. The attributes are the rules of Laravel's validation.
+
+**`src/Data/UpdateBoxLabelData.php`**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\BoxLabels\Data;
+
+use App\Engine\Data\Attributes\Trimmed;
+use App\Engine\Data\CommandData;
+use Domain\BoxLabels\Enums\BoxLabelStatus;
+use Spatie\LaravelData\Attributes\Validation\Filled;
+use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Optional;
+
+/**
+ * The changes to a label; what is left out stays.
+ */
+final class UpdateBoxLabelData extends CommandData
+{
+    public function __construct(
+        #[Trimmed]
+        #[Filled, Max(200)]
+        public readonly string|Optional $title = new Optional(),
+        #[Trimmed]
+        #[Max(2000)]
+        public readonly string|Optional|null $note = new Optional(),
+        public readonly BoxLabelStatus|Optional $status = new Optional(),
+    ) {}
+
+    /**
+     * The values, checked by their rules.
+     */
+    public static function new(
+        string|Optional $title = new Optional(),
+        string|Optional|null $note = new Optional(),
+        BoxLabelStatus|Optional $status = new Optional(),
+    ): static {
+        return self::validateAndCreate(get_defined_vars());
+    }
+}
+```
+
+- `Optional` means "not given": that value stays as it is. `null` means "make it empty".
+- `#[Trimmed]` takes the spaces off both ends.
+- `new()` checks the rules, for code and tests that make the data themselves. A form or a tool fills the data for you, and
+  a wrong value shows beside its field.
+
+## Its handler
+
+**`src/Commands/UpdateBoxLabel/UpdateBoxLabelHandler.php`**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\BoxLabels\Commands\UpdateBoxLabel;
+
+use App\Engine\Bus\Attributes\Handles;
+use App\Engine\Bus\CommandHandler;
+use Domain\BoxLabels\Data\UpdateBoxLabelData;
+use Domain\BoxLabels\Models\BoxLabel;
+
+#[Handles(UpdateBoxLabelCommand::class)]
+final readonly class UpdateBoxLabelHandler extends CommandHandler
+{
+    /**
+     * Changes the label.
+     */
+    public function handle(BoxLabel $label, UpdateBoxLabelData $data): BoxLabel
+    {
+        $label->updateWith($data);
+
+        return $label;
+    }
+}
+```
+
+The handler stands beside its command and has the same name with `Handler` at the end. That is how it is found.
+
+`handle()` gets what it asks for:
+
+| Parameter | What it gets | Found by |
+|---|---|---|
+| `BoxLabel $label` | the record of `$labelId` in the command | its **name**: the name of the property without `Id` |
+| `Actor $actor` | who asks, for an `AuthenticatedCommand` | its **name**, `$actor` |
+| `UpdateBoxLabelData $data` | the data of the command | its type |
+| `UpdateBoxLabelCommand $command` | the command itself | its type |
+
+Other services, such as `Settings`, go in its constructor.
+
+A handler is short: it calls the model. A record it gives back reaches the caller as its resource.
+
+## Send a command
+
+Ask for the bus in the constructor of your class:
+
+```php
+use App\Engine\Bus\Contracts\CommandBus;
+
+public function __construct(private CommandBus $commands) {}
+
+$label = $this->commands->dispatch(new CreateBoxLabelCommand(CreateBoxLabelData::new('Winter coats')));
+```
+
+Forms, menu items and tools do this for you: they name the command.
+
+You cannot send a command from inside a handler: the journal refuses it. Let a listener do the next step. When two changes
+must succeed or fail together, put `#[Atomic]` on the command. Its handler may then send others, and all of them are one
+transaction.
+
+## An event
+
+An event says what happened, in the past tense. It carries ids, not records.
+
+**`src/Events/BoxLabelEvent.php`**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\BoxLabels\Events;
+
+use App\Engine\Bus\Contracts\BusMessage;
+
+/**
+ * Something happened to a label.
+ */
+interface BoxLabelEvent extends BusMessage
+{
+    /**
+     * The id of the label.
+     */
+    public string $labelId { get; }
+}
+```
+
+**`src/Events/BoxLabelUpdated.php`**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\BoxLabels\Events;
+
+/**
+ * A label was changed.
+ */
+final readonly class BoxLabelUpdated implements BoxLabelEvent
+{
+    public function __construct(public string $labelId) {}
+}
+```
+
+The interface is the group: everything that can happen to a label. Name the group in `#[ReloadSignal]` on the model, and
+every open page with labels on it follows all of them.
+
+Only the model raises events, with `$this->raise()`. They go out after the change is saved, so a listener always finds the
+new values. When the command fails, no event goes out.
+
+## A listener
+
+A listener reacts to an event, of your own domain or of another one. This one makes a label of each task that is done:
+
+**`src/Listeners/CreateBoxLabelOfTask.php`**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\BoxLabels\Listeners;
+
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use Domain\BoxLabels\Commands\CreateBoxLabel\CreateBoxLabelCommand;
+use Domain\BoxLabels\Data\CreateBoxLabelData;
+use Domain\Tasks\Contracts\TasksApi;
+use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Events\TaskEnded;
+use Domain\Tasks\TasksDomain;
+
+/**
+ * Creates a label with the title of each task that is completed.
+ */
+#[RequiresOptionalDomain(TasksDomain::class)]
+final readonly class CreateBoxLabelOfTask
+{
+    public function __construct(private TasksApi $tasks, private CommandBus $commands) {}
+
+    public function handle(TaskEnded $ended): void
+    {
+        if ($ended->status->isNot(TaskStatus::Completed)) {
+            return;
+        }
+
+        foreach ($this->tasks->findById($ended->taskId) as $task) {
+            $this->commands->dispatch(new CreateBoxLabelCommand(CreateBoxLabelData::new($task->title)));
+        }
+    }
+}
+```
+
+Name it in the domain class, under the event it handles:
+
+```php
+#[Override]
+public function listeners(): array
+{
+    return [
+        TaskEnded::class => [CreateBoxLabelOfTask::class],
+    ];
+}
+```
+
+- `TasksDomain` stands under `optional` in `dependencies()`, and `#[RequiresOptionalDomain]` marks the listener. While
+  Tasks is off, nobody calls it.
+- `TasksApi` is how you read a task: see [Work with other domains](other-domains.md).
+- A listener that only draws something, such as a mark in a chat, gets `#[DisplayOnly]`. When it fails, the rest goes on.
+- Slow work, such as a call to another server, implements Laravel's `ShouldQueue`. Then nobody waits for it.
+
+Which events are there? Look in the `Events` folder of a domain, such as `domain/Tasks/src/Events` or
+`domain/Core/Inboxes/src/Events`.
+
+## Work on a clock
+
+**`src/Jobs/SendOutPrintedLabels.php`**
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\BoxLabels\Jobs;
+
+use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\Attributes\RunEvery;
+use App\Engine\Settings\Contracts\Settings;
+use Domain\BoxLabels\BoxLabelsDomain;
+use Domain\BoxLabels\Commands\UpdateBoxLabel\UpdateBoxLabelCommand;
+use Domain\BoxLabels\Data\UpdateBoxLabelData;
+use Domain\BoxLabels\Enums\BoxLabelStatus;
+use Domain\BoxLabels\Models\BoxLabel;
+use Illuminate\Contracts\Queue\ShouldQueue;
+
+/**
+ * Marks the labels as gone that were printed longer ago than the setting says.
+ */
+#[RunEvery(30)]
+final class SendOutPrintedLabels implements BusMessage, ShouldQueue
+{
+    /**
+     * The most labels of one round; the rest follow in the next.
+     */
+    private const int MOST = 100;
+
+    public function handle(CommandBus $commands, Settings $settings): void
+    {
+        $before = now()->subDays($settings->numberOf(BoxLabelsDomain::DAYS_UNTIL_GONE));
+
+        $labels = BoxLabel::query()
+            ->withStatuses(BoxLabelStatus::Printed)
+            ->where('updated_at', '<', $before)
+            ->oldest('number')
+            ->limit(self::MOST)
+            ->get();
+
+        foreach ($labels as $label) {
+            $data = UpdateBoxLabelData::new(status: BoxLabelStatus::Gone);
+
+            $commands->dispatch(new UpdateBoxLabelCommand($label->id, $data));
+        }
+    }
+}
+```
+
+Name the job under `extensions` in `#[Registers]`. The number is in minutes, from 1 to 59. The journal does not run it
+while your domain is off.
+
+Take a limited number each round, and let the next round do the rest. Then the job also copes with a journal that was off
+for a week.
+
+## More for a command
+
+| Attribute | What it does |
+|---|---|
+| `#[Child(LabelLine::class)]` on an id | finds a record inside the target, such as one line of the label |
+| `#[Atomic]` | its handler may send other commands, in one transaction |
+| `#[SerializedBy(BoxLabel::class)]` | commands with the same class here run one after the other |
+| `#[InternalCommand]` | no form and no tool can call it; only code does |
+| `#[RemovesRecord]` | the record stays in the table, but leaves every list, such as with an archive |
+
+All of them stand in `App\Engine\Bus\Attributes`.
