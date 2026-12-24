@@ -7,6 +7,7 @@ namespace Domain\Integrations\Http\Middleware;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\CurrentActor;
 use Closure;
+use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Support\ContainerCallerReader;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -19,11 +20,6 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final readonly class ActAsGithubCaller
 {
-    /**
-     * The name under which the request holds who it comes from.
-     */
-    public const string CALLER = 'github-caller';
-
     /**
      * The word the command line writes before its token.
      */
@@ -44,7 +40,7 @@ final readonly class ActAsGithubCaller
 
         foreach ($this->callers->callerWith(Str::before($login, ':'), Str::after($login, ':')) as $caller) {
             $this->current->actAs($this->actors->actorOf($caller->actorId));
-            $request->attributes->set(self::CALLER, $caller);
+            $request->attributes->set(ContainerCaller::class, $caller);
 
             return $next($request);
         }

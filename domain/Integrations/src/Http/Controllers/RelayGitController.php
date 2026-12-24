@@ -132,7 +132,7 @@ final readonly class RelayGitController
      */
     private function accountsFor(RelayGitRequest $request): GitAccountChoice
     {
-        return $this->accounts->accountsFor($this->current->actor(), $request->repository());
+        return $this->accounts->accountsFor($request->caller(), $request->repository());
     }
 
     /**

@@ -12,6 +12,7 @@ use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Integrations\Data\IntegrationManifestData;
+use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Dto\GitAccountChoice;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -35,10 +36,12 @@ final readonly class GitAccountReader
     /**
      * The accounts for the repository, written owner/name; none while GitHub is not offered or nobody near connected it.
      */
-    public function accountsFor(Actor $agent, string $repository): GitAccountChoice
+    public function accountsFor(ContainerCaller $caller, string $repository): GitAccountChoice
     {
+        $agent = $this->actors->actorOf($caller->actorId);
+
         foreach ($this->services->find(IntegrationManifestData::GITHUB) as $service) {
-            $chosen = $this->chatAccounts->accountOf($agent)->orElse($this->accountOfProject($agent, $repository));
+            $chosen = $this->chatAccounts->accountOf($caller)->orElse($this->accountOfProject($agent, $repository));
 
             foreach ($chosen as $account) {
                 return new GitAccountChoice(self::approvedOnly($account, $service), new Some($account));

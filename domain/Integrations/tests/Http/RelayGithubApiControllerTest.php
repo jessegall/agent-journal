@@ -242,6 +242,7 @@ final class RelayGithubApiControllerTest extends EngineTestCase
 
         $launcher->shouldReceive('refusalFor')->andReturn(None::create());
         $launcher->shouldReceive('outputOf')->andReturn(None::create());
+        $launcher->shouldReceive('usedSecondsOf')->andReturn(None::create());
 
         $this->app->make(CurrentRun::class)->enter($this->run);
 
