@@ -7,7 +7,6 @@ namespace Domain\Plugins\Commands\UpdateProjectPluginAccess;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Plugins\Support\OwnerOnly;
 
@@ -19,10 +18,9 @@ final readonly class UpdateProjectPluginAccessHandler extends CommandHandler
 {
     public function handle(
         UpdateProjectPluginAccessCommand $command,
-        Plugin $plugin,
         ProjectPlugin $projectPlugin,
         Actor $actor,
-    ): ProjectPlugin {
+    ): ProjectPlugin  {
         OwnerOnly::assert($actor);
 
         $projectPlugin->changeAccess($command->data);

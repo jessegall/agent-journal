@@ -21,7 +21,7 @@ final readonly class DeleteTerminalChatHandler extends CommandHandler
      * Deletes the chat's tie to the terminal and puts its agent on an account the journal holds, as the account of the
      * user's machine holds no login a container can use.
      */
-    public function handle(DeleteTerminalChatCommand $command, TerminalChat $terminalChat): void
+    public function handle(TerminalChat $terminalChat): void
     {
         $agent = $this->agents->findFirst(AgentFilters::forActors($terminalChat->agent_actor_id))->get();
         $provider = Account::query()->findOrFail($agent->accountId)->provider;

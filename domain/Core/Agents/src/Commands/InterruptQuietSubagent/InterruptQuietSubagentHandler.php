@@ -19,11 +19,10 @@ final readonly class InterruptQuietSubagentHandler extends CommandHandler
     /**
      * Interrupts the child and records its turn; one that reported its stop meanwhile stays finished.
      *
-     * @param  InterruptQuietSubagentCommand  $command
      * @param  Agent  $agent
      * @return Generator<int, RecordNativeSubagentTurn>
      */
-    public function handle(InterruptQuietSubagentCommand $command, Agent $agent): Generator
+    public function handle(Agent $agent): Generator
     {
         if (! $agent->getNativeOccurrence()->isRunning()) {
             return;

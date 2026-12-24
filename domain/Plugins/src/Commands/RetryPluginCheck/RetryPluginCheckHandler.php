@@ -10,7 +10,6 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Shell\Commands\CreateJournalProcess\CreateJournalProcessCommand;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Jobs\RunPluginCheck;
-use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Support\CheckLine;
 use Domain\Plugins\Support\CheckStarter;
@@ -28,17 +27,12 @@ final readonly class RetryPluginCheckHandler extends CommandHandler
      * Puts a new run in the line that checks the same as the ended one.
      *
      * @param  RetryPluginCheckCommand  $command
-     * @param  Plugin  $plugin
      * @param  PluginCheckRun  $run
      * @param  Actor  $actor
      * @return Generator<int, CreateJournalProcessCommand|RunPluginCheck, mixed, PluginCheckRun>
      */
-    public function handle(
-        RetryPluginCheckCommand $command,
-        Plugin $plugin,
-        PluginCheckRun $run,
-        Actor $actor,
-    ): Generator {
+    public function handle(RetryPluginCheckCommand $command, PluginCheckRun $run, Actor $actor): Generator
+    {
         if (! $run->state->isEnded()) {
             throw PluginRefused::runNotEnded();
         }

@@ -9,7 +9,6 @@ use App\Engine\Bus\CommandHandler;
 use Domain\Plugins\Data\GiveFindingsData;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\FindingTask;
-use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginFinding;
 use Domain\Plugins\Support\FindingBriefWriter;
@@ -32,7 +31,7 @@ final readonly class GiveFindingsHandler extends CommandHandler
     /**
      * Makes the tasks; refused when no finding is left or the tasks are off.
      */
-    public function handle(GiveFindingsCommand $command, Plugin $plugin, PluginCheckRun $run): PluginCheckRun
+    public function handle(GiveFindingsCommand $command, PluginCheckRun $run): PluginCheckRun
     {
         $data = $command->data;
         $findings = $this->given->read($run, $data);
