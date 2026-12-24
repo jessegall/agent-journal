@@ -65,7 +65,10 @@ final readonly class ProfilePageReader
             'agent' => $this->agentOf($profile),
             'image' => $this->imageOf($profile->toolkit_image_id),
             'access' => $profile->access,
-            'addressRequests' => $this->addressRequests->read($this->current->actor(), $profile->allWaitingAddressRequests()),
+            'addressRequests' => $this->addressRequests->read(
+                $this->current->actor(),
+                $profile->allWaitingAddressRequests(),
+            ),
             'choices' => $this->choices(),
             'requirements' => $profile->requirements->items(),
             'isEditable' => ! $profile->isShipped(),

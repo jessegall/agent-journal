@@ -44,7 +44,13 @@ final readonly class NamedTaskReader
 
         $tasks = Task::query()->namedByAny($names)->withStatuses(TaskStatus::Open)->get()->all();
 
-        usort($tasks, static fn (Task $one, Task $other): int => self::positionOf($one, $names) <=> self::positionOf($other, $names));
+        usort(
+            $tasks,
+            static fn (
+                Task $one,
+                Task $other,
+            ): int => self::positionOf($one, $names) <=> self::positionOf($other, $names),
+        );
 
         return $tasks;
     }

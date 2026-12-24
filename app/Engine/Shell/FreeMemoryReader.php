@@ -45,7 +45,8 @@ final readonly class FreeMemoryReader
             return new Some(new MemoryShortage($needed, 0, isOfComputer: true));
         }
 
-        // A terminal on another computer than the server runs its commands there, where the server's memory says nothing.
+        // A terminal on another computer than the server runs its commands there, where the server's memory says
+        // nothing.
         if ($this->isOnServer && ! $process->worksInAgentContainer()) {
             return new None();
         }

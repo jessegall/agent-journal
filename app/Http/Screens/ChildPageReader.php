@@ -351,7 +351,10 @@ final readonly class ChildPageReader
     private static function isNarrowedBelow(Reflector $above, Reflector $page): bool
     {
         $sharedTypes = $above->typeNames();
-        $scoped = array_filter($page->classAndParents(), static fn (Reflector $class): bool => $class->hasAttribute(Scoped::class));
+        $scoped = array_filter(
+            $page->classAndParents(),
+            static fn (Reflector $class): bool => $class->hasAttribute(Scoped::class),
+        );
 
         return array_any($scoped, static fn (Reflector $class): bool => ! in_array($class->name(), $sharedTypes, true));
     }

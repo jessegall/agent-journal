@@ -82,7 +82,10 @@ final class StopAgentProcessesTest extends EngineTestCase
             ->all();
 
         $this->assertCount(1, $notices);
-        $this->assertStringContainsString($this->domain(ActorNameReader::class)->nameOf($parent->actorId()), $notices[0]);
+        $this->assertStringContainsString(
+            $this->domain(ActorNameReader::class)->nameOf($parent->actorId()),
+            $notices[0],
+        );
 
         foreach ($labels as $label) {
             $this->assertStringContainsString($label, $notices[0]);

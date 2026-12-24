@@ -5,7 +5,7 @@ FROM alpine:3.21
 RUN apk add --no-cache git setpriv && git config --system --add safe.directory '*'
 
 COPY prepare.sh /opt/checkout/prepare.sh
-COPY lib/agent-guides.sh /opt/checkout/lib/agent-guides.sh
+COPY lib /opt/checkout/lib
 RUN chmod 0755 /opt/checkout/prepare.sh
 
 # The agents' own user, as whom Git works here, so that user owns a separate copy and a worktree.

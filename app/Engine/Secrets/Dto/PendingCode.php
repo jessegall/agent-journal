@@ -36,7 +36,9 @@ final class PendingCode extends JournalDto
      */
     public function accepts(string $code): bool
     {
-        $isCode = $this->digest->filter(static fn (string $digest): bool => hash_equals($digest, hash('sha256', $code)));
+        $isCode = $this->digest->filter(
+            static fn (string $digest): bool => hash_equals($digest, hash('sha256', $code)),
+        );
 
         return $this->expiresAt->isFuture() && $isCode->isDefined();
     }

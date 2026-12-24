@@ -38,7 +38,10 @@ final class ChatWindowsResolver implements PageResolver
      */
     private array $chats;
 
-    public function __construct(private readonly ChatWindowsRequest $request, private readonly OpenChatReader $reader) {}
+    public function __construct(
+        private readonly ChatWindowsRequest $request,
+        private readonly OpenChatReader $reader,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -52,7 +55,11 @@ final class ChatWindowsResolver implements PageResolver
         foreach ($chatIds as $chatId) {
             $record = RecordReference::to(Inbox::class, $chatId);
 
-            $chats[$chatId] = DataResolver::liveReadAt($this->chatOf($chatId, $chatIds, ...), self::CHAT_EVENTS, $record);
+            $chats[$chatId] = DataResolver::liveReadAt(
+                $this->chatOf($chatId, $chatIds, ...),
+                self::CHAT_EVENTS,
+                $record,
+            );
         }
 
         return $chats;

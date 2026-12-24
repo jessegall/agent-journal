@@ -101,6 +101,7 @@ final readonly class AccountMenu implements LazyMenu
     private static function consequenceOf(Account $account): string
     {
         $ownerIds = Agent::query()->onAccount($account->id)->whereNotNull('owner_actor_id')->distinct()
+            ->toBase()
             ->pluck('owner_actor_id')
             ->whenEmpty(static fn (Collection $none): Collection => $none->push($account->owner_actor_id));
 

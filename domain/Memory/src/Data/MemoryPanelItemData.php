@@ -46,6 +46,11 @@ final class MemoryPanelItemData extends PanelItemData
      */
     public static function groupOf(MemoryStatus $status): ListItemGroupData
     {
-        return ListItemGroupData::ofStatus($status, $status->label(), self::GROUP_ORDER, $status->is(MemoryStatus::Faded));
+        return ListItemGroupData::ofStatus(
+            $status,
+            $status->label(),
+            self::GROUP_ORDER,
+            $status->is(MemoryStatus::Faded),
+        );
     }
 }

@@ -146,7 +146,9 @@ final class PlanTaskGuardTest extends EngineTestCase
     public static function removals(): array
     {
         return [
-            'taken out' => [static fn (Plan $plan, string $taskId): Command => new RemovePlanTaskCommand($plan->id, $taskId)],
+            'taken out' => [
+                static fn (Plan $plan, string $taskId): Command => new RemovePlanTaskCommand($plan->id, $taskId),
+            ],
             'its phase deleted' => [
                 static fn (Plan $plan): Command => new DeletePhaseCommand($plan->id, $plan->phases()->sole()->id),
             ],

@@ -117,7 +117,12 @@ use Override;
     'number' => ColumnMatch::Number,
     'name' => ColumnMatch::CloseText,
 ])]
-final class Skill extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SearchableRecord, WrittenText
+final class Skill extends RootModel implements
+    ActionableRecord,
+    ListedRecord,
+    ReadableRecord,
+    SearchableRecord,
+    WrittenText
 {
     use BelongsToOneActor;
     use HasDrafts;

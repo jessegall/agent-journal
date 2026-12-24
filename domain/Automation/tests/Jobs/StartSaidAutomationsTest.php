@@ -175,8 +175,10 @@ final class StartSaidAutomationsTest extends EngineTestCase
     }
 
     #[DataProvider('elapsedLimits')]
-    public function test_a_word_inside_the_limit_is_skipped_and_the_exact_boundary_can_run(Limit $limit, int $minutes): void
-    {
+    public function test_a_word_inside_the_limit_is_skipped_and_the_exact_boundary_can_run(
+        Limit $limit,
+        int $minutes,
+    ): void {
         $this->actor();
 
         $automation = $this->automationOn(SaidTriggerData::word('blocked'), limit: $limit);

@@ -152,9 +152,17 @@ final class MoveTaskTest extends EngineTestCase
 
         Bus::fake([RemoveProjectLeftover::class]);
 
-        $this->assertThrows(fn () => $this->deleteProject($host, $project, $elsewhere->id), TaskRefused::class, '2 unfinished');
+        $this->assertThrows(
+            fn () => $this->deleteProject($host, $project, $elsewhere->id),
+            TaskRefused::class,
+            '2 unfinished',
+        );
         $this->assertThrows(fn () => $this->deleteProject($user, $project), TaskRefused::class, '2 unfinished');
-        $this->assertThrows(fn () => $this->deleteProject($user, $project, 'gone'), TaskRefused::class, 'no such project');
+        $this->assertThrows(
+            fn () => $this->deleteProject($user, $project, 'gone'),
+            TaskRefused::class,
+            'no such project',
+        );
 
         $this->assertTrue(Project::query()->whereKey($project->id)->exists());
         $this->assertTrue($free->fresh()?->holder_actor_id->isEmpty());

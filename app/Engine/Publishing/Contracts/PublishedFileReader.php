@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Engine\Publishing\Contracts;
 
 use App\Engine\Options\Option;
+use App\Engine\Publishing;
 use App\Engine\Publishing\Data\PublishedFileData;
 use App\Engine\Publishing\Dto\PublicationPath;
+use Illuminate\Container\Attributes\Bind;
 
 /**
  * Reads the files of the version an agent has in use, as its driver reads them.
  */
+#[Bind(Publishing\PublishedFileReader::class)]
 interface PublishedFileReader
 {
     /**

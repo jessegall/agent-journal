@@ -100,7 +100,7 @@ final readonly class ChatPolicy
             return false;
         }
 
-        return $this->inboxes->findMany(InboxFilters::writableBy($this->current->actor())->only($chatId))->isNotEmpty();
+        return $this->inboxes->findFirst(InboxFilters::writableBy($this->current->actor())->only($chatId))->isDefined();
     }
 
     /**

@@ -27,7 +27,9 @@ final class PublishSkillTest extends EngineTestCase
 
         $draft = $this->dispatch(new DraftSkillCommand());
 
-        $this->dispatch(new UpdateSkillCommand($draft->id, UpdateSkillData::new(name: 'Deploy', body: self::FIRST_BODY)));
+        $this->dispatch(
+            new UpdateSkillCommand($draft->id, UpdateSkillData::new(name: 'Deploy', body: self::FIRST_BODY)),
+        );
 
         $this->recordEvents();
 

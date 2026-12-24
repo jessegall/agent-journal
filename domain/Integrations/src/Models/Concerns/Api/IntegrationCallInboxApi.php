@@ -38,23 +38,21 @@ trait IntegrationCallInboxApi
     /**
      * Links the record's inbox, without saving.
      *
-     * @param  InboxContract|Option<InboxContract>  $inbox
+     * @param  InboxContract  $inbox
      * @return void
      */
-    protected function setInbox(InboxContract|Option $inbox): void
+    protected function setInbox(InboxContract $inbox): void
     {
-        $this->inbox_id = Option::ensure($inbox)
-            ->map(static fn (InboxContract $given): string => $given->id)
-            ->getOrElse(null);
+        $this->inbox_id = $inbox->id;
     }
 
     /**
      * Links the record's inbox and saves the record.
      *
-     * @param  InboxContract|Option<InboxContract>  $inbox
+     * @param  InboxContract  $inbox
      * @return void
      */
-    public function assignInbox(InboxContract|Option $inbox): void
+    public function assignInbox(InboxContract $inbox): void
     {
         $this->setInbox($inbox);
 

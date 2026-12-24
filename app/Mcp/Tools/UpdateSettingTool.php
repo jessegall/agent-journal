@@ -28,7 +28,9 @@ final class UpdateSettingTool extends CommandTool
     {
         return [
             'key' => $schema->string()->description(__('core.mcp.tools.update_setting.key.description'))->required(),
-            'value' => $schema->string()->description(__('core.mcp.tools.update_setting.description.its_new_value'))->required(),
+            'value' => $schema->string()
+                ->description(__('core.mcp.tools.update_setting.description.its_new_value'))
+                ->required(),
         ];
     }
 }

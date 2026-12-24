@@ -26,7 +26,9 @@ final readonly class SecretsApi implements Contracts\SecretsApi, DomainApi
     #[Override]
     public function findOwned(string $token, string $ownerId): Option
     {
-        return $this->ownedBy($ownerId, $token)->map(static fn (Secret $secret): SecretResource => $secret->asResource());
+        return $this->ownedBy($ownerId, $token)->map(
+            static fn (Secret $secret): SecretResource => $secret->asResource(),
+        );
     }
 
     /**

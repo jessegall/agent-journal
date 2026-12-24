@@ -174,7 +174,9 @@ final class TerminalWaiterScriptTest extends EngineTestCase
 
         $this->assertTrue($result->successful(), $result->errorOutput());
 
-        $end = json_decode((string) $this->requestsTo($report, '/shell-segments/process-1')->pluck('body')->last(), true);
+        $end = json_decode((string) $this->requestsTo($report, '/shell-segments/process-1')
+            ->pluck('body')
+            ->last(), true);
 
         $this->assertFileDoesNotExist("{$folder}/ran");
         $this->assertSame('stopped', $end['signal']);
@@ -190,14 +192,19 @@ final class TerminalWaiterScriptTest extends EngineTestCase
 
         File::ensureDirectoryExists("{$folder}/chat/commands");
         File::ensureDirectoryExists("{$folder}/bin");
-        File::copy(base_path('app/Drivers/resources/journal-command-executor.sh'), "{$folder}/bin/journal-command-executor");
+        File::copy(
+            base_path('app/Drivers/resources/journal-command-executor.sh'),
+            "{$folder}/bin/journal-command-executor",
+        );
         File::chmod("{$folder}/bin/journal-command-executor", 0755);
 
         $running = Process::env([
             'JOURNAL_ORIGIN_FILE' => "{$folder}/no-origin",
             'JOURNAL_COMMANDS_FOLDER' => "{$folder}/chat/commands",
         ])
-            ->start(['sh', '-c', "{$folder}/bin/journal-command-executor {$segmentId} sleep 60; touch {$folder}/after"]);
+            ->start(
+                ['sh', '-c', "{$folder}/bin/journal-command-executor {$segmentId} sleep 60; touch {$folder}/after"],
+            );
 
         while (! File::exists("{$folder}/chat/commands/{$segmentId}")) {
             Sleep::for(20)->milliseconds();
@@ -309,7 +316,9 @@ final class TerminalWaiterScriptTest extends EngineTestCase
             'JOURNAL_DISPLAY_FOLDER' => "{$folder}/display",
         ];
 
-        $result = Process::env($environment)->timeout(30)->run(['sh', '-c', $driver, $waiter, "{$folder}/chat", $folder]);
+        $result = Process::env($environment)
+            ->timeout(30)
+            ->run(['sh', '-c', $driver, $waiter, "{$folder}/chat", $folder]);
 
         $journal->stop();
 
@@ -374,7 +383,10 @@ final class TerminalWaiterScriptTest extends EngineTestCase
 
         File::ensureDirectoryExists("{$folder}/chat/processes");
         File::ensureDirectoryExists("{$folder}/display");
-        File::put("{$folder}/chat/processes/process-0.log.exit", "key-of-process-0\n{\"signal\":\"stopped\",\"exitCode\":3}\n");
+        File::put(
+            "{$folder}/chat/processes/process-0.log.exit",
+            "key-of-process-0\n{\"signal\":\"stopped\",\"exitCode\":3}\n",
+        );
         File::put("{$folder}/chat/processes/process-0.log", "the last line\n");
         File::put("{$folder}/display/wake-line", 'the first line');
 

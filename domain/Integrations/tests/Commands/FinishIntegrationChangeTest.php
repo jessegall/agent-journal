@@ -21,7 +21,10 @@ final class FinishIntegrationChangeTest extends EngineTestCase
         $change = $this->preparedChange();
 
         $this->dispatch(
-            new FinishIntegrationChangeCommand($change->id, FinishIntegrationChangeData::new(IntegrationChangeStatus::Sent, 'done')),
+            new FinishIntegrationChangeCommand(
+                $change->id,
+                FinishIntegrationChangeData::new(IntegrationChangeStatus::Sent, 'done'),
+            ),
         );
 
         $this->assertSame(IntegrationChangeStatus::Waiting, $change->fresh()->status);

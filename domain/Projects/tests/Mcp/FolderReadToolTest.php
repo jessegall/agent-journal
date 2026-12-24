@@ -70,7 +70,10 @@ final class FolderReadToolTest extends EngineTestCase
         });
 
         $queries = array_column(DB::getQueryLog(), 'query');
-        $reads = array_filter($queries, static fn (string $query): bool => str_contains($query, 'project_folder_agents'));
+        $reads = array_filter(
+            $queries,
+            static fn (string $query): bool => str_contains($query, 'project_folder_agents'),
+        );
 
         $this->assertCount(1, $reads);
     }

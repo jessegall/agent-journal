@@ -77,6 +77,10 @@ final class RemoteMcpRefused extends DomainRefusal
      */
     public static function signInFailed(Throwable $cause): self
     {
-        return new self('remote_mcp.sign_in_failed', __('integrations.remote_mcp_refused.sign_in_failed'), previous: $cause);
+        return new self(
+            'remote_mcp.sign_in_failed',
+            __('integrations.remote_mcp_refused.sign_in_failed'),
+            previous: $cause,
+        );
     }
 }

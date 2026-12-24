@@ -136,8 +136,16 @@ final class TerminalChatStateTest extends EngineTestCase
 
         $this->hook($chat, 'UserPromptSubmit', ['prompt' => '[journal] A message is waiting.']);
         $this->hook($chat, 'UserPromptSubmit', ['prompt' => self::SAMPLE_TASK_NOTIFICATION]);
-        $this->hook($chat, 'UserPromptSubmit', ['prompt' => '<agent-message from="a63b">The panels are done.</agent-message>']);
-        $this->hook($chat, 'UserPromptSubmit', ['prompt' => '<cross-session-message from="x">Hi.</cross-session-message>']);
+        $this->hook(
+            $chat,
+            'UserPromptSubmit',
+            ['prompt' => '<agent-message from="a63b">The panels are done.</agent-message>'],
+        );
+        $this->hook(
+            $chat,
+            'UserPromptSubmit',
+            ['prompt' => '<cross-session-message from="x">Hi.</cross-session-message>'],
+        );
         $this->hook($chat, 'UserPromptSubmit', ['prompt' => self::SAMPLE_REMINDER]);
         $this->hook($chat, 'UserPromptSubmit', ['prompt' => self::SAMPLE_CHANNEL_LINE]);
         $this->hook($chat, 'UserPromptSubmit', ['prompt' => '  ']);

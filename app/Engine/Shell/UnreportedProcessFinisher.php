@@ -55,7 +55,9 @@ final readonly class UnreportedProcessFinisher
             ->limit(self::ROUND_LIMIT)
             ->get();
 
-        $this->cache->forever(self::CURSOR_KEY, $running->count() < self::ROUND_LIMIT ? '' : (string) $running->last()?->id);
+        $this->cache->forever(self::CURSOR_KEY, $running->count() < self::ROUND_LIMIT
+            ? ''
+            : (string) $running->last()?->id);
 
         foreach ($running as $process) {
             $launcher = $this->drivers->processLauncherFor($process->processDriver());

@@ -48,6 +48,14 @@ interface ResourceApi extends DomainApi
     public function findManyById(array $ids): Collection;
 
     /**
+     * The first record that fits the filters; none when none does.
+     *
+     * @param  TFilters  $filters
+     * @return Option<TRecord>
+     */
+    public function findFirst(ResourceFilters $filters): Option;
+
+    /**
      * The records that fit the filters, in the format given.
      *
      * @param  TFilters  $filters

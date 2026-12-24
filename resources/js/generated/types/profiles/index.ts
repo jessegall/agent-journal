@@ -1,4 +1,4 @@
-import { Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageActionData, PageLinkData, ToolType, CreationFormData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, RecordReaderData, PagePanelData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData } from '../core';
+import { Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageActionData, PageLinkData, ToolType, CreationFormData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, RecordReaderData, PagePanelData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 export type AddressRequestCardData = {
 readonly request: AddressRequestData,
@@ -195,34 +195,6 @@ detail: ListDetailData | null,
 selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
-};
-export type ProfileReaderData = {
-readonly title: string,
-readonly icon?: Icon,
-readonly meta?: string,
-readonly subtitle?: string,
-readonly facts: string[],
-readonly contextMenu: MenuReferenceData | null,
-readonly menu: MenuData | null,
-readonly fields: ReaderFieldData[],
-readonly settings: ReaderSettingData[],
-readonly body?: string,
-readonly bodyHtml?: string,
-readonly textBlocks: TextBlockData[],
-readonly sections: ReaderSectionData[],
-readonly factSections: ReaderSectionData[],
-readonly notices: ReaderNoticeData[],
-readonly outline?: ReaderOutlineData,
-readonly emptyText?: string,
-readonly foldedFacts?: string,
-readonly iconStatus?: IconStatus,
-readonly state?: ReaderStateData,
-readonly bodyTitle?: string,
-readonly leadingSection?: ReaderSectionData,
-readonly hasFoldedBody: boolean,
-readonly textPart?: ReaderTextPartData,
-readonly sectionPart?: ReaderSectionPartData,
-readonly badge: BadgeData | null,
 };
 export type ProfileRequirementData = {
 readonly name: string,

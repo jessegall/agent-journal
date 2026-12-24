@@ -103,17 +103,21 @@ use Override;
  * @property ClearableOption<string> $name
  * @property ClearableOption<IntegrationDefinitionData> $definition
  * @property array<array-key, mixed> $allowed_chats
- * @property ClearableOption<string> $inbox_id
- * @property ClearableOption<string> $key_token
- * @property ClearableOption<string> $sign_in_refused_at
+ * @property-read mixed $inbox_id
+ * @property-read mixed $key_token
+ * @property-read mixed $sign_in_refused_at
  * @property-read Option<string> $connect_command
  * @property-read Collection<int, RepositoryImport> $imports
  * @property-read int|null $imports_count
  * @property-read Collection<int, RepositoryImport> $newestImports
  * @property-read int|null $newest_imports_count
  * @property-read Models\Actor $ownerActor
+ * @property-read Collection<int, IntegrationProposal> $proposals
+ * @property-read int|null $proposals_count
  * @property-read string $recipient_name
  * @property-read string $service_name
+ * @property-read Collection<int, IntegrationVersion> $versions
+ * @property-read int|null $versions_count
  * @property-read Collection<int, RepositoryImport> $waitingImports
  * @property-read int|null $waiting_imports_count
  *

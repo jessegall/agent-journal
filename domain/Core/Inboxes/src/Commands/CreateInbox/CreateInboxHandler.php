@@ -29,7 +29,8 @@ final readonly class CreateInboxHandler extends CommandHandler
     {
         $this->places->assertNoneOf($members);
 
-        $inbox = Inbox::create($data, $command->ownerId->orElse(Option::fromValue($members[0] ?? null)->map(static fn (Actor $first): string => $first->actorId())));
+        $inbox = Inbox::create($data, $command->ownerId->orElse(Option::fromValue($members[0]
+            ?? null)->map(static fn (Actor $first): string => $first->actorId())));
 
         foreach ($members as $member) {
             $inbox->addMember($member);

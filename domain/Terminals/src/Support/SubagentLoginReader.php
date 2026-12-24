@@ -30,7 +30,7 @@ final readonly class SubagentLoginReader
     public function loginOf(string $runId): Option
     {
         $chat = TerminalChat::query()->forRun($runId)->firstOrFail();
-        $agent = $this->agents->findMany(AgentFilters::forActors($chat->agent_actor_id))->sole();
+        $agent = $this->agents->findFirst(AgentFilters::forActors($chat->agent_actor_id))->get();
 
         foreach (Account::findById($agent->accountId) as $account) {
             return Option::when(! $account->isLocal(), fn (): SubagentLoginData => $this->loginOn($account, $chat));

@@ -8,7 +8,7 @@ use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
-use Domain\Chat\Data\RecordMomentData;
+use Domain\Chat\Data\AgentChangeData;
 use Domain\Chat\Data\AgentMessageData;
 use Domain\Chat\Data\ChatAttachmentData;
 use Domain\Chat\Data\ChatAuthorData;
@@ -17,6 +17,7 @@ use Domain\Chat\Data\ChatMessageRecordData;
 use Domain\Chat\Data\ChatReactionData;
 use Domain\Chat\Data\ChatReplyData;
 use Domain\Chat\Data\RecordCardData;
+use Domain\Chat\Data\RecordMomentData;
 use Domain\Chat\Data\SubagentMessageData;
 use Domain\Chat\Dto\SubagentTalk;
 use Domain\Chat\Entries\Dto\MessageBox;
@@ -167,6 +168,10 @@ final readonly class ChatEntryFactory
             return Option::fromArraysValue($this->talks, $mark->id)->map($this->entryOfTalk($mark, ?));
         }
 
+        foreach ($mark->agent_change as $change) {
+            return Option::when($this->isMember, fn (): ChatEntryData => $this->entryOfChange($mark, $change));
+        }
+
         foreach ($mark->record()->flatMap($this->momentOf(...)) as $moment) {
             return new Some($this->entryOfMoment($mark, $moment));
         }
@@ -178,6 +183,21 @@ final readonly class ChatEntryFactory
         }
 
         return new Some($card->getOrCall(fn (): ChatEntryData => $this->entryOfPlainMark($mark)));
+    }
+
+    /**
+     * The chat entry of a change of the agent, which stands across the conversation.
+     */
+    private function entryOfChange(ChatMark $mark, AgentChangeData $change): ChatEntryData
+    {
+        return ChatEntryData::ofAgentChange(
+            $mark->id,
+            ChronologicalPosition::of($mark)->toText(),
+            $mark->actor_id,
+            $this->authorOf($mark->actor_id),
+            $mark->created_at->toIso8601String(),
+            $change,
+        );
     }
 
     /**
@@ -241,7 +261,10 @@ final readonly class ChatEntryFactory
                 $content->isBySubagent,
                 $content->title->orElse($talk->subagent->role),
                 $this->authorOf($talk->subagent->actorId)->mark,
-                Option::when($changedFiles > 0, static fn (): string => trans_choice('chat.subagent_message.files', $changedFiles)),
+                Option::when(
+                    $changedFiles > 0,
+                    static fn (): string => trans_choice('chat.subagent_message.files', $changedFiles),
+                ),
                 $talk->state,
             ),
             $content->requestsAnswer,

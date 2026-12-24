@@ -35,7 +35,9 @@ final readonly class ComposerResolver implements PageResolver
         return ComposerData::from([
             'keyPattern' => MessageKeyFilter::pattern(),
             'names' => $this->names->all(),
-            'insertion' => $insertion->map(static fn (ComposerInsertion $first): PageComponentData => $first->component()),
+            'insertion' => $insertion->map(
+                static fn (ComposerInsertion $first): PageComponentData => $first->component(),
+            ),
         ]);
     }
 }

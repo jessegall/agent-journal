@@ -307,7 +307,13 @@ abstract class SettingsPageLayout extends PageObject implements Screen
         $tabs = $this->panelTabs();
         $closeHref = $this->openHref();
 
-        return PagePanelData::ofChildScreens('settings', __('core.pages.settings.panel_label'), $tabs, $open, $closeHref);
+        return PagePanelData::ofChildScreens(
+            'settings',
+            __('core.pages.settings.panel_label'),
+            $tabs,
+            $open,
+            $closeHref,
+        );
     }
 
     /**

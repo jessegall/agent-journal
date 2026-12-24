@@ -34,7 +34,9 @@ final class LearnShellClassificationTool extends CommandTool
         $actions = array_column(Action::cases(), 'value');
 
         return [
-            'segment' => $schema->string()->description(__('core.mcp.tools.learn_shell_classification.segment.description'))->required(),
+            'segment' => $schema->string()
+                ->description(__('core.mcp.tools.learn_shell_classification.segment.description'))
+                ->required(),
             'actions' => $schema->array()
                 ->items($schema->string()->enum($actions))
                 ->description(__('core.mcp.tools.learn_shell_classification.actions.description'))

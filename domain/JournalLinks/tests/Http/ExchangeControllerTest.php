@@ -104,8 +104,14 @@ final class ExchangeControllerTest extends EngineTestCase
 
         $this->exchange($link, $key, [...$question, 'members' => []])->assertUnprocessable();
         $this->exchange($link, $key, [...$question, 'changes' => array_fill(0, 21, $change)])->assertUnprocessable();
-        $this->exchange($link, $key, [...$question, 'changes' => [['number' => 0, 'kind' => 'a']]])->assertUnprocessable();
-        $this->exchange($link, $key, [...$question, 'speaks' => [2]])->assertStatus(426)->assertExactJson(['speaks' => [1]]);
+        $this->exchange(
+            $link,
+            $key,
+            [...$question, 'changes' => [['number' => 0, 'kind' => 'a']]],
+        )->assertUnprocessable();
+        $this->exchange($link, $key, [...$question, 'speaks' => [2]])
+            ->assertStatus(426)
+            ->assertExactJson(['speaks' => [1]]);
 
         $this->assertSame('Journal of Ada', $link->refresh()->journal_name);
     }

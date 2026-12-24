@@ -29,7 +29,9 @@ final class ShowAgentUsageTest extends EngineTestCase
 
         $this->play($run, 'claude', 'shell command', changes: ['tool_use_id' => 'toolu-first']);
 
-        $events = $this->get(route('chats.show', $chatId))->viewData('page')['liveProps']['agentUsage']['listeners'][0]['events'];
+        $events = $this->get(
+            route('chats.show', $chatId),
+        )->viewData('page')['liveProps']['agentUsage']['listeners'][0]['events'];
 
         Event::fake([ChatAgentUsageShown::class]);
 
@@ -54,7 +56,10 @@ final class ShowAgentUsageTest extends EngineTestCase
         $this->assertSame(ChatAgentUsageShown::nameAt(InboxSubject::of($chatId)), $sent->broadcastAs());
         $this->assertContains('.'.$sent->broadcastAs(), $events);
         $this->assertNotNull($shown['context']);
-        $this->assertEquals($shown, json_decode((string) json_encode($sent->broadcastWith()['__inertia']['props']['agentUsage']), true));
+        $this->assertEquals(
+            $shown,
+            json_decode((string) json_encode($sent->broadcastWith()['__inertia']['props']['agentUsage']), true),
+        );
     }
 
     public function test_the_end_of_a_turn_sends_the_context_of_an_agent_without_limits(): void

@@ -35,7 +35,9 @@ final class InstallStepChoiceData extends JournalData
     {
         $frozen = $step->frozen();
         $programs = array_keys($frozen->stepExports());
-        $sourceKey = $frozen->isFromArchive() ? 'toolkits.tool_editor.from_archive' : 'toolkits.tool_editor.from_journal';
+        $sourceKey = $frozen->isFromArchive()
+            ? 'toolkits.tool_editor.from_archive'
+            : 'toolkits.tool_editor.from_journal';
         $source = __($sourceKey);
 
         return new self($step->key, $step->name, $programs, $source);

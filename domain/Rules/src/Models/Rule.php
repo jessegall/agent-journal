@@ -74,7 +74,12 @@ use Override;
 #[SequenceNumber('number')]
 #[ReloadSignal(RuleEvent::class)]
 #[Mentionable(['rule'], ['number' => ColumnMatch::Number])]
-final class Rule extends RootModel implements ActionableRecord, AddressedRecord, ListedRecord, ReadableRecord, SearchableRecord
+final class Rule extends RootModel implements
+    ActionableRecord,
+    AddressedRecord,
+    ListedRecord,
+    ReadableRecord,
+    SearchableRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;

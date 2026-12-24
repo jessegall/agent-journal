@@ -68,7 +68,10 @@ abstract class SecretsPageLayout extends ListPageLayout
     #[Override]
     final protected function actions(): PageActionSetData
     {
-        $primary = PageActionData::dialog(__('secrets.actions.label'), DialogReferenceData::to(CreateSecretCommand::class));
+        $primary = PageActionData::dialog(
+            __('secrets.actions.label'),
+            DialogReferenceData::to(CreateSecretCommand::class),
+        );
 
         return PageActionSetData::withPrimary($primary);
     }

@@ -877,7 +877,10 @@ abstract class ListPageLayout extends PageObject implements Screen
         $groups = array_map($this->groupDataOf(...), $this->readFilterGroups());
         $search = $this->listSearch();
         $noneHere = $this->noneHereNotice([$choices, ...array_column($groups, 'choices')]);
-        $offValues = array_fill_keys([ListPageAddress::FILTER, ListPageAddress::PAGE, ...$this->filterGroupNames()], null);
+        $offValues = array_fill_keys(
+            [ListPageAddress::FILTER, ListPageAddress::PAGE, ...$this->filterGroupNames()],
+            null,
+        );
 
         return ListFiltersData::ofChoices(
             $listHref,

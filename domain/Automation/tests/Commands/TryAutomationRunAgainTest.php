@@ -32,7 +32,11 @@ final class TryAutomationRunAgainTest extends EngineTestCase
     {
         $this->actor();
 
-        $automation = $this->automationAt('2027-02-01T10:30', repeat: RepeatData::from(['type' => RepeatType::EveryDay]), limit: Limit::Hourly);
+        $automation = $this->automationAt(
+            '2027-02-01T10:30',
+            repeat: RepeatData::from(['type' => RepeatType::EveryDay]),
+            limit: Limit::Hourly,
+        );
         $failed = $this->failedRun($automation);
 
         $this->assertSame(AutomationStatus::NeedsYou, $this->stored($automation->id)->status);

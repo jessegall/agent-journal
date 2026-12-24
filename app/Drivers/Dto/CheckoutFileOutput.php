@@ -49,7 +49,10 @@ final class CheckoutFileOutput extends JournalDto
             CheckoutFileStatus::TooLarge => throw CheckoutFileRefused::tooLarge($path, $bytesLimit),
             CheckoutFileStatus::Outside => throw CheckoutFileRefused::outside($path),
             CheckoutFileStatus::Private => throw CheckoutFileRefused::private($path),
-            CheckoutFileStatus::Missing, CheckoutFileStatus::TooMany, CheckoutFileStatus::Written, CheckoutFileStatus::Changed => None::create(),
+            CheckoutFileStatus::Missing,
+            CheckoutFileStatus::TooMany,
+            CheckoutFileStatus::Written,
+            CheckoutFileStatus::Changed => None::create(),
         };
     }
 

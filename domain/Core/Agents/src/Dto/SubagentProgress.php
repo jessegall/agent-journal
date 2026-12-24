@@ -105,7 +105,9 @@ final class SubagentProgress extends JournalDto
      */
     public function label(): string
     {
-        return $this->waitingFor->map(static fn (SubagentWait $wait): string => $wait->words)->getOrElse($this->status->label());
+        return $this->waitingFor
+            ->map(static fn (SubagentWait $wait): string => $wait->words)
+            ->getOrElse($this->status->label());
     }
 
     /**

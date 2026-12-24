@@ -113,7 +113,10 @@ trait PlaysRemoteServer
     {
         $tokens = array_diff([self::FIRST_TOKEN, self::NEXT_TOKEN], $this->turnedDownTokens);
 
-        return array_any($tokens, static fn (string $token): bool => $request->hasHeader('Authorization', "Bearer {$token}"));
+        return array_any(
+            $tokens,
+            static fn (string $token): bool => $request->hasHeader('Authorization', "Bearer {$token}"),
+        );
     }
 
     /**

@@ -26,6 +26,7 @@ use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Enums\Icon;
 use App\Http\Attributes\Dialog;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -41,7 +42,6 @@ use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\ProfileActionsData;
 use Domain\Profiles\Data\ProfileAddressData;
 use Domain\Profiles\Data\ProfileListItemData;
-use Domain\Profiles\Data\ProfileReaderData;
 use Domain\Profiles\Data\ProfileRequirementData;
 use Domain\Profiles\Data\RequestAddressesData;
 use Domain\Profiles\Data\SwitchProfileInstructionData;
@@ -136,7 +136,12 @@ use Spatie\LaravelData\Optional;
     'number' => ColumnMatch::Number,
     'name' => ColumnMatch::CloseText,
 ])]
-final class Profile extends RootModel implements ActionableRecord, ApiRecordProvider, ListedRecord, ReadableRecord, SearchableRecord
+final class Profile extends RootModel implements
+    ActionableRecord,
+    ApiRecordProvider,
+    ListedRecord,
+    ReadableRecord,
+    SearchableRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -250,6 +255,33 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
         $profile->raise(new ProfileCreated($profile->id, $profile->number));
 
         return $profile;
+    }
+
+    /**
+     * A new profile of the actor with this profile's values, named as its copy; the agents stay on this profile.
+     */
+    public function duplicate(Actor $actor): self
+    {
+        $this->assertOffered();
+
+        $copyName = __('profiles.duplicate.name', ['name' => $this->name]);
+
+        $data = CreateProfileData::new(
+            mb_substr($copyName, 0, self::NAME_MAXIMUM),
+            $this->driver,
+            $this->model,
+            $this->brief,
+            $this->effort,
+            access: $this->access,
+            requirements: $this->asResource()->requirements,
+            excludedInstructions: $this->excluded_instructions,
+        );
+
+        $copy = self::create($actor, $data);
+
+        $copy->requestAddresses($actor, $data);
+
+        return $copy;
     }
 
     // ----------[ Mutations ]----------
@@ -549,33 +581,6 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     }
 
     /**
-     * A new profile of the actor with this profile's values, named as its copy; the agents stay on this profile.
-     */
-    public function duplicate(Actor $actor): self
-    {
-        $this->assertOffered();
-
-        $copyName = __('profiles.duplicate.name', ['name' => $this->name]);
-
-        $data = CreateProfileData::new(
-            mb_substr($copyName, 0, self::NAME_MAXIMUM),
-            $this->driver,
-            $this->model,
-            $this->brief,
-            $this->effort,
-            access: $this->access,
-            requirements: $this->asResource()->requirements,
-            excludedInstructions: $this->excluded_instructions,
-        );
-
-        $copy = self::create($actor, $data);
-
-        $copy->requestAddresses($actor, $data);
-
-        return $copy;
-    }
-
-    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -594,12 +599,13 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     }
 
     /**
-     * The profile with its driver, its model and its brief.
+     * The head of the profile's page: its name and, added to it, its menu. Its brief is here for the words a comment
+     * quotes; the page reads all it shows of the profile itself.
      */
     #[Override]
     public function toRecordReader(): RecordReaderData
     {
-        return ProfileReaderData::from($this);
+        return RecordReaderData::titled($this->name)->withIcon(Icon::IdCard)->withMarkdownBody($this->brief);
     }
 
     /**

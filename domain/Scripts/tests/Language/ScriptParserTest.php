@@ -76,7 +76,10 @@ final class ScriptParserTest extends EngineTestCase
         $this->assertInstanceOf(AndNode::class, $condition->conditions[0]);
         $this->assertInstanceOf(NotNode::class, $condition->conditions[0]->conditions[0]);
         $this->assertInstanceOf(ComparisonNode::class, $condition->conditions[1]);
-        $this->assertSame(Condition::of(InequalityComparison::class)->phrase, $condition->conditions[1]->comparisonWords);
+        $this->assertSame(
+            Condition::of(InequalityComparison::class)->phrase,
+            $condition->conditions[1]->comparisonWords,
+        );
     }
 
     public function test_an_operand_is_a_field_or_the_value_it_writes(): void
@@ -197,7 +200,10 @@ final class ScriptParserTest extends EngineTestCase
 
         $this->assertSame([], ScriptValidator::problemsOf($short));
         $this->assertSame([], ScriptValidator::problemsOf($full));
-        $this->assertSame(HookType::ToolRequested, TriggeredBy::of($short->handlers[0]->trigger->get()->trigger)->source);
+        $this->assertSame(
+            HookType::ToolRequested,
+            TriggeredBy::of($short->handlers[0]->trigger->get()->trigger)->source,
+        );
     }
 
     public function test_a_short_name_without_its_use_says_which_use_to_add(): void

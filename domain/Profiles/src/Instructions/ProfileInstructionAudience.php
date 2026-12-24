@@ -41,6 +41,8 @@ final readonly class ProfileInstructionAudience implements InstructionAudience
             ...ReaderActionAddress::QUIET,
         ]);
 
-        return EditorDetailData::switch('isGiven', $profile->name, ! $profile->excludes($instructionKey))->savedAt($address);
+        $isGiven = ! $profile->excludes($instructionKey);
+
+        return EditorDetailData::switch('isGiven', $profile->name, $isGiven)->savedAt($address);
     }
 }

@@ -29,7 +29,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 #[ChildAddress('{entry}', 'settings.request-log.show')]
 #[PanelComponent('pages/settings/partials/RequestLogEntryPanel')]
-#[ChildScreen('request', 'settings.request-log.show', 'core.pages.settings.request_log.entry_label', Icon::Activity, 10)]
+#[ChildScreen(
+    'request',
+    'settings.request-log.show',
+    'core.pages.settings.request_log.entry_label',
+    Icon::Activity,
+    10,
+)]
 #[PageRequest(SettingRequestLogShowRequest::class)]
 final class RequestLogEntryPage extends RequestLogPageLayout
 {

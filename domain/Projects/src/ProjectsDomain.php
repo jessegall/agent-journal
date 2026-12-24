@@ -77,7 +77,6 @@ use Domain\Projects\Files\PrivateFilesFile;
 use Domain\Projects\Http\AgentProjectSetting;
 use Domain\Projects\Http\FolderCommandMark;
 use Domain\Projects\Http\FolderFileMark;
-use Domain\Projects\Http\MachineReaderExtension;
 use Domain\Projects\Http\Menus\ProjectChatMenuExtension;
 use Domain\Projects\Http\Menus\ProjectCheckoutMenuExtension;
 use Domain\Projects\Http\Pages\DeletedProjectsPage;
@@ -90,7 +89,6 @@ use Domain\Projects\Http\Pages\Setups\NewProjectSetupPage;
 use Domain\Projects\Http\Pages\Setups\ProjectsConnectedSetupPage;
 use Domain\Projects\Http\Pages\Setups\ReadySetupPage;
 use Domain\Projects\Http\Pages\UnusedFilesPage;
-use Domain\Projects\Http\ProjectAgentsReaderExtension;
 use Domain\Projects\Http\ProjectCard;
 use Domain\Projects\Http\ProjectChatsPart;
 use Domain\Projects\Http\ProjectCheckoutCard;
@@ -241,7 +239,6 @@ use Override;
         ProjectDockerRunner::class,
         FolderFileMark::class,
         FolderCommandMark::class,
-        MachineReaderExtension::class,
         StoredProjectChoiceSource::class,
         AgentProjectSetting::class,
         NewProjectSetupOption::class,
@@ -253,7 +250,6 @@ use Override;
         ProjectCheckRunner::class,
         ProjectChatMenuExtension::class,
         ProjectCheckoutMenuExtension::class,
-        ProjectAgentsReaderExtension::class,
         ProjectChatsPart::class,
         ChooseServerMenu::class,
         ConfirmGetMenu::class,

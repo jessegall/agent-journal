@@ -322,7 +322,13 @@ final class MarkToolUseTest extends EngineTestCase
             'tool_response' => ['stdout' => "app/Notice.php:18:Evening reminder\n"],
         ];
         $toolName = new Some('Bash');
-        $request = new HookCall('PreToolUse', $input, ToolType::Shell, toolName: $toolName, shellCall: new Some($shell));
+        $request = new HookCall(
+            'PreToolUse',
+            $input,
+            ToolType::Shell,
+            toolName: $toolName,
+            shellCall: new Some($shell),
+        );
         $finished = new HookCall('PostToolUse', $output, ToolType::Shell, toolName: $toolName);
 
         $this->dispatch(new RecordHookCallCommand($runId, $request, HookResponse::neutral()));

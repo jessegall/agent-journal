@@ -33,7 +33,9 @@ final class StartChatTool extends CommandTool
     {
         return [
             'title' => $schema->string()->description(__('chat.mcp.tools.start_chat.title.description'))->required(),
-            'message' => $schema->string()->description(__('chat.mcp.tools.start_chat.message.description'))->required(),
+            'message' => $schema->string()
+                ->description(__('chat.mcp.tools.start_chat.message.description'))
+                ->required(),
             'model' => $schema->string()->description(__('chat.mcp.tools.start_chat.model.description')),
             'effort' => $schema->string()->description(__('chat.mcp.tools.start_chat.effort.description')),
             'project' => $schema->string()->description(__('chat.mcp.tools.start_chat.project.description')),

@@ -33,15 +33,24 @@ final class FolderReachTest extends EngineTestCase
             'a search from the root' => ['find / -name "*.php"', ['/']],
             'a step out of the folder' => ['cat ../../other/secret.txt', ['../../other/secret.txt']],
             'a cd into another project' => ['cd /Users/ada/projects/other && ls', ['/Users/ada/projects/other']],
-            'an option that names a folder outside' => ['rg --cwd=/Users/ada/projects foo', ['--cwd=/Users/ada/projects']],
+            'an option that names a folder outside' => [
+                'rg --cwd=/Users/ada/projects foo',
+                ['--cwd=/Users/ada/projects'],
+            ],
             'a redirect outside' => ['echo hi > /Users/ada/notes.txt', ['/Users/ada/notes.txt']],
             'a search from the root for a text' => ['grep -rn foo /', ['/']],
             'a search from the root behind another program' => ['time find / -name "*.php"', ['/']],
             'a search outside for a text known when it runs' => ['grep "$text" /Users/ada', ['/Users/ada']],
             'a file with the texts to look for' => ['grep -f /Users/ada/texts.txt app', ['/Users/ada/texts.txt']],
             'a step out after a cd that is not far enough' => ['cd app && cat ../../notes.txt', ['../../notes.txt']],
-            'a step out after a cd between parentheses' => ['(cd app/Engine && ls); cat ../notes.txt', ['../notes.txt']],
-            'a step out after a cd inside another command' => ['echo $(cd app; ls) && cat ../notes.txt', ['../notes.txt']],
+            'a step out after a cd between parentheses' => [
+                '(cd app/Engine && ls); cat ../notes.txt',
+                ['../notes.txt'],
+            ],
+            'a step out after a cd inside another command' => [
+                'echo $(cd app; ls) && cat ../notes.txt',
+                ['../notes.txt'],
+            ],
             'a step out after a cd home' => ['cd ~/.codex && cat ../notes.txt', ['../notes.txt']],
         ];
     }

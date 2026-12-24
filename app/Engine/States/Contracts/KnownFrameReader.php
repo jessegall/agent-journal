@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Engine\States\Contracts;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\States;
 use App\Engine\States\ActorState;
 use App\Engine\States\Enums\HookType;
+use Illuminate\Container\Attributes\Bind;
 
 /**
  * Reads the frames of an actor's stack whose states a running domain registers, and builds their states.
  */
+#[Bind(States\KnownFrameReader::class)]
 interface KnownFrameReader
 {
     /**

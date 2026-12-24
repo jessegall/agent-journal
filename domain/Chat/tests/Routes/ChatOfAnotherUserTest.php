@@ -90,7 +90,9 @@ final class ChatOfAnotherUserTest extends EngineTestCase
         $chat = $inboxes->create(label: 'Private', members: [$this->actor()]);
         $guest = $this->newActor();
 
-        $this->post(ReaderActionAddress::of(RenameInboxCommand::class, $chat->id, ['label' => 'Ours']))->assertRedirect();
+        $this->post(
+            ReaderActionAddress::of(RenameInboxCommand::class, $chat->id, ['label' => 'Ours']),
+        )->assertRedirect();
 
         $this->withExceptionHandling()->actingAs($guest);
         $this->current()->actAs($guest);
@@ -198,7 +200,9 @@ final class ChatOfAnotherUserTest extends EngineTestCase
     {
         $found = [];
 
-        $this->get('/files?search='.$words)->assertInertia(static function (AssertableInertia $page) use (&$found): void {
+        $this->get(
+            '/files?search='.$words,
+        )->assertInertia(static function (AssertableInertia $page) use (&$found): void {
             $page->reloadOnly('searchResults', static function (AssertableInertia $results) use (&$found): void {
                 $found = $results->toArray()['props']['searchResults'];
             });

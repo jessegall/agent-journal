@@ -109,7 +109,9 @@ trait KeepsRevisions
      */
     public function newestRevisionNumber(): int
     {
-        return $this->findNewestRevision()->map(static fn (TextRevision $revision): int => $revision->number)->getOrElse(0);
+        return $this->findNewestRevision()
+            ->map(static fn (TextRevision $revision): int => $revision->number)
+            ->getOrElse(0);
     }
 
     /**

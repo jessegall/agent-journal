@@ -25,7 +25,7 @@ final readonly class ChatAgentReader
      */
     public function agentOf(TerminalChatResource $chat): AgentContract
     {
-        return $this->agents->findMany(AgentFilters::forActors($chat->agentActorId))->sole();
+        return $this->agents->findFirst(AgentFilters::forActors($chat->agentActorId))->get();
     }
 
     /**

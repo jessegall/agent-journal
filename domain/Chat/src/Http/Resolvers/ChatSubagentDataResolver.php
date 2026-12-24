@@ -100,8 +100,10 @@ final readonly class ChatSubagentDataResolver implements PageResolver
         if (! $progress->isRunning()) {
             $inboxId = (string) $this->request->route('inbox');
 
+            $wasInterrupted = $agent->isNative && $progress->status->is(SubagentStatus::Interrupted);
+
             $line = match (true) {
-                $agent->isNative && $progress->status->is(SubagentStatus::Interrupted) => new Some(__('chat.pages.subagents.interrupted_reason')),
+                $wasInterrupted => new Some(__('chat.pages.subagents.interrupted_reason')),
                 $progress->status->is(SubagentStatus::Waiting) => $this->agents->statusIn(
                     $agent->actorId,
                     $inboxId,
@@ -180,7 +182,7 @@ final readonly class ChatSubagentDataResolver implements PageResolver
      */
     private function parentNameOf(AgentContract $agent): Option
     {
-        return Option::fromValue($this->agents->findMany(AgentFilters::parentOf($agent->actorId))->first())
+        return $this->agents->findFirst(AgentFilters::parentOf($agent->actorId))
             ->map(static fn (AgentContract $parent): string => $parent->name);
     }
 

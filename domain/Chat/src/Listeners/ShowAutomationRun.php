@@ -33,7 +33,8 @@ final readonly class ShowAutomationRun
     {
         $place = RecordReference::fromText($ended->place);
 
-        if (in_array($ended->status, [RunStatus::Cancelled, RunStatus::Skipped], true) || ! $place->isOf(Inbox::class)) {
+        if (in_array($ended->status, [RunStatus::Cancelled, RunStatus::Skipped], true)
+            || ! $place->isOf(Inbox::class)) {
             return;
         }
 

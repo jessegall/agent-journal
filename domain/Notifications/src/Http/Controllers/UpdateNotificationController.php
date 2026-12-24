@@ -25,8 +25,11 @@ final readonly class UpdateNotificationController
     /**
      * Changes the notification by the values of the form.
      */
-    public function __invoke(UpdateNotificationRequest $request, PageCommandInput $input, Notification $target): RedirectResponse
-    {
+    public function __invoke(
+        UpdateNotificationRequest $request,
+        PageCommandInput $input,
+        Notification $target,
+    ): RedirectResponse {
         $data = $input->dataOf(UpdateNotificationData::class);
 
         return $this->commands->dispatchAndGoBack(new UpdateNotificationCommand([$target->id], $data));

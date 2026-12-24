@@ -49,7 +49,10 @@ Route::middleware(GuardChat::class)->group(static function (): void {
 
 Route::middleware(GuardChat::class.':'.GuardChat::WRITE)->group(static function (): void {
     Route::post('/chats/{inbox}/messages', WriteChatMessageController::class)->name('chats.messages.store');
-    Route::patch('/chats/{inbox}/messages/{message}', [OwnMessageController::class, 'update'])->name('chats.messages.update');
+    Route::patch(
+        '/chats/{inbox}/messages/{message}',
+        [OwnMessageController::class, 'update'],
+    )->name('chats.messages.update');
     Route::post('/chats/{inbox}/messages/{message}/delete', [OwnMessageController::class, 'delete'])
         ->name('chats.messages.delete');
     Route::post('/chats/{inbox}/agent', UpdateChatAgentController::class)->name('chats.agent.update');
@@ -63,5 +66,8 @@ Route::middleware(GuardChat::class.':'.GuardChat::WRITE)->group(static function 
     Route::delete('/chats/{inbox}/messages/{message}/reactions', [ChatReactionController::class, 'remove'])
         ->name('chats.messages.removeReaction');
     Route::post('/chats/{inbox}/uploads/{upload}/share', ShareChatUploadController::class)->name('chats.uploads.share');
-    Route::post('/chats/{inbox}/uploads/{upload}/delete', DeleteChatUploadController::class)->name('chats.uploads.delete');
+    Route::post(
+        '/chats/{inbox}/uploads/{upload}/delete',
+        DeleteChatUploadController::class,
+    )->name('chats.uploads.delete');
 });

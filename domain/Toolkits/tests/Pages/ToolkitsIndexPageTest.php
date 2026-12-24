@@ -116,8 +116,11 @@ final class ToolkitsIndexPageTest extends EngineTestCase
         ), fn (AssertableInertia $dialog) => $dialog
             ->where('dialog.editor.name', null)
             ->where('dialog.editor.held', [])
-            ->where('dialog.editor.picks', fn ($picks): bool => self::toolkitsComeFirst(collect($picks)->pluck('type')->all())
-                && collect($picks)->pluck('name')->intersect(['Search', 'Python', 'fd', 'pip', 'ripgrep'])->count() === 6));
+            ->where('dialog.editor.picks', fn ($picks): bool => self::toolkitsComeFirst(
+                collect($picks)->pluck('type')->all(),
+            )
+
+                    && collect($picks)->pluck('name')->intersect(['Search', 'Python', 'fd', 'pip', 'ripgrep'])->count() === 6));
     }
 
     public function test_a_toolkit_is_made_from_the_review_of_what_is_filled_in_and_opens_its_page(): void

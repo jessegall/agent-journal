@@ -181,9 +181,13 @@ trait SeedsServices
         return ServiceDraftData::from([
             'id' => $id,
             'reading' => $reading,
-            'accountId' => $replaced->map(static fn (IntegrationAccount $account): string => $account->id)->getOrElse($id),
+            'accountId' => $replaced->map(
+                static fn (IntegrationAccount $account): string => $account->id,
+            )->getOrElse($id),
             'isReplacement' => $replaced->isDefined(),
-            'version' => $replaced->map(static fn (IntegrationAccount $account): int => $account->version)->getOrElse(1),
+            'version' => $replaced->map(
+                static fn (IntegrationAccount $account): int => $account->version,
+            )->getOrElse(1),
         ])->withSignIn($reading->signIns[0]->key, $this->weatherSignIn());
     }
 

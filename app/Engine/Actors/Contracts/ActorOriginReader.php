@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Actors\Contracts;
 
+use App\Engine\Actors;
 use App\Engine\Actors\Dto\ActorOrigin;
+use Illuminate\Container\Attributes\Bind;
 
 /**
  * Reads which actors come from another journal, from the enabled domains that let them in.
  */
+#[Bind(Actors\ActorOriginReader::class)]
 interface ActorOriginReader
 {
     /**

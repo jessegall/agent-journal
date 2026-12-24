@@ -454,7 +454,9 @@ final class TerminalFolderShellTest extends EngineTestCase
             'PHP_AUTH_USER' => $login[1],
             'PHP_AUTH_PW' => $login[2],
             'CONTENT_TYPE' => 'application/octet-stream',
-        ], content: File::get("{$sent}/body"))->assertNoContent();
+        ], content: File::get(
+            "{$sent}/body",
+        ))->assertNoContent();
     }
 
     /**

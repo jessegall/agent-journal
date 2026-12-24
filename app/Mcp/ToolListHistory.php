@@ -108,7 +108,9 @@ final class ToolListHistory
         $kept = Option::fromValue($this->cache->get(self::toolKey($version)))->map(ToolDescriptionData::from(...));
 
         foreach ($kept as $older) {
-            return $this->descriptionOf($tool)->map(static fn (ToolDescriptionData $newer): array => $newer->changesSince($older))->getOrElse([]);
+            return $this->descriptionOf($tool)
+                ->map(static fn (ToolDescriptionData $newer): array => $newer->changesSince($older))
+                ->getOrElse([]);
         }
 
         return [];

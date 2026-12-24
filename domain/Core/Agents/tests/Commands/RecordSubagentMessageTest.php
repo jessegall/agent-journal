@@ -28,7 +28,13 @@ final class RecordSubagentMessageTest extends EngineTestCase
     {
         $host = $this->host();
         $token = DriverRun::hashOf('token');
-        $open = new CreateDriverRunCommand($host->actorId, '7', $token, TerminalDriver::class, workingFolder: new Some('/project'));
+        $open = new CreateDriverRunCommand(
+            $host->actorId,
+            '7',
+            $token,
+            TerminalDriver::class,
+            workingFolder: new Some('/project'),
+        );
         $runId = $this->dispatch($open)->id;
         $child = $this->startedChildOf($host, $runId);
 
@@ -56,11 +62,18 @@ final class RecordSubagentMessageTest extends EngineTestCase
     {
         $host = $this->host();
         $child = $this->startedChildOf($host, $this->runOf($host->actorId, 'claude'));
-        $command = new RecordSubagentMessageCommand($child->id, SubagentWords::ending(new Some('Ten routes.')), 'inbox:7');
+        $command = new RecordSubagentMessageCommand(
+            $child->id,
+            SubagentWords::ending(new Some('Ten routes.')),
+            'inbox:7',
+        );
 
         $reads = $this->queriesOn('driver_run_hook_calls', fn (): mixed => $this->dispatch($command));
 
-        $toolReads = array_filter($reads, static fn (string $sql): bool => str_starts_with($sql, 'select * from "driver_run_hook_calls"'));
+        $toolReads = array_filter(
+            $reads,
+            static fn (string $sql): bool => str_starts_with($sql, 'select * from "driver_run_hook_calls"'),
+        );
 
         $this->assertSame([], $toolReads);
     }

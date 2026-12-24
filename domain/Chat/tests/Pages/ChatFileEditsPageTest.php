@@ -73,7 +73,12 @@ final class ChatFileEditsPageTest extends EngineTestCase
         $file = $response->inertiaProps('items.0');
         $address['fileEdits'] = $file['editKey'].',missing';
         $page = $response->viewData('page');
-        $reload = new ReloadRequest(route('chats.file-edits', $address), $page['component'], $page['version'], only: 'fileEditDetails');
+        $reload = new ReloadRequest(
+            route('chats.file-edits', $address),
+            $page['component'],
+            $page['version'],
+            only: 'fileEditDetails',
+        );
         $reload()->assertInertia(fn (AssertableInertia $page) => $page
             ->missing('items')
             ->has('fileEditDetails', 1)
@@ -117,7 +122,12 @@ final class ChatFileEditsPageTest extends EngineTestCase
 
         $address['fileEdits'] = $response->inertiaProps('items.0.editKey');
         $page = $response->viewData('page');
-        $reload = new ReloadRequest(route('chats.file-edits', $address), $page['component'], $page['version'], only: 'fileEditDetails');
+        $reload = new ReloadRequest(
+            route('chats.file-edits', $address),
+            $page['component'],
+            $page['version'],
+            only: 'fileEditDetails',
+        );
         $reload()->assertInertia(fn (AssertableInertia $page) => $page
             ->where('fileEditDetails.0.path', 'first.md')
             ->has('fileEditDetails.0.edits', 2));
@@ -260,7 +270,12 @@ final class ChatFileEditsPageTest extends EngineTestCase
         $hostKey = $hostPage->inertiaProps('items.0.editKey');
         $address['fileEdits'] = $key.','.$hostKey;
         $page = $response->viewData('page');
-        $reload = new ReloadRequest(route('chats.subagents.files', $address), $page['component'], $page['version'], only: 'fileEditDetails');
+        $reload = new ReloadRequest(
+            route('chats.subagents.files', $address),
+            $page['component'],
+            $page['version'],
+            only: 'fileEditDetails',
+        );
         $reload()->assertInertia(fn (AssertableInertia $page) => $page
             ->has('fileEditDetails', 1)
             ->where('fileEditDetails.0.editKey', $key)

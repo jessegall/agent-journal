@@ -31,7 +31,6 @@ use Domain\Terminals\Files\ClientFilesFile;
 use Domain\Terminals\Files\LoginFilesFile;
 use Domain\Terminals\Files\SkipFlagsFile;
 use Domain\Terminals\Http\Extensions\ContinuationPagePart;
-use Domain\Terminals\Http\Extensions\ContinuationReaderExtension;
 use Domain\Terminals\Http\Extensions\TerminalAgentMenuExtension;
 use Domain\Terminals\Http\Extensions\TerminalFolderShell;
 use Domain\Terminals\Http\Extensions\TerminalProjectAgents;
@@ -85,7 +84,6 @@ use Override;
         TerminalAgentRunner::class,
         LocalSubagentRunner::class,
         TerminalAgentMenuExtension::class,
-        ContinuationReaderExtension::class,
         ContinuationPagePart::class,
         TerminalProjectAgents::class,
         TerminalWorkingProject::class,

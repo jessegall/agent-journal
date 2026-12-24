@@ -6,7 +6,6 @@ namespace Domain\Core\Agents\Support;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Shell\Parsing\Dto\Argument;
 use App\Engine\Shell\Parsing\Dto\CommandSegment;
 use App\Engine\Shell\Parsing\Dto\Redirect;
@@ -67,7 +66,10 @@ final readonly class PathWordReader
     public static function read(CommandSegment $segment): array
     {
         $words = array_map(static fn (Argument $argument): Option => $argument->literal(), $segment->arguments);
-        $targets = array_map(static fn (Redirect $redirect): Option => $redirect->target->literal(), $segment->redirects);
+        $targets = array_map(
+            static fn (Redirect $redirect): Option => $redirect->target->literal(),
+            $segment->redirects,
+        );
         $carried = self::carriedCommandIn($segment, $words);
         $command = $carried->flatMap(static fn (int $index): Option => $words[$index])->orElse($segment->programName());
 

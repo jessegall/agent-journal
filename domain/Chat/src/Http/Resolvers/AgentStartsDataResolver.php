@@ -16,6 +16,7 @@ use Domain\Chat\Data\AgentStartData;
 use Domain\Chat\Data\AgentStartFailureData;
 use Domain\Chat\Data\AgentStartsData;
 use Domain\Chat\Data\AgentStartStepData;
+use Domain\Chat\Support\PendingChangeReader;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\AgentStartFilters;
 use Domain\Core\Agents\Commands\ResumeTurnDelivery\ResumeTurnDeliveryCommand;
@@ -43,6 +44,7 @@ final readonly class AgentStartsDataResolver implements PageResolver
         private ConversationChat $chat,
         private AgentsApi $agents,
         private DriverRegistry $drivers,
+        private PendingChangeReader $changes,
     ) {}
 
     /**
@@ -68,7 +70,8 @@ final readonly class AgentStartsDataResolver implements PageResolver
         $agents = $this->agents->findMany($agentFilters)->keyBy('actorId');
 
         $known = new Collection($starts)
-            ->filter(static fn (AgentStartResource $start): bool => $agents->has($start->actorId));
+            ->filter(static fn (AgentStartResource $start): bool => $agents->has($start->actorId))
+            ->reject(fn (AgentStartResource $start): bool => $this->standsOnChange($start, $agents[$start->actorId]));
 
         if ($known->isEmpty()) {
             return new None();
@@ -97,6 +100,18 @@ final readonly class AgentStartsDataResolver implements PageResolver
         ]);
 
         return new Some($banner);
+    }
+
+    /**
+     * Whether the line of the change the start was to use says why it failed; not for a build, whose output it has no room
+     * for.
+     */
+    private function standsOnChange(AgentStartResource $start, AgentContract $agent): bool
+    {
+        return $start->failure
+            ->filter(static fn (StartFailureData $failure): bool => $failure->output->isEmpty())
+            ->flatMap(fn (): Option => $this->changes->changeOf($agent, $start->inboxId))
+            ->isDefined();
     }
 
     /**

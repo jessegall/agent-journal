@@ -45,7 +45,9 @@ final class UndoIntegrationVersionControllerTest extends EngineTestCase
 
         $this->undo($restored, 3)->assertSessionHasNoErrors();
 
-        $this->assertTrue($account->definitionAt(4)->get()->actions[1]->readsAs($account->definitionAt(2)->get()->actions[1]));
+        $this->assertTrue(
+            $account->definitionAt(4)->get()->actions[1]->readsAs($account->definitionAt(2)->get()->actions[1]),
+        );
     }
 
     public function test_a_version_that_is_not_the_newest_and_the_first_one_stay(): void

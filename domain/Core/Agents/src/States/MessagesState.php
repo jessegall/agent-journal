@@ -66,7 +66,7 @@ final class MessagesState extends ActorState
     #[ForActor('memberActorIds')]
     public function onMessageCreated(MessageCreated $event): Generator
     {
-        // Each answer below is for a member of the inbox, so one look at its members spares the rest for every other agent.
+        // Each answer below is for a member of the inbox, so one look at its members spares every other agent the rest.
         if ($event->writerId === $this->actorId || ! $this->isMemberOf($event->inboxId)) {
             return;
         }

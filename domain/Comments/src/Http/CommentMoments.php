@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Http;
 
-use Domain\Chat\ChatDomain;
-use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\UserReader;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\ListPageItemData;
-use Domain\Chat\Contracts\RecordMoments;
 use App\Http\Pages\Contracts\ListedRecord;
+use Domain\Chat\ChatDomain;
+use Domain\Chat\Contracts\RecordMoments;
 use Domain\Comments\Data\CommentExcerptData;
 use Domain\Comments\Data\CommentMomentData;
 use Domain\Comments\Events\CommentEvent;
@@ -107,7 +107,9 @@ final readonly class CommentMoments implements RecordMoments
         $agentIds = $this->agents->findMany($filters)->pluck('actorId')->all();
 
         $comments->load([
-            'replies' => static fn (HasMany $replies) => $replies->whereIn('actor_id', $agentIds)->latest('number')->limit(1),
+            'replies' => static fn (HasMany $replies) => $replies->whereIn('actor_id', $agentIds)
+                ->latest('number')
+                ->limit(1),
         ]);
     }
 

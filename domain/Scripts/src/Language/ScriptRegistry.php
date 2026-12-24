@@ -177,7 +177,10 @@ final class ScriptRegistry
     public function names(): array
     {
         $keywords = array_keys($this->keywordsByWords());
-        $conditions = $this->journal->extensions()->implementing(ScriptCondition::class)->groupedBy(Condition::class, 'phrase');
+        $conditions = $this->journal
+            ->extensions()
+            ->implementing(ScriptCondition::class)
+            ->groupedBy(Condition::class, 'phrase');
         $registered = array_map(static fn (RegisteredName $name): string => $name->name(), $this->registeredNames());
         $enumValues = $this->enumValueNames();
 
@@ -237,7 +240,10 @@ final class ScriptRegistry
      */
     public function recipientOf(string $key): Option
     {
-        $recipients = $this->journal->extensions()->implementing(ScriptRecipient::class)->groupedBy(ActorKey::class, 'key');
+        $recipients = $this->journal
+            ->extensions()
+            ->implementing(ScriptRecipient::class)
+            ->groupedBy(ActorKey::class, 'key');
 
         return Option::fromArraysValue($recipients, $key)
             ->flatMap(static fn (ClassSelection $sharing): Option => $sharing->first())

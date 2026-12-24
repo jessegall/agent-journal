@@ -398,7 +398,10 @@ final readonly class AppServerMessage
         $usedPercent = $this->line->decimal(...$path, ...['usedPercent']);
         $resetsAt = $this->line->number(...$path, ...['resetsAt']);
 
-        return Option::when($minutes > 0, static fn (): UsageLimitData => UsageLimitData::ofReport($minutes, $usedPercent, $resetsAt));
+        return Option::when(
+            $minutes > 0,
+            static fn (): UsageLimitData => UsageLimitData::ofReport($minutes, $usedPercent, $resetsAt),
+        );
     }
 
     /**

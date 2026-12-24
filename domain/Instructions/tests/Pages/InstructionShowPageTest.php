@@ -54,7 +54,9 @@ final class InstructionShowPageTest extends EngineTestCase
         $draft = $this->dispatch(new DraftUserInstructionCommand());
         $href = route('instructions.show', $draft->id);
 
-        $this->dispatch(new UpdateUserInstructionCommand($draft->id, UpdateUserInstructionData::new(body: 'Half a thought.')));
+        $this->dispatch(
+            new UpdateUserInstructionCommand($draft->id, UpdateUserInstructionData::new(body: 'Half a thought.')),
+        );
 
         $this->get($href)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('text.authorLine', __('core.editor.draft_line'))

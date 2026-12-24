@@ -16,6 +16,8 @@ final class MountsRefused extends RuntimeException
      */
     public static function forContainer(string $name): self
     {
-        return new self("The container {$name} did not get exactly the mounts it was given, so it was removed before it started.");
+        return new self(
+            "The container {$name} did not get exactly the mounts it was given, so it was removed before it started.",
+        );
     }
 }

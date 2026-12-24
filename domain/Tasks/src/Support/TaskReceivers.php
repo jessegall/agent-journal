@@ -60,8 +60,8 @@ final readonly class TaskReceivers
             return;
         }
 
-        $found = $this->agents->findMany(AgentFilters::forActors($receiver->actorId()))->first();
-        $agent = Option::fromValue($found)->getOrThrow(TaskRefused::receiverGone());
+        $agent = $this->agents->findFirst(AgentFilters::forActors($receiver->actorId()))
+            ->getOrThrow(TaskRefused::receiverGone());
 
         foreach ($this->agents->findMany(AgentFilters::parentOf($agent->actorId)) as $parent) {
             $this->assertSubagentMayGet($agent, $parent, $giver);

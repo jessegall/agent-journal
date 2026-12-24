@@ -29,7 +29,10 @@ final class AgentCompactionSettingTest extends EngineTestCase
         $this->from('/chats')->post($choices[2]->action->href->get())->assertRedirect('/chats');
 
         $this->assertDatabaseHas('agents', ['actor_id' => $actorId, 'compact_window' => 500000]);
-        $this->assertSame([false, false, true, false, false, false, false, false], array_column($this->choicesOf($actorId), 'isCurrent'));
+        $this->assertSame(
+            [false, false, true, false, false, false, false, false],
+            array_column($this->choicesOf($actorId), 'isCurrent'),
+        );
     }
 
     /**

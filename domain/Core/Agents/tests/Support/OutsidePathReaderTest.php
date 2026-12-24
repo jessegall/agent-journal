@@ -57,7 +57,10 @@ final class OutsidePathReaderTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $inboxId = $inboxes->sharedBy($user, $agent);
 
-        $this->asActor($agent->actorId(), static fn (): mixed => $inboxes->send($inboxId, 'I read /Users/ada/plans now'));
+        $this->asActor(
+            $agent->actorId(),
+            static fn (): mixed => $inboxes->send($inboxId, 'I read /Users/ada/plans now'),
+        );
 
         $this->assertFalse($this->isOpenTo($agent->actorId(), '/Users/ada/plans'));
     }

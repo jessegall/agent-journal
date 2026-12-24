@@ -28,6 +28,7 @@ export type OpenedLocalRun = {
 readonly run: undefined,
 readonly token: string,
 };
+export type PermissionSkip = 'on' | 'off';
 export type RequestTerminalChatContinuationData = {
 readonly continueCode: string,
 readonly continueSecretDigest: string,
@@ -37,6 +38,8 @@ export type StartChatActionData = {
 readonly action: string,
 readonly values: Record<string, string>,
 };
+export type StartFolder = 'here' | 'copy';
+export type StartItem = 'driver' | 'account' | 'model' | 'effort' | 'wake' | 'skip' | 'folder';
 export type StartMenuTabFrame = {
 readonly line: string,
 readonly tabItems: TerminalMenuItemData[],

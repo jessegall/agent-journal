@@ -96,7 +96,10 @@ final class ScriptTestPageTest extends EngineTestCase
         $this->get($address)->assertInertia(function (AssertableInertia $page) use ($line): void {
             $this->app->instance(ActorNameReader::class, Mockery::mock(ActorNameReader::class, ['namesOf' => []]));
 
-            $page->reloadOnly('test', fn (AssertableInertia $reload) => $reload->where('test.line', $line)->etc())->etc();
+            $page->reloadOnly(
+                'test',
+                fn (AssertableInertia $reload) => $reload->where('test.line', $line)->etc(),
+            )->etc();
         });
     }
 

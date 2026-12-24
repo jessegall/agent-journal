@@ -279,7 +279,10 @@ final readonly class SpecificationFieldReader
 
         $form = self::formOf($parameters);
 
-        return Option::when(! $form->isEmpty(), fn (): ActionInput => $this->fieldsOfBody($form, BodyFormat::Form, true));
+        return Option::when(
+            ! $form->isEmpty(),
+            fn (): ActionInput => $this->fieldsOfBody($form, BodyFormat::Form, true),
+        );
     }
 
     /**

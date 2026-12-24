@@ -31,7 +31,10 @@ final class InstructionsIndexPageTest extends EngineTestCase
         $this->get('/instructions')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('results.items.0.key', $instruction->id)
-            ->where('frame.actions.primary.href', ReaderActionAddress::withoutRecord(DraftUserInstructionCommand::class, ReaderActionAddress::QUIET))
+            ->where(
+                'frame.actions.primary.href',
+                ReaderActionAddress::withoutRecord(DraftUserInstructionCommand::class, ReaderActionAddress::QUIET),
+            )
             ->missing('reader')
             ->where('landing.line', __('instructions.shipped.subtitle'))
             ->where('landing.sections.0.title', __('instructions.shipped.title'))

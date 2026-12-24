@@ -36,7 +36,10 @@ final class CreateTaskTool extends CommandTool
                 ->description(__('tasks.mcp.tools.create.messages.description')),
             'holder' => $schema->string()->description(__('tasks.mcp.tools.create.holder.description')),
             'project' => $schema->string()->description(__('tasks.mcp.tools.create.project.description')),
-            'complexity' => $schema->integer()->min(1)->max(5)->description(__('tasks.mcp.tools.create.complexity.description')),
+            'complexity' => $schema->integer()
+                ->min(1)
+                ->max(5)
+                ->description(__('tasks.mcp.tools.create.complexity.description')),
         ];
     }
 }

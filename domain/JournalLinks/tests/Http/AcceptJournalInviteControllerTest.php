@@ -74,7 +74,10 @@ final class AcceptJournalInviteControllerTest extends EngineTestCase
         $this->invite($this->actor(), $code);
         $this->accept($this->question('accept-question', ['code' => $code, 'key' => $key]))->assertCreated();
 
-        $rows = json_encode([DB::table('journal_invites')->get(), DB::table('journal_links')->get()], JSON_THROW_ON_ERROR);
+        $rows = json_encode(
+            [DB::table('journal_invites')->get(), DB::table('journal_links')->get()],
+            JSON_THROW_ON_ERROR,
+        );
 
         $this->assertStringNotContainsString($code, $rows);
         $this->assertStringNotContainsString($key, $rows);
@@ -121,7 +124,9 @@ final class AcceptJournalInviteControllerTest extends EngineTestCase
 
         $this->invite($this->actor(), $code);
 
-        $this->accept($this->question('accept-question-from-the-future', ['code' => $code, 'key' => LinkSecret::make()]))
+        $this->accept(
+            $this->question('accept-question-from-the-future', ['code' => $code, 'key' => LinkSecret::make()]),
+        )
             ->assertCreated();
 
         $link = JournalLink::query()->sole();
@@ -199,7 +204,10 @@ final class AcceptJournalInviteControllerTest extends EngineTestCase
 
         $question = $this->question('accept-question', ['code' => $code, 'key' => LinkSecret::make()]);
 
-        $this->accept($question)->assertCreated()->assertJsonCount(2, 'members')->assertJsonPath('members.1.kind', 'agent');
+        $this->accept($question)
+            ->assertCreated()
+            ->assertJsonCount(2, 'members')
+            ->assertJsonPath('members.1.kind', 'agent');
 
         $inbox = $this->domain(InboxesApi::class)->findOrFailById(JournalLink::query()->sole()->inbox_id->get());
 
@@ -229,7 +237,9 @@ final class AcceptJournalInviteControllerTest extends EngineTestCase
         foreach (range(2, JournalLink::LIMIT) as $number) {
             $inbox = $this->domain(InboxesApi::class)->createFor($user, "Chat {$number}", $user);
 
-            DB::table('journal_links')->insert([...(array) $row, 'id' => (string) Str::ulid(), 'inbox_id' => $inbox->id]);
+            DB::table('journal_links')->insert(
+                [...(array) $row, 'id' => (string) Str::ulid(), 'inbox_id' => $inbox->id],
+            );
         }
 
         $this->invite($user, $code);

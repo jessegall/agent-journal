@@ -186,52 +186,6 @@ final class ToolkitBuild extends RootModel
         }
     }
 
-    // ----------[ Relations ]----------
-
-    /**
-     * The attempt of the number, when the build had it.
-     *
-     * @param  int  $number
-     * @return HasMany<ToolkitAttempt, $this>
-     */
-    public function attemptsNumbered(int $number): HasMany
-    {
-        return $this->attempts()->withNumber($number);
-    }
-
-    /**
-     * The checks of the attempt of the number, in the order they ended.
-     *
-     * @param  int  $attemptNumber
-     * @return HasMany<ToolkitProbe, $this>
-     */
-    public function probesOfAttempt(int $attemptNumber): HasMany
-    {
-        return $this->probes()->withAttemptNumber($attemptNumber)->oldest()->oldest('id');
-    }
-
-    /**
-     * Every attempt of the build.
-     *
-     * @return HasMany<ToolkitAttempt, $this>
-     */
-    public function attempts(): HasMany
-    {
-        return $this->hasMany(ToolkitAttempt::class);
-    }
-
-    /**
-     * Every program check of every attempt of the build.
-     *
-     * @return HasMany<ToolkitProbe, $this>
-     */
-    public function probes(): HasMany
-    {
-        return $this->hasMany(ToolkitProbe::class);
-    }
-
-    // ----------[ Predicates ]----------
-
     /**
      * Queues the build again after it ended, unless it is already queued or running, which the retry then joins; new
      * starts stop using its image until an attempt publishes one again. Gives whether it queued the build.
@@ -299,6 +253,52 @@ final class ToolkitBuild extends RootModel
 
         return $this->status->is(BuildStatus::Queued);
     }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The attempt of the number, when the build had it.
+     *
+     * @param  int  $number
+     * @return HasMany<ToolkitAttempt, $this>
+     */
+    public function attemptsNumbered(int $number): HasMany
+    {
+        return $this->attempts()->withNumber($number);
+    }
+
+    /**
+     * The checks of the attempt of the number, in the order they ended.
+     *
+     * @param  int  $attemptNumber
+     * @return HasMany<ToolkitProbe, $this>
+     */
+    public function probesOfAttempt(int $attemptNumber): HasMany
+    {
+        return $this->probes()->withAttemptNumber($attemptNumber)->oldest()->oldest('id');
+    }
+
+    /**
+     * Every attempt of the build.
+     *
+     * @return HasMany<ToolkitAttempt, $this>
+     */
+    public function attempts(): HasMany
+    {
+        return $this->hasMany(ToolkitAttempt::class);
+    }
+
+    /**
+     * Every program check of every attempt of the build.
+     *
+     * @return HasMany<ToolkitProbe, $this>
+     */
+    public function probes(): HasMany
+    {
+        return $this->hasMany(ToolkitProbe::class);
+    }
+
+    // ----------[ Predicates ]----------
 
     /**
      * Whether the build ended without the whole image, so a user may want to do something about it.

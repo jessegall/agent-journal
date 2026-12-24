@@ -141,8 +141,11 @@ final class ChatPageLayoutTest extends EngineTestCase
      * @param  list<string>  $expected
      */
     #[DataProvider('panelSteps')]
-    public function test_a_panel_beside_the_chat_reads_only_what_shows_what_happens(string $route, string $step, array $expected): void
-    {
+    public function test_a_panel_beside_the_chat_reads_only_what_shows_what_happens(
+        string $route,
+        string $step,
+        array $expected,
+    ): void {
         $records = ['chats.tasks.show' => $this->taskId, 'chats.terminal.show' => $this->processId];
         $address = route($route, array_filter([$this->chatId, $records[$route] ?? null]));
 

@@ -21,6 +21,7 @@ use App\Http\TerminalMenus\Menu;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Dto\StartSettings;
+use Domain\Terminals\Enums\StartItem;
 use Domain\Terminals\Enums\StartNotice;
 use Illuminate\Container\Attributes\Config;
 
@@ -104,19 +105,19 @@ final readonly class StartMenuReader
     public function choiceMenuOf(
         ProjectContract $project,
         StartOptions $options,
-        string $item,
+        StartItem $item,
         string $address,
     ): StartChoiceMenu {
         $line = "{$this->journalName} · {$project->name}";
-        $offered = self::markedOptions($options->optionsOf($item), $options->chosen->values()[$item]);
+        $offered = self::markedOptions($options->optionsOf($item), $options->chosen->values()[$item->value]);
 
         return new StartChoiceMenu(
             $address,
-            $item,
-            self::headingOf($item),
+            $item->value,
+            $item->listTitle(),
             $line,
             $offered,
-            self::hintOf($item),
+            $item->listHint(),
             self::choiceKeys(),
             $options->values(),
         );
@@ -160,10 +161,10 @@ final readonly class StartMenuReader
         string $screen,
     ): TerminalMenuItemData {
         return TerminalMenuItemData::choosing(
-            'wake',
-            __('terminals.menus.start.wake'),
+            StartItem::Wake->value,
+            StartItem::Wake->label(),
             $options->deliveryMethod()->label(),
-            MenuAction::postChoice($address, $screen, 'wake'),
+            MenuAction::postChoice($address, $screen, StartItem::Wake->value),
         );
     }
 
@@ -186,37 +187,35 @@ final readonly class StartMenuReader
 
         return [
             TerminalMenuItemData::choosing(
-                'driver',
-                __('terminals.menus.start.driver'),
+                StartItem::Driver->value,
+                StartItem::Driver->label(),
                 $options->provider->label(),
-                MenuAction::postChoice($address, $screen, 'driver'),
+                MenuAction::postChoice($address, $screen, StartItem::Driver->value),
             ),
-            ...self::chosenItem('account', __('terminals.menus.start.account'), $address, $screen, $account),
-            ...self::chosenItem('model', __('terminals.menus.start.model'), $address, $screen, $shown->model),
-            ...self::chosenItem('effort', __('terminals.menus.start.effort'), $address, $screen, $shown->effort),
+            ...self::chosenItem(StartItem::Account, $address, $screen, $account),
+            ...self::chosenItem(StartItem::Model, $address, $screen, $shown->model),
+            ...self::chosenItem(StartItem::Effort, $address, $screen, $shown->effort),
         ];
     }
 
     /**
      * The item that shows what was chosen and changes it; no item while nothing was.
      *
-     * @param  string  $name
-     * @param  string  $label
+     * @param  StartItem  $item
      * @param  string  $address
      * @param  string  $screen
      * @param  Option<string>  $chosen
      * @return list<TerminalMenuItemData>
      */
     private static function chosenItem(
-        string $name,
-        string $label,
+        StartItem $item,
         string $address,
         string $screen,
         Option $chosen = new None(),
     ): array {
-        $choice = MenuAction::postChoice($address, $screen, $name);
+        $choice = MenuAction::postChoice($address, $screen, $item->value);
 
-        return [...$chosen->map(TerminalMenuItemData::choosing($name, $label, ?, $choice))];
+        return [...$chosen->map(TerminalMenuItemData::choosing($item->value, $item->label(), ?, $choice))];
     }
 
     /**
@@ -255,10 +254,10 @@ final readonly class StartMenuReader
     private static function folderItemOf(StartOptions $options, string $address): TerminalMenuItemData
     {
         return TerminalMenuItemData::choosing(
-            'folder',
-            __('terminals.menus.start.folder'),
+            StartItem::Folder->value,
+            StartItem::Folder->label(),
             $options->folderLabel(),
-            MenuAction::postChoice($address, 'start', 'folder'),
+            MenuAction::postChoice($address, 'start', StartItem::Folder->value),
         );
     }
 
@@ -335,51 +334,20 @@ final readonly class StartMenuReader
      */
     private static function skipItemOf(StartOptions $options, string $address): TerminalMenuItemData
     {
-        $choice = MenuAction::postChoice($address, 'start', 'skip');
+        $item = StartItem::Skip;
+        $choice = MenuAction::postChoice($address, 'start', $item->value);
 
-        return TerminalMenuItemData::choosing('skip', __('terminals.menus.start.skip'), $options->skipLabel(), $choice);
-    }
-
-    /**
-     * The title of an item's list.
-     */
-    private static function headingOf(string $item): string
-    {
-        return match ($item) {
-            'driver' => __('terminals.menus.choice.driver.title'),
-            'account' => __('terminals.menus.choice.account.title'),
-            'model' => __('terminals.menus.choice.model.title'),
-            'wake' => __('terminals.menus.choice.wake.title'),
-            'skip' => __('terminals.menus.choice.skip.title'),
-            'folder' => __('terminals.menus.choice.folder.title'),
-            default => __('terminals.menus.choice.effort.title'),
-        };
-    }
-
-    /**
-     * The line under an item's list about what follows from the choice.
-     */
-    private static function hintOf(string $item): string
-    {
-        return match ($item) {
-            'driver' => __('terminals.menus.choice.driver.hint'),
-            'account' => __('terminals.menus.choice.account.hint'),
-            'model' => __('terminals.menus.choice.model.hint'),
-            'wake' => __('terminals.menus.choice.wake.hint'),
-            'skip' => __('terminals.menus.choice.skip.hint'),
-            'folder' => __('terminals.menus.choice.folder.hint'),
-            default => __('terminals.menus.choice.effort.hint'),
-        };
+        return TerminalMenuItemData::choosing($item->value, $item->label(), $options->skipLabel(), $choice);
     }
 
     /**
      * The notice's title for a choice of the item that is no longer offered.
      */
-    private static function goneTitleOf(string $item): string
+    private static function goneTitleOf(StartItem $item): string
     {
         return match ($item) {
-            'driver' => __('terminals.menus.start.gone.driver'),
-            'account' => __('terminals.menus.start.gone.account'),
+            StartItem::Driver => __('terminals.menus.start.gone.driver'),
+            StartItem::Account => __('terminals.menus.start.gone.account'),
             default => __('terminals.menus.start.gone.model'),
         };
     }

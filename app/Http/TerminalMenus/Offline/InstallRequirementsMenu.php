@@ -36,7 +36,10 @@ final class InstallRequirementsMenu extends TerminalMenu
     {
         $requirements = [
             self::requirementOf('docker', __('core.terminal_menus.offline.install_requirements_menu.docker')),
-            self::requirementOf('docker_running', __('core.terminal_menus.offline.install_requirements_menu.docker_running')),
+            self::requirementOf(
+                'docker_running',
+                __('core.terminal_menus.offline.install_requirements_menu.docker_running'),
+            ),
             self::requirementOf('version', __('core.terminal_menus.offline.install_requirements_menu.version')),
             self::requirementOf('address', __('core.terminal_menus.offline.install_requirements_menu.address')),
             self::requirementOf('space', __('core.terminal_menus.offline.install_requirements_menu.space')),

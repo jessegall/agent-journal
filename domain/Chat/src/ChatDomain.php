@@ -35,6 +35,7 @@ use Domain\Chat\Automation\ChatAutomationPage;
 use Domain\Chat\Automation\ChatPlaceAccess;
 use Domain\Chat\Automation\SendMessage;
 use Domain\Chat\Commands\AddFavoriteChat\AddFavoriteChatCommand;
+use Domain\Chat\Commands\CreateAgentChangeMark\CreateAgentChangeMarkCommand;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\CreateChatPin\CreateChatPinCommand;
@@ -70,7 +71,6 @@ use Domain\Chat\Http\AutomationRunMoments;
 use Domain\Chat\Http\Cards\AutomationsCard;
 use Domain\Chat\Http\Cards\ChatSettingsCard;
 use Domain\Chat\Http\Cards\SubagentsCard;
-use Domain\Chat\Http\ChatAgentCommandGuard;
 use Domain\Chat\Http\CommandCard;
 use Domain\Chat\Http\Menus\AgentChatMenuExtension;
 use Domain\Chat\Http\Menus\AutomationMessageMenuExtension;
@@ -127,6 +127,7 @@ use Domain\Chat\Listeners\MarkTurnDone;
 use Domain\Chat\Listeners\NameChatByFirstMessage;
 use Domain\Chat\Listeners\PinMessageLinks;
 use Domain\Chat\Listeners\RemovePrunedAutomationRuns;
+use Domain\Chat\Listeners\ShowAgentChange;
 use Domain\Chat\Listeners\ShowAgentTurn;
 use Domain\Chat\Listeners\ShowAgentUsage;
 use Domain\Chat\Listeners\ShowAutomationRun;
@@ -155,6 +156,7 @@ use Domain\Chat\Support\ChatBelongings;
 use Domain\Chat\Support\ChatReachRule;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Contracts\AgentWaitChangeEvent;
+use Domain\Core\Agents\Events\AgentChoiceTaken;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentStartEvent;
 use Domain\Core\Agents\Events\SubagentMessageCreated;
@@ -187,6 +189,7 @@ use Override;
         CreateMessageBoxCommand::class,
         CreateSubagentMarkCommand::class,
         CreateChatMarkCommand::class,
+        CreateAgentChangeMarkCommand::class,
         RemoveRecordMarksCommand::class,
         DeleteChatMarkCommand::class,
         UpdateChatMarkCommand::class,
@@ -242,7 +245,6 @@ use Override;
         ChatMark::class,
         DockItem::class,
         AgentCompactionSetting::class,
-        ChatAgentCommandGuard::class,
         ChatReachRule::class,
         CommandCard::class,
         Http\ChatProcessAddress::class,
@@ -334,6 +336,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
             DriverRunCutOff::class => [MarkCutOffRun::class],
             TurnReplyWritten::class => [MarkTurnDone::class],
             SubagentMessageCreated::class => [ShowSubagentMessage::class],
+            AgentChoiceTaken::class => [ShowAgentChange::class],
             MessageCreated::class => [NameChatByFirstMessage::class, BoxAgentMessage::class, PinMessageLinks::class],
             ProcessCreated::class => [MarkProcessOfChat::class],
             BackgroundProcessCreated::class => [ShowBackgroundProcess::class],

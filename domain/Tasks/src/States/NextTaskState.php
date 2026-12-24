@@ -202,8 +202,8 @@ final class NextTaskState extends ActorState implements RemindsAtStop
 
         $refusedFor = implode(',', array_map(static fn (Task $task): string => $task->id, $tasks));
 
-        // Only this state's own refusal for the same tasks lets the next stop pass; a refusal of another state, such as a
-        // memory request, does not.
+        // Only this state's own refusal for the same tasks lets the next stop pass; a refusal of another state, such as
+        // a memory request, does not.
         if ($this->refusedFor->select($refusedFor)->isDefined()) {
             return;
         }
@@ -289,7 +289,7 @@ final class NextTaskState extends ActorState implements RemindsAtStop
      */
     private function taskInsteadOfStopping(): Option
     {
-        if ($this->agents->findMany(AgentFilters::parentOf($this->actorId))->isNotEmpty()) {
+        if ($this->agents->findFirst(AgentFilters::parentOf($this->actorId))->isDefined()) {
             return new None();
         }
 

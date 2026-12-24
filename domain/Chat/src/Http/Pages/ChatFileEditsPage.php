@@ -49,7 +49,11 @@ final class ChatFileEditsPage extends ChatPanelPageLayout
      * @var list<ChatEditedFileData>
      */
     #[DataCollectionOf(ChatEditedFileData::class)]
-    #[DataResolver(ChatFileEditsDataResolver::class, reloadSignals: [FileChangeEvent::class], reloadPauseMilliseconds: self::PAUSE_MILLISECONDS)]
+    #[DataResolver(
+        ChatFileEditsDataResolver::class,
+        reloadSignals: [FileChangeEvent::class],
+        reloadPauseMilliseconds: self::PAUSE_MILLISECONDS,
+    )]
     public LiveProp|array $items;
 
     /**

@@ -88,6 +88,7 @@ const agentMessage: ChatEntryData = {
     records: [],
     href: null,
     textBlocks: [],
+    agentChange: null,
     dialogHeight: null,
 };
 

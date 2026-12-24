@@ -46,7 +46,9 @@ final readonly class RemoteActorOrigins implements ActorOriginSource
      */
     private static function originByActor(RemoteMember $member): array
     {
-        $place = $member->root->inbox_id->map(static fn (string $id): RecordReference => RecordReference::to(Inbox::class, $id));
+        $place = $member->root
+            ->inbox_id
+            ->map(static fn (string $id): RecordReference => RecordReference::to(Inbox::class, $id));
         $isAgent = $member->kind->is(RemoteMemberKind::Agent);
 
         $origin = new ActorOrigin($member->root->journal_name, $isAgent, $place);

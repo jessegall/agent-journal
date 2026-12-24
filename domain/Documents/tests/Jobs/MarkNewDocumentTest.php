@@ -55,7 +55,9 @@ final class MarkNewDocumentTest extends EngineTestCase
 
     public function test_a_document_created_outside_a_run_leaves_no_line(): void
     {
-        $this->dispatch(new CreateDocumentCommand(CreateDocumentData::new(title: 'Fix the socket', abstract: 'How', body: 'First this.')));
+        $this->dispatch(
+            new CreateDocumentCommand(CreateDocumentData::new(title: 'Fix the socket', abstract: 'How', body: 'First this.')),
+        );
 
         $this->assertDatabaseCount('chat_marks', 0);
     }
@@ -67,7 +69,9 @@ final class MarkNewDocumentTest extends EngineTestCase
     {
         $this->enterChatRun($this->startChatRun($this->agent, $this->chatId));
 
-        $command = new CreateDocumentCommand(CreateDocumentData::new(title: 'Fix the socket', abstract: 'How', body: 'First this.'));
+        $command = new CreateDocumentCommand(
+            CreateDocumentData::new(title: 'Fix the socket', abstract: 'How', body: 'First this.'),
+        );
 
         return $this->asActor($this->agent, fn () => $this->dispatch($command))->id;
     }

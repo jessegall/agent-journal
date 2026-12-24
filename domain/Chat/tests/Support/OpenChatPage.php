@@ -54,8 +54,11 @@ final class OpenChatPage
      * @param  string  $address
      * @param  array<string, mixed>  $page
      */
-    private function __construct(private readonly EngineTestCase $test, private readonly string $address, private readonly array $page)
-    {
+    private function __construct(
+        private readonly EngineTestCase $test,
+        private readonly string $address,
+        private readonly array $page,
+    ) {
         $this->props = $page['props'];
         $this->listeners = self::listenersIn($page);
     }

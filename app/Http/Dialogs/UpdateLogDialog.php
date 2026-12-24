@@ -30,7 +30,10 @@ final readonly class UpdateLogDialog implements PageDialog
      */
     public static function openAction(): PageActionData
     {
-        return PageActionData::dialog(__('core.pages.settings.version.log_dialog.open_label'), DialogReferenceData::to(self::class));
+        return PageActionData::dialog(
+            __('core.pages.settings.version.log_dialog.open_label'),
+            DialogReferenceData::to(self::class),
+        );
     }
 
     /**

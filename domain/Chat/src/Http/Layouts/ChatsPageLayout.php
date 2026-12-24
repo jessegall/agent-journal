@@ -103,7 +103,9 @@ abstract class ChatsPageLayout extends ListPageLayout
      */
     private function narrowed(InboxFilters $filters): InboxFilters
     {
-        return $filters->withUsers()->matching($this->filterIn(ArchiveFilter::class))->labelContains($this->searchWords());
+        return $filters->withUsers()
+            ->matching($this->filterIn(ArchiveFilter::class))
+            ->labelContains($this->searchWords());
     }
 
     /**

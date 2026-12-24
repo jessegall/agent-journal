@@ -525,7 +525,9 @@ final class Account extends RootModel
     protected function usableBy(Builder $query, string $actorId, AccountProvider $provider): void
     {
         $query->where('provider', $provider->key())->where(static function (Builder $owner) use ($actorId): void {
-            $owner->where('actor_id', $actorId)->orWhere(static fn (Builder $held) => $held->held()->allowedFor($actorId));
+            $owner->where('actor_id', $actorId)->orWhere(
+                static fn (Builder $held) => $held->held()->allowedFor($actorId),
+            );
         });
     }
 

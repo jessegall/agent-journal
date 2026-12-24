@@ -42,15 +42,25 @@ final class UserInstructionActionsData extends RecordActionsData
         $notice = __('instructions.actions.saved');
 
         if ($instruction->is_enabled) {
-            return PageActionData::ofCommand(__('instructions.actions.disable'), UpdateUserInstructionCommand::class, $instruction->id, [
-                'enabled' => '0',
-                'notice' => $notice,
-            ]);
+            return PageActionData::ofCommand(
+                __('instructions.actions.disable'),
+                UpdateUserInstructionCommand::class,
+                $instruction->id,
+                [
+                    'enabled' => '0',
+                    'notice' => $notice,
+                ],
+            );
         }
 
-        return PageActionData::ofCommand(__('instructions.actions.enable'), UpdateUserInstructionCommand::class, $instruction->id, [
-            'enabled' => '1',
-            'notice' => $notice,
-        ]);
+        return PageActionData::ofCommand(
+            __('instructions.actions.enable'),
+            UpdateUserInstructionCommand::class,
+            $instruction->id,
+            [
+                'enabled' => '1',
+                'notice' => $notice,
+            ],
+        );
     }
 }

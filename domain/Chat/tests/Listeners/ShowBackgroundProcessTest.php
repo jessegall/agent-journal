@@ -159,6 +159,8 @@ final class ShowBackgroundProcessTest extends EngineTestCase
      */
     private function startProcess(): void
     {
-        $this->dispatch(new CreateBackgroundProcessCommand(CreateBackgroundProcessData::new('Count to 30', 'sleep 30')));
+        $this->dispatch(
+            new CreateBackgroundProcessCommand(CreateBackgroundProcessData::new('Count to 30', 'sleep 30')),
+        );
     }
 }

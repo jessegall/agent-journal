@@ -102,6 +102,8 @@ final class IntegrationsCardTest extends EngineTestCase
     {
         $offers = $this->app->make(OfferedActionReader::class)->all($agent->actorId());
 
-        return array_values(array_filter($offers, static fn (OfferedAction $offer): bool => $offer->action->key === $key))[0];
+        return array_values(
+            array_filter($offers, static fn (OfferedAction $offer): bool => $offer->action->key === $key),
+        )[0];
     }
 }

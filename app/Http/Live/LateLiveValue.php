@@ -27,8 +27,11 @@ final class LateLiveValue extends LiveProp
      * @param  Closure(): list<string>  $events
      * @param  PrivateChannel  $channel
      */
-    public function __construct(Closure $value, private readonly Closure $events, private readonly PrivateChannel $channel)
-    {
+    public function __construct(
+        Closure $value,
+        private readonly Closure $events,
+        private readonly PrivateChannel $channel,
+    ) {
         parent::__construct($value);
     }
 

@@ -62,7 +62,9 @@ final class TimeTriggerData extends TriggerData
     public function listLabel(array $names, array $events = []): string
     {
         if (! $this->isRepeating()) {
-            return $this->moment()->setTimezone($this->timezone)->isoFormat(__('automation.time_trigger.list_label.iso_format'));
+            return $this->moment()
+                ->setTimezone($this->timezone)
+                ->isoFormat(__('automation.time_trigger.list_label.iso_format'));
         }
 
         $frequency = $this->repeatLabel();

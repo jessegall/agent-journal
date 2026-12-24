@@ -511,12 +511,6 @@ return [
     'publish_form.submit_label' => 'Publish',
     'publish_form.visibility_label' => 'Visibility',
 
-    // ----------[ Reader Extension ]----------
-
-    'reader_extension.clone_failed' => 'Clone failed',
-    'reader_extension.cloning' => 'Cloning',
-    'reader_extension.cloning_value' => ':repository, :branch at :commit',
-
     // ----------[ Reach ]----------
 
     'reach.all_chats' => 'All my chats',

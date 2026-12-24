@@ -211,7 +211,9 @@ final class SubagentProgressReaderTest extends EngineTestCase
 
         [, $child, $inboxId] = $this->assignedFamily();
         $token = DriverRun::hashOf('child');
-        $run = $this->dispatch(new CreateDriverRunCommand($child->actorId(), $inboxId, $token, StreamJsonDriver::class));
+        $run = $this->dispatch(
+            new CreateDriverRunCommand($child->actorId(), $inboxId, $token, StreamJsonDriver::class),
+        );
 
         $this->recordTool($run->id, HookType::ToolRequested, ToolType::Read, 'one');
         $this->recordTool($run->id, HookType::ToolRequested, ToolType::Shell, 'two');
@@ -247,7 +249,11 @@ final class SubagentProgressReaderTest extends EngineTestCase
         [, $child, $inboxId] = $this->assignedFamily();
         $nested = $this->agentOn($child->accountId);
         $nestedInbox = $this->domain(InboxesApi::class)->create(label: 'Routes', members: [$child, $nested]);
-        $data = AssignmentReceiptData::new(InboxSubject::of($inboxId), hash('sha256', 'nested'), hash('sha256', 'read'));
+        $data = AssignmentReceiptData::new(
+            InboxSubject::of($inboxId),
+            hash('sha256', 'nested'),
+            hash('sha256', 'read'),
+        );
         $command = new AssignSubagentCommand($child->id, $nested->id, $nestedInbox->id, 'Read the API routes.', $data);
         $this->asActor($child, fn () => $this->dispatch($command));
 
@@ -286,7 +292,13 @@ final class SubagentProgressReaderTest extends EngineTestCase
         $run = $this->dispatch(
             new CreateDriverRunCommand($agent->actorId(), $inboxId, $token, StreamJsonDriver::class),
         );
-        $call = new HookCall('PreToolUse', [], ToolType::Read, toolName: new Some('Read'), toolSummary: new Some($file));
+        $call = new HookCall(
+            'PreToolUse',
+            [],
+            ToolType::Read,
+            toolName: new Some('Read'),
+            toolSummary: new Some($file),
+        );
 
         return $this->dispatch(new RecordHookCallCommand($run->id, $call, HookResponse::neutral()))->id;
     }

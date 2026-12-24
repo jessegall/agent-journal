@@ -13,7 +13,7 @@ use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Options\Option;
 use Domain\Chat\Commands\CreateMessageBox\CreateMessageBoxCommand;
 use Domain\Chat\Models\ChatMark;
-use Domain\Chat\Support\AgentUserChat;
+use Domain\Core\Agents\Contracts\AgentUserChat;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\CurrentInbox;
@@ -46,7 +46,9 @@ final readonly class BoxAgentMessage
     {
         $memberIds = $this->membersIn($created->inboxId);
 
-        if (count($memberIds) < 2 || new UserActorType()->includesAnyOf($memberIds) || $this->isShownAsSubagent($created->inboxId)) {
+        if (count($memberIds) < 2
+            || new UserActorType()->includesAnyOf($memberIds)
+            || $this->isShownAsSubagent($created->inboxId)) {
             return;
         }
 
@@ -62,7 +64,7 @@ final readonly class BoxAgentMessage
      */
     private function isShownAsSubagent(string $inboxId): bool
     {
-        return $this->agents->findMany(AgentFilters::givenWorkIn($inboxId))->isNotEmpty()
+        return $this->agents->findFirst(AgentFilters::givenWorkIn($inboxId))->isDefined()
             && ChatMark::query()->messageBoxesOf($inboxId)->doesntExist();
     }
 

@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Accounts\Contracts;
 
+use App\Engine\Drivers\Accounts;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Option;
+use Illuminate\Container\Attributes\Bind;
 
 /**
  * The provider logins in the journal's accounts folder: one folder per account, holding the provider's login file.
  */
+#[Bind(Accounts\LoginFileWriter::class)]
 interface LoginFileWriter
 {
     /**

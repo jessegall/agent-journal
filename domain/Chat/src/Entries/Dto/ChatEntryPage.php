@@ -42,6 +42,16 @@ final class ChatEntryPage extends JournalDto
     }
 
     /**
+     * The version of each message of the page, by the message's id.
+     *
+     * @return array<string, int>
+     */
+    public function messageVersions(): array
+    {
+        return $this->records->whereInstanceOf(MessageHeader::class)->pluck('version', 'id')->all();
+    }
+
+    /**
      * The ids of the messages and marks of the page.
      *
      * @return list<string>

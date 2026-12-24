@@ -122,9 +122,8 @@ report_folder() {
     fi
 }
 
-# Waits until the owner confirms the folder: on the journal's waiting screen when there is one to draw, which ends by
-# Asks in the terminal whether to link this folder: Enter links it, Esc stops; a run without a terminal links at once,
-# as the line it runs came from the journal.
+# Asks in the terminal whether to link this folder, on the journal's own screen when there is one to draw: Enter links
+# it, Esc stops; a run without a terminal links at once, as the line it runs came from the journal.
 confirm_folder() {
     local status=0
     has_terminal || return 0

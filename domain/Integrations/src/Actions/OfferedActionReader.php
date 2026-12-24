@@ -54,7 +54,9 @@ final readonly class OfferedActionReader
             ->all();
 
         foreach ($this->ownerAccounts->usableBy($agent) as $account) {
-            $helped = $account->allowsAllIn($chatIds) ? $account->offersAllowedOutright() : $account->offersWithApproval();
+            $helped = $account->allowsAllIn($chatIds)
+                ? $account->offersAllowedOutright()
+                : $account->offersWithApproval();
 
             foreach ($helped as $offer) {
                 $offers[$offer->reference()] ??= $offer;

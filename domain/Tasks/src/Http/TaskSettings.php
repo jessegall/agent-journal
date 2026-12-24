@@ -35,7 +35,13 @@ final class TaskSettings
         $choices = [];
 
         foreach (array_reverse(TaskPriority::cases()) as $priority) {
-            $choices[] = self::choiceOf($task, 'priority', $priority->value, $priority->label(), $priority === $current);
+            $choices[] = self::choiceOf(
+                $task,
+                'priority',
+                $priority->value,
+                $priority->label(),
+                $priority === $current,
+            );
         }
 
         return ReaderSettingData::from([

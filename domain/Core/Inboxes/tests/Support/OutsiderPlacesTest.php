@@ -31,7 +31,10 @@ final class OutsiderPlacesTest extends EngineTestCase
         $shared = $this->sharedInbox($outsider, $user);
         $other = $inboxes->create('Other', $user);
 
-        $this->assertContains($outsider->actorId(), Inbox::query()->findOrFail($shared->id)->members()->pluck('actor_id'));
+        $this->assertContains(
+            $outsider->actorId(),
+            Inbox::query()->findOrFail($shared->id)->members()->pluck('actor_id'),
+        );
 
         $this->assertRefused(static fn () => $inboxes->addMember($other->id, $outsider->actorId()));
         $this->assertRefused(static fn () => $inboxes->create('New', $user, $outsider));

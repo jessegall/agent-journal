@@ -21,7 +21,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
 /**
  * The activity tab of a subagent beside its chat.
  */
-#[ChildScreen('activity', 'chats.subagents.activity', 'chat.frontend.reader.subagent_reader.activity', Icon::Activity, 30)]
+#[ChildScreen(
+    'activity',
+    'chats.subagents.activity',
+    'chat.frontend.reader.subagent_reader.activity',
+    Icon::Activity,
+    30,
+)]
 #[PageRequest(ChatSubagentActivityRequest::class)]
 final class ChatSubagentActivityPage extends ChatSubagentTabPageLayout
 {

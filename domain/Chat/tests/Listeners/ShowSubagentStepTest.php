@@ -43,7 +43,9 @@ final class ShowSubagentStepTest extends EngineTestCase
         $thinking = __('chat.agent_bar.thinking_label');
         $lines = [__('chat.pages.subagents.now.read'), __('chat.pages.subagents.now.shell'), $thinking];
 
-        $userIds = Event::dispatched(SubagentStepShown::class)->map(static fn (array $sent): string => $sent[0]->userId);
+        $userIds = Event::dispatched(SubagentStepShown::class)->map(
+            static fn (array $sent): string => $sent[0]->userId,
+        );
 
         $this->assertSame([$owner->actorId()], $userIds->unique()->values()->all());
         $this->assertSame($lines, $this->sent()->pluck('line')->all());

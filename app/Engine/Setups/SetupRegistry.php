@@ -127,8 +127,20 @@ final readonly class SetupRegistry
         ];
 
         $setups = [
-            new Setup(self::FIRST_ACCOUNT, __('core.engine.setups.registry.served.title.first_account'), $this->servedOf($accountStages), 'setup.done', isOptional: false),
-            new Setup(self::WELCOME, __('core.engine.setups.registry.served.title.welcome_setup'), $this->servedOf($welcomeStages), 'setup.ready', isOptional: true),
+            new Setup(
+                self::FIRST_ACCOUNT,
+                __('core.engine.setups.registry.served.title.first_account'),
+                $this->servedOf($accountStages),
+                'setup.done',
+                isOptional: false,
+            ),
+            new Setup(
+                self::WELCOME,
+                __('core.engine.setups.registry.served.title.welcome_setup'),
+                $this->servedOf($welcomeStages),
+                'setup.ready',
+                isOptional: true,
+            ),
         ];
 
         return array_values(array_filter($setups, $this->isServed(...)));

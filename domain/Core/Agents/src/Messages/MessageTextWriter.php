@@ -131,7 +131,10 @@ final readonly class MessageTextWriter
 
         $texts = array_filter([
             $origin,
-            ...Option::when($message->requestsAnswer, static fn (): string => __('agents.messages.text.answer_requested')),
+            ...Option::when(
+                $message->requestsAnswer,
+                static fn (): string => __('agents.messages.text.answer_requested'),
+            ),
             ...$message->quotedMessage()->map(
                 static fn (MessageContract $quoted): string => self::quoteOf($quoted, $writers[$quoted->actorId]),
             ),

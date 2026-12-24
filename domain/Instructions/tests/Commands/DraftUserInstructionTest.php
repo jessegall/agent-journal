@@ -28,7 +28,9 @@ final class DraftUserInstructionTest extends EngineTestCase
         $this->assertSame($first->id, $this->dispatch(new DraftUserInstructionCommand())->id);
         $this->assertRaised(UserInstructionDrafted::class);
 
-        $this->dispatch(new UpdateUserInstructionCommand($first->id, UpdateUserInstructionData::new(name: 'Tone', body: self::BODY)));
+        $this->dispatch(
+            new UpdateUserInstructionCommand($first->id, UpdateUserInstructionData::new(name: 'Tone', body: self::BODY)),
+        );
 
         $other = $this->asActor($this->newActor(), fn () => $this->dispatch(new DraftUserInstructionCommand()));
 

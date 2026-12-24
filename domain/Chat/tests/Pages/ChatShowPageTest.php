@@ -273,7 +273,8 @@ final class ChatShowPageTest extends EngineTestCase
 
         Event::assertDispatched(
             RecordsChanged::class,
-            static fn (RecordsChanged $event): bool => $event->group === $group && in_array($viewerId, $event->userIds, true),
+            static fn (RecordsChanged $event): bool => $event->group === $group
+                && in_array($viewerId, $event->userIds, true),
         );
 
         $this->get($uri)->assertInertia(static fn (AssertableInertia $page) => $page->reloadOnly(
@@ -1010,7 +1011,14 @@ final class ChatShowPageTest extends EngineTestCase
         $runId = $this->workInRun($actor, $chat->id)->id;
         $tool = 'mcp__journal__shell_classifications_create';
 
-        $this->finishTool($runId, 'toolu_1', ['segment' => 'cut -c1-140'], ['shape' => 'cut'], $tool, ToolType::Journal);
+        $this->finishTool(
+            $runId,
+            'toolu_1',
+            ['segment' => 'cut -c1-140'],
+            ['shape' => 'cut'],
+            $tool,
+            ToolType::Journal,
+        );
 
         $mark = ChatMark::query()->inInbox($chat->id)->firstOrFail();
 
@@ -1154,7 +1162,10 @@ final class ChatShowPageTest extends EngineTestCase
     public function test_a_chat_whose_agents_driver_needs_a_run_says_it_is_offline_until_a_run_is_active(): void
     {
         $terminalChat = $this->chatWithAgentOn(TerminalDriver::class);
-        $headlessChat = $this->chatWithAgentOn(StreamJsonDriver::class, $this->heldAccount(new ClaudeAccountProvider(), 'Claude'));
+        $headlessChat = $this->chatWithAgentOn(
+            StreamJsonDriver::class,
+            $this->heldAccount(new ClaudeAccountProvider(), 'Claude'),
+        );
         $notice = __('terminals.chat_notice.offline');
 
         $command = __('terminals.chat_notice.command', ['chat' => $terminalChat['chat']]);
@@ -1205,7 +1216,10 @@ final class ChatShowPageTest extends EngineTestCase
     public function test_a_chat_whose_driver_keeps_its_model_says_where_to_change_it_in_place_of_the_choices(): void
     {
         $terminalChat = $this->chatWithAgentOn(TerminalDriver::class);
-        $headlessChat = $this->chatWithAgentOn(StreamJsonDriver::class, $this->heldAccount(new ClaudeAccountProvider(), 'Main'));
+        $headlessChat = $this->chatWithAgentOn(
+            StreamJsonDriver::class,
+            $this->heldAccount(new ClaudeAccountProvider(), 'Main'),
+        );
         $note = TerminalDriver::settingsNote()->get();
 
         $this->get("/chats/{$terminalChat['chat']}")->assertInertia(fn (AssertableInertia $page) => $page

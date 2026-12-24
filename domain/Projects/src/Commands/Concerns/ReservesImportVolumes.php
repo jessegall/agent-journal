@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Projects\Commands\Concerns;
 
 use App\Engine\Bus\Contracts\BusMessage;
-use Domain\Projects\Data\ReserveVolumeData;
-use Domain\Projects\Dto\Installation;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\StorageOperation;
 use Generator;
@@ -24,11 +22,7 @@ trait ReservesImportVolumes
      */
     private function reserveImportVolume(Project $project): Generator
     {
-        $installation = Installation::of($this->installation);
-        $space = $this->disk->space();
-        $data = ReserveVolumeData::from(['neededBytes' => $this->neededBytes]);
-
-        $fill = $project->reserveImportDestination($installation, $space, $data);
+        $fill = $project->reserveImportDestination($this->volumes->room());
         $preparing = $project->firstVolumePreparationOf($fill->storage_id)->get();
 
         yield from $preparing->type->jobFor($project->id, $preparing->id);

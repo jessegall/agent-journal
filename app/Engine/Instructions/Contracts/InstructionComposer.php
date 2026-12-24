@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace App\Engine\Instructions\Contracts;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Instructions;
 use App\Engine\Instructions\Dto\Instruction;
+use Illuminate\Container\Attributes\Bind;
 
 /**
  * Puts an actor's instructions together into one text: every source's pieces the filters leave, sorted by part and key,
  * each under a line that names it, with the placeholders filled.
  */
+#[Bind(Instructions\InstructionComposer::class)]
 interface InstructionComposer
 {
     /**

@@ -22,7 +22,9 @@ final readonly class RouteClass
      */
     public static function of(Route $route): Option
     {
-        $opened = $route->defaults[RenderPageController::PAGE] ?? $route->defaults[OpenChildCardController::CARD] ?? null;
+        $opened = $route->defaults[RenderPageController::PAGE]
+            ?? $route->defaults[OpenChildCardController::CARD]
+            ?? null;
 
         return Option::fromValue($opened ?? $route->getControllerClass());
     }

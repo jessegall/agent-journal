@@ -30,7 +30,10 @@ final class DeleteChatPinToolTest extends EngineTestCase
 
         $this->assertSame([], $this->pinnedTextsIn($chatId));
 
-        JournalServer::tool(DeleteChatPinTool::class, $destination)->assertHasErrors([__('chat.pin_refused.not_pinned')]);
+        JournalServer::tool(
+            DeleteChatPinTool::class,
+            $destination,
+        )->assertHasErrors([__('chat.pin_refused.not_pinned')]);
     }
 
     public function test_a_subagent_closes_its_own_pin_in_the_chat_of_the_user_and_leaves_that_of_another(): void
@@ -40,7 +43,10 @@ final class DeleteChatPinToolTest extends EngineTestCase
         $this->asActor($hostActorId, fn () => $this->pin($chatId, 'https://example.com/taken', 'Of the starter'));
         $this->pin($chatId, 'https://example.com/mine', 'Mine');
 
-        JournalServer::tool(DeleteChatPinTool::class, ['destination' => 'https://example.com/mine'])->assertHasNoErrors();
+        JournalServer::tool(
+            DeleteChatPinTool::class,
+            ['destination' => 'https://example.com/mine'],
+        )->assertHasNoErrors();
         JournalServer::tool(DeleteChatPinTool::class, ['destination' => 'https://example.com/taken'])
             ->assertHasErrors([__('chat.pin_refused.of_another')]);
 

@@ -43,8 +43,11 @@ final readonly class RunReaderActionController
      * or to the page of the record it created when that record names one. A request for JSON, sent by a
      * page that is already left, gets nothing back.
      */
-    public function __invoke(ActionRunRequest $request, PageCommandInput $input, string $command): RedirectResponse|Response
-    {
+    public function __invoke(
+        ActionRunRequest $request,
+        PageCommandInput $input,
+        string $command,
+    ): RedirectResponse|Response {
         $class = $this->handlers->commandNamed($command)
             ->filter($this->access->isForPages(...))
             ->getOrThrow(new NotFoundHttpException());
@@ -110,7 +113,9 @@ final readonly class RunReaderActionController
         $named = Option::fromValue($request->string('notice')->toString());
 
         if ($named->isDefined()) {
-            return $named->filterNot(static fn (string $notice): bool => $notice === ReaderActionAddress::QUIET['notice']);
+            return $named->filterNot(
+                static fn (string $notice): bool => $notice === ReaderActionAddress::QUIET['notice'],
+            );
         }
 
         if ($outcome === PageOutcome::NewRecord && $result instanceof CreatedNotice) {

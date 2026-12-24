@@ -13,6 +13,7 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -74,7 +75,7 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property bool $is_archived
- * @property string|null $owner_actor_id
+ * @property ClearableOption<string> $owner_actor_id
  * @property int $label_revision
  * @property-read Collection<int, InboxMember> $members
  * @property-read int|null $members_count
@@ -118,7 +119,13 @@ use Override;
 #[ReloadSignal(InboxEvent::class)]
 #[Searchable('label', 'messages.body', 'uploads.name')]
 #[Mentionable(['chat', 'inbox', 'conversation'], ['label' => ColumnMatch::CloseText])]
-final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvider, ListedRecord, PrivateRecord, ReadableRecord, SearchableRecord
+final class Inbox extends RootModel implements
+    ActionableRecord,
+    ApiRecordProvider,
+    ListedRecord,
+    PrivateRecord,
+    ReadableRecord,
+    SearchableRecord
 {
     use InboxRelationApi;
     use MatchesWords;
@@ -140,6 +147,7 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     protected function casts(): array
     {
         return [
+            'owner_actor_id' => ClearableOption::class,
             'is_archived' => 'boolean',
             'label_revision' => 'integer',
             'unread_count' => 'integer',
@@ -161,7 +169,7 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
 
         $inbox->fillFromData($data);
 
-        $inbox->owner_actor_id = $ownerId->getOrElse(null);
+        $inbox->owner_actor_id = $ownerId;
 
         $inbox->save();
 

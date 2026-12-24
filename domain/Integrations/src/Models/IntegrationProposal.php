@@ -61,7 +61,7 @@ use Override;
  * @property-read IntegrationAccount|null $account
  *
  * @method static \App\Engine\Domains\ModelQuery<static> approved()
- * @method static \App\Engine\Domains\ModelQuery<static> changing(\Domain\Integrations\Models\IntegrationAccount $account)
+ * @method static \App\Engine\Domains\ModelQuery<static> changing(IntegrationAccount $account)
  * @method static \App\Engine\Domains\ModelQuery<static> endedWithoutIntegration()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)

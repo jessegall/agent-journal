@@ -60,7 +60,8 @@ final class BuildStep extends JournalDto
      */
     public function isCompletion(): bool
     {
-        return $this->aux->filter(static fn (array|string $aux): bool => is_array($aux) && isset($aux['ID']))->isDefined();
+        return $this->aux->filter(static fn (array|string $aux): bool => is_array($aux)
+            && isset($aux['ID']))->isDefined();
     }
 
     /**

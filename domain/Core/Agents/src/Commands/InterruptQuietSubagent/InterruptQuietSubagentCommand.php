@@ -19,6 +19,8 @@ use Domain\Core\Agents\Models\Agent;
 #[InternalCommand]
 final readonly class InterruptQuietSubagentCommand extends AgentCommand
 {
-    public function __construct(#[Target(Agent::class)]
-        public string $agentId) {}
+    public function __construct(
+        #[Target(Agent::class)]
+        public string $agentId,
+    ) {}
 }

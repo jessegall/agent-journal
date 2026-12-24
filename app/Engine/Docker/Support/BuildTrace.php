@@ -128,7 +128,9 @@ final readonly class BuildTrace
         }
 
         $isAtTurningPoint = $isCached ? $isCompleted : $isStarted && ! $isCompleted;
-        $line = $name->filter(static fn (): bool => $isAtTurningPoint)->map(static fn (string $step): string => "{$step}\n");
+        $line = $name->filter(static fn (): bool => $isAtTurningPoint)->map(
+            static fn (string $step): string => "{$step}\n",
+        );
 
         return new self(iterator_to_array($line, false), iterator_to_array($error, false));
     }

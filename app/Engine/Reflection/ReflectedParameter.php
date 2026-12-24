@@ -137,7 +137,9 @@ final class ReflectedParameter
      */
     public function isArray(): bool
     {
-        return $this->type()->map(static fn (DeclaredType $declared): string => $declared->name())->isSameAs(Option::fromValue('array'));
+        return $this->type()
+            ->map(static fn (DeclaredType $declared): string => $declared->name())
+            ->isSameAs(Option::fromValue('array'));
     }
 
     /**
@@ -145,7 +147,9 @@ final class ReflectedParameter
      */
     public function isBoolean(): bool
     {
-        return $this->type()->map(static fn (DeclaredType $declared): string => $declared->name())->isSameAs(Option::fromValue('bool'));
+        return $this->type()
+            ->map(static fn (DeclaredType $declared): string => $declared->name())
+            ->isSameAs(Option::fromValue('bool'));
     }
 
     /**
@@ -153,7 +157,9 @@ final class ReflectedParameter
      */
     public function isInteger(): bool
     {
-        return $this->type()->map(static fn (DeclaredType $declared): string => $declared->name())->isSameAs(Option::fromValue('int'));
+        return $this->type()
+            ->map(static fn (DeclaredType $declared): string => $declared->name())
+            ->isSameAs(Option::fromValue('int'));
     }
 
     /**

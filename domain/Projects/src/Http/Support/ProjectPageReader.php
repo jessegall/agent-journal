@@ -17,7 +17,6 @@ use Domain\Projects\Contracts\PlacedProjectPagePart;
 use Domain\Projects\Contracts\ProjectPagePart;
 use Domain\Projects\Data\ProjectActionsData;
 use Domain\Projects\Data\ProjectPageData;
-use Domain\Projects\Data\ProjectReaderData;
 use Domain\Projects\Data\ProjectRowData;
 use Domain\Projects\Data\ProjectSectionData;
 use Domain\Projects\Data\ProjectSwitchData;
@@ -131,9 +130,27 @@ final readonly class ProjectPageReader
         $hasAgentSection = $files->isDefined() || $agents !== [];
         $isEmpty = $project->storages->isEmpty() && ! $project->isLinked();
 
-        return ProjectPageData::builder()->state($this->stateOf($project))->facts($isWorkedIn ? self::factsOf($project, $agents) : [])->notices($this->notices->noticesOf($project))->waysTitle(__('projects.page.ways.title'))->ways($isEmpty ? self::waysOf($project) : [])->files($files->getOrCall(Optional::create(...)))->agents($hasAgentSection ? self::agentSectionOf($agents) : Optional::create())->chats(Optional::create())->docker($hasFiles ? $this->dockerSectionOf($project) : Optional::create())->backups(self::backupSectionOf($project)->getOrCall(Optional::create(...)))->momentsTitle(__('projects.page.moments.title'))->factsTitle(__('projects.page.about.title'))->fields($this->fieldsOf($project))->removal(self::removalSectionOf($project))->hasWatchedComputer(Option::fromValue($project->link)
+        $hasWatchedComputer = Option::fromValue($project->link)
             ->filter(static fn (ProjectLink $link): bool => $link->allowsAgents())
-            ->isDefined())->build();
+            ->isDefined();
+
+        return ProjectPageData::builder()
+            ->state($this->stateOf($project))
+            ->facts($isWorkedIn ? self::factsOf($project, $agents) : [])
+            ->notices($this->notices->noticesOf($project))
+            ->waysTitle(__('projects.page.ways.title'))
+            ->ways($isEmpty ? self::waysOf($project) : [])
+            ->files($files->getOrCall(Optional::create(...)))
+            ->agents($hasAgentSection ? self::agentSectionOf($agents) : Optional::create())
+            ->chats(Optional::create())
+            ->docker($hasFiles ? $this->dockerSectionOf($project) : Optional::create())
+            ->backups(self::backupSectionOf($project)->getOrCall(Optional::create(...)))
+            ->momentsTitle(__('projects.page.moments.title'))
+            ->factsTitle(__('projects.page.about.title'))
+            ->fields($this->fieldsOf($project))
+            ->removal(self::removalSectionOf($project))
+            ->hasWatchedComputer($hasWatchedComputer)
+            ->build();
     }
 
     /**
@@ -307,7 +324,7 @@ final readonly class ProjectPageReader
      */
     private static function lastBackupRowOf(ProjectBackup $backup): ProjectRowData
     {
-        $tested = ProjectReaderData::restoreTestOf($backup);
+        $tested = self::restoreTestOf($backup);
 
         return ProjectRowData::from([
             'key' => $backup->id,
@@ -315,6 +332,18 @@ final readonly class ProjectPageReader
             'line' => "{$tested} {$backup->disk->label()}",
             'actions' => [ProjectActionsData::restoreActionOf($backup)],
         ]);
+    }
+
+    /**
+     * Whether a restore of the backup was tested, or why not.
+     */
+    private static function restoreTestOf(ProjectBackup $backup): string
+    {
+        if ($backup->is_restore_tested) {
+            return __('projects.reader.backup_tested');
+        }
+
+        return $backup->restore_fault->getOrElse(__('projects.reader.backup_not_tested'));
     }
 
     /**
@@ -334,7 +363,9 @@ final readonly class ProjectPageReader
                 'label' => __('projects.page.about.letters'),
                 'value' => $project->short_name,
             ]),
-            ...Option::fromValue($project->created_at)->map(static fn ($time): ReaderFieldData => ReaderFieldData::from([
+            ...Option::fromValue(
+                $project->created_at,
+            )->map(static fn ($time): ReaderFieldData => ReaderFieldData::from([
                 'label' => __('projects.page.about.added'),
                 'value' => $time->toIso8601String(),
                 'isTime' => true,

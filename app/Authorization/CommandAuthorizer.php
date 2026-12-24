@@ -5,11 +5,8 @@ declare(strict_types=1);
 namespace App\Authorization;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Bus\Attributes\Child;
-use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Domains\ChildModel;
-use App\Engine\Reflection\Reflector;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -36,7 +33,7 @@ final readonly class CommandAuthorizer
             return;
         }
 
-        $idsByModel = self::recordIdsIn($command);
+        $idsByModel = CommandRecords::idsIn($command);
         $ids = $idsByModel[$model] ?? [];
 
         if ($ids === []) {
@@ -46,37 +43,6 @@ final readonly class CommandAuthorizer
         foreach (self::queryOf($model, $idsByModel)->findOrFail($ids) as $record) {
             $gate->authorize($policy->ability, $record);
         }
-    }
-
-    /**
-     * The ids of the records the command names, as a target or as a child, by their class.
-     *
-     * @param  Command  $command
-     * @return array<class-string<Model>, list<string>>
-     */
-    private static function recordIdsIn(Command $command): array
-    {
-        $named = [];
-
-        foreach (Reflector::of($command)->properties() as $property) {
-            foreach ($property->findAttribute(Target::class) as $target) {
-                $named[] = $target->rootIdsIn($command);
-            }
-
-            foreach ($property->findAttribute(Child::class) as $child) {
-                $named[] = $child->childIdsIn($command);
-            }
-        }
-
-        $ids = [];
-
-        foreach ($named as $idsByModel) {
-            foreach ($idsByModel as $model => $recordIds) {
-                $ids[$model] = [...$ids[$model] ?? [], ...$recordIds];
-            }
-        }
-
-        return $ids;
     }
 
     /**

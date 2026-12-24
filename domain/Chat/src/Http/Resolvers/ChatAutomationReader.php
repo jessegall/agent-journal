@@ -83,8 +83,11 @@ final readonly class ChatAutomationReader
         $sources = $canChange ? $this->placeChoices(InboxFilters::forActor($viewer), $place->id) : [];
         $ids = array_values($automations->keys()->all());
         $reviews = $this->automations->reviewsFor($viewer, $ids);
-        $checkIds = $automations->filter(static fn (AutomationContract $one): bool => $one->trigger->check()->isDefined())
-            ->keys()->values()->all();
+        $checkIds = $automations
+            ->filter(static fn (AutomationContract $one): bool => $one->trigger->check()->isDefined())
+            ->keys()
+            ->values()
+            ->all();
         $checks = $this->automations->checksFor($viewer, $checkIds);
         $places = $this->visiblePlacesOf($viewer, $automations);
         $actionActors = self::actionActors($automations, $actions);
@@ -350,7 +353,12 @@ final readonly class ChatAutomationReader
         foreach ($automation->trigger->check() as $check) {
             $targetName = $display->flatMap(static fn (CheckDisplayData $one): Option => $one->targetName);
 
-            return ChatAutomationTriggerData::ofCheck($check, $automation->title, $this->insertedTexts->all(), $targetName);
+            return ChatAutomationTriggerData::ofCheck(
+                $check,
+                $automation->title,
+                $this->insertedTexts->all(),
+                $targetName,
+            );
         }
 
         foreach ($automation->trigger->event() as $event) {

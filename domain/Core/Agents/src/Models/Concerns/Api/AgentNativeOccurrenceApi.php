@@ -52,8 +52,11 @@ trait AgentNativeOccurrenceApi
      *
      * @return NativeOccurrence
      */
-    protected function createNativeOccurrence(Actor $hostActor, DriverRun $run, OccurrenceChange $data): NativeOccurrence
-    {
+    protected function createNativeOccurrence(
+        Actor $hostActor,
+        DriverRun $run,
+        OccurrenceChange $data,
+    ): NativeOccurrence {
         return NativeOccurrence::create($this, $hostActor, $run, $data);
     }
 }

@@ -34,7 +34,11 @@ enum Operator: string
             self::Pipe => Join::Pipe,
             self::PipeWithErrors => Join::PipeWithErrors,
             self::Ampersand => Join::Background,
-            self::Semicolon, self::Newline, self::CaseBreak, self::OpenParenthesis, self::CloseParenthesis => Join::Sequence,
+            self::Semicolon,
+            self::Newline,
+            self::CaseBreak,
+            self::OpenParenthesis,
+            self::CloseParenthesis => Join::Sequence,
         };
     }
 }

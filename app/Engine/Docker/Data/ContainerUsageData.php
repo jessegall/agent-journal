@@ -31,7 +31,10 @@ final class ContainerUsageData extends JournalData
      */
     public static function fromReport(Fluent $report): self
     {
-        $cached = $report->integer('memory_stats.stats.inactive_file', $report->integer('memory_stats.stats.total_inactive_file'));
+        $cached = $report->integer(
+            'memory_stats.stats.inactive_file',
+            $report->integer('memory_stats.stats.total_inactive_file'),
+        );
         $used = max(0, $report->integer('memory_stats.usage') - $cached);
 
         return self::from([
@@ -62,7 +65,8 @@ final class ContainerUsageData extends JournalData
      */
     private static function cpuPercentOf(Fluent $report): float
     {
-        $used = $report->integer('cpu_stats.cpu_usage.total_usage') - $report->integer('precpu_stats.cpu_usage.total_usage');
+        $used = $report->integer('cpu_stats.cpu_usage.total_usage')
+            - $report->integer('precpu_stats.cpu_usage.total_usage');
 
         return max(0, $used) / self::systemTimeOf($report) * self::coresOf($report) * 100;
     }

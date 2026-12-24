@@ -72,7 +72,12 @@ final class ChatAutomationTriggerData extends JournalData
      */
     public static function ofTime(TimeTriggerData $time): self
     {
-        return new self($time->type, new Some($time->localTime), new Some($time->timezone), repeat: new Some($time->repeat));
+        return new self(
+            $time->type,
+            new Some($time->localTime),
+            new Some($time->timezone),
+            repeat: new Some($time->repeat),
+        );
     }
 
     /**
@@ -97,7 +102,12 @@ final class ChatAutomationTriggerData extends JournalData
     /** The event it waits for and its saved condition. */
     public static function ofEvent(EventTriggerData $event, string $label): self
     {
-        return new self($event->type, line: new Some($label), eventKey: new Some($event->key), subject: $event->subject);
+        return new self(
+            $event->type,
+            line: new Some($label),
+            eventKey: new Some($event->key),
+            subject: $event->subject,
+        );
     }
 
     /**

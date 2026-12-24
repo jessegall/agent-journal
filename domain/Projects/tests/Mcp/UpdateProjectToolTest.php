@@ -57,7 +57,9 @@ final class UpdateProjectToolTest extends EngineTestCase
         $personId = $this->newActor()->actorId();
         [$maker, $other] = [$this->agentActor(), $this->agentActor()];
 
-        Agent::query()->whereIn('actor_id', [$maker->actorId(), $other->actorId()])->update(['owner_actor_id' => $personId]);
+        Agent::query()
+            ->whereIn('actor_id', [$maker->actorId(), $other->actorId()])
+            ->update(['owner_actor_id' => $personId]);
         Project::query()->whereKey($project->id)->update(['actor_id' => $maker->actorId()]);
 
         $this->asActor($other, static function () use ($project): void {

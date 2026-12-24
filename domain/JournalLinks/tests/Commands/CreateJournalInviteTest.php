@@ -62,8 +62,10 @@ final class CreateJournalInviteTest extends EngineTestCase
     #[TestWith([1, 0])]
     #[TestWith([48, 48])]
     #[TestWith([168, 9000])]
-    public function test_an_invite_works_as_long_as_the_setting_says_within_an_hour_and_a_week(int $hours, int|null $set): void
-    {
+    public function test_an_invite_works_as_long_as_the_setting_says_within_an_hour_and_a_week(
+        int $hours,
+        int|null $set,
+    ): void {
         config(['app.url' => 'https://journal.example']);
 
         $this->actor();

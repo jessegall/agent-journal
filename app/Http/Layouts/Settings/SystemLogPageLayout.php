@@ -55,6 +55,8 @@ abstract class SystemLogPageLayout extends SettingGroupPageLayout
     #[Override]
     protected function sectionContent(): Option
     {
-        return Some::create(PageComponentData::ofPage(SystemLogSettingsPage::class, 'pages/settings/partials/SystemLog'));
+        return Some::create(
+            PageComponentData::ofPage(SystemLogSettingsPage::class, 'pages/settings/partials/SystemLog'),
+        );
     }
 }

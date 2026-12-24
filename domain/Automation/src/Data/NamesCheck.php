@@ -27,9 +27,12 @@ trait NamesCheck
         }
 
         $trigger = $properties['trigger'] ?? [];
+        $isCheckInput = is_array($trigger)
+            && in_array($trigger['type'] ?? '', [TriggerType::Check, TriggerType::Check->value], true);
+
         $command = match (true) {
             $trigger instanceof CheckTriggerData => $trigger->command,
-            is_array($trigger) && in_array($trigger['type'] ?? '', [TriggerType::Check, TriggerType::Check->value], true) => $trigger['command'] ?? '',
+            $isCheckInput => $trigger['command'] ?? '',
             default => '',
         };
 

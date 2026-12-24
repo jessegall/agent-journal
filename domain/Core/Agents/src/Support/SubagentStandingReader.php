@@ -29,10 +29,15 @@ final readonly class SubagentStandingReader
         $progress = $this->progress->possiblyAtWorkUnder($subject);
         $standings = [];
 
-        foreach (Agent::query()->underSubject($subject)->undismissed()->newestNumberFirst()->forStandings()->get() as $agent) {
+        foreach (Agent::query()->underSubject($subject)
+            ->undismissed()
+            ->newestNumberFirst()
+            ->forStandings()
+            ->get() as $agent) {
             $known = Option::fromArraysValue($progress, $agent->id);
 
-            foreach ($known->map(SubagentStanding::ofProgress($agent, ?))->orElse(self::ofSettled($agent)) as $standing) {
+            foreach ($known->map(SubagentStanding::ofProgress($agent,
+                ?))->orElse(self::ofSettled($agent)) as $standing) {
                 $standings[] = $standing;
             }
         }

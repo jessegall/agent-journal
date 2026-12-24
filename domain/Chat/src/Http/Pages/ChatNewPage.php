@@ -232,11 +232,13 @@ final class ChatNewPage extends PageObject implements Screen
      */
     private function startOf(array $projects, Collection $accounts): NewChatStartData
     {
-        $newest = $this->inboxes->findMany(InboxFilters::shownTo($this->current->actor())->withMembers()->limit(1))->first();
-        $agent = Option::fromValue($newest)->flatMap($this->chatAgents->agentOf(...));
+        $newest = $this->inboxes->findFirst(InboxFilters::shownTo($this->current->actor())->withMembers());
+        $agent = $newest->flatMap($this->chatAgents->agentOf(...));
 
         $usedAccount = $agent->flatMap(
-            static fn (AgentContract $agent): Option => Option::fromValue($accounts->firstWhere('id', $agent->accountId)),
+            static fn (AgentContract $agent): Option => Option::fromValue(
+                $accounts->firstWhere('id', $agent->accountId),
+            ),
         );
 
         $account = $usedAccount->orElse(Option::fromValue($accounts->first()));

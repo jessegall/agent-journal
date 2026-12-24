@@ -70,7 +70,10 @@ final class ServiceSignInFormData extends JournalData
 
         return self::from([
             'addressLabel' => __('integrations.service_sign_in.address'),
-            'address' => Option::when(! $draft->isRemoteServer(), static fn (): ReplacedTextData => self::addressOf($draft)),
+            'address' => Option::when(
+                ! $draft->isRemoteServer(),
+                static fn (): ReplacedTextData => self::addressOf($draft),
+            ),
             'note' => __('integrations.service_sign_in.note', ['host' => $host]),
             'wayLabel' => __('integrations.service_sign_in.way'),
             'ways' => array_map(

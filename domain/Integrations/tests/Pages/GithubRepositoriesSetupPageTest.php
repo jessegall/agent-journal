@@ -118,6 +118,8 @@ final class GithubRepositoriesSetupPageTest extends EngineTestCase
      */
     private static function countListings(): int
     {
-        return Http::recorded(static fn (Request $request): bool => str_contains($request->url(), '/user/repos'))->count();
+        return Http::recorded(
+            static fn (Request $request): bool => str_contains($request->url(), '/user/repos'),
+        )->count();
     }
 }

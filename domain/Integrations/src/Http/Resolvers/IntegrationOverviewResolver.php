@@ -62,8 +62,10 @@ final readonly class IntegrationOverviewResolver implements PageResolver
     /**
      * What the integration offers now, its history and its last calls.
      */
-    private function overviewOf(IntegrationAccount $account, IntegrationDefinitionData $definition): IntegrationOverviewData
-    {
+    private function overviewOf(
+        IntegrationAccount $account,
+        IntegrationDefinitionData $definition,
+    ): IntegrationOverviewData {
         $refusedAt = $account->sign_in_refused_at->map(static fn (string $at): string => (
             Carbon::parse($at)->toIso8601String()
         ));

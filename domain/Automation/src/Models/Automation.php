@@ -881,7 +881,9 @@ final class Automation extends RootModel implements ApiRecordProvider
             throw AutomationRefused::usedOnce();
         }
 
-        foreach ($this->startsAgainAt()->filter(static fn (CarbonImmutable $time): bool => $time->isFuture()) as $time) {
+        foreach ($this->startsAgainAt()->filter(
+            static fn (CarbonImmutable $time): bool => $time->isFuture(),
+        ) as $time) {
             $zone = $this->trigger->time()->map(static fn (TimeTriggerData $trigger): string => $trigger->timezone);
 
             throw AutomationRefused::limitReached($time->setTimezone($zone->getOrElse('UTC')));
@@ -1264,7 +1266,8 @@ final class Automation extends RootModel implements ApiRecordProvider
         }
 
         if ($occurrence->cause->isEvent()) {
-            $admitted = $this->listensForEvents() || ($occurrence->manualCheck && $this->status->is(AutomationStatus::Off));
+            $admitted = $this->listensForEvents()
+                || ($occurrence->manualCheck && $this->status->is(AutomationStatus::Off));
 
             return $admitted && $this->runs()->forOccurrence($occurrence->key)->doesntExist();
         }

@@ -158,7 +158,9 @@ final class HeldNoticesStateTest extends EngineTestCase
 
         $refusingState->forbiddenTool = 'Bash';
 
-        $walk = $this->app->make(StackWalk::class)->requestStates([$state, $refusingState], HookType::ToolRequested, $this->toolCall());
+        $walk = $this->app
+            ->make(StackWalk::class)
+            ->requestStates([$state, $refusingState], HookType::ToolRequested, $this->toolCall());
 
         $this->assertSame(HookDecision::Deny, $walk->decision);
         $this->assertSame([$data->source => $data->text], $state->heldNotices);

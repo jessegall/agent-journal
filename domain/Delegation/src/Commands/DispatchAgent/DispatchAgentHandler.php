@@ -66,7 +66,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
         DispatchAgentData $data,
     ): DispatchedAgentData {
         $origin = $this->current->origin()->getOrThrow(DelegationRefused::noLiveRun());
-        $parent = $this->agents->findMany(AgentFilters::forActors($actor->actorId()))->sole();
+        $parent = $this->agents->findFirst(AgentFilters::forActors($actor->actorId()))->get();
 
         foreach ($this->profiles->journalDispatchRefusal($actor->actorId()) as $reason) {
             throw DelegationRefused::byProfile($reason);
@@ -130,7 +130,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
             $this->toolkits->chooseImageFor($conversation->agentActorId, $imageId);
         }
 
-        $child = $this->agents->findMany(AgentFilters::forActors($conversation->agentActorId))->sole();
+        $child = $this->agents->findFirst(AgentFilters::forActors($conversation->agentActorId))->get();
 
         $work = implode("\n\n", [$data->work, ...$texts]);
 
@@ -251,14 +251,13 @@ final readonly class DispatchAgentHandler extends CommandHandler
     private function receiptOf(AgentAssignmentContract $assignment, AgentContract $parent): DispatchedAgentData
     {
         $gone = DelegationRefused::assignmentGone();
-        $held = $this->projects->findMany(ProjectFilters::forAssignment($assignment->inboxId))->first();
+        $held = $this->projects->findFirst(ProjectFilters::forAssignment($assignment->inboxId));
 
-        $checkout = Option::fromValue($held)->map(
+        $checkout = $held->map(
             static fn (ProjectContract $project): ProjectCheckoutContract => $project->checkout(),
         );
 
-        $found = $this->agents->findMany(AgentFilters::forActors($assignment->childActorId))->first();
-        $child = Option::fromValue($found)->getOrThrow($gone);
+        $child = $this->agents->findFirst(AgentFilters::forActors($assignment->childActorId))->getOrThrow($gone);
 
         return DispatchedAgentData::ofAssignment($child, $parent, $checkout, $assignment);
     }

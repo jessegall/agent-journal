@@ -19,7 +19,7 @@ final readonly class AgentPolicy
      */
     public function update(Actor $actor, Agent $agent): bool
     {
-        return Option::fromValue($agent->owner_actor_id)
+        return $agent->owner_actor_id
             ->map(static fn (string $owner): bool => Agent::ownerIdFor($actor) === $owner)
             ->getOrElse(true);
     }

@@ -77,7 +77,11 @@ final class AccountRefused extends DomainRefusal
      */
     public static function loginTakesNoCode(): self
     {
-        return new self('account.login_takes_no_code', __('core.engine.drivers.accounts.refused.login_takes_no_code'), 'code');
+        return new self(
+            'account.login_takes_no_code',
+            __('core.engine.drivers.accounts.refused.login_takes_no_code'),
+            'code',
+        );
     }
 
     /**
@@ -93,6 +97,8 @@ final class AccountRefused extends DomainRefusal
      */
     public static function deliveryMethodNotOffered(string $accountId): self
     {
-        return new self('account.delivery_method_not_offered', __('core.engine.drivers.accounts.refused.delivery_method_not_offered', ['account_id' => $accountId]), 'deliveryMethod');
+        $reason = __('core.engine.drivers.accounts.refused.delivery_method_not_offered', ['account_id' => $accountId]);
+
+        return new self('account.delivery_method_not_offered', $reason, 'deliveryMethod');
     }
 }

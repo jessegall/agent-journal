@@ -84,7 +84,9 @@ final class ContainerInspection extends JournalDto
      */
     private function subpathOf(string $target): array
     {
-        $configured = collect(Option::fromArraysValue($this->hostConfig, 'Mounts')->getOrElse([]))->where('Target', $target);
+        $configured = collect(
+            Option::fromArraysValue($this->hostConfig, 'Mounts')->getOrElse([]),
+        )->where('Target', $target);
 
         if ($configured->count() > 1) {
             throw MountReportInvalid::ambiguousTarget($target);

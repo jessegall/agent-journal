@@ -509,7 +509,10 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
     #[Scope]
     protected function chosenFor(Builder $query, string $agentActorId): void
     {
-        $query->whereHas('choices', static fn (Builder $choices): Builder => $choices->where('actor_id', $agentActorId));
+        $query->whereHas(
+            'choices',
+            static fn (Builder $choices): Builder => $choices->where('actor_id', $agentActorId),
+        );
     }
 
     /**

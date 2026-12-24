@@ -67,7 +67,11 @@ final class RepositoryImportRefused extends DomainRefusal
      */
     public static function tokenExpired(): self
     {
-        return new self('import.token_expired', __('integrations.repository_import_refused.token_expired'), 'repository');
+        return new self(
+            'import.token_expired',
+            __('integrations.repository_import_refused.token_expired'),
+            'repository',
+        );
     }
 
     /**

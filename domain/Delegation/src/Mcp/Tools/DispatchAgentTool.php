@@ -39,7 +39,9 @@ final class DispatchAgentTool extends CommandTool
             'profile' => $schema->string()->description(__('delegation.mcp.tools.dispatch.profile'))->required(),
             'role' => $schema->string()->description(__('delegation.mcp.tools.dispatch.role'))->required(),
             'work' => $schema->string()->description(__('delegation.mcp.tools.dispatch.work'))->required(),
-            'provider' => $schema->string()->enum($providers)->description(__('delegation.mcp.tools.dispatch.provider')),
+            'provider' => $schema->string()
+                ->enum($providers)
+                ->description(__('delegation.mcp.tools.dispatch.provider')),
             'model' => $schema->string()->description($this->modelWords()),
             'effort' => $schema->string()->description(__('delegation.mcp.tools.dispatch.effort')),
             'image' => $schema->string()->description(__('delegation.mcp.tools.dispatch.image')),
