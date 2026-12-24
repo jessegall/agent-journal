@@ -162,7 +162,7 @@ final class AgentsRootState extends ActorState
      * tells an agent whose own copy fell behind so.
      *
      * @param  HookCall  $call
-     * @return list<UpdateAgentCommand|RecordAgentBranchCommand|RecordCopyLagCommand|ContextLine>
+     * @return list<UpdateAgentCommand|RecordAgentBranchCommand|RecordCopyLagCommand|HoldAgentNoticeCommand|ContextLine>
      */
     #[Hook(HookType::PromptSubmitted)]
     public function onPromptSubmitted(HookCall $call): array

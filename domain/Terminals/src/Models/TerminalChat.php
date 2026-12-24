@@ -611,6 +611,18 @@ final class TerminalChat extends RootModel
     }
 
     /**
+     * Keeps the chats that went offline after the time.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $time
+     */
+    #[Scope]
+    protected function offlineAfter(Builder $query, CarbonInterface $time): void
+    {
+        $query->where('is_connected', false)->where('updated_at', '>', $time);
+    }
+
+    /**
      * Keeps the chats of subagents whose copy of the project is on one of the branches.
      *
      * @param  Builder<self>  $query

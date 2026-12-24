@@ -16,8 +16,10 @@ use Domain\Terminals\Data\AllowTerminalChatContinuationData;
 use Domain\Terminals\Data\ContinuationProofData;
 use Domain\Terminals\Data\RequestTerminalChatContinuationData;
 use Domain\Terminals\Exceptions\TerminalChatContinuationRefused;
+use Domain\Terminals\Jobs\ResumeSubagents;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
+use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
@@ -56,6 +58,23 @@ final class ReconnectTerminalChatTest extends EngineTestCase
         $this->assertSame($run->id, $again->driver_run_id);
         $this->assertTrue($again->is_connected);
         $this->assertSame(2, $again->version);
+    }
+
+    public function test_the_subagents_of_an_agent_whose_terminal_is_back_go_on(): void
+    {
+        $chat = $this->requestedChat();
+        $data = AllowTerminalChatContinuationData::new($chat->fresh()->continue_code->get());
+
+        $this->dispatch(new AllowTerminalChatContinuationCommand($chat->id, $data));
+
+        Queue::fake([ResumeSubagents::class]);
+
+        $this->dispatch(self::reconnectOf($chat, 1));
+
+        Queue::assertPushed(
+            ResumeSubagents::class,
+            static fn (ResumeSubagents $job): bool => $job->parentActorId === $chat->agent_actor_id,
+        );
     }
 
     public function test_a_terminal_the_owner_did_not_allow_is_refused(): void
