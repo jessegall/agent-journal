@@ -43,7 +43,8 @@ final readonly class ReleaseChecker
 
         foreach ($manifest->checker as $description) {
             foreach ($this->checkersOf($description) as $checker) {
-                return $checker->reportOn($description, $snapshot, $files, $advance)->on($snapshot, $files);
+                return $checker->reportOn($run->project_id, $description, $snapshot, $files, $advance)
+                    ->on($snapshot, $files);
             }
         }
 

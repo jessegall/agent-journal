@@ -25,6 +25,7 @@ final class CheckCoverageData extends JournalData
      * @param  Option<string>  $checker
      * @param  Option<string>  $revision  the build of the checker
      * @param  Option<string>  $reason  why the check gave no report at all
+     * @param  list<CheckedLanguageData>  $languages  what it read of each language; empty for a check of only some files
      */
     public function __construct(
         public readonly array $checked,
@@ -35,6 +36,8 @@ final class CheckCoverageData extends JournalData
         public readonly Option $checker,
         public readonly Option $revision,
         public readonly Option $reason,
+        #[DataCollectionOf(CheckedLanguageData::class)]
+        public readonly array $languages = [],
     ) {}
 
     /**
@@ -96,6 +99,18 @@ final class CheckCoverageData extends JournalData
     public function withSkipped(SkippedRuleData $skipped): self
     {
         return clone ($this, ['skipped' => [$skipped, ...$this->skipped]]);
+    }
+
+    /**
+     * How many files the check read: those of each language, or those it was given.
+     */
+    public function readFileCount(): int
+    {
+        if ($this->languages === []) {
+            return count($this->files);
+        }
+
+        return array_sum(array_column($this->languages, 'files'));
     }
 
     /**

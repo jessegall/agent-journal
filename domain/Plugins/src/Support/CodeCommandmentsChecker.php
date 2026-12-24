@@ -19,12 +19,13 @@ use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\CheckReport;
 use Domain\Plugins\Dto\CommandmentsConfig;
 use Domain\Plugins\Dto\FilesToCheck;
+use Domain\Plugins\Enums\RunReach;
 use Override;
 use Psr\Log\LoggerInterface;
 
 /**
- * Checks the files of a snapshot with the Code Commandments the journal builds from one exact commit, a batch of files
- * per container. A container has no network and no keys, and writes only to its scratch folder.
+ * Checks a snapshot with the Code Commandments the journal builds from one exact commit: a whole project at once, and PHP
+ * files that changed by themselves, a batch per container. A container has no network and no keys.
  */
 final readonly class CodeCommandmentsChecker implements PluginChecker
 {
@@ -57,11 +58,6 @@ final readonly class CodeCommandmentsChecker implements PluginChecker
     private const int STARTS_SECONDS_LIMIT = 1200;
 
     /**
-     * The reason of a batch that did not end or begin in time.
-     */
-    private const string OUT_OF_TIME = 'checker-timeout';
-
-    /**
      * The megabytes of its report Docker keeps for one container; a longer one loses its start and cannot be read.
      */
     private const int LOG_MEGABYTES = 16;
@@ -72,16 +68,15 @@ final readonly class CodeCommandmentsChecker implements PluginChecker
     private const int ERROR_LINES_KEPT = 20;
 
     /**
-     * The most bytes the list of files may take once packed, below what one environment variable holds.
+     * The end of the name of a file the checker can judge by itself.
      */
-    private const int CHANGES_BYTES_LIMIT = 120_000;
+    private const string PHP_FILE = '.php';
 
-    /**
-     * The exit codes that come with a report: a complete one and an incomplete one.
-     */
-    private const array REPORT_EXIT_CODES = [0, 3];
-
-    public function __construct(private ShortLivedContainerRunner $containers, private LoggerInterface $log) {}
+    public function __construct(
+        private ShortLivedContainerRunner $containers,
+        private WholeProjectChecker $projects,
+        private LoggerInterface $log,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -97,6 +92,7 @@ final readonly class CodeCommandmentsChecker implements PluginChecker
      */
     #[Override]
     public function reportOn(
+        string $projectId,
         CheckerDescription $description,
         CheckoutSnapshot $snapshot,
         FilesToCheck $files,
@@ -115,7 +111,7 @@ final readonly class CodeCommandmentsChecker implements PluginChecker
         }
 
         try {
-            $report = $this->joinedReport($snapshot->folder, $judged, $advance)
+            $report = $this->reportOfFiles($projectId, $snapshot, $files, $judged, $advance)
                 ->withoutRules($config->isDisabled(...));
 
             $unreadable = $description->settingsFile
@@ -129,6 +125,63 @@ final readonly class CodeCommandmentsChecker implements PluginChecker
         } catch (ImageBuildFailed) {
             return CheckReport::incomplete('checker-unavailable');
         }
+    }
+
+    /**
+     * The report on the files: of the whole project, or of changed files. Changed PHP files are judged by themselves, which
+     * takes seconds; a file of another language needs the project around it.
+     *
+     * @param  string  $projectId
+     * @param  CheckoutSnapshot  $snapshot
+     * @param  FilesToCheck  $files
+     * @param  non-empty-list<array{path: string, lines?: list<array{int, int}>}>  $judged
+     * @param  Closure(int, int): bool  $advance
+     * @return CheckReport
+     */
+    private function reportOfFiles(
+        string $projectId,
+        CheckoutSnapshot $snapshot,
+        FilesToCheck $files,
+        array $judged,
+        Closure $advance,
+    ): CheckReport {
+        if ($snapshot->reach->is(RunReach::Project)) {
+            return $this->projectReport($this->projects->resultOf($projectId, $snapshot, $files, [], $advance), $files);
+        }
+
+        $isOnlyPhp = array_all($judged, static fn (array $file): bool => str_ends_with($file['path'], self::PHP_FILE));
+
+        if ($isOnlyPhp) {
+            return $this->joinedReport($snapshot->folder, $judged, $advance);
+        }
+
+        return $this->projectReport($this->projects->resultOf($projectId, $snapshot, $files, $judged, $advance), $files);
+    }
+
+    /**
+     * The report of a check that read the whole project, with the findings in the files it is for.
+     */
+    private function projectReport(ContainerResult $result, FilesToCheck $files): CheckReport
+    {
+        $report = CheckReport::ofContainer($result);
+
+        foreach ($report->reason() as $reason) {
+            $this->logFailure($reason, $result);
+        }
+
+        return $report->within($files);
+    }
+
+    /**
+     * Keeps why the checker gave no report, with the last lines of its errors.
+     */
+    private function logFailure(string $reason, ContainerResult $result): void
+    {
+        $this->log->warning('The checker gave no report.', [
+            'reason' => $reason,
+            'exitCode' => $result->exitCode->getOrElse(null),
+            'errors' => $result->errors->map(self::lastLinesOf(...))->getOrElse(null),
+        ]);
     }
 
     /**
@@ -172,25 +225,20 @@ final readonly class CodeCommandmentsChecker implements PluginChecker
     private function batchReport(string $folder, array $files, CarbonImmutable $latestStart): CheckReport
     {
         if ($latestStart->isPast()) {
-            return CheckReport::withoutFiles($files, self::OUT_OF_TIME);
+            return CheckReport::withoutFiles($files, CheckReport::OUT_OF_TIME);
         }
 
-        $changes = base64_encode((string) gzencode((string) json_encode($files)));
+        $changes = PackedFiles::of($files);
 
-        if (strlen($changes) > self::CHANGES_BYTES_LIMIT) {
+        if (! PackedFiles::fits($changes)) {
             return CheckReport::withoutFiles($files, 'too-many-files');
         }
 
         $result = $this->checked($folder, $changes);
-        $report = self::reportIn($result);
+        $report = CheckReport::ofContainer($result);
 
         foreach ($report->reason() as $reason) {
-            $this->log->warning('The checker gave no report on a batch of files.', [
-                'reason' => $reason,
-                'files' => count($files),
-                'exitCode' => $result->exitCode->getOrElse(null),
-                'errors' => $result->errors->map(self::lastLinesOf(...))->getOrElse(null),
-            ]);
+            $this->logFailure($reason, $result);
 
             return CheckReport::withoutFiles($files, $reason);
         }
@@ -205,6 +253,7 @@ final readonly class CodeCommandmentsChecker implements PluginChecker
     {
         $environment = new EnvironmentVariableBag()
             ->with('FOLDER', "/snapshots/{$folder}")
+            ->with('READS', 'files')
             ->with('CHANGES', $changes);
 
         $snapshots = MountSource::of(CheckoutSnapshotter::VOLUME)->readOnlyAt('/snapshots');
@@ -215,19 +264,6 @@ final readonly class CodeCommandmentsChecker implements PluginChecker
             ->withLogOf(self::LOG_MEGABYTES);
 
         return $this->containers->resultOfBuild(self::DOCKERFILE, $start, self::SECONDS_LIMIT);
-    }
-
-    /**
-     * The report the checker printed; an incomplete one with the reason when it printed none.
-     */
-    private static function reportIn(ContainerResult $result): CheckReport
-    {
-        return match (true) {
-            array_any(self::REPORT_EXIT_CODES, $result->hasExitedWith(...)) => CheckReport::fromPrinted($result->output),
-            $result->isOutOfMemory => CheckReport::incomplete('checker-out-of-memory'),
-            $result->exitCode->isEmpty() => CheckReport::incomplete(self::OUT_OF_TIME),
-            default => CheckReport::incomplete('checker-failed'),
-        };
     }
 
     /**

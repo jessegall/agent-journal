@@ -88,7 +88,7 @@ final readonly class RunReportReader
      */
     public function filesOf(PluginCheckRun $run): CheckProgressData
     {
-        $checked = count($run->coverage->files);
+        $checked = $run->coverage->readFileCount();
 
         return CheckProgressData::of($checked, $checked + $run->coverage->missedFileCount());
     }

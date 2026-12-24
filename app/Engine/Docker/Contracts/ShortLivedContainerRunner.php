@@ -66,6 +66,23 @@ interface ShortLivedContainerRunner
     public function resultOfBuild(string $dockerfile, ContainerStart $start, int $secondsLimit): ContainerResult;
 
     /**
+     * The same as resultOfBuild for a container that takes minutes: every few seconds the closure is given what it printed
+     * as errors so far, and says whether it goes on. One that does not is stopped, and has no exit code.
+     *
+     * @param  string  $dockerfile
+     * @param  ContainerStart  $start
+     * @param  int  $secondsLimit
+     * @param  Closure(string): bool  $goesOn
+     * @return ContainerResult
+     */
+    public function followedResultOfBuild(
+        string $dockerfile,
+        ContainerStart $start,
+        int $secondsLimit,
+        Closure $goesOn,
+    ): ContainerResult;
+
+    /**
      * Runs a check in a container of an image Docker already holds, without network and with its logs bounded: its exit
      * code, none when it still ran at the limit; what it printed goes to the receiver, also when it timed out.
      *

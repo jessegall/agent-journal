@@ -14,6 +14,7 @@ use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Http\Client\ConnectionException;
 use Override;
@@ -24,6 +25,11 @@ use Override;
  */
 final readonly class ShortLivedContainerRunner implements Contracts\ShortLivedContainerRunner
 {
+    /**
+     * The seconds between two looks at a container that is followed.
+     */
+    private const int LOOK_SECONDS = 5;
+
     public function __construct(private DockerService $docker) {}
 
     /**
@@ -88,6 +94,19 @@ final readonly class ShortLivedContainerRunner implements Contracts\ShortLivedCo
     public function resultOfBuild(string $dockerfile, ContainerStart $start, int $secondsLimit): ContainerResult
     {
         return $this->runStart($dockerfile, $start, $this->detailedResultOf(?, $secondsLimit));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function followedResultOfBuild(
+        string $dockerfile,
+        ContainerStart $start,
+        int $secondsLimit,
+        Closure $goesOn,
+    ): ContainerResult {
+        return $this->runStart($dockerfile, $start, $this->followedResultOf(?, $secondsLimit, $goesOn));
     }
 
     /**
@@ -171,6 +190,29 @@ final readonly class ShortLivedContainerRunner implements Contracts\ShortLivedCo
             ->isDefined();
 
         return new ContainerResult($exitCode, $output, new Some($errors), $isOutOfMemory);
+    }
+
+    /**
+     * How the container ended, looked at every few seconds while the closure lets it go on.
+     *
+     * @param  Container  $container
+     * @param  int  $secondsLimit
+     * @param  Closure(string): bool  $goesOn
+     * @return ContainerResult
+     */
+    private function followedResultOf(Container $container, int $secondsLimit, Closure $goesOn): ContainerResult
+    {
+        $latestEnd = CarbonImmutable::now()->addSeconds($secondsLimit);
+
+        while ($latestEnd->isFuture()) {
+            $hasEnded = $this->exitCodeWithin($container->id, self::LOOK_SECONDS)->isDefined();
+
+            if ($hasEnded || ! $goesOn($this->docker->errorsOf($container->id))) {
+                break;
+            }
+        }
+
+        return $this->detailedResultOf($container, 1);
     }
 
     /**

@@ -14,6 +14,7 @@ use Domain\Plugins\Dto\FilesToCheck;
 use Domain\Plugins\Dto\ReportedFinding;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Support\CodeCommandmentsChecker;
+use Domain\Plugins\Support\WholeProjectChecker;
 use Illuminate\Support\Facades\Log;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\Tests;
@@ -26,6 +27,8 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
         ."change\tD \tsrc/Gone.php\nchange\t??\tnotes.md\nchange\tR \tsrc/Old.php -> src/New.php\n"
         ."lines\t3\t9\tsrc/Order.php\nlines\t20\t20\tsrc/Order.php\nfile\tf00\t3\tsrc/Order.php\nfile\tf01\t3\tsrc/New.php\n"
         ."file\tf02\t3\tsrc/Same.php\nresult\tcaptured\n";
+
+    private const string PROJECT = '01JPROJECTAAAAAAAAAAAAAAAA';
 
     private const array REPORT = [
         'version' => 1,
@@ -74,15 +77,61 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
         ], self::filesHandedTo($start->environmentEntries()));
     }
 
-    public function test_a_checkout_without_changes_is_checked_whole(): void
+    public function test_a_whole_project_is_checked_at_once_with_a_memory_of_its_own_that_stays(): void
+    {
+        $docker = $this->dockerPrints(3, [
+            ...self::REPORT,
+            'complete' => false,
+            'files' => null,
+            'languages' => [
+                ['language' => 'PHP', 'files' => 2, 'unread' => 0],
+                ['language' => 'C#', 'files' => 0, 'unread' => 1, 'reason' => 'language-unavailable'],
+            ],
+            'findings' => [
+                ['rule' => 'line-width', 'path' => 'a.php', 'line' => 3, 'text' => 'Too wide'],
+                ['rule' => 'line-width', 'path' => 'b.vue', 'line' => 3, 'text' => 'Too wide'],
+            ],
+        ]);
+
+        $docker->errors = "Reading 2 files\n\e]9;4;1;50\x07";
+        $printed = "head\tabc\nfile\tf00\t3\ta.php\nfile\tf00\t3\tc.php\nfile\tf01\t3\tb.vue\nresult\tcaptured\n";
+        $report = $this->reportOn($printed);
+        $start = $docker->startedContainers[0];
+
+        $this->assertCount(1, $docker->startedContainers);
+        $this->assertTrue($start->isIsolated && $start->isOffline && $start->mounts[0]->isReadOnly);
+        $this->assertEquals(WholeProjectChecker::memoryOf(self::PROJECT)->mountAt('/cache', false), $start->mounts[1]);
+        $this->assertNotContains('READS=files', $start->environmentEntries());
+        $this->assertSame(['a.php'], array_column($report->findings, 'path'));
+        $this->assertSame(2, $report->coverage->readFileCount());
+        $this->assertSame('language-unavailable', $report->coverage->languages[1]->reason->get());
+    }
+
+    public function test_a_check_of_a_whole_project_says_how_far_it_is_and_ends_when_it_may_not_go_on(): void
     {
         $docker = $this->dockerPrints(0, self::REPORT);
 
-        $this->reportOn("head\tabc\nfile\tf00\t3\ta.php\nfile\tf01\t3\tb.md\nresult\tcaptured\n");
+        $docker->isStillRunning = true;
+        $docker->errors = "\e]9;4;1;50\x07";
+        $this->goesOn = false;
 
-        $files = self::filesHandedTo($docker->startedContainers[0]->environmentEntries());
+        $report = $this->reportOn("head\tabc\nfile\tf00\t3\ta.php\nfile\tf01\t3\tb.php\nresult\tcaptured\n");
 
-        $this->assertSame([['path' => 'a.php']], $files);
+        $this->assertSame([[1, 2]], $this->progress);
+        $this->assertSame('checker-timeout', $report->reason()->get());
+    }
+
+    public function test_a_changed_file_that_is_no_php_is_judged_with_the_project_around_it(): void
+    {
+        $docker = $this->dockerPrints(0, self::REPORT);
+        $printed = "head\tabc\nreach\tchanges\nchange\t M\ta.vue\nfile\tf00\t3\ta.vue\nresult\tcaptured\n";
+
+        $this->reportOn($printed, ['**/*.php', '**/*.vue']);
+
+        $environment = $docker->startedContainers[0]->environmentEntries();
+
+        $this->assertSame([['path' => 'a.vue']], self::filesHandedTo($environment));
+        $this->assertNotContains('READS=files', $environment);
     }
 
     public function test_the_projects_own_settings_leave_out_files_and_rules(): void
@@ -254,13 +303,15 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
     }
 
     /**
+     * @param  string  $printed
+     * @param  list<string>  $patterns
      * @return CheckReport
      */
-    private function reportOn(string $printed): CheckReport
+    private function reportOn(string $printed, array $patterns = ['**/*.php']): CheckReport
     {
         $description = CheckerDescription::declared([
             'key' => 'code-commandments',
-            'files' => ['**/*.php'],
+            'files' => $patterns,
             'settings' => '.commandments/config.json',
         ], []);
 
@@ -268,7 +319,7 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
         $files = FilesToCheck::every()->narrowedTo($description->files);
 
         return $this->app->make(CodeCommandmentsChecker::class)
-            ->reportOn($description, $snapshot, $files, $this->advance(...));
+            ->reportOn(self::PROJECT, $description, $snapshot, $files, $this->advance(...));
     }
 
     /**
@@ -284,13 +335,16 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
     }
 
     /**
-     * What a copy without changes prints that holds so many PHP files.
+     * What a copy prints in which so many PHP files changed.
      */
     private static function snapshotOf(int $files): string
     {
-        $lines = array_map(static fn (int $number): string => "file\tf00\t3\tfile{$number}.php", range(0, $files - 1));
+        $lines = array_map(
+            static fn (int $number): string => "change\t M\tfile{$number}.php\nfile\tf00\t3\tfile{$number}.php",
+            range(0, $files - 1),
+        );
 
-        return implode("\n", ["head\tabc", ...$lines, "result\tcaptured\n"]);
+        return implode("\n", ["head\tabc", "reach\tchanges", ...$lines, "result\tcaptured\n"]);
     }
 
     /**

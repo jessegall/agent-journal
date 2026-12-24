@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Dto;
 
+use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Closure;
 use Domain\Plugins\Data\CheckCoverageData;
+use Domain\Plugins\Data\CheckedLanguageData;
 use Domain\Plugins\Data\SkippedRuleData;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\RunReach;
@@ -24,6 +26,16 @@ final readonly class CheckReport
      * The version of the printed report the journal reads.
      */
     private const int VERSION = 1;
+
+    /**
+     * The exit codes that come with a report: a complete one and an incomplete one.
+     */
+    private const array REPORT_EXIT_CODES = [0, 3];
+
+    /**
+     * The reason of a check that did not end or begin in time.
+     */
+    public const string OUT_OF_TIME = 'checker-timeout';
 
     /**
      * @param  CheckRunState  $state
@@ -111,6 +123,19 @@ final readonly class CheckReport
     }
 
     /**
+     * The same report with only the findings in the files the check is for.
+     */
+    public function within(FilesToCheck $files): self
+    {
+        $findings = array_values(array_filter(
+            $this->findings,
+            static fn (ReportedFinding $finding): bool => $files->holds($finding->path),
+        ));
+
+        return new self(self::stateOf($findings, $this->coverage->isComplete), $findings, $this->coverage);
+    }
+
+    /**
      * The same report, which also says that the project's own settings in the file could not be read and were not followed.
      */
     public function withUnreadableSettings(string $file): self
@@ -168,6 +193,20 @@ final readonly class CheckReport
     }
 
     /**
+     * The report a container printed, with why there is none when it did not end well: an exit code that comes without a
+     * report, no memory left, or no time.
+     */
+    public static function ofContainer(ContainerResult $result): self
+    {
+        return match (true) {
+            array_any(self::REPORT_EXIT_CODES, $result->hasExitedWith(...)) => self::fromPrinted($result->output),
+            $result->isOutOfMemory => self::incomplete('checker-out-of-memory'),
+            $result->exitCode->isEmpty() => self::incomplete(self::OUT_OF_TIME),
+            default => self::incomplete('checker-failed'),
+        };
+    }
+
+    /**
      * The outcome of a check with the findings.
      *
      * @param  list<ReportedFinding>  $findings
@@ -202,6 +241,7 @@ final readonly class CheckReport
             'isComplete' => $isComplete,
             'checker' => self::textOf($report, 'checker'),
             'revision' => self::textOf($report, 'revision'),
+            'languages' => array_map(self::languageOf(...), self::rowsOf($report, 'languages')),
         ]);
     }
 
@@ -235,6 +275,22 @@ final readonly class CheckReport
         }
 
         return $line;
+    }
+
+    /**
+     * How much of one language the check read.
+     *
+     * @param  array<array-key, mixed>  $row
+     * @return CheckedLanguageData
+     */
+    private static function languageOf(array $row): CheckedLanguageData
+    {
+        return CheckedLanguageData::from([
+            'language' => self::textOf($row, 'language'),
+            'files' => (int) ($row['files'] ?? 0),
+            'unread' => (int) ($row['unread'] ?? 0),
+            'reason' => Option::fromValue(self::textOf($row, 'reason'))->getOrElse(null),
+        ]);
     }
 
     /**
