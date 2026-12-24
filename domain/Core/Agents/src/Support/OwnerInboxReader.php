@@ -32,7 +32,7 @@ final readonly class OwnerInboxReader
     {
         $agent = $this->actors->actorOf($agentActorId);
 
-        return self::ownerIdOf($agentActorId)
+        return Agent::ownerIdOf($agentActorId)
             ->map($this->actors->actorOf(...))
             ->map(static fn (Actor $owner): InboxFilters => InboxFilters::forActor($agent)->alsoWith($owner))
             ->flatMap(fn (InboxFilters $filters): Option => Option::fromValue(
@@ -53,7 +53,7 @@ final readonly class OwnerInboxReader
             ->map(static fn (InboxContract $record): array => $record->memberActorIds())
             ->getOrElse([]);
 
-        return self::ownerIdOf($agentActorId)->filter(in_array(?, $memberIds, true))->isDefined();
+        return Agent::ownerIdOf($agentActorId)->filter(in_array(?, $memberIds, true))->isDefined();
     }
 
     /**
@@ -105,17 +105,5 @@ final readonly class OwnerInboxReader
             ->isDefined();
 
         return $answersReader && Agent::query()->forActorId($message->actorId)->exists();
-    }
-
-    /**
-     * The actor id of the agent's owner; none for an agent without one.
-     *
-     * @param  string  $agentActorId
-     * @return Option<string>
-     */
-    private static function ownerIdOf(string $agentActorId): Option
-    {
-        return Agent::query()->forActorId($agentActorId)->option()
-            ->flatMap(static fn (Agent $agent): Option => Option::fromValue($agent->owner_actor_id));
     }
 }

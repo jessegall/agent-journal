@@ -57,7 +57,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
 
     /**
      * The receipt of the new subagent, or the first receipt of the same request; a subagent that changes files gets a
-     * separate copy of the project on its own branch.
+     * separate copy of the project on its own branch. Refused when the parent's own profile allows no subagent.
      */
     public function handle(
         DispatchAgentCommand $command,
@@ -68,8 +68,11 @@ final readonly class DispatchAgentHandler extends CommandHandler
         $origin = $this->current->origin()->getOrThrow(DelegationRefused::noLiveRun());
         $parent = $this->agents->findMany(AgentFilters::forActors($actor->actorId()))->sole();
 
-        $refusal = $this->profiles->journalDispatchRefusal($actor->actorId());
-        $request = DispatchRequest::of($origin, $command->profileId, $data, $refusal);
+        foreach ($this->profiles->journalDispatchRefusal($actor->actorId()) as $reason) {
+            throw DelegationRefused::byProfile($reason);
+        }
+
+        $request = DispatchRequest::of($origin, $command->profileId, $data);
 
         $previousAssignment = $this->agents->previousAssignment(
             $actor->actorId(),

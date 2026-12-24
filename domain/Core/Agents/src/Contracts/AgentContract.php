@@ -58,11 +58,6 @@ interface AgentContract extends Actor, ApiRecord
     public string $name { get; }
 
     /**
-     * The name in a list, with its role behind it.
-     */
-    public string $familyLabel { get; }
-
-    /**
      * The class of the driver it runs on.
      *
      * @var class-string<Driver>

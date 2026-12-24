@@ -579,16 +579,6 @@ final class Message extends ChildModel implements ApiRecordProvider
     // ----------[ Getters ]----------
 
     /**
-     * The id of the message this one replies to, as a list of none or one.
-     *
-     * @return list<string>
-     */
-    public function repliedMessageIds(): array
-    {
-        return [...$this->replies_to_message_id];
-    }
-
-    /**
      * The message this one replies to; none when it replies to none.
      *
      * @return Option<self>

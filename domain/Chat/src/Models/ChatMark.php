@@ -567,16 +567,6 @@ final class ChatMark extends RootModel implements Prunable
     }
 
     /**
-     * The details the mark's dialog shows, in the order the mark keeps them.
-     *
-     * @return list<ChatMarkDetailData>
-     */
-    public function shownDetails(): array
-    {
-        return $this->details->items();
-    }
-
-    /**
      * The icon the mark shows: its own, or else its type's.
      */
     public function shownIcon(): Icon

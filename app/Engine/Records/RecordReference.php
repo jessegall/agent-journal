@@ -27,6 +27,11 @@ final readonly class RecordReference implements InstanceComparator
      */
     private const string SEPARATOR = ':';
 
+    /**
+     * The type of a reference to an actor, which is no record of its own.
+     */
+    private const string ACTOR = 'actor';
+
     public function __construct(public string $type, public string $id) {}
 
     /**
@@ -77,6 +82,14 @@ final readonly class RecordReference implements InstanceComparator
         $type = new $class()->getMorphClass();
 
         return new self($type, $id);
+    }
+
+    /**
+     * The reference to the actor with the id, of whatever type it is: a user or an agent.
+     */
+    public static function toActor(string $actorId): self
+    {
+        return new self(self::ACTOR, $actorId);
     }
 
     /**

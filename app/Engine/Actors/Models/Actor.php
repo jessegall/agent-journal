@@ -9,7 +9,10 @@ use App\Engine\Actors\Resources\ActorResource;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -71,5 +74,18 @@ final class Actor extends RootModel implements Contracts\Actor
     public function asResource(): ActorResource
     {
         return ActorResource::from($this);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Limits the query to the actors that are users.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function users(Builder $query): void
+    {
+        $query->whereIn('id', User::query()->select('id'));
     }
 }

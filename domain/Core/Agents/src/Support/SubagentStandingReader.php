@@ -53,6 +53,6 @@ final readonly class SubagentStandingReader
             return new Some(SubagentStanding::ofNative($agent, $occurrence));
         }
 
-        return Option::when($agent->isReadWithWork(), SubagentStanding::ofReported($agent));
+        return Option::when($agent->hasAssignment(), SubagentStanding::ofReported($agent));
     }
 }

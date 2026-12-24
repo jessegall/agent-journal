@@ -339,8 +339,6 @@ export const texts = {
     "core.frontend.dialog.creation.stop": "Stop",
     "core.frontend.dialog.creation.use_draft": "Use draft",
     "core.frontend.dialog.header.close": "Close",
-    "core.frontend.dialog.leave_confirmation.leave": "Leave",
-    "core.frontend.dialog.leave_confirmation.stay": "Stay",
     "core.frontend.dialog.page_action_host.cancel": "Cancel",
     "core.frontend.dialog.reading.failed": "Loading failed",
     "core.frontend.dialog.reading.try_again": "Try again",

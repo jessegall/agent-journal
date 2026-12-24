@@ -7,6 +7,7 @@ namespace Domain\Core\Inboxes\Models;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\JournalActorType;
 use App\Engine\Actors\JournalOwners;
+use App\Engine\Actors\Models\Actor as ActorModel;
 use App\Engine\Data\DataCollection;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
@@ -27,7 +28,6 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
-use App\Models\User;
 use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Data\CreateInboxData;
@@ -404,22 +404,6 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
         return $this->createUpload($actor, $data);
     }
 
-    /**
-     * The message of the inbox the actor may see as one of its members; none for an outsider or a message elsewhere.
-     *
-     * @param  Actor  $actor
-     * @param  string  $messageId
-     * @return Option<Message>
-     */
-    public function messageShownTo(Actor $actor, string $messageId): Option
-    {
-        if (! $this->isShown($actor, $messageId)) {
-            return None::create();
-        }
-
-        return new Some($this->getMessage($messageId));
-    }
-
     // ----------[ Relations ]----------
 
     /**
@@ -743,7 +727,7 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     protected function withUsers(Builder $query): void
     {
         $query->whereHas('members', static fn (Builder $members) => $members
-            ->whereIn('actor_id', User::query()->select('id')));
+            ->whereIn('actor_id', ActorModel::query()->users()->select('id')));
     }
 
     /**

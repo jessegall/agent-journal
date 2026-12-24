@@ -134,7 +134,7 @@ abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
     final protected function liveOfSubagent(Closure $read, array $furtherSignals = []): LiveProp
     {
         return DataResolver::liveReadOfNamedEvents($read, function () use ($furtherSignals): array {
-            $actor = new RecordReference('actor', $this->subagentRequest->record()->actorId);
+            $actor = RecordReference::toActor($this->subagentRequest->record()->actorId);
 
             return [
                 ...($this->runEvents ??= $this->subagentEvents()),
@@ -161,7 +161,7 @@ abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
             }
         }
 
-        $actors = array_map(static fn (string $id): RecordReference => new RecordReference('actor', $id), $actorIds);
+        $actors = array_map(RecordReference::toActor(...), $actorIds);
 
         return DataResolver::broadcastNamesAt(self::SUBAGENT_EVENTS, $actors);
     }

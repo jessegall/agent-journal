@@ -28,20 +28,4 @@ final class ReaderSettingData extends JournalData
         public readonly array $choices,
         public readonly Option $mark,
     ) {}
-
-    /**
-     * The value chosen now, as its mark draws it; none while nothing is chosen.
-     *
-     * @return Option<int>
-     */
-    public function currentLevel(): Option
-    {
-        foreach ($this->choices as $choice) {
-            if ($choice->isCurrent) {
-                return $choice->level;
-            }
-        }
-
-        return new None();
-    }
 }

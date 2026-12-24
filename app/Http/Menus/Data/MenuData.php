@@ -145,14 +145,6 @@ final class MenuData extends JournalData
     }
 
     /**
-     * The menu with a group in front of every other.
-     */
-    public function withFirstGroup(MenuGroupData $group): self
-    {
-        return clone ($this, ['groups' => [$group, ...$this->groups]]);
-    }
-
-    /**
      * The menu with the action in front of the record's leading actions, which a header draws as buttons.
      */
     public function withLeadingAction(PageActionData $action): self

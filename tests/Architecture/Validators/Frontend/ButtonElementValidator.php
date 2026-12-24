@@ -70,7 +70,7 @@ final readonly class ButtonElementValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'Use PrimaryButton, SecondaryButton, GhostButton, DangerButton, CardButton or IconButton from @components/button; a button '
+        return 'Use PrimaryButton, SecondaryButton, GhostButton, DangerButton or IconButton from @components/button; a button '
             .'with a look of its own stands on BaseButton.';
     }
 

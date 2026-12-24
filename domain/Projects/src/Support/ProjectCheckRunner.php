@@ -21,6 +21,7 @@ use App\Http\Data\CreationOptionData;
 use Domain\Automation\AutomationDomain;
 use Domain\Automation\Contracts\CheckRunner;
 use Domain\Automation\Data\CheckResultData;
+use Domain\Automation\Dto\BoundedCheck;
 use Domain\Automation\Enums\CheckStatus;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
@@ -35,7 +36,6 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Sleep;
-use Illuminate\Support\Str;
 use Override;
 
 /** Runs check commands in the same project sources used for project work. */
@@ -44,9 +44,6 @@ final readonly class ProjectCheckRunner implements CheckRunner
 {
     /** The image of the existing linked-folder command runner. */
     private const string IMAGE = 'journal-folder-work';
-
-    /** The maximum time the shell itself may run. */
-    private const int SECONDS = 30;
 
     public function __construct(
         private ProjectPolicy $policy,
@@ -108,7 +105,7 @@ final readonly class ProjectCheckRunner implements CheckRunner
         $project = Project::findById($target->id)->filter($this->mayRun($actor, ?))
             ->getOrThrow(new AuthorizationException());
         $project = $project->holdingProject();
-        $bounded = 'exec timeout --kill-after=2s '.self::SECONDS.'s sh -c '.escapeshellarg($command);
+        $bounded = new BoundedCheck(escapeshellarg($command))->line();
 
         try {
             if ($project->isLinked()) {
@@ -159,7 +156,7 @@ final readonly class ProjectCheckRunner implements CheckRunner
         }
 
         try {
-            for ($round = 0; $round < (self::SECONDS + 12) * 4; $round++) {
+            for ($round = 0; $round < (BoundedCheck::SECONDS + 12) * 4; $round++) {
                 foreach ($this->queue->find($key, $id) as $work) {
                     if ($work->folderMissing) {
                         return self::missingFolder();
@@ -168,7 +165,7 @@ final readonly class ProjectCheckRunner implements CheckRunner
                     if ($work->isOver()) {
                         $output = $this->queue->outputOf($id)->getOrElse('');
 
-                        return $work->exitCode->map(self::completed(?, $output))->getOrCall(self::waiting(...));
+                        return $work->exitCode->map(BoundedCheck::resultOf(?, $output))->getOrCall(self::waiting(...));
                     }
                 }
 
@@ -196,7 +193,7 @@ final readonly class ProjectCheckRunner implements CheckRunner
 
         $folder = ProjectFolderSource::FOLDER;
         $mount = $this->sources->sourceOf($storage->asResource())->mountAt($folder, false);
-        $name = 'journal-check-'.Str::lower((string) Str::ulid());
+        $name = BoundedCheck::containerName();
         $image = new DockerImage(self::IMAGE, base_path('domain/Projects/resources/terminal/folder-work/Dockerfile'));
         $this->docker->buildImage($image);
 
@@ -215,15 +212,9 @@ final readonly class ProjectCheckRunner implements CheckRunner
         $receive = static function (string $chunk) use (&$output): void {
             $output = substr($output.$chunk, -16000);
         };
-        $code = $this->containers->probeImage($start, self::SECONDS + 5, $receive);
+        $code = $this->containers->probeImage($start, BoundedCheck::SECONDS + 5, $receive);
 
-        return $code->map(self::completed(?, $output))->getOrCall(static fn (): CheckResultData => CheckResultData::timedOut($output));
-    }
-
-    /** How the bounded shell ended. */
-    private static function completed(int $code, string $output): CheckResultData
-    {
-        return $code === 124 ? CheckResultData::timedOut($output) : CheckResultData::exited($code, $output);
+        return $code->map(BoundedCheck::resultOf(?, $output))->getOrCall(static fn (): CheckResultData => CheckResultData::timedOut($output));
     }
 
     /** The folder is temporarily unreachable. */

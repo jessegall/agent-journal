@@ -87,7 +87,7 @@ final readonly class ChatSubagentConversationResolver implements PageResolver
 
         return [
             DataResolver::broadcastNameAt(ChatEvent::class, $this->chat->place()),
-            DataResolver::broadcastNameAt(AgentEvent::class, new RecordReference('actor', $agent->actorId)),
+            DataResolver::broadcastNameAt(AgentEvent::class, RecordReference::toActor($agent->actorId)),
             ...DataResolver::broadcastNamesAt([MessageEvent::class], $inboxes),
         ];
     }

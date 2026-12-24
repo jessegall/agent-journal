@@ -359,7 +359,7 @@ final class Conversation
         $events = [];
 
         foreach ($this->agentBars()->agentInChat() as $agent) {
-            $actor = new RecordReference('actor', $agent->actorId);
+            $actor = RecordReference::toActor($agent->actorId);
             $events = DataResolver::broadcastNamesAt(array_values($groups), [$actor]);
         }
 

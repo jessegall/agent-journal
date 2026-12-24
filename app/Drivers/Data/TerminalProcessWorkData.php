@@ -33,25 +33,6 @@ final class TerminalProcessWorkData extends JournalData
     }
 
     /**
-     * The work of one stop of the process.
-     */
-    public static function ofStop(string $processId): self
-    {
-        return new self([], [$processId]);
-    }
-
-    /**
-     * The work of ending the segments of a shell line.
-     *
-     * @param  list<string>  $segmentIds
-     * @return self
-     */
-    public static function ofSegmentStops(array $segmentIds): self
-    {
-        return new self([], [], $segmentIds);
-    }
-
-    /**
      * This work followed by the other's.
      */
     public function followedBy(self $other): self

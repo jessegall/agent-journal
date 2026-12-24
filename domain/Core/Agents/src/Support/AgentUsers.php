@@ -20,7 +20,6 @@ final readonly class AgentUsers implements ActorUserSource
     #[Override]
     public function userIdOf(string $actorId): Option
     {
-        return Agent::query()->forActorId($actorId)->option()
-            ->flatMap(static fn (Agent $agent): Option => Option::fromValue($agent->owner_actor_id));
+        return Agent::ownerIdOf($actorId);
     }
 }
