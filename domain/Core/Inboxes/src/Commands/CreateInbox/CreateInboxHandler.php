@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Commands\CreateInbox;
 
+use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
@@ -15,7 +16,10 @@ use Domain\Core\Inboxes\Support\OutsiderPlaces;
 #[Handles(CreateInboxCommand::class)]
 final readonly class CreateInboxHandler extends CommandHandler
 {
-    public function __construct(private OutsiderPlaces $places) {}
+    public function __construct(
+        private OutsiderPlaces $places,
+        private ActorUserReader $users,
+    ) {}
 
     /**
      * Creates the inbox with its members; refused with someone of another journal among them.
@@ -29,13 +33,31 @@ final readonly class CreateInboxHandler extends CommandHandler
     {
         $this->places->assertNoneOf($members);
 
-        $inbox = Inbox::create($data, $command->ownerId->orElse(Option::fromValue($members[0]
-            ?? null)->map(static fn (Actor $first): string => $first->actorId())));
+        $inbox = Inbox::create($data, $command->ownerId->orElse($this->ownerAmong($command->memberIds)));
 
         foreach ($members as $member) {
             $inbox->addMember($member);
         }
 
         return $inbox;
+    }
+
+    /**
+     * Who a new inbox belongs to: the first member, or the user it works for once that user takes part too. The user of
+     * somebody else never gets one this way, as the agents in a chat may use the integrations of its owner.
+     *
+     * @param  list<string>  $memberIds
+     * @return Option<string>
+     */
+    private function ownerAmong(array $memberIds): Option
+    {
+        $first = Option::fromValue($memberIds[0] ?? null);
+        $user = $first->map($this->users->userIdOf(...))->filter(static fn (string $userId): bool => in_array(
+            $userId,
+            $memberIds,
+            strict: true,
+        ));
+
+        return $user->orElse($first);
     }
 }

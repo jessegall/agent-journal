@@ -58,4 +58,19 @@ final class CreateInboxToolTest extends EngineTestCase
             );
         }
     }
+
+    public function test_a_chat_an_agent_makes_belongs_to_its_user_once_that_user_takes_part(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $stranger = $this->newActor();
+
+        $this->asActor($agent, function () use ($user, $stranger): void {
+            JournalServer::tool(CreateInboxTool::class, ['label' => 'With my user', 'members' => [$user->actorId()]]);
+            JournalServer::tool(CreateInboxTool::class, ['label' => 'With another', 'members' => [$stranger->actorId()]]);
+        });
+
+        $this->assertDatabaseHas('inboxes', ['label' => 'With my user', 'owner_actor_id' => $user->actorId()]);
+        $this->assertDatabaseHas('inboxes', ['label' => 'With another', 'owner_actor_id' => $agent->actorId()]);
+    }
 }
