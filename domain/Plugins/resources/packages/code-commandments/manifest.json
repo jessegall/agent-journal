@@ -1,7 +1,7 @@
 {
     "key": "code-commandments",
     "name": "Code Commandments",
-    "version": "1.1.0",
+    "version": "8.20.4.1",
     "manifestVersion": 1,
     "protocolVersion": 1,
     "files": ["skills/code-commandments.md", "rules/rules.json"],
