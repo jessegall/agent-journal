@@ -7,6 +7,7 @@ namespace Domain\Plugins\Tests\Mcp;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\MountSource;
+use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Mcp\JournalServer;
 use App\Models\User;
@@ -86,6 +87,7 @@ final class PluginCheckToolsTest extends EngineTestCase
         $projects = $this->createStub(ProjectsApi::class);
 
         $projects->method('findMany')->willReturn(new Collection([$this->createStub(ProjectContract::class)]));
+        $projects->method('findFirst')->willReturn(new None());
         $projects->method('checkoutSourceOf')->willReturn(new Some(MountSource::of('journal-project-checkout')));
 
         $this->app->instance(ProjectsApi::class, $projects);
