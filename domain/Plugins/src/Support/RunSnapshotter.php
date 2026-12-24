@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Support;
 
 use Domain\Plugins\Dto\CheckoutSnapshot;
+use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Models\PluginCheckRun;
 
 /**
@@ -27,6 +28,8 @@ final readonly class RunSnapshotter
             return $this->linkedFolders->snapshotFor($run->id);
         }
 
-        return $this->checkouts->snapshotOf($run->project_id, $run->checkout_id->get());
+        $settingsFile = PluginManifest::of($run->release->manifest)->settingsFile();
+
+        return $this->checkouts->snapshotOf($run->project_id, $run->checkout_id->get(), $settingsFile);
     }
 }

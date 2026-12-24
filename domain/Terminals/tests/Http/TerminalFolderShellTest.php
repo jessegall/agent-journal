@@ -14,6 +14,7 @@ use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
 use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
 use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
 use Domain\Plugins\Contracts\PluginChecker;
+use Domain\Plugins\Dto\CheckerDescription;
 use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\CheckReport;
 use Domain\Plugins\Enums\CheckRunState;
@@ -21,7 +22,7 @@ use Domain\Plugins\Enums\WaitReason;
 use Domain\Plugins\Jobs\RecoverPluginCheckRuns;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
-use Domain\Plugins\Models\PluginRelease;
+use Domain\Plugins\Support\CodeCommandmentsChecker;
 use Domain\Plugins\Support\ReceivedFileDisk;
 use Domain\Plugins\Tests\Support\SeedsImportedReleases;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
@@ -300,8 +301,9 @@ final class TerminalFolderShellTest extends EngineTestCase
     private function useReports(): void
     {
         $reports = $this->createStub(PluginChecker::class);
+        $reports->method('key')->willReturn('code-commandments');
         $reports->method('reportOn')->willReturnCallback($this->reportOn(...));
-        $this->app->instance(PluginChecker::class, $reports);
+        $this->app->instance(CodeCommandmentsChecker::class, $reports);
 
         $containers = $this->createStub(ShortLivedContainerRunner::class);
         $containers->method('resultWithoutNetwork')->willReturnCallback($this->unpacked(...));
@@ -311,7 +313,7 @@ final class TerminalFolderShellTest extends EngineTestCase
     /**
      * Keeps the snapshot the checker is given and reports that it passed.
      */
-    private function reportOn(PluginRelease $release, string $key, CheckoutSnapshot $snapshot): CheckReport
+    private function reportOn(CheckerDescription $description, CheckoutSnapshot $snapshot): CheckReport
     {
         $this->snapshots[] = $snapshot;
 

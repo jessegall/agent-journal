@@ -14,22 +14,27 @@ use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use Carbon\CarbonImmutable;
 use Closure;
 use Domain\Plugins\Contracts\PluginChecker;
+use Domain\Plugins\Dto\CheckerDescription;
 use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\CheckReport;
 use Domain\Plugins\Dto\CommandmentsConfig;
-use Domain\Plugins\Dto\PluginManifest;
-use Domain\Plugins\Models\PluginRelease;
+use Domain\Plugins\Dto\FilesToCheck;
 use Override;
 use Psr\Log\LoggerInterface;
 
 /**
- * Checks the PHP files of a snapshot with the Code Commandments the journal builds from one exact commit, in a container
+ * Checks the files of a snapshot with the Code Commandments the journal builds from one exact commit, in a container
  * of its own without network, keys or anything to write to but its scratch folder. Each container checks a batch of the
  * files, one after the other, as each file is judged by itself. The files and rules the project left out in its own
  * settings stay out.
  */
 final readonly class CodeCommandmentsChecker implements PluginChecker
 {
+    /**
+     * The key a plugin names it by.
+     */
+    private const string KEY = 'code-commandments';
+
     /**
      * The image.
      */
@@ -87,30 +92,42 @@ final readonly class CodeCommandmentsChecker implements PluginChecker
      * {@inheritDoc}
      */
     #[Override]
+    public function key(): string
+    {
+        return self::KEY;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function reportOn(
-        PluginRelease $release,
-        string $checkKey,
+        CheckerDescription $description,
         CheckoutSnapshot $snapshot,
+        FilesToCheck $files,
         Closure $advance,
     ): CheckReport {
-        $manifest = PluginManifest::of($release->manifest);
         $read = $snapshot->config->flatMap(CommandmentsConfig::fromJson(...));
         $config = $read->getOrCall(CommandmentsConfig::none(...));
 
-        $files = array_values(array_filter(
-            $snapshot->filesToCheck($manifest->pathsOf($checkKey)),
+        $judged = array_values(array_filter(
+            $snapshot->filesToCheck($files),
             static fn (array $file): bool => $config->judges($file['path']),
         ));
 
-        if ($files === []) {
-            return CheckReport::incomplete('no-php-files');
+        if ($judged === []) {
+            return CheckReport::incomplete('no-files');
         }
 
         try {
-            $report = $this->joinedReport($snapshot->folder, $files, $advance)->followingConfig($config);
+            $report = $this->joinedReport($snapshot->folder, $judged, $advance)
+                ->withoutRules($config->isDisabled(...));
 
-            if ($snapshot->config->isDefined() && $read->isEmpty()) {
-                return $report->withUnreadableConfig();
+            $unreadable = $description->settingsFile
+                ->filter(static fn (): bool => $snapshot->config->isDefined() && $read->isEmpty());
+
+            foreach ($unreadable as $file) {
+                return $report->withUnreadableSettings($file);
             }
 
             return $report;

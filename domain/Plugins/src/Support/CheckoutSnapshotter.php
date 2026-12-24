@@ -8,6 +8,7 @@ use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Options\Option;
 use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Projects\Contracts\ProjectsApi;
@@ -46,25 +47,37 @@ final readonly class CheckoutSnapshotter
     ) {}
 
     /**
-     * The snapshot of the checkout; refused when it is not the project's own.
+     * The snapshot of the checkout, with the settings of the checker when there is a file for them; refused when it is not
+     * the project's own.
+     *
+     * @param  string  $projectId
+     * @param  string  $checkoutId
+     * @param  Option<string>  $settingsFile
+     * @return CheckoutSnapshot
      */
-    public function snapshotOf(string $projectId, string $checkoutId): CheckoutSnapshot
+    public function snapshotOf(string $projectId, string $checkoutId, Option $settingsFile): CheckoutSnapshot
     {
         $source = $this->projects->checkoutSourceOf($projectId, $checkoutId)->getOrCall(
             static fn (): never => throw PluginRefused::checkoutElsewhere(),
         );
 
-        return $this->taken($source, strtolower((string) Str::ulid()));
+        return $this->taken($source, strtolower((string) Str::ulid()), $settingsFile);
     }
 
     /**
      * The snapshot the container took of the source into the folder.
+     *
+     * @param  MountSource  $source
+     * @param  string  $folder
+     * @param  Option<string>  $settingsFile
+     * @return CheckoutSnapshot
      */
-    private function taken(MountSource $source, string $folder): CheckoutSnapshot
+    private function taken(MountSource $source, string $folder, Option $settingsFile): CheckoutSnapshot
     {
         $environment = new EnvironmentVariableBag()
             ->with('FOLDER', '/folder')
             ->with('TARGET', "/snapshots/{$folder}")
+            ->with('SETTINGS_FILE', $settingsFile->getOrElse(''))
             ->with('PRIVATE_FILES', implode("\n", $this->providers->privateFiles()));
 
         $result = $this->containers->resultWithoutNetwork(self::IMAGE, self::DOCKERFILE, $environment, [

@@ -100,7 +100,7 @@ final class PluginRunPageTest extends PluginPageTestCase
             ->where('findings.files.0.path', 'app/A.php')
             ->has('findings.files.0.findings', 2)
             ->where('findings.files.0.findings.0.text', '<b>Too wide</b>')
-            ->where('findings.files.1.findings.0.rule', 'made-up')
+            ->where('findings.files.1.findings.0.rule', 'Made up')
             ->where('run.coverage.missed', 0)
             ->where('run.coverage.skipped', [])
             ->where('run.coverage.leftOut.0.reason', __('plugins.reasons.reads-beyond-one-file'))
@@ -126,7 +126,7 @@ final class PluginRunPageTest extends PluginPageTestCase
         $page->assertInertia(fn (AssertableInertia $page) => $page
             ->where('findings.total', 5000)
             ->where('findings.listed', 5000)
-            ->where('findings.rules.0.label', 'narrow')
+            ->where('findings.rules.0.label', 'Narrow')
             ->where('findings.rules.0.count', 4000)
             ->where('findings.rules.1.count', 1000)
             ->where('findings.folders.0.label', 'app/Many')

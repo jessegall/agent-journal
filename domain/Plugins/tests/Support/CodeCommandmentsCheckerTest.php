@@ -6,10 +6,11 @@ namespace Domain\Plugins\Tests\Support;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
+use Domain\Plugins\Dto\CheckerDescription;
 use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\CheckReport;
+use Domain\Plugins\Dto\FilesToCheck;
 use Domain\Plugins\Enums\CheckRunState;
-use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Support\CodeCommandmentsChecker;
 use Illuminate\Support\Facades\Log;
 use Tests\Drivers\SeenDocker;
@@ -123,6 +124,7 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
         $report = $this->reportOn("head\tabc\nconfig\t".base64_encode('{')."\nfile\tf00\t3\ta.php\nresult\tcaptured\n");
 
         $this->assertSame('config-unreadable', $report->coverage['skipped'][0]['reason']);
+        $this->assertSame('.commandments/config.json', $report->coverage['skipped'][0]['file']);
     }
 
     public function test_only_a_complete_report_without_findings_has_passed(): void
@@ -154,7 +156,7 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
         $this->dockerPrints(0, self::REPORT)->isStillRunning = true;
         $this->assertSame('checker-timeout', $this->reportOn(self::SNAPSHOT)->coverage['reason']);
 
-        $this->assertSame('no-php-files', $this->reportOn("head\tabc\nresult\tcaptured\n")->coverage['reason']);
+        $this->assertSame('no-files', $this->reportOn("head\tabc\nresult\tcaptured\n")->coverage['reason']);
     }
 
     public function test_a_large_project_is_checked_in_batches_and_a_batch_without_a_report_leaves_the_others(): void
@@ -241,12 +243,17 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
 
     private function reportOn(string $printed): CheckReport
     {
-        $release = new PluginRelease();
-        $release->manifest = ['protocolVersion' => 1];
+        $description = CheckerDescription::declared([
+            'key' => 'code-commandments',
+            'files' => ['**/*.php'],
+            'settings' => '.commandments/config.json',
+        ], []);
+
         $snapshot = CheckoutSnapshot::fromPrinted('copy', $printed);
+        $files = FilesToCheck::every()->narrowedTo($description->files);
 
         return $this->app->make(CodeCommandmentsChecker::class)
-            ->reportOn($release, '', $snapshot, $this->advance(...));
+            ->reportOn($description, $snapshot, $files, $this->advance(...));
     }
 
     /**

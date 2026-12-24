@@ -20,6 +20,7 @@ use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Jobs\RunPluginCheck;
 use Domain\Plugins\Models\Plugin;
+use Domain\Plugins\Support\CodeCommandmentsChecker;
 use Domain\Plugins\Tests\Support\StagesPluginReleases;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
@@ -61,6 +62,22 @@ final class PluginCheckRunsTest extends EngineTestCase
             $this->assertSame(count($report->findings), $ended->findings_count);
             $this->assertSame(array_column($report->findings, 'path'), $ended->findings()->pluck('path')->all());
         }
+    }
+
+    public function test_a_release_that_names_no_checker_of_the_journal_is_not_checked_by_another(): void
+    {
+        $pluginId = $this->switchedOnPlugin(self::CAPTURED);
+
+        $checker = $this->createMock(PluginChecker::class);
+        $checker->method('key')->willReturn('another');
+        $checker->expects($this->never())->method('reportOn');
+        $this->app->instance(CodeCommandmentsChecker::class, $checker);
+
+        $run = $this->dispatch(new StartPluginCheckCommand($pluginId, self::PROJECT));
+        $ended = Plugin::query()->findOrFail($pluginId)->checkRuns()->findOrFail($run->id);
+
+        $this->assertSame(CheckRunState::Incomplete, $ended->state);
+        $this->assertSame('checker-unknown', $ended->coverage['reason'] ?? '');
     }
 
     public function test_a_changing_checkout_or_no_report_fails_and_a_second_delivery_changes_nothing(): void
@@ -112,8 +129,9 @@ final class PluginCheckRunsTest extends EngineTestCase
     private function checkerReports(CheckReport $report): void
     {
         $checker = $this->createStub(PluginChecker::class);
+        $checker->method('key')->willReturn('code-commandments');
         $checker->method('reportOn')->willReturn($report);
-        $this->app->instance(PluginChecker::class, $checker);
+        $this->app->instance(CodeCommandmentsChecker::class, $checker);
     }
 
     /**

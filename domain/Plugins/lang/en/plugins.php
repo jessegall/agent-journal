@@ -21,6 +21,7 @@ return [
     'reasons.checker-out-of-memory' => 'Checker ran out of memory',
     'reasons.checker-timeout' => 'Checker took too long',
     'reasons.checker-unavailable' => 'Checker could not be built',
+    'reasons.checker-unknown' => 'Checker not in this journal',
     'reasons.config-unreadable' => 'Project settings could not be read',
     'reasons.enqueue-failed' => 'Could not be queued',
     'reasons.file-missing' => 'File not in the copy',
@@ -30,6 +31,7 @@ return [
     'reasons.grant-changed' => 'Access changed meanwhile',
     'reasons.files-requested' => 'Reads the project folder on the machine',
     'reasons.no-machine' => 'Waits for a connected machine',
+    'reasons.no-files' => 'No files to check',
     'reasons.no-php-files' => 'No PHP files to check',
     'reasons.package-not-required' => 'Package not used',
     'reasons.parser_unavailable' => 'File could not be read',
@@ -40,18 +42,6 @@ return [
     'reasons.unavailable' => 'Checkout not available',
     'reasons.unreadable-report' => 'Report could not be read',
     'reasons.unsupported-source' => 'Not a Git checkout',
-
-    // ----------[ Rules ]----------
-
-    'rules.bounded-reads' => 'Bounded reads',
-    'rules.every-rule' => 'Every rule',
-    'rules.first-or-throw' => 'First or throw',
-    'rules.limit-constant-name' => 'Limit constant name',
-    'rules.line-width' => 'Line width',
-    'rules.mixed-condition-checks' => 'Mixed condition checks',
-    'rules.model-casts-below-attributes' => 'Model casts below attributes',
-    'rules.name-says-kind' => 'Name says kind',
-    'rules.work-stack-decision' => 'Work stack decision',
 
     // ----------[ Refused ]----------
 
@@ -68,6 +58,7 @@ return [
     'refused.grant_moved' => 'The project\'s access changed meanwhile (now :revision). Look again.',
     'refused.incompatible' => '{0} The journal cannot run these checks.|[1,*] Settings that do not fit: :keys.',
     'refused.invalid_check' => 'The manifest declares a check without an id or with a path outside the project.',
+    'refused.invalid_checker' => 'The manifest declares a checker without a key or files, or with a path outside the project.',
     'refused.invalid_list' => 'This list is not a list of plugins.',
     'refused.invalid_manifest' => 'The manifest needs a key and a version.',
     'refused.invalid_paths' => 'Use at most 50 file patterns inside the project.',

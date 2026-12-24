@@ -35,6 +35,11 @@ trait SeedsImportedReleases
      */
     private const string IMPORTED_KEY = 'imported';
 
+    /**
+     * What every imported release says of its checker, unless a test names another.
+     */
+    private const array CHECKER = ['key' => 'code-commandments', 'files' => ['**']];
+
     protected string $importsRoot;
 
     /**
@@ -126,6 +131,7 @@ trait SeedsImportedReleases
             'protocolVersion' => 1,
             'files' => ['skills/imported.md'],
             'permissions' => $permissions,
+            'checker' => self::CHECKER,
             ...$fields,
         ];
 

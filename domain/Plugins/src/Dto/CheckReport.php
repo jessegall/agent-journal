@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Dto;
 
 use App\Engine\Options\Option;
+use Closure;
 use Domain\Plugins\Enums\CheckRunState;
 use Illuminate\Support\Arr;
 
@@ -102,11 +103,15 @@ final readonly class CheckReport
     }
 
     /**
-     * The same report without what the project turned off: its findings and the rule among those that were checked.
+     * The same report without the rules the closure says are off: their findings, and the rules among those that were
+     * checked.
+     *
+     * @param  Closure(string): bool  $isOff
+     * @return self
      */
-    public function followingConfig(CommandmentsConfig $config): self
+    public function withoutRules(Closure $isOff): self
     {
-        $isOn = static fn (string $rule): bool => ! $config->isDisabled($rule);
+        $isOn = static fn (string $rule): bool => ! $isOff($rule);
         $findings = array_values(array_filter($this->findings, static fn (array $row): bool => $isOn($row['rule'])));
         $isComplete = $this->coverage['isComplete'] ?? false;
 
@@ -117,12 +122,12 @@ final readonly class CheckReport
     }
 
     /**
-     * The same report, which also says that the project's own settings could not be read and were not followed.
+     * The same report, which also says that the project's own settings in the file could not be read and were not followed.
      */
-    public function withUnreadableConfig(): self
+    public function withUnreadableSettings(string $file): self
     {
         $skipped = [
-            'file' => '.commandments/config.json',
+            'file' => $file,
             'rule' => self::EVERY_RULE,
             'reason' => 'config-unreadable',
         ];

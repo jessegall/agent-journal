@@ -242,6 +242,14 @@ final class PluginRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for a checker a manifest declares without a key or files, or with a path that leads outside.
+     */
+    public static function invalidChecker(): self
+    {
+        return new self('plugin.invalid_checker', __('plugins.refused.invalid_checker'));
+    }
+
+    /**
      * The refusal for an actor who is neither an owner of the journal nor an allowed owner of the project.
      */
     public static function notManager(): self

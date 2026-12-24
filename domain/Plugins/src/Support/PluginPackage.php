@@ -31,6 +31,7 @@ final readonly class PluginPackage
         'protocolVersion',
         'files',
         'permissions',
+        'checker',
         'checks',
         'settings',
     ];
@@ -61,7 +62,7 @@ final readonly class PluginPackage
     public const string MANIFEST = 'manifest.json';
 
     /**
-     * The shape of a plugin's key, which also names its folders.
+     * The shape of the key of a plugin, which also names its folders, and of a checker.
      */
     private const string KEY_PATTERN = '/^[a-z0-9][a-z0-9-]{0,119}$/';
 
@@ -135,7 +136,7 @@ final readonly class PluginPackage
     /**
      * The package in the folder after its manifest is checked: it names a key and a version and no unknown field,
      * every file named is there, inside the folder, once even without regard to case, within the limits, every
-     * permission is known, and its checks and settings have a known shape.
+     * permission is known, and its checker, checks and settings have a known shape.
      */
     public static function of(string $folder, Filesystem $disk): self
     {
@@ -175,6 +176,14 @@ final readonly class PluginPackage
     }
 
     /**
+     * Whether the value has the shape of a plugin's or a checker's key.
+     */
+    public static function isKey(mixed $value): bool
+    {
+        return is_string($value) && preg_match(self::KEY_PATTERN, $value) === 1;
+    }
+
+    /**
      * Whether the path stays inside the folder: relative, without a step up and without a hidden or empty part.
      */
     public static function isSafe(string $path): bool
@@ -208,10 +217,7 @@ final readonly class PluginPackage
         $key = $manifest['key'] ?? '';
         $version = $manifest['version'] ?? '';
 
-        $isNamed = is_string($key) && preg_match(self::KEY_PATTERN, $key) === 1 && is_string($version)
-            && $version !== '';
-
-        if (! $isNamed) {
+        if (! self::isKey($key) || ! is_string($version) || $version === '') {
             throw PluginRefused::invalidManifest();
         }
     }

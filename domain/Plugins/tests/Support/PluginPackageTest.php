@@ -42,11 +42,29 @@ final class PluginPackageTest extends EngineTestCase
             $this->packageWith(['skills/a.md'], [], [], ['install' => 'curl example | sh']),
             $this->packageWith(['skills/a.md'], [], [], ['key' => '../escape']),
             $this->packageWith(['skills/a.md'], [], [], ['version' => '']),
+            ...array_map($this->packageWithChecker(...), [
+                ['files' => ['**/*.php']],
+                ['key' => 'example', 'files' => []],
+                ['key' => 'example', 'files' => ['../*.php']],
+                ['key' => 'example', 'files' => ['**/*.php'], 'settings' => '../config.json'],
+                ['key' => 'example', 'files' => ['**/*.php'], 'settings' => '.git/config'],
+                ['key' => 'example', 'files' => ['**/*.php'], 'rules' => 'rules/rules.json'],
+            ]),
         ];
 
         foreach ($packages as $folder) {
             $this->assertThrows(static fn () => PluginPackage::of($folder, $disk), PluginRefused::class);
         }
+    }
+
+    /**
+     * A folder with a package that declares the checker.
+     *
+     * @param  array<string, mixed>  $checker
+     */
+    private function packageWithChecker(array $checker): string
+    {
+        return $this->packageWith(['skills/a.md'], [], [], ['checker' => $checker]);
     }
 
     /**

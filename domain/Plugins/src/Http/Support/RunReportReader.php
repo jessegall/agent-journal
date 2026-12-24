@@ -11,8 +11,10 @@ use Domain\Plugins\Data\PluginCoverageData;
 use Domain\Plugins\Data\PluginMissedFilesData;
 use Domain\Plugins\Data\PluginSkippedRuleData;
 use Domain\Plugins\Dto\CheckCoverage;
+use Domain\Plugins\Dto\RuleBook;
 use Domain\Plugins\Dto\SkippedRule;
 use Domain\Plugins\Models\PluginCheckRun;
+use Domain\Plugins\Support\RuleBookReader;
 use Illuminate\Support\Collection;
 
 /**
@@ -25,7 +27,7 @@ final readonly class RunReportReader
      */
     private const int NAMED_FILES = 5;
 
-    public function __construct(private CheckWords $words) {}
+    public function __construct(private CheckWords $words, private RuleBookReader $books) {}
 
     /**
      * How far the run came; none for a run that reported nothing of it.
@@ -41,19 +43,21 @@ final readonly class RunReportReader
             return new None();
         }
 
+        $book = $this->books->bookOf($run->release);
+        $skippedOf = $this->skippedOf(?, $book);
         $missedRules = $coverage->missedRules();
         $missed = $missedRules->flatMap(static fn (SkippedRule $skipped): array => [...$skipped->rule])->unique();
         $missedFiles = $coverage->missedFiles();
 
-        $checked = $coverage->checkedRules->diff($missed)->map($this->words->rule(...))->values()->all();
+        $checked = $coverage->checkedRules->diff($missed)->map($book->nameOf(...))->values()->all();
 
         return new Some(PluginCoverageData::from([
             'checked' => $checked,
             'missed' => $missed->count(),
             'missedFiles' => $missedFiles->flatten()->count(),
             'skippedFiles' => $missedFiles->map($this->missedFilesOf(...))->values()->all(),
-            'skipped' => $missedRules->map($this->skippedOf(...))->all(),
-            'leftOut' => $coverage->leftOutRules()->map($this->skippedOf(...))->all(),
+            'skipped' => $missedRules->map($skippedOf)->all(),
+            'leftOut' => $coverage->leftOutRules()->map($skippedOf)->all(),
         ]));
     }
 
@@ -89,10 +93,10 @@ final readonly class RunReportReader
     /**
      * The line of a rule that was not judged.
      */
-    private function skippedOf(SkippedRule $skipped): PluginSkippedRuleData
+    private function skippedOf(SkippedRule $skipped, RuleBook $book): PluginSkippedRuleData
     {
         return PluginSkippedRuleData::from([
-            'rule' => $skipped->rule->map($this->words->rule(...)),
+            'rule' => $skipped->rule->map($book->nameOf(...)),
             'file' => $skipped->file,
             'reason' => $skipped->reason->map($this->words->reason(...)),
         ]);

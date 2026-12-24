@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Plugins\Jobs;
 
 use App\Engine\Bus\Contracts\Job;
-use Domain\Plugins\Contracts\PluginChecker;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Support\FolderFilesRequester;
 use Domain\Plugins\Support\ReceivedFileDisk;
+use Domain\Plugins\Support\ReleaseChecker;
 use Domain\Plugins\Support\RunSnapshotter;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -38,7 +38,7 @@ final class RunPluginCheck implements Job, ShouldQueue
      */
     public function handle(
         RunSnapshotter $snapshotter,
-        PluginChecker $checker,
+        ReleaseChecker $checker,
         FolderFilesRequester $requester,
         ReceivedFileDisk $received,
         Dispatcher $events,
@@ -87,7 +87,7 @@ final class RunPluginCheck implements Job, ShouldQueue
         PluginCheckRun $run,
         string $claim,
         RunSnapshotter $snapshotter,
-        PluginChecker $checker,
+        ReleaseChecker $checker,
     ): void {
         $snapshot = $snapshotter->snapshotFor($run);
 
@@ -98,7 +98,7 @@ final class RunPluginCheck implements Job, ShouldQueue
         }
 
         $advance = $run->advance($claim, ?, ?, self::CLAIM_SECONDS);
-        $report = $checker->reportOn($run->release, $run->check_key, $snapshot, $advance);
+        $report = $checker->reportOn($run, $snapshot, $advance);
 
         $run->endWith($claim, $report->state, $snapshot, $report->findings, $report->coverage)
             || $run->failWith($claim, PluginCheckRun::GRANT_CHANGED);

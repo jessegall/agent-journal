@@ -13,10 +13,12 @@ use Domain\Plugins\Data\PluginFindingData;
 use Domain\Plugins\Data\PluginFindingFileData;
 use Domain\Plugins\Data\PluginFindingsData;
 use Domain\Plugins\Dto\FindingFilter;
+use Domain\Plugins\Dto\RuleBook;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginFinding;
 use Domain\Plugins\Support\ChangedFileReader;
 use Domain\Plugins\Support\FindingReader;
+use Domain\Plugins\Support\RuleBookReader;
 use Illuminate\Support\Collection;
 
 /**
@@ -49,7 +51,7 @@ final readonly class RunFindingsReader
         private FindingReader $findings,
         private ChangedFileReader $changedFiles,
         private ListPageAddress $address,
-        private CheckWords $words,
+        private RuleBookReader $books,
     ) {}
 
     /**
@@ -64,6 +66,7 @@ final readonly class RunFindingsReader
         $changedFiles = $this->changedFilesOf($run);
         $filter = new FindingFilter($rule, $folder)->withFiles(Option::when($isChanged, $changedFiles));
 
+        $book = $this->books->bookOf($run->release);
         $page = max(1, (int) $this->address->groupValue(ListPageAddress::PAGE));
         $found = $this->findings->pageOf($run, $filter, $page, self::PAGE_SIZE)->withQueryString();
 
@@ -74,10 +77,10 @@ final readonly class RunFindingsReader
         return PluginFindingsData::from([
             'total' => $run->findings_count,
             'listed' => $found->total(),
-            'rules' => $this->countsOf(self::RULE, $rules, $this->words->rule(...)),
+            'rules' => $this->countsOf(self::RULE, $rules, $book->nameOf(...)),
             'folders' => $this->countsOf(self::FOLDER, $folders, self::folderName(...)),
             'changed' => $this->countData(self::CHANGED, '1', __('plugins.frontend.plugin_findings.changed'), $changed),
-            'files' => $this->filesOf($found->getCollection()),
+            'files' => $this->filesOf($found->getCollection(), $book),
             'pager' => ListPagePagerData::fromPaginator($found),
         ]);
     }
@@ -101,14 +104,15 @@ final readonly class RunFindingsReader
      * The findings of the page by file.
      *
      * @param  Collection<int, PluginFinding>  $findings
+     * @param  RuleBook  $book
      * @return list<PluginFindingFileData>
      */
-    private function filesOf(Collection $findings): array
+    private function filesOf(Collection $findings, RuleBook $book): array
     {
         return $findings->groupBy('path')
             ->map(fn (Collection $inFile, string $path): PluginFindingFileData => PluginFindingFileData::from([
                 'path' => Option::fromValue($path)->getOrElse(__('plugins.values.none')),
-                'findings' => $inFile->map($this->findingOf(...))->values()->all(),
+                'findings' => $inFile->map($this->findingOf(?, $book))->values()->all(),
             ]))
             ->values()
             ->all();
@@ -117,11 +121,11 @@ final readonly class RunFindingsReader
     /**
      * The line of one finding.
      */
-    private function findingOf(PluginFinding $finding): PluginFindingData
+    private function findingOf(PluginFinding $finding, RuleBook $book): PluginFindingData
     {
         return PluginFindingData::from([
             'line' => $finding->line,
-            'rule' => Option::fromValue($finding->rule)->map($this->words->rule(...)),
+            'rule' => Option::fromValue($finding->rule)->map($book->nameOf(...)),
             'text' => Option::fromValue($finding->text),
         ]);
     }

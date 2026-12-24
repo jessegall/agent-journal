@@ -61,6 +61,7 @@ use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Plugins\Publishing\PluginSkillSource;
 use Domain\Plugins\States\PluginCheckState;
 use Domain\Plugins\States\PluginRootState;
+use Domain\Plugins\Support\CodeCommandmentsChecker;
 use Domain\Projects\ProjectsDomain;
 use Override;
 
@@ -104,7 +105,12 @@ use Override;
         PluginUpdatePage::class,
         PluginRunPage::class,
     ],
-    extensions: [PluginCheckRun::class, PluginSkillSource::class, RecoverPluginCheckRuns::class],
+    extensions: [
+        PluginCheckRun::class,
+        PluginSkillSource::class,
+        RecoverPluginCheckRuns::class,
+        CodeCommandmentsChecker::class,
+    ],
     states: [PluginRootState::class, PluginCheckState::class],
     tools: [
         IndexPluginsTool::class,
