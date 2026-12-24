@@ -25,6 +25,15 @@ final class PerformCheck implements Job, ShouldBeUnique, ShouldQueue
 {
     use Queueable;
 
+    /** Its first run builds an image, which takes minutes on a small server, so it never holds the short jobs. */
+    public string $connection = 'long';
+
+    /** A check that waits for another run of itself goes back in the line. */
+    public int $tries = 3;
+
+    /** Shorter than its locks last, so they never open while it runs. */
+    public int $timeout = 500;
+
     public int $uniqueFor = 600;
 
     public function __construct(
