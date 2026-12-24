@@ -16,7 +16,6 @@ use Domain\Integrations\Enums\ActionMethod;
 use Domain\Integrations\Enums\ActionPosition;
 use Domain\Integrations\Enums\BodyFormat;
 use Domain\Integrations\Enums\IntegrationSource;
-use Domain\Integrations\Http\Requests\RelayGithubApiRequest;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ChatGithubAccountReader;
 use Override;
@@ -26,13 +25,8 @@ use Override;
  * exact text first, also in a chat that allows every other action.
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class GithubIssueOffers implements ActionOfferSource
+final readonly class GithubIssueOfferSource implements ActionOfferSource
 {
-    /**
-     * The address the issues are sent to.
-     */
-    public const string ADDRESS = 'https://'.RelayGithubApiRequest::API_HOST;
-
     private const string KEY = 'create-issue';
 
     /**
@@ -68,7 +62,7 @@ final readonly class GithubIssueOffers implements ActionOfferSource
 
         $definition = IntegrationDefinitionData::from([
             'source' => IntegrationSource::OpenApi,
-            'destination' => self::ADDRESS,
+            'destination' => $account->actionAddress(),
             'actions' => [$action],
             'signIn' => [$credential],
         ]);
@@ -90,16 +84,18 @@ final readonly class GithubIssueOffers implements ActionOfferSource
      */
     private static function actionWith(SignInCredentialData $credential): IntegrationActionData
     {
-        $name = ['type' => 'string', 'maxLength' => 100];
+        $name = [
+            'type' => 'string',
+            'maxLength' => 100,
+        ];
 
         return IntegrationActionData::from([
             'key' => self::KEY,
             'label' => __('integrations.github_issue.label'),
-            'description' => __('integrations.prompts.github_issue.description'),
+            'description' => __('integrations.github_issue.description'),
             'method' => ActionMethod::Post,
             'target' => '/repos/{owner}/{repository}/issues',
             'format' => BodyFormat::Json,
-            'isRead' => false,
             'signIn' => [$credential],
             'fields' => [
                 ActionFieldData::named('owner', ActionPosition::Path, true, $name),

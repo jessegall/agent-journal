@@ -40,6 +40,7 @@ final readonly class ActAsGithubCaller
 
         foreach ($this->callers->callerWith(Str::before($login, ':'), Str::after($login, ':')) as $caller) {
             $this->current->actAs($this->actors->actorOf($caller->actorId));
+
             $request->attributes->set(ContainerCaller::class, $caller);
 
             return $next($request);

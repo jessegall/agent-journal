@@ -11,7 +11,7 @@ use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Actions\ActionRequestBuilder;
 use Domain\Integrations\Actions\ActionSender;
-use Domain\Integrations\Actions\GithubIssueOffers;
+use Domain\Integrations\Actions\GithubIssueOfferSource;
 use Domain\Integrations\Actions\OfferedAction;
 use Domain\Integrations\Actions\OfferedActionReader;
 use Domain\Integrations\Commands\ChooseChatGithubAccount\ChooseChatGithubAccountCommand;
@@ -25,8 +25,8 @@ use Override;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(GithubIssueOffers::class)]
-final class GithubIssueOffersTest extends EngineTestCase
+#[Tests(GithubIssueOfferSource::class)]
+final class GithubIssueOfferSourceTest extends EngineTestCase
 {
     use SeedsAccounts;
     use SeedsIntegrations;

@@ -44,6 +44,7 @@ final readonly class ActAsGitCaller
 
         foreach ($found as $caller) {
             $this->current->actAs($this->actors->actorOf($caller->actorId));
+
             $request->attributes->set(ContainerCaller::class, $caller);
 
             return $next($request);
