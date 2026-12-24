@@ -1128,7 +1128,7 @@ return [
     'mcp.tools.search.record.description' => 'The one record to look inside, by its id, such as document:01J... Gives up to 50 places.',
     'mcp.tools.search.type.description' => 'The one type of record to look in.',
     'mcp.tools.search.words.description' => 'The words to find, as they stand in the text.',
-    'mcp.tools.start_process.command.description' => 'The command as you would write it in the shell. It starts in your working folder.',
+    'mcp.tools.start_process.command.description' => 'The command as you would write it in the shell. It starts in your working folder. Let its output stream: one that runs several commands lets all of them write to this one output, each after a line that names it.',
     'mcp.tools.start_process.description' => 'Starts a command that keeps running while you go on. It answers at once with the process number and id. Read it with processes_read, wait with processes_await or stop it with processes_stop.',
     'mcp.tools.start_process.is_short.description' => 'True for one that is done within a minute, such as the tests of one file. It has a place of its own beside the long ones, so it hardly waits. Leave it out when you are not sure.',
     'mcp.tools.start_process.name.description' => 'A few words on what it is, such as frontend test suite.',
