@@ -13,11 +13,8 @@ use App\Engine\Drivers\Casts\DriverCast;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\Data\DriverImageData;
-use App\Engine\Drivers\Data\NativeSubagentData;
-use App\Engine\Drivers\Data\NativeSubagentMessageData;
 use App\Engine\Drivers\Dto\HookToolUse;
 use App\Engine\Drivers\Dto\NativeSubagentIdentity;
-use App\Engine\Drivers\Dto\NativeSubagentMessage;
 use App\Engine\Drivers\Dto\NativeSubagentSighting;
 use App\Engine\Drivers\Enums\BusyPeriod;
 use App\Engine\Drivers\Enums\HookDecision;
@@ -150,11 +147,6 @@ final class DriverRun extends RootModel
      * The most requests, and the most finishes, read of one tool call id: two show a reused id against a single one.
      */
     private const int DRIVER_CALL_LIMIT = 2;
-
-    /**
-     * The most characters of a job a native child is named after.
-     */
-    private const int SUBAGENT_NAME_LIMIT = 120;
 
     /**
      * The columns of a hook call that say what it was and when, without its payload.
@@ -684,7 +676,7 @@ final class DriverRun extends RootModel
      */
     public function hasSubagentAtWork(): bool
     {
-        return $this->observedRuns()->notEnded()->exists() || $this->runningSubagentIds() !== [];
+        return $this->observedRuns()->notEnded()->exists() || RunSubagents::of($this)->runningIds() !== [];
     }
 
     /**
@@ -995,8 +987,10 @@ final class DriverRun extends RootModel
      */
     public function toolCallsOfSubagent(Collection $requests): array
     {
+        $files = RunFiles::of($this);
+
         return array_map(
-            fn (DriverRunToolCall $call): DriverRunToolCall => $call->withFilePath($this->pathOfSubagent(...)),
+            static fn (DriverRunToolCall $call): DriverRunToolCall => $call->withFilePath($files->pathOfSubagent(...)),
             $this->toolCallsOf($requests),
         );
     }
@@ -1119,69 +1113,11 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * What the hook call of the run reports about a native child; none for a payload that reports none.
-     *
-     * @param  DriverRunHookCall  $hookCall
-     * @param  array<string, mixed>  $payload
-     * @return Option<NativeSubagentData>
-     */
-    public function nativeReportOf(DriverRunHookCall $hookCall, array $payload): Option
-    {
-        return $this->nativeSubagentOf($payload)->map($this->reportOf(?, $hookCall));
-    }
-
-    /**
-     * The message between the run's agent and a native child of it that the payload brought; none for any other payload.
-     *
-     * @param  array<string, mixed>  $payload
-     * @return Option<NativeSubagentMessageData>
-     */
-    public function subagentMessageOf(array $payload): Option
-    {
-        return $this->hooks()->subagentMessageOf($payload)->map(
-            fn (NativeSubagentMessage $sent): NativeSubagentMessageData => NativeSubagentMessageData::from([
-                'key' => $this->nativeSubagentKeyOf($sent->child),
-                'isByChild' => $sent->isByChild,
-                'words' => $sent->words,
-            ]),
-        );
-    }
-
-    /**
      * The hash a run's token is stored as.
      */
     public static function hashOf(string $token): string
     {
         return hash('sha256', $token);
-    }
-
-    /**
-     * The native child whose start or stop the call reports; none for any other call.
-     *
-     * @param  HookCall  $call
-     * @return Option<NativeSubagentData>
-     */
-    public function subagentReportIn(HookCall $call): Option
-    {
-        return $this->nativeSubagentOf($call->payload)->map($this->dataOf(...));
-    }
-
-    /**
-     * The native child whose tool the call is about, as one that runs; none for a tool of the agent itself.
-     *
-     * @param  HookCall  $call
-     * @return Option<NativeSubagentData>
-     */
-    public function subagentAtWorkIn(HookCall $call): Option
-    {
-        return Option::when($call->isSubagentTool(), $call->payload)
-            ->flatMap($this->hooks()->callingSubagentOf(...))
-            ->map(static fn (NativeSubagentIdentity $child): NativeSubagentSighting => new NativeSubagentSighting(
-                $child->occurrence,
-                $child->session,
-                isStarted: true,
-            ))
-            ->map($this->dataOf(...));
     }
 
     /**
@@ -1214,6 +1150,39 @@ final class DriverRun extends RootModel
     public function hooks(): ProviderHookProtocol
     {
         return Container::getInstance()->make(AccountProviderRegistry::class)->hooksOfDriver($this->driver);
+    }
+
+    /**
+     * The key of a native child: the same for all its hook calls, and distinct for every session and child.
+     */
+    public function nativeSubagentKeyOf(NativeSubagentIdentity $child): string
+    {
+        $sessionKey = $this->driver::sessionKey();
+
+        return hash('sha256', "{$sessionKey}|{$child->session}|{$child->occurrence}");
+    }
+
+    /**
+     * The request for a native child that waits for one to start; none when several wait, as nothing says which is
+     * meant.
+     *
+     * @return Option<DriverRunHookCall>
+     */
+    public function onlyAwaitingSubagentRequest(): Option
+    {
+        $waiting = $this->awaitingSubagentRequests()->whereIn('turn_id', [...$this->turnInHand()])->limit(2)->get();
+
+        return Option::when($waiting->count() === 1, $waiting->first());
+    }
+
+    /**
+     * The number of the newest hook call of the run; 0 before its first.
+     */
+    public function newestHookCallNumber(): int
+    {
+        return $this->newestCallMade()
+            ->map(static fn (DriverRunHookCall $call): int => $call->number)
+            ->getOrElse(0);
     }
 
     // ----------[ Asserts ]----------
@@ -1361,19 +1330,6 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * The request for a native child that waits for one to start; none when several wait, as nothing says which is
-     * meant.
-     *
-     * @return Option<DriverRunHookCall>
-     */
-    private function onlyAwaitingSubagentRequest(): Option
-    {
-        $waiting = $this->awaitingSubagentRequests()->whereIn('turn_id', [...$this->turnInHand()])->limit(2)->get();
-
-        return Option::when($waiting->count() === 1, $waiting->first());
-    }
-
-    /**
      * Links the request of a finished tool to the native child its answer names. A child linked to another request until
      * now changes places with it.
      */
@@ -1501,83 +1457,6 @@ final class DriverRun extends RootModel
     private static function idOf(DriverRunHookCall $call): string
     {
         return $call->id;
-    }
-
-    /**
-     * The key of a native child: the same for all its hook calls, and distinct for every session and child.
-     */
-    private function nativeSubagentKeyOf(NativeSubagentIdentity $child): string
-    {
-        $sessionKey = $this->driver::sessionKey();
-
-        return hash('sha256', "{$sessionKey}|{$child->session}|{$child->occurrence}");
-    }
-
-    /**
-     * The report of the native child the hook call saw, in the order of the run's hook calls.
-     */
-    private function reportOf(NativeSubagentSighting $seen, DriverRunHookCall $hookCall): NativeSubagentData
-    {
-        return $this->dataOf($seen, $hookCall->number);
-    }
-
-    /**
-     * What the run knows of the native child that was seen, with the number of the hook call that saw it: the newest
-     * one unless another is given.
-     */
-    private function dataOf(NativeSubagentSighting $seen, int $sequence = 0): NativeSubagentData
-    {
-        return NativeSubagentData::from([
-            'key' => $this->nativeSubagentKeyOf($seen->identity()),
-            'name' => $this->nameOf($seen),
-            'model' => $this->requestOf($seen)->flatMap(
-                static fn (DriverRunHookCall $request): Option => $request->askedModel(),
-            ),
-            'sessionDigest' => $seen->sessionDigest(),
-            'occurrence' => $seen->occurrence,
-            'sequence' => $sequence > 0 ? $sequence : $this->newestHookCallNumber(),
-            'isStarted' => $seen->isStarted,
-        ]);
-    }
-
-    /**
-     * The number of the newest hook call of the run; 0 before its first.
-     */
-    private function newestHookCallNumber(): int
-    {
-        return $this->newestCallMade()
-            ->map(static fn (DriverRunHookCall $call): int => $call->number)
-            ->getOrElse(0);
-    }
-
-    /**
-     * The name of the native child: what the tool that requested it says of its job, else the kind of child its driver
-     * named.
-     *
-     * @param  NativeSubagentSighting  $seen
-     * @return Option<string>
-     */
-    private function nameOf(NativeSubagentSighting $seen): Option
-    {
-        return $this->requestOf($seen)
-            ->flatMap(static fn (DriverRunHookCall $request): Option => $request->detail)
-            ->map(Str::limit(?, self::SUBAGENT_NAME_LIMIT, ''))
-            ->orElse($seen->name);
-    }
-
-    /**
-     * The call of the tool that requested the native child that starts.
-     *
-     * @param  NativeSubagentSighting  $seen
-     * @return Option<DriverRunHookCall>
-     */
-    private function requestOf(NativeSubagentSighting $seen): Option
-    {
-        if ($seen->isStarted) {
-            return $this->onlyAwaitingSubagentRequest();
-        }
-
-        return new None();
     }
 
     /**

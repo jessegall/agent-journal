@@ -24,11 +24,6 @@ final readonly class RunFiles
      */
     private const string JOURNAL_FOLDER = '.journal/';
 
-    /**
-     * The most starts and stops of native children read to know which still run.
-     */
-    private const int SUBAGENT_EVENTS_LIMIT = 200;
-
     private function __construct(private DriverRun $run) {}
 
     public static function of(DriverRun $run): self
@@ -64,7 +59,7 @@ final readonly class RunFiles
      */
     public function newestInProject(int $limit): array
     {
-        $runningIds = $this->runningSubagentIds();
+        $runningIds = RunSubagents::of($this->run)->runningIds();
         $current = $this->run->getNewestFileChangesByAgent($limit)->reject($this->isInLeftWorktree(?, $runningIds));
 
         return $this->namedChanges($current, $this->pathInProject(...));
@@ -116,6 +111,15 @@ final readonly class RunFiles
     }
 
     /**
+     * The path of a file a native child used, from its own worktree when the file lies in one, else from the folder of
+     * the run.
+     */
+    public function pathOfSubagent(string $path): string
+    {
+        return $this->pathInProject($this->run->hooks()->pathInSubagentWorktree($path));
+    }
+
+    /**
      * The changes that are of files in the run's working folder, each named as the closure names its path.
      *
      * @param  Collection<int, DriverRunFileChange>  $fileChanges
@@ -143,35 +147,6 @@ final readonly class RunFiles
     }
 
     /**
-     * The driver's own ids of the native children of the run that started and did not stop yet.
-     *
-     * @return list<string>
-     */
-    private function runningSubagentIds(): array
-    {
-        $calls = $this->run->hookCalls()
-            ->subagentStartsAndStopsNewestFirst()
-            ->limit(self::SUBAGENT_EVENTS_LIMIT)
-            ->get();
-        $isRunningById = [];
-
-        foreach ($calls->reverse() as $call) {
-            foreach ($this->run->nativeSubagentOf($call->payload) as $seen) {
-                $isRunningById[$seen->occurrence] = $seen->isStarted;
-            }
-        }
-
-        $running = array_filter($isRunningById);
-        $runningIds = [];
-
-        foreach (array_keys($running) as $id) {
-            $runningIds[] = (string) $id;
-        }
-
-        return $runningIds;
-    }
-
-    /**
      * Whether the change lies in the worktree of a native child that is not among the running ones: a child that
      * stopped, or one of an earlier run whose worktree is gone.
      *
@@ -192,15 +167,6 @@ final readonly class RunFiles
     private function pathInProject(string $path): string
     {
         return self::pathWithin($path, $this->run->working_folder->map(self::folderPrefixOf(...)));
-    }
-
-    /**
-     * The path of a file a native child used, from its own worktree when the file lies in one, else from the folder of
-     * the run.
-     */
-    private function pathOfSubagent(string $path): string
-    {
-        return $this->pathInProject($this->run->hooks()->pathInSubagentWorktree($path));
     }
 
     /**
