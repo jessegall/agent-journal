@@ -653,6 +653,37 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->assertSame('A message.', $result->output());
     }
 
+    public function test_a_command_the_journal_refuses_keeps_no_state_of_the_files(): void
+    {
+        File::copyDirectory(resource_path('terminal/lib'), "{$this->checkout}/lib");
+
+        // Notes each call, and takes longer to look than the journal takes to answer.
+        File::put("{$this->checkout}/shell-changes.sh", "echo \"\$*\" >> \"{$this->checkout}/looks\"\n[ \"\$1\" = forget ] || exec sleep 5\n");
+        File::put("{$this->checkout}/router.php", self::ROUTER);
+        File::put("{$this->checkout}/payload", json_encode(['tool_name' => 'Bash', 'tool_use_id' => 'toolu_1'], JSON_THROW_ON_ERROR));
+
+        $reply = json_encode(['stderr' => 'Not now.', 'exitCode' => 2], JSON_THROW_ON_ERROR);
+        $journal = MockServer::start("{$this->checkout}/router.php", ['REPLY' => $reply]);
+
+        File::put("{$this->checkout}/origin", $journal->address()."\n");
+
+        $result = Process::timeout(4)->env([
+            'HOOK' => base_path('app/Drivers/resources/journal-hook.sh'),
+            'FOLDER' => $this->checkout,
+            'JOURNAL_PROJECT_ROOT' => $this->checkout,
+            'JOURNAL_ORIGIN_FILE' => "{$this->checkout}/origin",
+            'JOURNAL_TOKEN' => 'token',
+            'JOURNAL_BUNDLE' => $this->checkout,
+            'JOURNAL_SERVER_FOLDER' => $this->checkout,
+        ])->run(['sh', '-c', 'sh "$HOOK" claude PreToolUse < "$FOLDER/payload"']);
+
+        $journal->stop();
+
+        $this->assertSame(2, $result->exitCode());
+        $this->assertSame('Not now.', $result->errorOutput());
+        $this->assertStringEndsWith("forget toolu_1\n", File::get("{$this->checkout}/looks"));
+    }
+
     /**
      * Shell lines, with the files they change in a repository that holds notes.md and move.sh.
      *
