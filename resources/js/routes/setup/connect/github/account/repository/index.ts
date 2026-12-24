@@ -3,7 +3,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefa
 * @see \Domain\Integrations\Http\Controllers\ChooseGithubRepositorySetupController::__invoke
 * @route '/setup/github/account/{integration}/repository'
 */
-export const choose = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const choose = (args: { integration: string | { id: string } } | [integration: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: choose.url(args, options),
     method: 'post',
 })
@@ -17,9 +17,13 @@ choose.definition = {
 * @see \Domain\Integrations\Http\Controllers\ChooseGithubRepositorySetupController::__invoke
 * @route '/setup/github/account/{integration}/repository'
 */
-choose.url = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions) => {
+choose.url = (args: { integration: string | { id: string } } | [integration: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { integration: args }
+    }
+
+    if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+        args = { integration: args.id }
     }
 
     if (Array.isArray(args)) {
@@ -31,7 +35,9 @@ choose.url = (args: { integration: string | number } | [integration: string | nu
     args = applyUrlDefaults(args)
 
     const parsedArgs = {
-        integration: args.integration,
+        integration: typeof args.integration === 'object'
+        ? args.integration.id
+        : args.integration,
     }
 
     return choose.definition.url
@@ -43,7 +49,7 @@ choose.url = (args: { integration: string | number } | [integration: string | nu
 * @see \Domain\Integrations\Http\Controllers\ChooseGithubRepositorySetupController::__invoke
 * @route '/setup/github/account/{integration}/repository'
 */
-choose.post = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+choose.post = (args: { integration: string | { id: string } } | [integration: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: choose.url(args, options),
     method: 'post',
 })

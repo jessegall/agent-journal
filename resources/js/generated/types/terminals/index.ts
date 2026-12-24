@@ -128,7 +128,7 @@ readonly branch: string,
 readonly startBranch: string,
 readonly previousRun: string,
 readonly loginKey: string | null,
-readonly webFlag: string,
+readonly webFlag: string | null,
 };
 export type TransferChoice = {
 readonly change: TransferChangeData,

@@ -6,7 +6,6 @@ namespace Domain\Terminals\Data;
 
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Terminals\Data\Builders\TerminalSubagentStartDataBuilder;
 use SensitiveParameter;
@@ -46,13 +45,14 @@ final class TerminalSubagentStartData extends JournalData
         public readonly string $previousRun,
         #[SensitiveParameter]
         public readonly Option $loginKey,
-        public readonly Option $webFlag = new None(),
+        public readonly Option $webFlag,
     ) {}
 
     /**
      * The same start with the driver's flag to go without its web tools; with none it opens web pages.
      *
      * @param  Option<string>  $webFlag
+     * @return self
      */
     public function withWebFlag(Option $webFlag): self
     {

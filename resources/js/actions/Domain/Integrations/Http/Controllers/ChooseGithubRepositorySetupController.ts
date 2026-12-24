@@ -3,7 +3,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefa
 * @see \Domain\Integrations\Http\Controllers\ChooseGithubRepositorySetupController::__invoke
 * @route '/setup/github/account/{integration}/repository'
 */
-const ChooseGithubRepositorySetupController = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+const ChooseGithubRepositorySetupController = (args: { integration: string | { id: string } } | [integration: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: ChooseGithubRepositorySetupController.url(args, options),
     method: 'post',
 })
@@ -17,9 +17,13 @@ ChooseGithubRepositorySetupController.definition = {
 * @see \Domain\Integrations\Http\Controllers\ChooseGithubRepositorySetupController::__invoke
 * @route '/setup/github/account/{integration}/repository'
 */
-ChooseGithubRepositorySetupController.url = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions) => {
+ChooseGithubRepositorySetupController.url = (args: { integration: string | { id: string } } | [integration: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { integration: args }
+    }
+
+    if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+        args = { integration: args.id }
     }
 
     if (Array.isArray(args)) {
@@ -31,7 +35,9 @@ ChooseGithubRepositorySetupController.url = (args: { integration: string | numbe
     args = applyUrlDefaults(args)
 
     const parsedArgs = {
-        integration: args.integration,
+        integration: typeof args.integration === 'object'
+        ? args.integration.id
+        : args.integration,
     }
 
     return ChooseGithubRepositorySetupController.definition.url
@@ -43,7 +49,7 @@ ChooseGithubRepositorySetupController.url = (args: { integration: string | numbe
 * @see \Domain\Integrations\Http\Controllers\ChooseGithubRepositorySetupController::__invoke
 * @route '/setup/github/account/{integration}/repository'
 */
-ChooseGithubRepositorySetupController.post = (args: { integration: string | number } | [integration: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+ChooseGithubRepositorySetupController.post = (args: { integration: string | { id: string } } | [integration: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: ChooseGithubRepositorySetupController.url(args, options),
     method: 'post',
 })
