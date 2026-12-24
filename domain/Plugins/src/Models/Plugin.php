@@ -41,14 +41,13 @@ use Override;
  * @property PluginStatus $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Collection<int, PluginCheckRun> $checkRuns
+ * @property-read Collection<int, \Domain\Plugins\Models\PluginCheckRun> $checkRuns
  * @property-read int|null $check_runs_count
- * @property-read PluginCheckRun|null $newestCheckRun
- * @property-read Collection<int, ProjectPlugin> $projectPlugins
+ * @property-read \Domain\Plugins\Models\PluginCheckRun|null $newestCheckRun
+ * @property-read Collection<int, \Domain\Plugins\Models\ProjectPlugin> $projectPlugins
  * @property-read int|null $project_plugins_count
- * @property-read Collection<int, PluginRelease> $releases
+ * @property-read Collection<int, \Domain\Plugins\Models\PluginRelease> $releases
  * @property-read int|null $releases_count
- *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> listed()
@@ -57,7 +56,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withReleaseToReview()
- *
  * @mixin \Eloquent
  */
 #[Table('plugins')]

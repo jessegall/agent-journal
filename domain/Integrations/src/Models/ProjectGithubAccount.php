@@ -23,19 +23,17 @@ use Override;
  *
  * @property string $id
  * @property string $project_id
- * @property ClearableOption<string> $account_id
+ * @property \App\Engine\Options\ClearableOption<string> $account_id
  * @property string $repository
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read IntegrationAccount|null $account
+ * @property-read \Domain\Integrations\Models\IntegrationAccount|null $account
  * @property-read Project $project
- *
  * @method static \App\Engine\Domains\ModelQuery<static> forProject(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRepository(string $repository)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- *
  * @mixin \Eloquent
  */
 #[Table('project_github_accounts')]

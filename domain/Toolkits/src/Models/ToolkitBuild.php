@@ -45,22 +45,21 @@ use Override;
  * @property string $id
  * @property string $target_digest
  * @property string $selection_digest
- * @property BuildTargetData $target
- * @property BuildStatus $status
+ * @property \Domain\Toolkits\Data\BuildTargetData $target
+ * @property \Domain\Toolkits\Enums\BuildStatus $status
  * @property int $version
- * @property ClearableOption<int> $active_attempt
- * @property ClearableOption<int> $published_attempt
+ * @property \App\Engine\Options\ClearableOption<int> $active_attempt
+ * @property \App\Engine\Options\ClearableOption<int> $published_attempt
  * @property int $recoveries
- * @property ClearableOption<string> $queued_at
+ * @property \App\Engine\Options\ClearableOption<string> $queued_at
  * @property string $availability
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property ToolkitManifestData $manifest
- * @property-read Collection<int, ToolkitAttempt> $attempts
+ * @property \Domain\Toolkits\Data\ToolkitManifestData $manifest
+ * @property-read Collection<int, \Domain\Toolkits\Models\ToolkitAttempt> $attempts
  * @property-read int|null $attempts_count
- * @property-read Collection<int, ToolkitProbe> $probes
+ * @property-read Collection<int, \Domain\Toolkits\Models\ToolkitProbe> $probes
  * @property-read int|null $probes_count
- *
  * @method static \App\Engine\Domains\ModelQuery<static> forSelection(string $selectionDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> forSelections(list<string> $selectionDigests)
  * @method static \App\Engine\Domains\ModelQuery<static> forTarget(string $targetDigest)
@@ -76,7 +75,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> publishing(list<string> $digests)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withoutWorkerAt(\Carbon\CarbonInterface $time)
- *
  * @mixin \Eloquent
  */
 #[Table('toolkit_builds')]

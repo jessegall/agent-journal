@@ -30,9 +30,8 @@ use Override;
  * @property string $source
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property ClearableOption<CompiledScriptData> $compiled
- * @property-read Script $root
- *
+ * @property \App\Engine\Options\ClearableOption<\Domain\Scripts\Data\CompiledScriptData> $compiled
+ * @property-read \Domain\Scripts\Models\Script $root
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -40,7 +39,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
- *
  * @mixin \Eloquent
  */
 #[SequenceNumber('number')]

@@ -385,6 +385,8 @@ return [
     'views.toolkits' => 'Toolkits',
     'views.tools' => 'Tools',
 
+    // ----------[ New Agent Image ]----------
+
     'new_agent_image.empty' => 'From the profile',
     'new_agent_image.label' => 'Image',
 ];

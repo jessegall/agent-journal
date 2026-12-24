@@ -26,15 +26,13 @@ use Override;
  * @property int $line
  * @property string $text
  * @property string $folder
- * @property-read PluginCheckRun $root
- *
+ * @property-read \Domain\Plugins\Models\PluginCheckRun $root
  * @method static \App\Engine\Domains\ModelQuery<static> byPlace()
  * @method static \App\Engine\Domains\ModelQuery<static> fitting(\Domain\Plugins\Dto\FindingFilter $filter)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> within(list<string> $places)
- *
  * @mixin \Eloquent
  */
 #[Table('plugin_findings')]

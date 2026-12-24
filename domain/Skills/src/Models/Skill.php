@@ -73,16 +73,15 @@ use Override;
  * @property Carbon|null $updated_at
  * @property bool $is_required
  * @property string|null $text_digest
- * @property ClearableOption<string> $text_actor_id
+ * @property \App\Engine\Options\ClearableOption<string> $text_actor_id
  * @property string $folder_name
- * @property ClearableOption<string> $drafter_id
+ * @property \App\Engine\Options\ClearableOption<string> $drafter_id
  * @property int $text_version
  * @property string|null $shipped_key
  * @property string|null $shipped_digest
- * @property-read Collection<int, SkillRevision> $revisions
+ * @property-read Collection<int, \Domain\Skills\Models\SkillRevision> $revisions
  * @property-read int|null $revisions_count
- * @property-read Models\Actor|null $textActor
- *
+ * @property-read \App\Engine\Actors\Models\Actor|null $textActor
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> draftedBy(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -104,7 +103,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withoutText()
  * @method static \App\Engine\Domains\ModelQuery<static> written()
- *
  * @mixin \Eloquent
  */
 #[TakesComments]

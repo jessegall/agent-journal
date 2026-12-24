@@ -54,21 +54,20 @@ use Override;
  * @property bool $is_connected
  * @property Carbon $connected_until
  * @property int $version
- * @property ClearableOption<string> $continue_code
- * @property ClearableOption<string> $continue_secret_digest
- * @property ClearableOption<string> $continue_machine
- * @property ClearableOption<string> $continue_until
+ * @property \App\Engine\Options\ClearableOption<string> $continue_code
+ * @property \App\Engine\Options\ClearableOption<string> $continue_secret_digest
+ * @property \App\Engine\Options\ClearableOption<string> $continue_machine
+ * @property \App\Engine\Options\ClearableOption<string> $continue_until
  * @property bool $is_continue_allowed
  * @property bool $skips_permissions
  * @property bool $can_type
- * @property ClearableOption<string> $parent_actor_id
- * @property ClearableOption<string> $copy_branch
+ * @property \App\Engine\Options\ClearableOption<string> $parent_actor_id
+ * @property \App\Engine\Options\ClearableOption<string> $copy_branch
  * @property bool $is_in_copy
- * @property-read Models\Actor $agentActor
+ * @property-read \App\Engine\Actors\Models\Actor $agentActor
  * @property-read DriverRun $driverRun
  * @property-read Inbox $inbox
  * @property-read Project $project
- *
  * @method static \App\Engine\Domains\ModelQuery<static> connected()
  * @method static \App\Engine\Domains\ModelQuery<static> forAgent(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forAgents(list<string> $actorIds)
@@ -91,7 +90,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> subagentsGoneSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingToContinue()
  * @method static \App\Engine\Domains\ModelQuery<static> withStartCode(string $startCode)
- *
  * @mixin \Eloquent
  */
 #[Table('terminal_chats')]

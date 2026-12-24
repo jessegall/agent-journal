@@ -68,7 +68,6 @@ use Override;
  * A place its members write messages in: the root of the Inboxes domain.
  *
  * @implements ApiRecordProvider<InboxResource>
- *
  * @property string $id
  * @property string $label
  * @property Carbon|null $created_at
@@ -76,18 +75,17 @@ use Override;
  * @property bool $is_archived
  * @property string|null $owner_actor_id
  * @property int $label_revision
- * @property-read Collection<int, InboxMember> $members
+ * @property-read Collection<int, \Domain\Core\Inboxes\Models\InboxMember> $members
  * @property-read int|null $members_count
- * @property-read Collection<int, Message> $messages
+ * @property-read Collection<int, \Domain\Core\Inboxes\Models\Message> $messages
  * @property-read int|null $messages_count
- * @property-read Collection<int, Message> $newestMessages
+ * @property-read Collection<int, \Domain\Core\Inboxes\Models\Message> $newestMessages
  * @property-read int|null $newest_messages_count
- * @property-read Collection<int, MessageReaction> $reactions
+ * @property-read Collection<int, \Domain\Core\Inboxes\Models\MessageReaction> $reactions
  * @property-read int|null $reactions_count
- * @property-read Collection<int, Upload> $uploads
+ * @property-read Collection<int, \Domain\Core\Inboxes\Models\Upload> $uploads
  * @property-read int|null $uploads_count
  * @property-read int $unread_count
- *
  * @method static \App\Engine\Domains\ModelQuery<static> archived()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingUploads()
@@ -111,7 +109,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> withUnreadCount(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withUsers()
  * @method static \App\Engine\Domains\ModelQuery<static> withWriter(\App\Engine\Actors\Contracts\Actor $actor)
- *
  * @mixin \Eloquent
  */
 #[Table('inboxes')]

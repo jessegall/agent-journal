@@ -66,26 +66,25 @@ use Override;
  * @property string $subject
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property ClearableOption<string> $icon
- * @property DataCollection<int, ChatMarkDetailData> $details
- * @property ClearableOption<string> $tool_call_id
- * @property ClearableOption<string> $reply_message_id
- * @property ClearableOption<string> $owner
- * @property ClearableOption<string> $mark_key
+ * @property \App\Engine\Options\ClearableOption<string> $icon
+ * @property \App\Engine\Data\DataCollection<int, \Domain\Chat\Data\ChatMarkDetailData> $details
+ * @property \App\Engine\Options\ClearableOption<string> $tool_call_id
+ * @property \App\Engine\Options\ClearableOption<string> $reply_message_id
+ * @property \App\Engine\Options\ClearableOption<string> $owner
+ * @property \App\Engine\Options\ClearableOption<string> $mark_key
  * @property int $version
- * @property ClearableOption<string> $run_id
- * @property ClearableOption<string> $occurrence
- * @property ClearableOption<string> $process_id
- * @property ClearableOption<string> $preview
- * @property ClearableOption<string> $snapshot
+ * @property \App\Engine\Options\ClearableOption<string> $run_id
+ * @property \App\Engine\Options\ClearableOption<string> $occurrence
+ * @property \App\Engine\Options\ClearableOption<string> $process_id
+ * @property \App\Engine\Options\ClearableOption<string> $preview
+ * @property \App\Engine\Options\ClearableOption<string> $snapshot
  * @property bool $is_inline
- * @property ClearableOption<string> $opened_record
- * @property ClearableOption<ChatSearchData> $search
+ * @property \App\Engine\Options\ClearableOption<string> $opened_record
+ * @property \App\Engine\Options\ClearableOption<\Domain\Chat\Data\ChatSearchData> $search
  * @property-read Inbox $inbox
  * @property-read Process|null $process
  * @property-read Message|null $replyMessage
  * @property-read DriverRunHookCall|null $toolCall
- *
  * @method static \App\Engine\Domains\ModelQuery<static> changedSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> firstUpTo(int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -112,7 +111,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> withOccurrence(string $occurrence)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenAfter(\App\Engine\Domains\ChronologicalPosition $after)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenBefore(\App\Engine\Domains\ChronologicalPosition $before)
- *
  * @mixin \Eloquent
  */
 #[Table('chat_marks')]

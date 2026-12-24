@@ -31,16 +31,15 @@ use Override;
  * @property string $id
  * @property string $driver_run_id
  * @property string $path
- * @property ClearableOption<string> $moved_from
+ * @property \App\Engine\Options\ClearableOption<string> $moved_from
  * @property FileChangeType $type
  * @property int $added
  * @property int $removed
- * @property DataCollection<int, FileChangeEntryData> $entries
+ * @property \App\Engine\Data\DataCollection<int, \App\Engine\Drivers\Data\FileChangeEntryData> $entries
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property ClearableOption<string> $native_subagent_key
- * @property-read DriverRun $root
- *
+ * @property \App\Engine\Options\ClearableOption<string> $native_subagent_key
+ * @property-read \App\Engine\Sessions\Models\DriverRun $root
  * @method static \App\Engine\Domains\ModelQuery<static> byAgentItself()
  * @method static \App\Engine\Domains\ModelQuery<static> bySubagent(string $key)
  * @method static \App\Engine\Domains\ModelQuery<static> createdUnderName(string $name, \App\Engine\Options\Option<string> $since)
@@ -50,7 +49,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> oldestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- *
  * @mixin \Eloquent
  */
 #[KeepsNewest(self::KEPT)]

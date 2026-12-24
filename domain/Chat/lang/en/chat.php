@@ -7,9 +7,6 @@ return [
 
     'belongings' => '{1} :count chat|[2,*] :count chats',
 
-    // ----------[ Address Request Card ]----------
-
-
     // ----------[ Action Marks ]----------
 
     'action_marks.journal' => 'Journal request',
@@ -42,9 +39,6 @@ return [
     'agent_compaction.auto' => 'Auto',
     'agent_compaction.title' => 'Compact window',
     'agent_compaction.window' => ':size',
-
-    // ----------[ Agent Profile ]----------
-
 
     // ----------[ Agent Chat ]----------
 

@@ -43,12 +43,11 @@ use Spatie\LaravelData\Optional;
  * @property bool $is_pinned
  * @property bool $is_waiting
  * @property Carbon $shown_at
- * @property ClearableOption<string> $closed_at
+ * @property \App\Engine\Options\ClearableOption<string> $closed_at
  * @property int $version
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Inbox $inbox
- *
  * @method static \App\Engine\Domains\ModelQuery<static> closed()
  * @method static \App\Engine\Domains\ModelQuery<static> closedLastFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> forCardedTypes(list<string> $types)
@@ -64,7 +63,6 @@ use Spatie\LaravelData\Optional;
  * @method static \App\Engine\Domains\ModelQuery<static> openOfRecord(\App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingInAny(list<string> $inboxIds)
- *
  * @mixin \Eloquent
  */
 #[KeepsNewest(self::KEPT)]

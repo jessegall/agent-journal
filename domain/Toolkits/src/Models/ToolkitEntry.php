@@ -55,19 +55,18 @@ use Override;
  *
  * @property string $id
  * @property string $key
- * @property EntryType $type
- * @property EntryOrigin $origin
+ * @property \Domain\Toolkits\Enums\EntryType $type
+ * @property \Domain\Toolkits\Enums\EntryOrigin $origin
  * @property string $name
  * @property int $version
- * @property EntryDefinitionData $definition
+ * @property \Domain\Toolkits\Data\EntryDefinitionData $definition
  * @property string $words
- * @property ClearableOption<string> $archived_at
+ * @property \App\Engine\Options\ClearableOption<string> $archived_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read ToolkitRevision|null $latestRevision
- * @property-read Collection<int, ToolkitRevision> $revisions
+ * @property-read \Domain\Toolkits\Models\ToolkitRevision|null $latestRevision
+ * @property-read Collection<int, \Domain\Toolkits\Models\ToolkitRevision> $revisions
  * @property-read int|null $revisions_count
- *
  * @method static \App\Engine\Domains\ModelQuery<static> available()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forOrigin(\Domain\Toolkits\Enums\EntryOrigin $origin)
@@ -87,7 +86,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> shipped()
  * @method static \App\Engine\Domains\ModelQuery<static> withKeys(list<string> $keys)
  * @method static \App\Engine\Domains\ModelQuery<static> withoutKeys(list<string> $keys)
- *
  * @mixin \Eloquent
  */
 #[Table('toolkit_entries')]

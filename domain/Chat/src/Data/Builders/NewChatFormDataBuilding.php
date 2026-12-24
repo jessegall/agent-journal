@@ -58,25 +58,14 @@ final class NewChatFormDataBuilding extends ValueBuilding
     }
 
     /**
-     * The builder with the profiles set.
+     * The builder with the choices set.
      *
-     * @param  array<mixed>  $profiles
+     * @param  array<mixed>  $choices
      * @return self
      */
-    public function profiles(array $profiles): self
+    public function choices(array $choices): self
     {
-        return $this->with('profiles', $profiles);
-    }
-
-    /**
-     * The builder with the images set.
-     *
-     * @param  array<mixed>  $images
-     * @return self
-     */
-    public function images(array $images): self
-    {
-        return $this->with('images', $images);
+        return $this->with('choices', $choices);
     }
 
     /**

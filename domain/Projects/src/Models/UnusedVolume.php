@@ -36,13 +36,12 @@ use Override;
  * @property string $made_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property ClearableOption<string> $project_id
- * @property ClearableOption<VolumeInspectionData> $inspection
- * @property ClearableOption<string> $scratch_volume_id
- * @property ClearableOption<string> $agent_name
- * @property-read Project|null $project
+ * @property \App\Engine\Options\ClearableOption<string> $project_id
+ * @property \App\Engine\Options\ClearableOption<\App\Engine\Docker\Data\VolumeInspectionData> $inspection
+ * @property \App\Engine\Options\ClearableOption<string> $scratch_volume_id
+ * @property \App\Engine\Options\ClearableOption<string> $agent_name
+ * @property-read \Domain\Projects\Models\Project|null $project
  * @property-read ScratchVolume|null $scratchVolume
- *
  * @method static \App\Engine\Domains\ModelQuery<static> byName()
  * @method static \App\Engine\Domains\ModelQuery<static> named(string $name)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -53,7 +52,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> seenBefore(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> withFaults(list<\Domain\Projects\Enums\VolumeFault> $faults)
  * @method static \App\Engine\Domains\ModelQuery<static> withoutAgentFiles()
- *
  * @mixin \Eloquent
  */
 #[Table('unused_volumes')]

@@ -56,18 +56,17 @@ use Override;
  * @property string $location
  * @property string $generation
  * @property ProjectStorageStatus $status
- * @property ClearableOption<int> $free_bytes
- * @property ClearableOption<int> $total_bytes
- * @property ClearableOption<string> $checked_at
+ * @property \App\Engine\Options\ClearableOption<int> $free_bytes
+ * @property \App\Engine\Options\ClearableOption<int> $total_bytes
+ * @property \App\Engine\Options\ClearableOption<string> $checked_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property ClearableOption<VolumeInspectionData> $volume
- * @property ClearableOption<string> $note
- * @property ClearableOption<string> $identity
+ * @property \App\Engine\Options\ClearableOption<\App\Engine\Docker\Data\VolumeInspectionData> $volume
+ * @property \App\Engine\Options\ClearableOption<string> $note
+ * @property \App\Engine\Options\ClearableOption<string> $identity
  * @property StoragePurpose $purpose
  * @property int $format
- * @property-read Project $root
- *
+ * @property-read \Domain\Projects\Models\Project $root
  * @method static \App\Engine\Domains\ModelQuery<static> around(string $location)
  * @method static \App\Engine\Domains\ModelQuery<static> folder()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -79,7 +78,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> volume()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingForAccess()
  * @method static \App\Engine\Domains\ModelQuery<static> withLocation(string $location)
- *
  * @mixin \Eloquent
  */
 #[Table('project_storage')]

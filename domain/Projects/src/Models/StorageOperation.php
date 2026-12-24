@@ -41,15 +41,14 @@ use Override;
  * @property string $generation
  * @property int $progress
  * @property StorageOperationStatus $status
- * @property ClearableOption<string> $outcome
+ * @property \App\Engine\Options\ClearableOption<string> $outcome
  * @property int $reserved_bytes
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property ClearableOption<StorageContentsData> $agreed_files
- * @property ClearableOption<string> $source_id
+ * @property \App\Engine\Options\ClearableOption<\Domain\Projects\Data\StorageContentsData> $agreed_files
+ * @property \App\Engine\Options\ClearableOption<string> $source_id
  * @property int $failed_tries
- * @property-read Project $root
- *
+ * @property-read \Domain\Projects\Models\Project $root
  * @method static \App\Engine\Domains\ModelQuery<static> backup()
  * @method static \App\Engine\Domains\ModelQuery<static> filling()
  * @method static \App\Engine\Domains\ModelQuery<static> finishedMove()
@@ -61,7 +60,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> running()
  * @method static \App\Engine\Domains\ModelQuery<static> unlinking()
- *
  * @mixin \Eloquent
  */
 #[Table('storage_operations')]

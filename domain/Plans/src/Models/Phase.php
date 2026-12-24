@@ -33,19 +33,17 @@ use Override;
  * @property string $goal
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Collection<int, PhaseTask> $phaseTasks
+ * @property-read Collection<int, \Domain\Plans\Models\PhaseTask> $phaseTasks
  * @property-read int|null $phase_tasks_count
- * @property-read Collection<int, PhaseTask> $phaseTasksFromLast
+ * @property-read Collection<int, \Domain\Plans\Models\PhaseTask> $phaseTasksFromLast
  * @property-read int|null $phase_tasks_from_last_count
- * @property-read Collection<int, PhaseTask> $phaseTasksInOrder
+ * @property-read Collection<int, \Domain\Plans\Models\PhaseTask> $phaseTasksInOrder
  * @property-read int|null $phase_tasks_in_order_count
- * @property-read Plan $root
- *
+ * @property-read \Domain\Plans\Models\Plan $root
  * @method static \App\Engine\Domains\ModelQuery<static> inOrder()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- *
  * @mixin \Eloquent
  */
 #[Table('plan_phases')]

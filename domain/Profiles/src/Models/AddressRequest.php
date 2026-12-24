@@ -33,13 +33,12 @@ use Override;
  * @property string $profile_id
  * @property string $actor_id
  * @property list<string> $joined_actor_ids
- * @property DataCollection<int, ProfileAddressData> $addresses
+ * @property \App\Engine\Data\DataCollection<int, \Domain\Profiles\Data\ProfileAddressData> $addresses
  * @property string $reason
  * @property AddressRequestStatus $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Profile $profile
- *
+ * @property-read \Domain\Profiles\Models\Profile $profile
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -47,7 +46,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> oldestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> waiting()
- *
  * @mixin \Eloquent
  */
 #[Table('profile_address_requests')]
