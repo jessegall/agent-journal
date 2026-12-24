@@ -1,0 +1,90 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plugins\Http\Support;
+
+use App\Engine\Options\Option;
+use Domain\Plugins\Data\StateLabelData;
+use Domain\Plugins\Models\PluginCheckRun;
+use Domain\Plugins\Models\PluginFinding;
+
+/**
+ * Writes what a check run reported as the output of its process: how many files it checked, its findings, and how it
+ * ended with the reason.
+ */
+final readonly class CheckOutputWriter
+{
+    /**
+     * How many findings the output names; the page of the run has them all.
+     */
+    private const int FINDINGS_LIMIT = 200;
+
+    public function __construct(private RunReportReader $reports) {}
+
+    /**
+     * What the run reported so far; none before it looked at a file.
+     *
+     * @param  PluginCheckRun  $run
+     * @return Option<string>
+     */
+    public function outputOf(PluginCheckRun $run): Option
+    {
+        $lines = [...self::progressOf($run), ...self::findingsOf($run), ...$this->outcomeOf($run)];
+
+        return Option::fromValue(implode("\n", $lines))->filter(filled(...));
+    }
+
+    /**
+     * How many of its files the run checked; none while it does not know them.
+     *
+     * @param  PluginCheckRun  $run
+     * @return list<string>
+     */
+    private static function progressOf(PluginCheckRun $run): array
+    {
+        if ($run->files_total === 0) {
+            return [];
+        }
+
+        return [
+            __('plugins.frontend.findings.of_files', [
+                'checked' => $run->files_checked,
+                'total' => $run->files_total,
+            ]),
+        ];
+    }
+
+    /**
+     * The first findings, each with its file, its line and its rule.
+     *
+     * @param  PluginCheckRun  $run
+     * @return list<string>
+     */
+    private static function findingsOf(PluginCheckRun $run): array
+    {
+        return $run->findings()->oldest('position')->limit(self::FINDINGS_LIMIT)->get()
+            ->map(static fn (PluginFinding $finding): string => rtrim(implode(' ', [
+                "{$finding->path}:{$finding->line}",
+                $finding->rule,
+                $finding->text,
+            ])))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * How the run ended, with why it fell short; nothing while it goes on.
+     *
+     * @param  PluginCheckRun  $run
+     * @return list<string>
+     */
+    private function outcomeOf(PluginCheckRun $run): array
+    {
+        if (! $run->state->isEnded()) {
+            return [];
+        }
+
+        return [StateLabelData::fromPluginCheckRun($run)->label, ...$this->reports->reasonOf($run)];
+    }
+}

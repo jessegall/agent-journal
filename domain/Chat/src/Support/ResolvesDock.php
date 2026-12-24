@@ -6,8 +6,8 @@ namespace Domain\Chat\Support;
 
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
-use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Shell\Contracts\ProcessReader;
+use App\Engine\Shell\Dto\ProcessOrigin;
 use App\Engine\Shell\Models\Process;
 use Domain\Chat\Dto\CardSupport;
 use Domain\Chat\Dto\DockRestriction;
@@ -43,20 +43,20 @@ trait ResolvesDock
     }
 
     /**
-     * Which chats the record may be docked in: a command only in the chat in which a user sees the work of its run,
+     * Which chats the record may be docked in: a process only in the chat in which a user sees it,
      * whatever marks it has; another record's marks are read only when its card shows only where it is marked.
      */
     private function restrictionOf(
         RecordCardRegistry $cards,
-        DriverRunStore $runs,
+        ProcessReader $processes,
         UserChats $chats,
         RecordReference $record,
     ): DockRestriction {
         if ($record->isOf(Process::class)) {
-            $shownChat = $runs->originOfProcess($record->id)->flatMap(
-                static fn (RunOrigin $run): Option => $chats->shownFor(
-                    $run->actorId,
-                    InboxSubject::inboxIdOf($run->subject),
+            $shownChat = $processes->originOf($record->id)->flatMap(
+                static fn (ProcessOrigin $origin): Option => $chats->shownFor(
+                    $origin->actorId,
+                    InboxSubject::inboxIdOf($origin->subject),
                 ),
             );
 

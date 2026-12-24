@@ -114,6 +114,7 @@ final class HookControllerTest extends EngineTestCase
     public function test_a_refusal_survives_a_lost_cache_and_its_name_takes_no_other_call(): void
     {
         $this->withExceptionHandling();
+
         $this->dispatch(new CreateDriverRunCommand(
             $this->actor()->actorId(),
             '01JAAAAAAAAAAAAAAAAAAAAAAA',
@@ -123,7 +124,10 @@ final class HookControllerTest extends EngineTestCase
 
         $send = fn (string $source): TestResponse => $this->withToken(self::TOKEN)
             ->withHeaders([HookController::KEY_HEADER => 'tmp.start'])
-            ->postJson('/hooks/claude', ['hook_event_name' => 'SessionStart', 'source' => $source]);
+            ->postJson('/hooks/claude', [
+                'hook_event_name' => 'SessionStart',
+                'source' => $source,
+            ]);
 
         $first = $send('startup')->assertOk()->json();
 
@@ -146,9 +150,15 @@ final class HookControllerTest extends EngineTestCase
             ),
         );
 
-        $start = [...$this->recorded('session start'), 'source' => 'compact'];
+        $start = [
+            ...$this->recorded('session start'),
+            'source' => 'compact',
+        ];
 
-        $this->withToken(self::TOKEN)->postJson('/hooks/claude', [...$start, 'agent_id' => 'agent-redacted'])
+        $this->withToken(self::TOKEN)->postJson('/hooks/claude', [
+            ...$start,
+            'agent_id' => 'agent-redacted',
+        ])
             ->assertOk()
             ->assertExactJson(['exitCode' => 0]);
 
@@ -179,6 +189,7 @@ final class HookControllerTest extends EngineTestCase
 
             foreach ([false, true] as $isOn) {
                 $this->dispatch(new UpdateSettingCommand(ProviderHookProtocol::SHOW_CONTEXT, $isOn));
+
                 $this->asActor($this->actor(), fn () => $this->domain(InboxesApi::class)->send($inbox->id, 'Use the blue one.'));
 
                 $payload = $this->recorded('tool finished');
@@ -333,6 +344,7 @@ final class HookControllerTest extends EngineTestCase
     public function test_a_shell_command_requested_after_its_run_was_stopped_starts_nothing_while_another_run_goes_on(): void
     {
         $this->app->instance(DockerService::class, new SeenDocker());
+
         $actorId = $this->actor()->actorId();
 
         $stopped = $this->dispatch(
@@ -360,7 +372,7 @@ final class HookControllerTest extends EngineTestCase
         $this->withToken(self::TOKEN)->postJson('/hooks/claude', $this->recorded('shell command'))->assertOk();
         $this->withToken(self::SECOND_TOKEN)->postJson('/hooks/claude', $this->recorded('shell command'))->assertOk();
 
-        $this->assertSame([$working->id], Process::query()->pluck('run_id')->all());
+        $this->assertSame([$working->id], Process::query()->toBase()->pluck('run_id')->all());
     }
 
     public function test_a_hook_call_skips_the_forgery_validate_tests_never_run(): void

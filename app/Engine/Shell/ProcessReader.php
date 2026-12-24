@@ -84,7 +84,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     #[Override]
     public function endsOf(array $processIds): array
     {
-        $processes = Process::query()->withOutputEnd()->findMany($processIds);
+        $processes = Process::query()->withOutputEnd()->withMachineRuns()->findMany($processIds);
         $ends = [];
 
         foreach ($processes as $process) {
@@ -116,6 +116,16 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function originOf(string $processId): Option
+    {
+        return Process::query()->withoutOutput()->whereKey($processId)->option()
+            ->flatMap(static fn (Process $process): Option => $process->origin());
+    }
+
+    /**
      * Whether a process is running or queued in one of the folders.
      *
      * @param  list<string>  $folders
@@ -132,7 +142,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     #[Override]
     public function runningInBackgroundOf(string $actorId): array
     {
-        return Process::query()->forActor($actorId)->pendingInBackground()->get()->map->asResource()->values()->all();
+        return Process::query()->forActor($actorId)->inRuns()->pendingInBackground()->get()->map->asResource()->values()->all();
     }
 
     /**
@@ -141,7 +151,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     #[Override]
     public function startedInBackgroundOf(string $actorId): array
     {
-        return Process::query()->forActor($actorId)->pendingInBackground()->get()
+        return Process::query()->forActor($actorId)->inRuns()->pendingInBackground()->get()
             ->filter($this->starts->isHandedOver(...))->map->asResource()->values()->all();
     }
 
@@ -196,6 +206,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
             $this->holdersBefore($queuePosition),
             $stopperName,
             $this->waits->reasonFor($process),
+            $process->origin(),
         );
     }
 

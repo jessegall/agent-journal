@@ -65,7 +65,9 @@ use App\Engine\Sessions\ReplacedImageCleaner;
 use App\Engine\Settings;
 use App\Engine\Settings\Events\SettingUpdated;
 use App\Engine\Shell\Console\SignalListenerRunner;
+use App\Engine\Shell\Events\JournalWorkEnded;
 use App\Engine\Shell\Events\ShellSegmentStopped;
+use App\Engine\Shell\Listeners\EndJournalProcess;
 use App\Engine\Shell\Listeners\FillRaisedProcessLine;
 use App\Engine\Shell\Listeners\FinishBackgroundProcess;
 use App\Engine\Shell\Listeners\RecordShellCall;
@@ -152,6 +154,7 @@ final class EngineServiceProvider extends ServiceProvider
         ActorLeft::class => [GiveAccountsOfDeletedUser::class],
         Looping::class => [RecordWorkerHeartbeat::class],
         ShellSegmentStopped::class => [FinishBackgroundProcess::class],
+        JournalWorkEnded::class => [EndJournalProcess::class],
         AgentContainerStopped::class => [StopProcessesOfContainer::class],
         ToolRefused::class => [RecordRefusedToolCall::class],
     ];

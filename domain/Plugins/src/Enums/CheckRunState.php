@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Domain\Plugins\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Shell\ExitCodeReader;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -29,5 +33,20 @@ enum CheckRunState: string
     public function isEnded(): bool
     {
         return ! in_array($this, [self::Queued, self::Running], true);
+    }
+
+    /**
+     * The code a program ends with that came to this end, zero for one that passed; none for a run that goes on.
+     *
+     * @return Option<int>
+     */
+    public function exitCode(): Option
+    {
+        return match ($this) {
+            self::Queued, self::Running => new None(),
+            self::Passed => new Some(0),
+            self::Findings, self::Incomplete, self::Failed => new Some(1),
+            self::Cancelled => new Some(ExitCodeReader::STOPPED),
+        };
     }
 }

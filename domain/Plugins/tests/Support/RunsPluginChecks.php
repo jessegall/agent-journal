@@ -1,0 +1,101 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plugins\Tests\Support;
+
+use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
+use App\Engine\Docker\Dto\ContainerResult;
+use App\Engine\Docker\Dto\MountSource;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
+use App\Models\User;
+use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
+use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
+use Domain\Plugins\Contracts\PluginChecker;
+use Domain\Plugins\Data\CheckCoverageData;
+use Domain\Plugins\Dto\CheckReport;
+use Domain\Plugins\Dto\ReportedFinding;
+use Domain\Plugins\Enums\CheckRunState;
+use Domain\Plugins\Support\CodeCommandmentsChecker;
+use Domain\Projects\Contracts\ProjectContract;
+use Domain\Projects\Contracts\ProjectsApi;
+use Illuminate\Support\Collection;
+
+/**
+ * The shipped plugin on for a project, with the copy its checks read and the report of its checker written in the test.
+ */
+trait RunsPluginChecks
+{
+    use StagesPluginReleases;
+
+    private const string PROJECT = '01JPROJECTAAAAAAAAAAAAAAAA';
+
+    private const string CHECKOUT = '01JCHECKOUTAAAAAAAAAAAAAAA';
+
+    private const string CAPTURED = "head\tabc\nfile\tf00\t3\ta.php\nresult\tcaptured\n";
+
+    /**
+     * The report of a check that found nothing.
+     */
+    private static function passed(): CheckReport
+    {
+        return new CheckReport(CheckRunState::Passed, [], CheckCoverageData::from([]));
+    }
+
+    /**
+     * The report of a check with one finding that ended in the state.
+     */
+    private static function reportWithFinding(CheckRunState $state): CheckReport
+    {
+        return new CheckReport($state, [new ReportedFinding('line-width', 'a.php', 3)], CheckCoverageData::from([]));
+    }
+
+    /**
+     * Gives the checker of the journal this report.
+     */
+    private function checkerReports(CheckReport $report): void
+    {
+        $checker = $this->createStub(PluginChecker::class);
+
+        $checker->method('key')->willReturn('code-commandments');
+        $checker->method('reportOn')->willReturn($report);
+
+        $this->app->instance(CodeCommandmentsChecker::class, $checker);
+    }
+
+    /**
+     * The shipped plugin switched on by an owner for the project, whose snapshot container prints the text given.
+     */
+    private function switchedOnPlugin(string $printed): string
+    {
+        $owner = $this->actor();
+
+        User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
+
+        $projects = $this->createStub(ProjectsApi::class);
+
+        $projects->method('findMany')->willReturn(new Collection([$this->createStub(ProjectContract::class)]));
+        $projects->method('findFirst')->willReturn(new None());
+        $projects->method('findById')->willReturn(new None());
+        $projects->method('checkoutSourceOf')->willReturn(new Some(MountSource::of('journal-project-checkout')));
+
+        $this->app->instance(ProjectsApi::class, $projects);
+
+        $containers = $this->createStub(ShortLivedContainerRunner::class);
+
+        $containers->method('resultWithoutNetwork')->willReturn(new ContainerResult(new Some(0), $printed));
+
+        $this->app->instance(ShortLivedContainerRunner::class, $containers);
+
+        $release = $this->stageShipped();
+
+        $this->dispatch(new ApprovePluginReleaseCommand($release->pluginId, $release->id, $release->digest));
+
+        $this->dispatch(
+            new SwitchPluginOnCommand($release->pluginId, $release->id, self::PROJECT, 0, new Some(self::CHECKOUT)),
+        );
+
+        return $release->pluginId;
+    }
+}

@@ -37,21 +37,21 @@ trait ProcessRunApi
     /**
      * Links the record's run, without saving.
      *
-     * @param  DriverRun  $driverRun
+     * @param  DriverRun|Option<DriverRun>  $driverRun
      * @return void
      */
-    protected function setRun(DriverRun $driverRun): void
+    protected function setRun(DriverRun|Option $driverRun): void
     {
-        $this->run()->associate($driverRun);
+        $this->run()->associate(Option::ensure($driverRun)->getOrElse(null));
     }
 
     /**
      * Links the record's run and saves the record.
      *
-     * @param  DriverRun  $driverRun
+     * @param  DriverRun|Option<DriverRun>  $driverRun
      * @return void
      */
-    public function assignRun(DriverRun $driverRun): void
+    public function assignRun(DriverRun|Option $driverRun): void
     {
         $this->setRun($driverRun);
 

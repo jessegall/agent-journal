@@ -467,7 +467,7 @@ final class Agent extends RootModel implements
             $this->actor_id,
             $this->number,
             $stopper->actorId(),
-            $latest->run->subject,
+            $latest->subject(),
             $labels->all(),
         );
 

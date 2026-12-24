@@ -11,13 +11,13 @@ use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\Enums\BusyPeriod;
 use App\Engine\Drivers\Enums\RunLifetime;
 use App\Engine\Options\Option;
-use App\Engine\Shell\Contracts\ProcessLauncher;
+use App\Engine\Shell\Contracts\ProcessHost;
 
 /**
  * One way a provider's driver runs, such as Claude's stream-json mode. What the journal does with it beyond this, such
  * as starting it itself, a contract of its own says.
  */
-interface Driver
+interface Driver extends ProcessHost
 {
     /**
      * The key the driver is stored under, such as claude.stream-json.
@@ -46,13 +46,6 @@ interface Driver
      * How the driver's runs report the files they change.
      */
     public function fileWatcher(): FileWatcher;
-
-    /**
-     * The launcher that runs the background processes of the driver's runs.
-     *
-     * @return class-string<ProcessLauncher>
-     */
-    public static function processLauncher(): string;
 
     /**
      * The note an agent of the driver shows in place of its model and effort choices; none for a driver whose next turn

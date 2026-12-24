@@ -6,10 +6,9 @@ namespace Domain\Chat\Http\Requests;
 
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Dto\ProcessObservation;
+use App\Engine\Shell\Dto\ProcessOrigin;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Http\Requests\RecordRequest;
 use Domain\Core\Agents\Contracts\UserChats;
@@ -25,7 +24,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 final class ChatProcessRequest extends RecordRequest
 {
     /**
-     * The process the address names; not found when no run of the chat holds it.
+     * The process the address names; not found when the chat does not show it.
      */
     #[Override]
     public function record(): ProcessResource
@@ -49,24 +48,24 @@ final class ChatProcessRequest extends RecordRequest
     }
 
     /**
-     * What the run of the process works for, when a user sees that work in this chat.
+     * What the process is shown with, when a user sees that in this chat.
      *
      * @return Option<string>
      */
     private function shownSubject(): Option
     {
-        return $this->makeApi(DriverRunStore::class)->originOfProcess($this->recordId())
+        return $this->makeApi(ProcessReader::class)->originOf($this->recordId())
             ->filter($this->isShownHere(...))
-            ->map(static fn (RunOrigin $run): string => $run->subject);
+            ->map(static fn (ProcessOrigin $origin): string => $origin->subject);
     }
 
     /**
-     * Whether a user sees the work of the run in this chat.
+     * Whether a user sees the process in this chat.
      */
-    private function isShownHere(RunOrigin $run): bool
+    private function isShownHere(ProcessOrigin $origin): bool
     {
         return $this->makeApi(UserChats::class)
-            ->shownFor($run->actorId, InboxSubject::inboxIdOf($run->subject))
+            ->shownFor($origin->actorId, InboxSubject::inboxIdOf($origin->subject))
             ->isSameAs(new Some($this->inboxId()));
     }
 

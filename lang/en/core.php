@@ -432,6 +432,7 @@ return [
     'engine.shell.process_observation.stopping' => 'Stopping',
     'engine.shell.process_refused.finished' => 'Process :process_id has ended already.',
     'engine.shell.process_refused.no_active_run' => 'This agent has no working run to start a process from. Start it while the agent works.',
+    'engine.shell.process_refused.not_stoppable' => 'Process :process_id checks the edits of another agent. Only that agent or a user can stop it.',
     'engine.shell.process_refused.no_container' => 'The journal starts processes in an agent\'s own container, and you have none: run the command in the background of your own shell.',
     'engine.shell.queue_slot_holder.label' => ':agent · :name · process :process · :minutes min',
     'engine.shell.queue_slot_holder.short_label' => ':agent (:minutes min)',

@@ -66,6 +66,7 @@ use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Plugins\Publishing\PluginSkillSource;
 use Domain\Plugins\States\PluginCheckState;
 use Domain\Plugins\States\PluginRootState;
+use Domain\Plugins\Support\CheckWork;
 use Domain\Plugins\Support\CodeCommandmentsChecker;
 use Domain\Plugins\Support\JournalTaskWriter;
 use Domain\Projects\ProjectsDomain;
@@ -123,6 +124,7 @@ use Override;
         WholeRunStarter::class,
         CodeCommandmentsChecker::class,
         JournalTaskWriter::class,
+        CheckWork::class,
     ],
     states: [PluginRootState::class, PluginCheckState::class],
     tools: [

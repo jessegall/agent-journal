@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Support;
 
+use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Plugins\Enums\SnapshotResult;
 use Domain\Plugins\Exceptions\FolderFilesRefused;
-use Domain\Plugins\Jobs\RunPluginCheck;
 use Domain\Plugins\Models\PluginCheckRun;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
- * Takes in the files a machine sends for a check run that requested them, once, and has the run go on with them.
+ * Takes in the files a machine sends for a check run that requested them, once, and has the run join the line with them.
  */
 final readonly class FolderFilesReceiver
 {
@@ -19,6 +19,8 @@ final readonly class FolderFilesReceiver
         private FolderRequestLock $requests,
         private ReceivedFileDisk $received,
         private Dispatcher $events,
+        private CheckLine $line,
+        private CommandBus $commands,
     ) {}
 
     /**
@@ -44,7 +46,7 @@ final readonly class FolderFilesReceiver
             throw FolderFilesRefused::tooLarge();
         }
 
-        dispatch(new RunPluginCheck($run->plugin_id, $run->id));
+        $this->commands->dispatch($this->line->processCommandOf($run));
     }
 
     /**

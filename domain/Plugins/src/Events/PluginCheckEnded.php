@@ -6,13 +6,17 @@ namespace Domain\Plugins\Events;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
+use App\Engine\Shell\Events\JournalWorkEnded;
 use Domain\Plugins\Enums\CheckRunState;
+use Domain\Plugins\Models\PluginCheckRun;
+use Override;
 
 /**
  * A check run ended with its one outcome, for the actor that started it, on the snapshot it read under the grant
  * revision it started with.
  */
-final readonly class PluginCheckEnded implements PluginEvent
+final readonly class PluginCheckEnded implements JournalWorkEnded, PluginEvent
 {
     /**
      * @param  string  $pluginId
@@ -34,4 +38,13 @@ final readonly class PluginCheckEnded implements PluginEvent
         public Option $checkoutId = new None(),
         public Option $snapshotDigest = new None(),
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function endedWork(): RecordReference
+    {
+        return RecordReference::to(PluginCheckRun::class, $this->runId);
+    }
 }

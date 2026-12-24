@@ -43,11 +43,12 @@ final readonly class ReplyAfterCommandsEnded
     }
 
     /**
-     * Whether the command was an agent's that has none left in the background.
+     * Whether the command was an agent's that has none left in the background; work of the journal holds back no turn.
      */
     private function isIdleAgent(BackgroundProcessEnded $ended): bool
     {
-        return Agent::query()->forActorIds([$ended->actorId])->exists()
+        return ! $ended->isJournalWork
+            && Agent::query()->forActorIds([$ended->actorId])->exists()
             && $this->processes->runningInBackgroundOf($ended->actorId) === [];
     }
 }

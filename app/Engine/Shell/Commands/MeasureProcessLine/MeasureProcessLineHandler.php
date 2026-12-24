@@ -56,7 +56,7 @@ final readonly class MeasureProcessLineHandler extends CommandHandler
             ->map(static fn (Process $process): QueuedAgentData => QueuedAgentData::from([
                 'actorId' => $process->actor_id,
                 'nativeSubagentKey' => $process->native_subagent_key,
-                'subject' => $process->run->subject,
+                'subject' => $process->subject(),
                 'minutesWaiting' => $process->minutesQueued(),
             ]))
             ->values()

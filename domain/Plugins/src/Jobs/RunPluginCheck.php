@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Plugins\Jobs;
 
 use App\Engine\Bus\Contracts\Job;
+use App\Engine\Shell\Contracts\JournalProcesses;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
+use Domain\Plugins\Support\CheckLine;
 use Domain\Plugins\Support\FolderFilesRequester;
 use Domain\Plugins\Support\ReceivedFileDisk;
 use Domain\Plugins\Support\ReleaseChecker;
@@ -42,6 +44,7 @@ final class RunPluginCheck implements Job, ShouldQueue
         FolderFilesRequester $requester,
         ReceivedFileDisk $received,
         Dispatcher $events,
+        JournalProcesses $processes,
     ): void {
         $run = Plugin::query()->findOrFail($this->pluginId)->checkRuns()->findOrFail($this->runId);
 
@@ -52,6 +55,8 @@ final class RunPluginCheck implements Job, ShouldQueue
         }
 
         foreach ($run->claimFor(self::CLAIM_SECONDS) as $claim) {
+            $processes->recordStart(CheckLine::workOf($run));
+
             $this->runHeld($run, $claim, $snapshotter, $checker);
 
             $this->tellEnd($run->refresh(), $events);

@@ -26,8 +26,8 @@ final readonly class ProcessEndPrompt
     public function __construct(private ActorNameReader $names) {}
 
     /**
-     * The notice of the end; none for a stop by the agent itself that it does not wait for, for one of all its processes
-     * at once, and for an end its driver reports.
+     * The notice of the end; none for a stop by the agent itself or work of the journal that it does not wait for, for a
+     * stop of all its processes at once, and for an end its driver reports.
      *
      * @param  BackgroundProcessEnded  $event
      * @param  bool  $isWaitedFor  whether the agent goes on only after this end
@@ -51,7 +51,7 @@ final readonly class ProcessEndPrompt
             return false;
         }
 
-        if ($event->stopperActorId->select($event->actorId)->isDefined()) {
+        if ($event->isJournalWork || $event->stopperActorId->select($event->actorId)->isDefined()) {
             return $isWaitedFor;
         }
 
