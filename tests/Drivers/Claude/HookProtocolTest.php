@@ -49,6 +49,15 @@ final class HookProtocolTest extends EngineTestCase
         $this->assertTrue($second->isStopped);
     }
 
+    public function test_a_monitor_that_goes_on_as_the_turn_stops_runs_beside_it(): void
+    {
+        $monitor = ['id' => 'm1', 'type' => 'monitor', 'status' => 'running', 'command' => 'tail -f build.log'];
+
+        $this->assertTrue(HookProtocol::runsBesideTurn(['background_tasks' => [$monitor]]));
+        $this->assertFalse(HookProtocol::runsBesideTurn(['background_tasks' => []]));
+        $this->assertFalse(HookProtocol::runsBesideTurn([]));
+    }
+
     public function test_an_end_from_the_transcript_of_an_agent_at_work_is_reported_with_its_next_tool(): void
     {
         $call = new HookProtocol()->callOf([

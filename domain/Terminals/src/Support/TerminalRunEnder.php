@@ -10,6 +10,8 @@ use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Messages\AssignmentReader;
+use Domain\Terminals\Commands\RecordFailedRestart\RecordFailedRestartCommand;
+use Domain\Terminals\Enums\UpdateFailure;
 use Domain\Terminals\Models\TerminalChat;
 
 /**
@@ -37,6 +39,18 @@ final readonly class TerminalRunEnder
         }
 
         return false;
+    }
+
+    /**
+     * Records why the terminal of the token did not start again, which its chat then says; nothing for a token of no chat.
+     */
+    public function recordFailedRestart(string $token, UpdateFailure $failure): void
+    {
+        foreach (DriverRun::query()->issuedToken($token)->option() as $run) {
+            foreach (TerminalChat::query()->forRun($run->id)->option() as $chat) {
+                $this->commands->dispatch(new RecordFailedRestartCommand($chat->id, $failure));
+            }
+        }
     }
 
     /**

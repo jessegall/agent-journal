@@ -1,5 +1,6 @@
-# Renews the client this command runs on when the journal runs a newer commit and the user allows it: downloads that
-# commit's release, installs it beside this one and starts its launcher. Anything that fails leaves the running client.
+# Renews the client this command runs on. Once the user chose Always for the address, the files come from the journal
+# itself. Otherwise the user is asked when the journal runs a newer commit, and that commit's release is downloaded and
+# installed beside this one. Anything that fails leaves the running client.
 
 # Runs the newer client's launcher in place of this one, once the user allowed it. A journal may name only a newer commit
 # of the branch this client was installed from: GitHub serves the commits of every fork at the same address.
@@ -8,6 +9,10 @@ renew_client() {
     shift 2
     [ -z "${JOURNAL_CLIENT_RENEWED:-}" ] || return 0
     [ -f "$JOURNAL_BUNDLE/repository" ] || return 0
+    if updates_by_itself "$origin"; then
+        run_newest_files "$origin" "$key" "$@"
+        return 0
+    fi
     commit=$(read_journal_commit "$origin" "$key") || return 0
     [ "$commit" != "${JOURNAL_BUNDLE##*/}" ] || return 0
     ! is_refused "$commit" && has_menu_terminal || return 0
@@ -30,23 +35,60 @@ renew_client() {
         rm -rf -- "$work"
         return 0
     fi
+    if updates_by_itself "$origin"; then
+        rm -rf -- "$work"
+        run_newest_files "$origin" "$key" "$@"
+        return 0
+    fi
     if install_commit "$work" "$commit" "$repository" "$branch"; then
         rm -rf -- "$work"
         remove_work_folder
-        exec env JOURNAL_CLIENT_RENEWED=1 JOURNAL_BUNDLE="$(print_client_folder)/$commit" JOURNAL_TEXTS= \
-            sh "$(print_client_folder)/$commit/launcher.sh" "$@"
+        run_client "$(print_client_folder)/$commit" "$@"
     fi
     rm -rf -- "$work"
     print_text launcher.not_renewed >&2
     return 0
 }
 
+# Fetches the files the journal has now when the newest here differ, and runs the newest there are; without an answer
+# this client goes on: run_newest_files <origin> <key> [driver words...]
+run_newest_files() {
+    local origin=$1 key=$2 digest newest
+    shift 2
+    digest=$(read_journal_client "$origin" "$key" digest) || digest=
+    newest=$(print_newest_client "$origin" "$JOURNAL_BUNDLE") || newest=$JOURNAL_BUNDLE
+    if is_client_digest "$digest" && [ "$(print_client_digest "$newest")" != "$digest" ]; then
+        fetch_client "$origin" "$key" "$origin/terminal/client/files" "$digest" "$JOURNAL_BUNDLE" || :
+        [ -z "$(print_update_failure "$origin")" ] || print_text launcher.not_renewed >&2
+        newest=$(print_newest_client "$origin" "$JOURNAL_BUNDLE") || return 0
+    fi
+    [ "$newest" != "$JOURNAL_BUNDLE" ] && [ -f "$newest/launcher.sh" ] || return 0
+    remove_work_folder
+    run_client "$newest" "$@"
+}
+
+# Runs the launcher of another client in place of this one: run_client <client> [driver words...]
+run_client() {
+    JOURNAL_CLIENT_RENEWED=1
+    JOURNAL_BUNDLE=$1
+    JOURNAL_TEXTS=
+    export JOURNAL_CLIENT_RENEWED JOURNAL_BUNDLE JOURNAL_TEXTS
+    shift
+    exec sh "$JOURNAL_BUNDLE/launcher.sh" "$@"
+}
+
+# Prints what the journal says of its client under the name, the commit it runs or the digest of its files:
+# read_journal_client <origin> <key> <name>
+read_journal_client() {
+    require_safe_origin "$1"
+    send_signed "$2" --fail --max-time 10 --max-filesize 4096 "$1/terminal/client" |
+        jq -r --arg name "$3" '.[$name] // empty'
+}
+
 # Prints the commit the journal runs; fails when it does not answer with one.
 read_journal_commit() {
     local commit
-    require_safe_origin "$1"
-    commit=$(send_signed "$2" --fail --max-time 10 --max-filesize 4096 "$1/terminal/client" |
-        jq -r '.commit // empty') || return 1
+    commit=$(read_journal_client "$1" "$2" commit) || return 1
     case "$commit" in
         *[!0-9a-f]* | '') return 1 ;;
     esac
@@ -76,8 +118,9 @@ is_newer_on_branch() {
         GIT_NO_LAZY_FETCH=1 git -C "$1/history" merge-base --is-ancestor "$2" HEAD 2> /dev/null
 }
 
+# Asks whether to renew; the answer Always is kept on this computer, for this address alone.
 confirm_renewal() {
-    local values status=0
+    local values status=0 UPDATES_ORIGIN=$1
     values=$(mktemp) || return 1
     jq -n --arg journal "$1" '{journal: $journal}' > "$values" &&
         run_screen "$JOURNAL_BUNDLE/offline/renew-client.json" "$values" < /dev/tty 2> /dev/tty || status=1

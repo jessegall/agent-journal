@@ -5,14 +5,23 @@ declare(strict_types=1);
 namespace Domain\Chat\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Http\Data\PageActionData;
 
 /**
- * What a chat says above its messages, with the command that solves it.
+ * What a chat says above its messages, with the command or the button that solves it.
  */
 final class ChatNotice extends JournalDto
 {
+    /**
+     * @param  string  $text
+     * @param  Option<string>  $command  what the user runs in a terminal
+     * @param  Option<PageActionData>  $action  what the user presses in the chat
+     */
     public function __construct(
         public readonly string $text,
-        public readonly string $command,
+        public readonly Option $command = new None(),
+        public readonly Option $action = new None(),
     ) {}
 }

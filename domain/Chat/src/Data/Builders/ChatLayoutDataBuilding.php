@@ -8,6 +8,7 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
 use App\Engine\Options\Option;
+use App\Http\Data\PageActionData;
 use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Chat\Data\ChatLayoutData;
 
@@ -161,6 +162,17 @@ final class ChatLayoutDataBuilding extends ValueBuilding
     public function offlineCommand(mixed $offlineCommand): self
     {
         return $this->with('offlineCommand', $offlineCommand);
+    }
+
+    /**
+     * The builder with the offline action set.
+     *
+     * @param  Option<PageActionData>|PageActionData  $offlineAction
+     * @return self
+     */
+    public function offlineAction(mixed $offlineAction): self
+    {
+        return $this->with('offlineAction', $offlineAction);
     }
 
     /**

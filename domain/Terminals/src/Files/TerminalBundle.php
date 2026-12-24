@@ -67,6 +67,16 @@ final readonly class TerminalBundle
     }
 
     /**
+     * What every file of the bundle holds, by its path in the bundle.
+     *
+     * @return array<string, string>
+     */
+    public function contents(): array
+    {
+        return array_map($this->files->get(...), $this->sources());
+    }
+
+    /**
      * Every file of the bundle: its path in the bundle and its path on disk.
      *
      * @return array<string, string>

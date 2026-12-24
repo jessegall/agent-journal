@@ -7,6 +7,7 @@ namespace Domain\Terminals\States;
 use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Drivers\HookCall;
 use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Contracts\StateBuilder;
@@ -15,6 +16,8 @@ use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Messages\TypedPromptReader;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Terminals\Commands\CreateTerminalMessage\CreateTerminalMessageCommand;
+use Domain\Terminals\Events\TerminalChatReconnected;
+use Domain\Terminals\Jobs\NameLostSchedules;
 use Domain\Terminals\Models\TerminalChat;
 use Generator;
 use Override;
@@ -54,6 +57,28 @@ final class TerminalChatState extends ActorState
     public function onEnter(): Generator
     {
         yield $this->states->build(ClosingWordsState::class, [], $this->actorId);
+    }
+
+    // ----------[ Events ]----------
+
+    /**
+     * Has the agent check what it scheduled once its terminal started again, as a driver keeps that in its session.
+     *
+     * @param  TerminalChatReconnected  $event
+     * @return Generator<int, NameLostSchedules>
+     */
+    #[ForActor('agentActorId')]
+    public function onTerminalChatReconnected(TerminalChatReconnected $event): Generator
+    {
+        $prompts = $this->scheduledPrompts;
+
+        if ($prompts === []) {
+            return;
+        }
+
+        $this->scheduledPrompts = [];
+
+        yield new NameLostSchedules($event->terminalChatId, $prompts);
     }
 
     // ----------[ Hooks ]----------

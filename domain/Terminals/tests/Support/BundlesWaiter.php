@@ -45,6 +45,11 @@ trait BundlesWaiter
         File::copy(base_path('domain/Terminals/resources/terminal/lib/digest.sh'), "{$bundle}/lib/digest.sh");
 
         File::copy(
+            base_path('domain/Terminals/resources/terminal/lib/journal-updates.sh'),
+            "{$bundle}/lib/journal-updates.sh",
+        );
+
+        File::copy(
             base_path("resources/terminal-drivers/{$driver}/lib/wake/{$driver}.sh"),
             "{$bundle}/lib/wake/{$driver}.sh",
         );

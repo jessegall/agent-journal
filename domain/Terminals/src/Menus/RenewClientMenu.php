@@ -12,7 +12,7 @@ use App\Http\TerminalMenus\TerminalMenu;
 use Override;
 
 /**
- * The question whether the journal command on this machine is updated to the version the journal runs.
+ * The question whether the journal command on this machine is updated to the version the journal runs, once or from now on.
  */
 #[TerminalKey('renew-client')]
 #[Pregenerated('domain/Terminals/resources/terminal/offline/renew-client.json')]
@@ -44,10 +44,11 @@ final class RenewClientMenu extends TerminalMenu
     {
         $later = $this->item('later')->onSelect(MenuAction::cancel());
         $update = $this->item('update')->onSelect(MenuAction::goOn());
+        $always = $this->item('always')->onSelectWithKey(UpdatesMenu::ACTION, UpdatesMenu::ANSWER);
 
         return [
             Menu::header($this->title(), '{state.journal}'),
-            Menu::confirm($this->text('prompt'), $this->text('note'), $later, $update),
+            Menu::confirm($this->text('prompt'), $this->text('note'), $later, $update, $always),
             Menu::confirmKeys(),
         ];
     }

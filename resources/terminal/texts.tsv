@@ -172,6 +172,7 @@ launcher.no_driver	journal: there is no driver called :driver. Run journal to ch
 launcher.no_panic	journal: no panic started. An agent that works on the journal itself runs it alone on the line: journal panic "<why>"
 launcher.no_run	journal: no conversation runs in this folder; start one with journal.
 launcher.not_renewed	journal: the newer journal command could not be installed; this one goes on.
+launcher.not_started_again	journal: the terminal could not start again. Go on with journal chat :chat
 launcher.nothing_to_continue	journal: no chat of this folder can be continued here, so a new one starts.
 launcher.old_link	This folder was linked with an older journal command: link it again from its project page to install the new one.
 launcher.panic	For your next 10 tool uses the journal blocks nothing. Fix what locked you out.
@@ -185,6 +186,7 @@ launcher.screen_unknown	the journal sends a screen this version cannot draw; upd
 launcher.screen_unsent	the journal did not send its screen
 launcher.session_missing	journal: the earlier session is no longer in this folder on this machine. The driver was not started.
 launcher.settings_elsewhere	:key cannot open the settings in this terminal. Open them with journal settings in another terminal.
+launcher.starts_again	journal: starting again on the newest files
 launcher.turn_failed	The program ended with an error and did not say why.
 launcher.unconfigured	journal: the chat configuration could not be written. No driver was started.
 launcher.unlinked	this folder is no longer linked to the journal; link it again from its project page
@@ -325,3 +327,5 @@ update.updating	Updating :installed to :tip
 update.work_runs	Work still runs, so nothing changed: :answer. Run the update again once it has ended.
 update.work_started	Work still runs after the new version was built, so the old one is back. Run the update again once it has ended.
 update.work_unknown	The journal could not say whether work runs, so nothing changed: :answer. Start it with docker compose up -d, then run the update again.
+updates.no_terminal	journal: journal updates needs a terminal to ask you in.
+updates.open_address	journal: :address is not a safe address, so its files are not taken by themselves. Use https.
