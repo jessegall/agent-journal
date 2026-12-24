@@ -48,9 +48,7 @@ export function useChildCards(cards: () => ChildCardData[], pageHref: () => stri
         openOverPage(card);
     });
 
-    watch(() => cards().find((card) => card.opensWithPage && opensAt(card) !== "tabs"), openNamed, {
-        immediate: true,
-    });
+    watch(() => cards().find((card) => isNamed(card) && opensAt(card) !== "tabs"), openNamed, { immediate: true });
 
     watch(openKey, (key) => key === null && leaveCardAddress());
 
@@ -63,6 +61,14 @@ export function useChildCards(cards: () => ChildCardData[], pageHref: () => stri
     onMounted(openTabAgain);
 
     onUnmounted(stopListening);
+
+    /**
+     * Whether the address names the card. The page keeps saying so after the card left the address, so the address
+     * decides: a card the viewer closed stays closed.
+     */
+    function isNamed(card: ChildCardData): boolean {
+        return card.opensWithPage && new URL(page.url, window.location.origin).searchParams.get("card") === card.key;
+    }
 
     /** The card the page has open as a tab. */
     function openTab(): ChildCardData | undefined {
