@@ -7,13 +7,12 @@ namespace Domain\Core\Agents\States;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Models\Actor;
 use App\Engine\Drivers\HookCall;
-use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Sessions\RunDeliveries;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
@@ -30,6 +29,7 @@ use Domain\Core\Agents\Contracts\TurnQuestionReader;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
+use Domain\Core\Agents\Messages\TypedPromptReader;
 use Domain\Core\Agents\States\Concerns\EndsWhenReplied;
 use Domain\Core\Agents\States\Contracts\ReplyOwingState;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -141,7 +141,7 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
         private readonly ReplyTriggerResolver $triggers,
         private readonly TaggedReply $replies,
         private readonly TurnQuestionReader $questions,
-        private readonly RunDeliveries $deliveries,
+        private readonly TypedPromptReader $prompts,
     ) {}
 
     /**
@@ -204,7 +204,7 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
     {
         $prompt = trim((string) $call->promptText());
 
-        $this->isStartedByJournal = Option::fromValue($prompt)->isEmpty() || JournalPrompt::isGiven($prompt);
+        $this->isStartedByJournal = ! $this->prompts->isTyped($prompt, $this->actorId);
         $this->givenMessageIds = MessageTextWriter::messageIdsIn($prompt);
         $this->isAtPrompt = true;
         $this->isSeen = $this->isSeen || in_array($this->messageId, $this->givenMessageIds, true);
@@ -402,43 +402,17 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
     }
 
     /**
-     * Whether the closing words of the running turn go to this message as its answer, as those of a turn in a terminal
-     * do to the message that started it. A stop without words closes with those of the stop refused before it; words that
-     * only close an answer the agent sent in its own chat go nowhere.
+     * Whether the closing words of the running turn in a terminal go to this message as its answer.
      */
     private function isRepliedToWith(HookCall $call): bool
     {
-        if (! $this->isStartedByJournal) {
-            return false;
-        }
+        $isTyped = ! $this->isStartedByJournal;
 
         return $this->runs->openRunOfActor($this->actorId)
             ->filter(static fn (DriverRun $open): bool => $open->type->is(DriverRunType::Terminal))
-            ->filter($this->hasWords($call, ?))
-            ->filter($this->isQuestionOf(...))
-            ->isDefined();
-    }
-
-    /**
-     * Whether the message is the question the run's closing words go to.
-     */
-    private function isQuestionOf(DriverRun $run): bool
-    {
-        return InboxSubject::inboxIdOf($run->subject)
-            ->flatMap($this->questions->questionFor($this->actorId, ?, $this->givenMessageIds))
+            ->map(static fn (DriverRun $open): RunOrigin => $open->origin())
+            ->flatMap($this->questions->questionAnsweredBy($call, ?, $isTyped, $this->givenMessageIds))
             ->filter(fn (MessageContract $question): bool => $question->id === $this->messageId)
-            ->isDefined();
-    }
-
-    /**
-     * Whether the agent closes its turn with words that are written, those of a stop refused just before included.
-     */
-    private function hasWords(HookCall $call, DriverRun $run): bool
-    {
-        return Option::fromValue(trim((string) $call->closingWords()))
-            ->orElse($this->runs->wordsOfRefusedStop($run->origin()))
-            ->filter(fn (): bool => ! $this->deliveries->hasJustAnswered($run->subject))
-            ->filter(fn (string $words): bool => ! $this->deliveries->isClosingReply($run->origin(), $words))
             ->isDefined();
     }
 

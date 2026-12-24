@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Pages;
 
-use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
-use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\RenameInbox\RenameInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Http\Pages\InboxShowPage;
@@ -18,11 +16,6 @@ use Tests\Support\EngineTestCase;
 #[PageTest(InboxShowPage::class)]
 final class InboxShowPageTest extends EngineTestCase
 {
-    /**
-     * The greeting.
-     */
-    private const string GREETING = 'Hello team';
-
     public function test_the_inbox_shows_beside_the_list_with_its_messages(): void
     {
         $actor = $this->actor();
@@ -87,21 +80,6 @@ final class InboxShowPageTest extends EngineTestCase
         $this->assertContains('messages.items', $nextPage->viewData('page')['mergeProps']);
     }
 
-    public function test_the_write_form_makes_the_message(): void
-    {
-        $actor = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Team', members: [$actor]);
-        $address = ReaderActionAddress::of(CreateMessageCommand::class, $inbox->id);
-
-        $this->from(route('inboxes.show', $inbox->id))->post($address, ['body' => self::GREETING])->assertRedirect();
-
-        $this->assertDatabaseHas('messages', [
-            'inbox_id' => $inbox->id,
-            'body' => self::GREETING,
-        ]);
-    }
-
     public function test_the_rename_form_gives_the_inbox_the_name_it_sends(): void
     {
         $actor = $this->actor();
@@ -118,17 +96,6 @@ final class InboxShowPageTest extends EngineTestCase
         $this->from(route('inboxes.show', $inbox->id))->post($rename['url'], ['label' => 'Crew'])->assertRedirect();
 
         $this->assertSame('Crew', $this->domain(InboxesApi::class)->findOrFailById($inbox->id)->label);
-    }
-
-    public function test_an_empty_message_is_refused_at_its_field(): void
-    {
-        $actor = $this->actor();
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$actor]);
-        $address = ReaderActionAddress::of(CreateMessageCommand::class, $inbox->id);
-
-        $this->withExceptionHandling();
-
-        $this->from(route('inboxes.show', $inbox->id))->post($address, ['body' => ''])->assertSessionHasErrors('body');
     }
 
     public function test_an_unknown_inbox_is_not_found(): void

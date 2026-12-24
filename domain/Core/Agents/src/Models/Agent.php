@@ -138,6 +138,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> onAccount(string $accountId)
  * @method static \App\Engine\Domains\ModelQuery<static> outsideAccounts(list<string> $accountIds)
  * @method static \App\Engine\Domains\ModelQuery<static> parentOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> possiblyAtWork(list<string> $waitingActorIds)
@@ -1213,6 +1214,18 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     protected function parentOf(Builder $query, string $actorId): void
     {
         $query->whereHas('children', static fn (Builder $children): Builder => $children->where('actor_id', $actorId));
+    }
+
+    /**
+     * Limits the query to the agents that work on the account.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $accountId
+     */
+    #[Scope]
+    protected function onAccount(Builder $query, string $accountId): void
+    {
+        $query->where('account_id', $accountId);
     }
 
     /**

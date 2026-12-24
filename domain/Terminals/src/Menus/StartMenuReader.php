@@ -44,7 +44,7 @@ final readonly class StartMenuReader
     public function optionsFor(ProjectContract $project, StartSelection $selection): StartOptions
     {
         $provider = $this->providerOf($selection->driver);
-        $held = Account::query()->heldFor($provider)->allowedFor($project->actorId)->newestFirst()->get()->all();
+        $held = Account::query()->offeredTo($provider, [$project->actorId])->get()->all();
         $local = Account::query()->localOf($project->actorId, $provider)->option();
 
         return new StartOptions($this->providers->all(), $provider, $selection, $held, $local);

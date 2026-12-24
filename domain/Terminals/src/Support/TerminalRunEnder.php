@@ -55,7 +55,7 @@ final readonly class TerminalRunEnder
                     $work->id,
                     $run->id,
                     __('terminals.subagent.stopped', ['reason' => $failure]),
-                    $run->isTurnOpen(),
+                    $run->hasUnfinishedTurn(),
                 );
             }
         }

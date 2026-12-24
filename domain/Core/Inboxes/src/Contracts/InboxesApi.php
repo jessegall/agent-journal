@@ -13,8 +13,8 @@ use App\Engine\Domains\Paginated;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\RunOrigin;
-use Carbon\CarbonInterface;
 use Domain\Core\Inboxes;
+use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
@@ -140,34 +140,15 @@ interface InboxesApi extends ResourceApi
     public function read(string|array $inboxIds, array $versions): void;
 
     /**
-     * Writes a message of the acting actor under the key its browser gave it: once, however often it is sent, and with
-     * the words of a newer version when the browser sends one; an older copy that arrives late changes nothing.
-     *
-     * @param  string  $inboxId
-     * @param  string  $key
-     * @param  int  $revision  which version of the message this is
-     * @param  string  $body
-     * @param  Option<string>  $repliesToMessageId
-     * @param  list<UploadedFile>  $files
-     * @return MessageHeader
-     */
-    public function sendKeyed(
-        string $inboxId,
-        string $key,
-        int $revision,
-        string $body,
-        Option $repliesToMessageId,
-        array $files,
-    ): MessageHeader;
-
-    /**
      * Writes a message of the acting actor, as a reply or on its own, with the files sent with it. From a run it is the
-     * reply its turn ended with, and replies to the messages its words name as well.
+     * reply its turn ended with, and replies to the messages its words name as well. A copy with a key is written once,
+     * however often it is sent, and takes the words of a newer version; an older one that arrives late changes nothing.
      *
      * @param  string  $recipient  the inbox, or who gets it, such as agent:17, in the inbox they have together
      * @param  string  $body
      * @param  Option<string>  $repliesToMessageId
      * @param  Option<RunOrigin>  $origin
+     * @param  Option<MessageCopy>  $copy  none for a message sent once, written now
      * @param  UploadedFile|list<UploadedFile>  ...$files
      * @return MessageHeader
      */
@@ -176,24 +157,8 @@ interface InboxesApi extends ResourceApi
         string $body,
         Option $repliesToMessageId = new None(),
         Option $origin = new None(),
+        Option $copy = new None(),
         UploadedFile|array ...$files,
-    ): MessageHeader;
-
-    /**
-     * Sends what an agent wrote a moment ago, which stands in the inbox where it was written. Sent again under the same
-     * key it stays one message, which takes the longer text.
-     *
-     * @param  string  $inboxId
-     * @param  string  $body
-     * @param  Option<CarbonInterface>  $writtenAt  none for right now
-     * @param  Option<string>  $key
-     * @return MessageHeader
-     */
-    public function sendWritten(
-        string $inboxId,
-        string $body,
-        Option $writtenAt = new None(),
-        Option $key = new None(),
     ): MessageHeader;
 
     /**

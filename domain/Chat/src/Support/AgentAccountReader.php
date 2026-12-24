@@ -6,8 +6,8 @@ namespace Domain\Chat\Support;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Options\Some;
 use Domain\Core\Agents\Contracts\AgentContract;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
@@ -33,11 +33,6 @@ final readonly class AgentAccountReader
 
         $viewerId = $this->current->actor()->actorId();
 
-        return Account::query()->heldFor($provider)
-            ->where(static fn (Builder $offered) => $offered
-                ->where('id', $agent->accountId)
-                ->orWhere(static fn (Builder $usable) => $usable->allowedFor($viewerId)))
-            ->newestFirst()
-            ->get();
+        return Account::query()->offeredTo($provider, [$viewerId], new Some($agent->accountId))->get();
     }
 }

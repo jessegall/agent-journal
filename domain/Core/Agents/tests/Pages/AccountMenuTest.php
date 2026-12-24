@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Pages;
 
+use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\Option;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\MenuRequest;
 use Domain\Core\Agents\Data\AddAccountDialogData;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
 use Domain\Core\Agents\Http\Menus\Actions\RenameAccountMenuActionData;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -59,6 +62,26 @@ final class AccountMenuTest extends EngineTestCase
         $accountId = $this->codexAccount('Work');
         $groups = $this->open($accountId, $actor)->get()->toArray()['groups'];
         $consequence = __('agents.account.consequence_of', ['label' => 'Home']);
+
+        $this->assertStringContainsString($consequence, end($groups)['items'][0]['action']['page']['confirm']);
+    }
+
+    public function test_the_question_says_what_the_agents_of_another_user_do(): void
+    {
+        $actor = $this->actor();
+        $other = $this->newActor();
+
+        $this->codexAccount('Home');
+
+        $accountId = $this->codexAccount('Work');
+        $agent = $this->agentOn($accountId);
+
+        Agent::query()->whereKey($agent->id)->update(['owner_actor_id' => $other->actorId()]);
+        Account::query()->update(['is_for_everyone' => false]);
+
+        $label = new CodexAccountProvider()->label();
+        $groups = $this->open($accountId, $actor)->get()->toArray()['groups'];
+        $consequence = __('agents.account.consequence_of.get_or_else', ['label' => $label]);
 
         $this->assertStringContainsString($consequence, end($groups)['items'][0]['action']['page']['confirm']);
     }

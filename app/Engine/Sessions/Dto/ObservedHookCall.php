@@ -42,6 +42,16 @@ final class ObservedHookCall extends JournalDto
     }
 
     /**
+     * Whether a turn runs after the call: it is a prompt, or a stop the journal refused.
+     */
+    public function opensTurn(): bool
+    {
+        $isStop = $this->call->isOf(HookType::StopRequested);
+
+        return $this->call->isOf(HookType::PromptSubmitted) || ($isStop && ! $this->isAcceptedStop());
+    }
+
+    /**
      * Whether no turn of the driver runs after the call.
      */
     public function endsTurn(): bool

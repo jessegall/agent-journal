@@ -470,6 +470,20 @@ final class ReplyToMessageStateTest extends EngineTestCase
         $this->assertStringContainsString($secondId, $refused->reason->getOrElse(''));
     }
 
+    public function test_a_users_message_read_in_a_turn_the_driver_started_is_left_for_its_closing_words(): void
+    {
+        $prompt = '<task-notification>done</task-notification>';
+
+        $this->startTurnElsewhere(DriverRunType::Terminal);
+        $this->listen(HookType::PromptSubmitted, ToolType::Other, ['prompt' => $prompt]);
+        $this->read($this->write());
+
+        $words = ['last_assistant_message' => 'The blue one.'];
+        $response = $this->listen(HookType::StopRequested, ToolType::Other, $words);
+
+        $this->assertNotSame(HookDecision::Deny, $response->decision);
+    }
+
     public function test_a_message_of_a_deleted_agent_refuses_no_stop_and_one_of_a_user_still_does(): void
     {
         $writer = $this->agentOn($this->codexAccount('Agent'));

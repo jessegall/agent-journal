@@ -22,6 +22,7 @@ use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Contracts\TurnQuestionReader;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Messages\MessageTextWriter;
+use Domain\Core\Agents\Messages\TypedPromptReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Data\CreateMessageData;
@@ -29,7 +30,6 @@ use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Support\AnsweredMessageReader;
 use Domain\Terminals\Commands\CreateTerminalMessage\CreateTerminalMessageCommand;
 use Domain\Terminals\Models\TerminalChat;
-use Domain\Terminals\Support\TypedPromptReader;
 use Generator;
 
 /**
@@ -102,7 +102,8 @@ final class ClosingWordsState extends ActorState
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
     {
-        $words = $this->wordsOf($call);
+        $origin = $this->run->origin();
+        $words = $this->questions->closingWordsOf($call, $origin)->getOrElse('');
 
         $isEmpty = Option::fromValue($words)->isEmpty();
         $isRepeated = $this->writtenWords->select($words)->isDefined();
@@ -116,7 +117,7 @@ final class ClosingWordsState extends ActorState
             $this->writtenWords = new Some($words);
 
             $subject = InboxSubject::of($chat->inbox_id);
-            $hasJustAnswered = $this->deliveries->hasJustAnswered($subject) || $this->isClosingReply($words);
+            $hasJustAnswered = $this->questions->onlyCloseReply($words, $subject, $origin);
             $body = $this->bodyOf($chat, $words, $hasJustAnswered);
 
             if (Option::fromValue($body)->isEmpty()) {
@@ -125,8 +126,15 @@ final class ClosingWordsState extends ActorState
                 return;
             }
 
-            foreach ($this->questionOfAgent($chat) as $question) {
-                yield new AtomicCommandBatch($this->answerTo($question, $body));
+            $question = $this->questions->questionFor(
+                $this->actorId,
+                $chat->inbox_id,
+                $this->isTyped,
+                $this->givenMessageIds,
+            );
+
+            foreach ($question as $asked) {
+                yield new AtomicCommandBatch($this->answerTo($asked, $body));
 
                 return;
             }
@@ -153,21 +161,6 @@ final class ClosingWordsState extends ActorState
         }
 
         return MessageTextWriter::messageIdsIn((string) $call->promptText());
-    }
-
-    /**
-     * The words the agent closes its turn with: those of a stop the journal refused before, when it stops again without
-     * words, as it has to after it kept a memory.
-     */
-    private function wordsOf(HookCall $call): string
-    {
-        $words = trim((string) $call->closingWords());
-
-        if (Option::fromValue($words)->isDefined()) {
-            return $words;
-        }
-
-        return $this->refusedWords();
     }
 
     /**
@@ -219,21 +212,6 @@ final class ClosingWordsState extends ActorState
         }
 
         return $refused;
-    }
-
-    /**
-     * The question the turn answers in an inbox beside the agent's chat; none for a turn a user typed.
-     *
-     * @param  TerminalChat  $chat
-     * @return Option<MessageContract>
-     */
-    private function questionOfAgent(TerminalChat $chat): Option
-    {
-        if ($this->isTyped) {
-            return new None();
-        }
-
-        return $this->questions->questionFor($this->actorId, $chat->inbox_id, $this->givenMessageIds);
     }
 
     /**

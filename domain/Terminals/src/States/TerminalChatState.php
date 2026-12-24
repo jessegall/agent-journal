@@ -12,10 +12,10 @@ use App\Engine\States\Attributes\State;
 use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\AgentActorType;
+use Domain\Core\Agents\Messages\TypedPromptReader;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Terminals\Commands\CreateTerminalMessage\CreateTerminalMessageCommand;
 use Domain\Terminals\Models\TerminalChat;
-use Domain\Terminals\Support\TypedPromptReader;
 use Generator;
 use Override;
 

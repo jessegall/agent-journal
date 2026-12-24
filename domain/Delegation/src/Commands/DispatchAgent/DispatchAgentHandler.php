@@ -23,11 +23,11 @@ use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\SubagentRunner;
 use Domain\Core\Agents\Data\StartedConversationData;
+use Domain\Core\Agents\Dto\AgentChoice;
 use Domain\Core\Agents\Dto\SubagentStartOptions;
 use Domain\Delegation\Contracts\DispatchExtension;
 use Domain\Delegation\Data\DispatchAgentData;
 use Domain\Delegation\Data\DispatchedAgentData;
-use Domain\Delegation\Dto\AgentChoice;
 use Domain\Delegation\Dto\DispatchRequest;
 use Domain\Delegation\Exceptions\DelegationRefused;
 use Domain\Delegation\Support\SubagentRunnerResolver;
@@ -96,7 +96,14 @@ final readonly class DispatchAgentHandler extends CommandHandler
     ): DispatchedAgentData {
         $extensions = $this->journal->extensions()->implementing(DispatchExtension::class)->make();
         $texts = self::textsOf($extensions, $data, $parent);
-        $choice = AgentChoice::of($data, $profile, $this->providers);
+        $ofProfile = new AgentChoice($profile->driver, $profile->model, $profile->effort);
+
+        $choice = $ofProfile->with(
+            $this->providers,
+            $data->providerChoice(),
+            $data->modelChoice(),
+            $data->effortChoice(),
+        );
         $mode = $data->modeFor($profile->writesFiles() && $this->worksInProject($origin));
         $place = $this->placeOf($origin);
         $runner = $this->runnerFor($data, $place);

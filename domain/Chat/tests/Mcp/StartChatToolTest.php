@@ -15,6 +15,7 @@ use Domain\Chat\Mcp\Tools\StartChatTool;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\StartedConversationData;
+use Domain\Core\Agents\Exceptions\AgentChoiceRefused;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -134,6 +135,25 @@ final class StartChatToolTest extends EngineTestCase
         $this->assertSame($profile->id, $worksBy->values()->firstOrFail()->id);
         $this->assertSame('sonnet', $started->model->value);
         $this->assertSame($claudeAccountId, $started->account_id);
+    }
+
+    public function test_an_effort_the_provider_does_not_have_is_refused_with_those_it_has(): void
+    {
+        $this->actor();
+
+        $first = $this->conversation();
+        $agent = $this->agentIn($first);
+
+        $this->asActor($agent, function () use ($agent, $first): void {
+            $this->workInRun($agent, $first->inbox->id);
+
+            $refused = AgentChoiceRefused::unknownEffort('huge', new CodexAccountProvider()->effortKeys());
+
+            JournalServer::tool(StartChatTool::class, [...self::CHAT, 'effort' => 'huge'])
+                ->assertHasErrors([$refused->getMessage()]);
+        });
+
+        $this->assertSame(1, Agent::query()->count());
     }
 
     public function test_an_agent_in_a_chat_without_a_user_such_as_a_subagent_is_refused(): void

@@ -12,7 +12,6 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Contracts\NativeSubagentReader;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
-use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use App\Engine\States\Contracts\KnownFrameReader;
@@ -378,12 +377,11 @@ final readonly class SubagentProgressReader
     }
 
     /**
-     * Whether this run has a turn that can still produce a report.
+     * Whether this run has a turn that can still produce a report, or is a terminal whose first turn is still to come.
      */
     private static function isInTurn(DriverRun $run): bool
     {
-        return ! $run->is_ended
-            && ($run->type->is(DriverRunType::Turn) || $run->isTurnOpen() || ! $run->hasNewestHookCalls());
+        return $run->isTurnOpen() || (! $run->is_ended && ! $run->hasNewestHookCalls());
     }
 
     /**

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Terminals\Support;
+namespace Domain\Core\Agents\Messages;
 
 use App\Engine\Actors\Contracts\ActorDriverReader;
 use App\Engine\Actors\Contracts\ActorResolver;

@@ -84,7 +84,7 @@ final class DriverRunStoreTest extends EngineTestCase
         $this->assertTrue($this->runs()->workingRunOf('inbox:chat')->isEmpty());
     }
 
-    public function test_a_run_left_open_works_no_longer_once_its_agent_is_offline(): void
+    public function test_a_headless_turn_that_is_silent_for_long_still_runs_until_its_end(): void
     {
         $this->app->instance(DockerService::class, new SeenDocker());
         $this->startRun('chat', 'lost');
@@ -92,7 +92,7 @@ final class DriverRunStoreTest extends EngineTestCase
         $this->travel(16)->minutes();
         $this->app->make(SetStaleActorsOffline::class)();
 
-        $this->assertTrue($this->runs()->workingRunOf('inbox:chat')->isEmpty());
+        $this->assertTrue($this->runs()->workingRunOf('inbox:chat')->isDefined());
     }
 
     public function test_a_started_run_raises_its_start(): void
