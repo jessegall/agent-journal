@@ -23,6 +23,7 @@ use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Chat\Support\RecordMomentRegistry;
 use Domain\Chat\Support\ShownMessageOpener;
+use Domain\Core\Inboxes\Contracts\MessageReactionEvent;
 use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\Models\Inbox;
 use Override;
@@ -92,7 +93,8 @@ final class NewestChatEntriesDataResolver implements PageResolver
     {
         $place = $this->chat->place();
         $marks = $this->newestPage()->marks();
-        $events = DataResolver::broadcastNamesAt(ChatPageLayout::CONVERSATION_EVENTS, [$place]);
+        $ofChat = [...ChatPageLayout::CONVERSATION_EVENTS, MessageReactionEvent::class];
+        $events = DataResolver::broadcastNamesAt($ofChat, [$place]);
 
         $boxed = $marks->filter(static fn (ChatMark $mark): bool => $mark->isMessageBox())
             ->map(static fn (ChatMark $box): string => $box->boxedInboxId())

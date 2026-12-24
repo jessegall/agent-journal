@@ -22,6 +22,7 @@ use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\SubagentMessageFilters;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Contracts\MessageReactionEvent;
 use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -94,7 +95,7 @@ final readonly class ChatSubagentConversationResolver implements PageResolver
         return [
             DataResolver::broadcastNameAt(ChatEvent::class, $this->chat->place()),
             DataResolver::broadcastNameAt(AgentEvent::class, RecordReference::toActor($agent->actorId)),
-            ...DataResolver::broadcastNamesAt([MessageEvent::class], $inboxes),
+            ...DataResolver::broadcastNamesAt([MessageEvent::class, MessageReactionEvent::class], $inboxes),
         ];
     }
 }

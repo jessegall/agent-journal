@@ -6,6 +6,7 @@ namespace Tests\Support;
 
 use App\Http\Middleware\AnswerWithChanges;
 use App\Http\Middleware\LoadChildPage;
+use Domain\Chat\Http\Requests\ChatRequest;
 use Illuminate\Testing\TestResponse;
 use Inertia\Support\Header;
 use Symfony\Component\HttpFoundation\Response;
@@ -79,7 +80,10 @@ trait SwitchesPages
      */
     protected function press(array $shown, string $method, string $address, array $values = []): TestResponse
     {
+        $cursor = $shown['props']['entries']['changeCursor'] ?? null;
+
         return $this->follow($shown, $method, $address, $values, [
+            ...($cursor === null ? [] : [ChatRequest::CHANGE_CURSOR_HEADER => $cursor]),
             Header::PARTIAL_COMPONENT => $shown['component'],
             Header::PARTIAL_ONLY => AnswerWithChanges::CHANGES,
             AnswerWithChanges::ACTION_HEADER => 'pressed-action',

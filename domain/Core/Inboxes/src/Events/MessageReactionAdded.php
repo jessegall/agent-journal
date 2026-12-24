@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Events;
 
+use Domain\Core\Inboxes\Contracts\MessageReactionEvent;
 use Domain\Core\Inboxes\Enums\Reaction;
 
 /**
  * An actor reacted to a message.
  */
-final readonly class MessageReactionAdded implements MessageEvent
+final readonly class MessageReactionAdded implements MessageReactionEvent
 {
     /**
      * @param  string  $inboxId
