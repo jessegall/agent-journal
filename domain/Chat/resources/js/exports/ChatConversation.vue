@@ -217,6 +217,12 @@ const shownStop = computed(
 const shownAgentBar = computed(() => shownAgentBarOf(props.agentBar, shownStop.value));
 /** The words typed as a new message, which hold no files. */
 const typedWords = computed(() => (isEditing.value || draftFiles.value.length > 0 ? "" : draftBody.value));
+/** Whether the message box stands as it is again after a reload: the browser keeps its words alone. */
+const isDraftKept = computed(() => !isEditing.value && replyingTo.value === null);
+/** Whether a reload would lose files, or a message that did not reach the server. */
+const hasUnsaved = computed(
+    () => draftFiles.value.length + waitingHere.value.length + refused.value.length > 0 || pending.value !== null,
+);
 
 const turns = computed(() => turnsOf(shownEntries.value, new Date()));
 
@@ -593,6 +599,8 @@ defineExpose({
                     :stop="shownStop"
                     @send="writeMessage"
                     :is-editing="isEditing"
+                    :data-draft-kept="isDraftKept || undefined"
+                    :data-unsaved="hasUnsaved || undefined"
                     @cancel-reply="replyingTo = null"
                     @cancel-edit="endEdit"
                     @edit-last="editLast"
