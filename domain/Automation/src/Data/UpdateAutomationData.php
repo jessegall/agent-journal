@@ -18,6 +18,14 @@ final class UpdateAutomationData extends CommandData
 {
     use NamesCheck;
 
+    /**
+     * @param  string  $title
+     * @param  TriggerData  $trigger
+     * @param  ChosenActionData  $action
+     * @param  int  $version
+     * @param  Limit  $limit
+     * @param  array<string, array<string, mixed>|null>  $integrations  only those that change
+     */
     public function __construct(
         #[Trimmed]
         #[Max(120)]
@@ -28,6 +36,7 @@ final class UpdateAutomationData extends CommandData
         #[Min(1)]
         public readonly int $version,
         public readonly Limit $limit = Limit::None,
+        public readonly array $integrations = [],
     ) {}
 
     /**

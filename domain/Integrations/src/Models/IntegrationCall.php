@@ -42,6 +42,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestOfAccounts(list<string> $accountIds)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withOutcome(\Domain\Integrations\Enums\CallOutcome $outcome)
  *
@@ -174,6 +175,23 @@ final class IntegrationCall extends RootModel implements Prunable
     protected function newestFirst(Builder $query): void
     {
         $query->orderByDesc('id');
+    }
+
+    /**
+     * Limits the query to the last call of each of the integrations.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $accountIds
+     */
+    #[Scope]
+    protected function newestOfAccounts(Builder $query, array $accountIds): void
+    {
+        $newest = self::query()->toBase()
+            ->selectRaw('max(id)')
+            ->whereIn('account_id', $accountIds)
+            ->groupBy('account_id');
+
+        $query->whereIn('id', $newest);
     }
 
     /**

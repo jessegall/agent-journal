@@ -21,6 +21,7 @@ use Domain\Automation\Resources\AutomationResource;
 use Domain\Automation\Resources\AutomationRunResource;
 use Domain\Automation\Support\ActionRegistry;
 use Domain\Automation\Support\AutomationAccess;
+use Domain\Automation\Support\AutomationServices;
 use Domain\Automation\Support\CheckRunners;
 use Domain\Automation\Support\PlaceAccessRegistry;
 use Domain\Automation\Support\Reach;
@@ -39,6 +40,7 @@ final readonly class AutomationToolAccess
         private ActionRegistry $actions,
         private AutomationAccess $access,
         private CheckRunners $checks,
+        private AutomationServices $services,
     ) {}
 
     /**
@@ -273,5 +275,28 @@ final readonly class AutomationToolAccess
         );
 
         return array_map(static fn (Action $action): ActionDescriptionData => $action->describe(), $choices);
+    }
+
+    /**
+     * The integrations it uses, each with its name, how far it is and whether its changes ask first.
+     *
+     * @param  Automation  $automation
+     * @return list<array<string, string>>
+     */
+    public function integrationsOf(Automation $automation): array
+    {
+        $uses = $automation->services();
+        $items = [];
+
+        foreach ($this->services->standingsOf($uses, $automation->homeReference()) as $reference => $standing) {
+            $items[] = [
+                'integration' => $reference,
+                'name' => $standing->name,
+                'state' => $standing->state->value,
+                'changes' => $uses->permissionOf($reference)->value,
+            ];
+        }
+
+        return $items;
     }
 }

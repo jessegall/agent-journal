@@ -35,9 +35,10 @@ final readonly class DraftAssembler
     {
         $definition = $draft->definition();
 
-        $this->gaps->assertNone($definition);
-
         $place = $draft->homeReference();
+
+        $this->gaps->assertNone($definition, $place);
+
         $data = CreateAutomationData::validateAndCreate($this->valuesOf($draft, $definition));
         $maker = $this->actors->actorOf($draft->actor_id);
         $editor = $draft->agent_actor_id->map($this->actors->actorOf(...))->getOrElse($presser);
@@ -49,7 +50,15 @@ final readonly class DraftAssembler
             $this->access->assertMaySetCheck($actor, $data->trigger);
         }
 
-        return new DraftedAutomation($data, $drafted, $maker, $editor, $presser, $draft->set_from);
+        return new DraftedAutomation(
+            $data,
+            $drafted,
+            $maker,
+            $editor,
+            $presser,
+            $draft->set_from,
+            $definition->services(),
+        );
     }
 
     /**

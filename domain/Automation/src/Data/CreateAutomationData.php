@@ -28,6 +28,7 @@ final class CreateAutomationData extends CommandData
      * @param  ChosenActionData  $action
      * @param  Limit  $limit
      * @param  Option<string>  $requestKey
+     * @param  array<string, array<string, mixed>|null>  $integrations  the integrations it uses, by their reference
      */
     public function __construct(
         #[Trimmed]
@@ -41,6 +42,7 @@ final class CreateAutomationData extends CommandData
         public readonly Limit $limit = Limit::None,
         #[Max(100)]
         public readonly Option $requestKey = new None(),
+        public readonly array $integrations = [],
     ) {}
 
     /**

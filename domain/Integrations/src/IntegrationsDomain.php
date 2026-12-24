@@ -15,12 +15,15 @@ use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Updates\Contracts\GithubKeySource;
 use App\Enums\Icon;
+use Domain\Automation\AutomationDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Integrations\Actions\ActionApprovalGrant;
 use Domain\Integrations\Actions\ProfileActionOffers;
 use Domain\Integrations\Actions\ReadActionsGrant;
+use Domain\Integrations\Automation\AccountServices;
+use Domain\Integrations\Automation\AutomationAllowances;
 use Domain\Integrations\Commands\AcceptIntegrationProposal\AcceptIntegrationProposalCommand;
 use Domain\Integrations\Commands\AllowAllActionsInChat\AllowAllActionsInChatCommand;
 use Domain\Integrations\Commands\AllowIntegrationChange\AllowIntegrationChangeCommand;
@@ -191,6 +194,8 @@ use Override;
         ReadActionsGrant::class,
         ActionApprovalGrant::class,
         ProfileActionOffers::class,
+        AutomationAllowances::class,
+        AccountServices::class,
         SecretKeySource::class,
         IntegrationChangeCard::class,
         IntegrationProposalCard::class,
@@ -218,7 +223,7 @@ final readonly class IntegrationsDomain implements Domain, GithubKeySource
     {
         return new DependencyDeclaration(
             required: [InboxesDomain::class, AgentsDomain::class, ProjectsDomain::class],
-            optional: [ProfilesDomain::class, ChatDomain::class, SecretsDomain::class],
+            optional: [AutomationDomain::class, ProfilesDomain::class, ChatDomain::class, SecretsDomain::class],
         );
     }
 

@@ -48,7 +48,8 @@ final readonly class DraftListItems
     {
         $places = AutomationDraft::query()->distinct()->pluck('place')->map(strval(...))->values()->all();
         $visible = array_keys($this->homes->visiblePlaces($viewer, $places));
-        $shown = array_values(array_filter($visible, static fn (string $place): bool => $chosen->reject($place)->isEmpty()));
+        $isShown = static fn (string $place): bool => $chosen->reject($place)->isEmpty();
+        $shown = array_values(array_filter($visible, $isShown));
         $drafts = AutomationDraft::query()->whereIn('place', $shown)->latest('updated_at')->latest('id')->get();
 
         return $drafts->map($this->itemOf($viewer, ?))->values()->all();
@@ -61,7 +62,7 @@ final readonly class DraftListItems
     {
         $definition = $draft->definition();
         $isReadable = $this->access->mayReadDefinition($viewer, $definition);
-        $left = count($this->gaps->in($definition));
+        $left = count($this->gaps->in($definition, $draft->homeReference()));
         $href = route('automation_drafts.show', $draft->id);
 
         $item = new AutomationListItemData(

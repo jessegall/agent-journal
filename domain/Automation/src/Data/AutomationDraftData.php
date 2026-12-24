@@ -9,6 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use Domain\Automation\Enums\Limit;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -29,6 +30,7 @@ final class AutomationDraftData extends JournalData
      * @param  string  $actionKey
      * @param  array<string, string>  $actionInput
      * @param  Limit  $limit
+     * @param  list<AutomationIntegrationData>  $integrations
      * @param  list<string>  $left  the fields that are still to be filled in, such as trigger.phrase
      * @param  string  $leftLabel
      * @param  bool  $restricted  whether it names a chat or a folder the viewer may not see
@@ -52,6 +54,8 @@ final class AutomationDraftData extends JournalData
         #[LiteralTypeScriptType('Record<string, string>')]
         public readonly array $actionInput,
         public readonly Limit $limit,
+        #[DataCollectionOf(AutomationIntegrationData::class)]
+        public readonly array $integrations,
         public readonly array $left,
         public readonly string $leftLabel,
         public readonly bool $restricted,

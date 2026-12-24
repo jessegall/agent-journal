@@ -10,6 +10,7 @@ use App\Engine\Bus\CommandHandler;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Support\ActionRegistry;
 use Domain\Automation\Support\AutomationAccess;
+use Domain\Automation\Support\ServiceChoices;
 use Domain\Automation\Support\TriggerRegistry;
 
 #[Handles(UpdateAutomationCommand::class)]
@@ -19,6 +20,7 @@ final readonly class UpdateAutomationHandler extends CommandHandler
         private ActionRegistry $actions,
         private AutomationAccess $access,
         private TriggerRegistry $triggers,
+        private ServiceChoices $services,
     ) {}
 
     /**
@@ -34,7 +36,10 @@ final readonly class UpdateAutomationHandler extends CommandHandler
 
         $action = $this->actions->chosenBy($actor, $data->action, $place);
 
-        $automation->updateWith($actor, $action, $command->data, $this->access);
+        $before = $automation->services();
+        $services = $before->with($this->services->checked($actor, $place, $before, $data->integrations));
+
+        $automation->updateWith($actor, $action, $command->data, $this->access, $services);
 
         return $automation;
     }

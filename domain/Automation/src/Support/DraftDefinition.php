@@ -106,6 +106,14 @@ final readonly class DraftDefinition
     }
 
     /**
+     * The integrations it uses.
+     */
+    public function services(): ServiceUses
+    {
+        return new ServiceUses($this->fields['integrations'] ?? []);
+    }
+
+    /**
      * The text of the field, written as trigger.phrase; empty while it is not known.
      */
     public function textOf(string $field): string

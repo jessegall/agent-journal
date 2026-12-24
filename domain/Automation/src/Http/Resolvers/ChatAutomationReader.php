@@ -14,6 +14,7 @@ use App\Http\Actions\ReaderActionAddress;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Contracts\AutomationContract;
 use Domain\Automation\Data\ActionDescriptionData;
+use Domain\Automation\Data\AutomationIntegrationData;
 use Domain\Automation\Data\ChatAutomationActionData;
 use Domain\Automation\Data\ChatAutomationChoicesData;
 use Domain\Automation\Data\ChatAutomationEventData;
@@ -22,12 +23,15 @@ use Domain\Automation\Data\ChatAutomationsData;
 use Domain\Automation\Data\ChatAutomationSpeakerData;
 use Domain\Automation\Data\SaidTriggerData;
 use Domain\Automation\Dto\ActionForm;
+use Domain\Automation\Dto\ServiceStanding;
 use Domain\Automation\Http\Support\ChatAutomationItemFactory;
 use Domain\Automation\Http\Support\CheckDisplay;
 use Domain\Automation\Support\ActionRegistry;
+use Domain\Automation\Support\AutomationServices;
 use Domain\Automation\Support\CheckRunners;
 use Domain\Automation\Support\PlaceAccessRegistry;
 use Domain\Automation\Support\ReachReviewReader;
+use Domain\Automation\Support\ServiceUses;
 use Domain\Automation\Support\TriggerRegistry;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatApi;
@@ -46,6 +50,7 @@ final readonly class ChatAutomationReader
         private ActionRegistry $actions,
         private TriggerRegistry $triggers,
         private CheckRunners $runners,
+        private AutomationServices $services,
         private CheckDisplay $checks,
         private ReachReviewReader $reviews,
         private PlaceAccessRegistry $access,
@@ -80,6 +85,7 @@ final readonly class ChatAutomationReader
             reviews: $this->reviews->reviewsFor($viewer, self::idsOf($automations)),
             checks: $this->checks->displaysOf($viewer, self::idsOf($automations->filter(self::isCheck(...)))),
             insertedTextNames: $this->chats->insertedTextNames(),
+            integrations: $this->standingsFor($place, $automations),
         );
 
         return new ChatAutomationsData(
@@ -105,7 +111,33 @@ final readonly class ChatAutomationReader
             'destinations' => $this->placeChoices(InboxFilters::writableBy($viewer), $place->id),
             'sources' => $this->placeChoices(InboxFilters::forActor($viewer), $place->id),
             'checkTargets' => $this->runners->choices($viewer, $place),
+            'integrations' => array_map(
+                static fn (ServiceStanding $one): AutomationIntegrationData => AutomationIntegrationData::choice(
+                    $one,
+                    $viewer->actorId(),
+                ),
+                $this->services->offeredIn($place),
+            ),
+            'connectHref' => $this->services->connectAddress(),
         ]);
+    }
+
+    /**
+     * How the integrations of all these automations stand, by the reference each is named with.
+     *
+     * @param  RecordReference  $place
+     * @param  Collection<string, covariant AutomationContract>  $automations
+     * @return array<string, ServiceStanding>
+     */
+    private function standingsFor(RecordReference $place, Collection $automations): array
+    {
+        $uses = [];
+
+        foreach ($automations as $automation) {
+            $uses += $automation->integrations;
+        }
+
+        return $this->services->standingsOf(new ServiceUses($uses), $place);
     }
 
     /**

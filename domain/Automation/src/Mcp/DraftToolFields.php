@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Automation\Mcp;
 
 use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
 use Domain\Automation\Contracts\Action;
 use Domain\Automation\Enums\CatchUp;
 use Domain\Automation\Enums\Limit;
@@ -25,7 +26,7 @@ final readonly class DraftToolFields
     /**
      * The arguments that are fields of the draft.
      */
-    public const array NAMES = ['title', 'limit', 'trigger', 'action'];
+    public const array NAMES = ['title', 'limit', 'trigger', 'action', 'integrations'];
 
     public function __construct(private ActionRegistry $actions, private DraftGaps $gaps) {}
 
@@ -44,6 +45,7 @@ final readonly class DraftToolFields
                 'key' => $schema->string()->enum(array_keys($this->actions->all()))->nullable(),
                 'input' => $schema->object()->description($this->inputs()),
             ])->withoutAdditionalProperties(),
+            'integrations' => $schema->object()->description(__('automation.mcp.integrations')),
         ];
     }
 
@@ -57,7 +59,10 @@ final readonly class DraftToolFields
         return [
             'id' => $draft->id,
             'version' => $draft->version,
-            'left' => $this->gaps->in(new DraftDefinition($draft->fields)),
+            'left' => $this->gaps->in(
+                new DraftDefinition($draft->fields),
+                RecordReference::fromText($draft->place),
+            ),
         ];
     }
 

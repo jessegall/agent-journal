@@ -223,6 +223,7 @@ final readonly class AutomationAccess
         return $automation->isSetFromElsewhere()
             || $automation->reach()->leavesHome()
             || $automation->trigger->check()->isDefined()
+            || $automation->services()->allowsChanges()
             || $this->isOutsideHome($automation->action, $automation->actor_id);
     }
 

@@ -1,0 +1,212 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Automation;
+
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Domains\ModelQuery;
+use App\Engine\Records\RecordReference;
+use App\Enums\Icon;
+use Domain\Automation\AutomationDomain;
+use Domain\Automation\Contracts\ServiceSource;
+use Domain\Automation\Dto\ServiceStanding;
+use Domain\Automation\Enums\ServiceState;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Integrations\Enums\CallOutcome;
+use Domain\Integrations\Enums\IntegrationReadiness;
+use Domain\Integrations\Models\DescribedService;
+use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\IntegrationCall;
+use Domain\Integrations\Models\IntegrationProposal;
+use Override;
+
+/**
+ * The integrations of the owner of a chat, as an automation in that chat can use them: what they connected, and what an
+ * agent proposed there and still waits for a sign-in.
+ */
+#[RequiresOptionalDomain(AutomationDomain::class)]
+final readonly class AccountServices implements ServiceSource
+{
+    public function __construct(private InboxesApi $inboxes, private NamedAccounts $named) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function offeredIn(RecordReference $home): array
+    {
+        $accounts = $this->standingsById($this->accountsOf($home)->orderBy('number'), $home);
+        $proposals = $this->proposalsIn($home)->newestFirst()->get()->map(self::standingOfProposal(...));
+
+        return [...array_values($accounts), ...$proposals->values()->all()];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function standingsOf(array $references, RecordReference $home): array
+    {
+        $accountIds = $this->named->idsOf($references);
+        $accounts = $this->standingsById($this->accountsOf($home)->whereKey(array_values($accountIds)), $home);
+        $standings = [];
+
+        foreach ($accountIds as $reference => $accountId) {
+            if (array_key_exists($accountId, $accounts)) {
+                $standings[$reference] = $accounts[$accountId];
+            }
+        }
+
+        $proposalIds = NamedAccounts::idsNaming(IntegrationProposal::class, $references);
+        $proposals = $this->proposalsIn($home)->whereKey(array_values($proposalIds))->get();
+
+        foreach ($proposals->map(self::standingOfProposal(...)) as $standing) {
+            $standings[$standing->reference] = $standing;
+        }
+
+        return $standings;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function connectAddress(): string
+    {
+        return route('integrations.index');
+    }
+
+    /**
+     * The accounts of the owner of the chat; none outside a chat, and none in a chat nobody owns.
+     *
+     * @return ModelQuery<IntegrationAccount>
+     */
+    private function accountsOf(RecordReference $home): ModelQuery
+    {
+        return IntegrationAccount::query()->forOwners($this->ownerIdsOf($home))->withDescribedService();
+    }
+
+    /**
+     * What agents proposed to the owner of the chat in it, and what still waits for the answer.
+     *
+     * @return ModelQuery<IntegrationProposal>
+     */
+    private function proposalsIn(RecordReference $home): ModelQuery
+    {
+        return IntegrationProposal::query()
+            ->whereIn('decider_actor_id', $this->ownerIdsOf($home))
+            ->where('inbox_id', $home->id)
+            ->whereNull('base_version')
+            ->waiting();
+    }
+
+    /**
+     * The actor who owns the chat.
+     *
+     * @return list<string>
+     */
+    private function ownerIdsOf(RecordReference $home): array
+    {
+        if (! $home->isOf(Inbox::class)) {
+            return [];
+        }
+
+        foreach ($this->inboxes->findById($home->id) as $chat) {
+            return [...$chat->ownerActorId];
+        }
+
+        return [];
+    }
+
+    /**
+     * How each of the accounts stands for the chat, by its id.
+     *
+     * @param  ModelQuery<IntegrationAccount>  $query
+     * @param  RecordReference  $home
+     * @return array<string, ServiceStanding>
+     */
+    private function standingsById(ModelQuery $query, RecordReference $home): array
+    {
+        $accounts = $query->get()->keyBy('id');
+        $silent = IntegrationCall::query()->newestOfAccounts($accounts->modelKeys())
+            ->withOutcome(CallOutcome::NoAnswer)
+            ->pluck('account_id')
+            ->all();
+
+        return $accounts
+            ->map(static fn (IntegrationAccount $account): ServiceStanding => self::standingOf(
+                $account,
+                $home,
+                in_array($account->id, $silent, true),
+            ))
+            ->all();
+    }
+
+    /**
+     * The account as an automation in the chat finds it.
+     */
+    private static function standingOf(
+        IntegrationAccount $account,
+        RecordReference $home,
+        bool $gaveNoAnswer,
+    ): ServiceStanding {
+        $service = $account->describedService;
+
+        return new ServiceStanding(
+            RecordReference::to(IntegrationAccount::class, $account->id)->toText(),
+            $account->displayName(),
+            $account->icon(),
+            self::stateOf($account, $home, $gaveNoAnswer),
+            $service?->definition->hasWrites() ?? false,
+            $service->version ?? 0,
+            $account->owner_actor_id,
+            route('integrations.show', ['integration' => $account->id]),
+        );
+    }
+
+    /**
+     * How far the account is: a sign-in it still needs goes before that it is used elsewhere, or gave no answer.
+     */
+    private static function stateOf(
+        IntegrationAccount $account,
+        RecordReference $home,
+        bool $gaveNoAnswer,
+    ): ServiceState {
+        $isSignedIn = $account->readiness()->isOneOf(IntegrationReadiness::Connected, IntegrationReadiness::Ready);
+
+        return match (true) {
+            $account->isSigningIn() => ServiceState::SigningIn,
+            ! $isSignedIn => ServiceState::SignInNeeded,
+            self::isUsedElsewhere($account->describedService, $home) => ServiceState::Elsewhere,
+            $gaveNoAnswer => ServiceState::NoAnswer,
+            default => ServiceState::Connected,
+        };
+    }
+
+    /**
+     * Whether the service is used in one chat, and not in this one.
+     */
+    private static function isUsedElsewhere(DescribedService|null $service, RecordReference $home): bool
+    {
+        return $service !== null && $service->inbox_id->reject($home->id)->isDefined();
+    }
+
+    /**
+     * What an agent proposed, which its owner still has to sign in to.
+     */
+    private static function standingOfProposal(IntegrationProposal $proposal): ServiceStanding
+    {
+        return new ServiceStanding(
+            RecordReference::to(IntegrationProposal::class, $proposal->id)->toText(),
+            $proposal->name,
+            Icon::Connections,
+            ServiceState::SignInNeeded,
+            false,
+            0,
+            $proposal->decider_actor_id,
+            route('integrations.proposals.show', ['proposal' => $proposal->id]),
+        );
+    }
+}

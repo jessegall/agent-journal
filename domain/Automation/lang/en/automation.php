@@ -129,6 +129,7 @@ return [
     'mcp.days' => 'Days of the week, from 1 for Monday to 7 for Sunday.',
     'mcp.destination' => 'The inbox ID to send to. Omit for this chat.',
     'mcp.draft' => 'The draft ID returned by automation_drafts_index.',
+    'mcp.integrations' => 'The integrations its work needs, by reference, each with an empty object, or null to leave one out; the others stay. The reference is integration: with the account of integrations_index, or integration_proposal: with the id of one you proposed.',
     'mcp.draft_title' => 'The name. Leave it out and the draft is named after what it does.',
     'mcp.draft_trigger' => 'When it runs. Set type to time, said, event or check, and give the fields of that type: time takes localTime, timezone and repeat; said takes phrase, actorId and source; event takes key, subject and source; check takes target, command, everyMinutes and explanation.',
     'mcp.event_key' => 'Event trigger key supplied by an installed domain.',
@@ -188,6 +189,8 @@ return [
     'refused.action_unavailable' => 'What it does is switched off in the journal. Choose something else.',
     'refused.changed_meanwhile' => ':title changed since you opened it. Open it again to see how it is now.',
     'refused.decision_required' => 'This automation needs approval.',
+    'refused.service_owner_only' => 'Only the owner of the integration can allow all of its changes.',
+    'refused.service_unavailable' => 'Integration not found, or not one of the owner of this chat.',
     'refused.draft_changed' => 'The draft changed. Look at it again first.',
     'refused.draft_of_someone_else' => 'Only who made this draft, or a user, starts it.',
     'refused.event_subject' => 'Choose a record in this chat.',
@@ -238,6 +241,21 @@ return [
     'run_status.stopped' => 'Did not go off again',
     'run_status.succeeded' => 'Done',
     'run_status.waiting' => 'Running',
+
+    // ----------[ Integrations ]----------
+
+    'change_permission.allow' => 'Allow all',
+    'change_permission.ask' => 'Ask you',
+    'service_gone' => 'Integration',
+    'service_obstacle.elsewhere' => ':name is not used in this chat',
+    'service_obstacle.gone' => 'An integration is gone',
+    'service_obstacle.no_sign_in' => ':name has no sign-in',
+    'service_state.connected' => 'Connected',
+    'service_state.elsewhere' => 'Not in this chat',
+    'service_state.gone' => 'Gone',
+    'service_state.no_answer' => 'No answer',
+    'service_state.sign_in_needed' => 'Sign-in needed',
+    'service_state.signing_in' => 'Signing in',
 
     // ----------[ Settings ]----------
 

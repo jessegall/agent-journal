@@ -64,7 +64,7 @@ final class IndexAutomationDraftsTool extends IndexTool
             'makerId' => $record->actor_id,
             'version' => $record->version,
             'fields' => $isReadable ? $record->fields : [],
-            'left' => $this->gaps->in($record->definition()),
+            'left' => $this->gaps->in($record->definition(), $record->homeReference()),
         ];
     }
 

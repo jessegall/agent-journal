@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Contracts;
 
-use Domain\Core\Agents\Data\AssignmentReceiptData;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\ResourceApi;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -16,6 +15,7 @@ use App\Engine\Sessions\Dto\DriverRunToolCall;
 use Domain\Core\Agents;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\AgentStartFilters;
+use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Dto\AgentStatus;
 use Domain\Core\Agents\Dto\SubagentActivity;
@@ -218,6 +218,15 @@ interface AgentsApi extends ResourceApi
      * @return list<string>
      */
     public function nativeGiversOf(string $actorId): array;
+
+    /**
+     * The messages the agent's running turn is about: those it was started with and those it read in its inbox since.
+     * None for an agent that runs no turn, and for one in a terminal, where its user may have typed something else.
+     *
+     * @param  string  $actorId
+     * @return list<string>
+     */
+    public function messagesOfTurn(string $actorId): array;
 
     /**
      * Links the record once to the agent that read it; nothing for an actor that is no agent.

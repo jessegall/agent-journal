@@ -66,6 +66,7 @@ final readonly class DraftFields
             'action.key' => ['nullable', 'string', 'max:100'],
             'action.input' => ['nullable', 'array', 'max:30'],
             'action.input.*' => ['nullable', 'string', 'max:20000'],
+            ...ServiceChoices::RULES,
         ];
     }
 }

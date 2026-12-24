@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Automation\Support;
 
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use Domain\Automation\Contracts\Action;
 use Domain\Automation\Contracts\ConfiguresAction;
 use Domain\Automation\Data\TimeTriggerData;
@@ -18,16 +19,27 @@ use Illuminate\Validation\ValidationException;
  */
 final readonly class DraftGaps
 {
-    public function __construct(private ActionRegistry $actions, private TriggerRegistry $triggers) {}
+    public function __construct(
+        private ActionRegistry $actions,
+        private TriggerRegistry $triggers,
+        private AutomationServices $services,
+    ) {}
 
     /**
      * The fields that are still left to fill in, in the order the page shows them; none for a draft that is complete.
+     * An integration that cannot be used yet is left as well.
      *
+     * @param  DraftDefinition  $definition
+     * @param  RecordReference  $home
      * @return list<string>
      */
-    public function in(DraftDefinition $definition): array
+    public function in(DraftDefinition $definition, RecordReference $home): array
     {
-        return [...$this->triggerGaps($definition), ...$this->actionGaps($definition)];
+        return [
+            ...$this->triggerGaps($definition),
+            ...$this->actionGaps($definition),
+            ...$this->serviceGaps($definition, $home),
+        ];
     }
 
     /**
@@ -35,9 +47,9 @@ final readonly class DraftGaps
      *
      * @throws ValidationException
      */
-    public function assertNone(DraftDefinition $definition): void
+    public function assertNone(DraftDefinition $definition, RecordReference $home): void
     {
-        $left = $this->in($definition);
+        $left = $this->in($definition, $home);
 
         if ($left !== []) {
             throw ValidationException::withMessages(array_fill_keys($left, __('automation.draft.fill_in')));
@@ -126,6 +138,20 @@ final readonly class DraftGaps
         }
 
         return ['action.key'];
+    }
+
+    /**
+     * The integrations that cannot be used yet, such as for want of a sign-in.
+     *
+     * @param  DraftDefinition  $definition
+     * @param  RecordReference  $home
+     * @return list<string>
+     */
+    private function serviceGaps(DraftDefinition $definition, RecordReference $home): array
+    {
+        $obstacles = $this->services->obstaclesOf($definition->services(), $home);
+
+        return array_map(static fn (string $reference): string => "integrations.{$reference}", array_keys($obstacles));
     }
 
     /**

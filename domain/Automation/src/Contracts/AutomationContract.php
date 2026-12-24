@@ -66,6 +66,13 @@ interface AutomationContract extends ApiRecord
     public int $historyVersion { get; }
 
     /**
+     * The integrations it uses, by their reference.
+     *
+     * @var array<string, array<string, mixed>>
+     */
+    public array $integrations { get; }
+
+    /**
      * Which version of it this is.
      */
     public int $version { get; }

@@ -9,6 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use Domain\Automation\Enums\Limit;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -46,6 +47,7 @@ final class ChatAutomationData extends JournalData
      * @param  Option<string>  $recipient
      * @param  Option<string>  $madeBy  who made it; none for the viewer's own
      * @param  Option<CheckDisplayData>  $check
+     * @param  list<AutomationIntegrationData>  $integrations
      */
     public function __construct(
         public readonly string $id,
@@ -77,5 +79,7 @@ final class ChatAutomationData extends JournalData
         #[LiteralTypeScriptType('Record<string, string>')]
         public readonly array $actionDetails = [],
         public readonly Option $check = new None(),
+        #[DataCollectionOf(AutomationIntegrationData::class)]
+        public readonly array $integrations = [],
     ) {}
 }

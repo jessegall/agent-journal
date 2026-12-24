@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Tests\Support;
 
+use App\Engine\Records\RecordReference;
 use Domain\Automation\Support\DraftDefinition;
 use Domain\Automation\Support\DraftGaps;
+use Domain\Core\Inboxes\Models\Inbox;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -24,7 +26,9 @@ final class DraftGapsTest extends EngineTestCase
     {
         $this->travelTo('2027-02-01T09:00:00+01:00');
 
-        $this->assertSame($left, $this->app->make(DraftGaps::class)->in(new DraftDefinition($fields)));
+        $home = RecordReference::to(Inbox::class, '01chat');
+
+        $this->assertSame($left, $this->app->make(DraftGaps::class)->in(new DraftDefinition($fields), $home));
     }
 
     /**

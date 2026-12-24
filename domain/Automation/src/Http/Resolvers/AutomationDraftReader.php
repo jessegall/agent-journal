@@ -15,6 +15,7 @@ use Domain\Automation\Commands\MoveAutomationDraft\MoveAutomationDraftCommand;
 use Domain\Automation\Commands\RunAutomationDraft\RunAutomationDraftCommand;
 use Domain\Automation\Commands\TurnOnAutomationDraft\TurnOnAutomationDraftCommand;
 use Domain\Automation\Data\AutomationDraftData;
+use Domain\Automation\Data\AutomationIntegrationData;
 use Domain\Automation\Data\DraftRunData;
 use Domain\Automation\Data\DraftTriggerData;
 use Domain\Automation\Http\Support\AutomationHomePages;
@@ -23,6 +24,7 @@ use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Support\ActionRegistry;
 use Domain\Automation\Support\AutomationAccess;
 use Domain\Automation\Support\AutomationNames;
+use Domain\Automation\Support\AutomationServices;
 use Domain\Automation\Support\DraftDefinition;
 use Domain\Automation\Support\DraftGaps;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -37,6 +39,7 @@ final readonly class AutomationDraftReader
         private AutomationAccess $access,
         private AutomationNames $names,
         private DraftGaps $gaps,
+        private AutomationServices $services,
         private ActionRegistry $actions,
         private CurrentActor $current,
     ) {}
@@ -51,7 +54,9 @@ final readonly class AutomationDraftReader
         $chat = Option::fromArraysValue($labels, $draft->place)->getOrThrow(new NotFoundHttpException());
         $isReadable = $this->access->mayReadDefinition($viewer, $draft->definition());
         $shown = $isReadable ? $draft->definition() : new DraftDefinition();
-        $left = $this->gaps->in($draft->definition());
+        $home = $draft->homeReference();
+        $services = $shown->services();
+        $left = $this->gaps->in($draft->definition(), $home);
         $actionKey = $shown->actionKey()->getOrElse('');
         $lastRun = $draft->lastRun();
 
@@ -66,6 +71,11 @@ final readonly class AutomationDraftReader
             actionKey: $actionKey,
             actionInput: $shown->input(DraftGaps::inputNames($this->actions->available($actionKey))),
             limit: $shown->limit(),
+            integrations: AutomationIntegrationData::listOf(
+                $services,
+                $this->services->standingsOf($services, $home),
+                $viewer->actorId(),
+            ),
             left: $isReadable ? $left : [],
             leftLabel: trans_choice('automation.draft.left', count($left)),
             restricted: ! $isReadable,

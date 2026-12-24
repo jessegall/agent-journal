@@ -14,6 +14,7 @@ use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Resources\AutomationResource;
+use Domain\Automation\Support\WorkAllowances;
 use Override;
 
 /**
@@ -26,7 +27,7 @@ final readonly class AutomationApi implements Contracts\AutomationApi, DomainApi
      */
     use AccessesResources;
 
-    public function __construct(private CommandBus $commands) {}
+    public function __construct(private CommandBus $commands, private WorkAllowances $allowances) {}
 
     #[Override]
     public function resumeRun(string $runId, int $version, RunOrigin $origin): void
@@ -40,6 +41,15 @@ final readonly class AutomationApi implements Contracts\AutomationApi, DomainApi
         return AutomationRun::findById($runId)->filter(
             static fn (AutomationRun $run): bool => $run->status->is(RunStatus::Waiting) && $run->version === $version,
         )->isDefined();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function allowancesOf(string $actorId): array
+    {
+        return $this->allowances->of($actorId);
     }
 
     /**

@@ -31,3 +31,8 @@ who owns the agent approves the current definition. A change to what it does, wh
 To set one up in another chat of your user, give that inbox id as `chat` to any of these tools. The automation then
 stands, listens and sends in that chat, which shows who made it. It waits there until your user approves it, so say so.
 In a chat you are not in, you see only the automations you made.
+
+Does the work need an outside service? Name each one under `integrations`: `integration:` with its account from
+`integrations_index`, or `integration_proposal:` with the id of one you proposed, each with an empty object. A run does
+not start while one has no sign-in. Changes at a service ask its owner first, unless the owner allows them all for this
+automation: only they can choose that.

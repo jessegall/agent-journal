@@ -10,18 +10,34 @@ use App\Engine\Bus\CommandHandler;
 use Domain\Automation\Models\AutomationDraft;
 use Domain\Automation\Support\AutomationAccess;
 use Domain\Automation\Support\DraftFields;
+use Domain\Automation\Support\ServiceChoices;
 
 #[Handles(ChangeAutomationDraftCommand::class)]
 final readonly class ChangeAutomationDraftHandler extends CommandHandler
 {
-    public function __construct(private DraftFields $fields, private AutomationAccess $access) {}
+    public function __construct(
+        private DraftFields $fields,
+        private ServiceChoices $services,
+        private AutomationAccess $access,
+    ) {}
 
     /**
      * The draft with the change in it.
      */
     public function handle(ChangeAutomationDraftCommand $command, AutomationDraft $draft, Actor $actor): AutomationDraft
     {
-        $draft->change($actor, $this->fields->checked($command->data->fields), $this->access);
+        $change = $this->fields->checked($command->data->fields);
+
+        if (isset($change['integrations'])) {
+            $change['integrations'] = $this->services->checked(
+                $actor,
+                $draft->homeReference(),
+                $draft->definition()->services(),
+                $change['integrations'],
+            );
+        }
+
+        $draft->change($actor, $change, $this->access);
 
         return $draft;
     }

@@ -58,6 +58,7 @@ use Domain\Automation\Resources\AutomationResource;
 use Domain\Automation\Support\AutomationAccess;
 use Domain\Automation\Support\Reach;
 use Domain\Automation\Support\SaidWordsCache;
+use Domain\Automation\Support\ServiceUses;
 use Domain\Automation\Support\SpokenWords;
 use Domain\Automation\Support\Timetable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -105,6 +106,7 @@ use Override;
  * @property ClearableOption<string> $check_attempt
  * @property ClearableOption<CheckStateData> $check_state
  * @property ClearableOption<string> $set_from
+ * @property array<string, array<string, mixed>> $integrations
  * @property-read Collection<int, AutomationRun> $runs
  * @property-read int|null $runs_count
  * @property-read Collection<int, AutomationRun> $runsWaiting
@@ -160,6 +162,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         'edited_version' => 1,
         'history_version' => 0,
         'decision' => ReachDecision::None,
+        'integrations' => '{}',
     ];
 
     /** @var list<string> */
@@ -196,6 +199,7 @@ final class Automation extends RootModel implements ApiRecordProvider
      * @column check_at \App\Engine\Options\ClearableOption<string>
      * @column check_attempt \App\Engine\Options\ClearableOption<string>
      * @column check_state \App\Engine\Options\ClearableOption<\Domain\Automation\Data\CheckStateData>
+     * @column integrations array<string, array<string, mixed>>
      *
      * @return array<string, string>
      */
@@ -226,6 +230,7 @@ final class Automation extends RootModel implements ApiRecordProvider
             'check_at' => ClearableOption::class,
             'check_attempt' => ClearableOption::class,
             'check_state' => ClearableOption::asCast(CheckStateData::class),
+            'integrations' => 'array',
         ];
     }
 
@@ -250,6 +255,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         ActionData $action,
         CreateAutomationData $data,
         AutomationAccess $access,
+        ServiceUses $services = new ServiceUses(),
     ): self {
         foreach ($data->requestKey as $key) {
             $actorId = $actor->actorId();
@@ -275,6 +281,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         $automation->nameCheck();
 
         $automation->action = $action;
+        $automation->integrations = $services->uses;
 
         $access->assertMayCreate($actor, $automation->homeReference());
 
@@ -332,6 +339,7 @@ final class Automation extends RootModel implements ApiRecordProvider
 
         $this->action = $drafted->action;
         $this->set_from = $drafted->setFrom;
+        $this->integrations = $drafted->services->uses;
 
         $this->last_run_at->clear();
         $this->check_state->clear();
@@ -379,6 +387,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         ActionData $action,
         UpdateAutomationData $data,
         AutomationAccess $access,
+        ServiceUses $services,
     ): void {
         $this->assertVersion($data->version);
 
@@ -387,6 +396,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         $changed = $this->trigger->toArray() !== $data->trigger->toArray()
             || $this->limit !== $data->limit
             || ! $this->action->isSameAs($action)
+            || ! $this->services()->equals($services)
             || $this->isNewlySetFromElsewhere($editor, $access);
 
         $keepsTime = $this->waitsForTimeOf($data->trigger);
@@ -410,11 +420,16 @@ final class Automation extends RootModel implements ApiRecordProvider
         $this->nameCheck();
 
         $this->action = $action;
+        $this->integrations = $services->uses;
 
         $this->indexTrigger();
 
         if ($changed) {
             $this->keepReach($editor, $access);
+        }
+
+        if ($changed && $access->mayApprove($editor, $this)) {
+            $this->approveAs($editor);
         }
 
         if (! $this->decision->permitsWork()) {
@@ -892,6 +907,14 @@ final class Automation extends RootModel implements ApiRecordProvider
         $time = Option::fromArraysValue($came, max(0, count($came) - $kept))->getOrElse($this->slot());
 
         return OccurrenceData::ofTime($time, $this->version);
+    }
+
+    /**
+     * The integrations it uses, each with whether its changes ask first.
+     */
+    public function services(): ServiceUses
+    {
+        return new ServiceUses($this->integrations);
     }
 
     /**

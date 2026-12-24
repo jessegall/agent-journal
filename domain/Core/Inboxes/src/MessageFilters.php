@@ -111,6 +111,14 @@ final readonly class MessageFilters extends ResourceFilters
     }
 
     /**
+     * Keeps the messages the actor read at the time or after it, and not before.
+     */
+    public function readSince(CarbonInterface $time, Actor $actor): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->readSinceBy($actor, $time));
+    }
+
+    /**
      * Keeps of each inbox the actor is in the newest message it wrote or has read.
      */
     public function newestSeenPerInboxOf(Actor $actor): self
