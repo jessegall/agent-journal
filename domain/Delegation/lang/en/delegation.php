@@ -23,7 +23,7 @@ return [
     // ----------[ Mcp ]----------
 
     'mcp.tools.dispatch.description' => 'Starts a subagent of yours with one job: the profile gives its brief and what it may use, and any profile runs on any model and effort. It gets an inbox with you, whose first message is the work. A subagent that only reads works in your project folder, one that changes files in a copy on a branch of its own. A repeated call with the same work or key gives back the first receipt.',
-    'mcp.tools.dispatch.model' => 'The model the subagent runs, such as gpt-6.1-terra for a small change, gpt-6.2-sol for harder work, gpt-6.3-astra for a deep review, sonnet or opus. Its driver follows from it. Leave it out for the profile\'s model.',
+    'mcp.tools.dispatch.model' => 'The model the subagent runs: :models. Its driver follows from it. Leave it out for the profile\'s model.',
     'mcp.tools.dispatch.effort' => 'How hard it thinks: low, medium, high, xhigh, max, or ultra for Codex. Leave it out for the profile\'s effort, or the default of the chosen model\'s driver.',
     'mcp.tools.dispatch.done' => 'Started a subagent',
     'mcp.tools.dispatch.image' => 'The id of the image it starts on in place of its profile\'s, from toolkit_images_index. It then runs in a container of the journal, also when yours run on the user\'s machine. Leave it out for the profile\'s image.',

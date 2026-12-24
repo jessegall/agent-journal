@@ -28,7 +28,7 @@ final class SubmitAccountLoginCodeControllerTest extends EngineTestCase
         $authenticatedActorId = $this->actor()->actorId();
 
         $login = $this->dispatch(
-            new StartAccountLoginCommand(StartAccountLoginData::fromClaudeAccountProvider(new ClaudeAccountProvider())),
+            new StartAccountLoginCommand(StartAccountLoginData::new(new ClaudeAccountProvider())),
         );
 
         $challenge = LoginChallengeData::new('https://claude.ai/oauth/authorize?z-FAKE');
@@ -51,7 +51,7 @@ final class SubmitAccountLoginCodeControllerTest extends EngineTestCase
         $this->actor();
 
         $login = $this->dispatch(
-            new StartAccountLoginCommand(StartAccountLoginData::fromClaudeAccountProvider(new ClaudeAccountProvider())),
+            new StartAccountLoginCommand(StartAccountLoginData::new(new ClaudeAccountProvider())),
         );
 
         $this->withExceptionHandling();

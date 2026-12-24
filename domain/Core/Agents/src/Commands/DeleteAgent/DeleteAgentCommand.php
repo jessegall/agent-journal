@@ -8,6 +8,7 @@ use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
+use App\Engine\Bus\Enums\PageOutcome;
 use Domain\Core\Agents\Commands\AgentCommand;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Models\Agent;
@@ -17,7 +18,7 @@ use Domain\Core\Agents\Models\Agent;
  *
  * @extends AgentCommand<null>
  */
-#[PageCommand]
+#[PageCommand(outcome: PageOutcome::List)]
 #[Policy(Agent::class, Authorize::Delete)]
 final readonly class DeleteAgentCommand extends AgentCommand
 {

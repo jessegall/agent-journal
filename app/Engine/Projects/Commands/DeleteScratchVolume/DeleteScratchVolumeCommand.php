@@ -7,6 +7,7 @@ namespace App\Engine\Projects\Commands\DeleteScratchVolume;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
+use App\Engine\Bus\Enums\PageOutcome;
 use App\Engine\Projects\Data\DeleteScratchVolumeData;
 use App\Engine\Projects\Models\ScratchVolume;
 use App\Engine\Projects\Resources\ScratchVolumeResource;
@@ -16,7 +17,7 @@ use App\Engine\Projects\Resources\ScratchVolumeResource;
  *
  * @extends Command<ScratchVolumeResource>
  */
-#[PageCommand]
+#[PageCommand(outcome: PageOutcome::List)]
 final readonly class DeleteScratchVolumeCommand extends Command
 {
     public function __construct(

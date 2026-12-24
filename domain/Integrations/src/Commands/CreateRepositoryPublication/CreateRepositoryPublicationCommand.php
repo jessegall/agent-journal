@@ -10,6 +10,7 @@ use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
+use App\Engine\Bus\Enums\PageOutcome;
 use Domain\Integrations\Commands\RepositoryPublicationCommand;
 use Domain\Integrations\Data\CreateRepositoryPublicationData;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -21,7 +22,7 @@ use Domain\Projects\Models\Project;
  *
  * @extends RepositoryPublicationCommand<RepositoryPublicationResource>
  */
-#[PageCommand]
+#[PageCommand(outcome: PageOutcome::NewRecord)]
 #[Policy(IntegrationAccount::class, Authorize::Use)]
 #[Policy(Project::class, Authorize::Update)]
 final readonly class CreateRepositoryPublicationCommand extends RepositoryPublicationCommand implements AuthenticatedCommand

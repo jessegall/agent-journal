@@ -2,7 +2,7 @@
 import { openPopovers } from "@components/menu/openPopovers";
 import { nextTick, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from "vue";
 import { positionNearAnchor, WINDOW_EDGE, ANCHOR_GAP } from "@/composables/fixedPosition";
-import { hideFromTopLayer, showInTopLayer } from "@/composables/overlayLayer";
+import { hideFromTopLayer, showInTopLayer } from "@shared/overlayLayer";
 import { PHONE_WIDTH } from "@/composables/useSidebar";
 
 /**

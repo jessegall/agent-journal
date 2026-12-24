@@ -8,6 +8,7 @@ use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
+use App\Engine\Bus\Enums\PageOutcome;
 use Domain\Projects\Commands\ProjectCommand;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Resources\ProjectBackupResource;
@@ -17,7 +18,7 @@ use Domain\Projects\Resources\ProjectBackupResource;
  *
  * @extends ProjectCommand<ProjectBackupResource>
  */
-#[PageCommand]
+#[PageCommand(outcome: PageOutcome::NewRecord)]
 #[Policy(Project::class, Authorize::Use)]
 final readonly class CreateProjectBackupCommand extends ProjectCommand
 {

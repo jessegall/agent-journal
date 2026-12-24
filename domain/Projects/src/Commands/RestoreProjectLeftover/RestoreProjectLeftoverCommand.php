@@ -9,6 +9,7 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Bus\Enums\PageAccess;
+use App\Engine\Bus\Enums\PageOutcome;
 use Domain\Projects\Commands\ProjectCommand;
 use Domain\Projects\Models\ProjectLeftover;
 use Domain\Projects\Resources\ProjectResource;
@@ -18,7 +19,7 @@ use Domain\Projects\Resources\ProjectResource;
  *
  * @extends ProjectCommand<ProjectResource>
  */
-#[PageCommand(PageAccess::Everyone)]
+#[PageCommand(PageAccess::Everyone, PageOutcome::Record)]
 final readonly class RestoreProjectLeftoverCommand extends ProjectCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

@@ -6,6 +6,7 @@ namespace Domain\Chat\Commands\CreateDockItem;
 
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
+use App\Engine\Bus\Enums\PageOutcome;
 use Domain\Chat\Commands\ChatCommand;
 use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Resources\DockItemResource;
@@ -16,7 +17,7 @@ use Domain\Core\Inboxes\Models\Inbox;
  *
  * @extends ChatCommand<DockItemResource>
  */
-#[PageCommand]
+#[PageCommand(outcome: PageOutcome::NewRecord)]
 final readonly class CreateDockItemCommand extends ChatCommand
 {
     public function __construct(

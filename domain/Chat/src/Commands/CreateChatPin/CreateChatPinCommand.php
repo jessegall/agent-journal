@@ -8,6 +8,7 @@ use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
+use App\Engine\Bus\Enums\PageOutcome;
 use Domain\Chat\Commands\ChatCommand;
 use Domain\Chat\Data\CreateChatPinData;
 use Domain\Chat\Resources\ChatPinResource;
@@ -19,7 +20,7 @@ use Domain\Core\Inboxes\Models\Inbox;
  *
  * @extends ChatCommand<ChatPinResource>
  */
-#[PageCommand]
+#[PageCommand(outcome: PageOutcome::NewRecord)]
 final readonly class CreateChatPinCommand extends ChatCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

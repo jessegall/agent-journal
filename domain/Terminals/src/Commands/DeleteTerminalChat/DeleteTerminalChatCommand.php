@@ -9,6 +9,7 @@ use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
+use App\Engine\Bus\Enums\PageOutcome;
 use Domain\Terminals\Commands\TerminalCommand;
 use Domain\Terminals\Models\TerminalChat;
 
@@ -18,7 +19,7 @@ use Domain\Terminals\Models\TerminalChat;
  * @extends TerminalCommand<null>
  */
 #[Atomic]
-#[PageCommand]
+#[PageCommand(outcome: PageOutcome::List)]
 #[Policy(TerminalChat::class, Authorize::Delete)]
 final readonly class DeleteTerminalChatCommand extends TerminalCommand
 {

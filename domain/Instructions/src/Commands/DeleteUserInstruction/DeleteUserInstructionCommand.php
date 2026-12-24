@@ -8,6 +8,7 @@ use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Enums\PageAccess;
+use App\Engine\Bus\Enums\PageOutcome;
 use Domain\Instructions\Commands\UserInstructionCommand;
 use Domain\Instructions\Models\UserInstruction;
 
@@ -17,7 +18,7 @@ use Domain\Instructions\Models\UserInstruction;
  * @extends UserInstructionCommand<null>
  */
 #[Atomic]
-#[PageCommand(PageAccess::Everyone)]
+#[PageCommand(PageAccess::Everyone, PageOutcome::List)]
 final readonly class DeleteUserInstructionCommand extends UserInstructionCommand
 {
     public function __construct(

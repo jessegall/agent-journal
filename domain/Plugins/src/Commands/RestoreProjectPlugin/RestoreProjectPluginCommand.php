@@ -12,6 +12,7 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
+use App\Engine\Bus\Enums\PageOutcome;
 use Domain\Plugins\Data\RestoreProjectPluginData;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\ProjectPlugin;
@@ -23,7 +24,7 @@ use Domain\Plugins\Resources\ProjectPluginResource;
  *
  * @extends Command<ProjectPluginResource>
  */
-#[PageCommand]
+#[PageCommand(outcome: PageOutcome::Record)]
 #[Policy(ProjectPlugin::class, Authorize::Update)]
 final readonly class RestoreProjectPluginCommand extends Command implements AuthenticatedCommand
 {

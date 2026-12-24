@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Delegation\Mcp\Tools;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Drivers\Contracts\DriverModel;
 use App\Mcp\Attributes\StartsSubagent;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
@@ -39,12 +40,27 @@ final class DispatchAgentTool extends CommandTool
             'role' => $schema->string()->description(__('delegation.mcp.tools.dispatch.role'))->required(),
             'work' => $schema->string()->description(__('delegation.mcp.tools.dispatch.work'))->required(),
             'provider' => $schema->string()->enum($providers)->description(__('delegation.mcp.tools.dispatch.provider')),
-            'model' => $schema->string()->description(__('delegation.mcp.tools.dispatch.model')),
+            'model' => $schema->string()->description($this->modelWords()),
             'effort' => $schema->string()->description(__('delegation.mcp.tools.dispatch.effort')),
             'image' => $schema->string()->description(__('delegation.mcp.tools.dispatch.image')),
             'workspaceMode' => $schema->string()->enum($modes)->description(__('delegation.mcp.tools.dispatch.mode')),
             'requestKey' => $schema->string()->description(__('delegation.mcp.tools.dispatch.key')),
             'task' => $schema->string()->description(__('delegation.mcp.tools.dispatch.task')),
         ];
+    }
+
+    /**
+     * What the model is, with the models of every provider.
+     */
+    private function modelWords(): string
+    {
+        $models = [];
+
+        foreach ($this->providers->all() as $provider) {
+            $keys = array_map(static fn (DriverModel $model): string => $model->key(), $provider->models());
+            $models = [...$models, ...$keys];
+        }
+
+        return __('delegation.mcp.tools.dispatch.model', ['models' => implode(', ', $models)]);
     }
 }

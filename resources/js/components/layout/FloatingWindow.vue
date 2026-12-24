@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, useTemplateRef } from "vue";
-import { showInTopLayer } from "@/composables/overlayLayer";
+import { showInTopLayer } from "@shared/overlayLayer";
 
 /**
  * A window floating over every page, under dialogs and menus and with nothing greyed behind it: dragged by its title,

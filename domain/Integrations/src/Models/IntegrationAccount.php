@@ -742,7 +742,7 @@ final class IntegrationAccount extends RootModel implements
      *
      * @return list<OfferedAction>
      */
-    public function offersToHelpers(): array
+    public function offersWithApproval(): array
     {
         return array_map(
             fn (IntegrationActionData $action): OfferedAction => $this->offerOf($action, needsApproval: false),

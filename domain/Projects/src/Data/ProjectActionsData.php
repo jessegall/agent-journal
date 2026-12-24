@@ -29,7 +29,6 @@ use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Enums\DockerAction;
 use Domain\Projects\Enums\ProjectLinkChoice;
-use Domain\Projects\Enums\ProjectLinkStatus;
 use Domain\Projects\Http\Dialogs\CloneRepositoryDialog;
 use Domain\Projects\Http\Dialogs\DeleteProjectDialog;
 use Domain\Projects\Http\Dialogs\DeleteStorageDialog;
@@ -553,15 +552,7 @@ final class ProjectActionsData extends RecordActionsData
      */
     private static function linkOf(Project $project): Option
     {
-        return Option::fromValue($project->link)->filter(self::isLinked(...));
-    }
-
-    /**
-     * Whether the link is linked to a folder.
-     */
-    private static function isLinked(ProjectLink $link): bool
-    {
-        return $link->status->is(ProjectLinkStatus::Linked);
+        return Option::fromValue($project->link)->filter(static fn (ProjectLink $link): bool => $link->isLinked());
     }
 
     /**
