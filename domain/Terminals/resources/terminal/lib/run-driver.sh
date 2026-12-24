@@ -116,7 +116,7 @@ print_chats_folder() {
 # run_driver <driver> <chat folder> <token> <model> <effort> <skip flag> <web flag> [the user's flags...]
 run_driver() {
     local driver=$1 config=$2 model=$4 effort=$5 skip_flag=$6 remaining argument status first
-    local JOURNAL_TOKEN JOURNAL_ORIGIN_FILE JOURNAL_CONTEXT_USAGE_READER
+    local JOURNAL_TOKEN JOURNAL_ORIGIN_FILE JOURNAL_CONTEXT_USAGE_READER JOURNAL_WEB_FLAG JOURNAL_COMMANDS_FOLDER
     JOURNAL_TOKEN=$3
     JOURNAL_ORIGIN_FILE="$JOURNAL_SERVER_FOLDER/origin"
     JOURNAL_CONTEXT_USAGE_READER=$(print_usage_reader)

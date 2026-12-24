@@ -6,6 +6,7 @@ namespace Domain\Terminals\Data;
 
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Terminals\Data\Builders\TerminalSubagentStartDataBuilder;
 use SensitiveParameter;
@@ -30,7 +31,7 @@ final class TerminalSubagentStartData extends JournalData
      * @param  string  $startBranch  the branch its parent works on, from which a new copy starts; blank when nobody knows it
      * @param  string  $previousRun  the run whose session it goes on with; blank for a new one
      * @param  Option<string>  $loginKey  the key with which its launcher alone gets the login of its account
-     * @param  string  $webFlag  the driver's own flag to go without its web tools; blank when it opens web pages
+     * @param  Option<string>  $webFlag  the driver's own flag to go without its web tools; none when it opens web pages
      */
     public function __construct(
         public readonly string $session,
@@ -45,13 +46,15 @@ final class TerminalSubagentStartData extends JournalData
         public readonly string $previousRun,
         #[SensitiveParameter]
         public readonly Option $loginKey,
-        public readonly string $webFlag = '',
+        public readonly Option $webFlag = new None(),
     ) {}
 
     /**
-     * The same start with the driver's flag to go without its web tools.
+     * The same start with the driver's flag to go without its web tools; with none it opens web pages.
+     *
+     * @param  Option<string>  $webFlag
      */
-    public function withWebFlag(string $webFlag): self
+    public function withWebFlag(Option $webFlag): self
     {
         return clone ($this, ['webFlag' => $webFlag]);
     }
