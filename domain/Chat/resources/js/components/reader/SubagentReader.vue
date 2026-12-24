@@ -32,7 +32,7 @@ import AgentTalk from "../talk/AgentTalk.vue";
 
 // ----------[ Types ]----------
 
-type SubagentText = "no_activity" | "no_files" | "no_commands";
+type SubagentText = "no_messages" | "no_activity" | "no_files" | "no_commands";
 
 // ----------[ Setup ]----------
 
