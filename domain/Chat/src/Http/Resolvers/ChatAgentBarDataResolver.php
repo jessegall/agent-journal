@@ -15,13 +15,13 @@ use App\Http\Data\ReaderSettingData;
 use App\Http\Menus\RecordMenu;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Contracts\AgentMenuSetting;
+use Domain\Chat\Contracts\ConversationChat;
 use Domain\Chat\Data\ChatAgentBarData;
 use Domain\Chat\Data\ChatAgentChoicesData;
 use Domain\Chat\Data\ChatAgentData;
 use Domain\Chat\Data\ChatAgentMenuData;
 use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Enums\RestingStatus;
-use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Support\AgentAccountReader;
 use Domain\Chat\Support\AgentProfileReader;
 use Domain\Chat\Support\ChatAgentReader;
@@ -47,7 +47,7 @@ final class ChatAgentBarDataResolver implements PageResolver
     private Option $foundAgent;
 
     public function __construct(
-        private readonly ChatRequest $request,
+        private readonly ConversationChat $chat,
         private readonly DriverRunStore $runs,
         private readonly DriverRegistry $drivers,
         private readonly PresenceReader $presence,
@@ -65,7 +65,7 @@ final class ChatAgentBarDataResolver implements PageResolver
     #[Override]
     public function resolve(): ChatAgentBarData
     {
-        $inbox = $this->request->record();
+        $inbox = $this->chat->record();
         $foundAgent = $this->agentInChat();
 
         return $this->barOf($inbox, $foundAgent);
@@ -91,7 +91,7 @@ final class ChatAgentBarDataResolver implements PageResolver
      */
     public function agentInChat(): Option
     {
-        return $this->foundAgent ??= $this->chatAgents->agentOf($this->request->record());
+        return $this->foundAgent ??= $this->chatAgents->agentOf($this->chat->record());
     }
 
     /**
@@ -181,7 +181,7 @@ final class ChatAgentBarDataResolver implements PageResolver
      */
     public function stopInChat(): Option
     {
-        $subject = $this->request->runSubject();
+        $subject = $this->chat->runSubject();
 
         return $this->stop ??= $this->runs->workingRunOf($subject)->map(ChatStopData::ofRun(...));
     }
@@ -195,7 +195,7 @@ final class ChatAgentBarDataResolver implements PageResolver
         $href = route('agents.show', $agent->id);
         $settings = $this->settingsOf($agent);
         $accounts = $this->accounts->accountsFor($agent);
-        $inboxId = $this->request->recordId();
+        $inboxId = $this->chat->recordId();
 
         $choices = Option::when(
             $accounts->isNotEmpty(),

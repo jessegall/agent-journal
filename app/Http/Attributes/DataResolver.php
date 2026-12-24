@@ -96,7 +96,7 @@ final readonly class DataResolver implements InjectsPropertyValue
             OnceProp::class => new OnceProp($read),
             AlwaysProp::class => new AlwaysProp($read),
             LiveProp::class => $this->liveProperty($read),
-            ScrollProp::class => new ScrollProp($read, self::SCROLLED_ITEMS, self::scrollOf(...)),
+            ScrollProp::class => self::scrolledReadOf($read),
             default => $this->read(),
         };
     }
@@ -176,6 +176,20 @@ final readonly class DataResolver implements InjectsPropertyValue
         $globalEvents = array_map(self::broadcastNameOf(...), $globalSignals);
 
         return self::liveReadOfEvents($read, [...$events, ...$globalEvents], $pauseMilliseconds);
+    }
+
+    /**
+     * A list that is read a page at a time as the viewer scrolls; for a page that builds a prop itself.
+     *
+     * @template TList
+     *
+     * @param  Closure(): TList  $read
+     * @return ScrollProp<TList>
+     */
+    public static function scrolledReadOf(Closure $read): ScrollProp
+    {
+        /** @var ScrollProp<TList> */
+        return new ScrollProp($read, self::SCROLLED_ITEMS, self::scrollOf(...));
     }
 
     /**
