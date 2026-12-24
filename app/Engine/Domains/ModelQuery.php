@@ -43,7 +43,7 @@ final class ModelQuery extends Builder
      */
     public function textsOf(string $column): array
     {
-        return array_map(strval(...), array_values($this->pluck($column)->all()));
+        return array_map(strval(...), $this->pluck($column)->values()->all());
     }
 
     /**

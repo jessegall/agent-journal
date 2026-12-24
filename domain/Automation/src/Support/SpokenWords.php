@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Automation\Support;
 
 use App\Engine\Options\Option;
+use Illuminate\Support\Str;
 use Normalizer;
 
 /**
@@ -36,7 +37,7 @@ final readonly class SpokenWords
         $normal = (string) Normalizer::normalize(implode("\n", (array) $own), Normalizer::NFKC);
         $folded = mb_convert_case($normal, MB_CASE_FOLD);
 
-        return new self(preg_split(self::BETWEEN_WORDS, $folded, flags: PREG_SPLIT_NO_EMPTY) ?: []);
+        return new self(Str::of($folded)->split(self::BETWEEN_WORDS, flags: PREG_SPLIT_NO_EMPTY)->values()->all());
     }
 
     /**

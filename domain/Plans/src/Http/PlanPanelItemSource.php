@@ -45,7 +45,7 @@ final readonly class PlanPanelItemSource implements PanelItemSource
     #[Override]
     public function itemsOf(array $recordIds): array
     {
-        $plans = array_values(Plan::query()->latest('updated_at')->findMany($recordIds)->all());
+        $plans = Plan::query()->latest('updated_at')->findMany($recordIds)->values()->all();
 
         $this->progress->count($plans);
 
