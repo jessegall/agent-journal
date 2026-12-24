@@ -6,8 +6,11 @@ namespace Domain\JournalLinks\Tests\Support;
 
 use App\Engine\Actors\Contracts\ActorOriginReader;
 use App\Engine\Actors\Dto\ActorOrigin;
+use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
 use Domain\Core\Agents\Contracts\OutsiderReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Models\Inbox;
 use Domain\JournalLinks\Enums\RemoteMemberKind;
 use Domain\JournalLinks\Support\RemoteActorOrigins;
 use Tests\Support\Attributes\Tests;
@@ -25,12 +28,14 @@ final class RemoteActorOriginsTest extends EngineTestCase
         $person = $this->remoteMember($link);
         $agent = $this->remoteMember($link, 'Bolt', RemoteMemberKind::Agent);
 
+        $place = new Some(RecordReference::to(Inbox::class, $link->inbox_id->get()));
+
         $origins = $this->app->make(ActorOriginReader::class)
             ->originsOf([$user->actorId(), $person->actorId(), $agent->actorId()]);
 
         $this->assertEquals([
-            $person->actorId() => new ActorOrigin('Journal of Ada', false),
-            $agent->actorId() => new ActorOrigin('Journal of Ada', true),
+            $person->actorId() => new ActorOrigin('Journal of Ada', false, $place),
+            $agent->actorId() => new ActorOrigin('Journal of Ada', true, $place),
         ], $origins);
     }
 

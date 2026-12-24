@@ -24,6 +24,7 @@ use Domain\JournalLinks\Events\JournalLinkEvent;
 use Domain\JournalLinks\Exceptions\JournalLinkRefused;
 use Domain\JournalLinks\Models\Concerns\Api\JournalLinkRelationApi;
 use Domain\JournalLinks\Resources\JournalLinkResource;
+use Domain\JournalLinks\Support\LinkedJournalsCache;
 use Domain\JournalLinks\Support\LinkSecret;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -69,6 +70,15 @@ final class JournalLink extends RootModel
             'may_work' => 'boolean',
             'heard_at' => ClearableOption::class,
         ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected static function booted(): void
+    {
+        self::created(self::forgetLinkedJournals(...));
     }
 
     // ----------[ Constructors ]----------
@@ -262,6 +272,14 @@ final class JournalLink extends RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Has the journal look again whether it shares chats, once the new link is saved.
+     */
+    private static function forgetLinkedJournals(self $link): void
+    {
+        $link->getConnection()->afterCommit(app(LinkedJournalsCache::class)->forget(...));
+    }
 
     /**
      * Brings the link in the state; nothing for one that is in it already.

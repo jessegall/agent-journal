@@ -68,7 +68,7 @@ final class InboxTurnRunnerTest extends EngineTestCase
 
         $agent = $this->agentActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inboxId = $inboxes->create('Talk', $agent, $other)->id;
+        $inboxId = $this->sharedInbox($other, $agent)->id;
         $origin = $this->runOf($agent, $inboxId);
         $text = implode("\n\n", [self::ON_THE_WAY, ...$closingWords]);
         $sessions = $this->createStub(SessionRunner::class);

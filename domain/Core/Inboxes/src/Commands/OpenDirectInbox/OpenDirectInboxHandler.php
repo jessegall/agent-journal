@@ -11,10 +11,13 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Support\OutsiderPlaces;
 
 #[Handles(OpenDirectInboxCommand::class)]
 final readonly class OpenDirectInboxHandler extends CommandHandler
 {
+    public function __construct(private OutsiderPlaces $places) {}
+
     /**
      * Locks both actors in the same order every time, then looks again for their shared inbox before making one.
      *
@@ -24,6 +27,8 @@ final readonly class OpenDirectInboxHandler extends CommandHandler
      */
     public function handle(CreateInboxData $data, array $members): Inbox
     {
+        $this->places->assertNoneOf($members);
+
         [$actor, $other] = $members;
 
         Models\Actor::query()->whereKey([$actor->actorId(), $other->actorId()])->orderBy('id')->lockForUpdate()->pluck('id');

@@ -30,7 +30,6 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Support\ShownTextWriter;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
@@ -312,7 +311,7 @@ final class ShownTextWriterTest extends EngineTestCase
      */
     private function runIn(Actor $agent, Actor $other): RunOrigin
     {
-        $inbox = $this->domain(InboxesApi::class)->create('Work', $agent, $other);
+        $inbox = $this->sharedInbox($other, $agent);
 
         $run = $this->dispatch(new CreateDriverRunCommand(
             $agent->actorId(),

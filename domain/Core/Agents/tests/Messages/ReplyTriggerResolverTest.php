@@ -78,7 +78,7 @@ final class ReplyTriggerResolverTest extends EngineTestCase
         $reader = $this->agentOn($this->codexAccount('Reader'));
         $stranger = $kind === 'unknown' ? $this->unknownActor('Ada') : $this->outsider(isAgent: $kind === 'agent');
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create('Talk', $this->actor(), $reader, $stranger);
+        $inbox = $this->sharedInbox($stranger, $this->actor(), $reader);
         $triggers = $this->app->make(ReplyTriggerResolver::class);
 
         $sent = $this->asActor($stranger, static fn () => $inboxes->send($inbox->id, 'Go on.'));

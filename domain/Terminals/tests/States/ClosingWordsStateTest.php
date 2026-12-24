@@ -220,6 +220,8 @@ final class ClosingWordsStateTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $outsider = $this->outsider();
 
+        $this->letIn($outsider, $chat->inbox_id);
+
         $inboxes->addMember($chat->inbox_id, $outsider->actorId());
 
         $texts->add($origin, RunTextPieceData::new('first', 0, 'I open the key file.'));
@@ -242,7 +244,7 @@ final class ClosingWordsStateTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $agent = $this->domain(ActorResolver::class)->actorOf($chat->agent_actor_id);
         $outsider = $this->outsider();
-        $shared = $inboxes->create(label: 'Shared', members: [$agent, $outsider]);
+        $shared = $this->sharedInbox($outsider, $agent);
         $question = $this->asActor($outsider, static fn () => $inboxes->send($shared->id, 'Do the tests pass?'));
 
         $this->hook($chat, 'UserPromptSubmit', ['prompt' => '']);

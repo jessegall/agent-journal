@@ -14,6 +14,7 @@ use Domain\Core\Inboxes\Commands\OpenDirectInbox\OpenDirectInboxCommand;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Support\OutsiderPlaces;
 
 /**
  * The inbox a message goes to when its writer names an inbox or only who gets it, such as agent:17.
@@ -26,6 +27,7 @@ final readonly class SharedInboxResolver
         private ActorResolver $actors,
         private ActorNameReader $names,
         private RecordTypeRegistry $types,
+        private OutsiderPlaces $places,
     ) {}
 
     /**
@@ -47,13 +49,28 @@ final readonly class SharedInboxResolver
     }
 
     /**
-     * The id of the newest inbox the two actors have alone, made when they have none.
+     * The id of the newest inbox the two actors have alone, made when they have none; for someone of another
+     * journal the one shared with it, refused for who is not in it.
      */
     public function inboxIdBetween(Actor $actor, Actor $other): string
     {
+        foreach ($this->places->inboxIdOf($other) as $inboxId) {
+            return $this->sharedWith($actor, $other, $inboxId);
+        }
+
         return Inbox::query()->onlyBetween($actor, $other)->notArchived()->newestFirst()->option()
             ->map(static fn (Inbox $shared): string => $shared->id)
             ->getOrCall(fn (): string => $this->createBetween($actor, $other));
+    }
+
+    /**
+     * The id of the inbox shared with another journal, when the actor is in it.
+     */
+    private function sharedWith(Actor $actor, Actor $outsider, string $inboxId): string
+    {
+        return Inbox::query()->withMember($actor)->whereKey($inboxId)->option()
+            ->map(static fn (Inbox $shared): string => $shared->id)
+            ->getOrThrow(InboxRefused::outsiderElsewhere($outsider->name()));
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Jobs;
 
+use App\Engine\Actors\Contracts\ActorOriginReader;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\RecoverableJob;
@@ -23,10 +24,17 @@ final readonly class StartEventAutomations implements RecoverableJob, ShouldQueu
 {
     public function __construct(public BusMessage $event) {}
 
-    /** Admits matching rules through the same command that handles time and words. */
-    public function handle(TriggerRegistry $triggers, EventSourceRegistry $sources, CommandBus $commands): void
-    {
-        $routes = $sources->routesOf($this->event);
+    /**
+     * Admits matching rules through the same command that handles time and words. What someone of another journal does
+     * starts none.
+     */
+    public function handle(
+        TriggerRegistry $triggers,
+        EventSourceRegistry $sources,
+        CommandBus $commands,
+        ActorOriginReader $origins,
+    ): void {
+        $routes = self::routesFromHere($sources->routesOf($this->event), $origins);
 
         foreach ($triggers->keysFor($this->event) as $key) {
             foreach ($triggers->find($key) as $trigger) {
@@ -35,6 +43,23 @@ final readonly class StartEventAutomations implements RecoverableJob, ShouldQueu
                 }
             }
         }
+    }
+
+    /**
+     * The routes of who belongs to this journal.
+     *
+     * @param  list<EventRouteData>  $routes
+     * @param  ActorOriginReader  $origins
+     * @return list<EventRouteData>
+     */
+    private static function routesFromHere(array $routes, ActorOriginReader $origins): array
+    {
+        $outsiders = $origins->originsOf(array_column($routes, 'actorId'));
+
+        return array_values(array_filter(
+            $routes,
+            static fn (EventRouteData $route): bool => ! array_key_exists($route->actorId, $outsiders),
+        ));
     }
 
     /** Runs the matching rules in one place. */

@@ -388,7 +388,7 @@ final class MessagesStateTest extends EngineTestCase
     public function test_nothing_an_outsider_writes_or_reacts_starts_a_turn_or_presses_the_one_that_runs(): void
     {
         $outsider = $this->outsider();
-        $inboxId = $this->inboxes()->create(label: 'Shared', members: [$this->agent, $outsider])->id;
+        $inboxId = $this->sharedInbox($outsider, $this->agent)->id;
         $agentMessageId = $this->asActor($this->agent, fn (): string => $this->write($inboxId));
 
         $this->dispatch(new CreateDriverRunCommand(
