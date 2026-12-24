@@ -12,6 +12,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Terminals\Dto\Builders\StartSelectionBuilder;
+use Domain\Terminals\Enums\StartFolder;
 
 /**
  * What a new chat in a folder starts with as the journal command last showed it: the driver, the account, the model
@@ -44,7 +45,7 @@ final class StartSelection extends JournalDto
     public function __construct(
         public readonly array $tabChoices = [],
         public readonly bool $canType = true,
-        public readonly string $folder = 'here',
+        public readonly string $folder = StartFolder::Here->value,
         public readonly bool $isGitRepository = false,
         public readonly Option $wake = new None(),
         public readonly Option $skip = new None(),
@@ -111,7 +112,7 @@ final class StartSelection extends JournalDto
             ->canType($canType)
             ->skip(Option::fromArraysValue($values, 'skip'))
             ->name(Option::fromArraysValue($values, 'name'))
-            ->folder(Option::fromArraysValue($values, 'folder')->getOrElse('here'))
+            ->folder(Option::fromArraysValue($values, 'folder')->getOrElse(StartFolder::Here->value))
             ->isGitRepository(Option::fromArraysValue($values, 'git')->select('yes')->isDefined())
             ->build();
     }

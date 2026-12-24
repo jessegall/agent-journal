@@ -8,6 +8,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
 use App\Engine\Drivers\Accounts\Data\UpdateAccountData;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Middleware\ActAsDriverRun;
 use App\Http\TerminalMenus\Data\MenuResponseData;
@@ -15,6 +16,7 @@ use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Terminals\Dto\StartSelection;
+use Domain\Terminals\Enums\StartItem;
 use Domain\Terminals\Exceptions\StartChoiceRefused;
 use Domain\Terminals\Http\Requests\ChooseSettingsMenuRequest;
 use Domain\Terminals\Menus\SettingsMenuReader;
@@ -66,7 +68,10 @@ final readonly class ChooseSettingsMenuController
     ): MenuResponseData {
         $address = route('terminals.menus.settings-choose', [], false);
 
-        return $this->start->choiceMenuOf($project, $options, $request->button(), $address)->toMenuResponse();
+        $item = Option::fromValue(StartItem::tryFrom($request->button()))
+            ->getOrThrow(StartChoiceRefused::notOffered('button'));
+
+        return $this->start->choiceMenuOf($project, $options, $item, $address)->toMenuResponse();
     }
 
     /**
@@ -78,16 +83,16 @@ final readonly class ChooseSettingsMenuController
         ProjectContract $project,
         StartOptions $options,
     ): MenuResponseData {
-        $item = $request->item();
+        $item = $request->item()->getOrThrow(StartChoiceRefused::notOffered('values.item'));
         $option = $request->button();
 
         if (! $options->offers($item, $option)) {
-            throw StartChoiceRefused::notOffered($item);
+            throw StartChoiceRefused::notOffered("values.{$item->value}");
         }
 
-        $chosen = $this->start->optionsFor($project, $options->given->with([$item => $option]));
+        $chosen = $this->start->optionsFor($project, $options->given->with([$item->value => $option]));
 
-        if ($item === 'wake') {
+        if ($item->is(StartItem::Wake)) {
             $this->keepDeliveryMethod($project, $chosen);
         } else {
             $this->keep($this->settings->agentOfRun($run->asResource()), $chosen->chosen);
@@ -108,7 +113,7 @@ final readonly class ChooseSettingsMenuController
      */
     private function keep(AgentContract $agent, StartSelection $chosen): void
     {
-        $values = Arr::only($chosen->values(), ['model', 'effort']);
+        $values = Arr::only($chosen->values(), [StartItem::Model->value, StartItem::Effort->value]);
 
         $newAccount = $chosen->account->filter(self::isAccountSwitch($agent, ?));
 

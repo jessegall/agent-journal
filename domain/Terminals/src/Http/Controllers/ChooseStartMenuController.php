@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Controllers;
 
+use App\Engine\Options\Option;
 use App\Http\TerminalMenus\Actions\MenuAction;
 use App\Http\TerminalMenus\Data\MenuResponseData;
 use Domain\Terminals\Data\StartChatActionData;
+use Domain\Terminals\Enums\StartItem;
 use Domain\Terminals\Enums\StartNotice;
 use Domain\Terminals\Http\Requests\ChooseStartMenuRequest;
 use Domain\Terminals\Menus\StartMenuReader;
@@ -49,10 +51,10 @@ final readonly class ChooseStartMenuController
     ): MenuResponseData|StartChatActionData|Response {
         $button = $request->button();
 
-        if (in_array($button, StartOptions::ITEMS, true)) {
+        foreach (Option::fromValue(StartItem::tryFrom($button)) as $item) {
             $address = route('terminals.menus.choose', [], false);
 
-            return $this->reader->choiceMenuOf($request->project(), $options, $button, $address)->toMenuResponse();
+            return $this->reader->choiceMenuOf($request->project(), $options, $item, $address)->toMenuResponse();
         }
 
         if ($button !== MenuAction::start()->name()) {
@@ -71,16 +73,15 @@ final readonly class ChooseStartMenuController
     private function nextOnList(ChooseStartMenuRequest $request, StartOptions $options): MenuResponseData|Response
     {
         $project = $request->project();
-        $item = $request->item();
         $option = $request->button();
 
-        if (! $options->offers($item, $option)) {
-            return $this->refusal($request, $options, StartNotice::Refused, Response::HTTP_UNPROCESSABLE_ENTITY);
+        foreach ($request->item()->filter($options->offers(?, $option)) as $item) {
+            $chosen = $this->reader->optionsFor($project, $options->given->with([$item->value => $option]));
+
+            return $this->reader->startMenuOf($project, $chosen)->toMenuResponse();
         }
 
-        $chosen = $this->reader->optionsFor($project, $options->given->with([$item => $option]));
-
-        return $this->reader->startMenuOf($project, $chosen)->toMenuResponse();
+        return $this->refusal($request, $options, StartNotice::Refused, Response::HTTP_UNPROCESSABLE_ENTITY);
     }
 
     /**

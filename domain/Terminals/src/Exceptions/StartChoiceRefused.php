@@ -24,8 +24,8 @@ final class StartChoiceRefused
     /**
      * The refusal of an option the row does not offer, on the row's field.
      */
-    public static function notOffered(string $item): ValidationException
+    public static function notOffered(string $field): ValidationException
     {
-        return ValidationException::withMessages(["values.{$item}" => __('terminals.menus.choice.not_offered')]);
+        return ValidationException::withMessages([$field => __('terminals.menus.choice.not_offered')]);
     }
 }

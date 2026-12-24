@@ -11,6 +11,7 @@ use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Terminals\Dto\StartSelection;
+use Domain\Terminals\Enums\StartItem;
 use Domain\Terminals\Models\TerminalChat;
 
 /**
@@ -22,7 +23,11 @@ final readonly class SettingsMenuReader
     /**
      * The items the settings show and change.
      */
-    private const array SETTINGS_ITEMS = ['account', 'model', 'effort'];
+    private const array SETTINGS_ITEMS = [
+        StartItem::Account->value,
+        StartItem::Model->value,
+        StartItem::Effort->value,
+    ];
 
     public function __construct(
         private StartMenuReader $start,

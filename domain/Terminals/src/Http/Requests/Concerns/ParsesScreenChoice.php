@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Requests\Concerns;
 
+use App\Engine\Options\Option;
 use Domain\Terminals\Dto\StartSelection;
-use Domain\Terminals\Menus\StartOptions;
+use Domain\Terminals\Enums\StartItem;
 use Illuminate\Validation\Rule;
 
 /**
@@ -30,7 +31,7 @@ trait ParsesScreenChoice
             'button' => ['required', 'string', 'max:200'],
             'values' => ['required', 'array'],
             'values.revision' => ['required', 'string'],
-            'values.item' => ['nullable', Rule::in(StartOptions::ITEMS)],
+            'values.item' => ['nullable', Rule::enum(StartItem::class)],
             'values.*' => ['nullable', 'string', 'max:200'],
             'values.driver' => ['nullable', 'string', 'max:200'],
             'values.account' => ['nullable', 'string', 'max:200'],
@@ -64,11 +65,13 @@ trait ParsesScreenChoice
     }
 
     /**
-     * The item a list chooses for.
+     * The item a list chooses for; none on a screen that names none.
+     *
+     * @return Option<StartItem>
      */
-    public function item(): string
+    public function item(): Option
     {
-        return $this->string('values.item')->value();
+        return Option::fromValue($this->enum('values.item', StartItem::class));
     }
 
     /**
