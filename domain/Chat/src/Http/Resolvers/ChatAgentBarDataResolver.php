@@ -24,6 +24,7 @@ use Domain\Chat\Data\ChatAgentMenuData;
 use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Support\AgentAccountReader;
 use Domain\Chat\Support\ChatAgentReader;
+use Domain\Chat\Support\PendingChangeReader;
 use Domain\Chat\Support\ProjectChoiceReader;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -55,6 +56,7 @@ final class ChatAgentBarDataResolver implements PageResolver
         private readonly Journal $journal,
         private readonly ProjectChoiceReader $projectChoices,
         private readonly AgentAccountReader $accounts,
+        private readonly PendingChangeReader $changes,
     ) {}
 
     /**
@@ -145,6 +147,7 @@ final class ChatAgentBarDataResolver implements PageResolver
             ->startLine($startLine)
             ->location($location)
             ->branch($foundAgent->flatMap(static fn (AgentContract $agent): Option => $agent->branch))
+            ->change($foundAgent->flatMap($this->changes->changeOf(?, $inbox->id)))
             ->build();
     }
 

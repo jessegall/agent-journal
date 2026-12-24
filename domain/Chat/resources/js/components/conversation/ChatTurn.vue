@@ -5,6 +5,7 @@ import Icon from "@components/icon/Icon.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import { pageComponent } from "@layouts/pageComponents";
 import RecordCard from "../display/RecordCard.vue";
+import AgentChangeLine from "./AgentChangeLine.vue";
 import ChatBoundary from "./ChatBoundary.vue";
 import ChatCardBars from "../list/ChatCardBars.vue";
 import ChatMarkGroup from "../list/ChatMarkGroup.vue";
@@ -110,7 +111,12 @@ const isWaiting = computed(() => entry.value.delivery.state === "waiting");
             <ChatMarkLine :mark="entry" @open="emit('openMark', entry.id)" />
         </template>
         <template #boundary>
-            <ChatBoundary :text="entry.text" :data-context-menu="entry.contextMenu?.mark" />
+            <AgentChangeLine
+                v-if="entry.agentChange"
+                :change="entry.agentChange"
+                :data-context-menu="entry.contextMenu?.mark"
+            />
+            <ChatBoundary v-else :text="entry.text" :data-context-menu="entry.contextMenu?.mark" />
         </template>
         <template #ownMessage>
             <div class="flex max-w-[78%] flex-col items-end gap-[3px] self-end">

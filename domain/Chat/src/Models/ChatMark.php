@@ -25,6 +25,7 @@ use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Shell\Models\Process;
 use App\Enums\Icon;
 use Carbon\CarbonInterface;
+use Domain\Chat\Data\AgentChangeData;
 use Domain\Chat\Data\ChatMarkDetailData;
 use Domain\Chat\Data\ChatSearchData;
 use Domain\Chat\Data\CreateChatMarkData;
@@ -53,6 +54,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Str;
 use Override;
 
@@ -81,6 +83,7 @@ use Override;
  * @property bool $is_inline
  * @property ClearableOption<string> $opened_record
  * @property ClearableOption<ChatSearchData> $search
+ * @property ClearableOption<AgentChangeData> $agent_change
  * @property-read Inbox $inbox
  * @property-read Process|null $process
  * @property-read Message|null $replyMessage
@@ -175,6 +178,7 @@ final class ChatMark extends RootModel implements Prunable
             'is_inline' => 'boolean',
             'opened_record' => ClearableOption::class,
             'search' => ClearableOption::asCast(ChatSearchData::class),
+            'agent_change' => ClearableOption::asCast(AgentChangeData::class),
         ];
     }
 
@@ -280,6 +284,34 @@ final class ChatMark extends RootModel implements Prunable
 
         $mark->type = ChatMarkType::SubagentMessage;
         $mark->subject = $subagentMessageId;
+
+        return $mark->saveAsNew();
+    }
+
+    /**
+     * The change of account, model or effort the agent runs on from here on, just above the message it first used it for.
+     *
+     * @param  Actor  $agent
+     * @param  InboxContract  $chat
+     * @param  AgentChangeData  $change
+     * @param  Option<CarbonInterface>  $messageAt  when that message was written; none for a turn about something else
+     * @return self
+     */
+    public static function createAgentChange(
+        Actor $agent,
+        InboxContract $chat,
+        AgentChangeData $change,
+        Option $messageAt = new None(),
+    ): self {
+        $mark = self::linkedTo($agent, $chat);
+
+        $mark->type = ChatMarkType::AgentChange;
+        $mark->subject = $change->text;
+        $mark->agent_change = new Some($change);
+        // The entries of one second stand in the order they were made in.
+        $mark->created_at = $messageAt
+            ->map(static fn (CarbonInterface $at): CarbonInterface => $at->copy()->subSecond())
+            ->getOrCall(Date::now(...));
 
         return $mark->saveAsNew();
     }

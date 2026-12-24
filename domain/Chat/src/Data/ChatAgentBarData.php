@@ -35,6 +35,7 @@ final class ChatAgentBarData extends JournalData
      * @param  Option<string>  $startLine  what the start of the agent does now; none while it does not start
      * @param  Option<ProjectLocationData>  $location  the project the agent works in; none while it works in none
      * @param  Option<string>  $branch  the Git branch the agent works on; none outside Git
+     * @param  Option<AgentChangeData>  $change  the change of the agent its next turn runs on; none when it goes on as it was
      */
     public function __construct(
         public readonly string $restingLabel,
@@ -50,5 +51,6 @@ final class ChatAgentBarData extends JournalData
         #[WithCastAndTransformer(OptionCast::class, ProjectLocationData::class)]
         public readonly Option $location,
         public readonly Option $branch,
+        public readonly Option $change,
     ) {}
 }

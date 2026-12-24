@@ -10,6 +10,7 @@ use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Options\Option;
+use Domain\Core\Agents\Data\UsedChoiceData;
 
 /**
  * An agent as other domains get it: the actor it is, its names and what it runs on.
@@ -92,6 +93,13 @@ interface AgentContract extends Actor, ApiRecord
      * @var Option<string>
      */
     public Option $role { get; }
+
+    /**
+     * What its last turn ran on; none for an agent that had none yet.
+     *
+     * @var Option<UsedChoiceData>
+     */
+    public Option $usedChoice { get; }
 
     /**
      * Whether its driver started it as a subagent of its own, outside the journal.

@@ -32,6 +32,14 @@ return [
     'agent_bar.until_back' => 'Until the agent is back',
     'agent_bar.waiting_label' => 'Waiting',
     'agent_bar.working_label' => 'Working',
+    'agent_change.account' => 'Account',
+    'agent_change.effort' => 'Effort',
+    'agent_change.model' => 'Model',
+    'agent_change.not_started' => 'Not started',
+    'agent_change.queued' => 'Queued',
+    'agent_change.reading' => 'Reading the chat',
+    'agent_change.sign_in' => 'Sign in',
+    'agent_change.signed_out' => 'Signed out',
 
     // ----------[ Agent Compaction ]----------
 
@@ -94,6 +102,8 @@ return [
 
     // ----------[ Frontend ]----------
 
+    'frontend.agent_change.ready' => 'Ready',
+    'frontend.agent_change.starting' => 'Starting',
     'frontend.automations.anyone' => 'Anyone',
     'frontend.automations.at_a_time' => 'At a time',
     'frontend.automations.cancel' => 'Cancel',

@@ -127,6 +127,7 @@ use Domain\Chat\Listeners\MarkTurnDone;
 use Domain\Chat\Listeners\NameChatByFirstMessage;
 use Domain\Chat\Listeners\PinMessageLinks;
 use Domain\Chat\Listeners\RemovePrunedAutomationRuns;
+use Domain\Chat\Listeners\ShowAgentChange;
 use Domain\Chat\Listeners\ShowAgentTurn;
 use Domain\Chat\Listeners\ShowAgentUsage;
 use Domain\Chat\Listeners\ShowAutomationRun;
@@ -155,6 +156,7 @@ use Domain\Chat\Support\ChatBelongings;
 use Domain\Chat\Support\ChatReachRule;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Contracts\AgentWaitChangeEvent;
+use Domain\Core\Agents\Events\AgentChoiceTaken;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentStartEvent;
 use Domain\Core\Agents\Events\SubagentMessageCreated;
@@ -334,6 +336,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
             DriverRunCutOff::class => [MarkCutOffRun::class],
             TurnReplyWritten::class => [MarkTurnDone::class],
             SubagentMessageCreated::class => [ShowSubagentMessage::class],
+            AgentChoiceTaken::class => [ShowAgentChange::class],
             MessageCreated::class => [NameChatByFirstMessage::class, BoxAgentMessage::class, PinMessageLinks::class],
             ProcessCreated::class => [MarkProcessOfChat::class],
             BackgroundProcessCreated::class => [ShowBackgroundProcess::class],

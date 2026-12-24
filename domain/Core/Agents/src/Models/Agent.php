@@ -54,11 +54,13 @@ use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
+use Domain\Core\Agents\Data\UsedChoiceData;
 use Domain\Core\Agents\Dto\FamilyLink;
 use Domain\Core\Agents\Dto\OccurrenceChange;
 use Domain\Core\Agents\Dto\SubagentProgress;
 use Domain\Core\Agents\Enums\SubagentType;
 use Domain\Core\Agents\Events\AgentBranchChanged;
+use Domain\Core\Agents\Events\AgentChoiceTaken;
 use Domain\Core\Agents\Events\AgentCreated;
 use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Agents\Events\AgentEvent;
@@ -106,6 +108,7 @@ use Override;
  * @property ClearableOption<string> $native_key
  * @property ClearableOption<string> $branch
  * @property ClearableOption<string> $role
+ * @property ClearableOption<UsedChoiceData> $used_choice
  * @property bool $is_dismissed
  * @property string|null $owner_actor_id
  * @property int $compact_window
@@ -212,6 +215,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
             'native_key' => ClearableOption::class,
             'branch' => ClearableOption::class,
             'role' => ClearableOption::class,
+            'used_choice' => ClearableOption::asCast(UsedChoiceData::class),
             'is_dismissed' => 'boolean',
         ];
     }
@@ -335,6 +339,39 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
         $this->save();
 
         $this->raise(new AgentSwitched($this->id, $this->actor_id, $this->number, $this->name));
+    }
+
+    /**
+     * Keeps what the turn in the inbox runs on, and raises it when the turn before it ran on something else.
+     *
+     * @param  UsedChoiceData  $choice
+     * @param  string  $inboxId
+     * @param  Option<string>  $firstMessageId  the first message the turn is about; none for one about something else
+     */
+    public function takeChoice(UsedChoiceData $choice, string $inboxId, Option $firstMessageId = new None()): void
+    {
+        $previous = $this->used_choice;
+
+        if ($previous->filter($choice->isSameAs(...))->isDefined()) {
+            return;
+        }
+
+        $this->used_choice = new Some($choice);
+
+        $this->save();
+
+        foreach ($previous as $replaced) {
+            $this->raise(new AgentChoiceTaken(
+                $this->id,
+                $this->actor_id,
+                $this->number,
+                $this->name,
+                $inboxId,
+                $replaced,
+                $choice,
+                $firstMessageId,
+            ));
+        }
     }
 
     /**

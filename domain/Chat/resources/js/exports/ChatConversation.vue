@@ -11,6 +11,7 @@ import { useFileDrop } from "@shared/useFileDrop";
 import { useChatScroll } from "../composables/useChatScroll";
 import { useAgentText } from "../composables/useAgentText";
 import { useAgentActivity } from "../composables/useAgentActivity";
+import AgentChangeLine from "../components/conversation/AgentChangeLine.vue";
 import { standsInChat, turnToJoin } from "../components/conversation/turnEntries";
 import { useChatMarks } from "../composables/useChatMarks";
 import { useChatEntries } from "../composables/useChatEntries";
@@ -266,6 +267,24 @@ const turns = computed(() => {
     }
 
     return folded;
+});
+
+/** The first message the agent did not take yet, which a change it has not run on yet stands above. */
+const firstUntakenId = computed(() => {
+    if (props.agentBar.change === null) return undefined;
+
+    const agentId = props.agentBar.agent?.actorId;
+
+    return turns.value.find(
+        ({ entry }) => entry.type === "message" && entry.actorId !== agentId && !entry.delivery.isRead,
+    )?.entry.id;
+});
+
+/** Where the change stands when no message in the chat waits: above the one being sent, or else at the end. */
+const changePlace = computed(() => {
+    if (props.agentBar.change === null || firstUntakenId.value !== undefined) return null;
+
+    return pending.value !== null && !pending.value.isUnderReply ? "pending" : "end";
 });
 
 const cardGroups = computed(() => turns.value.filter(({ entry }) => standsInChat(entry)).map(({ marks }) => marks));
@@ -571,6 +590,9 @@ defineExpose({
                         </div>
                     </template>
                     <template v-for="(turn, index) in turns" :key="turn.entry.id">
+                        <template v-if="agentBar.change && turn.entry.id === firstUntakenId">
+                            <AgentChangeLine class="mb-6" :change="agentBar.change" />
+                        </template>
                         <template v-if="turn.timeLine">
                             <ChatDivider class="mb-6" :text="turn.timeLine" data-chat-time-line />
                         </template>
@@ -600,6 +622,9 @@ defineExpose({
                             />
                         </div>
                     </template>
+                    <template v-if="agentBar.change && changePlace === 'pending'">
+                        <AgentChangeLine class="mb-6" :change="agentBar.change" />
+                    </template>
                     <template v-if="pending && !pending.isUnderReply">
                         <ChatPendingMessage
                             :text="pending.body"
@@ -619,6 +644,9 @@ defineExpose({
                             <ChatAgentText :label="agentBar.thinkingLabel" :thought="thought" :reply="reply" />
                         </div>
                     </Transition>
+                    <template v-if="agentBar.change && changePlace === 'end'">
+                        <AgentChangeLine class="mb-6" :change="agentBar.change" />
+                    </template>
                     <template v-if="pending?.isUnderReply">
                         <ChatPendingMessage
                             :text="pending.body"

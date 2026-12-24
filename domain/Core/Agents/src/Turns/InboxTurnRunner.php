@@ -21,7 +21,9 @@ use App\Engine\Sessions\Exceptions\TurnBrokenOff;
 use App\Engine\Sessions\MessageKeyFilter;
 use App\Engine\Sessions\SessionSettings;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
+use Domain\Core\Agents\Commands\RecordUsedChoice\RecordUsedChoiceCommand;
 use Domain\Core\Agents\Data\StartFailureData;
+use Domain\Core\Agents\Data\UsedChoiceData;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Exceptions\AgentGone;
@@ -161,7 +163,7 @@ final readonly class InboxTurnRunner
     ): void {
         $actor = $this->actors->actorOf($actorId);
         $newestId = Option::fromValue(array_key_last($versions));
-        $delivery = $this->deliveryOf($actorId, $inboxId, $versions);
+        $delivery = $this->deliveryOf($actorId, $inboxId, $settings, $versions);
 
         try {
             $reply = $this->sessions->request($actor, $settings, $prompt, $delivery);
@@ -308,15 +310,21 @@ final readonly class InboxTurnRunner
      *
      * @param  string  $actorId
      * @param  string  $inboxId
+     * @param  SessionSettings  $settings
      * @param  array<string, int>  $versions
      * @return PromptDelivery
      */
-    private function deliveryOf(string $actorId, string $inboxId, array $versions): PromptDelivery
-    {
+    private function deliveryOf(
+        string $actorId,
+        string $inboxId,
+        SessionSettings $settings,
+        array $versions,
+    ): PromptDelivery {
         if ($versions === []) {
-            return PromptDelivery::begunBy(function () use ($actorId): void {
+            return PromptDelivery::begunBy(function () use ($actorId, $inboxId, $settings): void {
                 self::assertStillThere($actorId);
 
+                $this->recordChoice($actorId, $inboxId, $settings);
                 $this->starts->reach($actorId, StartStep::ReadPrompt);
             });
         }
@@ -334,7 +342,11 @@ final readonly class InboxTurnRunner
 
                 $this->starts->reach($actorId, StartStep::ReadPrompt);
             },
-            fn () => $this->record($actorId, $inboxId, $acceptedObservation, $versions),
+            function () use ($actorId, $inboxId, $settings, $acceptedObservation, $versions, $messageIds): void {
+                $this->record($actorId, $inboxId, $acceptedObservation, $versions);
+
+                $this->recordChoice($actorId, $inboxId, $settings, new Some($messageIds[0]));
+            },
             fn () => $this->keepWaiting($actorId, $inboxId, $messageIds, $failure),
         );
     }
@@ -350,6 +362,27 @@ final readonly class InboxTurnRunner
     {
         if (Agent::query()->forActorId($actorId)->doesntExist()) {
             throw new AgentGone($actorId);
+        }
+    }
+
+    /**
+     * Records what the turn runs on, for an agent that is still there.
+     *
+     * @param  string  $actorId
+     * @param  string  $inboxId
+     * @param  SessionSettings  $settings
+     * @param  Option<string>  $firstMessageId  the first message the turn is about; none for one about something else
+     */
+    private function recordChoice(
+        string $actorId,
+        string $inboxId,
+        SessionSettings $settings,
+        Option $firstMessageId = new None(),
+    ): void {
+        $choice = UsedChoiceData::ofSettings($settings);
+
+        foreach (Agent::query()->forActorId($actorId)->option() as $agent) {
+            $this->commands->dispatch(new RecordUsedChoiceCommand($agent->id, $choice, $inboxId, $firstMessageId));
         }
     }
 

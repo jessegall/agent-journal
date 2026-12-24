@@ -100,6 +100,7 @@ const agentBar: ChatAgentBarData = {
     startLine: null,
     location: null,
     branch: null,
+    change: null,
 };
 
 /** What the page sends of a chat in which nothing happens, beside its entries. */
@@ -463,6 +464,32 @@ it("says at once that the turn stops, before the server answers", async () => {
 
     expect(page.findComponent(ChatComposer).props("stop")).toEqual({ ...working.stop, isRequested: true });
     expect(post.mock.calls[0][0]).toBe("/actions/StopDriverRunCommand/r1");
+});
+
+it("draws a change the agent did not run on yet above the first message it did not take, and else at the end", async () => {
+    const change = { text: "Effort · High", state: "queued", mark: null, label: "Queued", action: null } as const;
+    const message = (id: string, isRead: boolean): ChatEntryData =>
+        entry(id, "message", {
+            actorId: "u1",
+            isByViewer: true,
+            delivery: { state: isRead ? "read" : "delivered", label: "", isRead },
+        });
+    const page = shallowMount(ChatConversation, {
+        props: { ...chat, agentBar: { ...agentBar, change }, entries: list([message("m1", true), message("m2", false)]) },
+    });
+    const placesOf = (): string[] =>
+        page
+            .findAllComponents({ name: "ChatTurn" })
+            .concat(page.findAllComponents({ name: "AgentChangeLine" }) as never)
+            .sort((one, other) => (one.element.compareDocumentPosition(other.element) & 4 ? -1 : 1))
+            .map((part) => (part.props("turn") as { entry: ChatEntryData } | undefined)?.entry.id ?? "change");
+
+    expect(placesOf()).toEqual(["m1", "change", "m2"]);
+
+    await page.setProps({ entries: list([message("m1", true), message("m2", true)]), newestEntries: null });
+    await page.setProps({ agentBar: { ...agentBar, change: null } });
+
+    expect(placesOf()).toEqual(["m1", "m2"]);
 });
 
 it("shows Working when a stop action arrives on its own", async () => {

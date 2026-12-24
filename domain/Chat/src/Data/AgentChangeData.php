@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Data;
+
+use App\Engine\Data\JournalData;
+use App\Engine\Drivers\Data\DriverMarkData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Http\Data\PageActionData;
+use Domain\Chat\Enums\AgentChangeState;
+
+/**
+ * The line of a chat that says its agent goes on with another account, model or effort.
+ */
+final class AgentChangeData extends JournalData
+{
+    /**
+     * @param  string  $text  what changed, the largest change first, such as "Model · Opus 5.6 · High"
+     * @param  AgentChangeState  $state
+     * @param  Option<DriverMarkData>  $mark  the mark of the program the agent moves to; none when it stays on its own
+     * @param  Option<string>  $label  the state in a word; none for one its sign says alone
+     * @param  Option<PageActionData>  $action  what helps after a failure
+     */
+    public function __construct(
+        public readonly string $text,
+        public readonly AgentChangeState $state,
+        public readonly Option $mark = new None(),
+        public readonly Option $label = new None(),
+        public readonly Option $action = new None(),
+    ) {}
+}

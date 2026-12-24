@@ -57,7 +57,7 @@ final class ChatEntryData extends JournalData implements Contextual
      * @param  list<ChatAttachmentData>  $attachments  the files given with a message; none for a mark
      * @param  Option<RecordCardData>  $card  the card of the record the entry gives a place; none for any other entry
      * @param  list<ChatReactionData>  $reactions  the reactions under a message; none for any other entry
-     * @param  bool  $isBoundary  whether the entry is a compaction, which stands across the conversation outside any group
+     * @param  bool  $isBoundary  whether the entry is a compaction or a change of the agent, which stands across the conversation outside any group
      * @param  string  $position  its place in the chat, a text that sorts as the entries do
      * @param  ChatEntryType  $type
      * @param  string  $actorId
@@ -80,6 +80,7 @@ final class ChatEntryData extends JournalData implements Contextual
      * @param  Option<ChatSearchData>|Optional  $search  the results shown by a search mark
      * @param  bool|Optional  $requestsAnswer  whether the author asks for an answer, when the entry is a message
      * @param  bool  $isMissed  whether the message answers one of the viewer, who has not seen it yet
+     * @param  Option<AgentChangeData>  $agentChange  the account, model or effort the agent went on with; none for any other entry
      */
     public function __construct(
         #[Ulid]
@@ -120,7 +121,40 @@ final class ChatEntryData extends JournalData implements Contextual
         public readonly Option|Optional $search = new Optional(),
         public readonly bool|Optional $requestsAnswer = new Optional(),
         public readonly bool $isMissed = false,
+        public readonly Option $agentChange = new None(),
     ) {}
+
+    /**
+     * The line that says the agent goes on with another account, model or effort, which stands across the conversation.
+     */
+    public static function ofAgentChange(
+        string $id,
+        string $position,
+        string $actorId,
+        ChatAuthorData $author,
+        string $at,
+        AgentChangeData $change,
+    ): self {
+        return new self(
+            $id,
+            $position,
+            ChatEntryType::Mark,
+            $actorId,
+            $author,
+            false,
+            $change->text,
+            e($change->text),
+            $at,
+            None::create(),
+            [],
+            None::create(),
+            MessageDeliveryData::of(MessageDelivery::Read),
+            [],
+            None::create(),
+            isBoundary: true,
+            agentChange: new Some($change),
+        );
+    }
 
     /**
      * The entry of what the agent of the chat and its subagent wrote each other, which opens the subagent.

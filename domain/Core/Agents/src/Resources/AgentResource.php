@@ -14,12 +14,14 @@ use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
 use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Data\UsedChoiceData;
 use Domain\Core\Agents\Enums\SubagentType;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\NativeOccurrence;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Override;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\WithTransformer;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -50,6 +52,7 @@ final class AgentResource extends JournalResource implements ActionNotice, Agent
      * @param  int  $compactWindow  how many tokens its context holds before it is compacted; 0 leaves it to the driver
      * @param  Option<string>  $branch  the Git branch it works on; none outside Git
      * @param  Option<string>  $role  what it is there for, such as Code reviewer
+     * @param  Option<UsedChoiceData>  $usedChoice  what its last turn ran on; none for an agent that had none yet
      * @param  bool  $isDismissed
      * @param  Option<Collection<int, AgentResource>>  $children
      * @param  Option<NativeOccurrenceResource>  $nativeOccurrence
@@ -77,6 +80,8 @@ final class AgentResource extends JournalResource implements ActionNotice, Agent
         public readonly int $compactWindow,
         public readonly Option $branch,
         public readonly Option $role,
+        #[Hidden]
+        public readonly Option $usedChoice,
         public readonly bool $isDismissed,
         #[RelatedResourceOf(Agent::class)]
         public readonly Option $children,
