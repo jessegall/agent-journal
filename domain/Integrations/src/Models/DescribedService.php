@@ -246,6 +246,14 @@ final class DescribedService extends RootModel implements ConnectedService
     // ----------[ Getters ]----------
 
     /**
+     * The address the actions of the service go to.
+     */
+    public function address(): string
+    {
+        return $this->definition->destination;
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]

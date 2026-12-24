@@ -63,6 +63,16 @@ final readonly class DriverProcessOptions
     }
 
     /**
+     * The token the driver's hooks call with; none when the start has none.
+     *
+     * @return Option<string>
+     */
+    public function hookToken(): Option
+    {
+        return $this->environment->valueOf(DriverStartOptions::TOKEN_VARIABLE);
+    }
+
+    /**
      * The same start on the image of the receipt.
      */
     public function withDriverImage(DriverImageData $receipt): self

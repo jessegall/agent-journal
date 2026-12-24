@@ -185,7 +185,7 @@ final readonly class SubagentActivityReader
      */
     private static function isCommand(DriverRunToolCall $call): bool
     {
-        return $call->request->toolType->is(ToolType::Shell) && $call->hasDetail();
+        return $call->isOf(ToolType::Shell) && $call->hasDetail();
     }
 
     /**
@@ -225,7 +225,7 @@ final readonly class SubagentActivityReader
             return self::wordsOfFiles($call, [self::fileOf($call)]);
         }
 
-        if ($call->request->toolType->is(ToolType::Shell)) {
+        if ($call->isOf(ToolType::Shell)) {
             return $call->purpose->getOrElse($this->labels->labelOf($call->toolName()));
         }
 
@@ -240,7 +240,7 @@ final readonly class SubagentActivityReader
     {
         $label = $this->labels->labelOf($call->toolName());
 
-        if ($call->request->toolType->is(ToolType::Shell)) {
+        if ($call->isOf(ToolType::Shell)) {
             return $call->purpose->orElse($call->request->detail)->getOrElse($label);
         }
 
@@ -290,7 +290,7 @@ final readonly class SubagentActivityReader
      */
     private static function isChange(DriverRunToolCall $call): bool
     {
-        return $call->request->toolType->is(ToolType::Write);
+        return $call->isOf(ToolType::Write);
     }
 
     /**
@@ -309,7 +309,7 @@ final readonly class SubagentActivityReader
      */
     private static function failureOf(DriverRunToolCall $call): Option
     {
-        if ($call->request->refusal->isDefined()) {
+        if ($call->isRefused()) {
             return new Some(__('chat.pages.subagents.did.refused'));
         }
 

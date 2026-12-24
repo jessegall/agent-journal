@@ -11,7 +11,6 @@ use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\Contracts\DriverConnection;
 use App\Engine\Drivers\DriverProcessOptions;
-use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Commands\ReuseRunToken\ReuseRunTokenCommand;
@@ -114,7 +113,7 @@ final readonly class KeptDriverLauncher
     private function startNew(DriverProcessOptions $start, string $containerId, string $digest): KeptConnection
     {
         $name = strtolower((string) Str::ulid());
-        $token = $start->environment->valueOf(DriverStartOptions::TOKEN_VARIABLE)->getOrElse('');
+        $token = $start->hookToken()->getOrElse('');
 
         $driver = KeptDriverData::from([
             'folder' => $name,
@@ -188,8 +187,7 @@ final readonly class KeptDriverLauncher
      */
     private function reuseToken(DriverProcessOptions $start, KeptDriverData $driver): void
     {
-        $run = $start->environment->valueOf(DriverStartOptions::TOKEN_VARIABLE)
-            ->flatMap($this->runs->openRunWithToken(...));
+        $run = $start->hookToken()->flatMap($this->runs->openRunWithToken(...));
 
         foreach ($run as $open) {
             $this->commands->dispatch(new ReuseRunTokenCommand($open->id, $driver->tokenHash));

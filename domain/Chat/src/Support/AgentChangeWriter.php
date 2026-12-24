@@ -52,11 +52,12 @@ final readonly class AgentChangeWriter
      */
     private static function textOf(UsedChoiceData $previous, UsedChoiceData $choice, Account $account): string
     {
-        $model = $account->provider->modelOf($choice->model)->label();
-        $effort = $account->provider->effortOf($choice->effort)->label();
+        $provider = $account->provider;
+        $model = $provider->modelOf($choice->model)->label();
+        $effort = $provider->effortOf($choice->effort)->label();
 
         if (self::isOnOtherProgram($previous, $choice)) {
-            return implode(self::SEPARATOR, [$account->provider->mark()->label, $model]);
+            return implode(self::SEPARATOR, [$provider->mark()->label, $model]);
         }
 
         $isOtherAccount = $previous->accountId !== $choice->accountId;

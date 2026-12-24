@@ -36,7 +36,9 @@ final readonly class RecordHookCallHandler extends CommandHandler
      */
     public function handle(RecordHookCallCommand $command, DriverRun $run): DriverRunHookCall
     {
-        foreach ($command->call->hookId->filter($run->hasHookCall(...)) as $recordedId) {
+        $hookId = $command->call->hookId;
+
+        foreach ($hookId->filter($run->hasHookCall(...)) as $recordedId) {
             return $run->getHookCall($recordedId);
         }
 

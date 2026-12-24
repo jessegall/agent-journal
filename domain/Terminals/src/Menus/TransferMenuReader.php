@@ -196,11 +196,12 @@ final readonly class TransferMenuReader
     private static function itemOf(TransferChoice $choice, string $address): TerminalMenuItemData
     {
         $key = self::keyOf($choice);
-        $item = self::toggleItemOf($key, $choice->change->path, $address);
+        $change = $choice->change;
+        $item = self::toggleItemOf($key, $change->path, $address);
 
         if ($choice->isChosen) {
-            $label = $choice->change->type->label();
-            $size = Number::fileSize($choice->change->bytes);
+            $label = $change->type->label();
+            $size = Number::fileSize($change->bytes);
 
             return $item->withMark(MenuItemMark::Ticked, "{$label} · {$size}");
         }
