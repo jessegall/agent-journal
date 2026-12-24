@@ -255,6 +255,10 @@ final class CommandExecutorScriptTest extends EngineTestCase
             ->run(['journal-command-executor', 'segment-1', 'echo', $mark, self::TOKEN]);
 
         $this->assertSame("{$mark} ".self::TOKEN."\n", $result->output());
+
+        $alone = Process::env($this->environmentIn($folder))->run(['journal-command-executor', 'segment-1', 'echo', $mark]);
+
+        $this->assertSame(["{$mark}\n", ''], [$alone->output(), $alone->errorOutput()]);
     }
 
     public function test_a_segment_that_pipes_on_hands_over_the_value_and_the_next_masks_it(): void

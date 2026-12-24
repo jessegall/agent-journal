@@ -131,6 +131,7 @@ read_secrets() {
     local name origin
     SECRETS_FOLDER=$(mktemp -d) || return 1
     read -r origin < "${JOURNAL_ORIGIN_FILE:-/etc/journal/origin}" || return 1
+    (umask 077 && : > "$SECRETS_FOLDER/edits")
     for name in $1; do
         [ ! -f "$SECRETS_FOLDER/$name" ] || continue
         (umask 077 && fetch_value "$name" "$origin/line-tokens/${name%%:*}/${name#*:}" "$2") || return 1
