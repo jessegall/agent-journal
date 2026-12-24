@@ -22,6 +22,7 @@ trait RunsContainerCommands
         'bundle/lib/end-programs.sh' => 'resources/terminal/lib/end-programs.sh',
         'bundle/lib/end-orphans.sh' => 'resources/terminal/lib/end-orphans.sh',
         'bundle/lib/container-programs.sh' => 'resources/terminal/lib/container-programs.sh',
+        'bundle/lib/sweep-containers.sh' => 'resources/terminal/lib/sweep-containers.sh',
         'bundle/lib/mark-line.sh' => 'resources/terminal/lib/mark-line.sh',
         'bundle/lib/command-times.sh' => 'resources/terminal/lib/command-times.sh',
         'bundle/end-commands.sh' => 'resources/terminal/end-commands.sh',
@@ -61,6 +62,7 @@ trait RunsContainerCommands
             'DOCKER_CONTAINERS' => "{$folder}/containers",
             'DOCKER_DOWN' => "{$folder}/docker-down",
             'DOCKER_BLIND' => "{$folder}/docker-blind",
+            'DOCKER_PROJECTS' => "{$folder}/docker-projects",
         ];
     }
 

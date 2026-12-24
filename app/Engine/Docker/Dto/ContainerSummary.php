@@ -28,6 +28,11 @@ final class ContainerSummary extends JournalDto
     private const string JOURNAL_NAME = 'journal-';
 
     /**
+     * The state of a container that runs.
+     */
+    private const string RUNNING = 'running';
+
+    /**
      * @param  string  $id
      * @param  list<string>  $names
      * @param  string  $image
@@ -87,6 +92,14 @@ final class ContainerSummary extends JournalDto
     public function actorId(): Option
     {
         return Option::fromValue($this->labels[ContainerStart::ACTOR_LABEL] ?? null);
+    }
+
+    /**
+     * Whether the container runs now.
+     */
+    public function isRunning(): bool
+    {
+        return $this->state === self::RUNNING;
     }
 
     /**

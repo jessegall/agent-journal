@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Terminals\Http\Requests;
 
 use App\Engine\Options\Option;
+use App\Engine\Shell\Dto\LeftCommand;
 use App\Http\Requests\HookRequest;
+use Domain\Terminals\Dto\ComposeProject;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Str;
 
@@ -92,6 +94,42 @@ final class TerminalCommandsRequest extends HookRequest
     public function removedContainers(): array
     {
         return $this->containersUnder('removed');
+    }
+
+    /**
+     * The run of the agent in whose container the machine ended a command nothing used; none when it ended none.
+     *
+     * @return Option<string>
+     */
+    public function sweptRunId(): Option
+    {
+        return Option::fromValue($this->idsUnder('sweptRun')[0] ?? null);
+    }
+
+    /**
+     * The command the machine ended there.
+     *
+     * @return Option<LeftCommand>
+     */
+    public function leftCommand(): Option
+    {
+        return LeftCommand::fromText($this->string('left')->value());
+    }
+
+    /**
+     * The projects of Docker Compose that run on the machine from copies of agents.
+     *
+     * @return list<ComposeProject>
+     */
+    public function composeProjects(): array
+    {
+        $projects = [];
+
+        foreach ($this->wordsUnder('projects') as $word) {
+            $projects = [...$projects, ...ComposeProject::fromText($word)];
+        }
+
+        return $projects;
     }
 
     /**

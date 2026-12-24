@@ -6,6 +6,7 @@ namespace Domain\Terminals\Tests\Routes;
 
 use App\Drivers\Claude\HookProtocol;
 use App\Drivers\Claude\TerminalDriver;
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
@@ -17,8 +18,10 @@ use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use Carbon\CarbonInterface;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Data\DeleteAgentData;
+use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Http\Controllers\SweepTerminalCommandsController;
 use Domain\Terminals\Models\TerminalChat;
@@ -37,6 +40,7 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
     use DispatchesLocalSubagents;
     use MovesCommandsToBackground;
     use SeedsAccounts;
+    use StartsBackgroundProcesses;
 
     /**
      * The token of the terminal that asks.
@@ -204,12 +208,133 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
         $this->withToken(self::TOKEN)
             ->post(route('terminals.commands'), ['copies' => "{$branch},journal/another-abc123,no branch"])
             ->assertOk()
-            ->assertExactJson(['ended' => [$branch]]);
+            ->assertExactJson(['ended' => [$branch], 'idle' => [], 'idleTests' => []]);
+    }
+
+    public function test_an_agent_that_rests_needs_no_test_container_and_a_subagent_none_at_all(): void
+    {
+        [$parent, $subagent] = $this->parentAndSubagent();
+
+        $this->assertSame([[], []], $this->idleAmong($parent, $subagent));
+
+        $this->travel(6)->minutes();
+        $this->assertSame(
+            [[$subagent->driver_run_id], [$parent->driver_run_id]],
+            $this->idleAmong($parent, $subagent),
+        );
+    }
+
+    public function test_an_agent_whose_subagent_or_process_runs_needs_its_containers(): void
+    {
+        [$parent, $subagent] = $this->parentAndSubagent();
+
+        $this->travel(6)->minutes();
+        $this->backgroundProcessOf($subagent->agentActor, $subagent->inbox_id, 'server', 'php artisan serve');
+
+        $this->assertSame([[], []], $this->idleAmong($parent, $subagent));
+    }
+
+    public function test_an_agent_gets_a_notice_of_the_containers_that_were_stopped(): void
+    {
+        $parent = $this->startedParent();
+        $fields = ['run' => $parent->driver_run_id, 'stopped' => 'x-test-php,x-test-postgres'];
+        $words = ['containers' => 'x-test-php x-test-postgres', 'minutes' => 5];
+
+        $this->recordEvents();
+        $this->withToken(self::TOKEN)->post(route('terminals.commands'), $fields)->assertOk();
+
+        $this->assertNoticeHeld($parent, __('terminals.containers.stopped', $words));
+    }
+
+    public function test_what_a_command_left_in_a_container_stands_in_the_system_log_with_its_name(): void
+    {
+        $log = Mockery::spy(LoggerInterface::class);
+
+        $this->app->instance(LoggerInterface::class, $log);
+
+        $fields = ['sweptRun' => $this->runId, 'left' => 'x-test-php|107:php router.php'];
+
+        $this->withToken(self::TOKEN)->post(route('terminals.commands'), $fields)->assertOk();
+        $this->withToken(self::TOKEN)->post(route('terminals.commands'), [...$fields, 'left' => '$(id)'])->assertOk();
+
+        $log->shouldHaveReceived('warning')->once()->with(Mockery::type('string'), [
+            'command' => 'php router.php',
+            'container' => 'x-test-php',
+            'minutes' => 107,
+            'actor' => $this->agentActor()->actorId(),
+        ]);
+    }
+
+    public function test_an_agent_and_its_parent_get_a_notice_of_a_compose_project_nobody_uses_once_a_day(): void
+    {
+        [$parent, $subagent] = $this->parentAndSubagent();
+        $branch = $subagent->copy_branch->get();
+        $fields = ['projects' => "{$branch}:second-journal,journal/unknown-abc123:shop,no project"];
+
+        $this->recordEvents();
+        $this->withToken(self::TOKEN)->post(route('terminals.commands'), $fields)->assertOk();
+        $this->assertNotRaised(AgentNoticeHeld::class);
+
+        $this->travel(31)->minutes();
+        $this->withToken(self::TOKEN)->post(route('terminals.commands'), $fields)->assertOk();
+        $this->travel(5)->minutes();
+        $this->withToken(self::TOKEN)->post(route('terminals.commands'), $fields)->assertOk();
+
+        $words = [
+            'project' => 'second-journal',
+            'agent' => $this->app->make(ActorNameReader::class)->nameOf($subagent->agent_actor_id),
+            'minutes' => 30,
+        ];
+
+        $this->assertRaisedTimes(AgentNoticeHeld::class, 2);
+        $this->assertNoticeHeld($subagent, __('terminals.containers.project_unused', $words));
+        $this->assertNoticeHeld($parent, __('terminals.containers.subagent_project_unused', $words));
     }
 
     public function test_a_terminal_without_an_open_run_is_refused(): void
     {
         $this->withToken('another')->post(route('terminals.commands'))->assertUnauthorized();
+    }
+
+    /**
+     * An agent that works in a terminal, and a subagent of it with a copy of the project.
+     *
+     * @return array{TerminalChat, TerminalChat}
+     */
+    private function parentAndSubagent(): array
+    {
+        $parent = $this->startedParent();
+
+        $this->dispatchedBy($parent, ['read', 'write']);
+
+        return [$parent, TerminalChat::query()->whereKeyNot($parent->id)->sole()];
+    }
+
+    /**
+     * The runs of the chats whose containers are not needed now, and those of which only the test containers are not.
+     *
+     * @return array{list<string>, list<string>}
+     */
+    private function idleAmong(TerminalChat ...$chats): array
+    {
+        $runIds = array_map(static fn (TerminalChat $chat): string => $chat->driver_run_id, $chats);
+
+        $answer = $this->withToken(self::TOKEN)
+            ->post(route('terminals.commands'), ['runs' => implode(',', $runIds)])
+            ->assertOk();
+
+        return [$answer->json('idle'), $answer->json('idleTests')];
+    }
+
+    /**
+     * Asserts that the text waits for the next turn of the agent of the chat.
+     */
+    private function assertNoticeHeld(TerminalChat $chat, string $text): void
+    {
+        $this->assertRaised(
+            AgentNoticeHeld::class,
+            static fn (AgentNoticeHeld $held): bool => [$held->actorId, $held->text] === [$chat->agent_actor_id, $text],
+        );
     }
 
     /**

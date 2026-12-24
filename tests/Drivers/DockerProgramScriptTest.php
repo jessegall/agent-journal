@@ -25,9 +25,9 @@ final class DockerProgramScriptTest extends EngineTestCase
     private const string COMMAND = '01JBBBBBBBBBBBBBBBBBBBBBBB';
 
     /**
-     * The label a container of the command gets, and those that name its chat and its folder.
+     * The labels a container of the command gets, and those that name its chat and its folder.
      */
-    private const string LABEL = '--label journal.segment='.self::COMMAND;
+    private const string LABEL = '--label journal.segment='.self::COMMAND.' --label journal.machine=<machine>';
 
     private const string PLACE = '--label journal.chat=<chat> --label journal.folder=<folder>';
 
@@ -115,7 +115,11 @@ final class DockerProgramScriptTest extends EngineTestCase
         string $given,
         string $record,
     ): void {
-        $given = strtr($given, ['<chat>' => "{$this->folder}/chat", '<folder>' => base_path()]);
+        $given = strtr($given, [
+            '<machine>' => php_uname('n'),
+            '<chat>' => "{$this->folder}/chat",
+            '<folder>' => base_path(),
+        ]);
 
         $this->assertSame("{$given}\n", $this->docker($line, ['JOURNAL_SEGMENT' => self::COMMAND]));
         $this->assertSame($record, $this->recordedWords());

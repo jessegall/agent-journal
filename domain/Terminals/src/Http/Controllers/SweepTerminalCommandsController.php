@@ -6,7 +6,10 @@ namespace Domain\Terminals\Http\Controllers;
 
 use App\Engine\Shell\EndedCommandReader;
 use Domain\Terminals\Http\Requests\TerminalCommandsRequest;
+use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Support\ContainerNotices;
 use Domain\Terminals\Support\EndedSubagentReader;
+use Domain\Terminals\Support\IdleAgentReader;
 use Domain\Terminals\Support\SweptCommandLog;
 use Illuminate\Http\JsonResponse;
 
@@ -19,11 +22,14 @@ final readonly class SweepTerminalCommandsController
     public function __construct(
         private EndedCommandReader $commands,
         private EndedSubagentReader $subagents,
+        private IdleAgentReader $idleAgents,
         private SweptCommandLog $log,
+        private ContainerNotices $notices,
     ) {}
 
     /**
-     * Those of the named commands and runs that are over, and of the copies that nobody needs any more.
+     * Those of the named commands and runs that are over, and of the copies that nobody needs any more. Of an agent that
+     * rests the containers are not needed now; of one a user talks with that holds for its test containers only.
      */
     public function __invoke(TerminalCommandsRequest $request): JsonResponse
     {
@@ -34,14 +40,29 @@ final readonly class SweepTerminalCommandsController
 
         foreach ($request->clearedRunId() as $runId) {
             $this->log->recordContainers($runId, $request->stoppedContainers(), $request->removedContainers());
+            $this->notices->notifyStopped($runId, $request->stoppedContainers());
         }
+
+        foreach ($request->sweptRunId() as $runId) {
+            $this->log->recordLeft($runId, $request->leftCommand());
+        }
+
+        $this->notices->notifyUnused($request->composeProjects());
+
+        $endedRunIds = $this->subagents->endedAmong($request->runIds());
+
+        [$subagents, $agents] = $this->idleAgents
+            ->idleAmong(array_values(array_diff($request->runIds(), $endedRunIds)))
+            ->partition(static fn (TerminalChat $chat): bool => $chat->parent_actor_id->isDefined());
 
         return new JsonResponse([
             'ended' => [
                 ...$this->commands->endedAmong($runningIds),
-                ...$this->subagents->endedAmong($request->runIds()),
+                ...$endedRunIds,
                 ...$this->subagents->unusedCopiesAmong($request->copyBranches()),
             ],
+            'idle' => $subagents->keys(),
+            'idleTests' => $agents->keys(),
         ]);
     }
 }

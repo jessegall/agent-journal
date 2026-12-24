@@ -18,6 +18,12 @@ return [
     'continuation.still_open' => 'Open in another terminal',
     'continuation.waiting' => 'Waiting',
 
+    // ----------[ Containers ]----------
+
+    'containers.project_unused' => 'Your compose project :project still runs, and you have not used it for over :minutes minutes. When you no longer need it, stop it with `docker compose -p :project stop`.',
+    'containers.stopped' => 'The journal stopped your containers :containers: your turn ended over :minutes minutes ago and nothing used them. When you need them again, start them with `docker start :containers`.',
+    'containers.subagent_project_unused' => 'The compose project :project of your subagent :agent still runs, and nothing has used it for over :minutes minutes. When it is no longer needed, stop it with `docker compose -p :project stop`.',
+
     // ----------[ Lost Process Ended ]----------
 
     'lost_process_ended' => 'Ended unseen: its end never reached the journal.',

@@ -51,13 +51,17 @@ COPY journal-process.sh /usr/local/bin/journal-process
 RUN chmod 0755 /usr/local/bin/journal-process
 # Together they end what a command left running, in this container and in those it reached, and read the processor time
 # it uses there.
-COPY end-programs.sh end-orphans.sh container-programs.sh command-times.sh mark-line.sh /usr/local/share/journal/lib/
+COPY end-programs.sh end-orphans.sh container-programs.sh sweep-containers.sh command-times.sh mark-line.sh \
+    /usr/local/share/journal/lib/
 COPY end-commands.sh /usr/local/share/journal/end-commands.sh
 # Stands before the real docker for the commands of the agent and marks what they start in a container.
 COPY docker /usr/local/share/journal/programs/docker
 RUN chmod 0755 /usr/local/share/journal/programs/docker
 COPY journal-process-stop.sh /usr/local/bin/journal-process-stop
 RUN chmod 0755 /usr/local/bin/journal-process-stop
+# Ends every few minutes what no command that runs can have started.
+COPY journal-container-sweep.sh /usr/local/bin/journal-container-sweep
+RUN chmod 0755 /usr/local/bin/journal-container-sweep
 # Proves that a program of the image is found under its name and runs.
 COPY journal-check-program.sh /usr/local/bin/journal-check-program
 RUN chmod 0755 /usr/local/bin/journal-check-program

@@ -12,6 +12,7 @@ JOURNAL_BUNDLE=$(cd "$(dirname "$0")" && pwd)
 
 . "$JOURNAL_BUNDLE/lib/end-programs.sh"
 . "$JOURNAL_BUNDLE/lib/container-programs.sh"
+. "$JOURNAL_BUNDLE/lib/sweep-containers.sh"
 
 main() {
     local folder files left=0
@@ -60,7 +61,7 @@ sweep_commands() {
     local ids id chat ended='' swept=''
     ids=$(list_ids)
     [ -n "$ids" ] || return 0
-    for id in $(request_ended "$2" "running=$(printf '%s' "$ids" | tr '\n' ',')"); do
+    for id in $(print_answer ended "$(request_journal "$2" "running=$(printf '%s' "$ids" | tr '\n' ',')")"); do
         # Only a command the journal was asked about can end.
         printf '%s\n' "$ids" | grep -Fqx -e "$id" || continue
         chat=$(chat_of "$1" "$id")
@@ -79,64 +80,7 @@ sweep_commands() {
     for id in $ended; do
         printf '%s\n' "$ids" | grep -Fqx -e "$id" || swept="$swept,$id"
     done
-    [ -z "$swept" ] || request_ended "$2" "swept=${swept#,}" > /dev/null
-}
-
-# Stops the containers that go on by themselves once the subagent that started them is over for the journal, and removes
-# them once its copy of the project is gone. Only one the journal's docker labelled for one of these chats counts.
-#   sweep_containers <folder of the chats> <origin>
-sweep_containers() {
-    local all left run
-    command -v docker > /dev/null 2>&1 || return 0
-    all=$(mktemp) || return 0
-    run_for_a_while "$all" docker ps --all --no-trunc --filter label=journal.chat --format \
-        '{{.State}}|{{.ID}}|{{.Names}}|{{.Label "journal.folder"}}|{{.Label "journal.chat"}}' < /dev/null
-    left=$(print_left_containers "$1" < "$all")
-    rm -f -- "$all"
-    [ -n "$left" ] || return 0
-    for run in $(request_ended "$2" "runs=$(printf '%s\n' "$left" | cut -d ' ' -f 1 | sort -u | paste -sd, -)"); do
-        is_part_id "$run" || continue
-        clear_containers "$2" "$run" "$(printf '%s\n' "$left" | sed -n "s/^$run //p")"
-    done
-}
-
-# Those that still run, or whose copy of the project is gone: the run that started each, what it needs, its id and name.
-#   print_left_containers <folder of the chats> < <lines of docker>
-print_left_containers() {
-    local state id name folder chat
-    while IFS='|' read -r state id name folder chat; do
-        case "$chat" in "$1"/*) ;; *) continue ;; esac
-        if is_copy_gone "$folder"; then
-            state=removed
-        else
-            case "$state" in running | paused | restarting) state=stopped ;; *) continue ;; esac
-        fi
-        printf '%s %s %s %s\n' "${chat##*/}" "$state" "$id" "$name"
-    done
-}
-
-# Whether the folder was a copy the journal made for a subagent, and is there no more.
-is_copy_gone() {
-    case "$1" in "$HOME/.local/share/journal/worktrees/"*) [ ! -d "$1" ] ;; *) return 1 ;; esac
-}
-
-# Stops or removes the containers of one run and reports their names.
-#   clear_containers <origin> <run> <lines of what each needs, its id and its name>
-clear_containers() {
-    local output state id name stopped='' removed=''
-    output=$(mktemp) || return 0
-    while read -r state id name; do
-        if [ "$state" = removed ]; then
-            run_for_a_while "$output" docker rm --force --volumes "$id" < /dev/null && removed="$removed,$name"
-        else
-            run_for_a_while "$output" docker stop --time 3 "$id" < /dev/null && stopped="$stopped,$name"
-        fi
-    done << LINES
-$3
-LINES
-    rm -f -- "$output"
-    [ -z "$stopped$removed" ] ||
-        request_ended "$1" "run=$2&stopped=${stopped#,}&removed=${removed#,}" > /dev/null
+    [ -z "$swept" ] || request_journal "$2" "swept=${swept#,}" > /dev/null
 }
 
 # Takes away the copies of the project whose agents are dismissed or deleted. The copy of any other agent stays between
@@ -149,7 +93,7 @@ sweep_copies() {
         folder=${folder%/}
         branches="$branches,journal/${folder##*/journal-}"
     done
-    for branch in $(request_ended "$1" "copies=${branches#,}"); do
+    for branch in $(print_answer ended "$(request_journal "$1" "copies=${branches#,}")"); do
         # Only a copy the journal was asked about can go.
         case "$branches," in *",$branch,"*) ;; *) continue ;; esac
         for copy in "$worktrees/journal-${branch#journal/}"/*/; do
@@ -185,13 +129,17 @@ list_ids() {
     } | LC_ALL=C grep -Ex '[0-9A-Za-z]{26}' | sort -u
 }
 
-# Sends the fields to the journal and prints the commands, runs or copies it says are over. The bearer reaches curl on
-# its standard input, so no process listing shows it.
-#   request_ended <origin> <fields>
-request_ended() {
+# Sends the fields to the journal and prints its answer. The bearer reaches curl on its standard input, so no process
+# listing shows it.
+#   request_journal <origin> <fields>
+request_journal() {
     printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" | curl -q --config - --silent --fail \
-        --max-time 20 --connect-timeout 5 --max-redirs 0 --data "$2" "$1/hooks/journal/terminal-commands" \
-        2> /dev/null | jq -r '.ended // [] | .[]' 2> /dev/null
+        --max-time 20 --connect-timeout 5 --max-redirs 0 --data "$2" "$1/hooks/journal/terminal-commands" 2> /dev/null
+}
+
+# The commands, runs or copies under the name in the answer of the journal: print_answer <name> <answer>
+print_answer() {
+    printf '%s' "$2" | jq -r --arg name "$1" '.[$name] // [] | .[]' 2> /dev/null
 }
 
 # The folder of the chat that ran the command; nothing when it is none of these chats.

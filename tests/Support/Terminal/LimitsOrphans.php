@@ -30,4 +30,13 @@ trait LimitsOrphans
 
             SH);
     }
+
+    /**
+     * Has a program count as left behind at once: a sweep leaves one of the last seconds for the next time, as the
+     * clocks of commands count whole seconds.
+     */
+    private function sweepRecentStartsIn(string $bundle): void
+    {
+        File::append("{$bundle}/lib/end-orphans.sh", "CLOCK_SECONDS=-10\n");
+    }
 }

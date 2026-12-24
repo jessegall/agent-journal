@@ -5,17 +5,21 @@ declare(strict_types=1);
 namespace Domain\Terminals\Support;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Contracts\ShellSegmentReader;
+use App\Engine\Shell\Dto\LeftCommand;
+use App\Engine\Shell\LeftCommandLog;
 use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
+use Domain\Terminals\Dto\ComposeProject;
 use Illuminate\Contracts\Cache\Repository;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Ulid;
 
 /**
  * Writes a line in the system log for each command that was over while something of it still ran: which one, how old it
- * was and whose. The containers of an agent that is over get one too, as does a command without an owner.
+ * was and whose. The containers of an agent that no longer uses them get one too, as does a command without an owner.
  */
 final readonly class SweptCommandLog
 {
@@ -23,6 +27,7 @@ final readonly class SweptCommandLog
         private ShellSegmentReader $segments,
         private ProcessReader $processes,
         private ActorNameReader $names,
+        private LeftCommandLog $leftCommands,
         private Repository $cache,
         private LoggerInterface $log,
     ) {}
@@ -71,7 +76,35 @@ final readonly class SweptCommandLog
     }
 
     /**
-     * Writes which containers of an agent that is over were stopped, and which were removed with its copy.
+     * Writes a line for the command that was ended in a container of the agent of the run.
+     *
+     * @param  string  $runId
+     * @param  Option<LeftCommand>  $command
+     */
+    public function recordLeft(string $runId, Option $command): void
+    {
+        $actorIds = DriverRun::query()->whereKey($runId)->pluck('actor_id');
+
+        foreach ($command as $left) {
+            $actorIds->each(fn (string $actorId) => $this->leftCommands->record($actorId, $left));
+        }
+    }
+
+    /**
+     * Writes that a project of Docker Compose still runs from the copy of an agent, and that nothing uses it.
+     */
+    public function recordUnusedProject(ComposeProject $project, string $agentActorId): void
+    {
+        $agent = $this->names->nameOf($agentActorId);
+
+        $this->log->warning("The compose project {$project->name} of {$agent} runs and nothing uses it.", [
+            'project' => $project->name,
+            'branch' => $project->branch,
+        ]);
+    }
+
+    /**
+     * Writes which containers an agent no longer uses were stopped, and which were removed with its copy.
      *
      * @param  string  $runId
      * @param  list<string>  $stopped
@@ -79,14 +112,20 @@ final readonly class SweptCommandLog
      */
     public function recordContainers(string $runId, array $stopped, array $removed): void
     {
-        $run = DriverRun::query()->whereKey($runId)->option();
-        $agent = $run->map(fn (DriverRun $known): string => $this->names->nameOf($known->actor_id))
-            ->getOrElse('an agent');
-
-        $this->log->warning("Cleared the containers of {$agent}, which is over.", [
+        $this->log->warning("Cleared containers {$this->agentOf($runId)} no longer uses.", [
             'stopped' => $stopped,
             'removed' => $removed,
             'run' => $runId,
         ]);
+    }
+
+    /**
+     * The name of the agent of the run.
+     */
+    private function agentOf(string $runId): string
+    {
+        return DriverRun::query()->whereKey($runId)->option()
+            ->map(fn (DriverRun $run): string => $this->names->nameOf($run->actor_id))
+            ->getOrElse('an agent');
     }
 }

@@ -8,6 +8,7 @@ use App\Drivers;
 use App\Drivers\Console\AgentImageBuildStarter;
 use App\Drivers\Listeners\StopOfflineAgentContainer;
 use App\Drivers\Listeners\StopRequestedTurn;
+use App\Drivers\Listeners\SweepAtStart;
 use App\Engine\Docker\Contracts;
 use App\Engine\Docker\LoggingDockerService;
 use App\Engine\Docker\ShortLivedContainerRunner;
@@ -25,6 +26,7 @@ use App\Engine\Projects\Contracts\FolderSnapshotReader;
 use App\Engine\Publishing\Contracts\FilePublisher;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Shell\Contracts\ProcessLauncher;
+use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Foundation\Application;
@@ -93,8 +95,8 @@ final class DriverServiceProvider extends ServiceProvider
     }
 
     /**
-     * Has a driver stopped once its agent is offline or its turn must end, and image builds' scratch removed every
-     * hour.
+     * Has a driver stopped once its agent is offline or its turn must end, and what is left of commands and of image
+     * builds removed by the clock.
      */
     public function boot(Dispatcher $events): void
     {
@@ -109,14 +111,21 @@ final class DriverServiceProvider extends ServiceProvider
 
         $events->listen(DriverRunStopRequested::class, RequestContainerListener::for(StopRequestedTurn::class));
 
-        $this->callAfterResolving(Schedule::class, self::scheduleScratchCleaning(...));
+        $events->listen(CommandStarting::class, SweepAtStart::class);
+
+        $this->callAfterResolving(Schedule::class, self::scheduleCleaning(...));
     }
 
     /**
-     * Schedules the removal of image builds' scratch every hour.
+     * Schedules the end of what commands left in containers, and the removal of image builds' scratch.
      */
-    private static function scheduleScratchCleaning(Schedule $schedule): void
+    private static function scheduleCleaning(Schedule $schedule): void
     {
+        $schedule->call(AgentContainerSweeper::class)
+            ->everyFiveMinutes()
+            ->name('sweep-agent-containers')
+            ->withoutOverlapping();
+
         $schedule->call(ImageScratchCleaner::class)->hourly()->name('remove-image-scratch');
     }
 

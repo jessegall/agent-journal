@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Shell;
+
+use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Shell\Dto\LeftCommand;
+use Psr\Log\LoggerInterface;
+
+/**
+ * Writes in the system log what was ended in a container because no command that runs used it, with its name and its age,
+ * so what left it there can be repaired.
+ */
+final readonly class LeftCommandLog
+{
+    public function __construct(private ActorNameReader $names, private LoggerInterface $log) {}
+
+    /**
+     * Writes a line for the command that was ended in the container of the agent.
+     */
+    public function record(string $actorId, LeftCommand $command): void
+    {
+        $agent = $this->names->nameOf($actorId);
+
+        $text = "Ended {$command->name} in container {$command->container} of {$agent} after {$command->minutes} "
+            .'minutes, as no command used it.';
+
+        $this->log->warning($text, [
+            'command' => $command->name,
+            'container' => $command->container,
+            'minutes' => $command->minutes,
+            'actor' => $actorId,
+        ]);
+    }
+}

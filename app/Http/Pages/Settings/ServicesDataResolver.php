@@ -135,7 +135,7 @@ final readonly class ServicesDataResolver implements PageResolver
             'container' => $name,
             'purpose' => $this->purposeOf($name),
             'owner' => $this->ownerOf($container),
-            'isRunning' => $container->state === 'running',
+            'isRunning' => $container->isRunning(),
             'statusLabel' => $this->stateLabel($container->state),
             'createdAt' => $createdAt,
             'logHref' => route('settings.services.log', [
