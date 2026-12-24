@@ -300,7 +300,7 @@ return [
     'frontend.findings.last_checks' => 'Last checks',
     'frontend.findings.line' => 'Line :line',
     'frontend.findings.loading' => 'Loading',
-    'frontend.findings.looked_at' => ':checked of :rules rules · :files files',
+    'frontend.findings.looked_at' => ':checked of :rules rules · :files',
     'frontend.findings.meaning' => 'Meaning',
     'frontend.findings.more' => ':count more',
     'frontend.findings.new' => 'New',

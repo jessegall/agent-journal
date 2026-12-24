@@ -52,7 +52,10 @@ defineProps<{
                 translate("plugins.frontend.findings.looked_at", {
                     checked: rules.checked,
                     rules: rules.total,
-                    files: numberText(files.checked),
+                    files: translate("plugins.frontend.findings.files_count", {
+                        count: files.checked,
+                        files: numberText(files.checked),
+                    }),
                 })
             }}
         </p>
