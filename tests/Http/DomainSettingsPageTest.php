@@ -87,14 +87,12 @@ final class DomainSettingsPageTest extends EngineTestCase
         $this->actor();
 
         $names = implode(', ', [
-            __('autofill.domain.title'),
-            __('chat.domain.title'),
             __('delegation.domain.title'),
             __('profiles.domain.title'),
             __('terminals.domain.title'),
         ]);
 
-        $line = trans_choice('core.pages.settings.domain_switch.off_line', 5, ['names' => $names]);
+        $line = trans_choice('core.pages.settings.domain_switch.off_line', 3, ['names' => $names]);
         $title = __('core.pages.settings.domain_switch.confirm_title', ['label' => __('notifications.domain.title')]);
 
         $this->get(route('settings.domains.show', 'notifications'))->assertInertia(fn (AssertableInertia $page) => $page
@@ -124,16 +122,15 @@ final class DomainSettingsPageTest extends EngineTestCase
         $this->switchOff('notifications');
 
         $names = implode(', ', [
-            __('chat.domain.title'),
             __('notifications.domain.title'),
             __('profiles.domain.title'),
         ]);
 
-        $line = trans_choice('core.pages.settings.domain_switch.on_line', 3, ['names' => $names]);
-        $notice = __('core.pages.settings.domain_switch.switched_on', ['label' => __('autofill.domain.title')]);
+        $line = trans_choice('core.pages.settings.domain_switch.on_line', 2, ['names' => $names]);
+        $notice = __('core.pages.settings.domain_switch.switched_on', ['label' => __('terminals.domain.title')]);
 
-        $this->get(route('settings.domains.show', 'autofill'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('section.title', __('autofill.domain.title'))
+        $this->get(route('settings.domains.show', 'terminals'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('section.title', __('terminals.domain.title'))
             ->where('domainSwitch.isOn', false)
             ->where('domainSwitch.line', $line)
             ->where('domainSwitch.action.href', fn (string $href): bool => str_contains($href, rawurlencode($notice)))

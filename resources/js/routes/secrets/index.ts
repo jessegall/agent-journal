@@ -81,7 +81,7 @@ replace.post = (args: { secret: string | number } | [secret: string | number ] |
 
 /**
 * @see \Domain\Secrets\Http\Controllers\OpenSecretController::__invoke
-* @route '/secret-values/{secret}'
+* @route '/line-tokens/secret/{secret}'
 */
 export const open = (args: { secret: string | number } | [secret: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: open.url(args, options),
@@ -90,12 +90,12 @@ export const open = (args: { secret: string | number } | [secret: string | numbe
 
 open.definition = {
     methods: ["post"],
-    url: '/secret-values/{secret}',
+    url: '/line-tokens/secret/{secret}',
 } satisfies RouteDefinition<["post"]>
 
 /**
 * @see \Domain\Secrets\Http\Controllers\OpenSecretController::__invoke
-* @route '/secret-values/{secret}'
+* @route '/line-tokens/secret/{secret}'
 */
 open.url = (args: { secret: string | number } | [secret: string | number ] | string | number, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
@@ -121,7 +121,7 @@ open.url = (args: { secret: string | number } | [secret: string | number ] | str
 
 /**
 * @see \Domain\Secrets\Http\Controllers\OpenSecretController::__invoke
-* @route '/secret-values/{secret}'
+* @route '/line-tokens/secret/{secret}'
 */
 open.post = (args: { secret: string | number } | [secret: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: open.url(args, options),

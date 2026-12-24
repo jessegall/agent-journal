@@ -49,7 +49,6 @@ use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Core\Agents\Data\AgentActionsData;
 use Domain\Core\Agents\Data\AgentListItemData;
 use Domain\Core\Agents\Data\AgentReaderData;
-use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;

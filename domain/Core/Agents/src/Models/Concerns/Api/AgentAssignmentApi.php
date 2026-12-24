@@ -33,14 +33,4 @@ trait AgentAssignmentApi
     {
         return $this->assignment()->option();
     }
-
-    /**
-     * Whether the record has its assignment.
-     *
-     * @return bool
-     */
-    public function hasAssignment(): bool
-    {
-        return $this->assignment()->exists();
-    }
 }
