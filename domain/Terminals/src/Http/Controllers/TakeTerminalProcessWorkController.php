@@ -207,7 +207,12 @@ final readonly class TakeTerminalProcessWorkController
     {
         $changes = $work->toArray();
 
-        return new JsonResponse([...$changes, 'line' => $line], headers: $headers);
+        $reply = [
+            ...$changes,
+            'line' => $line,
+        ];
+
+        return new JsonResponse($reply, headers: $headers);
     }
 
     /**
