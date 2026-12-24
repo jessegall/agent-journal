@@ -29,7 +29,7 @@ final readonly class PinSpaceReader
     public function spaceFor(Actor $actor, InboxContract $inbox, string $destination): PinSpace
     {
         $pins = ChatPin::query()->inInbox($inbox->id)->lastPinnedFirst()->get();
-        $agentIds = $this->agentIdsAmong([$actor->actorId(), ...$pins->pluck('actor_id')->all()]);
+        $agentIds = $this->agentIdsAmong([$actor->actorId(), ...$pins->map(static fn (ChatPin $pin): string => $pin->actor_id)->values()->all()]);
 
         $agentPins = $pins->filter(
             static fn (ChatPin $pin): bool => in_array($pin->actor_id, $agentIds, true)

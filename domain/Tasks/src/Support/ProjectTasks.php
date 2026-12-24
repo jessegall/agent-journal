@@ -57,6 +57,10 @@ final readonly class ProjectTasks implements ProjectRecords
 
     /**
      * Whether a user chose where the tasks go.
+     *
+     * @param  Actor  $actor
+     * @param  Option<string>  $destination
+     * @return bool
      */
     private function isDestinationChosen(Actor $actor, Option $destination = new None()): bool
     {

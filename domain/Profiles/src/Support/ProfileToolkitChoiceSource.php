@@ -33,7 +33,7 @@ final readonly class ProfileToolkitChoiceSource implements ToolkitChoiceSource
     #[Override]
     public function usersOfImage(string $imageId): array
     {
-        return Profile::query()->offered()->pickingImage($imageId)->orderedByName()->pluck('name')->all();
+        return Profile::query()->offered()->pickingImage($imageId)->orderedByName()->textsOf('name');
     }
 
     /**

@@ -51,6 +51,7 @@ final readonly class OfferedActionReader
 
         $chatIds = $this->inboxes->findMany(InboxFilters::forActor($agent))
             ->map(static fn (InboxContract $chat): string => $chat->id)
+            ->values()
             ->all();
 
         foreach ($this->ownerAccounts->usableBy($agent) as $account) {

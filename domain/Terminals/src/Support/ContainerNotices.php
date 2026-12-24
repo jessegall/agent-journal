@@ -43,7 +43,7 @@ final readonly class ContainerNotices
             return;
         }
 
-        $actorIds = DriverRun::query()->whereKey($runId)->pluck('actor_id')->all();
+        $actorIds = DriverRun::query()->whereKey($runId)->textsOf('actor_id');
 
         $text = __('terminals.containers.stopped', [
             'containers' => implode(' ', $containers),

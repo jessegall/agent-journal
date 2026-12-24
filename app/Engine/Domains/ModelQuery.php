@@ -36,6 +36,17 @@ final class ModelQuery extends Builder
     }
 
     /**
+     * What the records hold in a column of text, such as their ids, in their order.
+     *
+     * @param  string  $column
+     * @return list<string>
+     */
+    public function textsOf(string $column): array
+    {
+        return array_map(strval(...), array_values($this->pluck($column)->all()));
+    }
+
+    /**
      * Keeps the records that hold one of the values in the column.
      *
      * @param  string  $column

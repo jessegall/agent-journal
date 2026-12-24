@@ -51,7 +51,7 @@ abstract class StorageJob implements BusMessage, ShouldBeUnique, ShouldQueue
     /**
      * The steps in order, each with what it found or made.
      *
-     * @return list<Closure(Project, StorageOperation): StorageStepResultData>
+     * @return list<Closure>  each takes the project and the work, with what else it asks for, and gives its result
      */
     abstract protected function steps(): array;
 

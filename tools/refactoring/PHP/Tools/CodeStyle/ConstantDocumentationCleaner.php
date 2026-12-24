@@ -37,7 +37,7 @@ final class ConstantDocumentationCleaner extends RefactorTool
     private function cleanConstants(CodebaseTree $tree): void
     {
         foreach ($tree->files(['const ']) as $file) {
-            $classes = array_values($file->nodesOf(ClassLike::class));
+            $classes = $file->nodesOf(ClassLike::class);
             $repeated = array_merge(...array_map(ConstantDocumentationValidator::repeatedConstantsOf(...), $classes));
 
             if ($repeated === [] || $file->hasNewCode()) {

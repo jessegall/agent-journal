@@ -174,7 +174,7 @@ final readonly class TransferApplier
 
         $lines = preg_split('/\R/', $result->output, flags: PREG_SPLIT_NO_EMPTY) ?: [];
 
-        return Option::when($result->hasExitedWith(0), array_values($lines));
+        return Option::when($result->hasExitedWith(0), $lines);
     }
 
     /**

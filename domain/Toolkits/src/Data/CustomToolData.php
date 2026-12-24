@@ -75,6 +75,6 @@ final class CustomToolData extends CommandData
      */
     private function checkWords(): array
     {
-        return array_values(preg_split('/\s+/', $this->check) ?: []);
+        return preg_split('/\s+/', $this->check) ?: [];
     }
 }

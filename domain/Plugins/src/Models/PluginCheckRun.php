@@ -57,7 +57,7 @@ use Spatie\LaravelData\Contracts\TransformableData;
  * @property string|null $snapshot_folder
  * @property string|null $snapshot_digest
  * @property string|null $head
- * @property BaseData|TransformableData|null $coverage
+ * @property CheckCoverageData $coverage
  * @property string|null $reason
  * @property CarbonImmutable|null $ended_at
  * @property Carbon|null $created_at

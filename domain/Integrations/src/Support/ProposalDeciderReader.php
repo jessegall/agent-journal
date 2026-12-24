@@ -31,7 +31,7 @@ final readonly class ProposalDeciderReader
                 $this->inboxes->findMany(InboxFilters::all()->only($inboxId))->get($inboxId),
             ))
             ->filter(static fn (InboxContract $chat): bool => new UserActorType()->includesAnyOf(
-                iterator_to_array($chat->ownerActorId),
+                [...$chat->ownerActorId],
             ))
             ->getOrThrow(IntegrationProposalRefused::withoutUser());
     }

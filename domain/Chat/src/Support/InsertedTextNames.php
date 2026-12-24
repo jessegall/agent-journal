@@ -24,7 +24,7 @@ final readonly class InsertedTextNames
         $insertions = $this->journal->extensions()->implementing(ComposerInsertion::class)->make();
 
         return array_merge(
-            ...array_map(static fn (ComposerInsertion $one): array => $one->names(), array_values($insertions)),
+            ...array_map(static fn (ComposerInsertion $one): array => $one->names(), $insertions),
         );
     }
 

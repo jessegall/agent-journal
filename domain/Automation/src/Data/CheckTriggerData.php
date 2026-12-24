@@ -36,6 +36,8 @@ final class CheckTriggerData extends TriggerData
 
     /**
      * {@inheritDoc}
+     *
+     * @return Option<self>
      */
     #[Override]
     public function check(): Option
