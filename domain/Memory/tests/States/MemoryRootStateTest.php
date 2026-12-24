@@ -40,10 +40,31 @@ final class MemoryRootStateTest extends EngineTestCase
 
         $this->dispatch(new UpdateSettingCommand(MemoryRootState::OVERVIEW_MEMORY_LIMIT, 2));
 
-        $lines = $this->app->make(MemoryOverviewSection::class)->linesFor($agent);
+        [$list] = $this->app->make(MemoryOverviewSection::class)->linesFor($agent);
 
-        $this->assertSame([self::lineOf($heavy), self::lineOf($light)], array_slice($lines, 0, 2));
-        $this->assertStringContainsString('left out: 1.', $lines[2]);
+        $this->assertSame([self::lineOf($heavy), self::lineOf($light)], $list->lines);
+        $this->assertStringContainsString('left out: 1.', $list->text());
+    }
+
+    public function test_every_permanent_memory_stands_in_the_overview_whatever_the_limit(): void
+    {
+        $agent = $this->agent();
+
+        $this->remember($agent, 'Light one.', 2);
+
+        foreach (['First.', 'Second.'] as $text) {
+            $data = CreateMemoryData::new($text, weight: 5, status: MemoryStatus::Permanent);
+
+            $this->asActor($agent, fn (): MemoryResource => $this->dispatch(new CreateMemoryCommand($data)));
+        }
+
+        $this->dispatch(new UpdateSettingCommand(MemoryRootState::OVERVIEW_MEMORY_LIMIT, 1));
+
+        [$first, $second, $fading] = $this->app->make(MemoryOverviewSection::class)->linesFor($agent);
+
+        $this->assertStringEndsWith('First.', $first);
+        $this->assertStringEndsWith('Second.', $second);
+        $this->assertSame([[], 1], [$fading->lines, $fading->leftOutCount]);
     }
 
     public function test_only_a_session_start_after_a_compaction_fades_the_memories(): void

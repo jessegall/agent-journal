@@ -56,7 +56,7 @@ const lastAlert = computed(() => {
         <template v-else>
             <template v-if="healthMeasures.isWell">
                 <div
-                    class="flex h-14 items-center gap-2.5 border-b border-line px-8 text-small text-text-3 max-[760px]:px-4"
+                    class="flex h-14 items-center gap-2.5 border-b border-line px-settings text-small text-text-3"
                     data-health-well
                 >
                     <Icon name="tick" :size="16" class="text-tone-good" />

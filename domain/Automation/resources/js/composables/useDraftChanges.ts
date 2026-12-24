@@ -1,6 +1,6 @@
 import { computed, onBeforeUnmount, ref } from "vue";
 import type { AutomationDraftData } from "@generated/types/automation";
-import { createChangeQueue, TYPING_PAUSE, useSaveStatus } from "@shared/savedChange";
+import { createChangeQueue, TYPING_PAUSE, useSaveStatus, type SaveStatus } from "@shared/savedChange";
 import { fieldsOf, joined, merged, type DraftChange } from "./draftFields";
 
 const RELOADED_PROPS = ["draft", "results", "errors"];
@@ -15,6 +15,7 @@ export function useDraftChanges(draft: () => AutomationDraftData) {
     const typed = ref<DraftChange>({});
     const sent = ref<DraftChange>({});
     const refusals = ref<Record<string, string>>({});
+    const hasFailed = ref(false);
     let isQueued = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -52,25 +53,49 @@ export function useDraftChanges(draft: () => AutomationDraftData) {
 
                 return { href: draft().changeHref, data: { fields: sent.value }, only: RELOADED_PROPS };
             },
-            show,
-            take: () => {
-                sent.value = {};
-                refusals.value = {};
-
-                return true;
-            },
-            refuse: refuse,
+            show: follow,
+            take,
+            refuse: (reason) => (refusals.value = { form: reason }),
         });
     }
 
-    /** Keeps what was refused in its field, for who wrote it to correct. */
-    function refuse(reason: string): void {
-        refusals.value = { form: reason };
+    /** Moves the draft to another chat, after what was still being saved. */
+    function moveTo(home: string): void {
+        if (home === draft().place) return;
+
+        send({
+            request: () => ({ href: draft().moveHref, data: { place: home }, only: RELOADED_PROPS }),
+            show,
+            take: () => true,
+            refuse: (reason) => (refusals.value = { form: reason }),
+        });
+    }
+
+    function take(): boolean {
+        sent.value = {};
+        refusals.value = {};
+        hasFailed.value = false;
+
+        return true;
+    }
+
+    /** Follows the save; one that ended without being saved leaves its values in their fields, to correct or send again. */
+    function follow(next: SaveStatus): void {
+        show(next);
+
+        if (next !== "idle") return;
+
         typed.value = joined(sent.value, typed.value);
         sent.value = {};
+        hasFailed.value = true;
+    }
+
+    /** Whether a change of this field is on its way to the server. */
+    function isSaving(name: keyof DraftChange): boolean {
+        return name in sent.value;
     }
 
     onBeforeUnmount(save);
 
-    return { fields, status, isUnsaved, refusals, change, type, save };
+    return { fields, status, isUnsaved, hasFailed, refusals, isSaving, change, type, save, moveTo };
 }

@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Domain\Automation\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Enums\Icon;
+use App\Http\Data\PageActionData;
 use Domain\Automation\Enums\ServiceState;
 
 /**
@@ -22,6 +25,7 @@ final class ServiceStanding extends JournalDto
      * @param  int  $version  the version of what it offers now
      * @param  string  $ownerActorId  the one who manages it
      * @param  string  $href  where its owner signs in and manages it
+     * @param  Option<PageActionData>  $action  what its owner can do about its state, such as Sign in
      */
     public function __construct(
         public readonly string $reference,
@@ -32,5 +36,6 @@ final class ServiceStanding extends JournalDto
         public readonly int $version,
         public readonly string $ownerActorId,
         public readonly string $href,
+        public readonly Option $action = new None(),
     ) {}
 }

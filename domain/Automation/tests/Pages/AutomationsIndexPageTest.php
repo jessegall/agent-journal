@@ -67,7 +67,7 @@ final class AutomationsIndexPageTest extends EngineTestCase
         });
 
         $this->get('/automations')->assertInertia(static fn (AssertableInertia $page) => $page
-            ->component('list/Index')
+            ->component('automation/Index')
             ->has('results.items', 3)
             ->where('results.sections.0.label', 'Release')
             ->where('results.sections.0.total', 2)

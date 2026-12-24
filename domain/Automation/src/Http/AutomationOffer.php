@@ -10,9 +10,10 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
+use App\Http\Actions\ReaderActionAddress;
+use Domain\Automation\Commands\CreateAutomationDraft\CreateAutomationDraftCommand;
 use Domain\Automation\Data\AutomationOfferData;
 use Domain\Automation\Data\ChatAutomationSpeakerData;
-use Domain\Automation\Http\Cards\AutomationsCard;
 use Domain\Automation\Support\ActionRegistry;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\WordsOffer;
@@ -43,7 +44,8 @@ final readonly class AutomationOffer implements WordsOffer
         $speakers = ChatAutomationSpeakerData::listOf($memberIds, $this->names->namesOf($memberIds));
         $chat = RecordReference::to(Inbox::class, $inboxId)->toText();
         $actionKeys = array_keys($this->actions->all());
+        $createHref = ReaderActionAddress::withoutRecord(CreateAutomationDraftCommand::class);
 
-        return new Some(AutomationOfferData::in($chat, AutomationsCard::hrefIn($inboxId), $actionKeys, $speakers));
+        return new Some(AutomationOfferData::in($chat, $createHref, $actionKeys, $speakers));
     }
 }

@@ -55,6 +55,22 @@ trait SeedsAssignments
     }
 
     /**
+     * A subagent the parent started in a chat of the two.
+     */
+    private function childOf(AgentResource $parent): AgentResource
+    {
+        $child = $this->agentOn($this->codexAccount('More agents'));
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Tests', members: [$parent, $child]);
+        $digest = hash('sha256', $child->id);
+        $data = AssignmentReceiptData::new(InboxSubject::of('7'), $digest, $digest);
+        $command = new AssignSubagentCommand($parent->id, $child->id, $inbox->id, 'Read the tests.', $data);
+
+        $this->asActor($parent, fn () => $this->dispatch($command));
+
+        return $child;
+    }
+
+    /**
      * Writes the text in the inbox as the actor signed in, and gives the message's id.
      */
     private function write(string $inboxId, string $body): string

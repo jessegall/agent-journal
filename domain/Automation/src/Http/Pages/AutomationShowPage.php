@@ -31,9 +31,9 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * An automation beside the journal's list, with its controls and history.
  */
 #[TypeScript]
+#[PageRequest(AutomationShowRequest::class)]
 #[Policy(Automation::class, Authorize::Read)]
 #[Route('/automations/{automation}', 'automations.show')]
-#[PageRequest(AutomationShowRequest::class)]
 final class AutomationShowPage extends AutomationsPageLayout
 {
     #[Hidden, FromContainer(AutomationShowRequest::class)]

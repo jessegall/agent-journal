@@ -25,7 +25,7 @@ defineSlots<{
 <template>
     <template v-for="column in columns" :key="column.key">
         <td
-            class="h-8 px-3 whitespace-nowrap first:pl-8 last:pr-8"
+            class="h-8 px-3 whitespace-nowrap first:pl-4 last:pr-4 @2xl/page:first:pl-8 @2xl/page:last:pr-8"
             :class="column.isNumeric ? 'text-right tabular-nums' : 'text-left'"
         >
             <slot :column="column" />

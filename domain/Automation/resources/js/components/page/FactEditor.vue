@@ -24,16 +24,16 @@ const emit = defineEmits<{
 
 <template>
     <form
-        class="my-2 flex max-w-160 flex-col gap-4 rounded-xl border border-border bg-raised p-3.5"
+        class="my-2 max-w-160 rounded-xl border border-border bg-raised"
         data-fact-editor
         @submit.prevent="emit('save')"
         @keydown.esc.stop="emit('cancel')"
     >
         <slot />
         <template v-if="error">
-            <FieldNote tone="error" role="alert">{{ error }}</FieldNote>
+            <FieldNote tone="error" role="alert" class="px-3.5 pb-2">{{ error }}</FieldNote>
         </template>
-        <div class="flex justify-end gap-2">
+        <div class="flex justify-end gap-2 border-t border-line p-2.5">
             <GhostButton @click="emit('cancel')">{{ translate("core.frontend.words.cancel") }}</GhostButton>
             <PrimaryButton type="submit" :pending="isSaving" :disabled="!canSave" data-fact-save>
                 {{ translate("core.frontend.words.save") }}

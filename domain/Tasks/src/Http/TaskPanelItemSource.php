@@ -32,7 +32,7 @@ final readonly class TaskPanelItemSource implements PanelItemSource
         $entries = [];
 
         foreach (Task::query()->forPanelList()->findMany($recordIds) as $task) {
-            $entries[] = PanelListEntry::ofRecord($task, TaskPanelItemData::groupOf($task->status));
+            $entries[] = PanelListEntry::ofRecord($task, $task->status->group());
         }
 
         return $entries;

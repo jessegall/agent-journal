@@ -62,6 +62,15 @@ abstract class PlansPageLayout extends ListPageLayout
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function statusType(): Option
+    {
+        return new Some(PlanStatus::class);
+    }
+
+    /**
      * The items of one page of plans, with the counts of their tasks read for all of them at once.
      *
      * @param  list<Plan>  $records

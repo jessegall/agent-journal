@@ -55,8 +55,10 @@ provideSearchedWords(() => props.words);
 <template>
     <div scroll-region class="min-h-0 flex-1 overflow-y-auto" data-settings-results>
         <template v-if="count > 0">
-            <div class="flex max-w-190 flex-col gap-5.5 px-4 @2xl/page:px-8 pt-5 pb-10">
-                <p role="status" class="px-0.5 text-small text-text-2" data-settings-result-line>{{ resultLine }}</p>
+            <div class="flex flex-col gap-5.5 pt-5 pb-10">
+                <p role="status" class="px-settings text-small text-text-2" data-settings-result-line>
+                    {{ resultLine }}
+                </p>
                 <template v-for="group in groups" :key="group.section.href">
                     <SettingSearchGroup :group="group" :open-section-label="openSectionLabel" />
                 </template>

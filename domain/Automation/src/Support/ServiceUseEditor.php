@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Automation\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Dto\ServiceStanding;
 use Domain\Automation\Enums\ChangePermission;
@@ -42,6 +43,29 @@ final readonly class ServiceUseEditor
         private ServiceRegistry $services,
         private AutomationAccess $access,
     ) {}
+
+    /**
+     * The fields with their change of the integrations as it is stored, when they have one.
+     *
+     * @param  Actor  $editor
+     * @param  RecordReference  $home
+     * @param  ServiceUseBag  $before
+     * @param  array<string, mixed>  $fields
+     * @return array<string, mixed>
+     *
+     * @throws ValidationException
+     */
+    public function checkedIn(Actor $editor, RecordReference $home, ServiceUseBag $before, array $fields): array
+    {
+        foreach (Option::fromArraysValue($fields, 'integrations') as $change) {
+            return [
+                ...$fields,
+                'integrations' => $this->checked($editor, $home, $before, $change),
+            ];
+        }
+
+        return $fields;
+    }
 
     /**
      * The change as it is stored. Refused for an integration that is not one of the owner of the record, and for

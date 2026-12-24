@@ -14,11 +14,12 @@ describe("the automation a sentence suggests", () => {
         const draft = suggestionOf("Every Friday at 16:00, tell me what we shipped", choices, NOW);
 
         expect(draft).toMatchObject({
-            actionKey: "chat.send_message",
-            text: "Tell me what we shipped",
-            title: "Tell me what we shipped",
-            trigger: { type: "time", localTime: "2026-12-25T16:00" },
-            repeat: { type: "chosen_days", days: [5] },
+            action: { key: "chat.send_message", input: { text: "Tell me what we shipped" } },
+            trigger: {
+                type: "time",
+                localTime: "2026-12-25T16:00",
+                repeat: { type: "chosen_days", days: [5] },
+            },
         });
     });
 
@@ -26,8 +27,7 @@ describe("the automation a sentence suggests", () => {
         const draft = suggestionOf("When Ada says done, notify me: the build is ready", choices, NOW);
 
         expect(draft).toMatchObject({
-            actionKey: "notifications.create",
-            text: "The build is ready",
+            action: { key: "notifications.create", input: { text: "The build is ready" } },
             trigger: { type: "said", phrase: "done", actorId: "01ada" },
         });
     });

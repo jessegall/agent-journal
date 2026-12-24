@@ -1,135 +1,139 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import Field from "@components/form/Field.vue";
 import FieldNote from "@components/form/FieldNote.vue";
-import PanelPage from "@components/panel/PanelPage.vue";
-import type { AutomationDraftData, RepeatData } from "@generated/types/automation";
+import type { AutomationDraftData, ChatAutomationChoicesData } from "@generated/types/automation";
 import { translate } from "@shared/translate";
-import { useAutomationChoices } from "../../composables/useAutomationChoices";
-import type { DraftTrigger } from "../../composables/draftFields";
+import type { ActionChange, IntegrationsChange, TriggerChange } from "../../composables/draftFields";
 import type { useDraftChanges } from "../../composables/useDraftChanges";
-import { viewerZone } from "../../timeZones";
-import { ONCE } from "../chat/automationDraft";
-import CheckFields from "../chat/CheckFields.vue";
-import TriggerFields from "../chat/TriggerFields.vue";
-import { triggerValues, type TriggerValues } from "../chat/triggerValues";
-import ActionFields from "../form/ActionFields.vue";
-import LimitField from "../form/LimitField.vue";
-import RepeatFields from "../form/RepeatFields.vue";
+import { useOthersChanges } from "../../composables/useOthersChanges";
+import ApprovalSection from "../fields/ApprovalSection.vue";
+import DoFields from "../fields/DoFields.vue";
+import FieldSection from "../fields/FieldSection.vue";
+import IntegrationsSection from "../fields/IntegrationsSection.vue";
+import LimitFields from "../fields/LimitFields.vue";
+import WhenFields from "../fields/WhenFields.vue";
+import ChangedMark from "./ChangedMark.vue";
+import WritingMark from "./WritingMark.vue";
 
 /**
- * The fields of a draft, each saved by itself once it changes, and none of them needed to save the others.
+ * Every value of a draft, changed where it stands and saved by itself. What somebody else changed last is marked, with a
+ * way back.
  */
 
 // ----------[ Setup ]----------
 
 const props = defineProps<{
     draft: AutomationDraftData;
+    choices: ChatAutomationChoicesData;
     changes: ReturnType<typeof useDraftChanges>;
 }>();
 
-const { fields, refusals, change, type } = props.changes;
-
 // ----------[ Composables ]----------
 
-const { choices, hasFailed, read } = useAutomationChoices(() => props.draft.place);
+const { fields, refusals, change, type } = props.changes;
+const { changed, undo } = useOthersChanges(() => props.draft, props.changes);
 
 // ----------[ Computed ]----------
 
-const trigger = computed<TriggerValues>({
-    get: () => {
-        const { key, repeat: _repeat, ...known } = fields.value.trigger ?? {};
+const integrations = computed(() =>
+    props.draft.integrations.filter(({ key }) => fields.value.integrations?.[key] !== undefined),
+);
 
-        return { ...triggerValues(), ...known, eventKey: key ?? "" };
-    },
-    set: (values) => type({ trigger: changedTrigger(values) }),
-});
+const writing = computed(() => {
+    if (!props.draft.isWriting) return null;
 
-const repeat = computed<RepeatData>({
-    get: () => ({ ...ONCE, ...fields.value.trigger?.repeat }),
-    set: (values) => change({ trigger: { repeat: values } }),
-});
-
-const limit = computed({
-    get: () => fields.value.limit ?? "none",
-    set: (chosen) => change({ limit: chosen }),
-});
-
-const actionKey = computed({
-    get: () => fields.value.action?.key ?? "",
-    set: (chosen) => change({ action: { key: chosen } }),
-});
-
-const input = computed<Record<string, string>>({
-    get: () => fields.value.action?.input ?? {},
-    set: (values) => type({ action: { input: changedInput(values) } }),
-});
-
-const title = computed({
-    get: () => fields.value.title ?? "",
-    set: (words) => type({ title: words === "" ? null : words }),
+    return props.draft.left.some((field) => field.startsWith("trigger")) ? "trigger" : "action";
 });
 
 // ----------[ Methods ]----------
 
-function changedTrigger(values: TriggerValues): { [Name in keyof DraftTrigger]?: DraftTrigger[Name] | null } {
-    const before = trigger.value;
-    const names = Object.keys(values) as (keyof TriggerValues)[];
-    const changed = names.filter((name) => values[name] !== before[name] || name === "type");
-    const entries = changed.map((name) => [name === "eventKey" ? "key" : name, given(values[name])]);
-
-    return { ...Object.fromEntries(entries), ...(values.type === "time" ? { timezone: zone(values) } : {}) };
+function changeTrigger(trigger: TriggerChange): void {
+    change({ trigger });
 }
 
-function changedInput(values: Record<string, string>): Record<string, string | null> {
-    const changed = Object.entries(values).filter(([name, value]) => value !== (input.value[name] ?? ""));
-
-    return Object.fromEntries(changed.map(([name, value]) => [name, value === "" ? null : value]));
+function typeTrigger(trigger: TriggerChange): void {
+    type({ trigger });
 }
 
-function given(value: string | number | null): string | number | null {
-    return value === "" ? null : value;
+function changeAction(action: ActionChange): void {
+    change({ action });
 }
 
-function zone({ timezone }: TriggerValues): string {
-    return timezone || viewerZone();
+function typeAction(action: ActionChange): void {
+    type({ action });
+}
+
+function changeIntegrations(chosen: IntegrationsChange): void {
+    change({ integrations: chosen });
 }
 </script>
 
 <template>
-    <PanelPage :is-loading="choices === null" :has-failed="hasFailed" @try-again="read">
-        <div v-if="choices" class="flex flex-col gap-4 p-4" data-draft-fields>
-            <TriggerFields
-                v-model="trigger"
-                :speakers="choices.speakers"
-                :events="choices.events"
-                :sources="choices.sources"
-                :can-check="choices.checkTargets.length > 0 || trigger.type === 'check'"
-                :errors="refusals"
-            />
-            <CheckFields
-                v-if="trigger.type === 'check'"
-                v-model="trigger"
-                :targets="choices.checkTargets"
+    <div data-draft-fields>
+        <FieldSection
+            :title="translate('automation.frontend.chat.when')"
+            :is-marked="changed === 'trigger' || writing === 'trigger'"
+        >
+            <template #side>
+                <template v-if="changed === 'trigger'">
+                    <ChangedMark :mark="draft.editorMark" @undo="undo" />
+                </template>
+                <template v-else-if="writing === 'trigger'"><WritingMark /></template>
+            </template>
+            <WhenFields
+                :trigger="fields.trigger ?? {}"
+                :choices="choices"
                 :place="draft.place"
-                :errors="refusals"
+                @change="changeTrigger"
+                @type="typeTrigger"
             />
-            <RepeatFields
-                v-if="trigger.type === 'time'"
-                v-model="repeat"
-                :local-time="trigger.localTime"
-                :timezone="trigger.timezone"
+        </FieldSection>
+        <FieldSection
+            :title="translate('automation.frontend.chat.do')"
+            :is-marked="changed === 'action' || writing === 'action'"
+        >
+            <template #side>
+                <template v-if="changed === 'action'">
+                    <ChangedMark :mark="draft.editorMark" @undo="undo" />
+                </template>
+                <template v-else-if="writing === 'action'"><WritingMark /></template>
+            </template>
+            <DoFields
+                :action-key="fields.action?.key ?? ''"
+                :input="fields.action?.input ?? {}"
+                :recipient="draft.recipient"
+                :is-writing="writing === 'action'"
+                :choices="choices"
+                @change="changeAction"
+                @type="typeAction"
             />
-            <LimitField v-model="limit" />
-            <ActionFields v-model:action-key="actionKey" v-model:input="input" :choices="choices" :errors="refusals" />
-            <Field
-                v-model="title"
-                :label="translate('automation.frontend.chat.name')"
-                :placeholder="draft.name"
-                :maxlength="120"
-                data-automation-name
-            />
-            <FieldNote v-if="refusals.form" tone="error" role="alert">{{ refusals.form }}</FieldNote>
-        </div>
-    </PanelPage>
+        </FieldSection>
+        <IntegrationsSection
+            :integrations="integrations"
+            :is-writing="writing !== null"
+            :choices="choices"
+            :is-marked="changed === 'integrations'"
+            @change="changeIntegrations"
+        >
+            <template #side>
+                <template v-if="changed === 'integrations'">
+                    <ChangedMark :mark="draft.editorMark" @undo="undo" />
+                </template>
+            </template>
+        </IntegrationsSection>
+        <FieldSection :title="translate('automation.frontend.draft.limits')" :is-marked="changed === 'limit'">
+            <template #side>
+                <template v-if="changed === 'limit'">
+                    <ChangedMark :mark="draft.editorMark" @undo="undo" />
+                </template>
+            </template>
+            <LimitFields :fields="fields" @change="change" />
+        </FieldSection>
+        <template v-if="draft.approvals.length > 0">
+            <ApprovalSection :approvals="draft.approvals" />
+        </template>
+        <template v-if="refusals.form">
+            <FieldNote tone="error" role="alert" class="mt-3">{{ refusals.form }}</FieldNote>
+        </template>
+    </div>
 </template>

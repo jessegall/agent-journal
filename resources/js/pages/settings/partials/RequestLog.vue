@@ -61,7 +61,7 @@ function isOpen(item: RequestLogItemData): boolean {
             </DataTable>
         </template>
         <template v-else>
-            <QuietLine :icon="null" :text="requestLog.emptyText" />
+            <QuietLine :icon="null" :text="requestLog.emptyText" class="px-settings py-3" />
         </template>
     </section>
 </template>

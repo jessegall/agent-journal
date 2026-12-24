@@ -16,16 +16,13 @@ const props = defineProps<{
 
 // ----------[ Computed ]----------
 
-const shownTime = computed(() =>
-    new Date(props.time.at).toLocaleString(undefined, {
-        weekday: "short",
-        day: "numeric",
-        month: "short",
-        hour: "2-digit",
-        minute: "2-digit",
-        timeZone: props.timezone,
-    }),
-);
+const shownTime = computed(() => {
+    const at = new Date(props.time.at);
+    const timeZone = props.timezone;
+    const day = at.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", timeZone });
+
+    return `${day} ${at.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", timeZone })}`;
+});
 </script>
 
 <template>

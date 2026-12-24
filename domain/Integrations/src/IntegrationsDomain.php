@@ -56,6 +56,7 @@ use Domain\Integrations\Commands\StartPushAttempt\StartPushAttemptCommand;
 use Domain\Integrations\Commands\StartRepositoryReimport\StartRepositoryReimportCommand;
 use Domain\Integrations\Commands\StopAllowingAllActionsInChat\StopAllowingAllActionsInChatCommand;
 use Domain\Integrations\Commands\StopUsingChatGithubAccount\StopUsingChatGithubAccountCommand;
+use Domain\Integrations\Commands\TryServiceAgain\TryServiceAgainCommand;
 use Domain\Integrations\Commands\UpdateDescribedService\UpdateDescribedServiceCommand;
 use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
@@ -138,6 +139,7 @@ use Override;
         UpdateDescribedServiceCommand::class,
         RestoreIntegrationDefinitionCommand::class,
         ChooseIntegrationReachCommand::class,
+        TryServiceAgainCommand::class,
         RenewSignInCommand::class,
         CreateIntegrationCallCommand::class,
         CreateIntegrationChangeCommand::class,

@@ -31,6 +31,7 @@ final class ChatAutomationTriggerData extends JournalData
      * @param  Option<string>  $command
      * @param  Option<string>  $target
      * @param  int  $everyMinutes
+     * @param  Option<string>  $interval  how often a check runs, as a user reads it
      * @param  bool  $hasDefaultName
      * @param  string  $explanation  what the command of a check does, in plain words; blank when nobody said
      * @param  string  $shownCommand  the command with the name of each secret in place of its token
@@ -51,6 +52,7 @@ final class ChatAutomationTriggerData extends JournalData
         public readonly Option $command = new None(),
         public readonly Option $target = new None(),
         public readonly int $everyMinutes = 0,
+        public readonly Option $interval = new None(),
         public readonly bool $hasDefaultName = false,
         public readonly string $explanation = '',
         public readonly string $shownCommand = '',
@@ -130,6 +132,7 @@ final class ChatAutomationTriggerData extends JournalData
             command: new Some($check->command),
             target: new Some($check->target),
             everyMinutes: $check->everyMinutes,
+            interval: new Some(CheckTriggerData::intervalLabel($check->everyMinutes)),
             hasDefaultName: $check->defaultTitle() === $title,
             explanation: $check->explanation,
             shownCommand: strtr($check->command, $used),

@@ -11,8 +11,11 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
+use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
 use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\CreatePlanData;
+use Domain\Plans\Data\UpdatePlanData;
+use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Http\Pages\PlansIndexPage;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Resources\PhaseResource;
@@ -25,13 +28,16 @@ use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Resources\TaskResource;
+use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\FillsListPages;
 
 #[PageTest(PlansIndexPage::class)]
 final class PlansIndexPageTest extends EngineTestCase
 {
+    use FillsListPages;
     use SeedsAccounts;
 
     public function test_the_plans_show_newest_number_first(): void
@@ -188,5 +194,74 @@ final class PlansIndexPageTest extends EngineTestCase
         $this->actor();
 
         return $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.')));
+    }
+
+    public function test_the_plans_stand_in_the_sections_of_the_panel_beside_a_chat(): void
+    {
+        $cancelled = $this->planWith(PlanStatus::Cancelled);
+        $olderDraft = $this->plan();
+        $awaiting = $this->planWith(PlanStatus::AwaitingApproval);
+        $newerDraft = $this->plan();
+
+        $this->get('/plans')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('results.items', fn (Collection $items): bool => $items->pluck('key')->all() === [
+                $awaiting->id,
+                $newerDraft->id,
+                $olderDraft->id,
+                $cancelled->id,
+            ])
+            ->where('results.sections', fn (Collection $sections): bool => $sections->pluck('total', 'label')->all() === [
+                __('plans.status.label.awaiting_approval') => 1,
+                __('plans.status.label.draft') => 2,
+                __('plans.status.group.ended') => 1,
+            ])
+            ->where('results.sections.0.isFolded', false)
+            ->where('results.sections.2.isFolded', true));
+    }
+
+    public function test_a_section_goes_on_on_the_second_page_with_its_full_count(): void
+    {
+        $cancelled = $this->planWith(PlanStatus::Cancelled);
+        $oldest = $this->plan();
+
+        $this->addRecordsLike(Plan::class, $oldest->id, 49);
+
+        $awaiting = $this->planWith(PlanStatus::AwaitingApproval);
+
+        $this->get('/plans')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('results.items', 50)
+            ->where('results.items.0.key', $awaiting->id));
+
+        $this->get('/plans?page=2')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where(
+                'results.items',
+                fn (Collection $items): bool => $items->pluck('key')->all() === [$oldest->id, $cancelled->id],
+            )
+            ->where('results.sections', fn (Collection $sections): bool => $sections->pluck('total', 'key')->all() === [
+                PlanStatus::AwaitingApproval->value => 1,
+                PlanStatus::Draft->value => 50,
+                PlanStatus::Completed->value => 1,
+            ]));
+    }
+
+    public function test_a_search_leaves_only_the_sections_of_what_it_finds(): void
+    {
+        $this->planWith(PlanStatus::Cancelled);
+
+        $draft = $this->dispatch(
+            new CreatePlanCommand(CreatePlanData::new(title: 'Open the shop', brief: 'In March.')),
+        );
+
+        $this->get('/plans?search=shop')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('results.items', 1)
+            ->where('results.items.0.key', $draft->id)
+            ->has('results.sections', 1)
+            ->where('results.sections.0.key', PlanStatus::Draft->value)
+            ->where('results.sections.0.total', 1));
+    }
+
+    private function planWith(PlanStatus $status): PlanResource
+    {
+        return $this->dispatch(new UpdatePlanCommand($this->plan()->id, UpdatePlanData::fromPlanStatus($status)));
     }
 }

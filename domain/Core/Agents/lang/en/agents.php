@@ -175,6 +175,7 @@ return [
 
     // ----------[ Messages ]----------
 
+    'messages.takeover_text.left_out' => '{1} One earlier message is left out: read it with messages_index.|[2,*] :count earlier messages are left out: read them with messages_index.',
     'messages.takeover_text.opening' => 'You worked with another driver until now, so this session does not hold what was said last in this conversation. You wrote the lines under your own name yourself. Go on from here:',
     'messages.text.about' => ', about=:records',
     'messages.text.answer_requested' => 'An answer is requested. Reply to this message in its inbox.',
@@ -231,14 +232,13 @@ return [
     // ----------[ Reader ]----------
 
     'reader.body' => 'Send :name a message · Other model: Change driver',
-    'reader.child' => 'Subagent',
     'reader.delivery' => 'Delivery',
     'reader.delivery_failed' => 'Files not delivered · The current ones stay',
     'reader.family' => 'Family',
     'reader.files' => 'Files',
     'reader.files_in_use' => 'Instructions and skills',
     'reader.files_waiting' => 'Waiting to publish',
-    'reader.more_children' => '{1} 1 more subagent|[2,*] :count more subagents',
+    'reader.main_agent' => 'Main agent',
     'reader.native_body' => 'Run by its parent agent · View only',
     'reader.runs_on' => 'Runs on',
     'reader.own_folder' => 'Own folder',

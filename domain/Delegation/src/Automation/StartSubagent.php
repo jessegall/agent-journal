@@ -8,15 +8,18 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
+use App\Enums\Icon;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationOptionData;
 use Domain\Automation\Attributes\ActionKey;
 use Domain\Automation\AutomationDomain;
-use Domain\Automation\Contracts\ConfiguresAction;
 use Domain\Automation\Contracts\DeferredAction;
+use Domain\Automation\Contracts\FillsInInput;
 use Domain\Automation\Data\ActionData;
 use Domain\Automation\Data\ActionDescriptionData;
 use Domain\Automation\Data\OutcomeData;
@@ -26,6 +29,7 @@ use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
 use Domain\Delegation\Exceptions\DelegationRefused;
@@ -33,6 +37,7 @@ use Domain\Delegation\Jobs\RequestChildStart;
 use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\ProfileFilters;
 use Illuminate\Contracts\Validation\Factory;
+use Illuminate\Support\Arr;
 use Override;
 
 /**
@@ -40,7 +45,7 @@ use Override;
  */
 #[ActionKey(self::KEY)]
 #[RequiresOptionalDomain(AutomationDomain::class)]
-final readonly class StartSubagent implements ConfiguresAction, DeferredAction
+final readonly class StartSubagent implements DeferredAction, FillsInInput
 {
     /**
      * The key a saved automation uses for this action.
@@ -74,6 +79,11 @@ final readonly class StartSubagent implements ConfiguresAction, DeferredAction
             'doneLabel' => __('delegation.automation.started'),
             'needsText' => false,
             'assigneeField' => 'parent',
+            'icon' => Icon::Agents,
+            'joints' => [
+                'parent' => __('delegation.automation.by'),
+                'profile' => __('delegation.automation.with'),
+            ],
         ]);
     }
 
@@ -146,6 +156,33 @@ final readonly class StartSubagent implements ConfiguresAction, DeferredAction
         $this->assertAvailable($data, $place, $actor);
 
         return $data->fields();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function filledIn(Actor $actor, RecordReference $place, array $input): array
+    {
+        $members = $this->inboxes->findMembers(InboxMemberFilters::inInbox($place->id), new ActorIds());
+        $filters = AgentFilters::forActors($members)
+            ->ownedBy($this->ownerOf($actor))
+            ->undismissed();
+
+        $name = Option::fromArraysValue($input, 'profile')->map(mb_strtolower(...));
+        $found = [];
+
+        foreach ($this->agents->findFirst($filters) as $agent) {
+            $found['parent'] = $agent->actorId;
+        }
+
+        foreach ($this->profiles->findMany(ProfileFilters::all()->limit(self::CHOICES)) as $profile) {
+            if ($name->select(mb_strtolower($profile->name))->isDefined()) {
+                $found['profile'] ??= $profile->id;
+            }
+        }
+
+        return [...$found, ...Arr::except($input, 'profile')];
     }
 
     /**

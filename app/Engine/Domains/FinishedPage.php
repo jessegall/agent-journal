@@ -47,6 +47,15 @@ final readonly class FinishedPage implements ListSource
      * {@inheritDoc}
      */
     #[Override]
+    public function countByValue(string $column, callable $filter): array
+    {
+        return [];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function reloadSignals(ReloadSignalReader $signals): array
     {
         return [];
