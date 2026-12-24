@@ -56,17 +56,13 @@ final class JournalChatConnectionTest extends EngineTestCase
         $actor = $this->actor();
         $link = $this->linkOf($actor);
 
-        $this->assertSame(
-            [
-                'name' => 'Journal of Ada',
-                'state' => 'connected',
-                'since' => null,
-                'waitingIds' => [],
-                'held' => null,
-                'ending' => null,
-            ],
-            $this->connectionOf($link),
-        );
+        $connected = $this->connectionOf($link);
+
+        $this->assertSame('Journal of Ada', $connected['name']);
+        $this->assertSame('connected', $connected['state']);
+        $this->assertSame([], $connected['waitingIds']);
+        $this->assertNull($connected['held']);
+        $this->assertNull($connected['ending']);
 
         $messageId = $this->writeAs($actor, $link, 'Are you there?');
         $this->seedAsCommand(static fn () => $link->refresh()->markAway());

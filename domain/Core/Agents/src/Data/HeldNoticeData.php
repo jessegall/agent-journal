@@ -17,11 +17,13 @@ final class HeldNoticeData extends JournalData
      * @param  string  $text
      * @param  Option<string>  $inboxId  the inbox of the message it is about; none for other work
      * @param  Option<int>  $version  the version of that message the text holds; none for other work
+     * @param  bool  $needsOwnTurn  whether it waits for a turn of its own, as someone of another journal is in that chat
      */
     public function __construct(
         public readonly string $text,
         public readonly Option $inboxId = new None(),
         public readonly Option $version = new None(),
+        public readonly bool $needsOwnTurn = false,
     ) {}
 
     /**

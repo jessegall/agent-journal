@@ -123,4 +123,9 @@ return [
     // ----------[ Unnamed ]----------
 
     'unnamed' => 'Unnamed',
+
+    // ----------[ Work ]----------
+
+    'work.may_work' => 'May work',
+    'work.only_talk' => 'Only talk',
 ];

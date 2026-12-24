@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Http\Extensions;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -15,10 +16,12 @@ use Domain\Chat\Contracts\ChatConnectionSource;
 use Domain\Chat\Data\ChatConnectionData;
 use Domain\Chat\Data\ChatEndingData;
 use Domain\Chat\Data\ChatHeldMessageData;
+use Domain\Chat\Data\ChatWorkOptionData;
 use Domain\Chat\Enums\ChatConnectionState;
 use Domain\Core\Agents\Commands\AnswerWaitingMessages\AnswerWaitingMessagesCommand;
 use Domain\Core\Agents\Contracts\HeldMessageReader;
 use Domain\Core\Inboxes\Events\MessageEvent;
+use Domain\JournalLinks\Commands\ChangeLinkWork\ChangeLinkWorkCommand;
 use Domain\JournalLinks\Enums\JournalLinkState;
 use Domain\JournalLinks\Enums\LinkEnding;
 use Domain\JournalLinks\Enums\RemoteMemberKind;
@@ -26,6 +29,7 @@ use Domain\JournalLinks\Events\SharedChatEvent;
 use Domain\JournalLinks\Http\Dialogs\InviteJournalDialog;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Models\RemoteMember;
+use Domain\JournalLinks\Policies\JournalLinkPolicy;
 use Domain\JournalLinks\Support\LinkedJournalsCache;
 use Override;
 
@@ -35,7 +39,12 @@ use Override;
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class JournalChatConnection implements ChatConnectionSource
 {
-    public function __construct(private LinkedJournalsCache $links, private HeldMessageReader $held) {}
+    public function __construct(
+        private LinkedJournalsCache $links,
+        private HeldMessageReader $held,
+        private CurrentActor $current,
+        private JournalLinkPolicy $policy,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -91,8 +100,35 @@ final readonly class JournalChatConnection implements ChatConnectionSource
             $link->inbox_id->flatMap($this->held->heldIn(...))->map(
                 static fn (string $messageId): ChatHeldMessageData => self::heldMessage($link, $messageId),
             ),
+            $this->policy->update($this->current->actor(), $link) ? self::workOptionsOf($link) : [],
             Option::when($link->state->is(JournalLinkState::Ended), static fn (): ChatEndingData => self::ending($link)),
         );
+    }
+
+    /**
+     * What the agents here may do in the chat, with the one that holds.
+     *
+     * @param  JournalLink  $link
+     * @return list<ChatWorkOptionData>
+     */
+    private static function workOptionsOf(JournalLink $link): array
+    {
+        return [
+            self::workOption($link, false, __('journal-links.work.only_talk')),
+            self::workOption($link, true, __('journal-links.work.may_work')),
+        ];
+    }
+
+    /**
+     * One of both, with the action that chooses it.
+     */
+    private static function workOption(JournalLink $link, bool $mayWork, string $label): ChatWorkOptionData
+    {
+        $action = PageActionData::ofCommand($label, ChangeLinkWorkCommand::class, $link->id, [
+            'mayWork' => (int) $mayWork,
+        ]);
+
+        return new ChatWorkOptionData($action, $link->may_work === $mayWork);
     }
 
     /**

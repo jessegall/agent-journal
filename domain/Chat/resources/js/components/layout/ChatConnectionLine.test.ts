@@ -9,6 +9,8 @@ const connected: ChatConnectionData = {
     state: "connected",
     since: null,
     waitingIds: [],
+    held: null,
+    workOptions: [],
     ending: null,
 };
 

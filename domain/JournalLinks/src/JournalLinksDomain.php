@@ -14,6 +14,7 @@ use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\JournalLinks\Commands\AcceptJournalInvite\AcceptJournalInviteCommand;
+use Domain\JournalLinks\Commands\ChangeLinkWork\ChangeLinkWorkCommand;
 use Domain\JournalLinks\Commands\CreateJournalInvite\CreateJournalInviteCommand;
 use Domain\JournalLinks\Commands\DropJoining\DropJoiningCommand;
 use Domain\JournalLinks\Commands\EndJournalLink\EndJournalLinkCommand;
@@ -36,6 +37,8 @@ use Domain\JournalLinks\Mcp\Tools\IndexJournalInvitesTool;
 use Domain\JournalLinks\Mcp\Tools\WithdrawJournalInviteTool;
 use Domain\JournalLinks\Models\JournalInvite;
 use Domain\JournalLinks\Models\JournalLink;
+use Domain\JournalLinks\States\JournalLinksRootState;
+use Domain\JournalLinks\States\OutsiderTurnState;
 use Domain\JournalLinks\Support\InviteLifetime;
 use Domain\JournalLinks\Support\JournalName;
 use Domain\JournalLinks\Support\LookForLinkedMessages;
@@ -58,10 +61,12 @@ use Override;
         MarkLinkAwayCommand::class,
         EndJournalLinkCommand::class,
         LeaveJournalLinkCommand::class,
+        ChangeLinkWorkCommand::class,
         StartJoiningCommand::class,
         FinishJoiningCommand::class,
         DropJoiningCommand::class,
     ],
+    states: [JournalLinksRootState::class, OutsiderTurnState::class],
     extensions: [
         RemoteActorOrigins::class,
         LookForLinkedMessages::class,
