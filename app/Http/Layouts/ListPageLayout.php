@@ -47,9 +47,11 @@ use App\Http\Menus\PageMenu;
 use App\Http\Menus\RecordMenu;
 use App\Http\Pages\Contracts\DialogDraftEvent;
 use App\Http\Pages\Contracts\ListedRecord;
+use App\Http\Pages\Contracts\ListedStatus;
 use App\Http\Pages\PageObject;
 use App\Http\Screens\Contracts\Screen;
 use App\Http\Support\ListPageAddress;
+use App\Http\Support\StatusSections;
 use BackedEnum;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -277,15 +279,26 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
-     * The sections the page's items stand in, in their order, each with how many of the total it holds; none for a page that
-     * is one list. The page's query orders its records by section first.
+     * The status by whose groups the page's items stand in sections, as in the panel beside a chat; none for a page that
+     * is one list or makes its sections itself.
+     *
+     * @return Option<class-string<ListedStatus>>
+     */
+    protected function statusType(): Option
+    {
+        return None::create();
+    }
+
+    /**
+     * The sections the page's items stand in, in their order, each with how many of the total it holds: the groups of
+     * their status, and none for a page that is one list. A page that names its own orders its query by section first.
      *
      * @param  int  $total  how many records the list holds on all pages together
      * @return list<ListSectionData>
      */
     protected function sections(int $total): array
     {
-        return [];
+        return $this->statusSections()->map($this->countedSectionsOf(...))->getOrElse([]);
     }
 
     /**
@@ -296,7 +309,36 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     protected function sectionOf(object $record): Option
     {
-        return None::create();
+        if (! $record instanceof Model) {
+            return None::create();
+        }
+
+        return $this->statusSections()->map(
+            static fn (StatusSections $sections): BackedEnum => $sections->sectionOf($record),
+        );
+    }
+
+    /**
+     * The sections by the status of the records; none for a page that names no status.
+     *
+     * @return Option<StatusSections>
+     */
+    private function statusSections(): Option
+    {
+        return $this->statusType()->map(static fn (string $type): StatusSections => new StatusSections($type));
+    }
+
+    /**
+     * The sections with how many records the chosen filters leave in each.
+     *
+     * @param  StatusSections  $sections
+     * @return list<ListSectionData>
+     */
+    private function countedSectionsOf(StatusSections $sections): array
+    {
+        $totals = $this->listQuery()->countByValue(StatusSections::COLUMN, $this->filter(...));
+
+        return $sections->sectionsOf($totals);
     }
 
     /**
@@ -607,7 +649,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private function readResults(): ListResultsData
     {
-        $paginator = $this->listQuery()->paginate(self::PAGE_SIZE, $this->filter(...))->withQueryString();
+        $paginator = $this->listQuery()->paginate(self::PAGE_SIZE, $this->arrange(...))->withQueryString();
         $listState = $this->listState();
         $records = array_values($paginator->items());
         $listed = array_map($this->inItsSection(...), $this->itemsOf($records), $records);
@@ -696,6 +738,20 @@ abstract class ListPageLayout extends PageObject implements Screen
         }
 
         return $item;
+    }
+
+    /**
+     * Narrows the listed records and puts them in the order of their sections.
+     *
+     * @param  Builder<covariant Model>  $query
+     */
+    private function arrange(Builder $query): void
+    {
+        $this->filter($query);
+
+        foreach ($this->statusSections() as $sections) {
+            $sections->sort($query);
+        }
     }
 
     /**

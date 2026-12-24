@@ -20,7 +20,7 @@ defineProps<{
 
 <template>
     <section class="flex flex-col gap-2" data-settings-result-group>
-        <div class="flex items-center gap-2 px-0.5">
+        <div class="flex items-center gap-2 px-settings">
             <h3 class="text-body font-semibold text-text">{{ group.section.title }}</h3>
             <span class="text-small text-text-3">{{ group.section.groupLabel }}</span>
             <GhostButton size="small" :href="group.section.href" class="ml-auto" data-settings-open-section>
@@ -28,7 +28,7 @@ defineProps<{
                 <Icon name="chevron" :size="12" />
             </GhostButton>
         </div>
-        <div class="border-t border-line">
+        <div>
             <template v-if="group.showsSwitch && group.section.domainSwitch">
                 <DomainSwitchItem :domain-switch="group.section.domainSwitch" />
             </template>

@@ -35,6 +35,15 @@ interface ListSource
     public function count(callable $filter): Option;
 
     /**
+     * How many records the filter leaves for each value of the column; none where the source cannot say.
+     *
+     * @param  string  $column
+     * @param  callable(Builder<covariant Model>): void  $filter
+     * @return array<string, int>
+     */
+    public function countByValue(string $column, callable $filter): array;
+
+    /**
      * The event groups that change the records; none for records that name none.
      *
      * @param  ReloadSignalReader  $signals

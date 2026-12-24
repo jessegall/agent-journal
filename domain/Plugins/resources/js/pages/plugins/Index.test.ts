@@ -19,8 +19,8 @@ vi.mock("@inertiajs/vue3", () => ({
 const { default: PluginsPage } = await import("./Index.vue");
 
 const SECTIONS: ListSectionData[] = [
-    { key: "needs_you", label: "Needs you", total: 1, isRest: false },
-    { key: "installed", label: "Installed", total: 1, isRest: false },
+    { key: "needs_you", label: "Needs you", total: 1, isRest: false, isFolding: false, isFolded: false },
+    { key: "installed", label: "Installed", total: 1, isRest: false, isFolding: false, isFolded: false },
 ];
 
 const SEARCH = {

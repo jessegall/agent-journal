@@ -71,7 +71,7 @@ final readonly class PlanPanelItemSource implements PanelItemSource
             'progress' => $plan->progressLine(),
         ];
 
-        $group = PlanPanelItemData::groupOf($plan->status);
+        $group = $plan->status->group();
 
         return new PanelListEntry($plan->id, $facts, new Some($group));
     }

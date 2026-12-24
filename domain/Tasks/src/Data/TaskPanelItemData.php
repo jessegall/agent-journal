@@ -6,7 +6,6 @@ namespace Domain\Tasks\Data;
 
 use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
-use App\Http\Data\ListItemGroupData;
 use App\Http\Data\PanelItemData;
 use App\Http\Menus\RecordMenu;
 use Domain\Tasks\Enums\TaskPriority;
@@ -20,17 +19,6 @@ use Domain\Tasks\Models\Task;
 final class TaskPanelItemData extends PanelItemData
 {
     /**
-     * The statuses in the order their groups stand; a cancelled task stands among the completed ones.
-     */
-    private const array GROUP_ORDER = [
-        TaskStatus::Started,
-        TaskStatus::Testing,
-        TaskStatus::Blocked,
-        TaskStatus::Open,
-        TaskStatus::Completed,
-    ];
-
-    /**
      * The task in the group of its status, with its number and, when high or critical, its priority; below its title who
      * has it, with its last change while it is under way.
      */
@@ -39,7 +27,7 @@ final class TaskPanelItemData extends PanelItemData
         $item = self::atRoute($task->id, $task->title, Icon::Todos, 'tasks.show')
             ->withIconStatus($task->status->iconStatus(), $task->status->label())
             ->withContextMenu(RecordMenu::referenceTo(RecordReference::of($task)))
-            ->inGroup(self::groupOf($task->status))
+            ->inGroup($task->status->group())
             ->withNumber($task->number);
 
         if ($task->status->is(TaskStatus::Cancelled)) {
@@ -55,16 +43,6 @@ final class TaskPanelItemData extends PanelItemData
         }
 
         return $item->withLine(self::lineOf($task))->sayingAgeOf($task->lastChangeAt());
-    }
-
-    /**
-     * The group a task of the status stands in.
-     */
-    public static function groupOf(TaskStatus $status): ListItemGroupData
-    {
-        $group = $status->isEnded() ? TaskStatus::Completed : $status;
-
-        return ListItemGroupData::ofStatus($group, $group->label(), self::GROUP_ORDER, $status->isEnded());
     }
 
     /**

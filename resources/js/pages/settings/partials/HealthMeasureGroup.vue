@@ -26,7 +26,7 @@ function isFirstLed(index: number): boolean {
 <template>
     <template v-if="hasHeading">
         <h3
-            class="flex h-8 items-center gap-1.75 border-b border-line px-8 pt-1 text-small text-text-3 max-[760px]:px-4"
+            class="flex h-8 items-center gap-1.75 border-b border-line px-settings pt-1 text-small text-text-3"
             data-health-group
         >
             {{ group.label }}

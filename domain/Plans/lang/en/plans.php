@@ -136,6 +136,7 @@ return [
 
     // ----------[ Status ]----------
 
+    'status.group.ended' => 'Done',
     'status.label.approved' => 'Approved',
     'status.label.awaiting_approval' => 'Awaiting approval',
     'status.label.cancelled' => 'Cancelled',

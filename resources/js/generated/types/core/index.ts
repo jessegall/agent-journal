@@ -1494,6 +1494,8 @@ readonly key: string,
 readonly label: string,
 readonly total: number,
 readonly isRest: boolean,
+readonly isFolding: boolean,
+readonly isFolded: boolean,
 };
 export type LockedFile = {
 readonly url: string,

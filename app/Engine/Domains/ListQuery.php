@@ -53,6 +53,23 @@ final readonly class ListQuery implements ListSource
      * {@inheritDoc}
      */
     #[Override]
+    public function countByValue(string $column, callable $filter): array
+    {
+        return $this->narrowedBy($filter)
+            ->reorder()
+            ->toBase()
+            ->select($column)
+            ->selectRaw('count(*) as total')
+            ->groupBy($column)
+            ->pluck('total', $column)
+            ->map(static fn (int|string $total): int => (int) $total)
+            ->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function reloadSignals(ReloadSignalReader $signals): array
     {
         return $signals->signalsOf($this->query->getModel()::class);

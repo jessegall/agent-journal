@@ -22,15 +22,17 @@ defineOptions({
 </script>
 
 <template>
-    <div class="flex max-w-190 flex-col gap-6 px-4 @2xl/page:px-8 pt-6" data-system-summary>
-        <VersionSummary :version="version" />
+    <div class="flex flex-col gap-6 pt-6" data-system-summary>
+        <VersionSummary class="px-settings" :version="version" />
         <div class="flex flex-col gap-2" data-setups>
             <SettingGroup :title="setups.title">
-                <template v-for="item in setups.items" :key="item.key">
-                    <ListPageItem :item="item" />
-                </template>
+                <div class="px-settings-item">
+                    <template v-for="item in setups.items" :key="item.key">
+                        <ListPageItem :item="item" />
+                    </template>
+                </div>
             </SettingGroup>
-            <p class="px-0.5 text-small text-text-3">{{ setups.note }}</p>
+            <p class="px-settings text-small text-text-3">{{ setups.note }}</p>
         </div>
     </div>
 </template>
