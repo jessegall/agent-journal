@@ -246,7 +246,7 @@ return [
     'reader.parent_removed' => 'Deleted',
     'reader.resume' => 'Resume',
     'reader.session_commands' => 'Commands: :names',
-    'reader.image_version_changed' => 'On the previous image · Other program version',
+    'reader.image_version_changed' => 'On the previous image · New one is older',
     'reader.image_version_unknown' => 'On the previous image · Program version not checked',
     'reader.image_resume_failed' => 'On the previous image · Could not continue there',
     'reader.session_used' => 'Last used :time',
