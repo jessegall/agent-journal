@@ -35,6 +35,7 @@ services:
             - test-cache-data:/app/storage/framework/testing
 
     vite:
+        cpu_shares: 8192
         labels:
             journal.role: Frontend dev server
         restart: unless-stopped
