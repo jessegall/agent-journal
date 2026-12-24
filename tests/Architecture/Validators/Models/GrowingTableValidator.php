@@ -44,6 +44,7 @@ final readonly class GrowingTableValidator extends CodeValidator
             'InboxMember',
             'IntegrationVersion',
             'Link',
+            'LinkedMessage',
             'Memory',
             'Message',
             'MessageReaction',
@@ -121,6 +122,7 @@ final readonly class GrowingTableValidator extends CodeValidator
             'ActorFrame',
             'DriverImageUse',
             'IntegrationChange',
+            'LinkChange',
             'StorageLock',
         ],
         'one row for each thing a user starts, which says how that thing stands now' => [

@@ -178,7 +178,7 @@ final class HostExchangerTest extends EngineTestCase
         $this->withExceptionHandling();
         $this->connect();
 
-        $this->actingAs($this->newUser());
+        $this->actor();
         $this->post(route('journal-links.leave', $this->guest->id))->assertNotFound();
 
         $this->assertTrue($this->guest->refresh()->state->is(JournalLinkState::Active));
