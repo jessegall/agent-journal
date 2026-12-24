@@ -331,8 +331,8 @@ return [
     'command_card.stopping' => 'Stopping · :time',
     'command_card.test' => 'Test',
     'command_card.testing' => 'Testing',
-    'command_card.wait' => 'Wait',
-    'command_card.waiting' => 'Waiting',
+    'command_card.wait' => 'Monitor',
+    'command_card.waiting' => 'Monitoring',
 
     // ----------[ Controllers ]----------
 

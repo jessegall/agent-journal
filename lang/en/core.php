@@ -1304,7 +1304,7 @@ return [
     'process.types.command' => 'Command',
     'process.types.server' => 'Server',
     'process.types.test' => 'Test',
-    'process.types.wait' => 'Wait',
+    'process.types.wait' => 'Monitor',
     'process.number' => 'Process :number',
     'process.search_title' => ':process · :name',
 
