@@ -78,7 +78,7 @@ void createInertiaApp({
     withApp: (app) => browserErrors.attachVueErrors(app),
     // The thin progress bar shows at once on every navigation, so a pressed link answers within a frame.
     progress: {
-        color: "#5e64c9",
+        color: "var(--loading)",
         delay: 0,
     },
     // Live props listen through Inertia's own Echo transport, on the tab's one connection.

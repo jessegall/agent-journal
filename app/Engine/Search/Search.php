@@ -7,6 +7,7 @@ namespace App\Engine\Search;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordOwnerFilter;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\Contracts\SearchSource;
@@ -17,7 +18,7 @@ use App\Engine\Search\Dto\SearchQuery;
  */
 final readonly class Search
 {
-    public function __construct(private Journal $journal) {}
+    public function __construct(private Journal $journal, private RecordOwnerFilter $owners) {}
 
     /**
      * The records that hold the words where the query looks, those whose name holds them first, in the order of the domains.
@@ -135,7 +136,7 @@ final readonly class Search
         foreach ($models->all() as $model) {
             $attributes = $model->attribute(Searchable::class)->attributes;
 
-            $searches[$model->recordType->get()] = new ModelSearch($model->name, $attributes);
+            $searches[$model->recordType->get()] = new ModelSearch($model->name, $attributes, $this->owners);
         }
 
         return $searches;

@@ -127,6 +127,50 @@ describe("the comments on the messages of a chat", () => {
         view.unmount();
     });
 
+    it("places the card again once it has grown", async () => {
+        let grow = (): void => {};
+
+        vi.stubGlobal(
+            "ResizeObserver",
+            class {
+                constructor(callback: () => void) {
+                    grow = callback;
+                }
+
+                observe(): void {}
+
+                disconnect(): void {}
+            },
+        );
+
+        const lines = [new DOMRect(0, 0, 80, 10)] as unknown as DOMRectList;
+        const reader = document.body.appendChild(document.createElement("div"));
+
+        reader.dataset.readerScroll = "";
+        vi.spyOn(Element.prototype, "getClientRects").mockReturnValue(lines);
+
+        const view = mount(Page, { props: { comments: [] }, attachTo: reader });
+
+        await settle();
+        writtenOnMessage.value = { messageId: "m2", words: { words: "the files", before: "", after: "", start: null } };
+        await settle();
+
+        const card = view.get<HTMLElement>("[data-comment-card]").element;
+        const roomIn = () => document.querySelector<HTMLElement>("#message-m2 [aria-hidden='true']")?.style.height;
+
+        expect(roomIn()).toBe("16px");
+
+        vi.spyOn(card, "offsetHeight", "get").mockReturnValue(140);
+        grow();
+        await settle();
+
+        expect(roomIn()).toBe("156px");
+
+        view.unmount();
+        vi.restoreAllMocks();
+        vi.unstubAllGlobals();
+    });
+
     it("offers nothing for words that are being typed", () => {
         const offer = mount(CommentOffer, { props: { message: null } });
 

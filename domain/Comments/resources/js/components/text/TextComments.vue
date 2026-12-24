@@ -49,6 +49,7 @@ const PHONE_SCREEN = "(max-width: 760px)";
 
 // ----------[ State ]----------
 
+const growth = new ResizeObserver(() => placeOpened());
 const resolved = ref<CommentTalk | null>(null);
 const drafts = ref<Record<string, string>>({});
 const card = useTemplateRef<HTMLElement>("card");
@@ -95,6 +96,7 @@ watch([talks, written, () => props.text, () => props.source], markText, { flush:
 watch(() => props.text, listenTo, { immediate: true });
 watch(chosen, followChoice, { flush: "post" });
 watch(cardKey, showCard, { flush: "post" });
+watch(card, followSize, { flush: "post" });
 
 watch(openedKey, (key) => {
     if (key !== null) written.value = null;
@@ -112,6 +114,7 @@ onBeforeUnmount(() => {
     document.removeEventListener("pointerdown", pressOutside, true);
     document.removeEventListener("keydown", pressKey, true);
     listenTo(null, props.text);
+    growth.disconnect();
 
     if (openedTalk.value !== null) openedKey.value = null;
     if (props.text !== null) clearMarks(props.text);
@@ -144,7 +147,22 @@ function markText(): void {
     showOpened(props.text, cardKey.value);
 
     if (focusedKey !== undefined) focusWords(focusedKey);
-    if (cardKey.value !== null && !isPhone.value) placeCard(wordRects(), card.value?.offsetHeight ?? 0);
+    placeOpened();
+}
+
+/** Follows the card as it grows, such as with a long comment, so that all of it stays in sight. */
+function followSize(element: HTMLElement | null): void {
+    growth.disconnect();
+    if (element !== null) growth.observe(element);
+}
+
+function placeOpened(): void {
+    if (cardKey.value === null) return;
+
+    const height = card.value?.offsetHeight ?? 0;
+
+    if (isPhone.value) roomBelow.value = height;
+    else placeCard(wordRects(), height);
 }
 
 function keepKeys(keys: string[]): void {
@@ -203,13 +221,10 @@ async function showCard(key: string | null): Promise<void> {
     await nextTick();
 
     const element = card.value;
-    const height = element?.offsetHeight ?? 0;
 
-    if (isPhone.value) roomBelow.value = height;
-    else placeCard(wordRects(), height);
-
+    placeOpened();
     await nextTick();
-    showWords(wordRects(), isPhone.value ? height : 0);
+    showWords(wordRects(), isPhone.value ? (element?.offsetHeight ?? 0) : 0);
 
     if (!element?.contains(document.activeElement)) element?.focus({ preventScroll: true });
 }

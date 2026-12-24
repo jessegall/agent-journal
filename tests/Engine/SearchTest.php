@@ -56,7 +56,9 @@ final class SearchTest extends EngineTestCase
         $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: '')));
         $record = Task::query()->findOrFail($task->id);
 
-        [$hit] = new ModelSearch(Task::class, ['title'])->find(new SearchQuery('socket', 5));
+        $search = $this->app->make(ModelSearch::class, ['model' => Task::class, 'attributes' => ['title']]);
+
+        [$hit] = $search->find(new SearchQuery('socket', 5));
 
         $this->assertEquals($record->searchHit()->title, $hit->title);
         $this->assertTrue($hit->isNamed);

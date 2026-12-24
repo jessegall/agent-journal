@@ -87,6 +87,28 @@ final class LauncherScriptTest extends EngineTestCase
         $this->assertDirectoryDoesNotExist("{$home}/.local/state/journal");
     }
 
+    public function test_claude_gets_the_instructions_of_the_project_with_only_its_own_files_filled_in(): void
+    {
+        $home = $this->startIn('claude');
+        $expected = implode("\n", [
+            __('terminals.terminal_texts.launcher.project_instructions', ['file' => 'CLAUDE.md']),
+            '',
+            'Write every date as 24 December.',
+            'Round no amount.',
+            'See `@AGENTS.md` and `@gone.md` `@../outside.md` `@link.md` `@~/outside.md`',
+            '',
+            __('terminals.terminal_texts.launcher.project_instructions', ['file' => 'CLAUDE.local.md']),
+            '',
+            'Only on this machine.',
+            '',
+            '',
+        ]);
+
+        $instructions = (string) file_get_contents("{$home}/project/.journal/server/chats/chatone/CLAUDE.md");
+
+        $this->assertSame($expected, $instructions);
+    }
+
     /**
      * @return array<string, array{string}>
      */

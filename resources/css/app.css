@@ -108,6 +108,7 @@
     --color-on-brand: var(--on-brand);
     --color-asks: var(--asks);
     --color-progress: var(--progress);
+    --color-loading: var(--loading);
     --color-read-tick: var(--read-tick);
     --color-tone-good: var(--tone-good);
     --color-tone-warn: var(--tone-warn);
@@ -207,6 +208,7 @@
     --on-brand: #ffffff;
     --asks: #201f1e;
     --progress: #2f6cc9;
+    --loading: #5e64c9;
     --read-tick: #1e7fd0;
     --tone-good: #2e8a4e;
     --tone-warn: #a4731a;
@@ -293,6 +295,7 @@
     --on-brand: #08090a;
     --asks: #e5e5e6;
     --progress: #7170ff;
+    --loading: #5e64c9;
     --read-tick: #5aa9f5;
     --tone-good: #63b37c;
     --tone-warn: #d8a94a;
@@ -393,6 +396,16 @@
         }
     }
 
+    @keyframes loading-bar {
+        from {
+            transform: scaleX(0.08);
+        }
+
+        to {
+            transform: scaleX(0.95);
+        }
+    }
+
     @keyframes skeleton-shimmer {
         from {
             background-position: 100% 0;
@@ -479,6 +492,12 @@
 @layer components {
     .spinner {
         animation: busy-spin 0.9s linear infinite;
+    }
+
+    /* Runs on ever slower, as nobody knows how long a load takes; reduced motion shows it whole. */
+    .loading-bar {
+        transform-origin: left;
+        animation: loading-bar 8s cubic-bezier(0.05, 0.7, 0.2, 1) both;
     }
 
     .input {

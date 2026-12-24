@@ -6,6 +6,7 @@ namespace App\Engine\Search;
 
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
+use App\Engine\Records\RecordOwnerFilter;
 use App\Engine\Search\Contracts\PrivateRecord;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\Dto\SearchQuery;
@@ -21,8 +22,13 @@ final readonly class ModelSearch
     /**
      * @param  class-string<TModel>  $model
      * @param  non-empty-list<string>  $attributes  the attributes that are searched, the one that names the record first
+     * @param  RecordOwnerFilter  $owners
      */
-    public function __construct(private string $model, public array $attributes) {}
+    public function __construct(
+        private string $model,
+        public array $attributes,
+        private RecordOwnerFilter $owners,
+    ) {}
 
     /**
      * The records that hold the words where the query looks, as hits.
@@ -76,6 +82,10 @@ final readonly class ModelSearch
             $private = $found;
 
             $query->viewer->forAll($this->model::limitToViewer($private, ?));
+        }
+
+        foreach ($query->viewer as $viewer) {
+            $this->owners->limit($found, $query->whose, $viewer->actorId());
         }
 
         return $found->limit($query->limit)->get()->load($matches->loadedSections());
