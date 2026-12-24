@@ -1,10 +1,10 @@
 import { router } from "@inertiajs/vue3";
-import { nextTick, reactive } from "vue";
+import { onScopeDispose, reactive } from "vue";
 import type { TerminalOutputData } from "@generated/types/chat";
 
 /**
- * What the lines of a terminal printed, read from the server once a line wants it. Lines that want theirs at the same
- * moment, as when all are open, are read together.
+ * What the lines of a terminal printed, read from the server once a line wants it. Lines that come in sight together, as
+ * when all are open, are read together: the browser tells of each in a turn of its own, so a read waits for the last.
  */
 export function useTerminalOutputs() {
     const outputs = reactive(new Map<string, string | null>());
@@ -12,11 +12,12 @@ export function useTerminalOutputs() {
     const askedKeys = new Set<string>();
 
     let waitingKeys: string[] = [];
+    let readTimer: number | undefined;
 
     function readOutput(key: string): void {
         if (outputs.has(key) || askedKeys.has(key)) return;
 
-        if (waitingKeys.length === 0) void nextTick(readWaiting);
+        if (waitingKeys.length === 0) readTimer = window.setTimeout(readWaiting);
 
         askedKeys.add(key);
         failedKeys.delete(key);
@@ -47,6 +48,8 @@ export function useTerminalOutputs() {
             },
         });
     }
+
+    onScopeDispose(() => window.clearTimeout(readTimer));
 
     return { outputs, failedKeys, readOutput };
 }

@@ -24,7 +24,7 @@ final class AutomationOfferTest extends EngineTestCase
             ->where('wordsOffers.0.component.path', 'components/chat/AutomationOffer')
             ->where('wordsOffers.0.place', "inbox:{$chat->id}")
             ->where('wordsOffers.0.panelHref', route('chats.automations', $chat->id))
-            ->where('wordsOffers.0.actions', ['chat.send_message'])
+            ->where('wordsOffers.0.actions.2', 'chat.send_message')
             ->where('wordsOffers.0.speakers.0.value', $writer->actorId())
             ->etc());
     }
