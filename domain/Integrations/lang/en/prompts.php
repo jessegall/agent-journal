@@ -20,9 +20,12 @@ return [
     'action_refused.argument' => 'Read what the action takes with integration_actions_read.',
     'action_refused.unavailable' => 'Look for it with integration_actions_index.',
 
-    // ----------[ Github Api ]----------
+    // ----------[ Github Issue ]----------
 
     'github_issue.description' => 'Creates an issue on GitHub with the account of the chat. Your user sees the exact title and text in a card first, and allows or refuses it there: do not ask in words too.',
+
+    // ----------[ Github Api ]----------
+
     'github_api.no_account' => 'No GitHub account is chosen in this chat. Your user chooses one in the chat: Integrations, then Use here beside the account.',
     'github_api.sign_in' => 'GitHub no longer takes the login of :name. Your user connects that account again under Integrations.',
     'github_api.refused' => 'The journal does not pass this on to GitHub: :method :path. An agent works on issues, pull requests, releases and workflows there. Ask your user to do this.',

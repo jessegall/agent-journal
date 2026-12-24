@@ -27,7 +27,9 @@ use Override;
  * @property-read Inbox $inbox
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forAccount(string $accountId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forAccountOwner(string $ownerActorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forChat(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forChats(list<string> $inboxIds)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
