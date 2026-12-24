@@ -42,6 +42,11 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
      */
     private const string LAST_LOG = 'last.log';
 
+    /**
+     * How long after its last report the updater counts as not reporting; it reports every 10 seconds.
+     */
+    private const int SILENT_AFTER_SECONDS = 60;
+
     public function __construct(
         private Filesystem $files,
         private Settings $settings,
@@ -203,6 +208,19 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
     public function reportedAt(): Option
     {
         return $this->fileText('reported')->map(trim(...))->map(self::timeOf(...));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isReporting(): bool
+    {
+        $oldest = CarbonImmutable::now()->subSeconds(self::SILENT_AFTER_SECONDS);
+
+        return $this->reportedAt()
+            ->filter(static fn (CarbonImmutable $reported): bool => $reported->isAfter($oldest))
+            ->isDefined();
     }
 
     /**

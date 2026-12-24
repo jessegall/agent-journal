@@ -167,7 +167,7 @@ final readonly class ResourcesDataResolver implements PageResolver
 
     /**
      * The memory the journal's own services use now, or that of the agents in their own Docker, in megabytes; none when
-     * nothing reports it.
+     * nothing reports it, or not any more.
      *
      * @param  bool  $isOfAgents
      * @return Option<int>
@@ -182,7 +182,7 @@ final readonly class ResourcesDataResolver implements PageResolver
 
         $bytes = array_sum(array_map(static fn (ContainerUsage $usage): int => $usage->memoryBytes(), $usages));
 
-        return Option::when($usages !== [], self::megabytes((int) $bytes));
+        return Option::when($usages !== [] && $this->updates->isReporting(), self::megabytes((int) $bytes));
     }
 
     /**

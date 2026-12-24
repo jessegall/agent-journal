@@ -31,11 +31,6 @@ use Override;
  */
 final readonly class ServicesDataResolver implements PageResolver
 {
-    /**
-     * How long after its last report the updater counts as not reporting; it reports every 10 seconds.
-     */
-    private const int SILENT_AFTER_SECONDS = 60;
-
     public function __construct(
         private UpdateFolder $folder,
         private DockerService $docker,
@@ -233,13 +228,10 @@ final readonly class ServicesDataResolver implements PageResolver
             return Option::fromValue(__('core.pages.settings.services.never_reported'));
         }
 
-        $silentSeconds = (int) $reportedAt->get()->diffInSeconds(CarbonImmutable::now(), true);
-
-        if ($silentSeconds < self::SILENT_AFTER_SECONDS) {
-            return new None();
-        }
-
-        return Option::fromValue(__('core.pages.settings.services.silent'));
+        return Option::when(
+            ! $this->folder->isReporting(),
+            static fn (): string => __('core.pages.settings.services.silent'),
+        );
     }
 
     /**

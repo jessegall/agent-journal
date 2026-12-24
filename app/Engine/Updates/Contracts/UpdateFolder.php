@@ -90,6 +90,14 @@ interface UpdateFolder
     public function reportedAt(): Option;
 
     /**
+     * Whether the updater reported lately, so what it wrote about the containers still holds. The updater of a
+     * development checkout never does.
+     *
+     * @return bool
+     */
+    public function isReporting(): bool;
+
+    /**
      * The last lines of the container's log as the updater last wrote them; none when it wrote none.
      *
      * @param  string  $container
