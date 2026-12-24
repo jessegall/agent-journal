@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\Dialog;
@@ -26,6 +26,7 @@ use App\Http\Screens\Data\ChildScreenTabData;
 use App\Http\Screens\Data\PagePanelData;
 use Domain\Chat\Contracts\AutomationDraftChoices;
 use Domain\Chat\Contracts\ChatNoticeSource;
+use Domain\Chat\Dto\ChatNotice;
 use Domain\Chat\Contracts\ChatStepEvent;
 use Domain\Chat\Data\ChatAutomationChoicesData;
 use Domain\Chat\Data\ChatLayoutData;
@@ -47,7 +48,6 @@ use Domain\Chat\Support\ChatCardPlaces;
 use Domain\Chat\Support\ChatTabReader;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Core\Agents\Contracts\AgentContract;
-use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\MessageContentEvent;
 use Domain\Core\Inboxes\Events\InboxEvent;
@@ -111,9 +111,6 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
 
     #[Hidden, FromContainer(ChatPinsDataResolver::class)]
     public ChatPinsDataResolver $pinsResolver;
-
-    #[Hidden, FromContainer(DriverRunStore::class)]
-    public DriverRunStore $runs;
 
     #[Hidden, FromContainer(ChildCardRegistry::class)]
     public ChildCardRegistry $childCards;
@@ -249,21 +246,13 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
     }
 
     /**
-     * The command that opens the chat's terminal again.
-     */
-    private static function offlineCommandOf(InboxContract $inbox): string
-    {
-        return __('chat.layout_of.offline_command', ['chat' => $inbox->id]);
-    }
-
-    /**
      * Builds what the page shows around the conversation.
      */
     private function layoutOf(): ChatLayoutData
     {
         $inbox = $this->chatRequest->record();
         $listHref = route('chats.index');
-        $offlineNotice = $this->offlineNoticeOf($inbox)->orElse($this->terminalNoticeOf($inbox));
+        $notice = $this->noticeOf($inbox);
 
         return ChatLayoutData::builder()
             ->title($inbox->label)
@@ -276,8 +265,8 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
             ->inputLabel(__('chat.layout_of.input_label'))
             ->outputLabel(__('chat.layout_of.output_label'))
             ->noOutputText(__('chat.layout_of.no_output_text'))
-            ->offlineNotice($offlineNotice)
-            ->offlineCommand($offlineNotice->map(static fn (): string => self::offlineCommandOf($inbox)))
+            ->offlineNotice($notice->map(static fn (ChatNotice $said): string => $said->text))
+            ->offlineCommand($notice->map(static fn (ChatNotice $said): string => $said->command))
             ->build();
     }
 
@@ -390,35 +379,21 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
     }
 
     /**
-     * What the chat says while its agent works in a terminal that is not open; none otherwise.
+     * What another domain has the chat say about its agent on the user's machine, such as that its terminal is closed;
+     * none otherwise.
      *
      * @param  InboxContract  $inbox
-     * @return Option<string>
+     * @return Option<ChatNotice>
      */
-    private function offlineNoticeOf(InboxContract $inbox): Option
-    {
-        $subject = InboxSubject::of($inbox->id);
-
-        return $this->chatAgents->agentOf($inbox)
-            ->filter(self::isLocalAgent(...))
-            ->filterNot(fn (AgentContract $agent): bool => $this->runs->hasActiveRunIn($agent->actorId, $subject))
-            ->map(static fn (): string => __('chat.layout_of.offline_notice'));
-    }
-
-    /**
-     * What another domain has the chat say about the terminal of its agent, such as that it runs older files; none
-     * otherwise.
-     *
-     * @param  InboxContract  $inbox
-     * @return Option<string>
-     */
-    private function terminalNoticeOf(InboxContract $inbox): Option
+    private function noticeOf(InboxContract $inbox): Option
     {
         $sources = $this->journal->extensions()->implementing(ChatNoticeSource::class);
 
         foreach ($this->chatAgents->agentOf($inbox)->filter(self::isLocalAgent(...)) as $agent) {
             foreach ($sources->make() as $source) {
-                return $source->noticeOf($inbox->id, $agent->actorId);
+                foreach ($source->noticeOf($inbox->id, $agent->actorId) as $notice) {
+                    return new Some($notice);
+                }
             }
         }
 
