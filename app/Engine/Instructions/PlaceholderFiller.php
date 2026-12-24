@@ -52,10 +52,24 @@ final readonly class PlaceholderFiller
      */
     public function withoutPlaceholders(string $text): string
     {
+        return $this->withoutUnknown($text, []);
+    }
+
+    /**
+     * The text without the lines that hold a placeholder outside the known keys; code is left alone.
+     *
+     * @param  string  $text
+     * @param  list<string>  $known
+     * @return string
+     */
+    public function withoutUnknown(string $text, array $known): string
+    {
         $kept = [];
 
         foreach (self::linesOf($text) as [$line, $isCode]) {
-            if (self::placeholdersIn($line, $isCode) === []) {
+            $found = self::placeholdersIn($line, $isCode);
+
+            if (array_diff($found, $known) === []) {
                 $kept[] = $line;
             }
         }

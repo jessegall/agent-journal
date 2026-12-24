@@ -9,6 +9,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
+use App\Engine\Search\Contracts\SearchSource;
 use App\Engine\Search\Dto\SearchQuery;
 
 /**
@@ -40,6 +41,35 @@ final readonly class Search
     }
 
     /**
+     * What the journal has that holds the words where the query looks: its records, then what is searched beside them, such
+     * as the help.
+     *
+     * @param  SearchQuery  $query
+     * @return list<SearchHit>
+     */
+    public function findEverywhere(SearchQuery $query): array
+    {
+        $query->assertWithin($this->attributes());
+
+        $sources = $this->sources();
+        $type = $query->type->getOrElse('');
+
+        if (array_key_exists($type, $sources)) {
+            return array_slice($sources[$type]->find($query), 0, $query->limit);
+        }
+
+        $records = $this->find($query);
+
+        if ($type !== '') {
+            return $records;
+        }
+
+        $others = array_map(static fn (SearchSource $source): array => $source->find($query), array_values($sources));
+
+        return array_slice([...$records, ...array_merge(...$others)], 0, $query->limit);
+    }
+
+    /**
      * The records the searches find, those whose name holds the words first.
      *
      * @param  array<array-key, ModelSearch<*>>  $searches
@@ -61,13 +91,31 @@ final readonly class Search
     }
 
     /**
-     * The attributes that can be searched, by the type of their record.
+     * The attributes that can be searched, by the type of their record or by the name of what is searched beside those.
      *
      * @return array<string, list<string>>
      */
     public function attributes(): array
     {
-        return self::attributesOf($this->searches());
+        $ofSources = array_map(static fn (SearchSource $source): array => $source->attributes(), $this->sources());
+
+        return [...self::attributesOf($this->searches()), ...$ofSources];
+    }
+
+    /**
+     * What is searched beside the records, by the word that names it.
+     *
+     * @return array<string, SearchSource>
+     */
+    private function sources(): array
+    {
+        $sources = [];
+
+        foreach ($this->journal->extensions()->implementing(SearchSource::class)->make() as $source) {
+            $sources[$source->type()] = $source;
+        }
+
+        return $sources;
     }
 
     /**

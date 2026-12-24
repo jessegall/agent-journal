@@ -127,6 +127,11 @@ return [
     'frontend.check.name' => 'Name (optional)',
     'frontend.check.interval' => 'Every :minutes min',
 
+    // ----------[ Instructions ]----------
+
+    'instructions.check_output' => 'How many characters of the output of a check are kept',
+    'instructions.check_seconds' => 'How many seconds a check may take',
+
     // ----------[ Mcp ]----------
 
     'mcp.action_key' => 'Use chat.send_message to send a message.',

@@ -46,6 +46,8 @@ use Domain\Automation\Http\Menus\AutomationMessageMenuExtension;
 use Domain\Automation\Http\Pages\AutomationDraftPage;
 use Domain\Automation\Http\Pages\AutomationShowPage;
 use Domain\Automation\Http\Pages\AutomationsIndexPage;
+use Domain\Automation\Instructions\CheckOutputPlaceholder;
+use Domain\Automation\Instructions\CheckSecondsPlaceholder;
 use Domain\Automation\Jobs\PruneAutomationHistories;
 use Domain\Automation\Jobs\StartDueAutomations;
 use Domain\Automation\Jobs\StartDueChecks;
@@ -147,6 +149,8 @@ use Override;
         AutomationRunMomentReader::class,
         AutomationOffer::class,
         AutomationMessageMenuExtension::class,
+        CheckSecondsPlaceholder::class,
+        CheckOutputPlaceholder::class,
     ],
 )]
 final readonly class AutomationDomain implements Domain

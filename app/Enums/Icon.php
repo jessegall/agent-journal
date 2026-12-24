@@ -48,6 +48,7 @@ enum Icon: string
     case Terminal = 'term';
     case Toolbox = 'toolbox';
     case Layers = 'layers';
+    case Code = 'code';
     case Restart = 'refresh';
     case Start = 'start';
     case Continue = 'arrow';

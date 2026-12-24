@@ -1,0 +1,105 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Engine\Help;
+
+use App\Engine\Help\HelpLibrary;
+use App\Engine\Help\HelpPage;
+use App\Engine\Help\HelpSubject;
+use App\Engine\Search\Dto\SearchQuery;
+use App\Engine\Search\Search;
+use App\Engine\Search\SearchHit;
+use Domain\Automation\Dto\BoundedCheck;
+use Domain\TestExtension\TestExtensionDomain;
+use Inertia\Testing\AssertableInertia;
+use Override;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
+
+/**
+ * The domain of a Composer package holds one help file and nothing else for it.
+ */
+#[EngineTest(HelpLibrary::class)]
+final class HelpLibraryTest extends EngineTestCase
+{
+    public function test_one_file_in_a_package_is_a_subject_of_the_help_with_its_title_and_its_line(): void
+    {
+        $this->actor();
+
+        $subject = $this->library()->subjectOf('test-extension')->get();
+
+        $this->assertSame(__('test_extension.domain.title'), $subject->title);
+        $this->assertSame(['How notes work'], array_column($subject->pages, 'title'));
+        $this->assertSame('A note is one line you keep beside your chats.', $subject->pages[0]->line);
+
+        $this->get('/help/subjects/test-extension/notes')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('article.title', 'How notes work')
+            ->where('article.outline.0.text', 'Write a note'));
+    }
+
+    public function test_an_agent_finds_the_file_of_the_package_with_its_search(): void
+    {
+        $this->actor();
+
+        $hits = $this->app->make(Search::class)->findEverywhere(new SearchQuery('kingfisher', 20));
+
+        $this->assertSame(
+            ['help:test-extension/notes'],
+            array_map(static fn (SearchHit $hit): string => $hit->record->toText(), $hits),
+        );
+    }
+
+    public function test_the_values_of_the_code_stand_in_a_page_and_no_placeholder_is_left(): void
+    {
+        $this->actor();
+
+        $checks = $this->library()->pageOf('automation/checks')->get();
+
+        $this->assertStringContainsString('gets '.BoundedCheck::SECONDS.' seconds', $checks->text);
+
+        foreach ($this->library()->subjects() as $subject) {
+            foreach ($subject->pages as $page) {
+                $this->assertStringNotContainsString('{{', $page->text, $page->id());
+            }
+        }
+    }
+
+    public function test_the_engine_and_the_domains_stand_in_the_order_their_files_give(): void
+    {
+        $this->actor();
+
+        $keys = array_map(static fn (HelpSubject $subject): string => $subject->key, $this->library()->subjects());
+        $ordered = array_values(array_intersect($keys, ['settings', 'tasks', 'processes', 'automation', 'test-extension']));
+
+        $this->assertSame(['tasks', 'processes', 'automation', 'settings', 'test-extension'], $ordered);
+    }
+
+    public function test_an_id_no_page_has_gives_none(): void
+    {
+        $this->actor();
+
+        $this->assertTrue($this->library()->pageOf('tasks/nothing')->isEmpty());
+        $this->assertTrue($this->library()->pageOf('nothing')->isEmpty());
+        $this->assertTrue($this->library()->pageOf('guide/pages')->exists(
+            static fn (HelpPage $page): bool => $page->title === 'Pages',
+        ));
+    }
+
+    /**
+     * The help of this journal.
+     */
+    private function library(): HelpLibrary
+    {
+        return $this->app->make(HelpLibrary::class);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function extraDomains(): array
+    {
+        return [TestExtensionDomain::class];
+    }
+}

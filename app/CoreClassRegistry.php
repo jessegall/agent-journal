@@ -42,6 +42,7 @@ use App\Engine\Health\Gauges\TerminalHookGauge;
 use App\Engine\Health\Gauges\TerminalRequestGauge;
 use App\Engine\Health\HealthMeter;
 use App\Engine\Health\Models\HealthAlert;
+use App\Engine\Help\HelpSearchSource;
 use App\Engine\Instructions\InstructionFileSource;
 use App\Engine\Instructions\Placeholders\ContainerPlaceholder;
 use App\Engine\Instructions\Placeholders\JournalToolsPlaceholder;
@@ -114,11 +115,15 @@ use App\Engine\Updates\Commands\RequestFactoryReset\RequestFactoryResetCommand;
 use App\Engine\Updates\Commands\RequestUninstall\RequestUninstallCommand;
 use App\Engine\Updates\Commands\RequestUpdate\RequestUpdateCommand;
 use App\Http\Menus\CodeBlockMenu;
+use App\Http\Menus\HelpMenuExtension;
 use App\Http\Menus\PageMenu;
 use App\Http\Menus\PanelMenu;
 use App\Http\Menus\RecordMenu;
 use App\Http\Menus\SetupMenu;
 use App\Http\Menus\TextMenu;
+use App\Http\Pages\Help\HelpGuidePage;
+use App\Http\Pages\Help\HelpHomePage;
+use App\Http\Pages\Help\HelpSubjectPage;
 use App\Http\Pages\Login\AppCodeChallengePage;
 use App\Http\Pages\Login\BackupCodeChallengePage;
 use App\Http\Pages\Login\LoginPage;
@@ -181,6 +186,7 @@ use App\Mcp\Tools\CreateLinkTool;
 use App\Mcp\Tools\DeleteLinkTool;
 use App\Mcp\Tools\IndexSystemLogTool;
 use App\Mcp\Tools\LearnShellClassificationTool;
+use App\Mcp\Tools\ReadHelpTool;
 use App\Mcp\Tools\ReadProcessTool;
 use App\Mcp\Tools\ReadToolDescriptionTool;
 use App\Mcp\Tools\ResetSettingTool;
@@ -210,6 +216,7 @@ use Laravel\Mcp\Server\Tool;
         ContainerPlaceholder::class,
         JournalToolsPlaceholder::class,
         TextFilesMount::class,
+        HelpSearchSource::class,
         ...self::PRUNABLE,
         HealthMeter::class,
         ...self::HEALTH_GAUGES,
@@ -349,6 +356,7 @@ final class CoreClassRegistry
         LearnShellClassificationTool::class,
         DeleteLinkTool::class,
         SearchTool::class,
+        ReadHelpTool::class,
         IndexSystemLogTool::class,
         UpdateSettingTool::class,
         ResetSettingTool::class,
@@ -384,6 +392,9 @@ final class CoreClassRegistry
         HealthMeasurePage::class,
         ServiceLogPage::class,
         DomainSettingsPage::class,
+        HelpHomePage::class,
+        HelpSubjectPage::class,
+        HelpGuidePage::class,
         WelcomeSetupPage::class,
         CodeSetupPage::class,
         NameSetupPage::class,
@@ -407,6 +418,7 @@ final class CoreClassRegistry
         PanelMenu::class,
         CodeBlockMenu::class,
         TextMenu::class,
+        HelpMenuExtension::class,
     ];
 
     /**

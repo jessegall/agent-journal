@@ -10,6 +10,7 @@
 !composer.lock
 !config
 !database
+!docs/extension-development
 !domain
 !lang
 !package.json

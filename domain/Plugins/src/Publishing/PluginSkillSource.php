@@ -16,8 +16,7 @@ use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Models\PluginReview;
 use Domain\Plugins\Models\ProjectPlugin;
-use Domain\Plugins\Support\PluginPackage;
-use Domain\Plugins\Support\PluginReleaseDisk;
+use Domain\Plugins\Support\ReleasePackageReader;
 use Domain\Plugins\Support\WorkingFolderReader;
 use Generator;
 use Illuminate\Filesystem\Filesystem;
@@ -33,7 +32,7 @@ final readonly class PluginSkillSource implements YieldingFileSource
 {
     public function __construct(
         private WorkingFolderReader $workingFolders,
-        private PluginReleaseDisk $releases,
+        private ReleasePackageReader $packages,
         private Filesystem $disk,
     ) {}
 
@@ -95,25 +94,14 @@ final readonly class PluginSkillSource implements YieldingFileSource
      */
     private function skillsOf(PluginRelease $release, string $key): Generator
     {
-        $folder = $this->releases->folderOf($release->digest);
+        foreach ($this->packages->packageOf($release) as $package) {
+            foreach ($package->manifest->skills() as $path) {
+                $name = self::folderNameOf($key, $path);
+                $target = PublicationPath::of(PublicationRoot::DriverHome, "skills/{$name}/SKILL.md");
+                $text = (string) $this->disk->get("{$package->folder}/{$path}");
 
-        if (! $release->isUsable() || ! $this->releases->holds($release->digest)) {
-            return;
-        }
-
-        $package = PluginPackage::of($folder, $this->disk);
-
-        if (! hash_equals($release->digest, $package->digest($this->disk))) {
-            return;
-        }
-
-        foreach ($package->manifest->skills() as $path) {
-            $name = self::folderNameOf($key, $path);
-            $target = PublicationPath::of(PublicationRoot::DriverHome, "skills/{$name}/SKILL.md");
-
-            $text = (string) $this->disk->get("{$folder}/{$path}");
-
-            yield AgentFile::of($target, $text, PublicationMode::Automatically);
+                yield AgentFile::of($target, $text, PublicationMode::Automatically);
+            }
         }
     }
 
