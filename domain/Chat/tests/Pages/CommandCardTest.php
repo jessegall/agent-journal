@@ -164,12 +164,13 @@ final class CommandCardTest extends EngineTestCase
         $alone = new ProcessObservation($queued->process, $queued->requestId, 2, [], new Some($reason));
         $behind = new ProcessObservation($queued->process, $queued->requestId, 2, [$holder], new Some($reason));
 
-        $cardOf = static fn (ProcessObservation $observation): CommandCardData => CommandCardData::ofObservation($observation, '/chats', CarbonImmutable::now());
+        $card = CommandCardData::ofObservation($alone, '/chats', CarbonImmutable::now());
+        $cardBehind = CommandCardData::ofObservation($behind, '/chats', CarbonImmutable::now());
 
-        $this->assertSame('Queued · 2nd', $cardOf($alone)->value?->text->get());
-        $this->assertSame($reason, $cardOf($alone)->emptyText);
-        $this->assertStringStartsWith("{$reason}\n", $cardOf($behind)->emptyText);
-        $this->assertStringContainsString($holder->shortLabel(), $cardOf($behind)->emptyText);
+        $this->assertSame('Queued · 2nd', $card->value?->text->get());
+        $this->assertSame($reason, $card->emptyText);
+        $this->assertStringStartsWith("{$reason}\n", $cardBehind->emptyText);
+        $this->assertStringContainsString($holder->shortLabel(), $cardBehind->emptyText);
     }
 
     public function test_a_card_says_whether_it_is_a_test_a_build_or_a_command_and_what_it_does_while_it_runs(): void
