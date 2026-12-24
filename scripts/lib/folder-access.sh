@@ -4,7 +4,7 @@
 #   . scripts/lib/folder-access.sh
 
 # Fails with why for a folder the agents' Docker must never be given: one that is no real folder, the home folder or one above
-# it, the installation's own folder or one inside it, or a system folder (JOURNAL_SYSTEM_FOLDERS names them in a test).
+# it, a hidden one in the home folder, which may hold keys, the installation's own folder or one inside it, or a system folder (JOURNAL_SYSTEM_FOLDERS names them in a test).
 require_shareable_folder() {
     local folder=$1 installation=$2 protected
     case "$folder" in
@@ -15,6 +15,7 @@ require_shareable_folder() {
     [ ! -L "$folder" ] || { print_text access.link && return 1; }
     [ -d "$folder" ] || { print_text access.missing && return 1; }
     case "$HOME/" in "$folder"/*) print_text access.holds_home && return 1 ;; esac
+    case "$folder" in "$HOME"/.*) print_text access.hidden && return 1 ;; esac
     for protected in "$installation" ${JOURNAL_SYSTEM_FOLDERS:-/etc /var /run /tmp /usr /bin /sbin /System /Library /private /Applications}; do
         if overlap_folders "$folder" "$protected"; then
             print_text access.protected folder "$protected" && return 1

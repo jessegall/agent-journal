@@ -163,6 +163,21 @@ final class FolderAccessScriptTest extends EngineTestCase
         $this->assertNotContains(self::RESTART, $this->docker()->calls());
     }
 
+    public function test_a_hidden_folder_of_the_home_folder_is_never_given_and_each_folder_asked_for_is_named(): void
+    {
+        $this->installation(['folder-access']);
+
+        $hidden = $this->docker()->home.'/.ssh';
+
+        mkdir($hidden, recursive: true);
+
+        $run = $this->request('give '.self::GRANT." {$hidden}");
+
+        $this->assertStringContainsString($hidden, $run->output);
+        $this->assertStringContainsString(self::GRANT, $this->file('project-exports/refusal.txt'));
+        $this->assertNotContains(self::RESTART, $this->docker()->calls());
+    }
+
     public function test_a_folder_inside_or_around_one_the_agents_have_is_not_given(): void
     {
         $project = $this->installation(['folder-access']);

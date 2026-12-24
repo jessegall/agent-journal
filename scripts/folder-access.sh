@@ -29,6 +29,7 @@ settle_requests() {
         requests=$(list_files request)
     fi
     claim_requests "$requests"
+    confirm_claimed
     wanted=$(plan_folders "$1" "$bound" "$(list_files claimed)")
     [ "$wanted" = "$bound" ] || apply_folders "$wanted"
     write_receipts "$wanted"
@@ -50,6 +51,27 @@ claim_requests() {
     done
 }
 
+# Names each folder that is asked for, and asks about it in a terminal; one the user does not want is refused.
+confirm_claimed() {
+    local file action grant path
+    for file in $(list_files claimed); do
+        read -r action grant path < "project-exports/$file" || continue
+        [ "$action" = give ] || continue
+        print_text access.wanted folder "$path"
+        [ -t 0 ] || continue
+        confirm_folder || printf 'decline %s %s\n' "$grant" "$path" > "project-exports/$file"
+    done
+}
+
+# Whether the user answers the question on the screen with yes.
+confirm_folder() {
+    local reply
+    printf '%s ' "$(print_text access.confirm)"
+    read -r reply || return 1
+    case "$reply" in [yY]*) return 0 ;; esac
+    return 1
+}
+
 # Gives back the requests a run claimed and did not finish; a newer request for the same folder stays in its place.
 return_claimed() {
     local file grant
@@ -63,7 +85,7 @@ return_claimed() {
     done
 }
 
-# The lines of the request files, "give <grant> <path>" or "take <grant>" each.
+# The lines of the request files, "give <grant> <path>", "take <grant>" or, once the user said no, "decline <grant> <path>".
 read_requests() {
     local file
     for file in $1; do
@@ -97,6 +119,7 @@ plan_folders() {
     printf '%s\n' "$2" | sed '/^$/d' > project-exports/.wanted
     read_requests "$3" | while read -r action grant path; do
         sed -i.bak "/^$grant /d" project-exports/.wanted && rm -f project-exports/.wanted.bak
+        [ "$action" != decline ] || printf '%s %s\n' "$grant" "$(print_text access.declined)" >> project-exports/.refusals
         [ "$action" = give ] || continue
         if reason=$(require_shareable_folder "$path" "$installation" && require_separate_folder "$path"); then
             printf '%s %s %s\n' "$grant" "$(read_file_identity "$path")" "$path" >> project-exports/.wanted
