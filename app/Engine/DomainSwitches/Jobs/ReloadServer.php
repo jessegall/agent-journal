@@ -9,7 +9,8 @@ use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Process\Factory;
 
 /**
- * Restarts the queue workers and reloads the app's workers, so each runs with the domains as they are switched now.
+ * Restarts the queue workers and the signal listener and reloads the app's workers, so each runs with the domains as they
+ * are switched now. A turn needs none of it: each starts in a process of its own, and one at work goes on as it began.
  */
 final readonly class ReloadServer implements Job
 {
@@ -20,8 +21,9 @@ final readonly class ReloadServer implements Job
     private const string RELOAD_COMMAND = 'php artisan octane:reload > /dev/null 2>&1 &';
 
     /**
-     * Has the queue workers restart after their current job, and the app server reload its workers once the response
-     * of the switch is sent, so the reload never waits on the request that caused it.
+     * Has the queue workers restart after their current job and the signal listener after its current signals, and the
+     * app server reload its workers once the response of the switch is sent, so the reload never waits on the request
+     * that caused it.
      */
     public function handle(Kernel $artisan, Factory $processes): void
     {

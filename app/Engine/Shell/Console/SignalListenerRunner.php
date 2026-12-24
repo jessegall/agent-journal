@@ -7,13 +7,16 @@ namespace App\Engine\Shell\Console;
 use App\Engine\Queue\RecordWorkerHeartbeat;
 use App\Engine\Shell\Signals\SignalListener;
 use Illuminate\Console\Command;
+use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Support\Sleep;
 use Override;
 use RedisException;
 
 /**
- * Runs the signal listener until it is stopped, and connects again whenever the signals Redis was away.
+ * Runs the signal listener until it is stopped, and connects again whenever the signals Redis was away. It ends when the
+ * queue workers restart, as after a domain was switched, and its container starts it anew with the domains as they are
+ * then; signals sent meanwhile wait in their Redis.
  */
 final class SignalListenerRunner extends Command
 {
@@ -21,6 +24,11 @@ final class SignalListenerRunner extends Command
      * {@inheritDoc}
      */
     protected $name = 'journal:listen-signals';
+
+    /**
+     * Where the queue keeps the moment its workers were last requested to restart.
+     */
+    private const string RESTART_KEY = 'illuminate:queue:restart';
 
     /**
      * Whether a stop was requested, after which no new signal is read.
@@ -39,19 +47,17 @@ final class SignalListenerRunner extends Command
     /**
      * Connects and listens, round after round, and waits a second before it connects again.
      */
-    public function handle(SignalListener $listener, RecordWorkerHeartbeat $heartbeat): int
+    public function handle(SignalListener $listener, RecordWorkerHeartbeat $heartbeat, Repository $cache): int
     {
         $this->trap([SIGTERM, SIGINT], $this->stop(...));
 
+        $restart = $cache->get(self::RESTART_KEY);
+
         while (! $this->isStopping) {
             try {
-                $this->listen($listener, $heartbeat);
+                $this->listen($listener, $heartbeat, $cache, $restart);
             } catch (FileNotFoundException|RedisException $failure) {
-                $this->error($failure->getMessage());
-
-                $heartbeat->touch();
-
-                Sleep::for(1)->second();
+                $this->waitAfter($failure, $heartbeat);
             }
         }
 
@@ -59,10 +65,14 @@ final class SignalListenerRunner extends Command
     }
 
     /**
-     * Listens on one connection until the stop, and touches the heartbeat after each round.
+     * Listens on one connection until the stop or a restart of the workers, and touches the heartbeat after each round.
      */
-    private function listen(SignalListener $listener, RecordWorkerHeartbeat $heartbeat): void
-    {
+    private function listen(
+        SignalListener $listener,
+        RecordWorkerHeartbeat $heartbeat,
+        Repository $cache,
+        mixed $restart,
+    ): void {
         $listener->connect();
 
         $this->info(__('core.engine.shell.console.signal_listener_runner.started'));
@@ -71,7 +81,23 @@ final class SignalListenerRunner extends Command
             $listener->listen();
 
             $heartbeat->touch();
+
+            if ($cache->get(self::RESTART_KEY) !== $restart) {
+                $this->stop();
+            }
         }
+    }
+
+    /**
+     * Prints why the connection was lost, and waits a second before the next one.
+     */
+    private function waitAfter(FileNotFoundException|RedisException $failure, RecordWorkerHeartbeat $heartbeat): void
+    {
+        $this->error($failure->getMessage());
+
+        $heartbeat->touch();
+
+        Sleep::for(1)->second();
     }
 
     /**
