@@ -10,7 +10,7 @@ use Domain\Core\Agents\Models\Agent;
 
 /**
  * Who may read and change an agent: its owner, an agent working for that owner, or an owner of the journal. An agent
- * without an owner keeps the old rule, anyone who may reach it.
+ * without an owner is for itself and the owners of the journal.
  */
 final readonly class AgentPolicy
 {
@@ -29,9 +29,7 @@ final readonly class AgentPolicy
      */
     public function update(Actor $actor, Agent $agent): bool
     {
-        return $agent->owner_actor_id
-            ->map($this->users->manages($actor, ?))
-            ->getOrElse(true);
+        return $this->users->manages($actor, $agent->owner_actor_id->getOrElse($agent->actor_id));
     }
 
     /**

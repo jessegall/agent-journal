@@ -30,8 +30,8 @@ use Domain\Core\Inboxes\InboxFilters;
 use Override;
 
 /**
- * Lets a user stop, change or delete an agent, or what is its own, only when they take part in the chat it has with a
- * user. An agent that is in no chat of a user is left to who it works for.
+ * Lets a user stop, change or delete an agent, or what is its own, when it works for them or they take part in the chat
+ * it has with a user. An agent that works for nobody is left to the owners of the journal.
  */
 final readonly class AgentCommandGuard implements PageCommandGuard
 {
@@ -126,17 +126,20 @@ final readonly class AgentCommandGuard implements PageCommandGuard
     }
 
     /**
-     * Whether the user may change the agent in the chat it uses with a user, or without one when it works for the user.
+     * Whether the agent works for the user, or for someone and has a chat the user takes part in.
      */
     private function mayChangeAgent(Agent $agent, Actor $user): bool
     {
-        return $this->userChat->of($agent)
-            ->map($this->mayChange(?, $user))
-            ->getOrCall(fn (): bool => $this->policy->update($user, $agent));
+        if ($this->policy->update($user, $agent)) {
+            return true;
+        }
+
+        return $agent->owner_actor_id->isDefined()
+            && $this->userChat->of($agent)->map($this->mayChange(?, $user))->getOrElse(false);
     }
 
     /**
-     * Whether the user takes part in the chat; anyone does for a conversation of agents alone.
+     * Whether the user takes part in the chat, or may change every agent of a conversation of agents alone.
      */
     private function mayChange(string $inboxId, Actor $user): bool
     {
@@ -152,7 +155,8 @@ final readonly class AgentCommandGuard implements PageCommandGuard
         }
 
         $memberIds = $chat->memberActorIds();
+        $agents = Agent::query()->forActorIds($memberIds)->get();
 
-        return Agent::query()->forActorIds($memberIds)->count() === count($memberIds);
+        return $agents->count() === count($memberIds) && $agents->every($this->policy->update($user, ?));
     }
 }

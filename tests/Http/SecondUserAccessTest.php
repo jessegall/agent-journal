@@ -8,12 +8,16 @@ use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use App\Engine\Presence\Commands\MarkActorOffline\MarkActorOfflineCommand;
+use App\Http\Actions\ReaderActionAddress;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\ReadProcessTool;
 use App\Mcp\Tools\SearchTool;
 use App\Mcp\Tools\StopProcessTool;
 use App\Mcp\Tools\UpdateProcessTool;
 use App\Models\User;
+use Domain\Core\Agents\Mcp\Tools\UpdateAgentTool;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
@@ -263,11 +267,26 @@ final class SecondUserAccessTest extends EngineTestCase
         $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(self::WORDS)));
 
         $calls = [
-            AddProfileAgentTool::class => ['profile' => $profile->id, 'actor' => $agentId],
-            AddInboxMemberTool::class => ['inbox' => $inbox->id, 'member' => $agentId],
-            CreateInboxTool::class => ['label' => 'Talk', 'members' => [$agentId]],
-            CreateMessageTool::class => ['to' => $agentId, 'body' => 'Work for me'],
-            AssignTaskTool::class => ['task' => $task->id, 'holder' => $agentId],
+            AddProfileAgentTool::class => [
+                'profile' => $profile->id,
+                'actor' => $agentId,
+            ],
+            AddInboxMemberTool::class => [
+                'inbox' => $inbox->id,
+                'member' => $agentId,
+            ],
+            CreateInboxTool::class => [
+                'label' => 'Talk',
+                'members' => [$agentId],
+            ],
+            CreateMessageTool::class => [
+                'to' => $agentId,
+                'body' => 'Work for me',
+            ],
+            AssignTaskTool::class => [
+                'task' => $task->id,
+                'holder' => $agentId,
+            ],
         ];
 
         foreach ($calls as $tool => $arguments) {
@@ -279,7 +298,12 @@ final class SecondUserAccessTest extends EngineTestCase
             ->assertNotFound();
 
         $this->assertDatabaseMissing('agent_profiles', ['actor_id' => $agentId]);
-        $this->assertDatabaseMissing('inbox_members', ['inbox_id' => $inbox->id, 'actor_id' => $agentId]);
+
+        $this->assertDatabaseMissing('inbox_members', [
+            'inbox_id' => $inbox->id,
+            'actor_id' => $agentId,
+        ]);
+
         $this->assertDatabaseMissing('tasks', ['holder_actor_id' => $agentId]);
 
         $this->actingOwner();
@@ -289,6 +313,46 @@ final class SecondUserAccessTest extends EngineTestCase
         foreach ($calls as $tool => $arguments) {
             JournalServer::tool($tool, $arguments)->assertHasNoErrors();
         }
+    }
+
+    public function test_an_agent_without_a_user_is_changed_by_an_owner_of_the_journal_alone(): void
+    {
+        $agent = $this->agent;
+
+        $values = [
+            'agent' => $agent->id,
+            'name' => 'Grace',
+        ];
+
+        Agent::query()->whereKey($agent->id)->update(['owner_actor_id' => null]);
+
+        $offline = ['actor' => $agent->actorId];
+
+        $addresses = [
+            route('agents.store.clear', $agent->id),
+            ReaderActionAddress::withoutRecord(MarkActorOfflineCommand::class, $offline),
+        ];
+
+        $this->keepValue();
+
+        foreach ($addresses as $address) {
+            $this->assertRefused(fn () => $this->post($address));
+        }
+
+        JournalServer::tool(UpdateAgentTool::class, $values)->assertHasErrors();
+
+        $this->actingOwner();
+
+        foreach ($addresses as $address) {
+            $this->post($address)->assertRedirect();
+        }
+
+        JournalServer::tool(UpdateAgentTool::class, $values)->assertHasNoErrors();
+
+        $this->assertDatabaseHas('agents', [
+            'id' => $agent->id,
+            'name' => 'Grace',
+        ]);
     }
 
     public function test_files_are_not_published_for_an_agent_of_someone_else(): void

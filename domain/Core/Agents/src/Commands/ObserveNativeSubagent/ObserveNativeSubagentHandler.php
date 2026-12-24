@@ -89,7 +89,7 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
     }
 
     /**
-     * Creates the child the report starts under its host.
+     * Creates the child the report starts under its host, for the same user.
      */
     private function start(
         Agent $host,
@@ -97,7 +97,7 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
         NativeSubagentData $report,
         OccurrenceChange $change,
     ): RecordNativeSubagentTurn {
-        $child = Agent::create($host->account, $this->settingsOf($host, $report));
+        $child = Agent::create($host->account, $this->settingsOf($host, $report), $host->owner_actor_id);
 
         $child->linkTo($host, FamilyLink::native($run, $report));
 
