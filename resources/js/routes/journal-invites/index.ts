@@ -168,11 +168,43 @@ accept.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     method: 'post',
 })
 
+/**
+* @see \Domain\JournalLinks\Http\Controllers\PreviewJournalInviteController::__invoke
+* @route '/journal-invites/preview'
+*/
+export const preview = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: preview.url(options),
+    method: 'post',
+})
+
+preview.definition = {
+    methods: ["post"],
+    url: '/journal-invites/preview',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\JournalLinks\Http\Controllers\PreviewJournalInviteController::__invoke
+* @route '/journal-invites/preview'
+*/
+preview.url = (options?: RouteQueryOptions) => {
+    return preview.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\JournalLinks\Http\Controllers\PreviewJournalInviteController::__invoke
+* @route '/journal-invites/preview'
+*/
+preview.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: preview.url(options),
+    method: 'post',
+})
+
 const journalInvites = {
     store: Object.assign(store, store),
     withdraw: Object.assign(withdraw, withdraw),
     show: Object.assign(show, show),
     accept: Object.assign(accept, accept),
+    preview: Object.assign(preview, preview),
 }
 
 export default journalInvites

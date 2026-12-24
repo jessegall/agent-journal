@@ -18,6 +18,11 @@ readonly speaks: number[],
 export type ChangeData = {
 readonly number: number,
 readonly kind: string,
+readonly message: any,
+readonly revision: any,
+readonly writer: any,
+readonly body: any,
+readonly repliesTo: any,
 };
 export type ChatHost = {
 readonly owner: undefined,
@@ -40,11 +45,32 @@ readonly journalName: string,
 readonly knownKinds: string[],
 readonly receivedNumber: number,
 };
+export type IncomingMessage = {
+readonly sharedId: string,
+readonly writerId: string,
+readonly body: string,
+readonly revision: number,
+readonly repliesTo: string | null,
+};
+export type InviteJournalContentData = {
+readonly title: string,
+readonly address: string,
+readonly isPublic: boolean,
+readonly invites: JournalInviteItemData[],
+};
 export type InviteLink = {
 readonly host: string,
 readonly code: string,
 };
+export type InvitePreviewData = {
+readonly journal: string,
+readonly label: string,
+readonly until: string,
+};
 export type InviteRefusal = 'used' | 'withdrawn' | 'expired';
+export type JoinJournalContentData = {
+readonly title: string,
+};
 export type JoinJournalData = {
 readonly link: string,
 };
@@ -98,6 +124,29 @@ export type JournalLinkState = 'joining' | 'active' | 'away' | 'ended';
 export type JournalNameData = {
 readonly name: string,
 };
+export type LinkChangeKind = 'message.written' | 'message.deleted' | 'link.ended';
+export type LinkChangeResource = {
+readonly id: string,
+readonly journalLinkId: string,
+readonly number: number,
+readonly kind: LinkChangeKind,
+readonly messageId: string,
+readonly revision: number,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly root: JournalLinkResource | null,
+};
+export type LinkedMessageResource = {
+readonly id: string,
+readonly journalLinkId: string,
+readonly messageId: string,
+readonly sharedId: string,
+readonly isOurs: boolean,
+readonly deliveredAt: string | null,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly root: JournalLinkResource | null,
+};
 export type MadeInviteData = {
 readonly id: string,
 readonly label: string,
@@ -125,10 +174,29 @@ readonly label: string,
 readonly codeDigest: string,
 readonly expiresAt: string,
 };
+export type NewLinkChange = {
+readonly kind: LinkChangeKind,
+readonly messageId: string,
+readonly revision: number,
+};
+export type NewLinkedMessage = {
+readonly messageId: string,
+readonly sharedId: string,
+readonly isOurs: boolean,
+};
 export type NewRemoteMember = {
 readonly remoteId: string,
 readonly name: string,
 readonly kind: RemoteMemberKind,
+};
+export type PreviewAnswerData = {
+readonly journal: JournalNameData,
+readonly label: string,
+readonly until: string,
+};
+export type PreviewRequestData = {
+readonly code: string,
+readonly speaks: number[],
 };
 export type RemoteMemberKind = 'user' | 'agent';
 export type RemoteMemberResource = {
