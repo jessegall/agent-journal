@@ -898,7 +898,7 @@ final class Process extends RootModel implements
     }
 
     /**
-     * The process address supplied by the first extension that can open it.
+     * The page that opens the process where it was started, such as in its chat, else its own among all processes.
      */
     #[Override]
     public function address(): string
@@ -911,7 +911,7 @@ final class Process extends RootModel implements
             }
         }
 
-        return url('/');
+        return route('settings.processes.show', $this->id);
     }
 
     /**

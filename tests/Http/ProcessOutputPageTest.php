@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Models\Process;
 use App\Http\Pages\Settings\ProcessOutputPage;
 use App\Models\User;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -50,5 +51,14 @@ final class ProcessOutputPageTest extends EngineTestCase
         $this->withExceptionHandling();
 
         $this->get($address)->assertRedirect(route('settings.processes'));
+    }
+
+    public function test_a_process_that_no_chat_holds_has_this_page_as_its_address(): void
+    {
+        $processId = $this->backgroundProcessOf($this->agentActor(), 'chat', 'tests', 'make test');
+
+        $address = Process::query()->findOrFail($processId)->address();
+
+        $this->assertSame(route('settings.processes.show', $processId), $address);
     }
 }
