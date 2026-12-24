@@ -23,7 +23,7 @@ function itemOf(values: Partial<ChatIntegrationData>): ChatIntegrationData {
         isBuiltIn: false,
         reads: 12,
         changes: 74,
-        allowsAll: false,
+        isOn: false,
         href: "/integrations/sentry",
         switch: { label: "Allow all", disabledReason: null } as never,
         ...values,
@@ -66,6 +66,19 @@ it("holds the switch back for anyone else, with the reason", async () => {
     await shown.get("[data-chat-integration-switch]").trigger("click");
     expect(choose).not.toHaveBeenCalled();
     expect(shown.find("[data-chat-integrations-manage]").exists()).toBe(false);
+});
+
+it("lets the owner choose the GitHub account the agents of the chat work with", async () => {
+    choose.mockClear();
+    const github = { isBuiltIn: true, name: "GitHub · octocat", switch: { label: "Use here", disabledReason: null } as never };
+    const shown = draw({ items: [itemOf(github)] });
+
+    expect(shown.get("[data-chat-integration-switch]").text()).toContain("Use here");
+    await shown.get("[data-chat-integration-switch]").trigger("click");
+    expect(choose).toHaveBeenCalledTimes(1);
+
+    await shown.get("[aria-expanded]").trigger("click");
+    expect(shown.get("[data-chat-integration-details]").text()).toBe("Issues, pull requests, releasesOff");
 });
 
 it("shows a built-in service without a switch, and the empty state with the way to connect one", () => {

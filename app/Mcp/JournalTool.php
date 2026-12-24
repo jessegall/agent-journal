@@ -47,10 +47,7 @@ abstract class JournalTool extends Tool
             return false;
         }
 
-        return array_all(
-            $policies,
-            static fn (Policy $policy): bool => $gate->allows($policy->ability, $subject),
-        );
+        return array_all($policies, static fn (Policy $policy): bool => $gate->allows($policy->ability, $subject));
     }
 
     /**

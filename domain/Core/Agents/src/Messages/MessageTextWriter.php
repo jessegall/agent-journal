@@ -118,17 +118,19 @@ final readonly class MessageTextWriter
         Option $subject = new None(),
     ): string {
         $writer = $writers[$message->actorId];
-        $about = $subject->map(static fn (string $records): string => ", about={$records}")->getOrElse('');
+        $details = [...$subject->map(
+            static fn (string $records): string => __('agents.messages.text.about', ['records' => $records]),
+        )];
 
         if ($message->version > 1) {
-            $about .= ', '.__('agents.messages.text.changed');
+            $details[] = __('agents.messages.text.changed');
         }
 
         $origin = __('agents.messages.text.origin', [
             'inbox' => $message->inboxId,
             'message' => $message->id,
             'writer' => $writer->label,
-            'about' => $about,
+            'about' => implode($details),
         ]);
 
         $uploadIds = $message->attachedUploads()->pluck('id')->flip()->all();
@@ -174,6 +176,7 @@ final readonly class MessageTextWriter
                     $files[$upload->id] = self::unopenedFileOf($upload);
                 } else {
                     $heading = self::headingOf($upload, $readsInContainer);
+
                     $files[$upload->id] = self::attachmentOf($upload, $heading);
                 }
             }

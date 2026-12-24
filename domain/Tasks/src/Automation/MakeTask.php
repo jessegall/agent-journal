@@ -61,8 +61,7 @@ final readonly class MakeTask implements ChecksActionReach, ConfiguresAction, Li
         return ActionDescriptionData::from([
             'label' => __('tasks.automation.make'),
             'doneLabel' => __('tasks.automation.made'),
-            'needsText' => false,
-            'assigneeField' => new Some('holder'),
+            'assigneeField' => 'holder',
         ]);
     }
 

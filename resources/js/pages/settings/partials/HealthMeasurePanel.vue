@@ -38,6 +38,7 @@ const STATE_COLORS: Record<HealthStatus, string> = {
 // ----------[ Composables ]----------
 
 const now = useNow();
+const { isSending, send } = useQuietPost();
 
 // ----------[ Computed ]----------
 

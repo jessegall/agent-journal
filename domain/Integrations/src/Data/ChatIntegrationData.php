@@ -23,13 +23,14 @@ final class ChatIntegrationData extends JournalData
      * @param  string  $name
      * @param  string  $state  how far the account is, as a user reads it
      * @param  bool  $needsSignIn
-     * @param  bool  $isBuiltIn  a service the journal ships, which has no switch
+     * @param  bool  $isBuiltIn  a service the journal ships
      * @param  int  $reads  how many of its actions only read
      * @param  int  $changes  how many do more
-     * @param  bool  $allowsAll  whether the agents of the chat may do everything without asking
+     * @param  bool  $isOn  whether its switch is on: the agents of the chat may do everything without asking, or work with
+     *                      this GitHub account
      * @param  string  $href  the account's page
-     * @param  Option<PageActionData>  $switch  what flipping Allow all does, held back for anyone but the owner; none
-     *                                          for a built-in service
+     * @param  Option<PageActionData>  $switch  what flipping it does, held back for anyone but the owner; none for a
+     *                                          built-in service the agents of a chat cannot work with
      */
     public function __construct(
         public readonly string $key,
@@ -39,7 +40,7 @@ final class ChatIntegrationData extends JournalData
         public readonly bool $isBuiltIn,
         public readonly int $reads,
         public readonly int $changes,
-        public readonly bool $allowsAll,
+        public readonly bool $isOn,
         public readonly string $href,
         public readonly Option $switch,
     ) {}

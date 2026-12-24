@@ -176,7 +176,6 @@ final readonly class ProjectCheckRunner implements CheckRunner
         return CreationOptionData::from([
             'value' => $target->toText(),
             'label' => $project->name,
-            'parentValue' => new None(),
         ]);
     }
 

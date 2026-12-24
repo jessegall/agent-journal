@@ -287,6 +287,7 @@ final readonly class ProcessSupervisor
         $exitCode = $segments->lastExitCode()->getOrCall(Optional::create(...));
 
         $launcher = $this->drivers->processLauncherFor($process->processDriver());
+
         $output = $launcher->outputOf($process->machineActorId(), $process->id)
             ->getOrElse(__('core.engine.shell.unreported_end'));
 

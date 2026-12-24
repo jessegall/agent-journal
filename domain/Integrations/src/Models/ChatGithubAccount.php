@@ -1,0 +1,95 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Models;
+
+use App\Engine\Domains\RootModel;
+use Domain\Integrations\Resources\ChatGithubAccountResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+use Override;
+
+/**
+ * The GitHub account the agents of a chat work with, as its owner chose for that chat.
+ *
+ * @property string $id
+ * @property string $inbox_id
+ * @property string $account_id
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read IntegrationAccount $account
+ *
+ * @mixin \Eloquent
+ */
+#[Table('chat_github_accounts')]
+final class ChatGithubAccount extends RootModel
+{
+    // ----------[ Constructors ]----------
+
+    /**
+     * Gives the chat the account, in the place of the one it had.
+     */
+    public static function create(IntegrationAccount $account, string $inboxId): self
+    {
+        $chosen = self::query()->forChat($inboxId)->option()->getOrCall(static fn (): self => new self());
+
+        $chosen->inbox_id = $inboxId;
+        $chosen->account_id = $account->id;
+        $chosen->save();
+
+        return $chosen;
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The account the chat uses.
+     *
+     * @return BelongsTo<IntegrationAccount, $this>
+     */
+    public function account(): BelongsTo
+    {
+        return $this->belongsTo(IntegrationAccount::class, 'account_id');
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): ChatGithubAccountResource
+    {
+        return ChatGithubAccountResource::from($this);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the account of the chat.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $inboxId
+     */
+    #[Scope]
+    protected function forChat(Builder $query, string $inboxId): void
+    {
+        $query->where('inbox_id', $inboxId);
+    }
+
+    /**
+     * Keeps the choices of the account.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $accountId
+     */
+    #[Scope]
+    protected function forAccount(Builder $query, string $accountId): void
+    {
+        $query->where('account_id', $accountId);
+    }
+}

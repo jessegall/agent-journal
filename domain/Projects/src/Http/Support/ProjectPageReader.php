@@ -274,10 +274,10 @@ final readonly class ProjectPageReader
     private function dockerSectionOf(Project $project): ProjectSectionData
     {
         $isOn = $project->is_docker_allowed;
-        $rows = [];
+        $folders = [];
 
         if ($isOn) {
-            $rows = array_map($this->dockerRowOf(...), $project->dockerStores->values()->all());
+            $folders = array_map($this->dockerRowOf(...), $project->dockerStores->values()->all());
         }
 
         $switch = ProjectSwitchData::from([
@@ -290,7 +290,7 @@ final readonly class ProjectPageReader
             'title' => __('projects.docker.title'),
             'switch' => $switch,
             'text' => $isOn ? __('projects.page.docker.on_line') : __('projects.page.docker.off_line'),
-            'rows' => $rows,
+            'rows' => $folders,
         ]);
     }
 

@@ -73,8 +73,8 @@ final readonly class StopProcessHandler extends CommandHandler
 
         $segments = $this->segments->segmentsOfCall($process->tool_call_id);
 
-        if ($this->isLost($process, [$command->processId, ...$segments->ids()], $launcher)) {
-            $output = $launcher->outputOf($process->machineActorId(), $command->processId);
+        if ($this->isLost($process, [$process->id, ...$segments->ids()], $launcher)) {
+            $output = $launcher->outputOf($process->machineActorId(), $process->id);
 
             // In a container the stop leaves a trace of all it could not end; what runs at a terminal only its waiter
             // sees.
@@ -118,9 +118,9 @@ final readonly class StopProcessHandler extends CommandHandler
             return $process;
         }
 
-        $output = $launcher->outputOf($process->machineActorId(), $command->processId);
+        $output = $launcher->outputOf($process->machineActorId(), $process->id);
 
-        if (! $launcher->stop($process->machineActorId(), $command->processId)) {
+        if (! $launcher->stop($process->machineActorId(), $process->id)) {
             $process->requestStopOnce();
 
             return $process;
@@ -129,7 +129,7 @@ final readonly class StopProcessHandler extends CommandHandler
         $process->stop(StopProcessData::from(['output' => $output]));
 
         yield new RecordShellSegmentSignalCommand(
-            $command->processId,
+            $process->id,
             RecordShellSegmentSignalData::new(ShellSegmentSignal::Stopped, microtime(true), ExitCodeReader::STOPPED),
         );
 

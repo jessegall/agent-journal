@@ -201,11 +201,11 @@ final readonly class ProjectRepositoryPart implements ProjectPagePart
             'line' => __('integrations.project_page.fetched', ['time' => $import->updated_at?->ago()]),
         ]);
 
-        $moment = ProjectMomentData::at($import->updated_at, __('integrations.project_page.fetched_moment', [
+        $fetchedAt = ProjectMomentData::at($import->updated_at, __('integrations.project_page.fetched_moment', [
             'branch' => $import->branch,
         ]));
 
-        return $page->changingPlaces(self::placesWith(?, $commit, $fetched))->withMoments($moment);
+        return $page->changingPlaces(self::placesWith(?, $commit, $fetched))->withMoments($fetchedAt);
     }
 
     /**

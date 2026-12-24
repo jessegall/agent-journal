@@ -179,12 +179,10 @@ final readonly class CheckoutSnapshot
      */
     private function linesOf(string $path): array
     {
-        $lines = $this->lines[$path] ?? null;
-
-        if ($lines === null) {
+        if (! isset($this->lines[$path])) {
             return [];
         }
 
-        return ['lines' => $lines];
+        return ['lines' => $this->lines[$path]];
     }
 }

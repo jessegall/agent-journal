@@ -6,9 +6,11 @@ namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Actors\JournalActor;
 use App\Engine\Actors\Models\Actor;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
@@ -85,6 +87,10 @@ final class MessagesState extends ActorState
 
         if ($this->triggers->isTrigger($event->messageId, $this->actors->actorOf($this->actorId))) {
             yield $this->replyOwedFor($event, $isWorking);
+
+            if ($this->isWrittenElsewhere($event)) {
+                yield $this->elsewhereMessageOf($event);
+            }
 
             if ($this->starts->isFirstStart($this->actorId, $event->inboxId)) {
                 yield new RecordAgentStartCommand($this->actorId, $event->inboxId, StartObservation::expected());
@@ -174,6 +180,17 @@ final class MessagesState extends ActorState
     private function turnMessageOf(MessageCreated $event): TurnMessagesState
     {
         return $this->states->build(TurnMessagesState::class, [
+            'inboxId' => $event->inboxId,
+            'numbers' => [$event->messageId => $event->number],
+        ], $this->actorId);
+    }
+
+    /**
+     * The message as one in another inbox than the one of the running turn.
+     */
+    private function elsewhereMessageOf(MessageCreated $event): ElsewhereMessagesState
+    {
+        return $this->states->build(ElsewhereMessagesState::class, [
             'inboxId' => $event->inboxId,
             'numbers' => [$event->messageId => $event->number],
         ], $this->actorId);
@@ -284,6 +301,24 @@ final class MessagesState extends ActorState
         $unread = MessageFilters::inInbox($event->inboxId)->unreadBy($this->actors->actorOf($this->actorId));
 
         return $this->inboxes->messageHeaders($unread->only($event->messageId))->isNotEmpty();
+    }
+
+    /**
+     * Whether a user or an agent of this journal wrote the message while the agent runs a turn about another inbox. An
+     * agent in a terminal is no such case, as its driver is sent what waits for it.
+     */
+    private function isWrittenElsewhere(MessageCreated $event): bool
+    {
+        $subject = InboxSubject::of($event->inboxId);
+        $run = $this->runs->openRunOfActor($this->actorId);
+        $isWorkingElsewhere = $run
+            ->filter(static fn (DriverRun $open): bool => $open->type->is(DriverRunType::Turn))
+            ->filter(static fn (DriverRun $open): bool => $open->subject !== $subject)
+            ->isDefined();
+
+        return $isWorkingElsewhere
+            && ! JournalActor::hasId($event->writerId)
+            && $this->triggers->isFromHere($event->writerId);
     }
 
     /**

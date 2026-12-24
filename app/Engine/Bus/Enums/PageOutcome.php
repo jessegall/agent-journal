@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace App\Engine\Bus\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
+
 /**
  * Where a user is once a command of a page is done.
  */
 enum PageOutcome
 {
+    use ComparesSelf;
+
     // On the page they were on.
     case SamePage;
 
