@@ -144,7 +144,7 @@ return [
     'frontend.search.group' => ':searches searches · :results',
     'frontend.search.results' => '{0} No results|{1} 1 result|[2,*] :count results',
     'frontend.composables.use_chat_switcher_shortcut.find_a_chat' => 'Find or open a chat',
-    'frontend.layout.chat_panel_button.open' => 'Open :panel',
+    'frontend.layout.chat_panel_button.open' => 'Open side panel',
     'frontend.layout.hidden_tabs_button.label' => '{1} :count more chat|[2,*] :count more chats',
     'frontend.layout.hidden_tabs_button.needs_you' => 'Needs you',
     'frontend.display.activity_panel.one_line_each' => 'One line each',
