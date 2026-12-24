@@ -98,8 +98,8 @@ use Override;
  * @property ClearableOption<string> $name
  * @property ClearableOption<string> $sign_in_refused_at
  * @property ClearableOption<string> $key_token
- * @property-read DescribedService|null $describedService
  * @property-read Option<string> $connect_command
+ * @property-read DescribedService|null $describedService
  * @property-read Collection<int, RepositoryImport> $imports
  * @property-read int|null $imports_count
  * @property-read Collection<int, RepositoryImport> $newestImports

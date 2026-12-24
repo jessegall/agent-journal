@@ -21,7 +21,6 @@ use Override;
  * What a described service offered from one save to the next, with who proposed it and who approved it.
  *
  * @property string $id
- * @property string $service_id
  * @property int $number
  * @property string $approver_actor_id
  * @property ClearableOption<string> $proposer_actor_id
@@ -29,6 +28,7 @@ use Override;
  * @property string $name
  * @property IntegrationDefinitionData $definition
  * @property Carbon $created_at
+ * @property string $service_id
  * @property-read DescribedService $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()

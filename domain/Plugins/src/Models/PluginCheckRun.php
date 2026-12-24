@@ -79,7 +79,9 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
  * @method static \App\Engine\Domains\ModelQuery<static> forWholeProject()
  * @method static \App\Engine\Domains\ModelQuery<static> forWorkingFolder(\Domain\Plugins\Dto\WorkingFolder $workingFolder)
- * @method static \App\Engine\Domains\ModelQuery<static> heldUntilBefore(\Carbon\CarbonImmutable $moment)
+ * @method static \App\Engine\Domains\ModelQuery<static> goingOn()
+ * @method static \App\Engine\Domains\ModelQuery<static> heldUntilBefore(\Carbon\CarbonImmutable $now)
+ * @method static \App\Engine\Domains\ModelQuery<static> missingFiles()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
@@ -88,7 +90,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> queued()
  * @method static \App\Engine\Domains\ModelQuery<static> replaced()
- * @method static \App\Engine\Domains\ModelQuery<static> waitingSince(\Carbon\CarbonImmutable $moment)
+ * @method static \App\Engine\Domains\ModelQuery<static> waitingSince(\Carbon\CarbonImmutable $since)
  * @method static \App\Engine\Domains\ModelQuery<static> withResult()
  *
  * @mixin \Eloquent

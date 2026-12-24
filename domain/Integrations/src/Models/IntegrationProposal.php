@@ -45,7 +45,6 @@ use Override;
  * waits for approves it.
  *
  * @property string $id
- * @property ClearableOption<string> $service_id
  * @property string $actor_id
  * @property string $decider_actor_id
  * @property string $inbox_id
@@ -58,6 +57,7 @@ use Override;
  * @property ClearableOption<string> $decided_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property ClearableOption<string> $service_id
  * @property-read DescribedService|null $service
  *
  * @method static \App\Engine\Domains\ModelQuery<static> approved()
