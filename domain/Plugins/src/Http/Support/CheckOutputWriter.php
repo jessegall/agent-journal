@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Http\Support;
 
 use App\Engine\Options\Option;
+use App\Engine\Shell\Progress\ProcessProgressReader;
 use Domain\Plugins\Data\StateLabelData;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginFinding;
@@ -47,12 +48,12 @@ final readonly class CheckOutputWriter
             return [];
         }
 
-        return [
-            __('plugins.frontend.findings.of_files', [
-                'checked' => $run->files_checked,
-                'total' => $run->files_total,
-            ]),
-        ];
+        $line = __('plugins.frontend.findings.of_files', [
+            'checked' => $run->files_checked,
+            'total' => $run->files_total,
+        ]);
+
+        return [$line.ProcessProgressReader::sequenceOf(intdiv($run->files_checked * 100, $run->files_total))];
     }
 
     /**

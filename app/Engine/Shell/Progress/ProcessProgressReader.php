@@ -62,6 +62,14 @@ final readonly class ProcessProgressReader
     }
 
     /**
+     * The sequence that says how far work is, for output the journal writes itself.
+     */
+    public static function sequenceOf(int $percentage): string
+    {
+        return "\e]9;4;1;{$percentage}\x07";
+    }
+
+    /**
      * The output without the sequences, for who reads it.
      */
     public function withoutSequences(string $output): string

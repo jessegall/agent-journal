@@ -15,6 +15,7 @@ use App\Engine\Shell\Enums\ProcessStage;
 use App\Http\Actions\ReaderActionAddress;
 use Carbon\CarbonImmutable;
 use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
+use Domain\Plugins\Data\CheckedLanguageData;
 use Domain\Plugins\Data\CheckProgressData;
 use Domain\Plugins\Data\PluginCheckLineData;
 use Domain\Plugins\Data\PluginFactData;
@@ -141,6 +142,26 @@ final readonly class PluginRunReader
     }
 
     /**
+     * What the run read of each language, on one line; none for a run of only some files.
+     *
+     * @param  PluginCheckRun  $run
+     * @return list<string>
+     */
+    private static function languagesOf(PluginCheckRun $run): array
+    {
+        $lines = array_map(
+            static fn (CheckedLanguageData $read): string => $read->line(),
+            $run->coverage->languages,
+        );
+
+        if ($lines === []) {
+            return [];
+        }
+
+        return [implode(' · ', $lines)];
+    }
+
+    /**
      * The place of the run in the line of processes; none for one that waits for its files, runs or ended.
      *
      * @param  PluginCheckRun  $run
@@ -183,6 +204,7 @@ final readonly class PluginRunReader
             ...PluginFactData::listOf(__('plugins.facts.started_from'), $commit),
             ...PluginFactData::listOf(__('plugins.facts.started_by'), [$starter]),
             ...PluginFactData::listOf(__('plugins.facts.reach'), [$run->reach->label()]),
+            ...PluginFactData::listOf(__('plugins.facts.languages'), self::languagesOf($run)),
             ...PluginFactData::listOf(__('plugins.facts.release'), [$run->release->version]),
         ];
     }

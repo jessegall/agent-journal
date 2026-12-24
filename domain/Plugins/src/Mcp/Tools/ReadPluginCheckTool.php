@@ -12,6 +12,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Mcp\JournalTool;
 use Domain\Plugins\Data\SkippedRuleData;
+use Domain\Plugins\Data\CheckedLanguageData;
 use Domain\Plugins\Dto\FindingFilter;
 use Domain\Plugins\Dto\FindingGroup;
 use Domain\Plugins\Mcp\Tools\Concerns\FindsPluginRun;
@@ -104,7 +105,8 @@ final class ReadPluginCheckTool extends JournalTool
         return [
             'isComplete' => $coverage->isComplete,
             'reason' => $coverage->reason->getOrElse(null),
-            'filesChecked' => count($coverage->files),
+            'filesChecked' => $coverage->readFileCount(),
+            'languages' => array_map(static fn (CheckedLanguageData $read): string => $read->line(), $coverage->languages),
             'filesNotChecked' => $missedFiles,
             'rulesChecked' => $coverage->checked,
             'rulesNotChecked' => self::rulesOf($coverage->missedRules()),

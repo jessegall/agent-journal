@@ -90,8 +90,10 @@ use Domain\Plugins\Support\CheckWork;
 use Domain\Plugins\Support\CodeCommandmentsChecker;
 use Domain\Plugins\Support\JournalReviewChatStarter;
 use Domain\Plugins\Support\JournalTaskWriter;
+use Domain\Plugins\Listeners\ForgetProjectOfChecks;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\ProjectsDomain;
+use Domain\Projects\Events\ProjectDeleted;
 use Domain\Tasks\TasksDomain;
 use Override;
 
@@ -209,7 +211,7 @@ final readonly class PluginsDomain implements Domain
     #[Override]
     public function listeners(): array
     {
-        return [];
+        return [ProjectDeleted::class => [ForgetProjectOfChecks::class]];
     }
 
     #[Override]

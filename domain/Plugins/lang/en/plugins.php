@@ -36,6 +36,8 @@ return [
 
     // ----------[ Reasons ]----------
 
+    'languages.partly' => ':language :files files, :unread not read',
+    'languages.read' => ':language :files files',
     'reasons.changing' => 'Files changed while they were copied',
     'reasons.checker-failed' => 'Checker stopped',
     'reasons.checker-out-of-memory' => 'Checker ran out of memory',
@@ -61,6 +63,8 @@ return [
     'reasons.too-many-files' => 'Too many files',
     'reasons.too-large' => 'Project folder is too large',
     'reasons.unavailable' => 'Checkout not available',
+    'reasons.language-unavailable' => 'The checker cannot read this language here',
+    'reasons.turned-off' => 'Off in the settings of the project',
     'reasons.unreadable-report' => 'Report could not be read',
     'reasons.unsupported-source' => 'Not a Git checkout',
 
@@ -262,6 +266,7 @@ return [
     'facts.digest_new' => 'Digest new',
     'facts.digest_now' => 'Digest now',
     'facts.files' => 'Files',
+    'facts.languages' => 'Languages',
     'facts.reach' => 'Reads',
     'facts.release' => 'Release',
     'facts.revision' => 'Tag or branch',

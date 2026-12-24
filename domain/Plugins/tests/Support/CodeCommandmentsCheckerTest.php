@@ -158,8 +158,8 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
             'tools/build.php',
         ];
 
-        $files = array_map(static fn (string $path): string => "file\tf00\t3\t{$path}", $paths);
-        $printed = ["head\tabc", 'config'."\t".base64_encode((string) $config), ...$files, "result\tcaptured\n"];
+        $files = array_map(static fn (string $path): string => "change\t M\t{$path}\nfile\tf00\t3\t{$path}", $paths);
+        $printed = ["head\tabc", "reach\tchanges", 'config'."\t".base64_encode((string) $config), ...$files, "result\tcaptured\n"];
         $report = $this->reportOn(implode("\n", $printed));
 
         $this->assertSame([
