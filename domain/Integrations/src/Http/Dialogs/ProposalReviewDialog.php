@@ -7,15 +7,9 @@ namespace Domain\Integrations\Http\Dialogs;
 use App\Engine\Options\Option;
 use App\Http\Attributes\StepComponent;
 use App\Http\Data\StepProgressData;
-use App\Http\Dialogs\StepDialog;
-use App\Http\Requests\DialogRequest;
 use Domain\Integrations\Data\ProposalReviewFormData;
-use Domain\Integrations\Data\ServiceDraftData;
-use Domain\Integrations\Support\ServiceDraftCache;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -25,14 +19,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[StepComponent('components/service/ProposalReviewForm')]
-final class ProposalReviewDialog extends StepDialog
+final class ProposalReviewDialog extends ServiceDraftDialog
 {
-    #[Hidden, FromContainer(DialogRequest::class)]
-    public DialogRequest $request;
-
-    #[Hidden, FromContainer(ServiceDraftCache::class)]
-    public ServiceDraftCache $drafts;
-
     /**
      * The service as the agent described it.
      */
@@ -65,13 +53,5 @@ final class ProposalReviewDialog extends StepDialog
     protected function title(): string
     {
         return $this->draft()->reading->name;
-    }
-
-    /**
-     * The proposal the dialog is about, as it signs in.
-     */
-    private function draft(): ServiceDraftData
-    {
-        return $this->drafts->get($this->request->recordId());
     }
 }

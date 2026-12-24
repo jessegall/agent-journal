@@ -9,10 +9,10 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\None;
 use Domain\Projects\Commands\UpdateProjectTransfer\UpdateProjectTransferCommand;
 use Domain\Projects\Data\UpdateProjectTransferData;
+use Domain\Projects\Jobs\Concerns\FailsTransfer;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Support\FolderSourceResolver;
 use Domain\Projects\Support\TransferApplier;
-use Illuminate\Container\Container;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -21,6 +21,8 @@ use Illuminate\Contracts\Queue\ShouldQueue;
  */
 final class PackProjectTransfer implements BusMessage, ShouldQueue
 {
+    use FailsTransfer;
+
     public int $tries = 1;
 
     /**
@@ -48,19 +50,6 @@ final class PackProjectTransfer implements BusMessage, ShouldQueue
             $data = self::outcomeOf($isPacked);
 
             $commands->dispatch(new UpdateProjectTransferCommand($project->id, $transfer->id, $data));
-        }
-    }
-
-    /**
-     * Fails the transfer when its files could not be packed, so its window never goes on waiting.
-     */
-    public function failed(): void
-    {
-        $commands = Container::getInstance()->make(CommandBus::class);
-        $data = UpdateProjectTransferData::failed();
-
-        foreach (Project::findById($this->projectId) as $project) {
-            $commands->dispatch(new UpdateProjectTransferCommand($project->id, $this->transferId, $data));
         }
     }
 

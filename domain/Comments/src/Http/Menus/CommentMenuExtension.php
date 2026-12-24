@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Http\Menus;
 
-use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
-use App\Engine\Reflection\Reflector;
 use App\Http\Menus\Attributes\ExtendsMenu;
 use App\Http\Menus\Contracts\MenuExtension;
 use App\Http\Menus\Data\MenuData;
@@ -32,7 +30,7 @@ final readonly class CommentMenuExtension implements MenuExtension
     public function addTo(MenuData $menu, MenuRequest $request): MenuData
     {
         $comments = RecordReference::findInText($request->subject)->filter($this->isOffered(...))
-            ->flatMap($this->commentsOf(...));
+            ->flatMap(TakesComments::on(?, $this->recordTypes));
 
         if ($comments->isEmpty()) {
             return $menu;
@@ -47,18 +45,5 @@ final readonly class CommentMenuExtension implements MenuExtension
     private function isOffered(RecordReference $record): bool
     {
         return $this->recordTypes->findRecord($record)->isDefined();
-    }
-
-    /**
-     * What the record's model says about its comments; none for a model that takes none.
-     *
-     * @param  RecordReference  $record
-     * @return Option<TakesComments>
-     */
-    private function commentsOf(RecordReference $record): Option
-    {
-        return $this->recordTypes->findClassOf($record->type)->flatMap(
-            static fn (string $model): Option => Reflector::of($model)->findAttribute(TakesComments::class),
-        );
     }
 }
