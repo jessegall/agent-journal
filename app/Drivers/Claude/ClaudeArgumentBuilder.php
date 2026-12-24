@@ -26,9 +26,9 @@ final readonly class ClaudeArgumentBuilder
     private const string TOOLS_WITHOUT_FOLDER = 'Read,Skill,TodoWrite,ToolSearch,WebFetch,WebSearch';
 
     /**
-     * Claude's own tools that open web pages, for an agent that is kept from the web.
+     * The option that leaves out Claude's own tools that open web pages, for an agent that is kept from the web.
      */
-    private const string WEB_TOOLS = 'WebFetch,WebSearch';
+    public const string WITHOUT_WEB = '--disallowedTools=WebFetch,WebSearch';
 
     /**
      * The arguments of a run that opens the session of this id.
@@ -70,7 +70,7 @@ final readonly class ClaudeArgumentBuilder
         $sources = $start->instructionsFolder->isDefined() ? 'user' : 'project';
 
         $tools = $start->hasDriverTools ? [] : ['--tools='.self::TOOLS_WITHOUT_FOLDER];
-        $web = $start->hasWebTools ? [] : ['--disallowedTools='.self::WEB_TOOLS];
+        $web = $start->hasWebTools ? [] : [self::WITHOUT_WEB];
 
         return ['--model', $start->model->key(), ...$effort, ...$tools, ...$web, self::SETTING_SOURCES, $sources];
     }

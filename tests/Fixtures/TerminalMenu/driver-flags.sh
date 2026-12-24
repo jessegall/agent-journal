@@ -1,7 +1,7 @@
 #!/bin/sh
 # Starts the driver DRIVER (claude by default) through the launcher's run_driver with a mock of it that writes each
 # argument it got on a line of the file args and its context reader in the file reader, given the flags a person typed after journal and the start screen's
-# SKIP_FLAG.
+# SKIP_FLAG, and WEB_FLAG for an agent that is kept from the web.
 set -u
 
 start_with_flags() {
@@ -25,7 +25,7 @@ start_with_flags() {
     . "$HOME/launcher-functions.sh"
     # shellcheck disable=SC1091
     . "$bundle/lib/drivers/$driver.sh"
-    (run_driver "$driver" "$HOME/config" token sonnet high "${SKIP_FLAG:-}" --dangerously-skip-permissions --model opus \
+    (run_driver "$driver" "$HOME/config" token sonnet high "${SKIP_FLAG:-}" "${WEB_FLAG:-}" --dangerously-skip-permissions --model opus \
         --chrome 'a b' --effort=max -- --raw 'x y') || :
 }
 

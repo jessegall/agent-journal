@@ -51,7 +51,7 @@ run_provider() {
     shift 3
     # The bundle supplies the hooks; the driver runs in the project, so its AGENTS.md loads; its skills were copied into the chat folder.
     set -- codex --no-daemon --dangerously-bypass-hook-trust --cd "$JOURNAL_PROJECT_ROOT" \
-        --model "$model" --config "model_reasoning_effort=\"$effort\"" "$@"
+        --model "$model" --config "model_reasoning_effort=\"$effort\"" ${JOURNAL_WEB_FLAG:+"$JOURNAL_WEB_FLAG"} "$@"
     # The waiter beside the driver hands it a line when work waits.
     run_shown env PATH="$JOURNAL_BUNDLE/bin:$PATH" CODEX_HOME="$config" JOURNAL_SESSION_FILE="$config/session" \
         sh "$JOURNAL_BUNDLE/run-with-waiter.sh" codex "$config" "$@"
@@ -65,7 +65,7 @@ run_turn() {
     shift 4
     [ "$#" -gt 0 ] || set -- --config 'sandbox_mode="read-only"'
     set -- --json --skip-git-repo-check --dangerously-bypass-hook-trust --model "$model" \
-        --config "model_reasoning_effort=\"$effort\"" "$@" -
+        --config "model_reasoning_effort=\"$effort\"" ${JOURNAL_WEB_FLAG:+"$JOURNAL_WEB_FLAG"} "$@" -
     [ -z "$session" ] || set -- resume "$session" "$@"
     cd "$JOURNAL_PROJECT_ROOT" || return 1
     run_in_own_group env PATH="$JOURNAL_BUNDLE/bin:$PATH" CODEX_HOME="$config" \

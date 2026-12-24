@@ -281,6 +281,23 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
     }
 
     /**
+     * The one flag that starts the driver without its own tools that open web pages, as a terminal on a user's machine
+     * gives it.
+     */
+    abstract public function withoutWebFlag(): string;
+
+    /**
+     * The flag the driver starts with when its agent is kept from the web; none when it opens web pages.
+     *
+     * @param  bool  $opensWeb
+     * @return Option<string>
+     */
+    public function webFlagWhen(bool $opensWeb): Option
+    {
+        return Option::when(! $opensWeb, $this->withoutWebFlag());
+    }
+
+    /**
      * What the login directs the user to do, read from what it printed without its colours; none until it printed it.
      *
      * @param  string  $output

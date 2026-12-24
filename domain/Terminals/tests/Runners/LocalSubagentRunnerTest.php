@@ -85,10 +85,27 @@ final class LocalSubagentRunnerTest extends EngineTestCase
             [$chat->driver_run_id, $child->actor_id, DriverRunType::Terminal],
             [$run->id, $run->actor_id, $run->type],
         );
+
         $this->assertSame([RelayDriver::class, RelayDriver::class], [$child->driver, $run->driver]);
         $this->assertSame($parent->agent_actor_id, $chat->parent_actor_id->get());
         $this->assertTrue($receipt->checkout->isEmpty());
         $this->assertSame([], $this->startsOf($parent));
+    }
+
+    /**
+     * @param  list<string>  $tools
+     * @param  string  $flag
+     * @return void
+     */
+    #[TestWith([['read'], '--config=web_search="disabled"'])]
+    #[TestWith([['read', 'web'], ''])]
+    public function test_a_subagent_starts_without_the_web_when_its_profile_leaves_it_out(array $tools, string $flag): void
+    {
+        $parent = $this->startedParent();
+
+        $this->dispatchedBy($parent, $tools);
+
+        $this->assertSame($flag, $this->startsOf($parent)[0]->webFlag);
     }
 
     public function test_a_subagent_with_an_image_goes_to_a_container_which_needs_a_folder_the_journal_reaches(): void
@@ -135,6 +152,7 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $chat = TerminalChat::query()->forAgent(Agent::query()->findOrFail($receipt->agentId)->actor_id)->sole();
 
         $this->startsOf($parent);
+
         $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
         $this->dispatch(new StartLocalSubagentAgainCommand($chat->id));
 
@@ -168,10 +186,12 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $chat = TerminalChat::query()->forAgent($child->actor_id)->sole();
 
         Agent::query()->whereKey($child->id)->update(['driver' => TerminalDriver::key()]);
+
         Agent::query()->forActorId($parent->agent_actor_id)->update([
             'driver' => TerminalDriver::key(),
             'model' => 'gpt-6-luna',
         ]);
+
         DriverRun::query()->forActorId($child->actor_id)->update(['driver' => TerminalDriver::key()]);
 
         $migration = require base_path(self::MIGRATION);
@@ -183,6 +203,7 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $this->assertSame(TerminalDriver::class, Agent::query()->forActorId($parent->agent_actor_id)->sole()->driver);
 
         $this->startsOf($parent);
+
         $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
         $this->dispatch(new StartLocalSubagentAgainCommand($chat->id));
 
@@ -232,6 +253,7 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $firstRunId = $chat->driver_run_id;
 
         $this->startsOf($parent);
+
         $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
 
         $message = $this->domain(InboxesApi::class)->send($chat->inbox_id, 'One more thing.');
@@ -252,11 +274,14 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $first = $this->dispatchedBy($parent, ['read', 'write']);
 
         $child = Agent::query()->findOrFail($first->agentId);
+
         $child->model = 'gpt-6.3-astra';
+
         $child->save();
 
         $profileId = (string) DB::table('profiles')->where('name', 'Critic')->value('id');
         $command = new DispatchAgentCommand($profileId, DispatchAgentData::new('Ada', 'Judge the plan.'));
+
         $again = $this->asActor($parent->agent_actor_id, function () use ($parent, $command): DispatchedAgentData {
             $this->app->make(CurrentRun::class)->enter($parent->driverRun->asResource());
 
@@ -363,6 +388,7 @@ final class LocalSubagentRunnerTest extends EngineTestCase
     {
         $parent = $this->startedParent();
         $login = (string) Str::ulid();
+
         $this->asActor($parent->owner_id, fn (): mixed => $this->dispatch(
             new CreateLocalAccountCommand($login, CreateLocalAccountData::new(new CodexAccountProvider())),
         ));
@@ -387,6 +413,7 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $this->withToken('a-terminal-token')
             ->post(route('terminals.subagents'))
             ->assertJsonPath('subagents.0.session', $session);
+
         $this->withToken('a-terminal-token')->post(route('terminals.subagents'))->assertExactJson(['subagents' => []]);
     }
 
@@ -399,11 +426,18 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $report = "/shell-segments/{$start['process']}";
 
         $this->withToken($start['key'])->postJson($report, ['signal' => 'started'])->assertNoContent();
+
         $this->travel(21)->seconds();
+
         $poll()->assertNoContent();
 
         $this->withToken($start['key'])->post("{$report}/output")->assertNoContent();
-        $this->withToken($start['key'])->postJson($report, ['signal' => 'stopped', 'exitCode' => 0])->assertNoContent();
+
+        $this->withToken($start['key'])->postJson($report, [
+            'signal' => 'stopped',
+            'exitCode' => 0,
+        ])->assertNoContent();
+
         $this->withToken('another-key')->postJson($report, ['signal' => 'started'])->assertUnauthorized();
     }
 
@@ -415,6 +449,7 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $session = strtolower(TerminalChat::query()->forAgent($child->actor_id)->sole()->driver_run_id);
 
         $this->withToken('a-terminal-token')->post(route('terminals.processes'))->assertOk();
+
         $this->withToken('a-terminal-token')
             ->post(route('terminals.subagents'))
             ->assertJsonPath('subagents.0.session', $session);
@@ -422,10 +457,13 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $this->travel(31)->seconds();
 
         $starts = $this->withToken('a-terminal-token')->post(route('terminals.processes'))->assertOk()->json('starts');
+
         $this->assertStringContainsString('launcher.sh" subagents', end($starts)['command']);
+
         $this->withToken('a-terminal-token')
             ->post(route('terminals.subagents'))
             ->assertJsonPath('subagents.0.session', $session);
+
         $this->withToken('a-terminal-token')->post(route('terminals.subagents'), ['started' => $session])->assertOk();
 
         $this->travel(31)->seconds();
@@ -437,6 +475,7 @@ final class LocalSubagentRunnerTest extends EngineTestCase
     public function test_a_waiting_subagent_outlives_the_cache_and_is_handed_over_once(): void
     {
         $parent = $this->startedParent();
+
         $this->dispatchedBy($parent);
 
         Cache::clear();
@@ -444,6 +483,7 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $starts = $this->withToken('a-terminal-token')->post(route('terminals.processes'))->assertOk()->json('starts');
 
         $this->assertCount(1, $starts);
+
         $this->withToken('a-terminal-token')->post(route('terminals.subagents'))->assertJsonCount(1, 'subagents');
         $this->withToken('a-terminal-token')->post(route('terminals.subagents'))->assertJsonCount(0, 'subagents');
     }
@@ -456,6 +496,7 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         foreach (range(1, 3) as $send) {
             $this->withToken('a-terminal-token')->post(route('terminals.processes'));
             $this->withToken('a-terminal-token')->post(route('terminals.subagents'))->assertJsonCount(1, 'subagents');
+
             $this->travel(31)->seconds();
         }
 
@@ -485,6 +526,7 @@ final class LocalSubagentRunnerTest extends EngineTestCase
             $this->travel(31)->seconds();
 
             $this->withToken('a-terminal-token')->post(route('terminals.processes'));
+
             $this->withToken('a-terminal-token')
                 ->post(route('terminals.subagents'))
                 ->assertExactJson(['subagents' => []]);
@@ -511,6 +553,7 @@ final class LocalSubagentRunnerTest extends EngineTestCase
 
         foreach (range(1, 3) as $poll) {
             $this->travel(31)->seconds();
+
             $this->withToken('a-terminal-token')->post(route('terminals.processes'));
         }
 
@@ -537,6 +580,7 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         ])->assertOk();
 
         $this->readOverviewAs($this->domain(ActorResolver::class)->actorOf($agent->actor_id));
+
         DriverRun::query()->where('actor_id', $agent->actor_id)
             ->sole()
             ->forceFill(['working_folder' => '/Users/ada/project'])
@@ -617,13 +661,16 @@ final class LocalSubagentRunnerTest extends EngineTestCase
     {
         $parent = $this->startedParent();
         $login = (string) Str::ulid();
+
         $this->asActor($parent->owner_id, fn (): mixed => $this->dispatch(
             new CreateLocalAccountCommand($login, CreateLocalAccountData::new(new CodexAccountProvider())),
         ));
+
         $agent = Agent::query()->forActorId($parent->agent_actor_id)->firstOrFail();
 
         foreach (range(1, 21) as $number) {
             $this->travel(1)->seconds();
+
             $this->domain(InboxesApi::class)->create(label: "Subagent {$number}", members: [$agent]);
         }
 
@@ -637,12 +684,15 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $terminal = $this->startedParent();
         $host = Agent::query()->forActorId($terminal->agent_actor_id)->sole()->asResource();
         $native = $this->startedChildOf($host, $terminal->driverRun->id);
+
         $this->dispatchedBy($terminal);
+
         $this->startsOf($terminal);
 
         $profileId = (string) DB::table('profiles')->where('name', 'Critic')->value('id');
         $command = new DispatchAgentCommand($profileId, DispatchAgentData::new('Bo', 'Judge the tests.'));
         $run = $this->observedRunOf($native, $terminal->driverRun->id);
+
         $receipt = $this->asActor($native->actorId, function () use ($run, $command): DispatchedAgentData {
             $this->app->make(CurrentRun::class)->enter($run);
 
@@ -652,6 +702,7 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $this->assertSame($native->id, $receipt->parentId);
         $this->assertSame($native->id, Agent::query()->findOrFail($receipt->agentId)->parent_id->get());
         $this->assertCount(1, $this->startsOf($terminal));
+
         $filters = InboxFilters::all()->withMembers()->only($receipt->inboxId);
         $chat = $this->domain(InboxesApi::class)->findMany($filters)[$receipt->inboxId];
 
@@ -661,13 +712,16 @@ final class LocalSubagentRunnerTest extends EngineTestCase
     public function test_a_terminal_that_is_away_starts_no_subagent_in_a_container_instead(): void
     {
         $parent = $this->startedParent();
+
         $parent->is_connected = false;
+
         $parent->save();
 
         $this->assertThrows(
             fn () => $this->dispatchedBy($parent),
             static fn (DelegationRefused $refused): bool => $refused->refusal === 'delegation.terminal_away',
         );
+
         $this->assertDatabaseCount('agent_assignments', 0);
     }
 
@@ -680,6 +734,7 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $work = AgentAssignment::query()->where('child_actor_id', $childId)->sole();
 
         $this->readOverviewAs($child);
+
         $this->asActor(
             $child,
             fn () => $this->domain(InboxesApi::class)->read($work->inbox_id, [$work->message_id => 1]),

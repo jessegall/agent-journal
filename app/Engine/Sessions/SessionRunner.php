@@ -20,12 +20,12 @@ use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Drivers\Contracts\LaunchableDriver;
 use App\Engine\Drivers\Contracts\RunningDriver;
-use App\Engine\Drivers\Contracts\WebAccess;
 use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\ImageResumeBlock;
 use App\Engine\Drivers\Exceptions\DriverStartRefused;
 use App\Engine\Drivers\PromptDelivery;
+use App\Engine\Drivers\WebAccessReader;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -75,6 +75,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         private RunTextLog $texts,
         private ContextWindowStore $windows,
         private GitIdentityReader $gitIdentity,
+        private WebAccessReader $webAccess,
     ) {}
 
     /**
@@ -253,6 +254,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
     ): DriverStartOptions {
         $resumedSessionId = $session->map(static fn (AgentSession $kept): string => $kept->provider_session_id);
         $newSessionId = (string) Str::uuid();
+        $hasWebTools = $this->webAccess->allowsWeb($agent->actorId());
 
         return new DriverStartOptions(
             $agent->actorId(),
@@ -266,18 +268,8 @@ final readonly class SessionRunner implements Contracts\SessionRunner
             hasDriverTools: $settings->hasDriverTools,
             compactWindow: $settings->compactWindow,
             contextWindow: $this->windows->windowFor($settings),
-            hasWebTools: $this->hasWebTools($agent),
+            hasWebTools: $hasWebTools,
         );
-    }
-
-    /**
-     * Whether the agent's driver starts with its own tools that open web pages: nothing refuses the agent the web.
-     */
-    private function hasWebTools(Actor $agent): bool
-    {
-        $accesses = $this->journal->extensions()->implementing(WebAccess::class)->make();
-
-        return array_all($accesses, static fn (WebAccess $access): bool => $access->allowsWeb($agent->actorId()));
     }
 
     /**

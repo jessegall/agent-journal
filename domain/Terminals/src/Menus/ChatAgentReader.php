@@ -6,6 +6,7 @@ namespace Domain\Terminals\Menus;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\WebAccessReader;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -18,7 +19,11 @@ use Domain\Terminals\Resources\TerminalChatResource;
  */
 final readonly class ChatAgentReader
 {
-    public function __construct(private AgentsApi $agents, private AccountProviderRegistry $providers) {}
+    public function __construct(
+        private AgentsApi $agents,
+        private AccountProviderRegistry $providers,
+        private WebAccessReader $webAccess,
+    ) {}
 
     /**
      * The agent of the conversation.
@@ -63,8 +68,8 @@ final readonly class ChatAgentReader
     }
 
     /**
-     * The driver, account, model and effort the conversation's agent runs on, and its driver's own flag to skip
-     * permission questions when the chat was started without them, as a new chat starts with it.
+     * The driver, account, model and effort the conversation's agent runs on, and its driver's own flags: to skip
+     * permission questions when the chat was started without them, and to go without the web when its agent does.
      *
      * @param  TerminalChatResource  $chat
      * @return array<string, string>
@@ -72,10 +77,15 @@ final readonly class ChatAgentReader
     public function valuesOf(TerminalChatResource $chat): array
     {
         $agent = $this->agentOf($chat);
+        $provider = $this->providers->ofDriver($agent->driver);
         $values = $this->selectionOf($agent)->values();
 
-        foreach ($this->providers->ofDriver($agent->driver)->skipFlagWhen($chat->skipsPermissions) as $skipFlag) {
+        foreach ($provider->skipFlagWhen($chat->skipsPermissions) as $skipFlag) {
             $values['skipFlag'] = $skipFlag;
+        }
+
+        foreach ($provider->webFlagWhen($this->webAccess->allowsWeb($chat->agentActorId)) as $webFlag) {
+            $values['webFlag'] = $webFlag;
         }
 
         return $values;

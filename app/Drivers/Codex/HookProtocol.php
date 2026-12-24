@@ -27,6 +27,11 @@ final readonly class HookProtocol extends JsonHookProtocol
     public const array REASONING_SUMMARY_ARGUMENTS = ['--config', 'model_reasoning_summary="auto"'];
 
     /**
+     * The setting that switches off the search with which Codex opens web pages, for an agent that is kept from the web.
+     */
+    public const string WITHOUT_WEB = 'web_search="disabled"';
+
+    /**
      * What Codex calls the id of the tool call in a request to a tool of the journal.
      */
     private const string TOOL_CALL_META = 'callId';
@@ -168,6 +173,6 @@ final readonly class HookProtocol extends JsonHookProtocol
             return [];
         }
 
-        return ['--config', 'web_search="disabled"'];
+        return ['--config', self::WITHOUT_WEB];
     }
 }

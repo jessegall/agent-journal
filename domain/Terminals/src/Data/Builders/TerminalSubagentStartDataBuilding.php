@@ -154,6 +154,17 @@ final class TerminalSubagentStartDataBuilding extends ValueBuilding
     }
 
     /**
+     * The builder with the web flag set.
+     *
+     * @param  string  $webFlag
+     * @return self
+     */
+    public function webFlag(string $webFlag): self
+    {
+        return $this->with('webFlag', $webFlag);
+    }
+
+    /**
      * The TerminalSubagentStartData of the values set; refused while a required value is missing.
      *
      * @return TerminalSubagentStartData
