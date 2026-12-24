@@ -11,6 +11,7 @@ use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
+use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Models\Account;
@@ -621,9 +622,15 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
 
     /**
      * Whether the agent was given work, for one read with how it stands.
+     *
+     * @throws RelationNotSelected for an agent read without how it stands
      */
-    public function isReadWithWork(): bool
+    public function hasAssignment(): bool
     {
+        if (! $this->hasAttribute('has_assignment')) {
+            throw RelationNotSelected::named('has_assignment');
+        }
+
         return (bool) $this->getAttribute('has_assignment');
     }
 
@@ -645,9 +652,19 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
      */
     public static function ownerIdFor(Actor $actor): string
     {
-        return self::query()->forActorId($actor->actorId())->option()
-            ->flatMap(static fn (self $agent): Option => Option::fromValue($agent->owner_actor_id))
-            ->getOrElse($actor->actorId());
+        return self::ownerIdOf($actor->actorId())->getOrElse($actor->actorId());
+    }
+
+    /**
+     * The actor id of the user the agent works for; none for an agent without one, and for an actor that is no agent.
+     *
+     * @param  string  $actorId
+     * @return Option<string>
+     */
+    public static function ownerIdOf(string $actorId): Option
+    {
+        return self::query()->forActorId($actorId)->option()
+            ->flatMap(static fn (self $agent): Option => Option::fromValue($agent->owner_actor_id));
     }
 
     /**
@@ -662,13 +679,14 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     /**
      * The assignment the agent already made for the same request; refused when the request now names other work.
      *
-     * @param  AssignmentReceiptData  $data
+     * @param  string  $requestDigest
+     * @param  string  $inputDigest
      * @return Option<AgentAssignment>
      */
-    public function recallAssignment(AssignmentReceiptData $data): Option
+    public function recallAssignment(string $requestDigest, string $inputDigest): Option
     {
-        return $this->firstAssignmentsForRequest($data->requestDigest)
-            ->map(static fn (AgentAssignment $assignment): AgentAssignment => $assignment->recall($data->inputDigest));
+        return $this->firstAssignmentsForRequest($requestDigest)
+            ->map(static fn (AgentAssignment $assignment): AgentAssignment => $assignment->recall($inputDigest));
     }
 
     /**

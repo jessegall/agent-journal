@@ -8,6 +8,7 @@ use ArrayAccess;
 use Closure;
 use Override;
 use PhpOption;
+use Spatie\LaravelData\Optional;
 use Traversable;
 
 /**
@@ -46,6 +47,23 @@ abstract class Option extends PhpOption\Option
     public static function fromValue($value, $noneValue = null)
     {
         if ($value === $noneValue || self::isBlank($value)) {
+            return new None();
+        }
+
+        return new Some($value);
+    }
+
+    /**
+     * The Option of a value a request may leave out, empty when it did.
+     *
+     * @template S
+     *
+     * @param  S|Optional|null  $value
+     * @return Option<S>
+     */
+    public static function given(mixed $value): self
+    {
+        if ($value === null || $value instanceof Optional) {
             return new None();
         }
 

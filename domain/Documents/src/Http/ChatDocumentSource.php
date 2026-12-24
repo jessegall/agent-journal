@@ -63,7 +63,7 @@ final readonly class ChatDocumentSource implements ChatRecordSource
         $holders = [];
 
         foreach ($agents as $agent) {
-            $holders[] = new RecordReference('actor', $agent->actorId);
+            $holders[] = RecordReference::toActor($agent->actorId);
             $holders[] = RecordReference::to(Agent::class, $agent->id);
         }
 

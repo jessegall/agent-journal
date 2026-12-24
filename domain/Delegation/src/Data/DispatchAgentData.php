@@ -6,9 +6,7 @@ namespace Domain\Delegation\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use Domain\Delegation\Exceptions\DelegationRefused;
 use Domain\Projects\Enums\DispatchMode;
 use Spatie\LaravelData\Attributes\Validation\Filled;
@@ -104,11 +102,7 @@ final class DispatchAgentData extends CommandData
      */
     public function key(): Option
     {
-        if (is_string($this->requestKey)) {
-            return Some::create($this->requestKey);
-        }
-
-        return None::create();
+        return Option::given($this->requestKey);
     }
 
     /**
@@ -118,11 +112,7 @@ final class DispatchAgentData extends CommandData
      */
     public function providerChoice(): Option
     {
-        if (is_string($this->provider)) {
-            return Some::create($this->provider);
-        }
-
-        return None::create();
+        return Option::given($this->provider);
     }
 
     /**
@@ -132,11 +122,7 @@ final class DispatchAgentData extends CommandData
      */
     public function modelChoice(): Option
     {
-        if (is_string($this->model)) {
-            return Some::create($this->model);
-        }
-
-        return None::create();
+        return Option::given($this->model);
     }
 
     /**
@@ -146,11 +132,7 @@ final class DispatchAgentData extends CommandData
      */
     public function effortChoice(): Option
     {
-        if (is_string($this->effort)) {
-            return Some::create($this->effort);
-        }
-
-        return None::create();
+        return Option::given($this->effort);
     }
 
     /**
@@ -160,11 +142,7 @@ final class DispatchAgentData extends CommandData
      */
     public function imageChoice(): Option
     {
-        if (is_string($this->image)) {
-            return Some::create($this->image);
-        }
-
-        return None::create();
+        return Option::given($this->image);
     }
 
     /**
@@ -174,11 +152,7 @@ final class DispatchAgentData extends CommandData
      */
     public function taskName(): Option
     {
-        if (is_string($this->task)) {
-            return Some::create($this->task);
-        }
-
-        return None::create();
+        return Option::given($this->task);
     }
 
     /**

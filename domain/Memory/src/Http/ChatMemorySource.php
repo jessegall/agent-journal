@@ -46,7 +46,7 @@ final readonly class ChatMemorySource implements ChatRecordSource
     public function arrivalEventsIn(string $inboxId): array
     {
         $actors = array_map(
-            static fn (string $actorId): RecordReference => new RecordReference('actor', $actorId),
+            RecordReference::toActor(...),
             $this->membersOf($inboxId),
         );
 

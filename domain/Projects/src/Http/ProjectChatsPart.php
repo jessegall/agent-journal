@@ -110,7 +110,7 @@ final readonly class ProjectChatsPart implements PlacedProjectPagePart
         }
 
         foreach ($agentIds as $agentId) {
-            $agent = new RecordReference('actor', $agentId);
+            $agent = RecordReference::toActor($agentId);
 
             $events[] = DataResolver::broadcastNameAt(InboxMembershipEvent::class, $agent);
         }

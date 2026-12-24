@@ -106,14 +106,6 @@ final class MenuItemData extends JournalData
     }
 
     /**
-     * The item marked as one that cannot be undone.
-     */
-    public function withDanger(): self
-    {
-        return clone ($this, ['dangerous' => true]);
-    }
-
-    /**
      * The item with the keys that choose it.
      */
     public function withShortcut(string $keys): self

@@ -84,20 +84,6 @@ final class ContainerState extends JournalDto
     }
 
     /**
-     * The exit code of a container whose command ended; none while it runs.
-     *
-     * @return Option<int>
-     */
-    public function endedExitCode(): Option
-    {
-        if ($this->isRunning()) {
-            return None::create();
-        }
-
-        return Some::create($this->exitCode);
-    }
-
-    /**
      * Whether the container is running.
      */
     private function isRunning(): bool

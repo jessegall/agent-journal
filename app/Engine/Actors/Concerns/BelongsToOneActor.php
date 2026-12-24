@@ -34,16 +34,6 @@ trait BelongsToOneActor
     }
 
     /**
-     * Links the row's actor and saves the row.
-     */
-    public function assignActor(Actor $actor): void
-    {
-        $this->setActor($actor);
-
-        $this->save();
-    }
-
-    /**
      * Limits the query to the rows of the actor.
      *
      * @param  Builder<static>  $query

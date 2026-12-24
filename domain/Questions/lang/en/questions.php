@@ -101,11 +101,6 @@ return [
 
     'title' => 'Questions',
 
-    // ----------[ Jobs ]----------
-
-    'jobs.write_question_answer.answer_of' => ':name answered question :number: :answer',
-    'jobs.write_question_answer.message_of' => 'My answer to question :number: :answer',
-
     // ----------[ Scripting ]----------
 
     'scripting.question_created_payload.inbox_id' => 'The id of the chat the question was asked in; empty outside a chat.',

@@ -9,6 +9,7 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Options\Option;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\CreateChatData;
@@ -107,12 +108,6 @@ final readonly class CreateChatHandler extends CommandHandler
      */
     private static function driverOf(CreateChatData $data, Account $account): string
     {
-        $driver = $account->provider->agentDriver();
-
-        if (is_string($data->driver)) {
-            $driver = $data->driver;
-        }
-
-        return $driver;
+        return Option::given($data->driver)->getOrElse($account->provider->agentDriver());
     }
 }

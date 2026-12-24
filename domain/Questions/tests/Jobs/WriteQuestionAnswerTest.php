@@ -74,7 +74,7 @@ final class WriteQuestionAnswerTest extends EngineTestCase
             ),
         );
 
-        $body = __('questions.jobs.write_question_answer.answer_of', [
+        $body = __('questions.prompts.answer_of', [
             'name' => $outsider->name(),
             'number' => $question->number,
             'answer' => 'Postgres',

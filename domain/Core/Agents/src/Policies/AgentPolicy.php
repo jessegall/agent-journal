@@ -7,7 +7,6 @@ namespace Domain\Core\Agents\Policies;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Agents\Support\AgentOwners;
 
 /**
  * Who may change an agent: its owner, or an agent working for that owner. An agent without an owner keeps the old
@@ -15,15 +14,13 @@ use Domain\Core\Agents\Support\AgentOwners;
  */
 final readonly class AgentPolicy
 {
-    public function __construct(private AgentOwners $owners) {}
-
     /**
      * Whether the actor may change the agent's profile, model and instructions.
      */
     public function update(Actor $actor, Agent $agent): bool
     {
         return Option::fromValue($agent->owner_actor_id)
-            ->map(fn (string $owner): bool => $this->owners->ownerIdOf($actor) === $owner)
+            ->map(static fn (string $owner): bool => Agent::ownerIdFor($actor) === $owner)
             ->getOrElse(true);
     }
 

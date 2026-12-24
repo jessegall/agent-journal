@@ -38,7 +38,7 @@ final readonly class AssignSubagentHandler extends CommandHandler
         InboxContract $inbox,
         AssignmentReceiptData $data,
     ): Generator {
-        foreach ($parent->recallAssignment($data) as $assignment) {
+        foreach ($parent->recallAssignment($data->requestDigest, $data->inputDigest) as $assignment) {
             return $assignment;
         }
 

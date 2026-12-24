@@ -69,13 +69,6 @@ return [
 
     'section.link' => '{1} 1 comment|[2,*] :count comments',
 
-    // ----------[ Notice ]----------
-
-    'notice.about' => 'It is about the words “:quote”.',
-    'notice.answer' => 'Answer it with comments_create and this comment as parentComment. Read the rest of the talk with comments_index.',
-    'notice.subagent' => 'It is on work of your subagent :name, who hears of it too. See to it that one of you does what it says.',
-    'notice.written' => ':name wrote :comment on :record: “:text”.',
-
     // ----------[ Reply Form ]----------
 
     'reply_form.label' => 'Reply',
