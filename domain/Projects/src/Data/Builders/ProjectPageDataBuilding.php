@@ -212,6 +212,17 @@ final class ProjectPageDataBuilding extends ValueBuilding
     }
 
     /**
+     * The builder with the tabs set.
+     *
+     * @param  array<mixed>  $tabs
+     * @return self
+     */
+    public function tabs(array $tabs): self
+    {
+        return $this->with('tabs', $tabs);
+    }
+
+    /**
      * The ProjectPageData of the values set; refused while a required value is missing.
      *
      * @return ProjectPageData

@@ -1,7 +1,10 @@
 access.agents_run	Agents still run: run this again when they are done.
 access.cancelled	The request was cancelled.
+access.confirm	Give it to the agents? [y/N]
+access.declined	you said no
 access.file_header	Written by scripts/folder-access.sh: the folders the owner gave the agents' Docker.
 access.given	The agents' Docker has the folders it was given.
+access.hidden	it is a hidden folder of your home folder, which may hold keys
 access.holds_home	it holds the home folder
 access.link	it is a link to another place
 access.missing	there is no such folder
@@ -14,6 +17,7 @@ access.protected	it is or holds :folder
 access.refused	Docker refused the folder: read why in project-exports/refusal.txt.
 access.refused_mac	Docker refused the folder. On a Mac, share it with Docker Desktop under Settings, Resources, File sharing.
 access.waiting	Waiting until the running agents are done.
+access.wanted	The journal asks for :folder
 agents.allowed	Agents may now work in :folder. Stop it with: journal agents stop
 agents.building	Building the image commands run in. This happens once.
 agents.folder	:folder for :address, in the image :image

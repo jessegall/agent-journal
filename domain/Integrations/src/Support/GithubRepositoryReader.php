@@ -37,15 +37,33 @@ final readonly class GithubRepositoryReader
      */
     public function repositoriesOf(string $reference, string $secretOwner, Option $words = new None()): array
     {
-        $listed = $this->cache->remember(
+        $named = array_filter($this->listOf($reference, $secretOwner), self::nameHolds(?, $words));
+
+        return array_values(GithubRepositoryData::collect($named));
+    }
+
+    /**
+     * Whether the account may read more repositories than are listed.
+     */
+    public function isCutOff(string $reference, string $secretOwner): bool
+    {
+        return count($this->listOf($reference, $secretOwner)) >= GithubClient::REPOSITORY_COUNT_LIMIT;
+    }
+
+    /**
+     * The repositories of the account, read again once a minute has passed.
+     *
+     * @param  string  $reference
+     * @param  string  $secretOwner
+     * @return list<array{full_name: string, private: bool, updated_at: string}>
+     */
+    private function listOf(string $reference, string $secretOwner): array
+    {
+        return $this->cache->remember(
             "github-repositories:{$reference}",
             self::KEPT_SECONDS_LIMIT,
             fn (): array => $this->requestListOf($reference, $secretOwner),
         );
-
-        $named = array_filter($listed, self::nameHolds(?, $words));
-
-        return array_values(GithubRepositoryData::collect($named));
     }
 
     /**

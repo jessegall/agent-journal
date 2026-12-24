@@ -25,9 +25,14 @@ use SensitiveParameter;
 final readonly class GithubClient
 {
     /**
-     * The most repositories the picker lists.
+     * The most repositories that are listed: ten answers of GitHub.
      */
-    private const int REPOSITORY_COUNT_LIMIT = 100;
+    public const int REPOSITORY_COUNT_LIMIT = 1000;
+
+    /**
+     * The most repositories GitHub gives in one answer.
+     */
+    private const int REPOSITORIES_PER_PAGE = 100;
 
     /**
      * The most characters of a branch's name.
@@ -65,11 +70,14 @@ final readonly class GithubClient
     ) {}
 
     /**
-     * Whether the token reads the repository.
+     * Whether the repository is private and the token reads it.
      */
-    public function canRead(#[SensitiveParameter] string $token, string $repository): bool
+    public function canReadPrivate(#[SensitiveParameter] string $token, string $repository): bool
     {
-        return $this->client->get($this->github(), ServiceRequest::record("repos/{$repository}"), $token)->successful();
+        $github = $this->github();
+        $response = $this->client->get($github, ServiceRequest::record("repos/{$repository}"), $token);
+
+        return $response->successful() && ($this->client->objectOf($github, $response)['private'] ?? false) === true;
     }
 
     /**
@@ -183,16 +191,39 @@ final readonly class GithubClient
     }
 
     /**
-     * The repositories the token reads as GitHub answers them, most recently updated first.
+     * The repositories the token reads as GitHub answers them, most recently updated first, page after page until the
+     * last one or the most that are listed.
      *
      * @param  string  $token
-     * @return array<array-key, mixed>
+     * @return list<mixed>
      */
     private function listedRepositories(#[SensitiveParameter] string $token): array
     {
+        $listed = [];
+        $page = 1;
+
+        do {
+            $answered = array_values($this->repositoryPage($token, $page));
+            $listed = [...$listed, ...$answered];
+            $page++;
+        } while (count($answered) === self::REPOSITORIES_PER_PAGE && count($listed) < self::REPOSITORY_COUNT_LIMIT);
+
+        return $listed;
+    }
+
+    /**
+     * One page of the repositories the token reads.
+     *
+     * @param  string  $token
+     * @param  int  $page
+     * @return array<array-key, mixed>
+     */
+    private function repositoryPage(#[SensitiveParameter] string $token, int $page): array
+    {
         $query = [
-            'per_page' => self::REPOSITORY_COUNT_LIMIT,
+            'per_page' => self::REPOSITORIES_PER_PAGE,
             'sort' => 'updated',
+            'page' => $page,
         ];
 
         return $this->responseTo(

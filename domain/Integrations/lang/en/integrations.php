@@ -407,6 +407,7 @@ return [
     'pages.setups.github_connecting.failed_text' => 'Clone failed',
     'pages.setups.github_connecting.folder_step' => 'Preparing the folder',
     'pages.setups.github_connecting.title' => 'Connecting',
+    'pages.setups.github_repositories.cut_off_note' => 'Only the :count last updated repositories',
     'pages.setups.github_repositories.line' => 'Signed in as :login',
     'pages.setups.github_repositories.loading_text' => 'Loading repositories',
     'pages.setups.github_repositories.no_match_text' => 'No matching repositories',

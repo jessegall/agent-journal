@@ -13,9 +13,8 @@ use Illuminate\Container\Attributes\Config;
 use Illuminate\Support\Str;
 
 /**
- * Opens the GitHub key of an owner of the journal, for the download of the journal's own private code. Of several
- * accounts it takes the first connected one that reads the repository the journal comes from, as a later one may be for
- * another repository alone.
+ * Opens the GitHub key of an owner of the journal, for the download of the journal's own private code: that of the first
+ * connected account that reads the repository. A public repository needs no key, so then none is given at all.
  */
 final readonly class OwnerGithubKeyReader
 {
@@ -29,7 +28,7 @@ final readonly class OwnerGithubKeyReader
     ) {}
 
     /**
-     * The key of an account an owner connected; none when no owner connected one.
+     * The key of an account of an owner that reads the private repository the journal comes from; none otherwise.
      *
      * @return Option<string>
      */
@@ -41,7 +40,7 @@ final readonly class OwnerGithubKeyReader
     }
 
     /**
-     * The first account of an owner that reads the journal's repository, or the first one when none does.
+     * The first account of an owner that reads the private repository the journal comes from.
      *
      * @param  IntegrationManifestData  $github
      * @return Option<IntegrationAccount>
@@ -54,19 +53,15 @@ final readonly class OwnerGithubKeyReader
             ->oldest('number')
             ->get();
 
-        if ($accounts->count() < 2) {
-            return Option::fromValue($accounts->first());
-        }
-
-        return Option::fromValue($accounts->first($this->readsJournal(...)) ?? $accounts->first());
+        return Option::fromValue($accounts->first($this->readsPrivateJournal(...)));
     }
 
     /**
-     * Whether GitHub lets the account read the repository the journal comes from.
+     * Whether the repository the journal comes from is private and GitHub lets the account read it.
      */
-    private function readsJournal(IntegrationAccount $account): bool
+    private function readsPrivateJournal(IntegrationAccount $account): bool
     {
-        return $this->github->canRead($this->keyOf($account), Str::after($this->repository, 'github.com/'));
+        return $this->github->canReadPrivate($this->keyOf($account), Str::after($this->repository, 'github.com/'));
     }
 
     /**

@@ -429,6 +429,7 @@ readonly name: string,
 readonly command: string,
 readonly type: ProcessType,
 readonly isShort: boolean,
+readonly isExternal: boolean,
 };
 export type CreateDomainSwitchData = {
 readonly domain: string,

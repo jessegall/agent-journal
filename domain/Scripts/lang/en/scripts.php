@@ -223,8 +223,7 @@ return [
 
     // ----------[ Mcp ]----------
 
-    'mcp.tools.create.description' => 'Saves a script, written in the script language, that runs on hooks and events. '
-        .'It runs for you at once, and for others only after your user approves it on its page: ask for that.',
+    'mcp.tools.create.description' => 'Saves a script, written in the script language, that runs on hooks and events. It runs for you at once, and for others only after your user approves it on its page: ask for that.',
     'mcp.tools.create.name.description' => 'A short name for the script.',
     'mcp.tools.create.source.description' => 'The script: ON a trigger, its statements, END. Read the language first with script_language_read.',
     'mcp.tools.create_test_run.actor_type.description' => 'The type of actor the case happens for, such as Agent or User.',
@@ -242,8 +241,7 @@ return [
     'mcp.tools.read.script.description' => 'The id of the script.',
     'mcp.tools.read_language.description' => 'Reads the script language in one page: the order of a script, and every trigger, statement and command with its values. Read it before you write a script.',
     'mcp.tools.read_language.done' => 'Read how scripts are written',
-    'mcp.tools.update.description' => 'Changes a script; what is left out stays. A new source runs for others only after '
-        .'your user approves it on its page: ask for that.',
+    'mcp.tools.update.description' => 'Changes a script; what is left out stays. A new source runs for others only after your user approves it on its page: ask for that.',
     'mcp.tools.update.name.description' => 'A short name for the script.',
     'mcp.tools.update.script.description' => 'The id of the script.',
     'mcp.tools.update.source.description' => 'The new text of the script: ON a trigger, its statements, END. It is saved as a new version the user can look at and turn back; a text with mistakes is refused with each one and its line.',
@@ -292,9 +290,12 @@ return [
 
     'reader_meta' => 'Script',
 
-    // ----------[ Reader Missing ]----------
+    // ----------[ Reader Needs Approval ]----------
 
     'reader_needs_approval' => 'Needs approval · Runs only for its writer until then',
+
+    // ----------[ Reader Missing ]----------
+
     'reader_missing' => 'Not running · Missing :words',
 
     // ----------[ Refused ]----------

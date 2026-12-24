@@ -46,9 +46,10 @@ final class GithubRepositoriesSetupPage extends SetupStepPageLayout
     }
 
     /**
-     * The repositories the account reads, read after the page shows, or why GitHub did not list them.
+     * The repositories the account reads, read after the page shows, or why GitHub did not list them; the note says that
+     * the account reads more than are listed.
      *
-     * @var OptionalProp|array{repositories: list<GithubRepositoryData>, failure: string|null}
+     * @var OptionalProp|array{repositories: list<GithubRepositoryData>, failure: string|null, note: string|null}
      */
     #[DataResolver(GithubRepositoriesResolver::class)]
     public OptionalProp|array $listing;

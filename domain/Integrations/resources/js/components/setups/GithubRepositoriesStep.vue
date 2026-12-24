@@ -66,5 +66,8 @@ function pick(repository: string): void {
             <FieldNote tone="error" role="alert">{{ importError }}</FieldNote>
         </template>
         <RepositoryList :picker="picker" :listing="listing" :is-searching="isSearching" @retry="retry" @pick="pick" />
+        <template v-if="listing?.note">
+            <FieldNote>{{ listing.note }}</FieldNote>
+        </template>
     </SetupStepBody>
 </template>

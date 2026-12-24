@@ -7,6 +7,7 @@ namespace Domain\Integrations\Http\Resolvers;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Integrations\Data\GithubRepositoryData;
+use Domain\Integrations\Data\RepositoryPickerData;
 use Domain\Integrations\Http\Requests\GithubRepositoriesRequest;
 use Domain\Integrations\Support\GithubRepositoryReader;
 use Override;
@@ -14,7 +15,7 @@ use Override;
 /**
  * The repositories the setup's account reads whose names hold the words a partial reload sends.
  *
- * @implements PageResolver<array{repositories: list<GithubRepositoryData>, failure: string|null}>
+ * @implements PageResolver<array{repositories: list<GithubRepositoryData>, failure: string|null, note: string|null}>
  */
 final readonly class GithubRepositoriesResolver implements PageResolver
 {
@@ -27,9 +28,9 @@ final readonly class GithubRepositoriesResolver implements PageResolver
     ) {}
 
     /**
-     * The repositories, or why GitHub did not list them.
+     * The repositories, or why GitHub did not list them, and a note once the account reads more than are listed.
      *
-     * @return array{repositories: list<GithubRepositoryData>, failure: string|null}
+     * @return array{repositories: list<GithubRepositoryData>, failure: string|null, note: string|null}
      */
     #[Override]
     public function resolve(): array
@@ -43,14 +44,18 @@ final readonly class GithubRepositoriesResolver implements PageResolver
                 $this->request->words(),
             );
 
+            $isCutOff = $this->repositories->isCutOff($account->githubReference(), $account->secretOwner());
+
             return [
                 'repositories' => $repositories,
                 'failure' => null,
+                'note' => $isCutOff ? RepositoryPickerData::cutOffNote() : null,
             ];
         } catch (DomainRefusal $refusal) {
             return [
                 'repositories' => [],
                 'failure' => $refusal->getMessage(),
+                'note' => null,
             ];
         }
     }
