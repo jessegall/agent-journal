@@ -25,9 +25,6 @@ use Override;
  */
 final readonly class InstructionPreviewReader implements Contracts\InstructionPreviewReader
 {
-    /**
-     * The shorten count.
-     */
     private const int SHORTEN_COUNT = 3;
 
     public function __construct(

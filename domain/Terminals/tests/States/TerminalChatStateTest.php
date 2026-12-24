@@ -30,9 +30,6 @@ final class TerminalChatStateTest extends EngineTestCase
 {
     use StartsTerminalChats;
 
-    /**
-     * The sample typed.
-     */
     private const string SAMPLE_TYPED = 'Please rename the folder.';
 
     /**

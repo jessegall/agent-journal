@@ -24,9 +24,6 @@ use League\CommonMark\Parser\MarkdownParser;
  */
 final readonly class DocumentScopeReader
 {
-    /**
-     * The line break.
-     */
     private const string LINE_BREAK = "\n";
 
     /**

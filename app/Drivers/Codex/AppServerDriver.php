@@ -27,9 +27,6 @@ use Override;
  */
 final readonly class AppServerDriver implements LaunchableDriver
 {
-    /**
-     * The arguments.
-     */
     private const array ARGUMENTS = ['app-server', '--stdio'];
 
     public function __construct(private DriverLauncher $launcher) {}

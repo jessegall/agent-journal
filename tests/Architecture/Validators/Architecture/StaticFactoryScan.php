@@ -29,14 +29,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class StaticFactoryScan extends CodeValidator
 {
-    /**
-     * The repeated.
-     */
     public const string REPEATED = 'repeated';
 
-    /**
-     * The injectable.
-     */
     public const string INJECTABLE = 'injectable';
 
     /**
@@ -275,14 +269,8 @@ final readonly class StaticFactoryScan extends CodeValidator
                 ];
             }
 
-            /**
-             * The repeated advice.
-             */
             private const string REPEATED_ADVICE = 'Hold the first answer in a variable and ask it again:';
 
-            /**
-             * The injectable advice.
-             */
             private const string INJECTABLE_ADVICE = 'Take App\Engine\Reflection\Contracts\ReflectorFactory in the constructor and call make():';
 
             public function test_no_function_calls_one_static_factory_twice_with_the_same_arguments(): void

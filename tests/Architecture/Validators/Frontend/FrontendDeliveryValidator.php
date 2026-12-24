@@ -23,105 +23,48 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class FrontendDeliveryValidator extends CodeValidator
 {
-    /**
-     * The shell.
-     */
     private const string SHELL = 'resources/js';
 
-    /**
-     * The fetch files.
-     */
     private const array FETCH_FILES = [
         '/resources/js/shared/echo.ts',
         '/resources/js/composables/usePresenceHeartbeat.ts',
     ];
 
-    /**
-     * The not headers.
-     */
     private const array NOT_HEADERS = ['if', 'while', 'for', 'switch'];
 
-    /**
-     * The fetch requests.
-     */
     public const string FETCH_REQUESTS = 'page-owned requests use Inertia';
 
-    /**
-     * The script block.
-     */
     private const string SCRIPT_BLOCK = '~<script\b([^>]*)>(.*?)</script>~s';
 
-    /**
-     * The reply names.
-     */
     private const string REPLY_NAMES = '~^(reply|response|rows|result|results|fetched|loaded|arrived)$~i';
 
-    /**
-     * The busy names.
-     */
     private const string BUSY_NAMES = '~busy|pressed|sending|submitting|processing~i';
 
-    /**
-     * The store names.
-     */
     private const string STORE_NAMES = '~draft|cache|remembered|rows~i';
 
-    /**
-     * The chain.
-     */
     private const string CHAIN = '(?:\s*\??\.\s*[\w$]+|\s*\[[^\]]*\])*';
 
-    /**
-     * The resolver pages.
-     */
     private const string RESOLVER_PAGES = '/resources/js/components/projects/RepositoryPicker.vue';
 
-    /**
-     * The keyed post.
-     */
     private const string KEYED_POST = '/resources/js/framework/keyedPost.ts';
 
-    /**
-     * The router replaced.
-     */
     public const string ROUTER_REPLACED = 'pass visit options to createInertiaApp '
         .'instead of replacing a router function';
 
-    /**
-     * The grown array.
-     */
     public const string GROWN_ARRAY = 'show the server\'s rows with Inertia\'s InfiniteScroll or a computed list, '
         .'not a grown array';
 
-    /**
-     * The page counted.
-     */
     public const string PAGE_COUNTED = 'let the paginator or Inertia\'s InfiniteScroll move to the next page '
         .'instead of counting';
 
-    /**
-     * The page address.
-     */
     public const string PAGE_ADDRESS = 'let the paginator or Inertia\'s InfiniteScroll build the next page address';
 
-    /**
-     * The request key.
-     */
     public const string REQUEST_KEY = 'send a keyed write with useKeyedForm instead of making a request key';
 
-    /**
-     * The busy flag.
-     */
     public const string BUSY_FLAG = 'read busy and pressed state from useForm or useKeyedForm, not a shared flag';
 
-    /**
-     * The draft store.
-     */
     public const string DRAFT_STORE = 'remember drafts with useRememberedRef instead of a module-level store';
 
-    /**
-     * The masked.
-     */
     private const string MASKED = '~("(?:\\\\.|[^"\\\\\n])*"|\'(?:\\\\.|[^\'\\\\\n])*\'|`(?:\\\\.|[^`\\\\])*`)'
         .'|//[^\n]*|/\*.*?\*/~s';
 

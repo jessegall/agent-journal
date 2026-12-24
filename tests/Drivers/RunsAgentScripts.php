@@ -15,9 +15,6 @@ trait RunsAgentScripts
 {
     use LimitsOrphans;
 
-    /**
-     * The scripts.
-     */
     private const string SCRIPTS = 'app/Drivers/resources';
 
     /**

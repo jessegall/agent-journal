@@ -16,49 +16,22 @@ use Illuminate\Support\Str;
  */
 final readonly class StreamJsonEvent
 {
-    /**
-     * The type.
-     */
     private const string TYPE = 'type';
 
-    /**
-     * The text block.
-     */
     private const string TEXT_BLOCK = 'text';
 
-    /**
-     * The text.
-     */
     private const string TEXT = 'text';
 
-    /**
-     * The message.
-     */
     private const string MESSAGE = 'message';
 
-    /**
-     * The content.
-     */
     private const string CONTENT = 'content';
 
-    /**
-     * The is error.
-     */
     private const string IS_ERROR = 'is_error';
 
-    /**
-     * The result.
-     */
     private const string RESULT = 'result';
 
-    /**
-     * The origin.
-     */
     private const string ORIGIN = 'origin';
 
-    /**
-     * The usage.
-     */
     private const string USAGE = 'usage';
 
     /**
@@ -86,9 +59,6 @@ final readonly class StreamJsonEvent
      */
     private const string CONTEXT_WINDOW = 'contextWindow';
 
-    /**
-     * The origin type.
-     */
     private const string ORIGIN_TYPE = 'kind';
 
     /**

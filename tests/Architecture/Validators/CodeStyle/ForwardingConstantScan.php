@@ -117,14 +117,8 @@ final readonly class ForwardingConstantScan extends CodeValidator
                 ];
             }
 
-            /**
-             * The how to fix.
-             */
             private const string HOW_TO_FIX = 'Remove each of these constants and let its callers name the constant it repeats:';
 
-            /**
-             * The fixtures.
-             */
             private const string FIXTURES = 'tests/Fixtures/ForwardingConstants';
 
             public function test_no_class_constant_repeats_another_class_constant(): void

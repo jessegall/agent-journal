@@ -14,9 +14,6 @@ use Domain\Projects\Exceptions\ImportRefused;
  */
 final readonly class ImportPath
 {
-    /**
-     * The journal folder.
-     */
     private const string JOURNAL_FOLDER = '.journal';
 
     public function __construct(public string $value, public bool $isOutside) {}

@@ -26,9 +26,6 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class FormattedDateArgumentScan extends CodeValidator
 {
-    /**
-     * The formatters.
-     */
     private const array FORMATTERS = ['toIso8601String', 'toAtomString', 'toDateTimeString'];
 
     // ----------[ Rule ]----------

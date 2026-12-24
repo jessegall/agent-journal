@@ -21,9 +21,6 @@ use Tests\Support\EngineTestCase;
 #[EngineTest(HandlerRegistry::class)]
 final class HandlerRegistryTest extends EngineTestCase
 {
-    /**
-     * The no core domains.
-     */
     private const string NO_CORE_DOMAINS = __DIR__.'/Fixtures/NoCoreDomains';
 
     public function test_a_command_is_found_by_its_short_name(): void

@@ -93,9 +93,6 @@ final readonly class RepositoryNameScan extends CodeValidator
                 ];
             }
 
-            /**
-             * The fixtures.
-             */
             private const string FIXTURES = 'tests/Fixtures/Repositories';
 
             public function test_a_repository_is_found_and_a_git_repository_value_is_not(): void

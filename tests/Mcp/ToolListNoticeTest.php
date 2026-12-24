@@ -20,14 +20,8 @@ use Tests\Support\EngineTestCase;
 #[Tests(ToolListNotice::class)]
 final class ToolListNoticeTest extends EngineTestCase
 {
-    /**
-     * The token.
-     */
     private const string TOKEN = 'a-token-of-forty-characters-for-the-test';
 
-    /**
-     * The notice.
-     */
     private const string NOTICE = 'list_changed';
 
     public function test_a_session_is_told_once_that_the_tools_changed_since_it_read_their_list(): void

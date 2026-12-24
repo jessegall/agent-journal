@@ -33,9 +33,6 @@ final class UpdateStorageOperationTest extends EngineTestCase
 {
     use SeedsStorage;
 
-    /**
-     * The commit.
-     */
     private const string COMMIT = '0123456789abcdef0123456789abcdef01234567';
 
     public function test_progress_is_kept_and_the_same_end_twice_changes_nothing(): void

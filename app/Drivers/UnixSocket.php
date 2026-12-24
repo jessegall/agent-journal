@@ -14,9 +14,6 @@ use Override;
  */
 final class UnixSocket implements DriverSocket
 {
-    /**
-     * The connect seconds.
-     */
     private const int CONNECT_SECONDS = 30;
 
     /**

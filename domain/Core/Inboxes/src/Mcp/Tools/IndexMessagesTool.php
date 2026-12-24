@@ -27,9 +27,6 @@ use Override;
 #[Description('inboxes.mcp.tools.index_messages.description')]
 final class IndexMessagesTool extends IndexTool
 {
-    /**
-     * The body length.
-     */
     private const int BODY_LENGTH = 200;
 
     public function __construct(private readonly CurrentActor $current) {}

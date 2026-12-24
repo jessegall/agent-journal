@@ -12,74 +12,32 @@ use App\Engine\Options\Option;
  */
 final readonly class ExecEvent
 {
-    /**
-     * The type.
-     */
     private const string TYPE = 'type';
 
-    /**
-     * The thread started.
-     */
     private const string THREAD_STARTED = 'thread.started';
 
-    /**
-     * The thread id.
-     */
     private const string THREAD_ID = 'thread_id';
 
-    /**
-     * The item completed.
-     */
     private const string ITEM_COMPLETED = 'item.completed';
 
-    /**
-     * The item.
-     */
     private const string ITEM = 'item';
 
-    /**
-     * The agent message.
-     */
     private const string AGENT_MESSAGE = 'agent_message';
 
-    /**
-     * The text.
-     */
     private const string TEXT = 'text';
 
-    /**
-     * The turn completed.
-     */
     private const string TURN_COMPLETED = 'turn.completed';
 
-    /**
-     * The turn failed.
-     */
     private const string TURN_FAILED = 'turn.failed';
 
-    /**
-     * The error.
-     */
     private const string ERROR = 'error';
 
-    /**
-     * The message.
-     */
     private const string MESSAGE = 'message';
 
-    /**
-     * The usage.
-     */
     private const string USAGE = 'usage';
 
-    /**
-     * The input tokens.
-     */
     private const string INPUT_TOKENS = 'input_tokens';
 
-    /**
-     * The output tokens.
-     */
     private const string OUTPUT_TOKENS = 'output_tokens';
 
     public function __construct(private JsonLine $line) {}

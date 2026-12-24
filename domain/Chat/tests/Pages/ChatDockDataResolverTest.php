@@ -28,9 +28,6 @@ final class ChatDockDataResolverTest extends EngineTestCase
 {
     use SeedsDockItems;
 
-    /**
-     * The retired type.
-     */
     private const string RETIRED_TYPE = 'retired';
 
     public function test_cards_whose_type_has_no_card_now_take_no_space_and_do_not_show(): void

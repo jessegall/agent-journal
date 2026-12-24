@@ -28,9 +28,6 @@ use Override;
  */
 final class ParseCursor extends TokenCursor
 {
-    /**
-     * The nesting limit.
-     */
     private const int NESTING_LIMIT = 4;
 
     private int $depth = 0;

@@ -22,9 +22,6 @@ use Domain\Scripts\Language\ScriptRegistry;
  */
 final readonly class OperandParser
 {
-    /**
-     * The joining words.
-     */
     private const array JOINING_WORDS = [
         ScriptGrammarWord::And->value,
         ScriptGrammarWord::Or->value,

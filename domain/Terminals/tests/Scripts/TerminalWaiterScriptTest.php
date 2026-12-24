@@ -21,9 +21,6 @@ final class TerminalWaiterScriptTest extends EngineTestCase
     use BundlesWaiter;
     use KeepsRecordedRequests;
 
-    /**
-     * The run token.
-     */
     private const string RUN_TOKEN = 'token-of-the-terminal-run';
 
     /**

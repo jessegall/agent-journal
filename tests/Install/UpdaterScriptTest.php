@@ -19,14 +19,8 @@ use Tests\Support\ShellRun;
 #[ScriptTest('scripts/updater.sh')]
 final class UpdaterScriptTest extends EngineTestCase
 {
-    /**
-     * The installed.
-     */
     private const string INSTALLED = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 
-    /**
-     * The newest.
-     */
     private const string NEWEST = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
 
     /**

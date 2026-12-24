@@ -157,14 +157,8 @@ final readonly class TernaryWorkScan extends CodeValidator
                 ];
             }
 
-            /**
-             * The fix.
-             */
             private const string FIX = 'Name each ternary as a private method; php tools/refactor name-ternaries --list=<file of "<file>:<line> [<name>]" lines> --apply moves most:';
 
-            /**
-             * The fixture.
-             */
             private const string FIXTURE = 'tests/Fixtures/TernaryWork';
 
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]

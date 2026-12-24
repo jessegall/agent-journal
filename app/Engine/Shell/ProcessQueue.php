@@ -17,9 +17,6 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final readonly class ProcessQueue
 {
-    /**
-     * The limit.
-     */
     public const string LIMIT = 'engine.processes_at_once';
 
     /**

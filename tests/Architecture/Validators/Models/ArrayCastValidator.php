@@ -123,29 +123,14 @@ final readonly class ArrayCastValidator extends CodeValidator
                 ];
             }
 
-            /**
-             * The untyped notes.
-             */
             private const string UNTYPED_NOTES = 'column notes is cast to an array of no stated type';
 
-            /**
-             * The tags.
-             */
             private const string TAGS = 'column tags';
 
-            /**
-             * The counts.
-             */
             private const string COUNTS = 'column counts';
 
-            /**
-             * The how to fix.
-             */
             private const string HOW_TO_FIX = 'Cast each to a Data class or DataCollection::class.\':\'.ItemData::class: ';
 
-            /**
-             * The fixture.
-             */
             private const string FIXTURE = 'tests/Fixtures/ArrayCasts/ShapedArrayCast.php';
 
             public function test_no_model_casts_structured_values_to_an_array(): void

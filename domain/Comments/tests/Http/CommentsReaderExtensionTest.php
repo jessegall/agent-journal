@@ -24,9 +24,6 @@ final class CommentsReaderExtensionTest extends EngineTestCase
 {
     use CommentsOnTask;
 
-    /**
-     * The record.
-     */
     private const string RECORD = 'task:01JAAAAAAAAAAAAAAAAAAAAAAA';
 
     public function test_a_record_that_can_be_commented_on_follows_the_comment_events_even_without_comments(): void

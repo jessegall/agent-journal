@@ -11,34 +11,16 @@ use App\Engine\Drivers\DriverStartOptions;
  */
 final class AppServerRequest
 {
-    /**
-     * The initialize id.
-     */
     public const string INITIALIZE_ID = 'initialize';
 
-    /**
-     * The thread id.
-     */
     public const string THREAD_ID = 'thread';
 
-    /**
-     * The turn id.
-     */
     public const string TURN_ID = 'turn';
 
-    /**
-     * The client name.
-     */
     private const string CLIENT_NAME = 'agent-journal';
 
-    /**
-     * The client version.
-     */
     private const string CLIENT_VERSION = '6';
 
-    /**
-     * The policy.
-     */
     private const array POLICY = [
         'approvalPolicy' => 'never',
         'sandbox' => 'danger-full-access',

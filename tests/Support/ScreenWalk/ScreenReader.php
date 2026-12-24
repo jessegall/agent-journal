@@ -33,9 +33,6 @@ final class ScreenReader
      */
     public const float PATIENCE_SECONDS = 5.0;
 
-    /**
-     * The poll microseconds.
-     */
     private const int POLL_MICROSECONDS = 50_000;
 
     private int $screensStarted = 0;

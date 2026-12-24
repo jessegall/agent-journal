@@ -19,14 +19,8 @@ use Override;
  */
 final readonly class SearchResultsResolver implements PageResolver
 {
-    /**
-     * The words.
-     */
     public const string WORDS = 'search';
 
-    /**
-     * The limit.
-     */
     private const int LIMIT = 20;
 
     public function __construct(private Request $request, private Search $search, private CurrentActor $current) {}

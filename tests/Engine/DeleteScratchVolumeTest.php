@@ -25,24 +25,12 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(DeleteScratchVolumeCommand::class)]
 final class DeleteScratchVolumeTest extends EngineTestCase
 {
-    /**
-     * The agreed.
-     */
     private const string AGREED = 'agreed-digest';
 
-    /**
-     * The notes.
-     */
     private const string NOTES = 'my notes.txt';
 
-    /**
-     * The contents.
-     */
     private const string CONTENTS = "file\nagreed-digest\n12 notes.txt\n";
 
-    /**
-     * The changed contents.
-     */
     private const string CHANGED_CONTENTS = "file\nanother-digest\n14 notes.txt\n";
 
     public function test_the_folder_goes_once_it_holds_what_was_agreed_and_the_next_start_makes_a_new_one(): void

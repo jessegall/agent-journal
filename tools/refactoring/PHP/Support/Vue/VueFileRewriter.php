@@ -12,9 +12,6 @@ use Tools\Refactoring\PHP\Support\SourceEdit;
  */
 final readonly class VueFileRewriter
 {
-    /**
-     * The comment.
-     */
     private const string COMMENT = '~/\*.*?\*/|(?<![:"\'])//[^\n]*|<!--.*?-->~s';
 
     /**

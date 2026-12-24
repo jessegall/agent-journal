@@ -19,9 +19,6 @@ use App\Http\Menus\Data\MenuItemData;
  */
 final readonly class AccountMenu
 {
-    /**
-     * The key.
-     */
     public const string KEY = 'account';
 
     /**

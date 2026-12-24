@@ -1630,14 +1630,8 @@ final readonly class TypesDeclared extends CodeValidator
                 ];
             }
 
-            /**
-             * The shared field minimum.
-             */
             private const int SHARED_FIELD_MINIMUM = 5;
 
-            /**
-             * The resource field minimum.
-             */
             private const int RESOURCE_FIELD_MINIMUM = 4;
 
             #[TimeLimit(seconds: 25, reason: 'It compares the declared fields of concrete Data, Dto and Resource classes.')]

@@ -18,9 +18,6 @@ use Override;
  */
 final readonly class GithubRepositoriesResolver implements PageResolver
 {
-    /**
-     * The words.
-     */
     public const string WORDS = 'words';
 
     public function __construct(

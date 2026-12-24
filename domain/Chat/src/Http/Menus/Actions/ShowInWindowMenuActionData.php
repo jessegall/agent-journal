@@ -13,8 +13,5 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ShowInWindowMenuActionData extends MenuActionData
 {
-    /**
-     * The typename.
-     */
     public const string TYPENAME = 'chat.show-in-window';
 }

@@ -21,9 +21,6 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(RecordToolRefusalCommand::class)]
 final class RecordToolRefusalTest extends EngineTestCase
 {
-    /**
-     * The reason.
-     */
     private const string REASON = 'Only an agent in a running turn can start a subagent.';
 
     public function test_the_refusal_is_written_on_the_newest_request_of_the_tool_without_one(): void

@@ -19,19 +19,10 @@ use Spatie\TypeScriptTransformer\Writers\ModuleWriter;
  */
 final class OwnerModuleWriter extends ModuleWriter
 {
-    /**
-     * The folder.
-     */
     private const string FOLDER = 'generated/types';
 
-    /**
-     * The core.
-     */
     private const string CORE = 'core';
 
-    /**
-     * The domain prefix.
-     */
     private const string DOMAIN_PREFIX = 'Domain\\';
 
     public function __construct()

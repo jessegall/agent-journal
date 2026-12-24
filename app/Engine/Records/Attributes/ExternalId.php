@@ -16,9 +16,6 @@ use Spatie\LaravelData\Support\Validation\ValidationPath;
 #[Attribute(Attribute::TARGET_PROPERTY | Attribute::TARGET_PARAMETER)]
 final class ExternalId extends CustomValidationAttribute
 {
-    /**
-     * The length limit.
-     */
     private const int LENGTH_LIMIT = 255;
 
     public function __construct(public readonly string $madeBy) {}

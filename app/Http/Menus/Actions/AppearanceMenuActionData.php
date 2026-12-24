@@ -12,9 +12,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class AppearanceMenuActionData extends MenuActionData
 {
-    /**
-     * The typename.
-     */
     public const string TYPENAME = 'appearance';
 
     public function __construct(public readonly string $scheme) {}

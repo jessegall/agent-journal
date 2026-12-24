@@ -22,39 +22,18 @@ final class ClientFilesFileTest extends EngineTestCase
     use BundlesWaiter;
     use CopiesClient;
 
-    /**
-     * The sample unanswered origin.
-     */
     private const string SAMPLE_UNANSWERED_ORIGIN = 'http://127.0.0.1:9';
 
-    /**
-     * The sample commit.
-     */
     private const string SAMPLE_COMMIT = '0123456789abcdef0123456789abcdef01234567';
 
-    /**
-     * The sample bearer.
-     */
     private const string SAMPLE_BEARER = 'Bearer ';
 
-    /**
-     * The wake line.
-     */
     private const string WAKE_LINE = 'A message waits for you.';
 
-    /**
-     * The queued for thread.
-     */
     private const string QUEUED_FOR_THREAD = 'queue --thread thread-1 --message ';
 
-    /**
-     * The typed around unsent.
-     */
     private const string TYPED_AROUND_UNSENT = 'half<<<<A message waits.|half';
 
-    /**
-     * The edited around unsent.
-     */
     private const string EDITED_AROUND_UNSENT = "tmux 3.6b\e\\<<<<A message waits.|half";
 
     private string $waiterFolder = '';

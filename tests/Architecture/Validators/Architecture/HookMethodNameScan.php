@@ -29,9 +29,6 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class HookMethodNameScan extends CodeValidator
 {
-    /**
-     * The inputs.
-     */
     private const string INPUTS = 'App\\Agents\\Inputs\\';
 
     // ----------[ Rule ]----------
@@ -165,14 +162,8 @@ final readonly class HookMethodNameScan extends CodeValidator
                 ];
             }
 
-            /**
-             * The how to fix.
-             */
             private const string HOW_TO_FIX = "Name each hook method on and the input it takes:\n";
 
-            /**
-             * The fixtures.
-             */
             private const string FIXTURES = 'tests/Fixtures/HookMethodNames';
 
             public function test_every_hook_method_is_named_after_its_input(): void

@@ -25,9 +25,6 @@ use Illuminate\Support\Str;
  */
 final readonly class LocalSubagentLauncher
 {
-    /**
-     * The token length.
-     */
     private const int TOKEN_LENGTH = 64;
 
     /**

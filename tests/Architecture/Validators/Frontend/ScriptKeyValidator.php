@@ -61,9 +61,6 @@ final readonly class ScriptKeyValidator extends CodeValidator
      */
     private const string ANY_CASE = '/\bcase\s.*\sin\s*$/';
 
-    /**
-     * The end of a case.
-     */
     private const string CASE_END = '/^\s*esac\b/';
 
     /**

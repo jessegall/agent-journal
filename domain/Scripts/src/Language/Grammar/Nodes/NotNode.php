@@ -14,9 +14,6 @@ use Override;
  */
 final class NotNode extends ConditionNode
 {
-    /**
-     * The word.
-     */
     public const string WORD = ScriptGrammarWord::Not->value;
 
     public function __construct(public readonly ConditionNode $condition) {}

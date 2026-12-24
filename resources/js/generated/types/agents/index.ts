@@ -341,6 +341,11 @@ readonly type: SubagentType,
 readonly originSubject: string,
 readonly nativeKey: string | null,
 };
+export type HeldNoticeData = {
+readonly text: string,
+readonly inboxId: string | null,
+readonly version: number | null,
+};
 export type HoldAgentNoticeData = {
 readonly source: string,
 readonly text: string,

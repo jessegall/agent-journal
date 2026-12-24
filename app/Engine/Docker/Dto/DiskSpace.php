@@ -19,9 +19,6 @@ final class DiskSpace extends JournalDto
      */
     private const string LINE = '/^\S.*\s(\d+)\s+(\d+)\s+(\d+)\s+\d+%\s/m';
 
-    /**
-     * The block bytes.
-     */
     private const int BLOCK_BYTES = 1024;
 
     public function __construct(

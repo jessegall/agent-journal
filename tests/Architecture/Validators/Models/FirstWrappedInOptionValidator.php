@@ -43,9 +43,6 @@ final readonly class FirstWrappedInOptionValidator extends CodeValidator
      */
     private const string RELATION_TYPE = '/(Has|Belongs|Morph)[A-Za-z]*$/';
 
-    /**
-     * The fault.
-     */
     private const string FAULT = 'first() wrapped in Option::fromValue: call option() on the query';
 
     // ----------[ Rule ]----------

@@ -33,27 +33,15 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class HttpRequestScan extends CodeValidator
 {
-    /**
-     * The send verbs.
-     */
     private const array SEND_VERBS = ['get', 'post', 'put', 'patch', 'delete', 'head', 'send'];
 
-    /**
-     * The throw verbs.
-     */
     private const array THROW_VERBS = ['throw', 'throwif', 'throwunless'];
 
-    /**
-     * The client types.
-     */
     private const array CLIENT_TYPES = [
         'Illuminate\\Http\\Client\\Factory',
         'Illuminate\\Http\\Client\\PendingRequest',
     ];
 
-    /**
-     * The facade.
-     */
     private const string FACADE = 'Illuminate\\Support\\Facades\\Http';
 
     // ----------[ Rule ]----------
@@ -347,21 +335,12 @@ final readonly class HttpRequestScan extends CodeValidator
                 ];
             }
 
-            /**
-             * The how to move.
-             */
             private const string HOW_TO_MOVE = 'Build and send each of these HTTP requests in a private method of its own, '
                 ."named for the call, and let the public method call it:\n";
 
-            /**
-             * The how to name.
-             */
             private const string HOW_TO_NAME = 'Name each of these variables $response, '
                 ."since it holds what the HTTP client returned:\n";
 
-            /**
-             * The client suffix.
-             */
             private const string CLIENT_SUFFIX = 'Client';
 
             public function test_every_http_request_sits_in_a_method_alone(): void

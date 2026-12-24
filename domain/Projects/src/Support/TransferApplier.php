@@ -21,24 +21,12 @@ use Illuminate\Http\UploadedFile;
  */
 final readonly class TransferApplier
 {
-    /**
-     * The image.
-     */
     private const string IMAGE = 'journal-file-transfer';
 
-    /**
-     * The dockerfile.
-     */
     private const string DOCKERFILE = 'domain/Projects/resources/file-transfer/Dockerfile';
 
-    /**
-     * The target folder.
-     */
     private const string TARGET_FOLDER = '/target';
 
-    /**
-     * The staged folder.
-     */
     private const string STAGED_FOLDER = '/staged';
 
     /**
@@ -56,9 +44,6 @@ final readonly class TransferApplier
      */
     private const string BUNDLE_FILE = 'history.bundle';
 
-    /**
-     * The seconds limit.
-     */
     private const int SECONDS_LIMIT = 600;
 
     /**
@@ -66,9 +51,6 @@ final readonly class TransferApplier
      */
     private const int BRANCHES_SECONDS_LIMIT = 60;
 
-    /**
-     * The writable by agents.
-     */
     private const int WRITABLE_BY_AGENTS = 0666;
 
     public function __construct(

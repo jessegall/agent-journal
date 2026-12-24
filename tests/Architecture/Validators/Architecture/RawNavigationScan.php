@@ -16,9 +16,6 @@ use Tests\Support\TimeLimits\TimeLimit;
 /** @extends CodeValidator<int> */
 final readonly class RawNavigationScan extends CodeValidator
 {
-    /**
-     * The navigation.
-     */
     private const string NAVIGATION = <<<'PATTERN'
         ~
         (?(DEFINE)
@@ -45,14 +42,8 @@ final readonly class RawNavigationScan extends CodeValidator
         ~sx
         PATTERN;
 
-    /**
-     * The scripts.
-     */
     private const string SCRIPTS = '~<script\b[^>]*>(.*?)</script\s*>~is';
 
-    /**
-     * The directives.
-     */
     private const string DIRECTIVES = <<<'PATTERN'
         ~
         <!--.*?-->(*SKIP)(*F) | <script\b[^>]*>.*?</script\s*>(*SKIP)(*F)

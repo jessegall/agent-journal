@@ -25,14 +25,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[RequiresOptionalDomain(ChatDomain::class)]
 final class MemoryCardData extends RecordCardData
 {
-    /**
-     * The body.
-     */
     private const string BODY = 'exports/MemoryCardBody';
 
-    /**
-     * The title length.
-     */
     private const int TITLE_LENGTH = 80;
 
     public function __construct(

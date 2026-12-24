@@ -20,9 +20,6 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ComposeAgentDaemonSubnetValidator extends CodeValidator
 {
-    /**
-     * The subnets flag.
-     */
     private const string SUBNETS_FLAG = '--default-address-pool=';
 
     // ----------[ Rule ]----------

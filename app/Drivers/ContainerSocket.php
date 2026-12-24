@@ -14,9 +14,6 @@ use Override;
  */
 final readonly class ContainerSocket implements DriverSocket
 {
-    /**
-     * The stop grace seconds.
-     */
     private const int STOP_GRACE_SECONDS = 5;
 
     /**

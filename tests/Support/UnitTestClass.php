@@ -9,9 +9,6 @@ namespace Tests\Support;
  */
 final readonly class UnitTestClass
 {
-    /**
-     * The unit namespace pattern.
-     */
     private const string UNIT_NAMESPACE_PATTERN = '/^(Tests|Domain\\\\\w+\\\\Tests)\\\\Unit\\\\/';
 
     public static function is(string $class): bool

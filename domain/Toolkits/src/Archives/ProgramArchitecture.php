@@ -16,19 +16,10 @@ use Domain\Toolkits\Exceptions\ArchiveRefused;
  */
 final readonly class ProgramArchitecture
 {
-    /**
-     * The linux program start.
-     */
     private const string LINUX_PROGRAM_START = "\x7fELF";
 
-    /**
-     * The header bytes.
-     */
     private const int HEADER_BYTES = 20;
 
-    /**
-     * The machine offset.
-     */
     private const int MACHINE_OFFSET = 18;
 
     /**

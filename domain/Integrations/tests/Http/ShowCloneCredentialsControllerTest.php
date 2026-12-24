@@ -23,14 +23,8 @@ final class ShowCloneCredentialsControllerTest extends EngineTestCase
 {
     use SeedsIntegrations;
 
-    /**
-     * The clone token.
-     */
     private const string CLONE_TOKEN = 'a-one-time-clone-token-for-the-test';
 
-    /**
-     * The no store.
-     */
     private const string NO_STORE = 'no-store, private';
 
     public function test_the_attempt_s_token_gets_the_login_of_its_repository(): void

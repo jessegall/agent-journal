@@ -15,14 +15,8 @@ use Tools\Refactoring\PHP\Support\SourceEdit;
  */
 final readonly class ScriptRenamer
 {
-    /**
-     * The token.
-     */
     private const string TOKEN = '~/\*.*?\*/|//[^\n]*|"(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\'|`(?:\\\\.|[^`\\\\])*`|[A-Za-z_$][\w$]*|\s+|\.\.\.|.~s';
 
-    /**
-     * The script.
-     */
     private const string SCRIPT = '~<script setup[^>]*>\n(.*?)</script>~s';
 
     /**

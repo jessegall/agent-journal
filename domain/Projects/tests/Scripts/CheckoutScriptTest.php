@@ -20,9 +20,6 @@ use Tests\Support\EngineTestCase;
 #[ScriptTest('domain/Projects/resources/checkout/prepare.sh')]
 final class CheckoutScriptTest extends EngineTestCase
 {
-    /**
-     * The script.
-     */
     private const string SCRIPT = 'domain/Projects/resources/checkout/prepare.sh';
 
     /**

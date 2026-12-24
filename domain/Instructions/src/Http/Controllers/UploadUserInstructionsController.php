@@ -21,9 +21,6 @@ use Illuminate\Validation\ValidationException;
  */
 final readonly class UploadUserInstructionsController
 {
-    /**
-     * The extension.
-     */
     private const string EXTENSION = 'md';
 
     public function __construct(private CommandBus $commands, private PageActionResponder $responder) {}

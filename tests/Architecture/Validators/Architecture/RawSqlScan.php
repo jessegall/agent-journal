@@ -192,9 +192,6 @@ final readonly class RawSqlScan extends CodeValidator
              */
             private const string MIGRATION_FOLDER = '/migrations/';
 
-            /**
-             * The fix.
-             */
             private const string FIX = 'Write the query with the builder, a named scope or a relation; SQL that Eloquent cannot '
                 .'say goes in a scope of the model it reads, or in the Models/Support folder when several models use it:';
 

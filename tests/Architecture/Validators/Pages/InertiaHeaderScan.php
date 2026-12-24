@@ -75,9 +75,6 @@ final readonly class InertiaHeaderScan extends CodeValidator
     {
         return new class($this) extends CodeValidatorTestCase
         {
-            /**
-             * The fixtures.
-             */
             private const string FIXTURES = 'tests/Fixtures/NativeDelivery/PageTests';
 
             /**

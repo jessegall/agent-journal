@@ -12,19 +12,10 @@ use Illuminate\Http\Request;
  */
 final readonly class ListPageAddress
 {
-    /**
-     * The search.
-     */
     public const string SEARCH = 'search';
 
-    /**
-     * The page.
-     */
     public const string PAGE = 'page';
 
-    /**
-     * The filter.
-     */
     public const string FILTER = 'filter';
 
     public function __construct(public Request $request) {}

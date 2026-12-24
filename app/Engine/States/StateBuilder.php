@@ -26,9 +26,6 @@ final class StateBuilder implements Contracts\StateBuilder
      */
     private static array $valueProperties = [];
 
-    /**
-     * The actor id.
-     */
     private const string ACTOR_ID = 'actorId';
 
     public function __construct(

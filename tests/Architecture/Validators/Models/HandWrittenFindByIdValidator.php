@@ -32,9 +32,6 @@ final readonly class HandWrittenFindByIdValidator extends CodeValidator
      */
     private const array SELF_NAMES = ['static', 'self'];
 
-    /**
-     * The fault.
-     */
     private const string FAULT = 'a lookup by id written by hand: call findById on the model';
 
     // ----------[ Rule ]----------

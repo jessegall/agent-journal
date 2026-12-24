@@ -17,14 +17,8 @@ use Tools\Refactoring\PHP\Support\Exceptions\MarkupLeft;
  */
 final class PieceDrafter
 {
-    /**
-     * The emitted.
-     */
     private const string EMITTED = '/^\$?emit\(\s*["\']([\w:-]+)["\']\s*(?:,\s*(.+))?\)$/s';
 
-    /**
-     * The called.
-     */
     private const string CALLED = '/^(\w+)(?:\((.*)\))?$/s';
 
     /**

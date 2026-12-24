@@ -18,9 +18,6 @@ final class RequestTerminalChatContinuationControllerTest extends EngineTestCase
 {
     use LinksFolders;
 
-    /**
-     * The token.
-     */
     private const string TOKEN = 'a-terminal-token';
 
     /**

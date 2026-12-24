@@ -27,14 +27,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[PageRequest(SetupConnectGithubRequest::class)]
 final class GithubSetupPage extends SetupStepPageLayout
 {
-    /**
-     * The command.
-     */
     public const string COMMAND = 'command';
 
-    /**
-     * The token.
-     */
     public const string TOKEN = 'token';
 
     /**

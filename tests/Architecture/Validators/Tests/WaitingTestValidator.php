@@ -22,9 +22,6 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class WaitingTestValidator extends CodeValidator
 {
-    /**
-     * The waits.
-     */
     private const array WAITS = ['sleep', 'usleep', 'time_nanosleep', 'time_sleep_until'];
 
     // ----------[ Rule ]----------

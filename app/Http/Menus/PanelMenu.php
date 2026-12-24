@@ -16,9 +16,6 @@ use App\Http\Menus\Data\MenuItemData;
 #[ContextMenu(self::KEY)]
 final readonly class PanelMenu
 {
-    /**
-     * The key.
-     */
     public const string KEY = 'panel';
 
     /**

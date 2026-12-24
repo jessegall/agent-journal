@@ -23,9 +23,6 @@ use Illuminate\Contracts\Cache\Repository;
  */
 final readonly class BuildTargetResolver
 {
-    /**
-     * The policy.
-     */
     private const string POLICY = 'checks/1';
 
     public function __construct(

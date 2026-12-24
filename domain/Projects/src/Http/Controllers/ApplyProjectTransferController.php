@@ -18,9 +18,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class ApplyProjectTransferController
 {
-    /**
-     * The sending.
-     */
     private const string SENDING = "status=sending\n";
 
     public function __construct(private CommandBus $commands, private TransferApplier $applier) {}

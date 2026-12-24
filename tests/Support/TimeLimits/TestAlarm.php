@@ -16,9 +16,6 @@ use Tests\Support\UnitTestClass;
  */
 final class TestAlarm
 {
-    /**
-     * The default seconds.
-     */
     public const int DEFAULT_SECONDS = 2;
 
     /**
@@ -26,9 +23,6 @@ final class TestAlarm
      */
     public const int UNIT_SECONDS = 1;
 
-    /**
-     * The preparation seconds.
-     */
     public const int PREPARATION_SECONDS = 60;
 
     /**

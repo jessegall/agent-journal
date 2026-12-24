@@ -25,9 +25,6 @@ use Override;
 #[ContextMenu(self::KEY)]
 final readonly class FileMenu implements LazyMenu
 {
-    /**
-     * The key.
-     */
     public const string KEY = 'chat.file';
 
     public function __construct(private InboxesApi $inboxes) {}

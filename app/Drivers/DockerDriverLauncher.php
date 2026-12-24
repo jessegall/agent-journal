@@ -70,9 +70,6 @@ final readonly class DockerDriverLauncher implements DriverLauncher
      */
     private const string IMAGE_LABEL = 'journal.image';
 
-    /**
-     * The stop grace seconds.
-     */
     private const int STOP_GRACE_SECONDS = 5;
 
     /**
@@ -84,9 +81,6 @@ final readonly class DockerDriverLauncher implements DriverLauncher
         self::PROVIDER_COMMAND.',pty,setsid,ctty,stderr',
     ];
 
-    /**
-     * The container prefix.
-     */
     public const string CONTAINER_PREFIX = 'journal-run-';
 
     /**
@@ -94,9 +88,6 @@ final readonly class DockerDriverLauncher implements DriverLauncher
      */
     private const string JOURNAL_HOST = 'journal';
 
-    /**
-     * The shared folder mode.
-     */
     private const int SHARED_FOLDER_MODE = 0777;
 
     /**

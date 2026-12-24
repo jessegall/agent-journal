@@ -22,14 +22,8 @@ final class ProjectToolsScriptTest extends EngineTestCase
     use BreaksGitLog;
     use CopiesClient;
 
-    /**
-     * The script.
-     */
     private const string SCRIPT = 'domain/Projects/resources/terminal/project-tools.sh';
 
-    /**
-     * The history folders script.
-     */
     private const string HISTORY_FOLDERS_SCRIPT = 'domain/Projects/tests/Support/scripts/history-folders.sh';
 
     public function test_a_history_that_once_held_a_private_file_is_not_sent(): void

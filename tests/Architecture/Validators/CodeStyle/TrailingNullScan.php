@@ -651,9 +651,6 @@ final readonly class TrailingNullScan extends CodeValidator
                 ];
             }
 
-            /**
-             * The fix.
-             */
             private const string FIX = 'php tools/refactor trailing-nulls --apply';
 
             #[TimeLimit(seconds: 20, reason: 'It scans PHP source across app and every installed domain.')]

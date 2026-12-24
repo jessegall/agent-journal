@@ -8,9 +8,6 @@ use App\Engine\Data\JournalDto;
 
 final class ContainerLimit extends JournalDto
 {
-    /**
-     * The units.
-     */
     private const int UNITS = 1_000_000_000;
 
     public function __construct(public readonly int $nanoCpus, public readonly int $memoryBytes) {}

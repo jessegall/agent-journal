@@ -31,35 +31,17 @@ final class ShellLineStateTest extends EngineTestCase
     use FindsShellSegments;
     use SeedsAccounts;
 
-    /**
-     * The sample wrapped pipeline.
-     */
     private const string SAMPLE_WRAPPED_PIPELINE = '/^cd src && JOURNAL_LINE=(\w+)\.\$\$ journal-command-executor (\w+) npm start '
         .'\| JOURNAL_LINE=\1\.\$\$ journal-command-executor (\w+) tee log\.txt$/';
 
-    /**
-     * The sample npm ci.
-     */
     private const string SAMPLE_NPM_CI = 'npm ci';
 
-    /**
-     * The sample npm start.
-     */
     private const string SAMPLE_NPM_START = 'npm start';
 
-    /**
-     * The sample cat notes.
-     */
     private const string SAMPLE_CAT_NOTES = 'cat notes.md';
 
-    /**
-     * The sample loop.
-     */
     private const string SAMPLE_LOOP = 'for name in a b; do cat $name; done';
 
-    /**
-     * The reused driver id.
-     */
     private const string REUSED_DRIVER_ID = 'toolu_7';
 
     public function test_a_requested_shell_line_runs_each_segment_inside_the_wrapper(): void

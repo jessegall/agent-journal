@@ -27,9 +27,6 @@ final readonly class StartSaidAutomations implements RecoverableJob, ShouldQueue
      */
     private const int WORDS_AT_ONCE = 1000;
 
-    /**
-     * The rules at once.
-     */
     private const int RULES_AT_ONCE = 100;
 
     public function __construct(public BusMessage $event) {}

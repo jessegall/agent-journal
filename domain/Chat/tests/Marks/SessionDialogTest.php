@@ -18,9 +18,6 @@ use Tests\Support\EngineTestCase;
 #[Tests(SessionDialog::class)]
 final class SessionDialogTest extends EngineTestCase
 {
-    /**
-     * The hook.
-     */
     private const string HOOK = "Line one\n\n  Line one\n";
 
     private ChatMark $mark;

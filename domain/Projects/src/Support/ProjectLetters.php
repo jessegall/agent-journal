@@ -16,9 +16,6 @@ final class ProjectLetters
      */
     public const int SHORTEST = 2;
 
-    /**
-     * The longest.
-     */
     public const int LONGEST = 5;
 
     /**

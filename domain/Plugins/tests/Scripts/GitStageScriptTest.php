@@ -19,9 +19,6 @@ use Tests\Support\EngineTestCase;
 #[ScriptTest('domain/Plugins/resources/git-stage/fetch.sh')]
 final class GitStageScriptTest extends EngineTestCase
 {
-    /**
-     * The script.
-     */
     private const string SCRIPT = 'domain/Plugins/resources/git-stage/fetch.sh';
 
     /**

@@ -37,6 +37,8 @@ use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Override;
+use Spatie\LaravelData\Contracts\BaseData;
+use Spatie\LaravelData\Contracts\TransformableData;
 
 /**
  * A manual check of a plugin in one folder of a project. Each change of state is one conditional update, so a job
@@ -55,7 +57,7 @@ use Override;
  * @property string|null $snapshot_folder
  * @property string|null $snapshot_digest
  * @property string|null $head
- * @property CheckCoverageData $coverage
+ * @property BaseData|TransformableData|null $coverage
  * @property string|null $reason
  * @property CarbonImmutable|null $ended_at
  * @property Carbon|null $created_at
@@ -66,12 +68,11 @@ use Override;
  * @property CarbonImmutable|null $started_at
  * @property int $files_checked
  * @property int $files_total
- * @property string|null $scope
- * @property array<string, int>|null $gone
  * @property-read int|null $findings_count
  * @property-read Collection<int, PluginFinding> $findings
  * @property-read PluginRelease $release
  * @property-read Plugin $root
+ * @property-read mixed $gone
  *
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
  * @method static \App\Engine\Domains\ModelQuery<static> forWorkingFolder(\Domain\Plugins\Dto\WorkingFolder $workingFolder)

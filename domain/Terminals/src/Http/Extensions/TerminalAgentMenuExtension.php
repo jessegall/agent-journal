@@ -28,9 +28,6 @@ use Override;
 #[ExtendsMenu(RecordMenu::KEY)]
 final readonly class TerminalAgentMenuExtension implements MenuExtension
 {
-    /**
-     * The group.
-     */
     private const string GROUP = 'terminals.run';
 
     public function __construct(private RecordTypeRegistry $types, private AgentsApi $agents) {}

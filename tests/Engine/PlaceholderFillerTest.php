@@ -18,19 +18,10 @@ use Tests\Support\EngineTestCase;
 #[EngineTest(PlaceholderFiller::class)]
 final class PlaceholderFillerTest extends EngineTestCase
 {
-    /**
-     * The named.
-     */
     private const string NAMED = 'You are {{ agent.name }}.';
 
-    /**
-     * The project.
-     */
     private const string PROJECT = 'You work in {{ project.name }}.';
 
-    /**
-     * The code.
-     */
     private const string CODE = 'Write `{{ agent.name }}` in a page.';
 
     public function test_a_placeholder_is_filled_and_a_line_without_its_value_goes(): void

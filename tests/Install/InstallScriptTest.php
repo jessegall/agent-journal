@@ -32,9 +32,6 @@ final class InstallScriptTest extends EngineTestCase
      */
     private const int RUNNABLE_BY_OWNER = 0100;
 
-    /**
-     * The sample compose up d.
-     */
     private const string SAMPLE_COMPOSE_UP_D = 'compose up -d --no-build';
 
     /**
@@ -42,24 +39,12 @@ final class InstallScriptTest extends EngineTestCase
      */
     private const string SAMPLE_JOURNAL_NAME = "Lee's lab";
 
-    /**
-     * The sample compose migrate.
-     */
     private const string SAMPLE_COMPOSE_MIGRATE = 'compose exec -T app php artisan migrate --force';
 
-    /**
-     * The sample compose build every agent image.
-     */
     private const string SAMPLE_COMPOSE_BUILD_EVERY_AGENT_IMAGE = 'compose exec -T app php artisan agent-images:build';
 
-    /**
-     * The sample compose down volumes.
-     */
     private const string SAMPLE_COMPOSE_DOWN_VOLUMES = 'compose down --volumes --remove-orphans';
 
-    /**
-     * The sample details format serverversion.
-     */
     private const string SAMPLE_DETAILS_FORMAT_SERVERVERSION = 'info --format {{.ServerVersion}}';
 
     private RecordedDocker|null $docker = null;

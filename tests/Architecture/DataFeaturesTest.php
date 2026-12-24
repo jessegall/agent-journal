@@ -21,9 +21,6 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final class DataFeaturesTest extends TestCase
 {
-    /**
-     * The fixtures.
-     */
     private const string FIXTURES = 'tests/Fixtures/NativeDelivery';
 
     public function test_calls_that_append_to_a_completed_data_projection_are_found(): void

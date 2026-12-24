@@ -25,9 +25,6 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class MethodDocumentationWriter extends RefactorTool
 {
-    /**
-     * The tag.
-     */
     private const string TAG = '/^\s*\*\s*(@\w.*?)\s*$/m';
 
     // ----------[ Steps ]----------

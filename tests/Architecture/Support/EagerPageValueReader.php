@@ -19,9 +19,6 @@ use PhpParser\Node\UnionType;
  */
 final class EagerPageValueReader
 {
-    /**
-     * The lazy types.
-     */
     private const array LAZY_TYPES = [
         'ClosureLazy',
         'InertiaLazy',

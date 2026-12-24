@@ -13,9 +13,6 @@ use Tests\Support\EngineTestCase;
 #[EngineTest(CurrentRun::class)]
 final class CurrentRunTest extends EngineTestCase
 {
-    /**
-     * The inbox id.
-     */
     private const string INBOX_ID = '01JAAAAAAAAAAAAAAAAAAAAAAA';
 
     public function test_the_subject_is_the_one_of_the_run_behind_the_request(): void

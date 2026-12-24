@@ -27,14 +27,8 @@ final class MenuScreenScriptTest extends EngineTestCase
      */
     private const string STEPS_LINE = 'Steps of the install run one after another, and each shows how far it came while it runs here.';
 
-    /**
-     * The enter.
-     */
     private const string ENTER = "\e[?1049h";
 
-    /**
-     * The leave.
-     */
     private const string LEAVE = "\e[?1049l";
 
     /**

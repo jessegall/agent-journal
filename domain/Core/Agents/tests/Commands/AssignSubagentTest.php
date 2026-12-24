@@ -25,9 +25,6 @@ final class AssignSubagentTest extends EngineTestCase
 {
     use SeedsAccounts;
 
-    /**
-     * The subject.
-     */
     private const string SUBJECT = 'task:7';
 
     public function test_the_child_records_its_parent_its_kind_and_the_subject_it_was_started_in(): void

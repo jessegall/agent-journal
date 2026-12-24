@@ -43,11 +43,13 @@ lib/drivers/codex.sh	resources/terminal-drivers/codex/lib/drivers/codex.sh
 lib/end-orphans.sh	resources/terminal/lib/end-orphans.sh
 lib/end-programs.sh	resources/terminal/lib/end-programs.sh
 lib/headless.sh	domain/Terminals/resources/terminal/lib/headless.sh
+lib/journal-programs.sh	resources/terminal/lib/journal-programs.sh
 lib/linked-folders.sh	domain/Projects/resources/terminal/lib/linked-folders.sh
 lib/machine-memory.sh	domain/Terminals/resources/terminal/lib/machine-memory.sh
 lib/mark-line.sh	resources/terminal/lib/mark-line.sh
 lib/menu.sh	resources/terminal/lib/menu.sh
 lib/newest-script.sh	domain/Terminals/resources/terminal/lib/newest-script.sh
+lib/private-paths.sh	domain/Projects/resources/file-transfer/private-paths.sh
 lib/processor-times.sh	domain/Terminals/resources/terminal/lib/processor-times.sh
 lib/project-guides/claude.txt	resources/terminal-drivers/claude/lib/project-guides/claude.txt
 lib/project-guides/codex.txt	resources/terminal-drivers/codex/lib/project-guides/codex.txt
@@ -57,6 +59,7 @@ lib/run-locked.sh	domain/Projects/resources/terminal/lib/run-locked.sh
 lib/screen-requests.sh	domain/Terminals/resources/terminal/lib/screen-requests.sh
 lib/sessions/claude.sh	resources/terminal-drivers/claude/lib/sessions/claude.sh
 lib/sessions/codex.sh	resources/terminal-drivers/codex/lib/sessions/codex.sh
+lib/signed-request.sh	resources/terminal/lib/signed-request.sh
 lib/staying/claude.txt	resources/terminal-drivers/claude/lib/staying/claude.txt
 lib/staying/codex.txt	resources/terminal-drivers/codex/lib/staying/codex.txt
 lib/sweep-containers.sh	resources/terminal/lib/sweep-containers.sh

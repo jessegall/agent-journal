@@ -36,9 +36,6 @@ use Tools\Refactoring\PHP\Tools\Domains\ToolDataWriter;
  */
 final readonly class ToolDataValidator extends CodeValidator
 {
-    /**
-     * The request.
-     */
     private const string REQUEST = 'Laravel\Mcp\Request';
 
     /**
@@ -46,9 +43,6 @@ final readonly class ToolDataValidator extends CodeValidator
      */
     private const string TOOL = 'Tool';
 
-    /**
-     * The value endings.
-     */
     private const array VALUE_ENDINGS = ['Data', 'Dto'];
 
     /**
@@ -465,9 +459,6 @@ final readonly class ToolDataValidator extends CodeValidator
     {
         return new class($this) extends CodeValidatorTestCase
         {
-            /**
-             * The tool.
-             */
             private const string TOOL = 'tests/Fixtures/ToolData/Mcp/Tools/TagNoteTool.php';
 
             /**

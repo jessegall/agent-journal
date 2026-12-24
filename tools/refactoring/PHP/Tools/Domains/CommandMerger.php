@@ -502,14 +502,8 @@ final class CommandMerger extends RefactorTool implements ArgumentReceiver
     {
         return new class extends RefactorToolTestCase
         {
-            /**
-             * The retired.
-             */
             private const string RETIRED = 'Tests\Fixtures\RefactorTools\MergeCommands\Retired\CloseTicketCommand';
 
-            /**
-             * The replacement.
-             */
             private const string REPLACEMENT = 'Tests\Fixtures\RefactorTools\MergeCommands\Replacement\ReviseTicketCommand';
 
             /**

@@ -26,9 +26,6 @@ final readonly class ProcessReader implements Contracts\ProcessReader
      */
     private const int PROCESSES_LIMIT = 50;
 
-    /**
-     * The lines limit.
-     */
     private const int LINES_LIMIT = 200;
 
     public function __construct(

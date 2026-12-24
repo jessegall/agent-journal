@@ -25,9 +25,6 @@ final readonly class ShowProjectLinkScriptController
      */
     public const string OPENS = 'opens';
 
-    /**
-     * The script view path.
-     */
     private const string SCRIPT_VIEW_PATH = 'resources/views/project-link-script.blade.php';
 
     /**

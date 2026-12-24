@@ -9,9 +9,6 @@ namespace Domain\Core\Inboxes\Mentions;
  */
 final readonly class MentionText
 {
-    /**
-     * The code block.
-     */
     private const string CODE_BLOCK = '~^[ \t]*(```|\~\~\~).*?(?:^[ \t]*\1|\z)~ms';
 
     /**

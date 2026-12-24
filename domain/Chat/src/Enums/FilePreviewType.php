@@ -28,9 +28,6 @@ enum FilePreviewType: string
     case TooLarge = 'too-large';
     case Missing = 'missing';
 
-    /**
-     * The markdown mime type.
-     */
     private const string MARKDOWN_MIME_TYPE = 'text/markdown';
 
     /**

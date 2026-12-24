@@ -22,9 +22,6 @@ final class RecloneMenuExtensionTest extends EngineTestCase
 {
     use SeedsIntegrations;
 
-    /**
-     * The group.
-     */
     private const string GROUP = 'reclone';
 
     public function test_a_project_whose_clone_failed_offers_to_clone_again(): void

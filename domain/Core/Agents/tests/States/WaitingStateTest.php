@@ -37,9 +37,6 @@ final class WaitingStateTest extends EngineTestCase
     use SeedsAccounts;
     use StartsBackgroundProcesses;
 
-    /**
-     * The inbox id.
-     */
     private const string INBOX_ID = '01JBBBBBBBBBBBBBBBBBBBBBBB';
 
     /**

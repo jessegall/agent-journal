@@ -17,14 +17,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class MenuGroupData extends JournalData
 {
-    /**
-     * The delete.
-     */
     public const string DELETE = 'delete';
 
-    /**
-     * The leading.
-     */
     public const string LEADING = 'primary';
 
     /**

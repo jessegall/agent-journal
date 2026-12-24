@@ -51,9 +51,6 @@ final class ClosingWordsStateTest extends EngineTestCase
     use SeedsOutsiders;
     use StartsTerminalChats;
 
-    /**
-     * The sample closing words.
-     */
     private const string SAMPLE_CLOSING_WORDS = 'The folder is renamed.';
 
     public function test_the_closing_words_of_a_turn_become_the_agents_message_once(): void

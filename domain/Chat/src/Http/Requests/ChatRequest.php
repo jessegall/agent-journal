@@ -38,24 +38,12 @@ class ChatRequest extends RecordRequest implements ConversationChat
      */
     public const string CHANGE_CURSOR_HEADER = 'Journal-Chat-Change-Cursor';
 
-    /**
-     * The find field.
-     */
     private const string FIND_FIELD = 'find';
 
-    /**
-     * The after field.
-     */
     private const string AFTER_FIELD = 'after';
 
-    /**
-     * The before field.
-     */
     private const string BEFORE_FIELD = 'before';
 
-    /**
-     * The card field.
-     */
     private const string CARD_FIELD = OpenChildCardController::CARD;
 
     /**

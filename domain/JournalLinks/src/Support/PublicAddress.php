@@ -34,9 +34,6 @@ final readonly class PublicAddress
         'invalid',
     ];
 
-    /**
-     * The https port.
-     */
     private const int HTTPS_PORT = 443;
 
     public function __construct(

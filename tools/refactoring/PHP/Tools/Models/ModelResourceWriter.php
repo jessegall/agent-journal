@@ -30,14 +30,8 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class ModelResourceWriter extends RefactorTool
 {
-    /**
-     * The model bases.
-     */
     private const array MODEL_BASES = ['RootModel', 'ChildModel', 'Model'];
 
-    /**
-     * The resource imports.
-     */
     private const array RESOURCE_IMPORTS = [
         'Spatie\LaravelData\Attributes\MapInputName',
         'Spatie\LaravelData\Mappers\SnakeCaseMapper',

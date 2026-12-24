@@ -22,9 +22,6 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class TransactionSqlScan extends CodeValidator
 {
-    /**
-     * The words.
-     */
     private const string WORDS = '/\b(SET\s+TRANSACTION|SET\s+LOCAL|lock_timeout|statement_timeout|transaction_isolation|pg_advisory\w*|pg_try_advisory\w*)\b/i';
 
     /**

@@ -20,9 +20,6 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class FrontendNamesValidator extends CodeValidator
 {
-    /**
-     * The skipped folders.
-     */
     private const array SKIPPED_FOLDERS = [
         'node_modules',
         'vendor',
@@ -33,9 +30,6 @@ final readonly class FrontendNamesValidator extends CodeValidator
         'testdata',
     ];
 
-    /**
-     * The not method words.
-     */
     private const array NOT_METHOD_WORDS = [
         'if',
         'for',
@@ -60,41 +54,20 @@ final readonly class FrontendNamesValidator extends CodeValidator
         'function',
     ];
 
-    /**
-     * The script block.
-     */
     private const string SCRIPT_BLOCK = '/<script\b[^>]*>([\s\S]*?)<\/script>/';
 
-    /**
-     * The declaration.
-     */
     private const string DECLARATION = '/(?<![\w$.])((?:(?:export|default|declare|async|abstract)\s+)*)'
         .'(?:(function)\s*\*?\s*([\w$]+)|(class)\s+([\w$]+)|(interface)\s+([\w$]+)|(type)\s+([\w$]+)\s*[=<]'
         .'|(?:const\s+)?(enum)\s+([\w$]+)|(const|let|var)(?=[\s{\[]))/';
 
-    /**
-     * The variable keyword.
-     */
     private const string VARIABLE_KEYWORD = '/(?<![\w$.])(?:const|let|var)(?![\w$])(?!\s+enum\b)/';
 
-    /**
-     * The single arrow.
-     */
     private const string SINGLE_ARROW = '/(?<![\w$.])([A-Za-z_$][\w$]*)\s*=>/';
 
-    /**
-     * The catch variable.
-     */
     private const string CATCH_VARIABLE = '/(?<![\w$.])catch\s*\(\s*([\w$]+)/';
 
-    /**
-     * The function header.
-     */
     private const string FUNCTION_HEADER = '/(?<![\w$.])function\s*\*?\s*[\w$]*\s*(?:<[^()]*>)?\s*$/';
 
-    /**
-     * The parameter prefix.
-     */
     private const string PARAMETER_PREFIX = '/^(?:@[\w$.]+(?:\([^)]*\))?\s*|(?:public|private|protected|readonly|override)\s+)/';
 
     // ----------[ Rule ]----------

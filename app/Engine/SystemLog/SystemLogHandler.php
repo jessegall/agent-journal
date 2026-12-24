@@ -34,9 +34,6 @@ final class SystemLogHandler extends AbstractProcessingHandler
      */
     private const int MESSAGE_LIMIT = 1000;
 
-    /**
-     * The data limit.
-     */
     private const int DATA_LIMIT = 50000;
 
     public function __construct(

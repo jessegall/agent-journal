@@ -27,14 +27,8 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class NestedCallScan extends CodeValidator
 {
-    /**
-     * The record reads.
-     */
     private const string RECORD_READS = '/^(find\w*|first\w*|sole\w*|value|get|pluck|all|count|exists)$/';
 
-    /**
-     * The one record reads.
-     */
     private const string ONE_RECORD_READS = '/^(find(?!Many$)\w*|first\w*|sole\w*)$/';
 
     /**
@@ -246,9 +240,6 @@ final readonly class NestedCallScan extends CodeValidator
                 ];
             }
 
-            /**
-             * The fixture.
-             */
             private const string FIXTURE = 'tests/Fixtures/NestedCalls';
 
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains when the scan cache is cold.')]

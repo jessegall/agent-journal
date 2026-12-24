@@ -16,24 +16,12 @@ use Illuminate\Http\Client\RequestException;
  */
 final readonly class FolderInspector
 {
-    /**
-     * The image.
-     */
     private const string IMAGE = 'journal-folder-check';
 
-    /**
-     * The dockerfile.
-     */
     private const string DOCKERFILE = 'domain/Projects/resources/folder-check/Dockerfile';
 
-    /**
-     * The mounted folder.
-     */
     private const string MOUNTED_FOLDER = '/folder';
 
-    /**
-     * The seconds limit.
-     */
     private const int SECONDS_LIMIT = 60;
 
     public function __construct(

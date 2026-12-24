@@ -24,34 +24,16 @@ use Illuminate\Container\Attributes\Config;
  */
 final readonly class ProjectBackupRunner
 {
-    /**
-     * The image.
-     */
     private const string IMAGE = 'journal-project-backup';
 
-    /**
-     * The dockerfile.
-     */
     private const string DOCKERFILE = 'domain/Projects/resources/backup/Dockerfile';
 
-    /**
-     * The source folder.
-     */
     private const string SOURCE_FOLDER = '/source';
 
-    /**
-     * The backups folder.
-     */
     private const string BACKUPS_FOLDER = '/backups';
 
-    /**
-     * The restore folder.
-     */
     private const string RESTORE_FOLDER = '/restore';
 
-    /**
-     * The seconds limit.
-     */
     private const int SECONDS_LIMIT = 3600;
 
     public function __construct(

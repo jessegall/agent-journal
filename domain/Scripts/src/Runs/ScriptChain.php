@@ -26,19 +26,10 @@ final readonly class ScriptChain
      */
     public const int LIMIT = 10;
 
-    /**
-     * The depth key.
-     */
     private const string DEPTH_KEY = 'scripts.chain.depth';
 
-    /**
-     * The scripts key.
-     */
     private const string SCRIPTS_KEY = 'scripts.chain.scripts';
 
-    /**
-     * The notified key.
-     */
     private const string NOTIFIED_KEY = 'scripts.chain.notified';
 
     public function __construct(

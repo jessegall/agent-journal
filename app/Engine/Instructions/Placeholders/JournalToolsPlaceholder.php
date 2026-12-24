@@ -18,9 +18,6 @@ use Override;
 #[PlaceholderKey(self::KEY)]
 final readonly class JournalToolsPlaceholder implements InstructionPlaceholder
 {
-    /**
-     * The key.
-     */
     public const string KEY = 'journal.tools';
 
     public function __construct(private ToolIndex $tools) {}

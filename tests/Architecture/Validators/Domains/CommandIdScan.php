@@ -31,9 +31,6 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class CommandIdScan extends CodeValidator
 {
-    /**
-     * The id name.
-     */
     private const string ID_NAME = '/^[a-z][A-Za-z]*Ids?$/';
 
     // ----------[ Rule ]----------

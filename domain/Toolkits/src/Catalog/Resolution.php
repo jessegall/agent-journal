@@ -40,14 +40,8 @@ final class Resolution
      */
     private const int ARGUMENT_BYTE_LIMIT = 256;
 
-    /**
-     * The program name.
-     */
     private const string PROGRAM_NAME = '/^[a-z][a-z0-9._+-]{0,63}$/';
 
-    /**
-     * The control character.
-     */
     private const string CONTROL_CHARACTER = '/[\x00-\x1f\x7f]/';
 
     /**

@@ -23,9 +23,6 @@ final class ExecRun extends OneShotRun
      */
     private const array OPTIONS = ['--skip-git-repo-check', '--dangerously-bypass-approvals-and-sandbox'];
 
-    /**
-     * The prompt from input.
-     */
     private const string PROMPT_FROM_INPUT = '-';
 
     /**

@@ -19,9 +19,6 @@ use Tools\Refactoring\PHP\Support\Vue\VueTree;
  */
 final class ComponentSectioner extends RefactorTool
 {
-    /**
-     * The folder.
-     */
     private const string FOLDER = 'tests/Fixtures/RefactorTools/ComponentSections/resources/js/components/list';
 
     // ----------[ Steps ]----------

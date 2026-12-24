@@ -25,29 +25,14 @@ final class ShellSegmentControllerTest extends EngineTestCase
 {
     use FindsShellSegments;
 
-    /**
-     * The segment id.
-     */
     private const string SEGMENT_ID = '01M9MCQ7XKAE84GJKJ86Z3DTC1';
 
-    /**
-     * The second segment id.
-     */
     private const string SECOND_SEGMENT_ID = '01M9MCQ7XKAE84GJKJ86Z3DTC2';
 
-    /**
-     * The call id.
-     */
     private const string CALL_ID = '01M9MCQ7XKAE84GJKJ86Z3DTD1';
 
-    /**
-     * The second call id.
-     */
     private const string SECOND_CALL_ID = '01M9MCQ7XKAE84GJKJ86Z3DTD2';
 
-    /**
-     * The token.
-     */
     private const string TOKEN = 'segment-token';
 
     public function test_a_segment_started_and_stopped_is_recorded_with_its_exit_code(): void

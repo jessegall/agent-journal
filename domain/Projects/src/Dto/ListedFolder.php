@@ -15,9 +15,6 @@ use App\Engine\Options\Some;
  */
 final class ListedFolder extends JournalDto
 {
-    /**
-     * The no commit.
-     */
     private const string NO_COMMIT = 'none';
 
     /**

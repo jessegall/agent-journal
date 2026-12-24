@@ -14,9 +14,6 @@ use Tests\Architecture\Support\FrontendLayout;
  */
 final class FrontendNameText
 {
-    /**
-     * The left out folders.
-     */
     private const array LEFT_OUT_FOLDERS = ['generated', 'actions', 'routes', 'wayfinder'];
 
     /**

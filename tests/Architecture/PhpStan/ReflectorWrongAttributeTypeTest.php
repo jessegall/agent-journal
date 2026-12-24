@@ -18,9 +18,6 @@ use Tests\Support\TimeLimits\TimeLimit;
 #[TimeLimit(seconds: 120, reason: 'It runs PHPStan on one fixture.')]
 final class ReflectorWrongAttributeTypeTest extends TestCase
 {
-    /**
-     * The report.
-     */
     private const string REPORT = 'Parameter #1 $marker of method %s::labelOf() expects %s, %s given.';
 
     public function test_an_attribute_of_the_wrong_class_is_reported(): void

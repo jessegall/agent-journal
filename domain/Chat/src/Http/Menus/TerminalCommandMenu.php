@@ -30,9 +30,6 @@ use Override;
 #[ContextMenu(self::KEY)]
 final readonly class TerminalCommandMenu extends ChatItemMenu
 {
-    /**
-     * The key.
-     */
     public const string KEY = 'chat.command';
 
     /**

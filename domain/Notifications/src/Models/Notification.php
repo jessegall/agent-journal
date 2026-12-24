@@ -86,9 +86,6 @@ final class Notification extends RootModel implements
     use MatchesNumber;
     use MatchesWords;
 
-    /**
-     * The words column.
-     */
     protected const string WORDS_COLUMN = 'title';
 
     /**

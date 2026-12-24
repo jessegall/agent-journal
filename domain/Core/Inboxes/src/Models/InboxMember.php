@@ -47,9 +47,6 @@ final class InboxMember extends ChildModel
     use BelongsToOneActor;
     use InboxMemberRelationApi;
 
-    /**
-     * The updated at.
-     */
     public const string|null UPDATED_AT = null;
 
     /**

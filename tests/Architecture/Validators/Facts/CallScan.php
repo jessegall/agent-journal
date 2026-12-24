@@ -146,9 +146,6 @@ final readonly class CallScan extends CodeValidator
                 ];
             }
 
-            /**
-             * The how to fix.
-             */
             private const string HOW_TO_FIX = 'Name the faked events with fakeBusinessEvents(...):';
 
             public function test_no_test_fakes_every_event(): void

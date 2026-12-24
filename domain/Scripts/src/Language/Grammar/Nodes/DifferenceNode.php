@@ -11,9 +11,6 @@ use Override;
  */
 final class DifferenceNode extends ArithmeticNode
 {
-    /**
-     * The word.
-     */
     public const string WORD = 'difference';
 
     /**

@@ -34,24 +34,12 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
     use InteractsWithQueue;
     use Queueable;
 
-    /**
-     * The volume wait seconds.
-     */
     private const int VOLUME_WAIT_SECONDS = 5;
 
-    /**
-     * The exit commit gone.
-     */
     private const int EXIT_COMMIT_GONE = 3;
 
-    /**
-     * The exit incomplete.
-     */
     private const int EXIT_INCOMPLETE = 4;
 
-    /**
-     * The token length.
-     */
     private const int TOKEN_LENGTH = 48;
 
     public int $tries = 30;

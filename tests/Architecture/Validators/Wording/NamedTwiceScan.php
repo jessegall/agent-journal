@@ -23,9 +23,6 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class NamedTwiceScan extends CodeValidator
 {
-    /**
-     * The reader suffix.
-     */
     private const string READER_SUFFIX = 'Called';
 
     // ----------[ Rule ]----------

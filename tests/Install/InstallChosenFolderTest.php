@@ -22,9 +22,6 @@ final class InstallChosenFolderTest extends EngineTestCase
      */
     private const string SAMPLE_JOURNAL_NAME = 'Lab journal';
 
-    /**
-     * The down.
-     */
     private const string DOWN = 'compose down --volumes --remove-orphans';
 
     /**

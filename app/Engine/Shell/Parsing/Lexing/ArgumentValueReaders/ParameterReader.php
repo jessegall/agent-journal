@@ -14,19 +14,10 @@ use Override;
  */
 final readonly class ParameterReader implements ArgumentValueReader
 {
-    /**
-     * The name start.
-     */
     private const string NAME_START = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_';
 
-    /**
-     * The name.
-     */
     private const string NAME = self::NAME_START.'0123456789';
 
-    /**
-     * The special.
-     */
     private const string SPECIAL = '0123456789@*#?$!-';
 
     /**

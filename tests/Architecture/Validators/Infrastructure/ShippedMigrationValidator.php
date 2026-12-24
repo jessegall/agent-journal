@@ -103,9 +103,6 @@ final readonly class ShippedMigrationValidator extends CodeValidator
     {
         return new class($this) extends CodeValidatorTestCase
         {
-            /**
-             * The folder.
-             */
             private const string FOLDER = 'tests/Fixtures/ShippedMigrations';
 
             /**

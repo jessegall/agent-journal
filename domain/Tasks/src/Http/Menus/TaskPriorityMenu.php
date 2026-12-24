@@ -19,9 +19,6 @@ use Override;
 #[ContextMenu(self::KEY)]
 final readonly class TaskPriorityMenu implements LazyMenu
 {
-    /**
-     * The key.
-     */
     public const string KEY = 'tasks.priority';
 
     /**

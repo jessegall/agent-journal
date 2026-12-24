@@ -144,9 +144,6 @@ final readonly class ScopedRequestValidator extends CodeValidator
     {
         return new class($this) extends CodeValidatorTestCase
         {
-            /**
-             * The fixture.
-             */
             private const string FIXTURE = 'tests/Fixtures/ScopedRequests/ShelfRequest.php';
 
             /**

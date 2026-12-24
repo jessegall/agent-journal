@@ -28,9 +28,6 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(RecordDriverImageCommand::class)]
 final class RecordDriverImageTest extends EngineTestCase
 {
-    /**
-     * The key.
-     */
     private const string KEY = 'a3f1c0de00000000000000000000000000000000000000000000000000000001';
 
     private ImageChange $change;

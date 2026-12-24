@@ -17,14 +17,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class FrontendFolderValidator extends CodeValidator
 {
-    /**
-     * The name.
-     */
     private const string NAME = '/^[a-z0-9]+(?:-[a-z0-9]+)*$/';
 
-    /**
-     * The script folder.
-     */
     private const string SCRIPT_FOLDER = 'resources/js/';
 
     /**

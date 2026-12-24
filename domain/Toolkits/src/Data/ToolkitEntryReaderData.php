@@ -26,19 +26,10 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final class ToolkitEntryReaderData extends RecordReaderData
 {
-    /**
-     * The versions limit.
-     */
     private const int VERSIONS_LIMIT = 50;
 
-    /**
-     * The digest length.
-     */
     private const int DIGEST_LENGTH = 12;
 
-    /**
-     * The separator.
-     */
     private const string SEPARATOR = ' · ';
 
     /**

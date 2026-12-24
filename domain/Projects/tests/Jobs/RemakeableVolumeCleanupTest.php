@@ -21,9 +21,6 @@ final class RemakeableVolumeCleanupTest extends EngineTestCase
 {
     use SeedsStorage;
 
-    /**
-     * The made at.
-     */
     private const string MADE_AT = '2026-12-09T09:24:16Z';
 
     public function test_a_volume_that_can_be_made_again_goes_once_it_is_still_unused_after_the_waiting_days(): void

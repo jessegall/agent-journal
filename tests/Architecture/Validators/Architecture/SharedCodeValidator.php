@@ -31,9 +31,6 @@ final readonly class SharedCodeValidator extends CodeValidator
      */
     private const int METHOD_STEP_MINIMUM = 40;
 
-    /**
-     * The method share.
-     */
     private const float METHOD_SHARE = 0.8;
 
     /**
@@ -41,9 +38,6 @@ final readonly class SharedCodeValidator extends CodeValidator
      */
     private const int CLASS_STEP_MINIMUM = 24;
 
-    /**
-     * The class share.
-     */
     private const float CLASS_SHARE = 0.75;
 
     /**

@@ -111,9 +111,6 @@ final class Plan extends RootModel implements
     use MatchesWords;
     use PlanRelationApi;
 
-    /**
-     * The words column.
-     */
     protected const string WORDS_COLUMN = 'title';
 
     /**

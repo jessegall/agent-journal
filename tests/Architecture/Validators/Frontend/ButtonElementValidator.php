@@ -19,9 +19,6 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ButtonElementValidator extends CodeValidator
 {
-    /**
-     * The base.
-     */
     private const string BASE = 'BaseButton.vue';
 
     // ----------[ Rule ]----------

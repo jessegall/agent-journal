@@ -519,9 +519,6 @@ final readonly class TestOverlapValidator extends CodeValidator
                 ];
             }
 
-            /**
-             * The fixture.
-             */
             private const string FIXTURE = 'tests/Fixtures/TestOverlap';
 
             public function test_two_tests_on_the_same_facts_overlap_and_a_test_inside_a_command_test_is_covered(): void

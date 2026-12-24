@@ -19,9 +19,6 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ConfigKeyScan extends CodeValidator
 {
-    /**
-     * The named key.
-     */
     private const string NAMED_KEY = '/(?:#\[Config\(|\bconfig\()\s*\'([a-z_][a-z0-9_\-]*(?:\.[a-z0-9_\-]+)*)\'/';
 
     // ----------[ Rule ]----------

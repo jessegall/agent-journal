@@ -15,9 +15,6 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final readonly class SendToSetupWithoutUser
 {
-    /**
-     * The setup path.
-     */
     private const string SETUP_PATH = 'setup';
 
     public function __construct(private Redirector $redirect) {}

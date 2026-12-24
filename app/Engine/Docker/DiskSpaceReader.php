@@ -23,24 +23,12 @@ use Override;
  */
 final readonly class DiskSpaceReader implements Contracts\DiskSpaceReader
 {
-    /**
-     * The image.
-     */
     private const string IMAGE = 'journal-disk-space';
 
-    /**
-     * The dockerfile.
-     */
     private const string DOCKERFILE = 'app/Engine/Docker/resources/disk-space/Dockerfile';
 
-    /**
-     * The mounted folder.
-     */
     private const string MOUNTED_FOLDER = '/files';
 
-    /**
-     * The seconds limit.
-     */
     private const int SECONDS_LIMIT = 20;
 
     public function __construct(private DockerService $docker) {}

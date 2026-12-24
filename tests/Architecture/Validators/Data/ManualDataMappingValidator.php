@@ -413,9 +413,6 @@ final readonly class ManualDataMappingValidator extends CodeValidator
                 ];
             }
 
-            /**
-             * The how to fix.
-             */
             private const string HOW_TO_FIX = 'Let Laravel Data make the items: ';
 
             public function test_no_code_maps_items_into_a_data_class_by_hand(): void

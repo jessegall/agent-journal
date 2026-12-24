@@ -32,9 +32,6 @@ abstract class InteractiveRun implements RunningDriver
 {
     use HasSessionId;
 
-    /**
-     * The enter.
-     */
     private const string ENTER = "\r";
 
     /**

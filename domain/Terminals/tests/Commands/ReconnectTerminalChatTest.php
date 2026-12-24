@@ -26,9 +26,6 @@ final class ReconnectTerminalChatTest extends EngineTestCase
 {
     use StartsTerminalChats;
 
-    /**
-     * The secret.
-     */
     private const string SECRET = 'the-secret-of-the-terminal';
 
     public function test_an_allowed_terminal_goes_on_with_the_same_agent_on_a_new_run(): void

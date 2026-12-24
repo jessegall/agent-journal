@@ -62,9 +62,6 @@ final class RequestLogEntry extends RootModel implements Prunable
      */
     public const int KEPT_DEFAULT = 500;
 
-    /**
-     * The updated at.
-     */
     public const null UPDATED_AT = null;
 
     /**

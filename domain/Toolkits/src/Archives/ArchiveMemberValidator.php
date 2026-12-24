@@ -12,14 +12,8 @@ use Domain\Toolkits\Exceptions\ArchiveRefused;
  */
 final class ArchiveMemberValidator
 {
-    /**
-     * The members limit.
-     */
     private const int MEMBERS_LIMIT = 20_000;
 
-    /**
-     * The bytes limit.
-     */
     private const int BYTES_LIMIT = 1_000_000_000;
 
     /**

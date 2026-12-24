@@ -21,29 +21,14 @@ use Tests\Support\EngineTestCase;
 #[Tests(ShellLineController::class)]
 final class ShellLineControllerTest extends EngineTestCase
 {
-    /**
-     * The token.
-     */
     private const string TOKEN = 'line-token';
 
-    /**
-     * The script.
-     */
     private const string SCRIPT = 'app/Drivers/Codex/resources/journal-shell.sh';
 
-    /**
-     * The command.
-     */
     private const string COMMAND = 'npm ci && npm test';
 
-    /**
-     * The sample sent command.
-     */
     private const string SAMPLE_SENT_COMMAND = '{"command":"echo asked"}';
 
-    /**
-     * The wrapped.
-     */
     private const string WRAPPED = 'journal-command-executor 01JSEGMENTAAAAAAAAAAAAAAAA npm ci && npm test';
 
     public function test_a_requested_command_gets_the_line_it_was_rewritten_to(): void

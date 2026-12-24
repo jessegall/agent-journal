@@ -20,9 +20,6 @@ use Inertia\ResponseFactory;
  */
 final readonly class RenderPageController
 {
-    /**
-     * The page.
-     */
     public const string PAGE = 'page';
 
     /**

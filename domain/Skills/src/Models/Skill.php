@@ -142,9 +142,6 @@ final class Skill extends RootModel implements
      */
     public const string SHIPPED_PREFIX = 'journal-';
 
-    /**
-     * The words column.
-     */
     protected const string WORDS_COLUMN = 'name';
 
     /**

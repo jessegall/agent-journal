@@ -20,24 +20,12 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ParameterCommentScan extends CodeValidator
 {
-    /**
-     * The list start.
-     */
     private const string LIST_START = '/function\s+\w+\(\s*$/';
 
-    /**
-     * The list end.
-     */
     private const string LIST_END = '/^\s*\)/';
 
-    /**
-     * The comment.
-     */
     private const string COMMENT = '/^\s*(\/\/|\/\*|#(?!\[))/';
 
-    /**
-     * The divider.
-     */
     private const string DIVIDER = '----------[';
 
     // ----------[ Rule ]----------

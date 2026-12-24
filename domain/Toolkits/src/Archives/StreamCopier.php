@@ -14,9 +14,6 @@ use Domain\Toolkits\Exceptions\ArchiveRefused;
  */
 final readonly class StreamCopier
 {
-    /**
-     * The program bytes limit.
-     */
     private const int PROGRAM_BYTES_LIMIT = 500_000_000;
 
     public function __construct(private JournalFilesystem $files) {}

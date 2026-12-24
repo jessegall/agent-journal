@@ -31,9 +31,6 @@ final class CompileScriptTest extends EngineTestCase
 {
     use ResolvesNotifications;
 
-    /**
-     * The trigger.
-     */
     private const string TRIGGER = 'Journal.Agents.Hooks.StopRequested';
 
     public function test_a_script_whose_word_is_gone_keeps_what_it_misses_and_its_writer_is_notified_once(): void

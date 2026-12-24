@@ -103,14 +103,8 @@ final readonly class UntypedConstantScan extends CodeValidator
                 ];
             }
 
-            /**
-             * The how to fix.
-             */
             private const string HOW_TO_FIX = 'Write each of these constants with its type, as const <type> NAME:';
 
-            /**
-             * The fixtures.
-             */
             private const string FIXTURES = 'tests/Fixtures/ClassConstants';
 
             public function test_every_class_constant_declares_its_type(): void

@@ -15,9 +15,6 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final readonly class VueTree
 {
-    /**
-     * The folders.
-     */
     private const array FOLDERS = ['resources/js', 'domain'];
 
     /**

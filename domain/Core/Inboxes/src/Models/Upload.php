@@ -72,9 +72,6 @@ final class Upload extends ChildModel implements ApiRecordProvider
         assignMessage as private __assignMessage;
     }
 
-    /**
-     * The words column.
-     */
     protected const string WORDS_COLUMN = 'name';
 
     /**
@@ -82,9 +79,6 @@ final class Upload extends ChildModel implements ApiRecordProvider
      */
     public const string IMAGE_MIME_PREFIX = 'image/';
 
-    /**
-     * The updated at.
-     */
     public const string|null UPDATED_AT = null;
 
     /**

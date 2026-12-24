@@ -67,9 +67,6 @@ final readonly class DataExitScan extends CodeValidator
      */
     public const string CALL_MARK = '@call:';
 
-    /**
-     * The output methods.
-     */
     private const array OUTPUT_METHODS = ['toArray', 'toJson', 'jsonSerialize', 'toResponse', 'transform', 'all'];
 
     /**
@@ -77,9 +74,6 @@ final readonly class DataExitScan extends CodeValidator
      */
     private const array OUTPUT_CALLS = ['hasSucceeded', 'json', 'structured', 'response'];
 
-    /**
-     * The carrier folder.
-     */
     private const string CARRIER_FOLDER = '#/(Events|Jobs)/|/States/(?!Attributes/).*State\.php$#';
 
     // ----------[ Rule ]----------

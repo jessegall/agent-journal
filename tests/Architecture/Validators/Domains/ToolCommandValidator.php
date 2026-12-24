@@ -44,9 +44,6 @@ use Tools\Refactoring\PHP\Tools\Domains\ToolCommandWriter;
  */
 final readonly class ToolCommandValidator extends CodeValidator
 {
-    /**
-     * The method.
-     */
     public const string METHOD = 'commandFor';
 
     /**
@@ -293,9 +290,6 @@ final readonly class ToolCommandValidator extends CodeValidator
     {
         return new class($this) extends CodeValidatorTestCase
         {
-            /**
-             * The folder.
-             */
             private const string FOLDER = 'tests/Fixtures/ToolCommands';
 
             /**

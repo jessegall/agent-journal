@@ -89,14 +89,8 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     use MatchesNumber;
     use MatchesWords;
 
-    /**
-     * The words column.
-     */
     protected const string WORDS_COLUMN = 'text';
 
-    /**
-     * The weight lowest.
-     */
     private const int WEIGHT_LOWEST = 0;
 
     /**

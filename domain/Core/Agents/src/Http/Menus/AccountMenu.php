@@ -29,9 +29,6 @@ use Override;
 #[ContextMenu(self::KEY)]
 final readonly class AccountMenu implements LazyMenu
 {
-    /**
-     * The key.
-     */
     public const string KEY = 'agents.account';
 
     /**

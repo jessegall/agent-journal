@@ -16,9 +16,6 @@ use Tests\Support\EngineTestCase;
 #[EngineTest(SetupRegistry::class)]
 final class SetupRegistryTest extends EngineTestCase
 {
-    /**
-     * The routes.
-     */
     private const array ROUTES = [
         'setup.connect',
         'setup.connect.folder',

@@ -30,9 +30,6 @@ final class StateTypeRegistryTest extends EngineTestCase
 {
     use SeedsAccounts;
 
-    /**
-     * The no core domains.
-     */
     private const string NO_CORE_DOMAINS = __DIR__.'/Fixtures/NoCoreDomains';
 
     public function test_a_domain_with_one_root_per_actor_type_names_its_states(): void

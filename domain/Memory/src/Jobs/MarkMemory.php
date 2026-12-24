@@ -35,19 +35,10 @@ final readonly class MarkMemory implements Job
      */
     public const string SAVED = 'memory.saved';
 
-    /**
-     * The edited.
-     */
     public const string EDITED = 'memory.edited';
 
-    /**
-     * The weighed.
-     */
     public const string WEIGHED = 'memory.weighed';
 
-    /**
-     * The deleted.
-     */
     public const string DELETED = 'memory.deleted';
 
     /**

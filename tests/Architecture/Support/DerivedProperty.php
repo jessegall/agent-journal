@@ -11,9 +11,6 @@ use Illuminate\Support\Str;
  */
 final readonly class DerivedProperty
 {
-    /**
-     * The text.
-     */
     private const string TEXT = '~"[^"\n]*"|`[^`]*`~';
 
     /**

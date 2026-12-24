@@ -21,9 +21,6 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class JournalCallScan extends CodeValidator
 {
-    /**
-     * The journal.
-     */
     private const string JOURNAL = 'journal';
 
     // ----------[ Rule ]----------

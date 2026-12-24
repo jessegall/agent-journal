@@ -32,9 +32,6 @@ use Tests\Support\EngineTestCase;
 #[EngineTest(Journal::class)]
 final class JournalTest extends EngineTestCase
 {
-    /**
-     * The no core domains.
-     */
     private const string NO_CORE_DOMAINS = __DIR__.'/Fixtures/NoCoreDomains';
 
     public function test_the_extensions_of_an_interface_come_from_the_domains_that_run(): void

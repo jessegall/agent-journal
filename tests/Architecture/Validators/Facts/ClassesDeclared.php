@@ -64,9 +64,6 @@ final readonly class ClassesDeclared extends CodeValidator
                 ];
             }
 
-            /**
-             * The how to fix.
-             */
             private const string HOW_TO_FIX = 'Move the test that needs the database out of the unit tests, or drop the rows:';
 
             public function test_no_unit_test_uses_the_hook_database(): void

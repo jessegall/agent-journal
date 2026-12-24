@@ -17,9 +17,6 @@ use App\Engine\Options\Some;
  */
 final readonly class CodexPatch
 {
-    /**
-     * The input.
-     */
     private const string INPUT = 'command';
 
     /**
@@ -31,9 +28,6 @@ final readonly class CodexPatch
         '*** Delete File: ' => FileChangeType::Delete,
     ];
 
-    /**
-     * The move header.
-     */
     private const string MOVE_HEADER = '*** Move to: ';
 
     /**

@@ -16,14 +16,8 @@ use Throwable;
  */
 final class ScreenTour
 {
-    /**
-     * The width.
-     */
     private const int WIDTH = 140;
 
-    /**
-     * The height.
-     */
     private const int HEIGHT = 45;
 
     /**

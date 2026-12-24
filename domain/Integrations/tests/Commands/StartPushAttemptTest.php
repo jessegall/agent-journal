@@ -24,9 +24,6 @@ final class StartPushAttemptTest extends EngineTestCase
 {
     use SeedsIntegrations;
 
-    /**
-     * The digest.
-     */
     private const string DIGEST = 'a1b2c3';
 
     public function test_each_push_is_a_new_attempt_with_its_own_token_and_container(): void

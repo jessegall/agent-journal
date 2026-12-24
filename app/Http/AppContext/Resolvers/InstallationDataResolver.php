@@ -18,9 +18,6 @@ use Override;
  */
 final readonly class InstallationDataResolver implements PageResolver
 {
-    /**
-     * The version.
-     */
     private const string VERSION = '6';
 
     public function __construct(

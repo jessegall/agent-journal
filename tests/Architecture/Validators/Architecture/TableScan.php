@@ -28,24 +28,12 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class TableScan extends CodeValidator
 {
-    /**
-     * The db.
-     */
     private const string DB = 'Illuminate\\Support\\Facades\\DB';
 
-    /**
-     * The schema.
-     */
     private const string SCHEMA = 'Illuminate\\Support\\Facades\\Schema';
 
-    /**
-     * The query table methods.
-     */
     private const array QUERY_TABLE_METHODS = ['from', 'join', 'leftJoin', 'rightJoin', 'crossJoin'];
 
-    /**
-     * The schema types.
-     */
     private const array SCHEMA_TYPES = [
         'create' => TableType::Create,
         'hasTable' => TableType::Read,

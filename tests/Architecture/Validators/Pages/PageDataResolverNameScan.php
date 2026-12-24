@@ -22,14 +22,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class PageDataResolverNameScan extends CodeValidator
 {
-    /**
-     * The base.
-     */
     private const string BASE = 'PageDataResolver';
 
-    /**
-     * The suffix.
-     */
     private const string SUFFIX = 'DataResolver';
 
     // ----------[ Rule ]----------
@@ -110,9 +104,6 @@ final readonly class PageDataResolverNameScan extends CodeValidator
                 ];
             }
 
-            /**
-             * The fix.
-             */
             private const string FIX = 'Put these lines in a file and rename them with php tools/refactor move-classes --list=<file> --apply:';
 
             public function test_a_misnamed_resolver_is_renamed_with_data_before_resolver(): void

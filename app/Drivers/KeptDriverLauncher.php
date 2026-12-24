@@ -44,9 +44,6 @@ final readonly class KeptDriverLauncher
      */
     private const int GONE_TRIES = 60;
 
-    /**
-     * The gone milliseconds.
-     */
     private const int GONE_MILLISECONDS = 100;
 
     public function __construct(

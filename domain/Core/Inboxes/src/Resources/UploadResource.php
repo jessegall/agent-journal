@@ -29,9 +29,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 #[MapInputName(SnakeCaseMapper::class)]
 final class UploadResource extends JournalResource implements UploadContract
 {
-    /**
-     * The MIME type of a PDF.
-     */
     private const string PDF_MIME_TYPE = 'application/pdf';
 
     /**

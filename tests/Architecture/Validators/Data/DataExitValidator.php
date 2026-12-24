@@ -324,9 +324,6 @@ final readonly class DataExitValidator extends CodeValidator
                 ];
             }
 
-            /**
-             * The fixture.
-             */
             private const string FIXTURE = 'tests/Fixtures/DataExits';
 
             public function test_a_crossing_dto_an_internal_data_a_model_data_and_a_dto_named_data_are_named_and_the_right_bases_pass(): void

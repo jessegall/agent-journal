@@ -28,9 +28,6 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\GeneratorReturnWriter;
  */
 final readonly class GeneratorReturnValidator extends CodeValidator
 {
-    /**
-     * The generator.
-     */
     private const string GENERATOR = 'Generator';
 
     // ----------[ Rule ]----------
@@ -145,9 +142,6 @@ final readonly class GeneratorReturnValidator extends CodeValidator
     {
         return new class($this) extends CodeValidatorTestCase
         {
-            /**
-             * The fixture.
-             */
             private const string FIXTURE = 'tests/Fixtures/GeneratorReturns/Shelf.php';
 
             /**

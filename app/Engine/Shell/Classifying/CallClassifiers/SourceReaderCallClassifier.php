@@ -16,9 +16,6 @@ use Override;
  */
 final readonly class SourceReaderCallClassifier implements CallClassifier
 {
-    /**
-     * The source readers.
-     */
     private const array SOURCE_READERS = ['eval', 'source', '.', 'ksh', 'fish'];
 
     #[Override]

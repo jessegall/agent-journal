@@ -47,74 +47,32 @@ final class ScriptsRootStateTest extends EngineTestCase
     use ResolvesNotifications;
     use SeedsAccounts;
 
-    /**
-     * The sample read the diff.
-     */
     private const string SAMPLE_READ_THE_DIFF = 'Read the diff.';
 
-    /**
-     * The sample task.
-     */
     private const string SAMPLE_TASK = 'Answer it';
 
-    /**
-     * The sample seen.
-     */
     private const string SAMPLE_SEEN = 'Seen.';
 
-    /**
-     * The urgent script.
-     */
     private const string URGENT_SCRIPT = 'Urgent';
 
-    /**
-     * The unfinished.
-     */
     private const string UNFINISHED = 'There is still a TODO in your message.';
 
-    /**
-     * The tidy up.
-     */
     private const string TIDY_UP = 'Tidy up your worktree.';
 
-    /**
-     * The question title.
-     */
     private const string QUESTION_TITLE = 'Which database?';
 
-    /**
-     * The question script.
-     */
     private const string QUESTION_SCRIPT = "USE Journal.Questions.Events\nUSE Journal.Chat.Pages\n\nGLOBAL SCOPE Journal.Actors.Scope.User\n\nON QuestionCreated AS event\n  REQUIRE event.inboxId IS NOT EMPTY\n  SEND \"{event.title}\"\n  REDIRECT Chat event.inboxId\nEND\n";
 
-    /**
-     * The author line.
-     */
     private const string AUTHOR_LINE = 'Task {event.number} is yours: {event.title}.';
 
-    /**
-     * The open line.
-     */
     private const string OPEN_LINE = 'An open task: {event.title}.';
 
-    /**
-     * The todo body.
-     */
     private const string TODO_BODY = 'Fix the TODO first';
 
-    /**
-     * The redirect script.
-     */
     private const string REDIRECT_SCRIPT = "USE Journal.Inboxes.Events\nUSE Journal.Chat.Pages\n\nGLOBAL SCOPE Journal.Actors.Scope.Me\n\nON MessageCreated AS event\n  IF actor.type IS \"Journal.Actors.Scope.User\"\n    REDIRECT Chat event.inboxId\n  END\nEND\n";
 
-    /**
-     * The urgent body.
-     */
     private const string URGENT_BODY = 'This is urgent';
 
-    /**
-     * The how it works.
-     */
     private const string HOW_IT_WORKS = 'Tasks go in the plan, questions go here.';
 
     public function test_a_message_in_a_chat_of_the_agent_runs_its_handler_as_the_agent(): void

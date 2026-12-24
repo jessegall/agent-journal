@@ -30,9 +30,6 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
 {
     use SeedsStorage;
 
-    /**
-     * The commit.
-     */
     private const string COMMIT = '0123456789abcdef0123456789abcdef01234567';
 
     public function test_a_separate_copy_is_cloned_into_its_volume_on_a_new_branch_and_confirmed(): void

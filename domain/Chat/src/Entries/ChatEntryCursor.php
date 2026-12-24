@@ -17,9 +17,6 @@ final readonly class ChatEntryCursor
      */
     public const string PATTERN = '/^(older|newer|around):'.ChronologicalPosition::PATTERN.'$/';
 
-    /**
-     * The separator.
-     */
     private const string SEPARATOR = ':';
 
     private function __construct(

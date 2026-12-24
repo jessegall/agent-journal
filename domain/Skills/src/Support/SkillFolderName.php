@@ -12,14 +12,8 @@ use App\Engine\Options\Option;
  */
 final readonly class SkillFolderName
 {
-    /**
-     * The maximum length.
-     */
     private const int MAXIMUM_LENGTH = 64;
 
-    /**
-     * The fallback.
-     */
     private const string FALLBACK = 'skill';
 
     /**

@@ -23,9 +23,6 @@ final class ChooseTransferMenuControllerTest extends EngineTestCase
 {
     use SeedsTransfers;
 
-    /**
-     * The list.
-     */
     private const string LIST = "head\tnone\nfile\ttracked\t100644\taaaa\t4\tREADME\nfile\ttracked\t100644\tbbbb\t4\tnotes.md";
 
     public function test_a_file_chosen_on_the_screen_is_left_out_and_comes_back_when_chosen_again(): void

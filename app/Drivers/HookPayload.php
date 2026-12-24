@@ -16,9 +16,6 @@ use Illuminate\Support\Str;
  */
 final readonly class HookPayload
 {
-    /**
-     * The event.
-     */
     private const string EVENT = 'hook_event_name';
 
     /**
@@ -31,9 +28,6 @@ final readonly class HookPayload
      */
     private const string ERROR = 'error';
 
-    /**
-     * The tool name.
-     */
     private const string TOOL_NAME = 'tool_name';
 
     /**
@@ -66,29 +60,14 @@ final readonly class HookPayload
      */
     private const string SESSION_ID = 'session_id';
 
-    /**
-     * The current folder.
-     */
     private const string CURRENT_FOLDER = 'cwd';
 
-    /**
-     * The tool input.
-     */
     private const string TOOL_INPUT = 'tool_input';
 
-    /**
-     * The command.
-     */
     private const string COMMAND = 'command';
 
-    /**
-     * The tool use id.
-     */
     private const string TOOL_USE_ID = 'tool_use_id';
 
-    /**
-     * The tool response.
-     */
     private const string TOOL_RESPONSE = 'tool_response';
 
     /**
@@ -111,14 +90,8 @@ final readonly class HookPayload
      */
     private const string IS_ERROR = 'isError';
 
-    /**
-     * The stdout.
-     */
     private const string STDOUT = 'stdout';
 
-    /**
-     * The stderr.
-     */
     private const string STDERR = 'stderr';
 
     /**

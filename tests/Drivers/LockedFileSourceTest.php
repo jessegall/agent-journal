@@ -15,14 +15,8 @@ use Tests\Support\EngineTestCase;
 #[Tests(LockedFileSource::class)]
 final class LockedFileSourceTest extends EngineTestCase
 {
-    /**
-     * The url.
-     */
     private const string URL = 'https://downloads.test/locked.bin';
 
-    /**
-     * The bytes.
-     */
     private const string BYTES = 'the bytes the lock was written from';
 
     public function test_a_download_with_the_locked_digest_is_kept(): void

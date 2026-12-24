@@ -19,9 +19,6 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 #[RunEvery(1)]
 final class ToolkitCatalogueRefresh implements BusMessage, ShouldQueue
 {
-    /**
-     * The imported digest.
-     */
     private const string IMPORTED_DIGEST = 'toolkits.imported_catalog_digest';
 
     /**

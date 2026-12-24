@@ -23,14 +23,8 @@ final class ApplyProjectTransferTest extends EngineTestCase
 {
     use SeedsTransfers;
 
-    /**
-     * The machine list.
-     */
     private const string MACHINE_LIST = "head\tnone\nfile\ttracked\t100644\taaaa\t4\tREADME";
 
-    /**
-     * The server list.
-     */
     private const string SERVER_LIST = "head\tnone\nfile\ttracked\t100644\tbbbb\t2\tREADME";
 
     public function test_the_chosen_files_are_sent_into_a_copy_of_the_current_files_once(): void

@@ -28,9 +28,6 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class RelationQueryScan extends CodeValidator
 {
-    /**
-     * The relation types.
-     */
     private const array RELATION_TYPES = [
         'BelongsTo',
         'BelongsToMany',
@@ -156,9 +153,6 @@ final readonly class RelationQueryScan extends CodeValidator
                 ];
             }
 
-            /**
-             * The fixtures.
-             */
             private const string FIXTURES = 'tests/Fixtures/RelationQueries';
 
             public function test_a_query_on_a_relation_outside_its_model_is_found_and_the_query_inside_the_model_is_not(): void

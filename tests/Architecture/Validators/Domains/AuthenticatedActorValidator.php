@@ -41,19 +41,10 @@ final readonly class AuthenticatedActorValidator extends CodeValidator
      */
     private const string ACTING_AS = 'actingAs';
 
-    /**
-     * The interface.
-     */
     private const string INTERFACE = 'AuthenticatedCommand';
 
-    /**
-     * The trait.
-     */
     private const string TRAIT = 'HasAuthenticatedActor';
 
-    /**
-     * The property.
-     */
     private const string PROPERTY = 'authenticatedActorId';
 
     /**
@@ -61,9 +52,6 @@ final readonly class AuthenticatedActorValidator extends CodeValidator
      */
     private const string BINDING = 'withAuthenticatedActor';
 
-    /**
-     * The binder.
-     */
     private const string BINDER = 'BindAuthenticatedActorMiddleware';
 
     // ----------[ Rule ]----------

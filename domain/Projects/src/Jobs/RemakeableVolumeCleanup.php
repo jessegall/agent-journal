@@ -19,9 +19,6 @@ use Illuminate\Contracts\Queue\ShouldQueue;
  */
 final class RemakeableVolumeCleanup implements BusMessage, ShouldQueue
 {
-    /**
-     * The waiting days.
-     */
     public const string WAITING_DAYS = 'projects.remakeable_volume_days';
 
     /**

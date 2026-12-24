@@ -30,14 +30,8 @@ final class TerminalDriverTest extends EngineTestCase
 {
     use SeedsAccounts;
 
-    /**
-     * The session.
-     */
     private const string SESSION = '00000000-0000-4000-8000-000000000001';
 
-    /**
-     * The token.
-     */
     private const string TOKEN = 'a-token-of-forty-characters-for-the-test';
 
     public function test_the_first_prompt_is_the_last_argument_and_the_next_is_typed_while_idle(): void

@@ -19,9 +19,6 @@ use Override;
  */
 final readonly class DockerFilePublisher implements FilePublisher
 {
-    /**
-     * The current link.
-     */
     private const string CURRENT_LINK = 'current';
 
     public function __construct(

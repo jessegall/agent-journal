@@ -14,24 +14,12 @@ use App\Engine\Docker\Dto\Mount;
  */
 final readonly class LinkKeyFinder
 {
-    /**
-     * The image.
-     */
     private const string IMAGE = 'journal-link-key-check';
 
-    /**
-     * The dockerfile.
-     */
     private const string DOCKERFILE = 'domain/Projects/resources/link-key-check/Dockerfile';
 
-    /**
-     * The seconds limit.
-     */
     private const int SECONDS_LIMIT = 60;
 
-    /**
-     * The exit key found.
-     */
     private const int EXIT_KEY_FOUND = 3;
 
     public function __construct(private ShortLivedContainerRunner $containers) {}

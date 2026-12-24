@@ -17,9 +17,6 @@ use Tests\Support\EngineTestCase;
 #[Tests(FolderReach::class)]
 final class FolderReachTest extends EngineTestCase
 {
-    /**
-     * The folder.
-     */
     private const string FOLDER = '/Users/ada/.local/share/journal/worktrees/ada-builder/project';
 
     /**

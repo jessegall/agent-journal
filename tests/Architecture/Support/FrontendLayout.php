@@ -17,14 +17,8 @@ use Tests\Support\ScanCache\DomainFileReader;
  */
 final readonly class FrontendLayout
 {
-    /**
-     * The shell.
-     */
     private const string SHELL = 'resources/js';
 
-    /**
-     * The import.
-     */
     public const string IMPORT = '/(?:\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)([\'"])([^\'"\n]+)\1/';
 
     /**

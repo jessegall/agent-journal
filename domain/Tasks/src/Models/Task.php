@@ -172,9 +172,6 @@ final class Task extends RootModel implements
     }
     use TaskRelationApi;
 
-    /**
-     * The words column.
-     */
     protected const string WORDS_COLUMN = 'title';
 
     /**

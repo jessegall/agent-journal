@@ -121,14 +121,8 @@ final readonly class ModelThrowValidator extends CodeValidator
                 ];
             }
 
-            /**
-             * The how to fix.
-             */
             private const string HOW_TO_FIX = 'Move each throw into an assert method under Asserts: ';
 
-            /**
-             * The fixture.
-             */
             private const string FIXTURE = 'tests/Fixtures/ModelThrows/ThrowsOutsideAnAssert.php';
 
             public function test_every_model_throws_only_from_an_assert_method(): void

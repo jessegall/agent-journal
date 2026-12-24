@@ -28,14 +28,8 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class CollectionArrayScan extends CodeValidator
 {
-    /**
-     * The array conversions.
-     */
     private const array ARRAY_CONVERSIONS = ['all', 'toArray'];
 
-    /**
-     * The collection methods.
-     */
     private const array COLLECTION_METHODS = [
         'array_column' => 'pluck',
         'array_filter' => 'filter',

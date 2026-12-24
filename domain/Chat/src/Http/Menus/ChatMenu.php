@@ -33,9 +33,6 @@ use Override;
 #[Dialog(ChatUsersDialog::class)]
 final readonly class ChatMenu implements LazyMenu
 {
-    /**
-     * The key.
-     */
     public const string KEY = 'chat.chat';
 
     /**

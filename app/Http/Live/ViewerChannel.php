@@ -11,14 +11,8 @@ use Illuminate\Broadcasting\PrivateChannel;
  */
 final readonly class ViewerChannel
 {
-    /**
-     * The pattern.
-     */
     public const string PATTERN = 'journal.user.{userId}';
 
-    /**
-     * The prefix.
-     */
     private const string PREFIX = 'journal.user.';
 
     /**

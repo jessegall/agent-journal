@@ -359,9 +359,6 @@ final readonly class PureValidatorValidator extends CodeValidator
                 ];
             }
 
-            /**
-             * The fixtures.
-             */
             private const string FIXTURES = 'tests/Fixtures/PureValidators';
 
             public function test_every_way_around_the_parsed_file_is_found_and_a_pure_validator_passes(): void

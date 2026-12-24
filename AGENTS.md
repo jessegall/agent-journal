@@ -449,7 +449,7 @@ Keep hot reload off while agents work. The owner can apply a commit with Update 
 
 - Every class, and every method that is no test, constructor or filled in contract, says in one plain sentence what it does or gives back. A second sentence only for what the first cannot say, such as what an empty result means.
 - Never how it does it, who calls it, what it replaced or what it will become. No metaphors: code does not know, ask or hear.
-- Say what a reader cannot guess from the name.
+- Say what a reader cannot guess from the name. A constant whose name says it all has no comment.
 - A comment with tags names every parameter and the return. Give a column type the generator cannot know with `@column` at `casts()`.
 
 ### Laravel and the outside

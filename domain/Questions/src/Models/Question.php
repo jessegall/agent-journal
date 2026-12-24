@@ -104,9 +104,6 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
     use MatchesWords;
     use QuestionRelationApi;
 
-    /**
-     * The words column.
-     */
     protected const string WORDS_COLUMN = 'title';
 
     /**

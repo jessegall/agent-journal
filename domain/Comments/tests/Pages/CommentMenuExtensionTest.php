@@ -24,9 +24,6 @@ use Tests\Support\EngineTestCase;
 #[Tests(CommentMenuExtension::class)]
 final class CommentMenuExtensionTest extends EngineTestCase
 {
-    /**
-     * The comment.
-     */
     private const string COMMENT = 'Agreed.';
 
     public function test_a_document_leads_with_comment_in_its_menu(): void

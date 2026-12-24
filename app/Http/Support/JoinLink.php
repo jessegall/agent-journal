@@ -14,9 +14,6 @@ use Illuminate\Contracts\Routing\UrlGenerator;
  */
 final readonly class JoinLink
 {
-    /**
-     * The days.
-     */
     private const int DAYS = 7;
 
     public function __construct(private UrlGenerator $urls) {}

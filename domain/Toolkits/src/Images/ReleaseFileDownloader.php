@@ -19,9 +19,6 @@ use Illuminate\Support\Str;
  */
 final readonly class ReleaseFileDownloader
 {
-    /**
-     * The program mode.
-     */
     private const int PROGRAM_MODE = 0755;
 
     public function __construct(

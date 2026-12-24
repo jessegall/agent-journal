@@ -17,19 +17,10 @@ use Illuminate\Support\Str;
  */
 final readonly class LinkedFolderSnapshotter
 {
-    /**
-     * The image.
-     */
     private const string IMAGE = 'journal-plugin-received';
 
-    /**
-     * The dockerfile.
-     */
     private const string DOCKERFILE = 'domain/Plugins/resources/received/Dockerfile';
 
-    /**
-     * The seconds limit.
-     */
     private const int SECONDS_LIMIT = 300;
 
     public function __construct(private ShortLivedContainerRunner $containers, private ReceivedFileDisk $received) {}

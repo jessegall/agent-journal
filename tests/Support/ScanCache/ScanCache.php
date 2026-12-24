@@ -38,9 +38,6 @@ final class ScanCache
      */
     private const string WALK_STAMP_KEY = 'walk-stamp';
 
-    /**
-     * The walk stamp seconds.
-     */
     private const int WALK_STAMP_SECONDS = 7 * 24 * 3600;
 
     /**

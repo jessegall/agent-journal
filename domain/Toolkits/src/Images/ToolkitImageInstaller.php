@@ -31,9 +31,6 @@ use Throwable;
  */
 final readonly class ToolkitImageInstaller
 {
-    /**
-     * The build seconds.
-     */
     private const int BUILD_SECONDS = 1800;
 
     /**

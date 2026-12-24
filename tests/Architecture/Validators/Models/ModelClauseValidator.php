@@ -198,14 +198,8 @@ final readonly class ModelClauseValidator extends CodeValidator
                 ];
             }
 
-            /**
-             * The how to fix.
-             */
             private const string HOW_TO_FIX = 'Name each clause as a scope under Scopes and chain it: ';
 
-            /**
-             * The fixture.
-             */
             private const string FIXTURE = 'tests/Fixtures/ModelClauses/WhereOutsideAScope.php';
 
             public function test_every_model_writes_its_clauses_only_in_scopes_and_relations(): void

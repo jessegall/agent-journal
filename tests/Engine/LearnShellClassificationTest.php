@@ -19,9 +19,6 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(LearnShellClassificationCommand::class)]
 final class LearnShellClassificationTest extends EngineTestCase
 {
-    /**
-     * The sample shape.
-     */
     private const string SAMPLE_SHAPE = 'zork --fast <path>';
 
     /**

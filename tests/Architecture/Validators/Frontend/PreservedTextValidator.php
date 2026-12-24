@@ -21,9 +21,6 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class PreservedTextValidator extends CodeValidator
 {
-    /**
-     * The preserved.
-     */
     private const string PRESERVED = 'whitespace-pre';
 
     // ----------[ Rule ]----------

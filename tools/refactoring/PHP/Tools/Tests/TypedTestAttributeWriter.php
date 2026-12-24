@@ -172,9 +172,6 @@ final class TypedTestAttributeWriter extends RefactorTool
     {
         return new class extends RefactorToolTestCase
         {
-            /**
-             * The fixtures.
-             */
             private const string FIXTURES = 'tests/Fixtures/RefactorTools/TypedTestAttributes';
 
             /**

@@ -9,9 +9,6 @@ namespace Domain\Toolkits\Catalog;
  */
 final readonly class ToolkitDigest
 {
-    /**
-     * The json flags.
-     */
     private const int JSON_FLAGS = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR;
 
     /**

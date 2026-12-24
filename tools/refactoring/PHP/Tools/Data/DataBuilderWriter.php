@@ -43,14 +43,8 @@ final class DataBuilderWriter extends CodeGenerator
      */
     private const int LIST_WIDTH = 120 - 36;
 
-    /**
-     * The folder.
-     */
     private const string FOLDER = 'Builders';
 
-    /**
-     * The building.
-     */
     private const string BUILDING = 'App\Engine\Data\ValueBuilding';
 
     /**

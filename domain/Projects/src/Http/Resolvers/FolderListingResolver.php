@@ -19,9 +19,6 @@ use Override;
  */
 final readonly class FolderListingResolver implements PageResolver
 {
-    /**
-     * The path.
-     */
     public const string PATH = 'path';
 
     public function __construct(private FolderBrowseRequest $request, private SystemBridge $bridge) {}

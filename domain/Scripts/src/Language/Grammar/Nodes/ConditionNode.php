@@ -23,9 +23,6 @@ use Spatie\LaravelData\Contracts\PropertyMorphableData;
  */
 abstract class ConditionNode extends JournalData implements PropertyMorphableData
 {
-    /**
-     * The morphed by.
-     */
     private const string MORPHED_BY = 'type';
 
     /**

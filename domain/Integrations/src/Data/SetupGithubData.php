@@ -15,9 +15,6 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
  */
 final class SetupGithubData extends JournalData
 {
-    /**
-     * The session key.
-     */
     private const string SESSION_KEY = 'setup.github';
 
     /**

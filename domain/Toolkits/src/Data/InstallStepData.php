@@ -24,9 +24,6 @@ use Spatie\LaravelData\Attributes\Validation\Present;
  */
 final class InstallStepData extends JournalData implements EntryDefinition
 {
-    /**
-     * The programs folder.
-     */
     private const string PROGRAMS_FOLDER = '/opt/programs';
 
     /**

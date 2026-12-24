@@ -36,9 +36,6 @@ final readonly class SilentMutationScan extends CodeValidator
      */
     private const array SELF_WRITES = ['saveAndAssert', 'deleteAndAssert', 'saveOrFail'];
 
-    /**
-     * The raise.
-     */
     private const string RAISE = 'raise';
 
     /**
@@ -221,24 +218,12 @@ final readonly class SilentMutationScan extends CodeValidator
                 ];
             }
 
-            /**
-             * The fixture.
-             */
             private const string FIXTURE = 'tests/Fixtures/MutationEvents/FixtureNote.php';
 
-            /**
-             * The silent models.
-             */
             private const string SILENT_MODELS = 'tests/Architecture/SilentModels.php';
 
-            /**
-             * The how to fix.
-             */
             private const string HOW_TO_FIX = "Raise a named event of the model's subject group from each of these mutations:\n";
 
-            /**
-             * The list to shrink.
-             */
             private const string LIST_TO_SHRINK = 'These models raise an event from every mutation now; take them off '
                 .self::SILENT_MODELS.":\n";
 

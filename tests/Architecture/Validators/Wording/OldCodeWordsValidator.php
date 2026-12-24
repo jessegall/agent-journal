@@ -23,27 +23,15 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class OldCodeWordsValidator extends CodeValidator
 {
-    /**
-     * The name start.
-     */
     private const string NAME_START = '(?<![a-zA-Z0-9_\x80-\xff])';
 
-    /**
-     * The name end.
-     */
     private const string NAME_END = '(?![a-zA-Z0-9_\x80-\xff])';
 
-    /**
-     * The old name.
-     */
     private const string OLD_NAME = '~'.self::NAME_START
         .'(?:(?:Legacy|Old|Deprecated|legacy|deprecated)[A-Z_]'
         .'|(?:TerminalHandling|OpenJournalTerminal(?:Command|Handler)?)'.self::NAME_END.')'
         .'|[a-z](?:Legacy|Deprecated)(?:[A-Z_]|'.self::NAME_END.')~';
 
-    /**
-     * The old comment.
-     */
     private const string OLD_COMMENT = '/(?<!@)\b(?:legacy|deprecated|the old (?:parser|code|way|version)'
         .'|kept for now|until the cutover|stays until a cutover)\b/i';
 

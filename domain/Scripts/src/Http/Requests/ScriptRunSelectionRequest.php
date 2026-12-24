@@ -15,9 +15,6 @@ abstract class ScriptRunSelectionRequest extends ScriptRequest
 {
     use ParsesOptionalInput;
 
-    /**
-     * The test run.
-     */
     private const string TEST_RUN = 'testRun';
 
     /**

@@ -35,19 +35,10 @@ final class ScriptStopStateTest extends EngineTestCase
     use ResolvesNotifications;
     use SeedsAccounts;
 
-    /**
-     * The sample seen.
-     */
     private const string SAMPLE_SEEN = 'Seen.';
 
-    /**
-     * The run folder.
-     */
     private const string RUN_FOLDER = '/workspace/shop';
 
-    /**
-     * The look again.
-     */
     private const string LOOK_AGAIN = 'Read {file} once more before you stop.';
 
     public function test_the_third_stop_of_an_agent_requests_a_handover_while_another_agent_counts_apart(): void

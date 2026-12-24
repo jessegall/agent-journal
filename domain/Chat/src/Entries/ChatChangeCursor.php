@@ -40,9 +40,6 @@ final readonly class ChatChangeCursor
      */
     private const int KEY_LENGTH = 8;
 
-    /**
-     * The separator.
-     */
     private const string SEPARATOR = '|';
 
     /**

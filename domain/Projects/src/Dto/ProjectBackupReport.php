@@ -17,9 +17,6 @@ use Illuminate\Support\Str;
  */
 final class ProjectBackupReport extends JournalDto
 {
-    /**
-     * The damaged.
-     */
     private const string DAMAGED = 'damaged';
 
     /**

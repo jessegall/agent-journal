@@ -36,9 +36,6 @@ final class DriverRunTest extends EngineTestCase
     use SeedsAccounts;
     use SeedsInbox;
 
-    /**
-     * The inbox id.
-     */
     private const string INBOX_ID = '01jbbbbbbbbbbbbbbbbbbbbbb7';
 
     public function test_an_agent_number_in_the_run_subject_is_no_proof_of_delivery(): void

@@ -23,14 +23,8 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class MoveFrontend extends RefactorTool implements ArgumentReceiver
 {
-    /**
-     * The frontend folders.
-     */
     private const array FRONTEND_FOLDERS = ['resources/js', 'domain'];
 
-    /**
-     * The patterns.
-     */
     private const array PATTERNS = ['*.vue', '*.ts'];
 
     /**
@@ -398,14 +392,8 @@ final class MoveFrontend extends RefactorTool implements ArgumentReceiver
     {
         return new class extends RefactorToolTestCase
         {
-            /**
-             * The old.
-             */
             private const string OLD = 'resources/js/components/form/Pair.vue';
 
-            /**
-             * The new.
-             */
             private const string NEW = 'resources/js/pages/account/partials/Pair.vue';
 
             private string $tree;

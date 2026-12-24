@@ -38,14 +38,8 @@ final class DeleteProjectVolumeTest extends EngineTestCase
 {
     use SeedsStorage;
 
-    /**
-     * The spaced name.
-     */
     private const string SPACED_NAME = 'my notes.txt';
 
-    /**
-     * The contents.
-     */
     private const string CONTENTS = "new 12 notes.txt\nfingerprint of-the-notes";
 
     public function test_the_volume_and_its_storage_go_once_the_contents_are_the_agreed_ones(): void

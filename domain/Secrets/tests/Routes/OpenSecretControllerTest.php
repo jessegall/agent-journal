@@ -30,19 +30,10 @@ final class OpenSecretControllerTest extends EngineTestCase
     use SeedsProfiles;
     use SeedsSecrets;
 
-    /**
-     * The token.
-     */
     private const string TOKEN = 'a-token-of-forty-characters-for-the-test';
 
-    /**
-     * The process id.
-     */
     private const string PROCESS_ID = '01jcccccccccccccccccccccccc';
 
-    /**
-     * The value.
-     */
     private const string VALUE = 'made-up-value';
 
     public function test_an_agent_gets_the_value_once_the_owner_put_the_token_in_its_chat(): void

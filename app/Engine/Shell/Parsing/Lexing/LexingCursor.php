@@ -29,9 +29,6 @@ use App\Engine\Shell\Parsing\Lexing\Tokens\RedirectToken;
  */
 final class LexingCursor extends SourceCursor
 {
-    /**
-     * The blanks.
-     */
     private const string BLANKS = " \t";
 
     /**

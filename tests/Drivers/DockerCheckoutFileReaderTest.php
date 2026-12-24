@@ -26,9 +26,6 @@ final class DockerCheckoutFileReaderTest extends EngineTestCase
     use EndsStorageWork;
     use SeedsStorage;
 
-    /**
-     * The instructions.
-     */
     private const string INSTRUCTIONS = "#Agents\nWork-in-small-steps.\n";
 
     public function test_a_file_of_the_agents_folder_is_read_as_it_is_with_the_folder_seen_read_only(): void

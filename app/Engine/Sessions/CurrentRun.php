@@ -18,19 +18,10 @@ use Override;
  */
 final readonly class CurrentRun implements Contracts\CurrentRun
 {
-    /**
-     * The subject.
-     */
     private const string SUBJECT = 'acting_run_subject';
 
-    /**
-     * The actor id.
-     */
     private const string ACTOR_ID = 'acting_run_actor_id';
 
-    /**
-     * The run id.
-     */
     private const string RUN_ID = 'acting_run_id';
 
     public function __construct(private Repository $context, private CurrentActor $current) {}

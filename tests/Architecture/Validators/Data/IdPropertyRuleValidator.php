@@ -26,14 +26,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class IdPropertyRuleValidator extends CodeValidator
 {
-    /**
-     * The id name.
-     */
     private const string ID_NAME = '/(^id$|Id$)/';
 
-    /**
-     * The rules.
-     */
     private const array RULES = [Ulid::class, Uuid::class, ExternalId::class];
 
     // ----------[ Rule ]----------

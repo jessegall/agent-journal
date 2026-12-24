@@ -22,9 +22,6 @@ use Tests\Support\EngineTestCase;
 #[Tests(ReleaseFileDownloader::class)]
 final class ReleaseFileDownloaderTest extends EngineTestCase
 {
-    /**
-     * The program.
-     */
     private const string PROGRAM = "#!/bin/sh\necho demo\n";
 
     private Filesystem $files;

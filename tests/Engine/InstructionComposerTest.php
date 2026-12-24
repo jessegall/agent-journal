@@ -31,9 +31,6 @@ final class InstructionComposerTest extends EngineTestCase
     use EndsStorageWork;
     use SeedsStorage;
 
-    /**
-     * The project text.
-     */
     private const string PROJECT_TEXT = '# Rules for {{ agent.name }}';
 
     public function test_the_journal_pieces_come_first_in_key_order_with_nothing_left_to_fill_in(): void

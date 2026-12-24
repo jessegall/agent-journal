@@ -126,15 +126,9 @@ final readonly class JsonDecodeScan extends CodeValidator
     {
         return new class($this) extends CodeValidatorTestCase
         {
-            /**
-             * The how to fix.
-             */
             private const string HOW_TO_FIX = 'These json_decode calls read JSON as a loose array; '
                 ."hand the result straight to a Spatie value class's from(); ColumnJsonTest lists them:\n";
 
-            /**
-             * The recipients.
-             */
             private const array RECIPIENTS = ['from', 'collect', 'validateAndCreate'];
 
             /**

@@ -23,9 +23,6 @@ use Override;
 #[ContextMenu(self::KEY)]
 final readonly class TextMenu implements LazyMenu
 {
-    /**
-     * The key.
-     */
     public const string KEY = 'text';
 
     /**

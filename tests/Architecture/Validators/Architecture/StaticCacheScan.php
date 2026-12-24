@@ -148,9 +148,6 @@ final readonly class StaticCacheScan extends CodeValidator
                 ];
             }
 
-            /**
-             * The fixture.
-             */
             private const string FIXTURE = 'tests/Fixtures/StaticCache';
 
             #[TimeLimit(seconds: 15, reason: 'It parses every PHP file of app and the domains.')]

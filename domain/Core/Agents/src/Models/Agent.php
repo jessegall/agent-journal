@@ -185,9 +185,6 @@ final class Agent extends RootModel implements
     use MatchesNumber;
     use MatchesWords;
 
-    /**
-     * The words column.
-     */
     protected const string WORDS_COLUMN = 'name';
 
     /**

@@ -52,9 +52,6 @@ use Tests\Support\WorkingLauncher;
 #[EngineTest(SessionRunner::class)]
 final class SessionRunnerTest extends EngineTestCase
 {
-    /**
-     * The refused stop text.
-     */
     private const string REFUSED_STOP_TEXT = 'It has stopped.';
 
     public function test_a_turn_whose_driver_fails_to_start_ends_its_run(): void

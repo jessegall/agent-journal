@@ -30,9 +30,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[PageRequest(ScriptChatStartRequest::class)]
 final class ScriptChatStartPage extends ScriptPanelPageLayout
 {
-    /**
-     * The route.
-     */
     public const string ROUTE = '/scripts/{script}/chat/start';
 
     /**

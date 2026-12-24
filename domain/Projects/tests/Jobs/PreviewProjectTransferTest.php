@@ -21,14 +21,8 @@ final class PreviewProjectTransferTest extends EngineTestCase
 {
     use SeedsTransfers;
 
-    /**
-     * The list script.
-     */
     private const string LIST_SCRIPT = 'domain/Projects/resources/file-list/list.sh';
 
-    /**
-     * The folders script.
-     */
     private const string FOLDERS_SCRIPT = 'domain/Projects/tests/Support/scripts/transfer-folders.sh';
 
     public function test_the_preview_lists_what_each_side_changed_since_the_commit_both_started_from(): void

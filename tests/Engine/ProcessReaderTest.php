@@ -22,9 +22,6 @@ use Tests\Support\Attributes\EngineTest;
 #[EngineTest(ProcessReader::class)]
 final class ProcessReaderTest extends TestDomainTestCase
 {
-    /**
-     * The command.
-     */
     private const string COMMAND = 'echo hello';
 
     public function test_a_shell_call_before_and_after_keeps_a_finished_process_with_its_output(): void
