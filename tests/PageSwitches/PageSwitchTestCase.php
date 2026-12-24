@@ -33,6 +33,11 @@ abstract class PageSwitchTestCase extends EngineTestCase
 {
     use SwitchesPages;
 
+    /**
+     * From how many pages one test opens another; a page of a chat takes the longest to open.
+     */
+    private const int PAGES_AT_A_TIME = 2;
+
     private PagePropsRecorder $pageProps;
 
     #[Override]
@@ -105,8 +110,31 @@ abstract class PageSwitchTestCase extends EngineTestCase
         }
     }
 
-    #[DataProvider('addresses')]
-    public function test_a_page_opened_from_a_page_beside_it_is_the_page_opened_whole(string $address): void
+    /**
+     * Each page this test opens with the pages it is opened from, a few at a time, so no test opens many pages.
+     *
+     * @return iterable<string, array{string, list<string>}>
+     */
+    final public static function switches(): iterable
+    {
+        foreach (self::addresses() as $address => [$opened]) {
+            $beside = self::pagesNear($opened);
+
+            // A page with none beside it is still opened whole.
+            $groups = $beside === [] ? [[]] : array_chunk($beside, self::PAGES_AT_A_TIME);
+
+            foreach ($groups as $number => $near) {
+                yield $number === 0 ? $address : "{$address}, more ({$number})" => [$opened, $near];
+            }
+        }
+    }
+
+    /**
+     * @param  string  $address
+     * @param  list<string>  $near
+     */
+    #[DataProvider('switches')]
+    public function test_a_page_opened_from_a_page_beside_it_is_the_page_opened_whole(string $address, array $near): void
     {
         $this->openJournal($address);
 
@@ -114,8 +142,8 @@ abstract class PageSwitchTestCase extends EngineTestCase
         $destination = $this->addressWith($address, $records);
         $shown = [];
 
-        foreach ($this->pagesNear($address) as $near) {
-            $shown[] = $this->addressWith($near, $records);
+        foreach ($near as $from) {
+            $shown[] = $this->addressWith($from, $records);
         }
 
         $this->assertSameFromEach($shown, $destination);
@@ -264,7 +292,7 @@ abstract class PageSwitchTestCase extends EngineTestCase
      * @param  string  $address
      * @return list<string>
      */
-    private function pagesNear(string $address): array
+    private static function pagesNear(string $address): array
     {
         $pages = array_filter(self::pagesByAddress(), static::opens(...), ARRAY_FILTER_USE_KEY);
         $near = [];
