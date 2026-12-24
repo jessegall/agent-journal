@@ -15,9 +15,6 @@ use Tests\Support\EngineTestCase;
 #[EngineTest(UpdateStatus::class)]
 final class UpdateStatusTest extends EngineTestCase
 {
-    /**
-     * The installed.
-     */
     private const string INSTALLED = '1111111aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 
     public function test_an_update_whose_updater_wrote_lately_that_it_runs_is_updating(): void

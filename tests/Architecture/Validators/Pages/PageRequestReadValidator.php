@@ -28,14 +28,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class PageRequestReadValidator extends CodeValidator
 {
-    /**
-     * The plain request.
-     */
     private const string PLAIN_REQUEST = 'Illuminate\\Http\\Request';
 
-    /**
-     * The reads.
-     */
     private const array READS = [
         'route',
         'query',
@@ -56,9 +50,6 @@ final readonly class PageRequestReadValidator extends CodeValidator
         'post',
     ];
 
-    /**
-     * The page folders.
-     */
     private const string PAGE_FOLDERS = '#/Http/(Pages|Resolvers|Layouts)/#';
 
     /**

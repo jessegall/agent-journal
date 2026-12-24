@@ -39,9 +39,6 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class NameRenamer extends RefactorTool implements ArgumentReceiver
 {
-    /**
-     * The type types.
-     */
     private const array TYPE_TYPES = ['class', 'interface', 'trait', 'enum'];
 
     /**
@@ -539,14 +536,8 @@ final class NameRenamer extends RefactorTool implements ArgumentReceiver
     {
         return new class extends RefactorToolTestCase
         {
-            /**
-             * The fixture.
-             */
             private const string FIXTURE = 'tests/Fixtures/Architecture/Names';
 
-            /**
-             * The receiver fixtures.
-             */
             private const string RECEIVER_FIXTURES = 'tests/Fixtures/RefactorTools/RenameNames';
 
             /**

@@ -16,14 +16,8 @@ use Tests\Support\EngineTestCase;
 #[EngineTest(SingleWayRedirection::class)]
 final class SingleWayRedirectionTest extends EngineTestCase
 {
-    /**
-     * The folder address.
-     */
     private const string FOLDER_ADDRESS = '/setup/folder';
 
-    /**
-     * The back address.
-     */
     private const string BACK_ADDRESS = '/setup/welcome';
 
     public function test_a_step_with_one_way_on_goes_there_at_once(): void

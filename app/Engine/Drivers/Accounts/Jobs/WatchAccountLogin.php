@@ -22,9 +22,6 @@ use Illuminate\Contracts\Queue\ShouldQueue;
  */
 final class WatchAccountLogin implements BusMessage, ShouldQueue
 {
-    /**
-     * The validate interval seconds.
-     */
     private const int VALIDATE_INTERVAL_SECONDS = 2;
 
     public int $tries = 1;

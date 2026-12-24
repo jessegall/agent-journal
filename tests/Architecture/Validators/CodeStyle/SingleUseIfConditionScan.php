@@ -366,14 +366,8 @@ final readonly class SingleUseIfConditionScan extends CodeValidator
                 ];
             }
 
-            /**
-             * The fixture.
-             */
             private const string FIXTURE = 'tests/Fixtures/SingleUseIfCondition/Cleanup.php';
 
-            /**
-             * The folded fixture.
-             */
             private const string FOLDED_FIXTURE = 'tests/Fixtures/SingleUseIfCondition/cleanup-folded.txt';
 
             public function test_the_tool_leaves_the_fixture_with_nothing_to_find(): void

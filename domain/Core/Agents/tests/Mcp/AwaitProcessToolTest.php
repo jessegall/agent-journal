@@ -23,9 +23,6 @@ final class AwaitProcessToolTest extends EngineTestCase
     use SeedsAccounts;
     use StartsBackgroundProcesses;
 
-    /**
-     * The inbox id.
-     */
     private const string INBOX_ID = '01JBBBBBBBBBBBBBBBBBBBBBBB';
 
     public function test_the_acting_agent_waits_for_its_running_process(): void

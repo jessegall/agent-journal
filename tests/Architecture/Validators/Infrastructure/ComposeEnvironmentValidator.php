@@ -19,14 +19,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ComposeEnvironmentValidator extends CodeValidator
 {
-    /**
-     * The application image.
-     */
     private const string APPLICATION_IMAGE = '${COMPOSE_PROJECT_NAME}-app';
 
-    /**
-     * The shared environment.
-     */
     private const string SHARED_ENVIRONMENT = 'x-journal-environment';
 
     // ----------[ Rule ]----------

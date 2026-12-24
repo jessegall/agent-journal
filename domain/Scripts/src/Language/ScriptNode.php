@@ -22,9 +22,6 @@ use Spatie\LaravelData\Contracts\PropertyMorphableData;
  */
 abstract class ScriptNode extends JournalData implements PropertyMorphableData
 {
-    /**
-     * The morphed by.
-     */
     private const string MORPHED_BY = 'type';
 
     /**

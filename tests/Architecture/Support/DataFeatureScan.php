@@ -54,32 +54,17 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class DataFeatureScan implements FileScan
 {
-    /**
-     * The lazy factories.
-     */
     private const array LAZY_FACTORIES = [
         Lazy::class => ['create', 'inertia', 'closure', 'when', 'whenLoaded'],
         Inertia::class => ['optional', 'defer', 'once', 'merge', 'deepMerge'],
     ];
 
-    /**
-     * The key removers.
-     */
     private const array KEY_REMOVERS = ['array_diff_key', 'array_intersect_key', 'array_filter'];
 
-    /**
-     * The arr key removers.
-     */
     private const array ARR_KEY_REMOVERS = ['except', 'only', 'forget'];
 
-    /**
-     * The enum conversions.
-     */
     private const array ENUM_CONVERSIONS = ['from', 'tryFrom'];
 
-    /**
-     * The date conversions.
-     */
     private const array DATE_CONVERSIONS = ['parse', 'createFromFormat', 'make', 'instance', 'createFromInterface'];
 
     /**

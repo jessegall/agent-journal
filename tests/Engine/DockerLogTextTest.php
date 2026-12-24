@@ -20,9 +20,6 @@ final class DockerLogTextTest extends EngineTestCase
      */
     private const string FRAMED_LOGS = '010000000000001b6964656e7469747920313034383633353a3435333935363036350a020000000000001569643a20756e6b6e6f776e2049442031303030310a01000000000000216661756c74206e6f745f7772697461626c65203130303031202f666f6c6465720a';
 
-    /**
-     * The sample text.
-     */
     private const string SAMPLE_TEXT = "identity 1048635:453956065\nid: unknown ID 10001\nfault not_writable 10001 /folder\n";
 
     public function test_the_logs_of_a_container_without_a_terminal_are_read_without_their_frame_headers(): void

@@ -23,9 +23,6 @@ use Tools\Refactoring\PHP\Tools\Models\ModelSectionSorter;
  */
 final readonly class ModelSectionValidator extends CodeValidator
 {
-    /**
-     * The static call.
-     */
     private const string STATIC_CALL = '/\b([A-Z]\w*)::([a-z]\w*)\(/';
 
     // ----------[ Rule ]----------
@@ -308,9 +305,6 @@ final readonly class ModelSectionValidator extends CodeValidator
                 ];
             }
 
-            /**
-             * The how to fix.
-             */
             private const string HOW_TO_FIX = 'Sort them with php tools/refactor model-sections --apply: ';
 
             public function test_every_model_method_sits_in_a_known_section_in_order(): void

@@ -539,14 +539,8 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
                 ];
             }
 
-            /**
-             * The how to fix.
-             */
             private const string HOW_TO_FIX = 'Assert the exception class and its fields, or what the code builds.';
 
-            /**
-             * The fixture.
-             */
             private const string FIXTURE = 'tests/Fixtures/LiteralSentences';
 
             /**

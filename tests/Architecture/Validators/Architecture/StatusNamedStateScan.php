@@ -107,19 +107,10 @@ final readonly class StatusNamedStateScan extends CodeValidator
                 ];
             }
 
-            /**
-             * The status state.
-             */
             private const string STATUS_STATE = '/Status(\|null)? \$state\b/';
 
-            /**
-             * The fixture folder.
-             */
             private const string FIXTURE_FOLDER = 'Fixtures/Architecture/Statuses';
 
-            /**
-             * The how to fix.
-             */
             private const string HOW_TO_FIX = 'Name the value status, with every reader.';
 
             public function test_no_status_is_named_state(): void

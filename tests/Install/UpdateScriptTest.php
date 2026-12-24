@@ -25,9 +25,6 @@ final class UpdateScriptTest extends EngineTestCase
      */
     private const int READABLE_BY_OTHERS = 0004;
 
-    /**
-     * The sample details format serverversion.
-     */
     private const string SAMPLE_DETAILS_FORMAT_SERVERVERSION = 'info --format {{.ServerVersion}}';
 
     /**
@@ -35,9 +32,6 @@ final class UpdateScriptTest extends EngineTestCase
      */
     private const string SAMPLE_IMAGE_PRUNE = 'image prune -f --filter label=com.docker.compose.project=journal-fake';
 
-    /**
-     * The sample compose build.
-     */
     private const string SAMPLE_COMPOSE_BUILD = 'compose build';
 
     /**
@@ -45,34 +39,16 @@ final class UpdateScriptTest extends EngineTestCase
      */
     private const string SAMPLE_APP_LOGS = 'compose logs --no-color --tail 100 app';
 
-    /**
-     * The sample running storage work.
-     */
     private const string SAMPLE_RUNNING_STORAGE_WORK = 'Storage work (backup) in project 5';
 
-    /**
-     * The sample compose exec running work.
-     */
     private const string SAMPLE_COMPOSE_EXEC_RUNNING_WORK = 'compose exec -T app php artisan journal:running-work';
 
-    /**
-     * The sample postgresql database dump.
-     */
     private const string SAMPLE_POSTGRESQL_DATABASE_DUMP = 'PostgreSQL database dump';
 
-    /**
-     * The sample compose build every agent image.
-     */
     private const string SAMPLE_COMPOSE_BUILD_EVERY_AGENT_IMAGE = 'compose exec -T app php artisan agent-images:build';
 
-    /**
-     * The sample compose up d.
-     */
     private const string SAMPLE_COMPOSE_UP_D = 'compose up -d --remove-orphans';
 
-    /**
-     * The sample compose run rm.
-     */
     private const string SAMPLE_COMPOSE_RUN_RM = 'compose run --rm app php artisan migrate --force';
 
     /**
@@ -80,59 +56,26 @@ final class UpdateScriptTest extends EngineTestCase
      */
     private const string SAMPLE_COMPOSE_RELEASE_VALIDATION = 'compose run --rm app php artisan journal:check-release';
 
-    /**
-     * The sample another update is.
-     */
     private const string SAMPLE_ANOTHER_UPDATE_IS = 'Another update is running';
 
-    /**
-     * The sample an previous update.
-     */
     private const string SAMPLE_AN_PREVIOUS_UPDATE = 'An earlier update stopped at: migrate abc';
 
-    /**
-     * The sample does not response.
-     */
     private const string SAMPLE_DOES_NOT_RESPONSE = 'does not answer';
 
-    /**
-     * The sample tag journal fake.
-     */
     private const string SAMPLE_TAG_JOURNAL_FAKE = 'tag journal-fake-web:previous journal-fake-web';
 
-    /**
-     * The sample app not running.
-     */
     private const string SAMPLE_APP_NOT_RUNNING = 'service "app" is not running';
 
-    /**
-     * The sample compose exec down.
-     */
     private const string SAMPLE_COMPOSE_EXEC_DOWN = 'compose exec -T app php artisan down';
 
-    /**
-     * The sample compose exec up.
-     */
     private const string SAMPLE_COMPOSE_EXEC_UP = 'compose exec -T app php artisan up';
 
-    /**
-     * The roll app.
-     */
     private const string ROLL_APP = 'compose up -d --wait --wait-timeout 600 --no-deps --no-recreate --scale app=2 app';
 
-    /**
-     * The old app.
-     */
     private const string OLD_APP = '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b';
 
-    /**
-     * The new app unhealthy.
-     */
     private const string NEW_APP_UNHEALTHY = 'The new app did not become healthy.';
 
-    /**
-     * The drop new app.
-     */
     private const string DROP_NEW_APP = 'compose up -d --no-deps --no-recreate --scale app=1 app';
 
     private RecordedDocker|null $docker = null;

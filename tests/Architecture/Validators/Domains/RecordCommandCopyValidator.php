@@ -31,9 +31,6 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class RecordCommandCopyValidator extends CodeValidator
 {
-    /**
-     * The generic suffix.
-     */
     private const string GENERIC_SUFFIX = 'RecordCommand';
 
     // ----------[ Rule ]----------

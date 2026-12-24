@@ -21,9 +21,6 @@ use Spatie\LaravelData\Attributes\Validation\Url;
  */
 final class VerifyToolkitArchiveData extends CommandData
 {
-    /**
-     * The platforms.
-     */
     public const array PLATFORMS = ['linux/arm64', 'linux/amd64'];
 
     /**

@@ -22,9 +22,6 @@ final class StopAgentProcessesToolTest extends EngineTestCase
     use SeedsAssignments;
     use StartsBackgroundProcesses;
 
-    /**
-     * The inbox id.
-     */
     private const string INBOX_ID = '01JBBBBBBBBBBBBBBBBBBBBBBB';
 
     #[Override]

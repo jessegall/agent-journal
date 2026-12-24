@@ -119,17 +119,11 @@ final readonly class RawReflectionScan extends CodeValidator
         'getreturntype' => 'ReflectionType',
     ];
 
-    /**
-     * The wrapper methods.
-     */
     private const array WRAPPER_METHODS = [
         'getattributes' => 'Reflector::attributes(X::class), attribute(X::class) or hasAttribute(X::class)',
         'newinstance' => 'Reflector::attribute(X::class), which builds the attribute',
     ];
 
-    /**
-     * The type functions.
-     */
     private const array TYPE_FUNCTIONS = [
         'class_exists' => 'Reflector::isExistingClass($name)',
         'class_implements' => 'Reflector::of($target)->interfaces()',
@@ -144,14 +138,8 @@ final readonly class RawReflectionScan extends CodeValidator
         'trait_exists' => 'Reflector::exists($name) and Reflector::of($name)->isTrait()',
     ];
 
-    /**
-     * The instantiation hint.
-     */
     private const string INSTANTIATION_HINT = 'Reflector::of($target), or reflect() of the Reflects trait';
 
-    /**
-     * The method hint.
-     */
     private const string METHOD_HINT = 'the Reflector answer for it; add that answer to the wrapper when it has none';
 
     private DeclaredTypeReader $types;

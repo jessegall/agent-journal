@@ -23,9 +23,6 @@ final class AgentsNetworkScriptTest extends EngineTestCase
      */
     private const string MACHINE_SIGN_IN = '/terminal/sessions/login';
 
-    /**
-     * The script.
-     */
     private const string SCRIPT = 'installer/helm/journal/files/lib/agents-network.sh';
 
     public function test_the_journal_and_the_agents_own_networks_stay_open_and_every_other_private_address_closes(): void

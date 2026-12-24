@@ -103,9 +103,6 @@ final class Script extends RootModel implements ActionableRecord, ListedRecord, 
     use MatchesWords;
     use ScriptRelationApi;
 
-    /**
-     * The words column.
-     */
     protected const string WORDS_COLUMN = 'name';
 
     /**

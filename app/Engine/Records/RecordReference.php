@@ -22,9 +22,6 @@ final readonly class RecordReference implements InstanceComparator
 {
     use ComparesInstances;
 
-    /**
-     * The separator.
-     */
     private const string SEPARATOR = ':';
 
     /**

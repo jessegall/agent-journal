@@ -21,44 +21,20 @@ use Tests\Support\EngineTestCase;
 #[EngineTest(ShellParser::class)]
 final class ShellParserTest extends EngineTestCase
 {
-    /**
-     * The here document.
-     */
     private const string HERE_DOCUMENT = 'cat <<EOF';
 
-    /**
-     * The read.
-     */
     private const string READ = 'cat a';
 
-    /**
-     * The first.
-     */
     private const string FIRST = 'head -5';
 
-    /**
-     * The remove.
-     */
     private const string REMOVE = 'rm a';
 
-    /**
-     * The enter.
-     */
     private const string ENTER = 'cd src';
 
-    /**
-     * The inner.
-     */
     private const string INNER = 'git rev-parse HEAD';
 
-    /**
-     * The after.
-     */
     private const string AFTER = 'echo after';
 
-    /**
-     * The listed.
-     */
     private const string LISTED = 'ls -la';
 
     public function test_a_pipe_joins_two_segments(): void

@@ -24,9 +24,6 @@ use Tests\Support\EngineTestCase;
 #[Tests(MarkMenu::class)]
 final class MarkMenuTest extends EngineTestCase
 {
-    /**
-     * The secret.
-     */
     private const string SECRET = 'sk-secret-7731-never-shown';
 
     public function test_a_mark_copies_the_line_it_shows(): void

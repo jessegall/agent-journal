@@ -17,14 +17,8 @@ use Domain\Scripts\Resources\ScriptTestRunResource;
  */
 trait SeedsScripts
 {
-    /**
-     * The greeting.
-     */
     private const string GREETING = 'Read the diff.';
 
-    /**
-     * The source.
-     */
     private const string SOURCE = <<<'SCRIPT'
         GLOBAL SCOPE Journal.Actors.Scope.Agent
 

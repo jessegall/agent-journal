@@ -27,9 +27,6 @@ use Override;
  */
 abstract readonly class JsonHookProtocol implements ProviderHookProtocol
 {
-    /**
-     * The refused exit code.
-     */
     private const int REFUSED_EXIT_CODE = 2;
 
     /**

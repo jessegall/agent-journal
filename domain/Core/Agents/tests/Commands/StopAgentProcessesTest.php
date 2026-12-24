@@ -27,9 +27,6 @@ final class StopAgentProcessesTest extends EngineTestCase
     use SeedsAssignments;
     use StartsBackgroundProcesses;
 
-    /**
-     * The inbox id.
-     */
     private const string INBOX_ID = '01JBBBBBBBBBBBBBBBBBBBBBBB';
 
     public function test_the_agent_above_stops_all_of_them_at_once_and_none_of_them_starts(): void

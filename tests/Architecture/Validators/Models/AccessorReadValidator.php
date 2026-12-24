@@ -263,14 +263,8 @@ final readonly class AccessorReadValidator extends CodeValidator
                 ];
             }
 
-            /**
-             * The how to fix.
-             */
             private const string HOW_TO_FIX = 'Read each accessor by its snake case name: ';
 
-            /**
-             * The fixture.
-             */
             private const string FIXTURE = 'tests/Fixtures/AccessorReads';
 
             public function test_no_accessor_is_read_by_its_camel_case_name(): void

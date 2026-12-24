@@ -56,9 +56,6 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
         onMessageRead as private __onMessageRead;
     }
 
-    /**
-     * The tool uses before replying.
-     */
     public const string TOOL_USES_BEFORE_REPLYING = 'agents.tool_uses_before_replying';
 
     /**

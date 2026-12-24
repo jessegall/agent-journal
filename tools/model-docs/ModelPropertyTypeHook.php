@@ -24,9 +24,6 @@ use Override;
  */
 final class ModelPropertyTypeHook implements ModelHookInterface
 {
-    /**
-     * The collection prefix.
-     */
     private const string COLLECTION_PREFIX = DataCollection::class.':';
 
     /**
@@ -51,9 +48,6 @@ final class ModelPropertyTypeHook implements ModelHookInterface
      */
     private const string INTEGER_COLUMN = '/^(int|integer|bigint|smallint|tinyint)/';
 
-    /**
-     * The accessor type.
-     */
     private const string ACCESSOR_TYPE = '/@return\s+Attribute<(.+),\s*[^,>]+>/';
 
     /**

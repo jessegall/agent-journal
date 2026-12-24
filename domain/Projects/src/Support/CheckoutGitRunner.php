@@ -20,39 +20,18 @@ use Illuminate\Filesystem\Filesystem;
  */
 final readonly class CheckoutGitRunner
 {
-    /**
-     * The image.
-     */
     private const string IMAGE = 'journal-checkout';
 
-    /**
-     * The dockerfile.
-     */
     private const string DOCKERFILE = 'domain/Projects/resources/checkout/Dockerfile';
 
-    /**
-     * The copy folder.
-     */
     private const string COPY_FOLDER = '/copy';
 
-    /**
-     * The seconds limit.
-     */
     private const int SECONDS_LIMIT = 900;
 
-    /**
-     * The exit no git.
-     */
     private const int EXIT_NO_GIT = 3;
 
-    /**
-     * The exit no commit.
-     */
     private const int EXIT_NO_COMMIT = 4;
 
-    /**
-     * The changed.
-     */
     private const string CHANGED = 'changed ';
 
     public function __construct(

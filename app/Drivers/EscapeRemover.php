@@ -16,9 +16,6 @@ final class EscapeRemover
      */
     private const string GAPS = '/\x1b\[[0-9]*[CG]/';
 
-    /**
-     * The escapes.
-     */
     private const string ESCAPES = '/\x1b\[[0-9;?]*[A-Za-z]/';
 
     /**

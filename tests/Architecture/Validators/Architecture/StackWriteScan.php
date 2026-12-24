@@ -23,9 +23,6 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class StackWriteScan extends CodeValidator
 {
-    /**
-     * The record.
-     */
     public const string RECORD = 'App\\Agents\\Models\\AgentStackRecord';
 
     /**
@@ -38,9 +35,6 @@ final readonly class StackWriteScan extends CodeValidator
      */
     private const array SHARED_NAMES = ['startFor', 'setRawAttributes', 'forceFill', 'update'];
 
-    /**
-     * The columns.
-     */
     private const array COLUMNS = ['frames', 'status'];
 
     // ----------[ Rule ]----------
@@ -201,9 +195,6 @@ final readonly class StackWriteScan extends CodeValidator
                 'app/Agents/Models/AgentStackRecord.php',
             ];
 
-            /**
-             * The fixtures.
-             */
             private const string FIXTURES = 'tests/Fixtures/Hooks/StackPersistence';
 
             public function test_only_the_shared_path_persists_a_live_stack(): void

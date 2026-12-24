@@ -26,9 +26,6 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(UpdateProfileCommand::class)]
 final class UpdateProfileTest extends EngineTestCase
 {
-    /**
-     * The brief.
-     */
     private const string BRIEF = 'Write the code the task asks for.';
 
     public function test_the_segments_given_change(): void

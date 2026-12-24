@@ -22,9 +22,6 @@ final class AwaitProcessTest extends EngineTestCase
     use RecordsNativeChildren;
     use StartsBackgroundProcesses;
 
-    /**
-     * The inbox id.
-     */
     private const string INBOX_ID = '01JBBBBBBBBBBBBBBBBBBBBBBB';
 
     public function test_an_agent_waits_for_a_running_process_it_started(): void

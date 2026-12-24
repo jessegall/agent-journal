@@ -24,19 +24,10 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class PagerMetadataScan implements FileScan
 {
-    /**
-     * The owner.
-     */
     private const string OWNER = 'app/Deprecated/Http/Pages/ListPage/Data/ListPagePagerData.php';
 
-    /**
-     * The page methods.
-     */
     private const array PAGE_METHODS = ['currentPage', 'lastPage'];
 
-    /**
-     * The pager keys.
-     */
     private const array PAGER_KEYS = [
         'next_page_url',
         'prev_page_url',

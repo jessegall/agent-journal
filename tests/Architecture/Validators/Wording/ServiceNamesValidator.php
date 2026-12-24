@@ -34,9 +34,6 @@ final readonly class ServiceNamesValidator extends CodeValidator
         'ActorProvisioning' => 'the only implementation of the ActorProvisioning contract, named after it',
     ];
 
-    /**
-     * The support file.
-     */
     private const string SUPPORT_FILE = '~/(?:app|domain/(?:Core/)?[^/]+/src)/Support/[^/]*ing\.php$~';
 
     // ----------[ Rule ]----------

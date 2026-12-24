@@ -22,9 +22,6 @@ use Override;
  */
 final readonly class DockerLoginLauncher implements LoginLauncher
 {
-    /**
-     * The container prefix.
-     */
     public const string CONTAINER_PREFIX = 'journal-login-';
 
     /**
@@ -32,9 +29,6 @@ final readonly class DockerLoginLauncher implements LoginLauncher
      */
     private const string LOGINS_FOLDER = 'logins';
 
-    /**
-     * The reply name.
-     */
     private const string REPLY_NAME = 'code';
 
     /**
@@ -42,9 +36,6 @@ final readonly class DockerLoginLauncher implements LoginLauncher
      */
     private const int SHARED_FOLDER_MODE = 0777;
 
-    /**
-     * The label.
-     */
     private const string LABEL = 'journal.account-login';
 
     public function __construct(

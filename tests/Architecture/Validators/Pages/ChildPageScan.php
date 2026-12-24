@@ -33,14 +33,8 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class ChildPageScan extends CodeValidator
 {
-    /**
-     * The selected values.
-     */
     private const array SELECTED_VALUES = ['{tab}', '{section}', '{view}', '{panel}'];
 
-    /**
-     * The route methods.
-     */
     private const array ROUTE_METHODS = ['get', 'post', 'match', 'any'];
 
     // ----------[ Rule ]----------

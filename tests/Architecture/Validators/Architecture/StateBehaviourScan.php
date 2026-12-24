@@ -22,24 +22,12 @@ use Tests\Support\ScanCache\ParsedFile;
 /** @extends CodeValidator<string> */
 final readonly class StateBehaviourScan extends CodeValidator
 {
-    /**
-     * The fresh declaration.
-     */
     public const string FRESH_DECLARATION = 'behaviours must return a list of fresh named behaviours';
 
-    /**
-     * The stored receiver.
-     */
     public const string STORED_RECEIVER = 'a receiver cannot store a behavior';
 
-    /**
-     * The mutable progress.
-     */
     public const string MUTABLE_PROGRESS = 'a behavior cannot keep mutable progress';
 
-    /**
-     * The finish validation.
-     */
     public const string FINISH_VALIDATION = 'only the stack asks a state if it is finished';
 
     // ----------[ Rule ]----------

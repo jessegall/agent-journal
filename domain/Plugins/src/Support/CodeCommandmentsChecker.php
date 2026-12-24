@@ -35,14 +35,8 @@ final readonly class CodeCommandmentsChecker implements PluginChecker
      */
     private const string KEY = 'code-commandments';
 
-    /**
-     * The image.
-     */
     private const string IMAGE = 'journal-plugin-checker';
 
-    /**
-     * The dockerfile.
-     */
     private const string DOCKERFILE = 'domain/Plugins/resources/checker/Dockerfile';
 
     /**

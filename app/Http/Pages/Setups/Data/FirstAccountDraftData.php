@@ -14,9 +14,6 @@ use Illuminate\Contracts\Session\Session;
  */
 final class FirstAccountDraftData extends JournalData
 {
-    /**
-     * The session key.
-     */
     private const string SESSION_KEY = 'setup.first_account';
 
     /**

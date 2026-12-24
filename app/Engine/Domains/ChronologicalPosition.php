@@ -19,14 +19,8 @@ final readonly class ChronologicalPosition
      */
     public const string PATTERN = '[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{6}Z,[0-9A-Za-z]{26}';
 
-    /**
-     * The separator.
-     */
     private const string SEPARATOR = ',';
 
-    /**
-     * The format.
-     */
     private const string FORMAT = 'Y-m-d\TH:i:s.u\Z';
 
     private function __construct(

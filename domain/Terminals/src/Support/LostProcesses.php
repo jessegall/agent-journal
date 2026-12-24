@@ -27,9 +27,6 @@ use Illuminate\Support\Carbon;
  */
 final readonly class LostProcesses
 {
-    /**
-     * The live header.
-     */
     public const string LIVE_HEADER = 'Journal-Live-Processes';
 
     /**
@@ -42,9 +39,6 @@ final readonly class LostProcesses
      */
     private const int START_SECONDS = 30;
 
-    /**
-     * The ended unseen.
-     */
     private const int ENDED_UNSEEN = 137;
 
     /**

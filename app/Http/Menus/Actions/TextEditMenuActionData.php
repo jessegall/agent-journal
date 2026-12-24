@@ -13,9 +13,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class TextEditMenuActionData extends MenuActionData
 {
-    /**
-     * The typename.
-     */
     public const string TYPENAME = 'text-edit';
 
     public function __construct(public readonly TextEdit $edit) {}

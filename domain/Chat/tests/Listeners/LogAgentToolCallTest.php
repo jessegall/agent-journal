@@ -32,9 +32,6 @@ final class LogAgentToolCallTest extends EngineTestCase
 {
     use SeedsToolCalls;
 
-    /**
-     * The secret.
-     */
     private const string SECRET = 'sk-secret-4471-never-shown';
 
     private string $chatId;

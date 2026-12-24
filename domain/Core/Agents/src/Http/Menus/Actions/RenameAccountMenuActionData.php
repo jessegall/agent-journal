@@ -13,8 +13,5 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class RenameAccountMenuActionData extends MenuActionData
 {
-    /**
-     * The typename.
-     */
     public const string TYPENAME = 'agents.rename-account';
 }

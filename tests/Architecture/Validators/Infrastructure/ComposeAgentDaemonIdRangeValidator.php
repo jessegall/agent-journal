@@ -20,14 +20,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ComposeAgentDaemonIdRangeValidator extends CodeValidator
 {
-    /**
-     * The nested ids.
-     */
     private const int NESTED_IDS = 262144;
 
-    /**
-     * The range mounts.
-     */
     private const array RANGE_MOUNTS = [
         './.docker/agent/subuid:/etc/subuid:ro',
         './.docker/agent/subgid:/etc/subgid:ro',

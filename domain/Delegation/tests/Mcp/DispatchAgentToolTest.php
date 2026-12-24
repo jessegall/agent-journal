@@ -47,9 +47,6 @@ final class DispatchAgentToolTest extends EngineTestCase
     use SeedsNativeHosts;
     use SeedsToolkitImages;
 
-    /**
-     * The work.
-     */
     private const string WORK = "Review the checkout changes.\n\nRead `src/` and say what breaks.";
 
     /**

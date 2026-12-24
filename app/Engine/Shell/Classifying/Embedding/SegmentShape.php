@@ -20,9 +20,6 @@ use Override;
  */
 final readonly class SegmentShape implements Contracts\SegmentShape
 {
-    /**
-     * The path like.
-     */
     private const string PATH_LIKE = '/\.[A-Za-z0-9]{1,5}$/';
 
     /**

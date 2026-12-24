@@ -275,9 +275,6 @@ final readonly class ValueConstructorScan extends CodeValidator
                 ];
             }
 
-            /**
-             * The advice.
-             */
             private const string ADVICE = 'Move it onto its value class as a named constructor, such as PlanProgress::ofTasks($progress).';
 
             #[TimeLimit(seconds: 20, reason: 'It scans PHP source across app and every installed domain.')]

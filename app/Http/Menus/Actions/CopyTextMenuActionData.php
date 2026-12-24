@@ -12,9 +12,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class CopyTextMenuActionData extends MenuActionData
 {
-    /**
-     * The typename.
-     */
     public const string TYPENAME = 'copy-text';
 
     public function __construct(public readonly string $text) {}

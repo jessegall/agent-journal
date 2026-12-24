@@ -28,14 +28,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class DomainApiValidator extends CodeValidator
 {
-    /**
-     * The domain.
-     */
     private const string DOMAIN = 'domain';
 
-    /**
-     * The api.
-     */
     private const string API = 'api';
 
     /**

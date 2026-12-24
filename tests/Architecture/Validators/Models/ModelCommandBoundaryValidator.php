@@ -18,19 +18,10 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ModelCommandBoundaryValidator extends CodeValidator
 {
-    /**
-     * The command import.
-     */
     private const string COMMAND_IMPORT = '/^use (App\\\\Bus|App\\\\Contracts\\\\Bus|[A-Za-z\\\\]*\\\\Commands)\\\\/m';
 
-    /**
-     * The command records.
-     */
     private const string COMMAND_RECORDS = '/app/Shell/Models/';
 
-    /**
-     * The model file.
-     */
     private const string MODEL_FILE = '~^(?:app/[^/]+|domain/(?:Core/)?[^/]+/src)/Models/~';
 
     // ----------[ Rule ]----------

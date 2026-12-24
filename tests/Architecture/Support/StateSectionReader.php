@@ -21,14 +21,8 @@ final class StateSectionReader
      */
     public const array SECTIONS = ['Lifecycle', 'Hooks', 'Events', 'Internals'];
 
-    /**
-     * The lifecycle.
-     */
     private const array LIFECYCLE = ['onEnter', 'onExit'];
 
-    /**
-     * The divider.
-     */
     private const string DIVIDER = '/^\s*\/\/ -+\[ (\w+) \]-+\s*$/';
 
     /**

@@ -17,9 +17,6 @@ final class CoreDomainText
      */
     private const string GENERATED_FOLDERS = '#^(bootstrap/cache|resources/js/(generated|routes|actions|wayfinder))/#';
 
-    /**
-     * The generated type manifest.
-     */
     private const string GENERATED_TYPE_MANIFEST = 'resources/js/typescript-transformer-manifest.json';
 
     /**

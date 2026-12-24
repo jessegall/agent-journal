@@ -110,9 +110,6 @@ final readonly class RelationScopeNameScan extends CodeValidator
                 ];
             }
 
-            /**
-             * The fixtures.
-             */
             private const string FIXTURES = 'tests/Fixtures/RelationScopeNames';
 
             public function test_a_scope_named_for_a_relationship_is_found_and_one_named_for_a_column_is_not(): void

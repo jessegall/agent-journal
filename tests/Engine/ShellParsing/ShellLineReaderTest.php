@@ -15,14 +15,8 @@ use Tests\Support\EngineTestCase;
 #[EngineTest(ShellLineReader::class)]
 final class ShellLineReaderTest extends EngineTestCase
 {
-    /**
-     * The cases.
-     */
     private const string CASES = __DIR__.'/../Fixtures/ShellCorpus/cases.jsonl';
 
-    /**
-     * The shown differences.
-     */
     private const int SHOWN_DIFFERENCES = 25;
 
     public function test_every_case_reads_with_its_frozen_outcome_and_segments(): void

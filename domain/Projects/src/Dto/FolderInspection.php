@@ -15,14 +15,8 @@ use App\Engine\Options\Some;
  */
 final class FolderInspection extends JournalDto
 {
-    /**
-     * The identity.
-     */
     private const string IDENTITY = 'identity ';
 
-    /**
-     * The fault.
-     */
     private const string FAULT = 'fault ';
 
     /**

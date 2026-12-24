@@ -21,9 +21,6 @@ final class ChooseStartMenuControllerTest extends EngineTestCase
     use LinksFolders;
     use SeedsAccounts;
 
-    /**
-     * The start.
-     */
     private const string START = '/terminal/menus/v1/start';
 
     public function test_choosing_another_driver_shows_that_drivers_models(): void

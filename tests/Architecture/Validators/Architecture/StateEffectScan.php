@@ -25,14 +25,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class StateEffectScan extends CodeValidator
 {
-    /**
-     * The state.
-     */
     public const string STATE = 'App\Engine\States\ActorState';
 
-    /**
-     * The participant.
-     */
     public const string PARTICIPANT = 'App\Engine\States\StateReceiver';
 
     /**
@@ -236,9 +230,6 @@ final readonly class StateEffectScan extends CodeValidator
              */
             private const array STATE_FOLDERS = ['app', 'domain/*/src'];
 
-            /**
-             * The fixtures.
-             */
             private const string FIXTURES = 'tests/Fixtures/Hooks/StateEffects';
 
             public function test_no_production_state_changes_anything_itself(): void

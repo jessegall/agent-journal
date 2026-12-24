@@ -38,14 +38,8 @@ final class TurnMessagesStateTest extends EngineTestCase
     use ResolvesMessages;
     use SeedsAccounts;
 
-    /**
-     * The text.
-     */
     private const string TEXT = 'Use the blue one.';
 
-    /**
-     * The second text.
-     */
     private const string SECOND_TEXT = 'Use the red one.';
 
     private Actor $agent;

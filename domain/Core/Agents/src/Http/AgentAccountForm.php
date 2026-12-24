@@ -27,9 +27,6 @@ use Illuminate\Support\Collection;
  */
 final readonly class AgentAccountForm
 {
-    /**
-     * The account.
-     */
     private const string ACCOUNT = 'account';
 
     /**

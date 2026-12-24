@@ -12,9 +12,6 @@ use App\Engine\Projects\Exceptions\StorageFormatRefused;
  */
 final readonly class StorageFormat
 {
-    /**
-     * The current.
-     */
     public const int CURRENT = 1;
 
     /**

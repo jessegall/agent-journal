@@ -22,9 +22,6 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class ScreenTextAccepter extends RefactorTool
 {
-    /**
-     * The list.
-     */
     private const string LIST = 'tools/refactoring/naming/reviewed-texts.txt';
 
     // ----------[ Steps ]----------
@@ -69,24 +66,12 @@ final class ScreenTextAccepter extends RefactorTool
     {
         return new class extends RefactorToolTestCase
         {
-            /**
-             * The expiry text.
-             */
             private const string EXPIRY_TEXT = 'Expires {{ date }}';
 
-            /**
-             * The account state text.
-             */
             private const string ACCOUNT_STATE_TEXT = 'Account state';
 
-            /**
-             * The sign in text.
-             */
             private const string SIGN_IN_TEXT = 'Sign in again';
 
-            /**
-             * The count text.
-             */
             private const string COUNT_TEXT = '{{ count }}';
 
             private string $folder;

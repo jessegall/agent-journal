@@ -34,9 +34,6 @@ final class StartChatToolTest extends EngineTestCase
 {
     use SeedsAccounts;
 
-    /**
-     * The chat.
-     */
     private const array CHAT = ['title' => 'Fix the login', 'message' => 'The login page answers 500. Find out why.'];
 
     public function test_an_agent_starts_a_chat_between_its_user_and_a_new_agent_and_is_not_in_it(): void

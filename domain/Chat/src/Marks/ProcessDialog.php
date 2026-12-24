@@ -32,9 +32,6 @@ use Override;
 #[OpensAtHeight(DialogHeight::Tall)]
 final readonly class ProcessDialog implements MarkDialog
 {
-    /**
-     * The component.
-     */
     private const string COMPONENT = 'exports/ProcessMark';
 
     public function __construct(private ProcessReader $processes) {}

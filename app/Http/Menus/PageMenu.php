@@ -24,9 +24,6 @@ use Override;
 #[ContextMenu(self::KEY)]
 final readonly class PageMenu implements LazyMenu
 {
-    /**
-     * The key.
-     */
     public const string KEY = 'page';
 
     /**

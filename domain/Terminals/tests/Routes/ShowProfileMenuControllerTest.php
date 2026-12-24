@@ -20,14 +20,8 @@ final class ShowProfileMenuControllerTest extends EngineTestCase
 {
     use LinksFolders;
 
-    /**
-     * The profiles.
-     */
     private const string PROFILES = '/terminal/menus/v1/profiles';
 
-    /**
-     * The token.
-     */
     private const string TOKEN = 'a-terminal-token';
 
     public function test_a_profile_leads_to_the_start_screen_with_its_driver_and_model_chosen(): void

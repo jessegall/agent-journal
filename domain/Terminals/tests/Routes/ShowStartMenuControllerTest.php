@@ -19,19 +19,10 @@ final class ShowStartMenuControllerTest extends EngineTestCase
 {
     use LinksFolders;
 
-    /**
-     * The screens per minute.
-     */
     private const int SCREENS_PER_MINUTE = 120;
 
-    /**
-     * The unknown keys per minute.
-     */
     private const int UNKNOWN_KEYS_PER_MINUTE = 10;
 
-    /**
-     * The drawn sections.
-     */
     private const string DRAWN_SECTIONS = 'header,text,list,button,notice,field,tabs,progress,keys';
 
     public function test_a_linked_folder_gets_its_projects_start_screen_which_no_cache_keeps(): void

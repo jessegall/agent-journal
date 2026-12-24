@@ -19,24 +19,12 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class PaddedSlotValidator extends CodeValidator
 {
-    /**
-     * The tag.
-     */
     private const string TAG = '/<(\/?)([A-Za-z][\w.-]*)((?:[^>"\']|"[^"]*"|\'[^\']*\')*?)(\/?)>/s';
 
-    /**
-     * The classes.
-     */
     private const string CLASSES = '/(?<![\w-]):?class="([^"]*)"/';
 
-    /**
-     * The padding.
-     */
     private const string PADDING = '/(?<![\w-])p[xytblrse]?-(?!0(?![\w.]))(?:\d[\w.]*|\[(?!env\()[^\]\s]+\])/';
 
-    /**
-     * The content.
-     */
     private const array CONTENT = ['slot', 'component'];
 
     /**
@@ -71,9 +59,6 @@ final readonly class PaddedSlotValidator extends CodeValidator
      */
     private const string LABELLED_FOLDER = '~/components/(?:button|display|feedback|form|icon|menu|text)/~';
 
-    /**
-     * The void.
-     */
     private const array VOID = ['br', 'hr', 'img', 'input'];
 
     // ----------[ Rule ]----------

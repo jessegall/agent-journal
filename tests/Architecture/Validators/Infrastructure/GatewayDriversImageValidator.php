@@ -19,9 +19,6 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class GatewayDriversImageValidator extends CodeValidator
 {
-    /**
-     * The targets.
-     */
     private const array TARGETS = ['app', 'development'];
 
     /**
@@ -29,14 +26,8 @@ final readonly class GatewayDriversImageValidator extends CodeValidator
      */
     private const array DRIVERS = ['/opt/sharing/bin/tunler', '/opt/sharing/bin/ngrok'];
 
-    /**
-     * The stage.
-     */
     private const string STAGE = '~^FROM\s+(\S+)\s+AS\s+(\S+)~i';
 
-    /**
-     * The whole checkout copy.
-     */
     private const string WHOLE_CHECKOUT_COPY = '~^COPY\s+(?:--\S+\s+)*\.\/?\s+\S+~';
 
     // ----------[ Rule ]----------

@@ -26,9 +26,6 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class InverseRelationWriter extends RefactorTool implements FailureSkipper
 {
-    /**
-     * The relations.
-     */
     private const string RELATIONS = 'Illuminate\\Database\\Eloquent\\Relations\\';
 
     /**

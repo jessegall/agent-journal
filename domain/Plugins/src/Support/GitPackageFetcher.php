@@ -18,19 +18,10 @@ use Illuminate\Filesystem\Filesystem;
  */
 final readonly class GitPackageFetcher
 {
-    /**
-     * The image.
-     */
     private const string IMAGE = 'journal-plugin-git-stage';
 
-    /**
-     * The dockerfile.
-     */
     private const string DOCKERFILE = 'domain/Plugins/resources/git-stage/Dockerfile';
 
-    /**
-     * The seconds limit.
-     */
     private const int SECONDS_LIMIT = 120;
 
     public function __construct(private ShortLivedContainerRunner $containers, private Filesystem $disk) {}

@@ -28,9 +28,6 @@ use Override;
 #[ContextMenu(self::KEY)]
 final readonly class ChatPinMenu implements LazyMenu
 {
-    /**
-     * The key.
-     */
     public const string KEY = 'chat.pin';
 
     public function __construct(

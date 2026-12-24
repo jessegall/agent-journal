@@ -32,14 +32,8 @@ use Tests\Support\EngineTestCase;
 #[PageTest(SettingsPage::class)]
 final class SettingsPageTest extends EngineTestCase
 {
-    /**
-     * The installed.
-     */
     private const string INSTALLED = '1111111aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 
-    /**
-     * The newest.
-     */
     private const string NEWEST = '2222222bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
 
     public function test_the_settings_open_on_the_system_section_with_only_its_settings(): void

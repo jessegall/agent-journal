@@ -26,9 +26,6 @@ final class ModelSectionReader
     /** The sections a method is placed in by what it is, never kept in because it sits there. */
     public const array BY_VALIDATIONS = ['Predicates', 'Getters', 'Accessors', 'Asserts'];
 
-    /**
-     * The sections.
-     */
     public const array SECTIONS = [
         'Accessors',
         'Constructors',
@@ -46,9 +43,6 @@ final class ModelSectionReader
      */
     private const array TYPE_SECTIONS = ['Mutations', 'Predicates', 'Getters', 'Relations', 'Internals', 'Scopes'];
 
-    /**
-     * The relations.
-     */
     public const array RELATIONS = [
         'BelongsTo',
         'BelongsToMany',
@@ -63,9 +57,6 @@ final class ModelSectionReader
         'MorphedByMany',
     ];
 
-    /**
-     * The marker anywhere.
-     */
     public const string MARKER_ANYWHERE = '/^[ \t]*\/\/ -+\[ (\w+) \]-+[ \t]*$/m';
 
     /**
@@ -73,9 +64,6 @@ final class ModelSectionReader
      */
     public const string RAISES = '/->raise\(|->(assign|create)[A-Z]\w*\(/';
 
-    /**
-     * The item writes.
-     */
     public const string ITEM_WRITES = '/(->|parent::)(save|update|delete|forceDelete|increment|decrement|forceFill|fill|touch|push|restore)\(/';
 
     /**

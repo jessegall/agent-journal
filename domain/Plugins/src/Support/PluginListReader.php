@@ -23,9 +23,6 @@ final readonly class PluginListReader
      */
     private const int BYTES_LIMIT = 262_144;
 
-    /**
-     * The seconds limit.
-     */
     private const int SECONDS_LIMIT = 20;
 
     /**

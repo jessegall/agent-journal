@@ -38,9 +38,6 @@ use Override;
  */
 final class DriverServiceProvider extends ServiceProvider
 {
-    /**
-     * The providers.
-     */
     private const array PROVIDERS = [Claude\ClaudeAccountProvider::class, Codex\CodexAccountProvider::class];
 
     /**

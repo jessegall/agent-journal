@@ -219,14 +219,8 @@ final readonly class ColumnJsonValidator extends CodeValidator
                 ];
             }
 
-            /**
-             * The how to fix.
-             */
             private const string HOW_TO_FIX = 'Cast the column to its Data class instead of encoding it by hand: ';
 
-            /**
-             * The fixture.
-             */
             private const string FIXTURE = 'tests/Fixtures/ColumnJson';
 
             public function test_no_model_or_cast_writes_a_column_as_json_by_hand(): void

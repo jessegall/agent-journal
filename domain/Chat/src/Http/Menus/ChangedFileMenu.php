@@ -25,9 +25,6 @@ use Override;
 #[ContextMenu(self::KEY)]
 final readonly class ChangedFileMenu extends ChatItemMenu
 {
-    /**
-     * The key.
-     */
     public const string KEY = 'chat.changed-file';
 
     public function __construct(InboxesApi $inboxes, private DriverRunStore $runs)

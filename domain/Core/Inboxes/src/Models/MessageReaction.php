@@ -43,9 +43,6 @@ final class MessageReaction extends ChildModel
     use BelongsToOneActor;
     use MessageReactionRelationApi;
 
-    /**
-     * The updated at.
-     */
     public const string|null UPDATED_AT = null;
 
     /**

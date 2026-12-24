@@ -29,14 +29,8 @@ final class AccountsSetupPageTest extends EngineTestCase
 {
     use SeedsAccounts;
 
-    /**
-     * The device page.
-     */
     private const string DEVICE_PAGE = 'https://auth.openai.com/codex/device';
 
-    /**
-     * The device code.
-     */
     private const string DEVICE_CODE = 'FAKE-CODE1';
 
     public function test_the_step_offers_every_driver_and_lists_the_connected_accounts(): void

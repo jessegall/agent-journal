@@ -18,9 +18,6 @@ final class ShowTerminalChatsMenuControllerTest extends EngineTestCase
 {
     use LinksFolders;
 
-    /**
-     * The chats address.
-     */
     private const string CHATS_ADDRESS = '/terminal/menus/v1/chats';
 
     public function test_the_folders_conversations_show_newest_first_and_an_open_one_says_so(): void

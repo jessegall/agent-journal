@@ -14,9 +14,6 @@ use Symfony\Component\HttpFoundation\IpUtils;
  */
 final readonly class PublicLink
 {
-    /**
-     * The https port.
-     */
     private const int HTTPS_PORT = 443;
 
     /**

@@ -24,9 +24,6 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class WireArrayScan extends CodeValidator
 {
-    /**
-     * The response classes.
-     */
     private const array RESPONSE_CLASSES = [
         'JsonResponse',
         'Illuminate\\Http\\JsonResponse',
@@ -121,9 +118,6 @@ final readonly class WireArrayScan extends CodeValidator
                 ];
             }
 
-            /**
-             * The how to fix.
-             */
             private const string HOW_TO_FIX = "Hand the Data itself; the response or the tool result turns it into an array:\n";
 
             public function test_no_data_is_turned_into_an_array_by_hand_for_the_wire(): void

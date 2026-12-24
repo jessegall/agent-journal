@@ -18,9 +18,6 @@ use Override;
 #[Description('core.mcp.tools.learn_shell_classification.description')]
 final class LearnShellClassificationTool extends CommandTool
 {
-    /**
-     * The name.
-     */
     public const string NAME = 'shell_classifications_create';
 
     protected string $command = LearnShellClassificationCommand::class;

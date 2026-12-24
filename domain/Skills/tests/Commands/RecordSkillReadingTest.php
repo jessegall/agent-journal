@@ -33,14 +33,8 @@ final class RecordSkillReadingTest extends EngineTestCase
     use OpensMarks;
     use SeedsToolCalls;
 
-    /**
-     * The body.
-     */
     private const string BODY = '# Messages';
 
-    /**
-     * The newer body.
-     */
     private const string NEWER_BODY = '# Newer messages';
 
     private Actor $user;

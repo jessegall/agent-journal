@@ -163,14 +163,8 @@ final class IntegrationAccount extends RootModel implements
     use MatchesNumber;
     use MatchesWords;
 
-    /**
-     * The words column.
-     */
     protected const string WORDS_COLUMN = 'login';
 
-    /**
-     * The code minutes.
-     */
     private const int CODE_MINUTES = 10;
 
     /**

@@ -26,14 +26,8 @@ final class VueFile
         '@/' => 'resources/js/',
     ];
 
-    /**
-     * The location.
-     */
     private const string LOCATION = '~^(.*?/)((?:domain/(?:Core/)?[^/]+/)?resources/js/.+)$~';
 
-    /**
-     * The import.
-     */
     private const string IMPORT = '~^import\s+(type\s+)?([^;]*?)\s+from\s+["\']([^"\']+)["\'];?[ \t]*\n~m';
 
     /**

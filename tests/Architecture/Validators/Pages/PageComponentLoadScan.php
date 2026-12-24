@@ -23,14 +23,8 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class PageComponentLoadScan extends CodeValidator
 {
-    /**
-     * The component folders.
-     */
     private const array COMPONENT_FOLDERS = ['exports/', 'pages/', 'panels/', 'components/'];
 
-    /**
-     * The loader import.
-     */
     private const string LOADER_IMPORT
         = '/import\s*\{[^}]*\b(load|loadAfter)\b[^}]*\}\s*from\s*["\']@(shared|kit)\/loaders["\']/';
 

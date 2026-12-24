@@ -16,19 +16,10 @@ use Tests\Support\EngineTestCase;
 #[EngineTest(LineWrapper::class)]
 final class LineWrapperTest extends EngineTestCase
 {
-    /**
-     * The unclosed.
-     */
     private const string UNCLOSED = 'echo "unclosed';
 
-    /**
-     * The sample cat.
-     */
     private const string SAMPLE_CAT = 'cat notes.md';
 
-    /**
-     * The sample grep.
-     */
     private const string SAMPLE_GREP = 'grep -c TODO';
 
     /**

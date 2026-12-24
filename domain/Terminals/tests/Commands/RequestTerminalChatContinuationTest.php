@@ -22,9 +22,6 @@ final class RequestTerminalChatContinuationTest extends EngineTestCase
 {
     use StartsTerminalChats;
 
-    /**
-     * The secret.
-     */
     private const string SECRET = 'the-secret-of-the-terminal';
 
     public function test_an_offline_chat_waits_for_its_owner_with_the_code_and_machine(): void

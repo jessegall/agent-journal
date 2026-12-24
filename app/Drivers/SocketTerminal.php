@@ -16,14 +16,8 @@ use Override;
  */
 final readonly class SocketTerminal implements TerminalConnection
 {
-    /**
-     * The chunk bytes.
-     */
     private const int CHUNK_BYTES = 8192;
 
-    /**
-     * The microseconds.
-     */
     private const int MICROSECONDS = 1_000_000;
 
     public function __construct(private DriverSocket $socket) {}

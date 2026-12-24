@@ -23,9 +23,6 @@ use Override;
 #[ContextMenu(self::KEY)]
 final readonly class FloatingCardMenu implements LazyMenu
 {
-    /**
-     * The key.
-     */
     public const string KEY = 'chat.floating-card';
 
     public function __construct(private DockMenuReader $cards) {}

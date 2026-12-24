@@ -30,14 +30,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class AgentColumnValidator extends CodeValidator
 {
-    /**
-     * The migration path.
-     */
     private const string MIGRATION_PATH = '#/[Dd]atabase/[Mm]igrations/[^/]+\.php$#';
 
-    /**
-     * The agent column.
-     */
     private const string AGENT_COLUMN = '/^(?:[a-z_]+_)?(?:agent|session)_id$/';
 
     // ----------[ Rule ]----------

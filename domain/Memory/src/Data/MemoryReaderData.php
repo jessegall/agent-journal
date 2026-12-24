@@ -15,9 +15,6 @@ use Illuminate\Support\Str;
  */
 final class MemoryReaderData extends RecordReaderData
 {
-    /**
-     * The title length.
-     */
     private const int TITLE_LENGTH = 80;
 
     /**

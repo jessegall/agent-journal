@@ -12,9 +12,6 @@ use RuntimeException;
  */
 final class TerminalSession
 {
-    /**
-     * The keys.
-     */
     private const array KEYS = [
         'enter' => "\r",
         'escape' => "\e",
@@ -28,9 +25,6 @@ final class TerminalSession
         'f12' => "\e[24~",
     ];
 
-    /**
-     * The wait step microseconds.
-     */
     private const int WAIT_STEP_MICROSECONDS = 50_000;
 
     /**

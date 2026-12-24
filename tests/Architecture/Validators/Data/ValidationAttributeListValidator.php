@@ -30,9 +30,6 @@ use Tools\Refactoring\PHP\Tools\Data\ValidationAttributeListWriter;
  */
 final readonly class ValidationAttributeListValidator extends CodeValidator
 {
-    /**
-     * The fault.
-     */
     private const string FAULT = 'the validation attributes do not stand together in one list';
 
     // ----------[ Rule ]----------
@@ -260,9 +257,6 @@ final readonly class ValidationAttributeListValidator extends CodeValidator
     {
         return new class($this) extends CodeValidatorTestCase
         {
-            /**
-             * The fixture.
-             */
             private const string FIXTURE = 'tests/Fixtures/ValidationAttributeLists/ProfileData.php';
 
             /**

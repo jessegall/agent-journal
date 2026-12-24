@@ -34,19 +34,10 @@ final readonly class BindingRuleValidator
      */
     private const string NO_OWNER = 'no owner';
 
-    /**
-     * The binding methods.
-     */
     private const array BINDING_METHODS = ['bind', 'bindIf', 'scoped', 'scopedIf', 'singleton', 'singletonIf'];
 
-    /**
-     * The singleton methods.
-     */
     private const array SINGLETON_METHODS = ['singleton', 'singletonIf'];
 
-    /**
-     * The scoped methods.
-     */
     private const array SCOPED_METHODS = ['scoped', 'scopedIf'];
 
     /**

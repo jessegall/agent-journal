@@ -45,14 +45,8 @@ final class SkillFileSourceTest extends EngineTestCase
     use EndsStorageWork;
     use SeedsStorage;
 
-    /**
-     * The body.
-     */
     private const string BODY = '# Review';
 
-    /**
-     * The front matter mark.
-     */
     private const string FRONT_MATTER_MARK = "---\n";
 
     public function test_each_skill_is_a_skill_file_with_its_name_and_description_above_its_body(): void

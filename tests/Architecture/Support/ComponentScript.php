@@ -11,24 +11,12 @@ use LogicException;
  */
 final readonly class ComponentScript
 {
-    /**
-     * The setup.
-     */
     private const string SETUP = '~<script setup[^>]*>\n(.*?)</script>~s';
 
-    /**
-     * The divider.
-     */
     private const string DIVIDER = '~^// -+\[ [^\]]+ \]-+\n~m';
 
-    /**
-     * The description.
-     */
     private const string DESCRIPTION = '~/\*\*.*?\*/~s';
 
-    /**
-     * The token.
-     */
     private const string TOKEN = '~/\*.*?\*/|//[^\n]*|(?<=[=(,:!&|?\[]\s|[=(,:!&|?\[])/(?![/*])(?:\\\\.|\[(?:\\\\.|[^\]\\\\\n])*\]|[^/\\\\\n\[])+/[a-z]*|"(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\'|`(?:\\\\.|[^`\\\\])*`|.~s';
 
     /**

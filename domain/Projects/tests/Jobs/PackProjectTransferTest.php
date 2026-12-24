@@ -26,14 +26,8 @@ final class PackProjectTransferTest extends EngineTestCase
 {
     use SeedsTransfers;
 
-    /**
-     * The machine list.
-     */
     private const string MACHINE_LIST = "head\tnone\nfile\ttracked\t100644\taaaa\t4\tREADME";
 
-    /**
-     * The transfer script.
-     */
     private const string TRANSFER_SCRIPT = 'domain/Projects/resources/file-transfer/transfer.sh';
 
     public function test_the_chosen_files_are_packed_from_the_current_files_and_the_transfer_is_ready(): void

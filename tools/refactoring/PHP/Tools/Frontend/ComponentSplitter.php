@@ -24,9 +24,6 @@ use Tools\Refactoring\PHP\Support\Vue\VueTree;
  */
 final class ComponentSplitter extends RefactorTool implements ArgumentReceiver
 {
-    /**
-     * The default.
-     */
     private const string DEFAULT = 'default';
 
     // ----------[ Steps ]----------

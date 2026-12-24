@@ -23,9 +23,6 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(UpdateTaskCommand::class)]
 final class UpdateTaskTest extends EngineTestCase
 {
-    /**
-     * The sample fix the socket.
-     */
     private const string SAMPLE_FIX_THE_SOCKET = 'Fix the socket';
 
     public function test_the_segments_given_change_and_the_rest_stays(): void

@@ -20,14 +20,8 @@ use Tests\Support\EngineTestCase;
 #[ScriptTest('app/Drivers/resources/journal-git-credential.sh')]
 final class GitCredentialScriptTest extends EngineTestCase
 {
-    /**
-     * The script.
-     */
     private const string SCRIPT = 'app/Drivers/resources/journal-git-credential.sh';
 
-    /**
-     * The sample token.
-     */
     private const string SAMPLE_TOKEN = 'a-run-token-for-the-test';
 
     public function test_git_gets_the_token_of_the_run(): void

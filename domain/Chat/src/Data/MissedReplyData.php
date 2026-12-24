@@ -16,9 +16,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class MissedReplyData extends JournalData
 {
-    /**
-     * The shown characters.
-     */
     private const int SHOWN_CHARACTERS = 140;
 
     public function __construct(

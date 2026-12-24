@@ -12,14 +12,8 @@ use Tests\Support\EngineTestCase;
 #[EngineTest(ActAsSignedInUser::class)]
 final class ActAsSignedInUserTest extends EngineTestCase
 {
-    /**
-     * The address.
-     */
     private const string ADDRESS = '/mcp';
 
-    /**
-     * The title.
-     */
     private const string TITLE = 'Fix the socket';
 
     public function test_without_a_sign_in_no_tool_is_listed_or_run(): void

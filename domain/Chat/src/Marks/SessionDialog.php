@@ -22,9 +22,6 @@ use Override;
 #[OpensAtHeight(DialogHeight::Middle)]
 final readonly class SessionDialog implements MarkDialog
 {
-    /**
-     * The component.
-     */
     private const string COMPONENT = 'exports/SessionMark';
 
     /**

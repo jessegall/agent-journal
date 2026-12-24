@@ -13,14 +13,8 @@ use App\Engine\Options\Option;
  */
 final class CheckoutStart extends JournalDto
 {
-    /**
-     * The commit.
-     */
     private const string COMMIT = 'commit ';
 
-    /**
-     * The branch.
-     */
     private const string BRANCH = 'branch ';
 
     /**

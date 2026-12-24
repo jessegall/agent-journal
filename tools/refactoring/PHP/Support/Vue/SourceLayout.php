@@ -11,14 +11,8 @@ use App\Engine\Options\Option;
  */
 final readonly class SourceLayout
 {
-    /**
-     * The width.
-     */
     private const int WIDTH = 120;
 
-    /**
-     * The step.
-     */
     private const string STEP = '    ';
 
     /**

@@ -639,14 +639,8 @@ final readonly class OutsideQueryValidator extends CodeValidator
                 ];
             }
 
-            /**
-             * The how to fix.
-             */
             private const string HOW_TO_FIX = 'Filter and order each through a scope of its model: ';
 
-            /**
-             * The fixture.
-             */
             private const string FIXTURE = 'tests/Fixtures/OutsideQueries';
 
             #[TimeLimit(seconds: 20, reason: 'A cold scan cache parses every PHP file of app and domain.')]

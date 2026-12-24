@@ -28,9 +28,6 @@ final readonly class CredentialServiceClient implements SecretStorage
      */
     public const string REFUSAL_HEADER = 'X-Credential-Refusal';
 
-    /**
-     * The unreadable.
-     */
     public const string UNREADABLE = 'unreadable';
 
     /**
@@ -38,9 +35,6 @@ final readonly class CredentialServiceClient implements SecretStorage
      */
     private const string REFERENCE_FORMAT = '/\Ak[0-9]+-[0-9a-z]{26}\z/';
 
-    /**
-     * The seconds limit.
-     */
     private const int SECONDS_LIMIT = 20;
 
     public function __construct(

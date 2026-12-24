@@ -86,9 +86,6 @@ final readonly class BaselineScan extends CodeValidator
                 ];
             }
 
-            /**
-             * The fixtures.
-             */
             private const string FIXTURES = 'tests/Fixtures/Baselines';
 
             public function test_a_string_that_names_a_baseline_is_found_and_another_string_is_not(): void

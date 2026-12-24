@@ -19,9 +19,6 @@ final class DiskSpaceReaderTest extends EngineTestCase
      */
     private const string REPORT = "Filesystem     1024-blocks      Used Available Capacity Mounted on\nmac              482797652 419068104  63729548      87% /files\n";
 
-    /**
-     * The full disk.
-     */
     private const string FULL_DISK = "Filesystem     1024-blocks      Used Available Capacity Mounted on\n/dev/vda1         41018376  41018376         0     100% /files\n";
 
     public function test_the_free_space_of_the_disk_under_a_folder_is_read_without_writing_in_it(): void

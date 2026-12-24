@@ -12,14 +12,8 @@ use Tests\Support\Exceptions\MockServerUnavailable;
  */
 final readonly class MockServer
 {
-    /**
-     * The tries.
-     */
     private const int TRIES = 50;
 
-    /**
-     * The wait microseconds.
-     */
     private const int WAIT_MICROSECONDS = 100_000;
 
     private function __construct(private Process $process, public int $port) {}

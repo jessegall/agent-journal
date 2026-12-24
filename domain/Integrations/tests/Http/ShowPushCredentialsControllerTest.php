@@ -24,14 +24,8 @@ final class ShowPushCredentialsControllerTest extends EngineTestCase
 {
     use SeedsIntegrations;
 
-    /**
-     * The push token.
-     */
     private const string PUSH_TOKEN = 'a-one-time-push-token-for-the-test';
 
-    /**
-     * The made repository.
-     */
     private const string MADE_REPOSITORY = 'octo-test/garden-planner';
 
     public function test_the_push_s_token_gets_the_login_of_its_new_repository(): void

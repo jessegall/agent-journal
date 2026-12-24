@@ -16,9 +16,6 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final class PageReadOwnershipScan implements DependentFileScan
 {
-    /**
-     * The scanner.
-     */
     private const string SCANNER = 'tools/refactoring/page-read-ownership.ts';
 
     /** @var array<string, list<array{line: int, fault: string}>> */

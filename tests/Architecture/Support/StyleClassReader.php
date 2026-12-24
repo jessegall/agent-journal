@@ -14,9 +14,6 @@ final readonly class StyleClassReader
      */
     private const string COMPARED = '/[!=]==?\s*(?:"[^"]*"|\'[^\']*\'|`[^`]*`)/';
 
-    /**
-     * The quoted.
-     */
     private const string QUOTED = '/"([^"]*)"|\'([^\']*)\'|`([^`]*)`/';
 
     /**

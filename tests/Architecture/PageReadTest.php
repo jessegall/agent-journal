@@ -16,9 +16,6 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final class PageReadTest extends TestCase
 {
-    /**
-     * The fixtures.
-     */
     private const string FIXTURES = 'tests/Fixtures/NativeDelivery';
 
     #[TimeLimit(seconds: 15, reason: 'It parses PHP sources in core and domains.')]

@@ -30,9 +30,6 @@ final class ReadDocumentToolTest extends EngineTestCase
 {
     use SeedsAccounts;
 
-    /**
-     * The body.
-     */
     private const string BODY = <<<'MARKDOWN'
         # Harbour
         Intro.

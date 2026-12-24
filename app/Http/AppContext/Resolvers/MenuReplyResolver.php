@@ -23,14 +23,8 @@ use Override;
  */
 final readonly class MenuReplyResolver implements PageResolver
 {
-    /**
-     * The target.
-     */
     public const string TARGET = 'menuTarget';
 
-    /**
-     * The opening.
-     */
     public const string OPENING = 'menuOpening';
 
     /**

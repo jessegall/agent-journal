@@ -21,19 +21,10 @@ use Illuminate\Http\Client\Response;
  */
 final readonly class PublicFileDownloader
 {
-    /**
-     * The redirects limit.
-     */
     private const int REDIRECTS_LIMIT = 3;
 
-    /**
-     * The seconds limit.
-     */
     private const int SECONDS_LIMIT = 600;
 
-    /**
-     * The bytes limit.
-     */
     private const int BYTES_LIMIT = 500_000_000;
 
     public function __construct(

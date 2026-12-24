@@ -16,9 +16,6 @@ use Domain\Toolkits\Models\ToolkitEntry;
  */
 final readonly class CatalogueEntrySource
 {
-    /**
-     * The blocker page.
-     */
     public const int BLOCKER_PAGE = 20;
 
     /**

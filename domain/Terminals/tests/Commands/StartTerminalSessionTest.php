@@ -41,19 +41,10 @@ final class StartTerminalSessionTest extends EngineTestCase
 {
     use SeedsAccounts;
 
-    /**
-     * The token.
-     */
     private const string TOKEN = 'a-terminal-token';
 
-    /**
-     * The local account.
-     */
     private const string LOCAL_ACCOUNT = '01JAAAAAAAAAAAAAAAAAAAAAAA';
 
-    /**
-     * The start.
-     */
     private const string START = 'a1b2c3';
 
     public function test_the_terminal_gets_an_agent_and_a_run_that_works_in_the_project(): void

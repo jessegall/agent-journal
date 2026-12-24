@@ -14,9 +14,6 @@ use Illuminate\View\Factory;
  */
 final readonly class ShowJournalInviteController
 {
-    /**
-     * The view.
-     */
     private const string VIEW = 'resources/views/journal-invite.blade.php';
 
     public function __construct(private Factory $views) {}

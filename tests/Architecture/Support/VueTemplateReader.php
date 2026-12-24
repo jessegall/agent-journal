@@ -10,14 +10,8 @@ namespace Tests\Architecture\Support;
  */
 final readonly class VueTemplateReader
 {
-    /**
-     * The token.
-     */
     private const string TOKEN = '~<!--.*?-->|\{\{.*?\}\}|<(/?)([A-Za-z][\w.:-]*)((?:[^>"\']|"[^"]*"|\'[^\']*\')*+)>~s';
 
-    /**
-     * The attribute.
-     */
     private const string ATTRIBUTE = '~([^\s=/"\'<>]+)(?:\s*=\s*(?:"([^"]*)"|\'([^\']*)\'))?~';
 
     /**

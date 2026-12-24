@@ -29,9 +29,6 @@ use Override;
 #[ContextMenu(self::KEY)]
 final readonly class DockCardMenu implements LazyMenu
 {
-    /**
-     * The key.
-     */
     public const string KEY = 'chat.dock-card';
 
     public function __construct(

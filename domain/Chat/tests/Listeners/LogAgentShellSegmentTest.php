@@ -36,14 +36,8 @@ final class LogAgentShellSegmentTest extends EngineTestCase
 {
     use SeedsToolCalls;
 
-    /**
-     * The segment.
-     */
     private const string SEGMENT = '01JSEGMENTAAAAAAAAAAAAAAAA';
 
-    /**
-     * The secret.
-     */
     private const string SECRET = 'sk-secret-9930-never-shown';
 
     private Actor $owner;

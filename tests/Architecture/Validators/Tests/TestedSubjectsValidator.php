@@ -63,9 +63,6 @@ final readonly class TestedSubjectsValidator extends CodeValidator
      */
     public const string STATE_ATTRIBUTE = State::class;
 
-    /**
-     * The test attribute of a state.
-     */
     public const string STATE_TEST_ATTRIBUTE = StateTest::class;
 
     /**
@@ -73,9 +70,6 @@ final readonly class TestedSubjectsValidator extends CodeValidator
      */
     public const string LISTENER_FOLDER = '/Listeners/';
 
-    /**
-     * The test attribute of a listener.
-     */
     public const string LISTENER_TEST_ATTRIBUTE = ListenerTest::class;
 
     /**
@@ -442,14 +436,8 @@ final readonly class TestedSubjectsValidator extends CodeValidator
     {
         return new class($this) extends CodeValidatorTestCase
         {
-            /**
-             * The fixtures.
-             */
             private const string FIXTURES = 'tests/Fixtures/TestedSubjects';
 
-            /**
-             * The subject namespace.
-             */
             private const string SUBJECT_NAMESPACE = 'Tests\\Fixtures\\TestedSubjects\\src\\';
 
             /**

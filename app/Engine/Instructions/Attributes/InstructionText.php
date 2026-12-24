@@ -20,9 +20,6 @@ use Spatie\LaravelData\Support\Validation\ValidationPath;
 #[Attribute(Attribute::TARGET_PROPERTY | Attribute::TARGET_PARAMETER)]
 final class InstructionText extends CustomValidationAttribute implements ValidationRule
 {
-    /**
-     * The max bytes.
-     */
     private const int MAX_BYTES = 102400;
 
     /**

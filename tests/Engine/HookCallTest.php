@@ -15,9 +15,6 @@ use Tests\Support\EngineTestCase;
 #[EngineTest(HookCall::class)]
 final class HookCallTest extends EngineTestCase
 {
-    /**
-     * The hook id.
-     */
     private const string HOOK_ID = '01M9MCQ7XKAE84GJKJ86Z3DTG1';
 
     public function test_the_context_percent_is_the_tokens_in_use_of_the_window(): void

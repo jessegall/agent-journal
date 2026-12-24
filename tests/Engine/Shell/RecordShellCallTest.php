@@ -25,14 +25,8 @@ final class RecordShellCallTest extends EngineTestCase
 {
     use MovesCommandsToBackground;
 
-    /**
-     * The command.
-     */
     private const string COMMAND = 'echo hello';
 
-    /**
-     * The output.
-     */
     private const string OUTPUT = "hello\n";
 
     public function test_the_upgrade_numbers_only_existing_background_processes_in_age_order(): void

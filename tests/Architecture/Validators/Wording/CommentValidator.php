@@ -23,9 +23,6 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class CommentValidator extends CodeValidator
 {
-    /**
-     * The words.
-     */
     private const string WORDS = 'tools/refactoring/naming';
 
     // ----------[ Rule ]----------

@@ -19,9 +19,6 @@ use Domain\Projects\Exceptions\ImportRefused;
  */
 final readonly class ImportExpander
 {
-    /**
-     * The code block mark.
-     */
     private const string CODE_BLOCK_MARK = '```';
 
     public function __construct(private CheckoutFileReader $files) {}

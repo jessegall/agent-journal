@@ -25,14 +25,8 @@ use Illuminate\Support\Str;
  */
 final readonly class ToolkitProbeRunner
 {
-    /**
-     * The script.
-     */
     private const string SCRIPT = '/usr/local/bin/journal-check-program';
 
-    /**
-     * The seconds limit.
-     */
     private const int SECONDS_LIMIT = 15;
 
     /**

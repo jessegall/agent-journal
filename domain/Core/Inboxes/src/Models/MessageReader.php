@@ -37,9 +37,6 @@ final class MessageReader extends ChildModel
     use BelongsToOneActor;
     use MessageReaderRelationApi;
 
-    /**
-     * The updated at.
-     */
     public const string|null UPDATED_AT = null;
 
     // ----------[ Constructors ]----------

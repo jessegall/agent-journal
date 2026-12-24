@@ -30,9 +30,6 @@ use Override;
 #[ContextMenu(self::KEY)]
 final readonly class GithubRepositoriesMenu implements LazyMenu
 {
-    /**
-     * The key.
-     */
     public const string KEY = 'integrations.github_repositories';
 
     /**

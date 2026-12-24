@@ -13,14 +13,8 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class NewChatRequest extends ChatRequest
 {
-    /**
-     * The name.
-     */
     private const string NAME = 'name';
 
-    /**
-     * The project.
-     */
     private const string PROJECT = 'project';
 
     /**

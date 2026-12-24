@@ -245,9 +245,6 @@ final class Project extends RootModel implements
      */
     private const string LETTERS_LOCK = 'project-letters';
 
-    /**
-     * The words column.
-     */
     protected const string WORDS_COLUMN = 'name';
 
     /**

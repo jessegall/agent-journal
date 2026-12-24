@@ -25,9 +25,6 @@ use TypeError;
 /** @extends CodeValidator<string> */
 final readonly class SwallowedFailureScan extends CodeValidator
 {
-    /**
-     * The input failures.
-     */
     private const array INPUT_FAILURES = [
         JsonException::class,
         DecryptException::class,

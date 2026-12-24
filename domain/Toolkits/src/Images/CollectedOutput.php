@@ -9,9 +9,6 @@ namespace Domain\Toolkits\Images;
  */
 final class CollectedOutput
 {
-    /**
-     * The byte limit.
-     */
     private const int BYTE_LIMIT = 64 * 1024;
 
     /**

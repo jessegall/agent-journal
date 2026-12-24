@@ -25,9 +25,6 @@ use Override;
 #[ContextMenu(self::KEY)]
 final readonly class MarkMenu implements LazyMenu
 {
-    /**
-     * The key.
-     */
     public const string KEY = 'chat.mark';
 
     public function __construct(private MarkSummary $summaries, private ChatMarkReader $marks) {}

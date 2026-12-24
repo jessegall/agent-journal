@@ -21,14 +21,8 @@ use Illuminate\Support\Str;
  */
 final readonly class CheckoutSnapshotter
 {
-    /**
-     * The image.
-     */
     private const string IMAGE = 'journal-plugin-snapshot';
 
-    /**
-     * The dockerfile.
-     */
     private const string DOCKERFILE = 'domain/Plugins/resources/snapshot/Dockerfile';
 
     /**
@@ -36,9 +30,6 @@ final readonly class CheckoutSnapshotter
      */
     public const string VOLUME = 'journal-plugin-snapshots';
 
-    /**
-     * The seconds limit.
-     */
     private const int SECONDS_LIMIT = 300;
 
     public function __construct(

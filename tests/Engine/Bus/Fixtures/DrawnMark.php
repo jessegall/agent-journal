@@ -12,8 +12,5 @@ use App\Engine\Bus\Attributes\DisplayOnly;
 #[DisplayOnly]
 final class DrawnMark
 {
-    /**
-     * The secret.
-     */
     public const string SECRET = 'a private value';
 }

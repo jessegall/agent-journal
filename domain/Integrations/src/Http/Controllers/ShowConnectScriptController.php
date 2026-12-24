@@ -16,9 +16,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class ShowConnectScriptController
 {
-    /**
-     * The view.
-     */
     private const string VIEW = 'resources/views/github-handover-script.blade.php';
 
     public function __construct(

@@ -32,24 +32,12 @@ final class SendProjectTransferTest extends EngineTestCase
     use BreaksGitLog;
     use SeedsTransfers;
 
-    /**
-     * The machine list.
-     */
     private const string MACHINE_LIST = "head\tnone\nfile\ttracked\t100644\taaaa\t4\tREADME";
 
-    /**
-     * The server list.
-     */
     private const string SERVER_LIST = "head\tnone\nfile\ttracked\t100644\tbbbb\t2\tREADME";
 
-    /**
-     * The apply script.
-     */
     private const string APPLY_SCRIPT = 'domain/Projects/resources/file-transfer/transfer.sh';
 
-    /**
-     * The history folders script.
-     */
     private const string HISTORY_FOLDERS_SCRIPT = 'domain/Projects/tests/Support/scripts/history-folders.sh';
 
     /**

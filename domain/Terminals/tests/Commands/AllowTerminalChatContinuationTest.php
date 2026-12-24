@@ -24,9 +24,6 @@ final class AllowTerminalChatContinuationTest extends EngineTestCase
 {
     use StartsTerminalChats;
 
-    /**
-     * The secret.
-     */
     private const string SECRET = 'the-secret-of-the-terminal';
 
     public function test_the_owner_allows_the_waiting_terminal(): void

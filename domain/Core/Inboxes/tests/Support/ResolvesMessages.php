@@ -13,9 +13,6 @@ use Domain\Core\Inboxes\MessageFilters;
  */
 trait ResolvesMessages
 {
-    /**
-     * The read limit.
-     */
     private const int READ_LIMIT = 100;
 
     /**

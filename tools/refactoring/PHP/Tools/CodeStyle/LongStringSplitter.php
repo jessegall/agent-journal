@@ -19,9 +19,6 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class LongStringSplitter extends RefactorTool
 {
-    /**
-     * The limit.
-     */
     private const int LIMIT = 120;
 
     // ----------[ Steps ]----------

@@ -70,9 +70,6 @@ final readonly class ModelAccessorValidator extends CodeValidator
                 ];
             }
 
-            /**
-             * The how to fix.
-             */
             private const string HOW_TO_FIX = 'Make these plain methods: ';
 
             public function test_no_model_accessor_has_a_side_effect_or_reads_rows(): void

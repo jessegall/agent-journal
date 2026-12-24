@@ -18,9 +18,6 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class PageTabsValidator extends CodeValidator
 {
-    /**
-     * The page tabs.
-     */
     private const string PAGE_TABS = '/<Tabs\b(?:[^>"\']|"[^"]*"|\'[^\']*\')*:has-panels="false"/s';
 
     /**

@@ -39,14 +39,8 @@ use Override;
 #[ContextMenu(self::KEY)]
 final readonly class MessageMenu implements LazyMenu
 {
-    /**
-     * The key.
-     */
     public const string KEY = 'chat.message';
 
-    /**
-     * The message group.
-     */
     private const string MESSAGE_GROUP = 'message';
 
     /**
@@ -59,9 +53,6 @@ final readonly class MessageMenu implements LazyMenu
      */
     private const int READ_CHARACTERS = 300;
 
-    /**
-     * The clipboard group.
-     */
     private const string CLIPBOARD_GROUP = 'clipboard';
 
     public function __construct(

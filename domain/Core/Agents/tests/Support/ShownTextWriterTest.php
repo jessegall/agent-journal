@@ -44,9 +44,6 @@ final class ShownTextWriterTest extends EngineTestCase
     use SeedsAssignments;
     use SeedsOutsiders;
 
-    /**
-     * The sample line.
-     */
     private const string SAMPLE_LINE = 'I look at the folder.';
 
     public function test_a_line_of_a_turn_the_journal_runs_stands_above_the_next_tool_once(): void

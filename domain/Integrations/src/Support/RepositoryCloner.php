@@ -23,29 +23,14 @@ use Illuminate\Container\Attributes\Config;
  */
 final readonly class RepositoryCloner
 {
-    /**
-     * The clone image.
-     */
     private const string CLONE_IMAGE = 'journal-git-clone';
 
-    /**
-     * The dockerfile.
-     */
     private const string DOCKERFILE = 'domain/Integrations/resources/git-clone/Dockerfile';
 
-    /**
-     * The container clone folder.
-     */
     private const string CONTAINER_CLONE_FOLDER = '/clone';
 
-    /**
-     * The journal host.
-     */
     private const string JOURNAL_HOST = 'journal';
 
-    /**
-     * The seconds limit.
-     */
     private const int SECONDS_LIMIT = 900;
 
     public function __construct(

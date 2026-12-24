@@ -15,9 +15,6 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final class PageReadOwnershipTest extends TestCase
 {
-    /**
-     * The fixtures.
-     */
     private const string FIXTURES = 'tests/Fixtures/NativeDelivery/Reads';
 
     #[TimeLimit(seconds: 20, reason: 'It parses Vue and TypeScript in core and domains.')]

@@ -26,9 +26,6 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class DataBaseSwitcher extends RefactorTool
 {
-    /**
-     * The base.
-     */
     private const string BASE = 'App\\Engine\\Data\\Journal';
 
     /**

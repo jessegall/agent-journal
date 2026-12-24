@@ -19,9 +19,6 @@ use Tests\Support\EngineTestCase;
 #[ScriptTest('domain/Plugins/resources/file/read.sh')]
 final class ReadSnapshotFileScriptTest extends EngineTestCase
 {
-    /**
-     * The script.
-     */
     private const string SCRIPT = 'domain/Plugins/resources/file/read.sh';
 
     private string $root;

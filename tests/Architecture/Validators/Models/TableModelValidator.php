@@ -134,14 +134,8 @@ final readonly class TableModelValidator extends CodeValidator
         {
             use RefreshHookDatabase;
 
-            /**
-             * The model advice.
-             */
             private const string MODEL_ADVICE = 'Give each of these tables an Eloquent model.';
 
-            /**
-             * The pivot advice.
-             */
             private const string PIVOT_ADVICE = 'Make the model of each of these pivot tables extend Pivot, MorphPivot or ChildModel.';
 
             /**

@@ -24,9 +24,6 @@ use Override;
 #[Description('agents.mcp.tools.await_process.description')]
 final class AwaitProcessTool extends CommandTool
 {
-    /**
-     * The name.
-     */
     public const string NAME = 'processes_await';
 
     /**

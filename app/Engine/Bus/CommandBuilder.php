@@ -20,14 +20,8 @@ use Spatie\LaravelData\Data;
  */
 final readonly class CommandBuilder
 {
-    /**
-     * The id.
-     */
     private const string ID = 'Id';
 
-    /**
-     * The ids.
-     */
     private const string IDS = 'Ids';
 
     /**

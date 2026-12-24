@@ -18,9 +18,6 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class ListPageLayoutValidator extends CodeValidator
 {
-    /**
-     * The override.
-     */
     private const string OVERRIDE = '~<(?:ListReaderLayout|PageHeader|HeaderActions)\b|\s#(?:top|list|empty)\b~';
 
     // ----------[ Rule ]----------

@@ -42,19 +42,10 @@ final class HookControllerTest extends EngineTestCase
 {
     use SeedsAccounts;
 
-    /**
-     * The sample echo hello.
-     */
     private const string SAMPLE_ECHO_HELLO = 'echo hello';
 
-    /**
-     * The token.
-     */
     private const string TOKEN = 'a-token-of-forty-characters-for-the-test';
 
-    /**
-     * The second token.
-     */
     private const string SECOND_TOKEN = 'another-token-of-forty-characters-for-it';
 
     /**
@@ -67,9 +58,6 @@ final class HookControllerTest extends EngineTestCase
      */
     private const string SECOND_CHAT_INBOX_ID = '01JBBBBBBBBBBBBBBBBBBBBBBB';
 
-    /**
-     * The recorded tool use id.
-     */
     private const string RECORDED_TOOL_USE_ID = 'toolu-redacted';
 
     public function test_a_recorded_tool_call_is_handled_and_replied_neutrally(): void

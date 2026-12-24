@@ -115,9 +115,6 @@ final readonly class MachineShares
      */
     private const int THREADS_MINIMUM = 8;
 
-    /**
-     * The threads limit.
-     */
     private const int THREADS_LIMIT = 32;
 
     /**

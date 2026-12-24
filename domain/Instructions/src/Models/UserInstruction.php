@@ -119,9 +119,6 @@ final class UserInstruction extends RootModel implements
     use TracksText;
     use UserInstructionRelationApi;
 
-    /**
-     * The words column.
-     */
     protected const string WORDS_COLUMN = 'name';
 
     /**

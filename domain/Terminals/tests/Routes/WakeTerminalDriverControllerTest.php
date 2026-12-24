@@ -64,9 +64,6 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
     use SeedsAccounts;
     use StartsTerminalChats;
 
-    /**
-     * The token.
-     */
     private const string TOKEN = 'a-token-the-waiter-beside-the-driver-has';
 
     /**

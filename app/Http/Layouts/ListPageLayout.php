@@ -71,24 +71,12 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
  */
 abstract class ListPageLayout extends PageObject implements Screen
 {
-    /**
-     * The page size.
-     */
     protected const int PAGE_SIZE = 50;
 
-    /**
-     * The component.
-     */
     private const string COMPONENT = 'list/Index';
 
-    /**
-     * The record reader path.
-     */
     private const string RECORD_READER_PATH = 'components/reader/RecordReader';
 
-    /**
-     * The panel record reader path.
-     */
     private const string PANEL_RECORD_READER_PATH = 'components/reader/PanelRecordReader';
 
     /**

@@ -21,24 +21,12 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
  */
 final class JournalReferenceRemover extends RefactorTool
 {
-    /**
-     * The folders.
-     */
     private const array FOLDERS = ['.ai/guidelines', 'resources/skills', 'domain'];
 
-    /**
-     * The bracket.
-     */
     private const string BRACKET = '/[ \t]*\n?[ \t]*\(([^()]*)\)/';
 
-    /**
-     * The reference.
-     */
     private const string REFERENCE = '/\b(?:user|owner)\s+\d{4,}(?:,\s*\d{4,})*|\b(?:journal\s+)?(?:rules?|messages?|tasks?|docs?|documents?|reports?|plans?|phases?|questions?|memor(?:y|ies)|decisions?)\s+\d+(?:(?:,\s*|\s+and\s+)\d+)*/i';
 
-    /**
-     * The example.
-     */
     private const string EXAMPLE = '/such as|for example|e\.g\./i';
 
     // ----------[ Steps ]----------

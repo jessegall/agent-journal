@@ -17,9 +17,6 @@ use Tests\Support\EngineTestCase;
 #[Tests(ConfirmSignInCodeController::class)]
 final class ConfirmSignInCodeControllerTest extends EngineTestCase
 {
-    /**
-     * The password.
-     */
     private const string PASSWORD = 'secret-words';
 
     public function test_the_apps_code_signs_in_the_user_whose_password_matched(): void

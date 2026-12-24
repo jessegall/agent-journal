@@ -26,9 +26,6 @@ final class ScriptHooksStateTest extends EngineTestCase
     use ResolvesNotifications;
     use SeedsAccounts;
 
-    /**
-     * The sample read the diff.
-     */
     private const string SAMPLE_READ_THE_DIFF = 'Read the diff.';
 
     public function test_a_saved_script_returns_an_agent_s_hook(): void

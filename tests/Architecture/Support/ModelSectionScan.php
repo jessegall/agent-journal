@@ -11,14 +11,8 @@ use PhpParser\Node\Stmt\ClassMethod;
  */
 final readonly class ModelSectionScan
 {
-    /**
-     * The mutations.
-     */
     public const string MUTATIONS = 'Mutations';
 
-    /**
-     * The marker.
-     */
     private const string MARKER = '/^[ \t]*\/\/ -+\[ (\w+) \]-+[ \t]*$/';
 
     /**

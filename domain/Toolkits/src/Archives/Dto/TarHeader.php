@@ -15,9 +15,6 @@ use Domain\Toolkits\Exceptions\ArchiveRefused;
  */
 final class TarHeader extends JournalDto
 {
-    /**
-     * The block bytes.
-     */
     public const int BLOCK_BYTES = 512;
 
     /**

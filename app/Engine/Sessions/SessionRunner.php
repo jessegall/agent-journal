@@ -61,9 +61,6 @@ final readonly class SessionRunner implements Contracts\SessionRunner
      */
     public const string CONTEXT_WINDOW_VARIABLE = 'JOURNAL_CONTEXT_WINDOW';
 
-    /**
-     * The token length.
-     */
     private const int TOKEN_LENGTH = 40;
 
     public function __construct(

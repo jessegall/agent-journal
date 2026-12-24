@@ -62,9 +62,6 @@ final class ToolkitAttempt extends ChildModel
     use MatchesNumber;
     use ToolkitAttemptRelationApi;
 
-    /**
-     * The lease seconds.
-     */
     private const int LEASE_SECONDS = 1860;
 
     /**

@@ -9,9 +9,6 @@ namespace Tools\Refactoring\PHP\Support\Vue;
  */
 final readonly class ScriptText
 {
-    /**
-     * The pairs.
-     */
     private const array PAIRS = [
         '(' => ')',
         '{' => '}',

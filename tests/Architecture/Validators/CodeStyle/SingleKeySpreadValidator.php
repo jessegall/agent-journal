@@ -377,14 +377,8 @@ final readonly class SingleKeySpreadValidator extends CodeValidator
                 ];
             }
 
-            /**
-             * The how to fix.
-             */
             private const string HOW_TO_FIX = 'Name the key at the caller and return only its value: ';
 
-            /**
-             * The fixture.
-             */
             private const string FIXTURE = 'tests/Fixtures/SingleKeySpreads/SpreadsOneKey.php';
 
             public function test_no_caller_spreads_a_method_of_one_fixed_key(): void

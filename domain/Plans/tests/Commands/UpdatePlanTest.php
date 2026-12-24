@@ -42,9 +42,6 @@ final class UpdatePlanTest extends EngineTestCase
     use SeedsAssignments;
     use StartsPlans;
 
-    /**
-     * The sample ship it.
-     */
     private const string SAMPLE_SHIP_IT = 'Ship it';
 
     public function test_an_ended_plan_stays_ended(): void

@@ -22,19 +22,10 @@ use Illuminate\Contracts\Cache\Repository;
  */
 final readonly class SnapshotFileReader
 {
-    /**
-     * The image.
-     */
     private const string IMAGE = 'journal-plugin-file';
 
-    /**
-     * The dockerfile.
-     */
     private const string DOCKERFILE = 'domain/Plugins/resources/file/Dockerfile';
 
-    /**
-     * The seconds limit.
-     */
     private const int SECONDS_LIMIT = 20;
 
     /**

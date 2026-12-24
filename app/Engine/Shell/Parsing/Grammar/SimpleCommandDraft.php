@@ -19,9 +19,6 @@ use App\Engine\Shell\Parsing\Grammar\Nodes\SimpleCommandNode;
  */
 final class SimpleCommandDraft
 {
-    /**
-     * The assignment.
-     */
     private const string ASSIGNMENT = '/^[A-Za-z_][A-Za-z0-9_]*(\[[^\]]*\])?\+?=/';
 
     /**

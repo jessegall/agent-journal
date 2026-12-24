@@ -30,9 +30,6 @@ final class ChatEntryListData extends JournalData implements ScrollMetadataProvi
      */
     public const string PAGE_NAME = 'entries';
 
-    /**
-     * The first page.
-     */
     private const string FIRST_PAGE = 'first';
 
     /**

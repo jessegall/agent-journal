@@ -18,9 +18,6 @@ final class CreateScriptTestRunTest extends EngineTestCase
 {
     use SeedsScripts;
 
-    /**
-     * The closing words.
-     */
     private const string CLOSING_WORDS = 'done';
 
     public function test_each_case_keeps_what_the_script_did_and_whether_that_was_expected(): void

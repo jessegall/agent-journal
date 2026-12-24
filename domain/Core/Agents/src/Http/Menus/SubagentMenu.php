@@ -26,9 +26,6 @@ use Override;
 #[ContextMenu(self::KEY)]
 final readonly class SubagentMenu implements LazyMenu
 {
-    /**
-     * The key.
-     */
     public const string KEY = 'agents.subagent';
 
     public function __construct(private SubagentProgressReader $subagents) {}

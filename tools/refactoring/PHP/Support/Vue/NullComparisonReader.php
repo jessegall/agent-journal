@@ -13,19 +13,10 @@ use Tests\Architecture\Support\VueElement;
  */
 final readonly class NullComparisonReader
 {
-    /**
-     * The comparison.
-     */
     private const string COMPARISON = '/(?<![\w$.)\]])((?:[A-Za-z_$][\w$]*)(?:(?:\?\.|!?\.)\w+)*) ([!=])== (?:null|undefined)\b/';
 
-    /**
-     * The conditions.
-     */
     private const array CONDITIONS = ['v-if', 'v-else-if'];
 
-    /**
-     * The counted.
-     */
     private const array COUNTED = ['number', 'boolean', 'bigint', 'true', 'false'];
 
     public function __construct(private ScriptTypeReader $types) {}

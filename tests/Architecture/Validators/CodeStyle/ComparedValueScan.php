@@ -178,14 +178,8 @@ final readonly class ComparedValueScan extends CodeValidator
                 ];
             }
 
-            /**
-             * The how to fix.
-             */
             private const string HOW_TO_FIX = "Ask the driver for what differs instead of checking which driver it is:\n";
 
-            /**
-             * The fixtures.
-             */
             private const string FIXTURES = 'tests/Fixtures/DriverChecks';
 
             public function test_no_code_validations_which_driver_it_runs_on(): void

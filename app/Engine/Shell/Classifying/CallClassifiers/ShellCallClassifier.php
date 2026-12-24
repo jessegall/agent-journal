@@ -18,9 +18,6 @@ use Override;
  */
 final readonly class ShellCallClassifier implements CallClassifier
 {
-    /**
-     * The dialects.
-     */
     private const array DIALECTS = [
         'sh' => ShellDialect::Sh,
         'dash' => ShellDialect::Sh,

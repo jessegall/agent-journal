@@ -25,9 +25,6 @@ use Override;
 #[ContextMenu(self::KEY)]
 final readonly class RecordMenu implements LazyMenu
 {
-    /**
-     * The key.
-     */
     public const string KEY = 'record';
 
     public function __construct(private RecordTypeRegistry $records) {}

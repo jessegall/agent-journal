@@ -71,19 +71,10 @@ final readonly class ScopeIndexValidator extends CodeValidator
      */
     private const array EQUAL_OPERATORS = ['=', '==', '!=', '<>', 'is', 'is not'];
 
-    /**
-     * The index calls.
-     */
     private const array INDEX_CALLS = ['index', 'unique', 'primary'];
 
-    /**
-     * The morph calls.
-     */
     private const array MORPH_CALLS = ['morphs', 'ulidMorphs', 'uuidMorphs', 'nullableMorphs', 'nullableUlidMorphs'];
 
-    /**
-     * The sql index.
-     */
     private const string SQL_INDEX = '/CREATE\s+(?:UNIQUE\s+)?INDEX\s+\w+\s+ON\s+(\w+)\s*'
         .'(?:USING\s+\w+\s*)?\(([^)]*)\)/i';
 

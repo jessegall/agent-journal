@@ -19,14 +19,8 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class WireTestsValidator extends CodeValidator
 {
-    /**
-     * The position.
-     */
     public const string POSITION = 'placement';
 
-    /**
-     * The old name rule.
-     */
     public const string OLD_NAME_RULE = 'old-name';
 
     /**
@@ -34,14 +28,8 @@ final readonly class WireTestsValidator extends CodeValidator
      */
     private const string OLD_NAME = '/(?<![A-Za-z])(stand-in|Stand-in|StandIn|standin|standIn)(?![a-z])|[a-z]StandIn/';
 
-    /**
-     * The mark.
-     */
     private const string MARK = '#[OverTheWire]';
 
-    /**
-     * The not judged.
-     */
     private const array NOT_JUDGED = [
         'tests/Fixtures/',
         'tests/Machinery/Architecture/WireTestsTest.php',
@@ -110,14 +98,8 @@ final readonly class WireTestsValidator extends CodeValidator
     {
         return new class($this) extends CodeValidatorTestCase
         {
-            /**
-             * The how to move.
-             */
             private const string HOW_TO_MOVE = 'Move a test over the wire into tests/Wire and mark every test there #[OverTheWire]:';
 
-            /**
-             * The how to name.
-             */
             private const string HOW_TO_NAME = 'Call a mock a mock, never by its old name:';
 
             public function test_every_test_over_the_wire_lives_in_tests_wire_and_every_test_there_says_so(): void

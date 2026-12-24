@@ -26,19 +26,10 @@ use Tools\Refactoring\PHP\Tools\Frontend\ComponentExtractor;
  */
 final readonly class SharedMarkupValidator extends CodeValidator
 {
-    /**
-     * The look.
-     */
     private const string LOOK = 'same look';
 
-    /**
-     * The look class minimum.
-     */
     private const int LOOK_CLASS_MINIMUM = 5;
 
-    /**
-     * The look file minimum.
-     */
     private const int LOOK_FILE_MINIMUM = 3;
 
     /**
@@ -200,9 +191,6 @@ final readonly class SharedMarkupValidator extends CodeValidator
     {
         return new class($this) extends CodeValidatorTestCase
         {
-            /**
-             * The extracted.
-             */
             private const string EXTRACTED = 'tests/Fixtures/RefactorTools/ExtractComponents/OneFile/domain/Scripts/resources/js/components';
 
             /**

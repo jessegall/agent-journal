@@ -54,9 +54,6 @@ final readonly class DocumentCommentWordsValidator extends CodeValidator
      */
     private const array METAPHOR_PHRASES = ['keeps watch'];
 
-    /**
-     * The most sentences.
-     */
     private const int MOST_SENTENCES = 2;
 
     // ----------[ Rule ]----------

@@ -47,9 +47,6 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
     use MovesCommandsToBackground;
     use SeedsAccounts;
 
-    /**
-     * The command.
-     */
     private const string COMMAND = 'npm test';
 
     public function test_the_agent_gets_a_running_process_for_its_command(): void

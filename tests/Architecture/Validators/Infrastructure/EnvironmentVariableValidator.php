@@ -96,9 +96,6 @@ final readonly class EnvironmentVariableValidator extends CodeValidator
         {
             // Variables Docker Compose reads itself, not through compose.yaml.
 
-            /**
-             * The compose declared.
-             */
             private const array COMPOSE_DECLARED = ['COMPOSE_PROFILES', 'COMPOSE_PROJECT_NAME'];
 
             public function test_every_variable_the_setup_writes_is_read(): void

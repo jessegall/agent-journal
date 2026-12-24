@@ -27,24 +27,12 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class StateAttributeWriter extends RefactorTool
 {
-    /**
-     * The old root.
-     */
     private const string OLD_ROOT = 'App\Engine\States\Attributes\RootState';
 
-    /**
-     * The old type.
-     */
     private const string OLD_TYPE = 'App\Engine\States\Attributes\StateType';
 
-    /**
-     * The new state.
-     */
     private const string NEW_STATE = 'App\Engine\States\Attributes\State';
 
-    /**
-     * The any actor.
-     */
     private const string ANY_ACTOR = 'App\Engine\Actors\Contracts\Actor';
 
     // ----------[ Steps ]----------

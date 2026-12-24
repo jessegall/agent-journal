@@ -13,14 +13,8 @@ use Domain\Toolkits\Exceptions\ArchiveRefused;
  */
 final readonly class ArchiveReaderResolver
 {
-    /**
-     * The zip start.
-     */
     private const string ZIP_START = "PK\x03\x04";
 
-    /**
-     * The gzip start.
-     */
     private const string GZIP_START = "\x1f\x8b";
 
     public function __construct(

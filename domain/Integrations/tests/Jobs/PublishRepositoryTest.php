@@ -34,14 +34,8 @@ final class PublishRepositoryTest extends EngineTestCase
 {
     use SeedsIntegrations;
 
-    /**
-     * The name.
-     */
     private const string NAME = 'garden-planner';
 
-    /**
-     * The made repository.
-     */
     private const string MADE_REPOSITORY = 'octo-test/garden-planner';
 
     public function test_the_repository_is_made_the_project_gets_it_as_its_remote_and_the_files_are_pushed(): void

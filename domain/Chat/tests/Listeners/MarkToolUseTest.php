@@ -44,29 +44,14 @@ final class MarkToolUseTest extends EngineTestCase
         $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()])->id;
     }
 
-    /**
-     * The search.
-     */
     private const string SEARCH = 'mcp__journal__search';
 
-    /**
-     * The search result.
-     */
     private const string SEARCH_RESULT = '[{"key":"task:1"},{"key":"doc:2"}]';
 
-    /**
-     * The request id.
-     */
     private const string REQUEST_ID = '01M9MCQ7XKAE84GJKJ86Z3DTE1';
 
-    /**
-     * The second request id.
-     */
     private const string SECOND_REQUEST_ID = '01M9MCQ7XKAE84GJKJ86Z3DTE2';
 
-    /**
-     * The finish id.
-     */
     private const string FINISH_ID = '01M9MCQ7XKAE84GJKJ86Z3DTE3';
 
     public function test_a_tool_call_of_an_inbox_run_draws_a_using_mark(): void

@@ -30,14 +30,8 @@ final class ClassifyCommandsStateTest extends EngineTestCase
 {
     use SeedsAccounts;
 
-    /**
-     * The sample unknown command.
-     */
     private const string SAMPLE_UNKNOWN_COMMAND = '`zork --fast build/out`';
 
-    /**
-     * The reused driver id.
-     */
     private const string REUSED_DRIVER_ID = 'toolu_7';
 
     public function test_a_command_the_journal_cannot_classify_is_requested_once(): void

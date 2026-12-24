@@ -14,19 +14,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class FileChangeEntryData extends JournalData
 {
-    /**
-     * The added.
-     */
     public const string ADDED = 'add';
 
-    /**
-     * The removed.
-     */
     public const string REMOVED = 'del';
 
-    /**
-     * The kept.
-     */
     public const string KEPT = 'context';
 
     public function __construct(

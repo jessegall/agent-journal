@@ -20,19 +20,10 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class DockerfileCacheValidator extends CodeValidator
 {
-    /**
-     * The package install.
-     */
     private const string PACKAGE_INSTALL = '~\b(?:apt-get install|npm ci|npm install|composer install|go mod download|pip install)\b~';
 
-    /**
-     * The whole checkout copy.
-     */
     private const string WHOLE_CHECKOUT_COPY = '~^COPY\s+(?:--\S+\s+)*\.\/?\s+\S+~';
 
-    /**
-     * The frontend inputs.
-     */
     private const array FRONTEND_INPUTS = [
         'package.json',
         'package-lock.json',
@@ -307,9 +298,6 @@ final readonly class DockerfileCacheValidator extends CodeValidator
                 ];
             }
 
-            /**
-             * The fixtures.
-             */
             private const string FIXTURES = 'tests/Fixtures/Architecture/Dockerfiles';
 
             public function test_no_image_build_breaks_the_cache_of_a_package_install(): void

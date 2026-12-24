@@ -18,39 +18,18 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class CoreTextValidator extends CodeValidator
 {
-    /**
-     * The implements actor.
-     */
     public const string IMPLEMENTS_ACTOR = 'a service implements Actor (a service is not an actor)';
 
-    /**
-     * The binds interface.
-     */
     public const string BINDS_INTERFACE = 'binds an interface with #[Bind]';
 
-    /**
-     * The names domain.
-     */
     public const string NAMES_DOMAIN = 'names a domain from Core';
 
-    /**
-     * The actor library.
-     */
     private const string ACTOR_LIBRARY = '/^final (readonly )?class \w*Desk\w* .*implements .*\bActor\b/';
 
-    /**
-     * The bind attribute.
-     */
     private const string BIND_ATTRIBUTE = '/^#\[Bind\(/';
 
-    /**
-     * The interface line.
-     */
     private const string INTERFACE_LINE = '/^interface /m';
 
-    /**
-     * The domain import.
-     */
     private const string DOMAIN_IMPORT = '/^use Domain\\\\/';
 
     // ----------[ Rule ]----------

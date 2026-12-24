@@ -17,14 +17,8 @@ use Tests\Support\Dto\RecordedLine;
  */
 final class RecordedConnection implements DriverConnection
 {
-    /**
-     * The fake prefix.
-     */
     private const string FAKE_PREFIX = 'fake-';
 
-    /**
-     * The zero uuid.
-     */
     private const string ZERO_UUID = '/^00000000-0000-4000-8000-\d{12}$/';
 
     /**

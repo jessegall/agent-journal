@@ -19,19 +19,10 @@ use Override;
  */
 final readonly class FindCallClassifier implements CallClassifier
 {
-    /**
-     * The command starts.
-     */
     private const array COMMAND_STARTS = ['-exec', '-execdir', '-ok', '-okdir'];
 
-    /**
-     * The command ends.
-     */
     private const array COMMAND_ENDS = [';', '+'];
 
-    /**
-     * The writing options.
-     */
     private const array WRITING_OPTIONS = ['-fprint', '-fprint0', '-fprintf', '-fls'];
 
     /**

@@ -15,9 +15,6 @@ use Override;
  */
 final class AndNode extends ConditionGroupNode
 {
-    /**
-     * The word.
-     */
     public const string WORD = ScriptGrammarWord::And->value;
 
     #[Override]

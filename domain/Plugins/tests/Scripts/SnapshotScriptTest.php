@@ -19,9 +19,6 @@ use Tests\Support\EngineTestCase;
 #[ScriptTest('domain/Plugins/resources/snapshot/capture.sh')]
 final class SnapshotScriptTest extends EngineTestCase
 {
-    /**
-     * The script.
-     */
     private const string SCRIPT = 'domain/Plugins/resources/snapshot/capture.sh';
 
     private string $root;

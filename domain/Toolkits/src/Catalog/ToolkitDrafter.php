@@ -38,9 +38,6 @@ use Spatie\LaravelData\Optional;
  */
 final readonly class ToolkitDrafter
 {
-    /**
-     * The key length.
-     */
     private const int KEY_LENGTH = 60;
 
     /**

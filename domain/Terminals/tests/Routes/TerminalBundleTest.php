@@ -16,9 +16,6 @@ use Tests\Support\EngineTestCase;
 #[Tests(TerminalBundle::class)]
 final class TerminalBundleTest extends EngineTestCase
 {
-    /**
-     * The script folders.
-     */
     private const array SCRIPT_FOLDERS = [
         'resources/terminal',
         'domain/Projects/resources/terminal',

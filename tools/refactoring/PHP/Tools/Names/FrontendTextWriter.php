@@ -17,9 +17,6 @@ use Tools\Refactoring\PHP\Support\Texts\TextKeyName;
  */
 final class FrontendTextWriter extends RefactorTool
 {
-    /**
-     * The written.
-     */
     private const string WRITTEN = '/resources/js/generated/texts.ts';
 
     // ----------[ Steps ]----------

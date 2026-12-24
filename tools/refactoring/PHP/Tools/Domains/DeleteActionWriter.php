@@ -33,19 +33,10 @@ final class DeleteActionWriter extends RefactorTool
 
     // ----------[ Steps ]----------
 
-    /**
-     * The contract.
-     */
     private const string CONTRACT = 'App\Http\Pages\Contracts\ActionableRecord';
 
-    /**
-     * The actions.
-     */
     private const string ACTIONS = 'App\Http\Data\RecordActionsData';
 
-    /**
-     * The listed.
-     */
     private const string LISTED = 'ListedRecord';
 
     /**

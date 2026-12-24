@@ -27,9 +27,6 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class RawRecordAccess extends CodeValidator
 {
-    /**
-     * The db.
-     */
     private const string DB = 'Illuminate\\Support\\Facades\\DB';
 
     /**
@@ -40,9 +37,6 @@ final readonly class RawRecordAccess extends CodeValidator
      */
     private const string TABLE_NAME = '/^[a-z_]+( as [a-z_]+)?$/';
 
-    /**
-     * The table naming calls.
-     */
     private const array TABLE_NAMING_CALLS = ['from', 'join', 'leftjoin', 'rightjoin', 'crossjoin'];
 
     /**

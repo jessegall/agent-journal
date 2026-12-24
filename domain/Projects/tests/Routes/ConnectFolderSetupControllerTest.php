@@ -12,9 +12,6 @@ use Tests\Support\EngineTestCase;
 #[Tests(ConnectFolderSetupController::class)]
 final class ConnectFolderSetupControllerTest extends EngineTestCase
 {
-    /**
-     * The home.
-     */
     private const string HOME = '/Users/octo';
 
     public function test_the_chosen_folder_becomes_a_project_named_after_it(): void

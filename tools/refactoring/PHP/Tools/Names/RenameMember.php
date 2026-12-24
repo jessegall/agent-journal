@@ -96,14 +96,8 @@ final class RenameMember extends RefactorTool implements ArgumentReceiver
     {
         return new class extends RefactorToolTestCase
         {
-            /**
-             * The scope fixtures.
-             */
             private const string SCOPE_FIXTURES = 'tests/Fixtures/RefactorTools/RenameScopes';
 
-            /**
-             * The column fixtures.
-             */
             private const string COLUMN_FIXTURES = 'tests/Fixtures/RefactorTools/RenameColumns';
 
             /**

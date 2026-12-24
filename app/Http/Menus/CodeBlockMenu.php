@@ -17,9 +17,6 @@ use App\Http\Menus\Data\MenuItemData;
 #[ContextMenu(self::KEY)]
 final readonly class CodeBlockMenu
 {
-    /**
-     * The key.
-     */
     public const string KEY = 'code';
 
     /**

@@ -17,19 +17,10 @@ use Tests\Support\ScanCache\NodeIndex;
  */
 final readonly class DomainDependencyReader
 {
-    /**
-     * The method.
-     */
     private const string METHOD = 'dependencies';
 
-    /**
-     * The required.
-     */
     private const string REQUIRED = 'required';
 
-    /**
-     * The optional.
-     */
     private const string OPTIONAL = 'optional';
 
     /**

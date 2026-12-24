@@ -17,9 +17,6 @@ use Tests\Support\EngineTestCase;
 #[Tests(HookProtocol::class)]
 final class HookProtocolTest extends EngineTestCase
 {
-    /**
-     * The sample classify it.
-     */
     private const string SAMPLE_CLASSIFY_IT = 'Classify the command';
 
     public function test_claude_notices_and_answers_are_not_background_work_in_codex(): void

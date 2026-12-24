@@ -24,9 +24,6 @@ final class ProcessScriptTest extends EngineTestCase
     use RunsAgentScripts;
     use RunsContainerCommands;
 
-    /**
-     * The printed.
-     */
     private const string PRINTED = "out\nwrong\n";
 
     public function test_a_process_keeps_its_output_and_its_group_and_reports_its_end(): void

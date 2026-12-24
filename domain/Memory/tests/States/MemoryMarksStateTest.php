@@ -29,9 +29,6 @@ final class MemoryMarksStateTest extends EngineTestCase
 {
     use SeedsAccounts;
 
-    /**
-     * The sample 55 full.
-     */
     private const string SAMPLE_55_FULL = '55% full';
 
     public function test_a_context_mark_requests_once_to_weigh_and_holds_the_stop_until_every_memory_is_weighed(): void

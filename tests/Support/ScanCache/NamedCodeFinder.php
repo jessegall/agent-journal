@@ -10,14 +10,8 @@ namespace Tests\Support\ScanCache;
  */
 final class NamedCodeFinder
 {
-    /**
-     * The import.
-     */
     private const string IMPORT = '/^use (Tests\\\\Architecture\\\\(?:Support|Validators)\\\\[\w\\\\]+)/m';
 
-    /**
-     * The class name.
-     */
     private const string CLASS_NAME = '/\b[A-Z]\w+/';
 
     /**

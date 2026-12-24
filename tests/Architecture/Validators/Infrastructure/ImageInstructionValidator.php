@@ -49,9 +49,6 @@ final readonly class ImageInstructionValidator extends CodeValidator
      */
     public const string AGENT_IMAGE_RECIPE = '#^(?:app/Drivers/(?:[^/]+/)?resources|domain/[^/]+/resources/steps/.+)/Dockerfile$#';
 
-    /**
-     * The driver folders.
-     */
     private const string DRIVER_FOLDERS = '.docker/drivers/';
 
     /**

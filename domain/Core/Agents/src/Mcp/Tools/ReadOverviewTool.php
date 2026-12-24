@@ -25,9 +25,6 @@ use Laravel\Mcp\Server\Attributes\Name;
 #[Description('agents.mcp.tools.read_overview.description')]
 final class ReadOverviewTool extends JournalTool
 {
-    /**
-     * The name.
-     */
     public const string NAME = 'overview_read';
 
     /**

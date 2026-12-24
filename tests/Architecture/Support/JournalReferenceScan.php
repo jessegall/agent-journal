@@ -11,19 +11,10 @@ namespace Tests\Architecture\Support;
  */
 final readonly class JournalReferenceScan
 {
-    /**
-     * The reference.
-     */
     private const string REFERENCE = '/\b(?:user|owner)\s+\d{4,}|\b(?:rules?|user messages?|messages?|tasks?|docs?|documents?|reports?|plans?|phases?|questions?|memor(?:y|ies)|decisions?)\s+\d+|\breports? of \d+/i';
 
-    /**
-     * The example.
-     */
     private const string EXAMPLE = '/such as|like|e\.g\.|example|users name|users refer|how users|labelled|test user|within|named as/i';
 
-    /**
-     * The php text tokens.
-     */
     private const array PHP_TEXT_TOKENS = [
         T_COMMENT,
         T_DOC_COMMENT,
@@ -31,9 +22,6 @@ final readonly class JournalReferenceScan
         T_ENCAPSED_AND_WHITESPACE,
     ];
 
-    /**
-     * The line comment.
-     */
     private const string LINE_COMMENT = '~(?:#|//|<!--|^\s*\*)\s.*~';
 
     /**

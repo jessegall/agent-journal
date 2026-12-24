@@ -41,24 +41,12 @@ use Tests\Support\NamedHostResolver;
  */
 trait SeedsIntegrations
 {
-    /**
-     * The fake token.
-     */
     private const string FAKE_TOKEN = 'fake-token-for-tests';
 
-    /**
-     * The fake login.
-     */
     protected const string FAKE_LOGIN = 'octo-test';
 
-    /**
-     * The readable repository.
-     */
     protected const string READABLE_REPOSITORY = 'octo-test/hello';
 
-    /**
-     * The readable branch.
-     */
     protected const string READABLE_BRANCH = 'main';
 
     /**
@@ -86,9 +74,6 @@ trait SeedsIntegrations
      */
     protected const string TAKEN_NAME = 'taken';
 
-    /**
-     * The readable commit.
-     */
     protected const string READABLE_COMMIT = '7fd1a60b01f91b314f59955a4e4d4e80d8edf11d';
 
     /**

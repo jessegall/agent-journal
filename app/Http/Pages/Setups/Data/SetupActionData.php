@@ -18,9 +18,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class SetupActionData extends JournalData
 {
-    /**
-     * The back parameter.
-     */
     public const string BACK_PARAMETER = 'back';
 
     /**

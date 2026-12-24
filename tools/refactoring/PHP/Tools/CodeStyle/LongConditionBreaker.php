@@ -20,9 +20,6 @@ use Tools\Refactoring\PHP\Support\TreeFile;
  */
 final class LongConditionBreaker extends RefactorTool
 {
-    /**
-     * The limit.
-     */
     private const int LIMIT = 120;
 
     /**

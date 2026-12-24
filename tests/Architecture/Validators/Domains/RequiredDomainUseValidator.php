@@ -37,14 +37,8 @@ final readonly class RequiredDomainUseValidator extends CodeValidator
      */
     private const string EXTRA = '/\\\\(?:Http\\\\(?:Pages|Controllers|Requests|Resolvers|Data|Menus|Extensions)|Listeners|States|Mcp\\\\Tools|RecordCards|Jobs|Scripting)\\\\/';
 
-    /**
-     * The pages.
-     */
     private const string PAGES = '\\Http\\Pages\\';
 
-    /**
-     * The core.
-     */
     private const string CORE = 'Domain\\Core\\';
 
     // ----------[ Rule ]----------

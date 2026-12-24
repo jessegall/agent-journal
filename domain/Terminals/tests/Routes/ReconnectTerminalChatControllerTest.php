@@ -19,9 +19,6 @@ final class ReconnectTerminalChatControllerTest extends EngineTestCase
 {
     use LinksFolders;
 
-    /**
-     * The token.
-     */
     private const string TOKEN = 'a-terminal-token';
 
     /**
@@ -54,9 +51,6 @@ final class ReconnectTerminalChatControllerTest extends EngineTestCase
         return TerminalChat::query()->withStartCode('a1b2c3')->firstOrFail();
     }
 
-    /**
-     * The new token.
-     */
     private const string NEW_TOKEN = 'a-new-terminal-token';
 
     public function test_an_allowed_terminal_goes_on_with_the_chat_its_new_token_opens(): void

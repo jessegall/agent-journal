@@ -38,19 +38,10 @@ use Tests\Support\TimeLimits\TimeLimit;
  */
 final readonly class LiveValueScan extends CodeValidator
 {
-    /**
-     * The hand built calls.
-     */
     private const array HAND_BUILT_CALLS = ['value', 'mark', 'on', 'resolve'];
 
-    /**
-     * The token functions.
-     */
     private const array TOKEN_FUNCTIONS = ['hrtime', 'microtime', 'time', 'now', 'md5', 'sha1', 'hash', 'crc32'];
 
-    /**
-     * The sibling types.
-     */
     private const array SIBLING_TYPES = [PageResolver::class, DataResolver::class];
 
     // ----------[ Rule ]----------

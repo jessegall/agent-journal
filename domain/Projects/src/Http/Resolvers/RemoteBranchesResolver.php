@@ -18,9 +18,6 @@ use Override;
  */
 final readonly class RemoteBranchesResolver implements PageResolver
 {
-    /**
-     * The remote.
-     */
     public const string REMOTE = 'remote';
 
     public function __construct(private RemoteBranchesRequest $request, private TransferApplier $applier) {}
