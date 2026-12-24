@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace Domain\Chat\Contracts;
 
 use App\Engine\Options\Option;
+use Domain\Chat\Dto\ChatNotice;
 
 /**
- * Says what the user has to do in the terminal of a chat while its agent goes on, shown above the chat with the command
- * that opens it again.
+ * Says what the user has to do before the agent of a chat can go on, or while it does, shown above the chat with the
+ * command that does it.
  */
 interface ChatNoticeSource
 {
@@ -17,7 +18,7 @@ interface ChatNoticeSource
      *
      * @param  string  $inboxId
      * @param  string  $agentActorId
-     * @return Option<string>
+     * @return Option<ChatNotice>
      */
     public function noticeOf(string $inboxId, string $agentActorId): Option;
 }

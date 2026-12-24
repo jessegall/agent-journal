@@ -1155,9 +1155,9 @@ final class ChatShowPageTest extends EngineTestCase
     {
         $terminalChat = $this->chatWithAgentOn(TerminalDriver::class);
         $headlessChat = $this->chatWithAgentOn(StreamJsonDriver::class, $this->heldAccount(new ClaudeAccountProvider(), 'Claude'));
-        $notice = __('chat.layout_of.offline_notice');
+        $notice = __('terminals.chat_notice.offline');
 
-        $command = __('chat.layout_of.offline_command', ['chat' => $terminalChat['chat']]);
+        $command = __('terminals.chat_notice.command', ['chat' => $terminalChat['chat']]);
 
         $this->get("/chats/{$terminalChat['chat']}")
             ->assertInertia(fn (AssertableInertia $page) => $page

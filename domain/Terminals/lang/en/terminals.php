@@ -229,9 +229,11 @@ return [
     'terminal_texts.switch.off' => 'Switching is off: no key is taken from the driver. Open the settings with journal settings.',
     'terminal_texts.switch.set' => ':key now opens the settings over a running driver.',
 
-    // ----------[ Terminal Update ]----------
+    // ----------[ Chat Notice ]----------
 
-    'terminal_update.notice' => 'Terminal runs older files · Close it and run in the project folder:',
+    'chat_notice.command' => 'journal chat :chat',
+    'chat_notice.offline' => 'Terminal offline · Run in the project folder to continue:',
+    'chat_notice.older_files' => 'Terminal runs older files · Close it and run in the project folder:',
 
     // ----------[ Project Agents ]----------
 

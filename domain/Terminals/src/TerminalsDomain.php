@@ -35,7 +35,7 @@ use Domain\Terminals\Http\Extensions\ContinuationReaderExtension;
 use Domain\Terminals\Http\Extensions\TerminalAgentMenuExtension;
 use Domain\Terminals\Http\Extensions\TerminalFolderShell;
 use Domain\Terminals\Http\Extensions\TerminalProjectAgents;
-use Domain\Terminals\Http\Extensions\TerminalUpdateNotice;
+use Domain\Terminals\Http\Extensions\TerminalChatNotice;
 use Domain\Terminals\Http\Extensions\TerminalWorkingProject;
 use Domain\Terminals\Http\TerminalChatCard;
 use Domain\Terminals\Jobs\EndQuietTerminalRun;
@@ -90,7 +90,7 @@ use Override;
         TerminalProjectAgents::class,
         TerminalWorkingProject::class,
         TerminalFolderShell::class,
-        TerminalUpdateNotice::class,
+        TerminalChatNotice::class,
         DisconnectedMenu::class,
         JournalOfflineMenu::class,
         LeftoverLoginsMenu::class,

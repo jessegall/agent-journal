@@ -7,7 +7,8 @@ namespace Domain\Terminals\Tests\Routes;
 use App\Engine\Options\Option;
 use Domain\Terminals\Files\TerminalBundle;
 use Domain\Terminals\Http\Controllers\SignTerminalChatController;
-use Domain\Terminals\Http\Extensions\TerminalUpdateNotice;
+use Domain\Chat\Dto\ChatNotice;
+use Domain\Terminals\Http\Extensions\TerminalChatNotice;
 use Domain\Terminals\Http\Requests\TerminalSignRequest;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
@@ -45,7 +46,7 @@ final class SignTerminalChatControllerTest extends EngineTestCase
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
 
         $this->sign('older');
-        $this->assertSame(__('terminals.terminal_update.notice'), $this->noticeOf($chat)->get());
+        $this->assertSame(__('terminals.chat_notice.older_files'), $this->noticeOf($chat)->get()->text);
 
         $this->sign($this->app->make(TerminalBundle::class)->digest());
         $this->assertTrue($this->noticeOf($chat)->isEmpty());
@@ -65,10 +66,10 @@ final class SignTerminalChatControllerTest extends EngineTestCase
      * What the chat says of its terminal.
      *
      * @param  TerminalChat  $chat
-     * @return Option<string>
+     * @return Option<ChatNotice>
      */
     private function noticeOf(TerminalChat $chat): Option
     {
-        return $this->app->make(TerminalUpdateNotice::class)->noticeOf($chat->inbox_id, $chat->agent_actor_id);
+        return $this->app->make(TerminalChatNotice::class)->noticeOf($chat->inbox_id, $chat->agent_actor_id);
     }
 }
