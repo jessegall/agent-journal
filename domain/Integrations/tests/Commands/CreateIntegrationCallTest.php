@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Commands;
 
 use Domain\Integrations\Commands\CreateIntegrationCall\CreateIntegrationCallCommand;
+use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Data\CreateIntegrationCallData;
 use Domain\Integrations\Enums\CallOutcome;
 use Domain\Integrations\Models\IntegrationCall;
@@ -37,7 +38,7 @@ final class CreateIntegrationCallTest extends EngineTestCase
 
         $this->assertSame(['third', 'second'], IntegrationCall::query()->newestFirst()->pluck('action')->all());
 
-        $account->delete();
+        $this->dispatch(new DeleteIntegrationAccountCommand($account->id));
 
         $this->assertSame(0, IntegrationCall::query()->count());
     }

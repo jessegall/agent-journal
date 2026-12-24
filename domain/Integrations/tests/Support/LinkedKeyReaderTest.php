@@ -98,7 +98,7 @@ final class LinkedKeyReaderTest extends EngineTestCase
     private function sendForecast(IntegrationAccount $account): void
     {
         $offer = array_find(
-            $account->offersToHelpers(),
+            $account->offersWithApproval(),
             static fn ($offered): bool => $offered->action->key === 'forecast',
         );
 
