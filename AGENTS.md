@@ -1,0 +1,488 @@
+<laravel-boost-guidelines>
+=== .ai/developing-the-journal rules ===
+
+# Developing the Journal
+
+These guidelines are for everyone who works on the code of the Journal itself, people and agents alike. Read them to the end before you change code, and follow them to the letter. When one does not fit your work, stop and ask whoever gave you the work. Never leave one out on your own.
+
+## Philosophy
+
+People and agents work together in the Journal. We build it the same way: together, a little every day. Most of the people and agents who change a piece of code did not write it. Many see it for the first time.
+
+So we build for the one who comes next.
+
+### Why
+
+You should be able to change one thing without knowing everything.
+
+That is harder than it sounds. Code grows. When every part knows about every other part, a small change here breaks something over there, and nobody dares to touch it. When the same thing is done in three places, somebody repairs two of them. When a name is clever, the next reader has to guess.
+
+Every rule in this guide is there to prevent one of those three.
+
+### How
+
+- **Everything has one home.** Each part of the Journal is a domain, and it decides about its own things. Inboxes decides who may write to an inbox. Chat decides how that looks on the screen. You always know where to look, and a change stays where you made it.
+- **A part asks, it does not reach in.** One domain asks another through a small front door, its Api. What happens behind that door can change without anyone noticing.
+- **The base stands on its own.** The engine works without any domain. It knows actors, because a person and an agent can both do something, and it does not need to know which of the two it was. When you doubt where something belongs, ask: what must still work when this part is switched off?
+- **States drive the agent.** An agent has no loose rules spread over the code. What it must do, wait for or may not do now is a state on its stack. Read its stack, and you know why it behaves as it does.
+- **Say what is missing.** Something that may not be there says so, with an `Option`. Then nobody forgets to think about it, and nothing breaks later in a place that has nothing to do with it.
+- **One job, one plain name.** A class does one thing, and its name says which. If you need a long name, it does too much.
+- **Only what is true today.** The code and its comments describe how it works now. What is no longer used goes. Git remembers the rest.
+- **Change it where you see it.** You click a name to rename it, on the page you are on. You are not sent to a form somewhere else, and you see the result at once.
+- **Few words on a screen.** A button says “Undock”, not a whole sentence. Someone should understand it at a glance.
+
+When a rule and this page seem to disagree, stop and ask why. The rule is there to serve the idea.
+
+## Find your job
+
+Start at 1. Use the table to find every section your change touches. Finish at 16.
+
+- **Choice.** Check the questions in order. Stop at the first yes for that decision only. Carry out its instructions, then continue with the other decisions.
+- **Do all of these.** Complete every applicable step. A page that changes a table needs both lists.
+
+| You are going to… | Go to |
+|---|---|
+| Start any change or cross a domain boundary | 1. Look first · 2. Ownership |
+| Change an Api, a filter or access to a record | 3. Api · 4. Access |
+| Add or name a class, listener or agent tool | 5. Classes · 6. Tools |
+| Change a record or table | 7. Writes · 8. Migrations |
+| Change an agent, its state or where it runs | 9. Agents |
+| Add an endpoint or change what a page loads | 10. Requests · 11. Pages |
+| Change a setting, menu, component or text | 12. Screens · 13. Words |
+| Fix a finding, apply a repeated change or run a command | 14. Rules and tools · 15. Commands |
+| Write or change PHP or Vue | 17. Code style |
+| Choose tests, verify behaviour or commit | 16. Proof and finish |
+
+## 1. Look first
+
+**Do all of these**
+
+1. Trace the route, tool or event through its callers to the class that decides the result. Read the owner’s `*Domain.php`, the closest working example and its tests. Look for an existing scope, policy, filter or component before writing a line.
+2. Name the owner, what must keep working and the test that proves it. Add missing coverage before moving behaviour. Keep callers working at each step. For example, read `PinMessageLinksTest` before changing how `PinMessageLinks` orders the links in a message.
+3. Check existing folders and lockfiles. Get approval before adding a top-level folder or changing project dependencies. Use the installed package versions. Check their documentation with `search-docs` when available. Record necessary design choices with their reasons. When the owner settles a rule, update the guideline in the same change. Make `AGENTS.md`, which every agent reads, anew with `composer guidelines` and commit both; never edit that file by hand.
+
+## 2. Decide who may know a subject
+
+`app` must work without the domains. Keep domain names and knowledge out of it. Agents and Inboxes in `domain/Core` always run and may require only core domains. `DomainRegistry` loads them and the enabled domains in `config/journal.php`. A lower layer is the one that must still work when the other is gone. Keep each domain’s code, pages, texts and tests in its folder.
+
+**Choice for each reference.** Read both domains’ `dependencies()`. Decide for the smallest class that actually needs the subject. Trace both required and optional links back to the caller. Neither kind may form a cycle.
+
+1. **Are you identifying who acts, owns or holds a record?** Use `Actor` or the actor id. Ask `CurrentActor`, `ActorResolver` or `JournalOwners` in `app/Engine/Actors`. Check journal ownership with `JournalOwners::includes`. Store a single owner with `BelongsToOneActor` and a holder with an assignment. Never use the `User` model in a domain.
+2. **Are you referring to your own domain?** Read local models through scopes and dispatch local commands. A domain never calls its own Api, including in its pages, tools, states and handlers.
+3. **Would this link create a cycle?** Move the work to the domain that knows both subjects. If the lower layer needs an answer, use the contract described in step 4.
+4. **Must this particular class still work when the other domain is off?** Keep the required code independent. Where it needs contributions, the reader defines a contract in `Contracts`. The higher layer implements it as an extension. Ask the injected `Journal` for `extensions()` and handle an empty list. Chat reads `ChatRecordSource`. Plans supplies `ChatPlanSource`.
+5. **Is the other domain a core domain?** List it directly as `required`. You can name its subject.
+6. **Would the whole calling domain lose its main function without the other domain?** List it directly as `required`. You can name its subject.
+7. **Can the entire class disappear when the other domain is off?** List that dependency as `optional`. Mark each dependent class, including callers, with `#[RequiresOptionalDomain(...)]`. Register it normally. `IntegrationsDomain` registers `IntegrationsCard`. Its `#[RequiresOptionalDomain(ChatDomain::class)]` makes it disappear with Chat. Never check a switch yourself.
+
+If neither kind of dependency fits, move the work. Ordinary words, such as chat and task, are free everywhere. What the code knows is not. `DomainRequirementValidator` refuses a class, model, event, table, route, text, setting or record id of a domain you do not require. It also refuses a contract about a record that only the other domain fills in. Only the domain registration and marked classes may know an optional domain. Renaming repairs nothing.
+
+A lower domain may take an optional input about a foreign subject when it hands it to an extension unread, such as the `task` argument of `DispatchAgentData`. It never decides anything about that subject.
+
+## 3. Decide whether to change an Api or filter
+
+Inject the other domain’s `Contracts/*Api`. An Api is a way in. It offers filtered finds, id reads and whole actions. Use the owner’s public contracts and events. Its models, commands and helpers stay private. A menu, form or policy may name a foreign command or model as an address, as in `PageActionData::ofCommand`. Never build, dispatch or read it yourself. **Before any change, state the caller, the rung that allows the change and the code that proves it.** Read the implementation, `ResourceApi`, the record contract, `*Filters` and all callers.
+
+**Choice for each proposed operation**
+
+1. **Would this change leave the operation with no outside production caller?** Omit the operation or remove it. Test setup does not count.
+2. **Can the caller get the result from a link, an event or an existing find?** Use it. Read ids with `findById`, `findOrFailById` or `findManyById`. For loads or conditions use `findMany` with bounded filters. Combine results in the caller, as `DispatchAgentHandler::receiptOf` combines projects and agents.
+3. **Does the proposal decide something specific to the caller?** Reject it, even inside a filter. The caller combines filtered finds and makes its own decision. Chat chooses when progress refreshes in `ShowSubagentWork`. Start again for each missing record fact.
+4. **Can an existing find give the result with one more fact, condition or load?** Extend the record contract or immutable filter as shown below. Keep the find.
+5. **Is a general find missing for this kind of record?** Add a find in the owner’s terms. Bound the read with `ResourceFilters`. A first caller is enough. Only Chat asks for `AgentsApi::findSubagentMessages` today. Selecting by subagent with `SubagentMessageFilters::withSubagent` belongs to Agents.
+6. **Does one registered command of this domain perform the whole requested action?** Dispatch that command alone and return its result. Leave internal steps private. `InboxesApi::archive` dispatches `ArchiveInboxCommand`.
+
+Otherwise leave the Api alone. Never call a third domain inside it. Return record contracts or values. Never expose models, relations, queries or commands.
+
+| For rung 4 | What to add |
+|---|---|
+| An ordinary fact | Expose a property such as `$inbox->ownerActorId` on `InboxContract`. |
+| A selection | Chain a model scope as in `InboxFilters::writableBy($actor)`. |
+| A requested load | Pair each `with…` filter with a record method. For example, use `InboxFilters::all()->withMembers()->only($id)` and `InboxContract::memberActorIds()`. The Resource method throws `RelationNotSelected` if the load was omitted. |
+
+## 4. Guard access
+
+**Do all of these**
+
+1. Guard every private page, controller, dialog and tool. When access varies by actor, declare `#[Policy]` on the entry. For example, `ChangeProjectDockerTool` declares `#[Policy(Project::class, Authorize::Update)]` for `projects_docker`.
+2. Inspect the call to the policy. Today `CommandTool` and `AuthorizeRequest` pass records to Gate for record actions. Keep the signature Gate calls, such as `ProjectPolicy::update(Actor $actor, Project $project)`. Take the id there and pass it to the access decision.
+3. Use ids in direct checks, like `ChatPolicy::write`. Change a policy and its callers together. Never add a class that turns a policy into a list of allowed ids.
+4. Treat an unreadable record as missing. Select the viewer’s rows before searching, counting or paging. Prove allowed and refused cases, as in `ChangeProjectDockerToolTest`.
+
+## 5. Add and name a class
+
+**Choice of home**
+
+1. **Can the intended caller already do this with existing code?** Reuse it. Let callers supply differences. Never branch on who called.
+2. **Would one small change let you reuse it?** Make that change separately and move the original caller onto it too.
+3. **Is this an independently registered entry such as a tool or listener?** Give it its own class, even with one caller. An agent still needs a tool for an existing command. Use the registration table below.
+4. **Is this one step private to one caller?** Make it a method there.
+5. **Do two production callers share this work?** Put one class beside the subject. A test fake never counts as a caller.
+6. **Does this work have a duty of its own?** Give it a class beside its subject. For example, `TextFileDisk` owns the file operations for texts.
+
+| Entry | Where to connect it |
+|---|---|
+| A model, command, tool, root state, page or extension | Add it under its kind in `#[Registers]` on the domain or `App\CoreClassRegistry`. Declare fixed facts with attributes. |
+| A reaction to another domain’s event | Map the event to the listener in `listeners()`. `ChatDomain::listeners()` maps `MessageCreated` to `PinMessageLinks`. The listener dispatches Chat’s commands. |
+| A chat card | Give the record one `RecordCard`. For automatic docking, yield a job with `DocksNewRecord`. Mark both for optional Chat. See `tests/Fixtures/DockCards`. |
+| A script word | Give the word one class with its name in an attribute. Put it with its subject if the domain knows Scripts. Otherwise put it in Scripts only when Scripts knows that subject. |
+| Work following your own write | Keep it in the handler or a state. Raise only your own events. Never add a listener for your own event. |
+
+**Choice of name.** Check the owner’s folder and its siblings. Read the `plain-english` skill when available.
+
+1. **Does the owner already name the thing?** Keep that word. The code calls what runs an agent a driver.
+2. **Does a sibling have the same role?** Use its noun and verb. A reader reads. A filter names what it selects.
+3. **Is the name new here?** Use an ordinary noun for a class, a verb for an action and the past tense for an event. Use a question for a boolean and `Id` or `Ids` for identifiers. Read the call aloud. Check `NameGrammarValidator` and `tools/refactoring/naming/forbidden-words.txt`.
+
+## 6. Give an agent a tool
+
+Create a class with `#[Name('<subject>_<verb>')]` in the domain’s `Mcp/Tools`. List it under `tools` in `#[Registers]`. Choose its base, then update every instruction and skill naming it and add a `#[ToolTest]` in the same change.
+
+**Choice of base**
+
+1. **Does the tool change anything, even as a side effect of a read, such as noting who opened a record?** Extend `CommandTool`, name the command in `$command` and declare the schema. Override `commandFor()` only for a necessary lookup. `BuildToolkitImageTool` exposes `toolkit_images_build` and sets `$command` to `BuildToolkitImageCommand::class`.
+2. **Does it list records?** Extend `IndexTool` like `IndexToolkitImagesTool`. Supply the query and the item shape.
+3. **Does it read one result and leave everything as it was?** Extend `JournalTool`, like `PlanOverviewTool`. Declare the input schema, check access and return the requested values.
+
+The chat makes words for a tool from its name. When those are wrong, give the tool its own from the language file: `#[UseWords('projects.mcp.tools.folder_write.done')]`.
+
+## 7. Change a record
+
+**Do all of these**
+
+1. Give each action one command. Put ids on the command with `#[Target]` or `#[Child]`. Let the bus bind and lock records. Use `AuthenticatedCommand` when the actor matters. Keep input values and validation in Data.
+2. Use `Option` for absence, never `null`. Wrap vendor values on entry. Put optional `Option` parameters last and default them to `new None()`. For an optional column, use `ClearableOption` and empty it with `clear()`. Use an enum for a third answer to a yes or no.
+3. Put the command first when `handle` takes it. The handler calls the model. Never repeat a check or a lookup the model or bus already performs. Put records first and Data last in model constructors, as in `Rule::create`. Let the model check its rules, change its own rows and raise one event. Parents create their children. Reuse relations and scopes for reads. Use generated link setters and getters. Store a foreign id only on the side that requires its owner.
+4. Keep one action in one transaction. If several domains must succeed together, mark the joint command `#[Atomic]` like `DispatchAgentCommand`. Its handler calls the other Apis. Send jobs and events after commit.
+5. Let work outlive what can go wrong around it:
+
+   ```php
+   #[DisplayOnly]   // a card or mark: when it fails that is logged, and the change stands. Only when nothing is lost without it.
+   final readonly class MarkNewPlan implements Job {}
+
+   #[RunEvery(1)]   // work a lost worker left behind: store what is unfinished, resume a bounded number each time.
+   final class ResumeStorageWork implements BusMessage, ShouldQueue {}
+   ```
+6. Give a record people can mention its words, and what finds it: `#[Mentionable(['comment'], ['number' => ColumnMatch::Number])]`.
+7. Use `JournalData` for values sent or stored and `JournalDto` for internal values. Only the model creates its `JournalResource` through `asResource()`. Never store a Resource. Regenerate derived code through section 14. See `resource-shapes`, `relation-api`, `scope-stubs`, `data-builder` and `composer models:docs`.
+
+| Value | Construction |
+|---|---|
+| Data or Resource | Use `::from` or its own `new` method. Without values write `::from()`, never `::from([])`. Pass plain column values for the cast. For ten or more fields use `#[Buildable]` and its generated builder. |
+| Dto | Use `new` with readonly properties. Compare values with `equals()`. |
+| A fixed set of choices | Use the same enum in code, columns and events. Use `ComparesSelf` for comparisons. |
+
+## 8. Change a table
+
+**Do all of these**
+
+1. Check Git and `tests/Architecture/shipped-migrations.txt`. Never edit, rename or delete a pushed or listed migration. Never change its saved digest. A server that already ran it will skip it.
+2. Add a migration dated after the latest, even for an index requested by `ScopeIndexValidator`. For a conversion from blank text to a nullable column, use `BlankTextMigration`.
+3. Copy or repair existing data before dropping tables or tightening constraints. See the Profiles migration `2027_01_02_110000_move_toolkit_selections_to_images.php`. It creates images from selections and links profiles before dropping the old tables.
+4. Prove both a fresh install and an upgrade with existing rows. Check the saved choices afterwards.
+5. Before committing, preview `php tools/refactor list-migrations`. Read the diff and run it with `--apply`. `ShippedMigrationValidator` checks names and contents.
+
+### A table that grows by itself keeps only its newest rows
+
+Steps, commands and log lines come in all day, without a user who asks for each. Never keep them by age: keep a number of them, as a setting, for the whole journal together. Only the history of automations is kept per automation, so one that runs every minute never pushes out the others.
+
+1. Let the model implement `Prunable`, like `Process`. `prunable()` gives the rows that may go, the newest first. Leave out each row something still needs, such as a command that runs. `#[KeepsNewest]` names the setting that holds the number.
+2. Name the model among the `extensions` of its domain, and declare the setting there. `RecordPruner` deletes the rest every five minutes.
+3. A model that keeps every row, such as what a user wrote, goes in `GrowingTableValidator::KEPT` under its reason.
+
+## 9. Change how an agent works
+
+The agent keeps its identity and work when it changes drivers. Only name a driver where a user chooses one or signs in. Ask the driver for capabilities. Never branch on its name.
+
+**Choice for each decision**
+
+1. **Are you handing over a task?** Check for an explicit assignment, such as the `task` argument in `DispatchAgentData`. A mention in a message, brief or link never assigns it.
+2. **Are you choosing a model or effort?** The profile describes the job. Its model and effort are defaults. Let `AgentChoice` apply the explicit choices and validate them against the provider.
+3. **Are you starting a process?** Follow the run and its account. Use `DriverRun::processDriver()` for the launcher. `StartProcess` gets it through `Process::processDriver()`. A local agent’s children run headless on that same machine, except one started with an image: that one runs in a container. Give a writer a separate worktree.
+4. **Are you showing where an agent works?** Read `worksInAgentContainer` on `AgentContract`. A headless driver can run locally.
+5. **Are you showing session information?** Read only a bounded tail of the transcript. Show a context percentage only when the driver reports it.
+
+When a change of your domain renews the files agents get, name its events on the domain, such as `#[Publishes(UserInstructionEvent::class)]`. The engine makes the files again.
+
+For a new driver, look up the provider in `AccountProviderRegistry`. Define keys once for storage and transport. Let the user choose a supported wake method. For a container run, keep the agent’s container across turns. Replace it on image, account or folder changes and stop it when the agent goes offline.
+
+### States drive an agent's behaviour
+
+Everything the Journal makes an agent do, wait for or leave alone is a state. Each agent has a stack of them. At the bottom stands one root state per domain, which stays. On top come the states for what counts now: a message to answer, a skill to read, a check that must pass.
+
+Every hook of the agent and every event goes down the stack, the newest state first. A state can do four things with it: tell the agent something (`ContextLine`), allow or refuse (`StateResponse`), dispatch a command, or push another state. The first state that allows or refuses decides, and the ones below are not asked. A state that is finished leaves the stack by itself.
+
+`ReadSkillsState` is a complete example. `SkillsRootState` pushes it when a session starts. It holds its own progress, and leaves once everything is read:
+
+```php
+#[State(AgentActorType::class, 'skills.read', uniqueBy: new Some([]))]
+final class ReadSkillsState extends ActorState implements ToolUseCounter
+{
+    use CountsToolUses;
+
+    /**
+     * @var list<string>
+     */
+    public array $unreadIds = [];
+
+    public function behaviours(): array
+    {
+        return [new ToolUseCountdown($this, $this->limit(), $refusal)];
+    }
+
+    #[ForActor('readerId')]
+    public function onSkillRead(SkillRead $event): array
+    {
+        if ($event->readerId === $this->actorId) {
+            $this->forget($event->skillId);
+        }
+
+        return [];
+    }
+
+    public function isFinished(): bool
+    {
+        return $this->unreadIds === [];
+    }
+}
+```
+
+**Choice: where does this behaviour go?**
+
+1. **Is it a fact the agent needs once, at its start?** Give an `OverviewSection` in `extensions`, like `RuleOverviewSection`. The agent reads `overview_read` on start and after compaction.
+2. **Does a state already hold this obligation?** Change that state.
+3. **Must the agent do, wait for or leave something until something else happens?** Write a state of its own. The root state of your domain pushes it.
+4. **Do several states need the same reaction, such as counting tool uses?** Write a `Behaviour`, like `ToolUseCountdown`. The state keeps the progress.
+5. **Is it work of your domain that does not steer the agent?** Then it is no state. Use a handler or a listener.
+
+**Do all of these when you write or change a state**
+
+1. Steer an agent only from a state. A listener, controller, job or hook handler never tells an agent what to do or refuses its tools by itself. Only a state pushes another state.
+2. Use one root per actor kind per domain. Give each separate obligation a child with its own progress. Two waits need two states. A finished child leaves before its parent.
+3. Keep progress in the public properties of the state. They are saved with it. Never keep it in a side table, a flag or a static property.
+4. Mark a state that can exist only once per subject with `uniqueBy`. It counts under one parent: the same key under another parent is a second state. Merge another push in `combine()`.
+5. Use `StartWithHook` when the child must handle this same call, as in `ShellLineState`. Use `OnDelivery` for effects that require the answer to arrive, as in `ValidateChangesState`. Group writes that must succeed together in `AtomicCommandBatch`.
+6. Let every refusal tell the agent what it can do next. Keep reading and answering messages available. Preserve the stop limit and owner notice in `ValidateChangesState`.
+7. Let `ProfileRootState` decide access from the current profile. Use `AddHiddenProfileAgentCommand` for internal agents and leave them out of public lists.
+8. Mark each method that takes an event with the property that names who it is about: `#[ForActor('holderId')]` for one actor, `#[ForActor('memberActorIds')]` for a list. Without the mark every actor that holds the state gets it, one command each. When the event names nobody yet, add the ids where it is raised. Still check that the event is for this state.
+9. Test the state on its own, in the owner's `tests/States`: what pushes it, what it answers, and what makes it leave.
+
+## 10. Give each endpoint a request
+
+Give every routed page, floating card and controller action a distinct form request, even when it takes no input.
+Mark the request and its extendable family base with `#[Scoped]`. Keep shared reads on the base and let
+each subclass supply validation for its endpoint.
+
+Declare a screen’s request with `#[PageRequest]` and type a controller action’s parameter with its request.
+`ShareEndpointRequest` gives layouts and resolvers the same scoped instance through the family or intermediate base.
+
+```php
+#[Scoped]
+final class RuleIndexRequest extends RuleRequest {}
+
+#[Route('/rules', 'rules.index')]
+#[PageRequest(RuleIndexRequest::class)]
+final class RulesIndexPage extends RulesPageLayout {}
+```
+
+Preview repeated edits with `php tools/refactor endpoint-requests rules`. Test each affected verb and denied request.
+Check that validation and record lookup run once when the page, layout and resolver use the same request.
+
+## 11. Build a page or tab
+
+**Do all of these**
+
+1. Let the server name the actions, text and values. Vue draws them. Give each section, tab, panel and open record a page and address. Use `#[Route]` for a standalone page. Extend the shared layout in `app/Http/Layouts` or its domain. Use `ListPageLayout` for lists and `stepsAbove()` for the path. Register the page in `pages` and follow section 10. Only search, filter and pagination belong in the query.
+2. For a tab, extend the layout marked `#[ParentPage]`. Mark the child with `#[ChildScreen]`. For example, `ChatSubagentFilesPage` extends `ChatSubagentTabPageLayout`. `ChatDomain` registers the child. `ChildScreenRegistry` builds the tab list. The parent never names its children.
+3. For a floating card, extend the page’s layout of cards, such as `ChatCard`, and mark the class with `#[ChildCard]`. Declare its values as on a page; they are read when the card opens. `badge()` gives the number and the mark on its button. Name one of its values in a reload with `valueName()`. `SubagentsCard` and `IntegrationsCard` are examples. The page never names its cards.
+4. Put shared values on the layout and each tab’s own data on its child. Put **every value** of a page, layout, `AppContextData` and a domain’s `SharedPropsProvider` inside a closure, even a plain title or number. Keep the read itself inside. `sharedProps()` names such a class with `::class`; the journal builds it. Building the page asks the database nothing. A partial reload reads only the values it names.
+5. Choose a type for each value below. Let `ChildPageReader` infer reuse from the common class, the class that supplies the value and its route parameters. Never add a manual mark or list of kept names. Leave shared content mounted without flicker or refetch.
+6. Check both directions of the switch and a different record. Compare with full visits, then check partial reloads in section 16.
+
+**Choice of value type.** Check `DataResolver` and the page that declares the property.
+
+1. **Is the value requested only on demand?** Use `OptionalProp`. The Files tab opens without reading `$fileEditDetails`.
+2. **Should the first read wait until after display?** Use `DeferProp`.
+3. **Must an event refresh the value?** Use `LiveProp` with its reload signals. The Files tab updates `$subagentFiles` this way. When finding the signals reads data, delay both reads with `DataResolver::liveReadOfLate`. Scope record-specific events with `#[PlacedIn]` and a `PlacedResolver`. A value about several records takes `DataResolver::broadcastNamesAt`. A group with `#[RecordScoped]` is never sent to every page. A single line that changes, such as a step, comes in its own broadcast as `ChatStepShown` does, with no read.
+4. **Does scrolling fetch the next page?** Use `ScrollProp`.
+5. **Is one read enough for the client?** Use `OnceProp`, as for installation data in `AppContextData`.
+6. **Is it an ordinary value sent with the page?** Default to `ClosureLazy|T`, where `T` is the actual type. Plain `Lazy` can read too early. Build the closure with `Lazy::closure(...)`. In `ChatSubagentPageLayout`, `$subagentTab` comes with each visit. The live `$subagent` stays while the matching record is open.
+
+The browser may keep a shared `LiveProp`, `ScrollProp` or `OnceProp` only while the defining route values agree. A redeclared value or narrower list must be read afresh.
+
+## 12. Change a screen, setting or menu
+
+**Do all of these for a web screen**
+
+1. Read the `inertia` skill for pages and Vue. Use `search-docs` for the installed Inertia version when available. Use `inertia-vue-development` for gaps when available. Reuse `resources/js/components`. Fix shared appearance in the library. Keep page-only parts beside the page and use another domain’s components through its `exports`. Give every message from a person a bubble, as in `ChatBubble`.
+2. Use Inertia with `<Link>` and generated routes. Share a record’s actions between its menu and reader. Supply actions through `PageActionHost`. Keep Delete last and confirm it. A form for one command posts to it. When a controller is needed, use `PageActionResponder` to return to the page.
+3. Preserve open state on posts with `only` and `preserveState`. For partial reloads name the values in `only` and keep errors. Put work for every visit in `useRouterMiddleware`. Reload just an open dialog through `useDialog().reload(...)`. A setting is edited in place, never in a dialog. Keep its controls where its value appears. Managing a list, such as the people of a chat, is no setting and may use a dialog.
+
+| When you need… | Follow this example |
+|---|---|
+| An editor or setup | Use `EditorPageLayout` for text. For setup, use `SetupStepPageLayout` and let `SetupRegistry` order the stages. |
+| A dialog | Use `#[Dialog]` on the model or layout and `#[DialogComponent]` on the dialog. Keep it out of the URL. Give each step one `StepDialog` with `StepButtons` and a `NextStepData`. |
+| A shared control | Use an existing button such as `PrimaryButton` or `DangerButton`. In the header of a page the dots follow the title. In the header of a chat or a panel the actions stand at the right, then the dots, and last the button that opens or closes the panel. Use container queries. |
+
+**Choice of setting owner.** Trace the code that reads the value. After choosing, read through `Settings` and show the control in place. See `SettingsPageLayout`.
+
+1. **Does the engine read it?** Add a `SettingDeclaration` to `SettingDeclarationRegistry::engineSettings()`. For “Processes at once”, `ProcessQueue` reads `LIMIT` through `Settings::numberOf`.
+2. **Does a domain read it?** Declare it in that domain’s `settings()`, as `ProjectsDomain` does for volume cleanup.
+
+**Choice of menu**
+
+1. **Are you extending an existing web menu?** Register a `MenuExtension` with `#[ExtendsMenu]`, as in `RecloneMenuExtension`. Use `withGroup` or `withForm` so Delete stays last.
+2. **Is it a new web menu?** Register a `#[ContextMenu]` class. The server supplies `MenuData`, including labels, icons and actions. See `ChatMenu`. Pair a new action type with its executor in the domain’s `menuActions.ts`.
+3. **Is it a terminal screen?** Define actions, keys and text in a `TerminalMenu` like `SwitchKeyMenu`. List domain screens in `extensions`. Follow the steps below.
+
+For web menus, a selection or text field gets `TextMenu`. A marked target gets its own menu above the page menu. Otherwise use `PageMenu`. Attach a target with `data-context-menu` or `useMenuTarget`. A `LazyMenu` returns none if the subject disappeared.
+
+**Do all of these for a terminal screen**
+
+1. Use `resources/terminal/lib/menu.sh`. Call `keep_work_folder` before `run_screen`. The shell reads the status. A 0 continues, 1 goes back and 3 keeps the screen. Esc goes back. Ctrl+C stops the script and its work.
+2. Show steps, the current step and percent complete or time elapsed. Check colour and plain output.
+3. Regenerate screens needed offline with `php artisan terminal:files`.
+4. Add a path to `InstallerWorld` or `JournalCommandWorld`, then follow section 16.
+
+## 13. Choose words
+
+Use the ordinary word in code, also when a domain is called the same. Section 2 says what a domain may know.
+
+**Choice for each text**
+
+1. **Is it a skill or instruction?** Keep skills and instructions as Markdown. Put instructions in the owner’s `resources/instructions`. Keep each domain’s instructions about its own tools. Use `InstructionFilter` to limit who sees them. Give a skill one job and at most 80 lines. Start with when to act and what to do. Name the exact tool. Use numbered questions where a choice is hard. Leave out schemas and internals. Update all affected instructions and skills in the commit that changes a tool. See `resources/instructions/processes.md`.
+2. **Is it a prompt, notice or refusal for an agent?** Put it in the owner’s `lang/en/prompts.php`. Say what happened and what to do next.
+3. **Will a user see it?** Use `lang/en/core.php` or the domain’s language file. Sort flat keys by where the words appear. Pass values as parameters and give counts their plural forms. Use `__()` in PHP and `translate()` in Vue. Terminal output also comes from language files. Use short dashboard words on screens. Write “Pin”, “Needs you” or “Running · 5 min”. Use verbs for actions and nouns for labels. Never use sentences or ids on screens. Chat’s “Not yours” is `list.others_mark` in `domain/Chat/lang/en/chat.php`.
+4. **Is it only a developer error or log entry?** Keep it beside the code that reports it.
+
+In a design, give the purpose and what always holds. Describe the user’s view before the code, then storage, existing pieces, work order and stories. Keep the plan and tasks in step. Each task describes the current state, change, tests and a result the user can check.
+
+## 14. Fix a finding or change code repeatedly
+
+Fix the cause of every finding on touched files, including old findings. Never weaken a rule, suppress a finding or loosen a time limit to get through. Check the registries before writing a rule or tool.
+
+**Choice for each change.** Use the tool named by a finding. If no rung applies, fix the single occurrence at its source.
+
+1. **Is the code marked `#[Generated]`?** Change its source and rerun the named generator. Never edit generated output by hand.
+2. **Does an edit repeat, including a rename or move?** Find the tool in `RefactorToolRegistry`. Extend it or add one if needed. Never repeat the edit by hand or with a script. Preview `php tools/refactor scoped-requests`, for example. Read the diff, then repeat with `--apply`. Stop or list uncertain cases. Never guess.
+3. **Does the code need a new architecture check?** Register a `CodeValidator` in `CodeValidatorRegistry` under `tests/Architecture`. In `collect`, read the supplied `ParsedFile` through `NodeIndex`. In `validate`, judge only the collected facts. See `HandWrittenFindByIdValidator` and `tests/Fixtures/HandWrittenFindById/Shelf.php`. Leave PHPStan to type checks. Add a type extension only when documentation cannot express the type and you have measured its cost.
+
+**Do all of these for a rule or tool**
+
+1. Use only the syntax tree and helpers supplied to your rule or tool. Look in `tests/Architecture/Support` for validators and `tools/refactoring/PHP` for refactor steps. Extend a shared helper when needed. Never match code with regexes, load files, parse, reflect or start a process yourself. See `PureValidatorValidator` and `RefactorToolValidator`.
+2. For a new tool, extend `RefactorTool` and register it in `RefactorToolRegistry`. Its steps edit only the supplied `CodebaseTree`. The framework writes it once. A generator extends `CodeGenerator` and marks its output `#[Generated]`.
+3. Prove each case with `FixtureCase` or `ToolFixtureCase`. Read the expected changes from `record-tool-fixtures` yourself. Keep fixture faults intact. If a move empties a folder, the tool removes it.
+4. Inspect the final diff. Rerun the rule and affected checks for every file the change touches. If a finding asks for a shipped migration edit, follow section 8 and correct the rule’s understanding of the new migration.
+
+## 15. Run a command
+
+Run one plain command from the checkout root. Do not pipe, redirect into files, filter the output or add `&`. Use the Journal tools for Journal work. Check Git’s exit status before using its output.
+
+**Choice of how to run it**
+
+1. **Has this development checkout locked the agent out even after the refusal’s remedy failed or proved impossible?** Only the main agent may put `journal panic "<why>"` alone on its shell line with the reason. Use the next ten tool calls only for repair and tell the user. Never bypass rules, messages, questions or a user stop.
+2. **Is it a test, check, build, install, server or other long command?** Give `processes_start` its name and command. Continue other work. Use `processes_await` when nothing remains on a started task. Read the result with `processes_read` before reporting. Stop unused servers.
+3. **Is it a quick read such as `git status`?** Use the shell directly.
+
+For a new Laravel file, check `php artisan list` and the generator’s `--help`. Use the matching `make:` command with `--no-interaction` when it gives the right shape and location. Use section 14 for repeated edits.
+
+**In an agent’s container.** Run `sh tests/bin/prepare-container.sh` once in your copy, and again after a pause. It installs the libraries and starts a Postgres and a Redis in the project’s Docker. Every command below then runs straight in the container.
+
+PHP runs only in our own server containers. Everywhere else a script is POSIX sh with standard tools and jq. Never use Bash, awk or Python. Use small `verb_noun` functions with local variables. End with `main "$@"`. Share steps in the shell library. Keep scripts out of `compose.yaml` and PHP and JSON in separate files. Encode JSON with an encoder.
+
+Keep hot reload off while agents work. The owner can apply a commit with Update now. Change image inputs in source and build locally. Check `.dockerignore` and `.gitattributes` for new folders. Never patch a running container.
+
+## 16. Prove the change and finish
+
+**Do all of these**
+
+1. List the behaviours and refusals you will prove before running tests. Give each command, page, tool, state, listener and terminal menu a test class under its owner’s `tests` folder. Mark it for its subject. Check the result as well as the change it made.
+2. Use PHPUnit with `EngineTestCase`. Read `testing-best-practices` when available. Seed through a command or domain Api. Assert fields and events, never the words of a sentence. Add frontend tests for behaviour the server cannot show. A change to copy or appearance alone needs no new behaviour test. Commit a Docker mock scenario with each Docker change. Replay sanitised recordings for Docker and drivers.
+3. Run only affected tests, as “Which tests to run” below says. In a plan, run them at phase end. `composer test:affected` checks changed files against architecture rules too. `AffectedTestPicker` normally caps selection at 50 PHP test methods and skips `tests/Screens`. Compare the selected tests with your list. Run missed ones with `composer test:run -- <files>`.
+4. For a page, layout or anything they read, also run `composer test:pages`. Run it before installation too. For a new kind of route record, add its example to `PageSwitchTest`. `PageSwitchTestCase` compares switches with full visits and checks that reloading no page value runs no page query. Reload each value alone. For terminal menus or their scripts run `composer test:screens`.
+5. Fix each cause. For a slow test, find the slow work. For example, replace repeated scans in validators with the shared index. Keep the time limit. Advance the clock or await the actual event. Never wait out real time. Rerun failed tests, including slow ones, by file and method with `--filter=method`. For example, use `composer test:run -- domain/Toolkits/tests/Mcp/BuildToolkitImageToolTest.php --filter=without_toolkits`.
+6. Run `vendor/bin/pint --dirty --format agent` on changed PHP before a commit outside a plan or at phase end. Run PHPStan with `composer types:check` at phase end. Recheck affected behaviour after fixes.
+7. Read the diff and search for remaining callers. Remove dead code, replaced paths and obsolete tests. Keep lines within 120 characters. Follow section 17 for calls, spacing, imports, comments and Laravel conventions.
+8. Say what now holds in the commit message. Report the evidence and any gaps. For example, “The Files tab loads edit details only when opened.”
+
+**Which tests to run**
+
+| When | Tests | How |
+|---|---|---|
+| A change, also before installing it in your own journal | Only the affected ones | One process, one run at a time |
+| Publishing something new for everyone | The whole suite | One process, when no other agent tests |
+
+- Never run the whole suite to feel safe. When a change touches so much that you doubt what it affects, name the affected folders and run those.
+- Tests always run in one process: `--parallel` only with `--processes=1`. Several agents work on this machine, and
+  their hooks wait for the same processor.
+
+**Where the running journal gets its code.** A journal in development runs from its own checkout, so changing files in the project changes nothing in it. It takes over what is committed on `version-6` once an update is started. `sh .docker/dev/run-from.sh checkout` chooses the checkout and `local` the files of the project.
+
+## 17. Code style
+
+`composer lint` runs Pint, and nothing else. The architecture rules find the rest and name the tool that fixes it. What neither can decide:
+
+### A call reads as a sentence of named values
+
+- An argument never works something out: no call inside a call with arguments, no text put together, no ternary, no closure that does a job of its own. Name the value just before the statement, or make it a private method. A call with only plain values may stand as an argument.
+- A closure is never kept in a variable and never holds another one. Pass a method: `array_map($this->stepAt(...), $places)`.
+- A ternary stands alone: the whole value of an assignment, a return, a match arm or an arrow function.
+- A local that only the next return hands on is written in place.
+- A condition built from two or more facts of the object itself is a method named for the question. It asks the positive question, and the caller negates it.
+- Pass the object, not two or more of its properties.
+- A class does not grow a set of small questions about one value. The value becomes an object that answers them.
+- A fallback is never made only to be tested away: `getOrThrow(...)` or `?? throw`.
+- A status a page shows is one fact its owner records, never worked out from several sources by the page.
+
+### Layout
+
+- The methods of a model stand in sections: Accessors, Constructors, Mutations, Relations, Predicates, Getters, Asserts, Internals, Scopes. Those of a state: Lifecycle, Hooks, Events, Internals. A divider is written `// ----------[ Getters ]----------`.
+- Constructor properties are promoted. Every parameter and return has a type, and an array names its shape in the doc comment.
+- Enum cases are in TitleCase, such as `Monthly`. A control structure always has braces.
+- A blank line stands between statements that do not belong together, and around a block and a return.
+- A keyed array with two or more items has one per line. A list stands on one line while it fits in 120 characters.
+- A class is imported under its own name. Two of one name are told apart by their namespace: `use App\Drivers\Claude;` and `Claude\TerminalDriver`.
+- A method that fills in or replaces one of a parent or an interface carries `#[Override]`.
+
+### Doc comments
+
+- Every class, and every method that is no test, constructor or filled in contract, says in one plain sentence what it does or gives back. A second sentence only for what the first cannot say, such as what an empty result means.
+- Never how it does it, who calls it, what it replaced or what it will become. No metaphors: code does not know, ask or hear.
+- Say what a reader cannot guess from the name.
+- A comment with tags names every parameter and the return. Give a column type the generator cannot know with `@column` at `casts()`.
+
+### Laravel and the outside
+
+- Files go through the injected `Filesystem`, never through PHP's own functions. A JSON file we ship is read straight into a Data and bound once. A folder comes from the config through `#[Config]`.
+- Every HTTP request goes through Laravel's client, the Docker API on its socket included. Never write a request as text.
+- A container's environment is an `EnvironmentVariableBag`, never an array.
+- Octane keeps the app running: no state of a request in a singleton or a static property.
+
+### Vue
+
+- The type of a page says what is there on its first load. Only an `OptionalProp` and a `DeferProp` may be missing. Use every other value as it is, without `??`, `!`, `Required` or a `v-if`.
+- A component is small: props for what varies, events for what happens and slots for what it holds. A prop never carries what the component can work out itself.
+- The script stands in sections under their dividers: Types, Setup, State, Composables, Computed, Watchers, Lifecycle, Methods. `php tools/refactor component-sections --apply` sorts it.
+- A template nests at most six levels. Three or more conditions on one value are drawn by `SwitchCase`.
+
+=== laravel-octane/core rules ===
+
+# Laravel Octane
+
+This application uses Laravel Octane, a long-running PHP server. The application bootstraps once and handles many requests within the same process.
+
+- Never store request-specific state in singletons or static properties, because it can leak across requests.
+- Use `config('octane.server')` to detect the active driver (`swoole`, `roadrunner`, or `frankenphp`).
+- Prefer scoped bindings (`$this->app->scoped()`) over singletons for per-request services.
+
+When working on Octane-specific features (concurrency, shared tables, memory, driver configuration, testing), invoke `octane-development` for detailed rules.
+
+=== wayfinder/core rules ===
+
+# Laravel Wayfinder
+
+Use Wayfinder to generate TypeScript functions for Laravel routes. Import from `@/actions/` (controllers) or `@/routes/` (named routes).
+
+</laravel-boost-guidelines>
+
+
