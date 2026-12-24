@@ -278,7 +278,6 @@ final class Automation extends RootModel implements ApiRecordProvider
         $automation->setActor($actor);
 
         $automation->fillFromData($data);
-        $automation->nameCheck();
 
         $automation->action = $action;
         $automation->integrations = $services->uses;
@@ -417,8 +416,6 @@ final class Automation extends RootModel implements ApiRecordProvider
 
         $this->fillFromData($data);
 
-        $this->nameCheck();
-
         $this->action = $action;
         $this->integrations = $services->uses;
 
@@ -489,6 +486,7 @@ final class Automation extends RootModel implements ApiRecordProvider
 
         if ($approved) {
             $this->approveAs($actor);
+
             $this->turnOn();
         } else {
             $this->decision = ReachDecision::Declined;
@@ -1106,16 +1104,6 @@ final class Automation extends RootModel implements ApiRecordProvider
 
             if ($minutes > 0) {
                 $this->check_at = now('UTC')->addMinutes($minutes);
-            }
-        }
-    }
-
-    /** Names a check with its command if no custom name was supplied. */
-    private function nameCheck(): void
-    {
-        foreach ($this->trigger->check() as $check) {
-            if (trim($this->title) === '') {
-                $this->title = $check->defaultTitle();
             }
         }
     }

@@ -19,9 +19,11 @@ const props = withDefaults(
     defineProps<{
         item: ListPageItemData;
         selected?: boolean;
+        dim?: boolean;
     }>(),
     {
         selected: false,
+        dim: false,
     },
 );
 
@@ -45,6 +47,7 @@ const offersActions = computed(() => props.item.contextMenu !== null || props.it
                 :opens="Boolean(item.href)"
                 :static="!item.href"
                 :selected="selected"
+                :dim="dim"
                 :has-menu="item.contextMenu !== null"
                 :has-button="Boolean($slots.button)"
                 :data-context-menu="item.contextMenu?.mark"

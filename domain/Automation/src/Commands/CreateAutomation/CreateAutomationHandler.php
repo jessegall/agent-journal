@@ -11,6 +11,7 @@ use App\Engine\Records\RecordReference;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Support\ActionRegistry;
 use Domain\Automation\Support\AutomationAccess;
+use Domain\Automation\Support\AutomationNames;
 use Domain\Automation\Support\ServiceChoices;
 use Domain\Automation\Support\ServiceUses;
 use Domain\Automation\Support\TriggerRegistry;
@@ -23,6 +24,7 @@ final readonly class CreateAutomationHandler extends CommandHandler
         private AutomationAccess $access,
         private TriggerRegistry $triggers,
         private ServiceChoices $services,
+        private AutomationNames $names,
     ) {}
 
     /**
@@ -41,6 +43,6 @@ final readonly class CreateAutomationHandler extends CommandHandler
         $none = new ServiceUses();
         $services = $none->with($this->services->checked($actor, $place, $none, $data->integrations));
 
-        return Automation::create($actor, $action, $command->data, $this->access, $services);
+        return Automation::create($actor, $action, $data->named($this->names), $this->access, $services);
     }
 }

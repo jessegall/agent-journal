@@ -121,12 +121,7 @@ function zone({ timezone }: TriggerValues): string {
                 :timezone="trigger.timezone"
             />
             <LimitField v-model="limit" />
-            <ActionFields
-                v-model:action-key="actionKey"
-                v-model:input="input"
-                :choices="choices"
-                :errors="refusals"
-            />
+            <ActionFields v-model:action-key="actionKey" v-model:input="input" :choices="choices" :errors="refusals" />
             <Field
                 v-model="title"
                 :label="translate('automation.frontend.chat.name')"

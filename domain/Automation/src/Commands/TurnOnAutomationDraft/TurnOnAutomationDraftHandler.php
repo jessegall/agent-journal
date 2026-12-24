@@ -31,6 +31,7 @@ final readonly class TurnOnAutomationDraftHandler extends CommandHandler
         $automation = $draft->lockedTrial()->getOrCall(static fn () => Automation::forDraft($drafted->maker));
 
         $automation->takeDraft($drafted, $this->access);
+
         $automation->leaveDraft();
 
         $draft->delete();

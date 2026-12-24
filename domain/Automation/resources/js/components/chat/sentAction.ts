@@ -21,7 +21,7 @@ export function sentInput(
 
     if (fields.length > 0) return Object.fromEntries(fields.map(({ name }) => [name, input[name] ?? ""]));
 
-    const to = action?.value === SEND_MESSAGE && input.to ? { to: input.to } : {};
+    const text = input.text ?? "";
 
-    return { text: input.text ?? "", ...to };
+    return action?.value === SEND_MESSAGE && input.to ? { text, to: input.to } : { text };
 }

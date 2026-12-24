@@ -132,12 +132,7 @@ use Override;
         TurnOnAutomationDraftTool::class,
         DeleteAutomationDraftTool::class,
     ],
-    pages: [
-        AutomationsIndexPage::class,
-        AutomationShowPage::class,
-        AutomationDraftPage::class,
-        AutomationsCard::class,
-    ],
+    pages: [AutomationsIndexPage::class, AutomationShowPage::class, AutomationDraftPage::class, AutomationsCard::class],
     extensions: [
         AgentCheckRunner::class,
         AutomationCommandGuard::class,

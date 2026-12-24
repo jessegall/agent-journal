@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace Domain\Automation\Http\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Enums\IconStatus;
 use Domain\Automation\Contracts\Action;
 use Domain\Automation\Data\AutomationListItemData;
+use Domain\Automation\Data\SaidTriggerData;
+use Domain\Automation\Data\TriggerData;
 use Domain\Automation\Enums\TriggerType;
 use Domain\Automation\Http\Resolvers\AutomationDraftReader;
 use Domain\Automation\Models\AutomationDraft;
@@ -18,6 +22,7 @@ use Domain\Automation\Support\ActionRegistry;
 use Domain\Automation\Support\AutomationAccess;
 use Domain\Automation\Support\DraftDefinition;
 use Domain\Automation\Support\DraftGaps;
+use Domain\Automation\Support\TriggerRegistry;
 
 /**
  * The drafts a viewer may see, as the group on top of the list of automations.
@@ -35,6 +40,8 @@ final readonly class DraftListItems
         private AutomationDraftReader $reader,
         private DraftGaps $gaps,
         private ActionRegistry $actions,
+        private TriggerRegistry $triggers,
+        private ActorNameReader $names,
     ) {}
 
     /**
@@ -62,16 +69,17 @@ final readonly class DraftListItems
     {
         $definition = $draft->definition();
         $isReadable = $this->access->mayReadDefinition($viewer, $definition);
-        $left = count($this->gaps->in($definition, $draft->homeReference()));
-        $href = route('automation_drafts.show', $draft->id);
+        $gaps = $this->gaps->in($definition, $draft->homeReference());
+        $left = count($gaps);
 
         $item = new AutomationListItemData(
-            key: $draft->id,
-            label: $isReadable ? $this->reader->shownName($definition) : __('automation.restricted'),
-            line: $this->actionLabelOf($definition)->filter(static fn (): bool => $isReadable),
-            icon: self::iconOf($definition),
-            href: new Some($href),
-            section: new Some(self::SECTION),
+            $draft->id,
+            $isReadable ? $this->reader->shownName($definition) : __('automation.restricted'),
+            $isReadable ? $this->waitsFor($definition, $gaps) : new None(),
+            $isReadable ? $this->actionLabelOf($definition) : new None(),
+            $this->iconOf($definition),
+            route('automation_drafts.show', $draft->id),
+            self::SECTION,
         );
 
         if ($left === 0) {
@@ -94,16 +102,32 @@ final readonly class DraftListItems
     }
 
     /**
+     * What the draft waits for; none while something of that is still to be filled in.
+     *
+     * @param  DraftDefinition  $definition
+     * @param  list<string>  $gaps
+     * @return Option<string>
+     */
+    private function waitsFor(DraftDefinition $definition, array $gaps): Option
+    {
+        if (array_any($gaps, str_starts_with(?, 'trigger.'))) {
+            return new None();
+        }
+
+        $trigger = TriggerData::from($definition->trigger());
+        $speakers = $trigger->said()->flatMap(static fn (SaidTriggerData $said): Option => $said->actorId);
+
+        return new Some($trigger->listLabel($this->names->namesOf([...$speakers]), $this->triggers->labels()));
+    }
+
+    /**
      * The icon of what it waits for, or that of an automation while nobody chose it.
      */
-    private static function iconOf(DraftDefinition $definition): Icon
+    private function iconOf(DraftDefinition $definition): Icon
     {
-        return $definition->triggerType()
-            ->map(static fn (TriggerType $type): Icon => match ($type) {
-                TriggerType::Time => Icon::Clock,
-                TriggerType::Said => Icon::Speech,
-                TriggerType::Event, TriggerType::Check => Icon::Effort,
-            })
+        return Option::fromArraysValue($this->triggers->icons(), $definition->textOf('trigger.key'))
+            ->filter(static fn (): bool => $definition->triggerType()->select(TriggerType::Event)->isDefined())
+            ->orElse($definition->triggerType()->map(static fn (TriggerType $type): Icon => $type->icon()))
             ->getOrElse(Icon::Effort);
     }
 }

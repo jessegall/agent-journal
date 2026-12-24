@@ -22,6 +22,11 @@ interface AutomationContract extends ApiRecord
     public string $actorId { get; }
 
     /**
+     * The number a user knows it by.
+     */
+    public int $number { get; }
+
+    /**
      * What it is called.
      */
     public string $title { get; }

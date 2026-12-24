@@ -6,6 +6,7 @@ namespace Domain\Questions\Automation;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
+use App\Enums\Icon;
 use Domain\Automation\Attributes\TriggeredOn;
 use Domain\Automation\AutomationDomain;
 use Domain\Automation\Contracts\Trigger;
@@ -25,6 +26,12 @@ final readonly class AnsweredTrigger implements Trigger
     public function label(): string
     {
         return __('questions.automation.answered');
+    }
+
+    #[Override]
+    public function icon(): Icon
+    {
+        return Icon::Help;
     }
 
     #[Override]

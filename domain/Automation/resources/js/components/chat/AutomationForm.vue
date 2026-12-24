@@ -6,11 +6,7 @@ import PrimaryButton from "@components/button/PrimaryButton.vue";
 import Field from "@components/form/Field.vue";
 import FieldNote from "@components/form/FieldNote.vue";
 import StepButtons from "@components/layout/StepButtons.vue";
-import type {
-    ChatAutomationChoicesData,
-    ChatAutomationData,
-    ChatAutomationsData,
-} from "@generated/types/automation";
+import type { ChatAutomationChoicesData, ChatAutomationData, ChatAutomationsData } from "@generated/types/automation";
 import ActionFields from "../form/ActionFields.vue";
 import LimitField from "../form/LimitField.vue";
 import RepeatFields from "../form/RepeatFields.vue";

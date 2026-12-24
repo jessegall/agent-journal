@@ -97,6 +97,34 @@ export function dayTime(at: string, now: Date): string {
 }
 
 /**
+ * A moment before or after now in full, in the viewer's zone: Today 08:45, Yesterday 08:45, or Tue 22 Dec 08:45, with its
+ * year only when that is not the year of now.
+ */
+export function fullDayTime(at: string, now: Date): string {
+    const date = new Date(at);
+    const daysBack = calendarDaysBetween(date, now);
+
+    if (daysBack === 0 || daysBack === 1) return dayTime(at, now);
+
+    return `${weekdayOf(date)} ${dateOf(date, now)} ${clockTime(at)}`;
+}
+
+/**
+ * A moment before or after now as short as it can be, in the viewer's zone: 08:45 today, Fri 08:45 within the week, or
+ * 1 Jan 09:00.
+ */
+export function shortMoment(at: string, now: Date): string {
+    const date = new Date(at);
+    const time = clockTime(at);
+    const days = Math.abs(calendarDaysBetween(date, now));
+
+    if (days === 0) return time;
+    if (days <= WEEKDAY_SPAN) return `${weekdayOf(date)} ${time}`;
+
+    return `${date.toLocaleDateString(undefined, { day: "numeric", month: "short" })} ${time}`;
+}
+
+/**
  * The day of a moment in the viewer's zone: Today, Yesterday, or its date.
  */
 export function dayName(at: string, now: Date): string {

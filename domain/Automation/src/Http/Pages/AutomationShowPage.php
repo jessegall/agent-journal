@@ -13,9 +13,11 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Automation\Contracts\AutomationHomePage;
+use Domain\Automation\Data\AutomationHistoryData;
 use Domain\Automation\Events\AutomationEvent;
 use Domain\Automation\Http\Layouts\AutomationsPageLayout;
 use Domain\Automation\Http\Requests\AutomationShowRequest;
+use Domain\Automation\Http\Support\AutomationHistoryReader;
 use Domain\Automation\Models\Automation;
 use Inertia\LiveProp;
 use Override;
@@ -37,6 +39,9 @@ final class AutomationShowPage extends AutomationsPageLayout
     #[Hidden, FromContainer(AutomationShowRequest::class)]
     public AutomationShowRequest $request;
 
+    #[Hidden, FromContainer(AutomationHistoryReader::class)]
+    public AutomationHistoryReader $history;
+
     /**
      * The selected place's reader props.
      *
@@ -45,6 +50,17 @@ final class AutomationShowPage extends AutomationsPageLayout
     #[Computed]
     public LiveProp|array $automationReader {
         get => DataResolver::liveReadOf($this->readerData(...), [AutomationEvent::class]);
+    }
+
+    /**
+     * The runs of the automation, and the action that runs it now.
+     */
+    #[Computed]
+    public LiveProp|AutomationHistoryData $automationHistory {
+        get => DataResolver::liveReadOf(
+            fn (): AutomationHistoryData => $this->history->historyOf($this->request->record()),
+            [AutomationEvent::class],
+        );
     }
 
     /**

@@ -115,6 +115,7 @@ final readonly class ChatAutomationItemFactory
 
         return new ChatAutomationData(
             id: $automation->id,
+            number: $automation->number,
             title: $title,
             status: $automation->status->label(),
             isOn: $isOn,
@@ -123,6 +124,7 @@ final readonly class ChatAutomationItemFactory
                 ? new None()
                 : $automation->nextAt->map(static fn (string $at): string => Carbon::parse($at)->toIso8601String()),
             trigger: $trigger,
+            when: $restricted ? '' : $automation->trigger->pageLabel($this->names, $this->events),
             actionKey: $actionKey,
             actionLabel: $actionLabel,
             text: $text,

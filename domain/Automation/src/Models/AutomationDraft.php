@@ -165,6 +165,7 @@ final class AutomationDraft extends RootModel implements ApiRecordProvider
         $this->fields = $this->definition()->with($change)->fields;
 
         $this->keepEditor($editor, $access);
+
         $this->saveNextVersion();
     }
 

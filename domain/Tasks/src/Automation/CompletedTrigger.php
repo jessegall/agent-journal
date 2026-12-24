@@ -6,6 +6,7 @@ namespace Domain\Tasks\Automation;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
+use App\Enums\Icon;
 use Domain\Automation\Attributes\TriggeredOn;
 use Domain\Automation\AutomationDomain;
 use Domain\Automation\Contracts\Trigger;
@@ -25,6 +26,12 @@ final readonly class CompletedTrigger implements Trigger
     public function label(): string
     {
         return __('tasks.automation.completed');
+    }
+
+    #[Override]
+    public function icon(): Icon
+    {
+        return Icon::Todos;
     }
 
     #[Override]

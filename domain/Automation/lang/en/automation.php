@@ -65,6 +65,7 @@ return [
     'frontend.chat.turn_on_again' => 'Choose a new time',
     'frontend.chat.when' => 'When',
     'frontend.chat.zone' => 'Time zone',
+    'frontend.draft.actions' => 'More actions',
     'frontend.draft.label' => 'Draft',
     'frontend.history.empty' => 'No runs yet',
     'frontend.history.failed' => 'History unavailable',
@@ -78,6 +79,12 @@ return [
     'frontend.limit.label' => 'At most',
     'frontend.limit.none' => 'No limit',
     'frontend.limit.once' => 'Once',
+    'frontend.page.check' => 'Check',
+    'frontend.page.integrations' => 'Integrations',
+    'frontend.page.on' => 'On',
+    'frontend.page.paused' => 'Paused',
+    'frontend.page.state' => 'State',
+    'frontend.page.text' => 'Text',
     'frontend.repeat.days' => 'On these days',
     'frontend.repeat.hours' => 'Hours between',
     'frontend.repeat.hours_unit' => 'hours',
@@ -164,7 +171,6 @@ return [
 
     // ----------[ Page ]----------
 
-    'page.action_with_text' => ':action · :text',
     'page.all' => 'All',
     'page.chat' => 'Chat',
     'page.empty' => 'No automations',
@@ -174,15 +180,17 @@ return [
     'page.made_by_you' => 'Made by you',
     'page.maker' => 'Maker',
     'page.open_chat' => 'Open chat',
-    'page.record' => 'Automation',
-    'page.repeating' => ':frequency · :time',
-    'page.said' => 'Words · “:phrase”',
+    'page.record' => 'Automation :number',
+    'page.on_days' => '{1} :dayss|[2,*] :days',
+    'page.repeating' => ':frequency :time',
+    'page.said' => '“:phrase”',
     'page.said_by' => ':name · “:phrase”',
     'page.state' => 'State',
     'page.title' => 'Automations',
     'page.unavailable_action' => 'Action unavailable',
     'page.unknown_maker' => 'Unknown maker',
     'page.unknown_speaker' => 'Someone',
+    'page.until' => 'Until :day',
 
     // ----------[ Refused ]----------
 
@@ -279,17 +287,21 @@ return [
 
     // ----------[ Time Trigger ]----------
 
-    'time_trigger.list_label.iso_format' => 'll · LT',
+    'time_trigger.list_label.iso_format' => 'D MMM YYYY HH:mm',
 
     // ----------[ Check ]----------
 
+    'check.by_hand' => 'Check · By hand',
+    'check.every_days' => '{1} Check · Every day|[2,*] Check · Every :count days',
+    'check.every_hours' => '{1} Check · Every hour|[2,*] Check · Every :count hours',
+    'check.every_minutes' => '{1} Check · Every minute|[2,*] Check · Every :count min',
     'check.label' => 'Check fails',
     'check.default_title' => 'When :command fails',
     'check.run' => 'Run check',
     'check.status.new' => 'Never run',
     'check.status.running' => 'Running',
-    'check.status.passing' => 'Passing',
-    'check.status.failing' => 'Failing',
+    'check.status.passing' => 'Passed',
+    'check.status.failing' => 'Failed',
     'check.status.could_not_run' => 'Could not run',
     'check.status.waiting' => 'Waiting for machine',
     'check.reason.folder_missing' => 'Folder not found',
@@ -302,7 +314,7 @@ return [
     'check.reason.exit_code' => 'Exit code :code',
     'check.refused.target' => 'Agent or project not found, or not one of yours',
     'check.refused.run_check' => 'Run the check to trigger this automation.',
-    'check.mcp.title' => 'Automation name. Omit only for a check named after its command.',
+    'check.mcp.title' => 'The name. Leave it out and the automation is named after what it does.',
     'check.mcp.explanation' => 'What the command does, for a user who reads no shell: one short line, then a line starting with "- " for each thing it checks. Say whether it changes anything.',
     'check.mcp.target' => 'Where it runs: project:01J… in the folder of a project, or agent:01J… as that agent would, on its image, with the addresses its profile may reach and the secrets it can use. A secret goes in the command as its token.',
 ];

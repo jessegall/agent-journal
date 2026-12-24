@@ -8,6 +8,9 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Drivers\Contracts\DriverRegistry;
+use App\Engine\Drivers\Data\DriverMarkData;
+use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ForRecord;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\PageActionData;
@@ -18,6 +21,9 @@ use Domain\Automation\Data\ChatAutomationReaderData;
 use Domain\Automation\Http\Resolvers\ChatAutomationReader;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatApi;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Support\Collection;
@@ -37,6 +43,8 @@ final readonly class ChatAutomationPage implements AutomationHomePage
         private ChatAutomationReader $reader,
         private CurrentActor $current,
         private ActorNameReader $names,
+        private AgentsApi $agents,
+        private DriverRegistry $drivers,
     ) {}
 
     #[Override]
@@ -73,10 +81,24 @@ final readonly class ChatAutomationPage implements AutomationHomePage
             $data,
             $data->items[0],
             $inbox->label,
-            __('automation.page.record'),
+            $this->markOf($inbox->id),
+            __('automation.page.record', ['number' => $automation->number]),
             __('core.page_action.menu_label'),
             PageActionData::visit(__('automation.page.open_chat'), $chat),
             $isMine ? __('automation.page.made_by_you') : __('automation.page.made_by', ['name' => $maker]),
         );
+    }
+
+    /**
+     * The mark of the first agent in the chat; none for a chat without one.
+     *
+     * @return Option<DriverMarkData>
+     */
+    private function markOf(string $inboxId): Option
+    {
+        $members = $this->inboxes->findMemberIds($inboxId);
+
+        return $this->agents->findFirst(AgentFilters::forActors($members))
+            ->map(fn (AgentContract $agent): DriverMarkData => $this->drivers->markOf($agent->driver));
     }
 }

@@ -10,13 +10,14 @@ use App\Engine\Domains\Attributes\ChildValue;
 use Domain\Automation\Enums\Limit;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
+use Spatie\LaravelData\Attributes\Validation\Present;
 
 /**
  * An automation as its form sends it back, with the version the form was opened on.
  */
 final class UpdateAutomationData extends CommandData
 {
-    use NamesCheck;
+    use NamedByWork;
 
     /**
      * @param  string  $title
@@ -27,6 +28,7 @@ final class UpdateAutomationData extends CommandData
      * @param  array<string, array<string, mixed>|null>  $integrations  only those that change
      */
     public function __construct(
+        #[Present]
         #[Trimmed]
         #[Max(120)]
         public readonly string $title,

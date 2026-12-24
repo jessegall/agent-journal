@@ -40,11 +40,18 @@ final class AutomationShowPageTest extends EngineTestCase
             ->where('selectedKey', $automation->id)
             ->where('automationReader.automation.id', $automation->id)
             ->where('automationReader.openChat.href', route('chats.show', $chat->id))
-            ->where('automationReader.automations.canChange', true));
+            ->where('automationReader.automations.canChange', true)
+            ->where('automationReader.readerLabel', "Automation {$automation->number}")
+            ->where('automationReader.automation.when', '“Ready”')
+            ->where('automationHistory.runs', []));
 
         $history = $this->getJson(route('automations.history', $automation->id))->assertOk();
 
+        $this->assertSame($history->json('runNow.href'), $page->inertiaProps('automationHistory.runNow.href'));
+
         $this->from($url)->post($history->json('runNow.href'))->assertRedirect($url);
+
+        $this->get($url)->assertInertia(static fn (AssertableInertia $page) => $page->has('automationHistory.runs', 1));
 
         $this->getJson(route('automations.history', $automation->id))->assertJsonCount(1, 'runs');
 

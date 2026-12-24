@@ -358,7 +358,7 @@ final readonly class AutomationAccess
     /** Whether the user the agent works for may write in the chat. */
     private function mayWriteThroughUser(Actor $agent, RecordReference $chat): bool
     {
-        return array_any($this->usersOf($agent), fn (Actor $user): bool => $this->places->mayWrite($user, $chat));
+        return array_any($this->usersOf($agent), $this->places->mayWrite(?, $chat));
     }
 
     /**

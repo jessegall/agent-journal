@@ -284,9 +284,11 @@ abstract class AutomationsPageLayout extends ListPageLayout
         }
 
         $checkType = TriggerType::Check->value;
+
         $targets = $this->visibleQuery()->where('trigger->type', $checkType)
             ->selectRaw("trigger->>'target' as check_target")->distinct()->toBase()
-            ->pluck('check_target')->filter(static fn (mixed $target): bool => is_string($target));
+            ->pluck('check_target')->filter(is_string(?));
+
         $viewer = $this->menuViewer->actor();
         $readable = [];
 

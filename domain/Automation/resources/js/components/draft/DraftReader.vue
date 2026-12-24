@@ -44,7 +44,7 @@ const isLeft = computed(() => props.draft.left.length > 0);
                     </span>
                     <PageActionButton :action="draft.run" :pending="isUnsaved" size="touch" />
                     <PageActionButton :action="draft.turnOn" :pending="isUnsaved" is-primary size="touch" />
-                    <Menu :label="translate('core.page_action.menu_label')">
+                    <Menu :label="translate('automation.frontend.draft.actions')">
                         <PageActionMenuItem :action="draft.delete" />
                     </Menu>
                 </template>

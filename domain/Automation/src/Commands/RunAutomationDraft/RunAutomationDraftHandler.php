@@ -55,6 +55,7 @@ final readonly class RunAutomationDraftHandler extends CommandHandler
         $automation = $trial->getOrCall(static fn () => Automation::forDraft($drafted->maker));
 
         $automation->takeDraft($drafted, $this->access);
+
         $draft->keepTrial($automation);
 
         $this->access->assertMayRun($actor, $automation);

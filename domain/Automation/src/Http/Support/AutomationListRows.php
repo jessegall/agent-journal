@@ -11,12 +11,15 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Enums\IconStatus;
+use Carbon\CarbonImmutable;
 use Domain\Automation\Contracts\Action;
 use Domain\Automation\Data\AutomationListItemData;
+use Domain\Automation\Data\CheckDisplayData;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\CheckStatus;
-use Domain\Automation\Enums\TriggerType;
+use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Models\Automation;
+use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Support\ActionRegistry;
 use Domain\Automation\Support\TriggerRegistry;
 
@@ -58,57 +61,113 @@ final readonly class AutomationListRows
         $visible = $this->places->visiblePlaces($viewer, $references);
         $names = $this->names->namesOf($speakers);
         $events = $this->triggers->labels();
+        $icons = $this->triggers->icons();
+        $lastRuns = AutomationRun::query()->lastWorkOf(array_column($records, 'id'))->get()->keyBy('automation_id');
+        $items = [];
 
-        return array_map($this->itemOf($viewer, ?, $visible, $names, $events), $records);
+        foreach ($records as $record) {
+            $check = $this->checks->of($viewer, $record);
+
+            if (! self::isReadable($record, $visible, $check)) {
+                $items[] = self::withStatus(self::restrictedItem($record), $record);
+
+                continue;
+            }
+
+            $item = $this->definitionItem($record, $names, $events, $icons);
+            $lastRun = Option::fromValue($lastRuns->get($record->id));
+
+            $items[] = self::withStanding($item, $record, $check, $lastRun);
+        }
+
+        return $items;
     }
 
     /**
-     * A row with any restricted parts of the definition withheld.
+     * Whether the viewer may read everything the definition names.
      *
      * @param  Automation  $record
      * @param  array<string, string>  $visible
-     * @param  array<string, string>  $names
-     * @param  array<string, string>  $events
-     * @return AutomationListItemData
+     * @param  Option<CheckDisplayData>  $check
      */
-    private function itemOf(
-        Actor $viewer,
-        Automation $record,
-        array $visible,
-        array $names,
-        array $events,
-    ): AutomationListItemData {
+    private static function isReadable(Automation $record, array $visible, Option $check): bool
+    {
         $reach = $record->reach();
-        $restricted = false;
 
         foreach ([...$reach->source, ...$reach->destination] as $place) {
-            $restricted = $restricted || ! isset($visible[$place->toText()]);
-        }
-
-        $check = $this->checks->of($viewer, $record);
-        $restricted = $restricted || ($record->trigger->check()->isDefined() && $check->isEmpty());
-        $item = $restricted ? $this->restrictedItem($record) : $this->definitionItem($record, $names, $events);
-
-        foreach ($restricted ? [] : $check as $display) {
-            $state = match ($display->status->getOrElse(CheckStatus::Waiting)) {
-                CheckStatus::Passing => IconStatus::Done,
-                CheckStatus::Running => IconStatus::Working,
-                CheckStatus::Waiting => IconStatus::Waiting,
-                CheckStatus::Failing, CheckStatus::CouldNotRun => IconStatus::Failed,
-            };
-            $item = $item->withIconStatus($state, $display->label)->withActions([...$display->run]);
-
-            if ($record->status->is(AutomationStatus::On) || $record->status->is(AutomationStatus::Off)) {
-                return $item->withCheckTime($display->at);
+            if (! isset($visible[$place->toText()])) {
+                return false;
             }
         }
 
+        return $record->trigger->check()->isEmpty() || $check->isDefined();
+    }
+
+    /**
+     * The row with how the automation stands: who it waits for, how its check or its last run ended, or its next time.
+     *
+     * @param  AutomationListItemData  $item
+     * @param  Automation  $record
+     * @param  Option<CheckDisplayData>  $check
+     * @param  Option<AutomationRun>  $lastRun
+     */
+    private static function withStanding(
+        AutomationListItemData $item,
+        Automation $record,
+        Option $check,
+        Option $lastRun,
+    ): AutomationListItemData {
+        if ($record->status->isNot(AutomationStatus::On)) {
+            return self::withStatus($item, $record);
+        }
+
+        foreach ($check as $display) {
+            return self::withCheck($item, $display);
+        }
+
+        foreach ($lastRun->filter($record->canTryAgain(...)) as $failed) {
+            return $item->withIconStatus(IconStatus::Failed, RunStatus::Failed->label())
+                ->withMoment(new Some($failed->scheduled_at->toIso8601ZuluString()));
+        }
+
+        return $item->withMoment($record->next_at->map(self::momentOf(...)));
+    }
+
+    /**
+     * The row with the status of the automation, unless it is simply on.
+     */
+    private static function withStatus(AutomationListItemData $item, Automation $record): AutomationListItemData
+    {
+        $label = $record->status->label();
+
         return match ($record->status) {
             AutomationStatus::On, AutomationStatus::Draft => $item,
-            AutomationStatus::Off => $item->withIconStatus(IconStatus::Faint, $record->status->label()),
-            AutomationStatus::Done => $item->withIconStatus(IconStatus::Done, $record->status->label()),
-            AutomationStatus::NeedsYou => $item->withIconStatus(IconStatus::Waiting, $record->status->label()),
+            AutomationStatus::Off => $item->asPaused($label),
+            AutomationStatus::Done => $item->withState($label),
+            AutomationStatus::NeedsYou => $item->withIconStatus(IconStatus::Waiting, $label),
         };
+    }
+
+    /**
+     * The row with how its last check ended.
+     */
+    private static function withCheck(AutomationListItemData $item, CheckDisplayData $check): AutomationListItemData
+    {
+        $hasFailed = $check->status->filter(static fn (CheckStatus $one): bool => $one->isFailure())->isDefined();
+
+        if ($hasFailed) {
+            return $item->withIconStatus(IconStatus::Failed, $check->label)->withMoment($check->at);
+        }
+
+        return $item->withState($check->label)->withMoment($check->at);
+    }
+
+    /**
+     * The time as a page reads it.
+     */
+    private static function momentOf(string $time): string
+    {
+        return CarbonImmutable::parse($time)->toIso8601ZuluString();
     }
 
     /**
@@ -117,55 +176,45 @@ final readonly class AutomationListRows
      * @param  Automation  $record
      * @param  array<string, string>  $names
      * @param  array<string, string>  $events
+     * @param  array<string, Icon>  $icons
      * @return AutomationListItemData
      */
-    private function definitionItem(Automation $record, array $names, array $events): AutomationListItemData
-    {
-        $icon = match ($record->trigger->type) {
-            TriggerType::Time => Icon::Clock,
-            TriggerType::Said => Icon::Speech,
-            TriggerType::Event, TriggerType::Check => Icon::Effort,
-        };
+    private function definitionItem(
+        Automation $record,
+        array $names,
+        array $events,
+        array $icons,
+    ): AutomationListItemData {
+        $when = $record->trigger->listLabel($names, $events);
 
-        $label = $record->trigger->check()->isDefined() ? $record->title : $record->trigger->listLabel($names, $events);
-        $action = $this->actions->available($record->action->key);
-
-        $actionLabel = $action->map(static fn (Action $provider): string => $provider->describe()->label)
+        $what = $this->actions->available($record->action->key)
+            ->map(static fn (Action $provider): string => $provider->describe()->label)
             ->getOrElse(__('automation.page.unavailable_action'));
 
-        $line = Option::fromValue($record->action->input['text'] ?? null)
-            ->map(static fn (mixed $text): string => __('automation.page.action_with_text', [
-                'action' => $actionLabel,
-                'text' => $text,
-            ]))
-            ->getOrElse($actionLabel);
-
-        $href = route('automations.show', $record->id);
-
         return new AutomationListItemData(
-            key: $record->id,
-            label: $label,
-            line: new Some($line),
-            icon: $icon,
-            href: new Some($href),
-            section: new Some($record->place),
+            $record->id,
+            $record->title,
+            new Some($when),
+            new Some($what),
+            $record->trigger->icon($icons),
+            route('automations.show', $record->id),
+            $record->place,
         );
     }
 
     /**
      * The row shown when the viewer cannot read a chat named in a definition.
      */
-    private function restrictedItem(Automation $record): AutomationListItemData
+    private static function restrictedItem(Automation $record): AutomationListItemData
     {
-        $href = route('automations.show', $record->id);
-
         return new AutomationListItemData(
-            key: $record->id,
-            label: __('automation.restricted'),
-            line: new None(),
-            icon: Icon::Effort,
-            href: new Some($href),
-            section: new Some($record->place),
+            $record->id,
+            __('automation.restricted'),
+            new None(),
+            new None(),
+            Icon::Effort,
+            route('automations.show', $record->id),
+            $record->place,
         );
     }
 }
