@@ -33,7 +33,7 @@ final class IntegrationProposalPageTest extends EngineTestCase
         $this->actingAs($this->newActor())->get($address)->assertNotFound();
     }
 
-    public function test_it_waits_as_a_card_in_the_chat_until_it_is_denied_there(): void
+    public function test_it_waits_as_a_card_in_the_chat_until_it_is_refused_there(): void
     {
         $proposal = $this->proposal();
         $chat = "/chats/{$this->chatId}";

@@ -33,7 +33,7 @@ final class ApproveServiceControllerTest extends EngineTestCase
 
         $this->approve($draft, [
             'name' => 'My weather',
-            'reach' => IntegrationReach::ThisChat->value,
+            'reach' => IntegrationReach::OneChat->value,
             'chosen' => [
                 'isAll' => true,
                 'except' => ['createAlert'],

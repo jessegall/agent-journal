@@ -25,11 +25,11 @@ final class ChatOwnerAccountsTest extends EngineTestCase
 
     public function test_an_integration_of_this_chat_is_used_by_who_is_in_it_and_by_a_subagent_whose_work_shows_there(): void
     {
-        $account = $this->approvedFor(IntegrationReach::ThisChat);
+        $account = $this->approvedFor(IntegrationReach::OneChat);
         $elsewhere = $this->agentInAnotherChat();
 
-        $this->assertTrue($this->mayUse($this->agent, $account));
-        $this->assertFalse($this->mayUse($elsewhere, $account));
+        $this->assertTrue($this->isUsable($this->agent, $account));
+        $this->assertFalse($this->isUsable($elsewhere, $account));
 
         $chats = $this->createStub(UserChats::class);
 
@@ -37,15 +37,15 @@ final class ChatOwnerAccountsTest extends EngineTestCase
 
         $this->app->instance(UserChats::class, $chats);
 
-        $this->assertTrue($this->mayUse($elsewhere, $account));
+        $this->assertTrue($this->isUsable($elsewhere, $account));
     }
 
     public function test_an_integration_of_all_chats_is_used_in_each_chat_of_its_owner(): void
     {
         $account = $this->approvedFor(IntegrationReach::AllChats);
 
-        $this->assertTrue($this->mayUse($this->agentInAnotherChat(), $account));
-        $this->assertFalse($this->mayUse($this->newActor(), $account));
+        $this->assertTrue($this->isUsable($this->agentInAnotherChat(), $account));
+        $this->assertFalse($this->isUsable($this->newActor(), $account));
     }
 
     /**
@@ -79,13 +79,13 @@ final class ChatOwnerAccountsTest extends EngineTestCase
     /**
      * Whether the actor may call the account, which it then also finds in its list.
      */
-    private function mayUse(Actor $actor, IntegrationAccount $account): bool
+    private function isUsable(Actor $actor, IntegrationAccount $account): bool
     {
-        $mayUse = $this->app->make(IntegrationAccountPolicy::class)->use($actor, $account);
+        $isUsable = $this->app->make(IntegrationAccountPolicy::class)->use($actor, $account);
         $found = array_column($this->app->make(ChatOwnerAccounts::class)->usableBy($actor), 'id');
 
-        $this->assertSame($mayUse, in_array($account->id, $found, true));
+        $this->assertSame($isUsable, in_array($account->id, $found, true));
 
-        return $mayUse;
+        return $isUsable;
     }
 }

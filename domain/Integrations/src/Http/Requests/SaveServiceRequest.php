@@ -6,6 +6,7 @@ namespace Domain\Integrations\Http\Requests;
 
 use Domain\Integrations\Data\ActionChoiceData;
 use Illuminate\Container\Attributes\Scoped;
+use Override;
 
 /**
  * The name a service gets and the actions of it that were ticked.
@@ -28,6 +29,7 @@ final class SaveServiceRequest extends IntegrationRequest
      *
      * @return array<string, list<string>>
      */
+    #[Override]
     public function rules(): array
     {
         return self::RULES;

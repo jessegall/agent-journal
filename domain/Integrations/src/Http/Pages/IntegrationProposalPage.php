@@ -30,9 +30,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One proposed integration beside the list of integrations, where the user it waits for reviews or denies it.
  */
 #[TypeScript]
-#[Route('/integrations/proposals/{proposal}', 'integrations.proposals.show')]
 #[PageRequest(IntegrationProposalRequest::class)]
 #[Policy(IntegrationProposal::class, Authorize::Read)]
+#[Route('/integrations/proposals/{proposal}', 'integrations.proposals.show')]
 final class IntegrationProposalPage extends IntegrationsPageLayout
 {
     use HasRecordReader;

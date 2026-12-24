@@ -50,7 +50,7 @@ final class RefuseIntegrationProposalTest extends EngineTestCase
         $this->asActor($this->agent, fn () => $this->dispatch(new RefuseIntegrationProposalCommand($proposal->id)));
     }
 
-    public function test_a_proposal_that_ran_out_cannot_be_denied(): void
+    public function test_a_proposal_that_ran_out_cannot_be_refused(): void
     {
         $proposal = $this->proposal();
 

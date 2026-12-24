@@ -21,7 +21,7 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * Shows what an agent proposed before it is approved or denied: where its requests go and what each action does.
+ * Shows what an agent proposed before it is approved or refused: where its requests go and what each action does.
  */
 #[TypeScript]
 #[StepComponent('components/service/ProposalReviewForm')]

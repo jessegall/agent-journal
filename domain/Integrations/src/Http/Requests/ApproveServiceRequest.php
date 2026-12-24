@@ -8,6 +8,7 @@ use Domain\Integrations\Data\ActionChoiceData;
 use Domain\Integrations\Enums\IntegrationReach;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Validation\Rule;
+use Override;
 
 /**
  * The name a proposed service gets, the actions of it that were ticked and where it is used.
@@ -20,6 +21,7 @@ final class ApproveServiceRequest extends IntegrationRequest
      *
      * @return array<string, list<mixed>>
      */
+    #[Override]
     public function rules(): array
     {
         return [

@@ -26,7 +26,7 @@ final class AcceptIntegrationProposalTest extends EngineTestCase
 {
     use SeedsProposals;
 
-    public function test_it_makes_the_integration_and_tells_the_agent(): void
+    public function test_it_makes_the_integration_and_writes_so_to_the_agent(): void
     {
         $proposal = $this->proposal();
 
@@ -61,7 +61,7 @@ final class AcceptIntegrationProposalTest extends EngineTestCase
         $this->assertSame(0, IntegrationAccount::query()->count());
     }
 
-    public function test_a_proposal_that_was_denied_makes_nothing(): void
+    public function test_a_refused_proposal_makes_nothing(): void
     {
         $proposal = $this->proposal();
 

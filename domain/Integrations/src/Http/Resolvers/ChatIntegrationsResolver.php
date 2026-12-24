@@ -22,6 +22,8 @@ use Override;
 
 /**
  * The integrations of the chat's owner, as the chat's Integrations card lists them.
+ *
+ * @implements PageResolver<ChatIntegrationsData>
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class ChatIntegrationsResolver implements PageResolver

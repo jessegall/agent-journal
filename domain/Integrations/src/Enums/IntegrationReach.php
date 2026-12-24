@@ -16,7 +16,7 @@ enum IntegrationReach: string
 {
     use ComparesSelf;
 
-    case ThisChat = 'this_chat';
+    case OneChat = 'this_chat';
     case AllChats = 'all_chats';
 
     /**
@@ -35,6 +35,6 @@ enum IntegrationReach: string
      */
     public function inboxOf(string $inboxId): Option
     {
-        return Option::when($this->is(self::ThisChat), $inboxId);
+        return Option::when($this->is(self::OneChat), $inboxId);
     }
 }
