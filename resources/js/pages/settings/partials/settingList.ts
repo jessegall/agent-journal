@@ -1,5 +1,5 @@
-import { useForm } from "@inertiajs/vue3";
-import { inject, onBeforeUnmount, provide, ref, type InjectionKey, type Ref } from "vue";
+import { inject, provide, ref, type InjectionKey, type Ref } from "vue";
+import { createChangeQueue, useSaveStatus, type SavedChange, type SaveStatus } from "@shared/savedChange";
 import { reset, update } from "@/routes/settings";
 import type { SettingData } from "@/generated/types/core";
 
@@ -11,12 +11,7 @@ export type SettingList = {
     reloadedProps: () => string[];
 };
 
-/** Where a setting's save is: under way, just done, or neither. */
-export type SaveStatus = "idle" | "saving" | "saved";
-
-const settingListKey: InjectionKey<SettingList> = Symbol("settingList");
-
-const SAVED_SHOWN_FOR = 1500;
+const settingListKey: InjectionKey<SettingList & { send: (change: SavedChange) => void }> = Symbol("settingList");
 
 /** A setting was drawn outside the settings page, which gives the words of its marks. */
 export class SettingListMissing extends Error {
@@ -25,13 +20,13 @@ export class SettingListMissing extends Error {
     }
 }
 
-/** Offers the setting rows inside the words of their marks and the props a save reads again. */
+/** Offers the setting rows inside the words of their marks and one line for their saves. */
 export function provideSettingList(settings: SettingList): void {
-    provide(settingListKey, settings);
+    provide(settingListKey, { ...settings, send: createChangeQueue() });
 }
 
-/** The words of a setting row's marks and the props a save reads again, as the settings page offers them. */
-export function useSettingList(): SettingList {
+/** The words of a setting row's marks and the line for its saves, as the settings page offers them. */
+export function useSettingList(): SettingList & { send: (change: SavedChange) => void } {
     const settings = inject(settingListKey);
 
     if (settings === undefined) throw new SettingListMissing();
@@ -51,34 +46,18 @@ export function useSettingSave(setting: () => SettingData): {
     clearError: () => void;
 } {
     const settings = useSettingList();
-    const status = ref<SaveStatus>("idle");
+    const { status, show } = useSaveStatus();
     const error = ref<string | null>(null);
-    let timer: ReturnType<typeof setTimeout> | undefined;
 
-    onBeforeUnmount(() => clearTimeout(timer));
-
-    function send(url: string, data: Record<string, string>): void {
-        clearTimeout(timer);
-        status.value = "saving";
+    function send(href: string, data: Record<string, string>): void {
         error.value = null;
 
-        useForm(data).post(url, {
-            only: settings.reloadedProps(),
-            preserveScroll: true,
-            preserveState: true,
-            onSuccess: showSaved,
-            onError: (errors) => showRefusal(errors.value ?? null),
+        settings.send({
+            request: () => ({ href, data, only: settings.reloadedProps() }),
+            show,
+            take: () => true,
+            refuse: (reason) => (error.value = reason),
         });
-    }
-
-    function showSaved(): void {
-        status.value = "saved";
-        timer = setTimeout(() => (status.value = "idle"), SAVED_SHOWN_FOR);
-    }
-
-    function showRefusal(refusal: string | null): void {
-        status.value = "idle";
-        error.value = refusal;
     }
 
     return {

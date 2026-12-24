@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import IconButton from "@components/button/IconButton.vue";
 import TitledSection from "@components/display/TitledSection.vue";
+import SaveMark from "@components/feedback/SaveMark.vue";
 import { translate } from "@shared/translate";
 import type { ProfileRequirementData } from "@generated/types/profiles";
 import { useProfileSave } from "../../composables/profileSaves";
 import ProfileEntry from "./ProfileEntry.vue";
 import ProfileError from "./ProfileError.vue";
-import ProfileSaveMark from "./ProfileSaveMark.vue";
 
 /**
  * The checks that must pass before an agent of a profile stops, each a name and a command with its remove, and the Add
@@ -53,7 +53,7 @@ function remove(position: number): void {
             :count="requirements.length"
             compact
         >
-            <template #aside><ProfileSaveMark :status="status" /></template>
+            <template #aside><SaveMark :status="status" /></template>
             <template v-if="requirements.length === 0">
                 <p class="text-small text-text-3">{{ translate("profiles.frontend.profile_names.none") }}</p>
             </template>

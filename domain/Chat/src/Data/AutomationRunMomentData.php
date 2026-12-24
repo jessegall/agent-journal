@@ -7,7 +7,6 @@ namespace Domain\Chat\Data;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\PageComponentData;
-use App\Http\Moments\RecordMomentData;
 use Domain\Automation\AutomationDomain;
 use Domain\Automation\Contracts\AutomationContract;
 use Domain\Automation\Models\Automation;

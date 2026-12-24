@@ -13,16 +13,11 @@ const posts: { url: string; data: unknown; visit: Visit }[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ flash: {} }),
-    useForm: () => ({
-        transform: (sent: () => unknown) => ({
-            post: (url: string, visit: Visit) => posts.push({ url, data: sent(), visit }),
-        }),
-    }),
+    router: { post: (url: string, data: unknown, visit: Visit) => posts.push({ url, data, visit }) },
 }));
 
-const { ProjectSavesMissing, SAVED_SHOWN_FOR, mergedChange, provideProjectSaves, useProjectSave } = await import(
-    "./projectSaves"
-);
+const { SAVED_SHOWN_FOR } = await import("@shared/savedChange");
+const { ProjectSavesMissing, provideProjectSaves, useProjectSave } = await import("./projectSaves");
 const { mount } = await import("@vue/test-utils");
 
 const target: SaveTarget = { href: "/settings", seenRevision: 1 };
@@ -73,19 +68,18 @@ describe("the saves of a project's plugin", () => {
         expect(saves.status.value).toBe("idle");
     });
 
-    it("sends what changed during a save together after it, on the revision that save left", () => {
+    it("sends what changed during a save after it, on the revision that save left", () => {
         const saves = hostedSaves();
 
         saves.save({ settings: { strict: true } });
         saves.save({ settings: { limit: 80 } });
-        saves.save({ paths: ["app/**"], settings: { limit: 100 } });
         expect(posts).toHaveLength(1);
 
         target.seenRevision = 2;
         succeed(0);
 
         expect(posts).toHaveLength(2);
-        expect(posts[1]!.data).toEqual({ paths: ["app/**"], settings: { limit: 100 }, seenRevision: 2 });
+        expect(posts[1]!.data).toEqual({ settings: { limit: 80 }, seenRevision: 2 });
     });
 
     it("shows why a change was refused instead of Saved", () => {
@@ -105,13 +99,6 @@ describe("the saves of a project's plugin", () => {
         hostedSaves().save({ checkRuns: "manual" });
 
         expect(posts).toHaveLength(0);
-    });
-
-    it("lets the later of two changes win", () => {
-        expect(mergedChange({ settings: { a: 1, b: 2 } }, { settings: { b: 3 } })).toEqual({
-            settings: { a: 1, b: 3 },
-        });
-        expect(mergedChange({ paths: ["app/**"] }, { paths: [] })).toEqual({ paths: [] });
     });
 
     it("is refused outside the page", () => {

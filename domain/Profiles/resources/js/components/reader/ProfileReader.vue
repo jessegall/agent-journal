@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import SecondaryButton from "@components/button/SecondaryButton.vue";
+import SaveMark from "@components/feedback/SaveMark.vue";
 import Icon from "@components/icon/Icon.vue";
 import PageComponent from "@components/layout/PageComponent.vue";
 import Reader from "@components/reader/Reader.vue";
@@ -18,7 +19,6 @@ import ProfileChecks from "./ProfileChecks.vue";
 import ProfileColumns from "./ProfileColumns.vue";
 import ProfileDanger from "./ProfileDanger.vue";
 import ProfileImage from "./ProfileImage.vue";
-import ProfileSaveMark from "./ProfileSaveMark.vue";
 import ProfileSubagents from "./ProfileSubagents.vue";
 import ProfileTop from "./ProfileTop.vue";
 
@@ -63,7 +63,7 @@ provideActionScope(() => props.reader.menu?.forms ?? []);
                     :menu="reader.menu"
                     title-on-page="none"
                 >
-                    <ProfileSaveMark :status="latest" />
+                    <SaveMark :status="latest" />
                     <RecordActions :reader="reader" />
                 </RecordHeader>
             </template>

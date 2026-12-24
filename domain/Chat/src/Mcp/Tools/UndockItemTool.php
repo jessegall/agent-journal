@@ -6,7 +6,7 @@ namespace Domain\Chat\Mcp\Tools;
 
 use App\Engine\Bus\Command;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
-use App\Mcp\Attributes\KeptByEveryProfile;
+use App\Mcp\Attributes\AlwaysAvailable;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\Chat\Commands\UndockItem\UndockItemCommand;
@@ -20,7 +20,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
-#[KeptByEveryProfile]
+#[AlwaysAvailable]
 #[Name('dock_items_close')]
 #[UseWords('chat.mcp.tools.close_dock_item.done')]
 #[Description('chat.mcp.tools.close_dock_item.description')]

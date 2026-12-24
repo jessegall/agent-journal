@@ -2,15 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Http;
+namespace Domain\Tasks\Http\Extensions;
 
-use Domain\Core\Inboxes\Contracts\MessageAddress;
+use Domain\Chat\ChatDomain;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use Domain\Tasks\Contracts\MessageAddress;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Override;
 
 /**
  * Opens a message at its place in its chat.
  */
+#[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class ChatMessageAddress implements MessageAddress
 {
     /**

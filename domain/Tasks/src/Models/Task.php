@@ -18,7 +18,6 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
-use App\Engine\Records\Contracts\HasWorkers;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
@@ -153,7 +152,7 @@ use ValueError;
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,
 ])]
-final class Task extends RootModel implements ActionableRecord, AddressedRecord, ApiRecordProvider, HasWorkers, ListedRecord, ReadableRecord, SearchableRecord
+final class Task extends RootModel implements ActionableRecord, AddressedRecord, ApiRecordProvider, ListedRecord, ReadableRecord, SearchableRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
@@ -539,7 +538,6 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
      *
      * @return list<string>
      */
-    #[Override]
     public function workerIds(): array
     {
         $writerIds = $this->logs()->distinct()->pluck('actor_id')->map(strval(...))->all();

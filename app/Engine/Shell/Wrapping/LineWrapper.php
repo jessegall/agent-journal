@@ -304,17 +304,17 @@ final readonly class LineWrapper implements Contracts\LineWrapper
      */
     private function secretWordsFor(string $source): array
     {
-        $ids = $this->tokensIn($source);
+        $names = $this->tokensIn($source);
 
-        if ($ids === []) {
+        if ($names === []) {
             return [];
         }
 
-        return [self::SECRETS_VARIABLE."='".implode(' ', $ids)."'"];
+        return [self::SECRETS_VARIABLE."='".implode(' ', $names)."'"];
     }
 
     /**
-     * The tokens in the text, each once, with the id of what it stands for; none when no domain has any.
+     * The tokens in the text, each once, with its name; none when no domain has any.
      *
      * @param  string  $text
      * @return array<string, string>

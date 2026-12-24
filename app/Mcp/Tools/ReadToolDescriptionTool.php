@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp\Tools;
 
 use App\Engine\Drivers;
-use App\Mcp\Attributes\KeptByEveryProfile;
+use App\Mcp\Attributes\AlwaysAvailable;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\Data\ToolDescriptionData;
 use App\Mcp\JournalTool;
@@ -22,7 +22,7 @@ use Override;
  * profile keeps it, as the notice about changed tools names it to any agent.
  */
 #[Name(self::NAME)]
-#[KeptByEveryProfile]
+#[AlwaysAvailable]
 #[UseWords('core.mcp.tools.read_tool_description.done')]
 #[Description('core.mcp.tools.read_tool_description.description')]
 final class ReadToolDescriptionTool extends JournalTool

@@ -138,7 +138,7 @@ final class LineWrapperTest extends EngineTestCase
     {
         $id = '01jbbbbbbbbbbbbbbbbbbbbbbb';
         $line = $this->wrap("printf '%s' '[[secret:{$id}]]' | login --stdin; ls");
-        $secrets = "{$this->nameOf($line)} JOURNAL_LINE_SECRETS='{$id}'";
+        $secrets = "{$this->nameOf($line)} JOURNAL_LINE_SECRETS='secret:{$id}'";
         $wrapper = LineWrapper::WRAPPER;
 
         $this->assertSame(implode('', [

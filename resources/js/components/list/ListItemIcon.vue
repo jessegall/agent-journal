@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import Icon, { type IconName } from "@components/icon/Icon.vue";
+import { CORNER_MARKS, type CornerMark } from "@components/icon/cornerMarks";
 import IconCornerMark from "@components/icon/IconCornerMark.vue";
 import type { IconStatus } from "@/generated/types/core";
 
@@ -28,10 +29,11 @@ const SHAPES = {
 
 const ICON_SIZES = { bare: 14, sm: 13, md: 16, lg: 18 };
 
+const SHOWN_MARKS: CornerMark[] = ["waiting", "failed"];
+
 // ----------[ Computed ]----------
 
-const hasFailed = computed(() => props.state === "failed");
-const hasCornerMark = computed(() => hasFailed.value || props.state === "waiting");
+const mark = computed(() => (props.state ? CORNER_MARKS[props.state] : undefined));
 </script>
 
 <template>
@@ -45,8 +47,8 @@ const hasCornerMark = computed(() => hasFailed.value || props.state === "waiting
         <slot>
             <template v-if="name"><Icon :name="name" :size="ICON_SIZES[size ?? 'md']" :state="state" /></template>
         </slot>
-        <template v-if="hasCornerMark">
-            <IconCornerMark :mark="hasFailed ? 'failed' : 'waiting'" :label="stateLabel" />
+        <template v-if="mark && SHOWN_MARKS.includes(mark)">
+            <IconCornerMark :mark="mark" :label="stateLabel" />
         </template>
     </span>
 </template>

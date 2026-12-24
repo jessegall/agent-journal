@@ -22,7 +22,7 @@ final readonly class SecretTokens implements LineTokenSource
     {
         $start = RecordReference::to(Secret::class, '')->toText();
 
-        preg_match_all("/\[\[{$start}([0-9a-z]{26})]]/", $text, $found);
+        preg_match_all("/\[\[({$start}[0-9a-z]{26})]]/", $text, $found);
 
         return array_combine($found[0], $found[1]);
     }

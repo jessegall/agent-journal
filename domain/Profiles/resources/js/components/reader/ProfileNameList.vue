@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import IconButton from "@components/button/IconButton.vue";
+import SaveMark from "@components/feedback/SaveMark.vue";
 import Toggle from "@components/form/Toggle.vue";
 import type { RequestPayload } from "@inertiajs/core";
 import { translate } from "@shared/translate";
 import type { ProfileChoiceData } from "@generated/types/profiles";
 import { useProfileSave } from "../../composables/profileSaves";
 import ProfileError from "./ProfileError.vue";
-import ProfileSaveMark from "./ProfileSaveMark.vue";
 
 /**
  * One list of what a profile allows, such as its journal tools, each with its remove, and the Add of its slot below;
@@ -77,7 +77,7 @@ function flipAll(isOn: boolean): void {
             <span class="text-field text-text">{{ title }}</span>
             <span class="text-small text-text-3 tabular-nums" data-profile-count>{{ count }}</span>
             <span class="flex-1" />
-            <ProfileSaveMark :status="status" />
+            <SaveMark :status="status" />
             <template v-if="!isAll"><slot name="note" /></template>
             <template v-if="allLabel">
                 <span class="flex items-center gap-2 text-small text-text-2">

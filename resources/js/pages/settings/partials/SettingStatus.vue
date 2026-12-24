@@ -3,8 +3,9 @@ import IconButton from "@components/button/IconButton.vue";
 import Spinner from "@components/feedback/Spinner.vue";
 import Icon from "@components/icon/Icon.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
+import type { SaveStatus } from "@shared/savedChange";
 import type { SettingData } from "@/generated/types/core";
-import { useSettingList, type SaveStatus } from "./settingList";
+import { useSettingList } from "./settingList";
 
 /**
  * The one place beside a setting's control: a spinner while its value saves, a check for a moment once it is saved,

@@ -3,7 +3,7 @@
 #   journal-command-executor [--detach | --unreported] <segment id> <program> [arguments...]
 #   (JOURNAL_TOKEN in the environment; with --unreported the caller reports the start and the end, and the command never
 #   sees the token)
-# A token such as [[secret:01j...]] in an argument is filled in with the value of the secret. What the command prints
+# A token such as [[kind:01j...]] in an argument is filled in with the value the journal gives for it. What the command prints
 # shows the token again, also for the secrets of the rest of the line, which JOURNAL_LINE_SECRETS names; the output of a segment
 # that pipes on, with JOURNAL_LINE_PIPED, goes to the next one as it is. With JOURNAL_LINE_LITERAL no token is filled in.
 # The command and all it starts get the id as JOURNAL_SEGMENT, by which the journal finds what a stopped command left; the
@@ -119,42 +119,53 @@ add_programs() {
     case ":$PATH:" in *":$folder:"*) ;; *) PATH=$folder:$PATH ;; esac
 }
 
-# The id of each secret whose token stands in the arguments.
+# The name of each token in the arguments: its kind and its id, as they stand in it.
 tokens_in() {
     case "$*" in
-        *'[[secret:'*) printf '%s\n' "$@" | grep -o '\[\[secret:[0-9a-z]\{26\}]]' | cut -c 10-35 | sort -u | tr '\n' ' ' ;;
+        *'[['*:*']]'*) printf '%s\n' "$@" | grep -o '\[\[[a-z_]*:[0-9a-z]\{26\}]]' | tr -d '][' | sort -u | tr '\n' ' ' ;;
     esac
 }
 
-# Keeps the value of each secret the segment uses in a folder only this user can read, with the edits that turn a value into its token.
+# Keeps the value of each token the segment uses in a folder only this user can read, with the edits that turn a value into its token.
 read_secrets() {
-    local id origin
+    local name origin
     SECRETS_FOLDER=$(mktemp -d) || return 1
     read -r origin < "${JOURNAL_ORIGIN_FILE:-/etc/journal/origin}" || return 1
-    for id in $1; do
-        [ ! -f "$SECRETS_FOLDER/$id" ] || continue
-        if ! (umask 077 && fetch_secret "$origin/secret-values/$id" "$2" > "$SECRETS_FOLDER/$id"); then
-            echo "The secret [[secret:$id]] cannot be used here: its owner has to put it in a message of a chat with you, or share it with your profile." >&2
-            return 1
-        fi
-        (umask 077 && sed 's|[][\\.*^$/]|\\&|g; s|^|s/|; s|$|/[[secret:'"$id"']]/g|' "$SECRETS_FOLDER/$id" >> "$SECRETS_FOLDER/edits")
+    (umask 077 && : > "$SECRETS_FOLDER/edits")
+    for name in $1; do
+        [ ! -f "$SECRETS_FOLDER/$name" ] || continue
+        (umask 077 && fetch_value "$name" "$origin/line-tokens/${name%%:*}/${name#*:}" "$2") || return 1
+        [ -f "$SECRETS_FOLDER/$name" ] || continue
+        (umask 077 && sed 's|[][\\.*^$/]|\\&|g; s|^|s/|; s|$|/[['"$name"']]/g|' "$SECRETS_FOLDER/$name" >> "$SECRETS_FOLDER/edits")
         printf '\n' >> "$SECRETS_FOLDER/edits"
     done
 }
 
-# The bearer reaches curl on its standard input; it counts for this segment or process only.
-fetch_secret() {
-    printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" | curl -q --config - --silent --fail \
-        --max-time 20 --connect-timeout 5 --max-redirs 0 --request POST --header "Journal-Segment: $2" "$1"
+# Keeps the value the address gives for the token. A mark the journal has no values for stays as it is; a value that is
+# refused is not, and the words of the refusal are shown in place of the command. The bearer reaches curl on its standard
+# input; it counts for this segment or process only.
+fetch_value() {
+    local status file="$SECRETS_FOLDER/$1"
+    status=$(printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" | curl -q --config - --silent \
+        --max-time 20 --connect-timeout 5 --max-redirs 0 --request POST --header "Journal-Segment: $3" \
+        --output "$file" --write-out '%{http_code}' "$2")
+    case "$status" in
+        200) return 0 ;;
+        404) rm -f "$file" && return 0 ;;
+        403) { head -c 500 "$file" && echo; } >&2 ;;
+        *) echo "The journal gave no value for [[$1]] just now, so the command did not run. Try it again." >&2 ;;
+    esac
+    return 1
 }
 
 # The argument with the value in the place of each token.
 fill_in() {
-    local text=$1 id
-    for id in $(tokens_in "$text"); do
+    local text=$1 name
+    for name in $(tokens_in "$text"); do
+        [ -f "$SECRETS_FOLDER/$name" ] || continue
         while :; do
             case "$text" in
-                *"[[secret:$id]]"*) text="${text%%"[[secret:$id]]"*}$(cat "$SECRETS_FOLDER/$id")${text#*"[[secret:$id]]"}" ;;
+                *"[[$name]]"*) text="${text%%"[[$name]]"*}$(cat "$SECRETS_FOLDER/$name")${text#*"[[$name]]"}" ;;
                 *) break ;;
             esac
         done

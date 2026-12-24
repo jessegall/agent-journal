@@ -77,14 +77,14 @@ now() {
 }
 
 # The command runs in the project folder with nothing to read, beside this script, which waits for it. It gets a process
-# group of its own and the mark of the process, by which all it started is found. One with the token of a secret runs in
-# the journal's own wrapper, which fills in the value and masks it.
+# group of its own and the mark of the process, by which all it started is found. One with a token runs in the
+# journal's own wrapper, which fills in its value and masks it.
 start_command() {
     : > "$JOURNAL_COMMANDS_FOLDER/$5"
     # A Mac has no setsid; its shell makes the group itself.
     command -v setsid > /dev/null 2>&1 || set -m
     case "$2" in
-        *'[[secret:'*)
+        *'[['*:*']]'*)
             printf '%s\n' "$4" > "$3.origin"
             (
                 trap - HUP

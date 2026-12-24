@@ -5,7 +5,7 @@ const posts: { data: unknown }[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({ router: { post: (_url: string, data: unknown) => posts.push({ data }) } }));
 
-const { TYPING_PAUSE } = await import("../../composables/profileSaves");
+const { TYPING_PAUSE } = await import("@shared/savedChange");
 const { mountInProfile } = await import("../../testing/profileHost");
 const { default: ProfileQuietText } = await import("./ProfileQuietText.vue");
 

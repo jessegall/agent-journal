@@ -7,7 +7,7 @@ namespace Domain\Core\Inboxes\Mcp\Tools;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Command;
 use App\Engine\Sessions\RunDeliveries;
-use App\Mcp\Attributes\KeptByEveryProfile;
+use App\Mcp\Attributes\AlwaysAvailable;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\Core\Inboxes\Attributes\WritesMessage;
@@ -22,7 +22,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[WritesMessage]
-#[KeptByEveryProfile]
+#[AlwaysAvailable]
 #[Name('messages_create')]
 #[UseWords('inboxes.mcp.tools.create_message.done')]
 #[Description('inboxes.mcp.tools.create_message.description')]

@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ProfileAccessData, ProfileAddressData } from "@generated/types/profiles";
 import { translate } from "@shared/translate";
 
-type Visit = { onSuccess: () => void; onError: (errors: Record<string, string>) => void };
+type Visit = { onSuccess: () => void; onError: (errors: Record<string, string>) => void; onFinish: () => void };
 
 const posts: { access: ProfileAccessData }[] = [];
 const visits: Visit[] = [];
@@ -96,6 +96,7 @@ describe("the addresses a profile may reach", () => {
 
         await write(view, "10.0.0.1", "22");
         visits[0]!.onError({ "access.addresses.0.address": "A private address stays closed." });
+        visits[0]!.onFinish();
         await flushPromises();
 
         expect(view.text()).toContain("A private address stays closed.");

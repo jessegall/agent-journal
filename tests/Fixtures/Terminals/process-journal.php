@@ -143,7 +143,7 @@ if (getenv('SEGMENT_STATUS') !== false && str_starts_with((string) $path, '/shel
     return;
 }
 
-if (str_starts_with((string) $path, '/secret-values/')) {
+if (str_starts_with((string) $path, '/line-tokens/secret/')) {
     echo 'the-value';
 
     return;

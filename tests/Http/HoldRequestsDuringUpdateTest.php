@@ -52,7 +52,9 @@ final class HoldRequestsDuringUpdateTest extends EngineTestCase
 
     #[TestWith(['/hooks/claude'])]
     #[TestWith(['/hooks/journal/terminal-wake'])]
+    #[TestWith(['/shell-lines'])]
     #[TestWith(['/shell-segments/01hold'])]
+    #[TestWith(['/projects/transfers'])]
     #[TestWith(['/terminal/sessions/sign'])]
     public function test_a_script_beside_an_agent_hears_that_it_can_try_again(string $address): void
     {

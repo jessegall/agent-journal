@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Mcp\Tools;
 
-use App\Mcp\Attributes\KeptByEveryProfile;
+use App\Mcp\Attributes\AlwaysAvailable;
 use App\Mcp\Attributes\UseWords;
 use Domain\Core\Inboxes\Attributes\WritesMessage;
 use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
@@ -12,7 +12,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 
 #[WritesMessage]
-#[KeptByEveryProfile]
+#[AlwaysAvailable]
 #[Name('message_reactions_add')]
 #[UseWords('inboxes.mcp.tools.add_message_reaction.done')]
 #[Description('inboxes.mcp.tools.add_message_reaction.description')]

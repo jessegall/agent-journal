@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
+use App\Engine\SystemLog\Enums\LogSeverity;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -20,4 +21,16 @@ enum StateTone: string
     case Busy = 'busy';
     case Quiet = 'quiet';
     case Waiting = 'waiting';
+
+    /**
+     * The colour a line of the system log shows in.
+     */
+    public static function ofSeverity(LogSeverity $severity): self
+    {
+        return match ($severity) {
+            LogSeverity::Notice => self::Quiet,
+            LogSeverity::Warning => self::Warn,
+            LogSeverity::Error => self::Danger,
+        };
+    }
 }

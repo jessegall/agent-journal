@@ -13,7 +13,10 @@ vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: '<a :href="href"><slot /></a>' },
     usePage: () => ({ props: { shell } }),
     router: {
-        post: (href: string, values: Record<string, unknown>) => post(href, values),
+        post: (href: string, values: Record<string, unknown>, visit: { onFinish: () => void }) => {
+            post(href, values);
+            visit.onFinish();
+        },
     },
 }));
 

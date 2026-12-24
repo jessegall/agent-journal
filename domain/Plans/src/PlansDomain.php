@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans;
 
+use Domain\Plans\Support\PlanWorkers;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
@@ -94,6 +95,7 @@ use Override;
         CreatedPlanMark::class,
         ChatPlanSource::class,
         PlanPanelItemSource::class,
+        PlanWorkers::class,
     ],
 )]
 final readonly class PlansDomain implements Domain

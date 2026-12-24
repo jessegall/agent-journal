@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from "vue";
-import { TYPING_PAUSE, useProfileSave } from "../../composables/profileSaves";
+import { useProfileSave } from "../../composables/profileSaves";
 import ProfileError from "./ProfileError.vue";
-import ProfileSaveMark from "./ProfileSaveMark.vue";
 import ProfileTextField from "./ProfileTextField.vue";
+import SaveMark from "@components/feedback/SaveMark.vue";
 
 /**
  * One text of a profile, such as its name, that reads as plain words until it is pointed at or written in. What is
@@ -67,7 +67,7 @@ function give(): void {
             @input="type"
             @blur="give"
         />
-        <span class="absolute top-1.5 right-2"><ProfileSaveMark :status="status" /></span>
+        <span class="absolute top-1.5 right-2"><SaveMark :status="status" /></span>
         <ProfileError :text="error" class="px-2" />
     </div>
 </template>

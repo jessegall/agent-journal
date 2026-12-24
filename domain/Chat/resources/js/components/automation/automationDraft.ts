@@ -71,11 +71,18 @@ function speakerOf(name: string, choices: ChatAutomationChoicesData): string | n
     return matching.length === 1 ? matching[0].value : undefined;
 }
 
-/** A supported action with an explicit destination. */
+/**
+ * A supported action with an explicit destination. "Tell me what we shipped" is a request, which goes to the agent of the
+ * chat as it stands, since only an answer tells anything.
+ */
 function actionOf(sentence: string, available: string[]): { actionKey: string; text: string } | null {
-    const notice = /^(?:notify me(?:\s*:\s*(.+))?|tell me\s+(.+))$/i.exec(sentence);
+    const notice = /^notify me(?:\s*:\s*(.+))?$/i.exec(sentence);
     if (notice && available.includes(NOTICE)) {
-        return { actionKey: NOTICE, text: capitalised(unquote(notice[1] ?? notice[2] ?? "")) };
+        return { actionKey: NOTICE, text: capitalised(unquote(notice[1] ?? "")) };
+    }
+
+    if (/^tell me\s+\S/i.test(sentence) && available.includes(SEND)) {
+        return { actionKey: SEND, text: capitalised(sentence.trim()) };
     }
 
     const send = /^send\s+("[^"]+"|“[^”]+”)$/i.exec(sentence);
@@ -91,7 +98,7 @@ function unquote(words: string): string {
     return quoted ? (quoted[1] ?? quoted[2]).trim() : text;
 }
 
-/** The text with a capital first, as it stands on its own in a notification. */
+/** The text with a capital first, as it stands on its own. */
 function capitalised(text: string): string {
     return text.charAt(0).toUpperCase() + text.slice(1);
 }

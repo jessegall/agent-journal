@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import IconButton from "@components/button/IconButton.vue";
+import SaveMark from "@components/feedback/SaveMark.vue";
 import SettingLine from "@components/form/SettingLine.vue";
 import Toggle from "@components/form/Toggle.vue";
 import { translate } from "@shared/translate";
@@ -8,7 +9,6 @@ import { useProfileSave } from "../../composables/profileSaves";
 import ProfileAddressRequest from "./ProfileAddressRequest.vue";
 import ProfileEntry from "./ProfileEntry.vue";
 import ProfileError from "./ProfileError.vue";
-import ProfileSaveMark from "./ProfileSaveMark.vue";
 
 /**
  * The addresses a profile's agents may reach besides the web, each with its port and its remove, those its agents
@@ -80,7 +80,7 @@ function flipPermission(isOn: boolean): void {
             <span class="text-field text-text">{{ translate("profiles.frontend.profile_addresses.title") }}</span>
             <span class="text-small text-text-3 tabular-nums">{{ access.addresses.length }}</span>
             <span class="flex-1" />
-            <ProfileSaveMark :status="status" />
+            <SaveMark :status="status" />
         </div>
         <ul class="flex flex-col">
             <template v-for="(target, position) in access.addresses" :key="labelOf(target)">

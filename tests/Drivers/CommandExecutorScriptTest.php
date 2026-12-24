@@ -246,6 +246,21 @@ final class CommandExecutorScriptTest extends EngineTestCase
         $this->assertSame(3, $result->exitCode());
     }
 
+    public function test_a_mark_the_journal_has_no_value_for_stays_as_it_is(): void
+    {
+        $folder = $this->folderWithSecret(self::SECRET_VALUE);
+        $mark = '[[task:'.self::SECRET_ID.']]';
+
+        $result = Process::env($this->environmentIn($folder))
+            ->run(['journal-command-executor', 'segment-1', 'echo', $mark, self::TOKEN]);
+
+        $this->assertSame("{$mark} ".self::TOKEN."\n", $result->output());
+
+        $alone = Process::env($this->environmentIn($folder))->run(['journal-command-executor', 'segment-1', 'echo', $mark]);
+
+        $this->assertSame(["{$mark}\n", ''], [$alone->output(), $alone->errorOutput()]);
+    }
+
     public function test_a_segment_that_pipes_on_hands_over_the_value_and_the_next_masks_it(): void
     {
         $folder = $this->folderWithSecret('the-value');
@@ -255,8 +270,8 @@ final class CommandExecutorScriptTest extends EngineTestCase
         $result = Process::env($this->environmentIn($folder))->run([
             'sh',
             '-c',
-            "JOURNAL_LINE_SECRETS={$id} JOURNAL_LINE_PIPED=yes journal-command-executor segment-1 printf '%s' '{$token}'"
-                ." | JOURNAL_LINE_SECRETS={$id} journal-command-executor segment-2 sed 's/^/got /; s/value/value!/'",
+            "JOURNAL_LINE_SECRETS=secret:{$id} JOURNAL_LINE_PIPED=yes journal-command-executor segment-1 printf '%s' '{$token}'"
+                ." | JOURNAL_LINE_SECRETS=secret:{$id} journal-command-executor segment-2 sed 's/^/got /; s/value/value!/'",
         ]);
 
         $this->assertSame("got {$token}!", trim($result->output()));
@@ -264,8 +279,8 @@ final class CommandExecutorScriptTest extends EngineTestCase
         $plain = Process::env($this->environmentIn($folder))->run([
             'sh',
             '-c',
-            "JOURNAL_LINE_SECRETS={$id} JOURNAL_LINE_PIPED=yes journal-command-executor segment-1 printf '%s' '{$token}'"
-                ." | JOURNAL_LINE_SECRETS={$id} journal-command-executor segment-2 cat",
+            "JOURNAL_LINE_SECRETS=secret:{$id} JOURNAL_LINE_PIPED=yes journal-command-executor segment-1 printf '%s' '{$token}'"
+                ." | JOURNAL_LINE_SECRETS=secret:{$id} journal-command-executor segment-2 cat",
         ]);
 
         $this->assertSame($token, trim($plain->output()));
@@ -291,14 +306,19 @@ final class CommandExecutorScriptTest extends EngineTestCase
         ]);
 
         $this->assertSame(self::TOKEN.' unset', $result->output());
-        $this->assertStringNotContainsString('secret-values', File::get("{$folder}/requests"));
+        $this->assertStringNotContainsString('line-tokens', File::get("{$folder}/requests"));
     }
 
     public function test_a_command_with_a_secret_the_agent_may_not_use_does_not_run(): void
     {
         $folder = $this->scriptFolder();
 
-        File::put("{$folder}/bin/curl", "#!/bin/sh\nexit 22\n");
+        File::put("{$folder}/bin/curl", implode("\n", [
+            '#!/bin/sh',
+            'cat > /dev/null',
+            'while [ $# -gt 1 ]; do [ "$1" != --output ] || file=$2; shift; done',
+            'case "$1" in */line-tokens/*) printf "Ask its owner." > "$file"; printf 403 ;; esac',
+        ])."\n");
         $this->nameSignalsRedis($folder, "cat > \"{$folder}/sent\"");
 
         posix_mkfifo("{$folder}/sent", 0600);
@@ -306,6 +326,7 @@ final class CommandExecutorScriptTest extends EngineTestCase
         $result = $this->execute($folder, 'touch', "{$folder}/ran", self::TOKEN);
 
         $this->assertSame(1, $result->exitCode());
+        $this->assertSame("Ask its owner.\n", $result->errorOutput());
         $this->assertFileDoesNotExist("{$folder}/ran");
         $this->assertStringContainsString('signal stopped exitCode 1', (string) file_get_contents("{$folder}/sent"));
     }
@@ -322,7 +343,11 @@ final class CommandExecutorScriptTest extends EngineTestCase
         File::put("{$folder}/bin/curl", implode("\n", [
             '#!/bin/sh',
             'cat > /dev/null',
-            'case "$*" in *"/secret-values/'.self::SECRET_ID.'") cat "'.$folder.'/value" ;; *) exit 0 ;; esac',
+            'while [ $# -gt 1 ]; do [ "$1" != --output ] || file=$2; shift; done',
+            'case "$1" in',
+            '    *"/line-tokens/secret/'.self::SECRET_ID.'") cat "'.$folder.'/value" > "$file"; printf 200 ;;',
+            '    */line-tokens/*) printf 404 ;;',
+            'esac',
         ])."\n");
 
         return $folder;

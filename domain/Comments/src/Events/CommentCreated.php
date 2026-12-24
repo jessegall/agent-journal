@@ -6,15 +6,11 @@ namespace Domain\Comments\Events;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Records\Contracts\MomentEvent;
-use App\Engine\Records\RecordReference;
-use Domain\Comments\Models\Comment;
-use Override;
 
 /**
- * A comment was created; the answer to another shows in the conversation it was given in.
+ * A comment was created.
  */
-final readonly class CommentCreated implements CommentEvent, MomentEvent
+final readonly class CommentCreated implements CommentEvent
 {
     /**
      * @param  string  $commentId
@@ -26,15 +22,4 @@ final readonly class CommentCreated implements CommentEvent, MomentEvent
         public int $number,
         public Option $parentCommentId = new None(),
     ) {}
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function shownRecord(): Option
-    {
-        return $this->parentCommentId->map(
-            fn (): RecordReference => RecordReference::to(Comment::class, $this->commentId),
-        );
-    }
 }

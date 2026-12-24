@@ -2040,11 +2040,6 @@ export type RecordFileChangesData = {
 readonly changes: FileChangeData[],
 readonly call: string | null,
 };
-export type RecordMomentData = {
-readonly component: PageComponentData,
-readonly about: string,
-readonly label: string,
-};
 export type RecordReaderData = {
 readonly title: string,
 readonly icon?: Icon,

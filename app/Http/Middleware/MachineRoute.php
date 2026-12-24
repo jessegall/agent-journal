@@ -6,12 +6,17 @@ namespace App\Http\Middleware;
 
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Route;
+use Illuminate\Routing\Router;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Collection;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 /**
- * What a route a program calls with its bearer token leaves out: a browser's cookies and session, which it never sends
- * back, so each call would start and save a session of its own.
+ * A route a program calls with a key of its own, never a page. It leaves out what only a browser sends back: the check
+ * on forged requests, and mostly its cookies and session too, so no call starts and saves a session.
  */
 final class MachineRoute
 {
@@ -26,4 +31,22 @@ final class MachineRoute
         StartSession::class,
         ShareErrorsFromSession::class,
     ];
+
+    /**
+     * Whether the request leads to such a route, for a request that is not routed yet.
+     */
+    public static function isAheadOf(Request $request, Router $router): bool
+    {
+        $machineRoutes = new Collection($router->getRoutes()->getRoutes())->filter(self::isForProgram(...));
+
+        return $machineRoutes->contains(static fn (Route $route): bool => $route->matches($request));
+    }
+
+    /**
+     * Whether a program calls the route: a page could not post to one without the check on forged requests.
+     */
+    private static function isForProgram(Route $route): bool
+    {
+        return in_array(PreventRequestForgery::class, $route->excludedMiddleware(), true);
+    }
 }

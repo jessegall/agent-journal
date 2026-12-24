@@ -1,6 +1,7 @@
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { defineComponent, h, type Component, type Ref } from "vue";
-import { provideProfileSaves, type SaveStatus } from "../composables/profileSaves";
+import type { SaveStatus } from "@shared/savedChange";
+import { provideProfileSaves } from "../composables/profileSaves";
 
 /** Where a hosted part's changes go. */
 export const UPDATE_HREF = "/profiles/01profile";

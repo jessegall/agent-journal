@@ -15,7 +15,7 @@ use App\Engine\Drivers\Contracts\ContainerExtension;
 use App\Engine\Drivers\DriverProcessOptions;
 use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
-use Domain\Core\Agents\Contracts\DockerAccess;
+use Domain\Projects\Contracts\DockerAccess;
 use Domain\Projects\Commands\GrantProjectDocker\GrantProjectDockerCommand;
 use Domain\Projects\Commands\RefuseProjectDocker\RefuseProjectDockerCommand;
 use Domain\Projects\Commands\ReleaseProjectDocker\ReleaseProjectDockerCommand;

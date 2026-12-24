@@ -8,7 +8,10 @@ const post = vi.fn<(href: string, values: Record<string, unknown>) => void>();
 
 vi.mock("@inertiajs/vue3", () => ({
     router: {
-        post: (href: string, values: Record<string, unknown>) => post(href, values),
+        post: (href: string, values: Record<string, unknown>, visit: { onFinish: () => void }) => {
+            post(href, values);
+            visit.onFinish();
+        },
     },
 }));
 

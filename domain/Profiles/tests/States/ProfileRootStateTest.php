@@ -14,7 +14,7 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Models\ActorFrame;
-use App\Mcp\Attributes\KeptByEveryProfile;
+use App\Mcp\Attributes\AlwaysAvailable;
 use App\Mcp\Contracts\ToolIndex;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
@@ -101,7 +101,7 @@ final class ProfileRootStateTest extends EngineTestCase
     public function test_every_kept_tool_remains_available_under_a_restrictive_profile(): void
     {
         $access = new ProfileAccessData(tools: [ToolType::Read], journalTools: ['tasks_overview']);
-        $tools = $this->app->make(ToolIndex::class)->namesWith(KeptByEveryProfile::class);
+        $tools = $this->app->make(ToolIndex::class)->namesWith(AlwaysAvailable::class);
 
         $this->assertCount(9, $tools);
         $this->assertTrue($access->refusalOfJournalTool('tasks_create')->isDefined());

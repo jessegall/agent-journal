@@ -37,7 +37,7 @@ final class SystemLogItemData extends JournalData
             'id' => $entry->id,
             'message' => $entry->message,
             'severityLabel' => $entry->severity->label(),
-            'severityTone' => $entry->severity->tone(),
+            'severityTone' => StateTone::ofSeverity($entry->severity),
             'timesLogged' => $entry->timesLogged,
             'lastLoggedAt' => $entry->lastLoggedAt,
             'href' => route('settings.system-log.show', $entry->id),

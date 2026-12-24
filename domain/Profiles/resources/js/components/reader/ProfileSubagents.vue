@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import TitledSection from "@components/display/TitledSection.vue";
+import SaveMark from "@components/feedback/SaveMark.vue";
 import SettingLine from "@components/form/SettingLine.vue";
 import Toggle from "@components/form/Toggle.vue";
 import { translate } from "@shared/translate";
 import type { ProfileAccessData } from "@generated/types/profiles";
 import { useProfileSave } from "../../composables/profileSaves";
 import ProfileError from "./ProfileError.vue";
-import ProfileSaveMark from "./ProfileSaveMark.vue";
 
 /**
  * Whether a profile's agents may start subagents of the journal, and of their own driver, which needs the journal's;
@@ -39,7 +39,7 @@ function flipNative(isOn: boolean): void {
 <template>
     <div class="px-6 py-4" data-profile-subagents>
         <TitledSection :title="translate('profiles.frontend.profile_subagents.title')" :level="3" compact>
-            <template #aside><ProfileSaveMark :status="status" /></template>
+            <template #aside><SaveMark :status="status" /></template>
             <div class="-mx-2 flex flex-col">
                 <SettingLine :label="translate('profiles.frontend.profile_subagents.journal')">
                     <Toggle

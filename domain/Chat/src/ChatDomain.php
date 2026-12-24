@@ -11,7 +11,6 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Options\Some;
-use App\Engine\Records\Contracts\MomentEvent;
 use App\Engine\Sessions\Events\DriverRunCutOff;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
@@ -132,7 +131,6 @@ use Domain\Chat\Listeners\ShowAgentTurn;
 use Domain\Chat\Listeners\ShowAgentUsage;
 use Domain\Chat\Listeners\ShowAutomationRun;
 use Domain\Chat\Listeners\ShowBackgroundProcess;
-use Domain\Chat\Listeners\ShowMoment;
 use Domain\Chat\Listeners\ShowSubagentMessage;
 use Domain\Chat\Listeners\ShowSubagentStep;
 use Domain\Chat\Listeners\ShowSubagentWork;
@@ -248,7 +246,6 @@ use Override;
         ChatReachRule::class,
         CommandCard::class,
         Http\ChatProcessAddress::class,
-        Http\ChatMessageAddress::class,
         ChatMenu::class,
         MessageMenu::class,
         MarkMenu::class,
@@ -338,7 +335,6 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
             TurnReplyWritten::class => [MarkTurnDone::class],
             SubagentMessageCreated::class => [ShowSubagentMessage::class],
             MessageCreated::class => [NameChatByFirstMessage::class, BoxAgentMessage::class, PinMessageLinks::class],
-            MomentEvent::class => [ShowMoment::class],
             ProcessCreated::class => [MarkProcessOfChat::class],
             BackgroundProcessCreated::class => [ShowBackgroundProcess::class],
             ProcessFinished::class => [ExpireEndedProcessDock::class],

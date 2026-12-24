@@ -21,4 +21,16 @@ final class UpdateSettingControllerTest extends TestDomainTestCase
         $response->assertRedirect('/settings');
         $this->assertSame('Rack', $this->app->make(Settings::class)->textOf('boxes.label_prefix'));
     }
+
+    public function test_a_member_changes_no_setting_and_starts_no_update(): void
+    {
+        $this->actor();
+        $this->withExceptionHandling();
+
+        $this->post('/settings/boxes.label_prefix', ['value' => 'Rack'])->assertNotFound();
+        $this->post('/settings/boxes.label_prefix/reset')->assertNotFound();
+        $this->post(route('settings.updates.request'))->assertNotFound();
+
+        $this->assertDatabaseMissing('setting_values', ['key' => 'boxes.label_prefix']);
+    }
 }

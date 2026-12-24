@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Mcp\Tools;
 
 use App\Engine\Bus\Command;
-use App\Mcp\Attributes\KeptByEveryProfile;
+use App\Mcp\Attributes\AlwaysAvailable;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
@@ -19,7 +19,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name(self::NAME)]
-#[KeptByEveryProfile]
+#[AlwaysAvailable]
 #[UseWords('agents.mcp.tools.await_process.done')]
 #[Description('agents.mcp.tools.await_process.description')]
 final class AwaitProcessTool extends CommandTool

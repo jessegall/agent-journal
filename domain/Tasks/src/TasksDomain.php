@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks;
 
+use Domain\Tasks\Http\Extensions\ChatMessageAddress;
+use Domain\Tasks\Support\TaskWorkers;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
@@ -152,6 +154,8 @@ use Override;
         TaskPlaceReaderExtension::class,
         TaskPriorityMenu::class,
         TaskReferenceMenuExtension::class,
+        TaskWorkers::class,
+        ChatMessageAddress::class,
     ],
 )]
 final readonly class TasksDomain implements Domain

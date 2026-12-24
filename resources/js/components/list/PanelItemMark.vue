@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import DriverIcon from "@components/icon/DriverIcon.vue";
-import IconCornerMark, { type CornerMark } from "@components/icon/IconCornerMark.vue";
+import { CORNER_MARKS } from "@components/icon/cornerMarks";
+import IconCornerMark from "@components/icon/IconCornerMark.vue";
 import type { IconStatus, PanelItemMarkData } from "@/generated/types/core";
 import type { PanelListSize } from "@shared/usePanelListView";
 
 /**
  * The product mark an item of a panel leads with, in a ring that stands still. The ring has the colour of the item's
  * status, and is broken for work that did not begin yet or broke off; a mark on its corner says how it ended, that it
- * needs somebody or that it waits by itself, so the status never shows by colour alone.
+ * needs somebody or that it waits by itself, so the status never shows by colour alone. Work under way has the ring
+ * alone.
  */
 
 // ----------[ Setup ]----------
@@ -49,19 +51,12 @@ const COLOURS: Partial<Record<IconStatus, string>> = {
     failed: "stroke-danger",
 };
 
-const CORNERS: Partial<Record<IconStatus, CornerMark>> = {
-    waiting: "waiting",
-    testing: "waiting",
-    resting: "resting",
-    failed: "failed",
-    done: "done",
-};
-
 // ----------[ Computed ]----------
 
 const shape = computed(() => SHAPES[props.size]);
 const colour = computed(() => (props.status && COLOURS[props.status]) ?? "stroke-border-3");
-const corner = computed(() => props.status && CORNERS[props.status]);
+const isWorking = computed(() => props.status === "working");
+const corner = computed(() => (props.status && !isWorking.value ? CORNER_MARKS[props.status] : undefined));
 const isBrokenOff = computed(() => props.mark.isDashed && props.status === "failed");
 </script>
 

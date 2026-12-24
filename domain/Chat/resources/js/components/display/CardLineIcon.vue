@@ -2,9 +2,9 @@
 import { computed } from "vue";
 import Tooltip from "@components/display/Tooltip.vue";
 import Icon from "@components/icon/Icon.vue";
-import IconCornerMark, { type CornerMark } from "@components/icon/IconCornerMark.vue";
+import { CORNER_MARKS } from "@components/icon/cornerMarks";
+import IconCornerMark from "@components/icon/IconCornerMark.vue";
 import type { RecordCardData } from "@generated/types/chat";
-import type { IconStatus } from "@generated/types/core";
 
 /**
  * The icon on the line of a card, with its record's state as the mark on its corner and in words on hover and focus. A
@@ -17,18 +17,10 @@ const props = defineProps<{
     card: RecordCardData;
 }>();
 
-const MARKS: Partial<Record<IconStatus, CornerMark>> = {
-    waiting: "waiting",
-    testing: "waiting",
-    failed: "failed",
-    done: "done",
-    working: "working",
-};
-
 // ----------[ Computed ]----------
 
 const mark = computed(() => {
-    const known = props.card.iconStatus ? MARKS[props.card.iconStatus] : undefined;
+    const known = props.card.iconStatus ? CORNER_MARKS[props.card.iconStatus] : undefined;
 
     return known ?? (props.card.standsInChat ? "resting" : undefined);
 });
