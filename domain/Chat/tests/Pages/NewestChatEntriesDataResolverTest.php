@@ -13,6 +13,7 @@ use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Data\UpdateChatMarkData;
 use Domain\Chat\Entries\ChatEntryPager;
 use Domain\Chat\Enums\ChatMarkType;
+use Domain\Chat\Enums\MarkDetailType;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Resolvers\NewestChatEntriesDataResolver;
 use Domain\Chat\Resources\ChatMarkResource;
@@ -122,7 +123,7 @@ final class NewestChatEntriesDataResolverTest extends EngineTestCase
 
         $this->travel(1)->minutes();
 
-        $result = UpdateChatMarkData::new(__('chat.listeners.mark_tool_use.result_label'), '3');
+        $result = UpdateChatMarkData::new(MarkDetailType::Result->value, '3');
 
         $this->dispatch(new UpdateChatMarkCommand($mark->id, $result));
 

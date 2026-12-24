@@ -19,6 +19,7 @@ use Domain\Chat\Contracts\ToolMark;
 use Domain\Chat\Data\ChatSearchData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Data\UpdateChatMarkData;
+use Domain\Chat\Enums\MarkDetailType;
 use Domain\Chat\Enums\MarkStep;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\SearchMarkReader;
@@ -150,9 +151,8 @@ final readonly class MarkToolUse
 
         foreach ($summary as $result) {
             foreach ($this->runs->requestFor($call)->flatMap(self::markOfToolCall(...)) as $mark) {
-                $label = __('chat.listeners.mark_tool_use.result_label');
                 $search = $this->searchOf($call, $toolName, $mark);
-                $data = UpdateChatMarkData::new($label, $result, $search);
+                $data = UpdateChatMarkData::new(MarkDetailType::Result->value, $result, $search);
 
                 $this->commands->dispatch(new UpdateChatMarkCommand($mark->id, $data));
             }

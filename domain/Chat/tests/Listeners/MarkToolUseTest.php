@@ -15,6 +15,7 @@ use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Enums\Icon;
 use Domain\Chat\Enums\ChatMarkType;
+use Domain\Chat\Enums\MarkDetailType;
 use Domain\Chat\Listeners\MarkToolUse;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
@@ -345,7 +346,7 @@ final class MarkToolUseTest extends EngineTestCase
 
         $details = ChatMark::query()->forToolCall(self::REQUEST_ID)->firstOrFail()->details->toArray();
 
-        $this->assertNotContains(__('chat.listeners.mark_tool_use.result_label'), array_column($details, 'label'));
+        $this->assertNotContains(MarkDetailType::Result->value, array_column($details, 'label'));
     }
 
     /**

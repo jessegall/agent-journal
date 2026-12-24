@@ -13,6 +13,7 @@ use App\Enums\Icon;
 use Domain\Chat\Docking\Contracts\Dockable;
 use Domain\Chat\Dto\MarkPreview;
 use Domain\Chat\Enums\ChatMarkType;
+use Domain\Chat\Enums\MarkDetailType;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Optional;
 
@@ -89,7 +90,7 @@ final class CreateChatMarkData extends CommandData
      */
     public static function requestOf(string $toolName, Icon $icon, Option $detail = new None()): self
     {
-        $details = $detail->map(static fn (string $words): array => [__('chat.mark.detail_label') => $words]);
+        $details = $detail->map(static fn (string $words): array => [MarkDetailType::Given->value => $words]);
 
         return self::new(ChatMarkType::Using, $toolName, $icon, $details->getOrElse([]));
     }
@@ -100,7 +101,7 @@ final class CreateChatMarkData extends CommandData
     public static function refusalOf(string $toolName): self
     {
         return self::new(ChatMarkType::Refused, $toolName, details: [
-            __('chat.mark.refusal_label') => __('chat.mark_summary.request_refused'),
+            MarkDetailType::Refusal->value => __('chat.mark_summary.request_refused'),
         ]);
     }
 }

@@ -6,9 +6,9 @@ namespace Domain\Chat\Support;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use Domain\Chat\Contracts\ToolMark;
 use Domain\Chat\Data\ChatMarkDetailData;
+use Domain\Chat\Enums\MarkDetailType;
 use Domain\Chat\Resources\ChatMarkResource;
 
 /**
@@ -60,10 +60,10 @@ final readonly class MarkSummary
         }
 
         foreach ($mark->details as $detail) {
-            foreach ($this->publicValueOf($detail) as $value) {
+            foreach (Option::fromValue(MarkDetailType::tryFrom($detail->label)) as $type) {
                 $details[] = ChatMarkDetailData::from([
-                    'label' => $detail->label,
-                    'value' => $value,
+                    'label' => $type->label(),
+                    'value' => $this->publicValueOf($type, $detail->value),
                 ]);
             }
         }
@@ -72,20 +72,16 @@ final readonly class MarkSummary
     }
 
     /**
-     * What anyone in the chat reads of the detail: what a tool was given or gave back in a few words, or that the request was refused; none for
-     * any other detail.
-     *
-     * @param  ChatMarkDetailData  $detail
-     * @return Option<string>
+     * What anyone in the chat reads of the detail: what a tool was given or gave back in a few words, or that the request
+     * was refused.
      */
-    private function publicValueOf(ChatMarkDetailData $detail): Option
+    private function publicValueOf(MarkDetailType $type, string $value): string
     {
-        return match ($detail->label) {
-            __('chat.mark.detail_label'),
-            __('chat.listeners.mark_tool_use.result_label') => new Some($this->previews->title($detail->value)),
-            __('chat.mark.refusal_label') => new Some(__('chat.mark_summary.request_refused')),
-            default => new None(),
-        };
+        if ($type->is(MarkDetailType::Refusal)) {
+            return __('chat.mark_summary.request_refused');
+        }
+
+        return $this->previews->title($value);
     }
 
     /**
