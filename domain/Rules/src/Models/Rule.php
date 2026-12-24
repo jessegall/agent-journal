@@ -126,13 +126,29 @@ final class Rule extends RootModel implements
     // ----------[ Mutations ]----------
 
     /**
-     * Changes the rule by the given values and raises its update event.
+     * Changes the rule by the given values for the actor and raises its update event.
      */
-    public function updateWith(UpdateRuleData $data): void
+    public function updateWith(UpdateRuleData $data, Actor $actor): void
     {
+        $this->assertChangeableBy($actor);
+
+        if ($data->status instanceof RuleStatus && $data->status->is(RuleStatus::Active)) {
+            $this->assertApprovableBy($actor);
+        }
+
         $this->fillFromData($data, fn (mixed $value) => $this->status->assertGiven($value, $this->endedRefusalOf(...)));
         $this->save();
         $this->raise(new RuleUpdated($this->id, $this->number));
+    }
+
+    /**
+     * Deletes the rule for the actor, who has to be a user when it holds.
+     */
+    public function deleteBy(Actor $actor): void
+    {
+        $this->assertChangeableBy($actor);
+
+        $this->delete();
     }
 
     /**

@@ -6,18 +6,37 @@ import type { RouterHandlers, RouterMiddleware } from "./routerMiddleware";
  */
 const RETRY_MILLISECONDS = 1000;
 
+/**
+ * How long after the last key a page is loaded anew, so nobody loses the caret in the middle of a word, in milliseconds.
+ */
+const TYPING_MILLISECONDS = 5000;
+
+/**
+ * A field whose words the page puts back after a reload, such as the message box of a chat.
+ */
+const KEPT_DRAFT = "[data-draft-kept]";
+
+/**
+ * What a reload would lose besides typed text, such as a file that was added to a message.
+ */
+const UNSAVED = "[data-unsaved]";
+
 type TextField = HTMLInputElement | HTMLTextAreaElement;
 
 /**
  * Loads the open page anew once the server runs another version. Inertia does so for a pressed link alone and drops the
- * answer of a background reload, so an open page would show its last values forever. A page with text someone typed
- * waits until that text is sent or cleared.
+ * answer of a background reload, so an open page would show its last values forever. A page with something a reload
+ * loses, such as text typed in a form, waits until that is sent or cleared.
  */
 export class VersionReloader implements RouterMiddleware {
     /**
-     * Whether the page waits with loading the new version for the text typed in it.
+     * Whether the page waits with loading the new version for what a reload would lose.
      */
     readonly isWaiting = ref(false);
+
+    private isPlanned = false;
+
+    private lastTypedAt = 0;
 
     private readonly typedFields = new Set<HTMLElement>();
 
@@ -41,24 +60,36 @@ export class VersionReloader implements RouterMiddleware {
 
     private noteTyped({ target }: Event): void {
         if (target instanceof HTMLElement) this.typedFields.add(target);
+
+        this.lastTypedAt = Date.now();
     }
 
     private noteLocation(isVersionChange: boolean): void {
-        if (isVersionChange && !this.isWaiting.value) this.reloadWhenUntyped();
+        if (!isVersionChange || this.isPlanned) return;
+
+        this.isPlanned = true;
+        this.reloadOnceNothingIsLost();
     }
 
-    private reloadWhenUntyped(): void {
-        this.isWaiting.value = this.hasTypedText();
+    private reloadOnceNothingIsLost(): void {
+        this.isWaiting.value = this.hasTypedText() || document.querySelector(UNSAVED) !== null;
 
-        if (this.isWaiting.value) {
-            window.setTimeout(() => this.reloadWhenUntyped(), RETRY_MILLISECONDS);
+        if (this.isWaiting.value || this.isTyping()) {
+            window.setTimeout(() => this.reloadOnceNothingIsLost(), RETRY_MILLISECONDS);
         } else {
+            this.isPlanned = false;
             this.reload();
         }
     }
 
+    private isTyping(): boolean {
+        return Date.now() - this.lastTypedAt < TYPING_MILLISECONDS;
+    }
+
     private hasTypedText(): boolean {
-        return [...this.typedFields].some((field) => field.isConnected && textOf(field).trim() !== "");
+        return [...this.typedFields].some(
+            (field) => field.isConnected && field.closest(KEPT_DRAFT) === null && textOf(field).trim() !== "",
+        );
     }
 }
 

@@ -38,6 +38,8 @@ final class StartProcessTool extends ProcessCommandTool
                 ->description(__('core.mcp.tools.start_process.type.description'))
                 ->required(),
             'isShort' => $schema->boolean()->description(__('core.mcp.tools.start_process.is_short.description')),
+            'isExternal' => $schema->boolean()
+                ->description(__('core.mcp.tools.start_process.is_external.description')),
         ];
     }
 

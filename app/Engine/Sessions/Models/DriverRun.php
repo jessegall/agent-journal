@@ -357,22 +357,6 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * How full the context is once the call came in; none right after a compaction, when the driver still reports the
-     * size from before it.
-     *
-     * @param  HookCall  $call
-     * @return Option<int>
-     */
-    private function contextPercentAfter(HookCall $call): Option
-    {
-        if ($call->isAfterCompaction()) {
-            return new None();
-        }
-
-        return $call->contextPercent()->orElse($this->context_percent);
-    }
-
-    /**
      * The folder a terminal's driver says it starts in, for a run that began before its copy of the project was there.
      *
      * @param  HookCall  $call
@@ -1230,6 +1214,22 @@ final class DriverRun extends RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * How full the context is once the call came in; none right after a compaction, when the driver still reports the
+     * size from before it.
+     *
+     * @param  HookCall  $call
+     * @return Option<int>
+     */
+    private function contextPercentAfter(HookCall $call): Option
+    {
+        if ($call->isAfterCompaction()) {
+            return new None();
+        }
+
+        return $call->contextPercent()->orElse($this->context_percent);
+    }
 
     /**
      * The request of the tool the agent last answered with in this turn, in what the run works for.

@@ -28,8 +28,6 @@ const target = computed(() => {
     return props.panel.tabs.find((tab) => tab.key === lastKey) ?? props.panel.tabs[0];
 });
 
-const label = computed(() => translate("chat.frontend.layout.chat_panel_button.open", { panel: target.value.label }));
-
 // ----------[ Watchers ]----------
 
 watch(
@@ -41,6 +39,13 @@ watch(
 
 <template>
     <template v-if="isClosed">
-        <IconButton icon="layout" size="lg" round :label="label" :href="target.href" data-chat-panel-button />
+        <IconButton
+            icon="layout"
+            size="lg"
+            round
+            :label="translate('chat.frontend.layout.chat_panel_button.open')"
+            :href="target.href"
+            data-chat-panel-button
+        />
     </template>
 </template>

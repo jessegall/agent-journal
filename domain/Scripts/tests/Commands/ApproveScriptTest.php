@@ -40,9 +40,9 @@ final class ApproveScriptTest extends EngineTestCase
     {
         $this->actor();
 
-        $ownId = $this->asActor($this->agentActor(), fn (): string => $this->scriptFor('Me'));
+        $scriptId = $this->asActor($this->agentActor(), fn (): string => $this->scriptFor('Me'));
 
-        $this->assertFalse($this->needsApproval($ownId));
+        $this->assertFalse($this->needsApproval($scriptId));
         $this->assertFalse($this->needsApproval($this->scriptFor('Any')));
     }
 

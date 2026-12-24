@@ -31,7 +31,7 @@ function typeInField(text: string): HTMLInputElement {
 
 describe("version reloader", () => {
     beforeEach(() => {
-        vi.useFakeTimers();
+        vi.useFakeTimers({ now: Date.now() + 60_000 });
         vi.spyOn(window.location, "reload").mockImplementation(reload);
     });
 
@@ -64,9 +64,41 @@ describe("version reloader", () => {
         expect(versionReloader.isWaiting.value).toBe(true);
 
         field.value = "";
-        vi.advanceTimersByTime(1000);
+        vi.advanceTimersByTime(3000);
 
         expect(reload).toHaveBeenCalledOnce();
         expect(versionReloader.isWaiting.value).toBe(false);
+    });
+
+    it("leaves whoever types a message in peace, and loads the page anew while its words are kept", () => {
+        const field = typeInField("Hello");
+        field.setAttribute("data-draft-kept", "");
+
+        answerFromNewVersion();
+        vi.advanceTimersByTime(4000);
+
+        expect(reload).not.toHaveBeenCalled();
+        expect(versionReloader.isWaiting.value).toBe(false);
+
+        vi.advanceTimersByTime(2000);
+
+        expect(reload).toHaveBeenCalledOnce();
+    });
+
+    it("waits for what a reload would lose, such as a file that was not sent", () => {
+        const box = document.createElement("form");
+        box.setAttribute("data-unsaved", "");
+        document.body.append(box);
+
+        answerFromNewVersion();
+        vi.advanceTimersByTime(20_000);
+
+        expect(reload).not.toHaveBeenCalled();
+        expect(versionReloader.isWaiting.value).toBe(true);
+
+        box.remove();
+        vi.advanceTimersByTime(1000);
+
+        expect(reload).toHaveBeenCalledOnce();
     });
 });

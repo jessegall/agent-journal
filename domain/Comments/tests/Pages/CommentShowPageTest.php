@@ -53,7 +53,7 @@ final class CommentShowPageTest extends EngineTestCase
 
         $this->actor();
 
-        $this->get("/comments/{$comment->id}")->assertForbidden();
+        $this->get("/comments/{$comment->id}")->assertNotFound();
         $this->get('/comments')->assertOk()->assertDontSee('Only for us');
     }
 
