@@ -19,6 +19,7 @@ final class PluginCoverageData extends JournalData
      * @param  list<string>  $checked
      * @param  int  $missed  how many rules were not checked for every file
      * @param  int  $missedFiles  how many files no rule could look at
+     * @param  list<PluginMissedFilesData>  $skippedFiles
      * @param  list<PluginSkippedRuleData>  $skipped
      * @param  list<PluginSkippedRuleData>  $leftOut
      */
@@ -26,6 +27,8 @@ final class PluginCoverageData extends JournalData
         public readonly array $checked,
         public readonly int $missed,
         public readonly int $missedFiles,
+        #[DataCollectionOf(PluginMissedFilesData::class)]
+        public readonly array $skippedFiles,
         #[DataCollectionOf(PluginSkippedRuleData::class)]
         public readonly array $skipped,
         #[DataCollectionOf(PluginSkippedRuleData::class)]

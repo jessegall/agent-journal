@@ -1,14 +1,4 @@
-import { BreadcrumbData, Icon, StateTone } from '../core';
-export type CheckPanelData = {
-readonly type: PluginPanelType,
-readonly title: string,
-readonly rows: CheckPanelRowData[],
-readonly emptyText: string,
-};
-export type CheckPanelRowData = {
-readonly label: string,
-readonly detail: string,
-};
+import { BreadcrumbData, ListPagePagerData, Icon, StateTone } from '../core';
 export type CheckRunState = 'queued' | 'running' | 'passed' | 'findings' | 'incomplete' | 'failed' | 'cancelled';
 export type CheckRuns = 'manual' | 'after_edits';
 export type CheckTrigger = 'manual' | 'edits';
@@ -88,7 +78,6 @@ readonly claimedUntil: undefined | null,
 readonly snapshotFolder: string | null,
 readonly snapshotDigest: string | null,
 readonly head: string | null,
-readonly findings: Record<string | number, any> | null,
 readonly coverage: Record<string | number, any> | null,
 readonly reason: string | null,
 readonly endedAt: undefined | null,
@@ -100,6 +89,7 @@ readonly checkoutScope: CheckoutScope,
 readonly startedAt: undefined | null,
 readonly filesChecked: number,
 readonly filesTotal: number,
+readonly findingsCount: number,
 };
 export type PluginCheckoutData = {
 readonly id: string | null,
@@ -115,12 +105,19 @@ export type PluginCoverageData = {
 readonly checked: string[],
 readonly missed: number,
 readonly missedFiles: number,
+readonly skippedFiles: PluginMissedFilesData[],
 readonly skipped: PluginSkippedRuleData[],
 readonly leftOut: PluginSkippedRuleData[],
 };
 export type PluginFactData = {
 readonly label: string,
 readonly lines: string[],
+};
+export type PluginFindingCountData = {
+readonly label: string,
+readonly count: number,
+readonly href: string,
+readonly isChosen: boolean,
 };
 export type PluginFindingData = {
 readonly line: number,
@@ -130,6 +127,25 @@ readonly text: string | null,
 export type PluginFindingFileData = {
 readonly path: string,
 readonly findings: PluginFindingData[],
+};
+export type PluginFindingResource = {
+readonly id: string,
+readonly runId: string,
+readonly position: number,
+readonly rule: string,
+readonly path: string,
+readonly line: number,
+readonly text: string,
+readonly folder: string,
+};
+export type PluginFindingsData = {
+readonly total: number,
+readonly listed: number,
+readonly rules: PluginFindingCountData[],
+readonly folders: PluginFindingCountData[],
+readonly changed: PluginFindingCountData,
+readonly files: PluginFindingFileData[],
+readonly pager: ListPagePagerData,
 };
 export type PluginGroupData = {
 readonly label: string,
@@ -152,6 +168,11 @@ export type PluginListingData = {
 readonly offers: PluginOfferData[],
 readonly refusal: PluginRefusalData | null,
 };
+export type PluginMissedFilesData = {
+readonly reason: string | null,
+readonly count: number,
+readonly files: string[],
+};
 export type PluginOfferData = {
 readonly name: string,
 readonly line: string,
@@ -168,7 +189,6 @@ readonly label: string,
 readonly lines: string[],
 readonly reason: string | null,
 };
-export type PluginPanelType = 'findings' | 'coverage';
 export type PluginProjectData = {
 readonly id: string,
 readonly name: string,
@@ -298,6 +318,7 @@ readonly href: string,
 };
 export type PluginRunPage = {
 run: PluginRunPageData,
+findings: PluginFindingsData,
 title: string,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
@@ -305,7 +326,6 @@ hasTopBar: boolean,
 export type PluginRunPageData = {
 readonly outcome: PluginOutcomeData,
 readonly times: PluginRunTimesData,
-readonly files: PluginFindingFileData[],
 readonly coverage: PluginCoverageData | null,
 readonly facts: PluginFactData[],
 readonly details: PluginFactData[],

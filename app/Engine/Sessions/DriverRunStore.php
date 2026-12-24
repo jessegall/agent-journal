@@ -401,6 +401,38 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function changedPathsOfActor(string $actorId): array
+    {
+        $runs = DriverRun::query()->forActors([$actorId]);
+
+        return DriverRunFileChange::queryUnder($runs)->distinct()->pluck('path')->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function changedPathsSince(CarbonInterface $since): array
+    {
+        $changes = DriverRunFileChange::queryUnder(DriverRun::query())->madeSince($since)
+            ->distinct()
+            ->toBase()
+            ->get(['driver_run_id', 'path']);
+
+        $actorIds = DriverRun::query()->whereKey($changes->pluck('driver_run_id')->unique()->all())->pluck('actor_id', 'id');
+        $paths = [];
+
+        foreach ($changes as $change) {
+            $paths[$actorIds[$change->driver_run_id]][$change->path] = $change->path;
+        }
+
+        return array_map(array_values(...), $paths);
+    }
+
+    /**
      * Whether a run that has not ended works in one of the folders.
      *
      * @param  list<string>  $folders

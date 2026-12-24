@@ -102,6 +102,9 @@ final readonly class GrowingTableValidator extends CodeValidator
             'TerminalChat',
             'WorkScope',
         ],
+        'rows that go with the record they belong to, of which only the newest are kept' => [
+            'PluginFinding',
+        ],
         'rows that go by themselves once they are handled' => [
             'ActorFrame',
             'DriverImageUse',

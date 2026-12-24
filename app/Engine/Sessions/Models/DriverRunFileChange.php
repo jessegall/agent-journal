@@ -17,6 +17,7 @@ use App\Engine\Pruning\Contracts\Prunable;
 use App\Engine\Sessions\Dto\CreateDriverRunFileChangeData;
 use App\Engine\Sessions\Models\Concerns\Api\DriverRunFileChangeRelationApi;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -43,6 +44,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> byAgentItself()
  * @method static \App\Engine\Domains\ModelQuery<static> bySubagent(string $key)
  * @method static ModelQuery<static> createdUnderName(string $name, Option<string> $since)
+ * @method static \App\Engine\Domains\ModelQuery<static> madeSince(\Carbon\CarbonInterface $since)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
@@ -167,6 +169,18 @@ final class DriverRunFileChange extends ChildModel implements Prunable
         foreach ($since as $start) {
             $query->where('created_at', '>=', $start);
         }
+    }
+
+    /**
+     * Limits the changes to those made at the time or later.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $since
+     */
+    #[Scope]
+    protected function madeSince(Builder $query, CarbonInterface $since): void
+    {
+        $query->where('created_at', '>=', $since);
     }
 
     /**

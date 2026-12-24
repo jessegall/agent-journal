@@ -12,12 +12,14 @@ use Domain\Plugins\Enums\CheckoutScope;
 use Domain\Plugins\Enums\CheckRuns;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Mcp\Tools\ReadPluginCheckTool;
+use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Resources\PluginReleaseResource;
 use Domain\Plugins\Resources\ProjectPluginResource;
 use Domain\Plugins\Support\ResultRecipients;
 use Domain\Plugins\Tests\Support\DrivesEditingAgent;
 use Domain\Plugins\Tests\Support\SeedsImportedReleases;
 use Illuminate\Support\Facades\Queue;
+use Laravel\Mcp\Request;
 use Override;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -110,6 +112,58 @@ final class PluginCheckAttributionTest extends EngineTestCase
         $this->assertCount(1, $this->scheduledRuns($this->release->pluginId));
     }
 
+    public function test_an_agent_reads_the_counts_and_the_findings_a_page_at_a_time(): void
+    {
+        $this->edit('src/Task.php');
+
+        $run = $this->scheduledRuns($this->release->pluginId)->sole();
+
+        $run->addFindings([...self::findingsIn('src/Models', 70), ...self::findingsIn('src/Http', 30)]);
+
+        $first = $this->answerTo($run);
+        $last = $this->answerTo($run, ['page' => 2]);
+
+        $this->assertSame(100, $first['total']);
+        $this->assertCount(50, $first['items']);
+        $this->assertSame(['folder' => 'src/Models', 'count' => 70], $first['byFolder'][0]);
+        $this->assertSame([['rule' => 'line-width', 'count' => 100]], $first['byRule']);
+        $this->assertStringContainsString('2', $first['more']);
+        $this->assertCount(50, $last['items']);
+        $this->assertNull($last['more']);
+        $this->assertCount(100, $this->answerTo($run, ['page_size' => 5000])['items']);
+    }
+
+    public function test_an_agent_asks_only_for_the_findings_in_its_own_files_or_in_a_folder(): void
+    {
+        $this->edit('src/Models/File1.php');
+
+        $run = $this->scheduledRuns($this->release->pluginId)->sole();
+
+        $run->addFindings([...self::findingsIn('src/Models', 40), ...self::findingsIn('src/Http', 30)]);
+
+        $mine = $this->answerTo($run, ['mine' => true]);
+
+        $this->assertSame(70, $mine['total']);
+        $this->assertSame(1, $mine['listed']);
+        $this->assertSame(['src/Models/File1.php'], array_column($mine['items'], 'path'));
+        $this->assertSame(30, $this->answerTo($run, ['paths' => ['./src/Http/']])['listed']);
+        $this->assertSame(1, $this->answerTo($run, ['paths' => ['src/Http/File1.php']])['listed']);
+        $this->assertSame(0, $this->answerTo($run, ['rule' => 'other'])['listed']);
+        $this->assertSame(0, $this->answerTo($run, ['mine' => true, 'paths' => ['src/Http']])['listed']);
+    }
+
+    public function test_an_agent_that_changed_nothing_finds_none_of_the_findings_its_own(): void
+    {
+        $this->edit('src/Task.php');
+
+        $run = $this->scheduledRuns($this->release->pluginId)->sole();
+
+        $run->addFindings(self::findingsIn('src/Models', 3));
+
+        $this->assertSame(0, $this->answerTo($run, ['mine' => true])['listed']);
+        $this->assertSame([], $this->answerTo($run, ['mine' => true])['items']);
+    }
+
     public function test_an_agent_that_lost_access_before_the_summary_is_told_nothing_and_cannot_read_the_run(): void
     {
         $this->edit('src/Task.php');
@@ -133,5 +187,39 @@ final class PluginCheckAttributionTest extends EngineTestCase
             JournalServer::tool(ReadPluginCheckTool::class, ['plugin' => $run->plugin_id, 'run' => $run->id])
                 ->assertHasNoErrors();
         });
+    }
+
+    /**
+     * What the agent reads of the findings of the run.
+     *
+     * @param  PluginCheckRun  $run
+     * @param  array<string, mixed>  $asked
+     * @return array<string, mixed>
+     */
+    private function answerTo(PluginCheckRun $run, array $asked = []): array
+    {
+        $request = new Request(['plugin' => $run->plugin_id, 'run' => $run->id, ...$asked]);
+
+        return $this->asActor($this->agent, function () use ($request): array {
+            $response = $this->app->make(ReadPluginCheckTool::class)->handle($request);
+
+            return json_decode((string) $response->content(), true)['findings'];
+        });
+    }
+
+    /**
+     * So many findings, each in a file of its own in the folder.
+     *
+     * @param  string  $folder
+     * @param  int  $count
+     * @return list<array{rule: string, path: string, line: int}>
+     */
+    private static function findingsIn(string $folder, int $count): array
+    {
+        return array_map(static fn (int $number): array => [
+            'rule' => 'line-width',
+            'path' => "{$folder}/File{$number}.php",
+            'line' => 3,
+        ], range(1, $count));
     }
 }

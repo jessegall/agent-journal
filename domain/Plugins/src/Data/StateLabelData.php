@@ -9,7 +9,6 @@ use App\Http\Enums\StateTone;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\PluginReleaseStatus;
 use Domain\Plugins\Models\PluginCheckRun;
-use Illuminate\Support\Collection;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -49,7 +48,7 @@ final class StateLabelData extends JournalData
             CheckRunState::Queued => __('plugins.states.queued'),
             CheckRunState::Running => __('plugins.states.running'),
             CheckRunState::Passed => __('plugins.states.passed'),
-            CheckRunState::Findings => trans_choice('plugins.states.findings', new Collection($run->findings)->count()),
+            CheckRunState::Findings => trans_choice('plugins.states.findings', $run->findings_count),
             CheckRunState::Incomplete => __('plugins.states.incomplete'),
             CheckRunState::Failed => $run->isUnavailable()
                 ? __('plugins.states.unavailable')

@@ -106,10 +106,11 @@ trait SeedsPluginPages
      *
      * @param  ProjectPluginResource  $choice
      * @param  array<string, mixed>  $values
+     * @param  list<array{rule: string, path: string, line: int, text?: string}>  $findings
      * @return PluginCheckRun
      */
     #[WritesRecords('a check in a state only a container with a checker brings it to')]
-    protected function checkRunOf(ProjectPluginResource $choice, array $values = []): PluginCheckRun
+    protected function checkRunOf(ProjectPluginResource $choice, array $values = [], array $findings = []): PluginCheckRun
     {
         $stored = $this->storedChoice($choice);
 
@@ -122,6 +123,7 @@ trait SeedsPluginPages
         });
 
         $run->forceFill($values)->saveQuietly();
+        $run->addFindings($findings);
 
         return $run;
     }
