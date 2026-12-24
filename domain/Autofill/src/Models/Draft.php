@@ -44,15 +44,16 @@ use Override;
  * @property string $id
  * @property string $actor_id
  * @property string $dialog
- * @property \App\Engine\Data\DataCollection<int, \Domain\Autofill\Data\DraftFieldData> $fields
+ * @property DataCollection<int, DraftFieldData> $fields
  * @property string $sentence
  * @property DialogDraftStatus $status
- * @property \App\Engine\Data\DataCollection<int, \Domain\Autofill\Data\DraftValueData> $values
- * @property \App\Engine\Options\ClearableOption<string> $refusal
- * @property \App\Engine\Options\ClearableOption<string> $inbox_id
+ * @property DataCollection<int, DraftValueData> $values
+ * @property ClearableOption<string> $refusal
+ * @property ClearableOption<string> $inbox_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Inbox|null $inbox
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> createdBefore(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -63,6 +64,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingInChat(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> withChat()
+ *
  * @mixin \Eloquent
  */
 #[Table('drafts')]

@@ -32,15 +32,17 @@ use Override;
  * @property SetupRunStatus $status
  * @property int $stage
  * @property CarbonImmutable $status_changed_at
- * @property \App\Engine\Options\ClearableOption<string> $completed_at
+ * @property ClearableOption<string> $completed_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorAndSetup(string $actorId, string $setup)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
  * @mixin \Eloquent
  */
 #[Table('setup_runs')]

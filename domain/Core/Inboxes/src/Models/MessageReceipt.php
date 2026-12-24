@@ -23,17 +23,19 @@ use Override;
  * @property string $message_id
  * @property string $actor_id
  * @property Carbon $first_read_at
- * @property \App\Engine\Options\ClearableOption<string> $settled_at
- * @property \App\Engine\Options\ClearableOption<string> $reply_id
+ * @property ClearableOption<string> $settled_at
+ * @property ClearableOption<string> $reply_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read \Domain\Core\Inboxes\Models\Message|null $reply
- * @property-read \Domain\Core\Inboxes\Models\Message $root
+ * @property-read Message|null $reply
+ * @property-read Message $root
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
  * @mixin \Eloquent
  */
 #[Table('message_receipts')]

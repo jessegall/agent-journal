@@ -49,16 +49,17 @@ use Override;
  * @property string $label
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property \App\Engine\Options\ClearableOption<string> $actor_id
- * @property \App\Engine\Options\ClearableOption<\App\Engine\Drivers\Enums\DeliveryMethod> $delivery_method
- * @property \App\Engine\Options\ClearableOption<string> $usage_week
+ * @property ClearableOption<string> $actor_id
+ * @property ClearableOption<DeliveryMethod> $delivery_method
+ * @property ClearableOption<string> $usage_week
  * @property int $used_tokens
- * @property \App\Engine\Options\ClearableOption<string> $subscription
- * @property \App\Engine\Data\DataCollection<int, \App\Engine\Drivers\Accounts\Data\UsageLimitData> $usage_limits
+ * @property ClearableOption<string> $subscription
+ * @property DataCollection<int, UsageLimitData> $usage_limits
  * @property string $owner_actor_id
  * @property bool $is_for_everyone
  * @property array<array-key, mixed> $user_ids
- * @property-read \App\Engine\Actors\Models\Actor $ownerActor
+ * @property-read Models\Actor $ownerActor
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> allowedFor(string ...$actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> allowedForAllUsers()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -74,6 +75,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> offeredTo(\App\Engine\Drivers\Accounts\Providers\AccountProvider $provider, list<string> $actorIds, \App\Engine\Options\Option<string> $currentId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> usableBy(string $actorId, \App\Engine\Drivers\Accounts\Providers\AccountProvider $provider)
+ *
  * @mixin \Eloquent
  */
 #[Table('accounts')]

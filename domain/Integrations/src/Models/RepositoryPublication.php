@@ -40,14 +40,15 @@ use Override;
  * @property string $name
  * @property RepositoryVisibility $visibility
  * @property RepositoryPublicationStatus $status
- * @property \App\Engine\Options\ClearableOption<string> $repository
- * @property \App\Engine\Options\ClearableOption<string> $note
+ * @property ClearableOption<string> $repository
+ * @property ClearableOption<string> $note
  * @property int $attempt
- * @property \App\Engine\Options\ClearableOption<string> $token_digest
+ * @property ClearableOption<string> $token_digest
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read \Domain\Integrations\Models\IntegrationAccount $account
+ * @property-read IntegrationAccount $account
  * @property-read Project $project
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -55,6 +56,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> pushingWithToken(string $tokenDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> runningFor(string $projectId)
+ *
  * @mixin \Eloquent
  */
 #[Table('repository_publications')]

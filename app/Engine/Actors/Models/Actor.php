@@ -22,11 +22,13 @@ use Override;
  * @property string $id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property \App\Engine\Options\ClearableOption<string> $name
+ * @property ClearableOption<string> $name
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> users()
+ *
  * @mixin \Eloquent
  */
 #[Table('actors')]

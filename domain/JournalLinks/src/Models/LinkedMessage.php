@@ -26,10 +26,11 @@ use Override;
  * @property string $shared_id
  * @property bool $is_local
  * @property int $revision
- * @property \App\Engine\Options\ClearableOption<string> $delivered_at
+ * @property ClearableOption<string> $delivered_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read \Domain\JournalLinks\Models\JournalLink $root
+ * @property-read JournalLink $root
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> amongMessages(list<string> $messageIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forMessage(string $messageId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -41,6 +42,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> withSharedId(string $sharedId)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenHere()
  * @method static \App\Engine\Domains\ModelQuery<static> writtenThere()
+ *
  * @mixin \Eloquent
  */
 #[Table('linked_messages')]

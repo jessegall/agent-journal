@@ -30,20 +30,22 @@ use Override;
  * @property string $id
  * @property TunnelProvider $provider
  * @property string $name
- * @property \App\Engine\Options\ClearableOption<string> $server
- * @property \App\Engine\Options\ClearableOption<string> $key_reference
+ * @property ClearableOption<string> $server
+ * @property ClearableOption<string> $key_reference
  * @property bool $is_chosen
  * @property TunnelStatus $state
- * @property \App\Engine\Options\ClearableOption<string> $address
+ * @property ClearableOption<string> $address
  * @property bool $is_address_kept
- * @property \App\Engine\Options\ClearableOption<string> $changed_at
+ * @property ClearableOption<string> $changed_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> chosen()
  * @method static \App\Engine\Domains\ModelQuery<static> forProvider(\Domain\JournalLinks\Enums\TunnelProvider $provider)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
  * @mixin \Eloquent
  */
 #[Table('journal_tunnels')]

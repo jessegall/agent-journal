@@ -25,11 +25,13 @@ use Override;
  * @property array<array-key, mixed> $paths
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read \Domain\Plugins\Models\Plugin $root
+ * @property-read Plugin $root
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestOfProject(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
  * @mixin \Eloquent
  */
 #[Table('plugin_finding_tasks')]

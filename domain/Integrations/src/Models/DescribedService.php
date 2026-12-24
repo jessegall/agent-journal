@@ -43,16 +43,17 @@ use Override;
  * @property string $id
  * @property string $account_id
  * @property int $version
- * @property \Domain\Integrations\Data\IntegrationDefinitionData $definition
- * @property \App\Engine\Options\ClearableOption<string> $inbox_id
+ * @property IntegrationDefinitionData $definition
+ * @property ClearableOption<string> $inbox_id
  * @property array<array-key, mixed> $allowed_chats
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read \Domain\Integrations\Models\IntegrationAccount $account
- * @property-read Collection<int, \Domain\Integrations\Models\IntegrationProposal> $proposals
+ * @property-read IntegrationAccount $account
+ * @property-read Collection<int, IntegrationProposal> $proposals
  * @property-read int|null $proposals_count
- * @property-read Collection<int, \Domain\Integrations\Models\IntegrationVersion> $versions
+ * @property-read Collection<int, IntegrationVersion> $versions
  * @property-read int|null $versions_count
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> byName()
  * @method static \App\Engine\Domains\ModelQuery<static> forAccount(string $accountId)
  * @method static \App\Engine\Domains\ModelQuery<static> forAccounts(\App\Engine\Domains\ModelQuery<IntegrationAccount> $accounts)
@@ -60,6 +61,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> usedInNoneOf(list<string> $inboxIds)
+ *
  * @mixin \Eloquent
  */
 #[Table('described_services')]

@@ -39,17 +39,18 @@ use Override;
  * @property string $account_id
  * @property string $repository
  * @property RepositoryImportStatus $status
- * @property \App\Engine\Options\ClearableOption<string> $project_id
+ * @property ClearableOption<string> $project_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property string $branch
  * @property string $commit
  * @property int $attempt
- * @property \App\Engine\Options\ClearableOption<string> $token_digest
- * @property \App\Engine\Options\ClearableOption<string> $note
- * @property \App\Engine\Options\ClearableOption<string> $fill_operation_id
- * @property-read \Domain\Integrations\Models\IntegrationAccount $account
+ * @property ClearableOption<string> $token_digest
+ * @property ClearableOption<string> $note
+ * @property ClearableOption<string> $fill_operation_id
+ * @property-read IntegrationAccount $account
  * @property-read Project|null $project
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> cloningWithToken(string $tokenDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> confirmedAs(string $accountId, \Domain\Integrations\Data\RepositoryPreviewData $preview)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -61,6 +62,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> waiting()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ *
  * @mixin \Eloquent
  */
 #[SequenceNumber('number')]

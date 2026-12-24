@@ -36,13 +36,14 @@ use Override;
  * @property string $id
  * @property string $actor_id
  * @property string $inbox_id
- * @property \Domain\Core\Agents\Enums\StartCause $cause
- * @property \Domain\Core\Agents\Enums\AgentStartStatus $status
- * @property \App\Engine\Data\DataCollection<int, \Domain\Core\Agents\Data\StartProgressData> $steps
- * @property \App\Engine\Options\ClearableOption<\Domain\Core\Agents\Data\StartFailureData> $failure
+ * @property StartCause $cause
+ * @property AgentStartStatus $status
+ * @property DataCollection<int, StartProgressData> $steps
+ * @property ClearableOption<StartFailureData> $failure
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Inbox $inbox
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> exceptCauseUnlessStatus(\Domain\Core\Agents\Enums\StartCause $cause, \Domain\Core\Agents\Enums\AgentStartStatus $status)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -52,6 +53,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> overlappingStatuses(list<\Domain\Core\Agents\Enums\AgentStartStatus> $statuses)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withStatus(\Domain\Core\Agents\Enums\AgentStartStatus $status)
+ *
  * @mixin \Eloquent
  */
 #[Table('agent_starts')]

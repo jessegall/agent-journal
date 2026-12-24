@@ -53,13 +53,14 @@ use Override;
  *
  * @property string $id
  * @property string $actor_id
- * @property \App\Engine\Options\ClearableOption<string> $changed_by_actor_id
+ * @property ClearableOption<string> $changed_by_actor_id
  * @property int $number
- * @property \App\Engine\Options\ClearableOption<string> $project_id
+ * @property ClearableOption<string> $project_id
  * @property string $title
  * @property string $text
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> byTitle()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -75,6 +76,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withProject()
  * @method static \App\Engine\Domains\ModelQuery<static> withoutProject()
+ *
  * @mixin \Eloquent
  */
 #[Table('notes')]

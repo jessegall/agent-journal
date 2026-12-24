@@ -31,11 +31,12 @@ use Override;
  * @property int $status
  * @property int $duration_ms
  * @property Carbon $created_at
- * @property \App\Engine\Options\ClearableOption<string> $request_headers
- * @property \App\Engine\Options\ClearableOption<string> $request_body
- * @property \App\Engine\Options\ClearableOption<string> $response_headers
- * @property \App\Engine\Options\ClearableOption<string> $response_body
- * @property \App\Engine\Options\ClearableOption<string> $actor_id
+ * @property ClearableOption<string> $request_headers
+ * @property ClearableOption<string> $request_body
+ * @property ClearableOption<string> $response_headers
+ * @property ClearableOption<string> $response_body
+ * @property ClearableOption<string> $actor_id
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -47,6 +48,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> toPathsBeside(list<string> $starts)
  * @method static \App\Engine\Domains\ModelQuery<static> toPathsUnder(list<string> $starts)
  * @method static \App\Engine\Domains\ModelQuery<static> withTimesOnly()
+ *
  * @mixin \Eloquent
  */
 #[KeepsNewest(self::KEPT)]

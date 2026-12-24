@@ -31,17 +31,19 @@ use Override;
  * @property string $remote_id
  * @property string $name
  * @property RemoteMemberType $type
- * @property \App\Engine\Options\ClearableOption<string> $left_at
+ * @property ClearableOption<string> $left_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read \App\Engine\Actors\Models\Actor $actor
- * @property-read \Domain\JournalLinks\Models\JournalLink $root
+ * @property-read JournalLink $root
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> peopleOldestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withRemoteId(string $remoteId)
+ *
  * @mixin \Eloquent
  */
 #[Table('remote_members')]

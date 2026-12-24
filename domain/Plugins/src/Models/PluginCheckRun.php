@@ -48,7 +48,7 @@ use Override;
  * @property string $plugin_id
  * @property string $release_id
  * @property string $project_id
- * @property \App\Engine\Options\ClearableOption<string> $checkout_id
+ * @property ClearableOption<string> $checkout_id
  * @property string $actor_id
  * @property int $grant_revision
  * @property CheckRunState $state
@@ -57,7 +57,7 @@ use Override;
  * @property string|null $snapshot_folder
  * @property string|null $snapshot_digest
  * @property string|null $head
- * @property \Domain\Plugins\Data\CheckCoverageData $coverage
+ * @property CheckCoverageData $coverage
  * @property string|null $reason
  * @property CarbonImmutable|null $ended_at
  * @property Carbon|null $created_at
@@ -72,9 +72,10 @@ use Override;
  * @property string|null $scope
  * @property array<array-key, mixed>|null $gone
  * @property RunReach $reach
- * @property-read Collection<int, \Domain\Plugins\Models\PluginFinding> $findings
- * @property-read \Domain\Plugins\Models\PluginRelease $release
- * @property-read \Domain\Plugins\Models\Plugin $root
+ * @property-read Collection<int, PluginFinding> $findings
+ * @property-read PluginRelease $release
+ * @property-read Plugin $root
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> beforeRun(self $run)
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
  * @method static \App\Engine\Domains\ModelQuery<static> forWholeProject()
@@ -92,6 +93,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> replaced()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingSince(\Carbon\CarbonImmutable $since)
  * @method static \App\Engine\Domains\ModelQuery<static> withResult()
+ *
  * @mixin \Eloquent
  */
 #[KeepsNewest(self::KEPT)]

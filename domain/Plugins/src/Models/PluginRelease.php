@@ -32,7 +32,7 @@ use Override;
  * @property string $id
  * @property string $plugin_id
  * @property string $version
- * @property \App\Engine\Options\ClearableOption<string> $commit
+ * @property ClearableOption<string> $commit
  * @property int $manifest_version
  * @property int $protocol_version
  * @property string $digest
@@ -44,12 +44,14 @@ use Override;
  * @property Carbon|null $updated_at
  * @property PluginSourceType $source_type
  * @property string $source_location
- * @property \App\Engine\Options\ClearableOption<string> $source_revision
- * @property-read \Domain\Plugins\Models\Plugin $root
+ * @property ClearableOption<string> $source_revision
+ * @property-read Plugin $root
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> retired()
+ *
  * @mixin \Eloquent
  */
 #[Table('plugin_releases')]

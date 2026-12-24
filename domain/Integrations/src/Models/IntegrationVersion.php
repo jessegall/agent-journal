@@ -23,18 +23,20 @@ use Override;
  * @property string $id
  * @property int $number
  * @property string $approver_actor_id
- * @property \App\Engine\Options\ClearableOption<string> $proposer_actor_id
- * @property \App\Engine\Options\ClearableOption<int> $restored_number
+ * @property ClearableOption<string> $proposer_actor_id
+ * @property ClearableOption<int> $restored_number
  * @property string $name
- * @property \Domain\Integrations\Data\IntegrationDefinitionData $definition
+ * @property IntegrationDefinitionData $definition
  * @property Carbon $created_at
  * @property string $service_id
- * @property-read \Domain\Integrations\Models\DescribedService $root
+ * @property-read DescribedService $root
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ *
  * @mixin \Eloquent
  */
 #[Table('integration_versions')]

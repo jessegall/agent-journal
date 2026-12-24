@@ -64,14 +64,15 @@ use Override;
  * @property string $actor_id
  * @property int $number
  * @property string $title
- * @property \App\Engine\Options\ClearableOption<string> $brief
+ * @property ClearableOption<string> $brief
  * @property PlanStatus $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Collection<int, \Domain\Plans\Models\PhaseTask> $phaseTasks
+ * @property-read Collection<int, PhaseTask> $phaseTasks
  * @property-read int|null $phase_tasks_count
- * @property-read Collection<int, \Domain\Plans\Models\Phase> $phases
+ * @property-read Collection<int, Phase> $phases
  * @property-read int|null $phases_count
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -86,6 +87,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withStatuses(\Domain\Plans\Enums\PlanStatus ...$statuses)
+ *
  * @mixin \Eloquent
  */
 #[TakesComments]

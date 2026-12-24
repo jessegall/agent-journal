@@ -61,33 +61,34 @@ use Override;
  * @property string $location
  * @property string $generation
  * @property ProjectStorageStatus $status
- * @property \App\Engine\Options\ClearableOption<int> $free_bytes
- * @property \App\Engine\Options\ClearableOption<int> $total_bytes
- * @property \App\Engine\Options\ClearableOption<string> $checked_at
+ * @property ClearableOption<int> $free_bytes
+ * @property ClearableOption<int> $total_bytes
+ * @property ClearableOption<string> $checked_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property \App\Engine\Options\ClearableOption<\App\Engine\Docker\Data\VolumeInspectionData> $volume
- * @property \App\Engine\Options\ClearableOption<string> $note
- * @property \App\Engine\Options\ClearableOption<string> $identity
+ * @property ClearableOption<VolumeInspectionData> $volume
+ * @property ClearableOption<string> $note
+ * @property ClearableOption<string> $identity
  * @property StoragePurpose $purpose
  * @property int $format
- * @property-read Collection<int, \Domain\Projects\Models\ProjectCheckout> $activeCheckouts
+ * @property-read Collection<int, ProjectCheckout> $activeCheckouts
  * @property-read int|null $active_checkouts_count
- * @property-read Collection<int, \Domain\Projects\Models\StorageOperation> $fills
+ * @property-read Collection<int, StorageOperation> $fills
  * @property-read int|null $fills_count
- * @property-read \Domain\Projects\Models\Project $root
- * @property-read Collection<int, \Domain\Projects\Models\StorageOperation> $runningFills
+ * @property-read Project $root
+ * @property-read Collection<int, StorageOperation> $runningFills
  * @property-read int|null $running_fills_count
- * @property-read Collection<int, \Domain\Projects\Models\StorageOperation> $runningOperations
+ * @property-read Collection<int, StorageOperation> $runningOperations
  * @property-read int|null $running_operations_count
- * @property-read Collection<int, \Domain\Projects\Models\StorageOperation> $runningUnlinks
+ * @property-read Collection<int, StorageOperation> $runningUnlinks
  * @property-read int|null $running_unlinks_count
- * @property-read Collection<int, \Domain\Projects\Models\ProjectBackup> $testedBackups
+ * @property-read Collection<int, ProjectBackup> $testedBackups
  * @property-read int|null $tested_backups_count
- * @property-read Collection<int, \Domain\Projects\Models\ProjectCheckout> $unsharedCheckouts
+ * @property-read Collection<int, ProjectCheckout> $unsharedCheckouts
  * @property-read int|null $unshared_checkouts_count
- * @property-read Collection<int, \Domain\Projects\Models\StorageOperation> $volumePreparations
+ * @property-read Collection<int, StorageOperation> $volumePreparations
  * @property-read int|null $volume_preparations_count
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> around(string $location)
  * @method static \App\Engine\Domains\ModelQuery<static> folder()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -99,6 +100,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> volume()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingForAccess()
  * @method static \App\Engine\Domains\ModelQuery<static> withLocation(string $location)
+ *
  * @mixin \Eloquent
  */
 #[Table('project_storage')]

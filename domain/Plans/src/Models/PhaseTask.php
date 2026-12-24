@@ -25,14 +25,16 @@ use Override;
  * @property int $position
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read \Domain\Plans\Models\Phase $phase
- * @property-read \Domain\Plans\Models\Plan $root
+ * @property-read Phase $phase
+ * @property-read Plan $root
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> forTask(string $taskId)
  * @method static \App\Engine\Domains\ModelQuery<static> inOrder()
  * @method static \App\Engine\Domains\ModelQuery<static> lastFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
  * @mixin \Eloquent
  */
 #[Table('plan_phase_tasks')]

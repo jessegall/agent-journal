@@ -29,11 +29,12 @@ use Override;
  * @property LinkChangeType $type
  * @property string $message_id
  * @property int $revision
- * @property \App\Engine\Options\ClearableOption<string> $actor_id
- * @property \App\Engine\Options\ClearableOption<\Domain\Core\Inboxes\Enums\Reaction> $reaction
+ * @property ClearableOption<string> $actor_id
+ * @property ClearableOption<Reaction> $reaction
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read \Domain\JournalLinks\Models\JournalLink $root
+ * @property-read JournalLink $root
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
@@ -42,6 +43,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> upTo(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withSubjectOf(\Domain\JournalLinks\Dto\NewLinkChange $new)
+ *
  * @mixin \Eloquent
  */
 #[Table('link_changes')]

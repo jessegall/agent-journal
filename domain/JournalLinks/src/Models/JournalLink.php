@@ -54,34 +54,35 @@ use SensitiveParameter;
  * One chat shared with one other journal: who shared it here, how the line is and how far each side is.
  *
  * @property string $id
- * @property \App\Engine\Options\ClearableOption<string> $inbox_id
+ * @property ClearableOption<string> $inbox_id
  * @property string $actor_id
  * @property JournalLinkRole $role
  * @property JournalLinkStatus $state
  * @property string $journal_name
- * @property \App\Engine\Options\ClearableOption<string> $address
- * @property \App\Engine\Options\ClearableOption<string> $host_link_id
- * @property \App\Engine\Options\ClearableOption<string> $key_digest
- * @property \App\Engine\Options\ClearableOption<string> $key_reference
- * @property \App\Engine\Options\ClearableOption<string> $code_digest
+ * @property ClearableOption<string> $address
+ * @property ClearableOption<string> $host_link_id
+ * @property ClearableOption<string> $key_digest
+ * @property ClearableOption<string> $key_reference
+ * @property ClearableOption<string> $code_digest
  * @property list<string> $known_types
  * @property int $last_number
  * @property int $delivered_number
  * @property int $received_number
  * @property int $failed_tries
  * @property bool $is_work_allowed
- * @property \App\Engine\Options\ClearableOption<string> $last_contact_at
+ * @property ClearableOption<string> $last_contact_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property \App\Engine\Options\ClearableOption<\Domain\JournalLinks\Enums\LinkEnding> $ending
- * @property \App\Engine\Options\ClearableOption<string> $ended_at
+ * @property ClearableOption<LinkEnding> $ending
+ * @property ClearableOption<string> $ended_at
  * @property-read Inbox|null $inbox
- * @property-read Collection<int, \Domain\JournalLinks\Models\LinkChange> $linkChanges
+ * @property-read Collection<int, LinkChange> $linkChanges
  * @property-read int|null $link_changes_count
- * @property-read Collection<int, \Domain\JournalLinks\Models\LinkedMessage> $linkedMessages
+ * @property-read Collection<int, LinkedMessage> $linkedMessages
  * @property-read int|null $linked_messages_count
- * @property-read Collection<int, \Domain\JournalLinks\Models\RemoteMember> $members
+ * @property-read Collection<int, RemoteMember> $members
  * @property-read int|null $members_count
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forInbox(string $inboxId)
@@ -95,6 +96,7 @@ use SensitiveParameter;
  * @method static \App\Engine\Domains\ModelQuery<static> withHostToReach()
  * @method static \App\Engine\Domains\ModelQuery<static> withoutChat()
  * @method static \App\Engine\Domains\ModelQuery<static> withoutContactSince(\Domain\JournalLinks\Enums\JournalLinkStatus $state, \Carbon\CarbonInterface $time)
+ *
  * @mixin \Eloquent
  */
 #[Table('journal_links')]

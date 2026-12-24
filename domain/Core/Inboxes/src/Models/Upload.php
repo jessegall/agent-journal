@@ -33,17 +33,19 @@ use Override;
  * A file stored in an inbox, given to a message when the message is written.
  *
  * @implements ApiRecordProvider<UploadResource>
+ *
  * @property string $id
  * @property string $inbox_id
- * @property \App\Engine\Options\ClearableOption<string> $message_id
+ * @property ClearableOption<string> $message_id
  * @property string $actor_id
  * @property string $name
  * @property string $mime_type
  * @property int $size
  * @property string $stored_path
  * @property Carbon $created_at
- * @property-read \Domain\Core\Inboxes\Models\Message|null $message
- * @property-read \Domain\Core\Inboxes\Models\Inbox $root
+ * @property-read Message|null $message
+ * @property-read Inbox $root
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -57,6 +59,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> withExtensions(list<string> $extensions)
  * @method static \App\Engine\Domains\ModelQuery<static> withMimeTypePrefix(string $prefix)
  * @method static \App\Engine\Domains\ModelQuery<static> withoutTypes(string $prefix, list<string> $extensions)
+ *
  * @mixin \Eloquent
  */
 #[Table('uploads')]

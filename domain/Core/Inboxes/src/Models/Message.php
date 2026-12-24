@@ -48,35 +48,37 @@ use Override;
  * A message written in an inbox, numbered within it.
  *
  * @implements ApiRecordProvider<MessageResource>
+ *
  * @property string $id
  * @property string $inbox_id
  * @property string $actor_id
  * @property int $number
  * @property string $body
- * @property \App\Engine\Options\ClearableOption<string> $replies_to_message_id
+ * @property ClearableOption<string> $replies_to_message_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property int $version
  * @property bool $requests_answer
  * @property string|null $send_key
  * @property int $send_revision
- * @property \App\Engine\Options\ClearableOption<\App\Engine\Bus\Data\ChainData> $chain
- * @property-read Collection<int, \Domain\Core\Inboxes\Models\InboxMember> $inboxMembers
+ * @property ClearableOption<ChainData> $chain
+ * @property-read Collection<int, InboxMember> $inboxMembers
  * @property-read int|null $inbox_members_count
- * @property-read Collection<int, \Domain\Core\Inboxes\Models\MessageReaction> $reactions
+ * @property-read Collection<int, MessageReaction> $reactions
  * @property-read int|null $reactions_count
- * @property-read Collection<int, \Domain\Core\Inboxes\Models\MessageReader> $readers
+ * @property-read Collection<int, MessageReader> $readers
  * @property-read int|null $readers_count
- * @property-read Collection<int, \Domain\Core\Inboxes\Models\MessageReceipt> $receipts
+ * @property-read Collection<int, MessageReceipt> $receipts
  * @property-read int|null $receipts_count
  * @property-read Collection<int, Message> $replies
  * @property-read int|null $replies_count
  * @property-read Message|null $repliesToMessage
- * @property-read \Domain\Core\Inboxes\Models\Inbox $root
- * @property-read Collection<int, \Domain\Core\Inboxes\Models\Upload> $uploads
+ * @property-read Inbox $root
+ * @property-read Collection<int, Upload> $uploads
  * @property-read int|null $uploads_count
  * @property-read int $replies_by_others_count
  * @property-read int $awaited_readers_count
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> addressedTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> answering(string $messageId)
  * @method static \App\Engine\Domains\ModelQuery<static> causedAndReadSince(\App\Engine\Actors\Contracts\Actor $actor, \Carbon\CarbonInterface $since)
@@ -114,6 +116,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> writtenSince(\Carbon\CarbonInterface $since)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenSinceJoinedBy(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenWith(string $actorId, string $text)
+ *
  * @mixin \Eloquent
  */
 #[Table('messages')]

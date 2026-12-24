@@ -23,12 +23,14 @@ use Override;
  * @property Carbon $opened_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read \Domain\Chat\Models\ChatPin $root
+ * @property-read ChatPin $root
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
  * @mixin \Eloquent
  */
 #[Table('chat_pin_openings')]
