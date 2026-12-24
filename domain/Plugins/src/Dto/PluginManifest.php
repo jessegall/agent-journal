@@ -388,8 +388,8 @@ final readonly class PluginManifest
     }
 
     /**
-     * Refuses a dashboard of a manifest in the older format or without the permission, and one that reads the project
-     * without the permission for that.
+     * Refuses a dashboard of a manifest in the older format or without the permission. One that reads the project needs
+     * the permission for that too, and a checker: it reads the copy a check made.
      */
     private function assertDashboard(): void
     {
@@ -399,7 +399,8 @@ final readonly class PluginManifest
                 : [self::DASHBOARD_PERMISSION];
 
             $isAllowed = $this->manifestVersion === self::TOOLS_VERSION
-                && array_diff($needed, $this->permissions) === [];
+                && array_diff($needed, $this->permissions) === []
+                && ($this->checker->isDefined() || ! $dashboard->readsProject());
 
             if (! $isAllowed) {
                 throw PluginRefused::invalidDashboard();

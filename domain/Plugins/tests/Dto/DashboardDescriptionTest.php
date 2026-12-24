@@ -34,18 +34,20 @@ final class DashboardDescriptionTest extends EngineTestCase
 
     public function test_a_dashboard_is_made_by_itself_only_when_the_plugin_wants_that(): void
     {
-        $dashboard = PluginManifest::fromJson(self::manifestWith([...self::DASHBOARD, 'everyMinutes' => null]))->dashboard;
+        $manifest = PluginManifest::fromJson(self::manifestWith([...self::DASHBOARD, 'everyMinutes' => null]));
 
-        $this->assertTrue($dashboard->get()->everyMinutes->isEmpty());
+        $this->assertTrue($manifest->dashboard->get()->everyMinutes->isEmpty());
         $this->assertTrue(PluginManifest::fromJson(self::manifestWith(null))->dashboard->isEmpty());
     }
 
     public function test_a_dashboard_reads_the_project_with_the_permission_for_it(): void
     {
         $declared = [...self::DASHBOARD, 'command' => ['cat', '{project}/coverage.json']];
-        $permissions = ['permissions' => ['dashboard.show', 'project.read']];
 
-        $manifest = PluginManifest::fromJson(self::manifestWith($declared, $permissions));
+        $manifest = PluginManifest::fromJson(self::manifestWith($declared, [
+            'permissions' => ['dashboard.show', 'project.read'],
+            'checker' => ['key' => 'code-commandments', 'files' => ['**/*.php']],
+        ]));
 
         $this->assertTrue($manifest->dashboard->get()->readsProject());
     }
@@ -66,6 +68,10 @@ final class DashboardDescriptionTest extends EngineTestCase
             'a time as text' => [[...self::DASHBOARD, 'everyMinutes' => '60'], []],
             'no object' => ['tools/dashboard.sh', []],
             'the project without its permission' => [[...self::DASHBOARD, 'command' => ['ls', '{project}']], []],
+            'the project without a checker' => [
+                [...self::DASHBOARD, 'command' => ['ls', '{project}']],
+                ['permissions' => ['dashboard.show', 'project.read']],
+            ],
             'the older format' => [self::DASHBOARD, ['manifestVersion' => 1]],
             'no permission' => [self::DASHBOARD, ['permissions' => ['project.read']]],
         ];

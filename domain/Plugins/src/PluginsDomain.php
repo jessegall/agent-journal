@@ -22,6 +22,7 @@ use Domain\Plugins\Commands\CancelPluginReview\CancelPluginReviewCommand;
 use Domain\Plugins\Commands\EndPluginReview\EndPluginReviewCommand;
 use Domain\Plugins\Commands\GiveFindings\GiveFindingsCommand;
 use Domain\Plugins\Commands\GivePluginReview\GivePluginReviewCommand;
+use Domain\Plugins\Commands\MakeDashboard\MakeDashboardCommand;
 use Domain\Plugins\Commands\RestoreProjectPlugin\RestoreProjectPluginCommand;
 use Domain\Plugins\Commands\RetryPluginCheck\RetryPluginCheckCommand;
 use Domain\Plugins\Commands\RevokePluginRelease\RevokePluginReleaseCommand;
@@ -52,6 +53,7 @@ use Domain\Plugins\Http\Pages\PluginShowPage;
 use Domain\Plugins\Http\Pages\PluginsIndexPage;
 use Domain\Plugins\Http\Pages\PluginUpdatePage;
 use Domain\Plugins\Jobs\EndEachFinishedReview;
+use Domain\Plugins\Jobs\MakeDueDashboards;
 use Domain\Plugins\Jobs\RecoverPluginCheckRuns;
 use Domain\Plugins\Jobs\WholeRunStarter;
 use Domain\Plugins\Mcp\PluginToolExtension;
@@ -73,6 +75,7 @@ use Domain\Plugins\Mcp\Tools\UpdateProjectPluginTool;
 use Domain\Plugins\Models\FindingTask;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
+use Domain\Plugins\Models\PluginDashboard;
 use Domain\Plugins\Models\PluginFinding;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Models\PluginReview;
@@ -103,6 +106,7 @@ use Override;
         'plugin-finding' => PluginFinding::class,
         'finding-task' => FindingTask::class,
         'plugin-review' => PluginReview::class,
+        'plugin-dashboard' => PluginDashboard::class,
     ],
     commands: [
         StagePluginReleaseCommand::class,
@@ -126,6 +130,7 @@ use Override;
         GivePluginReviewCommand::class,
         CancelPluginReviewCommand::class,
         EndPluginReviewCommand::class,
+        MakeDashboardCommand::class,
     ],
     pages: [
         PluginsIndexPage::class,
@@ -150,6 +155,7 @@ use Override;
         JournalTaskWriter::class,
         JournalReviewChatStarter::class,
         EndEachFinishedReview::class,
+        MakeDueDashboards::class,
         CheckWork::class,
     ],
     states: [PluginRootState::class, PluginCheckState::class],

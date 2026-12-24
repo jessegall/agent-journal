@@ -1,0 +1,105 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plugins\Tests\Dashboards;
+
+use App\Engine\Docker\Dto\ContainerResult;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
+use Domain\Plugins\Commands\MakeDashboard\MakeDashboardCommand;
+use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
+use Domain\Plugins\Dashboards\DashboardMaker;
+use Domain\Plugins\Models\PluginDashboard;
+use Domain\Plugins\Resources\ProjectPluginResource;
+use Domain\Plugins\Tests\Pages\PluginPageTestCase;
+use Domain\Plugins\Tests\Support\SeedsDashboards;
+use Tests\Support\Attributes\Tests;
+
+#[Tests(DashboardMaker::class)]
+final class DashboardMakerTest extends PluginPageTestCase
+{
+    use SeedsDashboards;
+
+    public function test_what_the_command_prints_becomes_the_dashboard(): void
+    {
+        $choice = $this->choiceWithDashboard();
+
+        $this->commandPrints('Overview');
+
+        $dashboard = $this->madeFor($choice);
+
+        $this->assertSame('overview', $dashboard->start);
+        $this->assertSame('Overview', $dashboard->pages[0]['title']);
+        $this->assertNotNull($dashboard->made_at);
+        $this->assertNull($dashboard->failure);
+        $this->assertSame(['sh', 'tools/dashboard.sh', '/tmp/input.json'], $this->started[0]->command);
+        $this->assertSame([], $this->started[0]->mounts);
+    }
+
+    public function test_the_last_good_one_stays_with_what_went_wrong_after_it(): void
+    {
+        $choice = $this->choiceWithDashboard();
+
+        $this->commandPrints('Overview');
+        $this->madeFor($choice);
+
+        $this->commandEnds(new ContainerResult(new Some(2), '', new Some("no such file\n")));
+
+        $failed = $this->madeFor($choice);
+
+        $this->assertSame('Overview', $failed->pages[0]['title']);
+        $this->assertSame('Stopped · no such file', $failed->failure);
+
+        $this->commandEnds(new ContainerResult(new None(), ''));
+        $this->assertSame('Time ran out', $this->madeFor($choice)->failure);
+
+        $this->commandEnds(new ContainerResult(new Some(0), 'Overview'));
+        $this->assertSame('No JSON', $this->madeFor($choice)->failure);
+
+        $this->commandPrints('Again');
+        $this->assertNull($this->madeFor($choice)->failure);
+    }
+
+    public function test_a_command_that_reads_the_project_sees_only_the_copy_of_the_newest_check(): void
+    {
+        $choice = $this->choiceWithDashboard(['command' => ['cat', '{project}/coverage.json']]);
+
+        $this->commandPrints('Overview');
+        $this->assertSame('No check yet', $this->madeFor($choice)->failure);
+
+        $this->checkRunOf($choice, ['state' => 'passed', 'snapshot_folder' => 'kept']);
+        $this->assertNull($this->madeFor($choice)->failure);
+
+        $this->assertCount(1, $this->started);
+        $this->assertSame(['cat', '/project/coverage.json'], $this->started[0]->command);
+        $this->assertSame('/project', $this->started[0]->mounts[0]->target);
+        $this->assertSame(['kept'], [...$this->started[0]->mounts[0]->innerFolder]);
+        $this->assertTrue($this->started[0]->mounts[0]->isReadOnly);
+    }
+
+    public function test_a_plugin_that_is_off_makes_none(): void
+    {
+        $choice = $this->choiceWithDashboard();
+
+        $this->commandPrints('Overview');
+        $this->madeFor($choice);
+
+        $revision = $this->storedChoice($choice)->grant_revision;
+
+        $this->dispatch(new SwitchPluginOffCommand($choice->pluginId, $choice->projectId, $revision));
+
+        $this->assertSame('No dashboard', $this->madeFor($choice)->failure);
+        $this->assertCount(1, $this->started);
+    }
+
+    /**
+     * The dashboard after another one was requested.
+     */
+    private function madeFor(ProjectPluginResource $choice): PluginDashboard
+    {
+        $this->dispatch(new MakeDashboardCommand($choice->pluginId, $choice->id));
+
+        return $this->dashboardOf($choice);
+    }
+}

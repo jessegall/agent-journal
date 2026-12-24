@@ -27,8 +27,38 @@ own style. No code of the plugin runs in the journal or in the browser.
 | `command` | the program and its arguments, each a text of its own |
 | `everyMinutes` | how often it is made by itself, from 15 minutes to a week; leave it out for never |
 
-`{project}` in the command becomes the folder of the project, read only. That needs the permission `project.read` too.
 The user sees "Show a dashboard" before they approve the plugin.
+
+## What the command gets
+
+The command runs in a container without network, with the plugin's files below `tools/`, for at most 25 seconds. `{input}`
+becomes the path of a JSON file:
+
+```json
+{
+    "project": "Webshop",
+    "check": {
+        "endedAt": "2026-12-24T10:15:00+00:00",
+        "files": 420,
+        "findings": [
+            {"rule": "long-line", "path": "docs/start.md", "line": 4, "text": "130 characters", "isNew": true}
+        ]
+    }
+}
+```
+
+`check` is the newest check of this plugin in the project, with at most 20,000 findings, and `null` before the first one.
+
+`{project}` becomes the folder of the project, read only: the copy which that check read. It needs a `checker` and the
+permission `project.read` too, and gives "No check yet" until a check ran.
+
+## When it is made
+
+- After each check of the plugin in the project.
+- When somebody presses Refresh.
+- Every so many minutes, when the manifest says so.
+
+It is never made while a page loads. When the command fails, the last good dashboard stays, with what went wrong.
 
 ## Print it
 

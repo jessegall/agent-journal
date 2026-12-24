@@ -31,6 +31,11 @@ final readonly class PluginToolContainer
     private const string INPUT_FILE = '/tmp/input.json';
 
     /**
+     * Where the container sees the copy of the project.
+     */
+    private const string PROJECT_FOLDER = '/project';
+
+    /**
      * The seconds an agent waits for a tool.
      */
     private const int SECONDS_LIMIT = 25;
@@ -50,7 +55,7 @@ final readonly class PluginToolContainer
     public function __construct(private ShortLivedContainerRunner $containers, private PluginReleaseDisk $disk) {}
 
     /**
-     * How the command ended. It reads the project only when it names it and there is a copy of it.
+     * How the command ended. Of the snapshots it sees only the folder it is given, never the copy of another project.
      *
      * @param  PluginRelease  $release
      * @param  non-empty-list<string>  $command
@@ -71,16 +76,16 @@ final readonly class PluginToolContainer
             $environment = $environment->with("INPUT_{$number}", $piece);
         }
 
-        $project = $snapshotFolder->map(static fn (string $folder): string => "/snapshots/{$folder}");
-
         $line = str_replace(
             [PluginToolDescription::INPUT, PluginToolDescription::PROJECT],
-            [self::INPUT_FILE, $project->getOrElse(PluginToolDescription::PROJECT)],
+            [self::INPUT_FILE, self::PROJECT_FOLDER],
             $command,
         );
 
-        $mounts = $project
-            ->map(static fn (): array => [MountSource::of(CheckoutSnapshotter::VOLUME)->readOnlyAt('/snapshots')])
+        $mounts = $snapshotFolder
+            ->map(static fn (string $folder): array => [
+                MountSource::of(CheckoutSnapshotter::VOLUME)->folder($folder)->readOnlyAt(self::PROJECT_FOLDER),
+            ])
             ->getOrElse([]);
 
         $start = ContainerStart::shortLived(CodeCommandmentsChecker::IMAGE, $environment, $mounts)

@@ -60,10 +60,7 @@ final readonly class DashboardMaker
      */
     private function printedBy(DashboardDescription $description, ProjectPlugin $choice): string
     {
-        $run = PluginCheckRun::queryUnder($choice->root->newQuery())
-            ->newestOfProject($choice->project_id)
-            ->withResult()
-            ->option();
+        $run = $choice->root->checkRuns()->newestOfProject($choice->project_id)->withResult()->option();
 
         $result = $this->container->resultOf(
             $choice->release,
