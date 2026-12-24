@@ -88,6 +88,7 @@ final class IntegrationsCardTest extends EngineTestCase
 
     public function test_the_owner_chooses_the_github_account_the_agents_of_the_chat_work_with(): void
     {
+        $this->setUpSeedsIntegrations();
         $this->fakeSecrets();
         $this->fakeGithub();
 

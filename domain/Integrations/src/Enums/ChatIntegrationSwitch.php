@@ -29,24 +29,15 @@ enum ChatIntegrationSwitch
     }
 
     /**
-     * The route that turns it on.
+     * The route the switch goes to: it turns off what is on, and on what is off.
      */
-    public function onRoute(): string
+    public function routeFrom(bool $isOn): string
     {
-        return match ($this) {
-            self::AllowAll => 'chats.integrations.allow',
-            self::UseGithub => 'chats.integrations.github.use',
-        };
-    }
-
-    /**
-     * The route that turns it off.
-     */
-    public function offRoute(): string
-    {
-        return match ($this) {
-            self::AllowAll => 'chats.integrations.stop',
-            self::UseGithub => 'chats.integrations.github.leave',
+        return match ([$this, $isOn]) {
+            [self::AllowAll, false] => 'chats.integrations.allow',
+            [self::AllowAll, true] => 'chats.integrations.stop',
+            [self::UseGithub, false] => 'chats.integrations.github.use',
+            [self::UseGithub, true] => 'chats.integrations.github.leave',
         };
     }
 }

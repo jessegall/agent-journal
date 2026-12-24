@@ -72,6 +72,14 @@ final readonly class PluginReleaseDisk
     }
 
     /**
+     * What the file of the release with the digest holds.
+     */
+    public function contentOf(string $digest, string $path): string
+    {
+        return $this->disk->get("{$this->folderOf($digest)}/{$path}");
+    }
+
+    /**
      * Whether the files of the release with the digest are kept.
      */
     public function holds(string $digest): bool

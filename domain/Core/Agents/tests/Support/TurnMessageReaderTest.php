@@ -29,19 +29,19 @@ final class TurnMessageReaderTest extends EngineTestCase
     {
         $this->startChat();
 
-        $earlier = $this->said('Earlier');
+        $before = $this->sent('Earlier');
 
-        $this->read($earlier);
+        $this->read($before);
         $this->travel(1)->minutes();
 
         $this->workInRun($this->agent, $this->chatId);
 
-        $handed = $this->said('Now');
+        $handed = $this->sent('Now');
         $observation = new DeliveryObservation('now', [$handed->id], TurnDeliveryStatus::Accepted);
 
         $this->dispatch(new RecordTurnDeliveryCommand($this->agent->actorId(), $this->chatId, $observation));
 
-        $meanwhile = $this->said('Meanwhile');
+        $meanwhile = $this->sent('Meanwhile');
 
         $this->assertSame([$handed->id], $this->idsOfTurn());
 
@@ -58,7 +58,7 @@ final class TurnMessageReaderTest extends EngineTestCase
 
         $run = $this->workInRun($this->agent, $this->chatId);
 
-        $this->read($this->said('Now'));
+        $this->read($this->sent('Now'));
 
         $this->assertCount(1, $this->idsOfTurn());
 
@@ -81,7 +81,7 @@ final class TurnMessageReaderTest extends EngineTestCase
     /**
      * The message the acting user writes.
      */
-    private function said(string $text): MessageHeader
+    private function sent(string $text): MessageHeader
     {
         return $this->domain(InboxesApi::class)->send($this->chatId, $text);
     }

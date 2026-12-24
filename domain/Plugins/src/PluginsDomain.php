@@ -29,7 +29,7 @@ use Domain\Plugins\Commands\ScheduleAdvisoryCheck\ScheduleAdvisoryCheckCommand;
 use Domain\Plugins\Commands\StagePluginRelease\StagePluginReleaseCommand;
 use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
 use Domain\Plugins\Commands\StartPluginReview\StartPluginReviewCommand;
-use Domain\Plugins\Commands\StartToolCheck\StartToolCheckCommand;
+use Domain\Plugins\Commands\StartToolRun\StartToolRunCommand;
 use Domain\Plugins\Commands\StartWholeRun\StartWholeRunCommand;
 use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
@@ -111,7 +111,7 @@ use Override;
         SwitchPluginOffCommand::class,
         RevokePluginReleaseCommand::class,
         StartPluginCheckCommand::class,
-        StartToolCheckCommand::class,
+        StartToolRunCommand::class,
         StartWholeRunCommand::class,
         CancelPluginCheckCommand::class,
         RetryPluginCheckCommand::class,

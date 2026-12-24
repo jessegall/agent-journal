@@ -7,7 +7,8 @@ namespace Domain\Plugins\Support;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
-use Domain\Plugins\Commands\StartToolCheck\StartToolCheckCommand;
+use App\Engine\Options\Option;
+use Domain\Plugins\Commands\StartToolRun\StartToolRunCommand;
 use Domain\Plugins\Dto\PluginToolDescription;
 use Domain\Plugins\Enums\PluginToolRun;
 use Domain\Plugins\Enums\RunReach;
@@ -42,7 +43,7 @@ final readonly class PluginToolRunner
     public function run(ProjectPlugin $plugin, PluginToolDescription $tool, array $input): Response
     {
         if ($tool->runs->is(PluginToolRun::Process)) {
-            return $this->startCheck($plugin, $input);
+            return $this->startRun($plugin, $input);
         }
 
         try {
@@ -59,11 +60,14 @@ final readonly class PluginToolRunner
      * @param  array<string, mixed>  $input
      * @return Response
      */
-    private function startCheck(ProjectPlugin $plugin, array $input): Response
+    private function startRun(ProjectPlugin $plugin, array $input): Response
     {
-        $isNarrow = ($input[self::REACH_FIELD] ?? null) === RunReach::Changes->value;
-        $reach = $isNarrow ? RunReach::Changes : RunReach::Project;
-        $run = $this->commands->dispatch(new StartToolCheckCommand($plugin->id, $reach));
+        $reach = Option::fromArraysValue($input, self::REACH_FIELD)
+            ->filter(is_string(...))
+            ->flatMap(static fn (string $given): Option => Option::fromValue(RunReach::tryFrom($given)))
+            ->getOrElse(RunReach::Project);
+
+        $run = $this->commands->dispatch(new StartToolRunCommand($plugin->id, $reach));
 
         return Response::text(__('plugins.mcp.declared_tool.started', ['run' => $run->id]));
     }

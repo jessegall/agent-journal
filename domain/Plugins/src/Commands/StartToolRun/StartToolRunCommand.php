@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Plugins\Commands\StartToolCheck;
+namespace Domain\Plugins\Commands\StartToolRun;
 
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
@@ -17,7 +17,7 @@ use Domain\Plugins\Resources\PluginCheckRunResource;
  *
  * @extends Command<PluginCheckRunResource>
  */
-final readonly class StartToolCheckCommand extends Command implements AuthenticatedCommand
+final readonly class StartToolRunCommand extends Command implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;
 
