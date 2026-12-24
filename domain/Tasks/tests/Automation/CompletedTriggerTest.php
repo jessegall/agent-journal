@@ -15,7 +15,7 @@ use Domain\Automation\Jobs\PerformAutomationRun;
 use Domain\Automation\Jobs\StartEventAutomations;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
-use Domain\Chat\Tests\Support\AutomatesChats;
+use Domain\Automation\Tests\Support\AutomatesChats;
 use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -51,10 +51,12 @@ final class CompletedTriggerTest extends EngineTestCase
 
         foreach ([$first, $second] as $chat) {
             $place = RecordReference::to(Inbox::class, $chat->id);
+
             $this->dispatch(new CreateLinkCommand($subject->toText(), $place->toText()));
         }
 
         $trigger = new EventTriggerData('tasks.completed');
+
         $this->sayingOn($trigger, 'First', $first->id);
         $this->sayingOn($trigger, 'Second', $second->id);
         $this->sayingOn($trigger, 'Unrelated', $unrelated->id);
@@ -77,7 +79,9 @@ final class CompletedTriggerTest extends EngineTestCase
 
         $this->changeStatus($task->id, TaskStatus::Open);
         $this->changeStatus($task->id, TaskStatus::Completed);
+
         $job = Bus::dispatched(StartEventAutomations::class)->last();
+
         $this->app->call([$job, 'handle']);
 
         $this->assertDatabaseCount('automation_runs', 4);
@@ -90,7 +94,9 @@ final class CompletedTriggerTest extends EngineTestCase
         $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new('Finish work')));
         $subject = RecordReference::to(Task::class, $task->id);
         $place = RecordReference::to(Inbox::class, $chat->id);
+
         $this->dispatch(new CreateLinkCommand($subject->toText(), $place->toText()));
+
         $trigger = new EventTriggerData('tasks.completed');
         $rule = $this->sayingOn($trigger, 'Finished', $chat->id);
         $step = RecordReference::to(Automation::class, $rule->id);
@@ -111,6 +117,7 @@ final class CompletedTriggerTest extends EngineTestCase
         $place = RecordReference::to(Inbox::class, $chat->id);
 
         $this->dispatch(new CreateLinkCommand($subject->toText(), $place->toText()));
+
         $this->sayingOn(new EventTriggerData('tasks.completed'), 'Finished', $chat->id);
 
         KnownOrigins::$origins[$actor->actorId()] = new ActorOrigin('Journal of Ada', false);
@@ -130,11 +137,15 @@ final class CompletedTriggerTest extends EngineTestCase
         $place = RecordReference::to(Inbox::class, $chat->id);
         $link = $this->dispatch(new CreateLinkCommand($subject->toText(), $place->toText()));
         $trigger = new EventTriggerData('tasks.completed');
+
         $this->sayingOn($trigger, 'Finished', $chat->id);
+
         $this->changeStatus($task->id, TaskStatus::Completed);
 
         $run = AutomationRun::query()->sole();
+
         $this->dispatch(new DeleteLinkCommand($link->id));
+
         $this->app->call([new PerformAutomationRun($run->id), 'handle']);
 
         $this->assertSame('cancelled', $run->refresh()->status->value);
@@ -145,6 +156,7 @@ final class CompletedTriggerTest extends EngineTestCase
     private function changeStatus(string $id, TaskStatus $status): void
     {
         $data = UpdateTaskData::fromTaskStatus($status);
+
         $this->dispatch(new UpdateTaskCommand($id, $data));
     }
 }

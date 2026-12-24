@@ -9,11 +9,11 @@ import type {
     ChatAgentMenuData,
     ChatDockData,
     ChatEntryChangesData,
-    ChatEntryData,
     ChatEntryListData,
     DockItemData,
     RecordCardData,
 } from "@generated/types/chat";
+import type { ChatEntry } from "../chatEntries";
 
 const submit = vi.fn();
 const focusComposer = vi.fn();
@@ -54,7 +54,6 @@ vi.mock("@inertiajs/vue3", () => ({
 const { useDialog } = await import("@shared/useDialog");
 const { menuHosted } = await import("@shared/testing/pageActionHost");
 const { default: ChatConversation } = await import("./ChatConversation.vue");
-const { pendingAutomationDraft } = await import("../openAutomation");
 const { dayTime } = await import("@shared/format");
 const { clockTime } = await import("@shared/format");
 const { timeLineOf } = await import("../components/conversation/chatTimes");
@@ -63,6 +62,7 @@ const { default: ChatRefusedMessage } = await import("../components/form/ChatRef
 const { default: ChatPendingMessage } = await import("../components/list/ChatPendingMessage.vue");
 const { default: ChatTurn } = await import("../components/conversation/ChatTurn.vue");
 const { default: QuoteOffer } = await import("../components/conversation/QuoteOffer.vue");
+const { default: WordsOffers } = await import("../components/conversation/WordsOffers.vue");
 const { default: ChatDivider } = await import("../components/conversation/ChatDivider.vue");
 const { default: RecordCard } = await import("../components/display/RecordCard.vue");
 const { default: CollapsibleRecordCard } = await import("../components/display/CollapsibleRecordCard.vue");
@@ -120,7 +120,7 @@ const chat = {
     subagentStates: [],
 };
 
-function list(items: ChatEntryData[] = []): ChatEntryListData {
+function list(items: ChatEntry[] = []): ChatEntryListData {
     return {
         chatKey: conversation.key,
         items,
@@ -131,26 +131,20 @@ function list(items: ChatEntryData[] = []): ChatEntryListData {
     };
 }
 
-function changes(items: ChatEntryData[]): ChatEntryChangesData {
+function changes(items: ChatEntry[]): ChatEntryChangesData {
     const keptIds = items.map((item) => item.id);
 
     return { chatKey: conversation.key, items, keptIds, previousPosition: null, changeCursor: "next" };
 }
 
-function entry(id: string, type: ChatEntryData["type"], given: Partial<ChatEntryData> = {}): ChatEntryData {
-    const base = {
-        id,
-        type,
-        position: id,
-        replyTo: null,
-        card: null,
-        href: null,
-        groupLine: null,
-        at: "2026-12-12T10:00:00Z",
-        text: id,
-    };
+type EntryOf<Type extends ChatEntry["type"]> = Extract<ChatEntry, { type: Type }>;
 
-    return { ...base, ...given } as ChatEntryData;
+function entry<Type extends ChatEntry["type"]>(id: string, type: Type, given: object = {}): EntryOf<Type> {
+    const base = { id, type, position: id, at: "2026-12-12T10:00:00Z", text: id };
+    const mark = type === "mark" ? { href: null, groupLine: null, search: null } : {};
+    const message = type === "message" ? { replyTo: null } : {};
+
+    return { ...base, ...mark, ...message, ...given } as unknown as EntryOf<Type>;
 }
 
 const COMPOSER = defineComponent({
@@ -166,7 +160,7 @@ const COMPOSER = defineComponent({
 
 const global = {
     renderStubDefaultSlot: true,
-    stubs: { InfiniteScroll: false, ChatTurn: false, SwitchCase: false, ChatComposer: COMPOSER },
+    stubs: { InfiniteScroll: false, ChatTurn: false, SwitchCase: false, TypeCase: false, ChatComposer: COMPOSER },
 };
 
 it("empties the composer as the message leaves", async () => {
@@ -182,43 +176,21 @@ it("empties the composer as the message leaves", async () => {
     expect(page.findComponent(ChatComposer).props("modelValue")).toBe("");
 });
 
-it("opens a proposed automation without sending the draft, and still sends it as a message", async () => {
-    const href = `/chats/${chat.conversation.key}/automations`;
-    const body = "Every Friday at 16:00, tell me what we shipped";
-    submit.mockClear();
-    visit.mockClear();
-    const page = shallowMount(ChatConversation, {
-        props: {
-            ...chat,
-            entries: list(),
-            automationChoices: { actions: ["chat.send_message"], speakers: [] },
-        },
-    });
+it("offers what other domains make of the typed words, but not of a message that holds files", async () => {
+    const offer = { component: { owner: "Automation", path: "components/chat/AutomationOffer" } };
+    const page = shallowMount(ChatConversation, { props: { ...chat, entries: list(), wordsOffers: [offer] } });
     const composer = page.findComponent(ChatComposer);
+    const offered = () => page.findComponent(WordsOffers).props();
 
-    await composer.vm.$emit("update:modelValue", "If it gets worrying, tell them later");
-    expect(page.find("[data-make-automation]").exists()).toBe(false);
-
-    await composer.vm.$emit("update:modelValue", body);
-    await page.get("[data-make-automation]").trigger("click");
-
-    expect(pendingAutomationDraft.value?.draft).toMatchObject({
-        repeat: { type: "chosen_days", days: [5] },
-        actionKey: "chat.send_message",
-        text: "Tell me what we shipped",
+    await composer.vm.$emit("update:modelValue", "Every Friday at 16:00, tell me what we shipped");
+    expect(offered()).toMatchObject({
+        offers: [offer],
+        words: "Every Friday at 16:00, tell me what we shipped",
+        authorId: null,
     });
-    expect(visit).toHaveBeenCalledWith(expect.objectContaining({ url: href }), {
-        preserveScroll: true,
-        preserveState: true,
-    });
-    expect(submit).not.toHaveBeenCalled();
-    expect(composer.props("modelValue")).toBe(body);
 
-    await composer.vm.$emit("send");
-
-    expect(submit).toHaveBeenCalledTimes(1);
-    expect(transformed.at(-1)?.()).toMatchObject({ body });
-    pendingAutomationDraft.value = null;
+    await composer.vm.$emit("update:files", [new File(["a"], "a.txt")]);
+    expect(offered()).toMatchObject({ words: "" });
 });
 
 it("keeps a refused message in its place with why, and sends it again on Try again", async () => {
@@ -306,7 +278,7 @@ it("sends a quote with its reply and both files in the order attached", async ()
     post.mockClear();
     reload.mockClear();
     visit.mockClear();
-    const written = { author: { name: "Sam" }, text: "First line of the message" } as Partial<ChatEntryData>;
+    const written = { author: { name: "Sam" }, text: "First line of the message" };
     const page = shallowMount(ChatConversation, {
         props: { ...chat, entries: list([entry("m1", "message", written), entry("m2", "message", written)]) },
         global,
@@ -420,7 +392,7 @@ it("shows a message sent again only once when it had arrived", async () => {
     submit.mockClear();
     const page = shallowMount(ChatConversation, { props: { ...chat, entries: list() } });
     const composer = page.findComponent(ChatComposer);
-    const own = entry("m2", "message", { isByViewer: true, text: "Hello" } as Partial<ChatEntryData>);
+    const own = entry("m2", "message", { isByViewer: true, text: "Hello" });
 
     await composer.vm.$emit("update:modelValue", "Hello");
     await composer.vm.$emit("send");
@@ -468,14 +440,18 @@ it("says at once that the turn stops, before the server answers", async () => {
 
 it("draws a change the agent did not run on yet above the first message it did not take, and else at the end", async () => {
     const change = { text: "Effort · High", state: "queued", mark: null, label: "Queued", action: null } as const;
-    const message = (id: string, isRead: boolean): ChatEntryData =>
+    const message = (id: string, isRead: boolean): ChatEntry =>
         entry(id, "message", {
             actorId: "u1",
             isByViewer: true,
             delivery: { state: isRead ? "read" : "delivered", label: "", isRead },
         });
     const page = shallowMount(ChatConversation, {
-        props: { ...chat, agentBar: { ...agentBar, change }, entries: list([message("m1", true), message("m2", false)]) },
+        props: {
+            ...chat,
+            agentBar: { ...agentBar, change },
+            entries: list([message("m1", true), message("m2", false)]),
+        },
         global: { renderStubDefaultSlot: true, stubs: { InfiniteScroll: false } },
     });
     const placesOf = (): string[] =>
@@ -483,7 +459,7 @@ it("draws a change the agent did not run on yet above the first message it did n
             .findAllComponents({ name: "ChatTurn" })
             .concat(page.findAllComponents({ name: "AgentChangeLine" }) as never)
             .sort((one, other) => (one.element.compareDocumentPosition(other.element) & 4 ? -1 : 1))
-            .map((part) => (part.props("turn") as { entry: ChatEntryData } | undefined)?.entry.id ?? "change");
+            .map((part) => (part.props("turn") as { entry: ChatEntry } | undefined)?.entry.id ?? "change");
 
     expect(placesOf()).toEqual(["m1", "change", "m2"]);
 
@@ -507,7 +483,7 @@ it("shows Working when a stop action arrives on its own", async () => {
 });
 
 it("draws the card of a record and reads its place in the chat again once the card changed the record", async () => {
-    const card = { label: "Question 7", title: "Which database?" } as ChatEntryData["card"];
+    const card = { label: "Question 7", title: "Which database?" } as RecordCardData;
     const page = shallowMount(ChatConversation, {
         props: { ...chat, entries: list([entry("a1", "card", { card })]) },
         global,
@@ -521,7 +497,7 @@ it("draws the card of a record and reads its place in the chat again once the ca
 });
 
 it("never folds a compaction into the marks around it", () => {
-    const line = { text: "Compacted", icon: "refresh" } as Partial<ChatEntryData>;
+    const line = { text: "Compacted", icon: "refresh" };
     const entries = [
         entry("x1", "mark", line),
         entry("x2", "mark", { ...line, isBoundary: true }),
@@ -604,8 +580,8 @@ it("opens the dialog of the mark that is chosen", async () => {
 it("folds every mark between two messages into one turn", () => {
     const entries = [
         entry("m1", "message"),
-        entry("x1", "mark", { text: "Read", icon: "document" } as Partial<ChatEntryData>),
-        entry("x2", "mark", { text: "Ran", icon: "command" } as Partial<ChatEntryData>),
+        entry("x1", "mark", { text: "Read", icon: "document" }),
+        entry("x2", "mark", { text: "Ran", icon: "command" }),
         entry("m2", "message"),
     ];
     const page = shallowMount(ChatConversation, {
@@ -638,10 +614,10 @@ it("writes a quiet line of time before the first entry, after an hour's pause an
 });
 
 it("names the first of several authors and each that speaks after another, and ends a run of one author at a line of time", () => {
-    const viewer = { actorId: "you", isByViewer: true } as Partial<ChatEntryData>;
-    const ada = { actorId: "ada", isByViewer: false } as Partial<ChatEntryData>;
-    const grace = { actorId: "grace", isByViewer: false } as Partial<ChatEntryData>;
-    const later = { ...ada, at: "2026-12-12T13:00:00Z" } as Partial<ChatEntryData>;
+    const viewer = { actorId: "you", isByViewer: true };
+    const ada = { actorId: "ada", isByViewer: false };
+    const grace = { actorId: "grace", isByViewer: false };
+    const later = { ...ada, at: "2026-12-12T13:00:00Z" };
     const entries = [
         entry("y1", "message", viewer),
         entry("a1", "message", ada),
@@ -690,7 +666,7 @@ it("shows a sent message as it rises until the chat holds it, without a gap afte
 
     expect(page.findComponent(ChatPendingMessage).props("text")).toBe("Hello");
 
-    const own = entry("m2", "message", { isByViewer: true, text: "Hello" } as Partial<ChatEntryData>);
+    const own = entry("m2", "message", { isByViewer: true, text: "Hello" });
 
     await page.setProps({ newestEntries: changes([entry("m1", "message"), own]) });
 
@@ -725,7 +701,7 @@ it("draws the message a sent one answers above it from the start", async () => {
         author: { name: "Ada" },
         text: "Which one?",
         isByViewer: false,
-    } as Partial<ChatEntryData>);
+    });
     const page = shallowMount(ChatConversation, {
         props: { ...chat, entries: list([answered]) },
         global,
@@ -877,7 +853,7 @@ it("sends again, with the same key, what was still on its way when the page was 
 
 it("takes the last message sent back into the box, saves the change and gives back what was being written", async () => {
     submit.mockClear();
-    const mine = entry("mine", "message", { isByViewer: true, text: "Helo" } as Partial<ChatEntryData>);
+    const mine = entry("mine", "message", { isByViewer: true, text: "Helo" });
     const page = shallowMount(ChatConversation, {
         props: { ...chat, entries: list([mine, entry("theirs", "message", { text: "Hi" })]) },
         global: {
@@ -913,7 +889,7 @@ describe("arrow up while the newest message has no answer yet", () => {
         transformed.length = 0;
     });
 
-    function opened(entries: ChatEntryData[] = []) {
+    function opened(entries: ChatEntry[] = []) {
         const page = shallowMount(ChatConversation, {
             props: { ...chat, entries: list(entries) },
             global: {
@@ -1056,7 +1032,7 @@ describe("arrow up while the newest message has no answer yet", () => {
 
         expect(submit).toHaveBeenCalledTimes(2);
         expect(shownPending(page)).toEqual([]);
-        expect(page.findComponent(ChatTurn).props("turn").entry.isEdited).toBeFalsy();
+        expect(page.findComponent(ChatTurn).props("turn").entry).not.toMatchObject({ isEdited: true });
     });
 
     it("sends a message that was refused again with its new words", async () => {

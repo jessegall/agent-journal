@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { joinChanges, joinEntries } from "./chatEntries";
-import type { ChatEntryData } from "@generated/types/chat";
+import { joinChanges, joinEntries, type ChatEntry } from "./chatEntries";
 
-function entry(number: number, text = `Entry ${number}`): ChatEntryData {
-    return { id: `e${number}`, position: `p${number}`, text } as ChatEntryData;
+function entry(number: number, text = `Entry ${number}`): ChatEntry {
+    return { id: `e${number}`, position: `p${number}`, text } as ChatEntry;
 }
 
 const entries = [entry(2), entry(3), entry(4)];

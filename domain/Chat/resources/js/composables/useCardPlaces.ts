@@ -1,6 +1,7 @@
 import { computed, onBeforeUnmount, ref, shallowRef, watch, type ComputedRef, type Ref } from "vue";
 import { useFloatingDockItems } from "./useFloatingDockItems";
-import type { ChatDockData, ChatEntryData, DockItemData, RecordCardData } from "@generated/types/chat";
+import type { ChatCardEntryData, ChatDockData, DockItemData, RecordCardData } from "@generated/types/chat";
+import { isCard, type ChatEntry } from "../chatEntries";
 
 /** What the cards that stand in the chat itself show at their places, each by the id of its entry. */
 export type CardPlaces = {
@@ -33,10 +34,10 @@ export function useCardPlaces(options: {
     list: Ref<HTMLElement | null>;
     content: Ref<HTMLElement | null>;
     dock: () => ChatDockData;
-    entries: () => readonly ChatEntryData[];
+    entries: () => readonly ChatEntry[];
     isAtEnd: Ref<boolean>;
     seen: (item: DockItemData) => void;
-    lost: (entry: ChatEntryData) => void;
+    lost: (entry: ChatCardEntryData) => void;
 }): {
     dock: ComputedRef<ChatDockData>;
     places: ComputedRef<CardPlaces>;
@@ -44,7 +45,7 @@ export function useCardPlaces(options: {
     startLooking: () => void;
     stopLooking: () => void;
     toggleCard: (entryId: string) => void;
-    joinDone: (groups: readonly ChatEntryData[][]) => void;
+    joinDone: (groups: readonly ChatCardEntryData[][]) => void;
 } {
     const { isFloating } = useFloatingDockItems();
     const awayIds = shallowRef<ReadonlySet<string>>(new Set());
@@ -56,7 +57,7 @@ export function useCardPlaces(options: {
     const showing = new Map<string, number>();
     const lookedAtIds = new Set<string>();
     const groupedIds = new Set<string>();
-    let groups: readonly ChatEntryData[][] = [];
+    let groups: readonly ChatCardEntryData[][] = [];
     const sizes = new ResizeObserver(look);
 
     const placedItems = computed(() => options.dock().items.filter(isPlaced));
@@ -169,7 +170,7 @@ export function useCardPlaces(options: {
     }
 
     /** Joins the cards of a group that are done when the group is new to the page, as nobody saw it otherwise. */
-    function joinDone(given: readonly ChatEntryData[][]): void {
+    function joinDone(given: readonly ChatCardEntryData[][]): void {
         const added = given.filter((group) => !group.some(({ id }) => groupedIds.has(id)));
 
         groups = given;
@@ -187,14 +188,14 @@ export function useCardPlaces(options: {
         );
     }
 
-    function joinGroups(joining: readonly ChatEntryData[][]): void {
+    function joinGroups(joining: readonly ChatCardEntryData[][]): void {
         const ids = joining.map((group) => group.filter(canJoin).map(({ id }) => id));
         const joined = new Set([...joinedIds.value, ...ids.filter((done) => done.length > 1).flat()]);
 
         if (joined.size > joinedIds.value.size) joinedIds.value = joined;
     }
 
-    function canJoin(entry: ChatEntryData): boolean {
+    function canJoin(entry: ChatCardEntryData): boolean {
         const card = cardOf(entry, cards.value);
 
         return isDone(card) && !emptyIds.value.has(entry.id) && !openIds.value.has(entry.id);
@@ -216,7 +217,10 @@ export function useCardPlaces(options: {
         for (const { card, place } of before) {
             if (ids.has(place.entryId) || card.status === "ended") continue;
 
-            const entry = options.entries().find(({ id }) => id === place.entryId);
+            const entry = options
+                .entries()
+                .filter(isCard)
+                .find(({ id }) => id === place.entryId);
 
             kept.delete(place.entryId);
 
@@ -258,8 +262,8 @@ export function useCardPlaces(options: {
 }
 
 /** The card of the entry as it is now: once it ended its entry has it, and until then the dock does. */
-export function cardOf(entry: ChatEntryData, cards: ReadonlyMap<string, RecordCardData>): RecordCardData {
-    const given = entry.card!;
+export function cardOf(entry: ChatCardEntryData, cards: ReadonlyMap<string, RecordCardData>): RecordCardData {
+    const given = entry.card;
     const newest = cards.get(entry.id);
 
     if (newest === undefined || given.status === "ended") return given;

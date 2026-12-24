@@ -9,7 +9,7 @@ import ChatMarkBar from "./ChatMarkBar.vue";
 import MarkFacts from "../list/MarkFacts.vue";
 import { pageComponent } from "@layouts/pageComponents";
 import { translate } from "@shared/translate";
-import type { ChatEntryData, MarkDialogData } from "@generated/types/chat";
+import type { ChatMarkEntryData, MarkDialogData } from "@generated/types/chat";
 import type { DialogHeight } from "@generated/types/core";
 import { useShownPaths } from "@shared/shownPath";
 
@@ -21,7 +21,7 @@ import { useShownPaths } from "@shared/shownPath";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    mark: ChatEntryData;
+    mark: ChatMarkEntryData;
     content?: MarkDialogData;
 }>();
 
@@ -34,7 +34,6 @@ const { shown } = useShownPaths();
 
 // ----------[ Computed ]----------
 
-const height = computed(() => props.mark.dialogHeight ?? "short");
 const shownComponent = computed(() => componentOf(props.content));
 
 // ----------[ Methods ]----------
@@ -45,12 +44,15 @@ function componentOf(shown: MarkDialogData | undefined): Component | null {
 </script>
 
 <template>
-    <OpenedDialog :title="mark.text" :size="WIDTHS[height]" :body-height="height" :close-label="CLOSE">
+    <OpenedDialog
+        :title="mark.text"
+        :size="WIDTHS[mark.dialogHeight]"
+        :body-height="mark.dialogHeight"
+        :close-label="CLOSE"
+    >
         <template #header>
             <div class="flex min-w-0 flex-1 items-center gap-2" data-chat-mark-dialog-header>
-                <template v-if="mark.icon">
-                    <Icon :name="mark.icon" :size="16" class="shrink-0" />
-                </template>
+                <Icon :name="mark.icon" :size="16" class="shrink-0" />
                 <DialogTitle>{{ mark.text }}</DialogTitle>
                 <template v-if="mark.details.length > 0">
                     <span class="min-w-0 truncate text-small text-text-3">{{ shown(mark.details[0].value) }}</span>

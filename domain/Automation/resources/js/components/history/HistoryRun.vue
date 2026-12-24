@@ -6,7 +6,7 @@ import type { AutomationRunItemData } from "@generated/types/automation";
 import { dayTime } from "@shared/format";
 import { translate } from "@shared/translate";
 import { useNow } from "@shared/useNow";
-import CheckOutput from "../../exports/CheckOutput.vue";
+import CheckOutput from "./CheckOutput.vue";
 
 /**
  * One run in the history of an automation: when and why it went off, and what it did with a link to it, or why not. One

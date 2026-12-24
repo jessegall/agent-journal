@@ -14,7 +14,9 @@ use Domain\Automation\Contracts\Action;
 use Domain\Automation\Contracts\ActsInHome;
 use Domain\Automation\Contracts\ConfiguresAction;
 use Domain\Automation\Data\ActionData;
+use Domain\Automation\Data\ActionDescriptionData;
 use Domain\Automation\Data\ChosenActionData;
+use Domain\Automation\Dto\ActionForm;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Exceptions\RegistrationConflict;
 
@@ -79,6 +81,28 @@ final readonly class ActionRegistry
     public function all(): array
     {
         return array_map(static fn (JournalClass $class): Action => $class->make(), $this->classes());
+    }
+
+    /**
+     * What each action says of itself, by its key.
+     *
+     * @return array<string, ActionDescriptionData>
+     */
+    public function descriptions(): array
+    {
+        return array_map(static fn (Action $action): ActionDescriptionData => $action->describe(), $this->all());
+    }
+
+    /**
+     * The form of each action that has fields of its own, by its key.
+     *
+     * @return array<string, ActionForm>
+     */
+    public function forms(): array
+    {
+        $configured = array_filter($this->all(), static fn (Action $action): bool => $action instanceof ConfiguresAction);
+
+        return array_map(ActionForm::of(...), $configured);
     }
 
     /**

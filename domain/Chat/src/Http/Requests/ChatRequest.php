@@ -14,7 +14,7 @@ use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Entries\ChatChangeCursor;
 use Domain\Chat\Entries\ChatEntryCursor;
 use Domain\Chat\Http\Requests\Concerns\ChecksChatInput;
-use Domain\Chat\Http\Requests\Concerns\ReadsFileEditKeys;
+use Domain\Chat\Http\Requests\Concerns\ReadsOpenedKeys;
 use Domain\Chat\Policies\ChatPolicy;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxContract;
@@ -31,7 +31,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 class ChatRequest extends RecordRequest implements ConversationChat
 {
     use ParsesOptionalInput;
-    use ReadsFileEditKeys;
+    use ReadsOpenedKeys;
 
     /**
      * The header in which a page sends how far it holds the newest entries of the chat.

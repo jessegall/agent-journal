@@ -8,6 +8,7 @@ use App\Engine\Data\Attributes\AsGiven;
 use App\Engine\Data\JournalDto;
 use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use Carbon\CarbonInterface;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Models\ChatMark;
@@ -108,6 +109,19 @@ final class ChatEntryPage extends JournalDto
     public function marks(): Collection
     {
         return $this->records->whereInstanceOf(ChatMark::class)->values();
+    }
+
+    /**
+     * The records the marks of the page show or open.
+     *
+     * @return list<RecordReference>
+     */
+    public function shownRecords(): array
+    {
+        return $this->marks()
+            ->flatMap(static fn (ChatMark $mark): array => [...$mark->record(), ...$mark->openedRecord()])
+            ->values()
+            ->all();
     }
 
     /**

@@ -1,10 +1,11 @@
 import { expect, it } from "vitest";
-import type { ChatEntryData, SubagentMessageData } from "@generated/types/chat";
+import type { SubagentMessageData } from "@generated/types/chat";
+import type { ChatEntry } from "../../chatEntries";
 import { turnToJoin, type EntryGroup } from "./turnEntries";
 
 let count = 0;
 
-function entryOf(given: Partial<ChatEntryData>): ChatEntryData {
+function entryOf(given: object): ChatEntry {
     count++;
 
     return {
@@ -12,19 +13,18 @@ function entryOf(given: Partial<ChatEntryData>): ChatEntryData {
         isBoundary: false,
         isInline: false,
         groupLine: null,
-        moment: null,
         ...given,
-    } as ChatEntryData;
+    } as ChatEntry;
 }
 
 const text = () => entryOf({ type: "message" });
 const step = () => entryOf({ type: "mark" });
 
-function subagent(type: SubagentMessageData["type"], agentId = "wren"): ChatEntryData {
-    return entryOf({ type: "subagent-message", subagentMessage: { type, agentId } as SubagentMessageData });
+function subagent(type: SubagentMessageData["type"], agentId = "wren"): ChatEntry {
+    return entryOf({ type: "subagent-message", message: { type, agentId } });
 }
 
-function turnsOf(...entries: ChatEntryData[]): string[] {
+function turnsOf(...entries: ChatEntry[]): string[] {
     const turns: EntryGroup[] = [];
 
     for (const entry of entries) {
@@ -35,9 +35,7 @@ function turnsOf(...entries: ChatEntryData[]): string[] {
     }
 
     return turns.map(({ entry, marks }) => {
-        const name = entry.subagentMessage
-            ? `${entry.subagentMessage.type} ${entry.subagentMessage.agentId}`
-            : entry.type;
+        const name = entry.type === "subagent-message" ? `${entry.message.type} ${entry.message.agentId}` : entry.type;
 
         return `${name} x${marks.length}`;
     });
@@ -63,7 +61,7 @@ it("puts subagents started at once together, also with steps between, and never 
 });
 
 it("puts cards that stand in the chat together, also with steps between, and never folds one", () => {
-    const bar = () => entryOf({ type: "card", card: { standsInChat: true } as ChatEntryData["card"] });
+    const bar = () => entryOf({ type: "card", card: { standsInChat: true } });
 
     expect(turnsOf(text(), step(), bar(), step(), bar(), step(), text(), bar())).toEqual([
         "message x1",
@@ -88,7 +86,7 @@ it("keeps reports in a row together", () => {
 });
 
 it("puts the answers to comments on one record together, and those on another apart", () => {
-    const answer = (about: string) => entryOf({ type: "moment", moment: { about } as ChatEntryData["moment"] });
+    const answer = (about: string) => entryOf({ type: "moment", moment: { about } });
 
     expect(turnsOf(answer("task:1"), answer("task:1"), answer("task:2"), text())).toEqual([
         "moment x2",
@@ -98,7 +96,7 @@ it("puts the answers to comments on one record together, and those on another ap
 });
 
 it("keeps a user's comment separate from the next agent answer on the same record", () => {
-    const moment = { about: "task:1" } as ChatEntryData["moment"];
+    const moment = { about: "task:1" };
     const comment = entryOf({ type: "moment", actorId: "user", moment });
     const answer = entryOf({ type: "moment", actorId: "agent", moment });
 

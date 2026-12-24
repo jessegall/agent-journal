@@ -1,27 +1,25 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import SecondaryButton from "@components/button/SecondaryButton.vue";
 import ChosenWordsOffer from "@components/text/ChosenWordsOffer.vue";
 import { translate } from "@shared/translate";
 import { useChosenWords } from "@shared/useChosenWords";
-import { saidDraft } from "../automation/automationDraft";
 
 /**
- * The button under words someone chose in one message of a conversation, which quotes them. Words of two messages, or
- * beside the text of a message, offer nothing.
+ * The button under words someone chose in one message of a conversation, which quotes them, with beside it what the slot
+ * offers for words the author wrote there. Words of two messages, or beside the text of a message, offer nothing.
  */
 
 // ----------[ Setup ]----------
 
 const props = defineProps<{
     log: HTMLElement | null;
-    offersAutomation?: boolean;
 }>();
 
 const emit = defineEmits<{
     quote: [messageId: string, words: string];
-    automate: [messageId: string, words: string];
 }>();
+
+defineSlots<{ offers?: (props: { words: string; messageId: string; letGo: () => void }) => unknown }>();
 
 const MESSAGE = "[data-chat-message]";
 const TEXT = "[data-message-text]";
@@ -38,16 +36,17 @@ const { chosen, letGo } = useChosenWords(messageTextOf);
 
 // ----------[ Computed ]----------
 
-const automationWords = computed(() => {
+/** The chosen words with their message, unless a quote, code or an inserted text is among them. */
+const written = computed(() => {
     const range = chosen.value;
-    if (!props.offersAutomation || range === null || saidDraft(words.value, null) === null) return "";
+    const text = range === null ? null : messageTextOf(range);
+    const message = text === null ? null : messageOf(text);
 
-    const text = messageTextOf(range);
-    if (text === null || /^\s*>/m.test(text.textContent ?? "")) return "";
+    if (range === null || text === null || message === null || /^\s*>/m.test(text.textContent ?? "")) return null;
 
     const containsExcluded = [...text.querySelectorAll(EXCLUDED)].some((node) => range.intersectsNode(node));
 
-    return containsExcluded ? "" : words.value;
+    return containsExcluded ? null : { words: words.value, messageId: message.id.slice(ID_PREFIX.length) };
 });
 
 // ----------[ Watchers ]----------
@@ -84,17 +83,6 @@ function quote(): void {
 
     if (message !== null) emit("quote", message.id.slice(ID_PREFIX.length), quoted);
 }
-
-function automate(): void {
-    const text = chosen.value === null ? null : messageTextOf(chosen.value);
-    const message = text === null ? null : messageOf(text);
-    const phrase = automationWords.value;
-
-    if (message === null || phrase === "") return;
-
-    letGo();
-    emit("automate", message.id.slice(ID_PREFIX.length), phrase);
-}
 </script>
 
 <template>
@@ -107,16 +95,7 @@ function automate(): void {
         @choose="quote"
     >
         <template #after>
-            <SecondaryButton
-                v-if="automationWords"
-                size="small"
-                class="shadow-pop pointer-coarse:h-11"
-                data-automate-selection
-                @mousedown.prevent
-                @click="automate"
-            >
-                {{ translate("chat.frontend.automations.when_this_is_said") }}
-            </SecondaryButton>
+            <slot v-if="written" name="offers" v-bind="written" :let-go="letGo" />
         </template>
     </ChosenWordsOffer>
 </template>

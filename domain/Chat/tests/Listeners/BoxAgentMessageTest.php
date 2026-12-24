@@ -9,10 +9,10 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Options\Some;
 use Domain\Chat\Data\AgentMessageData;
+use Domain\Chat\Data\AgentMessageEntryData;
 use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Entries\ChatEntryPager;
 use Domain\Chat\Entries\ChatEntryReader;
-use Domain\Chat\Enums\ChatEntryType;
 use Domain\Chat\Http\Cards\SubagentsCard;
 use Domain\Chat\Listeners\BoxAgentMessage;
 use Domain\Chat\Tests\Support\OpensCards;
@@ -120,14 +120,13 @@ final class BoxAgentMessageTest extends EngineTestCase
 
         $inShared = MessageFilters::inInbox($this->sharedId);
         $messageId = $this->domain(InboxesApi::class)->messageHeaders($inShared)->sole()->id;
-        $opened = $this->boxesIn($this->chatId)[0]->href->get();
-        $agentId = $this->agent->actorId();
+        $opened = $this->boxesIn($this->chatId)[0]->href;
 
         $this->assertSame("{$this->besideChat()}?at={$messageId}", $opened);
 
         $this->get($opened)->assertInertia(static fn (AssertableInertia $page): AssertableInertia => $page
-            ->where('agentMessages.entries.items.0.text', 'Do the tests pass?')
-            ->where('agentMessages.ownActorIds', [$agentId])
+            ->where('agentMessages.messages.0.text', 'Do the tests pass?')
+            ->where('agentMessages.messages.0.isOwn', true)
             ->where('agentMessages.reader.title', 'Atlas and Hermes'));
     }
 
@@ -143,7 +142,10 @@ final class BoxAgentMessageTest extends EngineTestCase
      */
     private function besideChat(): string
     {
-        return route('chats.agent-messages.show', ['inbox' => $this->chatId, 'record' => $this->sharedId]);
+        return route('chats.agent-messages.show', [
+            'inbox' => $this->chatId,
+            'record' => $this->sharedId,
+        ]);
     }
 
     /**
@@ -163,10 +165,7 @@ final class BoxAgentMessageTest extends EngineTestCase
             name: new Some($name),
         );
 
-        return [
-            $conversation->inbox->id,
-            $this->app->make(ActorResolver::class)->actorOf($conversation->agentActorId),
-        ];
+        return [$conversation->inbox->id, $this->app->make(ActorResolver::class)->actorOf($conversation->agentActorId)];
     }
 
     /**
@@ -186,13 +185,14 @@ final class BoxAgentMessageTest extends EngineTestCase
      * The boxes the user sees in the chat, the first first.
      *
      * @param  string  $chatId
-     * @return list<ChatEntryData>
+     * @return list<AgentMessageEntryData>
      */
     private function boxesIn(string $chatId): array
     {
         $chat = $this->domain(InboxesApi::class)
             ->findMany(InboxFilters::all()->withMembers()->only([$chatId]))
             ->sole();
+
         $entries = $this->app->make(ChatEntryReader::class)->listOf(
             $chat,
             $this->app->make(ChatEntryPager::class)->newest($chat),
@@ -200,16 +200,16 @@ final class BoxAgentMessageTest extends EngineTestCase
 
         return array_values(array_filter(
             $entries->items,
-            static fn (ChatEntryData $entry): bool => $entry->type->is(ChatEntryType::AgentMessage),
+            static fn (ChatEntryData $entry): bool => $entry instanceof AgentMessageEntryData,
         ));
     }
 
     /**
-     * @param  ChatEntryData  $box
+     * @param  AgentMessageEntryData  $box
      * @return AgentMessageData
      */
-    private static function heldBy(ChatEntryData $box): AgentMessageData
+    private static function heldBy(AgentMessageEntryData $box): AgentMessageData
     {
-        return $box->agentMessage->get();
+        return $box->box;
     }
 }

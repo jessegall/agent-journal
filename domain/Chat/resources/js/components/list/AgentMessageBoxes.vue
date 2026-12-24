@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { AgentMessageStateData, ChatEntryData } from "@generated/types/chat";
+import type { AgentMessageEntryData, AgentMessageStateData } from "@generated/types/chat";
 import AgentMessageBox from "./AgentMessageBox.vue";
 
 /**
@@ -10,7 +10,7 @@ import AgentMessageBox from "./AgentMessageBox.vue";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    entries: ChatEntryData[];
+    entries: AgentMessageEntryData[];
     states: AgentMessageStateData[];
 }>();
 
@@ -18,10 +18,8 @@ const COMPACT_FROM = 4;
 
 // ----------[ Methods ]----------
 
-function stateOf(entry: ChatEntryData): AgentMessageStateData | undefined {
-    const box = entry.agentMessage;
-
-    return box?.isLast ? props.states.find((state) => state.inboxId === box.inboxId) : undefined;
+function stateOf({ box }: AgentMessageEntryData): AgentMessageStateData | undefined {
+    return box.isLast ? props.states.find((state) => state.inboxId === box.inboxId) : undefined;
 }
 </script>
 

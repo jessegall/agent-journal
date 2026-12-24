@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import type { ChatEntryData, RecordCardData } from "@generated/types/chat";
+import type { ChatCardEntryData, RecordCardData } from "@generated/types/chat";
 import { menuHosted } from "@shared/testing/pageActionHost";
 import { shell } from "@shared/testing/shellTesting";
 import type { CardPlaces } from "../../composables/useCardPlaces";
@@ -14,7 +14,7 @@ vi.mock("@inertiajs/vue3", () => ({
 
 const { default: ChatCardBars } = await import("./ChatCardBars.vue");
 
-function entryOf(id: string, status: RecordCardData["status"] = "open"): ChatEntryData {
+function entryOf(id: string, status: RecordCardData["status"] = "open"): ChatCardEntryData {
     const card: RecordCardData = {
         label: "Command",
         title: `Process ${id}`,
@@ -28,7 +28,7 @@ function entryOf(id: string, status: RecordCardData["status"] = "open"): ChatEnt
         standsInChat: true,
     };
 
-    return { id, type: "card", card } as ChatEntryData;
+    return { id, type: "card", card } as ChatCardEntryData;
 }
 
 function places(given: Partial<CardPlaces> = {}): CardPlaces {

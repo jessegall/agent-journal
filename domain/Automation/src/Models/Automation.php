@@ -329,6 +329,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         }
 
         $this->fillFromData($data);
+
         $this->nameCheck();
 
         $this->action = $action;
@@ -341,6 +342,7 @@ final class Automation extends RootModel implements ApiRecordProvider
 
         if (! $this->decision->permitsWork()) {
             $this->clearTimes();
+
             $this->scheduleCheck();
         } elseif ($this->hasUsedOnce()) {
             $this->clearTimes();
@@ -379,6 +381,7 @@ final class Automation extends RootModel implements ApiRecordProvider
             $this->status = AutomationStatus::Off;
 
             $this->clearTimes();
+
             $this->scheduleCheck();
         }
 
@@ -539,10 +542,12 @@ final class Automation extends RootModel implements ApiRecordProvider
         }
 
         $id = (string) Str::ulid();
+
         $this->check_attempt = $id;
         $this->check_at = $now->addMinutes(self::CHECK_LEASE_MINUTES);
 
         $this->save();
+
         $this->raise(new AutomationUpdated($this->id, $this->place));
 
         return new Some($id);
@@ -561,8 +566,10 @@ final class Automation extends RootModel implements ApiRecordProvider
         }
 
         $this->check_attempt->clear();
+
         $hadFailed = $this->check_state->map(static fn (CheckStateData $state): bool => $state->wasFailing)
             ->getOrElse(false);
+
         $now = CarbonImmutable::now();
         $waiting = $result->status === CheckStatus::Waiting;
         $failed = $result->status->isFailure();
@@ -575,6 +582,7 @@ final class Automation extends RootModel implements ApiRecordProvider
             $output = $this->check_state->map(static fn (CheckStateData $state): string => $state->result->output);
             $waitingResult = new CheckResultData(CheckStatus::Waiting, $output->getOrElse(''));
             $at = $this->check_state->map(static fn (CheckStateData $state): string => $state->at)->getOrElse('');
+
             $this->check_state = new CheckStateData($waitingResult, $at, $hadFailed);
         }
 
@@ -1426,6 +1434,18 @@ final class Automation extends RootModel implements ApiRecordProvider
         $query->where(static fn (Builder $waiting) => $waiting->where('status', AutomationStatus::On)
             ->orWhere(static fn (Builder $used) => $used->where('status', AutomationStatus::Done)
                 ->where('limit', Limit::Once)->whereNotNull('last_run_at')));
+    }
+
+    /**
+     * Keeps those that wait for a decision on their reach, or were refused it.
+     *
+     * @param  Builder<self>  $query
+     * @return void
+     */
+    #[Scope]
+    protected function heldBack(Builder $query): void
+    {
+        $query->whereIn('decision', [ReachDecision::Pending, ReachDecision::Declined]);
     }
 
     /**

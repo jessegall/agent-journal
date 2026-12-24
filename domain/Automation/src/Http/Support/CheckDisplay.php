@@ -36,18 +36,46 @@ final readonly class CheckDisplay
         return Option::when($visible, fn (): CheckDisplayData => $this->dataOf($viewer, $automation));
     }
 
+    /**
+     * The readable results of those among the automations that check something, by the id of the automation.
+     *
+     * @param  Actor  $viewer
+     * @param  list<string>  $ids
+     * @return array<string, CheckDisplayData>
+     */
+    public function displaysOf(Actor $viewer, array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        $displays = [];
+
+        foreach (Automation::query()->whereKey($ids)->get() as $automation) {
+            foreach ($this->of($viewer, $automation) as $display) {
+                $displays[$automation->id] = $display;
+            }
+        }
+
+        return $displays;
+    }
+
     /** The display of a check in a readable folder. */
     private function dataOf(Actor $viewer, Automation $automation): CheckDisplayData
     {
         $state = $automation->check_state;
         $isRunning = $automation->check_attempt->isDefined();
+
         $status = $isRunning
             ? Option::fromValue(CheckStatus::Running)
             : $state->map(static fn (CheckStateData $one): CheckStatus => $one->result->status);
+
         $label = $status->map(static fn (CheckStatus $one): string => $one->label())
             ->getOrElse(__('automation.check.status.new'));
+
         $canRun = ! $isRunning && $automation->decision->permitsWork() && $this->policy->update($viewer, $automation);
         $run = Option::when($canRun, static fn (): PageActionData => self::runAction($automation));
+
         $at = $automation->checkStartedAt()->orElse(
             $state->flatMap(static fn (CheckStateData $one): Option => Option::fromValue($one->at)),
         );

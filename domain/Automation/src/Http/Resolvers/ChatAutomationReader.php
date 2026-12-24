@@ -1,0 +1,263 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Automation\Http\Resolvers;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
+use App\Http\Actions\ReaderActionAddress;
+use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
+use Domain\Automation\Contracts\AutomationContract;
+use Domain\Automation\Data\ActionDescriptionData;
+use Domain\Automation\Data\ChatAutomationActionData;
+use Domain\Automation\Data\ChatAutomationEventData;
+use Domain\Automation\Data\ChatAutomationPlaceData;
+use Domain\Automation\Data\ChatAutomationsData;
+use Domain\Automation\Data\ChatAutomationSpeakerData;
+use Domain\Automation\Data\SaidTriggerData;
+use Domain\Automation\Dto\ActionForm;
+use Domain\Automation\Http\Support\ChatAutomationItemFactory;
+use Domain\Automation\Http\Support\CheckDisplay;
+use Domain\Automation\Support\ActionRegistry;
+use Domain\Automation\Support\CheckRunners;
+use Domain\Automation\Support\PlaceAccessRegistry;
+use Domain\Automation\Support\ReachReviewReader;
+use Domain\Automation\Support\TriggerRegistry;
+use Domain\Chat\ChatDomain;
+use Domain\Chat\Contracts\ChatApi;
+use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
+use Illuminate\Support\Collection;
+
+/**
+ * Reads automations of a chat as its card and their own page show them, with what the form lets someone choose from.
+ */
+#[RequiresOptionalDomain(ChatDomain::class)]
+final readonly class ChatAutomationReader
+{
+    public function __construct(
+        private ActionRegistry $actions,
+        private TriggerRegistry $triggers,
+        private CheckRunners $runners,
+        private CheckDisplay $checks,
+        private ReachReviewReader $reviews,
+        private PlaceAccessRegistry $access,
+        private ChatApi $chats,
+        private InboxesApi $inboxes,
+        private ActorNameReader $names,
+        private CurrentActor $current,
+    ) {}
+
+    /**
+     * The selected automations and the form choices for their chat.
+     *
+     * @param  RecordReference  $place
+     * @param  Collection<string, covariant AutomationContract>  $automations
+     * @return ChatAutomationsData
+     */
+    public function dataFor(RecordReference $place, Collection $automations): ChatAutomationsData
+    {
+        $viewer = $this->current->actor();
+        $canChange = $this->access->mayWrite($viewer, $place);
+        $actions = $this->actions->descriptions();
+        $forms = $this->actions->forms();
+        $events = $this->triggers->labels();
+        $memberIds = $this->inboxes->findMemberIds($place->id);
+        $names = $this->names->namesOf([...$memberIds, ...self::actorsIn($automations, $actions)]);
+
+        $items = new ChatAutomationItemFactory(
+            viewerId: $viewer->actorId(),
+            names: $names,
+            events: $events,
+            actions: $actions,
+            forms: $forms,
+            places: $this->visiblePlacesOf($viewer, $automations),
+            reviews: $this->reviews->reviewsFor($viewer, self::idsOf($automations)),
+            checks: $this->checks->displaysOf($viewer, self::idsOf($automations->filter(self::isCheck(...)))),
+            insertedTextNames: $this->chats->insertedTextNames(),
+        );
+
+        return new ChatAutomationsData(
+            items: $automations->map($items->itemOf(...))->values()->all(),
+            actions: self::actionChoices($actions, $forms),
+            speakers: ChatAutomationSpeakerData::listOf($memberIds, $names),
+            canChange: $canChange,
+            place: $place->toText(),
+            createHref: ReaderActionAddress::withoutRecord(CreateAutomationCommand::class),
+            destinations: $canChange ? $this->placeChoices(InboxFilters::writableBy($viewer), $place->id) : [],
+            sources: $canChange ? $this->placeChoices(InboxFilters::forActor($viewer), $place->id) : [],
+            events: self::eventChoices($events),
+            checkTargets: $canChange ? $this->runners->choices($viewer, $place) : [],
+        );
+    }
+
+    /**
+     * The actions the form lets someone choose from.
+     *
+     * @param  array<string, ActionDescriptionData>  $actions
+     * @param  array<string, ActionForm>  $forms
+     * @return list<ChatAutomationActionData>
+     */
+    private static function actionChoices(array $actions, array $forms): array
+    {
+        $choices = [];
+
+        foreach ($actions as $key => $action) {
+            $form = $forms[$key] ?? new ActionForm();
+
+            $choices[] = new ChatAutomationActionData(
+                $key,
+                $action->label,
+                $action->needsText,
+                $form->fields,
+                $form->required,
+            );
+        }
+
+        return $choices;
+    }
+
+    /**
+     * The events the form lets someone choose from.
+     *
+     * @param  array<string, string>  $events  the label of each event by its key
+     * @return list<ChatAutomationEventData>
+     */
+    private static function eventChoices(array $events): array
+    {
+        $choices = [];
+
+        foreach ($events as $key => $label) {
+            $choices[] = new ChatAutomationEventData($key, $label);
+        }
+
+        return $choices;
+    }
+
+    /** Whether the automation waits for a command to fail. */
+    private static function isCheck(AutomationContract $automation): bool
+    {
+        return $automation->trigger->check()->isDefined();
+    }
+
+    /**
+     * The ids of the automations.
+     *
+     * @param  Collection<string, covariant AutomationContract>  $automations
+     * @return list<string>
+     */
+    private static function idsOf(Collection $automations): array
+    {
+        return $automations->keys()->values()->all();
+    }
+
+    /**
+     * Everyone the automations name: who made them, whose words they wait for, and who they do something for. They may
+     * have left the chat.
+     *
+     * @param  Collection<string, covariant AutomationContract>  $automations
+     * @param  array<string, ActionDescriptionData>  $actions
+     * @return list<string>
+     */
+    private static function actorsIn(Collection $automations, array $actions): array
+    {
+        return [
+            ...self::speakersIn($automations),
+            ...self::actionActors($automations, $actions),
+            ...$automations->map(static fn (AutomationContract $one): string => $one->actorId)->values()->all(),
+        ];
+    }
+
+    /**
+     * The ids of those whose words the automations wait for, who may have left the chat.
+     *
+     * @param  Collection<string, covariant AutomationContract>  $automations
+     * @return list<string>
+     */
+    private static function speakersIn(Collection $automations): array
+    {
+        $ids = [];
+
+        foreach ($automations as $automation) {
+            array_push($ids, ...$automation->trigger->said()->flatMap(
+                static fn (SaidTriggerData $said): Option => $said->actorId,
+            ));
+        }
+
+        return $ids;
+    }
+
+    /**
+     * The saved recipients and assignees to show with the action.
+     *
+     * @param  Collection<string, covariant AutomationContract>  $automations
+     * @param  array<string, ActionDescriptionData>  $actions
+     * @return list<string>
+     */
+    private static function actionActors(Collection $automations, array $actions): array
+    {
+        $ids = [];
+
+        foreach ($automations as $automation) {
+            foreach (Option::fromArraysValue($actions, $automation->action->key) as $description) {
+                if ($description->namesRecipient) {
+                    $ids[] = $automation->action->recipientId;
+                }
+
+                foreach ($description->assigneeField as $field) {
+                    array_push($ids, ...Option::fromArraysValue($automation->action->input, $field));
+                }
+            }
+        }
+
+        return $ids;
+    }
+
+    /**
+     * The viewer's eligible chats besides the home.
+     *
+     * @param  InboxFilters  $filters
+     * @param  string  $home
+     * @return list<ChatAutomationPlaceData>
+     */
+    private function placeChoices(InboxFilters $filters, string $home): array
+    {
+        return $this->inboxes->findMany($filters->except($home))->map(self::placeOf(...))->values()->all();
+    }
+
+    /** The label and id of a chat already known to be readable. */
+    private static function placeOf(InboxContract $inbox): ChatAutomationPlaceData
+    {
+        return new ChatAutomationPlaceData($inbox->id, $inbox->label);
+    }
+
+    /**
+     * The additional chats named by the definitions that the viewer can read.
+     *
+     * @param  Actor  $viewer
+     * @param  Collection<string, covariant AutomationContract>  $automations
+     * @return array<string, ChatAutomationPlaceData>
+     */
+    private function visiblePlacesOf(Actor $viewer, Collection $automations): array
+    {
+        $ids = [];
+
+        foreach ($automations as $automation) {
+            $destination = Option::fromArraysValue($automation->action->input, 'to');
+
+            array_push($ids, ...$automation->trigger->sourceInbox(), ...$destination);
+        }
+
+        if ($ids === []) {
+            return [];
+        }
+
+        return $this->chats->visibleChats($viewer, $ids)->map(self::placeOf(...))->all();
+    }
+}

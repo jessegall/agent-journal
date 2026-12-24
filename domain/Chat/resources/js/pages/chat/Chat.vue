@@ -33,7 +33,7 @@ const props =
             | "cardContents"
             | "openPanel"
             | "conversation"
-            | "automationChoices"
+            | "wordsOffers"
             | "entries"
             | "newestEntries"
             | "agentBar"
@@ -92,7 +92,7 @@ function followStartShow(isAlone: boolean): void {
         <ChatConversation
             ref="conversationView"
             :conversation="conversation"
-            :automation-choices="automationChoices"
+            :words-offers="wordsOffers"
             :entries="entries"
             :newest-entries="newestEntries"
             :agent-bar="agentBar"

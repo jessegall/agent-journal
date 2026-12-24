@@ -4,9 +4,9 @@ import type { HttpRequestConfig } from "@inertiajs/core";
 import { requestedNames } from "@shared/automaticRequests";
 import { gatherLiveProps } from "@shared/liveReloadQueue";
 import { useViewerEvent } from "@shared/useViewerEvent";
-import { joinChanges, joinEntries, joinStep, joinSteps, lacksEntries } from "../chatEntries";
+import { joinChanges, joinEntries, joinStep, joinSteps, lacksEntries, type ChatEntry } from "../chatEntries";
 import { useConversationHost } from "../conversationHost";
-import type { ChatEntryChangesData, ChatEntryData, ChatEntryListData } from "@generated/types/chat";
+import type { ChatEntryChangesData, ChatEntryListData, ChatMessageEntryData } from "@generated/types/chat";
 
 /** What a page of a chat sends of its entries: the pages read so far, and what changed among the newest ones. */
 interface ChatEntryProps {
@@ -23,38 +23,38 @@ export const CHANGE_CURSOR_HEADER = "Journal-Chat-Change-Cursor";
 const STEP_SHOWN = ".ChatStepShown";
 
 /** A step an agent took, with its line; none when it was too big to send. */
-type StepShown = { inboxId: string; entry?: ChatEntryData };
+type StepShown = { inboxId: string; entry?: ChatEntry };
 
 /**
  * The entries of one chat: the pages the reader scrolled to, joined with what changed among the newest ones, which
  * every event reads again once the reader is at the end, as reading an entry opens it. Each read of them sends how far
  * the page holds the chat, so only the entries changed since come back. A step of an agent comes with its line in its
  * broadcast, so nothing is asked for. The generation goes up when a page replaced the others; the arrived ids are the
- * entries others added since the chat was opened. A change of the viewer shows at once through changeEntry, until the
+ * entries others added since the chat was opened. A change of the viewer shows at once through changeMessage, until the
  * entry is read again.
  */
 export function useChatEntries(props: ChatEntryProps): {
-    entries: ShallowRef<ChatEntryData[]>;
+    entries: ShallowRef<ChatEntry[]>;
     generation: Ref<number>;
     arrivedIds: ShallowRef<ReadonlySet<string>>;
     isAtEnd: Ref<boolean>;
-    changeEntry: (id: string, changed: Partial<ChatEntryData>) => void;
+    changeMessage: (id: string, changed: Partial<ChatMessageEntryData>) => void;
 } {
     const newestName = useConversationHost().nameOf("newestEntries");
-    const entries = shallowRef<ChatEntryData[]>([]);
+    const entries = shallowRef<ChatEntry[]>([]);
     const generation = ref(0);
     const arrivedIds = shallowRef<ReadonlySet<string>>(new Set());
     let isOpen = false;
     let chatKey: string | null = null;
     const isAtEnd = ref(false);
     let isWaiting = false;
-    let readItems: ReadonlySet<ChatEntryData> = new Set();
+    let readItems: ReadonlySet<ChatEntry> = new Set();
     // How far the entries shown hold the chat; a page joined later never moves it on, as it holds only its own part.
     let changeCursor: string | null = null;
     // The steps that came by themselves since the newest entries were last asked for, which that read may not know.
-    let newSteps: ChatEntryData[] = [];
+    let newSteps: ChatEntry[] = [];
 
-    function startWith(items: readonly ChatEntryData[], reachesEnd: boolean, cursor: string): void {
+    function startWith(items: readonly ChatEntry[], reachesEnd: boolean, cursor: string): void {
         arrivedIds.value = new Set();
         entries.value = [...items];
         isAtEnd.value = reachesEnd;
@@ -102,7 +102,7 @@ export function useChatEntries(props: ChatEntryProps): {
         startWith(joinSteps(changes.items, newSteps, changes.previousPosition), true, changes.changeCursor);
     }
 
-    function showWithArrivals(joined: ChatEntryData[]): void {
+    function showWithArrivals(joined: ChatEntry[]): void {
         arrivedIds.value = new Set([...arrivedIds.value, ...arrivalsIn(joined)]);
         entries.value = joined;
     }
@@ -138,8 +138,10 @@ export function useChatEntries(props: ChatEntryProps): {
         return { ...config, headers: { ...config.headers, [CHANGE_CURSOR_HEADER]: cursors } };
     }
 
-    function changeEntry(id: string, changed: Partial<ChatEntryData>): void {
-        entries.value = entries.value.map((entry) => (entry.id === id ? { ...entry, ...changed } : entry));
+    function changeMessage(id: string, changed: Partial<ChatMessageEntryData>): void {
+        entries.value = entries.value.map((entry) =>
+            entry.type === "message" && entry.id === id ? { ...entry, ...changed } : entry,
+        );
     }
 
     // Inertia reads a live prop again only while the page holds it.
@@ -154,7 +156,7 @@ export function useChatEntries(props: ChatEntryProps): {
     }
 
     // What others added below the newest entry shown; your own message replaces the one shown while it was sent.
-    function arrivalsIn(joined: ChatEntryData[]): string[] {
+    function arrivalsIn(joined: ChatEntry[]): string[] {
         const newestShown = entries.value.at(-1);
 
         if (!isOpen || newestShown === undefined) return [];
@@ -180,5 +182,5 @@ export function useChatEntries(props: ChatEntryProps): {
 
     isOpen = true;
 
-    return { entries, generation, arrivedIds, isAtEnd, changeEntry };
+    return { entries, generation, arrivedIds, isAtEnd, changeMessage };
 }

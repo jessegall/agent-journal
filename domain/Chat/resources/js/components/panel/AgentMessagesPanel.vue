@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from "vue";
+import { useTemplateRef } from "vue";
 import RecordReader from "@components/reader/RecordReader.vue";
 import type { AgentMessagesData } from "@generated/types/chat";
 import { useOpenedMessage } from "../../composables/useOpenedMessage";
@@ -24,13 +24,9 @@ defineOptions({
 
 const list = useTemplateRef<HTMLElement>("list");
 
-// ----------[ Computed ]----------
-
-const messages = computed(() => (props.agentMessages?.entries.items ?? []).filter(({ type }) => type === "message"));
-
 // ----------[ Composables ]----------
 
-const { litId } = useOpenedMessage(list, () => messages.value.map(({ id }) => id));
+const { litId } = useOpenedMessage(list, () => (props.agentMessages?.messages ?? []).map(({ id }) => id));
 </script>
 
 <template>
@@ -38,7 +34,7 @@ const { litId } = useOpenedMessage(list, () => messages.value.map(({ id }) => id
         <RecordReader :reader="agentMessages.reader">
             <template #main>
                 <div ref="list" data-agent-messages>
-                    <AgentTalk :entries="messages" :own-actor-ids="agentMessages.ownActorIds" :lit-id="litId" />
+                    <AgentTalk :messages="agentMessages.messages" :lit-id="litId" />
                 </div>
             </template>
         </RecordReader>

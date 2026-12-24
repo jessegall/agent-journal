@@ -1,6 +1,5 @@
 import { router, usePage } from "@inertiajs/vue3";
 import type {
-    AutomateMessageMenuActionData,
     ChatLayoutData,
     ChatTabData,
     CopyMessageMenuActionData,
@@ -24,7 +23,6 @@ export type ChatMessageControls = {
     edit: () => void;
     copy: () => void;
     react: (reaction: string) => void;
-    automate?: (phrase: string) => void;
 };
 
 /** The capability a mounted message lends to its menu. */
@@ -98,10 +96,6 @@ export default {
     },
     "chat.quote": {
         execute: (action: QuoteMessageMenuActionData, context: Execution) => controlsOf(context).quote(),
-    },
-    "chat.automate-message": {
-        execute: (action: AutomateMessageMenuActionData, context: Execution) =>
-            controlsOf(context).automate?.(action.phrase),
     },
     "chat.edit": {
         execute: (action: EditMessageMenuActionData, context: Execution) => controlsOf(context).edit(),

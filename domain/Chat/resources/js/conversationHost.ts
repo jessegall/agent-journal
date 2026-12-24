@@ -18,9 +18,6 @@ export type ConversationHost = {
 
 export const conversationHost: InjectionKey<ConversationHost> = Symbol("conversationHost");
 
-/** The key of the chat a part of its conversation belongs to. */
-export const conversationKey: InjectionKey<() => string> = Symbol("conversationKey");
-
 /** The page of the chat itself, which holds each value by its own name and answers every link to the chat. */
 const CHAT_PAGE: ConversationHost = {
     isWindow: false,

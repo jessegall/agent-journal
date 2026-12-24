@@ -2,20 +2,25 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { shell } from "@shared/testing/shellTesting";
-import type { SubagentCallData, ChatTerminalLineData } from "@generated/types/chat";
+import type { ChatTerminalLineData } from "@generated/types/chat";
 
-interface Reload {
-    data: { call: string };
-    onSuccess: (page: { props: { subagentCalls: SubagentCallData[] } }) => void;
-    onFinish: () => void;
+let seen: IntersectionObserverCallback[] = [];
+
+class SeenObserver {
+    constructor(callback: IntersectionObserverCallback) {
+        seen.push(callback);
+    }
+    observe() {}
+    unobserve() {}
+    disconnect() {}
 }
 
-const { reload } = vi.hoisted(() => ({ reload: vi.fn<(options: Reload) => void>() }));
+vi.stubGlobal("IntersectionObserver", SeenObserver);
 
 vi.mock("@inertiajs/vue3", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@inertiajs/vue3")>()),
     usePage: () => ({ props: { shell } }),
-    router: { reload, on: () => () => undefined },
+    router: { reload: () => undefined, on: () => () => undefined },
 }));
 
 const { default: ChatTerminalLine } = await import("./ChatTerminalLine.vue");
@@ -32,28 +37,21 @@ const line: ChatTerminalLineData = {
     processLabel: null,
 };
 
-const PRINTED: SubagentCallData = {
-    key: "t1",
-    input: "{}",
-    output: null,
-    command: { ...line, output: "A.php", isOutputLeftOut: false },
-    refusal: null,
-};
-
-function shownLine(isOpen: boolean, changes: Partial<ChatTerminalLineData> = {}) {
-    return mount(menuHosted(ChatTerminalLine), { props: { line: { ...line, ...changes }, isOpen } });
+function shownLine(isOpen: boolean, changes: Partial<ChatTerminalLineData> = {}, more: object = {}) {
+    return mount(menuHosted(ChatTerminalLine), { props: { line: { ...line, ...changes }, isOpen, ...more } });
 }
 
-async function answer(outputs: SubagentCallData[]): Promise<void> {
-    const options = reload.mock.lastCall![0];
-    options.onSuccess({ props: { subagentCalls: outputs } });
-    options.onFinish();
+async function showLine(): Promise<void> {
+    await flushPromises();
+
+    const entry = { isIntersecting: true, time: 1 } as IntersectionObserverEntry;
+    for (const tell of seen) tell([entry], {} as IntersectionObserver);
 
     await flushPromises();
 }
 
 describe("ChatTerminalLine", () => {
-    beforeEach(() => reload.mockReset());
+    beforeEach(() => (seen = []));
 
     it("shows a background process number beside its command", () => {
         const view = shownLine(false, { processLabel: "Process 12" });
@@ -62,36 +60,45 @@ describe("ChatTerminalLine", () => {
         expect(view.get("[data-chat-terminal-text]").text()).toBe("ls src");
     });
 
-    it("reads what the command printed when it opens, and only once", async () => {
+    it("wants what the command printed once it is open and in sight", async () => {
         const view = shownLine(false);
-        expect(reload).not.toHaveBeenCalled();
+        const wanted = () => view.findComponent(ChatTerminalLine).emitted("read") ?? [];
+        await showLine();
+        expect(wanted()).toHaveLength(0);
 
-        await view.setProps({ isOpen: true });
-        expect(reload.mock.lastCall![0].data).toEqual({ call: "t1" });
-        expect(view.find("[data-chat-terminal-reading]").exists()).toBe(true);
+        const open = shownLine(true);
+        const wantedOpen = () => open.findComponent(ChatTerminalLine).emitted("read") ?? [];
+        expect(wantedOpen()).toHaveLength(0);
+        expect(open.find("[data-chat-terminal-reading]").exists()).toBe(true);
 
-        await answer([PRINTED]);
-        expect(view.get("[data-chat-terminal-output]").text()).toBe("A.php");
+        await showLine();
+        expect(wantedOpen()).toHaveLength(1);
 
-        await view.setProps({ isOpen: false });
-        await view.setProps({ isOpen: true });
-        expect(reload).toHaveBeenCalledTimes(1);
+        await open.setProps({ readOutput: "A.php" });
+        expect(open.get("[data-chat-terminal-output]").text()).toBe("A.php");
+        expect(open.find("[data-chat-terminal-reading]").exists()).toBe(false);
     });
 
     it("offers to read it again when that failed", async () => {
-        const view = shownLine(true);
-        await answer([]);
+        const view = shownLine(true, {}, { hasFailed: true });
 
         await view.get("[data-chat-terminal-reading] button").trigger("click");
-        await answer([PRINTED]);
 
-        expect(view.get("[data-chat-terminal-output]").text()).toBe("A.php");
+        expect(view.findComponent(ChatTerminalLine).emitted("read")).toHaveLength(1);
     });
 
-    it("reads nothing for a command that came with its output or printed none", () => {
-        shownLine(true, { output: "A.php", isOutputLeftOut: false });
-        shownLine(true, { isOutputLeftOut: false });
+    it("wants nothing for a command that came with its output, printed none or was refused", async () => {
+        const views = [
+            shownLine(true, { output: "A.php", isOutputLeftOut: false }),
+            shownLine(true, { isOutputLeftOut: false }),
+            shownLine(true, { refusal: "Not now." }),
+        ];
+        await showLine();
 
-        expect(reload).not.toHaveBeenCalled();
+        expect(views.map((view) => view.findComponent(ChatTerminalLine).emitted("read"))).toEqual([
+            undefined,
+            undefined,
+            undefined,
+        ]);
     });
 });

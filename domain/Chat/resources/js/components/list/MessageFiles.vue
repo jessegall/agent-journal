@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import Icon from "@components/icon/Icon.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
-import type { ChatEntryData } from "@generated/types/chat";
+import type { ChatMessageEntryData } from "@generated/types/chat";
 import { pictureOf, sentPictureOf } from "../../sentImages";
 
 /** The files of a sent or pending message. */
@@ -10,7 +10,7 @@ import { pictureOf, sentPictureOf } from "../../sentImages";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    attachments?: ChatEntryData["attachments"];
+    attachments?: ChatMessageEntryData["attachments"];
     files?: File[];
 }>();
 

@@ -6,6 +6,7 @@ namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
 use App\Http\Data\RecordReaderData;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -16,12 +17,11 @@ final class AgentMessagesData extends JournalData
 {
     /**
      * @param  RecordReaderData  $reader  the agents that write, and what one of them does now
-     * @param  ChatEntryListData  $entries  the newest messages, the first written first
-     * @param  list<string>  $ownActorIds  the writers whose chat it is, who stand on the right
+     * @param  list<TalkMessageData>  $messages  the newest messages, the first written first
      */
     public function __construct(
         public readonly RecordReaderData $reader,
-        public readonly ChatEntryListData $entries,
-        public readonly array $ownActorIds,
+        #[DataCollectionOf(TalkMessageData::class)]
+        public readonly array $messages,
     ) {}
 }

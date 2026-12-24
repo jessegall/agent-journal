@@ -2,10 +2,9 @@
 import { Link, usePage } from "@inertiajs/vue3";
 import { computed } from "vue";
 import Icon from "@components/icon/Icon.vue";
-import { clockTime } from "@shared/format";
 import { translate } from "@shared/translate";
-import type { AgentMessageStateData, ChatEntryData } from "@generated/types/chat";
-import ChatAvatar from "../display/ChatAvatar.vue";
+import type { AgentMessageEntryData, AgentMessageStateData } from "@generated/types/chat";
+import TalkHead from "../talk/TalkHead.vue";
 
 /**
  * What agents write to each other, as one box: who wrote to whom, the newest message, the one before it in a line above,
@@ -15,7 +14,7 @@ import ChatAvatar from "../display/ChatAvatar.vue";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    entry: ChatEntryData;
+    entry: AgentMessageEntryData;
     state?: AgentMessageStateData;
     compact?: boolean;
 }>();
@@ -25,14 +24,19 @@ const page = usePage();
 // ----------[ Computed ]----------
 
 const isOpen = computed(() => {
-    const { pathname, search } = new URL(props.entry.href!, window.location.origin);
+    const { pathname, search } = new URL(props.entry.href, window.location.origin);
 
     return page.url === `${pathname}${search}`;
 });
-const box = computed(() => props.entry.agentMessage!);
-const recipients = computed(() => andMore(box.value.recipients.map((recipient) => recipient.name)));
+const box = computed(() => props.entry.box);
+const writer = computed(() => ({ name: props.entry.author.name, author: props.entry.author }));
+
+const recipients = computed(() => ({
+    name: andMore(box.value.recipients.map((recipient) => recipient.name)),
+    author: box.value.recipients[0],
+}));
+
 const files = computed(() => andMore(box.value.fileNames));
-const time = computed(() => clockTime(props.entry.at));
 
 const count = computed(() => {
     if (props.compact || box.value.count < 2) return null;
@@ -51,7 +55,7 @@ function andMore(names: string[]): string {
 
 <template>
     <Link
-        :href="entry.href!"
+        :href="entry.href"
         preserve-scroll
         preserve-state
         class="relative flex flex-col px-3 py-[9px] text-text-3 first:rounded-t-field last:rounded-b-field hover:bg-hover focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-focus not-first:border-t not-first:border-line"
@@ -59,15 +63,7 @@ function andMore(names: string[]): string {
         :aria-current="isOpen || undefined"
         data-agent-message-box
     >
-        <span class="flex h-4.5 min-w-0 items-center gap-1.5 text-badge">
-            <ChatAvatar :author="entry.author" />
-            <span class="truncate font-medium text-text-2">{{ entry.author.name }}</span>
-            <Icon name="arrow" :size="12" class="flex-none text-text-4" />
-            <span class="sr-only">{{ translate("chat.frontend.list.agent_message.to") }}</span>
-            <template v-if="box.recipients.length > 0"><ChatAvatar :author="box.recipients[0]" /></template>
-            <span class="truncate">{{ recipients }}</span>
-            <span class="ml-auto flex-none pl-2 text-meta tabular-nums">{{ time }}</span>
-        </span>
+        <TalkHead :from="writer" :to="recipients" :at="entry.at" is-small />
         <template v-if="box.previous && !compact">
             <span class="mt-1.5 flex min-w-0 gap-1.5 border-l-2 border-line pl-2 text-small" data-agent-message-before>
                 <span class="flex-none font-medium text-text-2">{{ box.previous.authorName }}</span>
