@@ -166,7 +166,6 @@ readonly title: string,
 readonly subject: string | null,
 };
 export type ChatAgentBarData = {
-readonly isWorking: boolean,
 readonly restingLabel: string,
 readonly agent: ChatAgentData | null,
 readonly workingLabel: string,

@@ -275,7 +275,8 @@ export type AgentStartStatus = 'running' | 'finished' | 'failed';
 export type AgentStatus = {
 readonly actorId: string,
 readonly owesReply: boolean,
-readonly runsElsewhere: boolean,
+readonly isOnline: boolean,
+readonly isAway: boolean,
 readonly awaited: string | null,
 readonly startLine: string | null,
 readonly hasFailedStart: boolean,
