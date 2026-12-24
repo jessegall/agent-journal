@@ -42,7 +42,8 @@ report_docker_app() {
         return 0
     fi
     printf 'orbstack\n' > "$1/docker-app"
-    docker ps --format '{{.Label "com.docker.compose.project"}}' 2> /dev/null | sort -u | sed '/^$/d' > "$1/docker-projects.new" || return 0
+    docker ps --format '{{.Label "com.docker.compose.project"}}' 2> /dev/null | sort -u | sed '/^$/d' \
+        > "$1/docker-projects.new" || return 0
     mv -f "$1/docker-projects.new" "$1/docker-projects"
 }
 
@@ -79,10 +80,12 @@ resize_docker() {
     write_resize "$updates" "$result" "" "$old" "$wanted" "$started" "$(date +%s)"
 }
 
-# Stops the service that starts turns, which begins no new one and ends once every turn is done. A cancel starts it again.
+# Stops the service that starts turns, which begins no new one and ends once every turn is done. A cancel starts it
+# again.
 finish_agents() {
     local folder=$1 updates=$2 pid
-    (cd "$folder" && exec docker compose stop --timeout "$AGENTS_WAIT_SECONDS" turns) >> "$updates/docker-resize.log" 2>&1 &
+    (cd "$folder" && exec docker compose stop --timeout "$AGENTS_WAIT_SECONDS" turns) \
+        >> "$updates/docker-resize.log" 2>&1 &
     pid=$!
     while kill -0 "$pid" 2> /dev/null; do
         if [ -f "$updates/docker-memory-cancel" ]; then
