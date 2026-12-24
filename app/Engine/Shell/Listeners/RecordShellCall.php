@@ -107,7 +107,7 @@ final readonly class RecordShellCall
         }
 
         foreach ($moved->whereNull('stop_requested_at')->pluck('id') as $processId) {
-            $data = FinishProcessData::new($end->exitCode->getOrElse(new Optional()), $end->shownOutput());
+            $data = FinishProcessData::new($end->exitCode->getOrCall(Optional::create(...)), $end->shownOutput());
 
             $this->commands->dispatch(new FinishProcessCommand((string) $processId, $data));
         }

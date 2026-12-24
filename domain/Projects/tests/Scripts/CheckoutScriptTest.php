@@ -176,7 +176,7 @@ final class CheckoutScriptTest extends EngineTestCase
         File::put("{$this->root}/tree/draft.txt", "new\n");
 
         // Root reads every folder, so the script runs as somebody else here.
-        $result = $this->runScript('contents', self::LOCK_REASON, ['setpriv', '--reuid=10001', '--clear-groups']);
+        $result = $this->runScript('contents', self::LOCK_REASON, userId: 10001);
 
         $this->assertStringContainsString("new 0 closed/\n", $result->output());
         $this->assertStringContainsString("new 4 draft.txt\n", $result->output());
@@ -208,14 +208,13 @@ final class CheckoutScriptTest extends EngineTestCase
     }
 
     /**
-     * The script in the mode, on the worktree folder of the temporary repository, started by the command when one is
-     * given.
+     * The script in the mode, on the worktree folder of the temporary repository, run as the user the files belong to.
      *
      * @param  string  $mode
      * @param  string  $lockReason
-     * @param  list<string>  $starter
+     * @param  int  $userId
      */
-    private function runScript(string $mode, string $lockReason, array $starter = []): ProcessResult
+    private function runScript(string $mode, string $lockReason, int $userId = 0): ProcessResult
     {
         $guides = [];
 
@@ -230,9 +229,9 @@ final class CheckoutScriptTest extends EngineTestCase
             'BASE' => $this->base,
             'BRANCH' => self::BRANCH,
             'LOCK_REASON' => $lockReason,
-            'AGENT_OWNER' => '0:0',
+            'AGENT_OWNER' => "{$userId}:0",
             'PROJECT_GUIDES' => implode("\n", $guides),
-        ])->run([...$starter, 'sh', base_path(self::SCRIPT)]);
+        ])->run(['setpriv', "--reuid={$userId}", '--clear-groups', 'sh', base_path(self::SCRIPT)]);
     }
 
     public function test_a_copy_starts_from_the_newest_commit_of_the_remote(): void

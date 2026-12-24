@@ -284,7 +284,7 @@ final readonly class ProcessSupervisor
      */
     private function endOf(Process $process, ShellCallProgress $segments): FinishProcessCommand
     {
-        $exitCode = $segments->lastExitCode()->getOrElse(new Optional());
+        $exitCode = $segments->lastExitCode()->getOrCall(Optional::create(...));
 
         $launcher = $this->drivers->processLauncherFor($process->processDriver());
         $output = $launcher->outputOf($process->machineActorId(), $process->id)

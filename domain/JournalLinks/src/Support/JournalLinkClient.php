@@ -63,17 +63,7 @@ final readonly class JournalLinkClient
      */
     public function accept(string $address, AcceptRequestData $question): AcceptResponseData|JoinRefusal
     {
-        $path = $this->urls->route('journal-invites.accept', absolute: false);
-
-        try {
-            $response = $this->post($address, $path, $question);
-        } catch (PublicAddressRefused) {
-            return JoinRefusal::NotPublic;
-        }
-
-        return $response
-            ->map(self::inviteResultOf(?, AcceptResponseData::class))
-            ->getOrElse(JoinRefusal::NotReached);
+        return $this->postInvite($address, 'journal-invites.accept', $question, AcceptResponseData::class);
     }
 
     /**
@@ -81,17 +71,7 @@ final readonly class JournalLinkClient
      */
     public function preview(string $address, PreviewRequestData $question): PreviewResponseData|JoinRefusal
     {
-        $path = $this->urls->route('journal-invites.preview', absolute: false);
-
-        try {
-            $response = $this->post($address, $path, $question);
-        } catch (PublicAddressRefused) {
-            return JoinRefusal::NotPublic;
-        }
-
-        return $response
-            ->map(self::inviteResultOf(?, PreviewResponseData::class))
-            ->getOrElse(JoinRefusal::NotReached);
+        return $this->postInvite($address, 'journal-invites.preview', $question, PreviewResponseData::class);
     }
 
     /**
@@ -197,6 +177,34 @@ final readonly class JournalLinkClient
         } catch (ValidationException) {
             return ExchangeFailure::NotReached;
         }
+    }
+
+    /**
+     * What the journal at the address gives for a question about an invite, or why it gives nothing.
+     *
+     * @template TResponse of JournalData
+     *
+     * @param  string  $address
+     * @param  string  $route
+     * @param  CommandData  $question
+     * @param  class-string<TResponse>  $class
+     * @return TResponse|JoinRefusal
+     */
+    private function postInvite(
+        string $address,
+        string $route,
+        CommandData $question,
+        string $class,
+    ): JournalData|JoinRefusal {
+        $path = $this->urls->route($route, absolute: false);
+
+        try {
+            $response = $this->post($address, $path, $question);
+        } catch (PublicAddressRefused) {
+            return JoinRefusal::NotPublic;
+        }
+
+        return $response->map(self::inviteResultOf(?, $class))->getOrElse(JoinRefusal::NotReached);
     }
 
     /**

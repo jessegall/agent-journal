@@ -165,7 +165,7 @@ final readonly class MarkToolUse
     private function searchOf(HookCalled $call, string $toolName, ChatMark $mark): ChatSearchData|Optional
     {
         if (! $this->searches->recognizes($toolName)) {
-            return new Optional();
+            return Optional::create();
         }
 
         $requestId = $mark->tool_call_id->get();
