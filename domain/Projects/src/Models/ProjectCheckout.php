@@ -8,6 +8,7 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
 use Carbon\CarbonImmutable;
@@ -272,7 +273,7 @@ final class ProjectCheckout extends RootModel
      * @param  Option<CheckoutStart>  $parent
      * @return void
      */
-    public function linkAssignment(InboxContract $inbox, Option $parent): void
+    public function linkAssignment(InboxContract $inbox, Option $parent = new None()): void
     {
         $this->setAssignmentInbox($inbox);
 

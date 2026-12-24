@@ -181,11 +181,6 @@ final class StartSubagentCheckoutTest extends EngineTestCase
         $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Mentioned')));
 
         $project = $this->readyProject();
-        $docker = $this->agentsDocker();
-
-        $this->app->instance(DockerService::class, $docker);
-        $this->printCommit($docker, self::COMMIT);
-
         $child = $this->childActor();
         $inboxId = $this->assignmentInbox($child);
         $this->createCheckout($this->terminalRunOn($user, $project), $child, $inboxId, WorkspaceMode::Direct);

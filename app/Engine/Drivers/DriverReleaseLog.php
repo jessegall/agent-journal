@@ -200,7 +200,11 @@ final readonly class DriverReleaseLog
      */
     private static function change(Builder $releases, DriverReleaseStatus $status, array $details = []): void
     {
-        $releases->update(['status' => $status->value, 'updated_at' => Date::now(), ...$details]);
+        $releases->update([
+            'status' => $status->value,
+            'updated_at' => Date::now(),
+            ...$details,
+        ]);
     }
 
     /**

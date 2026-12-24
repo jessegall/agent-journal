@@ -148,7 +148,7 @@ final readonly class StartSubagentCheckoutHandler extends CommandHandler
             $this->volumes->room(),
         );
 
-        $copy->linkAssignment($inbox, None::create());
+        $copy->linkAssignment($inbox);
 
         return $copy;
     }
