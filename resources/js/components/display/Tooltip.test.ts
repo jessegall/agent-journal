@@ -31,6 +31,19 @@ describe("the tooltip", () => {
         expect(tip?.className).toContain("fixed");
     });
 
+    it("shows a shortcut fainter behind its label", async () => {
+        vi.useFakeTimers();
+        const view = mountTooltip();
+        await view.setProps({ shortcut: "Ctrl K" });
+
+        await view.trigger("mouseenter");
+        await vi.advanceTimersByTimeAsync(20);
+
+        const shortcut = document.body.querySelector<HTMLElement>("[role=tooltip] [data-shortcut]");
+        expect(shortcut?.textContent).toBe("Ctrl K");
+        expect(shortcut?.className).toContain("text-text-3");
+    });
+
     it("opens below a trigger at the top of the window, where no room is left above it", async () => {
         vi.useFakeTimers();
         const view = mountTooltip();
