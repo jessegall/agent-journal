@@ -106,13 +106,13 @@ docker compose exec app vendor/bin/phpstan analyse --memory-limit=1G vendor/acme
 
 PHPStan finds what your tests do not touch: a class that is gone, or a method with another parameter.
 
-**6. Repair your extension.** Search the journal for how its own domains do it now. `git log -p` on the file that changed
-shows how they were changed, and that is mostly the change you need too.
+**6. Repair your extension.** Search the journal for how its own domains do it now. `git log -p` on the file that
+changed shows how they were changed, and that is mostly the change you need too.
 
 **7. Look at your pages.** Open each one, and try each action.
 
-**8. Write down the new commit** in the `composer.json` of your extension. Commit and push your extension. Then bring your copy
-to that commit of it, and take the branch over:
+**8. Write down the new commit** in the `composer.json` of your extension. Commit and push your extension. Then bring
+your copy to that commit of it, and take the branch over:
 
 ```sh
 docker compose exec app composer update acme/box-labels
