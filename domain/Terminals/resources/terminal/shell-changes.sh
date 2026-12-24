@@ -4,6 +4,7 @@
 # own, so nothing is written in the project's repository. A folder outside the project is never looked at.
 #   shell-changes.sh before <hook payload file>
 #   shell-changes.sh after <id of the tool call>
+#   shell-changes.sh forget <id of the tool call>
 set -eu
 
 . "$JOURNAL_BUNDLE/lib/signed-request.sh"
@@ -20,31 +21,37 @@ main() {
     case "$1" in
         before) keep_state_before "$2" ;;
         after) report_changes "$2" ;;
+        forget) forget_state "$2" ;;
     esac
 }
 
+# Drops what was kept for a command that does not run or only reads. What still writes there finds the folder gone.
+forget_state() {
+    case "$1" in '' | *[!0-9A-Za-z_-]*) return 0 ;; esac
+    ! mv "$ROOT/call-$1" "$ROOT/dropped-$1" 2> /dev/null || rm -rf "$ROOT/dropped-$1"
+}
+
 keep_state_before() {
-    local call state folder number=0
-    call=$(jq -r '.tool_use_id // empty' "$1")
+    local call='' cwd='' line='' state folder number=0
+    eval "$(jq -r '@sh "call=\(.tool_use_id // "") cwd=\(.cwd // "") line=\(.tool_input.command // "" | tostring)"' "$1")"
     case "$call" in '' | *[!0-9A-Za-z_-]*) return 0 ;; esac
     mkdir -p "$ROOT/objects"
     find "$ROOT" -mindepth 1 -maxdepth 1 -name 'call-*' -mmin "+$LEFT_MINUTES" -exec rm -rf {} +
     state="$ROOT/call-$call"
     mkdir -p "$state"
-    list_folders "$1" > "$state/folders"
+    list_folders "$cwd" "$line" > "$state/folders"
     while IFS= read -r folder; do
         number=$((number + 1))
         take_tree "$folder" "$state/index-$number" > "$state/tree-$number" || : > "$state/tree-$number"
     done < "$state/folders"
 }
 
-# The working folder of the command, and each worktree of the project its line names, as a line often goes there itself.
+# The working folder of the command, and each worktree of the project its line names, as a line often goes there itself:
+# list_folders <working folder> <line>
 list_folders() {
-    local cwd line
-    cwd=$(jq -r '.cwd // empty' "$1")
-    line=$(jq -r '.tool_input.command // empty | tostring' "$1")
+    local line=$2
     {
-        git -C "$cwd" rev-parse --show-toplevel 2> /dev/null || :
+        git -C "$1" rev-parse --show-toplevel 2> /dev/null || :
         git -C "$JOURNAL_PROJECT_ROOT" worktree list --porcelain 2> /dev/null | sed -n 's/^worktree //p' |
             while IFS= read -r worktree; do
                 case "$line" in *"${worktree#"$JOURNAL_PROJECT_ROOT"/}"*) printf '%s\n' "$worktree" ;; esac
@@ -58,18 +65,24 @@ list_folders() {
 # take_tree <folder> <index file>
 take_tree() (
     cd "$1" || return 1
-    GIT_ALTERNATE_OBJECT_DIRECTORIES="$(cd "$(git rev-parse --git-common-dir)" && pwd)/objects"
-    [ -f "$2" ] || cp "$(git rev-parse --absolute-git-dir)/index" "$2" 2> /dev/null || :
+    { read -r git_folder && read -r common_folder; } << FOLDERS || return 1
+$(git rev-parse --absolute-git-dir --git-common-dir)
+FOLDERS
+    GIT_ALTERNATE_OBJECT_DIRECTORIES="$(cd "$common_folder" && pwd)/objects"
+    [ -f "$2" ] || cp "$git_folder/index" "$2" 2> /dev/null || :
     GIT_INDEX_FILE=$2
     GIT_OBJECT_DIRECTORY=$ROOT/objects
     export GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_INDEX_FILE GIT_OBJECT_DIRECTORY
+    # Finding the new files takes longest, so it runs beside the look at the known ones.
+    git ls-files -z --others --exclude-standard > "$2.new" 2> /dev/null &
     git add -u . > /dev/null 2>&1 || :
+    wait
     # shellcheck disable=SC2016
-    git ls-files -z --others --exclude-standard | UNTRACKED_BYTES_MOST=$UNTRACKED_BYTES_MOST xargs -0 sh -c '
+    [ ! -s "$2.new" ] || UNTRACKED_BYTES_MOST=$UNTRACKED_BYTES_MOST xargs -0 sh -c '
         for file; do
             [ -f "$file" ] && [ "$(wc -c < "$file")" -le "$UNTRACKED_BYTES_MOST" ] && printf "%s\0" "$file"
         done
-        :' sh | git update-index -z --add --stdin > /dev/null 2>&1 || :
+        :' sh < "$2.new" | git update-index -z --add --stdin > /dev/null 2>&1 || :
     git write-tree
 )
 

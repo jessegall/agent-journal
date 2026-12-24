@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Updates;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Updates\Dto\ContainerUsage;
@@ -100,9 +101,7 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
     #[Override]
     public function status(): UpdateStatus
     {
-        $statusFile = Option::fromValue($this->folder.'/status')
-            ->filter($this->files->exists(...))
-            ->flatMap($this->textOf(...));
+        $statusFile = $this->fileText('status');
 
         $requested = $this->requestedAt();
         $installedStatus = UpdateStatus::ofInstalled($this->installedCommit(), $requested);
@@ -276,9 +275,7 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
      */
     private function fileText(string $name): Option
     {
-        return Option::fromValue("{$this->folder}/{$name}")
-            ->filter($this->files->exists(...))
-            ->map($this->files->get(...));
+        return $this->readWhileThere("{$this->folder}/{$name}", $this->files->get(...));
     }
 
     /**
@@ -311,10 +308,7 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
      */
     private function installedCommit(): Option
     {
-        return Option::fromValue(base_path('.installed-commit'))
-            ->filter($this->files->exists(...))
-            ->map($this->files->get(...))
-            ->map(trim(...));
+        return $this->readWhileThere(base_path('.installed-commit'), $this->files->get(...))->map(trim(...));
     }
 
     /**
@@ -324,19 +318,30 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
      */
     private function requestedAt(): Option
     {
-        $request = Option::fromValue($this->folder.'/request')->filter($this->files->exists(...));
-
-        return $request->map($this->files->lastModified(...))->map(CarbonImmutable::createFromTimestamp(...));
+        return $this->readWhileThere("{$this->folder}/request", $this->files->lastModified(...))
+            ->map(CarbonImmutable::createFromTimestamp(...));
     }
 
     /**
-     * The text of a file of the updater; none while the updater puts a new one in its place, as the read fails then.
+     * What the reader gives of a file of the updater; none when it is not there, also when the updater takes it away or
+     * puts a new one in its place just while it is read.
+     *
+     * @template TRead
      *
      * @param  string  $path
-     * @return Option<string>
+     * @param  callable(string): (TRead|false)  $read
+     * @return Option<TRead>
      */
-    private function textOf(string $path): Option
+    private function readWhileThere(string $path, callable $read): Option
     {
-        return Option::fromValue($this->files->get($path), noneValue: false);
+        if (! $this->files->exists($path)) {
+            return new None();
+        }
+
+        return rescue(
+            static fn (): Option => Option::fromValue($read($path), noneValue: false),
+            new None(),
+            report: false,
+        );
     }
 }
