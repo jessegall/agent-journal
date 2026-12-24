@@ -729,7 +729,7 @@ final class Process extends RootModel implements
      */
     public function isMeantToWait(): bool
     {
-        return $this->is_external || $this->type->is(ProcessType::Wait);
+        return $this->is_external || $this->type->is(ProcessType::Monitor);
     }
 
     /**

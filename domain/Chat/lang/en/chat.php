@@ -319,6 +319,8 @@ return [
     'command_card.failed' => 'Failed · Exit :code · :time',
     'command_card.finished' => 'Finished · :time',
     'command_card.label' => 'Command',
+    'command_card.monitor' => 'Monitor',
+    'command_card.monitoring' => 'Monitoring',
     'command_card.numbered_label' => ':type · #:number',
     'command_card.nothing_printed' => 'No output',
     'command_card.output_when_ended' => 'Output available when finished',
@@ -331,8 +333,6 @@ return [
     'command_card.stopping' => 'Stopping · :time',
     'command_card.test' => 'Test',
     'command_card.testing' => 'Testing',
-    'command_card.wait' => 'Monitor',
-    'command_card.waiting' => 'Monitoring',
 
     // ----------[ Controllers ]----------
 

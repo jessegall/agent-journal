@@ -189,7 +189,7 @@ final class CommandCardTest extends EngineTestCase
         $this->assertSame(__('chat.command_card.testing'), $labelOf(ProcessType::Test, ProcessStatus::Running));
         $this->assertSame(__('chat.command_card.test'), $labelOf(ProcessType::Test, ProcessStatus::Queued));
         $this->assertSame(__('chat.command_card.building'), $labelOf(ProcessType::Build, ProcessStatus::Running));
-        $this->assertSame(__('chat.command_card.waiting'), $labelOf(ProcessType::Wait, ProcessStatus::Running));
+        $this->assertSame(__('chat.command_card.monitoring'), $labelOf(ProcessType::Monitor, ProcessStatus::Running));
         $this->assertSame(__('chat.command_card.build'), $labelOf(ProcessType::Build, ProcessStatus::Finished));
         $this->assertSame(__('chat.command_card.label'), $labelOf(ProcessType::Command, ProcessStatus::Running));
     }

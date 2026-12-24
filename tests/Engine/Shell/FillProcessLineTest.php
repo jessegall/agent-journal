@@ -34,7 +34,7 @@ final class FillProcessLineTest extends AgentContainerTestCase
             ProcessType::Test,
             isExternal: true,
         );
-        $waiting = CreateBackgroundProcessData::new('Wait for the release', 'gh run watch', ProcessType::Wait);
+        $waiting = CreateBackgroundProcessData::new('Wait for the release', 'gh run watch', ProcessType::Monitor);
 
         foreach ([$external, $waiting] as $data) {
             $started = $this->dispatch(new CreateBackgroundProcessCommand($data));
