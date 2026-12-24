@@ -27,8 +27,8 @@ return [
 
     'account_refused.already_exists' => 'A :provider account is already connected. Delete it first.',
     'account_refused.approval_changed' => 'What this account may read changed since this page opened. Open it again.',
-    'account_refused.cannot_push' => 'The GitHub connection :account cannot push to :repository. Its token may have expired, or may not write to it. Replace the token, or choose another connection for the project.',
-    'account_refused.cannot_read' => 'The GitHub connection :account cannot read :repository. Its token may have expired. Replace the token, or choose another connection for the project.',
+    'account_refused.cannot_push' => 'The GitHub connection :account cannot push to :repository. Its token may have expired, or may not write to it. Replace the token, or choose another connection for this chat or its project.',
+    'account_refused.cannot_read' => 'The GitHub connection :account cannot read :repository. Its token may have expired. Replace the token, or choose another connection for this chat or its project.',
     'account_refused.code_refused' => 'The code is invalid, already used or expired.',
     'account_refused.none_reaches' => 'No GitHub connection reaches :repository. Connect a GitHub account that does.',
     'account_refused.not_own_chat' => 'Only the owner of this chat chooses its GitHub account.',
