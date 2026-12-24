@@ -10,6 +10,7 @@ use App\Mcp\Attributes\SensitiveTool;
 use App\Mcp\Events\ToolRefused;
 use Generator;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Support\Facades\Date;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Methods\CallTool;
 use Laravel\Mcp\Server\ServerContext;
@@ -18,17 +19,24 @@ use Laravel\Mcp\Server\ToolInvoker;
 use Laravel\Mcp\Transport\JsonRpcRequest;
 use Laravel\Mcp\Transport\JsonRpcResponse;
 use Override;
+use Psr\Log\LoggerInterface;
 
 /**
- * Runs the tool a call names. A call with an argument the tool's schema does not name is refused before the tool runs,
- * so a tool never takes a value it does not offer.
+ * Runs the tool a call names, and refuses a call with an argument the tool's schema does not name. A call that takes long
+ * goes in the system log with its time.
  */
 final class CallJournalTool extends CallTool
 {
+    /**
+     * From how many seconds a call goes in the system log.
+     */
+    public const int SLOW_SECONDS = 10;
+
     public function __construct(
         private readonly UnknownArgumentReader $arguments,
         private readonly CurrentRun $run,
         private readonly Dispatcher $events,
+        private readonly LoggerInterface $log,
     ) {}
 
     /**
@@ -59,7 +67,23 @@ final class CallJournalTool extends CallTool
             return $this->refusalOf($request, $tool, $unknown);
         }
 
-        return new ToolInvoker()->invoke($tool, $request);
+        $startedAt = Date::now();
+
+        try {
+            return new ToolInvoker()->invoke($tool, $request);
+        } finally {
+            $this->logWhenSlow($tool, (int) $startedAt->diffInSeconds(Date::now()));
+        }
+    }
+
+    /**
+     * Notes the time of a call that took long.
+     */
+    private function logWhenSlow(Tool $tool, int $seconds): void
+    {
+        if ($seconds >= self::SLOW_SECONDS) {
+            $this->log->warning("The tool {$tool->name()} was slow.", ['seconds' => $seconds]);
+        }
     }
 
     /**

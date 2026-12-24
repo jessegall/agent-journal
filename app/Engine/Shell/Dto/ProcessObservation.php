@@ -11,9 +11,9 @@ use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Resources\ProcessResource;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Number;
-use Illuminate\Support\Str;
 
 /**
  * One process as a reader sees it now: the process with the last lines it printed, when it started, when it last
@@ -21,11 +21,6 @@ use Illuminate\Support\Str;
  */
 final readonly class ProcessObservation
 {
-    /**
-     * The most characters of the command an agent gets.
-     */
-    private const int COMMAND_CHARACTERS_LIMIT = 160;
-
     /**
      * @param  ProcessResource  $process
      * @param  string  $requestId
@@ -58,44 +53,40 @@ final readonly class ProcessObservation
     }
 
     /**
-     * The process as an agent reads it, with how far it is at the time and the first line of its command. One that waits
-     * in the line comes with what runs before it.
+     * The process as an agent reads it: how far it is at the time, its exit code and what it printed. One that waits in the
+     * line comes with what runs before it.
      *
      * @param  CarbonInterface  $now
      * @return array<string, mixed>
      */
     public function detailsAt(CarbonInterface $now): array
     {
+        $process = $this->process->toArray();
+
         $details = [
-            ...$this->process->toArray(),
-            'command' => $this->commandLine(),
+            'number' => $process['number'],
             'status' => $this->stage()->value,
             'statusLabel' => $this->statusLabel($now),
-        ];
-
-        if ($this->slotHolders === []) {
-            return $details;
-        }
-
-        return [
-            ...$details,
+            'exitCode' => $process['exitCode'],
             'runningNow' => $this->holderLabels(),
+            'output' => $process['output'],
         ];
+
+        return array_filter($details, static fn (mixed $value): bool => $value !== null && $value !== []);
     }
 
     /**
-     * The start of the first line of the command.
+     * What an agent reads about a process it just started or changed: which one it is and how far it is at the time.
+     *
+     * @param  CarbonInterface  $now
+     * @return array<string, mixed>
      */
-    private function commandLine(): string
+    public function receiptAt(CarbonInterface $now): array
     {
-        $command = trim($this->process->command);
-        $line = Str::before($command, "\n");
-
-        if ($line !== $command) {
-            $line = "{$line} …";
-        }
-
-        return mb_strimwidth($line, 0, self::COMMAND_CHARACTERS_LIMIT, '…');
+        return [
+            'id' => $this->process->id,
+            ...Arr::only($this->detailsAt($now), ['number', 'status', 'statusLabel']),
+        ];
     }
 
     /**

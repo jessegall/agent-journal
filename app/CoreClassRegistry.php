@@ -25,6 +25,7 @@ use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginComm
 use App\Engine\Drivers\Accounts\Commands\SubmitAccountLoginCode\SubmitAccountLoginCodeCommand;
 use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
 use App\Engine\Instructions\InstructionFileSource;
+use App\Engine\Instructions\Placeholders\ContainerPlaceholder;
 use App\Engine\Instructions\Placeholders\JournalToolsPlaceholder;
 use App\Engine\Presence\Commands\MarkActorOffline\MarkActorOfflineCommand;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
@@ -177,6 +178,7 @@ use Laravel\Mcp\Server\Tool;
         ...self::TERMINAL_MENUS,
         TerminalTextsFile::class,
         InstructionFileSource::class,
+        ContainerPlaceholder::class,
         JournalToolsPlaceholder::class,
         TextFilesMount::class,
         ...self::PRUNABLE,

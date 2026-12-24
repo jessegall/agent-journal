@@ -20,7 +20,7 @@ withDefaults(
         title: string;
         size?: DialogSize;
         bodyHeight?: BodyHeight;
-        position?: "top-64" | "top-72" | "pane";
+        position?: "top" | "pane";
         header?: boolean;
         initialFocus?: string;
         returnFocus?: HTMLElement;
@@ -29,7 +29,7 @@ withDefaults(
     {
         size: "md",
         bodyHeight: "hug",
-        position: "top-64",
+        position: "top",
         header: true,
         initialFocus: undefined,
         returnFocus: undefined,
@@ -65,16 +65,7 @@ provideDialogStepHeadings();
         @close="emit('close')"
     >
         <Scrim @close="emit('close')" />
-        <DialogPanel
-            :size="size"
-            :label="title"
-            :header="header || !!$slots.header"
-            class="mx-4"
-            :class="{
-                'max-[759px]:mx-0 max-[759px]:w-full max-[759px]:rounded-b-none max-[759px]:pb-[env(safe-area-inset-bottom)]':
-                    position !== 'pane',
-            }"
-        >
+        <DialogPanel :size="size" :label="title" :header="header || !!$slots.header" class="mx-4">
             <template v-if="header || $slots.header" #header>
                 <DialogHeader :title="title" @close="emit('close')">
                     <template v-if="$slots.header" #default><slot name="header" /></template>

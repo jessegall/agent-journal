@@ -49,13 +49,13 @@ function chooseByKey(event: KeyboardEvent): void {
         role="radio"
         :aria-checked="isChosen"
         :tabindex="isTabStop ? 0 : -1"
-        class="flex cursor-pointer items-center gap-3 rounded-field border px-3 py-2.5 hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-        :class="isChosen ? 'border-brand shadow-[inset_0_0_0_1px_var(--brand)]' : 'border-border-2'"
+        class="flex cursor-pointer min-h-13 items-center gap-3 rounded-field px-2 py-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+        :class="isChosen ? 'bg-sel' : 'hover:bg-hover'"
         @click="emit('choose')"
         @dblclick="emit('confirm')"
         @keydown="chooseByKey"
     >
-        <IconTile class="size-8"><slot name="icon" /></IconTile>
+        <IconTile class="size-9"><slot name="icon" /></IconTile>
         <NameBlock class="flex-1">
             <template #title>{{ title }}</template>
             <template #subline>{{ line }}</template>

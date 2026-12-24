@@ -81,6 +81,50 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
         $this->assertSame([['path' => 'a.php']], $files);
     }
 
+    public function test_the_projects_own_settings_leave_out_files_and_rules(): void
+    {
+        $finding = ['path' => 'src/Order.php', 'line' => 3, 'text' => ''];
+        $docker = $this->dockerPrints(0, [...self::REPORT, 'findings' => [
+            ['rule' => 'inline-argument', ...$finding],
+            ['rule' => 'ternary-work', ...$finding],
+        ]]);
+
+        $config = json_encode([
+            'paths' => ['app', 'domain'],
+            'exclude' => ['**/tests', 'app/generated', '**/Models/Concerns/Api'],
+            'disable' => ['sins' => ['InlineArgument'], 'detectors' => ['php/LineWidthDetector']],
+        ]);
+
+        $paths = [
+            'app/Order.php',
+            'app/generated/Types.php',
+            'domain/Shop/src/Cart.php',
+            'domain/Shop/src/Models/Concerns/Api/CartApi.php',
+            'domain/Shop/tests/CartTest.php',
+            'tools/build.php',
+        ];
+
+        $files = array_map(static fn (string $path): string => "file\tf00\t3\t{$path}", $paths);
+        $printed = ["head\tabc", 'config'."\t".base64_encode((string) $config), ...$files, "result\tcaptured\n"];
+        $report = $this->reportOn(implode("\n", $printed));
+
+        $this->assertSame([
+            ['path' => 'app/Order.php'],
+            ['path' => 'domain/Shop/src/Cart.php'],
+        ], self::filesHandedTo($docker->startedContainers[0]->environmentEntries()));
+        $this->assertSame(['ternary-work'], array_column($report->findings, 'rule'));
+        $this->assertSame([], $report->coverage['checked']);
+    }
+
+    public function test_settings_that_cannot_be_read_are_said_in_the_report(): void
+    {
+        $this->dockerPrints(0, self::REPORT);
+
+        $report = $this->reportOn("head\tabc\nconfig\t".base64_encode('{')."\nfile\tf00\t3\ta.php\nresult\tcaptured\n");
+
+        $this->assertSame('config-unreadable', $report->coverage['skipped'][0]['reason']);
+    }
+
     public function test_only_a_complete_report_without_findings_has_passed(): void
     {
         $finding = ['rule' => 'line-width', 'path' => 'src/Order.php', 'line' => 3, 'text' => 'Too wide'];

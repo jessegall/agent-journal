@@ -31,7 +31,7 @@ final readonly class InstructionPreviewDialog extends PreviewDialog
     #[Override]
     public function content(): InstructionPreviewData
     {
-        $agents = $this->agents->findMany(AgentFilters::all(), new Paginated(self::AGENT_LIMIT));
+        $agents = $this->agents->findMany(AgentFilters::all()->listed(), new Paginated(self::AGENT_LIMIT));
 
         $actorIds = $agents->map(static fn (AgentContract $agent): string => $agent->actorId)->values()->all();
 

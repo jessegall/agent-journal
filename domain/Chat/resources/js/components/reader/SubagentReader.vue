@@ -17,13 +17,14 @@ import type {
     SubagentOverviewData,
 } from "@generated/types/chat";
 import type { ChildScreenTabData } from "@generated/types/core";
+import { useOpenedMessage } from "../../composables/useOpenedMessage";
 import { useTabScroll } from "../../composables/useTabScroll";
 import ChatTerminal from "../display/ChatTerminal.vue";
 import SubagentActivity from "../display/SubagentActivity.vue";
 import SubagentFiles from "../display/SubagentFiles.vue";
 import SubagentNow from "../display/SubagentNow.vue";
 import SubagentOverview from "../display/SubagentOverview.vue";
-import SubagentTalk from "../display/SubagentTalk.vue";
+import AgentTalk from "../talk/AgentTalk.vue";
 
 /**
  * The subagent's header and tab links, which stand still, and beneath them the child page that is open or was asked for.
@@ -68,10 +69,18 @@ const askedTab = computed(() => props.tabs.find(({ href }) => pathOf(href) === v
 
 const active = computed(() => askedTab.value?.key ?? props.activeTab);
 
+const { openedId, litId } = useOpenedMessage(root, () =>
+    active.value === "chat" ? props.messages.map(({ id }) => id) : [],
+);
+
 // ----------[ Lifecycle ]----------
 
-useTabScroll(root, active, ["chat", "terminal"], () =>
-    active.value === "chat" ? props.messages.at(-1)?.id : props.commands.at(-1)?.key,
+useTabScroll(
+    root,
+    active,
+    ["chat", "terminal"],
+    () => (active.value === "chat" ? props.messages.at(-1)?.id : props.commands.at(-1)?.key),
+    () => active.value === "chat" && openedId.value !== null,
 );
 
 // ----------[ Methods ]----------
@@ -104,7 +113,9 @@ const text = (key: SubagentText) => translate(`chat.frontend.reader.subagent_rea
                     <SwitchCase :value="active">
                         <template #overview><SubagentOverview v-if="overview" :overview="overview" /></template>
                         <template #chat>
-                            <template v-if="messages.length > 0"><SubagentTalk :messages="messages" /></template>
+                            <template v-if="messages.length > 0">
+                                <AgentTalk :entries="messages" :lit-id="litId" />
+                            </template>
                             <template v-else><EmptyState density="panel" :title="text('no_messages')" /></template>
                         </template>
                         <template #activity>

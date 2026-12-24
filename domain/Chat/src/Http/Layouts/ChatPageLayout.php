@@ -16,12 +16,14 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Pages\PageObject;
 use App\Http\Screens\Contracts\ChildCardRegistry;
+use App\Http\Screens\Contracts\RootPageLayout;
 use App\Http\Screens\Contracts\Screen;
 use App\Http\Screens\Data\ChildCardBadgeData;
 use App\Http\Screens\Data\ChildCardData;
 use App\Http\Screens\Data\ChildScreenTabData;
 use App\Http\Screens\Data\PagePanelData;
 use Domain\Chat\Contracts\AutomationDraftChoices;
+use Domain\Chat\Contracts\ChatNoticeSource;
 use Domain\Chat\Contracts\ChatStepEvent;
 use Domain\Chat\Data\ChatAutomationChoicesData;
 use Domain\Chat\Data\ChatLayoutData;
@@ -63,7 +65,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
  * open beside it, each a child page at an address of its own.
  */
 #[Dialog(MarkDialog::class)]
-abstract class ChatPageLayout extends PageObject implements Screen
+abstract class ChatPageLayout extends PageObject implements RootPageLayout, Screen
 {
     use HasConversation;
 
@@ -245,7 +247,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
     {
         $inbox = $this->chatRequest->record();
         $listHref = route('chats.index');
-        $offlineNotice = $this->offlineNoticeOf($inbox);
+        $offlineNotice = $this->offlineNoticeOf($inbox)->orElse($this->terminalNoticeOf($inbox));
 
         return ChatLayoutData::builder()
             ->title($inbox->label)
@@ -385,6 +387,26 @@ abstract class ChatPageLayout extends PageObject implements Screen
             ->filter(self::isLocalAgent(...))
             ->filterNot(fn (AgentContract $agent): bool => $this->runs->hasActiveRunIn($agent->actorId, $subject))
             ->map(static fn (): string => __('chat.layout_of.offline_notice'));
+    }
+
+    /**
+     * What another domain has the chat say about the terminal of its agent, such as that it runs older files; none
+     * otherwise.
+     *
+     * @param  InboxContract  $inbox
+     * @return Option<string>
+     */
+    private function terminalNoticeOf(InboxContract $inbox): Option
+    {
+        $sources = $this->journal->extensions()->implementing(ChatNoticeSource::class);
+
+        foreach ($this->chatAgents->agentOf($inbox)->filter(self::isLocalAgent(...)) as $agent) {
+            foreach ($sources->make() as $source) {
+                return $source->noticeOf($inbox->id, $agent->actorId);
+            }
+        }
+
+        return new None();
     }
 
     /**

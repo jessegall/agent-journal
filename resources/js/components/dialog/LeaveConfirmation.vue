@@ -4,7 +4,6 @@ import { onBeforeUnmount, onMounted, onUnmounted, shallowRef } from "vue";
 import AlertDialog from "@components/dialog/AlertDialog.vue";
 import DangerButton from "@components/button/DangerButton.vue";
 import GhostButton from "@components/button/GhostButton.vue";
-import Icon from "@components/icon/Icon.vue";
 import { useRouterMiddleware } from "@/framework/routerMiddleware";
 import { translate } from "@shared/translate";
 
@@ -80,7 +79,6 @@ function leave(): void {
             data-leave-confirmation
             @close="stay"
         >
-            <template #mark><Icon name="warning" :size="16" /></template>
             <template #footer>
                 <GhostButton data-leave-stay @click="stay">
                     {{ translate("core.frontend.dialog.leave_confirmation.stay") }}

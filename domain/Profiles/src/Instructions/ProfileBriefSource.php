@@ -11,16 +11,20 @@ use App\Engine\Instructions\Enums\InstructionSection;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
 use Override;
 
 /**
  * The brief of the profile an agent is on, the last of the journal's text; none for an agent on no profile or with an
- * empty brief.
+ * empty brief, nor for a subagent on the profile of the main agent, whose brief is for the one the user talks to.
  */
 final readonly class ProfileBriefSource implements InstructionSource
 {
+    public function __construct(private AgentsApi $agents) {}
+
     /**
      * {@inheritDoc}
      */
@@ -28,6 +32,10 @@ final readonly class ProfileBriefSource implements InstructionSource
     public function instructionsFor(Actor $actor): array
     {
         foreach (Profile::query()->forAgent($actor->actorId())->option() as $profile) {
+            if ($profile->is_main_agent && $this->isSubagent($actor)) {
+                return [];
+            }
+
             return iterator_to_array(self::briefOf($profile->asResource()), false);
         }
 
@@ -51,5 +59,13 @@ final readonly class ProfileBriefSource implements InstructionSource
         $brief = new Instruction('profile', InstructionSection::Brief, $profile->brief, $profile->textActorId);
 
         return new Some($brief);
+    }
+
+    /**
+     * Whether another agent started the actor's agent.
+     */
+    private function isSubagent(Actor $actor): bool
+    {
+        return $this->agents->findMany(AgentFilters::parentOf($actor->actorId()))->isNotEmpty();
     }
 }

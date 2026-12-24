@@ -14,7 +14,7 @@ final readonly class SwitchedOffDomainReader
 {
     public function __construct(
         #[Config('journal.without_database')]
-        private bool $skipsDatabase,
+        public bool $skipsDatabase,
     ) {}
 
     /**

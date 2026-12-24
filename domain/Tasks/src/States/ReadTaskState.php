@@ -63,7 +63,8 @@ final class ReadTaskState extends ActorState implements ToolUseCounter
     {
         if ($incoming instanceof self) {
             $this->taskId = $incoming->taskId;
-            $this->toolUses = 0;
+
+            $this->restartToolUses();
         }
     }
 
@@ -98,7 +99,7 @@ final class ReadTaskState extends ActorState implements ToolUseCounter
     {
         $usesLeft = max(0, $this->limit() - $this->toolUses);
 
-        if ($this->isCounting() && $usesLeft <= self::REMINDER_USES) {
+        if ($this->isRunningOut($usesLeft) && $this->startsNewCount()) {
             yield new ContextLine(__('tasks.prompts.read_uses_left', [
                 'task' => $this->taskId,
                 'left' => $usesLeft,
@@ -169,6 +170,14 @@ final class ReadTaskState extends ActorState implements ToolUseCounter
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether so few tool uses are left that the agent gets a reminder of its task.
+     */
+    private function isRunningOut(int $usesLeft): bool
+    {
+        return $this->isCounting() && $usesLeft <= self::REMINDER_USES;
+    }
 
     /**
      * How many tools the agent may use before it has to read the task.

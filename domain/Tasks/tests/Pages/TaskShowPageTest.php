@@ -8,6 +8,8 @@ use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Live\LiveGroup;
 use App\Http\Support\SafeMarkdown;
+use Domain\Chat\ChatDomain;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
@@ -147,6 +149,35 @@ final class TaskShowPageTest extends EngineTestCase
 
         $this->assertSame(TaskStatus::Completed, $ended->status);
         $this->assertSame(self::OUTCOME, $ended->outcome->get());
+    }
+
+    public function test_a_message_the_task_comes_from_links_to_its_chat_only_while_chat_is_on(): void
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+        $chat = $inboxes->create(label: 'Desk', members: [$this->actor()]);
+        $message = $inboxes->send($chat->id, 'The socket drops.');
+
+        $task = $this->dispatch(new CreateTaskCommand(
+            CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.', messages: [$message->id]),
+        ));
+
+        $address = route('chats.show', [
+            'inbox' => $chat->id,
+            'message' => $message->id,
+        ]);
+
+        $this->get("/tasks/{$task->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('messages.lines.0.text', 'The socket drops.')
+            ->where('messages.lines.0.href', $address));
+
+        config(['journal.domains' => array_values(array_diff(config('journal.domains'), [ChatDomain::class]))]);
+
+        $this->restartDomains();
+
+        $this->get("/tasks/{$task->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('messages.lines.0.text', 'The socket drops.')
+            ->has('messages.lines.0.time')
+            ->missing('messages.lines.0.href'));
     }
 
     public function test_an_unknown_task_is_not_found(): void

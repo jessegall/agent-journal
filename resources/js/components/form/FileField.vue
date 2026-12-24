@@ -32,7 +32,7 @@ function take(event: Event): void {
                 :id="id"
                 type="file"
                 multiple
-                class="input py-1.5 text-field"
+                class="input py-1.5"
                 :accept="accepted"
                 :aria-describedby="describedBy"
                 data-file-field

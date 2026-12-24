@@ -553,6 +553,40 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertFileExists($this->folder().'/services/web/old.txt');
     }
 
+    public function test_a_private_repository_and_package_come_with_the_key_of_the_journal_which_stays_nowhere(): void
+    {
+        $this->installation();
+
+        $github = PrivateGithub::in($this->docker());
+        $tip = $this->publishWebChange();
+
+        $github->connectJournal();
+
+        $run = $this->update(['JOURNAL_REPOSITORY' => PrivateGithub::ADDRESS]);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertSame($tip, $this->commitFile());
+        $this->assertTrue($github->hasBuiltWithKey());
+        $this->assertFalse(PrivateGithub::isKeyIn($run->output.$run->errorOutput));
+        $this->assertSame([], $github->filesWithKey());
+    }
+
+    public function test_a_private_repository_without_a_connected_account_changes_nothing_and_says_to_connect_github(): void
+    {
+        $this->installation();
+
+        PrivateGithub::in($this->docker());
+
+        $this->publishWebChange();
+
+        $run = $this->update(['JOURNAL_REPOSITORY' => PrivateGithub::ADDRESS]);
+
+        $this->assertSame(1, $run->exitCode);
+        $this->assertStringContainsString('Connect GitHub', $run->errorOutput);
+        $this->assertSame($this->installedCommit, $this->commitFile());
+        $this->assertFileExists($this->folder().'/services/web/old.txt');
+    }
+
     public function test_a_journal_that_does_not_response_after_the_update_gets_its_old_release_back(): void
     {
         $this->installation('update-unhealthy');
@@ -802,7 +836,7 @@ final class UpdateScriptTest extends EngineTestCase
      */
     private function update(array $environment = []): ShellRun
     {
-        return $this->docker()->run($this->folder().'/update.sh', $this->sourceOf() + $environment);
+        return $this->docker()->run($this->folder().'/update.sh', $environment + $this->sourceOf());
     }
 
     /**

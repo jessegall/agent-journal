@@ -6,6 +6,7 @@ namespace Domain\Profiles\Contracts;
 
 use App\Engine\Domains\Contracts\ApiRecord;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Options\Option;
 
 /**
  * A profile as other domains get it: its name and what an agent on it runs.
@@ -31,6 +32,20 @@ interface ProfileContract extends ApiRecord
      * How hard the model thinks.
      */
     public string $effort { get; }
+
+    /**
+     * The image its agents start on; none for the bare agent image.
+     *
+     * @var Option<string>
+     */
+    public Option $toolkitImageId { get; }
+
+    /**
+     * Each address its agents may reach besides the web, with its port.
+     *
+     * @return list<string>
+     */
+    public function addressLabels(): array;
 
     /**
      * What a user chose of the grant with the key; empty when nothing was chosen.

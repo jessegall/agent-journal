@@ -1,0 +1,118 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Support;
+
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use Domain\Core\Agents\Models\AgentAssignment;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Contracts\MessageContract;
+use Domain\Core\Inboxes\MessageFilters;
+
+/**
+ * Reads which paths outside its own folder a local subagent may read: the output its runs saved, and what its brief or
+ * a later message to it names.
+ */
+final readonly class OutsidePathReader
+{
+    /**
+     * How many of the newest messages of the agent are looked at, next to its briefs.
+     */
+    private const int MESSAGES_READ = 50;
+
+    /**
+     * A path in the folder a run on the user's machine keeps its files in, by the id of the run.
+     */
+    private const string RUN_FILE = '~/\.journal/[^/]+/chats/(?<run>[0-9a-z]{26})/(?<folder>[^/]+)(?:/|$)~';
+
+    /**
+     * A full path in a text, or one from the home folder, without the number of a line or the end of a sentence after it;
+     * the path of a web address is none.
+     */
+    private const string NAMED_PATH = '~(?<![\w./\~-])(?:\~|/[\w.@-]+)/[^\s`"\'<>(){}\[\],;|*?\\\\]+?'
+        .'(?=(?::\d+(?:-\d+)?)?[.:!/]*(?:[\s`"\'<>(){}\[\],;|*?\\\\]|$))~u';
+
+    /**
+     * A file or folder that holds keys, sign-ins or the journal's own files, or a pattern that can match one.
+     */
+    private const string PRIVATE_FILE = '~/(?:'
+        .'\.(?:ssh|aws|gnupg|kube|docker|netrc|npmrc|pgpass|git-credentials|credentials[^/]*|journal|env(?!\.example)[^/]*)'
+        .'|\.[^/]*[*?\[{][^/]*|Keychains|auth\.json|id_(?:rsa|dsa|ecdsa|ed25519)[^/]*|[^/]+\.(?:pem|key|p12|pfx)'
+        .')(?:/|$)~i';
+
+    public function __construct(
+        private AccountProviderRegistry $providers,
+        private DriverRunStore $runs,
+        private InboxesApi $inboxes,
+        private ActorResolver $actors,
+    ) {}
+
+    /**
+     * Whether the agent may read the path, though it lies outside the folder it works in.
+     */
+    public function isReadableBy(string $actorId, string $path, FolderReach $reach): bool
+    {
+        return $this->isOutputOf($actorId, $path) || $this->isNamedTo($actorId, $path, $reach);
+    }
+
+    /**
+     * Whether a run of the agent saved the path as its output.
+     */
+    private function isOutputOf(string $actorId, string $path): bool
+    {
+        if (preg_match(self::RUN_FILE, $path, $found) !== 1) {
+            return false;
+        }
+
+        return in_array($found['folder'], $this->providers->runOutputFolders(), true)
+            && $this->runs->isRunOfActor($found['run'], $actorId);
+    }
+
+    /**
+     * Whether a message to the agent names the path or a folder around it. A folder that holds the whole home folder
+     * opens nothing.
+     */
+    private function isNamedTo(string $actorId, string $path, FolderReach $reach): bool
+    {
+        if (preg_match(self::PRIVATE_FILE, $path) === 1) {
+            return false;
+        }
+
+        foreach ($this->textsTo($actorId) as $text) {
+            preg_match_all(self::NAMED_PATH, $text, $found);
+
+            foreach (array_map($reach->wholeOf(...), $found[0]) as $folder) {
+                if (! FolderReach::contains($folder, $reach->home()) && FolderReach::contains($folder, $path)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * What others wrote to the agent: its briefs, then its newest messages.
+     *
+     * @param  string  $actorId
+     * @return list<string>
+     */
+    private function textsTo(string $actorId): array
+    {
+        $briefIds = AgentAssignment::query()->forChildActor($actorId)->get()
+            ->map(static fn (AgentAssignment $work): string => $work->message_id)
+            ->values()->all();
+
+        $briefFilters = MessageFilters::acrossInboxes()->only($briefIds);
+        $newestFilters = MessageFilters::acrossInboxes()->forActor($this->actors->actorOf($actorId))->last(self::MESSAGES_READ);
+
+        return $this->inboxes->findMessages($briefFilters)
+            ->concat($this->inboxes->findMessages($newestFilters))
+            ->reject(static fn (MessageContract $message): bool => $message->actorId === $actorId)
+            ->map(static fn (MessageContract $message): string => $message->body)
+            ->values()->all();
+    }
+}

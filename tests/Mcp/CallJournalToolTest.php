@@ -12,6 +12,9 @@ use Domain\Integrations\Mcp\Tools\CallIntegrationActionTool;
 use Domain\Questions\Mcp\Tools\CreateQuestionTool;
 use Domain\Tasks\Mcp\Tools\CreateTaskTool;
 use Domain\Tasks\Mcp\Tools\IndexTasksTool;
+use Illuminate\Support\Facades\DB;
+use Mockery;
+use Psr\Log\LoggerInterface;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -82,6 +85,26 @@ final class CallJournalToolTest extends EngineTestCase
         $this->assertRaised(
             ToolRefused::class,
             static fn (ToolRefused $refused): bool => $refused->toolName === 'tasks_index',
+        );
+    }
+
+    public function test_a_call_that_takes_long_goes_in_the_system_log_with_its_time(): void
+    {
+        $this->actor();
+
+        $log = Mockery::spy(LoggerInterface::class);
+
+        $this->app->instance(LoggerInterface::class, $log);
+
+        DB::listen(function (): void {
+            $this->travel(CallJournalTool::SLOW_SECONDS)->seconds();
+        });
+
+        JournalServer::tool(IndexTasksTool::class, [])->assertOk();
+
+        $log->shouldHaveReceived('warning')->withArgs(
+            static fn (string $message, array $data): bool => str_contains($message, 'tasks_index')
+                && $data['seconds'] >= CallJournalTool::SLOW_SECONDS,
         );
     }
 }

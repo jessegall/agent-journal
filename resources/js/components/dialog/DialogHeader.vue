@@ -4,7 +4,7 @@ import CloseButton from "@components/button/CloseButton.vue";
 import { translate } from "@shared/translate";
 
 /**
- * The bar on top of a dialog: its title, or a title of its own in the default slot, what stands beside it, and the cross.
+ * The top of a dialog: its title, or a title of its own in the default slot, what stands beside it, and the cross.
  */
 
 // ----------[ Setup ]----------
@@ -12,6 +12,7 @@ import { translate } from "@shared/translate";
 defineProps<{
     title: string;
     description?: string;
+    descriptionId?: string;
 }>();
 
 const emit = defineEmits<{
@@ -20,13 +21,13 @@ const emit = defineEmits<{
 </script>
 
 <template>
-    <header class="flex h-11 shrink-0 items-center gap-2.5 border-b border-line pr-2 pl-4">
+    <header class="flex shrink-0 items-start gap-2 pt-3 pr-3 pl-4">
         <slot name="leading" />
-        <div class="min-w-0 flex-1 leading-tight">
+        <div class="min-w-0 flex-1 pt-0.5">
             <slot>
-                <DialogTitle>{{ title }}</DialogTitle>
+                <DialogTitle wraps>{{ title }}</DialogTitle>
                 <template v-if="description">
-                    <p class="truncate text-small text-text-3">{{ description }}</p>
+                    <p :id="descriptionId" class="m-0 mt-0.5 text-card text-pretty text-text-3">{{ description }}</p>
                 </template>
             </slot>
         </div>

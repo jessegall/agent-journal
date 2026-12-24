@@ -185,7 +185,7 @@ it("empties the composer as the message leaves", async () => {
 });
 
 it("opens a proposed automation without sending the draft, and still sends it as a message", async () => {
-    const href = "/chats/talk/automations";
+    const href = `/chats/${chat.conversation.key}/automations`;
     const body = "Every Friday at 16:00, tell me what we shipped";
     submit.mockClear();
     visit.mockClear();
@@ -193,7 +193,6 @@ it("opens a proposed automation without sending the draft, and still sends it as
         props: {
             ...chat,
             entries: list(),
-            automationHref: href,
             automationChoices: { actions: ["notifications.create"], speakers: [] },
         },
     });
@@ -210,7 +209,10 @@ it("opens a proposed automation without sending the draft, and still sends it as
         actionKey: "notifications.create",
         text: "What we shipped",
     });
-    expect(visit).toHaveBeenCalledWith(href, { preserveScroll: true, preserveState: true });
+    expect(visit).toHaveBeenCalledWith(expect.objectContaining({ url: href }), {
+        preserveScroll: true,
+        preserveState: true,
+    });
     expect(submit).not.toHaveBeenCalled();
     expect(composer.props("modelValue")).toBe(body);
 

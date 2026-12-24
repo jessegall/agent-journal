@@ -19,10 +19,10 @@ defineProps<{
 
 <template>
     <BaseButton
-        class="flex w-full items-center gap-3 rounded-field border border-border-2 p-3 text-left text-text hover:border-border-3 hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        class="flex min-h-13 w-full items-center gap-3 rounded-field px-2 py-2 text-left text-text hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
         data-arrow-card
     >
-        <IconTile class="size-8"><Icon :name="icon" :size="16" /></IconTile>
+        <IconTile class="size-9"><Icon :name="icon" :size="16" /></IconTile>
         <NameBlock class="flex-1">
             <template #title>{{ title }}</template>
             <template v-if="line" #subline>{{ line }}</template>

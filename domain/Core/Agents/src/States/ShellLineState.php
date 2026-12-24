@@ -36,6 +36,7 @@ use App\Engine\States\StartWithHook;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\FolderReach;
+use Domain\Core\Agents\Support\OutsidePathReader;
 use Domain\Core\Agents\Support\ShellLineRefusal;
 use Domain\Core\Agents\Support\SubagentReach;
 use Domain\Core\Agents\Support\WalkedAgentReader;
@@ -53,11 +54,6 @@ final class ShellLineState extends ActorState
      */
     public const string TOOL_USES_BEFORE_CLASSIFYING = 'agents.tool_uses_before_classifying';
 
-    /**
-     * How the token of a secret starts, which only the journal's own wrapper fills in.
-     */
-    private const string SECRET_TOKEN_START = '[[secret:';
-
     public function __construct(
         private readonly LineWrapper $wrapper,
         private readonly ShellLineReader $reader,
@@ -69,6 +65,7 @@ final class ShellLineState extends ActorState
         private readonly DriverRunStore $runs,
         private readonly AccountProviderRegistry $providers,
         private readonly SubagentReach $subagentReach,
+        private readonly OutsidePathReader $outsidePaths,
     ) {}
 
     // ----------[ Hooks ]----------
@@ -95,7 +92,7 @@ final class ShellLineState extends ActorState
             }
 
             foreach ($this->reachOf($call) as $reach) {
-                $outside = $reach->outsideOf($line);
+                $outside = $this->outsideOf($line, $reach);
 
                 if ($outside !== [] && ! $this->isReadAllowedOutside($line, $outside)) {
                     yield StateResponse::deny(__('agents.prompts.outside_own_folder', [
@@ -107,13 +104,13 @@ final class ShellLineState extends ActorState
                 }
             }
 
-            foreach ($this->secretRefusalOf($call, $shell, $line) as $reason) {
+            foreach ($this->secretRefusalOf($call, $line) as $reason) {
                 yield StateResponse::deny($reason);
 
                 return;
             }
 
-            if ($line->outcome->is(LineOutcome::Complete) && $this->classifier->classify($line)->isReadOnly()) {
+            if ($this->isReadOnly($line)) {
                 yield new ShellLineProof();
             }
 
@@ -153,7 +150,7 @@ final class ShellLineState extends ActorState
         $classification = $this->classifier->classify($line);
 
         if ($call->isSubagentTool()) {
-            return ShellLineRefusal::processReasonFor($classification);
+            return ShellLineRefusal::processReasonFor($line, $classification);
         }
 
         return ShellLineRefusal::reasonFor($line, $classification);
@@ -168,22 +165,19 @@ final class ShellLineState extends ActorState
      */
     private function isReadAllowedOutside(ShellLine $line, array $outside): bool
     {
-        return $line->outcome->is(LineOutcome::Complete)
-            && $this->classifier->classify($line)->isReadOnly()
-            && $this->subagentReach->letsRead($this->actorId, $outside);
+        return $this->isReadOnly($line) && $this->subagentReach->letsRead($this->actorId, $outside);
     }
 
     /**
      * Why a line with the token of a secret must be refused: its program would get the token instead of the value.
      *
      * @param  HookCall  $call
-     * @param  ShellCall  $shell
      * @param  ShellLine  $line
      * @return Option<string>
      */
-    private function secretRefusalOf(HookCall $call, ShellCall $shell, ShellLine $line): Option
+    private function secretRefusalOf(HookCall $call, ShellLine $line): Option
     {
-        if (! str_contains($shell->command, self::SECRET_TOKEN_START)) {
+        if (! $this->wrapper->hasTokens($line)) {
             return new None();
         }
 
@@ -213,14 +207,48 @@ final class ShellLineState extends ActorState
      */
     private function reachOf(HookCall $call): Option
     {
-        $machineActorId = $this->runs->openRunOfActor($this->actorId)
-            ->map(static fn (DriverRun $run): string => $run->machineRun()->actor_id)
-            ->getOrElse($this->actorId);
-
-        return $this->agents->agentOf($machineActorId)
+        return $this->agents->agentOf($this->machineActorId())
             ->filter(static fn (Agent $agent): bool => $agent->parent_id->isDefined() && $agent->isLocal())
             ->flatMap(static fn (): Option => $call->workingFolder())
             ->map($this->folderReach(...));
+    }
+
+    /**
+     * The agent whose driver runs on the machine: this one, or for a native child the one whose driver started it.
+     */
+    private function machineActorId(): string
+    {
+        return $this->runs->openRunOfActor($this->actorId)
+            ->map(static fn (DriverRun $run): string => $run->machineRun()->actor_id)
+            ->getOrElse($this->actorId);
+    }
+
+    /**
+     * The paths of the line the subagent may not reach. A line that only reads also reaches what the subagent may read
+     * outside its folder.
+     *
+     * @param  ShellLine  $line
+     * @param  FolderReach  $reach
+     * @return list<string>
+     */
+    private function outsideOf(ShellLine $line, FolderReach $reach): array
+    {
+        if (! $this->isReadOnly($line)) {
+            return $reach->outsideOf($line, static fn (): bool => false);
+        }
+
+        return $reach->outsideOf(
+            $line,
+            fn (string $path): bool => $this->outsidePaths->isReadableBy($this->machineActorId(), $path, $reach),
+        );
+    }
+
+    /**
+     * Whether the whole line is proven to only read.
+     */
+    private function isReadOnly(ShellLine $line): bool
+    {
+        return $line->outcome->is(LineOutcome::Complete) && $this->classifier->classify($line)->isReadOnly();
     }
 
     /**

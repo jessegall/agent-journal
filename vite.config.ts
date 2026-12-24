@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig, lazyPlugins, loadEnv } from 'vite-plus';
 import { installRestarts, isHotReloadOn, watchesOnlyInstalls } from './vite.install-restarts';
 import { quietReloads } from './vite.quiet-reloads';
+import { replacedFiles } from './vite.replaced-files';
 
 // The Developer settings switch hot reload while the journal runs; JOURNAL_HOT_RELOAD in .env is its default.
 const hotReloadByDefault = loadEnv('development', process.cwd(), 'JOURNAL_').JOURNAL_HOT_RELOAD === 'yes';
@@ -21,6 +22,7 @@ export default defineConfig({
         // reload is on.
         quietReloads(10_000, hotReloadByDefault),
         installRestarts(),
+        replacedFiles(fileURLToPath(new URL('.', import.meta.url))),
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.ts'],
             // A PHP change never reloads the page: Octane reloads its workers and the next request gets the new code.
@@ -57,6 +59,7 @@ export default defineConfig({
             '@shared': fileURLToPath(new URL('resources/js/shared', import.meta.url)),
             '@domain/agents': fileURLToPath(new URL('domain/Core/Agents/resources/js', import.meta.url)),
             '@domain/toolkits': fileURLToPath(new URL('domain/Toolkits/resources/js', import.meta.url)),
+            '@domain/chat': fileURLToPath(new URL('domain/Chat/resources/js', import.meta.url)),
             '@domain/automation': fileURLToPath(new URL('domain/Automation/resources/js', import.meta.url)),
             '@domain/profiles': fileURLToPath(new URL('domain/Profiles/resources/js', import.meta.url)),
             '@generated/texts': fileURLToPath(new URL('resources/js/generated/texts.ts', import.meta.url)),

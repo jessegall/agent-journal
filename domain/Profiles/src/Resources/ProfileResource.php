@@ -91,6 +91,15 @@ final class ProfileResource extends JournalResource implements ActionNotice, Pro
      * {@inheritDoc}
      */
     #[Override]
+    public function addressLabels(): array
+    {
+        return $this->access->addressLabels();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function grantsOf(string $key): array
     {
         return $this->access->chosenOf($key);

@@ -9,5 +9,5 @@ defineProps<{
 </script>
 
 <template>
-    <label :for="$props.for" class="mb-1 block text-badge text-text-3"><slot /></label>
+    <label :for="$props.for" class="field-label"><slot /></label>
 </template>

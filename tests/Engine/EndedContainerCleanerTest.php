@@ -88,6 +88,22 @@ final class EndedContainerCleanerTest extends EngineTestCase
         $this->assertTrue($docker->inspectNamed($running->name)->isDefined());
     }
 
+    public function test_a_step_a_failed_image_build_left_goes_and_a_container_the_journal_named_stays(): void
+    {
+        $docker = new SeenDocker();
+        $step = $docker->startContainer(new ContainerStart('sha256:5a37d0', 'sad_mahavira', ['apt-get']));
+        $kept = $docker->startContainer(new ContainerStart('sha256:5a37d0', 'journal-project-docker-1', []));
+
+        $docker->endContainer($step->name);
+        $docker->endContainer($kept->name);
+
+        $this->travel(6)->minutes();
+
+        $this->cleanerOf($docker)();
+
+        $this->assertSame([$step->id], $docker->removedContainers);
+    }
+
     /**
      * The cleaner of the Docker.
      */

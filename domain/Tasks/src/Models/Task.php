@@ -42,6 +42,7 @@ use Domain\Tasks\Data\TaskReaderData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Dto\TaskLogView;
 use Domain\Tasks\Enums\TaskPriority;
+use Domain\Tasks\Enums\TaskStart;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskCreated;
 use Domain\Tasks\Events\TaskDeleted;
@@ -89,6 +90,7 @@ use ValueError;
  * @property int $priority
  * @property ClearableOption<string> $outcome
  * @property ClearableOption<string> $started_at
+ * @property TaskStart $start
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Models\Actor|null $holder
@@ -106,6 +108,7 @@ use ValueError;
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> lastChangedFirst(int $count)
  * @method static \App\Engine\Domains\ModelQuery<static> lowestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> namedByAny(list<string> $names)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -162,9 +165,17 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         'priority' => TaskPriority::Normal->value,
         'needs_holder' => false,
         'holder_revision' => 1,
+        'start' => TaskStart::ByItself,
         'is_project_known' => true,
         'project_changes' => 0,
     ];
+
+    /**
+     * Who starts the task is the journal's own to know.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['start'];
 
     /**
      * {@inheritDoc}
@@ -182,6 +193,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
             'giver_actor_id' => ClearableOption::class,
             'holder_revision' => 'integer',
             'started_at' => ClearableOption::class,
+            'start' => TaskStart::class,
             'project_id' => ClearableOption::class,
             'is_project_known' => 'boolean',
         ];
@@ -262,6 +274,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         $this->stopWork();
 
         $this->needs_holder = false;
+        $this->start = TaskStart::ByItself;
         $this->holder_revision += 1;
 
         $this->giver_actor_id = $giver->map(static fn (Actor $from): string => $from->actorId());
@@ -273,6 +286,21 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         $this->raise(new TaskHolderChanged($this->id, $previousHolderId));
 
         return $previousHolderId;
+    }
+
+    /**
+     * Chooses whether the journal starts the task by itself. Only an open task still has to start; giving it to somebody
+     * or starting it ends the choice.
+     */
+    public function chooseStart(TaskStart $start): void
+    {
+        if ($this->status->isNot(TaskStatus::Open) || $this->start->is($start)) {
+            return;
+        }
+
+        $this->start = $start;
+
+        $this->saveChange();
     }
 
     /**
@@ -729,8 +757,8 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     /**
-     * The value the task takes for a given one: a new status when the task can change to it, and an outcome only once the
-     * task has ended.
+     * The value the task takes for a given one: a new status when the task can change to it, which lets go of the outcome
+     * of the one before, and an outcome only while its status has one.
      */
     private function changedValueOf(mixed $value, string $property): mixed
     {
@@ -739,13 +767,14 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
 
             if ($value->is(TaskStatus::Started) && $this->status->isNot(TaskStatus::Started)) {
                 $this->started_at = now();
+                $this->start = TaskStart::ByItself;
+            }
+
+            if ($value->isNot($this->status)) {
+                $this->outcome->clear();
             }
 
             $this->status = $value;
-
-            if (! $value->isEnded()) {
-                $this->outcome->clear();
-            }
         }
 
         if ($this->isOutcomeTooEarly($property)) {
@@ -756,11 +785,11 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     /**
-     * Whether it is outcome too early.
+     * Whether the property is the outcome and the task has a status without one.
      */
     private function isOutcomeTooEarly(string $property): bool
     {
-        return $property === 'outcome' && ! $this->status->isEnded();
+        return $property === 'outcome' && ! $this->status->hasOutcome();
     }
 
     /**
@@ -857,6 +886,18 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     protected function forAnyone(Builder $query): void
     {
         $query->whereNull('holder_actor_id')->where('needs_holder', false);
+    }
+
+    /**
+     * Keeps the tasks that start that way.
+     *
+     * @param  Builder<self>  $query
+     * @param  TaskStart  $start
+     */
+    #[Scope]
+    protected function starting(Builder $query, TaskStart $start): void
+    {
+        $query->where('start', $start);
     }
 
     /**
@@ -1025,6 +1066,22 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     protected function ended(Builder $query): void
     {
         $query->whereIn('status', TaskStatus::endedCases());
+    }
+
+    /**
+     * Keeps the tasks one of the names stands for, each the id of a task or its number.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $names
+     */
+    #[Scope]
+    protected function namedByAny(Builder $query, array $names): void
+    {
+        $numbers = array_filter($names, ctype_digit(...));
+
+        $query->where(static fn (Builder $tasks): Builder => $tasks
+            ->whereIn('id', array_diff($names, $numbers))
+            ->orWhereIn('number', $numbers));
     }
 
     /**

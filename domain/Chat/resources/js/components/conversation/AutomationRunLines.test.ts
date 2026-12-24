@@ -8,7 +8,7 @@ const visit = vi.fn();
 
 vi.mock("@inertiajs/vue3", () => ({
     router: { visit },
-    usePage: () => ({ props: { cards: [{ key: "automations", href: "/chats/c1/automations" }] } }),
+    usePage: () => ({ props: { conversation: { key: "c1" } } }),
 }));
 
 const { default: AutomationRunLines } = await import("./AutomationRunLines.vue");
@@ -28,5 +28,5 @@ it("draws each run as one line, and opens its automation in the card", async () 
 
     await lines[0].trigger("click");
     expect(openAutomationId.value).toBe("a1");
-    expect(visit).toHaveBeenCalledWith("/chats/c1/automations", expect.anything());
+    expect(visit).toHaveBeenCalledWith(expect.objectContaining({ url: "/chats/c1/automations" }), expect.anything());
 });

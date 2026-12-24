@@ -1,5 +1,5 @@
-import { router } from "@inertiajs/vue3";
 import { computed, ref, watch, type Ref } from "vue";
+import { reloadProps } from "@shared/partialReloads";
 import { translate } from "@shared/translate";
 import { useFollowBottom } from "@shared/useFollowBottom";
 import { useKeptPlace } from "@shared/useKeptPlace";
@@ -91,7 +91,7 @@ export function useChatScroll(options: ChatScrollOptions) {
         forgetNamed(() => {
             if (isAtEnd.value) return void followAgain();
 
-            router.reload({
+            reloadProps({
                 only: ["entries"],
                 reset: ["entries"],
                 preserveUrl: true,

@@ -403,15 +403,22 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     }
 
     /**
-     * Puts the agent on the profile for the actor; refused for a profile the journal uses itself.
+     * Puts the agent on the profile for the actor; refused for a profile the journal uses itself, and for an agent that has
+     * a profile.
      *
      * @param  Actor  $actor
      * @param  Actor  $agent
+     * @param  Option<self>  $current  the profile the agent works by
      * @param  Option<DriverRun>  $newestRun  the newest run of the agent; none when it has not started yet
      */
-    public function addAgent(Actor $actor, Actor $agent, Option $newestRun = new None()): void
-    {
+    public function addAgent(
+        Actor $actor,
+        Actor $agent,
+        Option $current = new None(),
+        Option $newestRun = new None(),
+    ): void {
         $this->assertAgentsCanJoin();
+        $this->assertAgentIsFree($current);
 
         if ($newestRun->isDefined()) {
             $this->assertOpenedByUser($actor);
@@ -430,16 +437,6 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
         $this->createAgent($agent);
 
         $this->raise(new ProfileAgentAdded($this->id, $this->number, $agent->actorId()));
-    }
-
-    /**
-     * Takes the agent off the profile.
-     */
-    public function removeAgent(Actor $agent): void
-    {
-        $this->assertAgentsCanLeave();
-
-        $this->agents()->forActor($agent)->delete();
     }
 
     // ----------[ Relations ]----------
@@ -653,12 +650,14 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     }
 
     /**
-     * Refuses to take an agent off a profile the journal uses itself, as the agent works for that part of the journal.
+     * Refuses an agent that works by a profile already: what it was told and may use came from that one, so it keeps it.
+     *
+     * @param  Option<self>  $current
      */
-    private function assertAgentsCanLeave(): void
+    private function assertAgentIsFree(Option $current = new None()): void
     {
-        if ($this->key->isDefined()) {
-            throw ProfileRefused::agentOfHidden();
+        foreach ($current as $kept) {
+            throw $kept->key->isDefined() ? ProfileRefused::agentOfHidden() : ProfileRefused::chosenOnce($kept->name);
         }
     }
 

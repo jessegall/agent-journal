@@ -79,7 +79,7 @@ drop_lock_at_exit() {
 download_candidate() {
     local tip
     mark_phase "$2" download
-    tip=$(fetch_tip "$1/branch.tar.gz") || fail "$(print_text update.download_failed)"
+    tip=$(fetch_tip "$1/branch.tar.gz") || fail "$(print_download_failure $?)"
     if [ "$tip" = "$3" ]; then
         print_text update.already_newest commit "$3"
         clear_work "$1"
@@ -89,6 +89,15 @@ download_candidate() {
     print_text update.updating installed "$3" tip "$tip"
     unpack_release "$1/branch.tar.gz" "$1/candidate"
     echo "$tip" > "$1/target"
+}
+
+# Why the download failed: GitHub refused it, which curl ends with 22 for, or it did not answer.
+print_download_failure() {
+    if [ "$1" -eq 22 ]; then
+        print_text update.github_needed
+    else
+        print_text update.download_failed
+    fi
 }
 
 # Goes on with the new release's own update script, so what it changed about updating holds for this update already; a
@@ -143,7 +152,7 @@ find_script_folder() {
 # The shell code the update shares with the installer, from the release this script belongs to.
 load_libraries() {
     local library
-    for library in settings random installation release lock docker-removal image-cleanup cluster-journal cluster-update jq; do
+    for library in settings random installation github-key release lock docker-removal image-cleanup cluster-journal cluster-update jq; do
         # shellcheck disable=SC1090
         . "$1/scripts/lib/$library.sh"
     done
@@ -174,7 +183,7 @@ fetch_tip() {
     repository=${repository:-https://github.com/jessegall/agent-journal}
     branch=${branch:-version-6}
     mkdir -p "$(dirname "$1")"
-    download_release "$repository" "$branch" "$1" || return 1
+    download_release "$repository" "$branch" "$1" || return
     commit_of_release "$1"
 }
 
@@ -305,13 +314,14 @@ count_update_hours() {
 # Builds every image Compose builds, keeping the one it replaces as :previous; Docker builds again only the steps whose
 # files changed, and starting the services replaces only the containers whose image is new.
 build_images() {
-    local service image
+    local service image key
     docker compose config | list_built_images > "$1/images"
     while read -r service image; do
         docker tag "$image" "$image:previous" 2>/dev/null || true
     done < "$1/images"
     print_text update.building
-    docker compose build || abort_update "$1" "$(print_text update.image_not_built)"
+    key=$(read_github_key) || key=
+    JOURNAL_GITHUB_KEY=$key docker compose build || abort_update "$1" "$(print_text update.image_not_built)"
 }
 
 # A database dump of what the old release left, kept in the backups folder.

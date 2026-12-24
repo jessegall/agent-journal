@@ -13,5 +13,6 @@ enum VolumePurpose: string
 {
     use ComparesSelf;
     case Scratch = 'scratch';
+    case Temporary = 'temporary';
     case DiskProbe = 'disk-probe';
 }

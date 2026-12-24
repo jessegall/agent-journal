@@ -1,6 +1,7 @@
 import { router, usePage } from "@inertiajs/vue3";
 import { onMounted, onUnmounted, ref, watch } from "vue";
 import type { CardPlace, ChildCardData } from "@/generated/types/core";
+import { visitAutomatically } from "@shared/automaticRequests";
 import { opensPage } from "@shared/childPage";
 import { keepOpenTab, takeOpenTab } from "@shared/openTabs";
 import { useCardWindows } from "@shared/useCardWindows";
@@ -83,7 +84,7 @@ export function useChildCards(cards: () => ChildCardData[], pageHref: () => stri
         const kept = takeOpenTab(pageHref());
         const card = cards().find(({ key }) => key === kept);
 
-        if (card && opensAt(card) === "tabs") router.visit(card.href, { replace: true, preserveState: true });
+        if (card && opensAt(card) === "tabs") visitAutomatically(card.href, { replace: true, preserveState: true });
     }
 
     /** Where the card opens: a phone has no room for a window. */

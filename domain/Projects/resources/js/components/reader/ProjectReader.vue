@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router, usePoll } from "@inertiajs/vue3";
+import { usePoll } from "@inertiajs/vue3";
 import { computed, watch } from "vue";
 import WayCards from "@components/list/WayCards.vue";
 import RecordReader from "@components/reader/RecordReader.vue";
@@ -8,6 +8,7 @@ import ProjectFiles from "../section/ProjectFiles.vue";
 import ProjectMoments from "../section/ProjectMoments.vue";
 import ProjectNotice from "../section/ProjectNotice.vue";
 import ProjectSection from "../section/ProjectSection.vue";
+import { reloadProps } from "@shared/partialReloads";
 import type { RecordReaderData } from "@generated/types/core";
 import type { ProjectShowPage } from "@generated/types/projects";
 
@@ -66,7 +67,7 @@ function watchPresence(isWatched: boolean): void {
 }
 
 function showPresence(): void {
-    router.reload({ only: ["sections"] });
+    reloadProps({ only: ["sections"] });
 }
 </script>
 

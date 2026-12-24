@@ -30,13 +30,15 @@ final class DomainRequest extends FormRequest
     }
 
     /**
-     * The domain the address names, on or off; not found when the journal lists no such domain.
+     * The domain the address names, on or off; not found when the journal lists no such domain or another one disables it.
      */
     public function domain(): Domain
     {
         $domains = $this->container->make(DomainRegistry::class);
 
-        return $domains->listedOf($this->key())->getOrThrow(new NotFoundHttpException());
+        return $domains->listedOf($this->key())
+            ->filter($domains->isSwitchable(...))
+            ->getOrThrow(new NotFoundHttpException());
     }
 
     /**

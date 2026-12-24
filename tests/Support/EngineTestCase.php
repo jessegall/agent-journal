@@ -28,6 +28,7 @@ use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\AgentSessionResource;
+use App\Engine\Shell\Classifying\Dto\ClassificationRuleSet;
 use App\Engine\States\StateTypeRegistry;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Dialogs\OpenDialogReader;
@@ -74,6 +75,11 @@ abstract class EngineTestCase extends TestCase
     private array $madeRequests = [];
 
     /**
+     * The rules of the shell commands, read by the first test that needs them; none until then.
+     */
+    private static ClassificationRuleSet|null $commandRules = null;
+
+    /**
      * Every test runs with exception handling off, so the real error shows; a test that asserts a handled answer turns
      * it on itself.
      */
@@ -86,6 +92,7 @@ abstract class EngineTestCase extends TestCase
         $this->withoutVite();
 
         $this->forgetFormRequestsWithEachRequest();
+        $this->shareCommandRules();
 
         // A served request draws lots to trim its log, which would add a query to one page and not to the next.
         Lottery::alwaysLose();
@@ -130,6 +137,20 @@ abstract class EngineTestCase extends TestCase
 
             throw $failure;
         }
+    }
+
+    /**
+     * Has the tests of one process share the rules of the shell commands, as a server reads that big file once too: no
+     * test can change them.
+     */
+    private function shareCommandRules(): void
+    {
+        $read = $this->app->getBindings()[ClassificationRuleSet::class]['concrete'];
+
+        $this->app->singleton(
+            ClassificationRuleSet::class,
+            static fn (): ClassificationRuleSet => self::$commandRules ??= $read(),
+        );
     }
 
     /**

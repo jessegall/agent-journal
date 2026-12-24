@@ -6,6 +6,8 @@
       "@ANY@",
       "--target",
       "app",
+      "--secret",
+      "id=github_key,env=JOURNAL_GITHUB_KEY",
       "--build-arg",
       "VITE_REVERB_APP_KEY=journal6",
       "-t",
@@ -23,6 +25,8 @@
       "@ANY@",
       "--target",
       "credentials",
+      "--secret",
+      "id=github_key,env=JOURNAL_GITHUB_KEY",
       "-t",
       "@ANY@",
       "@ANY@"

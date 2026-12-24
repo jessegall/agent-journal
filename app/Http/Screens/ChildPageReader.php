@@ -12,6 +12,7 @@ use App\Engine\Reflection\Reflector;
 use App\Http\Attributes\DiffersPerPage;
 use App\Http\Attributes\Scoped;
 use App\Http\Dialogs\OpenDialogReader;
+use App\Http\Screens\Contracts\RootPageLayout;
 use App\Http\Screens\Dto\PageAddress;
 use Inertia\DeferProp;
 use Inertia\LiveProp;
@@ -42,7 +43,7 @@ final readonly class ChildPageReader
 
     /**
      * The names of the props the browser has already, as the shown page has them with the same value; none for the page
-     * shown itself, which is visited again to read it anew.
+     * shown itself, which is visited again to read it anew, and none for a page of another root, which loads whole.
      *
      * @param  PageAddress  $shown
      * @param  PageAddress  $destination
@@ -50,7 +51,7 @@ final readonly class ChildPageReader
      */
     public function keptNamesBetween(PageAddress $shown, PageAddress $destination): array
     {
-        if ($shown->equals($destination)) {
+        if ($shown->equals($destination) || $this->isOfAnotherRoot($shown, $destination)) {
             return [];
         }
 
@@ -97,6 +98,24 @@ final readonly class ChildPageReader
         $added = array_diff($this->typedNamesOf($page, [Mergeable::class]), $kept);
 
         return array_values($added);
+    }
+
+    /**
+     * Whether the page belongs to a root the page shown does not belong to, such as another chat.
+     */
+    private function isOfAnotherRoot(PageAddress $shown, PageAddress $destination): bool
+    {
+        $roots = array_filter(
+            $this->reflectors->make($destination->page)->classAndParents(),
+            static fn (Reflector $class): bool => $class->is(RootPageLayout::class),
+        );
+
+        foreach (Option::fromValue(array_last($roots)) as $root) {
+            return ! $this->reflectors->make($shown->page)->is($root->name())
+                || ! $shown->hasSameValues($destination, $this->families->routeValuesOf($root->name()));
+        }
+
+        return false;
     }
 
     /**

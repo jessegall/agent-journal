@@ -60,10 +60,12 @@ use Domain\Projects\Commands\RestartProjectCheckout\RestartProjectCheckoutComman
 use Domain\Projects\Commands\RestoreProjectBackup\RestoreProjectBackupCommand;
 use Domain\Projects\Commands\RestoreProjectLeftover\RestoreProjectLeftoverCommand;
 use Domain\Projects\Commands\ShareNativeCheckout\ShareNativeCheckoutCommand;
+use Domain\Projects\Commands\StartFolderWork\StartFolderWorkCommand;
 use Domain\Projects\Commands\StartInstallationInspection\StartInstallationInspectionCommand;
 use Domain\Projects\Commands\StartStorageInspection\StartStorageInspectionCommand;
 use Domain\Projects\Commands\StartSubagentCheckout\StartSubagentCheckoutCommand;
 use Domain\Projects\Commands\StopFolderAgents\StopFolderAgentsCommand;
+use Domain\Projects\Commands\StopFolderWork\StopFolderWorkCommand;
 use Domain\Projects\Commands\SwitchProjectStorage\SwitchProjectStorageCommand;
 use Domain\Projects\Commands\UnlinkProjectStorage\UnlinkProjectStorageCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
@@ -116,6 +118,7 @@ use Domain\Projects\Mcp\Tools\DeleteProjectTool;
 use Domain\Projects\Mcp\Tools\FolderReadTool;
 use Domain\Projects\Mcp\Tools\FolderResultTool;
 use Domain\Projects\Mcp\Tools\FolderRunTool;
+use Domain\Projects\Mcp\Tools\FolderStopTool;
 use Domain\Projects\Mcp\Tools\FolderWriteTool;
 use Domain\Projects\Mcp\Tools\IndexProjectsTool;
 use Domain\Projects\Mcp\Tools\RestoreProjectBackupTool;
@@ -166,6 +169,8 @@ use Override;
         AllowFolderAgentsCommand::class,
         StopFolderAgentsCommand::class,
         WriteFolderFileCommand::class,
+        StartFolderWorkCommand::class,
+        StopFolderWorkCommand::class,
         UpdateProjectLinkCommand::class,
         StartStorageInspectionCommand::class,
         RecordStorageInspectionCommand::class,
@@ -202,6 +207,7 @@ use Override;
     tools: [
         FolderReadTool::class,
         FolderResultTool::class,
+        FolderStopTool::class,
         FolderRunTool::class,
         FolderWriteTool::class,
         IndexProjectsTool::class,

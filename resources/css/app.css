@@ -4,6 +4,8 @@
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../../vendor/*/*/resources/js/**/*.vue';
+@source '../../vendor/*/*/replaces/**/*.vue';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -115,6 +117,7 @@
     --color-tone-paused: var(--tone-paused);
     --color-paused: var(--paused);
     --color-danger: var(--danger);
+    --color-danger-text: var(--danger-text);
     --color-danger-fill: var(--danger-fill);
     --color-on-danger: var(--on-danger);
     --color-danger-soft: var(--danger-soft);
@@ -213,6 +216,7 @@
     --tone-paused: #6e6861;
     --paused: #397f78;
     --danger: #bf4f3d;
+    --danger-text: #b04433;
     --danger-fill: #bf4f3d;
     --on-danger: #ffffff;
     --danger-soft: #fbf1ef;
@@ -298,6 +302,7 @@
     --tone-paused: #8a8f98;
     --paused: #5fa8a0;
     --danger: #eb6b6b;
+    --danger-text: #eb6b6b;
     --danger-fill: #cf3f3f;
     --on-danger: #ffffff;
     --danger-soft: #241517;
@@ -469,6 +474,73 @@
 
     textarea.input {
         @apply py-1;
+    }
+
+    .small-input {
+        @apply h-7 min-h-7 px-[9px];
+    }
+
+    /* A text control without a box, inside another control or on the top line of a dialog. */
+    .bare-input {
+        @apply min-w-0 bg-transparent text-field text-text outline-none placeholder:text-text-4;
+    }
+
+    .select-button {
+        @apply h-8 px-2.5 text-field;
+    }
+
+    .field-label {
+        @apply mb-1 block text-badge text-text-3;
+    }
+
+    .framed-button {
+        @apply h-7 rounded-button px-[11px] text-field;
+    }
+
+    /* The sizes inside a dialog: larger fields under a clearer label, and round buttons. */
+    .dialog-box .input {
+        @apply min-h-10 px-3 text-empty;
+    }
+
+    .dialog-box textarea.input {
+        @apply py-2.25;
+    }
+
+    .dialog-box .bare-input {
+        @apply text-empty;
+    }
+
+    .dialog-box .select-button {
+        @apply h-10 px-3 text-empty;
+    }
+
+    .dialog-box .field-label {
+        @apply mb-1.5 text-field font-medium text-text-2;
+    }
+
+    .dialog-box .framed-button {
+        @apply h-8 rounded-full px-3.5 text-body font-medium;
+    }
+
+    /* A field without a box shows its focus on the dialog around it. */
+    .dialog-box:has([data-focus-on-dialog]:focus) {
+        @apply border-focus outline-1 outline-focus;
+    }
+
+    /* On a phone everything is as high as a finger needs, and 16 px keeps the browser from zooming in on a field. */
+    @media (width < 760px) {
+        .dialog-box .input,
+        .dialog-box .select-button {
+            @apply min-h-11 text-[16px];
+        }
+
+        .dialog-box .bare-input {
+            @apply text-[16px];
+        }
+
+        .dialog-box .framed-button {
+            @apply h-11 px-4.5;
+        }
     }
 
     /* Rendered Markdown, as the design's documents read: body text set for reading, headings, lists, links and code. */

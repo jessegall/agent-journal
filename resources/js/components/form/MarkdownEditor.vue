@@ -99,7 +99,7 @@ function takeOver(text: string): void {
 <template>
     <div
         ref="host"
-        class="input min-h-17.5 overflow-auto p-0 text-field"
+        class="input min-h-17.5 overflow-auto p-0"
         :aria-invalid="invalid || undefined"
         data-markdown-editor
     />

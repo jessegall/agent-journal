@@ -1,0 +1,56 @@
+# What an extension can do
+
+Everything a domain of the journal can do, your extension can do as well. This page is the map: what you want, what you
+write, and where the journal does it itself, so you can read a real example.
+
+## Add something
+
+| You want | You write | Example in the journal |
+|---|---|---|
+| A table and its records | a migration and a model | `domain/Rules/src/Models/Rule.php` |
+| An action that changes something | a command with its handler | `domain/Rules/src/Commands/UpdateRule` |
+| A page with a list | a class on `ListPageLayout` | `domain/Rules/src/Http/Pages/RulesIndexPage.php` |
+| A page about one record | a page beside the list | `domain/Rules/src/Http/Pages/RuleShowPage.php` |
+| A place in the menu at the left | a `NavigationItem` in `navigation()` | `domain/Rules/src/RulesDomain.php` |
+| A page drawn by your own Vue file | a page class and a file in `resources/js/pages` | `domain/Chat/src/Http/Pages/ChatNewPage.php` |
+| A tab beside a chat, a project or a profile | a page with `#[ChildScreen]` | `domain/Documents/src/Http/Pages/ChatDocumentsPage.php` |
+| A floating card in a chat | a class with `#[ChildCard]` | `domain/Integrations/src/Http/Cards/IntegrationsCard.php` |
+| An item in the menu of a record | a `MenuExtension` with `#[ExtendsMenu]` | `domain/Comments/src/Http/Menus/CommentMenuExtension.php` |
+| A setting | a `SettingDeclaration` in `settings()` | `domain/Memory/src/MemoryDomain.php` |
+| A tool for agents | a class on `CommandTool`, `IndexTool` or `JournalTool` | `domain/Rules/src/Mcp/Tools` |
+| Instructions every agent reads | a Markdown file in `resources/instructions` | `domain/Tasks/resources/instructions/tasks.md` |
+| Something an agent knows from its start | an `OverviewSection` | `domain/Rules/src/Overview/RuleOverviewSection.php` |
+| Behaviour that steers an agent | a state | `domain/Skills/src/States/ReadSkillsState.php` |
+| Work that runs every so many minutes | a job with `#[RunEvery]` | `domain/Automation/src/Jobs/StartDueAutomations.php` |
+| A reaction to something in another domain | a listener in `listeners()` | `domain/Chat/src/ChatDomain.php` |
+
+## Change what is there
+
+| You want | You write |
+|---|---|
+| Other words | a file in `lang/en` with the same name as the journal's, with only the words that change |
+| Other colours | `resources/css/journal.css` |
+| Another Vue file for a page, a part of it or the frame | a file at the same path under `replaces/` |
+| Another page at an address of the journal | a page of your own with the same `#[Route]`, and the journal's in `disables:` |
+| A domain, page, tool, listener or card gone | its class in `disables:` of `#[Registers]` |
+
+## Work with other domains
+
+A domain opens a small front door for others: the classes in its `Contracts` folder, and its events.
+
+| You want | You use | Example |
+|---|---|---|
+| Read records of another domain | its Api | `Domain\Core\Inboxes\Contracts\InboxesApi` |
+| Have another domain do something | its Api, too | `InboxesApi::send()` |
+| Add to a list another domain shows | a class with the interface that domain names, in `extensions:` | `Domain\Chat\Contracts\ComposerInsertion` |
+| Let others add to yours | an interface of your own, read with `Journal::extensions()` | `domain/Chat/src/Support/RecordCardRegistry.php` |
+
+## What an extension cannot do
+
+- **Change the PHP of the journal in place.** There is no way to replace one method of a class of another domain. You
+  disable the page, tool or listener and add your own.
+- **Disable Agents or Inboxes for good.** They always run: every other domain stands on them.
+- **Change words inside a Vue file of the journal** with a text file. Those words are written into the frontend when the
+  journal itself is built. Replace the Vue file instead.
+- **Be installed in a running journal with a button.** An extension comes with the copy of the journal it is installed
+  from.

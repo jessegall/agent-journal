@@ -246,7 +246,7 @@ abstract class SettingsPageLayout extends PageObject implements Screen
     private function sectionGroupsOf(): array
     {
         $journalLinks = $this->sectionLinksOf($this->journalSections->all());
-        $domainLinks = array_map($this->domainLinkOf(...), $this->domains->listedByTitle());
+        $domainLinks = array_map($this->domainLinkOf(...), $this->domains->switchableByTitle());
         $diagnosticLinks = $this->sectionLinksOf(self::DIAGNOSTIC_SECTIONS);
 
         return [

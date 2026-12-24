@@ -9,17 +9,12 @@ dev_scripts=$(dirname "$0")
 . "$dev_scripts/../../scripts/lib/settings.sh"
 
 main() {
-    local stamp quiet child relations
+    local stamp quiet child
     stamp=$(mktemp)
     quiet=$(mktemp)
     start_command "$@"
     child=$!
-    relations=
-    if [ "${WATCH_RELATION_API:-0}" = 1 ]; then
-        sh "$dev_scripts/watch-relation-api.sh" &
-        relations=$!
-    fi
-    trap 'stop_command "$child"; if [ -n "$relations" ]; then stop_command "$relations"; fi; rm -f "$stamp" "$quiet"; exit 0' TERM INT
+    trap 'stop_command "$child"; rm -f "$stamp" "$quiet"; exit 0' TERM INT
 
     while true; do
         sleep "${POLL_SECONDS:-2}"

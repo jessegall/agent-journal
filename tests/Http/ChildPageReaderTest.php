@@ -16,6 +16,8 @@ use Tests\Fixtures\PageFamilies\BoardTasksPage;
 use Tests\Fixtures\PageFamilies\ClosedBoardsPage;
 use Tests\Fixtures\PageFamilies\NoteShowPage;
 use Tests\Fixtures\PageFamilies\NotesIndexPage;
+use Tests\Fixtures\PageFamilies\RoomFloorPage;
+use Tests\Fixtures\PageFamilies\RoomShowPage;
 use Tests\Fixtures\PageFamilies\ShelfNotesPage;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
@@ -66,6 +68,20 @@ final class ChildPageReaderTest extends EngineTestCase
             ]),
             ['results', 'header', 'members'],
         ];
+
+        $room = self::address(RoomShowPage::class, ['room' => '1']);
+        $note = self::address(NoteShowPage::class, ['note' => '1']);
+
+        $floor = self::address(RoomFloorPage::class, [
+            'room' => '1',
+            'floor' => '2',
+        ]);
+
+        yield 'within one root' => [$room, $floor, ['results']];
+        yield 'from a child back to its root' => [$floor, $room, ['results']];
+        yield 'to another root' => [$room, self::address(RoomShowPage::class, ['room' => '2']), []];
+        yield 'from a child to another root' => [$floor, self::address(RoomShowPage::class, ['room' => '2']), []];
+        yield 'to a root from a page of none' => [$note, $room, []];
 
         yield 'to the page that is shown' => [$board, $board, []];
 

@@ -101,7 +101,11 @@ final readonly class AgentCheckRunner implements CheckRunner
     #[Override]
     public function choices(Actor $actor, RecordReference $home): array
     {
-        $filters = AgentFilters::mainOf($this->ownerIdOf($actor))->undismissed()->limit(self::CHOICES_LIMIT);
+        $filters = AgentFilters::mainOf($this->ownerIdOf($actor))
+            ->listed()
+            ->undismissed()
+            ->limit(self::CHOICES_LIMIT);
+
         $choices = [];
 
         foreach ($this->agents->findMany($filters) as $agent) {
@@ -121,7 +125,7 @@ final readonly class AgentCheckRunner implements CheckRunner
     {
         $agent = $this->agentFor($actor, $target)->getOrThrow(new AuthorizationException());
         $runner = $this->actors->actorOf($agent->actorId);
-        $script = new CheckScript($command);
+        $script = new CheckScript($command, $this->tokensIn($command));
         $values = $this->secretsFor($agent->actorId, $script->secretIds());
 
         if (count($values) < count($script->secretIds())) {
@@ -172,7 +176,7 @@ final readonly class AgentCheckRunner implements CheckRunner
             $this->files->deleteDirectory($folder);
         }
 
-        $output = CheckScript::masked($result->output, $values);
+        $output = $script->masked($result->output, $values);
 
         return $result->exitCode
             ->map(static fn (int $code): CheckResultData => self::endedWith($code, $output))
@@ -280,6 +284,23 @@ final readonly class AgentCheckRunner implements CheckRunner
         }
 
         return array_values(array_unique($addresses));
+    }
+
+    /**
+     * The tokens of secrets in the command, with the id of its secret.
+     *
+     * @param  string  $command
+     * @return array<string, string>
+     */
+    private function tokensIn(string $command): array
+    {
+        $tokens = [];
+
+        foreach ($this->journal->extensions()->implementing(CheckSecrets::class)->make() as $source) {
+            $tokens = [...$tokens, ...$source->tokensIn($command)];
+        }
+
+        return $tokens;
     }
 
     /**

@@ -14,7 +14,8 @@ use App\Engine\Settings\Contracts\InstallationId;
 use Override;
 
 /**
- * Gives the lasting volume behind an actor's scratch folder, making it in the agents' Docker the first time.
+ * Gives the lasting volumes behind an actor's scratch folder and temporary folder, making each in the agents' Docker the
+ * first time.
  */
 final readonly class ScratchVolumeResolver implements Contracts\ScratchVolumeResolver
 {
@@ -34,12 +35,20 @@ final readonly class ScratchVolumeResolver implements Contracts\ScratchVolumeRes
 
         StorageFormat::assertKnown($scratch->format);
 
-        $reservation = $this->reservationOf($scratch);
-        $volume = $this->docker->ensureVolume($reservation);
+        return $this->madeVolumeOf($this->reservationOf($scratch));
+    }
 
-        $reservation->assertMade($volume);
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function temporaryVolumeOf(string $actorId): string
+    {
+        $installationId = $this->installation->value();
 
-        return $volume->name;
+        return $this->madeVolumeOf(
+            VolumeReservation::of($installationId, $actorId, $actorId, VolumePurpose::Temporary->value),
+        );
     }
 
     /**
@@ -54,5 +63,17 @@ final readonly class ScratchVolumeResolver implements Contracts\ScratchVolumeRes
             $scratch->generation,
             VolumePurpose::Scratch->value,
         );
+    }
+
+    /**
+     * The name of the volume of the reservation, made when it is missing.
+     */
+    private function madeVolumeOf(VolumeReservation $reservation): string
+    {
+        $volume = $this->docker->ensureVolume($reservation);
+
+        $reservation->assertMade($volume);
+
+        return $volume->name;
     }
 }

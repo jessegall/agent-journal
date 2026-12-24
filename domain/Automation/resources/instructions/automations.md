@@ -14,8 +14,10 @@ To run when a command first fails, set `trigger.type` to `check`, give a `comman
 over SSH, name an agent of your user as `agent:` instead: the command then runs as that agent would, on its image,
 with the addresses its profile may reach and the secrets it can use, each as its token in the command. Say in
 `explanation` what the command does in plain words, as the user approves on it. Set `everyMinutes` to the interval or
-to 0 for manual checks. Use `{output}` in the action's text for the last 4,000 characters the command prints. The
-owner approves a check supplied by an agent. The check can trigger the action again after a pass.
+to 0 for manual checks. Use `{output}` in the action's text for the last 4,000 characters the command prints, with its
+errors, closed with the exit code. The owner approves a check supplied by an agent. The check can trigger the action
+again after a pass. Once approved, `automations_run` runs the command by hand, outside an hourly or daily limit, and
+`automations_read` gives what it printed and its exit code under `lastCheck`.
 
 To send to another chat, give its inbox id under `action.input.to`. To wait for words in another chat, give its inbox
 id under `trigger.source`. The automation stays in this chat. Work beyond this chat shows Needs you until the user

@@ -3,6 +3,7 @@ import { router, usePage } from "@inertiajs/vue3";
 import { computed } from "vue";
 import QuietLine from "@components/list/QuietLine.vue";
 import type { AutomationRunMomentData, ChatEntryData, ChatShowPage } from "@generated/types/chat";
+import { automations as automationsPage } from "@generated/routes/chats";
 import { messageTime } from "@shared/format";
 import { useNow } from "@shared/useNow";
 import { openAutomationId } from "../../openAutomation";
@@ -17,8 +18,6 @@ import { openAutomationId } from "../../openAutomation";
 const props = defineProps<{
     entries: Pick<ChatEntryData, "id" | "moment">[];
 }>();
-
-const CARD = "automations";
 
 // ----------[ Composables ]----------
 
@@ -40,12 +39,8 @@ const lines = computed(() =>
 // ----------[ Methods ]----------
 
 function open(automationId: string): void {
-    const card = page.props.cards.find(({ key }) => key === CARD);
-
-    if (card === undefined) return;
-
     openAutomationId.value = automationId;
-    router.visit(card.href, { preserveScroll: true, preserveState: true });
+    router.visit(automationsPage(page.props.conversation.key), { preserveScroll: true, preserveState: true });
 }
 </script>
 

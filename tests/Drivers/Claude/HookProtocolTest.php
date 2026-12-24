@@ -243,6 +243,34 @@ final class HookProtocolTest extends EngineTestCase
         ], json_decode($reply['stdout'] ?? '', true)['hookSpecificOutput']['updatedInput']);
     }
 
+    public function test_a_rewritten_shell_line_started_in_the_background_keeps_its_own_time_limit(): void
+    {
+        $hooks = new HookProtocol();
+
+        $call = $hooks->callOf([
+            'hook_event_name' => 'PreToolUse',
+            'tool_name' => 'Bash',
+            'tool_use_id' => 'toolu_1',
+            'tool_input' => [
+                'command' => 'ls',
+                'timeout' => 900_000,
+                'run_in_background' => true,
+            ],
+        ], None::create());
+
+        $reply = $hooks->replyOf($call, new HookResponse(
+            HookDecision::Neutral,
+            None::create(),
+            Some::create(self::SAMPLE_WRAPPED_LS),
+        ));
+
+        $this->assertSame([
+            'command' => self::SAMPLE_WRAPPED_LS,
+            'timeout' => 900_000,
+            'run_in_background' => true,
+        ], json_decode($reply['stdout'] ?? '', true)['hookSpecificOutput']['updatedInput']);
+    }
+
     public function test_a_tool_requests_context_lines_go_to_the_hooks_json_output(): void
     {
         $hooks = new HookProtocol();

@@ -17,14 +17,16 @@ use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
+use App\Engine\States\Contracts\RemindsAtStop;
 use App\Engine\States\Enums\HookType;
-use App\Engine\States\StateResponse;
+use App\Engine\States\StopReminder;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Commands\StartNextTask\StartNextTaskCommand;
 use Domain\Tasks\Enums\TaskNews;
+use Domain\Tasks\Enums\TaskStart;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskEnded;
 use Domain\Tasks\Events\TaskHandedOut;
@@ -40,8 +42,13 @@ use Override;
  * Notifies an agent of its next task and refuses a stop once for the same unfinished work.
  */
 #[State(AgentActorType::class, 'tasks.next', uniqueBy: new Some([]))]
-final class NextTaskState extends ActorState
+final class NextTaskState extends ActorState implements RemindsAtStop
 {
+    /**
+     * The topic of the reminder an agent gets when it wants to stop.
+     */
+    private const string STOP_TOPIC = 'task';
+
     /**
      * Whether a task of the agent ended and it was not handed its next one yet.
      */
@@ -101,7 +108,7 @@ final class NextTaskState extends ActorState
      * before.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, StateResponse>
+     * @return Generator<mixed, StopReminder>
      */
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
@@ -185,7 +192,7 @@ final class NextTaskState extends ActorState
      *
      * @param  string  $prompt
      * @param  list<Task>  $tasks
-     * @return Generator<mixed, StateResponse>
+     * @return Generator<mixed, StopReminder>
      */
     private function refuseStopOnce(string $prompt, array $tasks): Generator
     {
@@ -205,7 +212,7 @@ final class NextTaskState extends ActorState
 
         $named = implode(', ', array_map(static fn (Task $task): string => $task->nameForAgents(), $tasks));
 
-        yield StateResponse::refuseStop(__($prompt, ['named' => $named]));
+        yield new StopReminder(self::STOP_TOPIC, __($prompt, ['named' => $named]));
     }
 
     /**
@@ -242,8 +249,8 @@ final class NextTaskState extends ActorState
     }
 
     /**
-     * Shows the agent the open tasks the journal does not start by itself: those of other projects, and those nobody
-     * chose the project of; nothing while it works on a task or has none of them.
+     * Shows the agent the open tasks the journal does not start by itself: those of other projects, those nobody chose
+     * the project of, and those left to a choice; nothing while it works on a task or has none of them.
      *
      * @return Option<ContextLine>
      */
@@ -259,7 +266,11 @@ final class NextTaskState extends ActorState
             'tasks.prompts.other_projects' => $open->clone()
                 ->ofOtherProjects($this->projects->projectOf($this->actorId))
                 ->count(),
-            'tasks.prompts.unknown_project' => $open->ofUnknownProject()->count(),
+            'tasks.prompts.unknown_project' => $open->clone()->ofUnknownProject()->count(),
+            'tasks.prompts.left_to_choice' => $open
+                ->workableIn($this->projects->projectOf($this->actorId))
+                ->starting(TaskStart::ByChoice)
+                ->count(),
         ];
 
         $lines = array_map(trans_choice(...), array_keys(array_filter($counts)), array_filter($counts));
@@ -282,7 +293,7 @@ final class NextTaskState extends ActorState
             return new None();
         }
 
-        return $this->tasks->startableBy($this->actorId);
+        return $this->tasks->openTaskOf($this->actorId);
     }
 
     /**
