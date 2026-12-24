@@ -30,6 +30,11 @@ final class TestAlarm
      */
     public const int WALL_CLOCK_FACTOR = 4;
 
+    /**
+     * How long a test whose alarm rang may take to end.
+     */
+    public const int SECONDS_TO_END = 20;
+
     private static TestTimedOut|null $rang = null;
 
     /**
@@ -141,12 +146,28 @@ final class TestAlarm
                 $whenRunOut();
             } catch (TestTimedOut $timeout) {
                 self::$rang = $timeout;
+                self::endProcessWhenItGoesOn($timeout);
 
                 throw $timeout;
             }
         });
 
         pcntl_alarm($seconds);
+    }
+
+    /**
+     * Ends the whole process when the test catches what the alarm threw and goes on: its loop would hold up every other
+     * test. The runner then fails this test and runs the rest in a new process.
+     */
+    private static function endProcessWhenItGoesOn(TestTimedOut $timeout): void
+    {
+        pcntl_signal(SIGALRM, static function () use ($timeout): void {
+            fwrite(STDERR, "{$timeout->getMessage()} It caught that and went on, so its process ends.\n");
+
+            posix_kill(getmypid() ?: 0, SIGKILL);
+        });
+
+        pcntl_alarm(self::SECONDS_TO_END);
     }
 
     /**

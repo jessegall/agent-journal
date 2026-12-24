@@ -30,6 +30,7 @@ refuse_older_guidelines() {
 # A file made ahead of time is never edited by hand: it is made from the code and staged with the change that caused it.
 write_pregenerated_files() {
     local paths
+    can_run_artisan || return 0
     paths=$(run_artisan terminal:files --paths) || refuse_pregenerated_files "the files made ahead of time could not be listed"
     if [ -n "$(git diff --name-only -- $paths)" ]; then
         refuse_pregenerated_files "a file made ahead of time has a change of its own; take it back with git checkout"
@@ -38,13 +39,32 @@ write_pregenerated_files() {
     git add -- $paths
 }
 
-# The files are made where the app runs, as it reads its own cache; a checkout without Docker uses its own PHP.
+# A copy of the project with neither a container nor packages of its own cannot make them: an install makes them anew.
+can_run_artisan() {
+    [ -n "$(container_of_this_folder)" ] || [ -f vendor/autoload.php ] && return 0
+    echo "Nothing here can make the files made ahead of time, so they stay as they are." >&2
+    return 1
+}
+
+# The files are made in the container that has this very folder, never in one that runs another copy of the project.
 run_artisan() {
-    if command -v docker > /dev/null 2>&1 && [ -f tools/container-run.sh ]; then
-        sh tools/container-run.sh app -- php artisan "$@"
+    local container
+    container=$(container_of_this_folder)
+    if [ -n "$container" ]; then
+        docker exec "$container" php artisan "$@"
     else
         php artisan "$@"
     fi
+}
+
+# The first container with this folder as its /app; nothing without Docker.
+container_of_this_folder() {
+    local container
+    command -v docker > /dev/null 2>&1 || return 0
+    for container in $(docker ps --quiet --filter "volume=$PWD"); do
+        docker inspect --format '{{range .Mounts}}{{.Source}} {{.Destination}}{{println}}{{end}}' "$container" |
+            grep -qxF "$PWD /app" && echo "$container" && return 0
+    done
 }
 
 refuse_pregenerated_files() {

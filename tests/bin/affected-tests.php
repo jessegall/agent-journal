@@ -166,6 +166,12 @@ exit(max($exitCode, checkChangedFileRules($files, $environment, $root)));
  */
 function checkChangedFileRules(array $files, array $environment, string $root): int
 {
+    if (! array_any($files, static fn (string $file): bool => is_file("{$root}/{$file}"))) {
+        fwrite(STDOUT, "\nEvery changed file is gone, so no code rule has anything to judge.\n");
+
+        return 0;
+    }
+
     fwrite(STDOUT, "\nChecking the code rules on the changed files:\n");
 
     $filter = '/test_the_changed_files_keep_every_rule'.changedProofsOf($files).'/';

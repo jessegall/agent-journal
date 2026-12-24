@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Engine;
 
+use Tests\Architecture\Engine\Exceptions\ChangedFilesMissing;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
@@ -44,13 +45,35 @@ trait ArchitectureAssertions
     }
 
     /**
-     * The files an affected run names as changed, by their path in the project; none in any other run.
+     * The files an affected run names as changed, by their path in the project; none in any other run. Names that fit no
+     * file at all are refused: every rule would pass without judging anything.
      *
      * @return list<string>
+     *
+     * @throws ChangedFilesMissing
      */
     protected static function changedFiles(): array
     {
-        return array_values(array_filter(explode("\n", (string) getenv(self::CHANGED_FILES))));
+        return self::namedFilesOf((string) getenv(self::CHANGED_FILES));
+    }
+
+    /**
+     * The files a text names, one after the other with a space or a new line between them.
+     *
+     * @param  string  $text
+     * @return list<string>
+     *
+     * @throws ChangedFilesMissing
+     */
+    protected static function namedFilesOf(string $text): array
+    {
+        $names = preg_split('/\s+/', $text, flags: PREG_SPLIT_NO_EMPTY) ?: [];
+
+        if ($names === [] || array_any($names, static fn (string $name): bool => is_file(base_path($name)))) {
+            return $names;
+        }
+
+        throw ChangedFilesMissing::named($names);
     }
 
     /**
