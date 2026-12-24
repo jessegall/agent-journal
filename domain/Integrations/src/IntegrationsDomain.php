@@ -27,7 +27,7 @@ use Domain\Integrations\Commands\AllowIntegrationChange\AllowIntegrationChangeCo
 use Domain\Integrations\Commands\CallIntegrationAction\CallIntegrationActionCommand;
 use Domain\Integrations\Commands\ChooseIntegrationReach\ChooseIntegrationReachCommand;
 use Domain\Integrations\Commands\ChooseProjectGithubAccount\ChooseProjectGithubAccountCommand;
-use Domain\Integrations\Commands\CreateDescribedAccount\CreateDescribedAccountCommand;
+use Domain\Integrations\Commands\CreateDescribedService\CreateDescribedServiceCommand;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Commands\CreateIntegrationCall\CreateIntegrationCallCommand;
 use Domain\Integrations\Commands\CreateIntegrationChange\CreateIntegrationChangeCommand;
@@ -48,7 +48,7 @@ use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
 use Domain\Integrations\Commands\StartPushAttempt\StartPushAttemptCommand;
 use Domain\Integrations\Commands\StartRepositoryReimport\StartRepositoryReimportCommand;
 use Domain\Integrations\Commands\StopAllowingAllActionsInChat\StopAllowingAllActionsInChatCommand;
-use Domain\Integrations\Commands\UpdateDescribedAccount\UpdateDescribedAccountCommand;
+use Domain\Integrations\Commands\UpdateDescribedService\UpdateDescribedServiceCommand;
 use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
 use Domain\Integrations\Commands\UpdateRepositoryPublication\UpdateRepositoryPublicationCommand;
@@ -123,8 +123,8 @@ use Override;
         RenewConnectCodeCommand::class,
         RenewIntegrationAccountCommand::class,
         DeleteIntegrationAccountCommand::class,
-        CreateDescribedAccountCommand::class,
-        UpdateDescribedAccountCommand::class,
+        CreateDescribedServiceCommand::class,
+        UpdateDescribedServiceCommand::class,
         RestoreIntegrationDefinitionCommand::class,
         ChooseIntegrationReachCommand::class,
         RenewSignInCommand::class,

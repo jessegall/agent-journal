@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
 use Domain\Integrations\Enums\IntegrationReadiness;
+use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationVersion;
 use Illuminate\Container\Container;
@@ -44,8 +45,8 @@ final class IntegrationAccountReaderData extends RecordReaderData
             ->withField(__('integrations.account.state'), $integrationAccount->readiness()->label())
             ->withSectionWhenSet(__('integrations.lists.title'), self::listLinesOf($integrationAccount));
 
-        foreach ($integrationAccount->definition as $definition) {
-            return self::withDescribed($reader, $integrationAccount, $definition);
+        foreach (Option::fromValue($integrationAccount->describedService) as $service) {
+            return self::withDescribed($reader, $service);
         }
 
         if ($integrationAccount->approvedService()->isEmpty()) {
@@ -58,11 +59,10 @@ final class IntegrationAccountReaderData extends RecordReaderData
     /**
      * The reader with who set the described service up, its address and the actions it offers.
      */
-    private static function withDescribed(
-        RecordReaderData $reader,
-        IntegrationAccount $account,
-        IntegrationDefinitionData $definition,
-    ): RecordReaderData {
+    private static function withDescribed(RecordReaderData $reader, DescribedService $service): RecordReaderData
+    {
+        $definition = $service->definition;
+
         $lines = array_map(
             static fn (IntegrationActionData $action): ReaderLineData => ReaderLineData::from([
                 'text' => $action->label,
@@ -75,19 +75,19 @@ final class IntegrationAccountReaderData extends RecordReaderData
 
         return $reader->withField(__('integrations.account.address'), $definition->destination)
             ->withSectionWhenSet($title, $lines)
-            ->withFact(self::creditOf($account));
+            ->withFact(self::creditOf($service));
     }
 
     /**
      * Who made the service: the agent that proposed its first version with who approved it, or its owner alone.
      */
-    private static function creditOf(IntegrationAccount $account): string
+    private static function creditOf(DescribedService $service): string
     {
         $names = Container::getInstance()->make(ActorNameReader::class);
-        $first = $account->versions()->orderBy('number')->option();
+        $first = $service->originalVersion();
 
         $approver = $first->map(static fn (IntegrationVersion $version): string => $version->approver_actor_id)
-            ->getOrElse($account->owner_actor_id);
+            ->getOrElse($service->account->owner_actor_id);
 
         return $first->flatMap(static fn (IntegrationVersion $version): Option => $version->proposer_actor_id)
             ->map(static fn (string $proposer): string => __('integrations.account.proposed', [
@@ -105,7 +105,7 @@ final class IntegrationAccountReaderData extends RecordReaderData
      */
     private static function listLinesOf(IntegrationAccount $account): array
     {
-        if ($account->isDescribed() || $account->readiness()->isNot(IntegrationReadiness::Ready)) {
+        if ($account->readiness()->isNot(IntegrationReadiness::Ready)) {
             return [];
         }
 

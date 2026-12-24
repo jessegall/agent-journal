@@ -17,6 +17,7 @@ use Domain\Integrations\Dto\ProposedChange;
 use Domain\Integrations\Dto\ProposedService;
 use Domain\Integrations\Exceptions\IntegrationProposalRefused;
 use Domain\Integrations\Jobs\DockNewIntegrationProposal;
+use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Support\ChatOwnerAccounts;
@@ -69,14 +70,14 @@ final readonly class CreateIntegrationProposalHandler extends CommandHandler
     /**
      * The integration of the user who decides that the agent may use; any other is not found.
      */
-    private function changedBy(Actor $agent, InboxContract $chat, string $accountId): IntegrationAccount
+    private function changedBy(Actor $agent, InboxContract $chat, string $accountId): DescribedService
     {
-        return IntegrationAccount::query()
-            ->described()
-            ->forOwners([$chat->ownerActorId->get()])
-            ->whereKey($accountId)
+        $owned = IntegrationAccount::query()->forOwners([$chat->ownerActorId->get()])->whereKey($accountId);
+
+        return DescribedService::query()
+            ->forAccounts($owned)
             ->option()
-            ->filter($this->accounts->includes($agent, ?))
+            ->filter(fn (DescribedService $service): bool => $this->accounts->includes($agent, $service->account))
             ->getOrThrow(IntegrationProposalRefused::unknownIntegration());
     }
 
@@ -86,7 +87,7 @@ final readonly class CreateIntegrationProposalHandler extends CommandHandler
      * @param  CreateIntegrationProposalData  $data
      * @param  ProposedService  $service
      * @param  InboxContract  $chat
-     * @param  Option<IntegrationAccount>  $changed
+     * @param  Option<DescribedService>  $changed
      * @return NewProposal
      */
     private static function newProposalOf(
@@ -99,9 +100,9 @@ final readonly class CreateIntegrationProposalHandler extends CommandHandler
         $reason = OutsideText::plain($data->reason, 300)->getOrElse($service->reading->name);
 
         $change = $changed->map(
-            static fn (IntegrationAccount $account): ProposedChange => new ProposedChange(
-                $account->id,
-                $account->version,
+            static fn (DescribedService $service): ProposedChange => new ProposedChange(
+                $service->id,
+                $service->version,
             ),
         );
 

@@ -34,18 +34,18 @@ final readonly class UndoIntegrationVersionController
      */
     public function __invoke(IntegrationVersionRequest $request): RedirectResponse
     {
-        $account = $request->account();
-        $service = $account->serviceBefore($request->version());
+        $service = $request->account()->getDescribedService();
+        $before = $service->serviceBefore($request->version());
 
-        if ($service->definition->takesSignInOf($account->describedDefinition())) {
+        if ($before->definition->takesSignInOf($service->definition)) {
             $data = RestoreIntegrationDefinitionData::new($request->version());
 
-            $this->commands->dispatch(new RestoreIntegrationDefinitionCommand($account->id, $data));
+            $this->commands->dispatch(new RestoreIntegrationDefinitionCommand($service->id, $data));
 
             return $this->responses->back();
         }
 
-        $draft = ServiceDraftData::ofRestored($service);
+        $draft = ServiceDraftData::ofRestored($before);
 
         $this->drafts->keep($draft);
 

@@ -34,15 +34,11 @@ use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
-use Domain\Integrations\Actions\ActionReference;
-use Domain\Integrations\Actions\OfferedAction;
+use Domain\Integrations\Contracts\ConnectedService;
 use Domain\Integrations\Data\CreateIntegrationCallData;
-use Domain\Integrations\Data\DescribedServiceData;
 use Domain\Integrations\Data\IntegrationAccountActionsData;
 use Domain\Integrations\Data\IntegrationAccountListItemData;
 use Domain\Integrations\Data\IntegrationAccountReaderData;
-use Domain\Integrations\Data\IntegrationActionData;
-use Domain\Integrations\Data\IntegrationDefinitionData;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\RenameIntegrationAccountData;
 use Domain\Integrations\Data\RenewIntegrationAccountData;
@@ -52,8 +48,6 @@ use Domain\Integrations\Dto\IntegrationIdentity;
 use Domain\Integrations\Dto\SealedIntegration;
 use Domain\Integrations\Dto\SealedIntegrationToken;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
-use Domain\Integrations\Enums\IntegrationAccountType;
-use Domain\Integrations\Enums\IntegrationReach;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Events\ConnectCodeRenewed;
 use Domain\Integrations\Events\IntegrationAccountCreated;
@@ -64,11 +58,11 @@ use Domain\Integrations\Events\IntegrationAccountRenewed;
 use Domain\Integrations\Events\IntegrationAccountReviewed;
 use Domain\Integrations\Events\IntegrationAccountUpdated;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
-use Domain\Integrations\Exceptions\ServiceDraftRefused;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\Concerns\Api\IntegrationAccountRelationApi;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 use Domain\Integrations\Support\InstallationAddress;
+use Domain\Integrations\Support\ShippedService;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -77,6 +71,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Carbon;
 use Override;
@@ -100,33 +95,24 @@ use Override;
  * @property ClearableOption<string> $connection_hash
  * @property ClearableOption<string> $reads_hash
  * @property string $owner_actor_id
- * @property int $version
  * @property ClearableOption<string> $name
- * @property ClearableOption<IntegrationDefinitionData> $definition
- * @property array<array-key, mixed> $allowed_chats
- * @property ClearableOption<string> $inbox_id
  * @property ClearableOption<string> $sign_in_refused_at
  * @property ClearableOption<string> $key_token
- * @property IntegrationAccountType $type
+ * @property-read DescribedService|null $describedService
  * @property-read Option<string> $connect_command
  * @property-read Collection<int, RepositoryImport> $imports
  * @property-read int|null $imports_count
  * @property-read Collection<int, RepositoryImport> $newestImports
  * @property-read int|null $newest_imports_count
  * @property-read Models\Actor $ownerActor
- * @property-read Collection<int, IntegrationProposal> $proposals
- * @property-read int|null $proposals_count
  * @property-read string $recipient_name
  * @property-read string $service_name
- * @property-read Collection<int, IntegrationVersion> $versions
- * @property-read int|null $versions_count
  * @property-read Collection<int, RepositoryImport> $waitingImports
  * @property-read int|null $waiting_imports_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> approvedFor(\Domain\Integrations\Data\IntegrationManifestData $service)
  * @method static \App\Engine\Domains\ModelQuery<static> connectedToGithub(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
- * @method static \App\Engine\Domains\ModelQuery<static> described()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forOwners(list<string> $ownerIds)
@@ -140,6 +126,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> usedInOneOf(list<string> $inboxIds)
  * @method static \App\Engine\Domains\ModelQuery<static> visibleTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingOnCode(string $code)
+ * @method static \App\Engine\Domains\ModelQuery<static> withDescribedService()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withStatus(\Domain\Integrations\Enums\IntegrationAccountStatus $status)
  *
@@ -187,11 +174,7 @@ final class IntegrationAccount extends RootModel implements
      *
      * @var array<string, mixed>
      */
-    protected $attributes = [
-        'status' => IntegrationAccountStatus::Waiting,
-        'type' => IntegrationAccountType::Shipped,
-        'version' => 1,
-    ];
+    protected $attributes = ['status' => IntegrationAccountStatus::Waiting];
 
     /**
      * @return array<string, mixed>
@@ -201,7 +184,6 @@ final class IntegrationAccount extends RootModel implements
     {
         return [
             'status' => IntegrationAccountStatus::class,
-            'type' => IntegrationAccountType::class,
             'code_expires_at' => 'datetime',
             'code_digest' => ClearableOption::class,
             'login' => ClearableOption::class,
@@ -210,9 +192,6 @@ final class IntegrationAccount extends RootModel implements
             'connection_hash' => ClearableOption::class,
             'reads_hash' => ClearableOption::class,
             'name' => ClearableOption::class,
-            'definition' => ClearableOption::asCast(IntegrationDefinitionData::class),
-            'allowed_chats' => 'array',
-            'inbox_id' => ClearableOption::class,
             'key_token' => ClearableOption::class,
             'sign_in_refused_at' => ClearableOption::class,
         ];
@@ -288,7 +267,8 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * A connected account of a service the actor described and reviewed, with the reference of its sealed sign-in.
+     * A connected account of a service the actor described and reviewed, with the reference of its sealed sign-in. Made
+     * only by that service.
      */
     public static function createDescribed(Actor $actor, SealedIntegration $sealed): self
     {
@@ -302,11 +282,9 @@ final class IntegrationAccount extends RootModel implements
         $account->setOwnerActor($actor);
 
         $account->provider = self::describedProviderOf($service->accountId);
-        $account->type = IntegrationAccountType::Described;
         $account->status = IntegrationAccountStatus::Connected;
         $account->code_expires_at = now();
         $account->name = $service->name;
-        $account->definition = $service->definition;
 
         foreach ($sealed->signInReference as $reference) {
             $account->secret_reference = $reference;
@@ -316,13 +294,7 @@ final class IntegrationAccount extends RootModel implements
             $account->key_token = $token;
         }
 
-        foreach ($service->inboxId as $inboxId) {
-            $account->inbox_id = $inboxId;
-        }
-
         $account->save();
-
-        IntegrationVersion::create($account, $actor, $service);
 
         $account->raise(new IntegrationAccountCreated($account->id, $account->number, $account->actor_id));
 
@@ -332,40 +304,19 @@ final class IntegrationAccount extends RootModel implements
     // ----------[ Mutations ]----------
 
     /**
-     * Gives the described service what its owner reviewed anew, with a new sign-in when it has one, and gives back the
-     * reference it no longer uses. An action that did not change keeps its version, and no chat allows everything any
-     * more once an action that does more than read is new or changed.
+     * Takes over the name and the sign-in of the service its owner reviewed anew, and gives back the reference it no
+     * longer uses.
      *
-     * @param  Actor  $actor
      * @param  SealedIntegration  $sealed
      * @return Option<string>
      */
-    public function describeAgain(Actor $actor, SealedIntegration $sealed): Option
+    public function signInTo(SealedIntegration $sealed): Option
     {
-        $service = $sealed->service;
-
-        $this->assertHeldBy($this->owner_actor_id, $actor);
-        $this->assertVersion($service->version);
-
-        $previous = $this->describedDefinition();
-
-        if ($sealed->signInReference->isEmpty()) {
-            self::assertKeepsSignIn($previous, $service->definition);
-        }
-
-        $this->version++;
-        $this->name = $service->name;
-        $this->definition = $service->definition->replacing($previous, $this->version);
-
-        if ($this->describedDefinition()->changesWritesIn($this->version)) {
-            $this->allowed_chats = [];
-        }
+        $this->name = $sealed->service->name;
 
         $unused = $this->replaceSignIn($sealed);
 
         $this->save();
-
-        $this->createVersion($actor, $service);
 
         $this->raise(new IntegrationAccountReviewed($this->id, $this->number, $this->actor_id));
 
@@ -384,53 +335,6 @@ final class IntegrationAccount extends RootModel implements
         $this->save();
 
         $this->raise(new IntegrationAccountRenamed($this->id, $this->number, $this->actor_id));
-    }
-
-    /**
-     * Lets the agents of the chat do everything with the account without asking each time; only the owner may.
-     */
-    public function allowAllIn(string $inboxId, Actor $actor): void
-    {
-        $this->assertHeldBy($this->owner_actor_id, $actor);
-
-        $this->allowed_chats = array_values(array_unique([...$this->allowed_chats, $inboxId]));
-
-        $this->save();
-
-        $this->raise(new IntegrationAccountUpdated($this->id, $this->number, $this->actor_id));
-    }
-
-    /**
-     * Makes the agents of the chat request the owner's approval again before anything that does more than read; only
-     * the owner may.
-     */
-    public function stopAllowingAllIn(string $inboxId, Actor $actor): void
-    {
-        $this->assertHeldBy($this->owner_actor_id, $actor);
-
-        $this->allowed_chats = array_values(array_diff($this->allowed_chats, [$inboxId]));
-
-        $this->save();
-
-        $this->raise(new IntegrationAccountUpdated($this->id, $this->number, $this->actor_id));
-    }
-
-    /**
-     * Has the agents of its own chat use the integration, or those of every chat of its owner; nobody but the owner may.
-     */
-    public function useIn(Actor $actor, IntegrationReach $reach): void
-    {
-        $this->assertHeldBy($this->owner_actor_id, $actor);
-
-        if ($reach->is(IntegrationReach::OneChat)) {
-            $this->inbox_id = $this->firstInboxId()->getOrThrow(IntegrationAccountRefused::withoutChat());
-        } else {
-            $this->inbox_id->clear();
-        }
-
-        $this->save();
-
-        $this->raise(new IntegrationAccountUpdated($this->id, $this->number, $this->actor_id));
     }
 
     /**
@@ -625,23 +529,13 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * Every version of the described service.
+     * The service its owner described that signs in with this account, when it is of one.
      *
-     * @return HasMany<IntegrationVersion, $this>
+     * @return HasOne<DescribedService, $this>
      */
-    public function versions(): HasMany
+    public function describedService(): HasOne
     {
-        return $this->hasMany(IntegrationVersion::class, 'account_id');
-    }
-
-    /**
-     * What agents proposed that became this integration, or changed it.
-     *
-     * @return HasMany<IntegrationProposal, $this>
-     */
-    public function proposals(): HasMany
-    {
-        return $this->hasMany(IntegrationProposal::class, 'account_id');
+        return $this->hasOne(DescribedService::class, 'account_id')->chaperone('account');
     }
 
     /**
@@ -657,32 +551,12 @@ final class IntegrationAccount extends RootModel implements
     // ----------[ Predicates ]----------
 
     /**
-     * Whether the agents of one of the chats may do everything with the account without asking.
-     *
-     * @param  list<string>  $inboxIds
-     * @return bool
-     */
-    public function allowsAllIn(array $inboxIds): bool
-    {
-        return array_intersect($this->allowed_chats, $inboxIds) !== [];
-    }
-
-    /**
      * Whether the owner may put a new token in the place of the saved one: the account is connected and its reads are
      * approved, or wait for that.
      */
     public function takesNewToken(): bool
     {
-        return ! $this->isDescribed()
-            && $this->readiness()->isOneOf(IntegrationReadiness::ApprovalNeeded, IntegrationReadiness::Ready);
-    }
-
-    /**
-     * Whether the account is of a service its owner described, and not of one that ships with the journal.
-     */
-    public function isDescribed(): bool
-    {
-        return $this->type->is(IntegrationAccountType::Described);
+        return $this->readiness()->isOneOf(IntegrationReadiness::ApprovalNeeded, IntegrationReadiness::Ready);
     }
 
     /**
@@ -719,25 +593,6 @@ final class IntegrationAccount extends RootModel implements
     }
 
     // ----------[ Getters ]----------
-
-    /**
-     * The one chat the integration belongs to: where it is used, or else where an agent first proposed it; none for one
-     * its owner added alone.
-     *
-     * @return Option<string>
-     */
-    public function firstInboxId(): Option
-    {
-        if ($this->inbox_id->isDefined()) {
-            return Option::fromOption($this->inbox_id);
-        }
-
-        return $this->proposals()
-            ->approved()
-            ->oldest('id')
-            ->option()
-            ->map(static fn (IntegrationProposal $proposal): string => $proposal->inbox_id);
-    }
 
     /**
      * {@inheritDoc}
@@ -805,56 +660,6 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * The service its owner described; refused for an account of a service with a file in the journal.
-     */
-    public function describedDefinition(): IntegrationDefinitionData
-    {
-        return $this->definition->getOrThrow(IntegrationAccountRefused::unavailable());
-    }
-
-    /**
-     * What the service offered in the version; none when there is no such version.
-     *
-     * @param  int  $number
-     * @return Option<IntegrationDefinitionData>
-     */
-    public function definitionAt(int $number): Option
-    {
-        return $this->versions()->withNumber($number)->option()->map(
-            static fn (IntegrationVersion $version): IntegrationDefinitionData => $version->definition,
-        );
-    }
-
-    /**
-     * The service as it was before the version, to bring back under the name it has now unless that version renamed it;
-     * refused unless the account still has the version, and there is one before it.
-     */
-    public function serviceBefore(int $number): DescribedServiceData
-    {
-        $this->assertVersion($number);
-
-        $undone = $this->versionAt($number);
-        $before = $this->versionAt($number - 1);
-
-        return DescribedServiceData::validateAndCreate([
-            'accountId' => $this->id,
-            'name' => $undone->name === $before->name ? $this->displayName() : $before->name,
-            'definition' => $before->definition,
-            'signIn' => new None(),
-            'version' => $number,
-            'restoredNumber' => $before->number,
-        ]);
-    }
-
-    /**
-     * The address the described service answers at.
-     */
-    public function describedAddress(): string
-    {
-        return $this->describedDefinition()->destination;
-    }
-
-    /**
      * The service the account was connected under, as its checked file offers it now; none when the file is gone or
      * now connects somewhere else, and for a service its owner described, which has no file.
      *
@@ -862,72 +667,9 @@ final class IntegrationAccount extends RootModel implements
      */
     public function approvedService(): Option
     {
-        if ($this->isDescribed()) {
-            return new None();
-        }
-
         $services = Container::getInstance()->make(IntegrationRegistry::class);
 
         return $services->find($this->provider)->filter($this->isGrantedFor(...));
-    }
-
-    /**
-     * The action of the described service the reference names, with what its request needs; none when it changed since.
-     *
-     * @param  ActionReference  $reference
-     * @param  bool  $needsApproval  whether the owner allows each request; always for an action that does more than read
-     * @return Option<OfferedAction>
-     */
-    public function offer(ActionReference $reference, bool $needsApproval): Option
-    {
-        return $this->describedDefinition()->find($reference->key, $reference->version)->map(
-            $this->offerOf(?, $needsApproval),
-        );
-    }
-
-    /**
-     * An action that only reads and takes nothing, to try another sealed sign-in with; none when the service has none
-     * that signs in.
-     *
-     * @param  string  $reference
-     * @return Option<OfferedAction>
-     */
-    public function offerToTry(string $reference): Option
-    {
-        $action = array_find(
-            $this->describedDefinition()->actions,
-            static fn (IntegrationActionData $action): bool => $action->canTrySignIn(),
-        );
-
-        return Option::fromValue($action)->map($this->offerSignedWith(?, new Some($reference)));
-    }
-
-    /**
-     * Every action of the described service, as an agent that works for the account's owner may use them: reads at
-     * once, anything more only once the owner allows the request.
-     *
-     * @return list<OfferedAction>
-     */
-    public function offersWithApproval(): array
-    {
-        return array_map(
-            fn (IntegrationActionData $action): OfferedAction => $this->offerOf($action, needsApproval: false),
-            $this->describedDefinition()->actions,
-        );
-    }
-
-    /**
-     * Every action of the described service without a request for approval: the owner allowed all of it in a chat of
-     * the agent.
-     *
-     * @return list<OfferedAction>
-     */
-    public function offersAllowedOutright(): array
-    {
-        return array_map(
-            fn (IntegrationActionData $action): OfferedAction => $this->offerOf($action, false)->withoutApproval(),
-            $this->describedDefinition()->actions,
-        );
     }
 
     /**
@@ -947,15 +689,29 @@ final class IntegrationAccount extends RootModel implements
             return IntegrationReadiness::SignInRefused;
         }
 
-        if ($this->isDescribed()) {
+        return $this->connectedService()->readinessOf($this);
+    }
+
+    /**
+     * How far the connected or waiting account is from being read under the service's file.
+     */
+    public function readinessUnder(IntegrationManifestData $service): IntegrationReadiness
+    {
+        if ($this->status->is(IntegrationAccountStatus::Waiting)) {
+            return IntegrationReadiness::Waiting;
+        }
+
+        if (! $service->hasReads()) {
             return IntegrationReadiness::Connected;
         }
 
-        foreach ($this->approvedService() as $service) {
-            return $this->readinessUnder($service);
+        $isApproved = $this->reads_hash->isSameAs(new Some($service->readsHash()));
+
+        if ($isApproved) {
+            return IntegrationReadiness::Ready;
         }
 
-        return IntegrationReadiness::Changed;
+        return IntegrationReadiness::ApprovalNeeded;
     }
 
     /**
@@ -1198,16 +954,6 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * Refuses a change made on another version of the account than it has now.
-     */
-    public function assertVersion(int $version): void
-    {
-        if ($this->version !== $version) {
-            throw IntegrationAccountRefused::approvalChanged();
-        }
-    }
-
-    /**
      * Refuses when the account signs in with another sign-in than the one the reference names.
      */
     private function assertHoldsSignIn(string $reference): void
@@ -1217,30 +963,7 @@ final class IntegrationAccount extends RootModel implements
         }
     }
 
-    /**
-     * Refuses a service at another address, or with another way to sign in, that brings no sign-in of its own.
-     */
-    private static function assertKeepsSignIn(
-        IntegrationDefinitionData $previous,
-        IntegrationDefinitionData $next,
-    ): void {
-        if (! $next->takesSignInOf($previous)) {
-            throw ServiceDraftRefused::signInMissing();
-        }
-    }
-
     // ----------[ Internals ]----------
-
-    /**
-     * The version with the number; refused when it was not kept.
-     */
-    private function versionAt(int $number): IntegrationVersion
-    {
-        return $this->versions()
-            ->withNumber($number)
-            ->option()
-            ->getOrThrow(IntegrationAccountRefused::approvalChanged());
-    }
 
     /**
      * The key of the service the account with the id describes.
@@ -1292,40 +1015,6 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * The action as an agent may use it; one that does more than read always waits for the owner's allowance.
-     */
-    private function offerOf(IntegrationActionData $action, bool $needsApproval): OfferedAction
-    {
-        $offer = $this->offerSignedWith($action, Option::fromOption($this->secret_reference));
-
-        if ($needsApproval || ! $action->isRead) {
-            return $offer;
-        }
-
-        return $offer->withoutApproval();
-    }
-
-    /**
-     * The action with the sealed sign-in the reference names, which waits for approval.
-     *
-     * @param  IntegrationActionData  $action
-     * @param  Option<string>  $reference
-     * @return OfferedAction
-     */
-    private function offerSignedWith(IntegrationActionData $action, Option $reference): OfferedAction
-    {
-        return new OfferedAction(
-            $this->id,
-            $this->service_name,
-            $this->describedDefinition(),
-            $action,
-            $reference,
-            $this->secretOwner(),
-            needsApproval: true,
-        );
-    }
-
-    /**
      * Whether the account can be used: connected, with its key kept.
      */
     private function isConnected(): bool
@@ -1354,28 +1043,6 @@ final class IntegrationAccount extends RootModel implements
         } catch (UniqueConstraintViolationException $taken) {
             self::assertNotTaken($service, $taken);
         }
-    }
-
-    /**
-     * How far the connected or waiting account is from being read under the service's file.
-     */
-    private function readinessUnder(IntegrationManifestData $service): IntegrationReadiness
-    {
-        if ($this->status->is(IntegrationAccountStatus::Waiting)) {
-            return IntegrationReadiness::Waiting;
-        }
-
-        if (! $service->hasReads()) {
-            return IntegrationReadiness::Connected;
-        }
-
-        $isApproved = $this->reads_hash->isSameAs(new Some($service->readsHash()));
-
-        if ($isApproved) {
-            return IntegrationReadiness::Ready;
-        }
-
-        return IntegrationReadiness::ApprovalNeeded;
     }
 
     /**
@@ -1419,25 +1086,19 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * The service's name, the one its owner gave a described one, or its key when no checked file offers it now.
+     * The service's name, or its key when nothing offers it now.
      */
     private function nameOfService(): string
     {
-        if ($this->isDescribed()) {
-            return $this->name->getOrElse($this->provider);
-        }
-
-        $services = Container::getInstance()->make(IntegrationRegistry::class);
-
-        return $services->find($this->provider)->map(self::nameOf(...))->getOrElse($this->provider);
+        return $this->connectedService()->nameFor($this);
     }
 
     /**
-     * The service's name.
+     * The service the account is of: the one its owner described with it, or else the one that ships with the journal.
      */
-    private static function nameOf(IntegrationManifestData $service): string
+    private function connectedService(): ConnectedService
     {
-        return $service->name;
+        return $this->describedService ?? Container::getInstance()->make(ShippedService::class);
     }
 
     /**
@@ -1529,14 +1190,14 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * Limits the query to the accounts of a service their owner described, by its name.
+     * Reads each account with the service its owner described with it, when it is of one.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function described(Builder $query): void
+    protected function withDescribedService(Builder $query): void
     {
-        $query->where('type', IntegrationAccountType::Described)->orderBy('name')->orderBy('number');
+        $query->with('describedService');
     }
 
     /**
@@ -1548,8 +1209,7 @@ final class IntegrationAccount extends RootModel implements
     #[Scope]
     protected function approvedFor(Builder $query, IntegrationManifestData $service): void
     {
-        $query->where('type', IntegrationAccountType::Shipped)
-            ->where('provider', $service->key)
+        $query->where('provider', $service->key)
             ->where('status', IntegrationAccountStatus::Connected)
             ->where('connection_hash', $service->connectionHash())
             ->whereNotNull('secret_reference');
@@ -1582,7 +1242,8 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * Limits the query to the accounts that are used in one of the chats, or in every chat of their owner.
+     * Limits the query to the accounts that may be used in one of the chats: every one but that of a described service
+     * that is used in another chat.
      *
      * @param  Builder<self>  $query
      * @param  list<string>  $inboxIds
@@ -1590,9 +1251,10 @@ final class IntegrationAccount extends RootModel implements
     #[Scope]
     protected function usedInOneOf(Builder $query, array $inboxIds): void
     {
-        $query->where(static fn (Builder $reach): Builder => $reach
-            ->whereNull('inbox_id')
-            ->orWhereIn('inbox_id', $inboxIds));
+        $query->whereDoesntHave(
+            'describedService',
+            static fn (Builder $service): Builder => $service->usedInNoneOf($inboxIds),
+        );
     }
 
     /**

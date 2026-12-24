@@ -11,7 +11,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Integrations\Enums\IntegrationSource;
 use Domain\Integrations\Exceptions\ServiceDraftRefused;
-use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationProposal;
 use Illuminate\Support\Str;
 use SensitiveParameter;
@@ -56,35 +56,35 @@ final class ServiceDraftData extends JournalData
      * The draft of a new service, or of the one that replaces what the account offers.
      *
      * @param  ServiceReadingData  $reading
-     * @param  Option<IntegrationAccount>  $replaced
+     * @param  Option<DescribedService>  $replaced
      * @return self
      */
     public static function ofReading(ServiceReadingData $reading, Option $replaced = new None()): self
     {
         $id = Str::lower((string) Str::ulid());
 
-        $account = $replaced->map(static fn (IntegrationAccount $account): array => [
-            'accountId' => $account->id,
+        $replacement = $replaced->map(static fn (DescribedService $service): array => [
+            'accountId' => $service->account_id,
             'isReplacement' => true,
-            'version' => $account->version,
+            'version' => $service->version,
         ]);
 
         return self::from([
             'id' => $id,
             'reading' => $reading,
-            ...$account->getOrElse(['accountId' => $id]),
+            ...$replacement->getOrElse(['accountId' => $id]),
         ]);
     }
 
     /**
-     * The draft that signs the account in again and changes nothing else.
+     * The draft that signs the service in again and changes nothing else.
      */
-    public static function ofSignIn(IntegrationAccount $account): self
+    public static function ofSignIn(DescribedService $service): self
     {
-        $reading = ServiceReadingData::ofDefinition($account->displayName(), $account->describedDefinition());
+        $reading = ServiceReadingData::ofDefinition($service->account->displayName(), $service->definition);
 
         return self::from([
-            ...self::ofReading($reading, new Some($account))->all(),
+            ...self::ofReading($reading, new Some($service))->all(),
             'isSignInOnly' => true,
         ]);
     }
@@ -113,7 +113,7 @@ final class ServiceDraftData extends JournalData
         $id = Str::lower((string) Str::ulid());
 
         $change = $proposal->base_version->map(static fn (int $version): array => [
-            'accountId' => $proposal->account_id->get(),
+            'accountId' => $proposal->getService()->account_id,
             'isReplacement' => true,
             'version' => $version,
         ]);

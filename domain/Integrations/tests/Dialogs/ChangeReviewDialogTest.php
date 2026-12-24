@@ -7,7 +7,7 @@ namespace Domain\Integrations\Tests\Dialogs;
 use App\Engine\Options\Some;
 use App\Http\Data\DialogReferenceData;
 use Closure;
-use Domain\Integrations\Commands\UpdateDescribedAccount\UpdateDescribedAccountCommand;
+use Domain\Integrations\Commands\UpdateDescribedService\UpdateDescribedServiceCommand;
 use Domain\Integrations\Data\ActionChoiceData;
 use Domain\Integrations\Data\ServiceDraftData;
 use Domain\Integrations\Http\Dialogs\ChangeReviewDialog;
@@ -66,8 +66,8 @@ final class ChangeReviewDialogTest extends EngineTestCase
         $draft = $this->changeDraft($this->proposedChange());
         $own = $this->weatherDraft($this->weatherSpecification(), new Some($this->account));
 
-        $this->dispatch(new UpdateDescribedAccountCommand(
-            $this->account->id,
+        $this->dispatch(new UpdateDescribedServiceCommand(
+            $this->serviceOf($this->account)->id,
             $own->toService('Weather', ActionChoiceData::from(['isAll' => true])),
         ));
 

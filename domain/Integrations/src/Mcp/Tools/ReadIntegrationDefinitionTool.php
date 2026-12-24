@@ -12,7 +12,7 @@ use Domain\Integrations\Data\IntegrationActionData;
 use Domain\Integrations\Data\IntegrationDefinitionData;
 use Domain\Integrations\Data\SignInChoiceData;
 use Domain\Integrations\Enums\IntegrationSource;
-use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\OpenApi\SpecificationWriter;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -48,30 +48,30 @@ final class ReadIntegrationDefinitionTool extends JournalTool
      */
     public function handle(Request $request): Response
     {
-        $account = IntegrationAccount::query()->described()
-            ->whereKey($request->string('integration')->toString())
+        $service = DescribedService::query()
+            ->forAccount($request->string('integration')->toString())
             ->option()
             ->filter($this->isUsable(...));
 
-        return $account
-            ->map(fn (IntegrationAccount $found): Response => $this->responseOf($found, $request))
+        return $service
+            ->map($this->responseOf(?, $request))
             ->getOrCall(static fn (): Response => Response::error(__('core.policy.unavailable')));
     }
 
     /**
      * Whether the agent may use the integration.
      */
-    private function isUsable(IntegrationAccount $account): bool
+    private function isUsable(DescribedService $service): bool
     {
-        return $this->gate->forUser($this->current->actor())->allows(Authorize::Use, $account);
+        return $this->gate->forUser($this->current->actor())->allows(Authorize::Use, $service);
     }
 
     /**
      * The set-up of the integration, with the keys of its actions or the actions that were named.
      */
-    private function responseOf(IntegrationAccount $account, Request $request): Response
+    private function responseOf(DescribedService $service, Request $request): Response
     {
-        $definition = $account->describedDefinition();
+        $definition = $service->definition;
         $actions = array_column($definition->actions, null, 'key');
         $keys = array_values(array_filter($request->array('actions'), is_string(...)));
         $unknown = array_diff($keys, array_keys($actions));
@@ -90,9 +90,9 @@ final class ReadIntegrationDefinitionTool extends JournalTool
 
         $facts = [
             'external' => true,
-            'integration' => $account->id,
-            'name' => $account->service_name,
-            'version' => $account->version,
+            'integration' => $service->account_id,
+            'name' => $service->account->displayName(),
+            'version' => $service->version,
             'address' => $definition->destination,
             'signIn' => self::signInOf($definition),
             'count' => count($actions),

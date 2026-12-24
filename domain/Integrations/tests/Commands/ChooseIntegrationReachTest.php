@@ -26,11 +26,11 @@ final class ChooseIntegrationReachTest extends EngineTestCase
 
         $this->choose($account, IntegrationReach::AllChats, $this->user);
 
-        $this->assertTrue($account->fresh()->inbox_id->isEmpty());
+        $this->assertTrue($this->serviceOf($account)->inbox_id->isEmpty());
 
         $this->choose($account, IntegrationReach::OneChat, $this->user);
 
-        $this->assertSame($this->chatId, $account->fresh()->inbox_id->get());
+        $this->assertSame($this->chatId, $this->serviceOf($account)->inbox_id->get());
     }
 
     public function test_nobody_else_chooses_where_it_is_used(): void
@@ -42,7 +42,7 @@ final class ChooseIntegrationReachTest extends EngineTestCase
             RecordMissing::class,
         );
 
-        $this->assertSame($this->chatId, $account->fresh()->inbox_id->get());
+        $this->assertSame($this->chatId, $this->serviceOf($account)->inbox_id->get());
     }
 
     public function test_one_its_owner_added_alone_belongs_to_no_chat(): void
@@ -67,10 +67,12 @@ final class ChooseIntegrationReachTest extends EngineTestCase
         $overview = $this->get(route('integrations.show', $account->id))->inertiaProps('overview');
 
         $this->assertSame('Weather', $overview['usedIn']);
+
         $this->assertSame(
             ['Weather', IntegrationReach::AllChats->label()],
             array_column($overview['reaches'], 'label'),
         );
+
         $this->assertSame([true, false], array_column($overview['reaches'], 'isCurrent'));
     }
 
@@ -79,7 +81,7 @@ final class ChooseIntegrationReachTest extends EngineTestCase
      */
     private function choose(IntegrationAccount $account, IntegrationReach $reach, Actor $actor): void
     {
-        $command = new ChooseIntegrationReachCommand($account->id, ChooseIntegrationReachData::new($reach));
+        $command = new ChooseIntegrationReachCommand($this->serviceOf($account)->id, ChooseIntegrationReachData::new($reach));
 
         $this->asActor($actor, fn () => $this->dispatch($command));
     }

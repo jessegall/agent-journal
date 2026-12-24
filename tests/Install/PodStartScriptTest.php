@@ -23,7 +23,7 @@ final class PodStartScriptTest extends EngineTestCase
     #[TestWith([4, 4], 'a database that lets the pod in a moment later')]
     #[TestWith([1000, 30], 'a database that stays away')]
     public function test_the_service_starts_once_the_database_answers_or_after_half_a_minute(
-        int $answersAt,
+        int $opensAt,
         int $tries,
     ): void {
         $folder = $this->scriptFolder();
@@ -32,7 +32,7 @@ final class PodStartScriptTest extends EngineTestCase
         $this->addProgram($folder, 'sleep', 'exit 0');
         $this->addProgram($folder, 'php', <<<SH
             echo try >> {$folder}/tries
-            [ "\$(grep -c try {$folder}/tries)" -ge {$answersAt} ]
+            [ "\$(grep -c try {$folder}/tries)" -ge {$opensAt} ]
             SH);
 
         $script = base_path('installer/helm/journal/files/client.sh');

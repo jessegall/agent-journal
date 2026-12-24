@@ -8,7 +8,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Integrations\Contracts\ActionOfferSource;
-use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\DescribedService;
 use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\ProfilesDomain;
 use Override;
@@ -49,10 +49,10 @@ final readonly class ProfileActionOffers implements ActionOfferSource
     private function offerOf(string $text, bool $needsApproval): Option
     {
         foreach (ActionReference::read($text) as $reference) {
-            $account = IntegrationAccount::query()->described()->whereKey($reference->accountId)->option();
+            $service = DescribedService::query()->forAccount($reference->accountId)->option();
 
-            return $account->flatMap(
-                static fn (IntegrationAccount $found): Option => $found->offer($reference, $needsApproval),
+            return $service->flatMap(
+                static fn (DescribedService $found): Option => $found->offer($reference, $needsApproval),
             );
         }
 

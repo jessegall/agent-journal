@@ -12,11 +12,12 @@ use App\Engine\Options\Some;
 use Domain\Integrations\Actions\ActionApprovalGrant;
 use Domain\Integrations\Actions\ActionReference;
 use Domain\Integrations\Actions\ReadActionsGrant;
-use Domain\Integrations\Commands\CreateDescribedAccount\CreateDescribedAccountCommand;
-use Domain\Integrations\Commands\UpdateDescribedAccount\UpdateDescribedAccountCommand;
+use Domain\Integrations\Commands\CreateDescribedService\CreateDescribedServiceCommand;
+use Domain\Integrations\Commands\UpdateDescribedService\UpdateDescribedServiceCommand;
 use Domain\Integrations\Data\ActionChoiceData;
 use Domain\Integrations\Data\SavedSignInData;
 use Domain\Integrations\Data\ServiceDraftData;
+use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ServiceDraftCache;
 use Domain\Integrations\Support\ServiceReader;
@@ -161,9 +162,17 @@ trait SeedsServices
         $draft = $this->weatherDraft($this->weatherSpecification());
         $service = $draft->toService('Weather', ActionChoiceData::from(['isAll' => true]));
 
-        $account = $this->asActor($actor, fn () => $this->dispatch(new CreateDescribedAccountCommand($service)));
+        $this->asActor($actor, fn () => $this->dispatch(new CreateDescribedServiceCommand($service)));
 
-        return IntegrationAccount::query()->findOrFail($account->id);
+        return IntegrationAccount::query()->findOrFail($draft->accountId);
+    }
+
+    /**
+     * The described service of the account, as it is now.
+     */
+    protected function serviceOf(IntegrationAccount $account): DescribedService
+    {
+        return DescribedService::ofAccount($account->id);
     }
 
     /**
@@ -186,7 +195,7 @@ trait SeedsServices
             )->getOrElse($id),
             'isReplacement' => $replaced->isDefined(),
             'version' => $replaced->map(
-                static fn (IntegrationAccount $account): int => $account->version,
+                fn (IntegrationAccount $account): int => $this->serviceOf($account)->version,
             )->getOrElse(1),
         ])->withSignIn($reading->signIns[0]->key, $this->weatherSignIn());
     }
@@ -210,7 +219,7 @@ trait SeedsServices
     {
         $service = $draft->toService('Weather', ActionChoiceData::from(['isAll' => true]));
 
-        $this->dispatch(new UpdateDescribedAccountCommand($account->id, $service));
+        $this->dispatch(new UpdateDescribedServiceCommand($this->serviceOf($account)->id, $service));
     }
 
     /**
@@ -241,7 +250,7 @@ trait SeedsServices
     protected function nameOf(IntegrationAccount $account, string $key): string
     {
         $action = array_find(
-            $account->describedDefinition()->actions,
+            $this->serviceOf($account)->definition->actions,
             static fn (object $action): bool => $action->key === $key,
         );
 

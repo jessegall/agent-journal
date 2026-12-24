@@ -6,7 +6,7 @@ namespace Domain\Integrations\Tests\Http;
 
 use App\Http\Data\DialogReferenceData;
 use Domain\Integrations\Commands\AllowAllActionsInChat\AllowAllActionsInChatCommand;
-use Domain\Integrations\Commands\UpdateDescribedAccount\UpdateDescribedAccountCommand;
+use Domain\Integrations\Commands\UpdateDescribedService\UpdateDescribedServiceCommand;
 use Domain\Integrations\Data\ActionChoiceData;
 use Domain\Integrations\Data\ServiceDraftData;
 use Domain\Integrations\Enums\IntegrationProposalStatus;
@@ -33,16 +33,16 @@ final class ApproveChangeControllerTest extends EngineTestCase
         $this->approve($this->changeDraft($proposal))->assertSessionHasNoErrors();
 
         $account = $this->account->fresh();
-        $version = $account->versions()->newestNumberFirst()->firstOrFail();
+        $version = $this->serviceOf($account)->versions()->newestNumberFirst()->firstOrFail();
 
-        $this->assertSame(2, $account->version);
+        $this->assertSame(2, $this->serviceOf($account)->version);
         $this->assertSame($reference, $account->secret_reference->get());
         $this->assertSame($forecast, $this->nameOf($account, 'forecast'));
         $this->assertSame(IntegrationProposalStatus::Approved, $proposal->fresh()->status);
         $this->assertSame(2, $version->number);
         $this->assertSame($this->user->actorId(), $version->approver_actor_id);
         $this->assertSame($this->agent->actorId(), $version->proposer_actor_id->get());
-        $this->assertSame(2, $account->versions()->count());
+        $this->assertSame(2, $this->serviceOf($account)->versions()->count());
     }
 
     public function test_a_change_of_a_version_that_is_no_longer_there_is_refused(): void
@@ -54,8 +54,8 @@ final class ApproveChangeControllerTest extends EngineTestCase
             'proposalId' => null,
         ]);
 
-        $this->dispatch(new UpdateDescribedAccountCommand(
-            $this->account->id,
+        $this->dispatch(new UpdateDescribedServiceCommand(
+            $this->serviceOf($this->account)->id,
             $own->toService('Weather', ActionChoiceData::from(['isAll' => true])),
         ));
 
@@ -63,24 +63,24 @@ final class ApproveChangeControllerTest extends EngineTestCase
 
         $this->approve($draft)->assertSessionHasErrors();
 
-        $this->assertSame(2, $this->account->fresh()->version);
+        $this->assertSame(2, $this->serviceOf($this->account)->version);
     }
 
     public function test_a_new_or_changed_action_that_writes_ends_allow_all_and_one_that_reads_does_not(): void
     {
         $this->startChanging();
-        $this->dispatch(new AllowAllActionsInChatCommand($this->account->id, $this->chatId));
+        $this->dispatch(new AllowAllActionsInChatCommand($this->serviceOf($this->account)->id, $this->chatId));
         $this->proposeChange(['actions' => ['warnings']])->assertHasNoErrors();
 
         $this->approve($this->changeDraft($this->waitingChange()))->assertSessionHasNoErrors();
 
-        $this->assertSame([$this->chatId], $this->account->fresh()->allowed_chats);
+        $this->assertSame([$this->chatId], $this->serviceOf($this->account)->allowed_chats);
 
         $this->proposeChange(['actions' => ['createAlert']])->assertHasNoErrors();
 
         $this->approve($this->changeDraft($this->waitingChange()))->assertSessionHasNoErrors();
 
-        $this->assertSame([], $this->account->fresh()->allowed_chats);
+        $this->assertSame([], $this->serviceOf($this->account)->allowed_chats);
     }
 
     public function test_another_address_asks_the_key_before_the_review(): void
@@ -97,7 +97,7 @@ final class ApproveChangeControllerTest extends EngineTestCase
 
         $this->withExceptionHandling();
         $this->approve($draft)->assertSessionHasErrors();
-        $this->assertSame(self::WEATHER_URL, $this->account->fresh()->describedDefinition()->destination);
+        $this->assertSame(self::WEATHER_URL, $this->serviceOf($this->account)->definition->destination);
 
         $this->post(route('integrations.services.sign-in', $draft->id), [
             'choice' => $draft->reading->signIns[0]->key,
@@ -108,7 +108,7 @@ final class ApproveChangeControllerTest extends EngineTestCase
 
         $this->assertSame(
             'https://tools.weather.example/v2',
-            $this->account->fresh()->describedDefinition()->destination,
+            $this->serviceOf($this->account)->definition->destination,
         );
     }
 

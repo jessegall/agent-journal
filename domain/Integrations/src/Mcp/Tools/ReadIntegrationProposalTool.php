@@ -6,7 +6,7 @@ namespace Domain\Integrations\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Mcp\JournalTool;
-use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationProposal;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -37,9 +37,9 @@ final class ReadIntegrationProposalTool extends JournalTool
      */
     private static function stateOf(IntegrationProposal $proposal): Response
     {
-        $integration = $proposal->account()->option()->map(static fn (IntegrationAccount $account): array => [
-            'integration' => $account->id,
-            'version' => $account->version,
+        $integration = $proposal->findService()->map(static fn (DescribedService $service): array => [
+            'integration' => $service->account_id,
+            'version' => $service->version,
         ]);
 
         return Response::json([

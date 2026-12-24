@@ -27,26 +27,26 @@ final class UndoIntegrationVersionControllerTest extends EngineTestCase
     {
         $account = $this->changedAccount();
         $reference = $account->secret_reference->get();
-        $first = $account->definitionAt(1)->get();
+        $first = $this->serviceOf($account)->definitionAt(1)->get();
 
         $this->undo($account, 2)->assertSessionHasNoErrors();
 
         $restored = $account->fresh();
-        $newest = $restored->versions()->newestNumberFirst()->firstOrFail();
+        $newest = $this->serviceOf($restored)->versions()->newestNumberFirst()->firstOrFail();
 
-        $this->assertSame(3, $restored->version);
+        $this->assertSame(3, $this->serviceOf($restored)->version);
         $this->assertSame(1, $newest->restored_number->get());
         $this->assertSame($reference, $restored->secret_reference->get());
 
         $this->assertSame(
             array_column($first->actions, 'key'),
-            array_column($restored->describedDefinition()->actions, 'key'),
+            array_column($this->serviceOf($restored)->definition->actions, 'key'),
         );
 
         $this->undo($restored, 3)->assertSessionHasNoErrors();
 
         $this->assertTrue(
-            $account->definitionAt(4)->get()->actions[1]->readsAs($account->definitionAt(2)->get()->actions[1]),
+            $this->serviceOf($account)->definitionAt(4)->get()->actions[1]->readsAs($this->serviceOf($account)->definitionAt(2)->get()->actions[1]),
         );
     }
 
@@ -59,7 +59,7 @@ final class UndoIntegrationVersionControllerTest extends EngineTestCase
         $this->undo($account, 1)->assertSessionHasErrors();
         $this->undo($this->weatherAccount($this->actor()), 1)->assertSessionHasErrors();
 
-        $this->assertSame(2, $account->fresh()->version);
+        $this->assertSame(2, $this->serviceOf($account)->version);
     }
 
     public function test_a_version_at_another_address_asks_the_key_again(): void
@@ -75,7 +75,7 @@ final class UndoIntegrationVersionControllerTest extends EngineTestCase
 
         $this->undo($account->fresh(), 2)->assertSessionHasNoErrors();
 
-        $this->assertSame(2, $account->fresh()->version);
+        $this->assertSame(2, $this->serviceOf($account)->version);
 
         $draft = $drafts->get($this->openedDialogRecord());
 
@@ -86,13 +86,13 @@ final class UndoIntegrationVersionControllerTest extends EngineTestCase
 
         $this->replaceService($account, $signedIn);
 
-        $this->assertSame(1, $account->versions()->newestNumberFirst()->firstOrFail()->restored_number->get());
+        $this->assertSame(1, $this->serviceOf($account)->versions()->newestNumberFirst()->firstOrFail()->restored_number->get());
 
         $this->replaceService($account, $this->weatherDraft($moved, new Some($account->fresh())));
 
         $this->assertThrows(
             fn () => $this->dispatch(new RestoreIntegrationDefinitionCommand(
-                $account->id,
+                $this->serviceOf($account)->id,
                 RestoreIntegrationDefinitionData::new(4),
             )),
             ServiceDraftRefused::class,
@@ -109,7 +109,7 @@ final class UndoIntegrationVersionControllerTest extends EngineTestCase
 
         $this->undo($account, 2)->assertNotFound();
 
-        $this->assertSame(2, $account->fresh()->version);
+        $this->assertSame(2, $this->serviceOf($account)->version);
     }
 
     /**
@@ -120,7 +120,7 @@ final class UndoIntegrationVersionControllerTest extends EngineTestCase
         $this->fakeSecrets();
 
         $account = $this->weatherAccount($this->actor());
-        $draft = $this->draftWithChangedAlert($account)->keepingSignInOf($account->describedDefinition());
+        $draft = $this->draftWithChangedAlert($account)->keepingSignInOf($this->serviceOf($account)->definition);
 
         $this->replaceService($account, $draft);
 

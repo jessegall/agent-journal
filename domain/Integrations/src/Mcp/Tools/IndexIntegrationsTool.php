@@ -44,15 +44,22 @@ final class IndexIntegrationsTool extends JournalTool
     public function handle(CurrentActor $current): Response
     {
         $actorId = $current->actor()->actorId();
-        $accounts = IntegrationAccount::query()->forActor($actorId)->newestNumberFirst()->get()->groupBy('provider');
+
+        $accounts = IntegrationAccount::query()
+            ->withDescribedService()
+            ->forActor($actorId)
+            ->newestNumberFirst()
+            ->get()
+            ->groupBy('provider');
+
         $offers = [];
 
         foreach ($this->services->all() as $service) {
             array_push($offers, ...$this->offersOf($service, $accounts->get($service->key, new Collection())));
         }
 
-        foreach ($this->ownerAccounts->usableBy($current->actor()) as $account) {
-            $offers[] = $this->ownerOfferOf($account);
+        foreach ($this->ownerAccounts->usableBy($current->actor()) as $service) {
+            $offers[] = $this->ownerOfferOf($service->account);
         }
 
         return Response::json(['services' => $offers]);

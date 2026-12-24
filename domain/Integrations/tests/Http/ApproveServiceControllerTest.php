@@ -8,6 +8,7 @@ use Domain\Integrations\Data\ServiceDraftData;
 use Domain\Integrations\Enums\IntegrationProposalStatus;
 use Domain\Integrations\Enums\IntegrationReach;
 use Domain\Integrations\Http\Controllers\ApproveServiceController;
+use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Tests\Support\SeedsProposals;
@@ -43,8 +44,8 @@ final class ApproveServiceControllerTest extends EngineTestCase
         $account = IntegrationAccount::query()->sole();
 
         $this->assertSame('My weather', $account->service_name);
-        $this->assertSame(['forecast'], array_column($account->describedDefinition()->actions, 'key'));
-        $this->assertSame($this->chatId, $account->inbox_id->get());
+        $this->assertSame(['forecast'], array_column($this->serviceOf($account)->definition->actions, 'key'));
+        $this->assertSame($this->chatId, $this->serviceOf($account)->inbox_id->get());
         $this->assertTrue($account->secret_reference->isDefined());
         $this->assertSame(IntegrationProposalStatus::Approved, $proposal->fresh()->status);
     }
@@ -65,7 +66,7 @@ final class ApproveServiceControllerTest extends EngineTestCase
             'chosen' => ['isAll' => true],
         ]);
 
-        $this->assertTrue(IntegrationAccount::query()->sole()->inbox_id->isEmpty());
+        $this->assertTrue(DescribedService::query()->sole()->inbox_id->isEmpty());
     }
 
     /**

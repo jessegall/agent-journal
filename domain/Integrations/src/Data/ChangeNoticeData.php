@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
-use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Models\IntegrationVersion;
 use Illuminate\Container\Container;
@@ -35,14 +35,14 @@ final class ChangeNoticeData extends JournalData
      * What keeps the change from being approved; none when nothing does.
      *
      * @param  IntegrationProposal  $proposal
-     * @param  IntegrationAccount  $account
+     * @param  DescribedService  $service
      * @return Option<self>
      */
-    public static function findFor(IntegrationProposal $proposal, IntegrationAccount $account): Option
+    public static function findFor(IntegrationProposal $proposal, DescribedService $service): Option
     {
         return $proposal->newerChange()
             ->map(self::ofNewer(...))
-            ->orElse(self::findChangeOf($proposal, $account));
+            ->orElse(self::findChangeOf($proposal, $service));
     }
 
     /**
@@ -65,19 +65,17 @@ final class ChangeNoticeData extends JournalData
      * The integration has another version than the one the agent read.
      *
      * @param  IntegrationProposal  $proposal
-     * @param  IntegrationAccount  $account
+     * @param  DescribedService  $service
      * @return Option<self>
      */
-    private static function findChangeOf(IntegrationProposal $proposal, IntegrationAccount $account): Option
+    private static function findChangeOf(IntegrationProposal $proposal, DescribedService $service): Option
     {
-        return $account->versions()
-            ->withNumber($account->version)
-            ->option()
+        return $service->currentVersion()
             ->filter(static fn (IntegrationVersion $version): bool => (
                 $proposal->isWaiting() && $version->number !== $proposal->base_version->get()
             ))
             ->map(static fn (IntegrationVersion $version): self => self::from([
-                'text' => __('integrations.change_review.you_changed', ['name' => $account->displayName()]),
+                'text' => __('integrations.change_review.you_changed', ['name' => $service->account->displayName()]),
                 'time' => $version->created_at->toIso8601String(),
             ]));
     }

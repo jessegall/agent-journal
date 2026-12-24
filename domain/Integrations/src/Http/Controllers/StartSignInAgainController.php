@@ -28,7 +28,7 @@ final readonly class StartSignInAgainController
      */
     public function __invoke(IntegrationRequest $request): RedirectResponse
     {
-        $draft = ServiceDraftData::ofSignIn($request->account());
+        $draft = ServiceDraftData::ofSignIn($request->account()->getDescribedService());
 
         $this->drafts->keep($draft);
 

@@ -30,6 +30,6 @@ final class IntegrationChangeReaderData extends RecordReaderData
             ->withField(__('integrations.account.state'), $status->label())
             ->withField(__('integrations.change.asked_by'), $names->nameOf($integrationChange->actor_id))
             ->withField(__('integrations.change.service'), $account->service_name)
-            ->withField(__('integrations.account.address'), $account->describedDefinition()->destination);
+            ->withField(__('integrations.account.address'), $account->getDescribedService()->definition->destination);
     }
 }

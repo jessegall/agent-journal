@@ -15,6 +15,7 @@ use Domain\Integrations\Enums\IntegrationSource;
 use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Exceptions\RemoteMcpRefused;
 use Domain\Integrations\Exceptions\ServiceDraftRefused;
+use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\RemoteMcp\RemoteToolReader;
 use SensitiveParameter;
@@ -37,17 +38,18 @@ final readonly class SignInRenewer
     /**
      * Tries the sign-in and gives it to the integration; refused when the service turns it down.
      *
-     * @param  IntegrationAccount  $account
+     * @param  DescribedService  $service
      * @param  SavedSignInData  $signIn
      *
      * @throws ServiceDraftRefused
      */
-    public function renew(IntegrationAccount $account, #[SensitiveParameter] SavedSignInData $signIn): void
+    public function renew(DescribedService $service, #[SensitiveParameter] SavedSignInData $signIn): void
     {
+        $account = $service->account;
         $reference = $this->signIns->seal($signIn, $account->secretOwner());
 
         try {
-            $this->assertTaken($account, $signIn, $reference);
+            $this->assertTaken($service, $signIn, $reference);
         } catch (ServiceDraftRefused $refused) {
             $this->secrets->erase($reference);
 
@@ -84,18 +86,18 @@ final readonly class SignInRenewer
      * Refuses a sign-in the service turns down: it reads the tools of an MCP server, or does an action that only reads
      * and takes nothing. A service without such an action, or one that does not answer now, is not tried.
      *
-     * @param  IntegrationAccount  $account
+     * @param  DescribedService  $service
      * @param  SavedSignInData  $signIn
      * @param  string  $reference
      *
      * @throws ServiceDraftRefused
      */
     private function assertTaken(
-        IntegrationAccount $account,
+        DescribedService $service,
         #[SensitiveParameter] SavedSignInData $signIn,
         string $reference,
     ): void {
-        $definition = $account->describedDefinition();
+        $definition = $service->definition;
 
         try {
             if ($definition->source->is(IntegrationSource::Mcp)) {
@@ -106,7 +108,7 @@ final readonly class SignInRenewer
                 return;
             }
 
-            foreach ($account->offerToTry($reference) as $offer) {
+            foreach ($service->offerToTry($reference) as $offer) {
                 $this->sender->send($offer, $this->requests->build($offer->action, []), static fn (): bool => true);
             }
         } catch (ActionRefused|RemoteMcpRefused $refused) {

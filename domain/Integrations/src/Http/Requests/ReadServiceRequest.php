@@ -7,7 +7,7 @@ namespace Domain\Integrations\Http\Requests;
 use App\Engine\Options\Option;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Domain\Integrations\Exceptions\ServiceDraftRefused;
-use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\DescribedService;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\UploadedFile;
 
@@ -66,14 +66,12 @@ final class ReadServiceRequest extends IntegrationRequest
     }
 
     /**
-     * The account whose service is read anew; none for a new service.
+     * The service that is read anew, by the account it signs in with; none for a new one.
      *
-     * @return Option<IntegrationAccount>
+     * @return Option<DescribedService>
      */
-    public function replacedAccount(): Option
+    public function replacedService(): Option
     {
-        return Option::fromValue($this->route('integration'))->map(
-            static fn (string $accountId): IntegrationAccount => IntegrationAccount::query()->findOrFail($accountId),
-        );
+        return Option::fromValue($this->route('integration'))->map(DescribedService::ofAccount(...));
     }
 }

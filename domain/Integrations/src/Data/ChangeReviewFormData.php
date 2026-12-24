@@ -9,7 +9,7 @@ use App\Engine\Options\Option;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Integrations\Commands\RefuseIntegrationProposal\RefuseIntegrationProposalCommand;
 use Domain\Integrations\Enums\ActionChange;
-use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationProposal;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -54,21 +54,21 @@ final class ChangeReviewFormData extends JournalData
     public static function ofDraft(
         ServiceDraftData $draft,
         IntegrationProposal $proposal,
-        IntegrationAccount $account,
+        DescribedService $service,
     ): self {
         $difference = $proposal->difference();
         $unchanged = $difference->ofChange(ActionChange::Unchanged);
-        $replaced = $proposal->replacedDefinition()->getOrElse($account->describedDefinition());
+        $replaced = $proposal->replacedDefinition()->getOrElse($service->definition);
 
         return self::from([
-            'name' => ReplacedTextData::between($account->displayName(), $proposal->name),
+            'name' => ReplacedTextData::between($service->account->displayName(), $proposal->name),
             'address' => ReplacedTextData::between($replaced->destination, $draft->destination()),
             'changes' => ChangedActionData::collect($difference->changes()),
             'unchanged' => ChangedActionData::collect($unchanged),
             'unchangedLabel' => ActionChange::Unchanged->countLabel(count($unchanged)),
-            'endsAllowAll' => self::endsAllowAll($draft, $account),
-            'notice' => ChangeNoticeData::findFor($proposal, $account),
-            'canApprove' => $proposal->isWaiting() && $account->version === $draft->version,
+            'endsAllowAll' => self::endsAllowAll($draft, $service),
+            'notice' => ChangeNoticeData::findFor($proposal, $service),
+            'canApprove' => $proposal->isWaiting() && $service->version === $draft->version,
             'approveHref' => route('integrations.services.approve-change', $draft->id),
             'refuseHref' => ReaderActionAddress::of(RefuseIntegrationProposalCommand::class, $proposal->id),
         ]);
@@ -77,12 +77,12 @@ final class ChangeReviewFormData extends JournalData
     /**
      * Whether a chat allows everything now, and an action that does more than read is new or changed.
      */
-    private static function endsAllowAll(ServiceDraftData $draft, IntegrationAccount $account): bool
+    private static function endsAllowAll(ServiceDraftData $draft, DescribedService $service): bool
     {
-        $next = $account->version + 1;
-        $service = $draft->toService($draft->reading->name, ActionChoiceData::from(['isAll' => true]));
+        $next = $service->version + 1;
+        $reviewed = $draft->toService($draft->reading->name, ActionChoiceData::from(['isAll' => true]));
 
-        return $account->allowed_chats !== []
-            && $service->definition->replacing($account->describedDefinition(), $next)->changesWritesIn($next);
+        return $service->allowed_chats !== []
+            && $reviewed->definition->replacing($service->definition, $next)->changesWritesIn($next);
     }
 }

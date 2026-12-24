@@ -15,7 +15,7 @@ use Domain\Integrations\Data\ServiceDraftData;
 use Domain\Integrations\Events\IntegrationAccountEvent;
 use Domain\Integrations\Events\IntegrationProposalEvent;
 use Domain\Integrations\Exceptions\ServiceDraftRefused;
-use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Support\ServiceDraftCache;
 use Inertia\LiveProp;
@@ -67,7 +67,7 @@ final class ChangeReviewDialog extends StepDialog
     #[Override]
     protected function title(): string
     {
-        return __('integrations.change_review.title', ['name' => $this->account()->displayName()]);
+        return __('integrations.change_review.title', ['name' => $this->service()->account->displayName()]);
     }
 
     /**
@@ -79,15 +79,15 @@ final class ChangeReviewDialog extends StepDialog
         $proposalId = $draft->proposalId->getOrThrow(ServiceDraftRefused::expired());
         $proposal = IntegrationProposal::query()->findOrFail($proposalId);
 
-        return ChangeReviewFormData::ofDraft($draft, $proposal, $this->account());
+        return ChangeReviewFormData::ofDraft($draft, $proposal, $this->service());
     }
 
     /**
-     * The integration that changes.
+     * The service that changes.
      */
-    private function account(): IntegrationAccount
+    private function service(): DescribedService
     {
-        return IntegrationAccount::query()->findOrFail($this->draft()->accountId);
+        return DescribedService::ofAccount($this->draft()->accountId);
     }
 
     /**

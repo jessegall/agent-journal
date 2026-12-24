@@ -7,12 +7,12 @@ namespace Domain\Integrations\Dto;
 use App\Engine\Data\JournalDto;
 
 /**
- * The integration a proposal changes, in the version the agent read.
+ * The service a proposal changes, in the version the agent read.
  */
 final class ProposedChange extends JournalDto
 {
     public function __construct(
-        public readonly string $accountId,
+        public readonly string $serviceId,
         public readonly int $baseVersion,
     ) {}
 }

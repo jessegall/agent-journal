@@ -7,7 +7,7 @@ namespace Domain\Integrations\Tests\Support;
 use App\Engine\Actors\Contracts\Actor;
 use Domain\Integrations\Actions\ActionRequestBuilder;
 use Domain\Integrations\Actions\ActionSender;
-use Domain\Integrations\Commands\CreateDescribedAccount\CreateDescribedAccountCommand;
+use Domain\Integrations\Commands\CreateDescribedService\CreateDescribedServiceCommand;
 use Domain\Integrations\Data\ActionChoiceData;
 use Domain\Integrations\Data\LinkedKeyData;
 use Domain\Integrations\Data\SavedSignInData;
@@ -87,9 +87,9 @@ final class LinkedKeyReaderTest extends EngineTestCase
         $service = $draft->withSignIn($draft->reading->signIns[0]->key, $signIn)
             ->toService('Weather', ActionChoiceData::from(['isAll' => true]));
 
-        $saved = $this->dispatch(new CreateDescribedAccountCommand($service));
+        $this->dispatch(new CreateDescribedServiceCommand($service));
 
-        return IntegrationAccount::query()->findOrFail($saved->id);
+        return IntegrationAccount::query()->findOrFail($service->accountId);
     }
 
     /**
@@ -98,7 +98,7 @@ final class LinkedKeyReaderTest extends EngineTestCase
     private function sendForecast(IntegrationAccount $account): void
     {
         $offer = array_find(
-            $account->offersWithApproval(),
+            $this->serviceOf($account)->offersWithApproval(),
             static fn ($offered): bool => $offered->action->key === 'forecast',
         );
 
