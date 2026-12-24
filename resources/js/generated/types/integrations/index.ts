@@ -102,6 +102,14 @@ readonly text: string,
 readonly change: LineChange,
 readonly name: string | null,
 };
+export type ChatGithubAccountResource = {
+readonly id: string,
+readonly inboxId: string,
+readonly accountId: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly account: IntegrationAccountResource | null,
+};
 export type ChatIntegrationData = {
 readonly key: string,
 readonly name: string,
@@ -110,7 +118,7 @@ readonly needsSignIn: boolean,
 readonly isBuiltIn: boolean,
 readonly reads: number,
 readonly changes: number,
-readonly allowsAll: boolean,
+readonly isOn: boolean,
 readonly href: string,
 readonly switch: PageActionData | null,
 };

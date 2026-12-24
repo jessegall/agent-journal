@@ -160,6 +160,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> working()
  * @method static \App\Engine\Domains\ModelQuery<static> workingOn(list<string> $driverKeys)
+ * @method static \App\Engine\Domains\ModelQuery<static> workingOrAmong(list<string> $waitingActorIds)
  *
  * @mixin \Eloquent
  */

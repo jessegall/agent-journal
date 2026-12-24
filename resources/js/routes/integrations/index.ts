@@ -2,6 +2,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefa
 import imports from './imports'
 import publications from './publications'
 import git from './git'
+import github from './github'
 import approve from './approve'
 import token from './token'
 import services from './services'
@@ -365,6 +366,7 @@ const integrations = {
     imports: Object.assign(imports, imports),
     publications: Object.assign(publications, publications),
     git: Object.assign(git, git),
+    github: Object.assign(github, github),
     connect: Object.assign(connect, connect),
     approve: Object.assign(approve, approve),
     token: Object.assign(token, token),

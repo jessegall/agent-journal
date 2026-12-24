@@ -71,10 +71,12 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> connected()
  * @method static \App\Engine\Domains\ModelQuery<static> forAgent(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forAgentInFolder(string $agentActorId, string $folder)
  * @method static \App\Engine\Domains\ModelQuery<static> forAgents(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forOwner(string $ownerId)
  * @method static \App\Engine\Domains\ModelQuery<static> forProject(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRun(string $runId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forRunOrFolder(\App\Engine\Sessions\Models\DriverRun $run)
  * @method static \App\Engine\Domains\ModelQuery<static> goneAt(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> inLinkedFolder()

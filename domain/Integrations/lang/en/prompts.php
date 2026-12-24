@@ -20,7 +20,7 @@ return [
     'action_refused.argument' => 'Read what the action takes with integration_actions_read.',
     'action_refused.unavailable' => 'Look for it with integration_actions_index.',
 
-    // ----------[ GitHub ]----------
+    // ----------[ Github Api ]----------
 
     'github_api.no_account' => 'No GitHub account is chosen in this chat. Your user chooses one in the chat: Integrations, then Use here beside the account.',
     'github_api.sign_in' => 'GitHub no longer takes the login of :name. Your user connects that account again under Integrations.',
