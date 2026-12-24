@@ -158,6 +158,7 @@ readonly title: string,
 readonly authorId: string,
 readonly status: string,
 };
+export type TaskHolding = 'held' | 'anyone' | 'lost';
 export type TaskListFilter = 'all' | 'open' | 'done';
 export type TaskListItemData = {
 readonly key: string,
@@ -211,6 +212,7 @@ readonly isUnread: boolean,
 readonly lineType: string | null,
 readonly section: string | null,
 };
+export type TaskPlace = 'project' | 'outside' | 'unknown';
 export type TaskPriority = 10 | 20 | 30 | 40;
 export type TaskProjectChoiceResource = {
 readonly id: string,
@@ -253,9 +255,9 @@ readonly actorId: string,
 readonly holderActorId: string | null,
 readonly giverActorId: string | null,
 readonly projectId: string | null,
-readonly needsHolder: boolean,
+readonly holding: TaskHolding,
 readonly holderRevision: number,
-readonly isProjectKnown: boolean,
+readonly place: TaskPlace,
 readonly projectChanges: number,
 readonly number: number,
 readonly title: string,
