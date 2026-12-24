@@ -480,6 +480,7 @@ return [
     'mcp.tools.compare.project_plugin.description' => 'The id of the project\'s choice of the plugin.',
     'mcp.tools.compare.release.description' => 'The id of the release to compare with.',
     'mcp.tools.give_review.description' => 'Gives the result of your review of a check, once: your remarks and a closing line. It changes no finding.',
+    'mcp.tools.give_review.done' => 'Reviewed a plugin check',
     'mcp.tools.give_review.line' => 'The line of the file, or 0 for the whole file.',
     'mcp.tools.give_review.path' => 'The path of the file, as plugin_files_index names it.',
     'mcp.tools.give_review.remarks' => 'The remarks, the most important first. Leave it out when you have none.',

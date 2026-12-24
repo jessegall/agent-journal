@@ -238,7 +238,7 @@ final class MarkToolUseTest extends EngineTestCase
 
     public function test_a_journal_search_keeps_the_words_and_five_hits_on_its_original_mark(): void
     {
-        $runId = $this->workInRun($this->actor(), $this->chatId)->id;
+        $runId = $this->workInRun($this->current()->actor(), $this->chatId)->id;
         $rows = array_fill(0, 7, [
             'record' => "inbox:{$this->chatId}",
             'title' => 'Evening reminder',
