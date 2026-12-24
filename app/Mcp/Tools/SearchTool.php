@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
+use App\Engine\Records\Enums\Whose;
 use App\Engine\Records\RecordReference;
 use App\Engine\Search\Dto\SearchMatch;
 use App\Engine\Search\Dto\SearchQuery;
@@ -76,7 +77,15 @@ final class SearchTool extends JournalTool
         $words = $request->string('words')->trim()->toString();
         $requested = max(1, $request->integer('limit', self::LIMIT));
         $viewer = $this->current->acting();
-        $query = new SearchQuery($words, min($requested, self::LIMIT_MAXIMUM), $type, $attribute, viewer: $viewer);
+
+        $query = new SearchQuery(
+            $words,
+            min($requested, self::LIMIT_MAXIMUM),
+            $type,
+            $attribute,
+            viewer: $viewer,
+            whose: $request->enum('whose', Whose::class, Whose::Own),
+        );
 
         return $record->map($query->within(...))->getOrElse($query);
     }
@@ -104,6 +113,9 @@ final class SearchTool extends JournalTool
                 'attributes' => implode('; ', $lines),
             ])),
             'record' => $schema->string()->description(__('core.mcp.tools.search.record.description')),
+            'whose' => $schema->string()
+                ->enum(array_column(Whose::WITHOUT_PROJECT, 'value'))
+                ->description(__('core.mcp.tools.search.whose.description')),
             'limit' => $schema->integer()->description(__('core.mcp.tools.search.limit.description')),
         ];
     }

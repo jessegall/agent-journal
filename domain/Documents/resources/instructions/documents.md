@@ -2,6 +2,10 @@
 
 - Before you work on a subject, look for a document about it with `search` and read it. Read a document someone names
   before you answer. Ask `documents_read` for the `chapters` first when it is long.
+- A list and the search give your own documents, those of your subagents and what a user wrote. Found nothing? Look with
+  `whose` set to `all` before you write a new one.
+- Another agent needs a document, note, plan or task of yours? Share it with `records_share`: with that agent, or with
+  `project` for all of your project. They read it and can comment on it, and it stays yours. `records_unshare` ends it.
 - Write guidance that will be revised with `documents_create`. When a document covers it already, revise that one.
 - A next version of a document is a revision of it, never a new document. Every `documents_update` that changes the text
   is a revision of its own, and the journal keeps the earlier ones. The scope `revisions` of `documents_read` lists them;

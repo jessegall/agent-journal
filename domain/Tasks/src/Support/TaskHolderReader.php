@@ -8,37 +8,25 @@ use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\ModelQuery;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Http\Filters\WhoseTasks;
 use Domain\Tasks\Models\Task;
 
 /**
- * Finds tasks by who has them, as seen by one actor: its own, those of its subagents, those of the
- * project it works in, or all others.
+ * Finds tasks by who has them, as seen by one actor: those of its subagents, and of the agent that started it.
  */
 final readonly class TaskHolderReader
 {
-    public function __construct(private AgentsApi $agents, private WorkingProjectReader $projects) {}
+    public function __construct(private AgentsApi $agents) {}
 
     /**
-     * The tasks of those the actor requests.
+     * The tasks of the subagents below the actor.
      *
      * @param  string  $actorId
-     * @param  WhoseTasks  $whose
      * @return ModelQuery<Task>
      */
-    public function tasksFor(string $actorId, WhoseTasks $whose): ModelQuery
+    public function tasksBelow(string $actorId): ModelQuery
     {
-        return match ($whose) {
-            WhoseTasks::Own => Task::query()->heldBy(...$this->actorAndSubagents($actorId)),
-            WhoseTasks::Subagents => Task::query()->heldBy(...$this->actorIdsOf(AgentFilters::below($actorId))),
-            WhoseTasks::Project => Task::query()->whereIn('project_id', [...$this->projects->projectOf($actorId)]),
-            WhoseTasks::Others => Task::query()->notHeldBy(
-                $actorId,
-                ...$this->actorIdsOf(AgentFilters::below($actorId)),
-            ),
-        };
+        return Task::query()->heldBy(...$this->actorIdsOf(AgentFilters::below($actorId)));
     }
 
     /**
