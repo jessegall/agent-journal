@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
+use App\Engine\Http\BoundedStream;
 use App\Engine\Http\Exceptions\StreamLimitExceeded;
 use Closure;
 use Illuminate\Http\Client\Response;

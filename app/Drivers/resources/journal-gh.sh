@@ -52,7 +52,10 @@ run() {
 }
 
 close() {
-    [ -z "$RELAY" ] || kill "$RELAY" 2>/dev/null || true
+    if [ -n "$RELAY" ]; then
+        kill "$RELAY" 2>/dev/null || true
+        wait "$RELAY" 2>/dev/null || true
+    fi
     [ -z "$FOLDER" ] || rm -rf "$FOLDER"
 }
 

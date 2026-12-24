@@ -38,7 +38,8 @@ final readonly class GithubApiGuard
      * What may be taken away in a repository: marks on an issue or a pull request, a file of a release, and a branch.
      */
     private const array REMOVABLE_PATHS = [
-        'issues/\d+/(labels|assignees|lock|reactions|sub_issue)(/[^/]+)?',
+        'issues/\d+/labels(/.+)?',
+        'issues/\d+/(assignees|lock|reactions|sub_issue)(/[^/]+)?',
         '(issues|pulls)/comments/\d+/reactions/\d+',
         'pulls/\d+/requested_reviewers',
         'releases/assets/\d+',

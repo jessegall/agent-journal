@@ -10,7 +10,7 @@ use App\Engine\Http\Exceptions\StreamLimitExceeded;
 use App\Engine\Http\ResponseSizeLimit;
 use App\Engine\Options\Option;
 use Domain\Integrations\Http\Requests\RelayGithubApiRequest;
-use Domain\Integrations\Support\BoundedStream;
+use App\Engine\Http\BoundedStream;
 use Domain\Integrations\Support\GithubResponseStream;
 use GuzzleHttp\Psr7\Utils;
 use Illuminate\Http\Client\ConnectionException;
