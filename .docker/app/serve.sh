@@ -1,6 +1,6 @@
 #!/bin/sh
 # Starts the web server of the journal with two workers for each processor, as FrankenPHP does by itself, but with
-# eight at most: it adds more under load by itself, and sixteen that start at once made it crash on a machine with 32 processors.
+# eight at most: it adds more under load by itself.
 set -eu
 
 workers=$(($(nproc) * 2))
