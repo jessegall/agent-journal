@@ -23,7 +23,7 @@ OPTIONS=
 SERVICE_INDEX=
 
 main() {
-    local program place=docker takes_value=no is_detached=no left word
+    local program place=docker takes_value=no is_detached=no left word memory
     program=$(find_docker) || exit 127
     [ -n "${JOURNAL_SEGMENT:-}" ] || exec "$program" "$@"
     left=$#
@@ -56,7 +56,9 @@ main() {
             docker:run)
                 add_client
                 keep_record containers "$CLIENT"
+                memory=$(read_container_memory "$@")
                 set -- "$@" "$word" --label "$LABEL=$JOURNAL_SEGMENT" --label "$MACHINE_LABEL=$(uname -n)"
+                [ -z "$memory" ] || set -- "$@" --memory "$memory" --memory-swap "$memory"
                 [ ! -d "${JOURNAL_COMMANDS_FOLDER:-}" ] ||
                     set -- "$@" --label "$CHAT_LABEL=${JOURNAL_COMMANDS_FOLDER%/commands}" --label "$FOLDER_LABEL=$PWD"
                 place=other
@@ -112,6 +114,14 @@ find_docker() {
     done
     echo 'docker: not found' >&2
     return 1
+}
+
+# The bytes a new container may use, as the journal gave them to the terminal of this chat. Nothing when it gave none or
+# when the line sets a limit itself: read_container_memory <words of the line ...>
+read_container_memory() {
+    case " $* " in *' --memory'* | *' -m '* | *' -m='*) return 0 ;; esac
+    [ -n "${JOURNAL_COMMANDS_FOLDER:-}" ] || return 0
+    head -n 1 "${JOURNAL_COMMANDS_FOLDER%/commands}/container-memory" 2> /dev/null | tr -cd 0-9
 }
 
 # Whether the next word is the value of this option.

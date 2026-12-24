@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Support;
 
 use App\Engine\Machine\Dto\ReportedMemory;
+use App\Engine\Machine\MachineShares;
 use App\Engine\Machine\ReportedMemoryCache;
 use App\Engine\Options\Option;
 use Illuminate\Http\Request;
@@ -19,7 +20,12 @@ final readonly class MachineMemoryRecorder
      */
     public const string MEMORY_HEADER = 'Journal-Machine-Memory';
 
-    public function __construct(private ReportedMemoryCache $reports) {}
+    /**
+     * The header that answers it with the bytes one container of the agent may use.
+     */
+    public const string CONTAINER_HEADER = 'Journal-Container-Memory';
+
+    public function __construct(private ReportedMemoryCache $reports, private MachineShares $shares) {}
 
     /**
      * Records the memory in the agent's request; most requests hold none, and one that cannot be read is left out.
@@ -31,5 +37,21 @@ final readonly class MachineMemoryRecorder
                 $this->reports->record($actorId, new ReportedMemory((int) $found[1], $found[2] === 'yes'));
             }
         }
+    }
+
+    /**
+     * The headers that answer the request: how much one container may use, for a request that told the memory.
+     *
+     * @return array<string, string>
+     */
+    public function answerTo(Request $request): array
+    {
+        if (! $request->hasHeader(self::MEMORY_HEADER)) {
+            return [];
+        }
+
+        return $this->shares->containerBytes()
+            ->map(static fn (int $bytes): array => [self::CONTAINER_HEADER => (string) $bytes])
+            ->getOrElse([]);
     }
 }

@@ -42,6 +42,7 @@ if ($signal !== false) {
     if ($path === '/hooks/journal/processes') {
         $revision = is_file($signal) ? file_get_contents($signal) : '1';
         header("Journal-Work-Signal: {$name}:{$revision}");
+        header('Journal-Container-Memory: 6442450944');
         if ($revision === '2' && $line['takesWake'] === 'yes') {
             header('Journal-Wake-Way: typing');
             header('Content-Type: application/json');

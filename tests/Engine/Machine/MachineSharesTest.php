@@ -66,6 +66,19 @@ final class MachineSharesTest extends EngineTestCase
         $this->assertSame($agents, $this->app->make(MachineShares::class)->agentsAtOnce());
     }
 
+    public function test_one_container_gets_at_most_what_all_agents_have_and_nothing_is_said_on_a_server(): void
+    {
+        $this->writeOwnComputer(24, cores: 8);
+
+        $shares = $this->app->make(MachineShares::class);
+
+        $this->assertSame($shares->agentBytes()->get(), $shares->containerBytes()->get());
+
+        config(['journal.on_server' => true]);
+
+        $this->assertTrue($this->app->make(MachineShares::class)->containerBytes()->isEmpty());
+    }
+
     public function test_what_can_be_chosen_for_docker_leaves_an_own_computer_its_other_programs(): void
     {
         $this->writeOwnComputer(24, cores: 8);
