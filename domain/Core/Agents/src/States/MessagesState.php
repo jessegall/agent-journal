@@ -9,7 +9,6 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\JournalActor;
 use App\Engine\Actors\Models\Actor;
 use App\Engine\Options\Option;
-use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\ActorState;
@@ -25,6 +24,7 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Messages\AssignmentReader;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Agents\Models\AgentAssignment;
+use Domain\Core\Agents\Support\WalkedAgentReader;
 use Domain\Core\Agents\Turns\ExpectedStartReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
@@ -45,7 +45,7 @@ final class MessagesState extends ActorState
 {
     public function __construct(
         private readonly StateBuilder $states,
-        private readonly DriverRunStore $runs,
+        private readonly WalkedAgentReader $walkedAgents,
         private readonly InboxesApi $inboxes,
         private readonly ReplyTriggerResolver $triggers,
         private readonly AssignmentReader $assignments,
@@ -310,7 +310,7 @@ final class MessagesState extends ActorState
     private function isWrittenElsewhere(MessageCreated $event): bool
     {
         $subject = InboxSubject::of($event->inboxId);
-        $run = $this->runs->openRunOfActor($this->actorId);
+        $run = $this->walkedAgents->openRunOf($this->actorId);
 
         $isWorkingElsewhere = $run
             ->filter(static fn (DriverRun $open): bool => $open->type->is(DriverRunType::Turn))
@@ -328,7 +328,7 @@ final class MessagesState extends ActorState
     private function worksIn(string $inboxId): bool
     {
         $subject = InboxSubject::of($inboxId);
-        $run = $this->runs->openRunOfActor($this->actorId);
+        $run = $this->walkedAgents->openRunOf($this->actorId);
 
         return $run->filter(static fn (DriverRun $open): bool => $open->subject === $subject)->isDefined();
     }

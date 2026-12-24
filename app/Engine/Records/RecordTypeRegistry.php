@@ -98,7 +98,11 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
         $hidden = [];
 
         foreach (array_unique(array_column($references, 'type')) as $type) {
-            foreach ($this->findClassOf($type)->filter(self::isPrivate(...)) as $class) {
+            foreach ($this->findClassOf($type) as $class) {
+                if (! self::isPrivate($class)) {
+                    continue;
+                }
+
                 $ofType = array_filter($references, static fn (RecordReference $one): bool => $one->type === $type);
 
                 array_push($hidden, ...self::hiddenOf($class, $viewer, array_values($ofType)));

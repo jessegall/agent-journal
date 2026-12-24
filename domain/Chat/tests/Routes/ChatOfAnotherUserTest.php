@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Routes;
 
 use App\Http\Actions\ReaderActionAddress;
-use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Chat\Policies\ChatPolicy;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -24,10 +24,10 @@ use Illuminate\Support\Facades;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
-use PHPUnit\Framework\Attributes\CoversClass;
+use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[CoversClass(ChatRequest::class)]
+#[Tests(ChatPolicy::class)]
 final class ChatOfAnotherUserTest extends EngineTestCase
 {
     use SeedsAccounts;

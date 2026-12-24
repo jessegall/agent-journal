@@ -205,12 +205,9 @@ final readonly class TakeTerminalProcessWorkController
      */
     private static function replyWithLine(TerminalProcessWorkData $work, string $line, array $headers): JsonResponse
     {
-        $reply = [
-            ...$work->toArray(),
-            'line' => $line,
-        ];
+        $changes = $work->toArray();
 
-        return new JsonResponse($reply, headers: $headers);
+        return new JsonResponse([...$changes, 'line' => $line], headers: $headers);
     }
 
     /**
