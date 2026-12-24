@@ -1,0 +1,7 @@
+# What ngrok is started with. Its key is never written here: the program gets it in its environment. The page it serves of
+# its own, which shows every request with the codes in it, stays off.
+version: "3"
+agent:
+    web_addr: "false"
+    update_check: false
+    remote_management: false

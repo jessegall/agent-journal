@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\JournalLinks\Dto;
+
+use App\Engine\Data\JournalDto;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use Domain\JournalLinks\Enums\TunnelState;
+
+/**
+ * How a tunnel is by what its program printed, with the address it gave when it gave one.
+ */
+final class TunnelReading extends JournalDto
+{
+    /**
+     * @param  TunnelState  $state
+     * @param  Option<string>  $address
+     */
+    public function __construct(
+        public readonly TunnelState $state,
+        public readonly Option $address = new None(),
+    ) {}
+}
