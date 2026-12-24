@@ -10,7 +10,7 @@ use Domain\Core\Agents\Events\AgentUpdated;
 /**
  * Has the terminal of an agent look for work at once when its model or effort was chosen in the journal.
  */
-final readonly class SignalChosenSettings
+final readonly class SignalSettingsChange
 {
     public function __construct(private DriverWorkSignals $signals) {}
 

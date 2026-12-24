@@ -39,6 +39,7 @@ use Domain\Core\Agents\Data\UsedChoiceData;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -164,7 +165,7 @@ final class AgentsRootStateTest extends EngineTestCase
     ): void {
         $agent = $this->terminalAgent();
 
-        $this->report($agent, $event, $payload);
+        $this->callHook($agent, $event, $payload);
 
         $kept = Agent::query()->forActorIds([$agent->actorId()])->sole();
 
@@ -181,11 +182,11 @@ final class AgentsRootStateTest extends EngineTestCase
         $this->dispatch(new RecordUsedChoiceCommand($agent->id, $used, $inboxId));
         $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::new(effort: 'high')));
 
-        $this->report($agent, 'UserPromptSubmit', ['journal_effort' => 'low']);
+        $this->callHook($agent, 'UserPromptSubmit', ['journal_effort' => 'low']);
 
         $this->assertSame('high', $this->effortOf($agent));
 
-        $this->report($agent, 'UserPromptSubmit', ['journal_effort' => 'medium']);
+        $this->callHook($agent, 'UserPromptSubmit', ['journal_effort' => 'medium']);
 
         $this->assertSame('medium', $this->effortOf($agent));
     }
@@ -194,7 +195,7 @@ final class AgentsRootStateTest extends EngineTestCase
     {
         $agent = $this->terminalAgent();
 
-        $this->report($agent, 'UserPromptSubmit', ['journal_effort' => 'as hard as it can']);
+        $this->callHook($agent, 'UserPromptSubmit', ['journal_effort' => 'as hard as it can']);
 
         $this->assertSame('low', $this->effortOf($agent));
     }
@@ -479,7 +480,7 @@ final class AgentsRootStateTest extends EngineTestCase
      * @param  string  $event
      * @param  array<string, mixed>  $payload
      */
-    private function report(AgentResource $agent, string $event, array $payload): void
+    private function callHook(AgentResource $agent, string $event, array $payload): void
     {
         $call = new HookCall($event, $payload, ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 

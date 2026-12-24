@@ -8,7 +8,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Integrations\Enums\GitService;
 use Domain\Integrations\Http\Requests\Concerns\HasContainerCaller;
-use Domain\Integrations\Http\Requests\Concerns\ReadsNamedHeaders;
+use Domain\Integrations\Http\Requests\Concerns\ResolvesNamedHeaders;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -20,7 +20,7 @@ use Illuminate\Support\Str;
 class RelayGitRequest extends GitRequest
 {
     use HasContainerCaller;
-    use ReadsNamedHeaders;
+    use ResolvesNamedHeaders;
 
     /**
      * The part of the address that reads the list of branches.

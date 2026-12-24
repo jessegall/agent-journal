@@ -41,7 +41,7 @@ use Domain\Terminals\Http\Extensions\TerminalWorkingProject;
 use Domain\Terminals\Http\TerminalChatCard;
 use Domain\Terminals\Jobs\EndQuietTerminalRun;
 use Domain\Terminals\Listeners\DisconnectChatOfEndedRun;
-use Domain\Terminals\Listeners\SignalChosenSettings;
+use Domain\Terminals\Listeners\SignalSettingsChange;
 use Domain\Terminals\Menus\ConnectionMenu;
 use Domain\Terminals\Menus\DisconnectedMenu;
 use Domain\Terminals\Menus\DriverSessionsMenu;
@@ -143,7 +143,7 @@ final readonly class TerminalsDomain implements Domain
     {
         return [
             DriverRunEnded::class => [DisconnectChatOfEndedRun::class],
-            AgentUpdated::class => [SignalChosenSettings::class],
+            AgentUpdated::class => [SignalSettingsChange::class],
         ];
     }
 

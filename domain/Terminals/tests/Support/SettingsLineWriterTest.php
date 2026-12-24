@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Support;
 
-use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use Domain\Core\Agents\Commands\RecordUsedChoice\RecordUsedChoiceCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
@@ -90,9 +89,7 @@ final class SettingsLineWriterTest extends EngineTestCase
      */
     private function linesFor(DriverRunResource $run): array
     {
-        $started = DriverRun::query()->findOrFail($run->id);
-
-        return [...$this->app->make(SettingsLineWriter::class)->takeFor($started)];
+        return [...$this->app->make(SettingsLineWriter::class)->takeFor($run->id)];
     }
 
     /**

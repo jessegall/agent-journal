@@ -219,7 +219,7 @@ final class TerminalChat extends RootModel
      * @param  Option<string>  $effort
      * @return void
      */
-    public function recordTypedSettings(Option $model, Option $effort): void
+    public function recordTypedSettings(Option $model = new None(), Option $effort = new None()): void
     {
         $this->clearAll($this->typed_model, $this->typed_effort);
 

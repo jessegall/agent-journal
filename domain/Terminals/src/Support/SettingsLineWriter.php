@@ -9,7 +9,6 @@ use App\Engine\Drivers\Contracts\TerminalDriver;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -25,18 +24,20 @@ final readonly class SettingsLineWriter
     public function __construct(private AgentsApi $agents, private CommandBus $commands) {}
 
     /**
-     * Takes the line to type next in the driver of the run, once: the model first, as another model brings an effort of its
-     * own.
+     * Takes the line to type next in the driver of the run, once: the model first, as another model brings an effort of
+     * its own.
      *
-     * @param  DriverRun  $run
+     * @param  string  $runId
      * @return Option<string>
      */
-    public function takeFor(DriverRun $run): Option
+    public function takeFor(string $runId): Option
     {
-        foreach (TerminalChat::query()->forRun($run->id)->option() as $chat) {
-            return $this->agents->findFirst(AgentFilters::forActors($chat->agent_actor_id))
-                ->filter(static fn (AgentContract $agent): bool => is_a($agent->driver, TerminalDriver::class, true))
-                ->flatMap(fn (AgentContract $agent): Option => $this->takeLine($chat, $agent));
+        foreach (TerminalChat::query()->forRun($runId)->option() as $chat) {
+            foreach ($this->agents->findFirst(AgentFilters::forActors($chat->agent_actor_id)) as $agent) {
+                if (is_a($agent->driver, TerminalDriver::class, true)) {
+                    return $this->takeLine($chat, $agent, $agent->driver);
+                }
+            }
         }
 
         return new None();
@@ -47,36 +48,36 @@ final readonly class SettingsLineWriter
      *
      * @param  TerminalChat  $chat
      * @param  AgentContract  $agent
+     * @param  class-string<TerminalDriver>  $driver
      * @return Option<string>
      */
-    private function takeLine(TerminalChat $chat, AgentContract $agent): Option
+    private function takeLine(TerminalChat $chat, AgentContract $agent, string $driver): Option
     {
-        $choice = UsedChoiceData::ofAgent($agent);
-        $used = $agent->usedChoice->getOrElse($choice);
+        $model = $agent->model->key();
+        $effort = $agent->effort->key();
+        $used = $agent->usedChoice;
+        $isNewModel = $used->filter(static fn (UsedChoiceData $one): bool => $one->model !== $model)->isDefined();
+        $isNewEffort = $used->filter(static fn (UsedChoiceData $one): bool => $one->effort !== $effort)->isDefined();
 
-        $isNewModel = $choice->model !== $used->model;
-
-        if (! $isNewModel && $choice->effort === $used->effort) {
+        if (! $isNewModel && ! $isNewEffort) {
             $this->forgetTyped($chat);
 
             return new None();
         }
 
-        if ($isNewModel && ! $chat->typed_model->isSameAs(new Some($choice->model))) {
-            $this->commands->dispatch(new RecordTypedSettingsCommand($chat->id, new Some($choice->model)));
+        if ($isNewModel && ! $chat->typed_model->isSameAs(new Some($model))) {
+            $this->commands->dispatch(new RecordTypedSettingsCommand($chat->id, new Some($model)));
 
-            return new Some($agent->driver::modelLine($choice->model));
+            return new Some($driver::modelLine($model));
         }
 
-        $effort = new Some($choice->effort);
-
-        if ($chat->typed_effort->isSameAs($effort)) {
+        if ($chat->typed_effort->isSameAs(new Some($effort))) {
             return new None();
         }
 
-        $this->commands->dispatch(new RecordTypedSettingsCommand($chat->id, $chat->typed_model, $effort));
+        $this->commands->dispatch(new RecordTypedSettingsCommand($chat->id, $chat->typed_model, new Some($effort)));
 
-        return new Some($agent->driver::effortLine($choice->effort));
+        return new Some($driver::effortLine($effort));
     }
 
     /**

@@ -41,7 +41,7 @@ final class UpdateChatAgentControllerTest extends EngineTestCase
         $this->assertSame(Codex\Effort::High, $changed->effort);
     }
 
-    public function test_an_agent_in_a_terminal_and_an_unknown_account_change_nothing(): void
+    public function test_an_agent_in_a_terminal_changes_on_its_own_account_and_an_unknown_one_is_refused(): void
     {
         $user = $this->actor();
         $accountId = $this->codexAccount('First');
@@ -60,7 +60,13 @@ final class UpdateChatAgentControllerTest extends EngineTestCase
 
         $this->withExceptionHandling();
 
-        $this->post(route('chats.agent.update', $terminalChat->id), $choices)->assertNotFound();
+        $this->post(route('chats.agent.update', $terminalChat->id), $choices)->assertRedirect();
+
+        $ofTerminal = AgentFilters::forActors([$terminalAgent->actorId()]);
+        $changed = $this->domain(AgentsApi::class)->findMany($ofTerminal)->first();
+
+        $this->assertSame(TerminalDriver::class, $changed->driver);
+        $this->assertSame(Codex\Effort::High, $changed->effort);
 
         $this->post(route('chats.agent.update', $chat->id), [
             ...$choices,

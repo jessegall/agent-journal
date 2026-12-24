@@ -49,14 +49,14 @@ final class TerminalDisplayScriptTest extends EngineTestCase
     private function shownDriver(string $driver): ProcessResult
     {
         $display = base_path('domain/Terminals/resources/terminal/lib/terminal-display.sh');
-        $program = base_path("tests/Fixtures/Terminals/{$driver}");
+        $executable = base_path("tests/Fixtures/Terminals/{$driver}");
 
         return Process::timeout(20)->run([
             'script',
             '--quiet',
             '--return',
             '--command',
-            "stty rows 20 columns 80; sh '{$display}' '{$program}'",
+            "stty rows 20 columns 80; sh '{$display}' '{$executable}'",
             '/dev/null',
         ]);
     }

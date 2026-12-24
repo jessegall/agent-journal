@@ -457,6 +457,7 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
     /**
      * The effort a driver of the provider reports itself on; none when the provider does not know it.
      *
+     * @param  string  $reported
      * @return Option<DriverEffort>
      */
     public function effortReportedAs(string $reported): Option
