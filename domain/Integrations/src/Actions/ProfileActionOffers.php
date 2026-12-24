@@ -11,6 +11,7 @@ use Domain\Integrations\Contracts\ActionOfferSource;
 use Domain\Integrations\Dto\TurnChats;
 use Domain\Integrations\Models\DescribedService;
 use Domain\Profiles\Contracts\ProfilesApi;
+use Domain\Profiles\ProfileFilters;
 use Domain\Profiles\ProfilesDomain;
 use Override;
 
@@ -28,12 +29,15 @@ final readonly class ProfileActionOffers implements ActionOfferSource
     #[Override]
     public function offersTo(string $actorId, TurnChats $chats): array
     {
-        $approved = $this->profiles->grantedValues($actorId, ActionApprovalGrant::KEY, OfferedActionReader::TOOL);
-        $read = $this->profiles->grantedValues($actorId, ReadActionsGrant::KEY, OfferedActionReader::TOOL);
         $offers = [];
 
-        foreach (array_unique([...$approved, ...$read]) as $text) {
-            $offers = [...$offers, ...$this->offerOf($text, in_array($text, $approved, true))];
+        foreach ($this->profiles->findFirst(ProfileFilters::forAgent($actorId)) as $profile) {
+            $approved = $profile->grantedValues(ActionApprovalGrant::KEY, OfferedActionReader::TOOL);
+            $read = $profile->grantedValues(ReadActionsGrant::KEY, OfferedActionReader::TOOL);
+
+            foreach (array_unique([...$approved, ...$read]) as $text) {
+                $offers = [...$offers, ...$this->offerOf($text, in_array($text, $approved, true))];
+            }
         }
 
         return $offers;

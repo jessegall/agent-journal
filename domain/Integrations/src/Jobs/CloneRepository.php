@@ -17,6 +17,7 @@ use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Support\RepositoryCloner;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Dto\ImportDestination;
+use Domain\Projects\ProjectFilters;
 use Illuminate\Bus\Queueable;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -70,9 +71,10 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
     {
         foreach (RepositoryImport::findById($this->importId)->filter(self::isWaiting(...)) as $import) {
             foreach ($import->fill_operation_id as $fillId) {
-                $destination = $projects->importDestinationOf($import->project_id->get(), $fillId);
+                $selected = ProjectFilters::all()->only($import->project_id->get())->withImport($fillId);
+                $project = $projects->findFirst($selected)->get();
 
-                $this->goOnWith($import, $destination, $cloner, $commands);
+                $this->goOnWith($import, $project->importDestination(), $cloner, $commands);
             }
         }
     }

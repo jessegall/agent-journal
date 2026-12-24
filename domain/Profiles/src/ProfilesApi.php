@@ -9,9 +9,6 @@ use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Options\None;
-use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use Domain\Profiles\Commands\AddHiddenProfileAgent\AddHiddenProfileAgentCommand;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Contracts\HiddenProfile;
@@ -19,7 +16,6 @@ use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
-use Domain\Profiles\Support\HoldingProfiles;
 use Override;
 
 /**
@@ -32,36 +28,7 @@ final readonly class ProfilesApi implements Contracts\ProfilesApi, DomainApi
      */
     use AccessesResources;
 
-    public function __construct(
-        private CommandBus $commands,
-        private HoldingProfiles $profiles,
-    ) {}
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function journalDispatchRefusal(string $actorId): Option
-    {
-        foreach ($this->profiles->holding($actorId) as $profile) {
-            foreach ($profile->journalDispatchRefusal() as $refusal) {
-                return new Some($refusal);
-            }
-        }
-
-        return new None();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function grantedValues(string $actorId, string $key, string $journalTool): array
-    {
-        return Profile::query()->forAgent($actorId)->option()
-            ->map(static fn (Profile $profile): array => $profile->access->grantedValues($key, $journalTool))
-            ->getOrElse([]);
-    }
+    public function __construct(private CommandBus $commands) {}
 
     /**
      * {@inheritDoc}
@@ -94,13 +61,15 @@ final readonly class ProfilesApi implements Contracts\ProfilesApi, DomainApi
     }
 
     /**
-     * The profiles users can choose.
+     * The profiles users can choose; the filter of what holds an agent also gives those the journal keeps for itself.
      *
      * @return ModelQuery<Profile>
      */
     private function records(): ModelQuery
     {
-        return Profile::query()->offered();
+        return Profile::query()->withGlobalScope(ProfileFilters::OFFERED, static function (ModelQuery $query): void {
+            $query->offered();
+        });
     }
 
     /**

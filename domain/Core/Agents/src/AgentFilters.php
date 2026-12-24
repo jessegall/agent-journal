@@ -72,6 +72,14 @@ final readonly class AgentFilters extends ResourceFilters
     }
 
     /**
+     * Those whose agent program started the actor inside itself, the nearest first; nobody for any other agent.
+     */
+    public static function nativeGiversOf(string $actorId): self
+    {
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->nativeGiversOf($actorId));
+    }
+
+    /**
      * The subagents of the actor, at any depth.
      */
     public static function below(string $actorId): self

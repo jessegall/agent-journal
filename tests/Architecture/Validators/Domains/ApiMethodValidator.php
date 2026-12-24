@@ -50,7 +50,6 @@ final readonly class ApiMethodValidator extends CodeValidator
         'AgentsApi::isAway',
         'AgentsApi::isWorkOver',
         'AgentsApi::messagesOfTurn',
-        'AgentsApi::nativeGiversOf',
         'AgentsApi::newestUsableAccountId',
         'AgentsApi::previousAssignment',
         'AgentsApi::statusIn',
@@ -62,10 +61,6 @@ final readonly class ApiMethodValidator extends CodeValidator
         'AutomationApi::allowancesOf',
         'AutomationApi::runIsWaiting',
         'ChatApi::insertedTextNames',
-        'ProfilesApi::grantedValues',
-        'ProfilesApi::journalDispatchRefusal',
-        'ProjectsApi::checkoutSourceOf',
-        'ProjectsApi::importDestinationOf',
         'SecretsApi::findOwned',
     ];
 

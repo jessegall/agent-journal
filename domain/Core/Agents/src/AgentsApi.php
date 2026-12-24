@@ -54,7 +54,6 @@ use Domain\Core\Agents\Support\SubagentMessageReader;
 use Domain\Core\Agents\Support\SubagentProgressReader;
 use Domain\Core\Agents\Support\SubagentStandingReader;
 use Domain\Core\Agents\Support\TurnMessageReader;
-use Domain\Core\Agents\Support\WalkedAgentReader;
 use Illuminate\Support\Collection;
 use Override;
 use Spatie\LaravelData\Optional;
@@ -81,7 +80,6 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
         private PresenceReader $presence,
         private AgentStartsReader $starts,
         private SubagentMessageReader $subagentMessages,
-        private WalkedAgentReader $walkedAgents,
         private TurnMessageReader $turnMessages,
     ) {}
 
@@ -345,15 +343,6 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
         $agent = Agent::query()->findOrFail($agentId);
 
         return $this->subagents->toolCallOf($agent->asResource(), $requestId);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function nativeGiversOf(string $actorId): array
-    {
-        return $this->walkedAgents->nativeGiversOf($actorId);
     }
 
     // ----------[ Internals ]----------

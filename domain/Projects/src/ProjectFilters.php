@@ -9,6 +9,7 @@ use App\Engine\Domains\ResourceFilters;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Models\ProjectTransfer;
+use Domain\Projects\Models\StorageOperation;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Override;
 
@@ -41,7 +42,7 @@ final readonly class ProjectFilters extends ResourceFilters
     }
 
     /**
-     * The project the checkout belongs to; none for a checkout of no project.
+     * The project the checkout belongs to, with that checkout; none for a checkout of no project.
      */
     public static function holdingCheckout(string $checkoutId): self
     {
@@ -83,6 +84,17 @@ final readonly class ProjectFilters extends ResourceFilters
     }
 
     /**
+     * Gives each project with one try of its import: the work of filling and the volumes it may fill.
+     */
+    public function withImport(string $fillId): self
+    {
+        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->with([
+            'operations' => self::selectOperation(?, $fillId),
+            'storages',
+        ]));
+    }
+
+    /**
      * Gives each project with its transfers among the ids.
      */
     public function withTransfers(string ...$ids): self
@@ -103,5 +115,16 @@ final readonly class ProjectFilters extends ResourceFilters
     private static function selectTransfers(HasMany $transfers, array $ids): void
     {
         $transfers->whereKey($ids);
+    }
+
+    /**
+     * Keeps the one piece of work of the project.
+     *
+     * @param  HasMany<StorageOperation, Project>  $operations
+     * @param  string  $operationId
+     */
+    private static function selectOperation(HasMany $operations, string $operationId): void
+    {
+        $operations->whereKey($operationId);
     }
 }

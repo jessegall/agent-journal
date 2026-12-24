@@ -7,7 +7,6 @@ namespace Domain\Plugins\Tests\Support;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\MountSource;
-use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use Domain\Plugins\Dto\RunRange;
 use Domain\Plugins\Enums\SnapshotResult;
@@ -53,7 +52,7 @@ final class CheckoutSnapshotterTest extends EngineTestCase
         $this->assertSame(SnapshotResult::Unavailable, $snapshot->result);
 
         $projects = $this->createStub(ProjectsApi::class);
-        $projects->method('checkoutSourceOf')->willReturn(None::create());
+        $projects->method('findMany')->willReturn(new Collection());
         $this->app->instance(ProjectsApi::class, $projects);
 
         $this->assertThrows(
@@ -65,7 +64,7 @@ final class CheckoutSnapshotterTest extends EngineTestCase
     private function checkoutFound(): void
     {
         $projects = $this->createStub(ProjectsApi::class);
-        $projects->method('checkoutSourceOf')->willReturn(new Some(MountSource::of('journal-project-checkout')));
+        $projects->method('findMany')->willReturn(new Collection([MountSource::of('journal-project-checkout')]));
         $this->app->instance(ProjectsApi::class, $projects);
     }
 

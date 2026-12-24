@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Instructions\Contracts\InstructionFilter;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Profiles\Contracts\ProfilesApi;
+use Domain\Delegation\Support\DispatchPermission;
 use Override;
 
 /**
@@ -27,12 +27,12 @@ final readonly class SubagentInstructionFilter implements InstructionFilter
      */
     private const string CHOOSING_A_MODEL = 'choosing-a-model';
 
-    public function __construct(private ProfilesApi $profiles, private AgentsApi $agents) {}
+    public function __construct(private DispatchPermission $permission, private AgentsApi $agents) {}
 
     #[Override]
     public function refusedKeys(Actor $actor): array
     {
-        if ($this->profiles->journalDispatchRefusal($actor->actorId())->isDefined()) {
+        if ($this->permission->refusalFor($actor->actorId())->isDefined()) {
             return [self::DISPATCH, self::CHOOSING_A_MODEL];
         }
 

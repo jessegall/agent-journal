@@ -563,16 +563,6 @@ final class Profile extends RootModel implements
     }
 
     /**
-     * Why the profile refuses its agents a journal subagent; none when it allows one.
-     *
-     * @return Option<string>
-     */
-    public function journalDispatchRefusal(): Option
-    {
-        return $this->access->dispatchRefusal(false);
-    }
-
-    /**
      * The profiles a user can choose.
      *
      * @return ModelQuery<static>
@@ -1016,6 +1006,18 @@ final class Profile extends RootModel implements
     #[Scope]
     protected function forAgent(Builder $query, string $actorId): void
     {
-        $query->whereHas('agents', static fn (Builder $agents) => $agents->where('actor_id', $actorId));
+        $query->forAgents([$actorId]);
+    }
+
+    /**
+     * Keeps the profiles these agents work by.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $actorIds
+     */
+    #[Scope]
+    protected function forAgents(Builder $query, array $actorIds): void
+    {
+        $query->whereHas('agents', static fn (Builder $agents) => $agents->whereIn('actor_id', $actorIds));
     }
 }

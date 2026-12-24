@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Contracts;
 
-use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Domains\Contracts\ResourceApi;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Projects;
-use Domain\Projects\Dto\ImportDestination;
 use Domain\Projects\Enums\WorkspaceMode;
 use Domain\Projects\ProjectFilters;
 use Illuminate\Container\Attributes\Bind;
@@ -26,16 +24,6 @@ interface ProjectsApi extends ResourceApi
      * Chooses a file of a transfer, or leaves it out.
      */
     public function chooseTransferFile(string $projectId, string $transferId, string $path, bool $isChosen): void;
-
-    /**
-     * Where the agents' Docker finds the files of the project's checkout, to read them only; none when the checkout is
-     * not the project's own.
-     *
-     * @param  string  $projectId
-     * @param  string  $checkoutId
-     * @return Option<MountSource>
-     */
-    public function checkoutSourceOf(string $projectId, string $checkoutId): Option;
 
     /**
      * Changes the Git repository the project is kept at.
@@ -68,11 +56,6 @@ interface ProjectsApi extends ResourceApi
      * Starts the work of filling a project from its repository once more, in a volume of its own.
      */
     public function startImportAgain(string $projectId): ImportOperation;
-
-    /**
-     * The volume one try of an import fills: being made, waiting for its files at its location, or failed with why.
-     */
-    public function importDestinationOf(string $projectId, string $fillId): ImportDestination;
 
     /**
      * Ends the work of filling an import's volume: the files came in whole and are the project's files.

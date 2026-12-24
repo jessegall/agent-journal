@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Projects;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Domains\ModelQuery;
@@ -23,12 +22,9 @@ use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\StartSubagentCheckoutData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Data\UpdateStorageOperationData;
-use Domain\Projects\Dto\ImportDestination;
 use Domain\Projects\Enums\WorkspaceMode;
 use Domain\Projects\Models\Project;
-use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Resources\ProjectResource;
-use Domain\Projects\Support\FolderSourceResolver;
 use Override;
 
 /**
@@ -41,7 +37,7 @@ final readonly class ProjectsApi implements Contracts\ProjectsApi, DomainApi
      */
     use AccessesResources;
 
-    public function __construct(private CommandBus $commands, private FolderSourceResolver $folderSources) {}
+    public function __construct(private CommandBus $commands) {}
 
     /**
      * {@inheritDoc}
@@ -104,17 +100,6 @@ final readonly class ProjectsApi implements Contracts\ProjectsApi, DomainApi
      * {@inheritDoc}
      */
     #[Override]
-    public function importDestinationOf(string $projectId, string $fillId): ImportDestination
-    {
-        $project = Project::query()->findOrFail($projectId);
-
-        return $project->importDestination($fillId);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function completeImport(string $projectId, string $fillId): void
     {
         $data = UpdateStorageOperationData::filled();
@@ -131,23 +116,6 @@ final readonly class ProjectsApi implements Contracts\ProjectsApi, DomainApi
         $data = UpdateStorageOperationData::failedWith($reason);
 
         $this->commands->dispatch(new UpdateStorageOperationCommand($projectId, $fillId, $data));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function checkoutSourceOf(string $projectId, string $checkoutId): Option
-    {
-        return Project::findById($projectId)
-            ->flatMap(static function (Project $project) use ($checkoutId): Option {
-                $checkout = $project->getCheckouts([$checkoutId])->first();
-
-                return Option::fromValue($checkout);
-            })
-            ->map(fn (ProjectCheckout $checkout): MountSource => $this->folderSources->sourceOf(
-                $checkout->storage->asResource(),
-            ));
     }
 
     /**

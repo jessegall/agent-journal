@@ -211,15 +211,6 @@ interface AgentsApi extends ResourceApi
     public function isWorkOver(string $actorId): bool;
 
     /**
-     * The actors of the agents above a native subagent, the nearest first, up to the one whose driver started them all;
-     * empty for any other agent.
-     *
-     * @param  string  $actorId
-     * @return list<string>
-     */
-    public function nativeGiversOf(string $actorId): array;
-
-    /**
      * The messages the agent's running turn is about: those it was started with and those it read in its inbox since.
      * None for an agent that runs no turn, and for one in a terminal, where its user may have typed something else.
      *

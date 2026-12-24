@@ -35,14 +35,14 @@ final class ReserveImportDestinationTest extends EngineTestCase
         $projects = $this->domain(ProjectsApi::class);
 
         $fill = $this->dispatch(new ReserveImportDestinationCommand($project->id));
-        $preparing = $projects->importDestinationOf($project->id, $fill->id);
+        $preparing = $this->destinationOf($fill);
 
         $this->assertSame(ImportDestinationStatus::Preparing, $preparing->status);
 
         $this->prepareVolumeOf($project, $fill);
 
         $volume = $project->allVolumeStorages()->sole();
-        $destination = $projects->importDestinationOf($project->id, $fill->id);
+        $destination = $this->destinationOf($fill);
 
         $this->assertSame(ProjectStorageStatus::WaitingForFiles, $volume->status);
         $this->assertSame(ImportDestinationStatus::WaitingForFiles, $destination->status);
@@ -62,7 +62,7 @@ final class ReserveImportDestinationTest extends EngineTestCase
 
         $this->dispatch(new UpdateStorageOperationCommand($project->id, $preparing->id, $data));
 
-        $destination = $this->domain(ProjectsApi::class)->importDestinationOf($project->id, $fill->id);
+        $destination = $this->destinationOf($fill);
 
         $this->assertSame(ImportDestinationStatus::Failed, $destination->status);
         $this->assertSame(self::REASON, $destination->outcome->get());
@@ -94,9 +94,8 @@ final class ReserveImportDestinationTest extends EngineTestCase
 
         $this->prepareVolumeOf($project, $second);
 
-        $projects = $this->domain(ProjectsApi::class);
-        $firstVolume = $projects->importDestinationOf($project->id, $first->id)->location;
-        $secondVolume = $projects->importDestinationOf($project->id, $second->id)->location;
+        $firstVolume = $this->destinationOf($first)->location;
+        $secondVolume = $this->destinationOf($second)->location;
 
         $this->assertNotSame($firstVolume, $secondVolume);
         $this->assertCount(2, $project->allVolumeStorages());

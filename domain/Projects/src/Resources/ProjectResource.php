@@ -12,6 +12,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\CreatedNotice;
 use Domain\Projects\Contracts\ProjectContract;
+use Domain\Projects\Dto\ImportDestination;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Models\FolderDocker;
 use Domain\Projects\Models\Project;
@@ -200,6 +201,18 @@ final class ProjectResource extends JournalResource implements CreatedNotice, Pr
     public function openCheckouts(): array
     {
         return $this->workingCheckouts->getOrThrow(RelationNotSelected::named('workingCheckouts'))->values()->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function importDestination(): ImportDestination
+    {
+        $fill = $this->operations->getOrThrow(RelationNotSelected::named('operations'))->sole();
+        $storages = $this->storages->getOrThrow(RelationNotSelected::named('storages'));
+
+        return ImportDestination::of($fill, $storages->firstOrFail('id', $fill->storageId));
     }
 
     /**

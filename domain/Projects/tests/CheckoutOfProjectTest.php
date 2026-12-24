@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests;
 
+use Domain\Projects\CheckoutSources;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\ProjectFilters;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
@@ -38,8 +39,10 @@ final class CheckoutOfProjectTest extends EngineTestCase
         $projects = $this->app->make(ProjectsApi::class);
         $projectId = $checkout->project_id;
 
-        $this->assertTrue($projects->checkoutSourceOf($projectId, $checkout->id)->isDefined());
-        $this->assertFalse($projects->checkoutSourceOf('01JOTHERPROJECTAAAAAAAAAAA', $checkout->id)->isDefined());
-        $this->assertFalse($projects->checkoutSourceOf($projectId, '01JOTHERCHECKOUTAAAAAAAAAA')->isDefined());
+        $sources = $this->app->make(CheckoutSources::class);
+        $holding = ProjectFilters::holdingCheckout($checkout->id);
+
+        $this->assertSame([$projectId], $projects->findMany($holding->only($projectId), $sources)->keys()->all());
+        $this->assertEmpty($projects->findMany($holding->only('01JOTHERPROJECTAAAAAAAAAAA'), $sources));
     }
 }

@@ -56,6 +56,23 @@ interface ProfileContract extends ApiRecord
     public function grantsOf(string $key): array;
 
     /**
+     * What a user chose of the grant with the key, for the journal tool that uses it; empty when the profile refuses that
+     * tool.
+     *
+     * @param  string  $key
+     * @param  string  $journalTool
+     * @return list<string>
+     */
+    public function grantedValues(string $key, string $journalTool): array;
+
+    /**
+     * Why it refuses its agents a journal subagent; none when it allows one.
+     *
+     * @return Option<string>
+     */
+    public function journalDispatchRefusal(): Option;
+
+    /**
      * Whether its agents may change files.
      */
     public function writesFiles(): bool;

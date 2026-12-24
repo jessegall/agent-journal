@@ -38,7 +38,7 @@ final readonly class ReturnTasksOfEndedSubagent
     private function hasTasksToReturn(string $actorId): bool
     {
         return Task::query()->heldBy($actorId)->notEnded()->exists()
-            && $this->agents->nativeGiversOf($actorId) !== []
+            && $this->agents->exists(AgentFilters::nativeGiversOf($actorId))
             && $this->agents->isWorkOver($actorId);
     }
 }

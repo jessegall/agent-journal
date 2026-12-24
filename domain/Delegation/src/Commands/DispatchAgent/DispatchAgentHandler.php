@@ -31,6 +31,7 @@ use Domain\Delegation\Data\DispatchAgentData;
 use Domain\Delegation\Data\DispatchedAgentData;
 use Domain\Delegation\Dto\DispatchRequest;
 use Domain\Delegation\Exceptions\DelegationRefused;
+use Domain\Delegation\Support\DispatchPermission;
 use Domain\Delegation\Support\SubagentRunnerResolver;
 use Domain\Profiles\Contracts\ProfileContract;
 use Domain\Profiles\Contracts\ProfilesApi;
@@ -54,6 +55,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
         private SubagentRunnerResolver $runners,
         private Journal $journal,
         private AccountProviderRegistry $providers,
+        private DispatchPermission $permission,
     ) {}
 
     /**
@@ -69,7 +71,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
         $origin = $this->current->origin()->getOrThrow(DelegationRefused::noLiveRun());
         $parent = $this->agents->findFirst(AgentFilters::forActors($actor->actorId()))->get();
 
-        foreach ($this->profiles->journalDispatchRefusal($actor->actorId()) as $reason) {
+        foreach ($this->permission->refusalFor($actor->actorId()) as $reason) {
             throw DelegationRefused::byProfile($reason);
         }
 

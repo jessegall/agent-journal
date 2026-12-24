@@ -13,7 +13,9 @@ use App\Engine\Options\Option;
 use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\RunRange;
 use Domain\Plugins\Exceptions\PluginRefused;
+use Domain\Projects\CheckoutSources;
 use Domain\Projects\Contracts\ProjectsApi;
+use Domain\Projects\ProjectFilters;
 use Illuminate\Support\Str;
 
 /**
@@ -37,6 +39,7 @@ final readonly class CheckoutSnapshotter
         private ShortLivedContainerRunner $containers,
         private ProjectsApi $projects,
         private AccountProviderRegistry $providers,
+        private CheckoutSources $sources,
     ) {}
 
     /**
@@ -55,9 +58,9 @@ final readonly class CheckoutSnapshotter
         RunRange $range,
         Option $settingsFile = new None(),
     ): CheckoutSnapshot {
-        $source = $this->projects->checkoutSourceOf($projectId, $checkoutId)->getOrCall(
-            static fn (): never => throw PluginRefused::checkoutElsewhere(),
-        );
+        $holder = ProjectFilters::holdingCheckout($checkoutId)->only($projectId);
+        $found = $this->projects->findMany($holder, $this->sources)->first();
+        $source = Option::fromValue($found)->getOrThrow(PluginRefused::checkoutElsewhere());
 
         $environment = new EnvironmentVariableBag();
 

@@ -128,6 +128,7 @@ use Override;
  * @property-read int|null $runs_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> above(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> nativeGiversOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> below(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> countedByAccount()
@@ -1281,6 +1282,29 @@ final class Agent extends RootModel implements
                 select parent_id from family where parent_id is not null
             )
             SQL, [$actorId]);
+    }
+
+    /**
+     * Limits the query to those whose agent program started the actor inside itself: the one that did, the one that
+     * started that one the same way, and so on.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     */
+    #[Scope]
+    protected function nativeGiversOf(Builder $query, string $actorId): void
+    {
+        $query->whereRaw(<<<'SQL'
+            agents.id in (
+                with recursive givers (parent_id) as (
+                    select parent_id from agents where actor_id = ? and subagent_type = ?
+                    union
+                    select agents.parent_id from agents join givers on agents.id = givers.parent_id
+                    where agents.subagent_type = ?
+                )
+                select parent_id from givers where parent_id is not null
+            )
+            SQL, [$actorId, SubagentType::Native->value, SubagentType::Native->value]);
     }
 
     /**

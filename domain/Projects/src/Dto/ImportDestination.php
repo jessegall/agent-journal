@@ -7,8 +7,10 @@ namespace Domain\Projects\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\Option;
 use Domain\Projects\Enums\ImportDestinationStatus;
-use Domain\Projects\Models\ProjectStorage;
-use Domain\Projects\Models\StorageOperation;
+use Domain\Projects\Enums\ProjectStorageStatus;
+use Domain\Projects\Enums\StorageOperationStatus;
+use Domain\Projects\Resources\ProjectStorageResource;
+use Domain\Projects\Resources\StorageOperationResource;
 
 /**
  * The volume one try of an import fills: where it stands, where it lies, and why its work failed when it did.
@@ -29,7 +31,7 @@ final class ImportDestination extends JournalDto
     /**
      * The destination of the work that fills the storage.
      */
-    public static function of(StorageOperation $fill, ProjectStorage $storage): self
+    public static function of(StorageOperationResource $fill, ProjectStorageResource $storage): self
     {
         return new self(self::statusOf($fill, $storage), $storage->location, $fill->outcome);
     }
@@ -53,13 +55,15 @@ final class ImportDestination extends JournalDto
     /**
      * Failed once its work failed, waiting once the volume is made, and preparing before.
      */
-    private static function statusOf(StorageOperation $fill, ProjectStorage $storage): ImportDestinationStatus
-    {
-        if ($fill->hasFailed()) {
+    private static function statusOf(
+        StorageOperationResource $fill,
+        ProjectStorageResource $storage,
+    ): ImportDestinationStatus {
+        if ($fill->status->is(StorageOperationStatus::Failed)) {
             return ImportDestinationStatus::Failed;
         }
 
-        if ($storage->isWaitingForFiles()) {
+        if ($storage->status->is(ProjectStorageStatus::WaitingForFiles)) {
             return ImportDestinationStatus::WaitingForFiles;
         }
 

@@ -6,7 +6,6 @@ namespace Domain\Profiles\Contracts;
 
 use App\Engine\Domains\Contracts\ResourceApi;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Options\Option;
 use Domain\Profiles;
 use Domain\Profiles\ProfileFilters;
 use Illuminate\Container\Attributes\Bind;
@@ -19,25 +18,6 @@ use Illuminate\Container\Attributes\Bind;
 #[Bind(Profiles\ProfilesApi::class)]
 interface ProfilesApi extends ResourceApi
 {
-    /**
-     * Why the agent's profile refuses it a journal subagent; none when it allows one, or the agent has no profile.
-     *
-     * @param  string  $actorId
-     * @return Option<string>
-     */
-    public function journalDispatchRefusal(string $actorId): Option;
-
-    /**
-     * What the agent's profile allows of the grant with the key, for use with the journal tool; empty when it allows none,
-     * refuses the tool, or the agent has no profile.
-     *
-     * @param  string  $actorId
-     * @param  string  $key
-     * @param  string  $journalTool
-     * @return list<string>
-     */
-    public function grantedValues(string $actorId, string $key, string $journalTool): array;
-
     /**
      * Puts the agent on the profile, in place of the one it had; refused for a hidden profile.
      */

@@ -59,29 +59,6 @@ final class WalkedAgentReader
     }
 
     /**
-     * Those whose agent program started the actor inside itself, by actor id, the nearest first; nobody for any other
-     * agent.
-     *
-     * @param  string  $actorId
-     * @return list<string>
-     */
-    public function nativeGiversOf(string $actorId): array
-    {
-        $giverIds = [];
-        $agent = $this->agentOf($actorId);
-
-        while ($agent->filter(static fn (Agent $child): bool => $child->isNative())->isDefined()) {
-            $agent = $agent->flatMap(static fn (Agent $child): Option => Option::fromValue($child->parent));
-
-            foreach ($agent as $giver) {
-                $giverIds[] = $giver->actor_id;
-            }
-        }
-
-        return $giverIds;
-    }
-
-    /**
      * The open run of the actor; none while it has none.
      *
      * @param  string  $actorId

@@ -7,6 +7,8 @@ namespace Domain\Plugins\Tests\Mcp;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\MountSource;
+use App\Engine\Domains\ById;
+use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Mcp\JournalServer;
@@ -19,8 +21,10 @@ use Domain\Plugins\Mcp\Tools\ReadPluginCheckTool;
 use Domain\Plugins\Mcp\Tools\StartPluginCheckTool;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Tests\Support\StagesPluginReleases;
+use Domain\Projects\CheckoutSources;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
+use Domain\Projects\ProjectFilters;
 use Illuminate\Support\Collection;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\Attributes\ToolTest;
@@ -86,9 +90,8 @@ final class PluginCheckToolsTest extends EngineTestCase
 
         $projects = $this->createStub(ProjectsApi::class);
 
-        $projects->method('findMany')->willReturn(new Collection([$this->createStub(ProjectContract::class)]));
+        $projects->method('findMany')->willReturnCallback($this->foundAs(...));
         $projects->method('findFirst')->willReturn(new None());
-        $projects->method('checkoutSourceOf')->willReturn(new Some(MountSource::of('journal-project-checkout')));
 
         $this->app->instance(ProjectsApi::class, $projects);
 
@@ -114,5 +117,19 @@ final class PluginCheckToolsTest extends EngineTestCase
         ));
 
         return $release->pluginId;
+    }
+
+    /**
+     * What a find gives: the project, or where the files of its checkout are when that is asked.
+     *
+     * @return Collection<int, mixed>
+     */
+    private function foundAs(ProjectFilters $filters, ResultFormat $format = new ById()): Collection
+    {
+        if ($format instanceof CheckoutSources) {
+            return new Collection([MountSource::of('journal-project-checkout')]);
+        }
+
+        return new Collection([$this->createStub(ProjectContract::class)]);
     }
 }

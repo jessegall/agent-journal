@@ -62,7 +62,6 @@ use Domain\Projects\Dto\CreateProjectStorageData;
 use Domain\Projects\Dto\CreateStorageOperationData;
 use Domain\Projects\Dto\DockerWriter;
 use Domain\Projects\Dto\HostFolderAvailability;
-use Domain\Projects\Dto\ImportDestination;
 use Domain\Projects\Dto\ProjectSource;
 use Domain\Projects\Dto\VolumeRoom;
 use Domain\Projects\Enums\DockerAction;
@@ -1465,16 +1464,6 @@ final class Project extends RootModel implements
     }
 
     /**
-     * The volume the work of filling fills for one try of an import, and where it stands.
-     */
-    public function importDestination(string $fillId): ImportDestination
-    {
-        $fill = $this->getOperation($fillId);
-
-        return ImportDestination::of($fill, $this->getStorage($fill->storage_id));
-    }
-
-    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -2156,7 +2145,7 @@ final class Project extends RootModel implements
     #[Scope]
     protected function holdingCheckout(Builder $query, string $checkoutId): void
     {
-        $query->whereHas('checkouts', static fn ($checkouts) => $checkouts->whereKey($checkoutId));
+        $query->withWhereHas('checkouts', static fn ($checkouts) => $checkouts->whereKey($checkoutId));
     }
 
     /**

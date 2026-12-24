@@ -40,7 +40,7 @@ final class ImportProjectTest extends EngineTestCase
         $this->assertSame('atlas', $project->name);
         $this->assertSame(self::REMOTE, $project->remote->get());
         $this->assertSame(self::BRANCH, $project->branch->get());
-        $this->assertSame(ImportDestinationStatus::Preparing, $project->importDestination($fill->id)->status);
+        $this->assertSame(ImportDestinationStatus::Preparing, $this->destinationOf($fill)->status);
         $this->assertRaised(ProjectCreated::class);
 
         Bus::assertDispatched(PrepareProjectVolume::class);

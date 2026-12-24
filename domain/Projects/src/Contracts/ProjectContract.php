@@ -7,6 +7,7 @@ namespace Domain\Projects\Contracts;
 use App\Engine\Domains\Contracts\ApiRecord;
 use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Options\Option;
+use Domain\Projects\Dto\ImportDestination;
 use Domain\Projects\Resources\ProjectTransferResource;
 
 /**
@@ -86,6 +87,12 @@ interface ProjectContract extends ApiRecord
      * @return list<ProjectCheckoutContract>
      */
     public function openCheckouts(): array;
+
+    /**
+     * The volume the selected try of its import fills: being made, waiting for its files at its location, or failed with
+     * why; given with that import.
+     */
+    public function importDestination(): ImportDestination;
 
     /**
      * The selected transfer with the id. None if the project has no selected transfer with that id.
