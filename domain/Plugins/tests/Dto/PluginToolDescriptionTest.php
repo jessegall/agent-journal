@@ -24,12 +24,25 @@ final class PluginToolDescriptionTest extends EngineTestCase
         'command' => ['sh', 'tools/count.sh', '{input}'],
     ];
 
+    private const array EXPLAIN = [
+        ...self::COUNT,
+        'id' => 'explain',
+        'input' => [
+            'type' => 'object',
+            'properties' => ['places' => ['type' => 'array', 'items' => ['type' => 'string']]],
+        ],
+        'command' => ['sh', 'tools/explain.sh', '{input}', '{files}'],
+        'files' => 'places',
+    ];
+
     private const array PROCESS = [
         ...self::COUNT,
         'id' => 'check',
         'runs' => 'process',
         'command' => ['commandments', 'check', '{project}'],
     ];
+
+    private const array READS_NAMED = ['permissions' => ['tools.run', 'project.read-named']];
 
     public function test_a_plugin_declares_tools_with_its_key_before_their_names(): void
     {
@@ -58,6 +71,15 @@ final class PluginToolDescriptionTest extends EngineTestCase
         $this->assertSame($input, $tools[0]->input);
     }
 
+    public function test_a_tool_that_runs_now_names_the_field_with_the_files_it_reads(): void
+    {
+        $manifest = self::manifestWith([self::EXPLAIN, self::COUNT], self::READS_NAMED);
+        $tools = PluginManifest::fromJson($manifest)->tools;
+
+        $this->assertSame('places', $tools[0]->filesField->get());
+        $this->assertTrue($tools[1]->filesField->isEmpty());
+    }
+
     /**
      * @return array<string, array{list<mixed>, array<string, mixed>}>
      */
@@ -81,6 +103,20 @@ final class PluginToolDescriptionTest extends EngineTestCase
             'two of one name' => [[self::COUNT, self::COUNT], []],
             'the older format' => [[self::COUNT], ['manifestVersion' => 1]],
             'no permission' => [[self::COUNT], ['permissions' => ['project.read']]],
+            'files without their permission' => [[self::EXPLAIN], []],
+            'files its command does not take' => [
+                [[...self::EXPLAIN, 'command' => ['sh', '{input}']]],
+                self::READS_NAMED,
+            ],
+            'files no field names' => [[[...self::COUNT, 'command' => ['sh', '{files}']]], self::READS_NAMED],
+            'files in a field that is no list' => [
+                [[...self::EXPLAIN, 'input' => self::COUNT['input'], 'files' => 'text']],
+                self::READS_NAMED,
+            ],
+            'files in a check' => [
+                [[...self::EXPLAIN, 'runs' => 'process', 'command' => ['check', '{project}', '{files}']]],
+                self::READS_NAMED,
+            ],
         ];
     }
 

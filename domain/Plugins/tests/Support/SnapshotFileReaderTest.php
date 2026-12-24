@@ -53,6 +53,23 @@ final class SnapshotFileReaderTest extends EngineTestCase
         $this->assertTrue($reader->textOf($this->runIn(null), 'src/A.php')->isEmpty());
     }
 
+    public function test_several_files_are_read_in_one_container_and_what_is_gone_or_no_text_is_left_out(): void
+    {
+        $printed = implode("\n", [base64_encode("<?php\n"), '', base64_encode("GIF\0\xFF"), '']);
+        $containers = $this->createMock(ShortLivedContainerRunner::class);
+
+        $containers->expects($this->once())
+            ->method('resultOfBuild')
+            ->willReturn(new ContainerResult(new Some(0), $printed));
+
+        $this->app->instance(ShortLivedContainerRunner::class, $containers);
+
+        $texts = $this->app->make(SnapshotFileReader::class)
+            ->textsOf($this->runIn('kept'), ['src/A.php', 'gone.php', 'image.gif'], 100);
+
+        $this->assertSame(['src/A.php' => "<?php\n"], $texts);
+    }
+
     /**
      * A check that kept its files in the folder.
      */

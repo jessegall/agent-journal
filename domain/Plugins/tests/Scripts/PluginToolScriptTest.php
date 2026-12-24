@@ -48,6 +48,17 @@ final class PluginToolScriptTest extends EngineTestCase
         $this->assertSame('shown: {"text":"two words"}', $result->output());
     }
 
+    public function test_the_command_finds_the_files_the_agent_named_at_their_own_paths(): void
+    {
+        $named = self::packed(['src/With space.php' => base64_encode("<?php\n")]);
+        $command = ['cat', "{$this->folder}/named/src/With space.php"];
+
+        $result = $this->resultOf($command, ['NAMED_0' => substr($named, 0, 10), 'NAMED_1' => substr($named, 10)]);
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertSame("<?php\n", $result->output());
+    }
+
     public function test_the_exit_code_is_that_of_the_command(): void
     {
         $this->assertSame(3, $this->resultOf(['sh', '-c', 'exit 3'])->exitCode());
@@ -57,9 +68,10 @@ final class PluginToolScriptTest extends EngineTestCase
      * How the command ends, with one file of the plugin and one field.
      *
      * @param  non-empty-list<string>  $command
+     * @param  array<string, string>  $values  what else the container gets
      * @return ProcessResult
      */
-    private function resultOf(array $command): ProcessResult
+    private function resultOf(array $command, array $values = []): ProcessResult
     {
         $input = self::packed(['text' => 'two words']);
 
@@ -68,6 +80,7 @@ final class PluginToolScriptTest extends EngineTestCase
             'INPUT_0' => substr($input, 0, 10),
             'INPUT_1' => substr($input, 10),
             'FILES' => self::packed(['tools/show.sh' => base64_encode('printf "shown: "; cat "$1"')]),
+            ...$values,
         ];
 
         return Process::env($environment)->run(['sh', base_path(self::SCRIPT), ...$command]);

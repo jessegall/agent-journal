@@ -71,6 +71,20 @@ final class ReadSnapshotFileScriptTest extends EngineTestCase
         $this->assertSame('', $result->output());
     }
 
+    public function test_of_several_paths_each_gives_a_line_and_one_it_may_not_print_an_empty_one(): void
+    {
+        $paths = ['src/With space.php', ...array_column(iterator_to_array(self::refusedPaths()), 0)];
+
+        $result = Process::env([
+            'FOLDER' => "{$this->root}/kept",
+            'FILES' => implode("\n", $paths),
+            'MAX_BYTES' => '50',
+        ])->run(['sh', base_path(self::SCRIPT)]);
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertSame(base64_encode("<?php\n").str_repeat("\n", count($paths)), $result->output());
+    }
+
     /**
      * Paths the script may not print.
      *
