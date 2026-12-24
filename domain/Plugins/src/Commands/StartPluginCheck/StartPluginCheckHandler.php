@@ -21,6 +21,6 @@ final readonly class StartPluginCheckHandler extends CommandHandler
 
     public function handle(StartPluginCheckCommand $command, Plugin $plugin, Actor $actor): PluginCheckRun
     {
-        return $this->starter->start($plugin, $command->projectId, $actor);
+        return $this->starter->start($plugin, $command->projectId, $actor, $command->reach);
     }
 }

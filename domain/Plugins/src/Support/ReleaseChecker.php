@@ -11,6 +11,7 @@ use Domain\Plugins\Dto\CheckerDescription;
 use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\CheckReport;
 use Domain\Plugins\Dto\PluginManifest;
+use Domain\Plugins\Enums\CheckReach;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\ProjectPlugin;
 
@@ -35,6 +36,10 @@ final readonly class ReleaseChecker
     {
         $manifest = PluginManifest::of($run->release->manifest);
         $files = $this->choiceOf($run)->filesToCheck($manifest, $run->check_key);
+
+        if ($snapshot->reach->is(CheckReach::Changes) && $snapshot->filesToCheck($files) === []) {
+            return CheckReport::withoutChanges();
+        }
 
         foreach ($manifest->checker as $description) {
             foreach ($this->checkersOf($description) as $checker) {

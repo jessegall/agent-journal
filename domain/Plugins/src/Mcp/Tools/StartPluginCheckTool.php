@@ -8,6 +8,7 @@ use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Mcp\CommandTool;
 use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
+use Domain\Plugins\Enums\CheckReach;
 use Domain\Plugins\Models\Plugin;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -32,6 +33,8 @@ final class StartPluginCheckTool extends CommandTool
                 ->required(),
             'project' => $schema->string()->description(__('plugins.mcp.tools.start_check.project.description'))
                 ->required(),
+            'reach' => $schema->string()->enum(CheckReach::class)
+                ->description(__('plugins.mcp.tools.start_check.reach.description')),
         ];
     }
 }

@@ -11,6 +11,7 @@ use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Plugins\Dto\CheckoutSnapshot;
+use Domain\Plugins\Dto\CheckRange;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Projects\Contracts\ProjectsApi;
 use Illuminate\Support\Str;
@@ -44,32 +45,37 @@ final readonly class CheckoutSnapshotter
      *
      * @param  string  $projectId
      * @param  string  $checkoutId
+     * @param  CheckRange  $range
      * @param  Option<string>  $settingsFile
      * @return CheckoutSnapshot
      */
-    public function snapshotOf(string $projectId, string $checkoutId, Option $settingsFile = new None()): CheckoutSnapshot
-    {
+    public function snapshotOf(
+        string $projectId,
+        string $checkoutId,
+        CheckRange $range,
+        Option $settingsFile = new None(),
+    ): CheckoutSnapshot {
         $source = $this->projects->checkoutSourceOf($projectId, $checkoutId)->getOrCall(
             static fn (): never => throw PluginRefused::checkoutElsewhere(),
         );
 
-        return $this->taken($source, strtolower((string) Str::ulid()), $settingsFile);
+        $environment = new EnvironmentVariableBag()->with('SETTINGS_FILE', $settingsFile->getOrElse(''));
+
+        foreach ($range->values() as $name => $value) {
+            $environment = $environment->with($name, $value);
+        }
+
+        return $this->taken($source, strtolower((string) Str::ulid()), $environment);
     }
 
     /**
-     * The snapshot the container took of the source into the folder.
-     *
-     * @param  MountSource  $source
-     * @param  string  $folder
-     * @param  Option<string>  $settingsFile
-     * @return CheckoutSnapshot
+     * The snapshot the container took of the source into the folder, with the values the script reads.
      */
-    private function taken(MountSource $source, string $folder, Option $settingsFile = new None()): CheckoutSnapshot
+    private function taken(MountSource $source, string $folder, EnvironmentVariableBag $values): CheckoutSnapshot
     {
-        $environment = new EnvironmentVariableBag()
+        $environment = $values
             ->with('FOLDER', '/folder')
             ->with('TARGET', "/snapshots/{$folder}")
-            ->with('SETTINGS_FILE', $settingsFile->getOrElse(''))
             ->with('PRIVATE_FILES', implode("\n", $this->providers->privateFiles()));
 
         $result = $this->containers->resultWithoutNetwork(self::IMAGE, self::DOCKERFILE, $environment, [

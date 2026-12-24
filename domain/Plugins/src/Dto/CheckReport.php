@@ -38,6 +38,14 @@ final readonly class CheckReport
     ) {}
 
     /**
+     * The report of a check that had nothing to read, as nothing it reads changed.
+     */
+    public static function withoutChanges(): self
+    {
+        return new self(CheckRunState::Passed, [], CheckCoverageData::withoutReport('no-changes'));
+    }
+
+    /**
      * The report of a check that could not look at every promised rule or file, for the reason.
      */
     public static function incomplete(string $reason): self

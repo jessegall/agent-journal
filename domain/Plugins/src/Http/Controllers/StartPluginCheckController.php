@@ -26,7 +26,7 @@ final readonly class StartPluginCheckController
      */
     public function __invoke(PluginCheckStoreRequest $request): RedirectResponse
     {
-        $command = new StartPluginCheckCommand($request->recordId(), $request->chosenProjectId());
+        $command = new StartPluginCheckCommand($request->recordId(), $request->chosenProjectId(), $request->reach());
 
         $run = $this->commands->dispatch($command);
 

@@ -1,7 +1,8 @@
 #!/bin/sh
 # Copies the files a check may read from the checkout FOLDER into the new folder TARGET, and prints a line for each
 # change, copied file and file left out, then the result. PRIVATE_FILES, MAX_FILE_BYTES and MAX_TOTAL_BYTES limit the copy;
-# a file that changes meanwhile empties it.
+# a file that changes meanwhile empties it. With REACH=changes it names what changed since the branch left MAIN_BRANCH,
+# or since the commit SINCE on that branch itself; otherwise every file counts.
 set -eu
 
 NEWLINE='
@@ -21,8 +22,12 @@ main() {
     trap 'rm -rf -- "$WORK"' EXIT
     before=$(state_of_checkout)
     printf 'head\t%s\n' "$(head_of_checkout)"
-    git_plainly status --porcelain=v1 --untracked-files=all | sed 's/^\(..\) /change	\1	/' | leave_out_private_changes
-    print_changed_lines
+    printf 'reach\t%s\n' "${REACH:-project}"
+    if [ "${REACH:-project}" = changes ]; then
+        BASE=$(base_of_changes)
+        list_changes | leave_out_private_changes
+        print_changed_lines
+    fi
     print_config
     copy_allowed "$target"
     after=$(state_of_checkout)
@@ -40,6 +45,43 @@ git_plainly() {
 
 head_of_checkout() {
     git_plainly rev-parse --verify --quiet 'HEAD^{commit}' 2> /dev/null || printf 'none'
+}
+
+# The commit the changes count from: where the branch left the main branch, or on the main branch itself the commit of the
+# last check of the whole project. HEAD when neither is known, so only what is not committed counts.
+base_of_changes() {
+    local head main base
+    head=$(head_of_checkout)
+    if main=$(main_branch) && base=$(git_plainly merge-base HEAD "$main" 2> /dev/null) && [ "$base" != "$head" ]; then
+        printf '%s' "$base"
+    elif [ -n "${SINCE:-}" ] && git_plainly merge-base --is-ancestor "$SINCE" HEAD 2> /dev/null; then
+        printf '%s' "$SINCE"
+    else
+        printf '%s' "$head"
+    fi
+}
+
+# The main branch as the remote has it, or else as it stands here; the branch of the project goes before what Git says.
+main_branch() {
+    local name ref
+    for name in "${MAIN_BRANCH:-}" "$(git_plainly symbolic-ref --quiet --short refs/remotes/origin/HEAD)" main master; do
+        [ -n "$name" ] || continue
+        name=${name#origin/}
+        for ref in "refs/remotes/origin/$name" "refs/heads/$name"; do
+            ! git_plainly rev-parse --verify --quiet "$ref^{commit}" > /dev/null || { printf '%s' "$ref"; return 0; }
+        done
+    done
+    return 1
+}
+
+# Each path that differs from the base, after its two letters of git status.
+list_changes() {
+    if [ "$BASE" = "$(head_of_checkout)" ]; then
+        git_plainly status --porcelain=v1 --untracked-files=all | sed 's/^\(..\) /change	\1	/'
+        return 0
+    fi
+    git_plainly diff --name-status --no-renames --no-ext-diff --no-textconv "$BASE" | sed 's/^\(.\)	/change	\1 	/'
+    git_plainly ls-files --others --exclude-standard | sed 's/^/change	??	/'
 }
 
 # HEAD, the staged entries and the changed paths together: any change between two readings shows in it.
@@ -92,12 +134,12 @@ leave_out_private_changes() {
     done
 }
 
-# The first and last line of each part of a file that differs from HEAD, as it stands in the folder now; a part that was
+# The first and last line of each part of a file that differs from the base, as it stands in the folder now; a part that was
 # only taken away names the line before it. Programs the repository names for a diff are never run.
 print_changed_lines() {
     local path
     [ "$(head_of_checkout)" != none ] || return 0
-    git_plainly diff --name-only --no-ext-diff --no-textconv --diff-filter=d HEAD | while IFS= read -r path; do
+    git_plainly diff --name-only --no-ext-diff --no-textconv --diff-filter=d "$BASE" | while IFS= read -r path; do
         is_private "$path" || print_lines "$path"
     done
 }
@@ -122,7 +164,7 @@ print_packed_config() {
 
 print_lines() {
     local first count
-    git_plainly --literal-pathspecs diff -U0 --no-color --no-ext-diff --no-textconv HEAD -- "$1" \
+    git_plainly --literal-pathspecs diff -U0 --no-color --no-ext-diff --no-textconv "$BASE" -- "$1" \
         | sed -n 's/^@@ -[0-9,]* +\([0-9,]*\) @@.*/\1/p' \
         | while IFS=, read -r first count; do
             count=${count:-1}

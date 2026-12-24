@@ -7,6 +7,7 @@ namespace Domain\Plugins\Dto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Plugins\Enums\CheckReach;
 use Domain\Plugins\Enums\SnapshotResult;
 use Illuminate\Support\Str;
 
@@ -25,6 +26,7 @@ final readonly class CheckoutSnapshot
      * @param  array<string, string>  $files  the sha256 of each file copied, by its path
      * @param  array<string, string>  $denied  the reason each file was left out, by its path
      * @param  Option<string>  $config  the project's own settings for the checker, as they stand in its file
+     * @param  CheckReach  $reach  whether the check reads only the changes or every file
      */
     private function __construct(
         public string $folder,
@@ -35,6 +37,7 @@ final readonly class CheckoutSnapshot
         public array $files,
         public array $denied,
         public Option $config = new None(),
+        public CheckReach $reach = CheckReach::Project,
     ) {}
 
     /**
@@ -49,12 +52,14 @@ final readonly class CheckoutSnapshot
         $files = [];
         $denied = [];
         $config = new None();
+        $reach = CheckReach::Project;
 
         foreach (explode("\n", $printed) as $line) {
             $fields = explode("\t", $line);
 
             match ($fields[0]) {
                 'head' => $head = $fields[1] ?? 'none',
+                'reach' => $reach = CheckReach::tryFrom($fields[1] ?? '') ?? CheckReach::Project,
                 'change' => $changes[] = ($fields[1] ?? '').' '.($fields[2] ?? ''),
                 'lines' => $lines[$fields[3] ?? ''][] = [(int) ($fields[1] ?? 0), (int) ($fields[2] ?? 0)],
                 'file' => $files[$fields[3] ?? ''] = $fields[1] ?? '',
@@ -76,6 +81,7 @@ final readonly class CheckoutSnapshot
             $copied,
             $denied,
             $config,
+            $reach,
         );
     }
 
@@ -108,15 +114,15 @@ final readonly class CheckoutSnapshot
     }
 
     /**
-     * Those of the files a check reads that are in the copy: each changed one with its changed lines, or every one when
-     * nothing changed. A changed file that was not copied is named too, so the check says it could not look at it.
+     * Those of the files a check reads that are in the copy: each changed one with its changed lines, or every one for the
+     * whole project. A changed file that was not copied is named too, so the check says it could not look at it.
      *
      * @param  FilesToCheck  $wanted
      * @return list<array{path: string, lines?: list<array{int, int}>}>
      */
     public function filesToCheck(FilesToCheck $wanted): array
     {
-        $paths = $this->changes === [] ? array_keys($this->files) : $this->presentChanges();
+        $paths = $this->reach->is(CheckReach::Project) ? array_keys($this->files) : $this->presentChanges();
         $files = [];
 
         foreach ($paths as $path) {
