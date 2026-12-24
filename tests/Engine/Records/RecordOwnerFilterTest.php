@@ -5,13 +5,18 @@ declare(strict_types=1);
 namespace Tests\Engine\Records;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Records\Attributes\ListedByOwner;
+use App\Engine\Records\Commands\ShareRecord\ShareRecordCommand;
+use App\Engine\Records\Dto\Audience;
 use App\Engine\Records\Enums\Whose;
 use App\Engine\Records\RecordOwnerFilter;
 use App\Engine\Reflection\Reflector;
 use App\Mcp\IndexTool;
 use App\Mcp\JournalServer;
+use App\Mcp\Tools\EndRecordShareTool;
 use App\Mcp\Tools\SearchTool;
+use App\Mcp\Tools\ShareRecordTool;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
@@ -33,6 +38,8 @@ final class RecordOwnerFilterTest extends EngineTestCase
 {
     use SeedsAccounts;
     use SeedsAssignments;
+
+    private const string PROJECT = '01JPROJECTAAAAAAAAAAAAAAAA';
 
     /**
      * Who writes a document about sockets in these tests.
@@ -74,6 +81,35 @@ final class RecordOwnerFilterTest extends EngineTestCase
 
         $this->assertFound($parent, IndexDocumentsTool::class, ['number' => $document->number], ['by a stranger']);
         $this->assertFound($parent, SearchTool::class, $inside, ['by a stranger']);
+    }
+
+    public function test_what_an_agent_shares_is_found_by_the_other_one_until_the_share_ends(): void
+    {
+        $parent = $this->writeDocuments();
+        $document = Document::query()->where('title', 'Socket by a stranger')->sole();
+        $given = ['record' => "document:{$document->id}", 'with' => $parent->actorId()];
+        $stranger = $this->app->make(ActorResolver::class)->actorOf($document->actor_id);
+
+        $this->asActor($parent, static fn () => JournalServer::tool(ShareRecordTool::class, $given))->assertHasErrors();
+        $this->asActor($stranger, static fn () => JournalServer::tool(ShareRecordTool::class, $given))->assertHasNoErrors();
+        $this->assertFound($parent, IndexDocumentsTool::class, [], self::WRITERS);
+
+        $this->asActor($stranger, static fn () => JournalServer::tool(EndRecordShareTool::class, $given))->assertHasNoErrors();
+        $this->assertFound($parent, IndexDocumentsTool::class, [], ['by the user', 'by the parent', 'by the child']);
+    }
+
+    public function test_what_is_shared_with_a_project_is_found_by_every_agent_that_works_in_it(): void
+    {
+        $parent = $this->writeDocuments();
+        $document = Document::query()->where('title', 'Socket by a stranger')->sole();
+        $stranger = $this->app->make(ActorResolver::class)->actorOf($document->actor_id);
+        $share = new ShareRecordCommand("document:{$document->id}", Audience::ofProject(self::PROJECT));
+
+        $this->asActor($stranger, fn () => $this->dispatch($share));
+        $this->assertFound($parent, SearchTool::class, ['words' => 'socket'], ['by the user', 'by the parent', 'by the child']);
+
+        $this->workInProject(self::PROJECT);
+        $this->assertFound($parent, SearchTool::class, ['words' => 'socket'], self::WRITERS);
     }
 
     /**

@@ -20,6 +20,22 @@ final class ShareRefused extends DomainRefusal
     }
 
     /**
+     * For a name no agent goes by.
+     */
+    public static function unknownAudience(string $name): self
+    {
+        return new self('share.unknown_audience', __('core.engine.records.share_refused.unknown_audience', ['name' => $name]));
+    }
+
+    /**
+     * For an actor that shares with its project while it works in none.
+     */
+    public static function outsideProject(): self
+    {
+        return new self('share.outside_project', __('core.engine.records.share_refused.outside_project'));
+    }
+
+    /**
      * For a record the actor has not made and that none of its subagents made.
      */
     public static function notYours(string $record): self

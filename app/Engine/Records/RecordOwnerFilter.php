@@ -8,9 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\SubagentSource;
 use App\Engine\Domains\Journal;
 use App\Engine\Records\Attributes\ListedByOwner;
-use App\Engine\Records\Contracts\AudienceSource;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
-use App\Engine\Records\Dto\Audience;
 use App\Engine\Records\Enums\Whose;
 use App\Engine\Records\Exceptions\ShareRefused;
 use App\Engine\Records\Models\RecordShare;
@@ -23,7 +21,11 @@ use Illuminate\Database\Eloquent\Builder;
  */
 final readonly class RecordOwnerFilter
 {
-    public function __construct(private Journal $journal, private RecordTypeRegistry $types) {}
+    public function __construct(
+        private Journal $journal,
+        private RecordTypeRegistry $types,
+        private AudienceReader $audiences,
+    ) {}
 
     /**
      * Limits the query; one for records that belong to nobody stays as it is.
@@ -94,7 +96,7 @@ final readonly class RecordOwnerFilter
         $users = User::query()->select('id');
 
         $shared = RecordShare::query()
-            ->ofTypeWithAny($query->getModel()->getMorphClass(), $this->audiencesOf($actorId))
+            ->ofTypeWithAny($query->getModel()->getMorphClass(), $this->audiences->audiencesOf($actorId))
             ->select('record_id');
 
         $query->where(static fn (Builder $found): Builder => $found
@@ -123,23 +125,6 @@ final readonly class RecordOwnerFilter
         if (! $isOwned) {
             throw ShareRefused::notYours($record->toText());
         }
-    }
-
-    /**
-     * What the actor belongs to: itself, and what the domains add, such as the project it works in.
-     *
-     * @param  string  $actorId
-     * @return non-empty-list<Audience>
-     */
-    private function audiencesOf(string $actorId): array
-    {
-        $audiences = [Audience::ofActor($actorId)];
-
-        foreach ($this->journal->extensions()->implementing(AudienceSource::class)->make() as $source) {
-            array_push($audiences, ...$source->audiencesOf($actorId));
-        }
-
-        return $audiences;
     }
 
     /**

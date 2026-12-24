@@ -181,12 +181,14 @@ use App\Http\TerminalMenus\Offline\WaitForDockerMenu;
 use App\Http\TerminalMenus\TerminalMenu;
 use App\Mcp\Tools\CreateLinkTool;
 use App\Mcp\Tools\DeleteLinkTool;
+use App\Mcp\Tools\EndRecordShareTool;
 use App\Mcp\Tools\IndexSystemLogTool;
 use App\Mcp\Tools\LearnShellClassificationTool;
 use App\Mcp\Tools\ReadProcessTool;
 use App\Mcp\Tools\ReadToolDescriptionTool;
 use App\Mcp\Tools\ResetSettingTool;
 use App\Mcp\Tools\SearchTool;
+use App\Mcp\Tools\ShareRecordTool;
 use App\Mcp\Tools\StartProcessTool;
 use App\Mcp\Tools\StopProcessTool;
 use App\Mcp\Tools\UpdateProcessTool;
@@ -352,6 +354,8 @@ final class CoreClassRegistry
         CreateLinkTool::class,
         LearnShellClassificationTool::class,
         DeleteLinkTool::class,
+        ShareRecordTool::class,
+        EndRecordShareTool::class,
         SearchTool::class,
         IndexSystemLogTool::class,
         UpdateSettingTool::class,
