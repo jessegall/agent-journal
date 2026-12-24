@@ -1,5 +1,6 @@
 . "$JOURNAL_BUNDLE/lib/claude-login.sh"
 . "$JOURNAL_BUNDLE/lib/project-tools-commands.sh"
+. "$JOURNAL_BUNDLE/lib/project-instructions.sh"
 . "$JOURNAL_BUNDLE/lib/project-skills.sh"
 . "$JOURNAL_BUNDLE/lib/newest-script.sh"
 
@@ -20,6 +21,7 @@ prepare_driver() {
     ' "$JOURNAL_BUNDLE/claude-settings.json" > "$config/settings.json" || return 1
     jq --arg origin "$origin" '.mcpServers.journal.url |= sub("^__ORIGIN__"; $origin)' \
         "$JOURNAL_BUNDLE/claude-mcp.json" > "$config/journal-mcp.json" || return 1
+    write_instructions "$JOURNAL_PROJECT_ROOT" "$config/instructions.md" || return 1
     write_claude_state "$config"
 }
 
@@ -37,12 +39,12 @@ run_provider() {
         set -- --resume "$(cat "$config/resumed")" "$@"
     fi
     # The journal's segment wrapper, which the rewritten shell lines run, is found on the driver's path.
-    # Only the chat folder's settings load; the project's skills were copied into it. Its own instructions say who writes
-    # in the chat, as Claude takes what only a hook tells for the word of a stranger.
+    # Only the chat folder's settings load; the project's skills were copied into it. The instructions it gets say who
+    # writes in the chat, as Claude takes what only a hook tells for the word of a stranger, and hold those of the project.
     run_shown env PATH="$JOURNAL_BUNDLE/bin:$PATH" CLAUDE_CONFIG_DIR="$config" CLAUDE_SECURESTORAGE_CONFIG_DIR= \
         claude --setting-sources user --strict-mcp-config --mcp-config "$config/journal-mcp.json" --model "$model" \
         --effort "$effort" ${JOURNAL_WEB_FLAG:+"$JOURNAL_WEB_FLAG"} \
-        --append-system-prompt "$(print_text launcher.chat_instructions)" "$@"
+        --append-system-prompt-file "$config/instructions.md" "$@"
 }
 
 # One turn without a window, of the prompt on the standard input, which prints what happens as JSON lines. A driver that
@@ -53,10 +55,12 @@ run_turn() {
     shift 4
     [ "$#" -gt 0 ] || set -- --allowedTools 'mcp__journal Read Glob Grep'
     [ -z "$session" ] || set -- --resume "$session" "$@"
+    # A chat folder of an older client has none yet.
+    [ -f "$config/instructions.md" ] || write_instructions "$JOURNAL_PROJECT_ROOT" "$config/instructions.md" || return 1
     set -- claude --print --verbose --output-format stream-json \
         --setting-sources user --strict-mcp-config --mcp-config "$config/journal-mcp.json" --model "$model" \
         --effort "$effort" ${JOURNAL_WEB_FLAG:+"$JOURNAL_WEB_FLAG"} \
-        --append-system-prompt "$(print_text launcher.chat_instructions)" "$@"
+        --append-system-prompt-file "$config/instructions.md" "$@"
     if [ -n "${SUBAGENT_LOGIN:-}" ]; then
         run_with_login "$config" "$@"
         return

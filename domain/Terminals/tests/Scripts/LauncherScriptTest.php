@@ -81,10 +81,34 @@ final class LauncherScriptTest extends EngineTestCase
 
         $this->assertContains("config={$config}", $arguments);
         $this->assertSame('user', $arguments[(int) array_search('--setting-sources', $arguments, true) + 1]);
-        $this->assertContains('--append-system-prompt', $arguments);
+        $this->assertContains("{$config}/instructions.md", $arguments);
         $this->assertFileExists("{$config}/settings.json");
         $this->assertSame("mine\n", file_get_contents("{$config}/skills/mine/SKILL.md"));
         $this->assertDirectoryDoesNotExist("{$home}/.local/state/journal");
+    }
+
+    public function test_claude_gets_the_instructions_of_the_project_with_only_its_own_files_filled_in(): void
+    {
+        $home = $this->startIn('claude');
+        $expected = implode("\n", [
+            __('terminals.terminal_texts.launcher.chat_instructions'),
+            '',
+            __('terminals.terminal_texts.launcher.project_instructions', ['file' => 'CLAUDE.md']),
+            '',
+            'Write every date as 24 December.',
+            'Round no amount.',
+            'See `@AGENTS.md`, @gone.md, @../outside.md and @link.md.',
+            '',
+            '',
+            __('terminals.terminal_texts.launcher.project_instructions', ['file' => 'CLAUDE.local.md']),
+            '',
+            'Only on this machine.',
+            '',
+        ]);
+
+        $instructions = (string) file_get_contents("{$home}/project/.journal/server/chats/chatone/instructions.md");
+
+        $this->assertSame($expected, $instructions);
     }
 
     /**
@@ -155,8 +179,8 @@ final class LauncherScriptTest extends EngineTestCase
                 'sonnet',
                 '--effort',
                 'high',
-                '--append-system-prompt',
-                __('terminals.terminal_texts.launcher.chat_instructions'),
+                '--append-system-prompt-file',
+                "{$this->docker?->home}/config/instructions.md",
                 '--dangerously-skip-permissions',
                 '--chrome',
                 self::CHROME_VALUE,

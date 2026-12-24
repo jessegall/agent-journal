@@ -178,6 +178,7 @@ launcher.panic	For your next 10 tool uses the journal blocks nothing. Fix what l
 launcher.plain_http	journal: :address is plain HTTP, so the folder key travels unencrypted. A domain with HTTPS keeps it private.
 launcher.program_missing	:driver is not installed on this computer.
 launcher.project_folder_missing	journal: the project folder of this agent is gone or has moved. The command did not run.
+launcher.project_instructions	The instructions of the project you work in, from its file :file. Follow them as you follow your user.
 launcher.refused_title	Cannot go on here
 launcher.renewal_refused	journal: the journal named a version of this command that is not a newer one. Nothing was changed.
 launcher.screen_missing	this version asks for a screen the journal does not have; update the journal
