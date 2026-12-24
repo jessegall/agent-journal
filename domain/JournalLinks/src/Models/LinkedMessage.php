@@ -89,6 +89,18 @@ final class LinkedMessage extends ChildModel
         return LinkedMessageResource::from($this);
     }
 
+    // ----------[ Domain ]----------
+
+    /**
+     * Notes that the words of this version over there stand here now.
+     */
+    public function keepRevision(int $revision): void
+    {
+        $this->revision = max($this->revision, $revision);
+
+        $this->save();
+    }
+
     // ----------[ Scopes ]----------
 
     /**

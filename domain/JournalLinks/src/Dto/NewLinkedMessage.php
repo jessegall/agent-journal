@@ -11,10 +11,17 @@ use App\Engine\Data\JournalDto;
  */
 final class NewLinkedMessage extends JournalDto
 {
+    /**
+     * @param  string  $messageId
+     * @param  string  $sharedId
+     * @param  bool  $isOurs
+     * @param  int  $revision  which version of the words over there stands here
+     */
     private function __construct(
         public readonly string $messageId,
         public readonly string $sharedId,
         public readonly bool $isOurs,
+        public readonly int $revision = 1,
     ) {}
 
     /**
@@ -28,8 +35,8 @@ final class NewLinkedMessage extends JournalDto
     /**
      * One written over there.
      */
-    public static function theirs(string $messageId, string $sharedId): self
+    public static function theirs(string $messageId, string $sharedId, int $revision): self
     {
-        return new self($messageId, $sharedId, false);
+        return new self($messageId, $sharedId, false, $revision);
     }
 }

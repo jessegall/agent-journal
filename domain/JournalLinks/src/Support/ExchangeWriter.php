@@ -85,31 +85,36 @@ final readonly class ExchangeWriter
             ->withQuoteAndFiles();
 
         $messages = $this->inboxes->findMessages($filters);
-        $sharedIds = $this->sharedIdsOf($link, $messages);
+        $answeredIds = $messages->map(
+            static fn (MessageContract $message): string => $message->repliesToMessageId->getOrElse(''),
+        );
+
+        $sharedIds = $this->sharedIdsOf($link, $changes->pluck('message_id')->concat($answeredIds));
 
         return $changes
-            ->map(static fn (LinkChange $change): ChangeData => $messages->has($change->message_id)
-                ? self::written($change, $messages[$change->message_id], $sharedIds)
-                : ChangeData::deleted($change->number, $change->message_id))
+            ->map(static fn (LinkChange $change): ChangeData => match ($change->kind) {
+                LinkChangeKind::Written, LinkChangeKind::Deleted => $messages->has($change->message_id)
+                    ? self::written($change, $messages[$change->message_id], $sharedIds)
+                    : ChangeData::deleted($change->number, $change->message_id),
+                LinkChangeKind::ReactionAdded, LinkChangeKind::ReactionRemoved, LinkChangeKind::Read =>
+                    ChangeData::ofMember($change, $sharedIds[$change->message_id] ?? ''),
+                LinkChangeKind::Ended => ChangeData::ended($change->number),
+            })
             ->values()
             ->all();
     }
 
     /**
-     * What the other journal calls the messages these answer, by their id here.
+     * What both journals call the messages, by their id here.
      *
      * @param  JournalLink  $link
-     * @param  Collection<string, covariant MessageContract>  $messages
+     * @param  Collection<array-key, string>  $messageIds
      * @return array<string, string>
      */
-    private function sharedIdsOf(JournalLink $link, Collection $messages): array
+    private function sharedIdsOf(JournalLink $link, Collection $messageIds): array
     {
-        $answeredIds = $messages->map(
-            static fn (MessageContract $message): string => $message->repliesToMessageId->getOrElse(''),
-        );
-
         return $link->linkedMessages()
-            ->whereIn('message_id', $answeredIds->filter()->unique()->values()->all())
+            ->whereIn('message_id', $messageIds->filter()->unique()->values()->all())
             ->pluck('shared_id', 'message_id')
             ->all();
     }
@@ -134,6 +139,7 @@ final readonly class ExchangeWriter
             $message->repliesToMessageId
                 ->map(static fn (string $answeredId): string => $sharedIds[$answeredId] ?? '')
                 ->getOrElse(''),
+            $message->requestsAnswer,
         );
     }
 }

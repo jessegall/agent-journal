@@ -27,6 +27,9 @@ final class ContractVersion
     public const array KNOWN_KINDS = [
         LinkChangeKind::Written->value,
         LinkChangeKind::Deleted->value,
+        LinkChangeKind::ReactionAdded->value,
+        LinkChangeKind::ReactionRemoved->value,
+        LinkChangeKind::Read->value,
         LinkChangeKind::Ended->value,
     ];
 
