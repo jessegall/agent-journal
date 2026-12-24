@@ -10,7 +10,8 @@ use App\Engine\Options\Option;
 use Domain\Core\Agents\Contracts\CopyLagRule;
 
 /**
- * What an agent is told when its own copy of the project misses commits of the branch it was made from.
+ * The words for an agent, and for its parent, when the agent's own copy of the project misses commits of the branch it was
+ * made from.
  */
 final readonly class CopyLagPrompt
 {
@@ -40,11 +41,27 @@ final readonly class CopyLagPrompt
     }
 
     /**
+     * What the parent of the agent reads when both sides changed files.
+     */
+    public static function forParent(string $name, CopyLagData $lag): string
+    {
+        return trans_choice('agents.prompts.subagent_copy_behind', $lag->commits, [
+            'name' => $name,
+            'base' => $lag->base,
+            'files' => implode(', ', $lag->files),
+        ]);
+    }
+
+    /**
      * The words for the lag.
      */
     private static function wordsOf(CopyLagData $lag): string
     {
-        $words = ['base' => $lag->base, 'files' => implode(', ', $lag->files)];
+        $words = [
+            'base' => $lag->base,
+            'files' => implode(', ', $lag->files),
+        ];
+
         $missed = trans_choice('agents.prompts.copy_behind', $lag->commits, $words);
         $advice = $lag->files === [] ? 'copy_behind_none' : 'copy_behind_files';
 

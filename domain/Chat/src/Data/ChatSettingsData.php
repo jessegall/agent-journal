@@ -15,13 +15,13 @@ final class ChatSettingsData extends JournalData
 {
     /**
      * @param  bool  $letsSubagentsReadOutside
-     * @param  bool  $tellsWhenBehind  whether its agent hears that its copy of the project is behind
+     * @param  bool  $notifiesWhenBehind  whether its agent hears that its copy of the project is behind
      * @param  bool  $isEditable  whether the viewer may change them
      * @param  string  $href  where a change is sent
      */
     public function __construct(
         public readonly bool $letsSubagentsReadOutside,
-        public readonly bool $tellsWhenBehind,
+        public readonly bool $notifiesWhenBehind,
         public readonly bool $isEditable,
         public readonly string $href,
     ) {}

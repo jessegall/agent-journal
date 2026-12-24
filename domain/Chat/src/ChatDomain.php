@@ -50,7 +50,7 @@ use Domain\Chat\Commands\RemoveRecordMarks\RemoveRecordMarksCommand;
 use Domain\Chat\Commands\ReplyToChatMark\ReplyToChatMarkCommand;
 use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
-use Domain\Chat\Commands\TellWhenBehind\TellWhenBehindCommand;
+use Domain\Chat\Commands\NotifyWhenBehind\NotifyWhenBehindCommand;
 use Domain\Chat\Commands\UndockChatItems\UndockChatItemsCommand;
 use Domain\Chat\Commands\UndockItem\UndockItemCommand;
 use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
@@ -171,7 +171,7 @@ use Override;
         CreateChatCommand::class,
         PinChatCommand::class,
         LetSubagentsReadOutsideCommand::class,
-        TellWhenBehindCommand::class,
+        NotifyWhenBehindCommand::class,
         UnpinChatCommand::class,
         MoveChatTabCommand::class,
         AddFavoriteChatCommand::class,

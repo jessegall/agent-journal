@@ -6,7 +6,7 @@ namespace Domain\Chat\Http\Controllers;
 
 use App\Engine\Bus\CommandBus;
 use Domain\Chat\Commands\LetSubagentsReadOutside\LetSubagentsReadOutsideCommand;
-use Domain\Chat\Commands\TellWhenBehind\TellWhenBehindCommand;
+use Domain\Chat\Commands\NotifyWhenBehind\NotifyWhenBehindCommand;
 use Domain\Chat\Http\Requests\UpdateChatSettingsRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
@@ -27,8 +27,8 @@ final readonly class UpdateChatSettingsController
             $this->commands->dispatch(new LetSubagentsReadOutsideCommand($request->recordId(), $isAllowed));
         }
 
-        foreach ($request->tellsWhenBehind() as $isTold) {
-            $this->commands->dispatch(new TellWhenBehindCommand($request->recordId(), $isTold));
+        foreach ($request->notifiesWhenBehind() as $isNotified) {
+            $this->commands->dispatch(new NotifyWhenBehindCommand($request->recordId(), $isNotified));
         }
 
         return $this->redirect->back();

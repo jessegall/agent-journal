@@ -96,13 +96,13 @@ final class ChatSettingsCardTest extends EngineTestCase
 
         $this->assertTrue($prompt->isWantedBy($subagent->actorId()));
 
-        $this->post("/chats/{$chatId}/settings", ['tellsWhenBehind' => false])->assertRedirect();
+        $this->post("/chats/{$chatId}/settings", ['notifiesWhenBehind' => false])->assertRedirect();
 
         $this->assertFalse($prompt->isWantedBy($subagent->actorId()));
         $this->assertTrue($prompt->isWantedBy($main->actorId()));
         $this->assertFalse($this->letsRead($main, '/Users/ada/project/README.md'));
 
-        $this->post("/chats/{$chatId}/settings", ['tellsWhenBehind' => true]);
+        $this->post("/chats/{$chatId}/settings", ['notifiesWhenBehind' => true]);
 
         $this->assertTrue($prompt->isWantedBy($subagent->actorId()));
     }

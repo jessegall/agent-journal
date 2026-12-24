@@ -257,7 +257,7 @@ return [
     'frontend.project_menu.workspace' => 'Workspace',
     'frontend.project_menu.search' => 'Search',
     'frontend.panel.settings.branch' => 'Branch',
-    'frontend.panel.settings.tells_when_behind' => 'Tell when behind',
+    'frontend.panel.settings.notifies_when_behind' => 'Notify when behind',
     'frontend.panel.settings.subagents' => 'Subagents',
     'frontend.panel.settings.read_outside' => 'Read outside their folder',
 

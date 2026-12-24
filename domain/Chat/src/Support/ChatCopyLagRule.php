@@ -35,7 +35,7 @@ final readonly class ChatCopyLagRule implements CopyLagRule
         // The chat of a subagent has its parent in it too, whose own copy the setting is not about.
         $chatIds = $chats->filter(fn (InboxContract $chat): bool => $this->isShownIn($chat, $actorId))->pluck('id');
 
-        return ChatSettings::query()->inChats($chatIds->values()->all())->quietWhenBehind()->exists();
+        return ChatSettings::query()->inChats($chatIds->values()->all())->silentWhenBehind()->exists();
     }
 
     /**

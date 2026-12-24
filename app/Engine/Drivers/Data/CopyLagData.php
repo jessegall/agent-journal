@@ -26,24 +26,24 @@ final class CopyLagData extends JournalData
     ) {}
 
     /**
-     * The lag as a hook tells it; none when it tells none, or not in full.
+     * The lag as a hook sent it; none when it sent none, or not in full.
      *
-     * @param  mixed  $told
+     * @param  mixed  $sent
      * @return Option<self>
      */
-    public static function ofHook(mixed $told): Option
+    public static function ofHook(mixed $sent): Option
     {
-        $isWhole = is_array($told)
-            && is_string($told['base'] ?? null)
-            && is_string($told['commit'] ?? null)
-            && is_int($told['commits'] ?? null)
-            && is_array($told['files'] ?? null);
+        $isWhole = is_array($sent)
+            && is_string($sent['base'] ?? null)
+            && is_string($sent['commit'] ?? null)
+            && is_int($sent['commits'] ?? null)
+            && is_array($sent['files'] ?? null);
 
         return Option::when($isWhole, static fn (): self => new self(
-            $told['base'],
-            $told['commit'],
-            $told['commits'],
-            array_values(array_filter($told['files'], is_string(...))),
+            $sent['base'],
+            $sent['commit'],
+            $sent['commits'],
+            array_values(array_filter($sent['files'], is_string(...))),
         ));
     }
 
@@ -56,10 +56,23 @@ final class CopyLagData extends JournalData
     }
 
     /**
-     * Whether both sides changed other files than the other lag says.
+     * Whether both sides changed a file that the lag before does not name.
+     *
+     * @param  Option<self>  $before
+     * @return bool
      */
-    public function sharesOtherFilesThan(self $other): bool
+    public function hasNewFilesSince(Option $before): bool
     {
-        return array_diff($this->files, $other->files) !== [];
+        $known = $before->map(static fn (self $lag): array => $lag->files)->getOrElse([]);
+
+        return array_diff($this->files, $known) !== [];
+    }
+
+    /**
+     * Whether the lag says the same as the other.
+     */
+    public function isSameLagAs(self $other): bool
+    {
+        return $this->toArray() === $other->toArray();
     }
 }

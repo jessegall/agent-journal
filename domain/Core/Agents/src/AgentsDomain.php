@@ -55,7 +55,6 @@ use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Commands\WithdrawAgentNotice\WithdrawAgentNoticeCommand;
 use Domain\Core\Agents\Commands\WriteShownText\WriteShownTextCommand;
-use Domain\Core\Agents\Events\AgentCopyLagChanged;
 use Domain\Core\Agents\Http\AgentCommandGuard;
 use Domain\Core\Agents\Http\AgentRequestActor;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
@@ -91,7 +90,6 @@ use Domain\Core\Agents\Listeners\RecordReceivedInstruction;
 use Domain\Core\Agents\Listeners\RecordUsageReport;
 use Domain\Core\Agents\Listeners\ReplyAfterCommandsEnded;
 use Domain\Core\Agents\Listeners\ReplyAfterPreparation;
-use Domain\Core\Agents\Listeners\TellParentOfSharedChanges;
 use Domain\Core\Agents\Mcp\Tools\AwaitProcessTool;
 use Domain\Core\Agents\Mcp\Tools\CreateAgentTool;
 use Domain\Core\Agents\Mcp\Tools\DeleteAgentTool;
@@ -268,7 +266,6 @@ final readonly class AgentsDomain implements Domain
     {
         return [
             AccountEvent::class => [MoveAgentsWithoutAccount::class],
-            AgentCopyLagChanged::class => [TellParentOfSharedChanges::class],
             BackgroundProcessEnded::class => [ReplyAfterCommandsEnded::class],
             ProcessLineMeasured::class => [NoticeProcessLine::class],
             AgentContainerStarted::class => [ReachStartOfDriver::class],

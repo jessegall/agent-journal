@@ -22,8 +22,8 @@ final class UpdateChatSettingsRequest extends ChatRequest implements ChecksChatI
     public function rules(): array
     {
         return [
-            'letsSubagentsReadOutside' => ['required_without:tellsWhenBehind', 'boolean'],
-            'tellsWhenBehind' => ['boolean'],
+            'letsSubagentsReadOutside' => ['required_without:notifiesWhenBehind', 'boolean'],
+            'notifiesWhenBehind' => ['boolean'],
         ];
     }
 
@@ -42,9 +42,9 @@ final class UpdateChatSettingsRequest extends ChatRequest implements ChecksChatI
      *
      * @return Option<bool>
      */
-    public function tellsWhenBehind(): Option
+    public function notifiesWhenBehind(): Option
     {
-        return $this->sentSwitch('tellsWhenBehind');
+        return $this->sentSwitch('notifiesWhenBehind');
     }
 
     /**

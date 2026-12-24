@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Commands\TellWhenBehind;
+namespace Domain\Chat\Commands\NotifyWhenBehind;
 
 use Domain\Chat\Commands\ChatCommand;
 
@@ -11,7 +11,7 @@ use Domain\Chat\Commands\ChatCommand;
  *
  * @extends ChatCommand<null>
  */
-final readonly class TellWhenBehindCommand extends ChatCommand
+final readonly class NotifyWhenBehindCommand extends ChatCommand
 {
-    public function __construct(public string $chatId, public bool $isTold) {}
+    public function __construct(public string $chatId, public bool $isNotified) {}
 }

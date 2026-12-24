@@ -407,14 +407,11 @@ final class Agent extends RootModel implements
             return;
         }
 
-        $known = $this->copy_lag->filter(static fn (CopyLagData $before): bool => ! $lag->sharesOtherFilesThan($before));
-        $hasNewSharedFiles = $lag->files !== [] && $known->isEmpty();
-
         $this->copy_lag = new Some($lag);
 
         $this->save();
 
-        $this->raise(new AgentCopyLagChanged($this->id, $this->actor_id, $this->number, $lag, $hasNewSharedFiles));
+        $this->raise(new AgentCopyLagChanged($this->id, $this->actor_id, $this->number, $lag));
     }
 
     /**
@@ -643,9 +640,7 @@ final class Agent extends RootModel implements
      */
     public function isBehindBy(CopyLagData $lag): bool
     {
-        return $this->copy_lag->filter(
-            static fn (CopyLagData $known): bool => $known->toArray() === $lag->toArray(),
-        )->isDefined();
+        return $this->copy_lag->filter($lag->isSameLagAs(...))->isDefined();
     }
 
     /**

@@ -21,7 +21,7 @@ use Override;
  * @property string $id
  * @property string $inbox_id
  * @property bool $lets_subagents_read_outside
- * @property bool $tells_when_behind
+ * @property bool $notifies_when_behind
  * @property-read Inbox $inbox
  *
  * @method static \App\Engine\Domains\ModelQuery<static> inChats(list<string> $inboxIds)
@@ -29,7 +29,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- * @method static \App\Engine\Domains\ModelQuery<static> quietWhenBehind()
+ * @method static \App\Engine\Domains\ModelQuery<static> silentWhenBehind()
  *
  * @mixin \Eloquent
  */
@@ -44,7 +44,7 @@ final class ChatSettings extends RootModel
     public $timestamps = false;
 
     /** @var array<string, mixed> */
-    protected $attributes = ['lets_subagents_read_outside' => false, 'tells_when_behind' => true];
+    protected $attributes = ['lets_subagents_read_outside' => false, 'notifies_when_behind' => true];
 
     /**
      * {@inheritDoc}
@@ -52,7 +52,7 @@ final class ChatSettings extends RootModel
     #[Override]
     protected function casts(): array
     {
-        return ['lets_subagents_read_outside' => 'boolean', 'tells_when_behind' => 'boolean'];
+        return ['lets_subagents_read_outside' => 'boolean', 'notifies_when_behind' => 'boolean'];
     }
 
     // ----------[ Constructors ]----------
@@ -89,9 +89,9 @@ final class ChatSettings extends RootModel
     /**
      * Has the agent of the chat told that its copy of the project is behind, or keeps that quiet.
      */
-    public function tellWhenBehind(bool $isTold): void
+    public function notifyWhenBehind(bool $isNotified): void
     {
-        $this->tells_when_behind = $isTold;
+        $this->notifies_when_behind = $isNotified;
 
         $this->save();
 
@@ -152,8 +152,8 @@ final class ChatSettings extends RootModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function quietWhenBehind(Builder $query): void
+    protected function silentWhenBehind(Builder $query): void
     {
-        $query->where('tells_when_behind', false);
+        $query->where('notifies_when_behind', false);
     }
 }

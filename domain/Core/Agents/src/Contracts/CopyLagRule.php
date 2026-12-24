@@ -10,7 +10,7 @@ namespace Domain\Core\Agents\Contracts;
 interface CopyLagRule
 {
     /**
-     * Whether the copy of the agent is behind on purpose, so nobody is told.
+     * Whether the copy of the agent is behind on purpose, so nobody is notified.
      */
     public function isBehindOnPurpose(string $actorId): bool;
 }

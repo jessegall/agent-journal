@@ -14,7 +14,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('chat_settings', static function (Blueprint $table): void {
-            $table->boolean('tells_when_behind')->default(true);
+            $table->boolean('notifies_when_behind')->default(true);
         });
     }
 };

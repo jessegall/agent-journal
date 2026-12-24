@@ -221,7 +221,7 @@ print_subagent_copy() {
 }
 
 # The copy on the branch of its earlier work, or on a new one from the branch its parent works on, else from that of the
-# project folder. A new one remembers where it came from, so the hook can tell when it lies behind.
+# project folder. A new one remembers where it came from, so the hook can count what it misses.
 #   make_subagent_copy <branch> <folder> <branch its parent works on>
 make_subagent_copy() {
     local start=$3
