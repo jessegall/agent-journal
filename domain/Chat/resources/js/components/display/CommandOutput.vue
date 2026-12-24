@@ -54,6 +54,6 @@ function scrollToBottom(): void {
         />
     </template>
     <template v-else>
-        <p class="px-3 pb-1 text-small text-text-3" data-command-output-empty v-text="emptyText" />
+        <p class="px-3 pb-1 text-small whitespace-pre-line text-text-3" data-command-output-empty v-text="emptyText" />
     </template>
 </template>

@@ -48,7 +48,7 @@ final readonly class ProcessOutputDataResolver implements PageResolver, PlacedRe
             'process' => ProcessItemData::ofObservation($observation, $agentName, $href),
             'command' => $process->command,
             'output' => $process->output,
-            'emptyText' => __('core.process.no_output'),
+            'emptyText' => $observation->memoryReason->getOrElse(__('core.process.no_output')),
         ]);
     }
 

@@ -425,7 +425,6 @@ return [
     'engine.shell.process_observation.finished' => 'Finished',
     'engine.shell.process_observation.minutes' => ':minutes min',
     'engine.shell.process_observation.queued' => 'Queued · :place',
-    'engine.shell.process_observation.queued_for_memory' => 'Queued · :place · waits for memory',
     'engine.shell.process_observation.running' => 'Running · :time',
     'engine.shell.process_observation.seconds' => ':seconds s',
     'engine.shell.process_observation.starting' => 'Starting',
