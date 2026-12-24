@@ -29,6 +29,7 @@ main() {
     fi
     print_config
     copy_allowed "$target"
+    [ -z "${SETTINGS_FILE:-}" ] || copy_config "$target/$SETTINGS_FILE"
     after=$(state_of_checkout)
     if [ "$before" != "$after" ] || ! is_copy_current; then
         find "$target" -mindepth 1 -delete
@@ -154,6 +155,16 @@ print_config() (
     fi
     print_packed_config "$name"
 )
+
+# Puts those settings in the copy too, at their own path, when Git ignores them and so they are not among its files.
+copy_config() {
+    local packed
+    [ ! -e "$1" ] || return 0
+    packed=$(print_config)
+    [ -n "$packed" ] || return 0
+    mkdir -p "${1%/*}"
+    printf '%s' "${packed#*	}" | base64 -d > "$1"
+}
 
 # The file packed on one line; nothing for one that is missing, too large or lies behind a link.
 print_packed_config() {
