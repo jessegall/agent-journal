@@ -26,6 +26,7 @@ use Domain\JournalLinks\Commands\RecordLinkChange\RecordLinkChangeCommand;
 use Domain\JournalLinks\Commands\StartJoining\StartJoiningCommand;
 use Domain\JournalLinks\Commands\SyncRemoteMembers\SyncRemoteMembersCommand;
 use Domain\JournalLinks\Commands\WithdrawJournalInvite\WithdrawJournalInviteCommand;
+use Domain\JournalLinks\Http\Extensions\JournalChatConnection;
 use Domain\JournalLinks\Http\Extensions\NewSharedChatEntries;
 use Domain\JournalLinks\Jobs\CheckQuietLinks;
 use Domain\JournalLinks\Jobs\StartExchanges;
@@ -66,6 +67,7 @@ use Override;
         StartExchanges::class,
         CheckQuietLinks::class,
         NewSharedChatEntries::class,
+        JournalChatConnection::class,
     ],
     tools: [CreateJournalInviteTool::class, WithdrawJournalInviteTool::class, IndexJournalInvitesTool::class],
 )]

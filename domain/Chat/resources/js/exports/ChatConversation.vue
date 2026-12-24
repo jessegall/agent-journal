@@ -35,6 +35,7 @@ import ChatRefusedMessage from "../components/form/ChatRefusedMessage.vue";
 import ChatPendingMessage from "../components/list/ChatPendingMessage.vue";
 import ChatTurn from "../components/conversation/ChatTurn.vue";
 import ChatDivider from "../components/conversation/ChatDivider.vue";
+import ChatEnding from "../components/conversation/ChatEnding.vue";
 import QuoteOffer from "../components/conversation/QuoteOffer.vue";
 import WordsOffers from "../components/conversation/WordsOffers.vue";
 import { timeLineOf } from "../components/conversation/chatTimes";
@@ -73,6 +74,7 @@ const props = defineProps<
         | "agentActivity"
         | "agentText"
         | "agentStarts"
+        | "connection"
         | "dock"
         | "agentMessageStates"
         | "missedReplies"
@@ -570,6 +572,7 @@ defineExpose({
                                 :newest-subagent-ids="newestSubagentIds"
                                 :arrived-ids="arrivedIds"
                                 :card-places="cardPlaces"
+                                :waiting-ids="connection?.waitingIds"
                                 @toggle-card="toggleCard"
                                 @read-again="readAgain"
                                 @reply-to="replyTo"
@@ -698,7 +701,8 @@ defineExpose({
                 </div>
             </template>
             <ChatDock :key="shownDock.chatKey" :dock="shownDock" @emptied="composer?.focus()" />
-            <template v-if="conversation.mayWrite">
+            <ChatEnding v-if="connection?.ending" :ending="connection.ending" />
+            <template v-else-if="conversation.mayWrite">
                 <WordsOffers :offers="wordsOffers ?? []" :words="typedWords" :author-id="null" />
                 <ChatComposer
                     ref="composer"
@@ -718,6 +722,7 @@ defineExpose({
                 />
             </template>
             <ChatAgentLine
+                v-if="!connection?.ending"
                 :bar="shownAgentBar"
                 :activity="activity"
                 :menu="agentMenu"

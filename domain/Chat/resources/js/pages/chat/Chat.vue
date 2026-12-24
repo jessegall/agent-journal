@@ -3,6 +3,7 @@ import { computed, ref, useTemplateRef } from "vue";
 import CardPlaceButtons from "@components/layout/CardPlaceButtons.vue";
 import ChildCardContent from "@components/layout/ChildCardContent.vue";
 import ChildCards from "@components/layout/ChildCards.vue";
+import ChatConnectionLine from "../../components/layout/ChatConnectionLine.vue";
 import ChatPins from "../../components/pin/ChatPins.vue";
 import ChatConversation from "../../exports/ChatConversation.vue";
 import ChatPageLayout from "../../layouts/ChatPageLayout.vue";
@@ -43,6 +44,7 @@ const props =
             | "agentActivity"
             | "agentText"
             | "agentStarts"
+            | "connection"
             | "subagentStates"
             | "dock"
             | "pins"
@@ -78,6 +80,7 @@ function followStartShow(isAlone: boolean): void {
 <template>
     <ChatPageLayout :layout="layout" :panel="panel" :is-alone="isStartAlone">
         <template #cards>
+            <template v-if="connection"><ChatConnectionLine :connection="connection" /></template>
             <ChildCards
                 :cards="cards"
                 :badges="cardBadges"
@@ -104,6 +107,7 @@ function followStartShow(isAlone: boolean): void {
             :missed-replies="missedReplies"
             :agent-text="agentText"
             :agent-starts="agentStarts"
+            :connection="connection"
             :subagent-states="subagentStates"
             :dock="dock"
             @arrive="openArrival"

@@ -8,6 +8,13 @@ return [
     'domain.description' => 'Share a chat with someone in another journal.',
     'domain.title' => 'Other journals',
 
+    // ----------[ Ending ]----------
+
+    'ending.again' => 'Invite again',
+    'ending.here' => 'You left',
+    'ending.quiet' => 'Away for 30 days',
+    'ending.there' => ':name left',
+
     // ----------[ Frontend ]----------
 
     'frontend.invite.copy' => 'Copy link',
