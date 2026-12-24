@@ -20,7 +20,7 @@ use Domain\Core\Agents\Support\WalkedAgentReader;
 /**
  * Keeps an agent on a user's machine from ending programs by a name or a search, which also ends the user's own.
  */
-final readonly class ProgramGuard
+final readonly class ProcessGuard
 {
     /**
      * The programs that end every program that fits a name.
@@ -58,12 +58,12 @@ final readonly class ProgramGuard
      */
     public function refusalOf(string $actorId, ShellLine $line): Option
     {
-        $endsPrograms = array_any(
+        $endsProcesses = array_any(
             $this->commands->commandsIn($line),
-            static fn (ShellInvocation $command): bool => self::endsManyPrograms($command, $line),
-        ) || self::endsProgramsInBlock($line);
+            self::endsManyProcesses(?, $line),
+        ) || self::endsProcessesInBlock($line);
 
-        if ($endsPrograms && $this->isOnUserMachine($actorId)) {
+        if ($endsProcesses && $this->isOnUserMachine($actorId)) {
             return new Some(__('agents.prompts.ends_programs_by_name'));
         }
 
@@ -87,22 +87,22 @@ final readonly class ProgramGuard
     /**
      * Whether the command ends programs outside a container by their name or by what a search finds.
      */
-    private static function endsManyPrograms(ShellInvocation $command, ShellLine $line): bool
+    private static function endsManyProcesses(ShellInvocation $command, ShellLine $line): bool
     {
-        $program = basename($command->program);
+        $executable = basename($command->program);
 
         if ($command->isInContainer) {
             return false;
         }
 
-        return in_array($program, self::ENDING_BY_NAME, true)
-            || ($program === 'kill' && self::endsFoundPrograms($command->arguments, $line));
+        return in_array($executable, self::ENDING_BY_NAME, true)
+            || ($executable === 'kill' && self::endsFoundProcesses($command->arguments, $line));
     }
 
     /**
      * Whether a loop or a block, which the reader does not split, ends programs by their name or by a search.
      */
-    private static function endsProgramsInBlock(ShellLine $line): bool
+    private static function endsProcessesInBlock(ShellLine $line): bool
     {
         if ($line->outcome->is(LineOutcome::Complete)) {
             return false;
@@ -121,17 +121,18 @@ final readonly class ProgramGuard
      * @param  ShellLine  $line
      * @return bool
      */
-    private static function endsFoundPrograms(array $arguments, ShellLine $line): bool
+    private static function endsFoundProcesses(array $arguments, ShellLine $line): bool
     {
         $last = array_last($arguments);
-        $isEveryProgram = count($arguments) > 1 && self::isWritten($last, '/^-1$/');
+        $isEveryProcess = count($arguments) > 1 && self::isWritten($last, '/^-1$/');
         $isWithoutNumber = $last === null || (count($arguments) === 1 && self::isWritten($last, '/^-(?![lL])/'));
+
         $isKnownWhenRun = array_any(
             $arguments,
             static fn (Argument $argument): bool => $argument->literal()->isEmpty(),
         );
 
-        return $isEveryProgram
+        return $isEveryProcess
             || (($isWithoutNumber || $isKnownWhenRun) && preg_match(self::SEARCH, $line->source) === 1);
     }
 

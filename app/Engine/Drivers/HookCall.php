@@ -439,7 +439,7 @@ final readonly class HookCall
     {
         return Option::fromArraysValue($this->payload, 'tool_input')
             ->filter(fn (mixed $input): bool => $this->toolType->is(ToolType::Journal) && is_array($input))
-            ->flatMap(static fn (array $input): Option => Option::fromArraysValue($input, 'command'))
+            ->flatMap(Option::fromArraysValue(?, 'command'))
             ->filter(is_string(...));
     }
 

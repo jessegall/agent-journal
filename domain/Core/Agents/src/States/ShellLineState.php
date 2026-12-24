@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\Models\Actor;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Classifying\Contracts\CommandClassifier;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
@@ -22,7 +23,7 @@ use App\Engine\States\ShellLineRewrite;
 use App\Engine\States\StartWithHook;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\ShellLines\FolderGuard;
-use Domain\Core\Agents\ShellLines\ProgramGuard;
+use Domain\Core\Agents\ShellLines\ProcessGuard;
 use Domain\Core\Agents\ShellLines\ReadOnlyLines;
 use Domain\Core\Agents\ShellLines\SecretGuard;
 use Domain\Core\Agents\ShellLines\ShellLineRewriter;
@@ -43,7 +44,7 @@ final class ShellLineState extends ActorState
         private readonly ShellLineReader $reader,
         private readonly CommandClassifier $classifier,
         private readonly StateBuilder $states,
-        private readonly ProgramGuard $programGuard,
+        private readonly ProcessGuard $processGuard,
         private readonly FolderGuard $folderGuard,
         private readonly SecretGuard $secretGuard,
         private readonly ReadOnlyLines $readOnlyLines,
@@ -54,10 +55,8 @@ final class ShellLineState extends ActorState
     // ----------[ Hooks ]----------
 
     /**
-     * Refuses a line that waits, that belongs in a process, as a subagent's tests, checks and builds do, that ends
-     * programs by their name on a user's machine, that leaves a subagent's folder or that holds a secret it cannot fill
-     * in. Any other line is rewritten so its commands run inside the wrapper, and the agent gets each segment without a
-     * rule to classify, a subagent as its parent. The command of a process is only refused when it ends programs.
+     * Refuses a shell line or a process that may not run, and rewrites any other line so its commands run inside the
+     * wrapper.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ShellLineRewrite|ShellLineProof|RecordShellSegmentsCommand|StartWithHook|StateResponse>
@@ -72,27 +71,40 @@ final class ShellLineState extends ActorState
         }
 
         foreach ($call->shellCall as $shell) {
-            $line = $this->reader->read($shell->command, ShellDialect::Bash);
-
-            foreach ($this->refusalOf($call, $line) as $reason) {
-                yield StateResponse::deny($reason);
-
-                return;
-            }
-
-            if ($this->readOnlyLines->includes($line)) {
-                yield new ShellLineProof();
-            }
-
-            yield from $this->rewriter->rewrite($this->actorId, $call, $shell, $line);
-            yield from $this->unknownCommandsOf($line);
+            yield from $this->reviewShell($call, $shell);
         }
     }
 
     // ----------[ Internals ]----------
 
     /**
-     * Why the line may not run as it was requested; none when it may.
+     * Refuses the line or rewrites it; the agent gets each segment without a rule to classify, a subagent as its parent.
+     *
+     * @param  HookCall  $call
+     * @param  ShellCall  $shell
+     * @return Generator<mixed, ShellLineRewrite|ShellLineProof|RecordShellSegmentsCommand|StartWithHook|StateResponse>
+     */
+    private function reviewShell(HookCall $call, ShellCall $shell): Generator
+    {
+        $line = $this->reader->read($shell->command, ShellDialect::Bash);
+
+        foreach ($this->refusalOf($call, $line) as $reason) {
+            yield StateResponse::deny($reason);
+
+            return;
+        }
+
+        if ($this->readOnlyLines->includes($line)) {
+            yield new ShellLineProof();
+        }
+
+        yield from $this->rewriter->rewrite($this->actorId, $call, $shell, $line);
+        yield from $this->unknownCommandsOf($line);
+    }
+
+    /**
+     * Why the line may not run as it was requested: it waits or belongs in a process, it ends programs by their name, it
+     * leaves the folder of a subagent, or it holds a secret that cannot be filled in; none when it may run.
      *
      * @param  HookCall  $call
      * @param  ShellLine  $line
@@ -106,10 +118,10 @@ final class ShellLineState extends ActorState
             return $waits;
         }
 
-        $endsPrograms = $this->programGuard->refusalOf($this->actorId, $line);
+        $endsProcesses = $this->processGuard->refusalOf($this->actorId, $line);
 
-        if ($endsPrograms->isDefined()) {
-            return $endsPrograms;
+        if ($endsProcesses->isDefined()) {
+            return $endsProcesses;
         }
 
         $leavesFolder = $this->folderGuard->refusalOf($this->actorId, $call, $line);
@@ -130,8 +142,8 @@ final class ShellLineState extends ActorState
     private function processRefusalOf(HookCall $call): Option
     {
         return $call->processCommand()
-            ->map(fn (string $command): ShellLine => $this->reader->read($command, ShellDialect::Bash))
-            ->flatMap(fn (ShellLine $line): Option => $this->programGuard->refusalOf($this->actorId, $line));
+            ->map($this->reader->read(?, ShellDialect::Bash))
+            ->flatMap($this->processGuard->refusalOf($this->actorId, ?));
     }
 
     /**
