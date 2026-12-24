@@ -40,6 +40,7 @@ return [
     'account_refused.throttled' => ':provider asks the journal to wait. Try again in a few minutes.',
     'account_refused.token_refused' => ':provider does not accept the token.',
     'account_refused.unavailable' => 'This service is not offered right now, or its file changed how it signs in. Connect the account again.',
+    'account_refused.without_chat' => 'This integration belongs to no chat.',
     'account_refused.wrong_answer' => ':provider answered in a way the journal cannot use. Try again later.',
 
     // ----------[ Account Resource ]----------
@@ -148,6 +149,7 @@ return [
     'frontend.overview.history' => 'History',
     'frontend.overview.sign_in' => 'Sign-in',
     'frontend.overview.state' => 'State',
+    'frontend.overview.used_in' => 'Used in',
     'frontend.proposal_reading.address' => 'Address',
     'frontend.proposal_reading.retry' => 'Try again',
     'frontend.proposal_review.address' => 'Requests go to',
@@ -156,6 +158,7 @@ return [
     'frontend.proposal_review.name' => 'Name',
     'frontend.proposal_review.reach' => 'Used in',
     'frontend.proposal_review.refuse' => 'Deny',
+    'frontend.sign_in_form.remove_secret' => 'Remove secret',
 
     // ----------[ Change Message ]----------
 
@@ -368,6 +371,7 @@ return [
     // ----------[ Overview ]----------
 
     'overview.refused' => ':sign_in refused',
+    'overview.secret' => 'Secret',
 
     // ----------[ Pages ]----------
 
@@ -516,6 +520,7 @@ return [
     // ----------[ Reach ]----------
 
     'reach.all_chats' => 'All my chats',
+    'reach.no_chat' => 'No chat',
     'reach.this_chat' => 'This chat',
 
     // ----------[ Readiness ]----------

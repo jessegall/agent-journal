@@ -1,4 +1,4 @@
-import { PageComponentData, StepProgressData, DialogChoiceData, PageActionData, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, Icon, CreationFormData, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ListFiltersData, ListPagePagerData, ListResultsData, ListFrameData, ListLandingData, DialogDraftData, ListDetailData, PageLinkData, CodeBlockData, RecordReaderData, ReaderLineData } from '../core';
+import { PageComponentData, StepProgressData, DialogChoiceData, PageActionData, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, Icon, CreationFormData, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ListFiltersData, ListPagePagerData, ListResultsData, ListFrameData, ListLandingData, DialogDraftData, ListDetailData, PageLinkData, CodeBlockData, RecordReaderData, ReaderChoiceData, ReaderLineData } from '../core';
 import { RecordCardStatus, RecordCardValueData, ChatPanelData } from '../chat';
 export type AccountTokenDialog = {
 tokenForm: IntegrationTokenFormData,
@@ -119,6 +119,9 @@ readonly ownerName: string,
 readonly isOwner: boolean,
 readonly items: ChatIntegrationData[],
 readonly manageHref: string,
+};
+export type ChooseIntegrationReachData = {
+readonly reach: IntegrationReach,
 };
 export type CloneAttempt = {
 readonly containerName: string,
@@ -444,6 +447,7 @@ readonly version: number,
 readonly name: string | null,
 readonly definition: IntegrationDefinitionData | null,
 readonly inboxId: string | null,
+readonly keyToken: string | null,
 readonly signInRefusedAt: string | null,
 readonly connectCommand: string | null,
 readonly recipientName: string,
@@ -650,6 +654,9 @@ readonly refusal: string | null,
 readonly refusedAt: string | null,
 readonly address: string,
 readonly signIn: string,
+readonly signInKey: KeyLinkData | null,
+readonly usedIn: string,
+readonly reaches: ReaderChoiceData[],
 readonly actions: IntegrationActionLineData[],
 readonly versions: IntegrationVersionLineData[],
 readonly versionCount: number,
@@ -849,11 +856,21 @@ selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type KeyLinkData = {
+readonly name: string,
+readonly href: string,
+};
 export type LeftOutAction = {
 readonly key: string,
 readonly reason: string,
 };
 export type LineChange = 'added' | 'removed' | 'kept';
+export type LinkedKeyData = {
+readonly part: string,
+readonly token: string,
+readonly ownerId: string,
+readonly before: string,
+};
 export type ManifestDiagnostic = {
 readonly file: string,
 readonly field: string,
@@ -995,6 +1012,7 @@ readonly previous: string,
 export type RenewSignInData = {
 readonly previousReference: string,
 readonly reference: string,
+readonly keyToken: string | null,
 };
 export type ReplacedTextData = {
 readonly text: string,
@@ -1069,10 +1087,12 @@ readonly line: string,
 export type SavedSignInData = {
 readonly values: Record<string, string>,
 readonly grant: OAuthGrantData | null,
+readonly linkedKeys: LinkedKeyData[],
 };
 export type SealedIntegration = {
 readonly service: DescribedServiceData,
 readonly signInReference: string | null,
+readonly keyToken: string | null,
 };
 export type SealedIntegrationToken = {
 readonly identity: IntegrationIdentity,
@@ -1147,6 +1167,7 @@ readonly skipLabel: string | null,
 readonly cancelLabel: string | null,
 readonly refuseHref: string | null,
 readonly pageLabel: string | null,
+readonly keyPicker: PageComponentData | null,
 readonly givenClient: GivenClientFormData | null,
 };
 export type ServiceSourceDialog = {

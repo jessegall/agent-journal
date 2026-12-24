@@ -175,7 +175,7 @@ defineExpose({
                         class="flex-1"
                         :class="{
                             'font-mono tracking-[0.2em] uppercase': code,
-                            'pr-20': $slots.end,
+                            'pr-24': $slots.end,
                         }"
                         @keydown="submitFromKeys"
                     />

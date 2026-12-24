@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Integrations\Data\SavedSignInData;
 use Domain\Integrations\Data\ServiceDraftData;
@@ -12,6 +13,7 @@ use Domain\Integrations\Exceptions\ServiceDraftRefused;
 use Domain\Integrations\Http\Requests\StoreServiceSignInRequest;
 use Domain\Integrations\Http\Support\ServiceStep;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Support\LinkedKeys;
 use Domain\Integrations\Support\ServiceDraftCache;
 use Domain\Integrations\Support\ServiceReader;
 use Domain\Integrations\Support\SignInRenewer;
@@ -28,7 +30,9 @@ final readonly class StoreServiceSignInController
         private ServiceReader $services,
         private SignInSeal $signIns,
         private SignInRenewer $renewer,
+        private LinkedKeys $keys,
         private PageActionResponder $responses,
+        private CurrentActor $current,
     ) {}
 
     /**
@@ -41,9 +45,9 @@ final readonly class StoreServiceSignInController
         $choice = $kept->reading->signIn($request->string('choice')->toString());
 
         $signedIn = $choice
-            ->map(static fn (SignInChoiceData $way): ServiceDraftData => $kept->withSignIn(
+            ->map(fn (SignInChoiceData $way): ServiceDraftData => $kept->withSignIn(
                 $way->key,
-                $request->signIn($way),
+                $this->signInOf($request, $way),
             ))
             ->getOrCall(fn (): ServiceDraftData => $this->withoutNewSignIn($kept));
 
@@ -59,6 +63,24 @@ final readonly class StoreServiceSignInController
         $this->drafts->keep($signedIn);
 
         return $this->responses->backWithDialog(ServiceStep::reviewOf($signedIn));
+    }
+
+    /**
+     * What was typed or chosen for the way.
+     *
+     * @param  StoreServiceSignInRequest  $request
+     * @param  SignInChoiceData  $way
+     * @return SavedSignInData
+     *
+     * @throws ServiceDraftRefused when a saved key is gone, or cannot be sent
+     */
+    private function signInOf(StoreServiceSignInRequest $request, SignInChoiceData $way): SavedSignInData
+    {
+        $signIn = $request->signIn($way, $this->current->actor()->actorId());
+
+        $this->keys->assertUsable($signIn);
+
+        return $signIn;
     }
 
     /**

@@ -25,6 +25,7 @@ use Domain\Integrations\Commands\AcceptIntegrationProposal\AcceptIntegrationProp
 use Domain\Integrations\Commands\AllowAllActionsInChat\AllowAllActionsInChatCommand;
 use Domain\Integrations\Commands\AllowIntegrationChange\AllowIntegrationChangeCommand;
 use Domain\Integrations\Commands\CallIntegrationAction\CallIntegrationActionCommand;
+use Domain\Integrations\Commands\ChooseIntegrationReach\ChooseIntegrationReachCommand;
 use Domain\Integrations\Commands\ChooseProjectGithubAccount\ChooseProjectGithubAccountCommand;
 use Domain\Integrations\Commands\CreateDescribedAccount\CreateDescribedAccountCommand;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
@@ -94,9 +95,11 @@ use Domain\Integrations\Models\IntegrationChange;
 use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Support\OwnerGithubKeyReader;
 use Domain\Integrations\Support\RunningCloneWork;
+use Domain\Integrations\Support\SavedSecretKeys;
 use Domain\Integrations\Support\ServiceFileValidator;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\ProjectsDomain;
+use Domain\Secrets\SecretsDomain;
 use Illuminate\Container\Container;
 use Override;
 
@@ -123,6 +126,7 @@ use Override;
         CreateDescribedAccountCommand::class,
         UpdateDescribedAccountCommand::class,
         RestoreIntegrationDefinitionCommand::class,
+        ChooseIntegrationReachCommand::class,
         RenewSignInCommand::class,
         CreateIntegrationCallCommand::class,
         CreateIntegrationChangeCommand::class,
@@ -187,6 +191,7 @@ use Override;
         ReadActionsGrant::class,
         ActionApprovalGrant::class,
         ProfileActionOffers::class,
+        SavedSecretKeys::class,
         IntegrationChangeCard::class,
         IntegrationProposalCard::class,
         DeleteOldIntegrationChange::class,
@@ -213,7 +218,7 @@ final readonly class IntegrationsDomain implements Domain, GithubKeySource
     {
         return new DependencyDeclaration(
             required: [InboxesDomain::class, AgentsDomain::class, ProjectsDomain::class],
-            optional: [ProfilesDomain::class, ChatDomain::class],
+            optional: [ProfilesDomain::class, ChatDomain::class, SecretsDomain::class],
         );
     }
 

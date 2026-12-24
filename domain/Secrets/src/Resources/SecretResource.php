@@ -8,6 +8,7 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
 use App\Engine\Records\RecordReference;
 use App\Http\Pages\Contracts\CreatedNotice;
+use Domain\Secrets\Contracts\SecretContract;
 use Domain\Secrets\Models\Secret;
 use Illuminate\Support\Carbon;
 use Override;
@@ -20,7 +21,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  */
 #[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
-final class SecretResource extends JournalResource implements CreatedNotice
+final class SecretResource extends JournalResource implements CreatedNotice, SecretContract
 {
     /**
      * @param  string  $id

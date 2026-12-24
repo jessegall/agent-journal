@@ -60,6 +60,7 @@ use Override;
  * @property Carbon|null $updated_at
  * @property-read IntegrationAccount|null $account
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> approved()
  * @method static \App\Engine\Domains\ModelQuery<static> changing(\Domain\Integrations\Models\IntegrationAccount $account)
  * @method static \App\Engine\Domains\ModelQuery<static> endedWithoutIntegration()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -397,6 +398,17 @@ final class IntegrationProposal extends RootModel implements ActionableRecord, P
     protected function waiting(Builder $query): void
     {
         $query->where('status', IntegrationProposalStatus::Waiting)->where('expires_at', '>', now());
+    }
+
+    /**
+     * Limits the query to the proposals a user approved.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function approved(Builder $query): void
+    {
+        $query->where('status', IntegrationProposalStatus::Approved);
     }
 
     /**

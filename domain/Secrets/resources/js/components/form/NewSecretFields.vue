@@ -4,6 +4,7 @@ import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import Field from "@components/form/Field.vue";
 import { store } from "@generated/routes/secrets";
+import type { SecretChoiceData } from "@generated/types/secrets";
 import { translate } from "@shared/translate";
 
 /**
@@ -17,7 +18,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-    saved: [token: string];
+    saved: [secret: SecretChoiceData];
     cancel: [];
 }>();
 
@@ -41,7 +42,7 @@ function save(): void {
         only: ["secretChoices", "composer"],
         preserveState: true,
         preserveScroll: true,
-        onSuccess: () => emit("saved", page.flash.secretToken as string),
+        onSuccess: () => emit("saved", { name: form.name.trim(), token: page.flash.secretToken as string }),
         onFinish: () => form.reset("value"),
     });
 }

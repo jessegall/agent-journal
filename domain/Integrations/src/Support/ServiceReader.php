@@ -32,6 +32,7 @@ final readonly class ServiceReader
         private OpenApiReader $specs,
         private RemoteToolReader $tools,
         private RemoteSignIn $remote,
+        private LinkedKeys $keys,
     ) {}
 
     /**
@@ -119,7 +120,7 @@ final readonly class ServiceReader
      */
     public function readServerWith(string $url, #[SensitiveParameter] SavedSignInData $signIn): ServiceReadingData
     {
-        return $this->tools->read($url, [RemoteSignIn::credential()], $signIn);
+        return $this->tools->read($url, [RemoteSignIn::credential()], $this->keys->filledIn($signIn));
     }
 
     /**

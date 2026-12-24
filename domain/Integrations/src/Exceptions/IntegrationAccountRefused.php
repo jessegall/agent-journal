@@ -177,6 +177,14 @@ final class IntegrationAccountRefused extends DomainRefusal
     }
 
     /**
+     * Refuses to use an integration in one chat when it never belonged to one.
+     */
+    public static function withoutChat(): self
+    {
+        return new self('integration.without_chat', __('integrations.account_refused.without_chat'));
+    }
+
+    /**
      * Refuses an answer the journal cannot use: a redirect, one too large or one of the wrong shape.
      */
     public static function unusableResponse(string $provider): self

@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import KeyField from "./KeyField.vue";
 import ReplacedText from "./ReplacedText.vue";
 import ServiceForm from "./ServiceForm.vue";
 import StepButtons from "@components/layout/StepButtons.vue";
 import { useForm } from "@inertiajs/vue3";
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
@@ -43,6 +44,8 @@ const page = useForm({
 
 const refusal = useForm({});
 
+const savedKeys = ref<Record<string, { name: string; token: string } | null>>({});
+
 // ----------[ Composables ]----------
 
 const { close } = useDialog();
@@ -52,17 +55,27 @@ const { close } = useDialog();
 const ways = computed(() => props.signInForm.ways.map((offered) => ({ value: offered.key, label: offered.label })));
 const way = computed(() => props.signInForm.ways.find((offered) => offered.key === form.choice));
 const isPageReady = computed(() => !props.signInForm.givenClient || page.client.trim() !== "");
-const isFilled = computed(() => way.value?.fields.every((field) => form.values[field.name]) ?? false);
+const isFilled = computed(
+    () => way.value?.fields.every((field) => form.values[field.name] || savedKeys.value[field.name]) ?? false,
+);
 
 // ----------[ Methods ]----------
 
 function store(): void {
-    form.post(props.signInForm.storeHref, {
+    form.transform((typed) => ({ ...typed, keys: chosenTokens() })).post(props.signInForm.storeHref, {
         only: ["errors"],
         preserveScroll: true,
         preserveState: true,
         onSuccess: finish,
     });
+}
+
+function chosenTokens(): Record<string, string> {
+    const names = way.value?.fields.map((field) => field.name) ?? [];
+
+    return Object.fromEntries(
+        names.flatMap((name) => (savedKeys.value[name] ? [[name, savedKeys.value[name].token]] : [])),
+    );
 }
 
 function finish(): void {
@@ -125,14 +138,20 @@ function openPage(): void {
             </Field>
         </template>
         <template v-for="field in way?.fields" :key="field.name">
-            <Field
-                v-model="form.values[field.name]"
-                :label="field.label"
-                :hint="field.isSecret && !form.errors.values ? signInForm.note : undefined"
-                :error="field.isSecret ? form.errors.values : undefined"
-                :secret="field.isSecret"
-                @submit="store"
-            />
+            <template v-if="field.isSecret">
+                <KeyField
+                    v-model="form.values[field.name]"
+                    v-model:saved="savedKeys[field.name]"
+                    :label="field.label"
+                    :hint="form.errors.values ? undefined : signInForm.note"
+                    :error="form.errors.values"
+                    :picker="signInForm.keyPicker"
+                    @submit="store"
+                />
+            </template>
+            <template v-else>
+                <Field v-model="form.values[field.name]" :label="field.label" @submit="store" />
+            </template>
         </template>
         <StepButtons class="ml-auto">
             <template v-if="signInForm.refuseHref">

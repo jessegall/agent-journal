@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Data;
 
+use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
+use App\Http\Data\ReaderChoiceData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -21,6 +24,9 @@ final class IntegrationOverviewData extends JournalData
      * @param  Option<string>  $refusedAt
      * @param  string  $address
      * @param  string  $signIn
+     * @param  Option<KeyLinkData>  $signInKey  the saved key it points at, for its owner
+     * @param  string  $usedIn
+     * @param  list<ReaderChoiceData>  $reaches  where its owner can have it used; none when there is nothing to choose
      * @param  list<IntegrationActionLineData>  $actions
      * @param  list<IntegrationVersionLineData>  $versions  the newest first
      * @param  int  $versionCount
@@ -34,6 +40,11 @@ final class IntegrationOverviewData extends JournalData
         public readonly Option $refusedAt,
         public readonly string $address,
         public readonly string $signIn,
+        #[WithCastAndTransformer(OptionCast::class, KeyLinkData::class)]
+        public readonly Option $signInKey,
+        public readonly string $usedIn,
+        #[DataCollectionOf(ReaderChoiceData::class)]
+        public readonly array $reaches,
         #[DataCollectionOf(IntegrationActionLineData::class)]
         public readonly array $actions,
         #[DataCollectionOf(IntegrationVersionLineData::class)]

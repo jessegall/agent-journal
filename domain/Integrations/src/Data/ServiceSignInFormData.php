@@ -8,8 +8,11 @@ use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\PageComponentData;
 use Domain\Integrations\Commands\RefuseIntegrationProposal\RefuseIntegrationProposalCommand;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Support\LinkedKeys;
+use Illuminate\Container\Container;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -34,6 +37,7 @@ final class ServiceSignInFormData extends JournalData
      * @param  Option<string>  $cancelLabel  closes the form; only when signing in is all it does
      * @param  Option<string>  $refuseHref  where the change of an agent is refused; none for any other service
      * @param  Option<string>  $pageLabel  none for a service without a sign-in page
+     * @param  Option<PageComponentData>  $keyPicker  what a saved key is chosen with; none while nothing keeps them
      * @param  Option<GivenClientFormData>  $givenClient  none when the page needs no client of the user's
      */
     public function __construct(
@@ -51,6 +55,8 @@ final class ServiceSignInFormData extends JournalData
         public readonly Option $cancelLabel,
         public readonly Option $refuseHref,
         public readonly Option $pageLabel,
+        #[WithCastAndTransformer(OptionCast::class, PageComponentData::class)]
+        public readonly Option $keyPicker,
         #[WithCastAndTransformer(OptionCast::class, GivenClientFormData::class)]
         public readonly Option $givenClient,
     ) {}
@@ -76,6 +82,7 @@ final class ServiceSignInFormData extends JournalData
             'pageHref' => route('integrations.services.remote-sign-in', $draft->id),
             ...self::skipOf($draft),
             ...self::pageOf($draft, $host),
+            'keyPicker' => Container::getInstance()->make(LinkedKeys::class)->picker(),
             'givenClient' => Option::when(
                 $draft->reading->needsGivenClient,
                 static fn (): GivenClientFormData => GivenClientFormData::returningTo($returnAddress),

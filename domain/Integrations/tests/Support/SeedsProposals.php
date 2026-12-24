@@ -7,7 +7,12 @@ namespace Domain\Integrations\Tests\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Mcp\JournalServer;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Integrations\Commands\AcceptIntegrationProposal\AcceptIntegrationProposalCommand;
+use Domain\Integrations\Data\ActionChoiceData;
+use Domain\Integrations\Data\ServiceDraftData;
+use Domain\Integrations\Enums\IntegrationReach;
 use Domain\Integrations\Mcp\Tools\CreateIntegrationProposalTool;
+use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationProposal;
 use Laravel\Mcp\Server\Testing\TestResponse;
 use Tests\Support\EngineTestCase;
@@ -72,5 +77,21 @@ trait SeedsProposals
         $this->propose()->assertHasNoErrors();
 
         return IntegrationProposal::query()->sole();
+    }
+
+    /**
+     * The proposed weather service, approved for the reach.
+     */
+    protected function approvedIntegration(IntegrationReach $reach): IntegrationAccount
+    {
+        $proposal = $this->proposal();
+        $draft = ServiceDraftData::ofProposal($proposal);
+
+        $service = $draft->withSignIn($draft->reading->signIns[0]->key, $this->weatherSignIn())
+            ->toService('Weather', ActionChoiceData::from(['isAll' => true]), $reach->inboxOf($this->chatId));
+
+        $this->dispatch(new AcceptIntegrationProposalCommand($proposal->id, $service));
+
+        return IntegrationAccount::query()->sole();
     }
 }

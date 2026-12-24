@@ -27,6 +27,7 @@ final readonly class SignInRenewer
     public function __construct(
         private SignInSeal $signIns,
         private SecretStorage $secrets,
+        private LinkedKeys $keys,
         private RemoteToolReader $tools,
         private ActionRequestBuilder $requests,
         private ActionSender $sender,
@@ -53,7 +54,7 @@ final readonly class SignInRenewer
             throw $refused;
         }
 
-        $this->save($account, $reference);
+        $this->save($account, $signIn, $reference);
     }
 
     /**
@@ -61,17 +62,22 @@ final readonly class SignInRenewer
      */
     public function keep(IntegrationAccount $account, #[SensitiveParameter] SavedSignInData $signIn): void
     {
-        $this->save($account, $this->signIns->seal($signIn, $account->secretOwner()));
+        $this->save($account, $signIn, $this->signIns->seal($signIn, $account->secretOwner()));
     }
 
     /**
      * Puts the sealed sign-in in the place of the one the integration had.
      */
-    private function save(IntegrationAccount $account, string $reference): void
-    {
+    private function save(
+        IntegrationAccount $account,
+        #[SensitiveParameter] SavedSignInData $signIn,
+        string $reference,
+    ): void {
         $previous = $account->secret_reference->getOrThrow(ServiceDraftRefused::signInMissing());
 
-        $this->commands->dispatch(new RenewSignInCommand($account->id, RenewSignInData::new($previous, $reference)));
+        $data = RenewSignInData::new($previous, $reference, $signIn->keyToken());
+
+        $this->commands->dispatch(new RenewSignInCommand($account->id, $data));
     }
 
     /**
@@ -89,7 +95,9 @@ final readonly class SignInRenewer
 
         try {
             if ($definition->source->is(IntegrationSource::Mcp)) {
-                $this->tools->read($definition->destination, $definition->signIn, $signIn);
+                $filled = $this->keys->filledIn($signIn);
+
+                $this->tools->read($definition->destination, $definition->signIn, $filled);
 
                 return;
             }

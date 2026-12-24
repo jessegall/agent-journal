@@ -19,7 +19,10 @@ const overview: IntegrationOverviewData = {
     refusal: "Token refused",
     refusedAt: new Date().toISOString(),
     address: "https://api.stock.example/v1",
-    signIn: "Token",
+    signIn: "Secret",
+    signInKey: { name: "Stock key", href: "/secrets/1" },
+    usedIn: "Restock",
+    reaches: [],
     actions: [{ key: "stock", label: "Get stock", request: "GET /stock", permission: "At once" }],
     versions: [
         { number: 2, title: "Version 2", change: "1 new", people: "By Wren", at: new Date().toISOString(), undo },
@@ -72,6 +75,8 @@ describe("IntegrationReader", () => {
 
         expect(shown.attributes("data-fields")).toBe("0");
         expect(shown.get("[data-integration-facts] .text-tone-warn").text()).toContain("Sign in again · Token refused");
+        expect(shown.get("[data-sign-in-key]").attributes("href")).toBe("/secrets/1");
+        expect(shown.get("[data-integration-facts]").text()).toContain("Restock");
         expect(shown.get("[data-integration-actions]").text()).toContain("GET /stock");
         expect(shown.findAll("[data-integration-version]")).toHaveLength(2);
         expect(shown.findAll("[data-version-undo]")).toHaveLength(1);

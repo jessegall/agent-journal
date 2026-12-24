@@ -6,17 +6,21 @@ namespace Domain\Integrations\Http\Resolvers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Integrations\Data\IntegrationActionLineData;
 use Domain\Integrations\Data\IntegrationDefinitionData;
 use Domain\Integrations\Data\IntegrationOverviewData;
+use Domain\Integrations\Data\KeyLinkData;
 use Domain\Integrations\Http\Requests\IntegrationRequest;
 use Domain\Integrations\Http\Support\IntegrationCallReader;
 use Domain\Integrations\Http\Support\IntegrationHistoryReader;
+use Domain\Integrations\Http\Support\IntegrationReachReader;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationCall;
 use Domain\Integrations\Policies\IntegrationAccountPolicy;
+use Domain\Integrations\Support\LinkedKeys;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -36,6 +40,8 @@ final readonly class IntegrationOverviewResolver implements PageResolver
         private IntegrationRequest $request,
         private IntegrationHistoryReader $history,
         private IntegrationCallReader $calls,
+        private IntegrationReachReader $reaches,
+        private LinkedKeys $keys,
         private IntegrationAccountPolicy $policy,
         private CurrentActor $current,
     ) {}
@@ -74,7 +80,12 @@ final readonly class IntegrationOverviewResolver implements PageResolver
             ])),
             refusedAt: $refusedAt,
             address: $definition->destination,
-            signIn: $definition->signInLabel(),
+            signIn: $account->key_token->isDefined()
+                ? __('integrations.overview.secret')
+                : $definition->signInLabel(),
+            signInKey: $this->keyOf($account),
+            usedIn: $this->reaches->usedIn($account),
+            reaches: $this->reaches->choicesOf($account),
             actions: IntegrationActionLineData::collect($definition->actions),
             versions: $this->history->linesOf($account),
             versionCount: $account->versions()->count(),
@@ -82,6 +93,25 @@ final readonly class IntegrationOverviewResolver implements PageResolver
             callCount: $calls->count(),
             callsHref: route('integrations.calls', $account->id),
         );
+    }
+
+    /**
+     * The saved key the integration signs in with, for its owner, who alone can open it.
+     *
+     * @param  IntegrationAccount  $account
+     * @return Option<KeyLinkData>
+     */
+    private function keyOf(IntegrationAccount $account): Option
+    {
+        $ownerId = $account->owner_actor_id;
+
+        if (! $account->isOwnedBy($this->current->actor())) {
+            return new None();
+        }
+
+        return Option::fromOption($account->key_token)->flatMap(fn (string $token): Option => (
+            $this->keys->linkTo($token, $ownerId)
+        ));
     }
 
     /**

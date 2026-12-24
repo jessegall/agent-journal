@@ -52,6 +52,7 @@ use Domain\Integrations\Dto\IntegrationIdentity;
 use Domain\Integrations\Dto\SealedIntegration;
 use Domain\Integrations\Dto\SealedIntegrationToken;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
+use Domain\Integrations\Enums\IntegrationReach;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Events\ConnectCodeRenewed;
 use Domain\Integrations\Events\IntegrationAccountCreated;
@@ -103,6 +104,7 @@ use Override;
  * @property ClearableOption<IntegrationDefinitionData> $definition
  * @property array<array-key, mixed> $allowed_chats
  * @property ClearableOption<string> $inbox_id
+ * @property ClearableOption<string> $key_token
  * @property ClearableOption<string> $sign_in_refused_at
  * @property-read Option<string> $connect_command
  * @property-read Collection<int, RepositoryImport> $imports
@@ -219,6 +221,7 @@ final class IntegrationAccount extends RootModel implements
             'definition' => ClearableOption::asCast(IntegrationDefinitionData::class),
             'allowed_chats' => 'array',
             'inbox_id' => ClearableOption::class,
+            'key_token' => ClearableOption::class,
             'sign_in_refused_at' => ClearableOption::class,
         ];
     }
@@ -314,6 +317,10 @@ final class IntegrationAccount extends RootModel implements
 
         foreach ($sealed->signInReference as $reference) {
             $account->secret_reference = $reference;
+        }
+
+        foreach ($sealed->keyToken as $token) {
+            $account->key_token = $token;
         }
 
         foreach ($service->inboxId as $inboxId) {
@@ -416,6 +423,24 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
+     * Has the agents of its own chat use the integration, or those of every chat of its owner; nobody but the owner may.
+     */
+    public function useIn(Actor $actor, IntegrationReach $reach): void
+    {
+        $this->assertHeldBy($this->owner_actor_id, $actor);
+
+        if ($reach->is(IntegrationReach::OneChat)) {
+            $this->inbox_id = $this->ownInboxId()->getOrThrow(IntegrationAccountRefused::withoutChat());
+        } else {
+            $this->inbox_id->clear();
+        }
+
+        $this->save();
+
+        $this->raise(new IntegrationAccountUpdated($this->id, $this->number, $this->actor_id));
+    }
+
+    /**
      * Puts a renewed sign-in in the place of the one it was renewed from; refused when the account holds another by now.
      */
     public function renewSignIn(RenewSignInData $data): void
@@ -424,6 +449,8 @@ final class IntegrationAccount extends RootModel implements
 
         $this->secret_reference = $data->reference;
         $this->sign_in_refused_at->clear();
+
+        $this->pointAtKey($data->keyToken);
 
         $this->save();
 
@@ -614,6 +641,16 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
+     * What agents proposed that became this integration, or changed it.
+     *
+     * @return HasMany<IntegrationProposal, $this>
+     */
+    public function proposals(): HasMany
+    {
+        return $this->hasMany(IntegrationProposal::class, 'account_id');
+    }
+
+    /**
      * The owner actor of the integration account.
      *
      * @return BelongsTo<Models\Actor, $this>
@@ -680,6 +717,25 @@ final class IntegrationAccount extends RootModel implements
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The one chat the integration belongs to: where it is used, or else where an agent first proposed it; none for one
+     * its owner added alone.
+     *
+     * @return Option<string>
+     */
+    public function ownInboxId(): Option
+    {
+        if ($this->inbox_id->isDefined()) {
+            return Option::fromOption($this->inbox_id);
+        }
+
+        return $this->proposals()
+            ->approved()
+            ->oldest('id')
+            ->option()
+            ->map(static fn (IntegrationProposal $proposal): string => $proposal->inbox_id);
+    }
 
     /**
      * {@inheritDoc}
@@ -1206,11 +1262,27 @@ final class IntegrationAccount extends RootModel implements
         $this->secret_reference->clear();
         $this->sign_in_refused_at->clear();
 
+        $this->pointAtKey($sealed->keyToken);
+
         foreach ($sealed->signInReference as $reference) {
             $this->secret_reference = $reference;
         }
 
         return $unused;
+    }
+
+    /**
+     * Keeps which saved key the sign-in points at; none when it holds its own.
+     *
+     * @param  Option<string>  $keyToken
+     */
+    private function pointAtKey(Option $keyToken): void
+    {
+        $this->key_token->clear();
+
+        foreach ($keyToken as $token) {
+            $this->key_token = $token;
+        }
     }
 
     /**
