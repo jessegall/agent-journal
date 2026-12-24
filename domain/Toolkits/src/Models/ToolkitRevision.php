@@ -80,6 +80,8 @@ final class ToolkitRevision extends ChildModel
 
         $revision->save();
 
+        $entry->unsetRelation('latestRevision');
+
         return $revision;
     }
 

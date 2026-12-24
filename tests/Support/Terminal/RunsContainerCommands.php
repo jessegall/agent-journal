@@ -31,6 +31,7 @@ trait RunsContainerCommands
         'bundle/programs/docker' => 'resources/terminal/programs/docker',
         'bundle/bin/journal-command-executor' => 'app/Drivers/resources/journal-command-executor.sh',
         'machine/docker' => 'tests/Fixtures/Terminals/docker-container.sh',
+        'machine/sleep' => 'tests/Fixtures/Terminals/short-sleep.sh',
     ];
 
     /**

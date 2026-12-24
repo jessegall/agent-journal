@@ -92,6 +92,7 @@ final readonly class GitPackageFetcher
             'not-https' => PluginRefused::notHttps(),
             'invalid-manifest' => PluginRefused::invalidManifest(),
             'unsafe-path' => PluginRefused::unsafePath($path),
+            'missing-file' => PluginRefused::missingFile($path),
             'not-a-file' => PluginRefused::notPlainFile($path),
             'too-large' => PluginRefused::tooLarge(),
             default => PluginRefused::unreachable(),

@@ -595,7 +595,7 @@ return [
     'storage.label.earlier' => 'Earlier files, from :time',
     'storage.label.moved' => 'Files copied :time',
     'storage.label.restored' => 'Files restored :time',
-    'storage.label.worktree' => 'Worktree',
+    'storage.label.worktree' => 'Copy of a subagent',
 
     // ----------[ Storage Delete Dialog ]----------
 

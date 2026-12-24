@@ -6,6 +6,7 @@ namespace Domain\Plugins\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use Domain\Plugins\Enums\ProjectPluginState;
+use Domain\Plugins\Enums\RunReach;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Jobs\RunPluginCheck;
 use Domain\Plugins\Models\Plugin;
@@ -21,11 +22,13 @@ final readonly class CheckStarter
     public function __construct(private WorkingFolderReader $workingFolders) {}
 
     /**
-     * The new run of the plugin's check on the project.
+     * The new run of the plugin's check on the changes or the whole project.
      */
-    public function start(Plugin $plugin, string $projectId, Actor $actor): PluginCheckRun
+    public function start(string $pluginId, string $projectId, Actor $actor, RunReach $reach): PluginCheckRun
     {
         OwnerOnly::assert($actor);
+
+        $plugin = Plugin::query()->findOrFail($pluginId);
 
         $choice = $plugin->projectPlugins()
             ->where('project_id', $projectId)
@@ -34,7 +37,7 @@ final readonly class CheckStarter
 
         $this->workingFolders->requireFolderOfProject($choice->workingFolder());
 
-        $run = PluginCheckRun::queuedFor($choice, $actor->actorId());
+        $run = PluginCheckRun::createFor($choice, $actor->actorId(), $reach);
 
         try {
             dispatch(new RunPluginCheck($plugin->id, $run->id));

@@ -89,6 +89,7 @@ final readonly class ProjectPluginReader
             'state' => StateLabelData::fromPluginCheckRun($run),
             'at' => $run->created_at,
             'by' => $names[$run->actor_id],
+            'reach' => $run->reach->label(),
             'href' => route('plugins.checks.show', [$plugin->id, $run->id]),
         ]))->values()->all();
     }

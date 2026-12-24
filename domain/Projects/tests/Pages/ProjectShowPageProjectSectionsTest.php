@@ -20,6 +20,7 @@ use Domain\Projects\Data\CloneProjectRepositoryData;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\ProjectPlaceData;
 use Domain\Projects\Enums\DockerAction;
+use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectDockerStatus;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\ProjectTransferStatus;
@@ -254,6 +255,19 @@ final class ProjectShowPageProjectSectionsTest extends EngineTestCase
             ))
             ->where('sections.backups.rows.0.text', __('projects.reader.backup_running'))
             ->where('sections.backups.rows.1.actions.0.label', __('projects.actions.restore')));
+    }
+
+    public function test_the_copy_of_a_subagent_stands_with_the_name_of_that_subagent(): void
+    {
+        $owner = $this->actor();
+        $project = $this->readyProject();
+        $copy = $this->readyCopy($project, $this->agentsDocker(), FolderMode::Worktree);
+        $line = implode(' · ', [ProjectStorageStatus::Ready->label(), $owner->name()]);
+
+        $this->showsSections($project, fn (AssertableInertia $page) => $page
+            ->where('sections.files.rows', fn (Collection $rows): bool => $rows->contains(
+                static fn (array $row): bool => $row['key'] === $copy->id && $row['line'] === $line,
+            )));
     }
 
     public function test_docker_shows_each_folder_a_refused_one_with_what_to_do_and_none_once_it_is_off(): void

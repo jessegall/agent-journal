@@ -22,9 +22,9 @@ use Tests\Support\EngineTestCase;
 #[Tests(CodeCommandmentsChecker::class)]
 final class CodeCommandmentsCheckerTest extends EngineTestCase
 {
-    private const string SNAPSHOT = "head\tabc\nchange\t M\tsrc/Order.php\nchange\tD \tsrc/Gone.php\n"
-        ."change\t??\tnotes.md\nchange\tR \tsrc/Old.php -> src/New.php\nlines\t3\t9\tsrc/Order.php\n"
-        ."lines\t20\t20\tsrc/Order.php\nfile\tf00\t3\tsrc/Order.php\nfile\tf01\t3\tsrc/New.php\n"
+    private const string SNAPSHOT = "head\tabc\nreach\tchanges\nchange\t M\tsrc/Order.php\n"
+        ."change\tD \tsrc/Gone.php\nchange\t??\tnotes.md\nchange\tR \tsrc/Old.php -> src/New.php\n"
+        ."lines\t3\t9\tsrc/Order.php\nlines\t20\t20\tsrc/Order.php\nfile\tf00\t3\tsrc/Order.php\nfile\tf01\t3\tsrc/New.php\n"
         ."file\tf02\t3\tsrc/Same.php\nresult\tcaptured\n";
 
     private const array REPORT = [

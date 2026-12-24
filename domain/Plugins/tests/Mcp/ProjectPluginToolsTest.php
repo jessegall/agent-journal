@@ -15,13 +15,14 @@ use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Tests\Support\SeedsImportedReleases;
 use Override;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
 
 #[Tests(CompareProjectPluginTool::class)]
 #[Tests(UpdateProjectPluginTool::class)]
 #[Tests(UpdateProjectPluginAccessTool::class)]
 #[Tests(RestoreProjectPluginTool::class)]
-#[Tests(UpdateProjectPluginSettingsTool::class)]
+#[ToolTest(UpdateProjectPluginSettingsTool::class)]
 final class ProjectPluginToolsTest extends EngineTestCase
 {
     use SeedsImportedReleases;

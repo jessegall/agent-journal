@@ -7,7 +7,6 @@ namespace Domain\Core\Agents\Commands\ObserveNativeSubagent;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Data\NativeSubagentData;
-use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Dto\FamilyLink;

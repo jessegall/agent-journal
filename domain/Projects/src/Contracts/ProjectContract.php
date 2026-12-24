@@ -30,6 +30,13 @@ interface ProjectContract extends ApiRecord
     public string $shortName { get; }
 
     /**
+     * The branch its work starts from; none while Git decides.
+     *
+     * @var Option<string>
+     */
+    public Option $branch { get; }
+
+    /**
      * The project it joined, which holds the folder of both; none for a project that holds its own.
      *
      * @var Option<string>

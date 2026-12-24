@@ -69,6 +69,7 @@ use Override;
  * @property-read ProjectStorage $storage
  *
  * @method static \App\Engine\Domains\ModelQuery<static> activeOf(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> agentWorktrees()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forAssignment(string $inboxId)
@@ -581,6 +582,17 @@ final class ProjectCheckout extends RootModel
     protected function worktreesOf(Builder $query, string $storageId): void
     {
         $query->where('mode', FolderMode::Worktree)->where('source_id', $storageId);
+    }
+
+    /**
+     * Limits the records to the worktrees made for one agent, without those it shares with a child of its own.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function agentWorktrees(Builder $query): void
+    {
+        $query->where('mode', FolderMode::Worktree)->notShared();
     }
 
     /**

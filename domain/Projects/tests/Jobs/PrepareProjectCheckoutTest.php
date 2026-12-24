@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\MountSource;
 use Domain\Projects\Commands\CloneProjectRepository\CloneProjectRepositoryCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
@@ -109,25 +110,17 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
 
     public function test_a_worktree_of_the_repository_the_journal_keeps_starts_from_its_newest_commit(): void
     {
-        $project = $this->linkedProject('https://github.com/octo-test/atlas.git');
         $docker = $this->agentsDocker();
-
-        Queue::fake([PrepareProjectRepository::class]);
-
-        $this->dispatch(new CloneProjectRepositoryCommand($project->id, CloneProjectRepositoryData::new('version-6')));
-
-        $preparation = new PrepareProjectRepository($project->id, $project->allOperations()->sole()->id);
-
-        $this->app->make(Dispatcher::class)->dispatchSync($preparation);
+        $project = $this->clonedProject();
 
         Bus::fake([PrepareProjectCheckout::class]);
 
-        $checkout = $this->createCheckoutFor($project->fresh(), FolderMode::Worktree);
+        $checkout = $this->createCheckoutFor($project, FolderMode::Worktree);
         $before = count($docker->startedContainers);
 
         $docker->output = 'commit '.self::COMMIT."\nbranch version-6\n";
 
-        $this->runJob($project->fresh(), $checkout);
+        $this->runJob($project, $checkout);
 
         [$newest, $added] = array_slice($docker->startedContainers, $before);
 
@@ -136,6 +129,27 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         $this->assertSame('https://github.com/', $newest->environment->valueOf('GIT_CONFIG_VALUE_0')->get());
         $this->assertSame(['journal'], array_keys($newest->hosts));
         $this->assertSame(self::COMMIT, $added->environment->valueOf('BASE')->get());
+    }
+
+    public function test_the_project_folder_the_journal_keeps_moves_to_its_newest_commit(): void
+    {
+        $docker = $this->agentsDocker();
+        $project = $this->clonedProject();
+
+        Bus::fake([PrepareProjectCheckout::class]);
+
+        $checkout = $this->createCheckoutFor($project, FolderMode::ProjectFolder);
+        $before = count($docker->startedContainers);
+
+        $docker->output = 'commit '.self::COMMIT."\nbranch version-6\n";
+
+        $this->runJob($project, $checkout);
+
+        $started = array_slice($docker->startedContainers, $before);
+
+        $this->assertSame(['forward', 'read'], self::modesOf($started));
+        $this->assertFalse($started[0]->mounts[0]->isReadOnly);
+        $this->assertSame(self::COMMIT, $checkout->fresh()->start_commit->get());
     }
 
     public function test_a_worktree_that_is_not_the_one_asked_for_fails_closed(): void
@@ -175,7 +189,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         $this->assertTrue($checkout->fresh()->start_commit->isEmpty());
     }
 
-    public function test_the_project_folder_is_only_read_and_confirmed(): void
+    public function test_a_project_folder_of_the_user_is_only_read_and_confirmed(): void
     {
         $this->actor();
 
@@ -185,8 +199,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
 
         $this->runJob($project, $checkout);
 
-        $this->assertCount(1, $docker->startedContainers);
-        $this->assertSame('read', $docker->startedContainers[0]->environment->valueOf('MODE')->get());
+        $this->assertSame(['read'], self::modesOf($docker->startedContainers));
         $this->assertSame(self::COMMIT, $checkout->fresh()->start_commit->get());
     }
 
@@ -254,6 +267,38 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         $this->assertCount(1, $docker->startedContainers);
         $this->assertSame('read', $docker->startedContainers[0]->environment->valueOf('MODE')->get());
         $this->assertSame(ProjectCheckoutStatus::Ready, $checkout->fresh()->status);
+    }
+
+    /**
+     * A project whose repository the journal cloned from GitHub into a volume of its own.
+     */
+    private function clonedProject(): Project
+    {
+        $project = $this->linkedProject('https://github.com/octo-test/atlas.git');
+
+        Queue::fake([PrepareProjectRepository::class]);
+
+        $this->dispatch(new CloneProjectRepositoryCommand($project->id, CloneProjectRepositoryData::new('version-6')));
+
+        $preparation = new PrepareProjectRepository($project->id, $project->allOperations()->sole()->id);
+
+        $this->app->make(Dispatcher::class)->dispatchSync($preparation);
+
+        return $project->fresh();
+    }
+
+    /**
+     * What each container was started for.
+     *
+     * @param  list<ContainerStart>  $started
+     * @return list<string>
+     */
+    private static function modesOf(array $started): array
+    {
+        return array_map(
+            static fn (ContainerStart $container): string => $container->environment->valueOf('MODE')->get(),
+            $started,
+        );
     }
 
     /**

@@ -19,6 +19,7 @@ use Domain\Plugins\Dto\ReportedFinding;
 use Domain\Plugins\Enums\CheckoutScope;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\CheckTrigger;
+use Domain\Plugins\Enums\RunReach;
 use Domain\Plugins\Enums\SnapshotResult;
 use Domain\Plugins\Enums\WaitReason;
 use Domain\Plugins\Events\PluginCheckEnded;
@@ -69,11 +70,14 @@ use Override;
  * @property-read int|null $findings_count
  * @property string|null $scope
  * @property array<array-key, mixed>|null $gone
+ * @property RunReach $reach
  * @property-read Collection<int, PluginFinding> $findings
  * @property-read PluginRelease $release
  * @property-read Plugin $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> beforeRun(self $run)
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
+ * @method static \App\Engine\Domains\ModelQuery<static> forWholeProject()
  * @method static \App\Engine\Domains\ModelQuery<static> forWorkingFolder(\Domain\Plugins\Dto\WorkingFolder $workingFolder)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -84,6 +88,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> queued()
  * @method static \App\Engine\Domains\ModelQuery<static> replaced()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingForFolder()
+ * @method static \App\Engine\Domains\ModelQuery<static> withResult()
  *
  * @mixin \Eloquent
  */
@@ -147,6 +152,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
             'coverage' => CheckCoverageData::class.':default',
             'gone' => 'array',
             'trigger' => CheckTrigger::class,
+            'reach' => RunReach::class,
             'checkout_scope' => CheckoutScope::class,
         ];
     }
@@ -154,10 +160,15 @@ final class PluginCheckRun extends ChildModel implements Prunable
     // ----------[ Constructors ]----------
 
     /**
-     * A queued run of the choice's release in the folder it works in, under its current grant revision.
+     * A queued run of the choice's release in the folder it works in, under its current grant revision, over the changes
+     * or the whole project, for what set it off.
      */
-    public static function queuedFor(ProjectPlugin $choice, string $actorId): self
-    {
+    public static function createFor(
+        ProjectPlugin $choice,
+        string $actorId,
+        RunReach $reach,
+        CheckTrigger $trigger = CheckTrigger::Manual,
+    ): self {
         $run = new self();
 
         $run->plugin_id = $choice->plugin_id;
@@ -166,6 +177,8 @@ final class PluginCheckRun extends ChildModel implements Prunable
         $run->checkout_id = $choice->checkout_id;
         $run->actor_id = $actorId;
         $run->grant_revision = $choice->grant_revision;
+        $run->reach = $reach;
+        $run->trigger = $trigger;
 
         $run->save();
 
@@ -191,6 +204,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
         $run->grant_revision = $choice->grant_revision;
         $run->check_key = $data->checkKey;
         $run->trigger = CheckTrigger::Edits;
+        $run->reach = RunReach::Changes;
         $run->checkout_scope = $data->checkoutScope;
 
         $run->save();
@@ -379,6 +393,40 @@ final class PluginCheckRun extends ChildModel implements Prunable
     }
 
     /**
+     * Limits the runs to those that read the whole project.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forWholeProject(Builder $query): void
+    {
+        $query->where('reach', RunReach::Project);
+    }
+
+    /**
+     * Limits the runs to the earlier ones of the same check of the same plugin.
+     *
+     * @param  Builder<self>  $query
+     * @param  self  $run
+     */
+    #[Scope]
+    protected function beforeRun(Builder $query, self $run): void
+    {
+        $query->where('plugin_id', $run->plugin_id)->where('check_key', $run->check_key)->where('id', '<', $run->id);
+    }
+
+    /**
+     * Limits the runs to those that ended with a report on everything they read.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withResult(Builder $query): void
+    {
+        $query->whereIn('state', [CheckRunState::Passed, CheckRunState::Findings]);
+    }
+
+    /**
      * Limits the runs to those before the last one of the same plugin in the same project.
      *
      * @param  Builder<self>  $query
@@ -484,6 +532,23 @@ final class PluginCheckRun extends ChildModel implements Prunable
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The commit the last check of the whole project before this run read; none while no such check ended well.
+     *
+     * @return Option<string>
+     */
+    public function lastWholeHead(): Option
+    {
+        return self::queryUnder(Plugin::query())
+            ->forWorkingFolder($this->workingFolder())
+            ->beforeRun($this)
+            ->forWholeProject()
+            ->withResult()
+            ->newestFirst()
+            ->option()
+            ->flatMap(static fn (self $run): Option => Option::fromValue($run->head));
+    }
 
     /**
      * The runs that ended, but the newest of each plugin in each project: that one shows how the plugin stands there.

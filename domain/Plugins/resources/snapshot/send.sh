@@ -1,6 +1,6 @@
-# Sends the files a check reads from FOLDER, which a project is linked to, and writes nothing in it: the copy is made in
-# a temporary folder that is removed at the end. The lines before it set CHECK_PATH, PROCESS, KEY, FOLDER,
-# SETTINGS_FILE, PRIVATE_FILES and CAPTURE, the text of capture.sh. A folder that cannot be read is reported so.
+# Sends the files a check reads from FOLDER, which a project is linked to, by a temporary copy; it writes nothing there.
+# The lines before it set CHECK_PATH, PROCESS, KEY, FOLDER, SETTINGS_FILE, PRIVATE_FILES, REACH with its range, and
+# CAPTURE, the text of capture.sh. A folder that cannot be read is reported so.
 set -eu
 umask 077
 
@@ -20,6 +20,7 @@ main() {
 # Git writes nothing in the folder either, not even its index.
 capture() {
     env GIT_OPTIONAL_LOCKS=0 FOLDER="$FOLDER" TARGET="$WORK/files" SETTINGS_FILE="$SETTINGS_FILE" \
+        REACH="$REACH" MAIN_BRANCH="${MAIN_BRANCH:-}" SINCE="${SINCE:-}" \
         PRIVATE_FILES="$PRIVATE_FILES" TMPDIR="$WORK" sh -c "$CAPTURE"
 }
 

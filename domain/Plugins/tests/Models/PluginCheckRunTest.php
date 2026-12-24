@@ -15,6 +15,8 @@ use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\CheckReport;
 use Domain\Plugins\Dto\ReportedFinding;
 use Domain\Plugins\Enums\CheckRunState;
+use Domain\Plugins\Enums\RunReach;
+use Domain\Plugins\Enums\RunSchedule;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginFinding;
@@ -110,7 +112,7 @@ final class PluginCheckRunTest extends EngineTestCase
         $choice = Plugin::query()->findOrFail($waiting->plugin_id)->projectPlugins()->firstOrFail();
 
         $ended = array_map(fn (): PluginCheckRun => $this->seedAsCommand(static function () use ($choice): PluginCheckRun {
-            $run = PluginCheckRun::queuedFor($choice, 'actor-1');
+            $run = PluginCheckRun::createFor($choice, 'actor-1', RunReach::Project);
 
             $run->failQueued('timeout');
 
@@ -122,6 +124,31 @@ final class PluginCheckRunTest extends EngineTestCase
         $kept = PluginCheckRun::queryUnder(Plugin::query())->orderBy('id')->pluck('id')->all();
 
         $this->assertSame([$waiting->id, $ended[2]->id, $ended[3]->id], $kept);
+    }
+
+    public function test_the_changes_count_from_the_last_check_of_the_whole_project_that_ended_well(): void
+    {
+        $whole = $this->queuedRun();
+        $whole->endWith($whole->claimFor(60)->get(), $this->snapshot(), CheckReport::withoutChanges());
+
+        $failed = $this->anotherRunOf($whole);
+        $failed->failQueued('timeout');
+
+        $this->assertSame($whole->refresh()->head, $this->anotherRunOf($whole)->lastWholeHead()->get());
+        $this->assertTrue($whole->lastWholeHead()->isEmpty());
+    }
+
+    public function test_the_whole_project_is_checked_again_once_its_days_are_over(): void
+    {
+        $run = $this->queuedRun();
+        $choice = Plugin::query()->findOrFail($run->plugin_id)->projectPlugins()->firstOrFail();
+
+        $this->assertFalse($choice->isWholeRunDue(CarbonImmutable::now()->addDays(6)));
+        $this->assertTrue($choice->isWholeRunDue(CarbonImmutable::now()->addDays(8)));
+
+        $choice->whole_runs = RunSchedule::Never;
+
+        $this->assertFalse($choice->isWholeRunDue(CarbonImmutable::now()->addDays(8)));
     }
 
     public function test_work_whose_release_was_revoked_cannot_publish_findings(): void
@@ -250,7 +277,9 @@ final class PluginCheckRunTest extends EngineTestCase
     {
         $choice = Plugin::query()->findOrFail($run->plugin_id)->projectPlugins()->firstOrFail();
 
-        return $this->seedAsCommand(static fn (): PluginCheckRun => PluginCheckRun::queuedFor($choice, $run->actor_id));
+        return $this->seedAsCommand(
+            static fn (): PluginCheckRun => PluginCheckRun::createFor($choice, $run->actor_id, RunReach::Project),
+        );
     }
 
     /**
@@ -276,7 +305,7 @@ final class PluginCheckRunTest extends EngineTestCase
         $choice = Plugin::query()->findOrFail($release->pluginId)->projectPlugins()->firstOrFail();
 
         return $this->seedAsCommand(
-            static fn (): PluginCheckRun => PluginCheckRun::queuedFor($choice, $owner->actorId()),
+            static fn (): PluginCheckRun => PluginCheckRun::createFor($choice, $owner->actorId(), RunReach::Project),
         );
     }
 }

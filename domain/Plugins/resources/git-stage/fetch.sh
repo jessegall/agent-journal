@@ -87,6 +87,10 @@ refusal_of_files() {
                 return 0
                 ;;
         esac
+        if [ -z "$(git_plainly ls-tree --full-tree "$COMMIT" -- "$path")" ]; then
+            printf 'missing-file\t%s' "$path"
+            return 0
+        fi
         if ! is_plain_file "$path"; then
             printf 'not-a-file\t%s' "$path"
             return 0

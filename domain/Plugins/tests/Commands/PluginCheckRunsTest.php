@@ -7,12 +7,15 @@ namespace Domain\Plugins\Tests\Commands;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\MountSource;
+use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
 use Domain\Plugins\Commands\RetryPluginCheck\RetryPluginCheckCommand;
 use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
+use Domain\Plugins\Commands\StartWholeRun\StartWholeRunCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
 use Domain\Plugins\Commands\UpdateProjectPluginSettings\UpdateProjectPluginSettingsCommand;
 use Domain\Plugins\Contracts\PluginChecker;
@@ -25,8 +28,11 @@ use Domain\Plugins\Dto\FilesToCheck;
 use Domain\Plugins\Dto\ReportedFinding;
 use Domain\Plugins\Enums\CheckRuns;
 use Domain\Plugins\Enums\CheckRunState;
+use Domain\Plugins\Enums\CheckTrigger;
+use Domain\Plugins\Enums\RunReach;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Jobs\RunPluginCheck;
+use Domain\Plugins\Jobs\WholeRunStarter;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Support\CodeCommandmentsChecker;
 use Domain\Plugins\Tests\Support\StagesPluginReleases;
@@ -39,6 +45,7 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(StartPluginCheckCommand::class)]
 #[CommandTest(CancelPluginCheckCommand::class)]
 #[CommandTest(RetryPluginCheckCommand::class)]
+#[CommandTest(StartWholeRunCommand::class)]
 final class PluginCheckRunsTest extends EngineTestCase
 {
     use StagesPluginReleases;
@@ -87,6 +94,51 @@ final class PluginCheckRunsTest extends EngineTestCase
 
         $this->assertSame(CheckRunState::Incomplete, $ended->state);
         $this->assertSame('checker-unknown', $ended->coverage->reason->get());
+    }
+
+    public function test_the_clock_starts_one_check_of_the_whole_project_at_night(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2027-02-01 11:00:00'));
+
+        $pluginId = $this->switchedOnPlugin(self::CAPTURED);
+        $this->checkerReports(self::passed());
+
+        $runs = Plugin::query()->findOrFail($pluginId)->checkRuns();
+        $round = fn () => $this->app->call(new WholeRunStarter()->handle(...));
+
+        $round();
+
+        $this->assertSame(0, $runs->count());
+
+        $this->travelTo(CarbonImmutable::parse('2027-02-02 01:00:00'));
+
+        $round();
+        $round();
+
+        $run = $runs->sole();
+
+        $this->assertTrue($run->reach->is(RunReach::Project));
+        $this->assertTrue($run->trigger->is(CheckTrigger::Schedule));
+        $this->assertTrue($run->state->is(CheckRunState::Passed));
+    }
+
+    public function test_a_check_with_nothing_changed_passes_without_a_checker(): void
+    {
+        $pluginId = $this->switchedOnPlugin("head\tabc\nreach\tchanges\nfile\tf00\t3\ta.php\nresult\tcaptured\n");
+
+        $checker = $this->createMock(PluginChecker::class);
+
+        $checker->method('key')->willReturn('code-commandments');
+
+        $checker->expects($this->never())->method('reportOn');
+
+        $this->app->instance(CodeCommandmentsChecker::class, $checker);
+
+        $run = $this->dispatch(new StartPluginCheckCommand($pluginId, self::PROJECT));
+        $ended = Plugin::query()->findOrFail($pluginId)->checkRuns()->findOrFail($run->id);
+
+        $this->assertTrue($ended->state->is(CheckRunState::Passed));
+        $this->assertSame('no-changes', $ended->coverage->reason->get());
     }
 
     public function test_a_check_by_hand_reads_only_the_paths_the_project_set_for_the_plugin(): void
@@ -203,6 +255,7 @@ final class PluginCheckRunsTest extends EngineTestCase
         $projects = $this->createStub(ProjectsApi::class);
 
         $projects->method('findMany')->willReturn(new Collection([$this->createStub(ProjectContract::class)]));
+        $projects->method('findFirst')->willReturn(new None());
         $projects->method('checkoutSourceOf')->willReturn(new Some(MountSource::of('journal-project-checkout')));
 
         $this->app->instance(ProjectsApi::class, $projects);

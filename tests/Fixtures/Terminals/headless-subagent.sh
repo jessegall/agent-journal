@@ -49,6 +49,8 @@ chmod +x "$folder/tools/codex"
 PATH="$folder/tools:$PATH"
 
 print_text() { printf '%s' "$1"; }
+# The script looks once a second; here ten times as often.
+sleep() { command sleep 0.1; }
 . "$root/domain/Terminals/resources/terminal/lib/headless.sh"
 . "$root/resources/terminal-drivers/codex/lib/drivers/codex.sh"
 

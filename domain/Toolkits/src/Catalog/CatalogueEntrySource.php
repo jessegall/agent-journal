@@ -9,6 +9,7 @@ use Domain\Toolkits\Data\EntryReferenceData;
 use Domain\Toolkits\Data\FrozenEntryData;
 use Domain\Toolkits\Dto\EntryTree;
 use Domain\Toolkits\Models\ToolkitEntry;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Reads the catalogue for the resolver and the reviewer: pinned entries, all pins of one call in one query, current
@@ -73,6 +74,8 @@ final readonly class CatalogueEntrySource
     public function treeOf(array $roots): EntryTree
     {
         $level = [];
+
+        new Collection($roots)->loadMissing('latestRevision');
 
         foreach ($roots as $root) {
             $frozen = $root->frozen();

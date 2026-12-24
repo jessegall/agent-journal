@@ -87,7 +87,7 @@ final readonly class PluginRunReader
     }
 
     /**
-     * The run and those before it in its project that ended with a result, the newest first; empty for a run that did
+     * The run and those before it in its project that read as much and ended with a result, the newest first; empty for a run that did
      * not pass.
      *
      * @param  PluginCheckRun  $run
@@ -101,6 +101,7 @@ final readonly class PluginRunReader
 
         return $run->root->checkRuns()
             ->newestOfProject($run->project_id)
+            ->where('reach', $run->reach)
             ->whereIn('state', [CheckRunState::Passed, CheckRunState::Findings])
             ->where('id', '<=', $run->id)
             ->limit(self::RUNS_NAMED)
@@ -155,6 +156,7 @@ final readonly class PluginRunReader
             ...PluginFactData::listOf(__('plugins.facts.checkout'), [$this->checkoutOf($run)]),
             ...PluginFactData::listOf(__('plugins.facts.started_from'), $commit),
             ...PluginFactData::listOf(__('plugins.facts.started_by'), [$starter]),
+            ...PluginFactData::listOf(__('plugins.facts.reach'), [$run->reach->label()]),
             ...PluginFactData::listOf(__('plugins.facts.release'), [$run->release->version]),
         ];
     }

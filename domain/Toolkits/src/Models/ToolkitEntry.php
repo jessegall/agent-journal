@@ -8,6 +8,7 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
@@ -358,7 +359,7 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
      */
     public function frozen(): FrozenEntryData
     {
-        return $this->getLatestRevision()->frozen($this);
+        return $this->currentRevision()->frozen($this);
     }
 
     /**
@@ -556,6 +557,18 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
         $this->save();
 
         $this->createRevision($review);
+    }
+
+    /**
+     * The newest revision as it was loaded for a list, or else as it is stored now.
+     */
+    private function currentRevision(): ToolkitRevision
+    {
+        if ($this->relationLoaded('latestRevision')) {
+            return Option::fromValue($this->latestRevision)->getOrCall($this->getLatestRevision(...));
+        }
+
+        return $this->getLatestRevision();
     }
 
     // ----------[ Scopes ]----------

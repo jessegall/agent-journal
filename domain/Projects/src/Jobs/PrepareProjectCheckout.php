@@ -43,8 +43,8 @@ final class PrepareProjectCheckout extends StorageJob
     }
 
     /**
-     * Clones the source into the volume of a separate copy, or adds a worktree of it there; a checkout of the project
-     * folder needs nothing here.
+     * Clones the source into the volume of a separate copy, or adds a worktree of it there. The project folder the journal
+     * keeps itself moves to its newest commit; a folder of the user stays as it is.
      */
     private function makeCopy(
         Project $project,
@@ -56,6 +56,14 @@ final class PrepareProjectCheckout extends StorageJob
         ActorNameReader $names,
     ): StorageStepResultData {
         $checkout = self::checkoutOf($project, $operation);
+
+        if ($checkout->mode->is(FolderMode::ProjectFolder)) {
+            $storage = $project->getStorage($checkout->storage_id);
+
+            if ($storage->type->is(StorageType::Volume)) {
+                $git->forward($folders->gitFolderOf($storage->asResource()), $checkout->actor_id);
+            }
+        }
 
         if ($checkout->mode->is(FolderMode::Worktree)) {
             $storage = $project->getStorage($checkout->storage_id);

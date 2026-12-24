@@ -105,6 +105,15 @@ final class GitStageScriptTest extends EngineTestCase
         $this->assertSame(["result\trefused\tnot-a-file\tskills/a.md"], $this->fetch('v1', $this->headCommit()));
     }
 
+    public function test_a_repository_without_a_manifest_is_refused_as_missing_that_file(): void
+    {
+        File::delete("{$this->root}/repository/manifest.json");
+        $this->commit('no manifest');
+        $this->git(['tag', '-f', 'v1']);
+
+        $this->assertSame(["result\trefused\tmissing-file\tmanifest.json"], $this->fetch('v1', $this->headCommit()));
+    }
+
     public function test_an_address_that_is_not_https_is_refused_before_any_fetch(): void
     {
         $result = Process::env(['REPOSITORY' => "file://{$this->root}/repository", 'COMMIT' => $this->headCommit()])

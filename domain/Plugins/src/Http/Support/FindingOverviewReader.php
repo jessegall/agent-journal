@@ -97,6 +97,7 @@ final readonly class FindingOverviewReader
 
         return $run->root->checkRuns()
             ->newestOfProject($run->project_id)
+            ->where('reach', $run->reach)
             ->whereIn('state', $withResult)
             ->where('id', '<', $run->id)
             ->option();

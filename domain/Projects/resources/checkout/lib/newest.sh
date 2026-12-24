@@ -16,6 +16,19 @@ print_newest() {
     echo "branch $branch"
 }
 
+# Moves the branch SOURCE stands on, with its files, to the newest commit of its remote. A folder with changed files or
+# commits of its own stays as it is, and so does one with a new file the newest commit has too.
+move_to_newest() {
+    local branch
+    git -C "$SOURCE" rev-parse --verify --quiet HEAD > /dev/null 2>&1 || return 0
+    branch=$(git -C "$SOURCE" branch --show-current)
+    [ -n "$branch" ] && [ -z "$(git -C "$SOURCE" status --porcelain --untracked-files=no)" ] || return 0
+    fetch_branch "$branch" || echo "The remote of the repository gave no newer commits." >&2
+    git -C "$SOURCE" rev-parse --verify --quiet "refs/remotes/origin/$branch" > /dev/null || return 0
+    git -C "$SOURCE" merge --quiet --ff-only "refs/remotes/origin/$branch" > /dev/null 2>&1 ||
+        echo "The folder has work of its own, so it stays on its commit." >&2
+}
+
 # Reads the branch from the remote, through the journal where the settings in GIT_CONFIG_* say so, which signs in itself.
 # No login is asked for or used here.
 fetch_branch() {

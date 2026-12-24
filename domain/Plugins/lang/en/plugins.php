@@ -14,6 +14,11 @@ return [
     'checkout.own' => 'Checkout :checkout',
     'checkout.shared' => 'Shared checkout',
 
+    // ----------[ Reach ]----------
+
+    'reach.changes' => 'Changes',
+    'reach.project' => 'Whole project',
+
     // ----------[ Reasons ]----------
 
     'reasons.changing' => 'Files changed while they were copied',
@@ -31,6 +36,7 @@ return [
     'reasons.grant-changed' => 'Access changed meanwhile',
     'reasons.files-requested' => 'Reads the project folder on the machine',
     'reasons.no-machine' => 'Waits for a connected machine',
+    'reasons.no-changes' => 'No changes',
     'reasons.no-files' => 'No files to check',
     'reasons.no-php-files' => 'No PHP files to check',
     'reasons.package-not-required' => 'Package not used',
@@ -153,6 +159,7 @@ return [
     // ----------[ Runs ]----------
 
     'runs.after_edits' => 'After edits',
+    'runs.on_schedule' => 'On schedule',
     'runs.by_hand' => 'By hand',
 
     // ----------[ Checkouts ]----------
@@ -210,6 +217,7 @@ return [
     'facts.digest_new' => 'Digest new',
     'facts.digest_now' => 'Digest now',
     'facts.files' => 'Files',
+    'facts.reach' => 'Reads',
     'facts.release' => 'Release',
     'facts.revision' => 'Tag or branch',
     'facts.snapshot' => 'Snapshot',
@@ -393,7 +401,13 @@ return [
     'frontend.project.off' => 'Off',
     'frontend.project.on' => 'On',
     'frontend.project.on_for' => 'On for :project',
-    'frontend.project.run' => 'Run check',
+    'frontend.project.check_changes' => 'Check changes',
+    'frontend.project.check_whole' => 'Check whole project',
+    'frontend.project.daily' => 'Daily',
+    'frontend.project.more_checks' => 'More checks',
+    'frontend.project.never' => 'Never',
+    'frontend.project.weekly' => 'Weekly',
+    'frontend.project.whole' => 'Check whole project',
     'frontend.project.when' => 'When checks run',
     'frontend.review.approve' => 'Approve',
     'frontend.review.origin' => 'Source',
@@ -457,6 +471,7 @@ return [
     'mcp.tools.start_check.description' => 'Starts a check of a plugin on a project it is on for. Owners only.',
     'mcp.tools.start_check.plugin.description' => 'The id of the plugin.',
     'mcp.tools.start_check.project.description' => 'The id of the project the plugin is on for.',
+    'mcp.tools.start_check.reach.description' => 'changes for what changed since the branch began, or project for every file; changes when left out.',
     'mcp.tools.update.description' => 'Moves one project to a reviewed release of its plugin. Other projects keep theirs.',
     'mcp.tools.update.plugin.description' => 'The id of the plugin.',
     'mcp.tools.update.project_plugin.description' => 'The id of the project\'s choice of the plugin.',
@@ -469,6 +484,7 @@ return [
     'mcp.tools.update_access.project_plugin.description' => 'The id of the project\'s choice of the plugin.',
     'mcp.tools.update_access.seen_revision.description' => 'The revision of the project\'s access you saw.',
     'mcp.tools.update_settings.check_runs.description' => 'When the checks run.',
+    'mcp.tools.update_settings.whole_runs.description' => 'How often the whole project is checked by itself, at night; weekly when left out.',
     'mcp.tools.update_settings.description' => 'Sets a project\'s plugin settings: its values, the files its checks read and when they run.',
     'mcp.tools.update_settings.eligible_paths.description' => 'File patterns the checks are narrowed to.',
     'mcp.tools.update_settings.plugin.description' => 'The id of the plugin.',

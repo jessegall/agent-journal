@@ -35,7 +35,7 @@ const now = useNow();
                     <span class="min-w-0 flex-1">
                         <StateBadge v-bind="run.state" />
                         <span class="block truncate text-small text-text-3">
-                            {{ dayTime(run.at, now) }} · {{ run.by }}
+                            {{ dayTime(run.at, now) }} · {{ run.by }} · {{ run.reach }}
                         </span>
                     </span>
                     <Icon name="chevron" :size="14" class="flex-none text-text-4" />

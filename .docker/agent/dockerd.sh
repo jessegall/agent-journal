@@ -10,6 +10,7 @@ main() {
     name_server=$(read_name_server)
     send_agents_to_their_port
     restrict_agents "$JOURNAL_ADDRESS" 54701 "$name_server" "$AGENTS_RANGE" ""
+    fit_packets
     exec /usr/local/bin/dockerd "$@"
 }
 

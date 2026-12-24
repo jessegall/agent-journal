@@ -826,6 +826,8 @@ return [
     'pages.settings.services.labels.container' => 'Container',
     'pages.settings.services.labels.copy_log' => 'Copy log',
     'pages.settings.services.labels.cpu' => 'CPU',
+    'pages.settings.services.labels.docker_down_text' => 'Agents cannot start until it runs again',
+    'pages.settings.services.labels.docker_down_title' => 'Docker is down',
     'pages.settings.services.labels.empty_log' => 'No log entries',
     'pages.settings.services.labels.engine_tab' => 'Engine',
     'pages.settings.services.labels.health' => 'Health',

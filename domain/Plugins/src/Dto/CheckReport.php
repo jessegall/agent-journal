@@ -11,6 +11,7 @@ use Closure;
 use Domain\Plugins\Data\CheckCoverageData;
 use Domain\Plugins\Data\SkippedRuleData;
 use Domain\Plugins\Enums\CheckRunState;
+use Domain\Plugins\Enums\RunReach;
 use Illuminate\Support\Arr;
 
 /**
@@ -36,6 +37,14 @@ final readonly class CheckReport
         public CheckCoverageData $coverage,
         public Option $scope = new None(),
     ) {}
+
+    /**
+     * The report of a check that had nothing to read, as nothing it reads changed.
+     */
+    public static function withoutChanges(): self
+    {
+        return new self(CheckRunState::Passed, [], CheckCoverageData::withoutReport('no-changes'));
+    }
 
     /**
      * The report of a check that could not look at every promised rule or file, for the reason.
@@ -117,7 +126,7 @@ final readonly class CheckReport
      */
     public function on(CheckoutSnapshot $snapshot, FilesToCheck $files): self
     {
-        if (! $this->coverage->isComplete || $snapshot->changes !== []) {
+        if (! $this->coverage->isComplete || $snapshot->reach->is(RunReach::Changes)) {
             return $this;
         }
 

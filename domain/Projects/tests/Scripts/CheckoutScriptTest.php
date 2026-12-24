@@ -263,6 +263,35 @@ final class CheckoutScriptTest extends EngineTestCase
         $this->assertStringContainsString("commit {$here}\n", $this->newest()->output());
     }
 
+    public function test_the_folder_of_a_project_moves_to_the_newest_commit_with_its_files(): void
+    {
+        $newest = $this->remoteWithNewerCommit('https://journal.example/project.git');
+
+        $result = $this->newest(['MODE' => 'forward']);
+
+        $this->assertStringContainsString("commit {$newest}\nbranch main\n", $result->output());
+        $this->assertSame($newest, trim($this->git(['rev-parse', 'HEAD'])->output()));
+    }
+
+    public function test_a_folder_with_work_of_its_own_stays_where_it_is(): void
+    {
+        $this->remoteWithNewerCommit('https://journal.example/project.git');
+
+        File::put("{$this->root}/project/work.txt", 'one');
+
+        $this->git(['add', 'work.txt']);
+
+        $changed = $this->newest(['MODE' => 'forward']);
+
+        $this->assertStringContainsString("commit {$this->base}\n", $changed->output());
+
+        $this->commit('here');
+
+        $here = trim($this->git(['rev-parse', 'HEAD'])->output());
+
+        $this->assertStringContainsString("commit {$here}\n", $this->newest(['MODE' => 'forward'])->output());
+    }
+
     public function test_a_remote_that_is_no_web_address_is_left_alone(): void
     {
         $this->remoteWithNewerCommit("{$this->root}/remote");
@@ -294,8 +323,8 @@ final class CheckoutScriptTest extends EngineTestCase
     private function newest(array $settings = []): ProcessResult
     {
         return Process::env([
-            ...$settings,
             'MODE' => 'newest',
+            ...$settings,
             'SOURCE' => "{$this->root}/project",
             'AGENT_OWNER' => '0:0',
             'FETCH_SECONDS' => '1',

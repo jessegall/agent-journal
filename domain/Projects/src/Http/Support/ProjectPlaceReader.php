@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Support;
 
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -43,7 +44,7 @@ final readonly class ProjectPlaceReader
      */
     private const string OPEN_LINE = 'journal';
 
-    public function __construct(private FolderWorkQueue $queue) {}
+    public function __construct(private FolderWorkQueue $queue, private ActorNameReader $names) {}
 
     /**
      * The files of the project; none while it has no place for them.
@@ -77,12 +78,14 @@ final readonly class ProjectPlaceReader
             ...$project->remoteAddress()->map(self::repositoryAt(...)),
         ];
 
+        $owners = $this->worktreeOwnersOf($project);
+
         $rows = $project->storages
             ->reject(static fn (ProjectStorage $kept): bool => $storage->filter($kept->is(...))->isDefined())
             ->reject(static fn (ProjectStorage $kept): bool => $kept->awaitsAccess())
             ->reject($project->isOnlyOnComputer(...))
             ->reject(self::isUnfilled(...))
-            ->map(self::rowOf($project, ?));
+            ->map(self::folderOf($project, ?, $owners));
 
         return ProjectFilesData::from([
             'title' => __('projects.reader.files'),
@@ -351,9 +354,31 @@ final readonly class ProjectPlaceReader
     }
 
     /**
-     * Files the project does not work with now, with using them, taking them again or deleting them.
+     * The name of the agent each worktree of the project was made for, by the id of the worktree.
+     *
+     * @param  Project  $project
+     * @return array<string, string>
      */
-    private static function rowOf(Project $project, ProjectStorage $storage): ProjectRowData
+    private function worktreeOwnersOf(Project $project): array
+    {
+        $worktrees = $project->storages->where('purpose', StoragePurpose::Worktree)->loadMissing('activeCheckouts');
+        $actorIds = $worktrees->pluck('activeCheckouts')->flatten()->pluck('actor_id', 'storage_id');
+        $names = $this->names->namesOf($actorIds->values()->all());
+
+        return $actorIds
+            ->map(static fn (string $actorId): string => $names[$actorId] ?? $actorId)
+            ->all();
+    }
+
+    /**
+     * Files the project does not work with now, with using them, taking them again or deleting them.
+     *
+     * @param  Project  $project
+     * @param  ProjectStorage  $storage
+     * @param  array<string, string>  $owners  the name of the agent of each worktree, by the id of the worktree
+     * @return ProjectRowData
+     */
+    private static function folderOf(Project $project, ProjectStorage $storage, array $owners): ProjectRowData
     {
         $use = Option::when(
             $storage->isSwitchable(),
@@ -375,20 +400,24 @@ final readonly class ProjectPlaceReader
         return ProjectRowData::from([
             'key' => $storage->id,
             'text' => $storage->label(),
-            'line' => self::rowLineOf($storage),
+            'line' => self::folderLineOf($storage, Option::fromArraysValue($owners, $storage->id)),
             'actions' => [...$use, ...$reconnect, ...$delete],
         ]);
     }
 
     /**
-     * That ready files are kept until they are deleted, or how others stand and why.
+     * That ready files are kept until they are deleted, or how others stand, why, and whose worktree they are.
+     *
+     * @param  ProjectStorage  $storage
+     * @param  Option<string>  $owner
+     * @return string
      */
-    private static function rowLineOf(ProjectStorage $storage): string
+    private static function folderLineOf(ProjectStorage $storage, Option $owner = new None()): string
     {
         if ($storage->isSwitchable()) {
             return __('projects.page.places.kept');
         }
 
-        return implode(' · ', [$storage->status->label(), ...$storage->note]);
+        return implode(' · ', [$storage->status->label(), ...$storage->note, ...$owner]);
     }
 }

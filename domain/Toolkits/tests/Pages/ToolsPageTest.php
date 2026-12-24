@@ -11,6 +11,7 @@ use Domain\Toolkits\Http\Dialogs\ToolDialog;
 use Domain\Toolkits\Http\Pages\ToolsPage;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Support\Attributes\PageTest;
@@ -64,6 +65,20 @@ final class ToolsPageTest extends EngineTestCase
             ])
             ->where('frame.actions.primary.label', __('toolkits.actions.new_tool'))
             ->where('frame.actions.primary.dialog.key', DialogReferenceData::to(ToolDialog::class)->key));
+    }
+
+    public function test_the_newest_revisions_of_all_entries_come_in_one_query(): void
+    {
+        DB::enableQueryLog();
+
+        $this->get(route('toolkits.tools'))->assertOk();
+
+        $reads = array_filter(
+            array_column(DB::getQueryLog(), 'query'),
+            static fn (string $query): bool => str_contains($query, 'as "number_aggregate"'),
+        );
+
+        $this->assertCount(1, $reads);
     }
 
     public function test_the_form_of_a_new_tool_offers_the_steps_that_install_programs_and_what_is_taken(): void

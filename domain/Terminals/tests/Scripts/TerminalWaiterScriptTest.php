@@ -23,11 +23,6 @@ final class TerminalWaiterScriptTest extends EngineTestCase
 
     private const string RUN_TOKEN = 'token-of-the-terminal-run';
 
-    /**
-     * How long the mock driver lives, in seconds, before its waiter stops.
-     */
-    private const int DRIVER_SECONDS = 5;
-
     public function test_a_changed_signal_wakes_the_waiter_after_it_skipped_unchanged_revisions(): void
     {
         $folder = sys_get_temp_dir().'/waiter-'.Str::random(8);
@@ -108,7 +103,7 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         ]);
         File::put("{$folder}/origin", $journal->address()."\n");
         $waiter = $this->waiterIn($folder, 'codex');
-        $driver = 'sh "$0" codex "$1" "$2" & sleep '.self::DRIVER_SECONDS;
+        $driver = self::driverUntil("test \"$(grep -c 'processes\",' {$report})\" -ge 2");
 
         $result = Process::env([
             'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
@@ -142,7 +137,13 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         File::put("{$folder}/origin", $journal->address()."\n");
 
         $waiter = $this->waiterIn($folder, 'codex');
-        $driver = 'sh "$0" codex "$1" "$2" & sleep '.self::DRIVER_SECONDS;
+
+        $driver = self::driverUntil(implode(' && ', [
+            "grep -q exitCode {$report}",
+            "grep -q 'process-1.*output' {$report}",
+            "grep -q '\"takesWake\":\"no\"' {$report}",
+            "test -s {$folder}/display/wake-line",
+        ]));
 
         $result = Process::env([
             'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
@@ -193,7 +194,7 @@ final class TerminalWaiterScriptTest extends EngineTestCase
             ->run([
                 'sh',
                 '-c',
-                'sh "$0" codex "$1" "$2" & sleep '.self::DRIVER_SECONDS,
+                self::driverUntil("grep -q stopped {$report} && test ! -e {$folder}/chat/processes/process-1.log.stop"),
                 $this->waiterIn($folder, 'codex'),
                 "{$folder}/chat",
                 $folder,
@@ -338,7 +339,8 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         File::put("{$folder}/origin", $journal->address()."\n");
 
         $waiter = $this->waiterIn($folder, 'codex');
-        $driver = 'sh "$0" codex "$1" "$2" & sleep '.self::DRIVER_SECONDS;
+        $areMarked = "test -e {$folder}/chat/disconnected && test -e {$folder}/display/disconnected";
+        $driver = self::driverUntil($areMarked).'; wait; true';
 
         $environment = [
             'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
@@ -436,7 +438,11 @@ final class TerminalWaiterScriptTest extends EngineTestCase
             ->run([
                 'sh',
                 '-c',
-                'sh "$0" codex "$1" "$2" & sleep '.self::DRIVER_SECONDS,
+                self::driverUntil(implode(' && ', [
+                    "test -e {$folder}/display/interrupt",
+                    "grep -q 'process-0.*output' {$report}",
+                    "test ! -e {$folder}/chat/processes/process-0.log.exit",
+                ])),
                 $this->waiterIn($folder, 'codex'),
                 "{$folder}/chat",
                 $folder,
@@ -482,5 +488,13 @@ final class TerminalWaiterScriptTest extends EngineTestCase
 
         $this->assertTrue($result->successful(), $result->errorOutput());
         $this->assertDirectoryDoesNotExist("{$folder}/chat");
+    }
+
+    /**
+     * The driver of a chat with its waiter beside it, which works until the condition holds.
+     */
+    private static function driverUntil(string $condition): string
+    {
+        return "sh \"\$0\" codex \"\$1\" \"\$2\" & until {$condition}; do sleep 0.1; done";
     }
 }

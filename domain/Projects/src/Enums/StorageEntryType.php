@@ -21,4 +21,12 @@ enum StorageEntryType: string
     case SideBranch = 'side';
     case Stash = 'stash';
     case ReflogCommit = 'reflog';
+
+    /**
+     * Whether it is a file with work that is in no commit.
+     */
+    public function isUncommitted(): bool
+    {
+        return $this->isOneOf(self::Staged, self::Changed, self::New);
+    }
 }

@@ -11,6 +11,8 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
+use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
+use App\Engine\Presence\Contracts\PresenceReader;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\CurrentRun;
@@ -47,10 +49,13 @@ final class DeleteAgentTest extends EngineTestCase
             ),
         );
 
+        $this->dispatch(new RecordActorPresenceCommand($agent->actorId()));
+
         $this->recordEvents();
 
         $this->dispatch(new DeleteAgentCommand($agent->id, DeleteAgentData::new()));
 
+        $this->assertFalse($this->app->make(PresenceReader::class)->isOnline($agent->actorId()));
         $this->assertDatabaseMissing('agents', ['id' => $agent->id]);
         $this->assertTrue($this->app->make(ActorResolver::class)->findActor($agent->actorId())->isDefined());
 

@@ -10,7 +10,7 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One check run in the list of a project's last checks: its outcome, when it was started and by whom.
+ * One check run in the list of a project's last checks: its outcome, when it was started, by whom, and how much it reads.
  */
 #[TypeScript]
 final class PluginRunLineData extends JournalData
@@ -21,6 +21,7 @@ final class PluginRunLineData extends JournalData
         public readonly StateLabelData $state,
         public readonly CarbonImmutable $at,
         public readonly string $by,
+        public readonly string $reach,
         public readonly string $href,
     ) {}
 }

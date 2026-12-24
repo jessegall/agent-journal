@@ -11,6 +11,7 @@ main() {
     address=$(cat /run/journal-network/web)
     restrict_agents "$address" 54700 "$DNS_ADDRESS" "$AGENTS_RANGE" "$BLOCKED_RANGES" 443
     restrict_pod 443 "$address" "$DNS_ADDRESS" "$BLOCKED_RANGES"
+    fit_packets
     keep_addresses_open &
     exec /usr/local/bin/dockerd-entrypoint.sh "$@"
 }
