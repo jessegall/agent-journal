@@ -811,9 +811,6 @@ readonly failure: string | null,
 export type RequestFolderAccessData = {
 readonly folder: string,
 };
-export type ReserveVolumeData = {
-readonly neededBytes: number,
-};
 export type SetupProjectData = {
 readonly projectId: string,
 };

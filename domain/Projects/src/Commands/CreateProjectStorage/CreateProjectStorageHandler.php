@@ -7,22 +7,15 @@ namespace Domain\Projects\Commands\CreateProjectStorage;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\BusMessage;
-use App\Engine\Docker\Contracts\VolumeDiskReader;
-use App\Engine\Settings\Contracts\InstallationId;
-use Domain\Projects\Data\ReserveVolumeData;
-use Domain\Projects\Dto\Installation;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Support\VolumeRoomReader;
 use Generator;
-use Illuminate\Container\Attributes\Config;
 
 #[Handles(CreateProjectStorageCommand::class)]
 final readonly class CreateProjectStorageHandler extends CommandHandler
 {
     public function __construct(
-        private VolumeDiskReader $disk,
-        private InstallationId $installation,
-        #[Config('projects.volume_bytes')]
-        private int $neededBytes,
+        private VolumeRoomReader $volumes,
     ) {}
 
     /**
@@ -34,9 +27,7 @@ final readonly class CreateProjectStorageHandler extends CommandHandler
      */
     public function handle(CreateProjectStorageCommand $command, Project $project): Generator
     {
-        $data = ReserveVolumeData::from(['neededBytes' => $this->neededBytes]);
-
-        $operation = $project->prepareVolume(Installation::of($this->installation), $this->disk->space(), $data);
+        $operation = $project->prepareVolume($this->volumes->room());
 
         yield from $operation->type->jobFor($command->projectId, $operation->id);
 

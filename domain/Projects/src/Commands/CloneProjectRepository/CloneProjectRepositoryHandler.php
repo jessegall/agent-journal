@@ -7,23 +7,16 @@ namespace Domain\Projects\Commands\CloneProjectRepository;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\BusMessage;
-use App\Engine\Docker\Contracts\VolumeDiskReader;
-use App\Engine\Settings\Contracts\InstallationId;
 use Domain\Projects\Data\CloneProjectRepositoryData;
-use Domain\Projects\Data\ReserveVolumeData;
-use Domain\Projects\Dto\Installation;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Support\VolumeRoomReader;
 use Generator;
-use Illuminate\Container\Attributes\Config;
 
 #[Handles(CloneProjectRepositoryCommand::class)]
 final readonly class CloneProjectRepositoryHandler extends CommandHandler
 {
     public function __construct(
-        private VolumeDiskReader $disk,
-        private InstallationId $installation,
-        #[Config('projects.volume_bytes')]
-        private int $neededBytes,
+        private VolumeRoomReader $volumes,
     ) {}
 
     /**
@@ -39,10 +32,7 @@ final readonly class CloneProjectRepositoryHandler extends CommandHandler
         Project $project,
         CloneProjectRepositoryData $data,
     ): Generator {
-        $volume = ReserveVolumeData::from(['neededBytes' => $this->neededBytes]);
-        $installation = Installation::of($this->installation);
-
-        $operation = $project->startClone($installation, $this->disk->space(), $volume, $data);
+        $operation = $project->startClone($this->volumes->room(), $data);
 
         yield from $operation->type->jobFor($command->projectId, $operation->id);
 

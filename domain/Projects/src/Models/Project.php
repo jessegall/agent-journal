@@ -7,8 +7,6 @@ namespace Domain\Projects\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Data\VolumeInspectionData;
-use App\Engine\Docker\Dto\DiskSpace;
-use App\Engine\Docker\Dto\VolumeReservation;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
@@ -56,7 +54,6 @@ use Domain\Projects\Data\ProjectPageData;
 use Domain\Projects\Data\ProjectReaderData;
 use Domain\Projects\Data\ReconnectProjectStorageData;
 use Domain\Projects\Data\RecordStorageInspectionData;
-use Domain\Projects\Data\ReserveVolumeData;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Data\UpdateProjectData;
@@ -68,8 +65,8 @@ use Domain\Projects\Dto\CreateStorageOperationData;
 use Domain\Projects\Dto\DockerWriter;
 use Domain\Projects\Dto\HostFolderAvailability;
 use Domain\Projects\Dto\ImportDestination;
-use Domain\Projects\Dto\Installation;
 use Domain\Projects\Dto\ProjectSource;
+use Domain\Projects\Dto\VolumeRoom;
 use Domain\Projects\Enums\DockerAction;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectLinkChoice;
@@ -557,17 +554,9 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      * Reserves a new volume of its own for one try of an import, with the work that makes it, and gives back the work of
      * filling it; an earlier try's volume, whatever it holds, is left as it is.
      */
-    public function reserveImportDestination(
-        Installation $installation,
-        DiskSpace $space,
-        ReserveVolumeData $data,
-    ): StorageOperation {
-        $preparing = $this->startVolumeWork(
-            $installation->newReservation(StoragePurpose::Repository),
-            $space,
-            $data->neededBytes,
-            StorageOperationType::PrepareVolume,
-        );
+    public function reserveImportDestination(VolumeRoom $room): StorageOperation
+    {
+        $preparing = $this->startVolumeWork(StoragePurpose::Repository, $room, StorageOperationType::PrepareVolume);
 
         $storage = $this->getStorage($preparing->storage_id);
         $fill = $this->createOperation($storage, CreateStorageOperationData::of(StorageOperationType::Fill));
@@ -706,18 +695,14 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      *
      * @param  Actor  $actor
      * @param  CreateProjectCheckoutData  $data
-     * @param  Installation  $installation
-     * @param  DiskSpace  $space
-     * @param  int  $neededBytes
+     * @param  VolumeRoom  $room
      * @param  Option<ProjectCheckout>  $parent
      * @return ProjectCheckout
      */
     public function startCheckoutFor(
         Actor $actor,
         CreateProjectCheckoutData $data,
-        Installation $installation,
-        DiskSpace $space,
-        int $neededBytes,
+        VolumeRoom $room,
         Option $parent = new None(),
     ): ProjectCheckout {
         $this->endCheckoutsOf($actor->actorId());
@@ -729,15 +714,13 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         $operation = match ($data->mode) {
             FolderMode::ProjectFolder => $this->folderCheckoutFor($actor->actorId(), $source),
             FolderMode::SeparateCopy => $this->startVolumeWork(
-                $installation->newReservation(StoragePurpose::SeparateCopy),
-                $space,
-                $neededBytes,
+                StoragePurpose::SeparateCopy,
+                $room,
                 StorageOperationType::PrepareCheckout,
             ),
             FolderMode::Worktree => $this->startVolumeWork(
-                $installation->newReservation(StoragePurpose::Worktree),
-                $space,
-                $neededBytes,
+                StoragePurpose::Worktree,
+                $room,
                 StorageOperationType::PrepareCheckout,
             ),
         };
@@ -761,24 +744,20 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      * uses once they arrived, or packed for the machine to get; the same files chosen again change nothing.
      *
      * @param  ProjectTransfer  $transfer
-     * @param  Installation  $installation
-     * @param  DiskSpace  $space
+     * @param  VolumeRoom  $room
      * @param  ApplyProjectTransferData  $data
-     * @param  int  $neededBytes
      * @return Option<ProjectTransfer>
      */
     public function startTransfer(
         ProjectTransfer $transfer,
-        Installation $installation,
-        DiskSpace $space,
+        VolumeRoom $room,
         ApplyProjectTransferData $data,
-        int $neededBytes,
     ): Option {
         if ($transfer->isApplied()) {
             return None::create();
         }
 
-        $operation = $this->transferWorkFor($transfer, $installation, $space, $neededBytes);
+        $operation = $this->transferWorkFor($transfer, $room);
 
         $transfer->apply($this, $operation, $data);
 
@@ -791,9 +770,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      * without a repository, or once the project has files here.
      */
     public function startClone(
-        Installation $installation,
-        DiskSpace $space,
-        ReserveVolumeData $volume,
+        VolumeRoom $room,
         CloneProjectRepositoryData $data,
     ): StorageOperation {
         $this->assertWithoutFiles();
@@ -808,7 +785,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
 
         $this->save();
 
-        return $this->startRepository($installation, $space, $volume);
+        return $this->startRepository($room);
     }
 
     // ----------[ Relations ]----------
@@ -1406,23 +1383,15 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      * Writes down a volume for the project's files and the work that makes it, keeping the room it needs on a disk with that
      * space; the volume it has already when it is requested again.
      */
-    public function prepareVolume(
-        Installation $installation,
-        DiskSpace $space,
-        ReserveVolumeData $data,
-    ): StorageOperation {
+    public function prepareVolume(VolumeRoom $room): StorageOperation
+    {
         $preparing = $this->findPreparingOperation();
 
         if ($preparing->isDefined()) {
             return $preparing->get();
         }
 
-        $operation = $this->startVolumeWork(
-            $installation->newReservation(StoragePurpose::Repository),
-            $space,
-            $data->neededBytes,
-            StorageOperationType::PrepareVolume,
-        );
+        $operation = $this->startVolumeWork(StoragePurpose::Repository, $room, StorageOperationType::PrepareVolume);
 
         $this->cancelUnusedLink();
 
@@ -1433,17 +1402,9 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      * Makes a volume for the project's files with a clone of its remote in it, or an empty Git repository without one;
      * the project's files are there from then on.
      */
-    public function startRepository(
-        Installation $installation,
-        DiskSpace $space,
-        ReserveVolumeData $data,
-    ): StorageOperation {
-        $operation = $this->startVolumeWork(
-            $installation->newReservation(StoragePurpose::Repository),
-            $space,
-            $data->neededBytes,
-            StorageOperationType::PrepareRepository,
-        );
+    public function startRepository(VolumeRoom $room): StorageOperation
+    {
+        $operation = $this->startVolumeWork(StoragePurpose::Repository, $room, StorageOperationType::PrepareRepository);
 
         $this->cancelUnusedLink();
 
@@ -1456,9 +1417,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      */
     public function startRestoreOf(
         ProjectBackup $backup,
-        Installation $installation,
-        DiskSpace $space,
-        ReserveVolumeData $data,
+        VolumeRoom $room,
     ): StorageOperation {
         $backup->assertRestorable();
 
@@ -1466,31 +1425,16 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
             return $this->getRunningOperation($runningId);
         }
 
-        $operation = $this->startVolumeWork(
-            $installation->newReservation(StoragePurpose::Restore),
-            $space,
-            $data->neededBytes,
-            StorageOperationType::Restore,
-        );
-
-        return $operation;
+        return $this->startVolumeWork(StoragePurpose::Restore, $room, StorageOperationType::Restore);
     }
 
     /**
      * The work that restores a backup into a new volume that is the project's files from the start, keeping the room it
      * needs on a disk with that space.
      */
-    public function startRestoreAsFiles(
-        Installation $installation,
-        DiskSpace $space,
-        ReserveVolumeData $data,
-    ): StorageOperation {
-        return $this->startVolumeWork(
-            $installation->newReservation(StoragePurpose::Repository),
-            $space,
-            $data->neededBytes,
-            StorageOperationType::Restore,
-        );
+    public function startRestoreAsFiles(VolumeRoom $room): StorageOperation
+    {
+        return $this->startVolumeWork(StoragePurpose::Repository, $room, StorageOperationType::Restore);
     }
 
     /**
@@ -1566,16 +1510,14 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      * The work that copies the project's current files into a new volume, keeping the room it needs on a disk with that
      * space; refused while an agent writes in them.
      *
-     * @param  Installation  $installation
-     * @param  DiskSpace  $space
-     * @param  int  $neededBytes
+     * @param  VolumeRoom  $room
      * @return StorageOperation
      */
-    public function startCopyOfSource(Installation $installation, DiskSpace $space, int $neededBytes): StorageOperation
+    public function startCopyOfSource(VolumeRoom $room): StorageOperation
     {
         self::assertNotHeld($this->checkoutSource());
 
-        return $this->startCopyWork($installation, $space, $neededBytes, StorageOperationType::Copy);
+        return $this->startCopyWork($room, StorageOperationType::Copy);
     }
 
     /**
@@ -1988,7 +1930,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     /**
      * Refuses new storage while the disk, less the room running work keeps, lacks the bytes it needs.
      */
-    private static function assertCapacityFor(DiskSpace $space, int $neededBytes): void
+    private static function assertCapacityFor(VolumeRoom $room): void
     {
         self::holdDiskCapacity();
 
@@ -1996,11 +1938,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
             ->get()
             ->sum('running_operations_sum_reserved_bytes');
 
-        $missing = $neededBytes - ($space->freeBytes - $kept);
-
-        if ($missing > 0) {
-            throw ProjectRefused::diskFull($missing);
-        }
+        $room->assertFitsBeside($kept);
     }
 
     /**
@@ -2246,16 +2184,15 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      * A new volume storage of the project and the work that fills it, keeping the room it needs on a disk with that space.
      */
     private function startVolumeWork(
-        VolumeReservation $volume,
-        DiskSpace $space,
-        int $neededBytes,
+        StoragePurpose $purpose,
+        VolumeRoom $room,
         StorageOperationType $type,
     ): StorageOperation {
-        self::assertCapacityFor($space, $neededBytes);
+        self::assertCapacityFor($room);
 
-        $storage = $this->createStorage(CreateProjectStorageData::ofVolume($volume));
+        $storage = $this->createStorage(CreateProjectStorageData::ofVolume($room->reservationFor($purpose)));
 
-        return $this->createOperation($storage, CreateStorageOperationData::of($type, $neededBytes));
+        return $this->createOperation($storage, CreateStorageOperationData::of($type, $room->neededBytes));
     }
 
     /**
@@ -2272,43 +2209,35 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
      * The storage work that sends a transfer's files into a copy of the current files; none for files a machine gets.
      *
      * @param  ProjectTransfer  $transfer
-     * @param  Installation  $installation
-     * @param  DiskSpace  $space
-     * @param  int  $neededBytes
+     * @param  VolumeRoom  $room
      * @return Option<StorageOperation>
      */
     private function transferWorkFor(
         ProjectTransfer $transfer,
-        Installation $installation,
-        DiskSpace $space,
-        int $neededBytes,
+        VolumeRoom $room,
     ): Option {
         if ($transfer->direction->is(TransferDirection::Get)) {
             return None::create();
         }
 
         if ($this->firstReadySource()->isEmpty()) {
-            $volume = $installation->newReservation(StoragePurpose::Move);
-            $work = $this->startVolumeWork($volume, $space, $neededBytes, StorageOperationType::FirstTransfer);
+            $work = $this->startVolumeWork(StoragePurpose::Move, $room, StorageOperationType::FirstTransfer);
 
             return new Some($work);
         }
 
-        return new Some($this->startCopyWork($installation, $space, $neededBytes, StorageOperationType::Transfer));
+        return new Some($this->startCopyWork($room, StorageOperationType::Transfer));
     }
 
     /**
      * Starts work that copies the project's current files into a new volume.
      */
     private function startCopyWork(
-        Installation $installation,
-        DiskSpace $space,
-        int $neededBytes,
+        VolumeRoom $room,
         StorageOperationType $type,
     ): StorageOperation {
         $source = $this->checkoutSource();
-        $volume = $installation->newReservation(StoragePurpose::Move);
-        $operation = $this->startVolumeWork($volume, $space, $neededBytes, $type);
+        $operation = $this->startVolumeWork(StoragePurpose::Move, $room, $type);
 
         $operation->copyFrom($this, $source);
 
