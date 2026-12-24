@@ -56,6 +56,9 @@ parameters:
           path: app/Engine/Options/None.php
         # The bus fills the actor of an authenticated command after it is built, so no constructor does.
         - message: '#has an uninitialized readonly property \$authenticatedActorId#'
+        # The kind of reply is a class name here, so what its static factory gives cannot be told ahead.
+        - identifier: argument.templateType
+          path: app/Drivers/DisposableAgent.php
         # A migration that was pushed is never edited, so a remark on one can no longer be repaired.
         - identifier: return.type
           path: domain/Profiles/database/migrations/2027_01_02_110000_move_toolkit_selections_to_images.php

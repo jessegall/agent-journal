@@ -92,7 +92,7 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent
 
             foreach ($this->attempts->start($key, count($triedIds) + $index + 1, $account->id) as $attemptId) {
                 $outcome = $this->outcomeOn($account, $attemptId, $prompt, $reply::schema());
-                $given = $outcome->values->flatMap(static fn (array $values): Option => $reply::ofValues($values));
+                $given = $outcome->values->flatMap($reply::ofValues(...));
 
                 $this->settle($account, $attemptId, $this->checked($outcome, $given->isDefined()));
 

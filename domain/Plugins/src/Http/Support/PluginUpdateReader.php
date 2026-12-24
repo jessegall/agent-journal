@@ -97,16 +97,14 @@ final readonly class PluginUpdateReader
             $release->id === $choice->release_id => __('plugins.update.in_use'),
             $isForeign => __('plugins.update.checks_unknown'),
             $needsOwner => __('plugins.refusals.grant_expanded'),
-            default => '',
+            default => null,
         };
 
-        $refusal = PluginRefusalData::from([
-            'title' => $title,
+        return Option::fromValue($title)->map(static fn (mixed $words): PluginRefusalData => PluginRefusalData::from([
+            'title' => $words,
             'detail' => $detail,
             'isWarning' => ! $isForeign,
-        ]);
-
-        return Option::when($title !== '', $refusal);
+        ]));
     }
 
     /**

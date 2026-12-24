@@ -45,7 +45,7 @@ final class ProjectPluginSettingsRequest extends ProjectPluginRequest
     {
         $sent = Arr::map($this->array('settings'), $this->sentValue(...));
 
-        $paths = Option::when($this->has('paths'), fn (): array => array_map(strval(...), array_values($this->array('paths'))));
+        $paths = Option::when($this->has('paths'), $this->sentPaths(...));
 
         $settings = Arr::except([...$choice->settings, ...$sent], $this->string('cleared')->toString());
 
@@ -55,6 +55,16 @@ final class ProjectPluginSettingsRequest extends ProjectPluginRequest
             $this->enum('checkRuns', CheckRuns::class) ?? $choice->check_runs,
             $this->integer('seenRevision'),
         );
+    }
+
+    /**
+     * The paths as the page sent them.
+     *
+     * @return list<string>
+     */
+    private function sentPaths(): array
+    {
+        return array_map(strval(...), array_values($this->array('paths')));
     }
 
     /**

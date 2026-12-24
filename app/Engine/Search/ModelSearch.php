@@ -71,7 +71,12 @@ final readonly class ModelSearch
         }
 
         if (is_a($this->model, PrivateRecord::class, true)) {
-            $query->viewer->forAll($this->model::limitToViewer($found, ?));
+            /**
+             * @var ModelQuery<PrivateRecord&TModel> $private
+             */
+            $private = $found;
+
+            $query->viewer->forAll($this->model::limitToViewer($private, ?));
         }
 
         return $found->limit($query->limit)->get()->load($matches->loadedSections());

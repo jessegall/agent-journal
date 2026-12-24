@@ -10,13 +10,15 @@ use App\Engine\Domains\RootModel;
 
 /**
  * A searched record that belongs to some users alone, so another user never finds it.
+ *
+ * @phpstan-require-extends RootModel
  */
 interface PrivateRecord
 {
     /**
      * Keeps the records the viewer may see.
      *
-     * @param  ModelQuery<covariant RootModel>  $query
+     * @param  ModelQuery<static>  $query
      * @param  Actor  $viewer
      * @return void
      */
