@@ -86,7 +86,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> onRecord(string $record)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> replying()
- * @method static \App\Engine\Domains\ModelQuery<static> replyingTo(\Illuminate\Database\Eloquent\Collection $comments)
+ * @method static \App\Engine\Domains\ModelQuery<static> replyingTo(\Illuminate\Database\Eloquent\Collection<int, self> $comments)
  * @method static \App\Engine\Domains\ModelQuery<static> startingThreads()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  *
