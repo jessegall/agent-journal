@@ -43,7 +43,7 @@ class ChatReactionRequest extends ChatRequest
     }
 
     /**
-     * The id of the message.
+     * The message the address names.
      */
     public function messageId(): string
     {

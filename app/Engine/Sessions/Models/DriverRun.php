@@ -1531,7 +1531,7 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Whether it is actors open run.
+     * Whether the actor still works in this run, on this driver.
      */
     private function isActorsOpenRun(Actor $actor, string $driver): bool
     {

@@ -25,7 +25,7 @@ final class StoreIntegrationTokenRequest extends IntegrationTokenRequest
     }
 
     /**
-     * The token.
+     * What the user filled in as the key of the service.
      */
     public function token(): string
     {

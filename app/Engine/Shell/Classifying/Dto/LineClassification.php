@@ -111,7 +111,7 @@ final class LineClassification extends JournalDto
     }
 
     /**
-     * Whether the segment is known.
+     * Whether the journal knows every action of the segment.
      */
     private static function isKnownSegment(SegmentClassification $segment): bool
     {

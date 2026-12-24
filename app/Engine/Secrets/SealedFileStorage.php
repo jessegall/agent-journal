@@ -129,7 +129,7 @@ final readonly class SealedFileStorage implements SecretStorage
     }
 
     /**
-     * Whether it is private.
+     * Whether the file is whole and now readable by its owner alone.
      */
     private function isPrivate(bool $isWhole, string $path): bool
     {
@@ -167,7 +167,7 @@ final readonly class SealedFileStorage implements SecretStorage
     }
 
     /**
-     * Whether it is left.
+     * Whether the file is still there after an attempt to delete it.
      */
     private function isLeft(string $path): bool
     {

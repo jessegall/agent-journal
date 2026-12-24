@@ -201,7 +201,7 @@ final class AccountLogin extends RootModel
     // ----------[ Internals ]----------
 
     /**
-     * Whether it is waiting for code.
+     * Whether the user still has to paste a code from the provider.
      */
     private function isWaitingForCode(): bool
     {

@@ -231,7 +231,7 @@ final class WalkResult
     }
 
     /**
-     * Whether it is refused already.
+     * Whether an earlier state of the frame gave the same refusal.
      */
     private function isRefusedAlready(StateResponse $response): bool
     {

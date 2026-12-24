@@ -82,7 +82,7 @@ final readonly class AgentChatMenuExtension implements MenuExtension
     }
 
     /**
-     * The address of the chat.
+     * Where the browser opens the chat.
      */
     private static function chatAddressOf(InboxContract $chat): string
     {

@@ -643,7 +643,7 @@ final class Inbox extends RootModel implements
     }
 
     /**
-     * Whether it is shown.
+     * Whether the actor may see the message here.
      */
     private function isShown(Actor $actor, string $messageId): bool
     {

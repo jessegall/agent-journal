@@ -303,7 +303,7 @@ final class RepositoryImport extends RootModel
     // ----------[ Internals ]----------
 
     /**
-     * Whether it is from waiting.
+     * Whether the change takes the import out of its wait.
      */
     private function isFromWaiting(UpdateRepositoryImportData $data): bool
     {
@@ -311,7 +311,7 @@ final class RepositoryImport extends RootModel
     }
 
     /**
-     * Whether it is current failure.
+     * Whether it failed and no newer import came after it.
      */
     private function isCurrentFailure(RepositoryImport $newest): bool
     {

@@ -241,7 +241,7 @@ final readonly class DockerClient
     }
 
     /**
-     * Starts the container.
+     * Starts a container that was made; one that runs already goes on.
      */
     public function startContainer(string $containerId): void
     {

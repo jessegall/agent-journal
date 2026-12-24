@@ -207,7 +207,7 @@ final class NativeOccurrence extends ChildModel
     }
 
     /**
-     * Whether it is newer.
+     * Whether the change comes after what is kept: from another run, or later in the same one.
      */
     private function isNewer(OccurrenceChange $change, bool $isSameRun): bool
     {

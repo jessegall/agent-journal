@@ -382,7 +382,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     // ----------[ Internals ]----------
 
     /**
-     * Whether it is reply moved.
+     * Whether a reply would come to stand on another record than its comment.
      */
     private function isReplyMoved(string $record): bool
     {

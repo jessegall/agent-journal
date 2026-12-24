@@ -1134,7 +1134,7 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
-     * Whether it is searched.
+     * Whether the list is narrowed by words.
      */
     private function isSearched(string $words): bool
     {

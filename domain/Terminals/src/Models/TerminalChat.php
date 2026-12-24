@@ -474,7 +474,7 @@ final class TerminalChat extends RootModel
     // ----------[ Internals ]----------
 
     /**
-     * Whether it is allowed terminal.
+     * Whether the user allowed this very terminal to go on with the chat.
      */
     private function isAllowedTerminal(bool $isSameSecret): bool
     {

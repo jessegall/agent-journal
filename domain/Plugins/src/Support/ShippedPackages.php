@@ -46,7 +46,7 @@ final readonly class ShippedPackages
     }
 
     /**
-     * Whether it is shipped.
+     * Whether a plugin of this name comes with the journal.
      */
     private function isShipped(string $key, string $folder): bool
     {

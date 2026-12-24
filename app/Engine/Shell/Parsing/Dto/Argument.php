@@ -125,7 +125,7 @@ final class Argument extends JournalDto
     }
 
     /**
-     * Whether the value is quoted.
+     * Whether the value stands in quotes, so the shell splits nothing in it.
      */
     private static function isQuotingValue(ArgumentValue $value): bool
     {

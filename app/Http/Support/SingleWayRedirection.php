@@ -46,7 +46,7 @@ final readonly class SingleWayRedirection
     }
 
     /**
-     * Whether it is only way.
+     * Whether there is one option and no action beside it.
      */
     private function isOnlyWay(): bool
     {

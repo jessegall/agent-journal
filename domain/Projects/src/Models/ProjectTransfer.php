@@ -435,7 +435,7 @@ final class ProjectTransfer extends ChildModel
     }
 
     /**
-     * Whether it is left behind.
+     * Whether the transfer ended and some files stayed where they were.
      */
     private function isLeftBehind(): bool
     {

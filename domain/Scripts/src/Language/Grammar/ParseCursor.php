@@ -297,7 +297,7 @@ final class ParseCursor extends TokenCursor
     }
 
     /**
-     * Whether it is closed.
+     * Whether the block ends here, with nothing behind it on the line.
      */
     private function isClosed(): bool
     {

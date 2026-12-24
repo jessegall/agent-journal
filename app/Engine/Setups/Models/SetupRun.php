@@ -183,7 +183,7 @@ final class SetupRun extends RootModel
     }
 
     /**
-     * Whether it is status changed.
+     * Whether the run is new or gets another status.
      */
     private function isStatusChanged(SetupRunStatus $status): bool
     {

@@ -121,7 +121,7 @@ final class CreateChatRequest extends ChatRequest
     }
 
     /**
-     * Whether it is offered.
+     * Whether the user can choose the project, in the folder given.
      */
     private function isOffered(mixed $value): bool
     {

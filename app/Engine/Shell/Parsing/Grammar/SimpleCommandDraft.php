@@ -69,7 +69,7 @@ final class SimpleCommandDraft
     }
 
     /**
-     * Adds a redirect.
+     * Adds where the command reads or writes, which it then reaches up to.
      */
     public function addRedirect(Redirect $redirect): void
     {

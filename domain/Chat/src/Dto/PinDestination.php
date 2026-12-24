@@ -23,7 +23,7 @@ final class PinDestination extends JournalDto
     public function __construct(public readonly string $text) {}
 
     /**
-     * Whether it is a web address.
+     * Whether the pin opens a page on the web.
      */
     public function isWebAddress(): bool
     {
@@ -31,7 +31,7 @@ final class PinDestination extends JournalDto
     }
 
     /**
-     * Whether it is a message.
+     * Whether the pin opens a message of the journal.
      */
     public function isMessage(): bool
     {

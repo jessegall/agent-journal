@@ -25,7 +25,7 @@ final class PlaceChatCardRequest extends ChatCardRequest
     }
 
     /**
-     * The key of the card.
+     * The card the address names.
      */
     public function cardKey(): string
     {

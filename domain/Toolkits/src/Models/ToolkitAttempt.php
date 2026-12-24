@@ -238,7 +238,7 @@ final class ToolkitAttempt extends ChildModel
     // ----------[ Internals ]----------
 
     /**
-     * Whether it is same release.
+     * Whether the attempt and what was seen are both of this release.
      */
     private function isSameRelease(AttemptObservation $observation, string $release): bool
     {

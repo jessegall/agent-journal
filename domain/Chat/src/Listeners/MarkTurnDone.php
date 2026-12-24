@@ -51,7 +51,7 @@ final readonly class MarkTurnDone
     }
 
     /**
-     * Whether it is done.
+     * Whether the reply ends a turn about this chat that nobody stopped.
      */
     private function isDone(TurnReplyWritten $written): bool
     {
