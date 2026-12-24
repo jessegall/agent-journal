@@ -43,6 +43,8 @@ use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Exceptions\DriverRunRefused;
 use App\Engine\Sessions\Models\Concerns\Api\DriverRunRelationApi;
 use App\Engine\Sessions\Resources\DriverRunResource;
+use App\Engine\Sessions\RunFiles;
+use App\Engine\Sessions\RunSubagents;
 use App\Engine\Sessions\ToolCallMatcher;
 use App\Engine\States\Enums\HookType;
 use Carbon\CarbonImmutable;
