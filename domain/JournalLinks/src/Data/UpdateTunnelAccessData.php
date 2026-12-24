@@ -42,6 +42,18 @@ final class UpdateTunnelAccessData extends CommandData
     ) {}
 
     /**
+     * The values, checked by their rules.
+     *
+     * @param  Option<string>  $server
+     * @param  Option<string>  $key
+     * @return static
+     */
+    public static function new(Option $server = new None(), #[SensitiveParameter] Option $key = new None()): static
+    {
+        return self::validateAndCreate(get_defined_vars());
+    }
+
+    /**
      * The name of the server alone.
      *
      * @return Option<string>

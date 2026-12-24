@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Tests\Commands;
 
-use App\Engine\Bus\Exceptions\CommandDataInvalid;
+use App\Engine\Options\Some;
 use Domain\JournalLinks\Commands\UpdateTunnelAccess\UpdateTunnelAccessCommand;
 use Domain\JournalLinks\Data\UpdateTunnelAccessData;
 use Domain\JournalLinks\Enums\TunnelProvider;
@@ -13,6 +13,7 @@ use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
 use Domain\JournalLinks\Tunnels\TunnelKeySafe;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -43,7 +44,7 @@ final class UpdateTunnelAccessTest extends EngineTestCase
         $secrets = $this->fakeSecrets();
         $first = $this->chosenTunnel(TunnelProvider::Ngrok)->key_reference->get();
 
-        $this->update(TunnelProvider::Ngrok, ['key' => 'another-key']);
+        $this->update(TunnelProvider::Ngrok, UpdateTunnelAccessData::new(key: new Some('another-key')));
 
         $tunnel = JournalTunnel::of(TunnelProvider::Ngrok);
 
@@ -58,31 +59,31 @@ final class UpdateTunnelAccessTest extends EngineTestCase
     {
         $this->actingOwner();
 
-        $this->update(TunnelProvider::Tunler, ['server' => $typed]);
+        $this->update(TunnelProvider::Tunler, UpdateTunnelAccessData::new(new Some($typed)));
 
         $this->assertSame('tunler.example.com', JournalTunnel::of(TunnelProvider::Tunler)->server->get());
     }
 
-    #[TestWith([['server' => 'http://tunler.example.com']])]
-    #[TestWith([['server' => 'tunler.example.com --user=x']])]
-    #[TestWith([['server' => 'localhost']])]
-    #[TestWith([['key' => "a key\nwith lines"]])]
-    public function test_what_no_program_can_be_given_is_refused(array $access): void
+    #[TestWith(['http://tunler.example.com'])]
+    #[TestWith(['tunler.example.com --user=x'])]
+    #[TestWith(['localhost'])]
+    public function test_what_is_no_name_of_a_server_is_refused(string $typed): void
     {
-        $this->actingOwner();
-        $this->fakeSecrets();
+        $this->assertThrows(fn () => UpdateTunnelAccessData::new(new Some($typed)), ValidationException::class);
+    }
 
-        $this->assertThrows(fn () => $this->update(TunnelProvider::Tunler, $access), CommandDataInvalid::class);
+    public function test_a_key_no_program_can_be_given_is_refused(): void
+    {
+        $key = new Some("a key\nwith lines");
+
+        $this->assertThrows(fn () => UpdateTunnelAccessData::new(key: $key), ValidationException::class);
     }
 
     /**
      * Changes what the tunnel of the service is opened with.
-     *
-     * @param  TunnelProvider  $provider
-     * @param  array<string, string>  $access
      */
-    private function update(TunnelProvider $provider, array $access): void
+    private function update(TunnelProvider $provider, UpdateTunnelAccessData $access): void
     {
-        $this->dispatch(new UpdateTunnelAccessCommand($provider, UpdateTunnelAccessData::from($access)));
+        $this->dispatch(new UpdateTunnelAccessCommand($provider, $access));
     }
 }
