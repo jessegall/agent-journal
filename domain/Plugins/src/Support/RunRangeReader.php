@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Support;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Plugins\Dto\RunRange;
 use Domain\Plugins\Enums\RunReach;
@@ -27,7 +28,7 @@ final readonly class RunRangeReader
      * @param  Option<string>  $lastWhole  the commit the last check of the whole project read
      * @return RunRange
      */
-    public function rangeOf(string $projectId, RunReach $reach, Option $lastWhole): RunRange
+    public function rangeOf(string $projectId, RunReach $reach, Option $lastWhole = new None()): RunRange
     {
         $mainBranch = $this->projects
             ->findFirst(ProjectFilters::all()->only($projectId))

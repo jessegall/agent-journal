@@ -389,7 +389,7 @@ final class ProjectPlugin extends ChildModel
         foreach ($this->whole_runs->days() as $days) {
             return ! $this->root->checkRuns()
                 ->forWorkingFolder($this->workingFolder())
-                ->ofWholeProject()
+                ->forWholeProject()
                 ->where('created_at', '>', $time->subDays($days))
                 ->exists();
         }

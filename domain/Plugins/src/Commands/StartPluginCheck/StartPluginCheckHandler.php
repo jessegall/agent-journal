@@ -18,6 +18,9 @@ final readonly class StartPluginCheckHandler extends CommandHandler
 {
     public function __construct(private CheckStarter $starter) {}
 
+    /**
+     * Puts the check in the line, for the changes or for the whole project.
+     */
     public function handle(StartPluginCheckCommand $command, Actor $actor): PluginCheckRun
     {
         return $this->starter->start($command->pluginId, $command->projectId, $actor, $command->reach);
