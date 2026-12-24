@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands;
 
-use Domain\Tasks\Enums\TaskPlace;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -22,6 +21,7 @@ use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\MoveTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
+use Domain\Tasks\Enums\TaskPlace;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Models\Task;

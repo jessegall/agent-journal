@@ -70,7 +70,9 @@ final class CreateAutomationTest extends EngineTestCase
         $this->assertTrue(self::moment($automation->nextAt->get())->equalTo('2027-02-02T08:00:00+01:00'));
     }
 
-    /** @param  array<string, mixed>  $repeat */
+    /**
+     * @param  array<string, mixed>  $repeat
+     */
     #[DataProvider('repeatsWithoutATime')]
     public function test_a_repeat_without_a_time_ahead_is_refused(array $repeat): void
     {

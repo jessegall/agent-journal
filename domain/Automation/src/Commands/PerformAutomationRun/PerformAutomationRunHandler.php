@@ -105,7 +105,9 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
         return $automation->decision->is(ReachDecision::None) && $this->access->needsDecision($automation);
     }
 
-    /** Whether the profile and any approval still let the automation do its work. */
+    /**
+     * Whether the profile and any approval still let the automation do its work.
+     */
     private function isAllowed(Automation $automation): bool
     {
         if ($automation->reach()->leavesHome()
@@ -117,7 +119,9 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
         return $this->access->profileAllowsWork($automation);
     }
 
-    /** Whether the event subject still belongs to the rule's place. */
+    /**
+     * Whether the event subject still belongs to the rule's place.
+     */
     private function reaches(Automation $automation, AutomationRun $run): bool
     {
         if ($run->cause->isNot(RunCause::Event)) {

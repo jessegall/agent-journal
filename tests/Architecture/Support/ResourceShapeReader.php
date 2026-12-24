@@ -511,7 +511,9 @@ final readonly class ResourceShapeReader
             return null;
         }
 
-        /** @var Name $resolved */
+        /**
+         * @var Name $resolved
+         */
         $resolved = $type->getAttribute('resolvedName', $type);
         $short = $resolved->getLast();
         $isRelation = $resolved->slice(0, -1)?->toString() === self::RELATION_NAMESPACE;

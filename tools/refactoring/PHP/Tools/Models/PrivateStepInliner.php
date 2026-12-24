@@ -200,7 +200,9 @@ final class PrivateStepInliner extends RefactorTool
 
         $copies = new NodeTraverser(new CloningVisitor())->traverse($step->stmts ?? []);
 
-        /** @var list<Stmt> $lines the visitor only replaces variables, so every line stays a statement */
+        /**
+         * @var list<Stmt> $lines the visitor only replaces variables, so every line stays a statement
+         */
         $lines = array_values(new NodeTraverser($visitor)->traverse($copies));
 
         return $lines;

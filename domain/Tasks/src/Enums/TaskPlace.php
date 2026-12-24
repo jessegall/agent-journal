@@ -13,8 +13,12 @@ enum TaskPlace: string
 {
     use ComparesSelf;
     case Project = 'project';
-    /** Outside every project on purpose. */
+    /**
+     * Outside every project on purpose.
+     */
     case Outside = 'outside';
-    /** Nobody chose yet, for a task from before tasks had a project. */
+    /**
+     * Nobody chose yet, for a task from before tasks had a project.
+     */
     case Unknown = 'unknown';
 }

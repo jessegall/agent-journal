@@ -49,7 +49,9 @@ final readonly class PlaceAccessRegistry
             ->isDefined();
     }
 
-    /** Whether the actor currently takes part in the inbox the definition listens to. */
+    /**
+     * Whether the actor currently takes part in the inbox the definition listens to.
+     */
     public function mayListen(Actor $actor, RecordReference $place): bool
     {
         return $place->isOf(Inbox::class)

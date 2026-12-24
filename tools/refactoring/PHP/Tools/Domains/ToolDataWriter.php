@@ -291,7 +291,9 @@ final class ToolDataWriter extends RefactorTool
             }
         });
 
-        /** @var array{Expr} $copies the visitor gives back a clone of each node, of the same class */
+        /**
+         * @var array{Expr} $copies the visitor gives back a clone of each node, of the same class
+         */
         $copies = $traverser->traverse([$value]);
 
         return $copies[0];
@@ -308,7 +310,9 @@ final class ToolDataWriter extends RefactorTool
         $finder = new NodeFinder();
 
         foreach ($locals as $local) {
-            /** @var Stmt\Expression $local */
+            /**
+             * @var Stmt\Expression $local
+             */
             $name = $local->expr instanceof Assign && $local->expr->var instanceof Variable ? $local->expr->var->name : null;
             $reads = $finder->find($method->stmts ?? [], static fn (Node $node): bool => $node instanceof Variable && $node->name === $name);
 

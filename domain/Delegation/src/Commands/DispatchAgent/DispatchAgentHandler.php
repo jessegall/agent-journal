@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Delegation\Commands\DispatchAgent;
 
-use Domain\Core\Agents\Data\AssignmentReceiptData;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
@@ -23,6 +22,7 @@ use Domain\Core\Agents\Contracts\AgentAssignmentContract;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\SubagentRunner;
+use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Dto\AgentChoice;
 use Domain\Core\Agents\Dto\SubagentStartOptions;

@@ -61,6 +61,11 @@
     "notPath": [
         "tests/Fixtures",
         "/Models\\/Concerns\\/Api\\//",
+        "app/Engine/RequestLog/migrations/2027_01_01_000000_add_actor_to_request_log_entries.php",
+        "domain/Automation/database/migrations/2027_01_08_110000_keep_automation_request_keys.php",
+        "domain/Automation/database/migrations/2027_01_08_130000_review_automation_reach.php",
+        "domain/Automation/database/migrations/2027_01_08_140000_index_event_automations.php",
+        "domain/Automation/database/migrations/2027_01_09_140000_keep_where_an_automation_was_set_from.php",
         "_ide_helper.php",
         "_ide_helper_models.php",
         "_ide_helper_scopes.php"

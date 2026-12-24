@@ -7,7 +7,9 @@ namespace Domain\Tasks\Automation;
 use App\Engine\Data\JournalDto;
 use Illuminate\Contracts\Validation\Factory;
 
-/** The four values saved for a task that an automation will create. */
+/**
+ * The four values saved for a task that an automation will create.
+ */
 final class MakeTaskData extends JournalDto
 {
     public function __construct(

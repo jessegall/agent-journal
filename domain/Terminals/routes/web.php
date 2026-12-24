@@ -111,7 +111,9 @@ Route::withoutMiddleware([
     PreventRequestForgery::class,
     ...MachineRoute::BROWSER_MIDDLEWARE,
 ])->middleware(ActAsDriverRun::class)->group(function (): void {
-    /** @deprecated Older terminal bundles keep using these addresses until their chats close. */
+    /**
+     * @deprecated Older terminal bundles keep using these addresses until their chats close.
+     */
     Route::post('/hooks/journal/terminal-wake', [WakeTerminalDriverController::class, 'once']);
     Route::post('/hooks/journal/terminal-processes', [TakeTerminalProcessWorkController::class, 'legacy']);
 

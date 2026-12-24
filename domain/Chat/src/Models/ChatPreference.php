@@ -58,7 +58,9 @@ final class ChatPreference extends RootModel
      */
     public $timestamps = false;
 
-    /** @var array<string, mixed> */
+    /**
+     * @var array<string, mixed>
+     */
     protected $attributes = ['is_favorite' => false];
 
     /**

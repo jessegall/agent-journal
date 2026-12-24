@@ -92,7 +92,9 @@ final readonly class SendMessage implements ActsInHome, LinksReceipts
         return OutcomeData::completed($message);
     }
 
-    /** The message address when the viewer can read its inbox. */
+    /**
+     * The message address when the viewer can read its inbox.
+     */
     #[Override]
     public function receiptAddress(RecordReference $receipt, RecordReference $home): Option
     {

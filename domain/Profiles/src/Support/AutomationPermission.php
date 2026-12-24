@@ -9,7 +9,9 @@ use Domain\Automation\AutomationDomain;
 use Domain\Automation\Contracts\ChecksAutomationPermission;
 use Override;
 
-/** Applies the current profile's journal-tool permission to unattended work. */
+/**
+ * Applies the current profile's journal-tool permission to unattended work.
+ */
 #[RequiresOptionalDomain(AutomationDomain::class)]
 final readonly class AutomationPermission implements ChecksAutomationPermission
 {

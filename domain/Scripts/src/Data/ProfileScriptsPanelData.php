@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Data;
 
-use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use Domain\Profiles\ProfilesDomain;
 use App\Engine\Data\JournalData;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Http\Data\ListPageItemData;
+use Domain\Profiles\ProfilesDomain;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

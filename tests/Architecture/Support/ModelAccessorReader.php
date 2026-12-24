@@ -17,7 +17,9 @@ use PhpParser\NodeFinder;
  */
 final class ModelAccessorReader
 {
-    /** The types of a string, an int or a float, as a declaration or a documented type writes them. */
+    /**
+     * The types of a string, an int or a float, as a declaration or a documented type writes them.
+     */
     public const string SCALAR_TYPES = '/^(string|int|float|non-falsy-string|non-empty-string|positive-int|negative-int|non-negative-int|'
         .'numeric-string|lowercase-string|int<[^>]*>)$/';
 
@@ -29,11 +31,15 @@ final class ModelAccessorReader
         .'\bdispatch\(|\bevent\(|->dispatch\(|->run\(|file_get_contents|file_put_contents|Process::|\bthrow\b|'
         .'\$this->assert\w*\(|self::assert\w*\(|\$this->\w+\s*(=[^=>]|\?\?=|\+=|-=|\.=)/';
 
-    /** What a body does when it reads rows, which an accessor never does, so such an answer stays a method. */
+    /**
+     * What a body does when it reads rows, which an accessor never does, so such an answer stays a method.
+     */
     public const string ITEM_READS = '/::query\(|->query\(|\b(self|static)::\w*[wW]here|DB::|->load(Missing|Count)?\(|'
         .'\$this->\w+\(\)->(where|get|first|sole|count|exists|pluck|latest|oldest|orderBy|find)\w*\(/';
 
-    /** The static answers of a model that name it and read no row: its stored actor type and its link type. */
+    /**
+     * The static answers of a model that name it and read no row: its stored actor type and its link type.
+     */
     public const array NAMING_STATICS = ['storedType', 'linkType'];
 
     /**

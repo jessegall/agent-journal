@@ -30,10 +30,14 @@ final class PerformCheck implements Job, ShouldBeUnique, ShouldQueue
 {
     use InteractsWithQueue;
 
-    /** Its first run builds an image, which takes minutes on a small server, so it never holds the short jobs. */
+    /**
+     * Its first run builds an image, which takes minutes on a small server, so it never holds the short jobs.
+     */
     public string $connection = 'long';
 
-    /** A check that waits for another run of itself goes back in the line. */
+    /**
+     * A check that waits for another run of itself goes back in the line.
+     */
     public int $tries = 3;
 
     /**
@@ -51,19 +55,25 @@ final class PerformCheck implements Job, ShouldBeUnique, ShouldQueue
         public readonly bool $manual = false,
     ) {}
 
-    /** Each reserved attempt has one queue entry. */
+    /**
+     * Each reserved attempt has one queue entry.
+     */
     public function uniqueId(): string
     {
         return $this->attempt;
     }
 
-    /** @return list<WithoutOverlapping> */
+    /**
+     * @return list<WithoutOverlapping>
+     */
     public function middleware(): array
     {
         return [new WithoutOverlapping($this->automationId)->releaseAfter(15)->expireAfter(2_100)];
     }
 
-    /** Finishes only the reserved attempt against the approved definition. */
+    /**
+     * Finishes only the reserved attempt against the approved definition.
+     */
     public function handle(
         CommandBus $commands,
         ActorResolver $actors,
@@ -97,7 +107,9 @@ final class PerformCheck implements Job, ShouldBeUnique, ShouldQueue
         }
     }
 
-    /** Ends the attempt when the job failed for good, so the check never seems to run on. */
+    /**
+     * Ends the attempt when the job failed for good, so the check never seems to run on.
+     */
     public function failed(): void
     {
         $result = CheckResultData::from([
@@ -114,7 +126,9 @@ final class PerformCheck implements Job, ShouldBeUnique, ShouldQueue
         ));
     }
 
-    /** Runs the command if its maker still has access to the folder. */
+    /**
+     * Runs the command if its maker still has access to the folder.
+     */
     private function run(Automation $automation, ActorResolver $actors, CheckRunners $runners): CheckResultData
     {
         $actor = $actors->actorOf($automation->actor_id);

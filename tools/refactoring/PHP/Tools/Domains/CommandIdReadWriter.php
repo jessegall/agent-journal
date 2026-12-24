@@ -199,7 +199,9 @@ final class CommandIdReadWriter extends RefactorTool
     {
         $finder = new NodeFinder();
 
-        /** @var list<Variable> $uses */
+        /**
+         * @var list<Variable> $uses
+         */
         $uses = $finder->find($method->stmts ?? [], static fn (Node $node): bool => $node instanceof Variable && $node->name === $name);
 
         return $uses;

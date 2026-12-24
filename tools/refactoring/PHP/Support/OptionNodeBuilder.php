@@ -367,7 +367,9 @@ final class OptionNodeBuilder
      */
     private static function ternaryOf(Ternary $ternary): Expr
     {
-        /** @var Expr $if */
+        /**
+         * @var Expr $if
+         */
         $if = $ternary->if;
 
         $options = new Ternary($ternary->cond, self::optionOf($if), self::optionOf($ternary->else), $ternary->getAttributes());

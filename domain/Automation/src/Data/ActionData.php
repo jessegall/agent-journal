@@ -44,7 +44,9 @@ final class ActionData extends JournalData
         return new self($this->key, $this->input, $before->recipientId);
     }
 
-    /** Whether both definitions do the same work for the same recipient. */
+    /**
+     * Whether both definitions do the same work for the same recipient.
+     */
     public function isSameAs(self $other): bool
     {
         $input = $this->input;

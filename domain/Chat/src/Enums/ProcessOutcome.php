@@ -139,7 +139,9 @@ enum ProcessOutcome: string
         };
     }
 
-    /** The failed process's elapsed time and exit code. */
+    /**
+     * The failed process's elapsed time and exit code.
+     */
     private static function failedValueOf(ProcessObservation $observation, int $elapsedMs): RecordCardValueData
     {
         $label = __('chat.command_card.failed', ['code' => $observation->process->exitCode->get()]);

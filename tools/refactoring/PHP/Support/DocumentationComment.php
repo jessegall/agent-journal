@@ -89,7 +89,9 @@ final class DocumentationComment
         $original = new PhpDocParser($config, new TypeParser($config, $constants), $constants)->parse($tokens);
 
         $traverser = new NodeTraverser([new CloningVisitor()]);
-        /** @var PhpDocNode $changed */
+        /**
+         * @var PhpDocNode $changed
+         */
         [$changed] = $traverser->traverse([$original]);
 
         $changed->children[] = $tag;
@@ -124,7 +126,9 @@ final class DocumentationComment
         $original = new PhpDocParser($config, new TypeParser($config, $constants), $constants)->parse($tokens);
 
         $traverser = new NodeTraverser([new CloningVisitor()]);
-        /** @var PhpDocNode $changed */
+        /**
+         * @var PhpDocNode $changed
+         */
         [$changed] = $traverser->traverse([$original]);
 
         $children = array_filter(
@@ -163,7 +167,9 @@ final class DocumentationComment
         $constants = new ConstExprParser($config);
         $original = new PhpDocParser($config, new TypeParser($config, $constants), $constants)->parse($tokens);
         $cloned = new NodeTraverser([new CloningVisitor()])->traverse([$original]);
-        /** @var PhpDocNode $changed */
+        /**
+         * @var PhpDocNode $changed
+         */
         [$changed] = new NodeTraverser([new DocumentTypeNameVisitor($map)])->traverse($cloned);
 
         return new Printer()->printFormatPreserving($changed, $original, $tokens);
@@ -501,7 +507,9 @@ final class DocumentationComment
         $original = new PhpDocParser($config, new TypeParser($config, $constants), $constants)->parse($tokens);
 
         $traverser = new NodeTraverser([new CloningVisitor()]);
-        /** @var PhpDocNode $changed */
+        /**
+         * @var PhpDocNode $changed
+         */
         [$changed] = $traverser->traverse([$original]);
 
         $changed->children = array_values(array_filter($changed->children, self::isNoReturnTag(...)));
@@ -560,7 +568,9 @@ final class DocumentationComment
         $original = new PhpDocParser($config, new TypeParser($config, $constants), $constants)->parse($tokens);
 
         $traverser = new NodeTraverser([new CloningVisitor()]);
-        /** @var PhpDocNode $changed */
+        /**
+         * @var PhpDocNode $changed
+         */
         [$changed] = $traverser->traverse([$original]);
         $returns = $changed->getReturnTagValues();
         $yieldedTypes = array_map(static fn (string $type) => new IdentifierTypeNode($type), $yielded);

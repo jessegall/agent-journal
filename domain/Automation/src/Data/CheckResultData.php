@@ -10,7 +10,9 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Automation\Enums\CheckStatus;
 
-/** What the most recent attempt to run a check found. */
+/**
+ * What the most recent attempt to run a check found.
+ */
 final class CheckResultData extends JournalData
 {
     /**
@@ -26,7 +28,9 @@ final class CheckResultData extends JournalData
         public readonly Option $exitCode = new None(),
     ) {}
 
-    /** Why it ended this way: the reason and the exit code, as far as they are known. */
+    /**
+     * Why it ended this way: the reason and the exit code, as far as they are known.
+     */
     public function ending(): string
     {
         $code = $this->exitCode
@@ -36,13 +40,17 @@ final class CheckResultData extends JournalData
         return implode(' · ', array_filter([$this->reason, $code]));
     }
 
-    /** What the command printed, closed with how it ended, so that a silent failure says something too. */
+    /**
+     * What the command printed, closed with how it ended, so that a silent failure says something too.
+     */
     public function report(): string
     {
         return implode("\n", array_filter([rtrim($this->output), $this->ending()]));
     }
 
-    /** Classifies a shell exit and keeps only the last 4,000 characters printed. */
+    /**
+     * Classifies a shell exit and keeps only the last 4,000 characters printed.
+     */
     public static function exited(int $code, string $output): self
     {
         $status = match ($code) {
@@ -59,13 +67,17 @@ final class CheckResultData extends JournalData
         return new self($status, self::tail($output), $reason, new Some($code));
     }
 
-    /** A check whose running time ended. */
+    /**
+     * A check whose running time ended.
+     */
     public static function timedOut(string $output): self
     {
         return new self(CheckStatus::Failing, self::tail($output), __('automation.check.reason.timed_out'));
     }
 
-    /** The tail of well-formed output that can be stored in JSON and PostgreSQL. */
+    /**
+     * The tail of well-formed output that can be stored in JSON and PostgreSQL.
+     */
     private static function tail(string $output): string
     {
         $clean = str_replace("\0", '', mb_scrub($output, 'UTF-8'));

@@ -16,7 +16,9 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
-/** Turns an automation in the verified home on or off. */
+/**
+ * Turns an automation in the verified home on or off.
+ */
 #[Name('automations_switch')]
 #[UseWords('automation.mcp.tools.switch.done')]
 #[Policy(Automation::class, Authorize::Update)]

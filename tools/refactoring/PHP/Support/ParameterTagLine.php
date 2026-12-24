@@ -284,9 +284,13 @@ final class ParameterTagLine
      */
     private static function nameOf(Param $parameter): string
     {
-        /** @var Variable $variable */
+        /**
+         * @var Variable $variable
+         */
         $variable = $parameter->var;
-        /** @var string $name a parameter is always named in the code itself */
+        /**
+         * @var string $name a parameter is always named in the code itself
+         */
         $name = $variable->name;
 
         return $name;

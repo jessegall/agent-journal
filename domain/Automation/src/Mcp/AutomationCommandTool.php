@@ -16,7 +16,9 @@ use Laravel\Mcp\Request;
 use LogicException;
 use Override;
 
-/** Checks the verified home and action before changing an existing automation through a tool. */
+/**
+ * Checks the verified home and action before changing an existing automation through a tool.
+ */
 abstract class AutomationCommandTool extends CommandTool
 {
     public function __construct(private readonly AutomationToolAccess $access) {}
@@ -61,7 +63,9 @@ abstract class AutomationCommandTool extends CommandTool
         return parent::outputOf($this->access->safeResult($result));
     }
 
-    /** Checks what will happen when the tool turns the automation on. */
+    /**
+     * Checks what will happen when the tool turns the automation on.
+     */
     private function checkSwitch(Automation $automation, SwitchAutomationCommand $command): void
     {
         $automation->assertVersion($command->data->version);
@@ -71,7 +75,9 @@ abstract class AutomationCommandTool extends CommandTool
         }
     }
 
-    /** Checks the action in the version the tool can observe before admission locks it. */
+    /**
+     * Checks the action in the version the tool can observe before admission locks it.
+     */
     private function checkRun(Automation $automation, RunAutomationNowCommand $command): void
     {
         $version = $command->version->get();

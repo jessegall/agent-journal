@@ -13,14 +13,18 @@ use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Core\Inboxes\Models\Inbox;
 
-/** Removes the chat lines for runs that were pruned from an automation. */
+/**
+ * Removes the chat lines for runs that were pruned from an automation.
+ */
 #[DisplayOnly]
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class RemovePrunedAutomationRuns
 {
     public function __construct(private ChatApi $chats) {}
 
-    /** Removes the pruned runs' references from their home chat. */
+    /**
+     * Removes the pruned runs' references from their home chat.
+     */
     public function handle(AutomationHistoryPruned $event): void
     {
         $home = RecordReference::fromText($event->place);

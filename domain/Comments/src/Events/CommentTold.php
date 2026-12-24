@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Events;
 
-
 /**
  * An agent was notified of a comment.
  */

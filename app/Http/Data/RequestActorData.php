@@ -7,7 +7,9 @@ namespace App\Http\Data;
 use App\Engine\Data\JournalData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
-/** The actor shown beside a recorded request. */
+/**
+ * The actor shown beside a recorded request.
+ */
 #[TypeScript]
 final class RequestActorData extends JournalData
 {

@@ -60,7 +60,9 @@ final readonly class ComposeRestartPolicyValidator extends CodeValidator
     #[Override]
     public function collect(ParsedFile $file): array
     {
-        /** @var array{services: array<string, array<string, mixed>>} $compose */
+        /**
+         * @var array{services: array<string, array<string, mixed>>} $compose
+         */
         $compose = Yaml::parse($file->code, Yaml::PARSE_CUSTOM_TAGS);
         $fileName = basename($file->path);
         $services = [];

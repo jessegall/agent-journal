@@ -19,7 +19,9 @@ use Tests\Architecture\Support\EmptyLiteralReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
-/** @extends CodeValidator<string> */
+/**
+ * @extends CodeValidator<string>
+ */
 final readonly class EmptyDefaultScan extends CodeValidator
 {
     private const array INPUT_FUNCTIONS = ['file_get_contents', 'fgets', 'getenv', 'json_decode', 'parse_ini_file'];

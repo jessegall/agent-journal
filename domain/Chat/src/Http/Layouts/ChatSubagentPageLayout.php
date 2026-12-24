@@ -61,7 +61,9 @@ abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
         DriverRunEvent::class,
     ];
 
-    /** @var list<string> */
+    /**
+     * @var list<string>
+     */
     private array $runEvents;
 
     #[Hidden, FromContainer(AgentsApi::class)]
@@ -166,7 +168,9 @@ abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
         return DataResolver::broadcastNamesAt(self::SUBAGENT_EVENTS, $actors);
     }
 
-    /** {@inheritDoc} */
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final protected function openPanelPage(): Option
     {

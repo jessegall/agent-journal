@@ -11,7 +11,6 @@ use App\Engine\Domains\ModelQuery;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Options\Option;
 use Domain\Core\Agents\Models\Agent;
 use Illuminate\Support\Collection;
 

@@ -9,7 +9,9 @@ use App\Engine\Bus\Attributes\Target;
 use Domain\Automation\Commands\AutomationCommand;
 use Domain\Automation\Models\Automation;
 
-/** Requests a check when its next scheduled time has arrived. @extends AutomationCommand<void> */
+/**
+ * Requests a check when its next scheduled time has arrived. @extends AutomationCommand<void>
+ */
 #[InternalCommand]
 final readonly class StartDueCheckCommand extends AutomationCommand
 {

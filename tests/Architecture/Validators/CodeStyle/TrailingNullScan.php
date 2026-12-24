@@ -59,7 +59,9 @@ final readonly class TrailingNullScan extends CodeValidator
         return [...$this->declarationsIn($file), ...$this->callsIn($file)];
     }
 
-    /** @return list<NullFinding> */
+    /**
+     * @return list<NullFinding>
+     */
     public function declarationsIn(ParsedFile $file): array
     {
         $findings = [];
@@ -88,7 +90,9 @@ final readonly class TrailingNullScan extends CodeValidator
         return $findings;
     }
 
-    /** @return list<NullFinding> */
+    /**
+     * @return list<NullFinding>
+     */
     private function callsIn(ParsedFile $file): array
     {
         $findings = [];
@@ -137,7 +141,9 @@ final readonly class TrailingNullScan extends CodeValidator
             || ($type instanceof UnionType && in_array('null', DeclaredTypeReader::namesIn($type), true));
     }
 
-    /** @return list<NullArgument> */
+    /**
+     * @return list<NullArgument>
+     */
     private static function nullArgumentsOf(Expr\CallLike $site, string $code): array
     {
         $arguments = $site->getArgs();
@@ -175,7 +181,9 @@ final readonly class TrailingNullScan extends CodeValidator
         return $nulls;
     }
 
-    /** @param non-empty-list<NullArgument> $nulls */
+    /**
+     * @param  non-empty-list<NullArgument>  $nulls
+     */
     private static function endOfNulls(Expr\CallLike $site, array $nulls, string $code): int
     {
         $end = $nulls[0]['end'];
@@ -211,7 +219,9 @@ final readonly class TrailingNullScan extends CodeValidator
         return $expression instanceof Expr\ConstFetch && $expression->name->toLowerString() === 'null';
     }
 
-    /** @return array{class: string|null, method: string, exact: bool}|null */
+    /**
+     * @return array{class: string|null, method: string, exact: bool}|null
+     */
     private static function targetOf(Expr\CallLike $site): array|null
     {
         if ($site instanceof Expr\FuncCall && $site->name instanceof Name) {
@@ -382,7 +392,9 @@ final readonly class TrailingNullScan extends CodeValidator
     #[Override]
     public function tests(): CodeValidatorTestCase
     {
-        return new /** @phpstan-import-type NullFinding from TrailingNullScan */
+        return new /**
+         * @phpstan-import-type NullFinding from TrailingNullScan
+         */
         class($this) extends CodeValidatorTestCase
         {
             /**

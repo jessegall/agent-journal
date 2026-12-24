@@ -18,7 +18,9 @@ final readonly class HistoryPruner
 
     public function __construct(private Settings $settings) {}
 
-    /** The count of settled runs to keep for each automation. */
+    /**
+     * The count of settled runs to keep for each automation.
+     */
     public function kept(): int
     {
         return max(1, $this->settings->numberOf(self::KEPT));

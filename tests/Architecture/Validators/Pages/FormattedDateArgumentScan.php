@@ -50,7 +50,9 @@ final readonly class FormattedDateArgumentScan extends CodeValidator
         foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $declared) {
             $className = $declared->namespacedName?->toString() ?? '';
 
-            /** @var list<New_|StaticCall> $builds */
+            /**
+             * @var list<New_|StaticCall> $builds
+             */
             $builds = NodeIndex::find($declared->stmts, self::isBuild(...));
 
             foreach ($builds as $build) {

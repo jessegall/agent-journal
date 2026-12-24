@@ -45,7 +45,9 @@ final class PageReadOwnershipTest extends TestCase
         $this->assertSame([self::FIXTURES.'/SinglePage.vue:8', self::FIXTURES.'/WrittenAddress.ts:4'], $locations);
     }
 
-    /** @param list<string> $paths */
+    /**
+     * @param  list<string>  $paths
+     */
     private static function scan(array $paths): string
     {
         $findings = CodeValidatorRegistry::findingsByFile(new PageReadOwnershipScan($paths), $paths);

@@ -45,7 +45,9 @@ final class AutomationsCard extends ChatCard
     #[DataResolver(ChatAutomationsResolver::class, reloadSignals: [AutomationEvent::class])]
     public LiveProp|ChatAutomationsData $automations;
 
-    /** The address of the chat with this card open. */
+    /**
+     * The address of the chat with this card open.
+     */
     public static function hrefIn(string $inboxId): string
     {
         return route(ChildCard::of(self::class)->route, $inboxId);

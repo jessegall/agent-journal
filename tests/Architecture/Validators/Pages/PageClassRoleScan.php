@@ -25,7 +25,9 @@ use Throwable;
  */
 final readonly class PageClassRoleScan extends CodeValidator
 {
-    /** @var list<class-string> */
+    /**
+     * @var list<class-string>
+     */
     private const array PAGE_CLASSES = [
         PageObject::class,
         PageResolver::class,
@@ -94,7 +96,9 @@ final readonly class PageClassRoleScan extends CodeValidator
                 $this->assertSame("{$fixture}/NoteFormatter.php:7", explode("\t", $findings, 2)[0]);
             }
 
-            /** @param list<string> $folders */
+            /**
+             * @param  list<string>  $folders
+             */
             private static function scan(array $folders): string
             {
                 $findings = CodeValidatorRegistry::findingsInFolders(PageClassRoleScan::class, $folders);

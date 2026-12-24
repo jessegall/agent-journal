@@ -19,7 +19,9 @@ use Domain\Automation\Support\TriggerRegistry;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
-/** Matches event routes to the rules waiting for them. */
+/**
+ * Matches event routes to the rules waiting for them.
+ */
 final readonly class StartEventAutomations implements RecoverableJob, ShouldQueue
 {
     public function __construct(public BusMessage $event) {}
@@ -62,7 +64,9 @@ final readonly class StartEventAutomations implements RecoverableJob, ShouldQueu
         ));
     }
 
-    /** Runs the matching rules in one place. */
+    /**
+     * Runs the matching rules in one place.
+     */
     private static function startWaiting(EventRouteData $route, string $key, Trigger $trigger, CommandBus $bus): void
     {
         $waiting = Automation::query()->waitingForEvent($route->place, $key)

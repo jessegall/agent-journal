@@ -64,7 +64,9 @@ abstract class ChatsPageLayout extends ListPageLayout
      */
     private array $agents;
 
-    /** @var array<string, bool> */
+    /**
+     * @var array<string, bool>
+     */
     private array $favorites;
 
     /**

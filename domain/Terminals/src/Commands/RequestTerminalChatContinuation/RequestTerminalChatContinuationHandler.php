@@ -10,7 +10,9 @@ use Domain\Terminals\Jobs\DockWaitingTerminal;
 use Domain\Terminals\Models\TerminalChat;
 use Generator;
 
-/** Records a continuation request and docks the waiting terminal. */
+/**
+ * Records a continuation request and docks the waiting terminal.
+ */
 #[Handles(RequestTerminalChatContinuationCommand::class)]
 final readonly class RequestTerminalChatContinuationHandler extends CommandHandler
 {
