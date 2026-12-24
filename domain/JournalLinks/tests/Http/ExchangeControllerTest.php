@@ -34,7 +34,7 @@ final class ExchangeControllerTest extends EngineTestCase
 
         $this->exchange($link, $key, $this->question('exchange-question'))->assertOk()->assertExactJson([
             'speaks' => [1],
-            'knows' => [],
+            'knows' => ['message.written', 'message.deleted'],
             'journal' => ['name' => 'journal.example'],
             'members' => [['id' => $user->actorId(), 'name' => 'Tester', 'kind' => 'user']],
             'received' => 0,

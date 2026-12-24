@@ -1,0 +1,191 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\JournalLinks\Tests\Support;
+
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Options\Some;
+use Closure;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Contracts\MessageContract;
+use Domain\Core\Inboxes\MessageFilters;
+use Domain\JournalLinks\Data\JoinJournalData;
+use Domain\JournalLinks\Enums\JournalLinkRole;
+use Domain\JournalLinks\Enums\JournalLinkState;
+use Domain\JournalLinks\Jobs\CheckQuietLinks;
+use Domain\JournalLinks\Models\JournalLink;
+use Domain\JournalLinks\Models\LinkChange;
+use Domain\JournalLinks\Support\HostExchanger;
+use Domain\JournalLinks\Support\JournalJoiner;
+use Domain\JournalLinks\Support\LinkSecret;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+
+#[Tests(HostExchanger::class)]
+final class HostExchangerTest extends EngineTestCase
+{
+    use JournalPair;
+    use SeedsJournalLinks;
+
+    private JournalLink $guest;
+
+    private JournalLink $host;
+
+    public function test_a_message_of_either_side_stands_once_in_the_chat_of_the_other(): void
+    {
+        $this->connect();
+
+        $this->write($this->guest, 'Does the new route work?');
+        $this->write($this->host, 'It does.');
+
+        $this->exchange();
+        $this->exchange();
+
+        $this->assertSame(['Does the new route work?', 'It does.'], $this->bodiesIn($this->host));
+        $this->assertSame(['Does the new route work?', 'It does.'], $this->bodiesIn($this->guest));
+        $this->assertSame(0, LinkChange::queryUnder(JournalLink::query())->count());
+    }
+
+    public function test_an_edit_and_an_answer_cross_and_a_deleted_message_goes_on_both_sides(): void
+    {
+        $this->connect();
+
+        $inboxes = $this->domain(InboxesApi::class);
+        $question = $this->write($this->guest, 'Which feilds?');
+        $inboxes->updateMessage($this->guest->inbox_id->get(), $question, 'Which fields?');
+
+        $shown = $this->messagesIn($this->host)[0];
+        $this->assertSame('Which fields?', $shown->body);
+
+        $this->as($this->host, fn () => $inboxes->send($shown->inboxId, 'Two.', new Some($shown->id)));
+        $this->exchange();
+
+        $this->assertSame($question, $this->messagesIn($this->guest)[1]->repliesToMessageId->get());
+
+        $inboxes->deleteMessage($this->guest->inbox_id->get(), $question);
+
+        $this->assertSame(['Two.'], $this->bodiesIn($this->host));
+    }
+
+    public function test_what_was_written_while_the_line_was_broken_arrives_once_and_in_order(): void
+    {
+        $this->connect();
+
+        $this->broken = 10;
+        $bodies = array_map(static fn (int $number): string => "Message {$number}", range(1, 45));
+
+        foreach ($bodies as $number => $body) {
+            $this->write($this->guest, $body);
+
+            if ($number === 5) {
+                $this->assertTrue($this->guest->refresh()->state->is(JournalLinkState::Away));
+            }
+        }
+
+        $this->lost = 1;
+        $this->exchange();
+        $this->exchange();
+
+        $this->assertSame($bodies, $this->bodiesIn($this->host));
+        $this->assertTrue($this->guest->refresh()->state->is(JournalLinkState::Active));
+    }
+
+    public function test_ids_of_records_and_keys_stay_here(): void
+    {
+        $this->connect();
+
+        $id = '01mahfkm28g9r3svpba2rk6hr3';
+
+        $this->write($this->guest, "Look at task:{$id} with [[secret:{$id}]].");
+
+        $this->assertSame(['Look at task with [key].'], $this->bodiesIn($this->host));
+    }
+
+    public function test_a_host_that_closed_the_link_ends_it_here_and_a_quiet_guest_counts_as_away(): void
+    {
+        $this->connect();
+
+        $this->travel(2)->minutes();
+        dispatch_sync(new CheckQuietLinks());
+
+        $this->assertTrue($this->host->refresh()->state->is(JournalLinkState::Away));
+
+        JournalLink::query()->whereKey($this->host->id)->update(['state' => JournalLinkState::Ended]);
+        $this->exchange();
+
+        $this->assertTrue($this->guest->refresh()->state->is(JournalLinkState::Ended));
+        $this->assertTrue($this->guest->key_reference->isEmpty());
+
+        $this->write($this->guest, 'Only here.');
+
+        $this->assertSame([], $this->bodiesIn($this->host));
+    }
+
+    /**
+     * Opens a chat between the two journals.
+     */
+    private function connect(): void
+    {
+        $this->actor();
+
+        $code = LinkSecret::make();
+
+        $this->invite($this->newActor(), $code);
+
+        $link = $this->app->make(JournalJoiner::class)->join(JoinJournalData::new($this->linkOf($code)));
+
+        $this->guest = JournalLink::query()->findOrFail($link->id);
+        $this->host = JournalLink::query()->where('role', JournalLinkRole::Host)->sole();
+    }
+
+    /**
+     * Writes in the chat of the link as who shared it there, and gives the id of the message.
+     */
+    private function write(JournalLink $link, string $body): string
+    {
+        return $this->as($link, fn (): string => $this->domain(InboxesApi::class)
+            ->send($link->inbox_id->get(), $body)
+            ->id);
+    }
+
+    /**
+     * Does the work as who shared the chat of the link.
+     */
+    private function as(JournalLink $link, Closure $work): mixed
+    {
+        return $this->app->make(CurrentActor::class)->actingAs($link->actor_id, $work);
+    }
+
+    /**
+     * The guest asks the host once.
+     */
+    private function exchange(): void
+    {
+        $this->app->make(HostExchanger::class)->exchange($this->guest->id);
+    }
+
+    /**
+     * The messages in the chat of the link, the oldest first.
+     *
+     * @param  JournalLink  $link
+     * @return list<MessageContract>
+     */
+    private function messagesIn(JournalLink $link): array
+    {
+        $filters = MessageFilters::inInbox($link->inbox_id->get());
+
+        return $this->domain(InboxesApi::class)->findMessages($filters)->values()->all();
+    }
+
+    /**
+     * What the messages in the chat of the link say.
+     *
+     * @param  JournalLink  $link
+     * @return list<string>
+     */
+    private function bodiesIn(JournalLink $link): array
+    {
+        return array_column($this->messagesIn($link), 'body');
+    }
+}
