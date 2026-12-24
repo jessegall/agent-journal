@@ -28,6 +28,14 @@ final class SettingRefused extends DomainRefusal
     }
 
     /**
+     * Refuses an agent of a user who does not own the journal, as a setting counts for everyone.
+     */
+    public static function forOwners(string $key): self
+    {
+        return new self('setting.for_owners', __('core.engine.settings.refused.for_owners', ['key' => $key]));
+    }
+
+    /**
      * Refuses a value of the wrong type for the setting.
      */
     public static function wrongType(string $key, string $type): self

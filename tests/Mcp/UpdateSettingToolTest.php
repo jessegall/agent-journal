@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Mcp;
 
+use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Publishing\AutomaticPublishing;
 use App\Engine\Settings\Exceptions\SettingRefused;
 use App\Engine\Settings\Models\SettingValue;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\UpdateSettingTool;
+use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Agents\Data\CreateAgentData;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
@@ -33,10 +36,40 @@ final class UpdateSettingToolTest extends EngineTestCase
     #[TestWith(['agents.tool_uses_before_classifying', '12', 12])]
     public function test_a_setting_takes_a_value_of_its_own_type(string $key, string $value, int|array $stored): void
     {
-        $this->actor();
+        $this->actingOwner();
 
         JournalServer::tool(UpdateSettingTool::class, ['key' => $key, 'value' => $value])->assertHasNoErrors();
 
         $this->assertSame($stored, SettingValue::query()->where('key', $key)->sole()->value);
+    }
+
+    public function test_only_an_agent_that_works_for_an_owner_changes_a_setting(): void
+    {
+        $key = 'agents.tool_uses_before_classifying';
+        $refusal = SettingRefused::forOwners($key)->getMessage();
+
+        $this->actor();
+
+        $this->asActor($this->agentOfActor(), function () use ($key, $refusal): void {
+            JournalServer::tool(UpdateSettingTool::class, ['key' => $key, 'value' => '12'])->assertHasErrors([$refusal]);
+        });
+
+        $this->actingOwner();
+
+        $this->asActor($this->agentOfActor(), function () use ($key): void {
+            JournalServer::tool(UpdateSettingTool::class, ['key' => $key, 'value' => '12'])->assertHasNoErrors();
+        });
+
+        $this->assertSame(12, SettingValue::query()->where('key', $key)->sole()->value);
+    }
+
+    /**
+     * The actor id of a new agent of the acting user.
+     */
+    private function agentOfActor(): string
+    {
+        $data = CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada');
+
+        return $this->dispatch(new CreateAgentCommand($this->accountId(), $data))->actorId;
     }
 }

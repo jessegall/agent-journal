@@ -59,14 +59,14 @@ function spokenOf(step: AgentStartStepData): string {
         <li
             v-for="step in steps"
             :key="step.key"
-            class="flex h-7.5 min-w-0 items-center gap-2 transition-colors duration-(--duration-pop)"
+            class="flex min-h-7.5 min-w-0 items-center gap-2 transition-colors duration-(--duration-pop)"
             :class="LOOKS[step.status]"
             :aria-label="spokenOf(step)"
             :data-start-step="step.key"
             :data-status="step.status"
         >
             <StepMark :status="step.status" />
-            <span class="truncate">{{ step.label }}</span>
+            <span class="min-w-0 py-1 wrap-anywhere">{{ step.label }}</span>
             <span class="ml-auto flex-none text-small font-normal text-text-3 tabular-nums">{{ timeOf(step) }}</span>
         </li>
     </ol>

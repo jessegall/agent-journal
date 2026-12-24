@@ -18,7 +18,7 @@ final class ResetSettingToolTest extends EngineTestCase
 {
     public function test_an_agent_puts_a_setting_back_to_its_default(): void
     {
-        $this->actor();
+        $this->actingOwner();
 
         $this->dispatch(new UpdateSettingCommand(MemoryRootState::OVERVIEW_MEMORY_LIMIT, 5));
 

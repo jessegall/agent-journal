@@ -313,6 +313,7 @@ return [
     'engine.settings.group.services.line' => 'The journal\'s services and agent containers, updated every 10 seconds.',
     'engine.settings.group.system.label' => 'System',
     'engine.settings.group.system.line' => 'The journal\'s version, how it updates, and its setups.',
+    'engine.settings.refused.for_owners' => 'Only an owner of the journal can change :key, or an agent that works for one.',
     'engine.settings.refused.for_users' => 'Only a user can change :key, in the settings.',
     'engine.settings.refused.undeclared' => 'There is no setting ":key".',
     'engine.settings.refused.wrong_type' => 'The setting ":key" must be a :type.',
