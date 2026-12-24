@@ -408,16 +408,6 @@ final class ProjectPlugin extends ChildModel
     }
 
     /**
-     * The tools the project's release adds for its agents.
-     *
-     * @return list<PluginToolDescription>
-     */
-    public function tools(): array
-    {
-        return PluginManifest::of($this->release->manifest)->tools;
-    }
-
-    /**
      * Whether the check of the whole project had to start before the time: its days are over since the last one that
      * was queued, whatever came of it.
      */
@@ -435,6 +425,16 @@ final class ProjectPlugin extends ChildModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The tools the project's release adds for its agents.
+     *
+     * @return list<PluginToolDescription>
+     */
+    public function tools(): array
+    {
+        return PluginManifest::of($this->release->manifest)->tools;
+    }
 
     /**
      * What an owner approved for the reviews of its checks; none while the plugin is off, and none once its grant is

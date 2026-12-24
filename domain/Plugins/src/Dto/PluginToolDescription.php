@@ -135,7 +135,7 @@ final readonly class PluginToolDescription
             && $value !== []
             && array_is_list($value)
             && count($value) <= self::COMMAND_LIMIT
-            && array_all($value, static fn (mixed $word): bool => self::isText($word, self::TITLE_LIMIT));
+            && array_all($value, self::isText(?, self::TITLE_LIMIT));
 
         if (! $isList || str_contains($value[0], '{')) {
             return false;

@@ -54,7 +54,7 @@ final readonly class PluginToolContainer
             ->with('FILES', self::packed((object) $this->filesOf($release)));
 
         $command = array_map(
-            static fn (string $word): string => str_replace(PluginToolDescription::INPUT, self::INPUT_FILE, $word),
+            str_replace(PluginToolDescription::INPUT, self::INPUT_FILE, ?),
             $tool->command,
         );
 
@@ -73,12 +73,11 @@ final readonly class PluginToolContainer
      */
     private function filesOf(PluginRelease $release): array
     {
-        $folder = $this->disk->folderOf($release->digest);
         $files = [];
 
         foreach (PluginManifest::of($release->manifest)->files as $path) {
             if (str_starts_with($path, self::TOOLS_FOLDER)) {
-                $files[$path] = base64_encode((string) file_get_contents("{$folder}/{$path}"));
+                $files[$path] = base64_encode($this->disk->contentOf($release->digest, $path));
             }
         }
 
