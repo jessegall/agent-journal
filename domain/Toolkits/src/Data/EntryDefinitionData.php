@@ -40,9 +40,17 @@ final class EntryDefinitionData extends JournalData
     }
 
     /**
-     * The value as the definition of its type, checked.
+     * The value as the definition of its type, checked at its first use: one import or build reads it many times.
      */
     public function typed(): EntryDefinition
+    {
+        return once($this->checked(...));
+    }
+
+    /**
+     * Reads the value as the definition of its type.
+     */
+    private function checked(): EntryDefinition
     {
         $class = match ($this->type) {
             EntryType::Toolkit => ToolkitDefinitionData::class,
