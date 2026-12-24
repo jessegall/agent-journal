@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\States;
 
+use App\Engine\Actors\JournalActor;
 use App\Engine\Bus\Exceptions\CommandRefusedByState;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -26,8 +27,13 @@ use Domain\Plans\Enums\PlanStatus;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Scripts\Broadcasts\ScriptPageOpened;
+use Domain\Scripts\Commands\ApproveScript\ApproveScriptCommand;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
+use Domain\Scripts\Commands\UpdateScript\UpdateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
+use Domain\Scripts\Data\UpdateScriptData;
+use Domain\Scripts\Exceptions\ScriptRefused;
+use Domain\Scripts\Resources\ScriptResource;
 use Domain\Scripts\Runs\ScriptChain;
 use Domain\Scripts\States\ScriptsRootState;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
@@ -194,7 +200,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         $this->assertSame(self::URGENT_SCRIPT, $notifications[0]->title);
     }
 
-    public function test_the_first_message_of_a_new_chat_is_followed_by_its_line_from_the_user_who_wrote_it(): void
+    public function test_the_first_message_of_a_new_chat_is_followed_by_its_line_from_the_journal(): void
     {
         $starter = $this->actor();
         $member = $this->newActor();
@@ -208,8 +214,44 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->domain(InboxesApi::class)->send($inbox->id, self::SAMPLE_TASK);
 
-        $this->assertContains(self::HOW_IT_WORKS, $this->bodiesWrittenBy($inbox->id, $starter->actorId()));
+        $this->assertSame([self::HOW_IT_WORKS], $this->bodiesWrittenBy($inbox->id, JournalActor::ID));
+        $this->assertNotContains(self::HOW_IT_WORKS, $this->bodiesWrittenBy($inbox->id, $starter->actorId()));
         $this->assertNotContains(self::HOW_IT_WORKS, $this->bodiesWrittenBy($inbox->id, $member->actorId()));
+    }
+
+    public function test_a_script_of_an_agent_does_nothing_for_others_until_a_user_approves_that_very_version(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'New', members: [$user, $agent]);
+        $source = "USE Journal.Inboxes.Commands\nUSE Journal.Inboxes.Events\n\nGLOBAL SCOPE Journal.Actors.Scope.User\n\nON MessageCreated AS event\n  REQUIRE event.authorId IS actor.id\n  DISPATCH CreateMessage(inboxId: event.inboxId, body: \"".self::HOW_IT_WORKS."\")\nEND\n";
+
+        $script = $this->asActor($agent, fn (): ScriptResource => $this->dispatch(
+            new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'In your name', source: $source)),
+        ));
+
+        $this->domain(InboxesApi::class)->send($inbox->id, self::SAMPLE_TASK);
+
+        $this->assertSame([], $this->bodiesWrittenBy($inbox->id, JournalActor::ID));
+
+        $approval = new ApproveScriptCommand($script->id);
+
+        $this->asActor($agent, fn () => $this->assertThrows(fn () => $this->dispatch($approval), ScriptRefused::class));
+
+        $this->dispatch($approval);
+        $this->domain(InboxesApi::class)->send($inbox->id, self::SAMPLE_TASK);
+
+        $this->assertSame([self::HOW_IT_WORKS], $this->bodiesWrittenBy($inbox->id, JournalActor::ID));
+
+        $changed = UpdateScriptData::new(source: str_replace('Tasks go', 'All tasks go', $source));
+
+        $this->asActor($agent, fn () => $this->dispatch(
+            new UpdateScriptCommand($script->id, None::create(), $changed),
+        ));
+
+        $this->domain(InboxesApi::class)->send($inbox->id, self::SAMPLE_TASK);
+
+        $this->assertSame([self::HOW_IT_WORKS], $this->bodiesWrittenBy($inbox->id, JournalActor::ID));
     }
 
     public function test_a_script_for_agents_never_sends_a_user_a_notice(): void

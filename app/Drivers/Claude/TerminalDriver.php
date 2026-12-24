@@ -121,12 +121,12 @@ final readonly class TerminalDriver implements Contracts\LaunchableDriver, Contr
     #[Override]
     public static function modelLine(string $model): string
     {
-        return "/model {$model}";
+        return '/model '.$model;
     }
 
     #[Override]
     public static function effortLine(string $effort): string
     {
-        return "/effort {$effort}";
+        return '/effort '.$effort;
     }
 }

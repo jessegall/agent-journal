@@ -6,27 +6,18 @@ namespace Domain\Chat\Policies;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\CurrentActor;
-use App\Engine\Actors\JournalOwners;
 use App\Engine\Options\Option;
-use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Illuminate\Support\Collection;
 
 /**
- * Decides who may see a chat: its members, and the owner of the journal, who reads along until they take part. A
- * conversation of agents alone has no user among them, and opens from the chat of one of them.
+ * Asks Inboxes who may see a chat, write in it and change it, for the pages, files and menus of the chat.
  */
 final readonly class ChatPolicy
 {
-    public function __construct(
-        private CurrentActor $current,
-        private AgentsApi $agents,
-        private InboxesApi $inboxes,
-        private JournalOwners $owners,
-    ) {}
+    public function __construct(private CurrentActor $current, private InboxesApi $inboxes) {}
 
     /**
      * Whether the acting user may see the chat.
@@ -67,7 +58,7 @@ final readonly class ChatPolicy
     }
 
     /**
-     * The existing chats among the ids that the viewer may read, with members and agents read in batches.
+     * The existing chats among the ids that the viewer may read, with their members.
      *
      * @param  Actor  $viewer
      * @param  list<string>  $ids
@@ -81,43 +72,25 @@ final readonly class ChatPolicy
             return new Collection();
         }
 
-        $chats = $this->inboxes->findMany(InboxFilters::all()->withMembers()->only($chatIds));
+        return $this->inboxes->findMany(InboxFilters::visibleTo($viewer)->withMembers()->only($chatIds));
+    }
 
-        $others = $chats
-            ->map(static fn (InboxContract $chat): array => $chat->memberActorIds())
-            ->filter(static fn (array $members): bool => $members !== [] && ! in_array(
-                $viewer->actorId(),
-                $members,
-                true,
-            ));
-
-        if ($others->isEmpty() || $this->owners->includes($viewer)) {
-            return $chats;
+    /**
+     * Whether the acting user may rename or delete the chat, or give it other settings.
+     */
+    public function update(string $chatId): bool
+    {
+        if (! self::hasId($chatId)) {
+            return false;
         }
 
-        return $chats->except($this->idsWithUser($others));
+        $filters = InboxFilters::changeableBy($this->current->actor())->only($chatId);
+
+        return $this->inboxes->findFirst($filters)->isDefined();
     }
 
     /**
-     * The ids of the chats a user is in, given the members of each; the others are conversations of agents alone.
-     *
-     * @param  Collection<string, non-empty-list<string>>  $members
-     * @return list<string>
-     */
-    private function idsWithUser(Collection $members): array
-    {
-        $actorIds = $members->flatten()->unique()->values()->all();
-        $agentIds = $this->agents->findMany(AgentFilters::forActors($actorIds))->pluck('actorId')->all();
-
-        return $members
-            ->filter(static fn (array $chatMembers): bool => array_diff($chatMembers, $agentIds) !== [])
-            ->keys()
-            ->values()
-            ->all();
-    }
-
-    /**
-     * Whether the acting user may change the chat: write in it, react, stop its agent or give it other settings.
+     * Whether the acting user takes part in the chat: may write in it, react or stop its agent.
      */
     public function write(string $chatId): bool
     {

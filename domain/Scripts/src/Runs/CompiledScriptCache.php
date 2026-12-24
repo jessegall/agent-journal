@@ -101,8 +101,8 @@ final class CompiledScriptCache
     }
 
     /**
-     * The version held already while the script keeps its name and binding, or else the one read now; none when it was
-     * saved before scripts compiled.
+     * The version held already while the script keeps its name, its binding and its approval, or else the one read now;
+     * none when it was saved before scripts compiled.
      *
      * @param  Script  $script
      * @param  ScriptRevision  $revision
@@ -111,12 +111,15 @@ final class CompiledScriptCache
     private function heldOrLoaded(Script $script, ScriptRevision $revision): Option
     {
         $binding = $script->binding()->map(static fn (RecordReference $record): string => $record->toText());
+        $onlyActorId = Option::when(! $revision->isApproved(), $revision->actor_id);
         $held = Option::fromValue($this->scripts[$revision->id] ?? null);
 
         $current = $held->filter(
             static fn (
                 CachedScript $found,
-            ): bool => $found->name === $script->name && $found->binding->isSameAs($binding),
+            ): bool => $found->name === $script->name
+                && $found->binding->isSameAs($binding)
+                && $found->onlyActorId->isSameAs($onlyActorId),
         );
 
         if ($current->isDefined()) {
@@ -130,6 +133,7 @@ final class CompiledScriptCache
             $script->actor_id,
             $found,
             $binding,
+            $onlyActorId,
         ));
     }
 }

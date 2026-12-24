@@ -6,6 +6,7 @@ namespace Domain\Rules\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\UserActorType;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
@@ -210,6 +211,28 @@ final class Rule extends RootModel implements
     public function recordActions(): RecordActionsData
     {
         return RuleActionsData::from($this);
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses anyone but a user the change of a rule that holds.
+     */
+    public function assertChangeableBy(Actor $actor): void
+    {
+        if ($this->status->is(RuleStatus::Active) && ! new UserActorType()->includes($actor)) {
+            throw RuleRefused::onlyUsersChange($this->number);
+        }
+    }
+
+    /**
+     * Refuses anyone but a user the approval of the rule.
+     */
+    public function assertApprovableBy(Actor $actor): void
+    {
+        if (! new UserActorType()->includes($actor)) {
+            throw RuleRefused::onlyUsersApprove($this->number);
+        }
     }
 
     // ----------[ Internals ]----------

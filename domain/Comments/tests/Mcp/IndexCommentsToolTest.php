@@ -5,16 +5,21 @@ declare(strict_types=1);
 namespace Domain\Comments\Tests\Mcp;
 
 use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
 use App\Mcp\JournalServer;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Mcp\Tools\IndexCommentsTool;
+use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
 
 #[ToolTest(IndexCommentsTool::class)]
 final class IndexCommentsToolTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     private const string RECORD = 'task:01JAAAAAAAAAAAAAAAAAAAAAAA';
 
     public function test_the_comments_come_a_page_at_a_time_and_the_replies_filter_narrows_them(): void
@@ -33,5 +38,24 @@ final class IndexCommentsToolTest extends EngineTestCase
 
         JournalServer::tool(IndexCommentsTool::class, ['filter' => 'replies'])
             ->assertSee(['"text":"Answer"', '"total":1']);
+    }
+
+    public function test_a_comment_on_a_chat_is_listed_only_for_who_may_open_that_chat(): void
+    {
+        $owner = $this->actingOwner();
+        $member = $this->actor();
+        $chat = RecordReference::to(Inbox::class, $this->inboxWith($member)->id);
+
+        $this->dispatch(new CreateCommentCommand(CreateCommentData::new('Only for us', $chat->toText())));
+
+        JournalServer::tool(IndexCommentsTool::class)->assertSee('Only for us');
+
+        $this->actor();
+
+        JournalServer::tool(IndexCommentsTool::class)->assertDontSee('Only for us');
+
+        $this->asActor($owner, function (): void {
+            JournalServer::tool(IndexCommentsTool::class)->assertSee('Only for us');
+        });
     }
 }

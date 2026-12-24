@@ -82,7 +82,9 @@ final readonly class ChatMenu implements LazyMenu
             ]);
         }
 
-        $actions = ChatActionsData::fromChat($chat, $isFavorite);
+        $actions = $this->policy->update($chat->id)
+            ? ChatActionsData::fromChat($chat, $isFavorite)
+            : ChatActionsData::forMember($chat, $isFavorite);
 
         return MenuData::forSubject(self::KEY, $chat->id, [
             $open,

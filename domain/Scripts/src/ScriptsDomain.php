@@ -18,6 +18,7 @@ use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Notifications\NotificationsDomain;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Scripts\Bindings\ProfileScriptBinding;
+use Domain\Scripts\Commands\ApproveScript\ApproveScriptCommand;
 use Domain\Scripts\Commands\CompileScript\CompileScriptCommand;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\CreateScriptTestRun\CreateScriptTestRunCommand;
@@ -113,6 +114,7 @@ use Override;
     commands: [
         CreateScriptCommand::class,
         UpdateScriptCommand::class,
+        ApproveScriptCommand::class,
         CreateScriptTestRunCommand::class,
         DeleteScriptCommand::class,
         CompileScriptCommand::class,

@@ -62,10 +62,11 @@ return [
 
     'mcp.tools.create.description' => 'Creates a rule with the next rule number.',
     'mcp.tools.create.text.description' => 'The instruction, in plain words.',
-    'mcp.tools.delete.description' => 'Deletes a rule.',
+    'mcp.tools.delete.description' => 'Deletes a rule that does not hold yet; only a user deletes an active one.',
     'mcp.tools.delete.rule.description' => 'The id of the rule.',
     'mcp.tools.index.description' => 'Lists the rules a page at a time, newest first, with their id, number, text and status.',
-    'mcp.tools.update.description' => 'Changes a rule; what is left out stays.',
+    'mcp.tools.update.description' => 'Changes a proposed rule; what is left out stays. Only a user approves one or changes '
+        .'an active one.',
     'mcp.tools.update.rule.description' => 'The id of the rule.',
     'mcp.tools.update.status.description' => 'The new status.',
     'mcp.tools.update.text.description' => 'The instruction, in plain words.',
@@ -82,6 +83,8 @@ return [
     // ----------[ Refused ]----------
 
     'refused.ended' => 'Rule :number is closed and cannot be changed to :status.',
+    'refused.only_users_approve' => 'Only a user approves rule :number. It does not hold until they do.',
+    'refused.only_users_change' => 'Rule :number holds, so only a user changes or deletes it. Ask your user.',
 
     // ----------[ Resource ]----------
 

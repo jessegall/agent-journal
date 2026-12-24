@@ -45,6 +45,14 @@ final class ScriptRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for an agent that approves a script.
+     */
+    public static function onlyUsersApprove(): self
+    {
+        return new self('script.only_users_approve', __('scripts.refused.only_users_approve'));
+    }
+
+    /**
      * The refusal for a save over a version saved after the writer started.
      */
     public static function changedSince(): self

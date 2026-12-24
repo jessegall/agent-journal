@@ -63,6 +63,15 @@ interface RecordTypeRegistry
     public function withoutHidden(string $class, array $references): array;
 
     /**
+     * The references to private records the viewer may not see, or that are gone.
+     *
+     * @param  Actor  $viewer
+     * @param  list<RecordReference>  $references
+     * @return list<RecordReference>
+     */
+    public function hiddenFrom(Actor $viewer, array $references): array;
+
+    /**
      * The records the references name, in the order of the references, each type read at once; one that is gone, or that no
      * domain offers, is left out.
      *

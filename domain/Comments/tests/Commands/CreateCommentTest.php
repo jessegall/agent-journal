@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Domain\Comments\Tests\Commands;
 
 use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Events\CommentCreated;
 use Domain\Comments\Exceptions\CommentRefused;
 use Domain\Comments\Models\Comment;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Validation\ValidationException;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -18,6 +21,8 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(CreateCommentCommand::class)]
 final class CreateCommentTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     private const string SAMPLE_CURRENT_NEEDS_A = 'This needs a test.';
 
     public function test_a_comment_gets_the_sequence_number(): void
@@ -41,6 +46,18 @@ final class CreateCommentTest extends EngineTestCase
         $this->assertSame(self::SAMPLE_CURRENT_NEEDS_A, $first->text);
         $this->assertSame($first->number + 1, $second->number);
         $this->assertRaised(CommentCreated::class, fn (CommentCreated $event) => $event->number === $second->number);
+    }
+
+    public function test_a_comment_on_a_chat_the_writer_may_not_open_is_refused(): void
+    {
+        $chat = RecordReference::to(Inbox::class, $this->inboxWith($this->actor())->id);
+
+        $this->actor();
+
+        $comment = new CreateCommentCommand(CreateCommentData::new(self::SAMPLE_CURRENT_NEEDS_A, $chat->toText()));
+
+        $this->assertThrows(fn () => $this->dispatch($comment), CommentRefused::class);
+        $this->assertDatabaseMissing('comments', ['record' => $chat->toText()]);
     }
 
     public function test_a_comment_on_a_comment_is_refused(): void

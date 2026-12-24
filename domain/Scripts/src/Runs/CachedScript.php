@@ -21,6 +21,7 @@ final readonly class CachedScript
      * @param  string  $ownerId
      * @param  CompiledScriptData  $compiled
      * @param  Option<string>  $binding  its record as type:id; none for a script of everybody
+     * @param  Option<string>  $onlyActorId  the one actor it runs for until a user approves it; none once approved
      */
     public function __construct(
         public string $scriptId,
@@ -29,6 +30,7 @@ final readonly class CachedScript
         public string $ownerId,
         public CompiledScriptData $compiled,
         public Option $binding = new None(),
+        public Option $onlyActorId = new None(),
     ) {}
 
     /**
@@ -54,6 +56,7 @@ final readonly class CachedScript
             $this->compiled->stores,
             $block,
             $this->binding,
+            $this->onlyActorId,
         );
     }
 }

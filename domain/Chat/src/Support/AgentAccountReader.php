@@ -33,11 +33,28 @@ final readonly class AgentAccountReader
 
         $viewerId = $this->current->actor()->actorId();
 
-        return Account::query()
+        $offered = Account::query()
             ->offeredTo($provider, [$viewerId], new Some($agent->accountId))
             ->get()
-            ->filter(static fn (Account $account): bool => self::canUse($agent, $account))
+            ->filter(self::canUse($agent, ?))
             ->values();
+
+        if ($offered->contains('id', $agent->accountId)) {
+            return $offered;
+        }
+
+        return $offered->concat(self::ownOf($agent));
+    }
+
+    /**
+     * The account the agent runs on, which is not offered to others when it is the user's own on their machine.
+     *
+     * @param  AgentContract  $agent
+     * @return Collection<int, Account>
+     */
+    private static function ownOf(AgentContract $agent): Collection
+    {
+        return Account::query()->whereKey($agent->accountId)->get();
     }
 
     /**

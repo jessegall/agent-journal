@@ -14,21 +14,34 @@ use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 
 /**
- * Decides who may comment on a message: everyone who may write in its chat.
+ * Decides who may comment on a record: who may see it, and on a message who may write in its chat.
  */
-final readonly class MessageAccess
+final readonly class CommentAccess
 {
-    public function __construct(private InboxesApi $inboxes) {}
+    public function __construct(private InboxesApi $inboxes, private HiddenRecordReader $hidden) {}
 
     /**
-     * Refuses a comment on a message the actor may not reply to, or that is not in the chat the comment names.
+     * Refuses a comment on a record the actor may not see, on a message the actor may not reply to, or on one that is
+     * not in the chat the comment names.
      */
     public function assertFor(Actor $actor, CreateCommentData $data): void
     {
+        $this->assertVisible($actor, $data->record);
+
         foreach ($data->messageId as $messageId) {
             if (! $this->allows($actor, RecordReference::fromText($data->record), $messageId)) {
                 throw CommentRefused::messageClosed();
             }
+        }
+    }
+
+    /**
+     * Refuses a private record the actor may not see, or that is gone.
+     */
+    public function assertVisible(Actor $actor, string $record): void
+    {
+        if ($this->hidden->isHidden($actor, RecordReference::fromText($record))) {
+            throw CommentRefused::recordClosed();
         }
     }
 
