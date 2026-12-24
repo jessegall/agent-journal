@@ -259,7 +259,7 @@ describe("ListPageLayout", () => {
         const slotComponent = { owner: null, path: "components/list/ListLanding" };
         const pageProps = { landing: { ...landing, line: "3 to review" } };
         const view = mount(hosted(ListPage), {
-            props: { ...listPageLayout({ ...notices, isBlank: true, slotComponent }), pageProps },
+            props: { ...listPageLayout({ ...notices, items: [...rows], landing, slotComponent }), pageProps },
         });
         await vi.dynamicImportSettled();
         await flushPromises();
@@ -278,7 +278,8 @@ describe("ListPageLayout", () => {
         visitHandlers.start?.({ detail: { visit } });
         await nextTick();
 
-        expect(view.find("[data-list-landing]").exists()).toBe(false);
+        expect(view.get("[data-list-landing]").text()).toContain("Working now");
+        expect(view.text()).not.toContain("3 to review");
     });
 
     it("closes the reader as soon as its own record is asked to be deleted", async () => {
@@ -286,7 +287,7 @@ describe("ListPageLayout", () => {
         const pageProps = { landing: { ...landing, line: "3 to review" } };
         const view = mount(hosted(ListPage), {
             props: {
-                ...listPageLayout({ ...notices, items: [...rows], slotComponent, selectedKey: "agent" }),
+                ...listPageLayout({ ...notices, items: [...rows], landing, slotComponent, selectedKey: "agent" }),
                 pageProps,
             },
         });
@@ -297,7 +298,33 @@ describe("ListPageLayout", () => {
         const { onFinish } = rememberAsked(deleting as unknown as PageActionData);
         await nextTick();
 
-        expect(view.find("[data-list-landing]").exists()).toBe(false);
+        expect(view.get("[data-list-landing]").text()).toContain("Working now");
+        expect(view.text()).not.toContain("3 to review");
+
+        onFinish?.({} as never);
+    });
+
+    it("keeps the start panel it was sent for the moment a record closes, and the reader when it was sent none", async () => {
+        const slotComponent = { owner: null, path: "components/list/ListLanding" };
+        const pageProps = { landing: { ...landing, line: "3 to review" } };
+        const list = { ...notices, items: [...rows] };
+        const opened = { ...listPageLayout({ ...list, slotComponent, selectedKey: "agent" }), pageProps };
+        const deleting = { label: "Delete", href: "/actions/DeleteRowCommand/agent", method: "post" };
+        const fromList = mount(hosted(ListPage), { props: { ...listPageLayout({ ...list, landing }), pageProps } });
+        const direct = mount(hosted(ListPage), { props: opened });
+
+        await fromList.setProps(opened);
+        await vi.dynamicImportSettled();
+        await flushPromises();
+
+        expect(fromList.text()).toContain("3 to review");
+
+        const { onFinish } = rememberAsked(deleting as unknown as PageActionData);
+        await nextTick();
+
+        expect(fromList.text()).not.toContain("3 to review");
+        expect(fromList.get("[data-list-landing]").text()).toContain("Working now");
+        expect(direct.text()).toContain("3 to review");
 
         onFinish?.({} as never);
     });

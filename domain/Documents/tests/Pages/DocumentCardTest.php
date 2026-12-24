@@ -45,4 +45,19 @@ final class DocumentCardTest extends EngineTestCase
         $this->assertSame(__('documents.card.from_document.revision', ['number' => 2]), $card->badge->label);
         $this->assertSame('How every domain is built.', $card->start);
     }
+
+    public function test_a_document_without_an_abstract_shows_the_start_of_its_text(): void
+    {
+        $this->actor();
+
+        $body = "# Blueprint\n\n".str_repeat('Every domain has a root. ', 400);
+        $data = CreateDocumentData::new(title: 'Blueprint', body: $body);
+        $reference = RecordReference::to(Document::class, $this->dispatch(new CreateDocumentCommand($data))->id);
+        $card = $this->domain(RecordCardRegistry::class)->cardsOf([$reference])[$reference->toText()];
+
+        $this->assertInstanceOf(DocumentCardData::class, $card);
+        $this->assertStringStartsWith('Blueprint', $card->start);
+        $this->assertStringContainsString('Every domain has a root.', $card->start);
+        $this->assertStringEndsWith('...', $card->start);
+    }
 }

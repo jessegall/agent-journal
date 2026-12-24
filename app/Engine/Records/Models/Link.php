@@ -36,6 +36,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRecord(\App\Engine\Records\RecordReference $record)
+ * @method static \App\Engine\Domains\ModelQuery<static> joiningAny(string $type, list<string> $ids, string $linkedType)
  * @method static \App\Engine\Domains\ModelQuery<static> joiningType(\App\Engine\Records\RecordReference $record, string $type)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -123,6 +124,22 @@ final class Link extends RootModel
     public function endBeside(RecordReference $record): RecordReference
     {
         if ($this->source()->equals($record)) {
+            return $this->target();
+        }
+
+        return $this->source();
+    }
+
+    /**
+     * The record at the end of the link that is none of the records of the type.
+     *
+     * @param  string  $type
+     * @param  list<string>  $ids
+     * @return RecordReference
+     */
+    public function endOutside(string $type, array $ids): RecordReference
+    {
+        if ($this->source_type === $type && in_array($this->source_id, $ids, true)) {
             return $this->target();
         }
 
@@ -235,6 +252,28 @@ final class Link extends RootModel
             )
             ->orWhere(
                 static fn (Builder $links) => $links->where(self::endIs('target', $record))->where('source_type', $type),
+            );
+    }
+
+    /**
+     * Limits the links to those that join one of the records of the type and one of the linked type, whichever end each is
+     * on.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $type
+     * @param  list<string>  $ids
+     * @param  string  $linkedType
+     */
+    #[Scope]
+    protected function joiningAny(Builder $query, string $type, array $ids, string $linkedType): void
+    {
+        $query
+            ->where(static fn (Builder $links) => $links->startingAtAny($type, $ids)->where('target_type', $linkedType))
+            ->orWhere(
+                static fn (Builder $links) => $links
+                    ->where('target_type', $type)
+                    ->whereIn('target_id', $ids)
+                    ->where('source_type', $linkedType),
             );
     }
 

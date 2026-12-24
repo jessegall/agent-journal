@@ -14,10 +14,14 @@ use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
+use Domain\Plugins\Models\PluginFinding;
 use Domain\Plugins\Tests\Support\StagesPluginReleases;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 use Tests\Support\PrunesRecords;
@@ -51,7 +55,8 @@ final class PluginCheckRunTest extends EngineTestCase
         $this->assertSame(CheckRunState::Findings, $ended->state);
         $this->assertSame('abc', $ended->head);
         $this->assertSame($this->snapshot()->digest(), $ended->snapshot_digest);
-        $this->assertSame('line-width', $ended->findings[0]['rule']);
+        $this->assertSame(1, $ended->findings_count);
+        $this->assertSame('line-width', $ended->findings()->sole()->rule);
     }
 
     public function test_an_expired_claim_is_taken_over_and_the_old_holder_cannot_end_the_run(): void
@@ -122,12 +127,65 @@ final class PluginCheckRunTest extends EngineTestCase
 
         $this->assertFalse($run->endWith($claim, CheckRunState::Findings, $this->snapshot(), [], []));
         $this->assertSame(CheckRunState::Running, $run->fresh()->state);
-        $this->assertNull($run->fresh()->findings);
+        $this->assertSame(0, $run->fresh()->findings_count);
+        $this->assertDatabaseCount('plugin_findings', 0);
+    }
+
+    public function test_the_findings_a_run_held_as_one_text_become_rows_on_upgrade(): void
+    {
+        $run = $this->queuedRun();
+        $without = $this->anotherRunOf($run);
+
+        Schema::drop('plugin_findings');
+        Schema::table('plugin_check_runs', static function (Blueprint $table): void {
+            $table->dropColumn('findings_count');
+            $table->json('findings')->nullable();
+        });
+
+        DB::table('plugin_check_runs')->where('id', $run->id)->update(['findings' => json_encode([
+            ['rule' => 'line-width', 'path' => 'domain/Plugins/src/A.php', 'line' => 3, 'text' => 'Too wide'],
+            ['rule' => 'line-width', 'path' => 'a.php', 'line' => 9],
+        ])]);
+
+        $migration = require base_path('domain/Plugins/database/migrations/2027_01_09_180000_create_plugin_findings_table.php');
+        $migration->up();
+
+        $findings = $run->findings()->orderBy('position')->get();
+
+        $this->assertSame(2, $run->fresh()->findings_count);
+        $this->assertSame(['domain/Plugins/src/A.php', 'a.php'], $findings->pluck('path')->all());
+        $this->assertSame(['domain/Plugins', PluginFinding::NO_FOLDER], $findings->pluck('folder')->all());
+        $this->assertSame(['Too wide', ''], $findings->pluck('text')->all());
+        $this->assertSame(0, $without->fresh()->findings_count);
+        $this->assertFalse(Schema::hasColumn('plugin_check_runs', 'findings'));
+    }
+
+    public function test_the_findings_of_a_run_go_with_it(): void
+    {
+        $run = $this->queuedRun();
+
+        $run->addFindings([['rule' => 'line-width', 'path' => 'a.php', 'line' => 3]]);
+        $run->failQueued('timeout');
+        $this->anotherRunOf($run)->failQueued('timeout');
+        $this->anotherRunOf($run);
+        $this->pruneKeeping(PluginCheckRun::KEPT, 1);
+
+        $this->assertDatabaseCount('plugin_findings', 0);
     }
 
     private function snapshot(): CheckoutSnapshot
     {
         return CheckoutSnapshot::fromPrinted('folder', self::CAPTURED);
+    }
+
+    /**
+     * A second run queued for the choice the run was queued for.
+     */
+    private function anotherRunOf(PluginCheckRun $run): PluginCheckRun
+    {
+        $choice = Plugin::query()->findOrFail($run->plugin_id)->projectPlugins()->firstOrFail();
+
+        return $this->seedAsCommand(static fn (): PluginCheckRun => PluginCheckRun::queuedFor($choice, $run->actor_id));
     }
 
     /**

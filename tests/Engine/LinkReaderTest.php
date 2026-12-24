@@ -9,6 +9,7 @@ use App\Engine\Records\LinkReader;
 use App\Engine\Records\RecordReference;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Tasks\Models\Task;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
 
@@ -69,5 +70,26 @@ final class LinkReaderTest extends EngineTestCase
         $this->assertTrue($reader->isLinked($chat, $task));
         $this->assertSame($chats, $reader->idsLinkedTo($task, Inbox::class));
         $this->assertSame([$chats[1]], $reader->idsWithSubject($task, Inbox::class));
+    }
+
+    public function test_the_records_linked_to_any_of_several_are_found_at_either_end_each_once(): void
+    {
+        $this->actor();
+
+        $ids = [self::TASK_ID, self::DIFFERENT_TASK_ID];
+        $first = '01JEEEEEEEEEEEEEEEEEEEEEEE';
+        $second = '01JFFFFFFFFFFFFFFFFFFFFFFF';
+
+        foreach ($ids as $id) {
+            $this->dispatch(new CreateLinkCommand("task:{$id}", "inbox:{$first}"));
+        }
+
+        $this->dispatch(new CreateLinkCommand("inbox:{$second}", 'task:'.self::TASK_ID));
+        $this->dispatch(new CreateLinkCommand('task:'.self::TASK_ID, self::PLAN));
+
+        $reader = $this->app->make(LinkReader::class);
+
+        $this->assertEqualsCanonicalizing([$first, $second], $reader->idsLinkedToAny(Task::class, $ids, Inbox::class));
+        $this->assertSame([], $reader->idsLinkedToAny(Task::class, [], Inbox::class));
     }
 }

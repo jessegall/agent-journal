@@ -14,7 +14,6 @@ use Carbon\CarbonImmutable;
 use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
 use Domain\Plugins\Data\PluginCoverageData;
 use Domain\Plugins\Data\PluginFactData;
-use Domain\Plugins\Data\PluginFindingFileData;
 use Domain\Plugins\Data\PluginOutcomeData;
 use Domain\Plugins\Data\PluginRunActionsData;
 use Domain\Plugins\Data\PluginRunPageData;
@@ -22,6 +21,7 @@ use Domain\Plugins\Data\StateLabelData;
 use Domain\Plugins\Enums\CheckoutScope;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Models\PluginCheckRun;
+use Domain\Plugins\Support\FindingReader;
 use Domain\Projects\Contracts\ProjectCheckoutContract;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
@@ -41,6 +41,7 @@ final readonly class PluginRunReader
 
     public function __construct(
         private RunReportReader $reports,
+        private FindingReader $findings,
         private CurrentActor $current,
         private JournalOwners $owners,
         private ActorNameReader $names,
@@ -52,17 +53,15 @@ final readonly class PluginRunReader
      */
     public function read(PluginCheckRun $run): PluginRunPageData
     {
-        $files = $this->reports->filesOf($run);
         $coverage = $this->reports->coverageOf($run);
 
         return PluginRunPageData::from([
-            'outcome' => $this->outcomeOf($run, $files, $coverage),
+            'outcome' => $this->outcomeOf($run, $coverage),
             'times' => [
                 'queuedAt' => $run->created_at,
                 'startedAt' => $run->startedAt()->map(self::momentOf(...)),
                 'endedAt' => Option::fromValue($run->ended_at)->map(self::momentOf(...)),
             ],
-            'files' => $files,
             'coverage' => $coverage,
             'facts' => $this->factsOf($run),
             'details' => [
@@ -79,11 +78,10 @@ final readonly class PluginRunReader
      * How the run stands, with the few words under it.
      *
      * @param  PluginCheckRun  $run
-     * @param  list<PluginFindingFileData>  $files
      * @param  Option<PluginCoverageData>  $coverage
      * @return PluginOutcomeData
      */
-    private function outcomeOf(PluginCheckRun $run, array $files, Option $coverage = new None()): PluginOutcomeData
+    private function outcomeOf(PluginCheckRun $run, Option $coverage = new None()): PluginOutcomeData
     {
         $reason = $this->reports->reasonOf($run);
         $missed = $coverage->map(self::missedOf(...))->getOrElse([]);
@@ -91,7 +89,7 @@ final readonly class PluginRunReader
         $lines = match ($run->state) {
             CheckRunState::Queued => [$reason->getOrElse(__('plugins.outcomes.starts_soon'))],
             CheckRunState::Passed => [__('plugins.outcomes.no_findings')],
-            CheckRunState::Findings => [trans_choice('plugins.outcomes.in_files', count($files)), ...$missed],
+            CheckRunState::Findings => [$this->filesOf($run), ...$missed],
             CheckRunState::Incomplete => [...$reason, ...$missed],
             CheckRunState::Failed => [...$reason],
             CheckRunState::Running => self::progressOf($run),
@@ -105,6 +103,14 @@ final readonly class PluginRunReader
             'lines' => $lines,
             'reason' => $reason,
         ]);
+    }
+
+    /**
+     * How many files have a finding, in words.
+     */
+    private function filesOf(PluginCheckRun $run): string
+    {
+        return trans_choice('plugins.outcomes.in_files', $this->findings->filesIn($run));
     }
 
     /**

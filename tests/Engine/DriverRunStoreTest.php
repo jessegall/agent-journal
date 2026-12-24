@@ -7,7 +7,6 @@ namespace Tests\Engine;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Data\FileChangeData;
-use App\Engine\Drivers\Data\FileChangeEntryData;
 use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -129,6 +128,27 @@ final class DriverRunStoreTest extends EngineTestCase
         $this->assertSame([false, false, true], $actual);
     }
 
+    public function test_the_paths_an_actor_changed_are_found_over_all_its_runs_and_since_a_time(): void
+    {
+        $actorId = $this->actor()->actorId();
+
+        $this->changeIn($this->startRunOf($actorId, 'chat', 'first'), 'notes.md');
+        $this->travel(1)->hours();
+
+        $since = now();
+
+        $this->changeIn($this->startRunOf($actorId, 'chat', 'second'), 'notes.md', 'docs/new.md');
+
+        $this->assertEqualsCanonicalizing(['notes.md', 'docs/new.md'], $this->runs()->changedPathsOfActor($actorId));
+        $this->assertSame([], $this->runs()->changedPathsOfActor('another'));
+        $this->assertSame([], $this->runs()->changedPathsSince($since->copy()->addMinute()));
+
+        $changed = $this->runs()->changedPathsSince($since);
+
+        $this->assertSame([$actorId], array_keys($changed));
+        $this->assertEqualsCanonicalizing(['notes.md', 'docs/new.md'], $changed[$actorId]);
+    }
+
     public function test_a_stopping_run_is_no_longer_active(): void
     {
         $this->app->instance(DockerService::class, new SeenDocker());
@@ -244,9 +264,9 @@ final class DriverRunStoreTest extends EngineTestCase
 
     public function test_the_changes_of_one_run_are_read_without_those_of_the_runs_before_it(): void
     {
-        $this->changeFile($this->startRun('chat', 'first'), 'first.md');
+        $this->changeIn($this->startRun('chat', 'first'), 'first.md');
         $newest = $this->startRun('chat', 'second');
-        $this->changeFile($newest, 'second.md');
+        $this->changeIn($newest, 'second.md');
 
         DB::enableQueryLog();
 
@@ -260,18 +280,16 @@ final class DriverRunStoreTest extends EngineTestCase
     }
 
     /**
-     * Records that the run changed the file.
+     * Records that the run changed the files.
      */
-    private function changeFile(string $runId, string $path): void
+    private function changeIn(string $runId, string ...$paths): void
     {
-        $entry = FileChangeEntryData::from([
-            'type' => FileChangeEntryData::ADDED,
-            'text' => 'new line',
-        ]);
+        $changes = array_map(
+            static fn (string $path): FileChangeData => new FileChangeData($path, FileChangeType::Update, 1, 0, []),
+            array_values($paths),
+        );
 
-        $change = new FileChangeData($path, FileChangeType::Update, 1, 0, [$entry]);
-
-        $this->dispatch(new RecordFileChangesCommand($runId, RecordFileChangesData::new([$change])));
+        $this->dispatch(new RecordFileChangesCommand($runId, RecordFileChangesData::new($changes)));
     }
 
     /**
@@ -279,8 +297,14 @@ final class DriverRunStoreTest extends EngineTestCase
      */
     private function startRun(string $inboxId, string $token): string
     {
-        $actorId = $this->actor()->actorId();
+        return $this->startRunOf($this->actor()->actorId(), $inboxId, $token);
+    }
 
+    /**
+     * Starts a run of the actor for the subject and gives its id.
+     */
+    private function startRunOf(string $actorId, string $inboxId, string $token): string
+    {
         return $this->dispatch(new CreateDriverRunCommand(
             $actorId,
             $inboxId,

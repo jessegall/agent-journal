@@ -273,6 +273,23 @@ interface DriverRunStore
     public function changedFilesOfActor(string $actorId): array;
 
     /**
+     * The paths every run of the actor changed, each once, relative to the folder it worked in; those the journal still
+     * keeps.
+     *
+     * @param  string  $actorId
+     * @return list<string>
+     */
+    public function changedPathsOfActor(string $actorId): array;
+
+    /**
+     * The paths changed from the time on, each once, by the actor whose run changed them.
+     *
+     * @param  CarbonInterface  $since
+     * @return array<string, list<string>>
+     */
+    public function changedPathsSince(CarbonInterface $since): array;
+
+    /**
      * The actors with an open run: a turn, or a terminal that may be idle between turns.
      *
      * @return list<string>

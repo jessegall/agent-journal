@@ -62,6 +62,8 @@ const PAGING_ONLY = ["results"];
 
 const searchWords = ref(props.filters.search?.words ?? "");
 const phoneTab = ref("reader");
+/** The landing page as last sent: a page with a record open comes without it. */
+const lastLanding = shallowRef(props.landing ?? null);
 
 // ----------[ Composables ]----------
 
@@ -100,7 +102,11 @@ const isClosingReader = computed(
         (visitAddress.value !== null && visitAddress.value === addressOf(props.filters.listHref)) ||
         (props.selectedKey !== null && isBeingDeleted(props.selectedKey)),
 );
-const isReaderShown = computed(() => slotComponent.value !== null && !isClosingReader.value);
+const isReaderOpen = computed(() => slotComponent.value !== null && !isClosingReader.value);
+/** Whether the reader is drawn: a closing one stays beside the list until a landing page can take its place. */
+const isReaderShown = computed(
+    () => isReaderOpen.value || (slotComponent.value !== null && lastLanding.value === null),
+);
 
 const phoneTabs = computed(() => {
     const named = props.frame.phoneTabs;
@@ -114,18 +120,23 @@ const phoneTabs = computed(() => {
 });
 
 const phoneShows = computed(() => {
-    if (!isReaderShown.value) return "list";
+    if (!isReaderOpen.value) return "list";
 
     return phoneTabs.value.length > 0 && phoneTab.value === "list" ? "list" : "reader";
 });
 
 const topComponent = computed(() => (props.frame.topComponent ? pageComponent(props.frame.topComponent) : null));
-const isListHidden = computed(() => Boolean(props.detail?.isListHidden) && isReaderShown.value);
+const isListHidden = computed(() => Boolean(props.detail?.isListHidden) && isReaderOpen.value);
 const isBlank = computed(() => props.results.isBlank && !isReaderShown.value);
-const hasReader = computed(() => isReaderShown.value || (Boolean(props.landing) && !isBlank.value));
+const hasReader = computed(() => isReaderShown.value || (lastLanding.value !== null && !isBlank.value));
 const emptyAction = computed(() => (hasReader.value ? undefined : primary.value));
 
 // ----------[ Watchers ]----------
+
+watch(
+    () => props.landing,
+    (landing) => (lastLanding.value = landing ?? (slotComponent.value ? lastLanding.value : null)),
+);
 
 watch(
     () => listSearch.value?.words,
@@ -220,7 +231,7 @@ function search(words: string): void {
                     <ListPageEmpty
                         :notice="frame.empty"
                         :action="emptyAction"
-                        :ways="isBlank ? landing?.ways : undefined"
+                        :ways="isBlank ? lastLanding?.ways : undefined"
                         :note="frame.note"
                         :centred="isBlank"
                     />
@@ -235,8 +246,8 @@ function search(words: string): void {
                 <template v-if="isReaderShown && slotComponent">
                     <component :is="slotComponent" v-bind="pageProps" />
                 </template>
-                <template v-else-if="landing">
-                    <ListLanding :landing="landing" />
+                <template v-else-if="lastLanding">
+                    <ListLanding :landing="lastLanding" />
                 </template>
             </LoadingFade>
         </template>

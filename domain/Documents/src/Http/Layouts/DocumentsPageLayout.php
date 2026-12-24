@@ -32,7 +32,7 @@ abstract class DocumentsPageLayout extends ListPageLayout
     #[Override]
     final protected function query(): ListSource
     {
-        return new ListQuery(Document::reachableQuery()->written()->newestNumberFirst());
+        return new ListQuery(Document::reachableQuery()->withoutBody()->written()->newestNumberFirst());
     }
 
     #[Override]

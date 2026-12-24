@@ -12,17 +12,20 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
+use Domain\Documents\Http\ChatDocumentSource;
 use Domain\Documents\Http\Pages\ChatDocumentsPage;
 use Domain\Documents\Mcp\Tools\ReadDocumentTool;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Resources\DocumentResource;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[PageTest(ChatDocumentsPage::class)]
 final class ChatDocumentsPageTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsAccounts;
 
     public function test_the_tab_lists_the_docked_documents_each_opening_in_the_panel(): void
@@ -85,6 +88,22 @@ final class ChatDocumentsPageTest extends EngineTestCase
         $items = $this->get(route('chats.documents', ['inbox' => $chatId]))->inertiaProps('items.items');
 
         $this->assertEqualsCanonicalizing([$read->id, $mentioned->id, $written->id], array_column($items, 'key'));
+    }
+
+    public function test_the_links_of_every_agent_in_the_chat_are_read_at_once(): void
+    {
+        $user = $this->actor();
+        $accountId = $this->codexAccount('Agents');
+        $agents = [$this->agentOn($accountId), $this->agentOn($accountId), $this->agentOn($accountId)];
+        $inboxes = $this->domain(InboxesApi::class);
+        $ofOne = $inboxes->create(label: 'One', members: [$user, $agents[0]])->id;
+        $ofThree = $inboxes->create(label: 'Three', members: [$user, ...$agents])->id;
+        $source = $this->app->make(ChatDocumentSource::class);
+
+        $this->assertSameSize(
+            $this->queriesOn('links', fn (): array => $source->recordIdsIn($ofOne)),
+            $this->queriesOn('links', fn (): array => $source->recordIdsIn($ofThree)),
+        );
     }
 
     /**

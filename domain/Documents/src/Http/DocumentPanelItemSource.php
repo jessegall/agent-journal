@@ -39,7 +39,7 @@ final readonly class DocumentPanelItemSource implements PanelItemSource
     #[Override]
     public function itemsOf(array $recordIds): array
     {
-        $documents = Document::offeredQuery()->latest('updated_at')->findMany($recordIds);
+        $documents = Document::offeredQuery()->forPanelList()->findMany($recordIds);
 
         return array_values(DocumentPanelItemData::collect($documents->all()));
     }

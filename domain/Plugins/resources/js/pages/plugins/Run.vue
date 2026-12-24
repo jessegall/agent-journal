@@ -43,14 +43,18 @@ const action = useForm({});
 
 const now = useNow();
 const refusal = usePluginRefusal();
-const poll = usePoll(POLL_MS, { only: ["run"] }, { autoStart: false });
+const poll = usePoll(POLL_MS, { only: ["run", "findings"] }, { autoStart: false });
 
 // ----------[ Computed ]----------
 
 const state = computed(() => props.run.outcome.state);
 const isOpen = computed(() => state.value === "queued" || state.value === "running");
 const isClean = computed(() => state.value === "passed" || state.value === "findings");
-const missed = computed(() => props.run.coverage?.skipped ?? []);
+const isMissing = computed(() => {
+    const coverage = props.run.coverage;
+
+    return coverage !== null && coverage.missedFiles + coverage.skipped.length > 0;
+});
 
 const time = computed(() => {
     const { queuedAt, startedAt, endedAt } = props.run.times;
@@ -109,8 +113,8 @@ function send(href: string): void {
                 <template v-if="!isClean && run.outcome.reason">
                     <PluginRunReason :reason="run.outcome.reason" :checkout-href="run.actions.checkoutHref" />
                 </template>
-                <template v-if="missed.length > 0"><PluginMissed :rows="missed" /></template>
-                <template v-if="!isOpen"><PluginFindings :files="run.files" :empty-text="emptyText" /></template>
+                <template v-if="run.coverage && isMissing"><PluginMissed :coverage="run.coverage" /></template>
+                <template v-if="!isOpen"><PluginFindings :findings="findings" :empty-text="emptyText" /></template>
                 <template v-if="run.coverage"><PluginCoverage :coverage="run.coverage" /></template>
             </template>
             <template #side>

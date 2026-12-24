@@ -139,6 +139,7 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
         $this->assertSame(CheckRunState::Findings, $found->state);
         $this->assertSame([$finding], $found->findings);
         $this->assertSame(CheckRunState::Incomplete, $incomplete->state);
+        $this->assertSame(CheckReport::EVERY_RULE, $incomplete->coverage['skipped'][0]['rule']);
         $this->assertSame('file-missing', $incomplete->coverage['skipped'][0]['reason']);
     }
 
@@ -190,6 +191,7 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
         $missed = array_filter($report->coverage['skipped'], static fn (array $skipped): bool => $skipped['file'] !== '');
 
         $this->assertCount(500, $missed);
+        $this->assertSame([CheckReport::EVERY_RULE], array_values(array_unique(array_column($missed, 'rule'))));
         $this->assertCount(501, $report->coverage['skipped']);
         $this->assertSame(['checker-out-of-memory'], array_values(array_unique(array_column($missed, 'reason'))));
     }

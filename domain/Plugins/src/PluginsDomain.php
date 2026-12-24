@@ -55,6 +55,7 @@ use Domain\Plugins\Mcp\Tools\UpdateProjectPluginSettingsTool;
 use Domain\Plugins\Mcp\Tools\UpdateProjectPluginTool;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
+use Domain\Plugins\Models\PluginFinding;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Plugins\Publishing\PluginSkillSource;
@@ -74,6 +75,7 @@ use Override;
         'plugin-release' => PluginRelease::class,
         'project-plugin' => ProjectPlugin::class,
         'plugin-check-run' => PluginCheckRun::class,
+        'plugin-finding' => PluginFinding::class,
     ],
     commands: [
         StagePluginReleaseCommand::class,
