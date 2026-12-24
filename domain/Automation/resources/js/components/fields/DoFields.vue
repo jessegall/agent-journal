@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import Input from "@components/form/Input.vue";
 import type { ChatAutomationChoicesData } from "@generated/types/automation";
+import SkeletonLines from "@components/feedback/SkeletonLines.vue";
 import { translate } from "@shared/translate";
 import type { ActionChange } from "../../composables/draftFields";
 import FieldLine from "./FieldLine.vue";
@@ -19,6 +20,7 @@ const props = defineProps<{
     actionKey: string;
     input: Record<string, string>;
     recipient: string;
+    isWriting?: boolean;
     choices: ChatAutomationChoicesData;
 }>();
 
@@ -100,6 +102,9 @@ function write(name: string, words: string): void {
     </FieldLine>
     <template v-if="action">
         <div class="flex flex-col gap-1.5 border-t border-line px-3.5 pt-3 pb-3.25">
+            <template v-if="isWriting">
+                <SkeletonLines :label="translate('automation.frontend.draft.writing')" :count="2" />
+            </template>
             <template v-if="written.length === 0">
                 <LongText
                     :key="actionKey"

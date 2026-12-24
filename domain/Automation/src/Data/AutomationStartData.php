@@ -19,6 +19,7 @@ final class AutomationStartData extends JournalData
      * @param  list<ExampleTabData>  $tabs
      * @param  list<AutomationExampleData>  $examples
      * @param  string  $createHref  starts a draft
+     * @param  string  $askHref  gives a wish to the agent of a chat
      */
     public function __construct(
         #[DataCollectionOf(AutomationStartPlaceData::class)]
@@ -28,5 +29,6 @@ final class AutomationStartData extends JournalData
         #[DataCollectionOf(AutomationExampleData::class)]
         public readonly array $examples,
         public readonly string $createHref,
+        public readonly string $askHref,
     ) {}
 }

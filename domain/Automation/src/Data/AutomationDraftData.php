@@ -26,6 +26,9 @@ final class AutomationDraftData extends JournalData
      * @param  string  $name  the name it has now, also when it comes from what it does
      * @param  string  $chat
      * @param  Option<DriverMarkData>  $chatMark  the mark of the agent in the chat
+     * @param  Option<DriverMarkData>  $editorMark  the mark of the agent that changed it last
+     * @param  Option<DraftAskData>  $ask  leaves it to the agent of the chat; none once one has it
+     * @param  bool  $isWriting  whether an agent fills it in now
      * @param  string  $recipient  who a notice of it is for
      * @param  string  $place
      * @param  DraftTriggerData  $trigger
@@ -52,6 +55,9 @@ final class AutomationDraftData extends JournalData
         public readonly string $name,
         public readonly string $chat,
         public readonly Option $chatMark,
+        public readonly Option $editorMark,
+        public readonly Option $ask,
+        public readonly bool $isWriting,
         public readonly string $recipient,
         public readonly string $place,
         public readonly DraftTriggerData $trigger,

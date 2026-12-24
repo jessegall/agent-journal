@@ -6,6 +6,7 @@ namespace Domain\Automation\Http\Pages;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Http\AppContext\BreadcrumbData;
 use App\Http\Attributes\DataResolver;
 use App\Http\Pages\PageObject;
@@ -40,11 +41,16 @@ final class AutomationDraftPage extends PageObject implements Screen
     public AutomationDraftReader $reader;
 
     /**
-     * The draft, read again as anybody changes it.
+     * The draft, read again as anybody changes it and as an agent starts or stops writing in it.
      */
     #[Computed]
     public LiveProp|AutomationDraftData $draft {
-        get => DataResolver::liveReadOf($this->readDraft(...), [AutomationDraftEvent::class]);
+        get => DataResolver::liveReadAt(
+            $this->readDraft(...),
+            [DriverRunShownEvent::class],
+            $this->request->record()->homeReference(),
+            globalSignals: [AutomationDraftEvent::class],
+        );
     }
 
     /**

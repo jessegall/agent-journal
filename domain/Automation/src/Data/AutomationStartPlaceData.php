@@ -16,11 +16,13 @@ final class AutomationStartPlaceData extends JournalData
 {
     /**
      * @param  string  $place  the chat, as an automation names the record it stands in
+     * @param  string  $inboxId
      * @param  string  $label
      * @param  DriverMarkData  $mark
      */
     public function __construct(
         public readonly string $place,
+        public readonly string $inboxId,
         public readonly string $label,
         public readonly DriverMarkData $mark,
     ) {}

@@ -87,6 +87,7 @@ final readonly class ChatAutomationPage implements AutomationHomePage
                 if ($writable->has($chat->id)) {
                     $places[$chat->id] ??= AutomationStartPlaceData::from([
                         'place' => RecordReference::to(Inbox::class, $chat->id)->toText(),
+                        'inboxId' => $chat->id,
                         'label' => $chat->label,
                         'mark' => $mark,
                     ]);

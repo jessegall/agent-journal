@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use App\Engine\Records\RecordReference;
 use App\Http\Contracts\PageCommandGuard;
+use Domain\Automation\Commands\AskForAutomation\AskForAutomationCommand;
 use Domain\Automation\Commands\AutomationCommand;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Commands\CreateAutomationDraft\CreateAutomationDraftCommand;
@@ -47,7 +48,11 @@ final readonly class AutomationCommandGuard implements PageCommandGuard
     #[Override]
     public function allows(Command $command, Actor $user): bool
     {
-        if ($command instanceof CreateAutomationCommand || $command instanceof CreateAutomationDraftCommand) {
+        $startsIn = $command instanceof CreateAutomationCommand
+            || $command instanceof CreateAutomationDraftCommand
+            || $command instanceof AskForAutomationCommand;
+
+        if ($startsIn) {
             return $this->places->mayWrite($user, RecordReference::fromText($command->data->place));
         }
 

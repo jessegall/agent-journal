@@ -13,6 +13,7 @@ use App\Engine\Domains\NavigationSection;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
 use Domain\Automation\Actions\SendMessage;
+use Domain\Automation\Commands\AskForAutomation\AskForAutomationCommand;
 use Domain\Automation\Commands\ChangeAutomationDraft\ChangeAutomationDraftCommand;
 use Domain\Automation\Commands\CheckAutomationReach\CheckAutomationReachCommand;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
@@ -22,6 +23,7 @@ use Domain\Automation\Commands\DeleteAutomation\DeleteAutomationCommand;
 use Domain\Automation\Commands\DeleteAutomationDraft\DeleteAutomationDraftCommand;
 use Domain\Automation\Commands\FailAutomationRun\FailAutomationRunCommand;
 use Domain\Automation\Commands\FinishCheck\FinishCheckCommand;
+use Domain\Automation\Commands\HandAutomationDraft\HandAutomationDraftCommand;
 use Domain\Automation\Commands\MoveAutomationDraft\MoveAutomationDraftCommand;
 use Domain\Automation\Commands\PerformAutomationRun\PerformAutomationRunCommand;
 use Domain\Automation\Commands\PruneAutomationHistory\PruneAutomationHistoryCommand;
@@ -117,6 +119,8 @@ use Override;
         RunAutomationDraftCommand::class,
         TurnOnAutomationDraftCommand::class,
         DeleteAutomationDraftCommand::class,
+        AskForAutomationCommand::class,
+        HandAutomationDraftCommand::class,
     ],
     tools: [
         IndexAutomationsTool::class,

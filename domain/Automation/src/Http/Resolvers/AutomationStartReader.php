@@ -41,6 +41,7 @@ final readonly class AutomationStartReader
             'tabs' => ExampleTabData::listed(),
             'examples' => array_map($this->cardOf(...), $this->examples->all()),
             'createHref' => ReaderActionAddress::withoutRecord(CreateAutomationDraftCommand::class),
+            'askHref' => route('automations.ask'),
         ]);
     }
 

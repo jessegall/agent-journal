@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Http\Resolvers;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\None;
@@ -12,16 +13,19 @@ use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\PageActionData;
 use Domain\Automation\Commands\ChangeAutomationDraft\ChangeAutomationDraftCommand;
 use Domain\Automation\Commands\DeleteAutomationDraft\DeleteAutomationDraftCommand;
+use Domain\Automation\Commands\HandAutomationDraft\HandAutomationDraftCommand;
 use Domain\Automation\Commands\MoveAutomationDraft\MoveAutomationDraftCommand;
 use Domain\Automation\Commands\RunAutomationDraft\RunAutomationDraftCommand;
 use Domain\Automation\Commands\TurnOnAutomationDraft\TurnOnAutomationDraftCommand;
 use Domain\Automation\Contracts\AutomationHomePage;
 use Domain\Automation\Data\AutomationDraftData;
 use Domain\Automation\Data\AutomationIntegrationData;
+use Domain\Automation\Data\DraftAskData;
 use Domain\Automation\Data\DraftRunData;
 use Domain\Automation\Enums\Limit;
 use Domain\Automation\Http\Support\AutomationHomePages;
 use Domain\Automation\Http\Support\DraftApprovalReader;
+use Domain\Automation\Http\Support\DraftEditorReader;
 use Domain\Automation\Models\AutomationDraft;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Support\ActionRegistry;
@@ -45,6 +49,7 @@ final readonly class AutomationDraftReader
         private ServiceRegistry $services,
         private ActionRegistry $actions,
         private DraftApprovalReader $approvals,
+        private DraftEditorReader $editors,
         private ActorNameReader $actors,
         private CurrentActor $current,
     ) {}
@@ -68,6 +73,9 @@ final readonly class AutomationDraftReader
             'chatMark' => $this->homes->forType($home->type)->flatMap(
                 static fn (AutomationHomePage $page): Option => $page->agentMarkOf($home),
             ),
+            'editorMark' => $this->editors->markOf($draft),
+            'ask' => $this->askOf($draft, $viewer),
+            'isWriting' => $left !== [] && $this->editors->isWriting($draft),
             'recipient' => $this->actors->nameOf($draft->actor_id),
             'turnOn' => self::onlyComplete(self::turnOnActionOf($draft, $approvals !== []), $left),
         ];
@@ -95,6 +103,29 @@ final readonly class AutomationDraftReader
             'lastRun' => $lastRun->map(DraftRunData::of(...)),
             'approvals' => $approvals,
         ]);
+    }
+
+    /**
+     * Leaves the draft to the agent of its chat, for who may change it while no agent has it.
+     *
+     * @param  AutomationDraft  $draft
+     * @param  Actor  $viewer
+     * @return Option<DraftAskData>
+     */
+    private function askOf(AutomationDraft $draft, Actor $viewer): Option
+    {
+        $home = $draft->homeReference();
+
+        if ($draft->agent_actor_id->isDefined() || ! $this->access->mayChangeDraft($viewer, $draft)) {
+            return new None();
+        }
+
+        return $this->homes->forType($home->type)
+            ->flatMap(static fn (AutomationHomePage $page): Option => $page->agentMarkOf($home))
+            ->map(static fn (): DraftAskData => DraftAskData::from([
+                'href' => self::quietly(HandAutomationDraftCommand::class, $draft),
+                'inboxId' => $home->id,
+            ]));
     }
 
     /**

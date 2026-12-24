@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import SkeletonBar from "@components/feedback/SkeletonBar.vue";
 import type {
     AutomationIntegrationData,
     ChangePermission,
@@ -22,6 +23,7 @@ const props = defineProps<{
     integrations: AutomationIntegrationData[];
     choices: ChatAutomationChoicesData;
     isMarked?: boolean;
+    isWriting?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -51,7 +53,16 @@ function allow(key: string, changes: ChangePermission): void {
             <slot name="side" />
             <IntegrationsMenu :choices="choices" :used="used" @toggle="toggle" />
         </template>
-        <template v-if="integrations.length === 0">
+        <template v-if="integrations.length === 0 && isWriting">
+            <div class="flex items-center gap-3 p-3.5" data-integrations-waiting>
+                <SkeletonBar class="size-8! flex-none rounded-control" />
+                <div class="flex flex-1 flex-col gap-2">
+                    <SkeletonBar class="w-30" />
+                    <SkeletonBar class="w-19" />
+                </div>
+            </div>
+        </template>
+        <template v-else-if="integrations.length === 0">
             <p class="m-0 p-3.5 text-body text-text-3">
                 {{ translate("automation.frontend.draft.no_integrations") }}
             </p>

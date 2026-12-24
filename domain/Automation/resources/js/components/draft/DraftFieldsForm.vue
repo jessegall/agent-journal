@@ -13,6 +13,7 @@ import IntegrationsSection from "../fields/IntegrationsSection.vue";
 import LimitFields from "../fields/LimitFields.vue";
 import WhenFields from "../fields/WhenFields.vue";
 import ChangedMark from "./ChangedMark.vue";
+import WritingMark from "./WritingMark.vue";
 
 /**
  * Every value of a draft, changed where it stands and saved by itself. What somebody else changed last is marked, with a
@@ -37,6 +38,13 @@ const { changed, undo } = useOthersChanges(() => props.draft, props.changes);
 const integrations = computed(() =>
     props.draft.integrations.filter(({ key }) => fields.value.integrations?.[key] !== undefined),
 );
+
+/** The part an agent writes in now: the first one with something left. */
+const writing = computed(() => {
+    if (!props.draft.isWriting) return null;
+
+    return props.draft.left.some((field) => field.startsWith("trigger")) ? "trigger" : "action";
+});
 
 // ----------[ Methods ]----------
 
@@ -63,9 +71,15 @@ function changeIntegrations(chosen: IntegrationsChange): void {
 
 <template>
     <div data-draft-fields>
-        <FieldSection :title="translate('automation.frontend.chat.when')" :is-marked="changed === 'trigger'">
+        <FieldSection
+            :title="translate('automation.frontend.chat.when')"
+            :is-marked="changed === 'trigger' || writing === 'trigger'"
+        >
             <template #side>
-                <template v-if="changed === 'trigger'"><ChangedMark @undo="undo" /></template>
+                <template v-if="changed === 'trigger'">
+                    <ChangedMark :mark="draft.editorMark" @undo="undo" />
+                </template>
+                <template v-else-if="writing === 'trigger'"><WritingMark /></template>
             </template>
             <WhenFields
                 :trigger="fields.trigger ?? {}"
@@ -75,14 +89,21 @@ function changeIntegrations(chosen: IntegrationsChange): void {
                 @type="typeTrigger"
             />
         </FieldSection>
-        <FieldSection :title="translate('automation.frontend.chat.do')" :is-marked="changed === 'action'">
+        <FieldSection
+            :title="translate('automation.frontend.chat.do')"
+            :is-marked="changed === 'action' || writing === 'action'"
+        >
             <template #side>
-                <template v-if="changed === 'action'"><ChangedMark @undo="undo" /></template>
+                <template v-if="changed === 'action'">
+                    <ChangedMark :mark="draft.editorMark" @undo="undo" />
+                </template>
+                <template v-else-if="writing === 'action'"><WritingMark /></template>
             </template>
             <DoFields
                 :action-key="fields.action?.key ?? ''"
                 :input="fields.action?.input ?? {}"
                 :recipient="draft.recipient"
+                :is-writing="writing === 'action'"
                 :choices="choices"
                 @change="changeAction"
                 @type="typeAction"
@@ -90,17 +111,22 @@ function changeIntegrations(chosen: IntegrationsChange): void {
         </FieldSection>
         <IntegrationsSection
             :integrations="integrations"
+            :is-writing="writing !== null"
             :choices="choices"
             :is-marked="changed === 'integrations'"
             @change="changeIntegrations"
         >
             <template #side>
-                <template v-if="changed === 'integrations'"><ChangedMark @undo="undo" /></template>
+                <template v-if="changed === 'integrations'">
+                    <ChangedMark :mark="draft.editorMark" @undo="undo" />
+                </template>
             </template>
         </IntegrationsSection>
         <FieldSection :title="translate('automation.frontend.draft.limits')" :is-marked="changed === 'limit'">
             <template #side>
-                <template v-if="changed === 'limit'"><ChangedMark @undo="undo" /></template>
+                <template v-if="changed === 'limit'">
+                    <ChangedMark :mark="draft.editorMark" @undo="undo" />
+                </template>
             </template>
             <LimitFields :fields="fields" @change="change" />
         </FieldSection>

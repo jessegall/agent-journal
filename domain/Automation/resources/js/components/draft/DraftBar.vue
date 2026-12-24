@@ -9,9 +9,10 @@ import PageActionMenuItem from "@components/menu/PageActionMenuItem.vue";
 import type { AutomationDraftData } from "@generated/types/automation";
 import { translate } from "@shared/translate";
 import type { useDraftChanges } from "../../composables/useDraftChanges";
+import AskAgentButton from "./AskAgentButton.vue";
 
 /**
- * The end of the bar of a draft: whether everything is saved, what is left to fill in, and Turn on. The rest is in the
+ * The end of the bar of a draft: whether everything is saved, what is left to fill in, Ask an agent, and Turn on. The rest is in the
  * menu beside its name.
  */
 
@@ -79,6 +80,9 @@ function goToLeft(): void {
                 <Icon name="alert" :size="14" />
                 {{ draft.leftLabel }}
             </BaseButton>
+        </template>
+        <template v-if="draft.ask">
+            <AskAgentButton :ask="draft.ask" />
         </template>
         <PageActionButton :action="draft.turnOn" :pending="isUnsaved && !hasFailed" is-primary size="touch" />
     </template>

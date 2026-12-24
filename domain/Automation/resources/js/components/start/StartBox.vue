@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useForm } from "@inertiajs/vue3";
 import { computed } from "vue";
+import { openFloatingChat } from "@domain/chat/exports/floatingChat";
 import MessageBox from "@domain/chat/exports/MessageBox.vue";
 import FieldNote from "@components/form/FieldNote.vue";
 import type { AutomationStartData } from "@generated/types/automation";
@@ -34,9 +35,13 @@ const refusal = computed(() => Object.values(form.errors)[0]);
 // ----------[ Methods ]----------
 
 function send(): void {
-    form.transform((values) => ({ ...values, place: place.value?.place, timezone: viewerZone() })).post(
-        props.start.askHref,
-    );
+    const chat = place.value;
+
+    if (chat === null) return;
+
+    form.transform((values) => ({ ...values, place: chat.place, timezone: viewerZone() })).post(props.start.askHref, {
+        onSuccess: () => openFloatingChat(chat.inboxId),
+    });
 }
 </script>
 

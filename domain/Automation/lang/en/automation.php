@@ -103,6 +103,11 @@ return [
     'example_tab.reports' => 'Reports',
     'example_tab.tasks' => 'Tasks',
 
+    // ----------[ Prompts ]----------
+
+    'prompts.asked' => 'The next message of your user asks for an automation. Its draft is open beside this chat, with the id :draft, and still empty. Read the skill or instruction "automations", then fill in that draft with automation_drafts_update, one part at a time, so your user sees it grow. Start no other draft. Times are in :timezone.',
+    'prompts.handed' => 'Your user started an automation and asks you to help with it. Its draft is open beside this chat, with the id :draft. Read it with automation_drafts_index and the skill or instruction "automations", keep what is in it, and fill in what is left with automation_drafts_update. Start no other draft. Times are in :timezone.',
+
     // ----------[ Frontend ]----------
 
     'frontend.chat.anyone' => 'Anyone',
@@ -130,6 +135,8 @@ return [
     'frontend.draft.add' => 'Add',
     'frontend.draft.add_integration' => 'Add integration',
     'frontend.draft.approval' => 'Approval',
+    'frontend.draft.writing' => 'Writing',
+    'frontend.draft.ask' => 'Ask an agent',
     'frontend.draft.changed' => 'Changed',
     'frontend.draft.changes' => 'Changes',
     'frontend.draft.changes.allow' => 'Allow all',
@@ -282,6 +289,7 @@ return [
 
     // ----------[ Refused ]----------
 
+    'refused.no_agent' => 'No agent in this chat',
     'refused.action_unavailable' => 'What it does is switched off in the journal. Choose something else.',
     'refused.changed_meanwhile' => ':title changed since you opened it. Open it again to see how it is now.',
     'refused.decision_required' => 'This automation needs approval.',
