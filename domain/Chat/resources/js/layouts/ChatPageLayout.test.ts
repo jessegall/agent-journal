@@ -26,7 +26,7 @@ vi.mock("@inertiajs/vue3", async (importOriginal) => ({
     }),
 }));
 
-const { menuHosted } = await import("@shared/testing/pageActionHost");
+const { hosted, menuHosted } = await import("@shared/testing/pageActionHost");
 const { MenuBinding } = await import("@shared/menuActions");
 const { default: chatMenuActions } = await import("../menuActions");
 
@@ -202,7 +202,7 @@ describe("ChatPageLayout", () => {
 
     it("shows the button that solves the notice in the place of a command", () => {
         const offlineAction = { label: "Update by itself", href: "/ask", method: "post", options: [], only: [] } as unknown;
-        const page = mount(menuHosted(ChatPageLayout), {
+        const page = mount(hosted(ChatPageLayout), {
             props: {
                 layout: { ...layout, offlineNotice: "Newer files", offlineAction: offlineAction as PageActionData },
                 panel,
