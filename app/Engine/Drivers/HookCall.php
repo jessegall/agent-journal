@@ -68,6 +68,11 @@ final readonly class HookCall
     private const array MODEL_FIELDS = ['journal_model', 'model'];
 
     /**
+     * The payload key the hook relay adds with how hard the model thinks, for a hook that does not name it itself.
+     */
+    private const string EFFORT = 'journal_effort';
+
+    /**
      * The payload key the hook relay adds with what the agent wrote in the answer the call belongs to.
      */
     private const string TEXTS = 'journal_texts';
@@ -493,6 +498,18 @@ final readonly class HookCall
         }
 
         return new None();
+    }
+
+    /**
+     * The name of the effort the driver runs on; none when it does not report one.
+     *
+     * @return Option<string>
+     */
+    public function reportedEffort(): Option
+    {
+        $level = is_array($this->payload['effort'] ?? null) ? $this->payload['effort']['level'] ?? null : null;
+
+        return Option::fromValue($level ?? $this->payload[self::EFFORT] ?? null)->filter(is_string(?));
     }
 
     /**

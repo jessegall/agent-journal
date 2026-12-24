@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\Contracts\ActorResolver;
-use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -25,14 +24,17 @@ use App\Engine\States\OnDelivery;
 use App\Engine\States\StartWithHook;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\AgentActorType;
+use Domain\Core\Agents\Commands\AgentCommand;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Commands\RecordAgentBranch\RecordAgentBranchCommand;
 use Domain\Core\Agents\Commands\RecordCopyLag\RecordCopyLagCommand;
+use Domain\Core\Agents\Commands\RecordUsedChoice\RecordUsedChoiceCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Core\Agents\Contracts\OutsiderReader;
 use Domain\Core\Agents\Data\HeldNoticeData;
 use Domain\Core\Agents\Data\UpdateAgentData;
+use Domain\Core\Agents\Data\UsedChoiceData;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Agents\Events\AgentProcessesStopped;
 use Domain\Core\Agents\Events\AgentsWaitedInLine;
@@ -144,7 +146,7 @@ final class AgentsRootState extends ActorState
      * waits, as a reply may follow it.
      *
      * @param  HookCall  $call
-     * @return list<UpdateAgentCommand|OnDelivery>
+     * @return list<UpdateAgentCommand|RecordUsedChoiceCommand|OnDelivery>
      */
     #[Hook(HookType::ToolRequested, includesSubagents: false)]
     public function onToolRequested(HookCall $call): array
@@ -154,20 +156,32 @@ final class AgentsRootState extends ActorState
             otherwise: new Some(fn (): array => $this->shownTexts->batchesBefore($call)),
         );
 
-        return [...$this->modelChangeOf($call), $write];
+        return [...$this->settingsChangeOf($call), $write];
     }
 
     /**
-     * Keeps the model a driver in a terminal runs on, as the user chooses it there, and the Git branch it starts on, and
-     * tells an agent whose own copy fell behind so.
+     * Keeps the model and the effort a driver in a terminal runs on, as the user chooses them there, and the Git branch it
+     * starts on, and tells an agent whose own copy fell behind so.
      *
      * @param  HookCall  $call
-     * @return list<UpdateAgentCommand|RecordAgentBranchCommand|RecordCopyLagCommand|HoldAgentNoticeCommand|ContextLine>
+     * @return list<AgentCommand|ContextLine>
      */
     #[Hook(HookType::PromptSubmitted)]
     public function onPromptSubmitted(HookCall $call): array
     {
-        return [...$this->modelChangeOf($call), ...$this->branchChangeOf($call), ...$this->lagChangeOf($call)];
+        return [...$this->settingsChangeOf($call), ...$this->branchChangeOf($call), ...$this->lagChangeOf($call)];
+    }
+
+    /**
+     * Keeps a model or an effort the user chose right before they closed the terminal.
+     *
+     * @param  HookCall  $call
+     * @return list<UpdateAgentCommand|RecordUsedChoiceCommand>
+     */
+    #[Hook(HookType::SessionEnded, includesSubagents: false)]
+    public function onSessionEnded(HookCall $call): array
+    {
+        return $this->settingsChangeOf($call);
     }
 
     /**
@@ -406,41 +420,54 @@ final class AgentsRootState extends ActorState
     }
 
     /**
-     * The change to the model the driver reports, for an agent that works outside a container and has another;
-     * the journal itself chooses the model of an agent in one.
+     * The changes to the model and the effort the driver reports, for an agent that works outside a container and has
+     * others; the journal itself chooses those of an agent in one.
      *
      * @param  HookCall  $call
-     * @return list<UpdateAgentCommand>
+     * @return list<UpdateAgentCommand|RecordUsedChoiceCommand>
      */
-    private function modelChangeOf(HookCall $call): array
+    private function settingsChangeOf(HookCall $call): array
     {
-        $agent = $this->agents->agentOf($this->actorId)
-            ->filterNot(static fn (Agent $agent): bool => $agent->worksInAgentContainer());
-
-        return [...$agent->flatMap(self::modelChangeFor(?, $call))];
+        return $this->agents->agentOf($this->actorId)
+            ->filterNot(static fn (Agent $agent): bool => $agent->worksInAgentContainer())
+            ->map($this->settingsChangesFor(?, $call))
+            ->getOrElse([]);
     }
 
     /**
-     * The change of the agent to the model its driver reports; none when it reports none or the one it has.
+     * The changes that give the agent what its driver reports, so its next start uses that and its chat shows it. None
+     * when it reports what the agent has.
      *
      * @param  Agent  $agent
      * @param  HookCall  $call
-     * @return Option<UpdateAgentCommand>
+     * @return list<UpdateAgentCommand|RecordUsedChoiceCommand>
      */
-    private static function modelChangeFor(Agent $agent, HookCall $call): Option
+    private function settingsChangesFor(Agent $agent, HookCall $call): array
     {
-        return $call->reportedModel()
-            ->flatMap(new ($agent->driver::provider())()->modelReportedAs(...))
-            ->filterNot(static fn (DriverModel $model): bool => $model->key() === $agent->model->key())
-            ->map(self::commandForModel($agent, ?));
-    }
+        $provider = new ($agent->driver::provider())();
 
-    /**
-     * The command that gives the agent the model.
-     */
-    private static function commandForModel(Agent $agent, DriverModel $model): UpdateAgentCommand
-    {
-        return new UpdateAgentCommand($agent->id, UpdateAgentData::new(model: $model->key()));
+        $model = $call->reportedModel()->flatMap($provider->modelReportedAs(...))->getOrElse($agent->model);
+        $effort = $call->reportedEffort()->flatMap($provider->effortReportedAs(...))->getOrElse($agent->effort);
+
+        $used = UsedChoiceData::ofAgent($agent->asResource());
+        $choice = new UsedChoiceData($agent->account_id, $provider->key(), $model->key(), $effort->key());
+
+        if ($choice->isSameAs($used)) {
+            return [];
+        }
+
+        $data = UpdateAgentData::new(model: $model->key(), effort: $effort->key());
+        $recordOf = static fn (UsedChoiceData $kept, string $inboxId): RecordUsedChoiceCommand
+            => new RecordUsedChoiceCommand($agent->id, $kept, $inboxId);
+
+        // The chat shows a change only from a choice the agent used before.
+        $first = $this->inbox->id()->filter(static fn (): bool => $agent->used_choice->isEmpty());
+
+        return [
+            ...$first->map($recordOf($used, ?)),
+            new UpdateAgentCommand($agent->id, $data),
+            ...$this->inbox->id()->map($recordOf($choice, ?)),
+        ];
     }
 
     /**

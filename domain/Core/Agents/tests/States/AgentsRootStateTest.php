@@ -40,6 +40,7 @@ use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\Queue;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
@@ -131,6 +132,65 @@ final class AgentsRootStateTest extends EngineTestCase
         $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
 
         $this->assertSame($model, Agent::query()->forActorIds([$agent->actorId()])->sole()->model->key());
+    }
+
+    /**
+     * @return array<string, array{string, array<string, mixed>}>
+     */
+    public static function reportsOfEffort(): array
+    {
+        return [
+            'a prompt, by the status line' => ['UserPromptSubmit', ['journal_effort' => 'high']],
+            'a tool, by the hook itself' => [
+                'PreToolUse',
+                ['tool_name' => 'Read', 'effort' => ['level' => 'high'], 'journal_effort' => 'low'],
+            ],
+            'a terminal that closes' => ['SessionEnd', ['journal_effort' => 'high']],
+        ];
+    }
+
+    /**
+     * @param  string  $event
+     * @param  array<string, mixed>  $payload
+     */
+    #[DataProvider('reportsOfEffort')]
+    public function test_an_agent_in_a_terminal_keeps_the_effort_its_user_chose_there(
+        string $event,
+        array $payload,
+    ): void {
+        $this->actor();
+
+        $data = CreateAgentData::new(driver: TerminalDriver::class, model: 'opus', effort: 'low', name: 'Ada');
+        $agent = $this->dispatch(new CreateAgentCommand($this->accountId(), $data));
+
+        $call = new HookCall($event, $payload, ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+
+        $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
+
+        $kept = Agent::query()->forActorIds([$agent->actorId()])->sole();
+
+        $this->assertSame('high', $kept->effort->key());
+        $this->assertSame('opus', $kept->model->key());
+    }
+
+    public function test_an_effort_the_provider_does_not_know_changes_nothing(): void
+    {
+        $this->actor();
+
+        $data = CreateAgentData::new(driver: TerminalDriver::class, model: 'opus', effort: 'low', name: 'Ada');
+        $agent = $this->dispatch(new CreateAgentCommand($this->accountId(), $data));
+
+        $call = new HookCall(
+            'UserPromptSubmit',
+            ['journal_effort' => 'as hard as it can'],
+            ToolType::Other,
+            shellCall: None::create(),
+            toolSummary: None::create(),
+        );
+
+        $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
+
+        $this->assertSame('low', Agent::query()->forActorIds([$agent->actorId()])->sole()->effort->key());
     }
 
     public function test_the_git_branch_an_agent_works_on_is_saved_when_its_driver_reports_it(): void

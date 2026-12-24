@@ -1,11 +1,12 @@
 #!/bin/sh
-# Claude's status line: keeps the model, how full the session's context is and how much of the subscription is used, as
+# Claude's status line: keeps the model, how hard it thinks, how full the session's context is and how much of the subscription is used, as
 # Claude reports them, where the hook relay reads them.
 set -eu
 
-# The model, the percent and the window of the context, and each limit of the subscription with the length of its window.
+# The model, the effort, the percent and the window of the context, and each limit of the subscription with the length of its window.
 REPORT='{
     model: .model.id,
+    effort: .effort.level?,
     percent: .context_window.used_percentage,
     window: .context_window.context_window_size,
     limits: [
