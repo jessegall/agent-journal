@@ -27,9 +27,8 @@ use Override;
  * @property int $line
  * @property string $text
  * @property string $folder
- * @property string|null $identity
- * @property bool|null $is_new
  * @property-read PluginCheckRun $root
+ * @property-read bool $is_new
  *
  * @method static \App\Engine\Domains\ModelQuery<static> byPlace()
  * @method static \App\Engine\Domains\ModelQuery<static> fitting(\Domain\Plugins\Dto\FindingFilter $filter)

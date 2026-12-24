@@ -11,21 +11,14 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Carbon;
 use Override;
 
 /**
  * A task that was made of findings in a project, with the files it is about. The task is the Tasks domain's, named here
  * by its id.
  *
- * @property string $id
- * @property string $plugin_id
- * @property string $project_id
- * @property string $task_id
- * @property list<string> $paths
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
  * @property-read Plugin $root
+ * @property-read mixed $paths
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()

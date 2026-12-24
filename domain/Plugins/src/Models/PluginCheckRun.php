@@ -64,12 +64,11 @@ use Override;
  * @property CarbonImmutable|null $started_at
  * @property int $files_checked
  * @property int $files_total
- * @property string|null $scope
- * @property array<string, int>|null $gone
  * @property-read int|null $findings_count
  * @property-read Collection<int, PluginFinding> $findings
  * @property-read PluginRelease $release
  * @property-read Plugin $root
+ * @property-read mixed $gone
  *
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
  * @method static \App\Engine\Domains\ModelQuery<static> forWorkingFolder(\Domain\Plugins\Dto\WorkingFolder $workingFolder)
