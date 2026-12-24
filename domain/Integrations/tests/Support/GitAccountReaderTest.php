@@ -23,6 +23,7 @@ final class GitAccountReaderTest extends EngineTestCase
     public function test_only_the_account_of_somebody_who_writes_in_the_chat_is_used(): void
     {
         $this->setUpSeedsIntegrations();
+        $this->fakeSecrets();
         $this->fakeGithub();
 
         $writer = $this->actor();
