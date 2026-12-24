@@ -24,9 +24,28 @@ use App\Engine\Drivers\Accounts\Commands\ShowAccountLoginChallenge\ShowAccountLo
 use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Commands\SubmitAccountLoginCode\SubmitAccountLoginCodeCommand;
 use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
+use App\Engine\Health\Commands\IgnoreHealthAlert\IgnoreHealthAlertCommand;
+use App\Engine\Health\Commands\RecordHealth\RecordHealthCommand;
+use App\Engine\Health\Commands\ResumeHealthAlert\ResumeHealthAlertCommand;
+use App\Engine\Health\Contracts\HealthGauge;
+use App\Engine\Health\Gauges\AgentStepGauge;
+use App\Engine\Health\Gauges\BlockedGauge;
+use App\Engine\Health\Gauges\CommandWaitGauge;
+use App\Engine\Health\Gauges\FailedJobGauge;
+use App\Engine\Health\Gauges\LeftCommandGauge;
+use App\Engine\Health\Gauges\MemoryGauge;
+use App\Engine\Health\Gauges\PageGauge;
+use App\Engine\Health\Gauges\ProcessorGauge;
+use App\Engine\Health\Gauges\QueueGauge;
+use App\Engine\Health\Gauges\SecondJournalGauge;
+use App\Engine\Health\Gauges\TerminalHookGauge;
+use App\Engine\Health\Gauges\TerminalRequestGauge;
+use App\Engine\Health\HealthMeter;
+use App\Engine\Health\Models\HealthAlert;
 use App\Engine\Instructions\InstructionFileSource;
 use App\Engine\Instructions\Placeholders\ContainerPlaceholder;
 use App\Engine\Instructions\Placeholders\JournalToolsPlaceholder;
+use App\Engine\Machine\Commands\ApplyResources\ApplyResourcesCommand;
 use App\Engine\Presence\Commands\MarkActorOffline\MarkActorOfflineCommand;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Presence\Commands\UpdateStaleActorPresences\UpdateStaleActorPresencesCommand;
@@ -60,9 +79,6 @@ use App\Engine\Sessions\Models\DriverRunFileChange;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Settings\Commands\ResetSetting\ResetSettingCommand;
 use App\Engine\Settings\Commands\ResetSettings\ResetSettingsCommand;
-use App\Engine\Machine\Commands\ApplyResources\ApplyResourcesCommand;
-use App\Engine\Updates\Commands\CancelDockerMemory\CancelDockerMemoryCommand;
-use App\Engine\Updates\Commands\RequestDockerMemory\RequestDockerMemoryCommand;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Setups\Commands\RecordSetupProgress\RecordSetupProgressCommand;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
@@ -89,7 +105,9 @@ use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use App\Engine\SystemLog\Commands\RecordSystemLogEntry\RecordSystemLogEntryCommand;
 use App\Engine\SystemLog\Models\SystemLogEntry;
 use App\Engine\Texts\TextFilesMount;
+use App\Engine\Updates\Commands\CancelDockerMemory\CancelDockerMemoryCommand;
 use App\Engine\Updates\Commands\NotifyUpdateChange\NotifyUpdateChangeCommand;
+use App\Engine\Updates\Commands\RequestDockerMemory\RequestDockerMemoryCommand;
 use App\Engine\Updates\Commands\RequestFactoryReset\RequestFactoryResetCommand;
 use App\Engine\Updates\Commands\RequestUninstall\RequestUninstallCommand;
 use App\Engine\Updates\Commands\RequestUpdate\RequestUpdateCommand;
@@ -105,12 +123,14 @@ use App\Http\Pages\Login\LoginPage;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Settings\DeveloperSettingsPage;
 use App\Http\Pages\Settings\DomainSettingsPage;
+use App\Http\Pages\Settings\HealthMeasurePage;
+use App\Http\Pages\Settings\HealthSettingsPage;
 use App\Http\Pages\Settings\ProcessesSettingsPage;
 use App\Http\Pages\Settings\ProcessOutputPage;
 use App\Http\Pages\Settings\RequestLogEntryPage;
 use App\Http\Pages\Settings\RequestLogSettingsPage;
-use App\Http\Pages\Settings\ServiceLogPage;
 use App\Http\Pages\Settings\ResourcesSettingsPage;
+use App\Http\Pages\Settings\ServiceLogPage;
 use App\Http\Pages\Settings\ServicesSettingsPage;
 use App\Http\Pages\Settings\SettingsPage;
 use App\Http\Pages\Settings\SystemLogEntryPage;
@@ -173,7 +193,10 @@ use Laravel\Mcp\Server\Tool;
  * Names the classes the journal has itself, whichever domains run.
  */
 #[Registers(
-    models: ['process' => Process::class],
+    models: [
+        'process' => Process::class,
+        'health-alert' => HealthAlert::class,
+    ],
     commands: self::COMMANDS,
     tools: self::TOOLS,
     pages: self::PAGES,
@@ -186,6 +209,8 @@ use Laravel\Mcp\Server\Tool;
         JournalToolsPlaceholder::class,
         TextFilesMount::class,
         ...self::PRUNABLE,
+        HealthMeter::class,
+        ...self::HEALTH_GAUGES,
     ],
 )]
 final class CoreClassRegistry
@@ -199,6 +224,26 @@ final class CoreClassRegistry
         Process::class,
         RequestLogEntry::class,
         SystemLogEntry::class,
+    ];
+
+    /**
+     * What the journal measures of itself.
+     *
+     * @var list<class-string<HealthGauge>>
+     */
+    private const array HEALTH_GAUGES = [
+        MemoryGauge::class,
+        ProcessorGauge::class,
+        SecondJournalGauge::class,
+        PageGauge::class,
+        AgentStepGauge::class,
+        TerminalHookGauge::class,
+        TerminalRequestGauge::class,
+        CommandWaitGauge::class,
+        BlockedGauge::class,
+        QueueGauge::class,
+        FailedJobGauge::class,
+        LeftCommandGauge::class,
     ];
 
     /**
@@ -276,6 +321,9 @@ final class CoreClassRegistry
         RecordSetupProgressCommand::class,
         RecordServedRequestCommand::class,
         RecordSystemLogEntryCommand::class,
+        RecordHealthCommand::class,
+        IgnoreHealthAlertCommand::class,
+        ResumeHealthAlertCommand::class,
         UpdateDomainSwitchCommand::class,
         LearnShellClassificationCommand::class,
         ListenHookCommand::class,
@@ -328,6 +376,8 @@ final class CoreClassRegistry
         JoinPage::class,
         ServicesSettingsPage::class,
         ResourcesSettingsPage::class,
+        HealthSettingsPage::class,
+        HealthMeasurePage::class,
         ServiceLogPage::class,
         DomainSettingsPage::class,
         WelcomeSetupPage::class,

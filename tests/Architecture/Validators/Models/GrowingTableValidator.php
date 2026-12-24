@@ -122,6 +122,8 @@ final readonly class GrowingTableValidator extends CodeValidator
         'rows that go by themselves once they are handled' => [
             'ActorFrame',
             'DriverImageUse',
+            'HealthAlert',
+            'HealthPoint',
             'IntegrationChange',
             'LinkChange',
             'StorageLock',
@@ -197,7 +199,11 @@ final readonly class GrowingTableValidator extends CodeValidator
             if (self::hasAttribute($class, 'Table')) {
                 $fact = self::isPrunable($class) ? self::PRUNABLE : self::TABLE;
 
-                $facts[] = ['fact' => $fact, 'name' => (string) $class->name, 'file' => self::relative($file->path)];
+                $facts[] = [
+                    'fact' => $fact,
+                    'name' => (string) $class->name,
+                    'file' => self::relative($file->path),
+                ];
             }
 
             if (self::hasAttribute($class, 'Registers')) {
@@ -284,7 +290,11 @@ final readonly class GrowingTableValidator extends CodeValidator
         $registered = [];
 
         foreach (self::namesIn($registry, self::extensionsOf($registry)) as $name) {
-            $registered[] = ['fact' => self::REGISTERED, 'name' => $name, 'file' => $file];
+            $registered[] = [
+                'fact' => self::REGISTERED,
+                'name' => $name,
+                'file' => $file,
+            ];
         }
 
         return $registered;

@@ -1,0 +1,105 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Health\Enums;
+
+use App\Engine\Domains\Concerns\ComparesSelf;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * What the journal measures of itself, the heaviest first: that is the order its alerts show in.
+ */
+#[TypeScript]
+enum HealthMeasure: string
+{
+    use ComparesSelf;
+    case Memory = 'memory';
+    case Blocked = 'blocked';
+    case Queue = 'queue';
+    case FailedJobs = 'failed-jobs';
+    case LeftCommands = 'left-commands';
+    case Processor = 'processor';
+    case SecondJournal = 'second-journal';
+    case Pages = 'pages';
+    case AgentSteps = 'agent-steps';
+    case TerminalHooks = 'terminal-hooks';
+    case TerminalRequests = 'terminal-requests';
+    case CommandWait = 'command-wait';
+
+    /**
+     * What is measured, as the list of measures names it.
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::Memory => __('core.engine.health.measure.memory'),
+            self::Blocked => __('core.engine.health.measure.blocked'),
+            self::Queue => __('core.engine.health.measure.queue'),
+            self::FailedJobs => __('core.engine.health.measure.failed_jobs'),
+            self::LeftCommands => __('core.engine.health.measure.left_commands'),
+            self::Processor => __('core.engine.health.measure.processor'),
+            self::SecondJournal => __('core.engine.health.measure.second_journal'),
+            self::Pages => __('core.engine.health.measure.pages'),
+            self::AgentSteps => __('core.engine.health.measure.agent_steps'),
+            self::TerminalHooks => __('core.engine.health.measure.terminal_hooks'),
+            self::TerminalRequests => __('core.engine.health.measure.terminal_requests'),
+            self::CommandWait => __('core.engine.health.measure.command_wait'),
+        };
+    }
+
+    /**
+     * What its alert says went wrong.
+     */
+    public function alertTitle(): string
+    {
+        return match ($this) {
+            self::Memory => __('core.engine.health.alert.memory'),
+            self::Blocked => __('core.engine.health.alert.blocked'),
+            self::Queue => __('core.engine.health.alert.queue'),
+            self::FailedJobs => __('core.engine.health.alert.failed_jobs'),
+            self::LeftCommands => __('core.engine.health.alert.left_commands'),
+            self::Processor => __('core.engine.health.alert.processor'),
+            self::SecondJournal => __('core.engine.health.alert.second_journal'),
+            self::Pages => __('core.engine.health.alert.pages'),
+            self::AgentSteps => __('core.engine.health.alert.agent_steps'),
+            self::TerminalHooks => __('core.engine.health.alert.terminal_hooks'),
+            self::TerminalRequests => __('core.engine.health.alert.terminal_requests'),
+            self::CommandWait => __('core.engine.health.alert.command_wait'),
+        };
+    }
+
+    /**
+     * What it counts in.
+     */
+    public function unit(): HealthUnit
+    {
+        return match ($this) {
+            self::Memory => HealthUnit::Bytes,
+            self::Processor => HealthUnit::Percent,
+            self::FailedJobs => HealthUnit::PerHour,
+            self::TerminalRequests => HealthUnit::PerMinute,
+            self::Blocked,
+            self::Pages,
+            self::AgentSteps,
+            self::TerminalHooks,
+            self::CommandWait => HealthUnit::Seconds,
+            self::Queue, self::LeftCommands, self::SecondJournal => HealthUnit::Count,
+        };
+    }
+
+    /**
+     * What makes it go over its limit when that is over its own limit too, so both are one alert.
+     *
+     * @return list<self>
+     */
+    public function possibleCauses(): array
+    {
+        return match ($this) {
+            self::SecondJournal => [self::Memory, self::Processor],
+            self::Pages, self::AgentSteps, self::TerminalHooks => [self::Memory, self::Blocked, self::Processor],
+            self::CommandWait => [self::Memory],
+            default => [],
+        };
+    }
+}

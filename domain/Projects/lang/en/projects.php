@@ -147,6 +147,12 @@ return [
 
     'controllers.start_local_setup.new_project_name' => 'New project',
 
+    // ----------[ Developers ]----------
+
+    'developers.act' => 'Is it a program of yours? Stop it now. Settings, Health in the journal shows more.',
+    'developers.alert' => 'The journal you run in is over a limit: :title, now :value where :limit is the most.',
+    'developers.cause' => 'Likely cause: :cause (:facts).',
+
     // ----------[ Docker ]----------
 
     'docker.deleted_too' => 'Its Docker images, containers and databases are deleted too. They cannot be restored.',

@@ -1,0 +1,119 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Http;
+
+use App\Engine\Health\Data\HealthCauseData;
+use App\Engine\Health\Enums\HealthMeasure;
+use App\Http\Health\HealthActionAddress;
+use App\Http\Pages\Settings\HealthMeasurePage;
+use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
+use Tests\Support\RecordsHealth;
+
+#[PageTest(HealthMeasurePage::class)]
+final class HealthMeasurePageTest extends EngineTestCase
+{
+    use RecordsHealth;
+
+    public function test_the_panel_shows_the_measure_with_its_causes_and_what_is_slower_because_of_it(): void
+    {
+        $this->actingOwner();
+
+        $alert = $this->showAlert(HealthMeasure::Memory, 120, new HealthCauseData('Tests', '3 GB'));
+
+        $this->showAlert(HealthMeasure::Pages);
+
+        $this->measure(HealthMeasure::Memory, 120, new HealthCauseData('Tests', '3 GB'));
+
+        $address = route('settings.health.show', HealthMeasure::Memory);
+
+        $this->get($address)->assertInertia(static fn (AssertableInertia $page): AssertableInertia => $page
+            ->component('settings/Index')
+            ->where('panel.heading', HealthMeasure::Memory->label())
+            ->where('panel.component.path', 'pages/settings/partials/HealthMeasurePanel')
+            ->where('healthMeasures.groups.0.measures.0.isOpen', true)
+            ->where('healthMeasure.measure.measure', HealthMeasure::Memory->value)
+            ->where('healthMeasure.causes.0.name', 'Tests')
+            ->has('healthMeasure.slowed', 1)
+            ->where('healthMeasure.slowed.0.name', HealthMeasure::Pages->label())
+            ->where('healthMeasure.lead', null)
+            ->where('healthMeasure.ignoreHref', HealthActionAddress::ignore($alert))
+            ->where('healthMeasure.resumeHref', null)
+            ->has('healthMeasure.pointValues', 72)
+            ->etc());
+
+        $address = route('settings.health.show', HealthMeasure::Pages);
+
+        $this->get($address)->assertInertia(static fn (AssertableInertia $page): AssertableInertia => $page
+            ->where('healthMeasure.lead.name', HealthMeasure::Memory->alertTitle())
+            ->where('healthMeasure.ignoreHref', null)
+            ->etc());
+    }
+
+    public function test_a_second_journal_is_a_cause_of_the_alert_and_not_slowed_down_by_it(): void
+    {
+        $this->actingOwner();
+
+        $this->showAlert(HealthMeasure::Memory);
+        $this->showAlert(HealthMeasure::SecondJournal, 120, new HealthCauseData('Second journal', 'journal-copy'));
+
+        $this->measure(HealthMeasure::Memory, 120);
+
+        $address = route('settings.health.show', HealthMeasure::Memory);
+
+        $this->get($address)->assertInertia(static fn (AssertableInertia $page): AssertableInertia => $page
+            ->where('healthMeasure.causes.0.value', 'journal-copy')
+            ->where('healthMeasure.slowed', [])
+            ->etc());
+    }
+
+    public function test_an_owner_keeps_an_alert_quiet_and_shows_it_again_from_the_panel(): void
+    {
+        $this->actingOwner();
+
+        $alert = $this->showAlert(HealthMeasure::Queue);
+
+        $this->post(HealthActionAddress::ignore($alert))->assertRedirect();
+
+        $this->assertTrue($alert->refresh()->isIgnored());
+
+        $this->get(route('settings.health.show', HealthMeasure::Queue))->assertInertia(
+            static fn (AssertableInertia $page): AssertableInertia => $page
+                ->where('healthMeasure.ignoreHref', null)
+                ->where('healthMeasure.resumeHref', HealthActionAddress::resume($alert))
+                ->etc(),
+        );
+
+        $this->post(HealthActionAddress::resume($alert))->assertRedirect();
+
+        $this->assertFalse($alert->refresh()->isIgnored());
+    }
+
+    public function test_someone_who_does_not_own_the_journal_changes_nothing(): void
+    {
+        $this->withExceptionHandling();
+
+        $this->actor();
+
+        $alert = $this->showAlert(HealthMeasure::Queue);
+
+        $this->post(HealthActionAddress::ignore($alert));
+
+        $this->assertFalse($alert->refresh()->isIgnored());
+    }
+
+    public function test_the_panel_closes_for_a_measure_there_is_not_or_that_is_not_read(): void
+    {
+        $this->withExceptionHandling();
+        $this->actingOwner();
+
+        $this->get(route('settings.health.show', 'wishes'))->assertRedirect(route('settings.health'));
+        $this->get(route('settings.health.show', HealthMeasure::Queue))->assertRedirect(route('settings.health'));
+
+        $this->measure(HealthMeasure::Queue, 3);
+        $this->get(route('settings.health.show', HealthMeasure::Queue))->assertOk();
+    }
+}

@@ -312,6 +312,12 @@ return [
         'hand_over_file' => storage_path('framework/handed-over'),
     ],
 
+    /*
+     * The address the journal's front door answers at once on, inside the network of its own services: the journal calls
+     * it to see that it still answers.
+     */
+    'front_door' => env('JOURNAL_FRONT_DOOR', 'http://web:54700/up'),
+
     // Shared by the HTTP server and the workers that queue work for a driver.
     'driver_work_signals' => storage_path('app/process-output/terminal-work'),
 

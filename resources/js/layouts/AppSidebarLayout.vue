@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, usePage } from "@inertiajs/vue3";
 import { computed } from "vue";
+import HealthBar from "@components/health/HealthBar.vue";
 import KeyboardHelp from "@components/shell/KeyboardHelp.vue";
 import AppSidebar from "@components/shell/AppSidebar.vue";
 import PageActionHost from "@components/dialog/PageActionHost.vue";
@@ -48,6 +49,7 @@ provideMenuHost();
     </template>
     <div class="flex h-dvh w-full flex-col overflow-hidden bg-bg text-text">
         <PageActionHost>
+            <HealthBar />
             <AppUpdateBar />
             <div class="flex min-h-0 flex-1">
                 <AppSidebar :shell="page.props.shell" />

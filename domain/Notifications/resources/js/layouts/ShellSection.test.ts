@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import { defineComponent, h, reactive } from "vue";
+import { defineComponent, h, nextTick, reactive } from "vue";
 
 const page = reactive<{ props: Record<string, unknown> }>({
     props: {
@@ -43,6 +43,32 @@ const { default: ShellSection } = await import("./ShellSection.vue");
 const { shownToasts } = await import("@shared/toasts");
 
 describe("the notification bell", () => {
+    it("counts each alert on the health of the journal too", async () => {
+        const unread = page.props.unreadNotifications;
+
+        page.props.health = {
+            alerts: [{ measure: "memory" }, { measure: "queue" }],
+            near: [],
+            solved: null,
+            href: "/",
+        };
+
+        const view = mount(ShellSection);
+        const bell = view.get("[data-notification-bell]");
+
+        expect(bell.text()).toContain("5");
+        expect(bell.attributes("aria-label")).toBe("Notifications, 3 unread, 2 over limit");
+
+        page.props.unreadNotifications = 0;
+        page.props.health = null;
+        await nextTick();
+
+        expect(bell.attributes("aria-label")).toBe("Notifications");
+
+        page.props.unreadNotifications = unread;
+        view.unmount();
+    });
+
     it("names the unread count and opens the newest notifications with a link to them all", async () => {
         const view = mount(ShellSection, { attachTo: document.body });
         const bell = view.get("[data-notification-bell]");

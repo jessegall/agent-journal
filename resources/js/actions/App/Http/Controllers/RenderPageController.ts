@@ -673,6 +673,104 @@ RenderPageController3e20fa3903c2c75f5ebe9516098673fa.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/health'
+*/
+const RenderPageController926082e4143c87e48fdfdbaf89e35883 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController926082e4143c87e48fdfdbaf89e35883.url(options),
+    method: 'get',
+})
+
+RenderPageController926082e4143c87e48fdfdbaf89e35883.definition = {
+    methods: ["get","head"],
+    url: '/settings/health',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/health'
+*/
+RenderPageController926082e4143c87e48fdfdbaf89e35883.url = (options?: RouteQueryOptions) => {
+    return RenderPageController926082e4143c87e48fdfdbaf89e35883.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/health'
+*/
+RenderPageController926082e4143c87e48fdfdbaf89e35883.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController926082e4143c87e48fdfdbaf89e35883.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/health'
+*/
+RenderPageController926082e4143c87e48fdfdbaf89e35883.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController926082e4143c87e48fdfdbaf89e35883.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/health/{measure}'
+*/
+const RenderPageControllera173b6a19a01242fedc1cb9a8586e2ce = (args: { measure: string | number } | [measure: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllera173b6a19a01242fedc1cb9a8586e2ce.url(args, options),
+    method: 'get',
+})
+
+RenderPageControllera173b6a19a01242fedc1cb9a8586e2ce.definition = {
+    methods: ["get","head"],
+    url: '/settings/health/{measure}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/health/{measure}'
+*/
+RenderPageControllera173b6a19a01242fedc1cb9a8586e2ce.url = (args: { measure: string | number } | [measure: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { measure: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            measure: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        measure: args.measure,
+    }
+
+    return RenderPageControllera173b6a19a01242fedc1cb9a8586e2ce.definition.url
+            .replace('{measure}', parsedArgs.measure.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/health/{measure}'
+*/
+RenderPageControllera173b6a19a01242fedc1cb9a8586e2ce.get = (args: { measure: string | number } | [measure: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllera173b6a19a01242fedc1cb9a8586e2ce.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/health/{measure}'
+*/
+RenderPageControllera173b6a19a01242fedc1cb9a8586e2ce.head = (args: { measure: string | number } | [measure: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageControllera173b6a19a01242fedc1cb9a8586e2ce.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/settings/services/{container}'
 */
 const RenderPageController9ee0978c9db311c9c9a8656f9b107ee0 = (args: { container: string | number } | [container: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -8113,6 +8211,8 @@ const RenderPageController = {
     '/join/{user}': RenderPageControllerf88982a8edc1d8e3318ea3df571a4e04,
     '/settings/services': RenderPageController576b9eb552441ad33548067b8fe839f1,
     '/settings/resources': RenderPageController3e20fa3903c2c75f5ebe9516098673fa,
+    '/settings/health': RenderPageController926082e4143c87e48fdfdbaf89e35883,
+    '/settings/health/{measure}': RenderPageControllera173b6a19a01242fedc1cb9a8586e2ce,
     '/settings/services/{container}': RenderPageController9ee0978c9db311c9c9a8656f9b107ee0,
     '/settings/domains/{domain}': RenderPageControllerc71c89bc6f341ca499062e6df553db86,
     '/setup': RenderPageController2d4ca18360b2bcf78eaf4815fa03bc90,

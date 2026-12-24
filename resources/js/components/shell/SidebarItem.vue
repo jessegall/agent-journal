@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
+import HealthCounts from "@components/health/HealthCounts.vue";
 import Icon from "@components/icon/Icon.vue";
+import { useHealth } from "@shared/health";
 import type { NavigationItemData } from "@/generated/types/all";
 
 /**
@@ -20,9 +22,19 @@ const props = defineProps<{
 
 const PREFETCHED_FOR = "5s";
 
+// ----------[ Composables ]----------
+
+const health = useHealth();
+
 // ----------[ Computed ]----------
 
 const isCurrent = computed(() => props.item.key === props.currentKey);
+
+const hasHealth = computed(() => {
+    if (!health.value) return false;
+
+    return new URL(health.value.href, window.location.origin).pathname.startsWith(`${props.item.url}/`);
+});
 
 const itemClass = computed(() => [
     props.isMini ? "h-7.25 px-2" : "h-8 px-2",
@@ -54,6 +66,9 @@ const itemClass = computed(() => [
             </template>
             <template v-if="!isMini">
                 <span class="min-w-0 flex-1 truncate">{{ item.label }}</span>
+                <template v-if="hasHealth">
+                    <HealthCounts />
+                </template>
             </template>
         </Link>
     </template>

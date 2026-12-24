@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { clockTime, dateTime, duration, timeAgo, dayTime } from "./format";
+import { clockTime, dateTime, duration, span, timeAgo, dayTime } from "./format";
 
 it("writes a moment in the viewer's own zone", () => {
     const at = "2026-11-03T12:19:00+00:00";
@@ -19,6 +19,15 @@ it("writes how long something ran in the largest unit that keeps it short", () =
     expect(duration(850)).toBe("850 ms");
     expect(duration(2100)).toBe("2.1 s");
     expect(duration(185_000)).toBe("3 min 5 s");
+});
+
+it("writes how long something lasts in minutes and hours, at least a minute", () => {
+    const since = "2026-12-24T01:00:00Z";
+
+    expect(span(since, "2026-12-24T01:00:20Z")).toBe("1 min");
+    expect(span(since, new Date("2026-12-24T01:42:00Z"))).toBe("42 min");
+    expect(span(since, "2026-12-24T03:00:00Z")).toBe("2 h");
+    expect(span(since, "2026-12-24T02:30:00Z")).toBe("1 h 30 min");
 });
 
 it("writes a time of day in the reader's language", () => {

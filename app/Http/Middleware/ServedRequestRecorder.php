@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Health\TerminalRequestCounter;
 use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestCommand;
 use App\Engine\RequestLog\Data\RecordServedRequestData;
 use App\Http\Support\ServedContentReader;
@@ -27,9 +28,6 @@ final readonly class ServedRequestRecorder
     private const array LEFT_OUT_PATHS = ['_boost/browser-logs', 'up'];
 
     /**
-     * The most characters of a method and a path the log keeps.
-     */
-    /**
      * The machine routes polled every few seconds, whose quick empty answers are left out so failures and slow ones
      * stand out.
      */
@@ -37,11 +35,26 @@ final readonly class ServedRequestRecorder
 
     private const int SLOW_POLL_MS = 1000;
 
+    /**
+     * What a terminal calls again and again to see whether work waits for it, and the one of them that is answered only
+     * once there is work.
+     */
+    private const string TERMINAL_PATHS = 'hooks/journal/*';
+
+    private const string WAITING_PATH = 'hooks/journal/wake';
+
+    /**
+     * The most characters of a method and a path the log keeps.
+     */
     private const int METHOD_LIMIT = 8;
 
     private const int PATH_LIMIT = 512;
 
-    public function __construct(private CommandBus $commands, private CurrentActor $current) {}
+    public function __construct(
+        private CommandBus $commands,
+        private CurrentActor $current,
+        private TerminalRequestCounter $terminals,
+    ) {}
 
     /**
      * Handles the request, and leaves its start time for the record made at the end.
@@ -63,26 +76,52 @@ final readonly class ServedRequestRecorder
     public function terminate(Request $request, HttpFoundation\Response $response): void
     {
         $startedAt = $request->attributes->get(self::class);
-        $isLeftOutPath = $request->is(...self::LEFT_OUT_PATHS) || SensitiveRoute::isSensitive($request);
-        $isLeftOut = ! is_float($startedAt) || $isLeftOutPath;
 
-        if ($isLeftOut) {
+        if (! is_float($startedAt) || self::isLeftOut($request)) {
             return;
         }
 
         $data = self::dataOf($request, $response, $startedAt);
 
+        $this->countForTerminal($request, $data->durationMs);
+
         if (self::isHealthyPoll($request, $response, $data)) {
             return;
         }
 
-        $actor = $request->attributes->get(self::class.'.actor');
-
-        $this->commands->dispatch(new RecordServedRequestCommand($data, $actor));
+        $this->commands->dispatch(
+            new RecordServedRequestCommand($data, $request->attributes->get(self::class.'.actor')),
+        );
     }
 
     /**
-     * What was served and how long it took, with what was sent and answered.
+     * Whether no request to the address is kept.
+     */
+    private static function isLeftOut(Request $request): bool
+    {
+        return $request->is(...self::LEFT_OUT_PATHS) || SensitiveRoute::isSensitive($request);
+    }
+
+    /**
+     * Counts the request for the terminal that made it, and how long it took unless it waits for work by itself.
+     */
+    private function countForTerminal(Request $request, int $durationMs): void
+    {
+        if (! $request->is(self::TERMINAL_PATHS)) {
+            return;
+        }
+
+        foreach (ActAsDriverRun::runBehind($request) as $run) {
+            $this->terminals->count($run->actor_id);
+        }
+
+        if (! $request->is(self::WAITING_PATH)) {
+            $this->terminals->countTime($durationMs);
+        }
+    }
+
+    /**
+     * Whether the request is a poll that was answered at once with nothing.
      */
     private static function isHealthyPoll(
         Request $request,

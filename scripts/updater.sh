@@ -246,6 +246,7 @@ write_services() {
     docker inspect --format "$(print_container_format)" $containers > "$updates/services.new" 2> /dev/null || return 0
     mv -f "$updates/services.new" "$updates/services"
     write_usage "$updates" "$containers"
+    write_second_journals "$folder" "$updates"
     write_logs "$updates"
     date +%s > "$updates/reported"
 }
@@ -266,6 +267,26 @@ write_usage() {
     # shellcheck disable=SC2086
     docker stats --no-stream --format "{{.Name}}	{{.CPUPerc}}	{{.MemUsage}}" $2 > "$1/usage.new" 2> /dev/null || return 0
     mv -f "$1/usage.new" "$1/usage"
+}
+
+# Every other complete journal that runs on this machine, one tab-separated line each: its name in Docker, its folder and
+# how long it runs. A journal is complete once its web app runs.
+write_second_journals() {
+    local folder=$1 updates=$2 own tab
+    own=$(read_installation_setting "$folder" COMPOSE_PROJECT_NAME "$(basename "$folder")")
+    tab=$(printf '\t')
+    docker ps --filter "label=journal.role=Web app" --format "$(print_journal_format)" > "$updates/second-journals.new" 2> /dev/null \
+        || return 0
+    grep -v "^$own$tab" "$updates/second-journals.new" > "$updates/second-journals" || :
+    rm -f -- "$updates/second-journals.new"
+}
+
+# The name of the journal, its folder and how long it runs, as docker ps writes them.
+print_journal_format() {
+    local tab
+    tab=$(printf '\t')
+    printf '%s' "{{.Label \"com.docker.compose.project\"}}${tab}{{.Label \"com.docker.compose.project.working_dir\"}}${tab}"
+    printf '%s' "{{.RunningFor}}"
 }
 
 # The last thousand lines of each container's log, one file each, named after the container.

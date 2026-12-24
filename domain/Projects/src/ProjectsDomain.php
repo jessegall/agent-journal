@@ -10,6 +10,7 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
+use App\Engine\Health\Events\HealthAlertShown;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Settings\SettingDeclaration;
@@ -107,6 +108,7 @@ use Domain\Projects\Listeners\CreateCheckoutOfNewAgent;
 use Domain\Projects\Listeners\DeleteStorageLockOfIdleActor;
 use Domain\Projects\Listeners\EndNativeCheckout;
 use Domain\Projects\Listeners\LockFolderOfTerminal;
+use Domain\Projects\Listeners\NotifyJournalDeveloper;
 use Domain\Projects\Listeners\ShareNativeCheckout;
 use Domain\Projects\Mcp\Tools\ChangeProjectDockerTool;
 use Domain\Projects\Mcp\Tools\CreateProjectBackupTool;
@@ -311,6 +313,7 @@ final readonly class ProjectsDomain implements Domain
             NativeOccurrenceChanged::class => [ShareNativeCheckout::class, EndNativeCheckout::class],
             DriverRunEnded::class => [DeleteStorageLockOfIdleActor::class],
             ProcessFinished::class => [DeleteStorageLockOfIdleActor::class],
+            HealthAlertShown::class => [NotifyJournalDeveloper::class],
         ];
     }
 

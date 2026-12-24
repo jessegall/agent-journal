@@ -63,6 +63,23 @@ export function runTime(milliseconds: number, showSecondsWithMinutes = true): st
 }
 
 /**
+ * How long something lasts in minutes and hours: 42 min, 2 h or 1 h 30 min; at least a minute.
+ */
+export function span(since: string, until: string | Date): string {
+    const end = until instanceof Date ? until.getTime() : Date.parse(until);
+    const total = Math.max(1, Math.floor((end - Date.parse(since)) / 60_000));
+    const hours = Math.floor(total / 60);
+    const minutes = total % 60;
+    const minuteWords = translate("core.frontend.shared.format.minutes_short", { minutes });
+
+    if (hours === 0) return minuteWords;
+
+    const hourWords = translate("core.frontend.shared.format.hours_short", { hours });
+
+    return minutes === 0 ? hourWords : `${hourWords} ${minuteWords}`;
+}
+
+/**
  * A moment's day and time in the viewer's zone: Today 09:12, Yesterday 17:48, Mon 22:31 within the week, 12 Dec 22:31,
  * or 12 Dec 2025 22:31 in another year.
  */
