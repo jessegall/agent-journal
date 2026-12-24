@@ -23,7 +23,7 @@ final readonly class MessageAccess
     /**
      * Refuses a comment on a message the actor may not reply to, or that is not in the chat the comment names.
      */
-    public function requireFor(Actor $actor, CreateCommentData $data): void
+    public function assertFor(Actor $actor, CreateCommentData $data): void
     {
         foreach ($data->messageId as $messageId) {
             if (! $this->allows($actor, RecordReference::fromText($data->record), $messageId)) {

@@ -50,7 +50,9 @@ final class RunPluginCheck implements Job, ShouldQueue
         $run = $plugin->checkRuns()->findOrFail($this->runId);
 
         if ($run->isWaitingForFolder() && ! $received->has($run->id)) {
-            $requester->request($run) || $this->tellEnd($run->refresh(), $events);
+            if (! $requester->request($run)) {
+                $this->tellEnd($run->refresh(), $events);
+            }
 
             return;
         }
@@ -106,7 +108,8 @@ final class RunPluginCheck implements Job, ShouldQueue
         $advance = $run->advance($claim, ?, ?, self::CLAIM_SECONDS);
         $report = $checker->reportOn($run, $snapshot, $advance);
 
-        $run->endWith($claim, $snapshot, $report)
-            || $run->failWith($claim, PluginCheckRun::GRANT_CHANGED);
+        if (! $run->endWith($claim, $snapshot, $report)) {
+            $run->failWith($claim, PluginCheckRun::GRANT_CHANGED);
+        }
     }
 }

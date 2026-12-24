@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import type { ReaderMark } from "@/generated/types/core";
 
 /**
@@ -8,7 +9,7 @@ import type { ReaderMark } from "@/generated/types/core";
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     mark: ReaderMark;
     level: number | null;
     isLarge?: boolean;
@@ -23,16 +24,23 @@ const CHEVRONS = [
 const HIGH = 30;
 const HIGHEST = 40;
 const BARS = [1, 2, 3, 4, 5];
+
+// ----------[ Computed ]----------
+
+const priorityLook = computed(() => {
+    const level = props.level ?? 0;
+
+    if (level >= HIGHEST) return "bg-brand text-on-brand";
+
+    return level >= HIGH ? "text-text" : "text-text-3";
+});
 </script>
 
 <template>
     <template v-if="mark === 'priority'">
         <span
             class="inline-grid flex-none place-items-center rounded-[4px]"
-            :class="[
-                isLarge ? 'size-4.5' : 'size-4',
-                (level ?? 0) >= HIGHEST ? 'bg-brand text-on-brand' : (level ?? 0) >= HIGH ? 'text-text' : 'text-text-3',
-            ]"
+            :class="[isLarge ? 'size-4.5' : 'size-4', priorityLook]"
             :data-level-mark="level"
         >
             <svg

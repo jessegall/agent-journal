@@ -54,7 +54,7 @@ final readonly class StopProcessHandler extends CommandHandler
             return $process;
         }
 
-        $this->works->requireStoppable($process, $this->actor->acting());
+        $this->works->assertStoppable($process, $this->actor->acting());
 
         $process->keepStopReason($command->reason, $this->stopperFor($command->reason));
         $process->keepOutput($command->output);

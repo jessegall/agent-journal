@@ -84,7 +84,7 @@ final readonly class RunReaderActionController
         mixed $result,
         Option $notice = new None(),
     ): RedirectResponse {
-        $opensRecord = $outcome === PageOutcome::NewRecord || $outcome === PageOutcome::Record;
+        $opensRecord = in_array($outcome, [PageOutcome::NewRecord, PageOutcome::Record], true);
 
         if ($opensRecord && $result instanceof CreatedAddress) {
             return $this->responder->redirectWithNotice($result->createdAddress(), $notice);

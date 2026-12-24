@@ -31,7 +31,7 @@ final readonly class CreateCommentHandler extends CommandHandler
      */
     public function handle(CreateCommentCommand $command, Actor $actor, Option $parentComment): Generator
     {
-        $this->messages->requireFor($actor, $command->data);
+        $this->messages->assertFor($actor, $command->data);
 
         $comment = Comment::create($actor, $parentComment, $command->data);
 
