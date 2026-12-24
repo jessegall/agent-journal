@@ -40,6 +40,14 @@ final class CreationFormData extends JournalData
     ) {}
 
     /**
+     * What sending the form does.
+     */
+    public function submission(): PageActionData
+    {
+        return PageActionData::post($this->submit, $this->url);
+    }
+
+    /**
      * The form with where an agent drafts it; none for a form nobody can draft now.
      *
      * @param  Option<string>  $address

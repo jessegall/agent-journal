@@ -192,10 +192,10 @@ final class ProjectPageDataBuilding extends ValueBuilding
     /**
      * The builder with the removal set.
      *
-     * @param  ProjectSectionData  $removal
+     * @param  (ProjectSectionData | Optional)  $removal
      * @return self
      */
-    public function removal(ProjectSectionData $removal): self
+    public function removal(ProjectSectionData|Optional $removal): self
     {
         return $this->with('removal', $removal);
     }

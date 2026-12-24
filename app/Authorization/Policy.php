@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Authorization;
 
+use App\Engine\Domains\ChildModel;
+use App\Engine\Options\Option;
 use Attribute;
 use Illuminate\Database\Eloquent\Model;
 
@@ -19,4 +21,21 @@ final readonly class Policy
      * @param  Authorize  $ability
      */
     public function __construct(public string $model, public Authorize $ability) {}
+
+    /**
+     * The record with the id the policy decides about, also one that belongs to another record; none when it is gone.
+     *
+     * @param  string  $recordId
+     * @return Option<Model>
+     */
+    public function recordWith(string $recordId): Option
+    {
+        $model = $this->model;
+
+        $records = is_subclass_of($model, ChildModel::class)
+            ? $model::queryUnder($model::rootClass()::query())
+            : $model::query();
+
+        return Option::fromValue($records->find($recordId));
+    }
 }

@@ -8,6 +8,7 @@ use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
+use Closure;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -57,6 +58,17 @@ final class MenuGroupData extends JournalData
         $items = MenuItemData::collect($actions);
 
         return new self($key, array_values($items));
+    }
+
+    /**
+     * The group with only the items that are offered.
+     *
+     * @param  Closure(PageActionData): bool  $isOffered
+     * @return self
+     */
+    public function offering(Closure $isOffered): self
+    {
+        return clone ($this, ['items' => MenuItemData::offeredOf($this->items, $isOffered)]);
     }
 
     /**

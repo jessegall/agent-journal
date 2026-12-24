@@ -10,6 +10,7 @@ use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\JournalClass;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Http\Actions\PageActionAccess;
 use App\Http\Menus\Attributes\ContextMenu;
 use App\Http\Menus\Attributes\ExtendsMenu;
 use App\Http\Menus\Contracts\LazyMenu;
@@ -26,7 +27,7 @@ use Override;
  */
 final readonly class ContextMenuRegistry implements Contracts\ContextMenuRegistry
 {
-    public function __construct(private Journal $journal) {}
+    public function __construct(private Journal $journal, private PageActionAccess $access) {}
 
     /**
      * The menu of the key; none when no menu has it.
@@ -69,7 +70,7 @@ final readonly class ContextMenuRegistry implements Contracts\ContextMenuRegistr
             $added = $extension->addTo($added, $request);
         }
 
-        return $added;
+        return $this->access->limit($added, $request->actor);
     }
 
     /**

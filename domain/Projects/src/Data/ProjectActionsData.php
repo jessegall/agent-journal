@@ -135,9 +135,7 @@ final class ProjectActionsData extends RecordActionsData
             __('projects.actions.check_files'),
             StartStorageInspectionCommand::class,
             $project->id,
-            [
-                'notice' => __('projects.actions.checking_files'),
-            ],
+            ['notice' => __('projects.actions.checking_files')],
         );
     }
 
@@ -152,9 +150,9 @@ final class ProjectActionsData extends RecordActionsData
     /**
      * Connecting a folder of the server, which opens the form that takes it.
      */
-    public static function connectAction(): PageActionData
+    public static function connectActionOf(Project $project): PageActionData
     {
-        $form = DialogReferenceData::to(RequestFolderAccessCommand::class);
+        $form = DialogReferenceData::to(RequestFolderAccessCommand::class)->about($project->id);
 
         return PageActionData::dialog(__('projects.actions.connect'), $form);
     }
@@ -406,9 +404,7 @@ final class ProjectActionsData extends RecordActionsData
             __('projects.actions.back_up'),
             CreateProjectBackupCommand::class,
             $project->id,
-            [
-                'notice' => __('projects.actions.backing_up'),
-            ],
+            ['notice' => __('projects.actions.backing_up')],
         );
     }
 
@@ -437,7 +433,10 @@ final class ProjectActionsData extends RecordActionsData
      */
     public static function reconnectActionOf(ProjectStorage $storage): PageActionData
     {
-        return PageActionData::dialog(__('projects.actions.reconnect'), self::reconnectDialogOf($storage));
+        return PageActionData::dialog(
+            __('projects.actions.reconnect'),
+            self::reconnectDialogOf($storage)->about($storage->project_id),
+        );
     }
 
     /**
@@ -478,9 +477,7 @@ final class ProjectActionsData extends RecordActionsData
             __('projects.actions.make_place'),
             CreateProjectStorageCommand::class,
             $project->id,
-            [
-                'notice' => __('projects.actions.making_place'),
-            ],
+            ['notice' => __('projects.actions.making_place')],
         );
     }
 

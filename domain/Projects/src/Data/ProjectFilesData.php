@@ -6,6 +6,7 @@ namespace Domain\Projects\Data;
 
 use App\Engine\Data\JournalData;
 use App\Http\Data\PageActionData;
+use Closure;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -30,6 +31,25 @@ final class ProjectFilesData extends JournalData
         #[DataCollectionOf(ProjectRowData::class)]
         public readonly array $rows,
     ) {}
+
+    /**
+     * The files with only the actions that are offered, at their places and on what is kept.
+     *
+     * @param  Closure(PageActionData): bool  $isOffered
+     * @return self
+     */
+    public function offering(Closure $isOffered): self
+    {
+        $places = array_map(
+            static fn (ProjectPlaceData $place): ProjectPlaceData => $place->offering($isOffered),
+            $this->places,
+        );
+
+        return clone ($this, [
+            'places' => $places,
+            'rows' => ProjectRowData::offeredOf($this->rows, $isOffered),
+        ]);
+    }
 
     /**
      * The files with the places instead of those they had.

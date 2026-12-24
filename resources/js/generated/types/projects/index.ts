@@ -577,7 +577,7 @@ readonly momentsTitle: string,
 readonly moments: ProjectMomentData[],
 readonly factsTitle: string,
 readonly fields: ReaderFieldData[],
-readonly removal: ProjectSectionData,
+readonly removal?: ProjectSectionData,
 readonly hasWatchedComputer: boolean,
 };
 export type ProjectPlaceData = {

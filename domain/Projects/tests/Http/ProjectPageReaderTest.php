@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Projects\Tests\Pages;
+namespace Domain\Projects\Tests\Http;
 
 use App\Http\Data\DialogReferenceData;
 use App\Http\Enums\StateTone;
@@ -27,7 +27,7 @@ use Domain\Projects\Enums\ProjectTransferStatus;
 use Domain\Projects\Http\Dialogs\CloneRepositoryDialog;
 use Domain\Projects\Http\Dialogs\DeleteProjectDialog;
 use Domain\Projects\Http\Dialogs\DeleteStorageDialog;
-use Domain\Projects\Http\Pages\ProjectShowPage;
+use Domain\Projects\Http\Support\ProjectPageReader;
 use Domain\Projects\Jobs\BackUpProjectStorage;
 use Domain\Projects\Jobs\PrepareProjectRepository;
 use Domain\Projects\Models\Project;
@@ -42,11 +42,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use PHPUnit\Framework\Attributes\TestWith;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(ProjectShowPage::class)]
-final class ProjectShowPageProjectSectionsTest extends EngineTestCase
+#[Tests(ProjectPageReader::class)]
+final class ProjectPageReaderTest extends EngineTestCase
 {
     use AllowsFolderAgents;
     use SeedsDockerWriters;
@@ -137,10 +137,7 @@ final class ProjectShowPageProjectSectionsTest extends EngineTestCase
             )->all() === [__('projects.send_files_dialog.open')])
             ->where('sections.files.places.0.actions', fn (Collection $actions): bool => $actions->pluck(
                 'label',
-            )->all() === [
-                __('projects.actions.keep_files'),
-                __('projects.actions.stop_agents'),
-            ])
+            )->all() === [__('projects.actions.keep_files'), __('projects.actions.stop_agents')])
             ->where('sections.files.places.1.isEmpty', true)
             ->where('sections.agents.rows.0.text', $agent->name())
             ->where('sections.removal.rows.0.actions.0.label', __('projects.actions.unlink_folder')));
@@ -158,6 +155,7 @@ final class ProjectShowPageProjectSectionsTest extends EngineTestCase
         [$project, $code] = $this->waitingProjectWithoutFolder($this->actor());
 
         $this->sendReport($project, $code);
+
         $this->agentsDocker();
 
         $this->showsSections($project, fn (AssertableInertia $page) => $page
@@ -173,6 +171,7 @@ final class ProjectShowPageProjectSectionsTest extends EngineTestCase
         Queue::fake([PrepareProjectRepository::class]);
 
         $data = CloneProjectRepositoryData::new('main');
+
         $this->dispatch(new CloneProjectRepositoryCommand($project->id, $data));
 
         $this->showsSections($project, fn (AssertableInertia $page) => $page
@@ -353,10 +352,12 @@ final class ProjectShowPageProjectSectionsTest extends EngineTestCase
 
         $this->assertContains(".InboxEvent@inbox:{$chat->id}", $events);
         $this->assertContains(".InboxMembershipEvent@actor:{$agent->actorId()}", $events);
+
         $this->assertContains(
             "InboxMembershipEvent@actor:{$agent->actorId()}",
             LiveGroup::broadcastNamesOf(new InboxMemberAdded($chat->id, $agent->actorId())),
         );
+
         $this->assertNotContains(".InboxEvent@inbox:{$other->id}", $events);
         $this->assertNotContains('.InboxEvent', $events);
         $this->assertContains('.ProjectEvent', $events);
@@ -394,6 +395,7 @@ final class ProjectShowPageProjectSectionsTest extends EngineTestCase
     private function queriesOf(Closure $work): array
     {
         DB::flushQueryLog();
+
         DB::enableQueryLog();
 
         $work();
@@ -412,7 +414,7 @@ final class ProjectShowPageProjectSectionsTest extends EngineTestCase
      */
     private static function readsOf(array $queries, string $table): array
     {
-        $reads = array_filter($queries, static fn (string $query): bool => str_contains($query, "\"{$table}\""));
+        $reads = array_filter($queries, str_contains(?, "\"{$table}\""));
 
         return array_values($reads);
     }

@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Menus\Data;
 
 use App\Engine\Data\JournalData;
+use App\Http\Actions\Contracts\OffersActions;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderSettingData;
 use App\Http\Menus\Exceptions\MenuRefused;
 use Carbon\CarbonInterface;
+use Closure;
+use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -19,7 +22,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * subject was written, which it shows first in the viewer's own time. The menu of a setting has its values instead.
  */
 #[TypeScript]
-final class MenuData extends JournalData
+final class MenuData extends JournalData implements OffersActions
 {
     /**
      * @param  string  $key
@@ -43,6 +46,38 @@ final class MenuData extends JournalData
         public readonly string|Optional $source = new Optional(),
         public readonly ReaderSettingData|Optional $setting = new Optional(),
     ) {}
+
+    /**
+     * {@inheritDoc}
+     *
+     * An item that opens a form is offered when sending that form is.
+     */
+    #[Override]
+    public function offering(Closure $isOffered): static
+    {
+        $forms = array_filter(
+            $this->forms,
+            static fn (CreationFormData $form): bool => $isOffered($form->submission()),
+        );
+
+        $refused = array_map(
+            static fn (CreationFormData $form): string => $form->dialog->key,
+            array_diff_key($this->forms, $forms),
+        );
+
+        $groups = array_map(
+            static fn (MenuGroupData $group): MenuGroupData => $group->offering(
+                static fn (PageActionData $action): bool => $isOffered($action)
+                    && ! in_array($action->key->getOrElse($action->label), $refused, true),
+            ),
+            $this->groups,
+        );
+
+        return clone ($this, [
+            'groups' => $groups,
+            'forms' => array_values($forms),
+        ]);
+    }
 
     /**
      * A menu about the subject with its groups and forms.

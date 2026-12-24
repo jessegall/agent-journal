@@ -10,6 +10,7 @@ use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderFieldData;
 use App\Http\Data\ReaderStateData;
 use App\Http\Data\UsageData;
+use Closure;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -61,6 +62,20 @@ final class ProjectPlaceData extends JournalData
         #[DataCollectionOf(PageActionData::class)]
         public readonly array $actions = [],
     ) {}
+
+    /**
+     * The place with only the actions that are offered, also between it and the place under it.
+     *
+     * @param  Closure(PageActionData): bool  $isOffered
+     * @return self
+     */
+    public function offering(Closure $isOffered): self
+    {
+        return clone ($this, [
+            'actions' => array_values(array_filter($this->actions, $isOffered)),
+            'moves' => $this->moves instanceof Optional ? $this->moves : $this->moves->offering($isOffered),
+        ]);
+    }
 
     /**
      * The place with what goes between it and the place under it.

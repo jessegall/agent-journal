@@ -112,7 +112,9 @@ function showPresence(): void {
                         <ProjectFacts :title="sections.factsTitle" :fields="sections.fields" />
                     </div>
                 </div>
-                <div class="border-y border-line"><ProjectSection :section="sections.removal" is-outlined /></div>
+                <template v-if="sections.removal">
+                    <div class="border-y border-line"><ProjectSection :section="sections.removal" is-outlined /></div>
+                </template>
             </div>
         </template>
     </RecordReader>

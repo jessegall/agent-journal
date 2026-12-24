@@ -9,6 +9,7 @@ use App\Enums\Icon;
 use App\Http\Data\BadgeData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderStateData;
+use Closure;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -43,4 +44,27 @@ final class ProjectRowData extends JournalData
         #[DataCollectionOf(PageActionData::class)]
         public readonly array $actions = [],
     ) {}
+
+    /**
+     * The row with only the actions that are offered.
+     *
+     * @param  Closure(PageActionData): bool  $isOffered
+     * @return self
+     */
+    public function offering(Closure $isOffered): self
+    {
+        return clone ($this, ['actions' => array_values(array_filter($this->actions, $isOffered))]);
+    }
+
+    /**
+     * The rows, each with only the actions that are offered.
+     *
+     * @param  list<self>  $rows
+     * @param  Closure(PageActionData): bool  $isOffered
+     * @return list<self>
+     */
+    public static function offeredOf(array $rows, Closure $isOffered): array
+    {
+        return array_map(static fn (self $row): self => $row->offering($isOffered), $rows);
+    }
 }

@@ -7,6 +7,7 @@ namespace Domain\Projects\Data;
 use App\Engine\Data\JournalData;
 use App\Http\Data\PageActionData;
 use App\Http\Enums\StateTone;
+use Closure;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -33,4 +34,15 @@ final class ProjectNoticeData extends JournalData
         #[DataCollectionOf(PageActionData::class)]
         public readonly array $actions = [],
     ) {}
+
+    /**
+     * The notice with only the actions that are offered.
+     *
+     * @param  Closure(PageActionData): bool  $isOffered
+     * @return self
+     */
+    public function offering(Closure $isOffered): self
+    {
+        return clone ($this, ['actions' => array_values(array_filter($this->actions, $isOffered))]);
+    }
 }

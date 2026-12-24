@@ -13,6 +13,7 @@ use App\Http\Data\PageActionData;
 use App\Http\Menus\Actions\MenuActionData;
 use App\Http\Menus\Actions\PageMenuActionData;
 use App\Http\Menus\Enums\MenuItemDisplay;
+use Closure;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -95,6 +96,47 @@ final class MenuItemData extends JournalData
             $page->disabledReason,
             $page->isDangerous,
         );
+    }
+
+    /**
+     * The item when its action is offered, its submenu with only the items that are; none for a submenu left empty.
+     *
+     * @param  Closure(PageActionData): bool  $isOffered
+     * @return Option<self>
+     */
+    public function offering(Closure $isOffered): Option
+    {
+        if ($this->items === []) {
+            return Option::when(
+                $this->action->filterNot(
+                    static fn (MenuActionData $action): bool => ! $action instanceof PageMenuActionData
+                        || $isOffered($action->page),
+                )->isEmpty(),
+                $this,
+            );
+        }
+
+        $items = self::offeredOf($this->items, $isOffered);
+
+        return Option::when($items !== [], fn (): self => clone ($this, ['items' => $items]));
+    }
+
+    /**
+     * The items that are offered.
+     *
+     * @param  list<self>  $items
+     * @param  Closure(PageActionData): bool  $isOffered
+     * @return list<self>
+     */
+    public static function offeredOf(array $items, Closure $isOffered): array
+    {
+        $offered = [];
+
+        foreach ($items as $item) {
+            array_push($offered, ...$item->offering($isOffered));
+        }
+
+        return $offered;
     }
 
     /**

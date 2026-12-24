@@ -77,7 +77,6 @@ final class OpenDialogReaderTest extends EngineTestCase
             MarkDialog::class,
             ChatUsersDialog::class,
             AddAccountDialog::class,
-            DeleteStorageDialog::class,
             ServiceSourceDialog::class,
         ],
         'It goes on with a draft that is kept for one viewer in one browser.' => [
@@ -152,7 +151,7 @@ final class OpenDialogReaderTest extends EngineTestCase
         ]);
     }
 
-    public function test_a_dialog_that_decides_for_itself_is_not_found_for_a_second_user(): void
+    public function test_the_dialogs_of_a_service_and_of_the_files_of_a_project_are_not_found_for_a_second_user(): void
     {
         $this->fakeSecrets();
 

@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Http\Actions\PageActionAccess;
 use App\Http\Data\ReaderSettingData;
 use App\Http\Menus\RecordMenu;
 use App\Http\Pages\Contracts\PageResolver;
@@ -57,6 +59,8 @@ final class ChatAgentBarDataResolver implements PageResolver
         private readonly ProjectChoiceReader $projectChoices,
         private readonly AgentAccountReader $accounts,
         private readonly PendingChangeReader $changes,
+        private readonly PageActionAccess $access,
+        private readonly CurrentActor $current,
     ) {}
 
     /**
@@ -218,15 +222,26 @@ final class ChatAgentBarDataResolver implements PageResolver
     }
 
     /**
-     * Every setting of another domain that has a choice for the agent.
+     * Every setting of another domain that has a choice for the agent the viewer may take.
      *
      * @param  AgentContract  $agent
      * @return list<ReaderSettingData>
      */
     private function settingsOf(AgentContract $agent): array
     {
-        return $this->journal->extensions()
+        $viewer = $this->current->actor();
+
+        $settings = $this->journal->extensions()
             ->implementing(AgentMenuSetting::class)
-            ->gather(static fn (AgentMenuSetting $setting): array => [...$setting->settingOf($agent)]);
+            ->gather(fn (AgentMenuSetting $setting): array => [
+                ...$setting->settingOf($agent)->map(
+                    fn (ReaderSettingData $offered): ReaderSettingData => $this->access->limit($offered, $viewer),
+                ),
+            ]);
+
+        return array_values(array_filter(
+            $settings,
+            static fn (ReaderSettingData $setting): bool => $setting->choices !== [],
+        ));
     }
 }
