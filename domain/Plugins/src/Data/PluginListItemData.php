@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Data;
 
-use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Spatie\LaravelData\Attributes\Validation\Ulid;
+use App\Enums\Icon;
+use App\Http\Data\ListPageItemData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -14,27 +15,30 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * and what it waits for, such as Review, with the page that does it.
  */
 #[TypeScript]
-final class PluginRowData extends JournalData
+final class PluginListItemData extends ListPageItemData
 {
     /**
-     * @param  string  $id
-     * @param  string  $name
-     * @param  string  $source
+     * @param  string  $key
+     * @param  string  $label
+     * @param  Icon  $icon
      * @param  string  $version
      * @param  string  $projects
      * @param  StateLabelData  $state
+     * @param  Option<string>  $line
+     * @param  Option<string>  $href
      * @param  Option<PluginStepData>  $step  none while the plugin waits for nothing
-     * @param  string  $href
      */
     public function __construct(
-        #[Ulid]
-        public readonly string $id,
-        public readonly string $name,
-        public readonly string $source,
+        string $key,
+        string $label,
+        Icon $icon,
         public readonly string $version,
         public readonly string $projects,
         public readonly StateLabelData $state,
-        public readonly Option $step,
-        public readonly string $href,
-    ) {}
+        Option $line,
+        Option $href,
+        public readonly Option $step = new None(),
+    ) {
+        parent::__construct(key: $key, label: $label, line: $line, icon: $icon, href: $href);
+    }
 }

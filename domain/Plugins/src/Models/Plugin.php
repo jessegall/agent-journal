@@ -6,6 +6,7 @@ namespace Domain\Plugins\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RootModel;
 use Domain\Plugins\Data\RestoreProjectPluginData;
 use Domain\Plugins\Data\ScheduleAdvisoryCheckData;
@@ -50,13 +51,19 @@ use Override;
  * @property-read Collection<int, PluginRelease> $releases
  * @property-read int|null $releases_count
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> inUse()
  * @method static \App\Engine\Domains\ModelQuery<static> listed()
  * @method static \App\Engine\Domains\ModelQuery<static> named(string $keys)
+ * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> startingWith(list<string> $ids)
+ * @method static \App\Engine\Domains\ModelQuery<static> unused()
  * @method static \App\Engine\Domains\ModelQuery<static> withReleaseToReview()
  *
  * @mixin \Eloquent
@@ -65,7 +72,13 @@ use Override;
 final class Plugin extends RootModel
 {
     use BelongsToOneActor;
+    use MatchesWords;
     use PluginRelationApi;
+
+    /**
+     * The column a search finds a plugin by, beside the name its releases give it.
+     */
+    private const string WORDS_COLUMN = 'key';
 
     /**
      * The most stale checks of one project cancelled at once; a run beyond it still cannot end under the old grant.
@@ -291,6 +304,52 @@ final class Plugin extends RootModel
     }
 
     /**
+     * Puts the plugins with the ids before the others.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $ids
+     */
+    #[Scope]
+    protected function startingWith(Builder $query, array $ids): void
+    {
+        $query->orderByRaw('(plugins.id in (select jsonb_array_elements_text(?::jsonb))) desc', [json_encode($ids)]);
+    }
+
+    /**
+     * Keeps the plugins of which the key, or the name a release gives it, holds the words.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $words
+     */
+    #[Scope]
+    protected function containingWords(Builder $query, string $words): void
+    {
+        $query->holdingWordsIn([self::WORDS_COLUMN, 'releases.manifest->name'], $words);
+    }
+
+    /**
+     * Keeps the plugins that are on for a project.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inUse(Builder $query): void
+    {
+        $query->whereHas('projectPlugins', self::isOn(...));
+    }
+
+    /**
+     * Keeps the plugins that are on for no project.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unused(Builder $query): void
+    {
+        $query->whereDoesntHave('projectPlugins', self::isOn(...));
+    }
+
+    /**
      * Keeps the plugins with a release that waits for its review, with their releases, the newest first.
      *
      * @param  Builder<self>  $query
@@ -315,6 +374,16 @@ final class Plugin extends RootModel
     protected function named(Builder $query, string ...$keys): void
     {
         $query->with('releases')->whereIn('key', $keys);
+    }
+
+    /**
+     * Keeps the choices of projects the plugin is on for.
+     *
+     * @param  Builder<ProjectPlugin>  $choices
+     */
+    private static function isOn(Builder $choices): void
+    {
+        $choices->where('state', ProjectPluginState::On);
     }
 
     // ----------[ Getters ]----------

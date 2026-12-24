@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Plugins\Http\Support;
 
 use App\Engine\Options\Option;
+use App\Enums\Icon;
 use App\Http\Enums\StateTone;
-use Domain\Plugins\Data\PluginGroupData;
 use Domain\Plugins\Data\PluginLineData;
-use Domain\Plugins\Data\PluginRowData;
+use Domain\Plugins\Data\PluginListItemData;
 use Domain\Plugins\Data\PluginStepData;
 use Domain\Plugins\Data\StateLabelData;
 use Domain\Plugins\Dto\PluginManifest;
@@ -24,32 +24,27 @@ use Illuminate\Support\Collection;
 final readonly class PluginRowsReader
 {
     /**
-     * The most plugins the list shows.
+     * The most plugins read at once.
      */
     private const int PLUGINS_LIMIT = 200;
 
     /**
-     * The groups of the list, an empty one left out.
+     * The ids of the plugins that wait for the owner.
      *
-     * @return list<PluginGroupData>
+     * @return list<string>
      */
-    public function groups(): array
+    public function waitingIds(): array
     {
-        $rows = Plugin::query()
-            ->listed()
+        return Plugin::query()
+            ->with(['releases', 'projectPlugins'])
+            ->whereHas('releases')
             ->limit(self::PLUGINS_LIMIT)
             ->get()
             ->toBase()
-            ->map(self::rowOf(...));
-
-        [$waiting, $installed] = $rows->partition(static fn (PluginRowData $row): bool => $row->step->isDefined());
-
-        $groups = [
-            PluginGroupData::of(__('plugins.list.needs_you'), $waiting),
-            PluginGroupData::of(__('plugins.list.installed'), $installed),
-        ];
-
-        return array_values(array_filter($groups, static fn (PluginGroupData $group): bool => $group->plugins !== []));
+            ->filter(static fn (Plugin $plugin): bool => ReleaseStanding::of($plugin)->waiting()->isDefined())
+            ->pluck('id')
+            ->values()
+            ->all();
     }
 
     /**
@@ -69,15 +64,16 @@ final readonly class PluginRowsReader
     /**
      * The row of the plugin.
      */
-    private static function rowOf(Plugin $plugin): PluginRowData
+    public function rowOf(Plugin $plugin): PluginListItemData
     {
         $standing = ReleaseStanding::of($plugin);
         $current = $standing->current();
 
-        return PluginRowData::from([
-            'id' => $plugin->id,
-            'name' => PluginManifest::nameIn($current->manifest),
-            'source' => $current->source_type->label(),
+        return PluginListItemData::from([
+            'key' => $plugin->id,
+            'label' => PluginManifest::nameIn($current->manifest),
+            'line' => $current->source_type->label(),
+            'icon' => Icon::Plug,
             'version' => $current->version,
             'projects' => self::projectsOf($plugin),
             'state' => self::stateOf($plugin, $current),

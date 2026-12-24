@@ -1,4 +1,4 @@
-import { DriverMarkData, BreadcrumbData, Icon, StateTone } from '../core';
+import { DriverMarkData, BreadcrumbData, Icon, IconStatus, MenuReferenceData, PageActionData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, StateTone } from '../core';
 export type CheckCoverageData = {
 readonly checked: string[],
 readonly skipped: SkippedRuleData[],
@@ -302,10 +302,6 @@ title: string,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
-export type PluginGroupData = {
-readonly label: string,
-readonly plugins: PluginRowData[],
-};
 export type PluginLineData = {
 readonly name: string,
 readonly line: string,
@@ -318,7 +314,25 @@ readonly repository: string,
 readonly revision: string,
 readonly commit: string,
 };
-export type PluginListFilter = 'all' | 'installed';
+export type PluginListFilter = 'all' | 'installed' | 'in_use' | 'unused';
+export type PluginListItemData = {
+readonly version: string,
+readonly projects: string,
+readonly state: StateLabelData,
+readonly step: PluginStepData | null,
+readonly key: string,
+readonly label: string,
+readonly line: string | null,
+readonly icon: Icon,
+readonly iconStatus: IconStatus | null,
+readonly iconStatusLabel: string | null,
+readonly contextMenu: MenuReferenceData | null,
+readonly actions: PageActionData[],
+readonly href: string | null,
+readonly isUnread: boolean,
+readonly lineType: string | null,
+readonly section: string | null,
+};
 export type PluginListingData = {
 readonly offers: PluginOfferData[],
 readonly refusal: PluginRefusalData | null,
@@ -449,16 +463,6 @@ readonly label: string,
 readonly line: string | null,
 readonly icon: Icon,
 };
-export type PluginRowData = {
-readonly id: string,
-readonly name: string,
-readonly source: string,
-readonly version: string,
-readonly projects: string,
-readonly state: StateLabelData,
-readonly step: PluginStepData | null,
-readonly href: string,
-};
 export type PluginRunActionsData = {
 readonly cancelHref: string | null,
 readonly retryHref: string | null,
@@ -502,6 +506,7 @@ readonly queuedAt: string,
 readonly startedAt: string | null,
 readonly endedAt: string | null,
 };
+export type PluginSection = 'needs_you' | 'installed';
 export type PluginSettingData = {
 readonly key: string,
 readonly type: PluginSettingType,
@@ -566,11 +571,17 @@ readonly isChosen: boolean,
 export type PluginsIndexPage = {
 isOwner: boolean,
 ownerName: string | null,
-groups: PluginGroupData[],
 included: PluginOfferData[],
 stageHref: string,
 addHref: string,
-title: string,
+results: ListResultsData,
+frame: ListFrameData,
+landing: ListLandingData | null,
+filters: ListFiltersData,
+dialogDraft: DialogDraftData | null,
+pendingAction: PageActionData | null,
+detail: ListDetailData | null,
+selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };

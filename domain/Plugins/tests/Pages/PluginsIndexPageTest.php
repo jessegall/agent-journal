@@ -20,7 +20,8 @@ final class PluginsIndexPageTest extends PluginPageTestCase
         $this->get('/plugins')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('plugins/Index')
             ->where('isOwner', true)
-            ->where('groups', [])
+            ->where('results.items', [])
+            ->where('results.isBlank', true)
             ->where('included.0.name', $shipped)
             ->where('included.0.isInstalled', false)
             ->etc());
@@ -31,17 +32,21 @@ final class PluginsIndexPageTest extends PluginPageTestCase
         $approved = $this->approvedImport($this->owner, '1.0.0', ['project.read']);
 
         $this->get('/plugins')->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('groups', 1)
-            ->where('groups.0.label', __('plugins.list.installed'))
-            ->where('groups.0.plugins.0.version', '1.0.0')
+            ->has('results.sections', 1)
+            ->where('results.sections.0.label', __('plugins.list.installed'))
+            ->where('results.items.0.section', 'installed')
+            ->where('results.items.0.version', '1.0.0')
             ->etc());
 
         $staged = $this->stagedImport('2.0.0');
 
         $this->get('/plugins')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('groups.0.label', __('plugins.list.needs_you'))
+            ->has('results.sections', 1)
+            ->where('results.sections.0.label', __('plugins.list.needs_you'))
+            ->where('results.sections.0.total', 1)
+            ->where('results.items.0.section', 'needs_you')
             ->where(
-                'groups.0.plugins.0.step.href',
+                'results.items.0.step.href',
                 route('plugins.releases.show', [$approved->pluginId, $staged->id]),
             )
             ->etc());
@@ -54,8 +59,24 @@ final class PluginsIndexPageTest extends PluginPageTestCase
         $this->checkRunOf($this->switchedOnFor($this->projectWithCheckout(), $release), ['state' => 'failed']);
 
         $this->get('/plugins')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('groups.0.plugins.0.state.label', __('plugins.states.failed'))
+            ->where('results.items.0.state.label', __('plugins.states.failed'))
             ->etc());
+    }
+
+    public function test_a_search_and_a_filter_narrow_the_list_and_its_sections(): void
+    {
+        $release = $this->approvedImport($this->owner, '1.0.0', ['project.read'], ['name' => 'House rules']);
+
+        $this->assertListed(['House rules'], '/plugins?search=house');
+        $this->assertListed(['House rules'], '/plugins?search=IMPORT');
+        $this->assertListed([], '/plugins?search=nothing');
+        $this->assertListed(['House rules'], '/plugins?filter=unused');
+        $this->assertListed([], '/plugins?filter=in_use');
+
+        $this->switchedOnFor($this->projectWithCheckout(), $release);
+
+        $this->assertListed(['House rules'], '/plugins?filter=in_use');
+        $this->assertListed([], '/plugins?filter=unused');
     }
 
     public function test_someone_who_does_not_own_the_journal_reads_only_who_does(): void
@@ -66,9 +87,25 @@ final class PluginsIndexPageTest extends PluginPageTestCase
 
         $this->get('/plugins')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('isOwner', false)
-            ->where('groups', [])
+            ->where('results.items', [])
+            ->where('results.isBlank', true)
             ->where('included', [])
             ->where('ownerName', $this->owner->name)
             ->etc());
+    }
+
+    /**
+     * Checks that the address lists the plugins with the names, and counts as many in its sections.
+     *
+     * @param  list<string>  $names
+     * @param  string  $address
+     */
+    private function assertListed(array $names, string $address): void
+    {
+        $results = $this->get($address)->inertiaProps('results');
+
+        $this->assertSame($names, array_column($results['items'], 'label'));
+        $this->assertSame(count($names), array_sum(array_column($results['sections'], 'total')));
+        $this->assertFalse($results['isBlank']);
     }
 }

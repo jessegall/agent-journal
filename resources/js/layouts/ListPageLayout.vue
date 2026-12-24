@@ -29,7 +29,7 @@ import { provideRecordNavigation, type RecordNavigation } from "@components/read
 /**
  * A list page drawn from the layout its page object sends: header, actions, filters, rows, empty state, pager and the
  * reader or the start panel beside the list, also while the list holds nothing at all. A layout built on it draws its
- * own items in `items` and adds header actions in `header-actions`.
+ * own items in `items`, its own empty state in `empty`, and adds header actions in `header-actions`.
  */
 
 // ----------[ Setup ]----------
@@ -52,6 +52,7 @@ defineOptions({
 defineSlots<{
     row?: (props: { item: ListPageItemData; selected: boolean }) => unknown;
     items?: () => unknown;
+    empty?: () => unknown;
     "header-actions"?: () => unknown;
 }>();
 
@@ -228,13 +229,15 @@ function search(words: string): void {
                     <ListPageNoMatch :no-match="noMatch" @clear="clearNarrowing" />
                 </template>
                 <template v-else>
-                    <ListPageEmpty
-                        :notice="frame.empty"
-                        :action="emptyAction"
-                        :ways="isBlank ? lastLanding?.ways : undefined"
-                        :note="frame.note"
-                        :centred="isBlank"
-                    />
+                    <slot name="empty">
+                        <ListPageEmpty
+                            :notice="frame.empty"
+                            :action="emptyAction"
+                            :ways="isBlank ? lastLanding?.ways : undefined"
+                            :note="frame.note"
+                            :centred="isBlank"
+                        />
+                    </slot>
                 </template>
             </div>
         </template>
