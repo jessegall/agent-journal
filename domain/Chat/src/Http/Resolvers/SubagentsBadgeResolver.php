@@ -30,12 +30,15 @@ final readonly class SubagentsBadgeResolver implements PageResolver
         $atWork = $this->agents->subagentsAtWorkUnder($this->request->runSubject());
 
         if ($atWork === []) {
-            return new ChildCardBadgeData(isHidden: ! $this->hasSubagents());
+            return ChildCardBadgeData::from(['isHidden' => ! $this->hasSubagents()]);
         }
 
         $needsViewer = array_any($atWork, static fn (SubagentProgress $progress): bool => $progress->waitsForUser());
 
-        return new ChildCardBadgeData(count($atWork), $needsViewer);
+        return ChildCardBadgeData::from([
+            'count' => count($atWork),
+            'needsViewer' => $needsViewer,
+        ]);
     }
 
     /**

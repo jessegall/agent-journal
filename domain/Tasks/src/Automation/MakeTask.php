@@ -58,12 +58,12 @@ final readonly class MakeTask implements ChecksActionReach, ConfiguresAction, Li
     #[Override]
     public function describe(): ActionDescriptionData
     {
-        return new ActionDescriptionData(
-            __('tasks.automation.make'),
-            __('tasks.automation.made'),
-            needsText: false,
-            assigneeField: new Some('holder'),
-        );
+        return ActionDescriptionData::from([
+            'label' => __('tasks.automation.make'),
+            'doneLabel' => __('tasks.automation.made'),
+            'needsText' => false,
+            'assigneeField' => new Some('holder'),
+        ]);
     }
 
     #[Override]

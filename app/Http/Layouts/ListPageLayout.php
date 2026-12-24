@@ -869,7 +869,10 @@ abstract class ListPageLayout extends PageObject implements Screen
 
         foreach ($this->readFilterGroups() as $group) {
             if ($group->name !== ListPageAddress::FILTER) {
-                $groups[] = new ListFilterGroupData($group->title, $choices[$group->name]);
+                $groups[] = ListFilterGroupData::from([
+                    'title' => $group->title,
+                    'choices' => $choices[$group->name],
+                ]);
             }
         }
 

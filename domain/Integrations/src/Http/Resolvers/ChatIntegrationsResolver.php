@@ -53,19 +53,19 @@ final readonly class ChatIntegrationsResolver implements PageResolver
             ->orderBy('number')
             ->get();
 
-        return new ChatIntegrationsData(
-            ownerName: $owner->map(
+        return ChatIntegrationsData::from([
+            'ownerName' => $owner->map(
                 fn (string $ownerId): string => $this->actors->actorOf($ownerId)->name(),
             )->getOrElse(''),
-            isOwner: $isOwner,
-            items: $accounts
+            'isOwner' => $isOwner,
+            'items' => $accounts
                 ->map(
                     $this->itemOf(?, $chatId, $isOwner),
                 )
                 ->values()
                 ->all(),
-            manageHref: route('integrations.index'),
-        );
+            'manageHref' => route('integrations.index'),
+        ]);
     }
 
     /**
@@ -95,21 +95,21 @@ final readonly class ChatIntegrationsResolver implements PageResolver
 
         $reads = count(array_filter($actions, static fn ($action): bool => $action->isRead));
 
-        return new ChatIntegrationData(
-            key: $account->id,
-            name: $account->service_name,
-            state: $account->readiness()->label(),
-            needsSignIn: $account->status->isNot(IntegrationAccountStatus::Connected),
-            isBuiltIn: $service->isEmpty(),
-            reads: $reads,
-            changes: count($actions) - $reads,
-            allowsAll: $allowsAll,
-            href: route('integrations.show', ['integration' => $account->id]),
-            switch: Option::when(
+        return ChatIntegrationData::from([
+            'key' => $account->id,
+            'name' => $account->service_name,
+            'state' => $account->readiness()->label(),
+            'needsSignIn' => $account->status->isNot(IntegrationAccountStatus::Connected),
+            'isBuiltIn' => $service->isEmpty(),
+            'reads' => $reads,
+            'changes' => count($actions) - $reads,
+            'allowsAll' => $allowsAll,
+            'href' => route('integrations.show', ['integration' => $account->id]),
+            'switch' => Option::when(
                 $service->isDefined(),
                 self::switchOf($account, $chatId, $allowsAll, $isOwner),
             ),
-        );
+        ]);
     }
 
     /**

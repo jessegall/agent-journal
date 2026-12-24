@@ -60,7 +60,13 @@ final readonly class SubagentOverviewDataResolver implements PageResolver
         $log = $this->work->logOf($inboxId, $agent->actorId);
         $activity = $this->activityBeside($log, $agent->id);
 
-        return new SubagentOverviewData($report, $progress->work, $records, $log, $activity);
+        return SubagentOverviewData::from([
+            'reportHtml' => $report,
+            'work' => $progress->work,
+            'records' => $records,
+            'log' => $log,
+            'activity' => $activity,
+        ]);
     }
 
     /**

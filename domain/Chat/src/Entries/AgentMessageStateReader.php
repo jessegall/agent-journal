@@ -63,11 +63,19 @@ final readonly class AgentMessageStateReader
 
             $name = $this->actors->actorOf($working[$subject])->name();
 
-            $states[] = new AgentMessageStateData($inboxId, true, __('chat.agent_message.working', ['name' => $name]));
+            $states[] = AgentMessageStateData::from([
+                'inboxId' => $inboxId,
+                'isWorking' => true,
+                'label' => __('chat.agent_message.working', ['name' => $name]),
+            ]);
         }
 
         foreach ($this->finishedAmong($idle) as $inboxId) {
-            $states[] = new AgentMessageStateData($inboxId, false, __('chat.agent_message.finished'));
+            $states[] = AgentMessageStateData::from([
+                'inboxId' => $inboxId,
+                'isWorking' => false,
+                'label' => __('chat.agent_message.finished'),
+            ]);
         }
 
         return $states;

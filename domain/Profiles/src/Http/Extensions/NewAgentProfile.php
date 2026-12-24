@@ -57,13 +57,13 @@ final readonly class NewAgentProfile implements NewAgentChoice
         $profiles = Profile::query()->offered()->mainAgentFirst()->limit(self::LIMIT)->get();
         $shipped = $profiles->first(static fn (Profile $profile): bool => $profile->asResource()->isShippedDefault());
 
-        return new NewAgentChoiceData(
-            $this->key(),
-            __('profiles.menu_heading.label'),
-            __('profiles.new_agent_profile.empty'),
-            $profiles->map(self::optionOf(...))->values()->all(),
-            Option::fromValue($shipped)->map(static fn (Profile $profile): string => $profile->id),
-        );
+        return NewAgentChoiceData::from([
+            'key' => $this->key(),
+            'label' => __('profiles.menu_heading.label'),
+            'emptyLabel' => __('profiles.new_agent_profile.empty'),
+            'options' => $profiles->map(self::optionOf(...))->values()->all(),
+            'start' => Option::fromValue($shipped)->map(static fn (Profile $profile): string => $profile->id),
+        ]);
     }
 
     /**
@@ -91,12 +91,12 @@ final readonly class NewAgentProfile implements NewAgentChoice
      */
     private static function optionOf(Profile $profile): NewAgentOptionData
     {
-        return new NewAgentOptionData(
-            $profile->id,
-            $profile->name,
-            new Some($profile->driver->key()),
-            new Some($profile->model),
-            new Some($profile->effort),
-        );
+        return NewAgentOptionData::from([
+            'value' => $profile->id,
+            'label' => $profile->name,
+            'driver' => new Some($profile->driver->key()),
+            'model' => new Some($profile->model),
+            'effort' => new Some($profile->effort),
+        ]);
     }
 }

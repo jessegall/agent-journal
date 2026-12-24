@@ -151,7 +151,10 @@ final readonly class ProjectCheckRunner implements CheckRunner
         } catch (RequestException $failure) {
             report($failure);
 
-            return new CheckResultData(CheckStatus::CouldNotRun, reason: __('automation.check.reason.cannot_start'));
+            return CheckResultData::from([
+                'status' => CheckStatus::CouldNotRun,
+                'reason' => __('automation.check.reason.cannot_start'),
+            ]);
         }
     }
 
@@ -170,7 +173,11 @@ final readonly class ProjectCheckRunner implements CheckRunner
     {
         $target = RecordReference::to(Project::class, $project->id);
 
-        return new CreationOptionData($target->toText(), $project->name, new None());
+        return CreationOptionData::from([
+            'value' => $target->toText(),
+            'label' => $project->name,
+            'parentValue' => new None(),
+        ]);
     }
 
     /**
@@ -262,7 +269,7 @@ final readonly class ProjectCheckRunner implements CheckRunner
      */
     private static function waiting(): CheckResultData
     {
-        return new CheckResultData(CheckStatus::Waiting);
+        return CheckResultData::from(['status' => CheckStatus::Waiting]);
     }
 
     /**
@@ -270,6 +277,9 @@ final readonly class ProjectCheckRunner implements CheckRunner
      */
     private static function missingFolder(): CheckResultData
     {
-        return new CheckResultData(CheckStatus::CouldNotRun, reason: __('automation.check.reason.folder_missing'));
+        return CheckResultData::from([
+            'status' => CheckStatus::CouldNotRun,
+            'reason' => __('automation.check.reason.folder_missing'),
+        ]);
     }
 }

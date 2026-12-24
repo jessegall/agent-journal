@@ -59,7 +59,7 @@ final class IntegrationsCard extends ChatCard
     #[Override]
     public function badge(): ChildCardBadgeData
     {
-        return new ChildCardBadgeData(needsViewer: $this->ownIntegrations->needsSignIn());
+        return ChildCardBadgeData::from(['needsViewer' => $this->ownIntegrations->needsSignIn()]);
     }
 
     /**
