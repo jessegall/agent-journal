@@ -57,7 +57,7 @@ final class ChatSettingsCardTest extends EngineTestCase
 
         $this->post("/chats/{$chatId}/settings", ['letsSubagentsReadOutside' => true]);
 
-        foreach (['~/.ssh/id_rsa', '/Users/ada/.claude', '/Users/ada/.*', '/Users/ada/*/config'] as $path) {
+        foreach (['~/.npmrc', '/Users/ada/.claude', '/Users/ada/.*', '/Users/ada/*/config'] as $path) {
             $this->assertFalse($this->letsRead($agent, $path), $path);
         }
     }

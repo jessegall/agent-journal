@@ -35,19 +35,12 @@ final readonly class OutsidePathReader
     private const string NAMED_PATH = '~(?<![\w./\~-])(?:\~|/[\w.@-]+)/[^\s`"\'<>(){}\[\],;|*?\\\\]+?'
         .'(?=(?::\d+(?:-\d+)?)?[.:!/]*(?:[\s`"\'<>(){}\[\],;|*?\\\\]|$))~u';
 
-    /**
-     * A file or folder that holds keys, sign-ins or the journal's own files, or a pattern that can match one.
-     */
-    private const string PRIVATE_FILE = '~/(?:'
-        .'\.(?:ssh|aws|gnupg|kube|docker|netrc|npmrc|pgpass|git-credentials|credentials[^/]*|journal|env(?!\.example)[^/]*)'
-        .'|\.[^/]*[*?\[{][^/]*|Keychains|auth\.json|id_(?:rsa|dsa|ecdsa|ed25519)[^/]*|[^/]+\.(?:pem|key|p12|pfx)'
-        .')(?:/|$)~i';
-
     public function __construct(
         private AccountProviderRegistry $providers,
         private DriverRunStore $runs,
         private InboxesApi $inboxes,
         private ActorResolver $actors,
+        private PrivatePathRule $private,
     ) {}
 
     /**
@@ -77,7 +70,7 @@ final readonly class OutsidePathReader
      */
     private function isNamedTo(string $actorId, string $path, FolderReach $reach): bool
     {
-        if (preg_match(self::PRIVATE_FILE, $path) === 1) {
+        if ($this->private->matches($path)) {
             return false;
         }
 

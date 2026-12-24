@@ -42,6 +42,7 @@ final class OutsidePathReaderTest extends EngineTestCase
     #[TestWith(['Read /Users/ada/project', '/Users/ada/project/.journal/localhost/chats/one/journal-mcp.json'])]
     #[TestWith(['Read ~/.ssh/config', '/Users/ada/.ssh/config'])]
     #[TestWith(['Read ~/certificates', '/Users/ada/certificates/server.key'])]
+    #[TestWith(['Read ~/.claude', '/Users/ada/.claude/settings.json'])]
     public function test_other_paths_and_private_files_stay_closed(string $message, string $path): void
     {
         $this->assertFalse($this->isReadableAfter($message, $path));

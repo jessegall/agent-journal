@@ -13,24 +13,11 @@ use Domain\Core\Agents\Contracts\SubagentReachRule;
  */
 final readonly class SubagentReach
 {
-    /**
-     * Names of folders and files that hold keys and sign-ins.
-     */
-    private const array PRIVATE_NAMES = [
-        '.ssh',
-        '.gnupg',
-        '.aws',
-        '.kube',
-        '.docker',
-        '.claude',
-        '.claude.json',
-        '.codex',
-        '.netrc',
-        '.git-credentials',
-        'Keychains',
-    ];
-
-    public function __construct(private Journal $journal, private MainAgentReader $mainAgents) {}
+    public function __construct(
+        private Journal $journal,
+        private MainAgentReader $mainAgents,
+        private PrivatePathRule $private,
+    ) {}
 
     /**
      * Whether the subagent may read the paths, each as its shell line wrote it.
@@ -41,7 +28,7 @@ final readonly class SubagentReach
      */
     public function letsRead(string $actorId, array $paths): bool
     {
-        if (array_any($paths, self::isPrivate(...))) {
+        if (array_any($paths, $this->private->matches(...))) {
             return false;
         }
 
@@ -52,21 +39,5 @@ final readonly class SubagentReach
             $rules,
             static fn (SubagentReachRule $rule): bool => $rule->letsSubagentsReadOutside($mainActorId),
         );
-    }
-
-    /**
-     * Whether a part of the path is a private name, or a pattern that could stand for one.
-     */
-    private static function isPrivate(string $path): bool
-    {
-        return array_any(explode('/', $path), self::isPrivateName(...));
-    }
-
-    /**
-     * Whether the name is a private one, or starts as a pattern.
-     */
-    private static function isPrivateName(string $name): bool
-    {
-        return in_array($name, self::PRIVATE_NAMES, true) || preg_match('/^\.?[*?\[{]/', $name) === 1;
     }
 }
