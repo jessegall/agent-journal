@@ -10,9 +10,11 @@ import ChatCardBars from "../list/ChatCardBars.vue";
 import ChatMarkGroup from "../list/ChatMarkGroup.vue";
 import ChatMarkLine from "../list/ChatMarkLine.vue";
 import ChatMessage from "../list/ChatMessage.vue";
+import HeldMessageLine from "./HeldMessageLine.vue";
 import type {
     AgentMessageStateData,
     ChatCardEntryData,
+    ChatHeldMessageData,
     ChatMessageEntryData,
     ChatMomentEntryData,
     ChatShowPage,
@@ -45,6 +47,7 @@ const props = defineProps<{
     arrivedIds?: ReadonlySet<string>;
     cardPlaces?: CardPlaces;
     waitingIds?: readonly string[];
+    held?: ChatHeldMessageData | null;
 }>();
 
 const emit = defineEmits<{
@@ -144,6 +147,7 @@ function momentsOf(entries: ChatMomentEntryData[]) {
                 @quote="emit('quote', item)"
                 @react="emit('react', item, $event)"
             />
+            <HeldMessageLine v-if="held?.messageId === item.id" :held="held" />
         </template>
     </TypeCase>
 </template>

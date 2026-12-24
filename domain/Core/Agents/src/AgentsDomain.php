@@ -26,6 +26,7 @@ use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\BackgroundProcessEnded;
 use App\Engine\Shell\Events\ProcessLineMeasured;
 use App\Enums\Icon;
+use Domain\Core\Agents\Commands\AnswerWaitingMessages\AnswerWaitingMessagesCommand;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
@@ -96,6 +97,7 @@ use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Mcp\Tools\StopAgentProcessesTool;
 use Domain\Core\Agents\Mcp\Tools\UpdateAgentTool;
 use Domain\Core\Agents\Messages\AssignmentAnswer;
+use Domain\Core\Agents\Messages\OutsiderTurnLimit;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Overview\JournalOverviewSection;
@@ -157,6 +159,7 @@ use Override;
         ReceiveInstructionCommand::class,
         ReportStoppedWorkCommand::class,
         ResumeTurnDeliveryCommand::class,
+        AnswerWaitingMessagesCommand::class,
         WriteShownTextCommand::class,
         AwaitProcessCommand::class,
         StopAgentProcessesCommand::class,
@@ -366,6 +369,13 @@ final readonly class AgentsDomain implements Domain
                 __('agents.settings.reply_within.description'),
                 10,
                 __('agents.settings.reply_within.unit'),
+            ),
+            SettingDeclaration::number(
+                OutsiderTurnLimit::TURNS_PER_HOUR,
+                __('agents.settings.outsider_turns.label'),
+                __('agents.settings.outsider_turns.description'),
+                OutsiderTurnLimit::DEFAULT_TURNS,
+                __('agents.settings.outsider_turns.unit'),
             ),
             ...DisposableAgentSettings::declarations(),
         ];

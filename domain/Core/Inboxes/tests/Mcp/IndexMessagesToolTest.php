@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Tests\Mcp;
 
 use App\Mcp\JournalServer;
+use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Mcp\Tools\IndexMessagesTool;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -18,6 +19,7 @@ final class IndexMessagesToolTest extends EngineTestCase
 {
     use CountsDatabaseQueries;
     use SeedsInbox;
+    use SeedsOutsiders;
 
     public function test_the_messages_you_have_not_read_come_first_a_page_at_a_time(): void
     {
@@ -93,6 +95,23 @@ final class IndexMessagesToolTest extends EngineTestCase
         $this->asActor($writer, fn () => $this->domain(InboxesApi::class)->send($inbox->id, 'Open'));
 
         JournalServer::tool(IndexMessagesTool::class, ['inbox' => $inbox->id])->assertSee('"body":"Open"');
+    }
+
+    public function test_a_message_from_another_journal_says_so_in_the_list(): void
+    {
+        $user = $this->actor();
+        $outsider = $this->outsider('Bolt');
+        $inbox = $this->sharedInbox($outsider, $user);
+        $inboxes = $this->domain(InboxesApi::class);
+
+        $inboxes->send($inbox->id, 'Mine');
+        $this->asActor($outsider, static fn () => $inboxes->send($inbox->id, 'Theirs'));
+
+        $response = $this->app->make(IndexMessagesTool::class)->handle(new Request(['inbox' => $inbox->id]));
+        $items = json_decode((string) $response->content(), true)['items'];
+
+        $this->assertStringContainsString('Bolt of Journal of Ada', $items[0]['outside']);
+        $this->assertArrayNotHasKey('outside', $items[1]);
     }
 
     /**

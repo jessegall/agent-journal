@@ -191,7 +191,10 @@ final class Conversation
     {
         return DataResolver::liveReadOfNamedEvents(
             fn (): Option => $this->connections->connectionOf($this->chat->recordId()),
-            fn (): array => DataResolver::broadcastNamesAt($this->connections->events(), [$this->chat->place()]),
+            fn (): array => DataResolver::broadcastNamesAt(
+                $this->connections->eventsOf($this->chat->recordId()),
+                [$this->chat->place()],
+            ),
         );
     }
 

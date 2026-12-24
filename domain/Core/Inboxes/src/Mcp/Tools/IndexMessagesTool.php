@@ -9,6 +9,7 @@ use App\Mcp\IndexTool;
 use Domain\Core\Inboxes\Http\Filters\MessageListFilter;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
+use Domain\Core\Inboxes\Support\OutsiderLabels;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -29,7 +30,7 @@ final class IndexMessagesTool extends IndexTool
 {
     private const int BODY_LENGTH = 200;
 
-    public function __construct(private readonly CurrentActor $current) {}
+    public function __construct(private readonly CurrentActor $current, private readonly OutsiderLabels $outsiders) {}
 
     /**
      * {@inheritDoc}
@@ -94,6 +95,9 @@ final class IndexMessagesTool extends IndexTool
     {
         return [
             'from' => $record->actor_id,
+            ...$this->outsiders->labelOf($record->actor_id)
+                ->map(static fn (string $label): array => ['outside' => $label])
+                ->getOrElse([]),
             'body' => Str::limit($record->body, self::BODY_LENGTH),
             'written' => $record->created_at?->toIso8601String(),
         ];

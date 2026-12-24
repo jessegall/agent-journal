@@ -60,6 +60,10 @@ return [
     'invite_refused.used' => 'Already used',
     'invite_refused.withdrawn' => 'Withdrawn',
 
+    // ----------[ Held ]----------
+
+    'held.answer' => 'Answer',
+
     // ----------[ Leave ]----------
 
     'leave.confirm' => 'Leave this chat?',

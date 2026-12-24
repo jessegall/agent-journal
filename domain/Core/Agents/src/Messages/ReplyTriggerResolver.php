@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Messages;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorOriginReader;
 use App\Engine\Actors\Contracts\UserReader;
+use App\Engine\Actors\Dto\ActorOrigin;
 use App\Engine\Actors\JournalActor;
 use App\Engine\Domains\ChronologicalPosition;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Closure;
 use Domain\Core\Agents\Models\Agent;
@@ -19,7 +22,8 @@ use Generator;
 use Illuminate\Support\Collection;
 
 /**
- * Which messages start an agent's reply, including responses to an answer the agent requested.
+ * Which messages start an agent's reply, including responses to an answer the agent requested. Someone of another journal
+ * starts one as a person or an agent here does, until too many of their messages came in an hour.
  */
 final readonly class ReplyTriggerResolver
 {
@@ -32,6 +36,8 @@ final readonly class ReplyTriggerResolver
         private InboxesApi $inboxes,
         private AssignmentReader $assignments,
         private UserReader $users,
+        private ActorOriginReader $origins,
+        private OutsiderTurnLimit $limit,
     ) {}
 
     /**
@@ -98,6 +104,30 @@ final readonly class ReplyTriggerResolver
     }
 
     /**
+     * The newest message in the inbox that waits for the actor and would start a reply, were it not that too many came
+     * from elsewhere in an hour; none when nothing is held back.
+     *
+     * @param  Actor  $actor
+     * @param  string  $inboxId
+     * @return Option<MessageHeader>
+     */
+    public function heldFor(Actor $actor, string $inboxId): Option
+    {
+        $waiting = $this->inboxes->messageHeaders(
+            MessageFilters::inInbox($inboxId)->waitingFor($actor)->last(self::PAGE_SIZE),
+        );
+
+        $outsiderIds = array_keys($this->origins->originsOf(self::writerIdsOf($waiting)));
+        $held = $waiting->whereIn('actorId', $outsiderIds)->filter($this->limit->holds(...));
+
+        if ($held->isEmpty()) {
+            return new None();
+        }
+
+        return Option::fromValue(array_last($this->wantedOf($held, $actor)));
+    }
+
+    /**
      * The messages that wait for the actor in all its inboxes, a page at a time.
      *
      * @param  Actor  $actor
@@ -120,8 +150,7 @@ final readonly class ReplyTriggerResolver
     }
 
     /**
-     * The messages that start a reply of the reader: of users, agents and the journal, never of anyone else. Between an
-     * agent and its subagent the parent's do, while that work still stands, and the subagent's answers.
+     * The messages that start a reply of the reader: those that want one, without what comes too often from elsewhere.
      *
      * @param  Collection<string, covariant MessageHeader>  $messages
      * @param  Actor  $reader
@@ -129,14 +158,37 @@ final readonly class ReplyTriggerResolver
      */
     private function triggersOn(Collection $messages, Actor $reader): array
     {
+        $origins = $this->origins->originsOf(self::writerIdsOf($messages));
+
+        return array_values(array_filter(
+            $this->wantedOf($messages, $reader),
+            fn (MessageHeader $message): bool => ! array_key_exists($message->actorId, $origins)
+                || ! $this->limit->holds($message),
+        ));
+    }
+
+    /**
+     * The messages that want a reply of the reader: of users, agents, the journal and those who take part from another
+     * journal, never of anyone else. Between an agent and its subagent the parent's do, while that work still stands,
+     * and the subagent's answers. An agent of another journal follows the rules of one here, so two agents end their
+     * talk.
+     *
+     * @param  Collection<string, covariant MessageHeader>  $messages
+     * @param  Actor  $reader
+     * @return list<MessageHeader>
+     */
+    private function wantedOf(Collection $messages, Actor $reader): array
+    {
         $inboxIds = $messages->pluck('inboxId')->unique()->values()->all();
         $assignments = AgentAssignment::query()->forInboxes($inboxIds)->get();
         $filters = MessageFilters::acrossInboxes()->only($messages->keys()->values()->all());
         $addressedIds = $this->inboxes->messageHeaders($filters->addressedTo($reader))->keys()->all();
         $answerIds = $this->inboxes->messageHeaders($filters->replying())->keys()->all();
-        $writerIds = $messages->pluck('actorId')->unique()->values()->all();
-        $agentIds = self::agentIdsAmong($writerIds);
-        $knownIds = [...$agentIds, ...$this->userIdsAmong($writerIds), JournalActor::ID];
+        $writerIds = self::writerIdsOf($messages);
+        $origins = $this->origins->originsOf($writerIds);
+        $outsideAgents = array_filter($origins, static fn (ActorOrigin $origin): bool => $origin->isAgent);
+        $agentIds = [...self::agentIdsAmong($writerIds), ...array_keys($outsideAgents)];
+        $knownIds = [...$agentIds, ...$this->userIdsAmong($writerIds), ...array_keys($origins), JournalActor::ID];
 
         $followUpIds = $agentIds !== [] && $answerIds !== []
             ? $this->inboxes->messageHeaders($filters->followingUp())->keys()->all()
@@ -168,6 +220,17 @@ final readonly class ReplyTriggerResolver
         }
 
         return $triggers;
+    }
+
+    /**
+     * Who wrote the messages.
+     *
+     * @param  Collection<string, covariant MessageHeader>  $messages
+     * @return list<string>
+     */
+    private static function writerIdsOf(Collection $messages): array
+    {
+        return $messages->pluck('actorId')->unique()->values()->all();
     }
 
     /**

@@ -8,12 +8,17 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\DialogReferenceData;
+use App\Http\Data\PageActionData;
 use Carbon\CarbonImmutable;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatConnectionSource;
 use Domain\Chat\Data\ChatConnectionData;
 use Domain\Chat\Data\ChatEndingData;
+use Domain\Chat\Data\ChatHeldMessageData;
 use Domain\Chat\Enums\ChatConnectionState;
+use Domain\Core\Agents\Commands\AnswerWaitingMessages\AnswerWaitingMessagesCommand;
+use Domain\Core\Agents\Contracts\HeldMessageReader;
+use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\JournalLinks\Enums\JournalLinkState;
 use Domain\JournalLinks\Enums\LinkEnding;
 use Domain\JournalLinks\Enums\RemoteMemberKind;
@@ -30,7 +35,7 @@ use Override;
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class JournalChatConnection implements ChatConnectionSource
 {
-    public function __construct(private LinkedJournalsCache $links) {}
+    public function __construct(private LinkedJournalsCache $links, private HeldMessageReader $held) {}
 
     /**
      * {@inheritDoc}
@@ -38,26 +43,39 @@ final readonly class JournalChatConnection implements ChatConnectionSource
     #[Override]
     public function connectionOf(string $inboxId): Option
     {
-        if (! $this->links->isAnyLinked()) {
-            return new None();
-        }
-
-        return JournalLink::query()->forInbox($inboxId)->option()->map(self::shown(...));
+        return $this->linkOf($inboxId)->map($this->shown(...));
     }
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function events(): array
+    public function eventsOf(string $inboxId): array
     {
-        return [SharedChatEvent::class];
+        return $this->linkOf($inboxId)
+            ->map(static fn (): array => [SharedChatEvent::class, MessageEvent::class])
+            ->getOrElse([]);
+    }
+
+    /**
+     * The link of the chat; none for a chat that stands only here.
+     *
+     * @param  string  $inboxId
+     * @return Option<JournalLink>
+     */
+    private function linkOf(string $inboxId): Option
+    {
+        if (! $this->links->isAnyLinked()) {
+            return new None();
+        }
+
+        return JournalLink::query()->forInbox($inboxId)->option();
     }
 
     /**
      * The link as its chat shows it.
      */
-    private static function shown(JournalLink $link): ChatConnectionData
+    private function shown(JournalLink $link): ChatConnectionData
     {
         $isAway = $link->state->is(JournalLinkState::Away);
 
@@ -70,8 +88,23 @@ final readonly class JournalChatConnection implements ChatConnectionSource
             },
             $link->heard_at->filter(static fn (): bool => $isAway)->map(self::moment(...)),
             $isAway ? $link->waitingMessageIds() : [],
+            $link->inbox_id->flatMap($this->held->heldIn(...))->map(
+                static fn (string $messageId): ChatHeldMessageData => self::heldMessage($link, $messageId),
+            ),
             Option::when($link->state->is(JournalLinkState::Ended), static fn (): ChatEndingData => self::ending($link)),
         );
+    }
+
+    /**
+     * The message that waits for the user, with the button that lets the agents answer it.
+     */
+    private static function heldMessage(JournalLink $link, string $messageId): ChatHeldMessageData
+    {
+        return new ChatHeldMessageData($messageId, PageActionData::ofCommand(
+            __('journal-links.held.answer'),
+            AnswerWaitingMessagesCommand::class,
+            $link->inbox_id->get(),
+        ));
     }
 
     /**

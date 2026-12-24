@@ -239,6 +239,7 @@ return [
     'frontend.connection.away_since' => 'Away · since :time',
     'frontend.connection.ended' => 'Ended',
     'frontend.connection.waiting' => 'Waiting',
+    'frontend.connection.waiting_for_you' => 'Waiting for you',
     'frontend.list.mark_facts.input' => 'Input',
     'frontend.list.mark_facts.output' => 'Output',
     'frontend.new_chat.placeholder' => 'Start a chat',

@@ -21,9 +21,11 @@ interface ChatConnectionSource
     public function connectionOf(string $inboxId): Option;
 
     /**
-     * The event groups, each placed in the inbox of the chat, after which the connection is read again.
+     * The event groups, each placed in the inbox of the chat, after which its connection is read again; none for a chat
+     * that stands only here.
      *
+     * @param  string  $inboxId
      * @return list<class-string>
      */
-    public function events(): array;
+    public function eventsOf(string $inboxId): array;
 }
