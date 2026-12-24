@@ -13,6 +13,7 @@ JOURNAL_BUNDLE=$(cd "$(dirname "$0")" && pwd)
 . "$JOURNAL_BUNDLE/lib/end-programs.sh"
 . "$JOURNAL_BUNDLE/lib/container-programs.sh"
 . "$JOURNAL_BUNDLE/lib/sweep-containers.sh"
+. "$JOURNAL_BUNDLE/lib/signed-request.sh"
 
 main() {
     local folder files left=0
@@ -129,12 +130,10 @@ list_ids() {
     } | LC_ALL=C grep -Ex '[0-9A-Za-z]{26}' | sort -u
 }
 
-# Sends the fields to the journal and prints its answer. The bearer reaches curl on its standard input, so no process
-# listing shows it.
-#   request_journal <origin> <fields>
+# Sends the fields to the journal and prints its answer: request_journal <origin> <fields>
 request_journal() {
-    printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" | curl -q --config - --silent --fail \
-        --max-time 20 --connect-timeout 5 --max-redirs 0 --data "$2" "$1/hooks/journal/terminal-commands" 2> /dev/null
+    send_signed "${JOURNAL_TOKEN:-}" --fail --max-time 20 --connect-timeout 5 --data "$2" \
+        "$1/hooks/journal/terminal-commands" 2> /dev/null
 }
 
 # The commands, runs or copies under the name in the answer of the journal: print_answer <name> <answer>

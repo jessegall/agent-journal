@@ -41,6 +41,8 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
      */
     private const array TERMINAL_FILES = [
         'lib/texts.sh',
+        'lib/signed-request.sh',
+        'lib/journal-programs.sh',
         'texts.tsv',
         'lib/end-programs.sh',
         'lib/end-orphans.sh',

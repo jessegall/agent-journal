@@ -33,6 +33,7 @@ final readonly class TerminalBundle
         'bin/journal-line-reporter' => 'app/Drivers/resources/journal-line-reporter.sh',
         'host/file-list.sh' => 'domain/Projects/resources/file-list/list.sh',
         'lib/agent-guides.sh' => 'domain/Projects/resources/checkout/lib/agent-guides.sh',
+        'lib/private-paths.sh' => 'domain/Projects/resources/file-transfer/private-paths.sh',
     ];
 
     public function __construct(private Filesystem $files, private AccountProviderRegistry $providers) {}

@@ -31,6 +31,7 @@ final class HeadlessScriptTest extends EngineTestCase
      * A journal command that can start subagents: it writes what a subagent was given to the file RESULT names.
      */
     private const string LAUNCHER = <<<'SH'
+        . "$JOURNAL_BUNDLE/lib/signed-request.sh"
         . "$JOURNAL_BUNDLE/lib/headless.sh"
         case $1 in
             subagents) start_waiting_subagents "$(head -n 1 "$JOURNAL_ORIGIN_FILE")" ;;
@@ -78,6 +79,7 @@ final class HeadlessScriptTest extends EngineTestCase
 
         File::ensureDirectoryExists("{$newest}/lib");
         File::copy(base_path('domain/Terminals/resources/terminal/lib/headless.sh'), "{$newest}/lib/headless.sh");
+        File::copy(resource_path('terminal/lib/signed-request.sh'), "{$newest}/lib/signed-request.sh");
         File::put("{$newest}/launcher.sh", self::LAUNCHER);
 
         $result = Process::env([

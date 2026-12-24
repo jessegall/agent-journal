@@ -148,6 +148,7 @@ final class ShellChangesScriptTest extends EngineTestCase
         $result = Process::env([
             'PATH' => "{$this->home}/bin:".getenv('PATH'),
             'SENT' => "{$this->home}/sent",
+            'JOURNAL_BUNDLE' => resource_path('terminal'),
             'JOURNAL_SERVER_FOLDER' => "{$this->home}/server",
             'JOURNAL_PROJECT_ROOT' => "{$this->home}/project",
             'JOURNAL_TOKEN' => 'token',

@@ -4,6 +4,8 @@
 # and history fetches the git bundle BUNDLE into TARGET. Each step says above it what it refuses.
 set -eu
 
+. "$(dirname "$0")/private-paths.sh"
+
 # Where a push goes from a clone agents may not push from: nowhere, and the refusal of Git names it.
 NO_PUSH_ADDRESS=ask-your-user-before-a-push
 
@@ -52,14 +54,10 @@ extract_archive() {
 # The chosen paths that exist, packed with their modes and links as they are into the empty archive the journal made,
 # the one file there this user may write; none leaves it empty.
 pack_files() {
-    local existing path
+    local existing
     existing=$(mktemp)
     cd "$SOURCE"
-    while IFS= read -r path; do
-        if [ -e "$path" ] || [ -L "$path" ]; then
-            printf '%s\n' "$path"
-        fi
-    done < "$PATHS" > "$existing"
+    keep_existing_paths < "$PATHS" > "$existing"
     if [ -s "$existing" ]; then
         tar -cf "$ARCHIVE" -T "$existing"
     fi
@@ -121,19 +119,11 @@ refuse_private_history() {
         echo "unread history"
         exit 1
     fi
-    if hold_private_path "$names"; then
+    if hold_private_path "$names" "${PRIVATE_FILES:-}"; then
         drop_incoming
         echo "refused private"
         exit 1
     fi
-}
-
-# Whether a path of the list lies in the .journal folder or names one of PRIVATE_FILES in any folder.
-hold_private_path() {
-    local names
-    printf '%s\n' "$1" | grep -q '^\.journal/' && return 0
-    names=$(printf '%s\n' "${PRIVATE_FILES:-}" | grep -v '^$') || return 1
-    printf '%s\n' "$1" | sed 's|.*/||' | grep -qxF -e "$names"
 }
 
 # The incoming branches thrown away.

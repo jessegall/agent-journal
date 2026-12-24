@@ -185,6 +185,7 @@ final class FolderScanWatcherTest extends EngineTestCase
     {
         $environment = [
             'HOME' => "{$this->root}/home",
+            'JOURNAL_BUNDLE' => resource_path('terminal'),
             'JOURNAL_ORIGIN_FILE' => "{$this->root}/origin",
             'JOURNAL_TOKEN' => 'token',
         ];

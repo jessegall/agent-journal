@@ -184,7 +184,7 @@ final class JournalHookScriptTest extends EngineTestCase
                 $hookType,
                 json_encode($payload, JSON_THROW_ON_ERROR),
                 "{$folder}/received.json",
-                environment: ['JOURNAL_BUNDLE' => $folder, 'CLAUDE_CONFIG_DIR' => $folder],
+                environment: ['CLAUDE_CONFIG_DIR' => $folder],
             );
 
             $texts = File::exists("{$folder}/received.json.texts") ? File::lines("{$folder}/received.json.texts") : [];
@@ -593,7 +593,7 @@ final class JournalHookScriptTest extends EngineTestCase
 
     public function test_the_answer_after_a_shell_command_closes_its_output_while_the_changed_files_are_still_looked_for(): void
     {
-        File::ensureDirectoryExists($this->checkout);
+        File::copyDirectory(resource_path('terminal/lib'), "{$this->checkout}/lib");
         File::put("{$this->checkout}/shell-changes.sh", "sleep 1\n: > \"{$this->checkout}/looked\"\n");
         File::put("{$this->checkout}/router.php", self::ROUTER);
         File::put("{$this->checkout}/payload", json_encode(['tool_name' => 'Bash', 'tool_use_id' => 'toolu_1'], JSON_THROW_ON_ERROR));
@@ -655,6 +655,7 @@ final class JournalHookScriptTest extends EngineTestCase
         File::put("{$project}/notes.md", "one\n");
         File::put("{$project}/move.sh", "mv notes.md copy.md\n");
         File::put("{$project}/.gitignore", "*.log\n");
+        File::copyDirectory(resource_path('terminal/lib'), "{$this->checkout}/lib");
         File::copy(base_path('domain/Terminals/resources/terminal/shell-changes.sh'), "{$this->checkout}/shell-changes.sh");
         File::put("{$this->checkout}/router.php", self::ROUTER);
         File::put("{$this->checkout}/payload", json_encode([
@@ -739,6 +740,7 @@ final class JournalHookScriptTest extends EngineTestCase
 
         $result = Process::env([
             'JOURNAL_PROJECT_ROOT' => $checkout === null ? $folder : base_path(),
+            'JOURNAL_BUNDLE' => resource_path('terminal'),
             'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
             'JOURNAL_TOKEN' => 'token',
             ...$environment,
@@ -767,6 +769,7 @@ final class JournalHookScriptTest extends EngineTestCase
 
         $result = Process::env([
             'JOURNAL_ORIGIN_FILE' => $origin,
+            'JOURNAL_BUNDLE' => resource_path('terminal'),
             'JOURNAL_START_SECONDS' => '0',
         ])
             ->input($payload)

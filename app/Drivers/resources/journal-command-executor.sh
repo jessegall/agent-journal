@@ -11,6 +11,9 @@
 # that ran, by which the journal knows whose marks are its own.
 set -u
 
+. "${JOURNAL_BUNDLE:-/usr/local/share/journal}/lib/signed-request.sh"
+. "${JOURNAL_BUNDLE:-/usr/local/share/journal}/lib/journal-programs.sh"
+
 SEGMENT_ID=
 SECRETS_FOLDER=
 IS_PIPED=${JOURNAL_LINE_PIPED:-no}
@@ -112,13 +115,6 @@ leave_file() {
     [ ! -d "${JOURNAL_COMMANDS_FOLDER:-}" ] || true 2> /dev/null > "$JOURNAL_COMMANDS_FOLDER/$SEGMENT_ID" || return 0
 }
 
-# Puts the journal's docker before the machine's own on the path; where there is none, a script has to see that.
-add_programs() {
-    local folder="${JOURNAL_BUNDLE:-/usr/local/share/journal}/programs"
-    [ -x "$folder/docker" ] && command -v docker > /dev/null 2>&1 || return 0
-    case ":$PATH:" in *":$folder:"*) ;; *) PATH=$folder:$PATH ;; esac
-}
-
 # The name of each token in the arguments: its kind and its id, as they stand in it.
 tokens_in() {
     case "$*" in
@@ -142,13 +138,12 @@ read_secrets() {
 }
 
 # Keeps the value the address gives for the token. A mark the journal has no values for stays as it is; a value that is
-# refused is not, and the words of the refusal are shown in place of the command. The bearer reaches curl on its standard
-# input; it counts for this segment or process only.
+# refused is not, and the words of the refusal are shown in place of the command. The bearer counts for this segment or
+# process only.
 fetch_value() {
     local status file="$SECRETS_FOLDER/$1"
-    status=$(printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" | curl -q --config - --silent \
-        --max-time 20 --connect-timeout 5 --max-redirs 0 --request POST --header "Journal-Segment: $3" \
-        --output "$file" --write-out '%{http_code}' "$2")
+    status=$(send_signed "${JOURNAL_TOKEN:-}" --max-time 20 --connect-timeout 5 --request POST \
+        --header "Journal-Segment: $3" --output "$file" --write-out '%{http_code}' "$2")
     case "$status" in
         200) return 0 ;;
         404) rm -f "$file" && return 0 ;;
@@ -273,11 +268,10 @@ post_signals() {
     read -r code && post_signal "$1" stopped "$code"
 }
 
-# The bearer reaches curl on its standard input. A journal that is slow or away for a moment gets the signal again, as a
-# command without a start in the journal runs unseen.
+# A journal that is slow or away for a moment gets the signal again, as a command without a start in the journal runs
+# unseen.
 post_signal() {
-    printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" | curl -q --config - --silent \
-        --max-time 5 --connect-timeout 2 --retry 3 --retry-connrefused --max-redirs 0 --output /dev/null \
+    send_signed "${JOURNAL_TOKEN:-}" --max-time 5 --connect-timeout 2 --retry 3 --retry-connrefused --output /dev/null \
         --data "signal=$2&exitCode=$3&at=$(date +%s)" "$1"
 }
 

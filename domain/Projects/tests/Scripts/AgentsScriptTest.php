@@ -55,6 +55,7 @@ final class AgentsScriptTest extends EngineTestCase
         File::copy("{$scripts}/lib/agent-folders.sh", "{$this->home}/client/lib/agent-folders.sh");
         File::copy("{$scripts}/lib/run-locked.sh", "{$this->home}/client/lib/run-locked.sh");
         File::copy(base_path('resources/terminal/lib/texts.sh'), "{$this->home}/client/lib/texts.sh");
+        File::copy(base_path('resources/terminal/lib/signed-request.sh'), "{$this->home}/client/lib/signed-request.sh");
         File::copy(base_path('resources/terminal/texts.tsv'), "{$this->home}/client/texts.tsv");
 
         File::put("{$this->home}/project/.journal/server/key", str_repeat('b', 64)."\n");

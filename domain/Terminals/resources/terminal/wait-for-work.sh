@@ -12,6 +12,7 @@ JOURNAL_BUNDLE=$(cd "$(dirname "$0")" && pwd)
 . "$(dirname "$0")/lib/processor-times.sh"
 . "$(dirname "$0")/lib/machine-memory.sh"
 . "$(dirname "$0")/lib/digest.sh"
+. "$(dirname "$0")/lib/signed-request.sh"
 
 STOPPED_CODE=143
 # The most the journal keeps of what a command printed, as in run-process.sh.
@@ -150,13 +151,6 @@ load_wake_file() {
     . "$file"
 }
 
-read_origin() {
-    local file
-    file=${JOURNAL_ORIGIN_FILE:-}
-    [ -s "$file" ] || return 1
-    head -n 1 "$file"
-}
-
 # A lock folder holds the waiter's process id; a lock whose waiter is gone is taken over.
 acquire_wake_lock() {
     local lock holder
@@ -281,9 +275,8 @@ report_left_ends() {
 #   post_left <address> <file> <body> <type of the body>
 post_left() {
     local status
-    status=$(printf 'header = "Authorization: Bearer %s"\n' "$(sed -n 1p "$2")" | curl -q --config - --silent \
-        --max-time 10 --connect-timeout 5 --max-redirs 0 --header "Content-Type: $4" --data-binary "$3" \
-        --output /dev/null --write-out '%{http_code}' "$1" 2> /dev/null)
+    status=$(send_signed "$(sed -n 1p "$2")" --max-time 10 --connect-timeout 5 --header "Content-Type: $4" \
+        --data-binary "$3" --output /dev/null --write-out '%{http_code}' "$1" 2> /dev/null)
     case "$status" in
         408 | 429) return 1 ;;
         2?? | 4??) return 0 ;;
@@ -362,17 +355,13 @@ stop_parts() {
     return 0
 }
 
-# The bearer reaches curl on its standard input.
 report_part_stopped() {
-    printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" | curl -q --config - --silent \
-        --max-time 10 --connect-timeout 5 --max-redirs 0 --output /dev/null \
+    send_signed "${JOURNAL_TOKEN:-}" --max-time 10 --connect-timeout 5 --output /dev/null \
         --data "signal=stopped&exitCode=$STOPPED_CODE&at=$(date +%s)" "$1/shell-segments/$2"
 }
 
-# The bearer reaches curl on its standard input, so no process listing shows it; -q skips every .curlrc.
 post_with_token() {
     {
-        printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}"
         [ -z "${4:-}" ] || printf 'header = "Journal-Live-Processes: %s"\n' "$4"
         [ -z "${5:-}" ] || printf 'header = "Journal-Processor-Times: %s"\n' "$5"
         if [ -n "${6:-}" ]; then
@@ -383,8 +372,7 @@ post_with_token() {
         [ -z "${8:-}" ] || printf 'header = "Journal-Machine-Memory: %s"\n' "$8"
         printf 'header = "Journal-Takes-Interrupts: yes"\n'
         [ -z "${client_digest:-}" ] || printf 'header = "Journal-Client-Digest: %s"\n' "$client_digest"
-    } | curl -q --config - --silent \
-        --max-time 30 --connect-timeout 10 --max-redirs 0 --request POST \
+    } | send_signed_lines "${JOURNAL_TOKEN:-}" --max-time 30 --connect-timeout 10 --request POST \
         --dump-header "${3:-/dev/null}" --output "$2" --write-out '%{http_code}' "$1"
 }
 

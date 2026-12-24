@@ -25,6 +25,8 @@ trait RunsContainerCommands
         'bundle/lib/sweep-containers.sh' => 'resources/terminal/lib/sweep-containers.sh',
         'bundle/lib/mark-line.sh' => 'resources/terminal/lib/mark-line.sh',
         'bundle/lib/command-times.sh' => 'resources/terminal/lib/command-times.sh',
+        'bundle/lib/journal-programs.sh' => 'resources/terminal/lib/journal-programs.sh',
+        'bundle/lib/signed-request.sh' => 'resources/terminal/lib/signed-request.sh',
         'bundle/end-commands.sh' => 'resources/terminal/end-commands.sh',
         'bundle/programs/docker' => 'resources/terminal/programs/docker',
         'bundle/bin/journal-command-executor' => 'app/Drivers/resources/journal-command-executor.sh',

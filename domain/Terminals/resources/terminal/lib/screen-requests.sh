@@ -16,8 +16,8 @@ fetch_screen() {
     case "$path" in
         */./* | */../* | */. | */..) return 6 ;;
     esac
-    status=$(printf 'header = "Authorization: Bearer %s"\n' "$key" | curl -q --config - --silent --max-time "$deadline" \
-        --max-filesize 65536 --header 'Accept: application/json' --header "Journal-Screen-Sections: $DRAWN_SECTIONS" \
+    status=$(send_signed "$key" --max-time "$deadline" --max-filesize 65536 --header 'Accept: application/json' \
+        --header "Journal-Screen-Sections: $DRAWN_SECTIONS" \
         --header "Journal-Switch-Key: ${JOURNAL_SWITCH_KEY:-F12}" --header "Journal-Time-Zone: $(time_zone)" \
         --header "Journal-Request-Cause: $cause" --header "Journal-Typing: $(print_typing_support)" \
         --dump-header "$file.headers" --output "$file.raw" --write-out '%{http_code} %{content_type}' "$origin$path") ||
@@ -129,8 +129,8 @@ post_choice() {
         | {version: "1", screen: $screen, button: $button,
             values: ((.values // {}) + ($given | with_entries(select(.key as $name | $names | any(. == $name)))))}' "$made") ||
         return 1
-    status=$(printf 'header = "Authorization: Bearer %s"\n' "$key" | curl -q --config - --silent --max-time 20 \
-        --max-filesize 65536 --header 'Accept: application/json' --header 'Content-Type: application/json' \
+    status=$(send_signed "$key" --max-time 20 --max-filesize 65536 --header 'Accept: application/json' \
+        --header 'Content-Type: application/json' \
         --header "Journal-Screen-Sections: $DRAWN_SECTIONS" \
         --header "Journal-Switch-Key: ${JOURNAL_SWITCH_KEY:-F12}" --header "Journal-Time-Zone: $(time_zone)" \
         --header "Journal-Typing: $(print_typing_support)" --data "$body" --output "$file.raw" \

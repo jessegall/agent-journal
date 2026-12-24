@@ -6,6 +6,8 @@
 #   shell-changes.sh after <id of the tool call>
 set -eu
 
+. "$JOURNAL_BUNDLE/lib/signed-request.sh"
+
 # A command that changed more files than this, such as a checkout of another branch, reports only the first ones.
 CHANGES_MOST=64
 UNTRACKED_BYTES_MOST=1048576
@@ -123,13 +125,11 @@ describe_changes() (
 )
 
 post_report() {
-    local origin
+    local JOURNAL_ORIGIN_FILE=${JOURNAL_ORIGIN_FILE:-$JOURNAL_SERVER_FOLDER/origin}
     [ -s "$1/report" ] || return 0
-    origin=$(head -n 1 "${JOURNAL_ORIGIN_FILE:-$JOURNAL_SERVER_FOLDER/origin}") || return 1
     jq -s --arg folder "$JOURNAL_PROJECT_ROOT" --arg call "$2" '{folder: $folder, call: $call, changes: .}' \
         "$1/report" > "$1/report.json"
-    printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" | curl -q -sS --fail -o /dev/null --max-time 30 \
-        -K - -H 'Content-Type: application/json' --data-binary "@$1/report.json" "$origin/file-changes"
+    report_file_changes "$1/report.json"
 }
 
 main "$@"

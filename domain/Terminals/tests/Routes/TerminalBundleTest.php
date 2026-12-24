@@ -521,6 +521,10 @@ final class TerminalBundleTest extends EngineTestCase
         Facades\File::ensureDirectoryExists("{$bundle}/lib");
 
         Facades\File::copy(base_path('resources/terminal/lib/texts.sh'), "{$bundle}/lib/texts.sh");
+        Facades\File::copy(
+            base_path('domain/Projects/resources/file-transfer/private-paths.sh'),
+            "{$bundle}/lib/private-paths.sh",
+        );
         Facades\File::copy(base_path('resources/terminal/texts.tsv'), "{$bundle}/texts.tsv");
     }
 }

@@ -14,6 +14,8 @@ JOURNAL_BUNDLE=$BUNDLE
 . "$BUNDLE/lib/texts.sh"
 . "$BUNDLE/lib/end-programs.sh"
 . "$BUNDLE/lib/container-programs.sh"
+. "$BUNDLE/lib/journal-programs.sh"
+. "$BUNDLE/lib/signed-request.sh"
 
 main() {
     local origin folder process root key log pid code
@@ -104,11 +106,6 @@ start_command() {
     set +m
 }
 
-# Puts the journal's docker before the machine's own on the path, which marks what the command starts in a container.
-add_programs() {
-    [ ! -x "$BUNDLE/programs/docker" ] || ! command -v docker > /dev/null 2>&1 || PATH=$BUNDLE/programs:$PATH
-}
-
 run_in_group() {
     ! command -v setsid > /dev/null 2>&1 || exec setsid "$@"
     exec "$@"
@@ -184,11 +181,10 @@ is_taken() {
     return 1
 }
 
-# The status code of a report, or 000 when the journal was not reached; the key reaches curl on its standard input.
+# The status code of a report, or 000 when the journal was not reached.
 #   post_status <address> <key> <body> <type of the body>
 post_status() {
-    printf 'header = "Authorization: Bearer %s"\n' "$2" | curl -q --config - --silent --max-time 10 \
-        --connect-timeout 5 --max-redirs 0 --header "Content-Type: $4" --data-binary "$3" \
+    send_signed "$2" --max-time 10 --connect-timeout 5 --header "Content-Type: $4" --data-binary "$3" \
         --output /dev/null --write-out '%{http_code}' "$1" 2> /dev/null
 }
 

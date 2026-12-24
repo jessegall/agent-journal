@@ -6,6 +6,7 @@ set -u
 
 . "$JOURNAL_BUNDLE/lib/menu.sh"
 . "$JOURNAL_BUNDLE/lib/digest.sh"
+. "$JOURNAL_BUNDLE/lib/signed-request.sh"
 . "$JOURNAL_BUNDLE/lib/client-update.sh"
 . "$JOURNAL_BUNDLE/lib/connection-check.sh"
 . "$JOURNAL_BUNDLE/lib/screen-requests.sh"
@@ -382,8 +383,8 @@ build_chats_address() {
 # shown until Esc. A chat that is gone ends with 4, and shows nothing for a caller that goes on without it.
 request_continuation() {
     local origin=$1 key=$2 chat=$3 folder=$4 status
-    status=$(printf 'header = "Authorization: Bearer %s"\n' "$key" | curl -q --config - --silent --max-time 20 \
-        --max-filesize 65536 --header 'Accept: application/json' --data-urlencode "machine=$(hostname)" \
+    status=$(send_signed "$key" --max-time 20 --max-filesize 65536 --header 'Accept: application/json' \
+        --data-urlencode "machine=$(hostname)" \
         --output "$folder/continue.json" --write-out '%{http_code}' "$origin/terminal/chats/$chat/continue") || status=000
     [ "$status" = 200 ] && return 0
     [ "$status" != 404 ] || [ "${MISSING_CHAT_IS_QUIET:-}" != yes ] || return 4
@@ -418,8 +419,8 @@ poll_reconnect() {
     digest=$(sha256_of < "$folder/token")
     while :; do
         sleep 2
-        status=$(printf 'header = "Authorization: Bearer %s"\n' "$key" | curl -q --config - --silent --max-time 20 \
-            --max-filesize 65536 --header 'Accept: application/json' --data-urlencode "secret=$secret" \
+        status=$(send_signed "$key" --max-time 20 --max-filesize 65536 --header 'Accept: application/json' \
+            --data-urlencode "secret=$secret" \
             --data-urlencode "version=$version" --data-urlencode "token_digest=$digest" --output "$folder/run.json" \
             --write-out '%{http_code}' "$origin/terminal/chats/$chat/reconnect") || status=000
         case "$status" in
@@ -655,19 +656,17 @@ make_secret() {
     od -An -N32 -tx1 /dev/urandom | tr -d ' \n'
 }
 
-# Registers the chat with its values and prints its session, its driver's name and its page; the folder key reaches curl on its standard input, and the
-# journal keeps only the token's digest. The same start code gives back the one chat.
+# Registers the chat with its values and prints its session, its driver's name and its page; the journal keeps only the
+# token's digest. The same start code gives back the one chat.
 register_chat() {
     local origin=$1 key=$2 token=$3 start=$4 values=$5 digest terminal reply
     digest=$(printf '%s' "$token" | sha256_of)
     terminal="tty-$(make_secret | cut -c1-8)"
-    reply=$({
-        printf 'header = "Authorization: Bearer %s"\n' "$key"
-        printf '%s\n' "$values" | jq -r -f "$JOURNAL_BUNDLE/curl-values.jq"
-    } | curl -q --config - --silent --fail --max-time 20 --data-urlencode "terminal=$terminal" \
-        --data-urlencode "token_digest=$digest" --data-urlencode "start=$start" \
-        --header "Journal-Typing: $(print_typing_support)" --header 'Accept: application/json' "$origin/terminal/sessions") \
-        || return 1
+    reply=$(printf '%s\n' "$values" | jq -r -f "$JOURNAL_BUNDLE/curl-values.jq" |
+        send_signed_lines "$key" --fail --max-time 20 --data-urlencode "terminal=$terminal" \
+            --data-urlencode "token_digest=$digest" --data-urlencode "start=$start" \
+            --header "Journal-Typing: $(print_typing_support)" --header 'Accept: application/json' \
+            "$origin/terminal/sessions") || return 1
     printf '%s' "$reply" | jq -ec 'select(.session | type == "string" and test("^[0-9a-z]+$")) | {session, driverLabel, deliveryMethod, chatAddress}'
 }
 
@@ -966,8 +965,8 @@ run_shown() {
 end_chat_run() {
     local origin
     origin=$(head -n 1 "$JOURNAL_ORIGIN_FILE") || return 1
-    printf 'header = "Authorization: Bearer %s"\n' "$JOURNAL_TOKEN" | curl -q --config - --silent --fail --max-time 10 \
-        --data-urlencode "failure=${1:-}" --output /dev/null "$origin/terminal/sessions/end"
+    send_signed "$JOURNAL_TOKEN" --fail --max-time 10 --data-urlencode "failure=${1:-}" --output /dev/null \
+        "$origin/terminal/sessions/end"
 }
 
 main "$@"

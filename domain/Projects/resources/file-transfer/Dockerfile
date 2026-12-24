@@ -4,7 +4,7 @@ FROM alpine:3.21
 
 RUN apk add --no-cache git
 
-COPY transfer.sh /opt/file-transfer/transfer.sh
+COPY transfer.sh private-paths.sh /opt/file-transfer/
 RUN chmod 0755 /opt/file-transfer/transfer.sh
 
 # The agents' own user, so the files belong to the agents as every other file of the copy does. A new volume takes the

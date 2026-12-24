@@ -13,6 +13,8 @@ main() {
     read -r key
     # shellcheck disable=SC1091
     . "$(dirname "$0")/../lib/run-locked.sh"
+    # shellcheck disable=SC1091
+    . "$(dirname "$0")/../lib/signed-request.sh"
     if [ -e "$folder" ] || [ -L "$folder" ]; then
         is_lockable_folder "$folder" || exit 1
     fi
@@ -83,12 +85,10 @@ post_output() {
     post_with_key "$3" "$1/folder-work/$2/output" "@$4/output.end" /dev/null 'application/octet-stream'
 }
 
-# Prints the status of the answer. The key reaches curl on its standard input, so no list of programs shows it; -q skips
-# every .curlrc, and no redirect is followed.
+# Prints the status of the answer.
 post_with_key() {
-    printf 'header = "Authorization: Bearer %s"\n' "$1" | curl -q --config - --silent --max-time 20 --connect-timeout 5 \
-        --max-redirs 0 --header "Content-Type: ${5:-text/plain}" --data-binary "$3" --output "$4" \
-        --write-out '%{http_code}' "$2" 2> /dev/null || printf '000'
+    send_signed "$1" --max-time 20 --connect-timeout 5 --header "Content-Type: ${5:-text/plain}" \
+        --data-binary "$3" --output "$4" --write-out '%{http_code}' "$2" 2> /dev/null || printf '000'
 }
 
 longer_delay() {

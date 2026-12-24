@@ -3,6 +3,8 @@
 #   journal-line-reporter <folder of the notes> <process of the shell that runs the line>   (JOURNAL_TOKEN in the environment)
 set -u
 
+. "${JOURNAL_BUNDLE:-/usr/local/share/journal}/lib/signed-request.sh"
+
 # A segment runs this many tenths of a second before it is reported as running.
 LONG_TENTHS=20
 # The tenths of a second between two looks: a line is new for a short while, and watched less often after that.
@@ -151,10 +153,9 @@ print_signal() {
     done
 }
 
-# Prints the status the journal replies with, or 000 when it was not reached. The bearer reaches curl on its standard input.
+# Prints the status the journal replies with, or 000 when it was not reached.
 post_report() {
-    printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" | curl -q --config - --silent \
-        --max-time 30 --connect-timeout 5 --max-redirs 0 --header 'Content-Type: application/json' \
+    send_signed "${JOURNAL_TOKEN:-}" --max-time 30 --connect-timeout 5 --header 'Content-Type: application/json' \
         --data-raw "$1" --output /dev/null --write-out '%{http_code}' "$2"
 }
 

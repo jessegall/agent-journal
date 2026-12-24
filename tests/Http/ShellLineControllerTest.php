@@ -152,6 +152,7 @@ final class ShellLineControllerTest extends EngineTestCase
     {
         $environment = [
             'PATH' => "{$folder}/bin:".getenv('PATH'),
+            'JOURNAL_BUNDLE' => resource_path('terminal'),
             'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
             'JOURNAL_TOKEN' => 'the-token',
         ];

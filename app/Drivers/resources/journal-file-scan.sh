@@ -3,6 +3,8 @@
 #   journal-file-scan <folder> <first-scan cutoff in epoch seconds> [<id of the tool call>]   (JOURNAL_TOKEN in the environment)
 set -eu
 
+. "${JOURNAL_BUNDLE:-/usr/local/share/journal}/lib/signed-request.sh"
+
 # A scan sends at most this many changed files at once and the rest in further batches; a larger file keeps no text.
 CHANGES_PER_BATCH=32
 FILE_BYTES_MOST=1048576
@@ -150,7 +152,7 @@ send_changes() {
     [ -s "$report" ] || return 0
     jq -s --arg folder "$folder" --arg call "$CALL" \
         '{folder: $folder, changes: .} + if $call == "" then {} else {call: $call} end' "$report" > "$state/report.json"
-    post_report "$state/report.json"
+    report_file_changes "$state/report.json"
 }
 
 # One change as a JSON line: what happened to the file, its counted lines and its entries, from the text it had before.
@@ -223,16 +225,6 @@ keep_unseen_texts() {
     cut -f 3 "$2/current" | while IFS= read -r path; do
         [ -e "$2/text/$path" ] || keep_text "$1" "$2" "$path"
     done
-}
-
-# Posts the report and fails unless the journal took it. The address comes from the image's origin file; the token
-# reaches curl on its standard input.
-post_report() {
-    local origin
-    origin=$(head -n 1 "${JOURNAL_ORIGIN_FILE:-/etc/journal/origin}") || return 1
-    printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" \
-        | curl -q -sS --fail -o /dev/null --max-time 30 -K - -H 'Content-Type: application/json' \
-            --data-binary "@$1" "$origin/file-changes"
 }
 
 main "$@"

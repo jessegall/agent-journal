@@ -10,8 +10,7 @@ start_waiting_subagents() {
     started="$JOURNAL_SERVER_FOLDER/subagents-started"
     mkdir -p "$started"
     # This command signs a subagent in with a login the journal holds; an older one starts it on the user's own.
-    printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" |
-        curl -q --config - --silent --fail --max-time 30 --data logins=1 "$1/hooks/journal/terminal-subagents" |
+    send_signed "${JOURNAL_TOKEN:-}" --fail --max-time 30 --data logins=1 "$1/hooks/journal/terminal-subagents" |
         jq -c '.subagents[]' | while read -r values; do
             session=$(printf '%s' "$values" | jq -r '.session')
             if mkdir "$started/$session" 2> /dev/null; then
@@ -21,9 +20,8 @@ start_waiting_subagents() {
             [ ! -f "$started/$session" ] && [ ! -e "$started/$session/confirmed" ] || printf '%s\n' "$session"
         done | paste -sd, - | {
             read -r sessions || return 0
-            printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" |
-                curl -q --config - --silent --max-time 30 --request POST --data-urlencode "started=$sessions" \
-                    "$1/hooks/journal/terminal-subagents" > /dev/null
+            send_signed "${JOURNAL_TOKEN:-}" --max-time 30 --request POST --data-urlencode "started=$sessions" \
+                "$1/hooks/journal/terminal-subagents" > /dev/null
         }
 }
 
@@ -128,10 +126,8 @@ is_subagent_wanted() {
 pull_turn_login() {
     SUBAGENT_LOGIN=
     [ -n "${SUBAGENT_LOGIN_KEY:-}" ] || return 0
-    SUBAGENT_LOGIN=$({
-        printf 'header = "Authorization: Bearer %s"\n' "$JOURNAL_TOKEN"
-        printf 'data-urlencode = "key=%s"\n' "$SUBAGENT_LOGIN_KEY"
-    } | curl -q --config - --silent --fail --max-time 20 --retry 5 --retry-delay 2 --retry-connrefused \
+    SUBAGENT_LOGIN=$(printf 'data-urlencode = "key=%s"\n' "$SUBAGENT_LOGIN_KEY" |
+        send_signed_lines "$JOURNAL_TOKEN" --fail --max-time 20 --retry 5 --retry-delay 2 --retry-connrefused \
         "$(head -n 1 "$JOURNAL_ORIGIN_FILE")/terminal/sessions/login") || return 1
     [ -z "$SUBAGENT_LOGIN" ] || [ -n "$(print_login_value token)" ]
 }

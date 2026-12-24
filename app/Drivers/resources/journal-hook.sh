@@ -3,6 +3,8 @@
 #   journal-hook <hook protocol> <moment>   (the hook's JSON on standard input, JOURNAL_TOKEN in the environment)
 set -eu
 
+. "${JOURNAL_BUNDLE:-/usr/local/share/journal}/lib/signed-request.sh"
+
 # Adds what a driver's context reader found to the hook: a number of tokens, or the tokens with the context's window,
 # the limits of the subscription, what the agent wrote and the prompts the driver sent itself on a schedule.
 CONTEXT_MERGE='if ($usage | type) == "object"
@@ -120,9 +122,8 @@ relay_shown_text() {
 
 # Sends a piece of text to the journal, failing when it does not arrive: send_shown_text <origin> <file>
 send_shown_text() {
-    printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" | curl -q --config - --silent --max-time 3 \
-        --connect-timeout 1 --max-redirs 0 --header 'Content-Type: application/json' --data-binary "@$2" \
-        --fail --output /dev/null "$1/run-texts"
+    send_signed "${JOURNAL_TOKEN:-}" --max-time 3 --connect-timeout 1 --header 'Content-Type: application/json' \
+        --data-binary "@$2" --fail --output /dev/null "$1/run-texts"
 }
 
 # Whether the user typed /journal, which opens the settings and never reaches the model.
@@ -179,14 +180,6 @@ choose_reply_limit() {
         PreToolUse) printf '60\n' ;;
         *) printf '590\n' ;;
     esac
-}
-
-# The journal's address comes from a file the image or launcher writes, never from the agent's environment.
-read_origin() {
-    local file
-    file=${JOURNAL_ORIGIN_FILE:-/etc/journal/origin}
-    [ -s "$file" ] || return 1
-    head -n 1 "$file"
 }
 
 # What a driver tells no hook of is read by a script of its own beside its context reader, when it has one. That script
@@ -328,11 +321,9 @@ follow_shell_changes() {
     esac
 }
 
-# The bearer reaches curl on its standard input, so no process listing shows it; -q skips every .curlrc. The call's own
-# folder names it, the same each time it is sent again, so the journal answers it once.
+# The call's own folder names it, the same each time it is sent again, so the journal answers it once.
 relay_hook() {
-    printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" | curl -q --config - --silent \
-        --max-time "$4" --connect-timeout 10 --max-redirs 0 --header 'Content-Type: application/json' \
+    send_signed "${JOURNAL_TOKEN:-}" --max-time "$4" --connect-timeout 10 --header 'Content-Type: application/json' \
         --header "Journal-Hook-Key: ${3##*/}" \
         --data-binary "@$3/payload" --output "$3/reply" --write-out '%{http_code}' "$1/hooks/$2"
 }

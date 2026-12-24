@@ -13,6 +13,8 @@ main() {
     . "$JOURNAL_BUNDLE/lib/agent-folders.sh"
     # shellcheck disable=SC1091
     . "$JOURNAL_BUNDLE/lib/run-locked.sh"
+    # shellcheck disable=SC1091
+    . "$JOURNAL_BUNDLE/lib/signed-request.sh"
     origin=$(cat "$JOURNAL_SERVER_FOLDER/origin") || exit 1
     case "${1:-}" in
         allow) shift && allow_agents "$origin" "$@" ;;
@@ -80,8 +82,7 @@ request_agents_key() {
 }
 
 post_with_folder_key() {
-    printf 'header = "Authorization: Bearer %s"\n' "$(cat "$JOURNAL_SERVER_FOLDER/key")" | curl -q --config - --silent \
-        --fail --max-time 20 --connect-timeout 5 --max-redirs 0 --request POST "$@"
+    send_signed "$(cat "$JOURNAL_SERVER_FOLDER/key")" --fail --max-time 20 --connect-timeout 5 --request POST "$@"
 }
 
 # The service runs from a copy of its own, which only this command replaces, never a newer client the journal names.
@@ -90,7 +91,8 @@ copy_scripts() {
     scripts=$(print_agents_home)/scripts
     mkdir -p "$scripts/folder-work" "$scripts/lib" && chmod 700 "$(print_agents_home)" "$scripts" || return 1
     cp "$JOURNAL_BUNDLE/folder-work/serve.sh" "$JOURNAL_BUNDLE/folder-work/work.sh" "$scripts/folder-work/" || return 1
-    cp "$JOURNAL_BUNDLE/lib/run-locked.sh" "$JOURNAL_BUNDLE/lib/agent-folders.sh" "$scripts/lib/"
+    cp "$JOURNAL_BUNDLE/lib/run-locked.sh" "$JOURNAL_BUNDLE/lib/agent-folders.sh" \
+        "$JOURNAL_BUNDLE/lib/signed-request.sh" "$scripts/lib/"
 }
 
 # What starts the service again after a restart of the machine.

@@ -3,6 +3,8 @@
 #   journal-shell -c <command> [arguments...]   (JOURNAL_TOKEN in the environment)
 set -u
 
+. "${JOURNAL_BUNDLE:-/usr/local/share/journal}/lib/signed-request.sh"
+
 main() {
     local command origin line
     [ "${1:-}" = "-c" ] && [ "$#" -ge 2 ] || exec /bin/sh "$@"
@@ -13,21 +15,12 @@ main() {
     exec /bin/sh -c "$line" "$@"
 }
 
-# The journal's address comes from a file the image or launcher writes, never from the agent's environment.
-read_origin() {
-    local file
-    file=${JOURNAL_ORIGIN_FILE:-/etc/journal/origin}
-    [ -s "$file" ] || return 1
-    head -n 1 "$file"
-}
-
-# The line the journal kept for the command; the bearer reaches curl on its standard input.
+# The line the journal kept for the command.
 fetch_line() {
     local body
     body=$(jq -cn --arg command "$2" '{command: $command}') || return 1
-    printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" | curl -q --config - --silent --fail \
-        --max-time 5 --connect-timeout 2 --max-redirs 0 --header 'Content-Type: application/json' \
-        --data-binary "$body" "$1/shell-lines"
+    send_signed "${JOURNAL_TOKEN:-}" --fail --max-time 5 --connect-timeout 2 \
+        --header 'Content-Type: application/json' --data-binary "$body" "$1/shell-lines"
 }
 
 main "$@"

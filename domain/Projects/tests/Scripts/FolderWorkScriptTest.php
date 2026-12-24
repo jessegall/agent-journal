@@ -134,7 +134,14 @@ final class FolderWorkScriptTest extends EngineTestCase
             'OUTPUT_STATUS' => (string) $outputStatus,
         ]);
 
-        $script = base_path('domain/Projects/resources/terminal/folder-work/work.sh');
+        // The service runs from a folder of its own, which holds the shared parts beside it.
+        $scripts = base_path('domain/Projects/resources/terminal');
+
+        File::copyDirectory("{$scripts}/folder-work", "{$this->home}/scripts/folder-work");
+        File::copyDirectory("{$scripts}/lib", "{$this->home}/scripts/lib");
+        File::copy(resource_path('terminal/lib/signed-request.sh'), "{$this->home}/scripts/lib/signed-request.sh");
+
+        $script = "{$this->home}/scripts/folder-work/work.sh";
         $workedIn = $folder === '' ? "{$this->home}/project" : $folder;
 
         $result = Process::input(self::KEY."\n")

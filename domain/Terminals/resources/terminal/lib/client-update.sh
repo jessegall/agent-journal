@@ -45,8 +45,7 @@ renew_client() {
 read_journal_commit() {
     local commit
     require_safe_origin "$1"
-    commit=$(printf 'header = "Authorization: Bearer %s"\n' "$2" |
-        curl -q --config - --silent --fail --max-time 10 --max-filesize 4096 "$1/terminal/client" |
+    commit=$(send_signed "$2" --fail --max-time 10 --max-filesize 4096 "$1/terminal/client" |
         jq -r '.commit // empty') || return 1
     case "$commit" in
         *[!0-9a-f]* | '') return 1 ;;

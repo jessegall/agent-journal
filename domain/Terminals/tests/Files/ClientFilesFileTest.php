@@ -256,9 +256,7 @@ final class ClientFilesFileTest extends EngineTestCase
         $hook = base_path('app/Drivers/resources/journal-hook.sh');
         $prompt = json_encode(['prompt' => '/journal'], JSON_THROW_ON_ERROR);
 
-        File::ensureDirectoryExists("{$folder}/lib");
-
-        File::copy(base_path('resources/terminal/lib/texts.sh'), "{$folder}/lib/texts.sh");
+        File::copyDirectory(resource_path('terminal/lib'), "{$folder}/lib");
         File::copy(base_path('resources/terminal/texts.tsv'), "{$folder}/texts.tsv");
 
         $result = Process::env([
@@ -283,8 +281,7 @@ final class ClientFilesFileTest extends EngineTestCase
         $hook = base_path('app/Drivers/resources/journal-hook.sh');
         $prompt = json_encode(['prompt' => '/journal'], JSON_THROW_ON_ERROR);
 
-        File::ensureDirectoryExists("{$folder}/lib");
-        File::copy(base_path('resources/terminal/lib/texts.sh'), "{$folder}/lib/texts.sh");
+        File::copyDirectory(resource_path('terminal/lib'), "{$folder}/lib");
         File::put("{$folder}/texts.tsv", "hook.settings_key\tLocalized :key\n");
 
         $result = Process::env(['JOURNAL_BUNDLE' => $folder, 'JOURNAL_SWITCH_KEY' => 'F5'])

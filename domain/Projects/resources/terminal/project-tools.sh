@@ -3,6 +3,7 @@
 set -eu
 # shellcheck disable=SC1091
 . "$JOURNAL_BUNDLE/lib/texts.sh"
+. "$JOURNAL_BUNDLE/lib/private-paths.sh"
 
 fail() {
     printf 'journal: %s\n' "$1" >&2
@@ -142,7 +143,7 @@ sha256_of() {
 pack_files() {
     local paths=$1 archive=$2 existing
     existing=$(mktemp)
-    (cd "$JOURNAL_PROJECT_ROOT" && while IFS= read -r path; do [ -e "$path" ] || [ -L "$path" ] && printf '%s\n' "$path"; done) < "$paths" > "$existing"
+    (cd "$JOURNAL_PROJECT_ROOT" && keep_existing_paths) < "$paths" > "$existing"
     if [ -s "$existing" ]; then
         env COPYFILE_DISABLE=1 tar -cf "$archive" -C "$JOURNAL_PROJECT_ROOT" -T "$existing"
     else
@@ -165,7 +166,7 @@ post_files() {
 pack_history() {
     local bundle names
     names=$(git -C "$JOURNAL_PROJECT_ROOT" log --all --format= --name-only) || return 2
-    if hold_private_path "$names"; then
+    if hold_private_path "$names" "$(cat "$JOURNAL_BUNDLE/private-files")"; then
         return 1
     fi
     bundle=$(mktemp)
@@ -182,12 +183,6 @@ pack_history() {
 # The project's files for a transfer, without the drivers' private files the bundle lists.
 list_project_files() {
     env FOLDER="$JOURNAL_PROJECT_ROOT" PRIVATE_FILES="$(cat "$JOURNAL_BUNDLE/private-files")" sh "$JOURNAL_BUNDLE/host/file-list.sh"
-}
-
-# Whether a path of the list lies in the .journal folder or names a private file of a driver, as the bundle lists them.
-hold_private_path() {
-    printf '%s\n' "$1" | grep -q '^\.journal/' && return 0
-    printf '%s\n' "$1" | sed 's|.*/||' | grep -qxF -f "$JOURNAL_BUNDLE/private-files"
 }
 
 # Stops the send, saying why the history is not sent: a private file in it, or a history Git could not read.
