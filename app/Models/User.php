@@ -174,9 +174,7 @@ final class User extends Auth\User implements Actor, EventRaiser
      */
     public function join(#[SensitiveParameter] string $password): void
     {
-        if ($this->hasJoined()) {
-            throw UserRefused::hasJoined();
-        }
+        $this->assertNotJoined();
 
         $this->password = $password;
         $this->joined_at = CarbonImmutable::now();
@@ -211,9 +209,7 @@ final class User extends Auth\User implements Actor, EventRaiser
     {
         $owner->assertIsOwner();
 
-        if ($owner->is($this)) {
-            throw UserRefused::isYourself();
-        }
+        $this->assertIsNot($owner);
 
         $this->delete();
 
@@ -282,6 +278,26 @@ final class User extends Auth\User implements Actor, EventRaiser
 
         if ($others->doesntExist()) {
             throw UserRefused::lastOwner();
+        }
+    }
+
+    /**
+     * Asserts that the user did not join yet.
+     */
+    private function assertNotJoined(): void
+    {
+        if ($this->hasJoined()) {
+            throw UserRefused::hasJoined();
+        }
+    }
+
+    /**
+     * Asserts that this is another user than the owner.
+     */
+    private function assertIsNot(self $owner): void
+    {
+        if ($owner->is($this)) {
+            throw UserRefused::isYourself();
         }
     }
 
