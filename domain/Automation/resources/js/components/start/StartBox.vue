@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { useForm } from "@inertiajs/vue3";
 import { computed } from "vue";
-import { openFloatingChat } from "@domain/chat/exports/floatingChat";
+import { openFloatingChat, openMinimisedChat } from "@domain/chat/exports/floatingChat";
 import MessageBox from "@domain/chat/exports/MessageBox.vue";
 import FieldNote from "@components/form/FieldNote.vue";
 import type { AutomationStartData } from "@generated/types/automation";
 import { translate } from "@shared/translate";
+import { PHONE_BAR, useMediaMatch } from "@shared/useMediaMatch";
 import { useStartPlace } from "../../composables/useStartPlace";
 import { viewerZone } from "../../timeZones";
 import PlaceMenu from "./PlaceMenu.vue";
@@ -26,6 +27,7 @@ const form = useForm({ body: "", files: [] as File[] });
 
 // ----------[ Composables ]----------
 
+const isPhone = useMediaMatch(PHONE_BAR);
 const { place, choose } = useStartPlace(() => props.start.places);
 
 // ----------[ Computed ]----------
@@ -40,7 +42,7 @@ function send(): void {
     if (chat === null) return;
 
     form.transform((values) => ({ ...values, place: chat.place, timezone: viewerZone() })).post(props.start.askHref, {
-        onSuccess: () => openFloatingChat(chat.inboxId),
+        onSuccess: () => (isPhone.value ? openMinimisedChat(chat.inboxId) : openFloatingChat(chat.inboxId)),
     });
 }
 </script>

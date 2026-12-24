@@ -91,7 +91,7 @@ final class AutomationDraftCardData extends RecordCardData
             $draft->name,
             $href,
             $draft->name,
-            [$draft->run, $draft->turnOn],
+            [$draft->run, $draft->turnOn->staying()],
             $draft->approvals,
         ));
     }
@@ -116,7 +116,10 @@ final class AutomationDraftCardData extends RecordCardData
         ]);
 
         $leaveOut = PageActionData::post(__('automation.draft.leave_out'), $address);
-        $actions = [$leaveOut, ...$integration->action->toArray()];
+
+        $actions = $integration->action
+            ->map(static fn (PageActionData $action): array => [$leaveOut, $action])
+            ->getOrElse([$leaveOut]);
 
         return new self(
             $integration->name,

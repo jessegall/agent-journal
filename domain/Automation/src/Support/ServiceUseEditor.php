@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Automation\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Dto\ServiceStanding;
 use Domain\Automation\Enums\ChangePermission;
@@ -56,16 +57,14 @@ final readonly class ServiceUseEditor
      */
     public function checkedIn(Actor $editor, RecordReference $home, ServiceUseBag $before, array $fields): array
     {
-        $change = $fields['integrations'] ?? null;
-
-        if ($change === null) {
-            return $fields;
+        foreach (Option::fromArraysValue($fields, 'integrations') as $change) {
+            return [
+                ...$fields,
+                'integrations' => $this->checked($editor, $home, $before, $change),
+            ];
         }
 
-        return [
-            ...$fields,
-            'integrations' => $this->checked($editor, $home, $before, $change),
-        ];
+        return $fields;
     }
 
     /**

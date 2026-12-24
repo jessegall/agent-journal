@@ -25,9 +25,9 @@ final class AutomationNewPageTest extends EngineTestCase
 
     public function test_it_offers_the_chats_with_an_agent_and_the_ten_examples(): void
     {
-        [, $home] = $this->workingHome();
+        [, $home, $user] = $this->workingHome();
 
-        $this->domain(InboxesApi::class)->create('No agent here', $this->actor());
+        $this->domain(InboxesApi::class)->create('No agent here', $user);
 
         $this->get('/automations/new')->assertInertia(static fn (AssertableInertia $page) => $page
             ->component('automation/Index')

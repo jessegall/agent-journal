@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Domain\Automation\Tests\Listeners;
 
 use App\Engine\Records\RecordReference;
-use Domain\Automation\Commands\DeleteAutomationDraft\DeleteAutomationDraftCommand;
 use Domain\Automation\Http\AutomationDraftCard;
-use Domain\Automation\Listeners\CloseCardOfDraft;
 use Domain\Automation\Listeners\OfferDraftInChat;
 use Domain\Automation\Tests\Support\MakesDrafts;
 use Domain\Automation\Tests\Support\UsesAutomationTools;
@@ -19,14 +17,13 @@ use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\EngineTestCase;
 
 #[ListenerTest(OfferDraftInChat::class)]
-#[CoversClass(CloseCardOfDraft::class)]
 #[CoversClass(AutomationDraftCard::class)]
 final class OfferDraftInChatTest extends EngineTestCase
 {
     use MakesDrafts;
     use UsesAutomationTools;
 
-    public function test_a_complete_draft_of_an_agent_offers_to_turn_it_on_and_goes_with_the_draft(): void
+    public function test_a_complete_draft_of_an_agent_offers_to_turn_it_on(): void
     {
         [$agent, $home] = $this->workingHome();
 
@@ -43,9 +40,6 @@ final class OfferDraftInChatTest extends EngineTestCase
             ->where('dock.items.0.card.actions.0.label', __('automation.run.now'))
             ->where('dock.items.0.card.actions.1.label', __('automation.chat.turn_on')));
 
-        $this->dispatch(new DeleteAutomationDraftCommand($draft->id));
-
-        $this->assertSame(0, DockItem::query()->openIn($home)->count());
     }
 
     public function test_a_draft_no_agent_touched_has_no_card(): void

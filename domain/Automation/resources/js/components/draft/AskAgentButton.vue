@@ -8,13 +8,14 @@ import { translate } from "@shared/translate";
 import { viewerZone } from "../../timeZones";
 
 /**
- * Leaves the draft to the agent of its chat and opens that chat beside it.
+ * Leaves the draft to the agent of its chat and opens that chat beside it, unless the draft stands in that chat already.
  */
 
 // ----------[ Setup ]----------
 
 const props = defineProps<{
     ask: DraftAskData;
+    isInChat?: boolean;
 }>();
 
 // ----------[ State ]----------
@@ -29,7 +30,9 @@ function askAgent(): void {
     form.post(href, {
         preserveScroll: true,
         preserveState: true,
-        onSuccess: () => openFloatingChat(inboxId),
+        onSuccess: () => {
+            if (!props.isInChat) openFloatingChat(inboxId);
+        },
     });
 }
 </script>
@@ -37,6 +40,6 @@ function askAgent(): void {
 <template>
     <SecondaryButton size="touch" :pending="form.processing" data-ask-agent @click="askAgent">
         <Icon name="speech" :size="14" />
-        {{ translate("automation.frontend.draft.ask") }}
+        <span class="max-sm:sr-only">{{ translate("automation.frontend.draft.ask") }}</span>
     </SecondaryButton>
 </template>

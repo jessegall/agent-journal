@@ -2,11 +2,13 @@
 import PagesButton from "@components/layout/PagesButton.vue";
 import PageBar from "@components/layout/PageBar.vue";
 import Breadcrumbs from "@components/navigation/Breadcrumbs.vue";
+import { hasFloatingChat } from "@domain/chat/exports/floatingChat";
 import type { AutomationDraftPage } from "@generated/types/automation";
 import { translate } from "@shared/translate";
 import DraftBar from "../../components/draft/DraftBar.vue";
 import DraftFieldsForm from "../../components/draft/DraftFieldsForm.vue";
 import DraftHeading from "../../components/draft/DraftHeading.vue";
+import DraftMenu from "../../components/draft/DraftMenu.vue";
 import WithChoices from "../../components/page/WithChoices.vue";
 import { useDraftChanges } from "../../composables/useDraftChanges";
 
@@ -36,9 +38,11 @@ const changes = useDraftChanges(() => props.draft);
                     {{ translate("automation.frontend.chat.new_title") }}
                 </span>
             </Breadcrumbs>
+            <DraftMenu :draft="draft" />
+            <span class="flex-1" />
             <DraftBar :draft="draft" :changes="changes" />
         </PageBar>
-        <div class="min-h-0 flex-1 overflow-y-auto" scroll-region>
+        <div class="min-h-0 flex-1 overflow-y-auto" :class="{ '@min-[1080px]:pr-100': hasFloatingChat }" scroll-region>
             <article
                 class="mx-auto w-full max-w-160 px-0 pt-7.5 pb-12 @max-2xl:px-4 @max-2xl:pt-4"
                 data-automation-draft

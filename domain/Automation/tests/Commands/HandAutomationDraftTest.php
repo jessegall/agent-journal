@@ -14,7 +14,6 @@ use Domain\Automation\Tests\Support\UsesAutomationTools;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
-use Illuminate\Support\Facades\Event;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -33,13 +32,13 @@ final class HandAutomationDraftTest extends EngineTestCase
 
         $this->assertAsk($draft, $home);
 
-        Event::fake([AgentNoticeHeld::class]);
+        $this->recordEvents();
 
         $this->dispatch(self::handing($draft));
 
         $this->assertSame($agent->actorId(), $draft->refresh()->agent_actor_id->get());
 
-        Event::assertDispatched(
+        $this->assertRaised(
             AgentNoticeHeld::class,
             static fn (AgentNoticeHeld $held): bool => $held->actorId === $agent->actorId(),
         );
@@ -76,7 +75,7 @@ final class HandAutomationDraftTest extends EngineTestCase
      */
     private static function handing(AutomationDraft $draft): HandAutomationDraftCommand
     {
-        $data = HandAutomationDraftData::from(['timezone' => 'Europe/London']);
+        $data = HandAutomationDraftData::new('Europe/London');
 
         return new HandAutomationDraftCommand($draft->id, $data);
     }

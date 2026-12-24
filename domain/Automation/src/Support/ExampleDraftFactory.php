@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Automation\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Contracts\FillsInInput;
@@ -28,12 +29,12 @@ final readonly class ExampleDraftFactory
     /**
      * The fields the example gives; none when it is not there.
      *
-     * @param  Option<string>  $key
      * @param  Actor  $actor
      * @param  RecordReference  $place
+     * @param  Option<string>  $key
      * @return array<string, mixed>
      */
-    public function fieldsOf(Option $key, Actor $actor, RecordReference $place): array
+    public function fieldsOf(Actor $actor, RecordReference $place, Option $key = new None()): array
     {
         foreach ($key->flatMap($this->examples->find(...)) as $example) {
             return array_filter([

@@ -20,7 +20,7 @@ use Illuminate\Support\Arr;
 final class AskForAutomationRequest extends FormRequest
 {
     /**
-     * Only a user who can write in the chat asks its agent.
+     * Only a user who can write in the chat.
      */
     public function authorize(CurrentActor $current, UserActorType $users, PlaceAccessRegistry $places): bool
     {
@@ -47,7 +47,7 @@ final class AskForAutomationRequest extends FormRequest
     }
 
     /**
-     * What is asked.
+     * The wish as it was sent.
      */
     public function wish(): AskForAutomationData
     {

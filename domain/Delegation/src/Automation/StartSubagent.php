@@ -10,6 +10,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
 use App\Http\Data\CreationFieldData;
@@ -34,6 +35,7 @@ use Domain\Delegation\Jobs\RequestChildStart;
 use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\ProfileFilters;
 use Illuminate\Contracts\Validation\Factory;
+use Illuminate\Support\Arr;
 use Override;
 
 /**
@@ -160,24 +162,24 @@ final readonly class StartSubagent implements DeferredAction, FillsInInput
     #[Override]
     public function filledIn(Actor $actor, RecordReference $place, array $input): array
     {
-        $members = AgentFilters::forActors($this->inboxes->findMemberIds($place->id));
-        $agents = $members->ownedBy($this->ownerOf($actor))->undismissed();
+        $filters = AgentFilters::forActors($this->inboxes->findMemberIds($place->id))
+            ->ownedBy($this->ownerOf($actor))
+            ->undismissed();
 
-        foreach ($this->agents->findFirst($agents) as $agent) {
-            $input['parent'] ??= $agent->actorId;
+        $name = Option::fromArraysValue($input, 'profile')->map(mb_strtolower(...));
+        $found = [];
+
+        foreach ($this->agents->findFirst($filters) as $agent) {
+            $found['parent'] = $agent->actorId;
         }
 
-        $name = $input['profile'] ?? '';
-
-        unset($input['profile']);
-
         foreach ($this->profiles->findMany(ProfileFilters::all()->limit(self::CHOICES)) as $profile) {
-            if (mb_strtolower($profile->name) === mb_strtolower($name)) {
-                return [...$input, 'profile' => $profile->id];
+            if ($name->select(mb_strtolower($profile->name))->isDefined()) {
+                $found['profile'] ??= $profile->id;
             }
         }
 
-        return $input;
+        return [...$found, ...Arr::except($input, 'profile')];
     }
 
     /**

@@ -30,13 +30,15 @@ it("offers an automation only for a typed sentence that asks for one, and starts
     await page.setProps({ words: "Every Friday at 16:00, tell me what we shipped" });
     await page.get("[data-make-automation]").trigger("click");
 
-    expect(post).toHaveBeenCalledWith("/drafts", {
+    const started = {
         place: "inbox:c1",
         fields: {
             trigger: expect.objectContaining({ repeat: { type: "chosen_days", days: [5] } }),
             action: { key: "chat.send_message", input: { text: "Tell me what we shipped" } },
         },
-    });
+    };
+
+    expect(post).toHaveBeenCalledWith("/drafts", started, { preserveScroll: true, preserveState: true });
 });
 
 it.each([

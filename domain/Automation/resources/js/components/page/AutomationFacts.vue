@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
-import type { ChatAutomationData, Limit, ServiceState } from "@generated/types/automation";
+import type { ChatAutomationData, Limit } from "@generated/types/automation";
 import { fullDayTime } from "@shared/format";
 import { translate } from "@shared/translate";
 import { useHostedActions } from "@shared/usePageActions";
@@ -12,6 +12,7 @@ import AutomationFact from "./AutomationFact.vue";
 import DoEditor from "./DoEditor.vue";
 import FactChoice from "./FactChoice.vue";
 import { FACT_VALUE } from "./factValue";
+import IntegrationNames from "./IntegrationNames.vue";
 import WhenEditor from "./WhenEditor.vue";
 import WithChoices from "./WithChoices.vue";
 
@@ -50,9 +51,6 @@ const STATES: { value: State; label: string }[] = [
     { value: "off", label: translate("automation.frontend.page.paused") },
 ];
 
-/** The states of an integration a run can start with. */
-const WORKING: ReadonlySet<ServiceState> = new Set(["connected", "no_answer"]);
-
 // ----------[ State ]----------
 
 const opened = ref<"when" | "do" | null>(null);
@@ -86,14 +84,6 @@ const doLine = computed(() => {
 
     return [actionLabel, actionKey === SEND_MESSAGE ? target : recipient].filter((part) => part).join(" · ");
 });
-
-const integrations = computed(() =>
-    props.automation.integrations.map(({ name, state: standing, stateLabel }, index) => ({
-        name,
-        lead: index === 0 ? "" : ", ",
-        problem: WORKING.has(standing) ? null : ` · ${stateLabel}`,
-    })),
-);
 
 // ----------[ Methods ]----------
 
@@ -184,17 +174,9 @@ function save(values: Partial<AutomationValues>): void {
                 </WithChoices>
             </template>
         </AutomationFact>
-        <template v-if="integrations.length > 0">
+        <template v-if="automation.integrations.length > 0">
             <AutomationFact :term="translate('automation.frontend.page.integrations')" data-automation-integrations>
-                <span>
-                    <template v-for="{ name, lead, problem } in integrations" :key="name">
-                        <span class="whitespace-pre">{{ lead }}</span>
-                        {{ name }}
-                        <template v-if="problem">
-                            <span class="text-tone-warn">{{ problem }}</span>
-                        </template>
-                    </template>
-                </span>
+                <IntegrationNames :integrations="automation.integrations" />
             </AutomationFact>
         </template>
         <AutomationFact :term="translate('automation.frontend.limit.label')">

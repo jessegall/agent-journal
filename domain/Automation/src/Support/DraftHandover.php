@@ -13,7 +13,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 
 /**
- * Leaves a draft to the agent of its chat, which is told of it with the next message it gets.
+ * Leaves a draft to the agent of its chat, which reads of it with the next message it gets.
  */
 final readonly class DraftHandover
 {
@@ -30,8 +30,8 @@ final readonly class DraftHandover
             throw AutomationRefused::noAgent();
         }
 
-        $members = AgentFilters::forActors($this->inboxes->findMemberIds($home->id))->undismissed();
-        $agent = $this->agents->findFirst($members)->getOrThrow(AutomationRefused::noAgent());
+        $filters = AgentFilters::forActors($this->inboxes->findMemberIds($home->id))->undismissed();
+        $agent = $this->agents->findFirst($filters)->getOrThrow(AutomationRefused::noAgent());
 
         $draft->handTo($agent->actorId);
 

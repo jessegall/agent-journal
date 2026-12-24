@@ -935,6 +935,7 @@ readonly action: IntegrationActionData,
 readonly signInReference: string | null,
 readonly signInOwner: string,
 readonly needsApproval: boolean,
+readonly tokenName: string | null,
 };
 export type PreparedRequestData = {
 readonly method: ActionMethod,

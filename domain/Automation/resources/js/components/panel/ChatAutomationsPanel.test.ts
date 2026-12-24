@@ -1,7 +1,15 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, expect, it, vi } from "vitest";
-import type { ChatAutomationData, ChatAutomationsData, ChatAutomationTriggerData } from "@generated/types/automation";
+import type {
+    AutomationDraftData,
+    AutomationExampleData,
+    AutomationListItemData,
+    ChatAutomationData,
+    ChatAutomationsData,
+    ChatAutomationTriggerData,
+    ChatDraftsData,
+} from "@generated/types/automation";
 import type { ChatPanelData } from "@generated/types/chat";
 
 const choose = vi.fn();
@@ -39,6 +47,7 @@ const TIME: ChatAutomationTriggerData = {
     command: null,
     target: null,
     everyMinutes: 0,
+    interval: null,
     hasDefaultName: false,
     explanation: "",
     shownCommand: "",
@@ -86,7 +95,31 @@ function automationOf(values: Partial<ChatAutomationData> = {}): ChatAutomationD
     };
 }
 
-function draw(items: ChatAutomationData[], canChange = true) {
+const EXAMPLE = {
+    key: "standup",
+    icon: "list",
+    tone: "blue",
+    name: "Morning standup",
+    when: "Weekdays 09:00",
+    whenIcon: "clock",
+    action: "Send a message",
+    actionIcon: "speech",
+    service: null,
+} as unknown as AutomationExampleData;
+
+/** The drafts of the chat, by the ids of what stands in it. */
+function draftsOf(...ids: string[]): ChatDraftsData {
+    return {
+        items: ids.map((key) => ({ key, label: `Draft ${key}`, iconStatusLabel: "1 left" }) as AutomationListItemData),
+        drafts: ids.map((id) => ({ id }) as AutomationDraftData),
+        place: "inbox:c1",
+        createHref: "/actions/CreateAutomationDraftCommand?then=stay",
+        examples: [EXAMPLE],
+        examplesHref: "/automations/new",
+    };
+}
+
+function draw(items: ChatAutomationData[], canChange = true, drafts = draftsOf()) {
     const automations: ChatAutomationsData = {
         items,
         canChange,
@@ -94,7 +127,10 @@ function draw(items: ChatAutomationData[], canChange = true) {
         createHref: "/actions/CreateAutomationDraftCommand",
     };
 
-    return mount(ChatAutomationsPanel, { props: { panel: PANEL, automations } });
+    return mount(ChatAutomationsPanel, {
+        props: { panel: PANEL, automations, drafts },
+        global: { stubs: { PanelDraft: true } },
+    });
 }
 
 beforeEach(() => {
@@ -105,23 +141,37 @@ beforeEach(() => {
     openAutomationId.value = null;
 });
 
-it("starts a draft of a new automation, which comes back every morning", async () => {
+it("starts a draft that opens in the panel, and leads back to the list", async () => {
     const shown = draw([]);
 
-    expect(shown.text()).toContain("No automations");
-    await shown.get("[data-automation-new]").trigger("click");
+    await shown.get("[data-start-fresh]").trigger("click");
 
-    expect(post).toHaveBeenCalledWith("/actions/CreateAutomationDraftCommand", {
-        place: "inbox:c1",
-        fields: {
-            trigger: expect.objectContaining({
-                type: "time",
-                localTime: expect.stringMatching(/T09:00$/),
-                repeat: { type: "every_day" },
-            }),
-            action: { key: "chat.send_message" },
-        },
-    });
+    const [address, sent] = post.mock.calls[0];
+
+    expect(address).toBe("/actions/CreateAutomationDraftCommand?then=stay");
+    expect(sent).toMatchObject({ place: "inbox:c1", fields: { trigger: { type: "time" } } });
+
+    await shown.setProps({ drafts: draftsOf("d1") });
+
+    const opened = shown.getComponent({ name: "PanelDraft" });
+
+    expect(opened.props("draft")).toEqual({ id: "d1" });
+    opened.vm.$emit("back");
+    await flushPromises();
+    expect(shown.get("[data-chat-draft]").text()).toContain("1 left");
+});
+
+it("opens a draft of an example, and keeps the list while another draft comes in", async () => {
+    const shown = draw([automationOf()]);
+
+    await shown.setProps({ drafts: draftsOf("d1") });
+    expect(shown.findComponent({ name: "PanelDraft" }).exists()).toBe(false);
+
+    await shown.get('[data-automation-example="standup"]').trigger("click");
+    expect(post.mock.calls[0][1]).toMatchObject({ place: "inbox:c1", example: "standup" });
+
+    await shown.setProps({ drafts: draftsOf("d2", "d1") });
+    expect(shown.getComponent({ name: "PanelDraft" }).props("draft")).toEqual({ id: "d2" });
 });
 
 it("shows who made the automation in its details", async () => {

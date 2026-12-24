@@ -4,8 +4,6 @@ import BaseButton from "@components/button/BaseButton.vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Icon from "@components/icon/Icon.vue";
-import Menu from "@components/menu/Menu.vue";
-import PageActionMenuItem from "@components/menu/PageActionMenuItem.vue";
 import type { AutomationDraftData } from "@generated/types/automation";
 import { translate } from "@shared/translate";
 import type { useDraftChanges } from "../../composables/useDraftChanges";
@@ -21,6 +19,7 @@ import AskAgentButton from "./AskAgentButton.vue";
 const props = defineProps<{
     draft: AutomationDraftData;
     changes: ReturnType<typeof useDraftChanges>;
+    isInChat?: boolean;
 }>();
 
 // ----------[ Composables ]----------
@@ -51,13 +50,6 @@ function goToLeft(): void {
 
 <template>
     <template v-if="draft.canChange">
-        <Menu :label="translate('automation.frontend.draft.actions')" align="left">
-            <PageActionMenuItem :action="draft.run" />
-            <PageActionMenuItem :action="draft.delete" />
-        </Menu>
-    </template>
-    <span class="flex-1" />
-    <template v-if="draft.canChange">
         <span
             class="px-2 text-field whitespace-nowrap"
             :class="[hasFailed ? 'text-danger-text' : 'text-text-3', { 'max-sm:hidden': !hasFailed && !isUnsaved }]"
@@ -82,7 +74,7 @@ function goToLeft(): void {
             </BaseButton>
         </template>
         <template v-if="draft.ask">
-            <AskAgentButton :ask="draft.ask" />
+            <AskAgentButton :ask="draft.ask" :is-in-chat="isInChat" />
         </template>
         <PageActionButton :action="draft.turnOn" :pending="isUnsaved && !hasFailed" is-primary size="touch" />
     </template>

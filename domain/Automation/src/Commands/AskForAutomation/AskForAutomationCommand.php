@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Commands\AskForAutomation;
 
+use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Automation\Commands\AutomationCommand;
@@ -15,6 +16,7 @@ use Domain\Automation\Resources\AutomationDraftResource;
  *
  * @extends AutomationCommand<AutomationDraftResource>
  */
+#[Atomic]
 final readonly class AskForAutomationCommand extends AutomationCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

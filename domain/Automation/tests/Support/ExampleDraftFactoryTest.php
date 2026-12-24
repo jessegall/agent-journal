@@ -61,7 +61,7 @@ final class ExampleDraftFactoryTest extends EngineTestCase
             'errors' => ['errors', 'time', 'chat.send_message'],
             'tests' => ['tests', 'check', 'chat.send_message'],
             'plan' => ['plan', 'time', 'chat.send_message'],
-            'review' => ['review', 'event', 'delegation.start_child'],
+            'review' => ['review', 'event', 'delegation.start_child', ['action.input.profile']],
             'notes' => ['notes', 'time', 'chat.send_message'],
             'blocked' => ['blocked', 'said', 'notifications.create'],
             'packages' => ['packages', 'time', 'tasks.create', ['action.input.project']],

@@ -80,4 +80,12 @@ final class AutomationDraftData extends JournalData
         #[DataCollectionOf(AutomationApprovalData::class)]
         public readonly array $approvals,
     ) {}
+
+    /**
+     * The draft as a chat shows it, where turning it on leaves the user in the chat.
+     */
+    public function inChat(): self
+    {
+        return clone ($this, ['turnOn' => $this->turnOn->staying()]);
+    }
 }

@@ -113,6 +113,7 @@ return [
 
     // ----------[ Frontend ]----------
 
+    'frontend.chat.back' => 'Back',
     'frontend.chat.anyone' => 'Anyone',
     'frontend.chat.at_a_time' => 'At a time',
     'frontend.chat.do' => 'Do',
@@ -186,6 +187,7 @@ return [
     'frontend.repeat.days' => 'On these days',
     'frontend.repeat.hours' => 'Hours between',
     'frontend.repeat.label' => 'Repeats',
+    'frontend.start.all_examples' => 'All examples',
     'frontend.start.ask' => 'Ask an agent to build it',
     'frontend.start.examples' => 'Examples',
     'frontend.start.fresh' => 'Start fresh',

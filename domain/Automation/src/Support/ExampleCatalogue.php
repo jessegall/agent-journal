@@ -6,7 +6,6 @@ namespace Domain\Automation\Support;
 
 use App\Engine\Options\Option;
 use App\Enums\Icon;
-use Domain\Automation\Actions\SendMessage;
 use Domain\Automation\Dto\AutomationExample;
 use Domain\Automation\Enums\ExampleTab;
 use Domain\Automation\Enums\ExampleTone;
@@ -20,13 +19,20 @@ use Illuminate\Support\Carbon;
 final readonly class ExampleCatalogue
 {
     /**
-     * The keys of the actions of other domains the examples do.
+     * The keys of the actions the examples do.
      */
+    private const string SEND_MESSAGE = 'chat.send_message';
+
     private const string START_SUBAGENT = 'delegation.start_child';
 
     private const string MAKE_TASK = 'tasks.create';
 
     private const string NOTIFY = 'notifications.create';
+
+    /**
+     * The command that runs the tests of a project.
+     */
+    private const string RUN_TESTS = 'npm test';
 
     private const int MONDAY = 1;
 
@@ -52,10 +58,9 @@ final readonly class ExampleCatalogue
      */
     public function find(string $key): Option
     {
-        return Option::fromValue(array_find(
-            $this->all(),
-            static fn (AutomationExample $example): bool => $example->key === $key,
-        ));
+        $example = array_find($this->all(), static fn (AutomationExample $example): bool => $example->key === $key);
+
+        return Option::fromValue($example);
     }
 
     /**
@@ -106,7 +111,7 @@ final readonly class ExampleCatalogue
             'tone' => ExampleTone::Red,
             'tabs' => [ExampleTab::Tasks],
             'trigger' => self::dailyAt('09:00', RepeatType::Weekdays),
-            'actionKey' => SendMessage::KEY,
+            'actionKey' => self::SEND_MESSAGE,
             'texts' => ['text'],
             'services' => ['Sentry', 'GitHub'],
         ]);
@@ -122,8 +127,8 @@ final readonly class ExampleCatalogue
             'icon' => Icon::Terminal,
             'tone' => ExampleTone::Orange,
             'tabs' => [ExampleTab::Code],
-            'trigger' => self::check('npm test', 30, __('automation.example.tests.explanation')),
-            'actionKey' => SendMessage::KEY,
+            'trigger' => self::check(self::RUN_TESTS, 30, __('automation.example.tests.explanation')),
+            'actionKey' => self::SEND_MESSAGE,
             'texts' => ['text'],
         ]);
     }
@@ -139,7 +144,7 @@ final readonly class ExampleCatalogue
             'tone' => ExampleTone::Yellow,
             'tabs' => [ExampleTab::Reports],
             'trigger' => self::dailyAt('08:30', RepeatType::Weekdays),
-            'actionKey' => SendMessage::KEY,
+            'actionKey' => self::SEND_MESSAGE,
             'texts' => ['text'],
         ]);
     }
@@ -171,7 +176,7 @@ final readonly class ExampleCatalogue
             'tone' => ExampleTone::Cyan,
             'tabs' => [ExampleTab::Reports],
             'trigger' => self::weeklyOn(self::FRIDAY, '16:00'),
-            'actionKey' => SendMessage::KEY,
+            'actionKey' => self::SEND_MESSAGE,
             'texts' => ['text'],
         ]);
     }
@@ -186,7 +191,7 @@ final readonly class ExampleCatalogue
             'icon' => Icon::Bell,
             'tone' => ExampleTone::Orange,
             'tabs' => [ExampleTab::Alerts],
-            'trigger' => ['type' => TriggerType::Said->value, 'phrase' => __('automation.example.blocked.phrase')],
+            'trigger' => self::said(__('automation.example.blocked.phrase')),
             'actionKey' => self::NOTIFY,
             'texts' => ['text'],
         ]);
@@ -235,7 +240,7 @@ final readonly class ExampleCatalogue
             'tone' => ExampleTone::Teal,
             'tabs' => [ExampleTab::Reports],
             'trigger' => self::event('questions.answered'),
-            'actionKey' => SendMessage::KEY,
+            'actionKey' => self::SEND_MESSAGE,
             'texts' => ['text'],
         ]);
     }
@@ -326,6 +331,20 @@ final readonly class ExampleCatalogue
         return [
             'type' => TriggerType::Event->value,
             'key' => $key,
+        ];
+    }
+
+    /**
+     * Once somebody writes the phrase in the chat.
+     *
+     * @param  string  $phrase
+     * @return array<string, mixed>
+     */
+    private static function said(string $phrase): array
+    {
+        return [
+            'type' => TriggerType::Said->value,
+            'phrase' => $phrase,
         ];
     }
 

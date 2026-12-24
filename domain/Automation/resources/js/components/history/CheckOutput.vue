@@ -20,8 +20,8 @@ defineProps<{
             <summary class="cursor-pointer text-text-2">{{ translate("automation.frontend.check.output") }}</summary>
             <pre
                 class="my-1 max-h-56 overflow-auto rounded-md bg-hover p-3 font-mono text-meta wrap-anywhere whitespace-pre-wrap text-text"
-                >{{ output }}</pre
-            >
+                v-text="output"
+            />
         </details>
     </template>
 </template>

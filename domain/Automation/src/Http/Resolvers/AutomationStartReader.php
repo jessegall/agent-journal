@@ -26,7 +26,7 @@ final readonly class AutomationStartReader
     public function __construct(
         private CurrentActor $current,
         private AutomationHomePages $homes,
-        private ExampleCatalogue $examples,
+        private ExampleCatalogue $catalogue,
         private ActionRegistry $actions,
         private TriggerRegistry $triggers,
     ) {}
@@ -39,10 +39,20 @@ final readonly class AutomationStartReader
         return AutomationStartData::from([
             'places' => $this->homes->startPlaces($this->current->actor()),
             'tabs' => ExampleTabData::listed(),
-            'examples' => array_map($this->cardOf(...), $this->examples->all()),
+            'examples' => $this->examples(),
             'createHref' => ReaderActionAddress::withoutRecord(CreateAutomationDraftCommand::class),
             'askHref' => route('automations.ask'),
         ]);
+    }
+
+    /**
+     * Each example as a card.
+     *
+     * @return list<AutomationExampleData>
+     */
+    public function examples(): array
+    {
+        return array_map($this->cardOf(...), $this->catalogue->all());
     }
 
     /**
@@ -51,7 +61,6 @@ final readonly class AutomationStartReader
     private function cardOf(AutomationExample $example): AutomationExampleData
     {
         $action = $this->actions->actionOf($example->actionKey)->describe();
-        $services = $example->services;
 
         return AutomationExampleData::from([
             'key' => $example->key,
@@ -64,7 +73,7 @@ final readonly class AutomationStartReader
             'when' => $example->text('when'),
             'actionIcon' => $action->icon,
             'action' => $action->label,
-            'service' => Option::fromValue($services[0] ?? null),
+            'service' => $example->services[0] ?? null,
         ]);
     }
 

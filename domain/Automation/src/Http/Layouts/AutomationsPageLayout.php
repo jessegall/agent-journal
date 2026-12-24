@@ -155,12 +155,12 @@ abstract class AutomationsPageLayout extends ListPageLayout
     }
 
     /**
-     * The start of a new automation: a chat to ask in, and the examples.
+     * The start of a new automation: a box for a wish, and the examples.
      */
     #[Override]
     final protected function landing(): Option
     {
-        return new Some(new AutomationLandingData($this->starts->read()));
+        return new Some(AutomationLandingData::from(['start' => $this->starts->read()]));
     }
 
     /**

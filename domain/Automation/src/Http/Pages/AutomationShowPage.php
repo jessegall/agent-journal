@@ -119,8 +119,6 @@ final class AutomationShowPage extends AutomationsPageLayout
     {
         $home = $this->request->record()->homeReference();
 
-        $page = $this->places->forType($home->type);
-
-        return $page->getOrThrow(new NotFoundHttpException());
+        return $this->places->forType($home->type)->getOrThrow(new NotFoundHttpException());
     }
 }

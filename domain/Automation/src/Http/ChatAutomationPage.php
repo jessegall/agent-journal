@@ -75,8 +75,8 @@ final readonly class ChatAutomationPage implements AutomationHomePage
     #[Override]
     public function startPlaces(Actor $viewer): array
     {
-        $shown = InboxFilters::shownTo($viewer)->withMembers()->limit(self::OFFERED);
-        $chats = $this->inboxes->findMany($shown);
+        $filters = InboxFilters::shownTo($viewer)->withMembers()->limit(self::OFFERED);
+        $chats = $this->inboxes->findMany($filters);
         $ids = $chats->map(static fn (InboxContract $chat): string => $chat->id)->values()->all();
         $writable = $this->inboxes->findMany(InboxFilters::writableBy($viewer)->only($ids))->keyBy('id');
         $marks = $this->marksIn($chats);
@@ -101,7 +101,7 @@ final readonly class ChatAutomationPage implements AutomationHomePage
     /**
      * The mark of each agent in the chats, by the id of the agent.
      *
-     * @param  Collection<int, InboxContract>  $chats
+     * @param  Collection<string, covariant InboxContract>  $chats
      * @return array<string, DriverMarkData>
      */
     private function marksIn(Collection $chats): array

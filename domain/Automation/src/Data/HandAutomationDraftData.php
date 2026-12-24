@@ -19,4 +19,12 @@ final class HandAutomationDraftData extends CommandData
         #[Rule('timezone:all_with_bc')]
         public readonly string $timezone,
     ) {}
+
+    /**
+     * The time zone, checked by its rule.
+     */
+    public static function new(string $timezone): static
+    {
+        return self::validateAndCreate(get_defined_vars());
+    }
 }

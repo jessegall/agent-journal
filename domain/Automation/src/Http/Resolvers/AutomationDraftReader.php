@@ -271,7 +271,7 @@ final readonly class AutomationDraftReader
     /**
      * The address that saves something of the draft without a notice.
      *
-     * @param  class-string<ChangeAutomationDraftCommand|MoveAutomationDraftCommand>  $command
+     * @param  class-string<ChangeAutomationDraftCommand|HandAutomationDraftCommand|MoveAutomationDraftCommand>  $command
      * @param  AutomationDraft  $draft
      * @return string
      */

@@ -70,8 +70,8 @@ function answer(): void {
     send(given.value);
 }
 
-function send(words: string): void {
-    form.answer = words;
+function send(chosenAnswer: string): void {
+    form.answer = chosenAnswer;
     form.post(props.question.answerUrl, {
         preserveScroll: true,
         preserveState: true,
@@ -87,57 +87,59 @@ function send(words: string): void {
 
 <template>
     <p class="mb-3 text-body whitespace-pre-wrap text-text-2" v-text="question.context" />
-    <template v-if="question.isOpen && IS_PRESSED">
-        <div class="flex flex-wrap justify-end gap-2" role="group" :aria-label="ANSWER_LABEL" data-question-buttons>
-            <template v-for="choice in question.choices" :key="choice.label">
-                <SecondaryButton
-                    size="touch"
-                    :pending="form.processing && form.answer === choice.label"
-                    :disabled="form.processing"
-                    :data-question-choice="choice.label"
-                    @click="send(choice.label)"
-                >
-                    {{ choice.label }}
-                </SecondaryButton>
-            </template>
-        </div>
-        <template v-if="form.errors.answer">
-            <FieldNote tone="error" class="mt-2">{{ form.errors.answer }}</FieldNote>
-        </template>
-    </template>
-    <template v-else-if="question.isOpen">
-        <form class="flex flex-col gap-2" data-question-answer-form @submit.prevent="answer">
-            <template v-if="HAS_CHOICES">
-                <QuestionChoices
-                    v-model="chosen"
-                    :label="ANSWER_LABEL"
-                    :choices="question.choices"
-                    :takes-several="question.takesSeveral"
-                />
-                <template v-if="question.takesSeveral">
-                    <FieldNote tone="hint">{{ SEVERAL_NOTE }}</FieldNote>
+    <template v-if="question.isOpen">
+        <template v-if="IS_PRESSED">
+            <div class="flex flex-wrap justify-end gap-2" role="group" :aria-label="ANSWER_LABEL" data-question-buttons>
+                <template v-for="choice in question.choices" :key="choice.label">
+                    <SecondaryButton
+                        size="touch"
+                        :pending="form.processing && form.answer === choice.label"
+                        :disabled="form.processing"
+                        :data-question-choice="choice.label"
+                        @click="send(choice.label)"
+                    >
+                        {{ choice.label }}
+                    </SecondaryButton>
                 </template>
-            </template>
-            <Textarea
-                v-model="words"
-                class="field-sizing-content resize-none! min-h-8.5! py-1.5! @max-[480px]:min-h-11! @max-[480px]:py-2.5! @max-[480px]:text-title!"
-                :rows="1"
-                :placeholder="ANSWER_PLACEHOLDER"
-                :aria-label="ANSWER_PLACEHOLDER"
-            />
+            </div>
             <template v-if="form.errors.answer">
-                <FieldNote tone="error">{{ form.errors.answer }}</FieldNote>
+                <FieldNote tone="error" class="mt-2">{{ form.errors.answer }}</FieldNote>
             </template>
-            <PrimaryButton
-                type="submit"
-                size="small"
-                class="self-end @max-[480px]:h-10"
-                :pending="form.processing"
-                :disabled="given === ''"
-            >
-                {{ ANSWER_LABEL }}
-            </PrimaryButton>
-        </form>
+        </template>
+        <template v-else>
+            <form class="flex flex-col gap-2" data-question-answer-form @submit.prevent="answer">
+                <template v-if="HAS_CHOICES">
+                    <QuestionChoices
+                        v-model="chosen"
+                        :label="ANSWER_LABEL"
+                        :choices="question.choices"
+                        :takes-several="question.takesSeveral"
+                    />
+                    <template v-if="question.takesSeveral">
+                        <FieldNote tone="hint">{{ SEVERAL_NOTE }}</FieldNote>
+                    </template>
+                </template>
+                <Textarea
+                    v-model="words"
+                    class="field-sizing-content resize-none! min-h-8.5! py-1.5! @max-[480px]:min-h-11! @max-[480px]:py-2.5! @max-[480px]:text-title!"
+                    :rows="1"
+                    :placeholder="ANSWER_PLACEHOLDER"
+                    :aria-label="ANSWER_PLACEHOLDER"
+                />
+                <template v-if="form.errors.answer">
+                    <FieldNote tone="error">{{ form.errors.answer }}</FieldNote>
+                </template>
+                <PrimaryButton
+                    type="submit"
+                    size="small"
+                    class="self-end @max-[480px]:h-10"
+                    :pending="form.processing"
+                    :disabled="given === ''"
+                >
+                    {{ ANSWER_LABEL }}
+                </PrimaryButton>
+            </form>
+        </template>
     </template>
     <template v-else-if="question.answer">
         <p

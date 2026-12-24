@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Commands\HandAutomationDraft;
 
+use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
@@ -18,6 +19,7 @@ use Domain\Automation\Models\AutomationDraft;
  *
  * @extends AutomationCommand<null>
  */
+#[Atomic]
 #[PageCommand]
 final readonly class HandAutomationDraftCommand extends AutomationCommand implements AuthenticatedCommand, ChangesDraft
 {

@@ -10,9 +10,8 @@ use Domain\Automation\Models\AutomationDraft;
 use Domain\Automation\Tests\Support\UsesAutomationTools;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Core\Inboxes\Models\Message;
-use Illuminate\Support\Facades\Event;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
@@ -25,9 +24,9 @@ final class AskForAutomationTest extends EngineTestCase
     {
         [$agent, $home, $user] = $this->workingHome();
 
-        Event::fake([AgentNoticeHeld::class]);
+        $this->recordEvents();
 
-        $answer = $this->post(route('automations.ask'), [
+        $response = $this->post(route('automations.ask'), [
             'place' => self::chat($home),
             'body' => 'Every weekday at 9, look for new errors.',
             'timezone' => 'Europe/London',
@@ -35,14 +34,14 @@ final class AskForAutomationTest extends EngineTestCase
 
         $draft = AutomationDraft::query()->sole();
 
-        $answer->assertRedirect(route('automation_drafts.show', $draft->id));
+        $response->assertRedirect(route('automation_drafts.show', $draft->id));
 
         $this->assertSame([], $draft->fields);
         $this->assertSame($user->actorId(), $draft->actor_id);
         $this->assertSame($agent->actorId(), $draft->agent_actor_id->get());
-        $this->assertSame('Every weekday at 9, look for new errors.', Message::query()->sole()->body);
+        $this->assertSame(['Every weekday at 9, look for new errors.'], $this->bodiesIn($home));
 
-        Event::assertDispatched(
+        $this->assertRaised(
             AgentNoticeHeld::class,
             static fn (AgentNoticeHeld $held): bool => $held->actorId === $agent->actorId(),
         );
@@ -59,7 +58,8 @@ final class AskForAutomationTest extends EngineTestCase
 
         $empty = $this->domain(InboxesApi::class)->create('No agent here', $this->actor());
 
-        $this->from('/automations/new')
+        $this->withExceptionHandling()
+            ->from('/automations/new')
             ->post(route('automations.ask'), ['place' => self::chat($empty->id), ...$wish])
             ->assertSessionHasErrors('form');
 
@@ -74,7 +74,20 @@ final class AskForAutomationTest extends EngineTestCase
             ->assertForbidden();
 
         $this->assertSame(0, AutomationDraft::query()->count());
-        $this->assertSame(0, Message::query()->count());
+        $this->assertSame([], $this->bodiesIn($home));
+    }
+
+    /**
+     * What stands in the chat.
+     *
+     * @param  string  $inboxId
+     * @return list<string>
+     */
+    private function bodiesIn(string $inboxId): array
+    {
+        $messages = $this->domain(InboxesApi::class)->findMessages(MessageFilters::inInbox($inboxId));
+
+        return $messages->pluck('body')->values()->all();
     }
 
     /**

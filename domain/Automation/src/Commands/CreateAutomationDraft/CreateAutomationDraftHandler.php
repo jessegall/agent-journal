@@ -33,7 +33,7 @@ final readonly class CreateAutomationDraftHandler extends CommandHandler
     {
         $data = $command->data;
         $home = RecordReference::fromText($data->place);
-        $known = $this->examples->fieldsOf($data->example, $actor, $home);
+        $known = $this->examples->fieldsOf($actor, $home, $data->example);
         $chosen = $this->fields->checked($data->fields);
         $given = new DraftDefinition($known)->with($chosen)->fields;
         $fields = $this->services->checkedIn($actor, $home, new ServiceUseBag(), $given);

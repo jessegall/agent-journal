@@ -39,7 +39,6 @@ const integrations = computed(() =>
     props.draft.integrations.filter(({ key }) => fields.value.integrations?.[key] !== undefined),
 );
 
-/** The part an agent writes in now: the first one with something left. */
 const writing = computed(() => {
     if (!props.draft.isWriting) return null;
 

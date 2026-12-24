@@ -17,6 +17,7 @@ use Domain\Automation\Http\Cards\AutomationsCard;
 use Domain\Automation\Mcp\Tools\CreateAutomationTool;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Tests\Support\AutomatesChats;
+use Domain\Automation\Tests\Support\MakesDrafts;
 use Domain\Chat\Tests\Support\OpensCards;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\Agent;
@@ -45,6 +46,7 @@ use Tests\Support\EngineTestCase;
 final class AutomationsCardTest extends EngineTestCase
 {
     use AutomatesChats;
+    use MakesDrafts;
     use OpensCards;
     use SeedsAccounts;
     use SeedsInbox;
@@ -355,6 +357,43 @@ final class AutomationsCardTest extends EngineTestCase
         ]);
     }
 
+    public function test_a_draft_is_started_and_turned_on_without_leaving_the_chat(): void
+    {
+        $chat = $this->inboxWith($this->actor(), $this->newActor());
+        $drafts = $this->draftsIn($chat->id);
+
+        $this->assertSame([], $drafts['drafts']);
+        $this->assertCount(5, $drafts['examples']);
+
+        $this->fromChat($chat->id)
+            ->post($drafts['createHref'], [
+                'place' => $drafts['place'],
+                'fields' => self::completeFields(),
+            ])
+            ->assertRedirect(route('chats.show', $chat->id));
+
+        $draft = $this->draftsIn($chat->id)['drafts'][0];
+
+        $this->assertSame([], $draft['left']);
+
+        $this->fromChat($chat->id)
+            ->post($draft['turnOn']['href'])
+            ->assertRedirect(route('chats.show', $chat->id));
+
+        $this->assertSame([], $this->draftsIn($chat->id)['items']);
+        $this->assertCount(1, $this->reachCardIn($chat->id)['items']);
+    }
+
+    /**
+     * The drafts of the card, read as the browser does when opening it.
+     *
+     * @return array<string, mixed>
+     */
+    private function draftsIn(string $home): array
+    {
+        return $this->cardIn($home)['drafts'];
+    }
+
     /**
      * @return array{string, string, string}
      */
@@ -391,18 +430,28 @@ final class AutomationsCardTest extends EngineTestCase
     }
 
     /**
-     * Reads only the card, as the browser does when opening it.
+     * The automations of the card.
      *
      * @return array<string, mixed>
      */
     private function reachCardIn(string $home): array
+    {
+        return $this->cardIn($home)['automations'];
+    }
+
+    /**
+     * Reads only the card, as the browser does when opening it.
+     *
+     * @return array<string, mixed>
+     */
+    private function cardIn(string $home): array
     {
         $url = route('chats.show', $home);
         $name = AutomationsCard::contentName();
         $reload = new ReloadRequest($url, 'chat/Chat', '', only: $name, app: $this->app);
         $page = $reload()->assertSuccessful()->viewData('page');
 
-        return data_get($page['props'], "{$name}.automations");
+        return data_get($page['props'], $name);
     }
 
     public function test_the_form_of_the_card_makes_changes_switches_and_deletes_an_automation(): void

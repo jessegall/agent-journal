@@ -345,7 +345,7 @@ readonly items: (ChatMessageEntryData| ChatMarkEntryData| AgentChangeEntryData| 
 readonly previousPosition: string | null,
 readonly isAtEnd: boolean,
 readonly changeCursor: string,
-readonly firstUnreadKey: string | null,
+readonly openedAtKey: string | null,
 };
 export type ChatEntryPage = {
 readonly records: (undefined | undefined)[],

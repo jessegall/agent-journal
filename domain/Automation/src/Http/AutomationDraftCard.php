@@ -7,7 +7,6 @@ namespace Domain\Automation\Http;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\Attributes\ReloadSignal;
 use Domain\Automation\Data\AutomationDraftCardData;
-use Domain\Automation\Data\AutomationDraftData;
 use Domain\Automation\Events\AutomationDraftEvent;
 use Domain\Automation\Http\Resolvers\AutomationDraftReader;
 use Domain\Automation\Models\AutomationDraft;
@@ -46,7 +45,7 @@ final readonly class AutomationDraftCard extends RecordCard
 
         foreach (AutomationDraft::query()->findMany($recordIds) as $draft) {
             $cards[$draft->id] = $this->reader->findData($draft)
-                ->map(static fn (AutomationDraftData $data): AutomationDraftCardData => AutomationDraftCardData::of($data))
+                ->map(AutomationDraftCardData::of(...))
                 ->getOrCall(static fn (): AutomationDraftCardData => AutomationDraftCardData::hidden($draft));
         }
 
@@ -61,6 +60,6 @@ final readonly class AutomationDraftCard extends RecordCard
     {
         $drafts = AutomationDraft::query()->findMany(array_column($records, 'id'));
 
-        return array_values($drafts->map(static fn (AutomationDraft $draft) => $draft->homeReference())->all());
+        return $drafts->map(static fn (AutomationDraft $draft) => $draft->homeReference())->values()->all();
     }
 }
