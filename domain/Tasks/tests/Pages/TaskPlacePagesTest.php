@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Pages;
 
+use Domain\Tasks\Enums\TaskHolding;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Some;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
@@ -80,7 +81,7 @@ final class TaskPlacePagesTest extends EngineTestCase
 
         Task::query()->whereKey($lost->id)->update([
             'holder_actor_id' => null,
-            'needs_holder' => true,
+            'holding' => TaskHolding::Lost,
         ]);
 
         $this->assertListed('holder='.$user->actorId(), $own);

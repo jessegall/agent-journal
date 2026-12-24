@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\States;
 
+use Domain\Tasks\Enums\TaskHolding;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Drivers\Enums\HookDecision;
@@ -224,7 +225,10 @@ final class NextTaskStateTest extends EngineTestCase
 
         $this->finishStartedTaskOf($agent);
 
-        Task::query()->whereKey($open->id)->update(['holder_actor_id' => null]);
+        Task::query()->whereKey($open->id)->update([
+            'holder_actor_id' => null,
+            'holding' => TaskHolding::Anyone,
+        ]);
 
         $this->assertSame('', $this->linesAfter($agent, ToolType::Journal));
         $this->assertSame(TaskStatus::Open, Task::query()->findOrFail($open->id)->status);

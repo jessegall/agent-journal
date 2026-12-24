@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Overview;
 
+use Domain\Tasks\Enums\TaskHolding;
 use App\Engine\Actors\Contracts\Actor;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
@@ -33,7 +34,10 @@ final class TaskOverviewSectionTest extends EngineTestCase
 
         $this->dispatch(new UpdateTaskCommand($started->id, UpdateTaskData::fromTaskStatus(TaskStatus::Started)));
 
-        Task::query()->whereKey($free->id)->update(['holder_actor_id' => null]);
+        Task::query()->whereKey($free->id)->update([
+            'holder_actor_id' => null,
+            'holding' => TaskHolding::Anyone,
+        ]);
 
         $ofParent = $this->linesFor($parent);
         $ofChild = $this->linesFor($child);

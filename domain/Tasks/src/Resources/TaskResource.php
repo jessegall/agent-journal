@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Resources;
 
+use Domain\Tasks\Enums\TaskPlace;
+use Domain\Tasks\Enums\TaskHolding;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
@@ -32,9 +34,9 @@ final class TaskResource extends JournalResource implements ActionNotice, Create
      * @param  Option<string>  $holderActorId
      * @param  Option<string>  $giverActorId
      * @param  Option<string>  $projectId
-     * @param  bool  $needsHolder
+     * @param  TaskHolding  $holding
      * @param  int  $holderRevision
-     * @param  bool  $isProjectKnown
+     * @param  TaskPlace  $place
      * @param  int  $projectChanges
      * @param  int  $number
      * @param  string  $title
@@ -55,9 +57,9 @@ final class TaskResource extends JournalResource implements ActionNotice, Create
         public readonly Option $holderActorId,
         public readonly Option $giverActorId,
         public readonly Option $projectId,
-        public readonly bool $needsHolder,
+        public readonly TaskHolding $holding,
         public readonly int $holderRevision,
-        public readonly bool $isProjectKnown,
+        public readonly TaskPlace $place,
         public readonly int $projectChanges,
         public readonly int $number,
         public readonly string $title,

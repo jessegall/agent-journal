@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Support;
 
+use Domain\Tasks\Enums\TaskHolding;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Command;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
@@ -127,7 +128,7 @@ final class TaskAccessTest extends EngineTestCase
 
         $this->dispatch(new DeleteAgentCommand($gone->id, DeleteAgentData::new()));
 
-        $this->assertTrue(Task::query()->findOrFail($taskId)->needs_holder);
+        $this->assertSame(TaskHolding::Lost, Task::query()->findOrFail($taskId)->holding);
         $this->assertRefused($gone, $this->logOn($taskId), 'Only a user or an agent');
         $this->assertRefused($other, $this->moveTo($taskId, TaskStatus::Started), 'Only the user can give it');
         $this->assertSame([], $this->app->make(TaskOverviewSection::class)->linesFor($other));
@@ -135,7 +136,7 @@ final class TaskAccessTest extends EngineTestCase
         $this->dispatch($this->moveTo($taskId, TaskStatus::Started));
 
         $this->assertTrue(Task::query()->findOrFail($taskId)->isHeldBy($user));
-        $this->assertFalse(Task::query()->findOrFail($taskId)->needs_holder);
+        $this->assertSame(TaskHolding::Held, Task::query()->findOrFail($taskId)->holding);
     }
 
     public function test_existing_tasks_stay_with_their_maker_and_those_of_a_deleted_agent_need_somebody(): void
@@ -147,17 +148,24 @@ final class TaskAccessTest extends EngineTestCase
 
         $this->dispatch(new DeleteAgentCommand($gone->id, DeleteAgentData::new()));
 
-        $migration = require base_path('domain/Tasks/database/migrations/2026_12_31_430000_give_every_task_a_holder.php');
+        $folder = base_path('domain/Tasks/database/migrations');
+        $holders = require "{$folder}/2026_12_31_430000_give_every_task_a_holder.php";
+        $answers = require "{$folder}/2027_01_13_100000_say_in_one_column_who_has_a_task_and_where_it_belongs.php";
 
-        $migration->down();
-        $migration->up();
+        $answers->down();
+        $holders->down();
+        $holders->up();
+        $answers->up();
 
         $tasks = Task::query()->findOrFail($taskIds)->sortBy('number')->values();
 
         $this->assertTrue($tasks[0]->isHeldBy($user));
         $this->assertTrue($tasks[1]->isHeldBy($agent));
         $this->assertTrue($tasks[2]->holder_actor_id->isEmpty());
-        $this->assertSame([false, false, true], $tasks->pluck('needs_holder')->all());
+        $this->assertSame(
+            [TaskHolding::Held, TaskHolding::Held, TaskHolding::Lost],
+            $tasks->pluck('holding')->all(),
+        );
     }
 
     /**

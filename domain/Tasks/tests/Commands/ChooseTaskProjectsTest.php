@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands;
 
+use Domain\Tasks\Enums\TaskPlace;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Http\Data\DialogReferenceData;
@@ -103,10 +104,10 @@ final class ChooseTaskProjectsTest extends EngineTestCase
         $this->dispatch(new MoveTaskCommand($moved->id, MoveTaskData::new($project->id)));
         $this->dispatch(new UndoTaskProjectsCommand(TaskProjectChoice::query()->sole()->id));
 
-        $this->assertFalse($kept->refresh()->is_project_known);
+        $this->assertSame(TaskPlace::Unknown, $kept->refresh()->place);
         $this->assertTrue($kept->project_id->isEmpty());
         $this->assertSame($project->id, $moved->refresh()->project_id->getOrElse(null));
-        $this->assertFalse($left->refresh()->is_project_known);
+        $this->assertSame(TaskPlace::Unknown, $left->refresh()->place);
         $this->assertSame(0, TaskProjectChoice::query()->count());
     }
 
@@ -161,7 +162,7 @@ final class ChooseTaskProjectsTest extends EngineTestCase
 
         Task::query()->whereKey($made->id)->update([
             'project_id' => null,
-            'is_project_known' => false,
+            'place' => TaskPlace::Unknown,
         ]);
 
         return Task::query()->findOrFail($made->id);

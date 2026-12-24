@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands;
 
+use Domain\Tasks\Enums\TaskHolding;
 use App\Engine\Actors\Contracts\Actor;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Data\DeleteAgentData;
@@ -194,7 +195,7 @@ final class AssignTaskTest extends EngineTestCase
         $this->dispatch(new DeleteAgentCommand($child->id, DeleteAgentData::new()));
 
         $this->assertTrue($task->fresh()?->isHeldBy($parent));
-        $this->assertFalse($task->fresh()->needs_holder);
+        $this->assertSame(TaskHolding::Held, $task->fresh()->holding);
     }
 
     public function test_a_new_task_is_made_for_another_or_for_anyone(): void
@@ -208,7 +209,7 @@ final class AssignTaskTest extends EngineTestCase
         $this->assertSame($agent->actorId, $given->holderActorId->get());
         $this->assertStringContainsString("Tester gave you task {$given->number}", $this->heardBy($agent));
         $this->assertTrue($free->holderActorId->isEmpty());
-        $this->assertFalse($free->needsHolder);
+        $this->assertSame(TaskHolding::Anyone, $free->holding);
     }
 
     /**

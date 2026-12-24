@@ -456,7 +456,7 @@ abstract class TasksPageLayout extends ListPageLayout
     {
         return $this->scoped(Task::query())
             ->withStatuses(...$statuses)
-            ->where('needs_holder', false)
+            ->notLost()
             ->nextFirst()
             ->limit(self::LANDING_MAXIMUM)
             ->get();

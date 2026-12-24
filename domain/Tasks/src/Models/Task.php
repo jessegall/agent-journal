@@ -40,6 +40,8 @@ use Domain\Tasks\Data\TaskListItemData;
 use Domain\Tasks\Data\TaskReaderData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Dto\TaskLogView;
+use Domain\Tasks\Enums\TaskHolding;
+use Domain\Tasks\Enums\TaskPlace;
 use Domain\Tasks\Enums\TaskPriority;
 use Domain\Tasks\Enums\TaskStart;
 use Domain\Tasks\Enums\TaskStatus;
@@ -85,10 +87,10 @@ use ValueError;
  * @property int $priority
  * @property ClearableOption<int> $complexity
  * @property ClearableOption<string> $holder_actor_id
- * @property bool $needs_holder
+ * @property TaskHolding $holding
  * @property ClearableOption<string> $started_at
  * @property ClearableOption<string> $project_id
- * @property bool $is_project_known
+ * @property TaskPlace $place
  * @property int $project_changes
  * @property ClearableOption<string> $giver_actor_id
  * @property int $holder_revision
@@ -188,10 +190,10 @@ final class Task extends RootModel implements
     protected $attributes = [
         'status' => TaskStatus::Open,
         'priority' => TaskPriority::Normal->value,
-        'needs_holder' => false,
+        'holding' => TaskHolding::Anyone,
         'holder_revision' => 1,
         'start' => TaskStart::ByItself,
-        'is_project_known' => true,
+        'place' => TaskPlace::Outside,
         'project_changes' => 0,
     ];
 
@@ -214,13 +216,13 @@ final class Task extends RootModel implements
             'outcome' => ClearableOption::class,
             'complexity' => ClearableOption::class,
             'holder_actor_id' => ClearableOption::class,
-            'needs_holder' => 'boolean',
+            'holding' => TaskHolding::class,
             'giver_actor_id' => ClearableOption::class,
             'holder_revision' => 'integer',
             'started_at' => ClearableOption::class,
             'start' => TaskStart::class,
             'project_id' => ClearableOption::class,
-            'is_project_known' => 'boolean',
+            'place' => TaskPlace::class,
         ];
     }
 
@@ -240,11 +242,11 @@ final class Task extends RootModel implements
         $task = new self();
 
         $task->setActor($actor);
-        $task->setHolder($holder);
+        $task->leaveWith($holder);
 
         $task->fillFromData($data);
 
-        $task->project_id = $projectId->getOrElse(null);
+        $task->setProject($projectId);
 
         $task->save();
 
@@ -298,13 +300,12 @@ final class Task extends RootModel implements
 
         $this->stopWork();
 
-        $this->needs_holder = false;
         $this->start = TaskStart::ByItself;
         $this->holder_revision += 1;
 
         $this->giver_actor_id = $giver->map(static fn (Actor $from): string => $from->actorId());
 
-        $this->setHolder($holder);
+        $this->leaveWith($holder);
 
         $this->saveChange();
 
@@ -339,7 +340,7 @@ final class Task extends RootModel implements
     {
         $isThere = $this->project_id->isSameAs($projectId);
 
-        if ($isThere && $this->is_project_known) {
+        if ($isThere && $this->place->isNot(TaskPlace::Unknown)) {
             return false;
         }
 
@@ -377,7 +378,7 @@ final class Task extends RootModel implements
     {
         $this->project_id->clear();
 
-        $this->is_project_known = false;
+        $this->place = TaskPlace::Unknown;
         $this->project_changes += 1;
 
         unset($this->selectedProject);
@@ -392,7 +393,7 @@ final class Task extends RootModel implements
     {
         $this->holder_actor_id->clear();
 
-        $this->needs_holder = true;
+        $this->holding = TaskHolding::Lost;
         $this->holder_revision += 1;
 
         $this->saveChange();
@@ -500,9 +501,7 @@ final class Task extends RootModel implements
      */
     public function isWith(Option $holder): bool
     {
-        return $holder->map($this->isHeldBy(...))->getOrElse(
-            $this->holder_actor_id->isEmpty() && ! $this->needs_holder,
-        );
+        return $holder->map($this->isHeldBy(...))->getOrElse($this->holding->is(TaskHolding::Anyone));
     }
 
     /**
@@ -556,7 +555,7 @@ final class Task extends RootModel implements
      */
     public function holderName(): string
     {
-        if ($this->needs_holder) {
+        if ($this->holding->is(TaskHolding::Lost)) {
             return __('tasks.holder.needed');
         }
 
@@ -580,7 +579,7 @@ final class Task extends RootModel implements
      */
     public function projectName(): string
     {
-        if (! $this->is_project_known) {
+        if ($this->place->is(TaskPlace::Unknown)) {
             return __('tasks.project.unknown');
         }
 
@@ -755,14 +754,37 @@ final class Task extends RootModel implements
     }
 
     /**
+     * Sets who has the task; none leaves it to anyone.
+     *
+     * @param  Option<Actor>  $holder
+     */
+    private function leaveWith(Option $holder): void
+    {
+        $this->setHolder($holder);
+
+        $this->holding = $holder->isDefined() ? TaskHolding::Held : TaskHolding::Anyone;
+    }
+
+    /**
+     * Sets the project of the task; none puts it outside every project.
+     *
+     * @param  Option<string>  $projectId
+     */
+    private function setProject(Option $projectId): void
+    {
+        $this->project_id = $projectId->getOrElse(null);
+        $this->place = $projectId->isDefined() ? TaskPlace::Project : TaskPlace::Outside;
+    }
+
+    /**
      * Writes down the project of the task, which is known from then on.
      *
      * @param  Option<string>  $projectId
      */
     private function putIn(Option $projectId): void
     {
-        $this->project_id = $projectId->getOrElse(null);
-        $this->is_project_known = true;
+        $this->setProject($projectId);
+
         $this->project_changes += 1;
 
         unset($this->selectedProject);
@@ -898,7 +920,18 @@ final class Task extends RootModel implements
     #[Scope]
     protected function needingHolder(Builder $query): void
     {
-        $query->notEnded()->where('needs_holder', true);
+        $query->notEnded()->where('holding', TaskHolding::Lost);
+    }
+
+    /**
+     * Leaves out the tasks whose holder is gone.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function notLost(Builder $query): void
+    {
+        $query->where('holding', '!=', TaskHolding::Lost);
     }
 
     /**
@@ -909,7 +942,7 @@ final class Task extends RootModel implements
     #[Scope]
     protected function forAnyone(Builder $query): void
     {
-        $query->whereNull('holder_actor_id')->where('needs_holder', false);
+        $query->where('holding', TaskHolding::Anyone);
     }
 
     /**
@@ -946,8 +979,8 @@ final class Task extends RootModel implements
     #[Scope]
     protected function workableIn(Builder $query, Option $projectId): void
     {
-        $query->where('is_project_known', true)->where(static fn (Builder $tasks): Builder => $tasks
-            ->whereNull('project_id')
+        $query->where(static fn (Builder $tasks): Builder => $tasks
+            ->where('place', TaskPlace::Outside)
             ->orWhereIn('project_id', [...$projectId]));
     }
 
@@ -1034,7 +1067,7 @@ final class Task extends RootModel implements
     #[Scope]
     protected function ofNoProject(Builder $query): void
     {
-        $query->whereNull('project_id')->where('is_project_known', true);
+        $query->where('place', TaskPlace::Outside);
     }
 
     /**
@@ -1045,7 +1078,7 @@ final class Task extends RootModel implements
     #[Scope]
     protected function ofUnknownProject(Builder $query): void
     {
-        $query->where('is_project_known', false);
+        $query->where('place', TaskPlace::Unknown);
     }
 
     /**
@@ -1192,7 +1225,7 @@ final class Task extends RootModel implements
     protected function forPanelList(Builder $query): void
     {
         $query
-            ->select(['id', 'number', 'title', 'status', 'priority', 'holder_actor_id', 'needs_holder'])
+            ->select(['id', 'number', 'title', 'status', 'priority', 'holder_actor_id', 'holding'])
             ->selectRaw(<<<'SQL'
                 greatest(
                     updated_at,

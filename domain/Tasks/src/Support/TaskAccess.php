@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support;
 
+use Domain\Tasks\Enums\TaskPlace;
+use Domain\Tasks\Enums\TaskHolding;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\UserActorType;
@@ -70,7 +72,7 @@ final readonly class TaskAccess
 
         $this->assertAgentThere($actor);
 
-        if ($task->needs_holder) {
+        if ($task->holding->is(TaskHolding::Lost)) {
             throw TaskRefused::untaken($task);
         }
 
@@ -78,7 +80,7 @@ final readonly class TaskAccess
             throw TaskRefused::notOpen($task->number, $task->status->label());
         }
 
-        if (! $task->is_project_known) {
+        if ($task->place->is(TaskPlace::Unknown)) {
             throw TaskRefused::projectUnknown($task->number);
         }
 

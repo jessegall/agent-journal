@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Commands;
 
+use Domain\Tasks\Enums\TaskPlace;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -91,7 +92,7 @@ final class MoveTaskTest extends EngineTestCase
         $other = $this->taskOf($host, $elsewhere->id);
         $unknown = $this->taskOf($host);
 
-        Task::query()->whereKey($unknown->id)->update(['is_project_known' => false]);
+        Task::query()->whereKey($unknown->id)->update(['project_id' => null, 'place' => TaskPlace::Unknown]);
 
         $this->moveOn($host, $first, TaskStatus::Completed);
 
@@ -202,7 +203,7 @@ final class MoveTaskTest extends EngineTestCase
         $migration->down();
         $migration->up();
 
-        $this->assertFalse($task->fresh()?->is_project_known);
+        $this->assertSame(TaskPlace::Unknown, $task->fresh()?->place);
         $this->assertTrue($task->fresh()->project_id->isEmpty());
     }
 

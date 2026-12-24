@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Exceptions;
 
+use Domain\Tasks\Enums\TaskHolding;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use Domain\Tasks\Dto\TaskHold;
 use Domain\Tasks\Models\Task;
@@ -47,7 +48,7 @@ final class TaskRefused extends DomainRefusal
      */
     public static function untaken(Task $task): self
     {
-        if ($task->needs_holder) {
+        if ($task->holding->is(TaskHolding::Lost)) {
             return new self('task.needs_holder', __('tasks.refused.needs_holder', ['number' => $task->number]));
         }
 
