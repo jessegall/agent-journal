@@ -12,6 +12,7 @@ use Domain\Core\Agents\Support\InboxAgentReader;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Generator;
 
 #[Handles(AnswerWaitingMessagesCommand::class)]
@@ -34,7 +35,7 @@ final readonly class AnswerWaitingMessagesHandler extends CommandHandler
         foreach ($this->agents->actorIdsIn($inbox->id) as $actorId) {
             $waiting = MessageFilters::inInbox($inbox->id)->waitingFor($this->actors->actorOf($actorId))->last(1);
 
-            foreach ($this->inboxes->messageHeaders($waiting) as $message) {
+            foreach ($this->inboxes->findMessages($waiting, new MessageHeaders()) as $message) {
                 yield new ReplyToMessage($actorId, $inbox->id, $message->id);
             }
         }

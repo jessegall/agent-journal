@@ -17,6 +17,7 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Notifications\Tests\Support\ResolvesNotifications;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
@@ -128,7 +129,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         $message = $inboxes->send($inbox->id, self::SAMPLE_TASK);
         $filters = MessageFilters::inInbox($inbox->id)->only($message->id)->seenBy($reader);
 
-        $this->assertSame([$message->id], $inboxes->messageHeaders($filters)->keys()->all());
+        $this->assertSame([$message->id], $inboxes->findMessages($filters, new MessageHeaders())->keys()->all());
     }
 
     public function test_a_send_on_a_message_reaches_the_agent_once_at_its_next_tool_call(): void

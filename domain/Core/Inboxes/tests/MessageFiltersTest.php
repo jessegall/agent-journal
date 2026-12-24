@@ -19,6 +19,7 @@ use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\UploadedFile;
@@ -44,7 +45,7 @@ final class MessageFiltersTest extends EngineTestCase
         );
 
         $this->assertThrows(
-            fn () => $inboxes->messageHeaders(MessageFilters::acrossInboxes()->waitingFor($this->newActor())),
+            fn () => $inboxes->findMessages(MessageFilters::acrossInboxes()->waitingFor($this->newActor()), new MessageHeaders()),
             InvalidSelection::class,
         );
 
@@ -108,7 +109,7 @@ final class MessageFiltersTest extends EngineTestCase
         $this->recordEvents();
 
         $inboxes = $this->domain(InboxesApi::class);
-        $headers = $this->asActor($reader, fn () => $inboxes->messageHeaders($filters));
+        $headers = $this->asActor($reader, fn () => $inboxes->findMessages($filters, new MessageHeaders()));
         $messages = $this->asActor($reader, fn () => $inboxes->findMessages($filters));
         $byId = $this->asActor($reader, fn () => $inboxes->findMessageById($message->id))->get();
         $versions = $headers->pluck('version', 'id')->all();
@@ -124,7 +125,7 @@ final class MessageFiltersTest extends EngineTestCase
 
         $this->assertRaisedTimes(MessageRead::class, 2);
         $this->assertDatabaseCount('message_receipts', 2);
-        $this->assertCount(0, $inboxes->messageHeaders($filters->unreadBy($reader)));
+        $this->assertCount(0, $inboxes->findMessages($filters->unreadBy($reader), new MessageHeaders()));
     }
 
     public function test_a_fact_that_was_not_selected_is_refused_and_a_selected_one_that_is_none_is_none(): void
@@ -168,14 +169,16 @@ final class MessageFiltersTest extends EngineTestCase
 
         DB::enableQueryLog();
 
-        $headers = $inboxes->messageHeaders($filters);
+        $headers = $inboxes->findMessages($filters, new MessageHeaders());
         $queries = implode(' ', array_column(DB::getQueryLog(), 'query'));
 
         $this->assertSame([$message->id], $headers->keys()->all());
         $this->assertStringNotContainsString('body', $queries);
         $this->assertStringNotContainsString('*', $queries);
 
-        $this->assertThrows(fn () => $inboxes->messageHeaders($filters->withQuoteAndFiles()), InvalidSelection::class);
+        $heavy = $filters->withQuoteAndFiles();
+
+        $this->assertThrows(static fn () => $inboxes->findMessages($heavy, new MessageHeaders()), InvalidSelection::class);
     }
 
     public function test_the_writer_does_not_get_a_receipt_for_their_own_message(): void
@@ -266,11 +269,13 @@ final class MessageFiltersTest extends EngineTestCase
         $second = $inboxes->send($inbox->id, 'Second');
         $filters = MessageFilters::inInbox($inbox->id)->waitingFor($agent);
 
-        $this->assertSame([$first->id, $second->id], $inboxes->messageHeaders($filters)->keys()->all());
+        $foundIds = $inboxes->findMessages($filters, new MessageHeaders())->keys()->all();
+
+        $this->assertSame([$first->id, $second->id], $foundIds);
 
         $this->asActor($agent, fn () => $inboxes->read([$inbox->id], [$first->id => $first->version]));
 
-        $this->assertSame([$second->id], $inboxes->messageHeaders($filters)->keys()->all());
+        $this->assertSame([$second->id], $inboxes->findMessages($filters, new MessageHeaders())->keys()->all());
     }
 
     public function test_the_newest_message_an_actor_has_seen_comes_once_for_each_inbox_it_is_in(): void
@@ -396,7 +401,7 @@ final class MessageFiltersTest extends EngineTestCase
         $inboxes->removeReaction($inbox->id, $unreacted->id, Reaction::cases()[0]);
 
         $filters = MessageFilters::inInbox($inbox->id)->changedSince($since);
-        $changed = $inboxes->messageHeaders($filters)->pluck('id')->all();
+        $changed = $inboxes->findMessages($filters, new MessageHeaders())->pluck('id')->all();
 
         $expected = [$edited->id, $read->id, $reacted->id, $answered->id, $answer->id, $unread->id, $unreacted->id];
 
@@ -416,7 +421,8 @@ final class MessageFiltersTest extends EngineTestCase
 
         $this->dispatch(new DeleteMessageCommand($inbox->id, $answer->id));
 
-        $changed = $inboxes->messageHeaders(MessageFilters::inInbox($inbox->id)->changedSince($since));
+        $filters = MessageFilters::inInbox($inbox->id)->changedSince($since);
+        $changed = $inboxes->findMessages($filters, new MessageHeaders());
 
         $this->assertSame([$answered->id], $changed->pluck('id')->all());
     }

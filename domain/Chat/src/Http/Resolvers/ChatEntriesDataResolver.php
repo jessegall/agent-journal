@@ -18,6 +18,7 @@ use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Override;
 
 /**
@@ -51,7 +52,7 @@ final readonly class ChatEntriesDataResolver implements PageResolver
         foreach ($this->chat->openedMessageId() as $messageId) {
             $filters = MessageFilters::inInbox($inbox->id)->only([$messageId]);
 
-            foreach ($this->inboxes->messageHeaders($filters) as $message) {
+            foreach ($this->inboxes->findMessages($filters, new MessageHeaders()) as $message) {
                 return $this->pageAround($inbox, $message);
             }
         }
@@ -100,13 +101,13 @@ final readonly class ChatEntriesDataResolver implements PageResolver
     private function readAllButReplies(InboxContract $inbox, Actor $viewer): void
     {
         $filters = MessageFilters::inInbox($inbox->id)->unreadBy($viewer);
-        $unread = $this->inboxes->messageHeaders($filters);
+        $unread = $this->inboxes->findMessages($filters, new MessageHeaders());
 
         if ($unread->isEmpty()) {
             return;
         }
 
-        $replies = $this->inboxes->messageHeaders($filters->replyingTo($viewer));
+        $replies = $this->inboxes->findMessages($filters->replyingTo($viewer), new MessageHeaders());
         $versions = $unread->diffKeys($replies)->pluck('version', 'id')->all();
 
         $this->inboxes->read([$inbox->id], $versions);

@@ -9,6 +9,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\InboxMemberOpened;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
@@ -25,7 +26,8 @@ final class OpenInboxTest extends EngineTestCase
         $this->asActor($writer, fn () => $inboxes->send($inbox->id, 'First'));
         $this->dispatch(new OpenInboxCommand($inbox->id));
 
-        $this->assertCount(1, $inboxes->messageHeaders(MessageFilters::inInbox($inbox->id)->unreadBy($reader)));
+        $filters = MessageFilters::inInbox($inbox->id)->unreadBy($reader);
+        $this->assertCount(1, $inboxes->findMessages($filters, new MessageHeaders()));
     }
 
     public function test_a_hidden_inbox_is_shown_again(): void

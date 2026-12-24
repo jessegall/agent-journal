@@ -75,9 +75,9 @@ final readonly class AssignmentReader
      */
     public function isActive(AgentAssignmentResource $assignment): bool
     {
-        $brief = $this->inboxes->messageHeaders(MessageFilters::acrossInboxes()->only($assignment->messageId));
+        $brief = MessageFilters::acrossInboxes()->only($assignment->messageId);
 
-        if (! self::hasOriginalAgents($assignment) || $brief->isEmpty()) {
+        if (! self::hasOriginalAgents($assignment) || ! $this->inboxes->messageExists($brief)) {
             return false;
         }
 

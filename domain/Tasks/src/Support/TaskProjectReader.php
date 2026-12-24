@@ -8,6 +8,7 @@ use App\Engine\Options\Option;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Dto\ProjectName;
 use Domain\Projects\ProjectFilters;
+use Domain\Projects\ProjectNames;
 use Domain\Tasks\Models\Task;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -28,7 +29,7 @@ final readonly class TaskProjectReader
     {
         $filters = ProjectFilters::all()->only($id);
 
-        return Option::fromValue($this->projects->findNames($filters)->get($id));
+        return Option::fromValue($this->projects->findMany($filters, new ProjectNames())->get($id));
     }
 
     /**
@@ -40,7 +41,7 @@ final readonly class TaskProjectReader
     {
         $ids = $tasks->flatMap(static fn (Task $task): array => [...$task->project_id])->unique()->values()->all();
         $filters = ProjectFilters::all()->only($ids);
-        $projects = $this->projects->findNames($filters);
+        $projects = $this->projects->findMany($filters, new ProjectNames());
 
         foreach ($tasks as $task) {
             $project = Option::fromValue($projects->get($task->project_id->getOrElse('')));

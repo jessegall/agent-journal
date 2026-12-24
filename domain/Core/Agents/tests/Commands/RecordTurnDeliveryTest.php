@@ -16,6 +16,7 @@ use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
@@ -107,7 +108,7 @@ final class RecordTurnDeliveryTest extends EngineTestCase
         $this->dispatch($taken);
         $this->dispatch($taken);
 
-        $this->assertSame([$message->id], $inboxes->messageHeaders($filters)->keys()->all());
+        $this->assertSame([$message->id], $inboxes->findMessages($filters, new MessageHeaders())->keys()->all());
     }
 
     public function test_a_retry_holds_only_the_messages_still_waiting(): void

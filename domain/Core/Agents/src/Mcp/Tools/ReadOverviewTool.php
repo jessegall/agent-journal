@@ -13,6 +13,7 @@ use Domain\Core\Agents\Overview\AgentOverview;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -63,7 +64,7 @@ final class ReadOverviewTool extends JournalTool
     {
         $waiting = MessageFilters::acrossInboxes()->forActor($actor)->waitingFor($actor)->first(self::MESSAGE_LIMIT);
 
-        $lines = $this->inboxes->messageHeaders($waiting)->map(self::lineOf(...))->values()->all();
+        $lines = $this->inboxes->findMessages($waiting, new MessageHeaders())->map(self::lineOf(...))->values()->all();
 
         if ($lines === []) {
             return [];

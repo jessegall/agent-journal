@@ -24,6 +24,7 @@ use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -187,8 +188,9 @@ final class SwitchAgentAccountTest extends EngineTestCase
      */
     private function startOf(Actor $actor): string
     {
-        $inboxId = $this->domain(InboxesApi::class)->messageHeaders(
+        $inboxId = $this->domain(InboxesApi::class)->findMessages(
             MessageFilters::acrossInboxes()->forActor($actor)->first(1),
+            new MessageHeaders(),
         )
             ->firstOrFail()->inboxId;
 

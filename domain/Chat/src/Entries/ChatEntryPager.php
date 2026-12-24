@@ -18,6 +18,7 @@ use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Illuminate\Support\Collection;
 
 /**
@@ -105,7 +106,7 @@ final readonly class ChatEntryPager
     ): ChatEntryPage {
         $filters = MessageFilters::inInbox($inbox->id);
         $older = $position->map($filters->before(...))->getOrElse($filters);
-        $messages = $this->inboxes->messageHeaders($older->last($size + 1));
+        $messages = $this->inboxes->findMessages($older->last($size + 1), new MessageHeaders());
         $marks = $this->marksBefore($inbox, $size + 1, $position);
         $nearest = self::inOrder($messages, $marks)->reverse()->values();
 
@@ -126,7 +127,7 @@ final readonly class ChatEntryPager
     {
         $filters = MessageFilters::inInbox($inbox->id);
         $newer = $position->map($filters->after(...))->getOrElse($filters);
-        $messages = $this->inboxes->messageHeaders($newer->first(self::PAGE_SIZE + 1));
+        $messages = $this->inboxes->findMessages($newer->first(self::PAGE_SIZE + 1), new MessageHeaders());
         $marks = $this->marksAfter($inbox, self::PAGE_SIZE + 1, $position);
         $nearest = self::inOrder($messages, $marks);
 

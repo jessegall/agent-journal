@@ -16,6 +16,7 @@ use Domain\Core\Agents\Enums\StartStepStatus;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
@@ -55,7 +56,8 @@ final class FolderPreparingTest extends EngineTestCase
 
         $this->assertSame([], $this->bodiesWrittenBy($inbox->id, $agentActor->actorId()));
 
-        $actual = $inboxes->messageHeaders(MessageFilters::inInbox($inbox->id)->unreadBy($agentActor))->keys()->all();
+        $filters = MessageFilters::inInbox($inbox->id)->unreadBy($agentActor);
+        $actual = $inboxes->findMessages($filters, new MessageHeaders())->keys()->all();
 
         $this->assertSame(
             [$message->id],
@@ -84,7 +86,8 @@ final class FolderPreparingTest extends EngineTestCase
 
         $this->assertCount(1, $this->messagesIn($inbox->id));
 
-        $actual = $inboxes->messageHeaders(MessageFilters::inInbox($inbox->id)->unreadBy($agentActor))->keys()->all();
+        $filters = MessageFilters::inInbox($inbox->id)->unreadBy($agentActor);
+        $actual = $inboxes->findMessages($filters, new MessageHeaders())->keys()->all();
 
         $this->assertSame(
             [$message->id],

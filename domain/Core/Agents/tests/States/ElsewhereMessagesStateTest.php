@@ -13,6 +13,7 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\States\ElsewhereMessagesState;
 use Domain\Core\Agents\Tests\Support\OwesReplies;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
 
@@ -109,6 +110,6 @@ final class ElsewhereMessagesStateTest extends EngineTestCase
     {
         $waiting = MessageFilters::inInbox($this->inboxId)->waitingFor($this->agent)->only($messageId);
 
-        return $this->inboxes()->messageHeaders($waiting)->isNotEmpty();
+        return $this->inboxes()->findMessages($waiting, new MessageHeaders())->isNotEmpty();
     }
 }

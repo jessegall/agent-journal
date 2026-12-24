@@ -25,6 +25,7 @@ use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
@@ -76,7 +77,7 @@ final class TurnMessagesStateTest extends EngineTestCase
         $written = $this->asActor($this->agent, fn () => $writer->textsOf($this->inboxId, [$messageId], $this->agent));
 
         $this->assertArrayHasKey($messageId, $written->versions);
-        $this->assertSame([$messageId], $this->inboxes()->messageHeaders($filters)->keys()->all());
+        $this->assertSame([$messageId], $this->inboxes()->findMessages($filters, new MessageHeaders())->keys()->all());
 
         $first = $this->listen(HookType::ToolFinished);
         $second = $this->listen(HookType::ToolFinished);
@@ -84,7 +85,7 @@ final class TurnMessagesStateTest extends EngineTestCase
         $this->assertStringContainsString(self::TEXT, $first->context->getOrElse(''));
         $this->assertStringNotContainsString(self::TEXT, $second->context->getOrElse(''));
 
-        $this->assertCount(0, $this->inboxes()->messageHeaders($filters));
+        $this->assertCount(0, $this->inboxes()->findMessages($filters, new MessageHeaders()));
     }
 
     public function test_a_message_read_before_the_turn_heard_of_it_is_not_given_again(): void

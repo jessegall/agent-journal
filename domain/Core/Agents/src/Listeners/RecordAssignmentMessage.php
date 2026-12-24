@@ -13,6 +13,7 @@ use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 
 /**
  * Keeps what an agent and its subagent of the journal write each other in the inbox of the work, after the brief.
@@ -46,7 +47,8 @@ final readonly class RecordAssignmentMessage
     {
         $filters = MessageFilters::inInbox($created->inboxId)->only([$created->messageId]);
         $isWorking = $this->runs->hasActiveRunIn($work->child_actor_id, InboxSubject::of($work->inbox_id));
-        $words = SubagentWords::inInbox($work, $this->inboxes->messageHeaders($filters)->sole(), $isWorking);
+        $message = $this->inboxes->findMessages($filters, new MessageHeaders())->sole();
+        $words = SubagentWords::inInbox($work, $message, $isWorking);
 
         $this->commands->dispatch(new RecordSubagentMessageCommand($work->child_id, $words, $work->subject));
     }

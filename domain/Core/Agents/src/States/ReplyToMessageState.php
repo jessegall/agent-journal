@@ -24,6 +24,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Replies\TaggedReply;
 use Generator;
 
@@ -120,7 +121,8 @@ final class ReplyToMessageState extends OwedReplyState
      */
     private function isOwedToUser(): bool
     {
-        $headers = $this->inboxes->messageHeaders(MessageFilters::inInbox($this->inboxId)->only($this->messageId));
+        $filters = MessageFilters::inInbox($this->inboxId)->only($this->messageId);
+        $headers = $this->inboxes->findMessages($filters, new MessageHeaders());
 
         return $headers->contains(fn (MessageHeader $message): bool => $this->triggers->isUser($message->actorId));
     }

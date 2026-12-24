@@ -22,6 +22,7 @@ use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Generator;
 
 /**
@@ -80,7 +81,7 @@ final class ElsewhereMessagesState extends NewMessagesState
         }
 
         $filters = MessageFilters::inInbox($this->inboxId)->only(array_keys($versions));
-        $ofUsers = $this->inboxes->messageHeaders($filters)->filter($this->isOfUser(...));
+        $ofUsers = $this->inboxes->findMessages($filters, new MessageHeaders())->filter($this->isOfUser(...));
         $read = array_intersect_key($versions, $ofUsers->all());
 
         if ($read !== []) {

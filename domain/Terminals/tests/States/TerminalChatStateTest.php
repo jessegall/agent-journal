@@ -18,6 +18,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\States\TerminalChatState;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
@@ -62,7 +63,7 @@ final class TerminalChatStateTest extends EngineTestCase
         $agent = $this->domain(ActorResolver::class)->actorOf($chat->agent_actor_id);
 
         $actual = $this->domain(InboxesApi::class)
-            ->messageHeaders(MessageFilters::inInbox($chat->inbox_id)->unreadBy($agent))
+            ->findMessages(MessageFilters::inInbox($chat->inbox_id)->unreadBy($agent), new MessageHeaders())
             ->keys()
             ->all();
 

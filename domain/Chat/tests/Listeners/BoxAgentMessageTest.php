@@ -22,6 +22,7 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Override;
@@ -119,7 +120,7 @@ final class BoxAgentMessageTest extends EngineTestCase
         $this->write($this->agent, $this->sharedId, 'Do the tests pass?');
 
         $inShared = MessageFilters::inInbox($this->sharedId);
-        $messageId = $this->domain(InboxesApi::class)->messageHeaders($inShared)->sole()->id;
+        $messageId = $this->domain(InboxesApi::class)->findMessages($inShared, new MessageHeaders())->sole()->id;
         $opened = $this->boxesIn($this->chatId)[0]->href;
 
         $this->assertSame("{$this->besideChat()}?at={$messageId}", $opened);

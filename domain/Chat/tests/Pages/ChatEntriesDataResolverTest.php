@@ -25,6 +25,7 @@ use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Jobs\MentionLinker;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
@@ -213,7 +214,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
 
         $inboxes = $this->domain(InboxesApi::class);
         $filters = MessageFilters::inInbox($chatId)->unreadBy($viewer);
-        $this->assertCount(ChatEntryPager::PAGE_SIZE + 10, $inboxes->messageHeaders($filters));
+        $this->assertCount(ChatEntryPager::PAGE_SIZE + 10, $inboxes->findMessages($filters, new MessageHeaders()));
 
         $first = $this->entriesOf($chatId);
         $lastUnread = self::messageTexts(ChatEntryPager::PAGE_SIZE + 10, 'New');
@@ -221,7 +222,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $this->assertTrue($first['isAtEnd']);
         $this->assertSame(end($lastUnread), end($first['items'])['text']);
         $this->assertNull($first['openedAtKey']);
-        $this->assertCount(0, $inboxes->messageHeaders($filters));
+        $this->assertCount(0, $inboxes->findMessages($filters, new MessageHeaders()));
     }
 
     public function test_a_chat_opens_around_a_message_named_in_its_address_and_not_around_one_of_another_chat(): void
@@ -389,7 +390,9 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
     {
         $filters = MessageFilters::inInbox($chatId)->unreadBy($actor);
 
-        return $this->domain(InboxesApi::class)->messageHeaders($filters)->sortBy('number')->keys()->all();
+        $messages = $this->domain(InboxesApi::class)->findMessages($filters, new MessageHeaders());
+
+        return $messages->sortBy('number')->keys()->all();
     }
 
     /**

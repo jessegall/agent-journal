@@ -97,7 +97,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestSeenPerInboxOf(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> notReplying()
  * @method static \App\Engine\Domains\ModelQuery<static> oldestFirst()
- * @method static \App\Engine\Domains\ModelQuery<static> onlyHeaderColumns()
  * @method static \App\Engine\Domains\ModelQuery<static> onlyVersionColumns()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> readBy(\App\Engine\Actors\Contracts\Actor $actor)
@@ -947,17 +946,6 @@ final class Message extends ChildModel implements ApiRecordProvider
             'replies as replies_by_others_count' => self::writtenByOthers(?, $viewer),
             'inboxMembers as awaited_readers_count' => self::withoutReading(?, $viewer),
         ]);
-    }
-
-    /**
-     * Reads only where a message is, who wrote it and when, without what it says.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function onlyHeaderColumns(Builder $query): void
-    {
-        $query->select(['id', 'inbox_id', 'actor_id', 'number', 'created_at', 'version']);
     }
 
     /**

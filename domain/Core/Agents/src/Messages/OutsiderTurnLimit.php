@@ -9,6 +9,7 @@ use App\Engine\Settings\Contracts\Settings;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 
 /**
  * How often in an hour the messages of someone of another journal may start an agent. What comes above it waits until a
@@ -39,7 +40,7 @@ final readonly class OutsiderTurnLimit
     {
         $filters = MessageFilters::inInbox($message->inboxId)->since($message->createdAt->clone()->subHour());
 
-        $earlier = $this->inboxes->messageHeaders($filters)
+        $earlier = $this->inboxes->findMessages($filters, new MessageHeaders())
             ->filter(static fn (MessageHeader $other): bool => $other->number < $message->number);
 
         $writerIds = $earlier->pluck('actorId')->unique()->values()->all();

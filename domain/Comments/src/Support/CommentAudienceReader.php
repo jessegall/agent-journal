@@ -24,6 +24,7 @@ use Domain\Core\Inboxes\Enums\ArchiveFilter;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Models\Inbox;
 
 /**
@@ -132,7 +133,8 @@ final readonly class CommentAudienceReader
      */
     private function agentsOfMessage(string $inboxId, string $messageId): array
     {
-        $headers = $this->inboxes->messageHeaders(MessageFilters::inInbox($inboxId)->only($messageId));
+        $filters = MessageFilters::inInbox($inboxId)->only($messageId);
+        $headers = $this->inboxes->findMessages($filters, new MessageHeaders());
         $writerIds = $headers->map(static fn (MessageHeader $message): string => $message->actorId)->values()->all();
         $agentIds = $this->agentsAmong($writerIds);
 

@@ -24,13 +24,11 @@ use Domain\Projects\Data\StartSubagentCheckoutData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Dto\ImportDestination;
-use Domain\Projects\Dto\ProjectName;
 use Domain\Projects\Enums\WorkspaceMode;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Resources\ProjectResource;
 use Domain\Projects\Support\FolderSourceResolver;
-use Illuminate\Support\Collection;
 use Override;
 
 /**
@@ -44,24 +42,6 @@ final readonly class ProjectsApi implements Contracts\ProjectsApi, DomainApi
     use AccessesResources;
 
     public function __construct(private CommandBus $commands, private FolderSourceResolver $folderSources) {}
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function findNames(ProjectFilters $filters): Collection
-    {
-        $filters->assertLoadsNothing();
-        $query = $this->records()->select(['id', 'name', 'short_name']);
-
-        return $filters->recordsOf($query)->map(
-            static fn (Project $project): ProjectName => new ProjectName(
-                $project->id,
-                $project->name,
-                $project->short_name,
-            ),
-        );
-    }
 
     /**
      * {@inheritDoc}

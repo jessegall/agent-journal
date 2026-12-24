@@ -19,6 +19,7 @@ use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Generator;
 use Illuminate\Support\Collection;
 
@@ -80,7 +81,8 @@ final readonly class ReplyTriggerResolver
      */
     public function isTrigger(string $messageId, Actor $reader): bool
     {
-        $message = $this->inboxes->messageHeaders(MessageFilters::acrossInboxes()->only($messageId));
+        $filters = MessageFilters::acrossInboxes()->only($messageId);
+        $message = $this->inboxes->findMessages($filters, new MessageHeaders());
 
         return $this->triggersOn($message, $reader) !== [];
     }
@@ -114,8 +116,9 @@ final readonly class ReplyTriggerResolver
      */
     public function heldFor(Actor $actor, string $inboxId): Option
     {
-        $waiting = $this->inboxes->messageHeaders(
+        $waiting = $this->inboxes->findMessages(
             MessageFilters::inInbox($inboxId)->waitingFor($actor)->last(self::PAGE_SIZE),
+            new MessageHeaders(),
         );
 
         $outsiderIds = array_keys($this->origins->originsOf(self::writerIdsOf($waiting)));
@@ -137,15 +140,16 @@ final readonly class ReplyTriggerResolver
     private function waitingPagesFor(Actor $actor): Generator
     {
         $filters = MessageFilters::acrossInboxes()->waitingFor($actor)->first(self::PAGE_SIZE);
-        $page = $this->inboxes->messageHeaders($filters);
+        $page = $this->inboxes->findMessages($filters, new MessageHeaders());
 
         while ($page->isNotEmpty()) {
             yield $page;
 
             $last = $page->last();
 
-            $page = $this->inboxes->messageHeaders(
+            $page = $this->inboxes->findMessages(
                 $filters->after(ChronologicalPosition::at($last->createdAt, $last->id)),
+                new MessageHeaders(),
             );
         }
     }

@@ -27,6 +27,7 @@ use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Tests\Support\ReadsOverview;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
 use Domain\Instructions\Data\CreateUserInstructionData;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
@@ -99,7 +100,8 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $firstContext = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse('');
         $nextContext = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse('');
-        $actual = $inboxes->messageHeaders(MessageFilters::inInbox($chat->inbox_id)->unreadBy($agent))->keys()->all();
+        $filters = MessageFilters::inInbox($chat->inbox_id)->unreadBy($agent);
+        $actual = $inboxes->findMessages($filters, new MessageHeaders())->keys()->all();
 
         $this->assertSame(
             [$message->id],
@@ -205,7 +207,8 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $this->assertStringContainsString(self::WORDS, $context);
 
-        $actual = $inboxes->messageHeaders(MessageFilters::inInbox($chat->inbox_id)->unreadBy($agent))->keys()->all();
+        $filters = MessageFilters::inInbox($chat->inbox_id)->unreadBy($agent);
+        $actual = $inboxes->findMessages($filters, new MessageHeaders())->keys()->all();
 
         $this->assertSame(
             [],

@@ -45,6 +45,14 @@ final readonly class MessageFilters extends ResourceFilters
     }
 
     /**
+     * Keeps the messages the actor wrote.
+     */
+    public function writtenBy(Actor $actor): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->forActor($actor));
+    }
+
+    /**
      * Keeps the messages another actor wrote that the actor has not read.
      */
     public function unreadBy(Actor $actor): self

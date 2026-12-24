@@ -11,6 +11,7 @@ use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 
 #[Handles(CreateMessageBoxCommand::class)]
 final readonly class CreateMessageBoxHandler extends CommandHandler
@@ -23,7 +24,7 @@ final readonly class CreateMessageBoxHandler extends CommandHandler
     public function handle(CreateMessageBoxCommand $command, Actor $actor, InboxContract $inbox): ChatMark
     {
         $filters = MessageFilters::inInbox($command->agentsInboxId)->only([$command->messageId]);
-        $first = $this->inboxes->messageHeaders($filters)->sole();
+        $first = $this->inboxes->findMessages($filters, new MessageHeaders())->sole();
 
         return ChatMark::createMessageBox($actor, $inbox, $first);
     }

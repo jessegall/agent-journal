@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\InboxesDomain;
+use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Scripts\Attributes\TriggeredBy;
 use Domain\Scripts\Attributes\WordOf;
 use Domain\Scripts\Dto\MessageReadPayload;
@@ -30,7 +31,7 @@ final readonly class MessageReadTrigger extends MessageTrigger
     {
         $read = self::messageFor($occurrence->inboxId, $occurrence->messageId, $actor);
 
-        return Option::fromValue($this->inboxes->messageHeaders($read)->first())
+        return Option::fromValue($this->inboxes->findMessages($read, new MessageHeaders())->first())
             ->map(MessageReadPayload::ofMessage(?, $occurrence->readerId));
     }
 }

@@ -32,6 +32,7 @@ use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
 use Domain\Delegation\Data\DispatchAgentData;
@@ -345,8 +346,9 @@ final class LocalSubagentRunnerTest extends EngineTestCase
 
         $this->assertSame(['I had to stop.'], $this->bodiesWrittenBy($receipt->inboxId, $child));
 
-        $replies = $this->domain(InboxesApi::class)->messageHeaders(
+        $replies = $this->domain(InboxesApi::class)->findMessages(
             MessageFilters::inInbox($receipt->inboxId)->answering($work->message_id),
+            new MessageHeaders(),
         );
 
         $this->assertCount(1, $replies);

@@ -13,6 +13,7 @@ use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
 use Illuminate\Support\Collection;
@@ -89,7 +90,9 @@ final readonly class WorkAllowanceReader
 
         $runIds = [];
 
-        foreach ($this->inboxes->messageHeaders(MessageFilters::acrossInboxes()->only($messageIds)) as $message) {
+        $filters = MessageFilters::acrossInboxes()->only($messageIds);
+
+        foreach ($this->inboxes->findMessages($filters, new MessageHeaders()) as $message) {
             $receipt = RecordReference::to(Inbox::class, $message->inboxId)->toText();
             $run = AutomationRun::query()->withReceipt($receipt)->option();
 
@@ -106,7 +109,8 @@ final readonly class WorkAllowanceReader
      */
     private function opensItsInbox(MessageHeader $message): bool
     {
-        $first = $this->inboxes->messageHeaders(MessageFilters::inInbox($message->inboxId)->first(1))->first();
+        $filters = MessageFilters::inInbox($message->inboxId)->first(1);
+        $first = $this->inboxes->findMessages($filters, new MessageHeaders())->first();
 
         return $first?->id === $message->id;
     }

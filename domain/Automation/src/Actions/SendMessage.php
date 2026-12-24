@@ -23,6 +23,7 @@ use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
 use Override;
@@ -104,7 +105,7 @@ final readonly class SendMessage implements ActsInHome, LinksReceipts
 
         $filters = MessageFilters::acrossInboxes()->only($receipt->id);
 
-        foreach ($this->inboxes->messageHeaders($filters) as $message) {
+        foreach ($this->inboxes->findMessages($filters, new MessageHeaders()) as $message) {
             if ($this->chats->visibleChats($this->current->actor(), [$message->inboxId])->isNotEmpty()) {
                 $address = route('chats.show', [
                     'inbox' => $message->inboxId,

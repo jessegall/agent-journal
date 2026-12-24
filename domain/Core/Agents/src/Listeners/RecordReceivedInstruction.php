@@ -11,6 +11,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 
 /**
  * Keeps which message of its parent a subagent received last, so its answer is to what it saw, and not to what was
@@ -28,7 +29,8 @@ final readonly class RecordReceivedInstruction
         $given = AgentAssignment::query()->forInbox($read->inboxId)->forChildActor($read->readerId);
 
         foreach ($given->option() as $work) {
-            $headers = $this->inboxes->messageHeaders(MessageFilters::inInbox($read->inboxId)->only($read->messageId));
+            $filters = MessageFilters::inInbox($read->inboxId)->only($read->messageId);
+            $headers = $this->inboxes->findMessages($filters, new MessageHeaders());
 
             if ($headers->contains(static fn (MessageHeader $message): bool => $work->isGivenBy($message->actorId))) {
                 $this->commands->dispatch(new ReceiveInstructionCommand($work->id, $read->messageId));

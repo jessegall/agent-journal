@@ -25,6 +25,7 @@ use Domain\Chat\Support\ShownMessageOpener;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Models\Inbox;
 use Override;
 
@@ -106,7 +107,7 @@ final readonly class AgentMessagesDataResolver implements PageResolver, PlacedRe
 
             $filters = MessageFilters::inInbox($inbox->id)->only([$messageId]);
 
-            foreach ($this->inboxes->messageHeaders($filters) as $message) {
+            foreach ($this->inboxes->findMessages($filters, new MessageHeaders()) as $message) {
                 return $this->pager->around($inbox, ChronologicalPosition::at($message->createdAt, $message->id));
             }
         }

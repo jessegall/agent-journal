@@ -7,6 +7,7 @@ namespace Domain\Chat\Tests\Routes;
 use Domain\Chat\Http\Controllers\ReadChatMessagesController;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -24,7 +25,7 @@ final class ReadChatMessagesControllerTest extends EngineTestCase
 
         $this->postJson("/chats/{$chat->id}/read", ['messages' => [$seen->id]])->assertNoContent();
 
-        $unread = $inboxes->messageHeaders(MessageFilters::inInbox($chat->id)->unreadBy($viewer));
+        $unread = $inboxes->findMessages(MessageFilters::inInbox($chat->id)->unreadBy($viewer), new MessageHeaders());
 
         $this->assertSame([$below->id], $unread->keys()->all());
     }
@@ -40,6 +41,7 @@ final class ReadChatMessagesControllerTest extends EngineTestCase
 
         $this->postJson("/chats/{$chat->id}/read", ['messages' => [$message->id]])->assertNoContent();
 
-        $this->assertCount(1, $inboxes->messageHeaders(MessageFilters::inInbox($other->id)->unreadBy($viewer)));
+        $filters = MessageFilters::inInbox($other->id)->unreadBy($viewer);
+        $this->assertCount(1, $inboxes->findMessages($filters, new MessageHeaders()));
     }
 }

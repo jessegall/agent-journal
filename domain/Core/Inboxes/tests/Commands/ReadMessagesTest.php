@@ -10,6 +10,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -30,7 +31,8 @@ final class ReadMessagesTest extends EngineTestCase
 
         $this->dispatch(new ReadMessagesCommand([$inbox->id], [$first->id => 1]));
 
-        $actual = $inboxes->messageHeaders(MessageFilters::inInbox($inbox->id)->unreadBy($reader))->keys()->all();
+        $filters = MessageFilters::inInbox($inbox->id)->unreadBy($reader);
+        $actual = $inboxes->findMessages($filters, new MessageHeaders())->keys()->all();
 
         $this->assertSame(
             [$second->id],
@@ -54,11 +56,11 @@ final class ReadMessagesTest extends EngineTestCase
 
         $filters = MessageFilters::inInbox($inbox->id)->unreadBy($reader);
 
-        $this->assertSame([$shown->id], $inboxes->messageHeaders($filters)->keys()->all());
+        $this->assertSame([$shown->id], $inboxes->findMessages($filters, new MessageHeaders())->keys()->all());
 
         $inboxes->read($inbox->id, [$shown->id => 2]);
 
-        $this->assertSame([], $inboxes->messageHeaders($filters)->keys()->all());
+        $this->assertSame([], $inboxes->findMessages($filters, new MessageHeaders())->keys()->all());
     }
 
     public function test_messages_of_several_inboxes_are_read_at_once(): void

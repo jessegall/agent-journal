@@ -11,6 +11,7 @@ use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\RecordReference;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Tasks\Models\Task;
 
@@ -35,7 +36,7 @@ final readonly class LinkMessagesToTask implements Job
         }
 
         $task = RecordReference::to(Task::class, $this->taskId);
-        $found = $inboxes->messageHeaders(MessageFilters::acrossInboxes()->only($this->messageIds));
+        $found = $inboxes->findMessages(MessageFilters::acrossInboxes()->only($this->messageIds), new MessageHeaders());
 
         foreach ($found->keys() as $messageId) {
             $message = RecordReference::to(Message::class, $messageId);

@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use Domain\Chat\Http\Requests\ReadChatMessagesRequest;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Illuminate\Http\Response;
 
 /**
@@ -24,7 +25,7 @@ final readonly class ReadChatMessagesController
     {
         $viewer = $this->current->actor();
         $filters = MessageFilters::inInbox($request->recordId())->only($request->messageIds())->unreadBy($viewer);
-        $versions = $this->inboxes->messageHeaders($filters)->pluck('version', 'id')->all();
+        $versions = $this->inboxes->findMessages($filters, new MessageHeaders())->pluck('version', 'id')->all();
 
         $this->inboxes->read($request->recordId(), $versions);
 

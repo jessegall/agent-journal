@@ -20,6 +20,7 @@ use Domain\Automation\Tests\Support\UsesAutomationTools;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Integrations\Actions\OfferedActionReader;
 use Domain\Integrations\Automation\AutomationAllowanceSource;
@@ -172,7 +173,7 @@ final class AutomationAllowanceSourceTest extends EngineTestCase
     {
         $filters = MessageFilters::inInbox($this->chatId)->unreadBy($this->agent);
 
-        return $this->domain(InboxesApi::class)->messageHeaders($filters);
+        return $this->domain(InboxesApi::class)->findMessages($filters, new MessageHeaders());
     }
 
     /**

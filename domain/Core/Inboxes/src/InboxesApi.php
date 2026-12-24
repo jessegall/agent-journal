@@ -189,19 +189,6 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
      * {@inheritDoc}
      */
     #[Override]
-    public function messageHeaders(MessageFilters $filters): Collection
-    {
-        $filters->assertLoadsNothing();
-
-        $messages = $filters->recordsOf(Message::queryUnder(Inbox::query())->onlyHeaderColumns());
-
-        return MessageHeaderData::collect($messages);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function findMessageById(string $id): Option
     {
         return Option::fromValue($this->findMessages(MessageFilters::acrossInboxes()->only($id))->first());

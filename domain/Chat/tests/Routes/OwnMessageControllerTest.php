@@ -11,6 +11,7 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\Support\EngineTestCase;
@@ -44,11 +45,11 @@ final class OwnMessageControllerTest extends EngineTestCase
         $waiting = MessageFilters::inInbox($chat->id)->waitingFor($agent);
 
         $this->asActor($agent, static fn () => $inboxes->read([$chat->id], [$sent->id => $sent->version]));
-        $this->assertCount(0, $inboxes->messageHeaders($waiting));
+        $this->assertCount(0, $inboxes->findMessages($waiting, new MessageHeaders()));
 
         $this->patch("/chats/{$chat->id}/messages/{$sent->id}", ['body' => 'Hello'])->assertRedirect();
 
-        $this->assertCount(1, $inboxes->messageHeaders($waiting));
+        $this->assertCount(1, $inboxes->findMessages($waiting, new MessageHeaders()));
         Queue::assertPushed(ReplyToMessage::class, 2);
 
         $text = $this->app->make(MessageTextWriter::class)->textsOf($chat->id, [$sent->id], $agent)->text;

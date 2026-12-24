@@ -28,6 +28,7 @@ use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Models\Message;
 use Illuminate\Support\Str;
 use Override;
@@ -67,7 +68,8 @@ final readonly class MessageMenu implements LazyMenu
     #[Override]
     public function open(MenuRequest $request): Option
     {
-        $named = $this->inboxes->messageHeaders(MessageFilters::acrossInboxes()->only($request->subject));
+        $filters = MessageFilters::acrossInboxes()->only($request->subject);
+        $named = $this->inboxes->findMessages($filters, new MessageHeaders());
 
         return Option::fromValue($named->first())
             ->filter(fn (MessageHeader $message): bool => $this->policy->view($message->inboxId))

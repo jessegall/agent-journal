@@ -119,14 +119,6 @@ interface InboxesApi extends ResourceApi
     // ----------[ Messages ]----------
 
     /**
-     * Which messages there are, by their id, without what they say.
-     *
-     * @param  MessageFilters  $filters
-     * @return Collection<string, covariant MessageHeader>
-     */
-    public function messageHeaders(MessageFilters $filters): Collection;
-
-    /**
      * The message with the id; none when there is none.
      *
      * @param  string  $id

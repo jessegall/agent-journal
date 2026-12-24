@@ -6,7 +6,6 @@ namespace Domain\Chat\Http\Requests;
 
 use App\Engine\Actors\CurrentActor;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -21,10 +20,8 @@ class OwnMessageRequest extends ChatRequest
      */
     public function authorize(InboxesApi $inboxes, CurrentActor $current): bool
     {
-        $filters = MessageFilters::inInbox($this->inboxId())->only([$this->messageId()]);
-
-        return $inboxes->messageHeaders($filters)->contains(
-            static fn (MessageHeader $message): bool => $message->actorId === $current->actor()->actorId(),
+        return $inboxes->messageExists(
+            MessageFilters::inInbox($this->inboxId())->only($this->messageId())->writtenBy($current->actor()),
         );
     }
 

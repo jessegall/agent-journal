@@ -10,6 +10,7 @@ use Domain\Core\Inboxes\Contracts\AnsweredMessageSource;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Override;
 
 /**
@@ -37,8 +38,9 @@ final readonly class AssignmentAnswer implements AnsweredMessageSource
      */
     public function instructionIdOf(AgentAssignment $work): string
     {
-        $received = $this->inboxes->messageHeaders(
+        $received = $this->inboxes->findMessages(
             MessageFilters::inInbox($work->inbox_id)->only($work->instructionId()),
+            new MessageHeaders(),
         );
 
         if ($received->isEmpty()) {
@@ -53,8 +55,9 @@ final readonly class AssignmentAnswer implements AnsweredMessageSource
      */
     public function isAnswered(AgentAssignment $work): bool
     {
-        $answers = $this->inboxes->messageHeaders(
+        $answers = $this->inboxes->findMessages(
             MessageFilters::inInbox($work->inbox_id)->answering($this->instructionIdOf($work)),
+            new MessageHeaders(),
         );
 
         return $answers->contains(

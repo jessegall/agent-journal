@@ -36,6 +36,7 @@ use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Illuminate\Support\Facades\Queue;
 use Tests\Engine\Fixtures\BoxValidationState;
 use Tests\Support\Attributes\StateTest;
@@ -188,7 +189,7 @@ final class HeldNoticesStateTest extends EngineTestCase
 
         $this->asActor($agent, fn (): HookResponse => $this->toolRequestOf($agent->actorId()));
 
-        $this->assertSame([$message->id], $inboxes->messageHeaders($filters)->keys()->all());
+        $this->assertSame([$message->id], $inboxes->findMessages($filters, new MessageHeaders())->keys()->all());
 
         $this->dispatch(
             new HoldAgentNoticeCommand($agent->actorId(), HoldAgentNoticeData::new($source, 'Goodbye', $inbox->id, 2)),
@@ -198,7 +199,7 @@ final class HeldNoticesStateTest extends EngineTestCase
 
         $this->assertStringContainsString('Goodbye', $response->context->getOrElse(''));
 
-        $this->assertSame([], $inboxes->messageHeaders($filters)->keys()->all());
+        $this->assertSame([], $inboxes->findMessages($filters, new MessageHeaders())->keys()->all());
     }
 
     public function test_held_work_of_a_deleted_message_is_let_go(): void

@@ -9,6 +9,7 @@ use Domain\Chat\Http\Controllers\WriteChatMessageController;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -82,7 +83,8 @@ final class WriteChatMessageControllerTest extends EngineTestCase
         $this->post("/chats/{$chat->id}/messages", $message)->assertRedirect();
         $this->post("/chats/{$chat->id}/messages", ['body' => 'Hello', 'key' => 'two'])->assertRedirect();
 
-        $sent = $this->domain(InboxesApi::class)->messageHeaders(MessageFilters::inInbox($chat->id)->first(5));
+        $filters = MessageFilters::inInbox($chat->id)->first(5);
+        $sent = $this->domain(InboxesApi::class)->findMessages($filters, new MessageHeaders());
 
         $this->assertCount(2, $sent);
     }

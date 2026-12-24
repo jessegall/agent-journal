@@ -9,6 +9,7 @@ use Domain\Notes\Models\Note;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Dto\ProjectName;
 use Domain\Projects\ProjectFilters;
+use Domain\Projects\ProjectNames;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -26,7 +27,9 @@ final readonly class NoteProjectReader
      */
     public function findName(string $projectId): Option
     {
-        return Option::fromValue($this->projects->findNames(ProjectFilters::all()->only($projectId))->get($projectId))
+        $filters = ProjectFilters::all()->only($projectId);
+
+        return Option::fromValue($this->projects->findMany($filters, new ProjectNames())->get($projectId))
             ->map(static fn (ProjectName $project): string => $project->name);
     }
 
@@ -38,7 +41,7 @@ final readonly class NoteProjectReader
     public function load(Collection $notes): void
     {
         $ids = $notes->flatMap(static fn (Note $note): array => [...$note->project_id])->unique()->values()->all();
-        $projects = $this->projects->findNames(ProjectFilters::all()->only($ids));
+        $projects = $this->projects->findMany(ProjectFilters::all()->only($ids), new ProjectNames());
         $names = $projects->map(static fn (ProjectName $project): string => $project->name);
 
         foreach ($notes as $note) {

@@ -37,7 +37,6 @@ use Domain\Core\Agents\Support\OutsiderReader;
 use Domain\Core\Agents\Support\OwnerInboxReader;
 use Domain\Core\Agents\Support\ShownTextKeeper;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
 
 /**
@@ -223,10 +222,8 @@ final readonly class InboxTurnRunner
     private function hasAnswered(string $inboxId, Option $messageId, Actor $agent): bool
     {
         foreach ($messageId as $answeredId) {
-            $answers = $this->inboxes->messageHeaders(MessageFilters::inInbox($inboxId)->answering($answeredId));
-
-            return $answers->contains(
-                static fn (MessageHeader $answer): bool => $answer->actorId === $agent->actorId(),
+            return $this->inboxes->messageExists(
+                MessageFilters::inInbox($inboxId)->answering($answeredId)->writtenBy($agent),
             );
         }
 

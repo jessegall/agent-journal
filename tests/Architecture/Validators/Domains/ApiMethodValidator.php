@@ -64,12 +64,10 @@ final readonly class ApiMethodValidator extends CodeValidator
         'ChatApi::insertedTextNames',
         'ChatApi::visibleChats',
         'InboxesApi::causeOf',
-        'InboxesApi::messageHeaders',
         'InboxesApi::sharedBy',
         'ProfilesApi::grantedValues',
         'ProfilesApi::journalDispatchRefusal',
         'ProjectsApi::checkoutSourceOf',
-        'ProjectsApi::findNames',
         'ProjectsApi::importDestinationOf',
         'SecretsApi::findOwned',
     ];

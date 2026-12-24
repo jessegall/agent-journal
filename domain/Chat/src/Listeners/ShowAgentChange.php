@@ -17,6 +17,7 @@ use Domain\Core\Agents\Events\AgentChoiceTaken;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 
 /**
  * Shows in the chat of an agent and its user that the agent runs on another account, model or effort now.
@@ -65,7 +66,8 @@ final readonly class ShowAgentChange
      */
     private function writtenAt(string $chatId, string $messageId): Option
     {
-        $headers = $this->inboxes->messageHeaders(MessageFilters::inInbox($chatId)->only([$messageId]));
+        $filters = MessageFilters::inInbox($chatId)->only([$messageId]);
+        $headers = $this->inboxes->findMessages($filters, new MessageHeaders());
 
         return Option::fromValue($headers->first())
             ->map(static fn (MessageHeader $header): CarbonInterface => $header->createdAt);

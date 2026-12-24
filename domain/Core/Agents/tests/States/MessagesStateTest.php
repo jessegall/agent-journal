@@ -46,6 +46,7 @@ use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Queue\QueueManager;
@@ -446,7 +447,8 @@ final class MessagesStateTest extends EngineTestCase
             'driver' => StreamJsonDriver::key(),
         ]);
 
-        $actual = $inboxes->messageHeaders(MessageFilters::inInbox($inbox->id)->unreadBy($agentActor))->keys()->all();
+        $filters = MessageFilters::inInbox($inbox->id)->unreadBy($agentActor);
+        $actual = $inboxes->findMessages($filters, new MessageHeaders())->keys()->all();
 
         $this->assertSame(
             [],
@@ -561,7 +563,7 @@ final class MessagesStateTest extends EngineTestCase
         $this->assertCount(1, $launcher->starts);
 
         $actual = $this->domain(InboxesApi::class)
-            ->messageHeaders(MessageFilters::inInbox($inboxId)->unreadBy($agent))
+            ->findMessages(MessageFilters::inInbox($inboxId)->unreadBy($agent), new MessageHeaders())
             ->keys()
             ->all();
 
@@ -602,7 +604,7 @@ final class MessagesStateTest extends EngineTestCase
         Exceptions::assertReported(RuntimeException::class);
 
         $actual = $this->domain(InboxesApi::class)
-            ->messageHeaders(MessageFilters::inInbox($inboxId)->unreadBy($agent))
+            ->findMessages(MessageFilters::inInbox($inboxId)->unreadBy($agent), new MessageHeaders())
             ->keys()
             ->all();
 
@@ -637,7 +639,7 @@ final class MessagesStateTest extends EngineTestCase
         $this->assertCount(0, $launcher->starts);
 
         $actual = $this->domain(InboxesApi::class)
-            ->messageHeaders(MessageFilters::inInbox($inboxId)->unreadBy($agent))
+            ->findMessages(MessageFilters::inInbox($inboxId)->unreadBy($agent), new MessageHeaders())
             ->keys()
             ->all();
 
@@ -666,7 +668,8 @@ final class MessagesStateTest extends EngineTestCase
 
         $this->app->call([new ReplyToMessage($agent->actorId(), $inboxId, $messageIds[0]), 'handle']);
 
-        $waitingIds = $inboxes->messageHeaders(MessageFilters::inInbox($inboxId)->unreadBy($agent))->keys()->all();
+        $filters = MessageFilters::inInbox($inboxId)->unreadBy($agent);
+        $waitingIds = $inboxes->findMessages($filters, new MessageHeaders())->keys()->all();
 
         $this->assertCount(1, $waitingIds);
         $this->assertNotContains($waitingIds[0], $messageIds);

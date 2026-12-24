@@ -34,6 +34,7 @@ use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\Events\MessageUpdated;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Generator;
 
 /**
@@ -246,7 +247,8 @@ final class MessagesState extends ActorState
     private function reactedMessageOf(MessageReactionAdded $event): Option
     {
         $isWaking = $this->triggers->isTriggeredBy($event->actorId, $event->inboxId, $this->actorId);
-        $named = $this->inboxes->messageHeaders(MessageFilters::inInbox($event->inboxId)->only($event->messageId));
+        $filters = MessageFilters::inInbox($event->inboxId)->only($event->messageId);
+        $named = $this->inboxes->findMessages($filters, new MessageHeaders());
         $message = Option::fromValue($named->first())->filter($this->isWrittenByAgent(...));
 
         return $message->filter(static fn (): bool => $isWaking);

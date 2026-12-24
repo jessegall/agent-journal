@@ -14,6 +14,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Illuminate\Support\Collection;
 
 /**
@@ -102,7 +103,7 @@ final readonly class MessageBoxReader
         if ($newest->isDefined()) {
             $counted = $filters->last(self::COUNT_LIMIT);
 
-            $count = $this->inboxes->messageHeaders($counted)
+            $count = $this->inboxes->findMessages($counted, new MessageHeaders())
                 ->filter(static fn ($message): bool => ChatEntryPage::positionOf($message)->toText() >= $first)
                 ->count();
         }

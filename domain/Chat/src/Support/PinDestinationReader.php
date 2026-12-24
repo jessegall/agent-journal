@@ -14,6 +14,7 @@ use Domain\Chat\Dto\ShownDestination;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 
 /**
  * Reads what the pins of a chat open: web addresses, records with a card and messages of the chat itself.
@@ -109,7 +110,9 @@ final readonly class PinDestinationReader
             return [];
         }
 
-        return $this->inboxes->messageHeaders(MessageFilters::inInbox($inboxId)->only(...$messageIds))
+        $filters = MessageFilters::inInbox($inboxId)->only(...$messageIds);
+
+        return $this->inboxes->findMessages($filters, new MessageHeaders())
             ->keyBy(static fn (MessageHeader $message): string => $message->id)
             ->all();
     }

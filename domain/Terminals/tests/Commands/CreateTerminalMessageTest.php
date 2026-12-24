@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Terminals\Commands\CreateTerminalMessage\CreateTerminalMessageCommand;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
@@ -43,7 +44,7 @@ final class CreateTerminalMessageTest extends EngineTestCase
         $agentActor = $this->domain(ActorResolver::class)->actorOf($chat->agent_actor_id);
 
         $haystack = $this->domain(InboxesApi::class)
-            ->messageHeaders(MessageFilters::inInbox($chat->inbox_id)->unreadBy($agentActor))
+            ->findMessages(MessageFilters::inInbox($chat->inbox_id)->unreadBy($agentActor), new MessageHeaders())
             ->keys()
             ->all();
 

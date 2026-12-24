@@ -9,6 +9,7 @@ use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\CommandTest;
@@ -33,8 +34,9 @@ final class ReportStoppedWorkTest extends EngineTestCase
         $this->dispatch($brokenOff);
         $this->dispatch($ended);
 
-        $answers = $this->domain(InboxesApi::class)->messageHeaders(
+        $answers = $this->domain(InboxesApi::class)->findMessages(
             MessageFilters::inInbox($inboxId)->answering($briefId),
+            new MessageHeaders(),
         );
 
         $this->assertSame([$child->actorId], $answers->pluck('actorId')->all());

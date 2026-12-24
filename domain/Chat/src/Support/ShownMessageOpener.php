@@ -9,6 +9,7 @@ use Domain\Chat\Entries\Dto\ChatEntryPage;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\MessageHeaders;
 
 /**
  * Takes the messages a page shows as read by its viewer, but for the replies to the viewer: the browser says when one of
@@ -31,13 +32,13 @@ final readonly class ShownMessageOpener
 
         $viewer = $this->current->actor();
         $filters = MessageFilters::inInbox($inbox->id)->only(array_keys($versions))->unreadBy($viewer);
-        $unread = $this->inboxes->messageHeaders($filters);
+        $unread = $this->inboxes->findMessages($filters, new MessageHeaders());
 
         if ($unread->isEmpty()) {
             return;
         }
 
-        $opened = $unread->diffKeys($this->inboxes->messageHeaders($filters->replyingTo($viewer)));
+        $opened = $unread->diffKeys($this->inboxes->findMessages($filters->replyingTo($viewer), new MessageHeaders()));
 
         $this->inboxes->read([$inbox->id], array_intersect_key($versions, $opened->all()));
     }
