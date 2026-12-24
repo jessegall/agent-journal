@@ -40,6 +40,14 @@ restrict_agents() {
     done
 }
 
+# Keeps each connection within what the smallest network on its way takes. The network of a cluster often takes less
+# than the 1500 bytes of a container, and a large answer that does not fit can stay away for good.
+fit_packets() {
+    set -- FORWARD -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu
+    iptables -t mangle -C "$@" 2> /dev/null || iptables -t mangle -A "$@" ||
+        echo 'Packets keep their size: this kernel cannot change it' >&2
+}
+
 list_private_ranges() {
     printf '%s\n' 0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 169.254.0.0/16 172.16.0.0/12 192.168.0.0/16
 }

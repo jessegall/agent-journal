@@ -95,6 +95,15 @@ final class AgentsNetworkScriptTest extends EngineTestCase
         ], array_slice($lines, -3));
     }
 
+    public function test_one_rule_makes_every_connection_fit_the_smallest_network_on_its_way(): void
+    {
+        $rule = 'FORWARD -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu';
+        $first = $this->linesOf('iptables() { echo "$*"; [ "$3" != -C ]; }; fit_packets');
+
+        $this->assertSame(["-t mangle -C {$rule}", "-t mangle -A {$rule}"], $first);
+        $this->assertSame(["-t mangle -C {$rule}"], $this->linesOf('fit_packets'));
+    }
+
     public function test_the_port_agents_are_sent_to_answers_every_address_a_run_calls(): void
     {
         preg_match('/:54701 \{\s+@other not path (.+)/', File::get(base_path('.docker/web/Caddyfile')), $match);
