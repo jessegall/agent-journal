@@ -127,15 +127,11 @@ final readonly class ProcessObservation
     }
 
     /**
-     * The queued status with its place in the shared queue, and whether the line waits for free memory.
+     * The queued status with its place in the shared queue. Why it waits stands where the process is opened.
      */
     public function queuedLabel(): string
     {
         $place = Number::ordinal($this->queuePosition, app()->getLocale());
-
-        if ($this->memoryReason->isDefined()) {
-            return __('core.engine.shell.process_observation.queued_for_memory', ['place' => $place]);
-        }
 
         return __('core.engine.shell.process_observation.queued', ['place' => $place]);
     }

@@ -155,6 +155,24 @@ final class CommandCardTest extends EngineTestCase
         $this->assertSame(__('chat.command_card.running_now', ['processes' => $processes]), $card->emptyText);
     }
 
+    public function test_a_queued_command_says_that_it_waits_for_memory_only_once_its_card_is_opened(): void
+    {
+        $queued = $this->process(ProcessStatus::Queued, new Some('tests'));
+        $reason = __('core.engine.shell.memory_wait.computer');
+        $holder = new QueueSlotHolder('Ada', 'suite', 12, 9);
+
+        $alone = new ProcessObservation($queued->process, $queued->requestId, 2, [], new Some($reason));
+        $behind = new ProcessObservation($queued->process, $queued->requestId, 2, [$holder], new Some($reason));
+
+        $cardOf = static fn (ProcessObservation $observation): CommandCardData =>
+            CommandCardData::ofObservation($observation, '/chats', CarbonImmutable::now());
+
+        $this->assertSame('Queued · 2nd', $cardOf($alone)->value?->text->get());
+        $this->assertSame($reason, $cardOf($alone)->emptyText);
+        $this->assertStringStartsWith("{$reason}\n", $cardOf($behind)->emptyText);
+        $this->assertStringContainsString($holder->shortLabel(), $cardOf($behind)->emptyText);
+    }
+
     public function test_a_card_says_whether_it_is_a_test_a_build_or_a_command_and_what_it_does_while_it_runs(): void
     {
         $labelOf = fn (ProcessType $type, ProcessStatus $status): string => CommandCardData::ofObservation(

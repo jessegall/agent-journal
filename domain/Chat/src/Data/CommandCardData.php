@@ -92,18 +92,13 @@ final class CommandCardData extends RecordCardData
     {
         $isRunning = $process->status->is(ProcessStatus::Running);
 
-        $type = match ($process->type) {
+        return match ($process->type) {
             ProcessType::Test => $isRunning ? __('chat.command_card.testing') : __('chat.command_card.test'),
             ProcessType::Build => $isRunning ? __('chat.command_card.building') : __('chat.command_card.build'),
             ProcessType::Server => __('chat.command_card.server'),
             ProcessType::Wait => $isRunning ? __('chat.command_card.waiting') : __('chat.command_card.wait'),
             ProcessType::Command => __('chat.command_card.label'),
         };
-
-        return $process->number->map(static fn (int $number): string => __('chat.command_card.numbered_label', [
-            'type' => $type,
-            'number' => $number,
-        ]))->getOrElse($type);
     }
 
     /**
@@ -119,8 +114,8 @@ final class CommandCardData extends RecordCardData
     }
 
     /**
-     * The line that stands in for the output while there is none: what runs before a command in the line, and for one
-     * waited for, that it shows once ended.
+     * What stands in for the output while there is none: why a command in the line waits with what runs before it, and for
+     * one waited for, that it shows once ended.
      */
     public static function emptyTextOf(ProcessObservation $observation): string
     {
@@ -132,7 +127,13 @@ final class CommandCardData extends RecordCardData
                 $observation->slotHolders,
             );
 
-            return __('chat.command_card.running_now', ['processes' => implode(', ', $holders)]);
+            $runningNow = __('chat.command_card.running_now', ['processes' => implode(', ', $holders)]);
+
+            return implode("\n", [...$observation->memoryReason, $runningNow]);
+        }
+
+        foreach ($observation->memoryReason as $reason) {
+            return $reason;
         }
 
         $isWaitedFor = $process->status->is(ProcessStatus::Running) && $process->name->isEmpty();
