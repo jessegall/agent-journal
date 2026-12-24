@@ -26,6 +26,7 @@ use Domain\Projects\Resources\StorageOperationResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
@@ -49,7 +50,15 @@ use Override;
  * @property ClearableOption<StorageContentsData> $agreed_files
  * @property ClearableOption<string> $source_id
  * @property int $failed_tries
+ * @property-read Collection<int, ProjectBackup> $backups
+ * @property-read int|null $backups_count
+ * @property-read Collection<int, ProjectCheckout> $checkouts
+ * @property-read int|null $checkouts_count
+ * @property-read Collection<int, ProjectBackup> $restoredBackups
+ * @property-read int|null $restored_backups_count
  * @property-read Project $root
+ * @property-read Collection<int, ProjectTransfer> $transfers
+ * @property-read int|null $transfers_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> backup()
  * @method static \App\Engine\Domains\ModelQuery<static> filling()

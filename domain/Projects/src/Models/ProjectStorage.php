@@ -43,6 +43,7 @@ use Domain\Projects\Utils\FolderPath;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
@@ -68,7 +69,23 @@ use Override;
  * @property ClearableOption<string> $identity
  * @property StoragePurpose $purpose
  * @property int $format
+ * @property-read Collection<int, ProjectCheckout> $activeCheckouts
+ * @property-read int|null $active_checkouts_count
+ * @property-read Collection<int, StorageOperation> $fills
+ * @property-read int|null $fills_count
  * @property-read Project $root
+ * @property-read Collection<int, StorageOperation> $runningFills
+ * @property-read int|null $running_fills_count
+ * @property-read Collection<int, StorageOperation> $runningOperations
+ * @property-read int|null $running_operations_count
+ * @property-read Collection<int, StorageOperation> $runningUnlinks
+ * @property-read int|null $running_unlinks_count
+ * @property-read Collection<int, ProjectBackup> $testedBackups
+ * @property-read int|null $tested_backups_count
+ * @property-read Collection<int, ProjectCheckout> $unsharedCheckouts
+ * @property-read int|null $unshared_checkouts_count
+ * @property-read Collection<int, StorageOperation> $volumePreparations
+ * @property-read int|null $volume_preparations_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> around(string $location)
  * @method static \App\Engine\Domains\ModelQuery<static> folder()
