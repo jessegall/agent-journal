@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import { useForm } from "@inertiajs/vue3";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
+import SaveMark from "@components/feedback/SaveMark.vue";
 import Toggle from "@components/form/Toggle.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
 import type { CheckRuns, PluginProjectPage } from "@generated/types/plugins";
@@ -14,7 +15,6 @@ import PluginLastChecks from "../../components/PluginLastChecks.vue";
 import PluginPage from "../../components/PluginPage.vue";
 import PluginProjectRelease from "../../components/PluginProjectRelease.vue";
 import PluginRefusal from "../../components/PluginRefusal.vue";
-import PluginSaveMark from "../../components/PluginSaveMark.vue";
 import PluginSection from "../../components/PluginSection.vue";
 import PluginSettings from "../../components/PluginSettings.vue";
 import PluginTop from "../../components/PluginTop.vue";
@@ -66,7 +66,7 @@ function check(): void {
     <PluginPage>
         <template #bar>
             <PluginBar :steps="breadcrumbs" :title="title">
-                <PluginSaveMark :status="status" />
+                <SaveMark :status="status" />
                 <template v-if="choice.startHref">
                     <PrimaryButton :pending="start.processing" data-plugin-start @click="check">
                         {{ translate("plugins.frontend.project.run") }}

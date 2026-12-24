@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import Input from "@components/form/Input.vue";
 import type { PluginSettingData } from "@generated/types/plugins";
-import { TYPING_PAUSE } from "../composables/projectSaves";
+import { TYPING_PAUSE } from "@shared/savedChange";
 
 /**
  * A text or number of a plugin's settings. What is written is given a moment after the typing stops, or when the field

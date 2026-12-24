@@ -2,6 +2,7 @@
 import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
 import TitledSection from "@components/display/TitledSection.vue";
+import SaveMark from "@components/feedback/SaveMark.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import Icon from "@components/icon/Icon.vue";
 import IconTile from "@components/icon/IconTile.vue";
@@ -13,7 +14,6 @@ import type { ProfileImageData } from "@generated/types/profiles";
 import { useProfileSave } from "../../composables/profileSaves";
 import ProfileError from "./ProfileError.vue";
 import ProfileImageOption from "./ProfileImageOption.vue";
-import ProfileSaveMark from "./ProfileSaveMark.vue";
 
 /**
  * The image a profile's agents start on, as a card that opens a menu of the named images, each with where its build
@@ -49,7 +49,7 @@ function pick(value: string): void {
 <template>
     <div class="px-6 py-4" data-profile-image>
         <TitledSection :title="translate('profiles.frontend.profile_image.title')" :level="3" compact>
-            <template #aside><ProfileSaveMark :status="status" /></template>
+            <template #aside><SaveMark :status="status" /></template>
             <Menu
                 :label="translate('profiles.frontend.profile_image.pick')"
                 align="left"

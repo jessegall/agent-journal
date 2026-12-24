@@ -1,6 +1,6 @@
-import { router } from "@inertiajs/vue3";
 import type { RequestPayload } from "@inertiajs/core";
-import { ref, type Ref } from "vue";
+import { computed, ref, type ComputedRef, type Ref } from "vue";
+import { createChangeQueue, useSaveStatus } from "@shared/savedChange";
 
 const RELOADED_PROPS = ["image", "results"];
 
@@ -9,26 +9,28 @@ const RELOADED_PROPS = ["image", "results"];
  * error.
  */
 export function useImageChange(): {
-    isSending: Ref<boolean>;
+    isSending: ComputedRef<boolean>;
     error: Ref<string | null>;
     send: (href: string, change?: RequestPayload, onDone?: () => void) => void;
 } {
-    const isSending = ref(false);
+    const { status, show } = useSaveStatus();
     const error = ref<string | null>(null);
+    const sendChange = createChangeQueue();
 
-    function send(href: string, change: RequestPayload = {}, onDone?: () => void): void {
-        isSending.value = true;
+    function send(href: string, change: RequestPayload = {}, onDone: () => void = () => undefined): void {
         error.value = null;
 
-        router.post(href, change, {
-            only: RELOADED_PROPS,
-            preserveState: true,
-            preserveScroll: true,
-            onSuccess: () => onDone?.(),
-            onError: (errors) => (error.value = Object.values(errors)[0] ?? null),
-            onFinish: () => (isSending.value = false),
+        sendChange({
+            request: () => ({ href, data: change, only: RELOADED_PROPS }),
+            show,
+            take: () => {
+                onDone();
+
+                return true;
+            },
+            refuse: (reason) => (error.value = reason),
         });
     }
 
-    return { isSending, error, send };
+    return { isSending: computed(() => status.value === "saving"), error, send };
 }

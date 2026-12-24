@@ -1,29 +1,19 @@
-import { router } from "@inertiajs/vue3";
 import type { RequestPayload } from "@inertiajs/core";
-import { computed, inject, onBeforeUnmount, provide, ref, type ComputedRef, type InjectionKey, type Ref } from "vue";
-
-/** Where a save is: under way, just done, or neither. */
-export type SaveStatus = "idle" | "saving" | "saved";
+import { computed, inject, provide, ref, type ComputedRef, type InjectionKey, type Ref } from "vue";
+import { createChangeQueue, useSaveStatus, type SaveStatus } from "@shared/savedChange";
 
 /** Why changes were refused, each by the field it is about, such as access.folders. */
 export type ProfileRefusals = Record<string, string>;
 
 /**
- * What a page of a profile gives each part that changes it: what takes a change, why the last ones were refused, and how
- * the latest save of the page went.
+ * What a page of a profile gives each part that changes it: what takes a change, and why the last ones were refused.
  */
 type ProfileSaves = {
     take: (field: string, change: RequestPayload, show: (status: SaveStatus) => void, done: () => void) => void;
     refusals: () => ProfileRefusals;
-    latest: Ref<SaveStatus>;
 };
 
 const profileSavesKey: InjectionKey<ProfileSaves> = Symbol("profileSaves");
-
-export const SAVED_SHOWN_FOR = 1500;
-
-/** How long a text waits after the last key before it saves. */
-export const TYPING_PAUSE = 600;
 
 const RELOADED_PROPS = ["profile", "reader"];
 
@@ -35,12 +25,13 @@ export class ProfileSavesMissing extends Error {
 }
 
 /**
- * Has the parts of a profile's page save each change at once at the address; gives back how the latest save went, for
- * the bar.
+ * Has the parts of a profile's page save each change at once at the address, one after the other; gives back how the
+ * latest save went, for the bar.
  */
 export function provideProfileSaves(href: () => string): Ref<SaveStatus> {
-    const latest = ref<SaveStatus>("idle");
+    const { status: latest, show: showLatest } = useSaveStatus();
     const refusals = ref<ProfileRefusals>({});
+    const send = createChangeQueue();
 
     function take(
         field: string,
@@ -48,25 +39,24 @@ export function provideProfileSaves(href: () => string): Ref<SaveStatus> {
         show: (status: SaveStatus) => void,
         done: () => void,
     ): void {
-        show("saving");
         refusals.value = withoutField(refusals.value, field);
 
-        router.post(href(), change, {
-            only: RELOADED_PROPS,
-            preserveScroll: true,
-            preserveState: true,
-            onSuccess: () => {
-                show("saved");
+        send({
+            request: () => ({ href: href(), data: change, only: RELOADED_PROPS }),
+            show: (status) => {
+                show(status);
+                showLatest(status);
+            },
+            take: () => {
                 done();
+
+                return true;
             },
-            onError: (errors) => {
-                show("idle");
-                refusals.value = { ...refusals.value, [field]: Object.values(errors)[0] ?? "" };
-            },
+            refuse: (reason) => (refusals.value = { ...refusals.value, [field]: reason }),
         });
     }
 
-    provide(profileSavesKey, { take, refusals: () => refusals.value, latest });
+    provide(profileSavesKey, { take, refusals: () => refusals.value });
 
     return latest;
 }
@@ -81,7 +71,7 @@ export function provideProfileDraft(
         done();
     };
 
-    provide(profileSavesKey, { take, refusals, latest: ref<SaveStatus>("idle") });
+    provide(profileSavesKey, { take, refusals });
 }
 
 /** The refusals that are not about the field or a part of it. */
@@ -113,20 +103,9 @@ export function useProfileSave(field: string): {
 
     if (saves === undefined) throw new ProfileSavesMissing();
 
-    const { take, refusals, latest } = saves;
-    const status = ref<SaveStatus>("idle");
+    const { take, refusals } = saves;
+    const { status, show } = useSaveStatus();
     const error = computed(() => refusalOf(refusals(), field));
-    let timer: ReturnType<typeof setTimeout> | undefined;
-
-    onBeforeUnmount(() => clearTimeout(timer));
-
-    function show(next: SaveStatus): void {
-        clearTimeout(timer);
-        status.value = next;
-        latest.value = next;
-
-        if (next === "saved") timer = setTimeout(() => show("idle"), SAVED_SHOWN_FOR);
-    }
 
     function save(change: RequestPayload, done: () => void = () => undefined): void {
         take(field, change, show, done);

@@ -72,8 +72,6 @@ return [
     // ----------[ Frontend ]----------
 
     'frontend.profile_reader.kind' => 'Profile',
-    'frontend.profile_save.saving' => 'Saving',
-    'frontend.profile_save.saved' => 'Saved',
     'frontend.profile_top.name' => 'Name',
     'frontend.profile_top.brief' => 'Brief',
     'frontend.profile_access.title' => 'Access',

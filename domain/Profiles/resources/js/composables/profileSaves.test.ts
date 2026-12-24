@@ -2,7 +2,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h } from "vue";
 
-type Visit = { onSuccess: () => void; onError: (errors: Record<string, string>) => void; only: string[] };
+type Visit = {
+    onSuccess: () => void;
+    onError: (errors: Record<string, string>) => void;
+    onFinish: () => void;
+    only: string[];
+};
 
 const posts: { url: string; data: unknown; visit: Visit }[] = [];
 
@@ -10,7 +15,8 @@ vi.mock("@inertiajs/vue3", () => ({
     router: { post: (url: string, data: unknown, visit: Visit) => posts.push({ url, data, visit }) },
 }));
 
-const { SAVED_SHOWN_FOR, ProfileSavesMissing, useProfileSave } = await import("./profileSaves");
+const { SAVED_SHOWN_FOR } = await import("@shared/savedChange");
+const { ProfileSavesMissing, useProfileSave } = await import("./profileSaves");
 const { UPDATE_HREF, mountInProfile } = await import("../testing/profileHost");
 const { mount } = await import("@vue/test-utils");
 
@@ -47,6 +53,7 @@ describe("a save of a profile's page", () => {
         expect(latest.value).toBe("saving");
 
         posts[0]!.visit.onSuccess();
+        posts[0]!.visit.onFinish();
         expect(saver.status.value).toBe("saved");
         expect(latest.value).toBe("saved");
 
@@ -71,6 +78,7 @@ describe("a save of a profile's page", () => {
 
         saver.save({ name: "" }, done);
         posts[0]!.visit.onError({ name: "The name field is required." });
+        posts[0]!.visit.onFinish();
         expect(done).not.toHaveBeenCalled();
 
         expect(saver.status.value).toBe("idle");

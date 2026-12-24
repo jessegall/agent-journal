@@ -467,6 +467,8 @@ return [
     'frontend.display.copyable_text.copied' => 'Copied',
     'frontend.display.copyable_text.copy' => 'Copy',
     'frontend.display.terminal_command.title' => 'Terminal',
+    'frontend.feedback.save_mark.saved' => 'Saved',
+    'frontend.feedback.save_mark.saving' => 'Saving',
     'frontend.feedback.step_bars.step_of' => 'Step :step of :count',
     'frontend.feedback.toast.close' => 'Close',
     'frontend.form.chip_input.add' => 'Add',

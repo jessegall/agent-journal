@@ -339,8 +339,6 @@ return [
     'frontend.plugin_releases.title' => 'Releases',
     'frontend.plugin_releases.turns_off' => '{1} Off for :count project, for good|[2,*] Off for :count projects, for good',
     'frontend.plugin_rights.title' => 'May do',
-    'frontend.plugin_save_mark.saved' => 'Saved',
-    'frontend.plugin_save_mark.saving' => 'Saving',
     'frontend.plugin_settings.title' => 'Settings',
     'frontend.plugin_skills.title' => 'Skills',
     'frontend.plugin_steps.label' => 'Steps',
