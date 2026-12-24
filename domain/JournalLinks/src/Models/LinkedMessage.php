@@ -31,13 +31,17 @@ use Override;
  * @property Carbon|null $updated_at
  * @property-read JournalLink $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> amongMessages(list<string> $messageIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forMessage(string $messageId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestFirst(int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> notDelivered()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingAmong(list<string> $messageIds)
  * @method static \App\Engine\Domains\ModelQuery<static> withSharedId(string $sharedId)
+ * @method static \App\Engine\Domains\ModelQuery<static> writtenHere()
+ * @method static \App\Engine\Domains\ModelQuery<static> writtenThere()
  *
  * @mixin \Eloquent
  */

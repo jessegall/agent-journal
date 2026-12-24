@@ -691,7 +691,7 @@ export const texts = {
     "plugins.frontend.findings.last_checks": "Last checks",
     "plugins.frontend.findings.line": "Line :line",
     "plugins.frontend.findings.loading": "Loading",
-    "plugins.frontend.findings.looked_at": ":checked of :rules rules · :files files",
+    "plugins.frontend.findings.looked_at": ":checked of :rules rules · :files",
     "plugins.frontend.findings.meaning": "Meaning",
     "plugins.frontend.findings.more": ":count more",
     "plugins.frontend.findings.new": "New",

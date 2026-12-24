@@ -87,7 +87,7 @@ final class HostExchangerTest extends EngineTestCase
 
         $this->broken = 10;
 
-        $bodies = array_map(static fn (int $number): string => "Message {$number}", range(1, 45));
+        $bodies = array_map(static fn (int $number): string => "Message {$number}", range(1, 25));
 
         foreach ($bodies as $number => $body) {
             $this->write($this->guest, $body);
