@@ -29,6 +29,9 @@ use Override;
 #[Description('automation.mcp.tools.read.description')]
 final class ReadAutomationTool extends JournalTool
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function schema(JsonSchema $schema): array
     {

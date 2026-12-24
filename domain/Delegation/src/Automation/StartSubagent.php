@@ -55,6 +55,9 @@ final readonly class StartSubagent implements ConfiguresAction, DeferredAction
         private AgentActorType $agentActors,
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function describe(): ActionDescriptionData
     {
@@ -66,6 +69,9 @@ final readonly class StartSubagent implements ConfiguresAction, DeferredAction
         ]);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function inputFields(): array
     {
@@ -77,6 +83,9 @@ final readonly class StartSubagent implements ConfiguresAction, DeferredAction
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function fields(): array
     {
@@ -112,12 +121,18 @@ final readonly class StartSubagent implements ConfiguresAction, DeferredAction
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function assertTakes(array $input): void
     {
         StartSubagentData::read($input);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function choose(Actor $actor, RecordReference $place, array $input): array
     {
@@ -128,12 +143,18 @@ final readonly class StartSubagent implements ConfiguresAction, DeferredAction
         return $data->fields();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function actorId(ActionData $action): string
     {
         return $action->input['parent'];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function request(Execution $execution, int $version): RequestChildStart
     {
@@ -142,6 +163,9 @@ final readonly class StartSubagent implements ConfiguresAction, DeferredAction
         return new RequestChildStart($data->parent, $execution->home->id, $execution->runId, $version);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function perform(Execution $execution): OutcomeData
     {

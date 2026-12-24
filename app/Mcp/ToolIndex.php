@@ -42,6 +42,9 @@ final readonly class ToolIndex implements Contracts\ToolIndex
         return $names;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function namesWith(string $attribute): array
     {

@@ -37,6 +37,7 @@ lib/client-update.sh	domain/Terminals/resources/terminal/lib/client-update.sh
 lib/command-times.sh	resources/terminal/lib/command-times.sh
 lib/connection-check.sh	domain/Terminals/resources/terminal/lib/connection-check.sh
 lib/container-programs.sh	resources/terminal/lib/container-programs.sh
+lib/continue-chat.sh	domain/Terminals/resources/terminal/lib/continue-chat.sh
 lib/digest.sh	domain/Terminals/resources/terminal/lib/digest.sh
 lib/drivers/claude.sh	resources/terminal-drivers/claude/lib/drivers/claude.sh
 lib/drivers/codex.sh	resources/terminal-drivers/codex/lib/drivers/codex.sh
@@ -45,6 +46,7 @@ lib/end-programs.sh	resources/terminal/lib/end-programs.sh
 lib/headless.sh	domain/Terminals/resources/terminal/lib/headless.sh
 lib/journal-programs.sh	resources/terminal/lib/journal-programs.sh
 lib/linked-folders.sh	domain/Projects/resources/terminal/lib/linked-folders.sh
+lib/live-screen.sh	domain/Terminals/resources/terminal/lib/live-screen.sh
 lib/machine-memory.sh	domain/Terminals/resources/terminal/lib/machine-memory.sh
 lib/mark-line.sh	resources/terminal/lib/mark-line.sh
 lib/menu.sh	resources/terminal/lib/menu.sh
@@ -55,11 +57,14 @@ lib/project-guides/claude.txt	resources/terminal-drivers/claude/lib/project-guid
 lib/project-guides/codex.txt	resources/terminal-drivers/codex/lib/project-guides/codex.txt
 lib/project-skills.sh	domain/Terminals/resources/terminal/lib/project-skills.sh
 lib/project-tools-commands.sh	domain/Projects/resources/terminal/lib/project-tools-commands.sh
+lib/run-driver.sh	domain/Terminals/resources/terminal/lib/run-driver.sh
 lib/run-locked.sh	domain/Projects/resources/terminal/lib/run-locked.sh
+lib/running-chats.sh	domain/Terminals/resources/terminal/lib/running-chats.sh
 lib/screen-requests.sh	domain/Terminals/resources/terminal/lib/screen-requests.sh
 lib/sessions/claude.sh	resources/terminal-drivers/claude/lib/sessions/claude.sh
 lib/sessions/codex.sh	resources/terminal-drivers/codex/lib/sessions/codex.sh
 lib/signed-request.sh	resources/terminal/lib/signed-request.sh
+lib/start-screen.sh	domain/Terminals/resources/terminal/lib/start-screen.sh
 lib/staying/claude.txt	resources/terminal-drivers/claude/lib/staying/claude.txt
 lib/staying/codex.txt	resources/terminal-drivers/codex/lib/staying/codex.txt
 lib/sweep-containers.sh	resources/terminal/lib/sweep-containers.sh

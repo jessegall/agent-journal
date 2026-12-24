@@ -78,16 +78,25 @@ final class InterruptQuietSubagentsTest extends EngineTestCase
         return [$hostRunId, $this->observedRunOf($child, $hostRunId)->id];
     }
 
+    /**
+     * @return NativeStatus
+     */
     private function childStatus(): NativeStatus
     {
         return Agent::query()->has('nativeOccurrence')->sole()->getNativeOccurrence()->status;
     }
 
+    /**
+     * @return void
+     */
     private function interruptQuiet(): void
     {
         $this->app->make(InterruptQuietSubagents::class)->handle($this->app->make(CommandBus::class));
     }
 
+    /**
+     * @return void
+     */
     private function assertWorksOn(string $childRunId): void
     {
         $this->assertSame(NativeStatus::Running, $this->childStatus());

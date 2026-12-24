@@ -62,6 +62,9 @@ final class SaidTriggerData extends TriggerData
         return new Some($this);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function listLabel(array $names, array $events = []): string
     {
@@ -71,6 +74,9 @@ final class SaidTriggerData extends TriggerData
         ]))->getOrCall(fn (): string => __('automation.page.said', ['phrase' => $this->phrase]));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function sourceInbox(): Option
     {

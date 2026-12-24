@@ -247,6 +247,9 @@ final class CreateChatTest extends EngineTestCase
         $this->assertStringContainsString($task->title, $read);
     }
 
+    /**
+     * @return CreateChatCommand
+     */
     private function subjectChat(string $accountId, string $taskId, NewAgentSetup $setup): CreateChatCommand
     {
         return new CreateChatCommand(

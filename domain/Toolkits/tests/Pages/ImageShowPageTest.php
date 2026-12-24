@@ -39,6 +39,9 @@ final class ImageShowPageTest extends EngineTestCase
         'check' => 'kubectx --help',
     ];
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {

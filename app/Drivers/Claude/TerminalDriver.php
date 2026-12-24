@@ -82,9 +82,6 @@ final readonly class TerminalDriver implements Contracts\LaunchableDriver, Contr
         return BusyPeriod::Terminal;
     }
 
-    /**
-     * {@inheritDoc}
-     */
     #[Override]
     public static function lifetime(): RunLifetime
     {

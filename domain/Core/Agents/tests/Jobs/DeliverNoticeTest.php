@@ -27,6 +27,9 @@ final class DeliverNoticeTest extends EngineTestCase
 
     private string $inboxId;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {

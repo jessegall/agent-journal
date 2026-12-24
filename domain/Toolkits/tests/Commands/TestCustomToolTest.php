@@ -27,6 +27,9 @@ final class TestCustomToolTest extends EngineTestCase
     use SeedsToolkitImages;
     use WorksToolkitAttempts;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {
@@ -81,7 +84,7 @@ final class TestCustomToolTest extends EngineTestCase
     /**
      * Presses Test build on a new kubectx tool of the image.
      */
-    private function testTool(ToolkitImageResource $image): void
+    private function test_tool(ToolkitImageResource $image): void
     {
         $data = CustomToolData::new('kubectx', 'RUN apt-get install -y kubectx', 'kubectx --help');
 
@@ -93,7 +96,7 @@ final class TestCustomToolTest extends EngineTestCase
      *
      * @return Collection<int, ToolkitBuild>
      */
-    private function testBuildsOf(ToolkitImageResource $image): Collection
+    private function test_builds_of(ToolkitImageResource $image): Collection
     {
         $digest = $this->storedImage($image)->test_digest->getOrElse('');
 

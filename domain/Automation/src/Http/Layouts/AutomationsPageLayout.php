@@ -53,12 +53,18 @@ abstract class AutomationsPageLayout extends ListPageLayout
     /** @var list<ListSectionData> */
     private array $groups = [];
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final public function title(): string
     {
         return __('automation.page.title');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final protected function query(): ListSource
     {
@@ -75,30 +81,45 @@ abstract class AutomationsPageLayout extends ListPageLayout
         return new ListQuery($query);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final protected function isSearchable(): bool
     {
         return true;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final protected function searchScope(): string
     {
         return 'containingDefinition';
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final protected function listHref(): string
     {
         return route('automations.index');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final protected function itemComponent(): Option
     {
         return self::relativeComponent('components/list/AutomationItem');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {

@@ -253,6 +253,9 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
         $this->assertSame([], $docker->startedContainers);
     }
 
+    /**
+     * @return CheckReport
+     */
     private function reportOn(string $printed): CheckReport
     {
         $description = CheckerDescription::declared([
