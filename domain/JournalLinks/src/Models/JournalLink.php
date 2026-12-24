@@ -248,7 +248,7 @@ final class JournalLink extends RootModel
     {
         $isKnown = in_array($new->kind->value, $this->known_kinds, true);
 
-        if (! $isKnown || $this->changes()->sameAs($new)->exists()) {
+        if (! $isKnown || $this->linkChanges()->sameAs($new)->exists()) {
             return;
         }
 
@@ -260,7 +260,7 @@ final class JournalLink extends RootModel
 
         $this->save();
 
-        $this->createChange($new);
+        $this->createLinkChange($new);
     }
 
     /**
@@ -269,10 +269,10 @@ final class JournalLink extends RootModel
      */
     public function acknowledge(int $received): void
     {
-        $delivered = $this->changes()->upTo($received)->pluck('message_id')->values()->all();
+        $delivered = $this->linkChanges()->upTo($received)->pluck('message_id')->values()->all();
 
         $this->linkedMessages()->waitingAmong($delivered)->update(['delivered_at' => now()]);
-        $this->changes()->upTo($received)->delete();
+        $this->linkChanges()->upTo($received)->delete();
 
         $this->last_number = max($this->last_number, $received);
         $this->delivered_number = max($this->delivered_number, $received);
@@ -330,7 +330,7 @@ final class JournalLink extends RootModel
 
         $this->save();
 
-        $this->changes()->delete();
+        $this->linkChanges()->delete();
 
         $this->raise(new JournalLinkEnded($this->id, $this->actor_id));
     }
@@ -376,7 +376,7 @@ final class JournalLink extends RootModel
      *
      * @return HasMany<LinkChange, $this>
      */
-    public function changes(): HasMany
+    public function linkChanges(): HasMany
     {
         return $this->hasMany(LinkChange::class)->orderBy('number');
     }

@@ -14,6 +14,6 @@ trait JournalLinkRelationApi
 {
     use JournalLinkInboxApi;
     use JournalLinkMembersApi;
-    use JournalLinkChangesApi;
+    use JournalLinkLinkChangesApi;
     use JournalLinkLinkedMessagesApi;
 }

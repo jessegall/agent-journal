@@ -37,7 +37,7 @@ final readonly class ExchangeWriter
      */
     public function of(JournalLink $link): ExchangeData
     {
-        $waiting = $link->changes()->limit(self::AT_ONCE + 1)->get();
+        $waiting = $link->linkChanges()->limit(self::AT_ONCE + 1)->get();
 
         return new ExchangeData(
             new JournalNameData($this->name->value()),
