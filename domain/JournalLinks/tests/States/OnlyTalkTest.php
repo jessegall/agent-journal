@@ -19,12 +19,11 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\JournalLinks\Commands\ChangeLinkWork\ChangeLinkWorkCommand;
-use Domain\JournalLinks\Data\ChangeLinkWorkData;
 use Domain\JournalLinks\Models\JournalLink;
+use Domain\JournalLinks\Policies\JournalLinkPolicy;
 use Domain\JournalLinks\States\JournalLinksRootState;
 use Domain\JournalLinks\States\OutsiderTurnState;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
-use Illuminate\Auth\Access\AuthorizationException;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\StateTest;
@@ -122,12 +121,10 @@ final class OnlyTalkTest extends EngineTestCase
     {
         $this->workOn($this->inboxId());
 
-        $this->assertThrows(
-            fn () => $this->asActor($this->agent, fn () => $this->dispatch(
-                new ChangeLinkWorkCommand($this->link->id, ChangeLinkWorkData::new(true)),
-            )),
-            AuthorizationException::class,
-        );
+        $policy = $this->app->make(JournalLinkPolicy::class);
+
+        $this->assertFalse($policy->update($this->agent, $this->link));
+        $this->assertTrue($policy->update($this->actor(), $this->link));
 
         $this->from("/chats/{$this->inboxId()}")
             ->post(ReaderActionAddress::of(ChangeLinkWorkCommand::class, $this->link->id, ['mayWork' => 1]))

@@ -49,7 +49,8 @@ final class LinkFileControllersTest extends EngineTestCase
 
         $this->key = LinkSecret::make();
         $this->link = $this->hostLink($this->actor(), $this->key);
-        $this->link->update(['known_kinds' => ['message.written', 'message.files']]);
+        $this->link->known_kinds = ['message.written', 'message.files'];
+        $this->link->save();
     }
 
     public function test_a_file_waits_here_until_its_message_comes_and_is_cleared_after_a_day(): void

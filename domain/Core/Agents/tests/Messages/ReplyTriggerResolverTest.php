@@ -118,7 +118,9 @@ final class ReplyTriggerResolverTest extends EngineTestCase
         $inbox = $this->sharedInbox($outsider, $this->actor(), $reader);
         $inboxes = $this->domain(InboxesApi::class);
 
-        $answerId = $this->writeAs($reader, $inbox->id, 'The id and the status.');
+        $askedId = $this->asActor($outsider, fn (): string => $inboxes->send($inbox->id, 'Which fields?')->id);
+        $answer = fn (): string => $inboxes->send($inbox->id, 'The id and the status.', new Some($askedId))->id;
+        $answerId = $this->asActor($reader, $answer);
         $thanks = fn (): string => $inboxes->send($inbox->id, 'Thank you!', new Some($answerId))->id;
 
         $thanksId = $this->asActor($outsider, $thanks);

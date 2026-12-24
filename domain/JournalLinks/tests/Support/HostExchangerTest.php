@@ -248,7 +248,10 @@ final class HostExchangerTest extends EngineTestCase
 
         $this->write($this->guest, 'Does the new route work?');
 
-        $this->host->refresh()->update(['known_kinds' => ['message.written', 'message.deleted', 'link.ended']]);
+        $this->host->refresh();
+        $this->host->known_kinds = ['message.written', 'message.deleted', 'link.ended'];
+        $this->host->save();
+
         $shown = $this->messagesIn($this->host)[0];
 
         $this->as($this->host, fn () => $this->domain(InboxesApi::class)
