@@ -20,6 +20,13 @@ interface ToolIndex
     public function classes(): array;
 
     /**
+     * The tools the domains add for the signed-in actor, which have no class of their own.
+     *
+     * @return list<Tool>
+     */
+    public function added(): array;
+
+    /**
      * The tool class an agent calls by the name; none for a name the journal does not know.
      *
      * @param  string  $name

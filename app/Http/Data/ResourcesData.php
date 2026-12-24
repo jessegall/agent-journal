@@ -20,6 +20,7 @@ final class ResourcesData extends JournalData
      * @param  bool  $isServer  whether the journal runs on a server, which has no programs of the user
      * @param  int  $computer  all the memory of the computer
      * @param  int  $cores
+     * @param  int  $containerCores  how many of them one container of an agent may use
      * @param  int  $current  what Docker has now
      * @param  int  $calculated  what the journal gives Docker when nobody chose it
      * @param  Option<int>  $comfortable  past which total little is left for other programs; none on a server
@@ -38,6 +39,7 @@ final class ResourcesData extends JournalData
         public readonly bool $isServer,
         public readonly int $computer,
         public readonly int $cores,
+        public readonly int $containerCores,
         public readonly int $current,
         public readonly int $calculated,
         public readonly Option $comfortable,

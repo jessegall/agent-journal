@@ -610,6 +610,7 @@ return [
     'frontend.pages.settings.resources.calculated' => 'Calculated',
     'frontend.pages.settings.resources.calculated_value' => 'Calculated :value',
     'frontend.pages.settings.resources.commands' => 'Commands',
+    'frontend.pages.settings.resources.cores_per_agent' => 'Up to :count of :cores cores per agent',
     'frontend.pages.settings.resources.free' => 'Free',
     'frontend.pages.settings.resources.gigabytes' => ':amount GB',
     'frontend.pages.settings.resources.in_use' => ':amount in use',

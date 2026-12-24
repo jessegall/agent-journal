@@ -11,6 +11,7 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\DockerImage;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Dto\VolumeRemoval;
+use App\Engine\Machine\MachineShares;
 
 /**
  * Starts and stops the rootless Docker daemon of one project folder, which answers on the socket in the folder's socket
@@ -39,7 +40,7 @@ final readonly class ProjectDockerDaemonLauncher
      */
     private const string WRITER_LABEL = 'journal.project-docker.writer';
 
-    public function __construct(private DockerService $docker) {}
+    public function __construct(private DockerService $docker, private MachineShares $shares) {}
 
     /**
      * Starts the daemon on the network of the writer's container with the writer's project folder mounted where the
@@ -76,7 +77,9 @@ final readonly class ProjectDockerDaemonLauncher
             labels: [self::WRITER_LABEL => $writerId],
         );
 
-        $this->docker->startContainer($start->asDockerDaemonOn($writerId));
+        $daemonStart = $start->asDockerDaemonOn($writerId)->limitedTo($this->shares->limitPerContainer());
+
+        $this->docker->startContainer($daemonStart);
     }
 
     /**

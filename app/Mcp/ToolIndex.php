@@ -7,6 +7,7 @@ namespace App\Mcp;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\JournalClass;
 use App\Engine\Options\Option;
+use App\Mcp\Contracts\ToolExtension;
 use App\Mcp\Exceptions\ToolNameConflict;
 use Laravel\Mcp\Server\Attributes\Name;
 use Laravel\Mcp\Server\Tool;
@@ -27,6 +28,21 @@ final readonly class ToolIndex implements Contracts\ToolIndex
     public function classes(): array
     {
         return array_column(array_values($this->named()), 'name');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function added(): array
+    {
+        $tools = [];
+
+        foreach ($this->journal->extensions()->implementing(ToolExtension::class)->make() as $extension) {
+            array_push($tools, ...$extension->tools());
+        }
+
+        return $tools;
     }
 
     /**

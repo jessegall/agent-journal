@@ -65,6 +65,13 @@ const isTight = computed(() => {
     return comfortable !== null && total.value > comfortable;
 });
 
+const coresNote = computed(() =>
+    translate("core.frontend.pages.settings.resources.cores_per_agent", {
+        count: props.resources.containerCores,
+        cores: props.resources.cores,
+    }),
+);
+
 const restartsDocker = computed(() => props.resources.canResizeDocker && total.value !== props.resources.current);
 
 const parts = computed<ResourcePart[]>(() => [
@@ -181,6 +188,7 @@ function writeMemory(value: number): string {
                     v-model="form.agentMemory"
                     class="mt-3.5"
                     :label="translate('core.frontend.pages.settings.resources.agents_and_commands')"
+                    :note="coresNote"
                     :stops="agentMemoryStops"
                     :calculated="division.agents"
                     :write="writeMemory"

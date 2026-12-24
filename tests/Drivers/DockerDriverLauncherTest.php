@@ -20,6 +20,7 @@ use App\Engine\Drivers\Events\AgentContainerStarted;
 use App\Engine\Drivers\Exceptions\CommandsStillRunning;
 use App\Engine\Drivers\Exceptions\DriverImagePreparing;
 use App\Engine\Drivers\Exceptions\DriverStartRefused;
+use App\Engine\Machine\MachineShares;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Jobs\PrepareProviderImage;
@@ -87,6 +88,8 @@ final class DockerDriverLauncherTest extends EngineTestCase
 
         $this->assertSame(new AgentContainer($this->actorId)->name(), $container->name);
         $this->assertSame(['sleep', 'infinity'], $container->command);
+        $this->assertEquals($this->app->make(MachineShares::class)->limitPerContainer(), $container->limit);
+        $this->assertTrue($container->limit->isDefined());
         $this->assertSame('/projects/scratch', $container->workingFolder->getOrElse(null));
         $this->assertSame(Mount::DRIVER_STDIO_FOLDER, $container->mounts[0]->target);
         $this->assertCount(2, $docker->execs);
