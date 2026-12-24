@@ -22,6 +22,7 @@ use App\Engine\States\ShellLineRewrite;
 use App\Engine\States\StartWithHook;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\ShellLines\FolderGuard;
+use Domain\Core\Agents\ShellLines\ProgramGuard;
 use Domain\Core\Agents\ShellLines\ReadOnlyLines;
 use Domain\Core\Agents\ShellLines\SecretGuard;
 use Domain\Core\Agents\ShellLines\ShellLineRewriter;
@@ -42,6 +43,7 @@ final class ShellLineState extends ActorState
         private readonly ShellLineReader $reader,
         private readonly CommandClassifier $classifier,
         private readonly StateBuilder $states,
+        private readonly ProgramGuard $programGuard,
         private readonly FolderGuard $folderGuard,
         private readonly SecretGuard $secretGuard,
         private readonly ReadOnlyLines $readOnlyLines,
@@ -52,9 +54,9 @@ final class ShellLineState extends ActorState
     // ----------[ Hooks ]----------
 
     /**
-     * Refuses a line that waits, that belongs in a process, as a subagent's tests, checks and builds do, that leaves a
-     * subagent's folder or that holds a secret it cannot fill in. Any other line is rewritten so its commands run
-     * inside the wrapper, and the agent gets each segment without a rule to classify, a subagent as its parent.
+     * Refuses a line that waits, that belongs in a process, as a subagent's tests, checks and builds do, that ends programs
+     * by their name on a user's machine, that leaves a subagent's folder or that holds a secret it cannot fill in. Any
+     * other line is rewritten so its commands run inside the wrapper, and the agent gets each segment without a rule to classify, a subagent as its parent.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ShellLineRewrite|ShellLineProof|RecordShellSegmentsCommand|StartWithHook|StateResponse>
@@ -95,6 +97,12 @@ final class ShellLineState extends ActorState
 
         if ($waits->isDefined()) {
             return $waits;
+        }
+
+        $endsPrograms = $this->programGuard->refusalOf($this->actorId, $line);
+
+        if ($endsPrograms->isDefined()) {
+            return $endsPrograms;
         }
 
         $leavesFolder = $this->folderGuard->refusalOf($this->actorId, $call, $line);

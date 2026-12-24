@@ -1,0 +1,5 @@
+#!/bin/sh
+# Stands before killall for the commands the journal runs on a machine: it ends every program whose name or path fits, also
+# the open ones of the user, so it never runs there.
+echo "killall is refused here: it also ends programs of the user. Stop a process of your own with processes_stop, or end one exact number with kill." >&2
+exit 1

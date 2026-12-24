@@ -101,7 +101,8 @@ write_chat_config() (
     mkdir -p "$homes" && chmod 700 "$homes" || return 1
     mkdir "$config" || return 1
     # The archive keeps no file modes, so the programs the rewritten shell lines run are made runnable here.
-    chmod 0755 "$JOURNAL_BUNDLE/bin/journal-command-executor" "$JOURNAL_BUNDLE/programs/docker" || return 1
+    chmod 0755 "$JOURNAL_BUNDLE/bin/journal-command-executor" "$JOURNAL_BUNDLE/programs/docker" \
+        "$JOURNAL_BUNDLE/programs/pkill" "$JOURNAL_BUNDLE/programs/killall" || return 1
     prepare_driver "$config" "$origin" || return 1
     printf '%s\n' "$config"
 )

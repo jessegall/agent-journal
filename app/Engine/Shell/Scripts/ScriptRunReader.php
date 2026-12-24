@@ -60,6 +60,31 @@ final readonly class ScriptRunReader
     }
 
     /**
+     * Every command the line runs, without its wrappers, and those in the lines it gives a shell.
+     *
+     * @param  ShellLine  $line
+     * @param  bool  $isInContainer
+     * @param  int  $depth
+     * @return list<ShellInvocation>
+     */
+    public function commandsIn(ShellLine $line, bool $isInContainer = false, int $depth = 0): array
+    {
+        $commands = [];
+
+        foreach ($line->segments as $segment) {
+            foreach ($this->commandOf($segment, $isInContainer) as $command) {
+                $commands[] = $command;
+
+                foreach ($this->shellSourceIn($command, $depth) as $source) {
+                    array_push($commands, ...$this->commandsIn($source, $command->isInContainer, $depth + 1));
+                }
+            }
+        }
+
+        return $commands;
+    }
+
+    /**
      * What the line does with scripts, at a depth within the lines that hold it.
      *
      * @param  ShellLine  $line

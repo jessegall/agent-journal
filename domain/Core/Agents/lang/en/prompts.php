@@ -132,6 +132,10 @@ return [
 
     // ----------[ Outside Own Folder ]----------
 
+    'ends_programs_by_name' => 'Refused: this ends every program that fits a name, also the open ones of your user. Stop a process of your own with processes_stop, or end one exact number you checked with ps -p, such as kill 1234.',
+
+    // ----------[ Outside Own Folder ]----------
+
     'outside_own_folder' => 'Refused: :paths lies outside your own folder :folder. Search and read only inside it, with paths in it. Your user can allow reading outside it in the settings of the chat.',
 
     // ----------[ Copy Behind ]----------

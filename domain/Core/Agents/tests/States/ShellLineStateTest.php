@@ -93,6 +93,44 @@ final class ShellLineStateTest extends EngineTestCase
         $this->assertNotSame(HookDecision::Deny, $reply->decision);
     }
 
+    #[TestWith(['pkill -f "cat" -n'])]
+    #[TestWith(['cd src; /usr/bin/pkill node; ls'])]
+    #[TestWith(['sudo killall Finder'])]
+    #[TestWith(["sh -c 'pkill -f run.sh'"])]
+    #[TestWith(['kill $(pgrep -f run.sh)'])]
+    #[TestWith(['pgrep node | xargs kill -9'])]
+    #[TestWith(['ps ax | grep node | xargs kill'])]
+    #[TestWith(['for id in $(pgrep node); do kill $id; done'])]
+    #[TestWith(['kill -9 -1'])]
+    public function test_a_line_that_ends_programs_by_name_is_refused_on_the_machine_of_a_user(string $command): void
+    {
+        $reply = $this->shellRequestOf($this->claudeAgentId(TerminalDriver::class), 'toolu_1', $command);
+
+        $this->assertSame(HookDecision::Deny, $reply->decision);
+        $this->assertStringContainsString('processes_stop', $reply->reason->get());
+    }
+
+    #[TestWith(['kill 1234'])]
+    #[TestWith(['kill -9 1234 1235'])]
+    #[TestWith(['kill -l'])]
+    #[TestWith(['kill "$(cat run.pid)"'])]
+    #[TestWith(['docker exec web pkill node'])]
+    #[TestWith(['grep -rn pkill src'])]
+    #[TestWith(['pgrep -fl node'])]
+    public function test_a_line_that_ends_one_exact_program_or_one_in_a_container_runs(string $command): void
+    {
+        $reply = $this->shellRequestOf($this->claudeAgentId(TerminalDriver::class), 'toolu_1', $command);
+
+        $this->assertNotSame(HookDecision::Deny, $reply->decision);
+    }
+
+    public function test_an_agent_in_a_container_may_end_programs_by_name(): void
+    {
+        $reply = $this->shellRequestOf($this->agentOn($this->codexAccount('Held'))->actorId, 'toolu_1', 'pkill node');
+
+        $this->assertNotSame(HookDecision::Deny, $reply->decision);
+    }
+
     public function test_a_line_whose_secret_would_stay_a_token_is_refused_and_says_which(): void
     {
         $token = '[[secret:01jbbbbbbbbbbbbbbbbbbbbbbb]]';
