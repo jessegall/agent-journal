@@ -67,16 +67,25 @@ use SensitiveParameter;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Inbox|null $inbox
+ * @property-read Collection<int, LinkChange> $linkChanges
+ * @property-read int|null $link_changes_count
+ * @property-read Collection<int, LinkedMessage> $linkedMessages
+ * @property-read int|null $linked_messages_count
  * @property-read Collection<int, RemoteMember> $members
  * @property-read int|null $members_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forInbox(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
+ * @method static \App\Engine\Domains\ModelQuery<static> openAs(\Domain\JournalLinks\Enums\JournalLinkRole $role)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> unheardSince(\Domain\JournalLinks\Enums\JournalLinkState $state, \Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> withCode(string $code)
+ * @method static \App\Engine\Domains\ModelQuery<static> withHostToAsk()
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutChat()
  *
  * @mixin \Eloquent
  */

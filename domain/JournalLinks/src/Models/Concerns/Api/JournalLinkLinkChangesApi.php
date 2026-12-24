@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Collection;
 trait JournalLinkLinkChangesApi
 {
     /**
-     * The member with this id; refused when the record does not have it.
+     * The link change with this id; refused when the record does not have it.
      *
      * @return LinkChange
      */
@@ -27,7 +27,7 @@ trait JournalLinkLinkChangesApi
     }
 
     /**
-     * The changes of the record with these ids.
+     * The link changes of the record with these ids.
      *
      * @param  list<string>  $ids
      * @return Collection<int, LinkChange>
@@ -38,7 +38,7 @@ trait JournalLinkLinkChangesApi
     }
 
     /**
-     * Whether the record has the member with this id.
+     * Whether the record has the link change with this id.
      *
      * @return bool
      */
@@ -98,7 +98,7 @@ trait JournalLinkLinkChangesApi
     }
 
     /**
-     * Creates a member of the record, with the record as its parent.
+     * Creates a link change of the record, with the record as its parent.
      *
      * @return LinkChange
      */

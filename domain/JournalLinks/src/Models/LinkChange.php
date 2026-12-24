@@ -7,33 +7,33 @@ namespace Domain\JournalLinks\Models;
 use App\Engine\Domains\ChildModel;
 use Domain\JournalLinks\Dto\NewLinkChange;
 use Domain\JournalLinks\Enums\LinkChangeKind;
+use Domain\JournalLinks\Models\Concerns\Api\LinkChangeRelationApi;
 use Domain\JournalLinks\Models\Concerns\Api\LinkChangeRootApi;
 use Domain\JournalLinks\Resources\LinkChangeResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Carbon;
 use Override;
 
 /**
  * Something that changed here and waits until the other journal has it. It holds no words: those are read when it is sent.
  *
- * @property string $id
- * @property string $journal_link_id
- * @property int $number
- * @property LinkChangeKind $kind
- * @property string $message_id
- * @property int $revision
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
+ * @property-read mixed $kind
  * @property-read JournalLink $root
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> sameAs(\Domain\JournalLinks\Dto\NewLinkChange $new)
+ * @method static \App\Engine\Domains\ModelQuery<static> upTo(int $number)
  *
  * @mixin \Eloquent
  */
 #[Table('link_changes')]
 final class LinkChange extends ChildModel
 {
+    use LinkChangeRelationApi;
     use LinkChangeRootApi;
 
     /**

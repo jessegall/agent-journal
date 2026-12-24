@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Collection;
 trait JournalLinkLinkedMessagesApi
 {
     /**
-     * The member with this id; refused when the record does not have it.
+     * The linked message with this id; refused when the record does not have it.
      *
      * @return LinkedMessage
      */
@@ -38,7 +38,7 @@ trait JournalLinkLinkedMessagesApi
     }
 
     /**
-     * Whether the record has the member with this id.
+     * Whether the record has the linked message with this id.
      *
      * @return bool
      */
@@ -98,7 +98,7 @@ trait JournalLinkLinkedMessagesApi
     }
 
     /**
-     * Creates a member of the record, with the record as its parent.
+     * Creates a linked message of the record, with the record as its parent.
      *
      * @return LinkedMessage
      */
