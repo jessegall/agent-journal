@@ -202,6 +202,7 @@ abstract class TasksPageLayout extends ListPageLayout
     private static function narrowToHolder(Builder $query, string $holder): void
     {
         match ($holder) {
+            self::ALL => null,
             TaskReceivers::ANYONE => $query->scopes(['forAnyone', 'notEnded']),
             self::NEEDS_HOLDER => $query->scopes(['needingHolder']),
             default => $query->scopes(['heldBy' => [$holder]]),
@@ -217,6 +218,7 @@ abstract class TasksPageLayout extends ListPageLayout
     private static function narrowToProject(Builder $query, string $project): void
     {
         match ($project) {
+            self::ALL => null,
             ProjectRecords::NO_PROJECT => $query->scopes(['ofNoProject']),
             self::PROJECT_NOT_CHOSEN => $query->scopes(['ofUnknownProject']),
             default => $query->scopes(['ofProject' => [$project]]),

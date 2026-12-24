@@ -17,6 +17,7 @@ use Domain\Rules\Data\UpdateRuleData;
 use Domain\Rules\Enums\RuleStatus;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Enums\TaskHolding;
 use Domain\Tasks\Enums\TaskStatus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -83,6 +84,7 @@ final class ReadOverviewToolTest extends EngineTestCase
                 'id' => (string) Str::ulid(),
                 'actor_id' => $actorId,
                 'holder_actor_id' => $actorId,
+                'holding' => TaskHolding::Held->value,
                 'number' => $number,
                 'title' => "Task {$number}",
                 'status' => TaskStatus::Open->value,

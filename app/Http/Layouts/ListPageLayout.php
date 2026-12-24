@@ -120,18 +120,18 @@ abstract class ListPageLayout extends PageObject implements Screen
     private ListSource $fetchedQuery;
 
     /**
-     * What else the list is narrowed by, as the page first gave it; none before.
+     * What the list is narrowed by, as the page first gave it; none before.
      *
      * @var list<ListFilterGroup>
      */
     private array $fetchedFilterGroups;
 
     /**
-     * A link per filter of the page, as first counted; none before.
+     * The links of each group by its name, as first counted; none before.
      *
-     * @var list<PageLinkData>
+     * @var array<string, list<PageLinkData>>
      */
-    private array $fetchedFilterChoices;
+    private array $fetchedChoices;
 
     /**
      * The scopes the page declares, as first read; none before.
@@ -651,14 +651,13 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
-     * Whether a search or a filter other than the enum's first case narrows the list.
+     * Whether a search or another choice than the first of a group narrows the list.
      */
     private function isNarrowed(): bool
     {
-        $narrowingFilter = $this->chosenFilter()->filterNot(self::isFirstCase(...));
+        $isChosen = fn (ListFilterGroup $group): bool => $group->chosenIn($this->address) !== $group->firstValue();
 
-        return Option::fromValue($this->searchWords())->isDefined() || $narrowingFilter->isDefined()
-            || $this->narrowingGroups() !== [];
+        return Option::fromValue($this->searchWords())->isDefined() || array_any($this->readFilterGroups(), $isChosen);
     }
 
     /**
@@ -690,7 +689,7 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
-     * Narrows the listed records to the page's scopes, the searched words and the chosen filter.
+     * Narrows the listed records to the page's scopes, the searched words and what is chosen in each group.
      *
      * @param  Builder<covariant Model>  $query
      */
@@ -700,12 +699,8 @@ abstract class ListPageLayout extends PageObject implements Screen
 
         $this->applySearch($query);
 
-        foreach ($this->chosenFilter() as $filter) {
-            $filter->filter($query);
-        }
-
-        foreach ($this->narrowingGroups() as $group) {
-            ($group->narrow)($query, $this->chosenIn($group));
+        foreach ($this->readFilterGroups() as $group) {
+            ($group->narrow)($query, $group->chosenIn($this->address));
         }
     }
 
@@ -756,7 +751,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private function menuGroupsOf(PageActionSetData $actions): array
     {
-        $filters = array_map(self::actionOf(...), $this->readFilterChoices());
+        $filters = array_map(self::actionOf(...), $this->readChoices()[ListPageAddress::FILTER] ?? []);
 
         return [
             ...$this->layoutMenuGroups(),
@@ -871,86 +866,38 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private function buildFilters(): ListFiltersData
     {
-        $listState = $this->listState();
+        $listState = http_build_query($this->address->listValues($this->filterGroupNames()));
         $listHref = rtrim("{$this->listHref()}?{$listState}", '?');
-        $choices = $this->readFilterChoices();
-        $groups = array_map($this->groupDataOf(...), $this->readFilterGroups());
-        $search = $this->listSearch();
-        $noneHere = $this->noneHereNotice([$choices, ...array_column($groups, 'choices')]);
-        $offValues = array_fill_keys(
-            [ListPageAddress::FILTER, ListPageAddress::PAGE, ...$this->filterGroupNames()],
-            null,
-        );
+        $choices = $this->readChoices();
+        $groups = [];
+
+        foreach ($this->readFilterGroups() as $group) {
+            if ($group->name !== ListPageAddress::FILTER) {
+                $groups[] = new ListFilterGroupData($group->title, $choices[$group->name]);
+            }
+        }
 
         return ListFiltersData::ofChoices(
             $listHref,
-            $choices,
-            $search,
-            $noneHere,
-            $this->address->linkWith($offValues),
+            $choices[ListPageAddress::FILTER] ?? [],
+            $this->listSearch(),
+            $this->noneHereNotice(array_values($choices)),
+            $this->address->linkWith(array_fill_keys([ListPageAddress::PAGE, ...$this->filterGroupNames()], null)),
             $groups,
         );
     }
 
     /**
-     * The groups the list is narrowed by, read from the page once.
+     * The groups the list is narrowed by, read from the page once: its own filters first.
      *
      * @return list<ListFilterGroup>
      */
     private function readFilterGroups(): array
     {
-        return $this->fetchedFilterGroups ??= $this->filterGroups();
-    }
-
-    /**
-     * The group with a link per choice, the chosen one marked current; the first choice leaves the address.
-     */
-    private function groupDataOf(ListFilterGroup $group): ListFilterGroupData
-    {
-        $chosen = $this->chosenIn($group);
-        $first = array_key_first($group->choices);
-        $links = [];
-
-        foreach ($group->choices as $value => $label) {
-            $href = $this->address->linkWith([
-                $group->name => $value === $first ? null : $value,
-                ListPageAddress::PAGE => null,
-            ]);
-
-            $links[] = PageLinkData::of($label, $href, $value === $chosen);
-        }
-
-        return ListFilterGroupData::from([
-            'title' => $group->title,
-            'choices' => $links,
-        ]);
-    }
-
-    /**
-     * The value of the choice that is on in the group; the first one when none or no known one is chosen.
-     */
-    private function chosenIn(ListFilterGroup $group): string
-    {
-        $value = $this->address->groupValue($group->name);
-
-        if (array_key_exists($value, $group->choices)) {
-            return $value;
-        }
-
-        return (string) array_key_first($group->choices);
-    }
-
-    /**
-     * The groups in which another choice than the first is on.
-     *
-     * @return list<ListFilterGroup>
-     */
-    private function narrowingGroups(): array
-    {
-        return array_values(array_filter(
-            $this->readFilterGroups(),
-            fn (ListFilterGroup $group): bool => $this->chosenIn($group) !== (string) array_key_first($group->choices),
-        ));
+        return $this->fetchedFilterGroups ??= [
+            ...$this->filterType()->map(ListFilterGroup::ofFilters(...)),
+            ...$this->filterGroups(),
+        ];
     }
 
     /**
@@ -961,6 +908,62 @@ abstract class ListPageLayout extends PageObject implements Screen
     private function filterGroupNames(): array
     {
         return array_column($this->readFilterGroups(), 'name');
+    }
+
+    /**
+     * The links of each group by its name, counted once.
+     *
+     * @return array<string, list<PageLinkData>>
+     */
+    private function readChoices(): array
+    {
+        return $this->fetchedChoices ??= array_combine(
+            $this->filterGroupNames(),
+            array_map($this->choicesOf(...), $this->readFilterGroups()),
+        );
+    }
+
+    /**
+     * A link per choice of the group, the chosen one marked current; the first choice leaves the address.
+     *
+     * @param  ListFilterGroup  $group
+     * @return list<PageLinkData>
+     */
+    private function choicesOf(ListFilterGroup $group): array
+    {
+        $chosen = $group->chosenIn($this->address);
+        $links = [];
+
+        foreach (array_map(strval(...), array_keys($group->choices)) as $value) {
+            $href = $this->address->linkWith([
+                $group->name => $value === $group->firstValue() ? null : $value,
+                ListPageAddress::PAGE => null,
+            ]);
+
+            $link = PageLinkData::of($group->choices[$value], $href, $value === $chosen);
+
+            $links[] = $this->countOf($group, $value)->map($link->withCount(...))->getOrElse($link);
+        }
+
+        return $links;
+    }
+
+    /**
+     * How many records the choice leaves; none for a group that does not count them, or a list that cannot.
+     *
+     * @param  ListFilterGroup  $group
+     * @param  string  $value
+     * @return Option<int>
+     */
+    private function countOf(ListFilterGroup $group, string $value): Option
+    {
+        if (! $group->isCounted) {
+            return None::create();
+        }
+
+        return $this->listQuery()->count(function (Builder $query) use ($group, $value): void {
+            ($group->narrow)($this->scoped($query), $value);
+        });
     }
 
     /**
@@ -1006,85 +1009,11 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
-     * The link per filter of the page, each counted once.
-     *
-     * @return list<PageLinkData>
-     */
-    private function readFilterChoices(): array
-    {
-        return $this->fetchedFilterChoices ??= $this->filterChoices();
-    }
-
-    /**
-     * One link per filter of the page, the chosen one marked current; none for a page without filters.
-     *
-     * @return list<PageLinkData>
-     */
-    private function filterChoices(): array
-    {
-        $filters = $this->filterType()->map(self::casesOf(...))->getOrElse([]);
-
-        return array_map($this->choiceOf(...), $filters);
-    }
-
-    /**
-     * Every filter of a filter enum.
-     *
-     * @param  class-string<ListFilter&BackedEnum>  $type
-     * @return list<ListFilter&BackedEnum>
-     */
-    private static function casesOf(string $type): array
-    {
-        return $type::cases();
-    }
-
-    /**
      * The action that follows a link of the page, for its menu.
      */
     private static function actionOf(PageLinkData $link): PageActionData
     {
         return PageActionData::visit($link->label, $link->href);
-    }
-
-    /**
-     * The link that shows the list with one filter chosen, from its first page.
-     */
-    private function choiceOf(ListFilter&BackedEnum $filter): PageLinkData
-    {
-        $filterValue = self::isFirstCase($filter) ? null : $filter->value;
-
-        $href = $this->address->linkWith([
-            ListPageAddress::FILTER => $filterValue,
-            ListPageAddress::PAGE => null,
-        ]);
-
-        $isCurrent = $this->chosenFilter()->select($filter)->isDefined();
-
-        $choice = PageLinkData::of($filter->label(), $href, $isCurrent);
-
-        $counted = $this->listQuery()->count(function (Builder $query) use ($filter): void {
-            $filter->filter($this->scoped($query));
-        });
-
-        return $counted->map($choice->withCount(...))->getOrElse($choice);
-    }
-
-    /**
-     * The filter, search and page the list shows now, as the query of an address; empty for the list as it starts.
-     */
-    private function listState(): string
-    {
-        return http_build_query($this->address->listValues($this->filterGroupNames()));
-    }
-
-    /**
-     * The filter the request chose, or the one shown when none is chosen; none for a page without filters.
-     *
-     * @return Option<ListFilter&BackedEnum>
-     */
-    protected function chosenFilter(): Option
-    {
-        return $this->filterType()->map($this->filterIn(...));
     }
 
     /**
@@ -1097,17 +1026,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     final protected function filterIn(string $type): ListFilter&BackedEnum
     {
-        return $this->address->filterValue()
-            ->flatMap(static fn (string $value): Option => Option::fromValue($type::tryFrom($value)))
-            ->getOrElse($type::cases()[0]);
-    }
-
-    /**
-     * Whether the filter is its enum's first case, the one shown while none is chosen, which leaves the list's address.
-     */
-    private static function isFirstCase(ListFilter&BackedEnum $filter): bool
-    {
-        return $filter::cases()[0] === $filter;
+        return $type::from(ListFilterGroup::ofFilters($type)->chosenIn($this->address));
     }
 
     /**
