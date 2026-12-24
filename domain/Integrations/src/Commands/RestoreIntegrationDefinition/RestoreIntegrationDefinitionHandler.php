@@ -10,29 +10,29 @@ use App\Engine\Bus\CommandHandler;
 use Domain\Integrations\Data\RestoreIntegrationDefinitionData;
 use Domain\Integrations\Dto\SealedIntegration;
 use Domain\Integrations\Jobs\EraseAccountToken;
-use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\DescribedService;
 use Generator;
 
 #[Handles(RestoreIntegrationDefinitionCommand::class)]
 final readonly class RestoreIntegrationDefinitionHandler extends CommandHandler
 {
     /**
-     * Gives the account the version before back with the sign-in it has; refused when that version was at another
+     * Gives the service the version before back with the sign-in it has; refused when that version was at another
      * address or signed in another way, as it needs the key again.
      *
-     * @param  IntegrationAccount  $account
+     * @param  DescribedService  $service
      * @param  RestoreIntegrationDefinitionData  $data
      * @param  Actor  $actor
-     * @return Generator<mixed, EraseAccountToken, mixed, IntegrationAccount>
+     * @return Generator<mixed, EraseAccountToken, mixed, DescribedService>
      */
-    public function handle(IntegrationAccount $account, RestoreIntegrationDefinitionData $data, Actor $actor): Generator
+    public function handle(DescribedService $service, RestoreIntegrationDefinitionData $data, Actor $actor): Generator
     {
-        $service = $account->serviceBefore($data->version);
+        $sealed = new SealedIntegration($service->serviceBefore($data->version));
 
-        foreach ($account->describeAgain($actor, new SealedIntegration($service)) as $unused) {
+        foreach ($service->describeAgain($actor, $sealed) as $unused) {
             yield new EraseAccountToken($unused);
         }
 
-        return $account;
+        return $service;
     }
 }

@@ -19,10 +19,10 @@ final class StopAllowingAllActionsInChatTest extends EngineTestCase
     {
         $account = $this->preparedChange()->account;
 
-        $this->dispatch(new AllowAllActionsInChatCommand($account->id, $this->chatId));
+        $this->dispatch(new AllowAllActionsInChatCommand($this->serviceOf($account)->id, $this->chatId));
 
-        $this->dispatch(new StopAllowingAllActionsInChatCommand($account->id, $this->chatId));
+        $this->dispatch(new StopAllowingAllActionsInChatCommand($this->serviceOf($account)->id, $this->chatId));
 
-        $this->assertFalse($account->fresh()->allowsAllIn([$this->chatId]));
+        $this->assertFalse($this->serviceOf($account)->allowsAllIn([$this->chatId]));
     }
 }

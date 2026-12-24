@@ -10,7 +10,7 @@ use App\Http\Dialogs\StepDialog;
 use App\Http\Requests\DialogRequest;
 use Domain\Integrations\Data\ServiceSourceFormData;
 use Domain\Integrations\Enums\IntegrationSource;
-use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\DescribedService;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -69,9 +69,7 @@ final class ServiceSourceDialog extends StepDialog
      */
     private function sourceOfAccount(): IntegrationSource
     {
-        $account = IntegrationAccount::query()->findOrFail($this->request->recordId());
-
-        return $account->describedDefinition()->source;
+        return DescribedService::ofAccount($this->request->recordId())->definition->source;
     }
 
     /**

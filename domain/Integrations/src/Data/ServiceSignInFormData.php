@@ -10,7 +10,7 @@ use App\Engine\Options\Option;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\PageComponentData;
 use Domain\Integrations\Commands\RefuseIntegrationProposal\RefuseIntegrationProposalCommand;
-use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Support\LinkedKeyReader;
 use Illuminate\Container\Container;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -104,9 +104,9 @@ final class ServiceSignInFormData extends JournalData
             return ReplacedTextData::between($address, $address);
         }
 
-        $account = IntegrationAccount::query()->findOrFail($draft->accountId);
+        $service = DescribedService::ofAccount($draft->accountId);
 
-        return ReplacedTextData::between($account->describedAddress(), $address);
+        return ReplacedTextData::between($service->definition->destination, $address);
     }
 
     /**

@@ -37,10 +37,9 @@ final class AcceptIntegrationProposalTest extends EngineTestCase
         $messages = $this->domain(InboxesApi::class)->findMessages(MessageFilters::inInbox($this->chatId)->last(5));
 
         $this->assertSame($this->user->actorId(), $account->owner_actor_id);
-        $this->assertSame($this->chatId, $account->inbox_id->get());
+        $this->assertSame($this->chatId, $this->serviceOf($account)->inbox_id->get());
         $this->assertSame(IntegrationProposalStatus::Approved, $proposal->fresh()->status);
-        $this->assertSame($account->id, $proposal->fresh()->getAccount()->id);
-        $this->assertTrue($account->isDescribed());
+        $this->assertTrue($proposal->fresh()->getService()->is($this->serviceOf($account)));
 
         // No checked file of the journal speaks for a service its owner described, whatever its key looks like.
         $account->provider = IntegrationManifestData::GITHUB;

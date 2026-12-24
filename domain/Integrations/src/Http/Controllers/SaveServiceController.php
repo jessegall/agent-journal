@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Controllers;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use Domain\Integrations\Commands\CreateDescribedAccount\CreateDescribedAccountCommand;
-use Domain\Integrations\Commands\UpdateDescribedAccount\UpdateDescribedAccountCommand;
+use Domain\Integrations\Commands\CreateDescribedService\CreateDescribedServiceCommand;
+use Domain\Integrations\Commands\UpdateDescribedService\UpdateDescribedServiceCommand;
 use Domain\Integrations\Data\DescribedServiceData;
 use Domain\Integrations\Data\ServiceDraftData;
 use Domain\Integrations\Http\Requests\SaveServiceRequest;
+use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Support\ServiceDraftCache;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
@@ -47,11 +48,13 @@ final readonly class SaveServiceController
     private function save(ServiceDraftData $draft, DescribedServiceData $data): void
     {
         if ($draft->isReplacement) {
-            $this->commands->dispatch(new UpdateDescribedAccountCommand($draft->accountId, $data));
+            $service = DescribedService::ofAccount($draft->accountId);
+
+            $this->commands->dispatch(new UpdateDescribedServiceCommand($service->id, $data));
 
             return;
         }
 
-        $this->commands->dispatch(new CreateDescribedAccountCommand($data));
+        $this->commands->dispatch(new CreateDescribedServiceCommand($data));
     }
 }

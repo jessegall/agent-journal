@@ -236,12 +236,12 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     }
 
     /**
-     * The accounts the viewer may see.
+     * The accounts the viewer may see, each with the service its owner described with it.
      *
      * @return ModelQuery<IntegrationAccount>
      */
     private function visibleAccounts(): ModelQuery
     {
-        return IntegrationAccount::query()->visibleTo($this->current->actor());
+        return IntegrationAccount::query()->withDescribedService()->visibleTo($this->current->actor());
     }
 }

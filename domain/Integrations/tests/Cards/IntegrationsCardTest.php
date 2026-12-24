@@ -24,6 +24,7 @@ final class IntegrationsCardTest extends EngineTestCase
     public function test_the_owner_lets_the_agents_do_everything_with_an_integration_and_makes_them_ask_again(): void
     {
         $this->fakeSecrets();
+
         $owner = $this->actor();
         $agent = $this->newActor();
         $account = $this->weatherAccount($owner);
@@ -41,13 +42,19 @@ final class IntegrationsCardTest extends EngineTestCase
         $this->assertTrue($this->offerOf($agent, 'createAlert')->needsApproval);
 
         $this->from(route('chats.show', $chatId))
-            ->post(route('chats.integrations.allow', ['inbox' => $chatId, 'integration' => $account->id]))
+            ->post(route('chats.integrations.allow', [
+                'inbox' => $chatId,
+                'integration' => $account->id,
+            ]))
             ->assertRedirect(route('chats.show', $chatId));
 
-        $this->assertTrue($account->fresh()->allowsAllIn([$chatId]));
+        $this->assertTrue($this->serviceOf($account)->allowsAllIn([$chatId]));
         $this->assertFalse($this->offerOf($agent, 'createAlert')->needsApproval);
 
-        $this->post(route('chats.integrations.stop', ['inbox' => $chatId, 'integration' => $account->id]));
+        $this->post(route('chats.integrations.stop', [
+            'inbox' => $chatId,
+            'integration' => $account->id,
+        ]));
 
         $this->assertTrue($this->offerOf($agent, 'createAlert')->needsApproval);
     }
@@ -55,6 +62,7 @@ final class IntegrationsCardTest extends EngineTestCase
     public function test_anyone_else_in_the_chat_sees_the_switches_held_back_and_is_refused(): void
     {
         $this->fakeSecrets();
+
         $owner = $this->newActor();
         $account = $this->weatherAccount($owner);
         $member = $this->actor();
@@ -63,20 +71,25 @@ final class IntegrationsCardTest extends EngineTestCase
         $shown = $this->cardIn($chatId, IntegrationsCard::class)['integrations'];
 
         $this->assertFalse($shown['isOwner']);
+
         $this->assertSame(
             __('integrations.frontend.chat_panel.owner_only'),
             $shown['items'][0]['switch']['disabledReason'],
         );
 
         $this->withExceptionHandling()
-            ->post(route('chats.integrations.allow', ['inbox' => $chatId, 'integration' => $account->id]));
+            ->post(route('chats.integrations.allow', [
+                'inbox' => $chatId,
+                'integration' => $account->id,
+            ]));
 
-        $this->assertFalse($account->fresh()->allowsAllIn([$chatId]));
+        $this->assertFalse($this->serviceOf($account)->allowsAllIn([$chatId]));
     }
 
     public function test_the_button_is_marked_for_the_owner_alone_while_an_integration_waits_for_a_sign_in(): void
     {
         $this->fakeSecrets();
+
         $member = $this->newActor();
         $owner = $this->actor();
         $chatId = $this->domain(InboxesApi::class)->createFor($owner, 'Weather', [$owner, $member])->id;

@@ -8,11 +8,11 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\CommandBus;
-use Domain\Integrations\Commands\CreateDescribedAccount\CreateDescribedAccountCommand;
-use Domain\Integrations\Commands\UpdateDescribedAccount\UpdateDescribedAccountCommand;
+use Domain\Integrations\Commands\CreateDescribedService\CreateDescribedServiceCommand;
+use Domain\Integrations\Commands\UpdateDescribedService\UpdateDescribedServiceCommand;
 use Domain\Integrations\Data\DescribedServiceData;
 use Domain\Integrations\Jobs\WriteProposalOutcome;
-use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationProposal;
 use Generator;
 
@@ -35,9 +35,9 @@ final readonly class AcceptIntegrationProposalHandler extends CommandHandler
         $proposal->assertDecidableBy($actor);
 
         $saved = $this->commands->dispatch(self::commandFor($proposal, $data->proposedBy($proposal->actor_id)));
-        $account = IntegrationAccount::query()->findOrFail($saved->id);
+        $service = DescribedService::query()->findOrFail($saved->id);
 
-        $proposal->approve($actor, $account);
+        $proposal->approve($actor, $service);
 
         yield new WriteProposalOutcome($proposal->id);
 
@@ -50,11 +50,11 @@ final readonly class AcceptIntegrationProposalHandler extends CommandHandler
     private static function commandFor(
         IntegrationProposal $proposal,
         DescribedServiceData $data,
-    ): CreateDescribedAccountCommand|UpdateDescribedAccountCommand {
+    ): CreateDescribedServiceCommand|UpdateDescribedServiceCommand {
         if ($proposal->isChange()) {
-            return new UpdateDescribedAccountCommand($proposal->account_id->get(), $data);
+            return new UpdateDescribedServiceCommand($proposal->service_id->get(), $data);
         }
 
-        return new CreateDescribedAccountCommand($data);
+        return new CreateDescribedServiceCommand($data);
     }
 }

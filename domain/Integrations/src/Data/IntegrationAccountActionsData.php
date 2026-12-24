@@ -19,6 +19,7 @@ use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Http\Dialogs\AccountTokenDialog;
 use Domain\Integrations\Http\Dialogs\ReadApprovalDialog;
 use Domain\Integrations\Http\Dialogs\ServiceSourceDialog;
+use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 use Illuminate\Container\Container;
@@ -66,7 +67,7 @@ final class IntegrationAccountActionsData extends RecordActionsData
             ->withForm(__('core.frontend.words.rename'), self::renameForm($integrationAccount))
             ->withDeleteAction(self::disconnectOf($integrationAccount));
 
-        if ($integrationAccount->isDescribed()) {
+        if ($integrationAccount->describedService instanceof DescribedService) {
             $replace = self::openingOf(
                 __('integrations.source.replace'),
                 ServiceSourceDialog::class,

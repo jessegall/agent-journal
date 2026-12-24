@@ -12,6 +12,7 @@ use Domain\Integrations\Data\SignInChoiceData;
 use Domain\Integrations\Exceptions\ServiceDraftRefused;
 use Domain\Integrations\Http\Requests\StoreServiceSignInRequest;
 use Domain\Integrations\Http\Support\ServiceStep;
+use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\LinkedKeyReader;
 use Domain\Integrations\Support\ServiceDraftCache;
@@ -88,9 +89,9 @@ final readonly class StoreServiceSignInController
      */
     private function signInAgain(ServiceDraftData $draft): RedirectResponse
     {
-        $account = IntegrationAccount::query()->findOrFail($draft->accountId);
+        $service = DescribedService::ofAccount($draft->accountId);
 
-        $this->renewer->renew($account, $draft->signIn->getOrThrow(ServiceDraftRefused::signInMissing()));
+        $this->renewer->renew($service, $draft->signIn->getOrThrow(ServiceDraftRefused::signInMissing()));
 
         $this->drafts->forget($draft->id);
 
@@ -106,9 +107,7 @@ final readonly class StoreServiceSignInController
             return $draft->withoutSignIn();
         }
 
-        $account = IntegrationAccount::query()->findOrFail($draft->accountId);
-
-        return $draft->keepingSignInOf($account->describedDefinition());
+        return $draft->keepingSignInOf(DescribedService::ofAccount($draft->accountId)->definition);
     }
 
     /**

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
-use Domain\Integrations\Commands\CreateDescribedAccount\CreateDescribedAccountCommand;
+use Domain\Integrations\Commands\CreateDescribedService\CreateDescribedServiceCommand;
 use Domain\Integrations\Data\ActionChoiceData;
 use Domain\Integrations\Events\IntegrationAccountCreated;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -12,8 +12,8 @@ use Domain\Integrations\Tests\Support\SeedsServices;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(CreateDescribedAccountCommand::class)]
-final class CreateDescribedAccountTest extends EngineTestCase
+#[CommandTest(CreateDescribedServiceCommand::class)]
+final class CreateDescribedServiceTest extends EngineTestCase
 {
     use SeedsServices;
 
@@ -38,11 +38,11 @@ final class CreateDescribedAccountTest extends EngineTestCase
         $draft = $this->weatherDraft($this->weatherSpecification(['security' => [['key' => []], []]]))->withoutSignIn();
         $service = $draft->toService('Weather', ActionChoiceData::from(['isAll' => true]));
 
-        $this->dispatch(new CreateDescribedAccountCommand($service));
+        $this->dispatch(new CreateDescribedServiceCommand($service));
 
         $account = IntegrationAccount::query()->findOrFail($draft->accountId);
 
         $this->assertTrue($account->secret_reference->isEmpty());
-        $this->assertSame([], $account->describedDefinition()->actions[0]->signIn);
+        $this->assertSame([], $this->serviceOf($account)->definition->actions[0]->signIn);
     }
 }

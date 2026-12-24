@@ -9,22 +9,22 @@ use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Chat\ChatDomain;
-use Domain\Integrations\Commands\IntegrationAccountCommand;
-use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Commands\DescribedServiceCommand;
+use Domain\Integrations\Models\DescribedService;
 
 /**
- * Lets the agents of a chat do everything with the account, without asking its owner each time.
+ * Lets the agents of a chat do everything with the service, without asking its owner each time.
  *
- * @extends IntegrationAccountCommand<null>
+ * @extends DescribedServiceCommand<null>
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class AllowAllActionsInChatCommand extends IntegrationAccountCommand implements AuthenticatedCommand
+final readonly class AllowAllActionsInChatCommand extends DescribedServiceCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;
 
     public function __construct(
-        #[Target(IntegrationAccount::class)]
-        public string $accountId,
+        #[Target(DescribedService::class)]
+        public string $serviceId,
         public string $inboxId,
     ) {}
 }

@@ -52,7 +52,7 @@ final class StartSignInAgainControllerTest extends EngineTestCase
 
         $this->assertNotSame($previous, $signedIn->secret_reference->get());
         $this->assertSame(IntegrationReadiness::Connected, $signedIn->readiness());
-        $this->assertSame(1, $signedIn->version);
+        $this->assertSame(1, $this->serviceOf($signedIn)->version);
         $this->assertFalse($secrets->holds($previous));
         Http::assertSentCount(2);
 
@@ -106,9 +106,11 @@ final class StartSignInAgainControllerTest extends EngineTestCase
         $draft = $this->weatherDraft(json_encode($specification, JSON_THROW_ON_ERROR));
         $service = $draft->toService('Weather', ActionChoiceData::from(['isAll' => true]));
 
-        $account->definition = $service->definition;
+        $described = $this->serviceOf($account);
 
-        $account->save();
+        $described->definition = $service->definition;
+
+        $described->save();
 
         return $this->refuseKeyOf($account);
     }

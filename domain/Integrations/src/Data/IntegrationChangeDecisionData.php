@@ -43,7 +43,7 @@ final class IntegrationChangeDecisionData extends JournalData
     {
         $actions = IntegrationChangeActionsData::from($integrationChange)->actions;
 
-        $address = $integrationChange->getAccount()->describedAddress();
+        $address = $integrationChange->getAccount()->getDescribedService()->definition->destination;
         $names = Container::getInstance()->make(ActorNameReader::class);
         $key = "integration-change.{$integrationChange->id}";
 

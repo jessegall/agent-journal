@@ -94,7 +94,7 @@ final class ActionSenderTest extends EngineTestCase
         $this->fakeSecrets();
 
         $account = $this->weatherAccount($this->newActor());
-        $offer = $account->offer(new ActionReference($account->id, 1, $key), false)->get();
+        $offer = $this->serviceOf($account)->offer(new ActionReference($account->id, 1, $key), false)->get();
         $request = $this->app->make(ActionRequestBuilder::class)->build($offer->action, $arguments);
 
         return $this->app->make(ActionSender::class)->send($offer, $request, $assertStillAllowed);

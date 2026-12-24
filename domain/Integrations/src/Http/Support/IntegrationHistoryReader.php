@@ -10,7 +10,7 @@ use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use Domain\Integrations\Data\IntegrationVersionLineData;
 use Domain\Integrations\Dto\ServiceDifference;
-use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationVersion;
 use Illuminate\Support\Collection;
 
@@ -29,12 +29,12 @@ final readonly class IntegrationHistoryReader
     /**
      * The versions of the integration, the newest first.
      *
-     * @param  IntegrationAccount  $account
+     * @param  DescribedService  $service
      * @return list<IntegrationVersionLineData>
      */
-    public function linesOf(IntegrationAccount $account): array
+    public function linesOf(DescribedService $service): array
     {
-        $versions = $account->versions()->newestNumberFirst()->limit(self::SHOWN_LIMIT + 1)->get()->toBase();
+        $versions = $service->versions()->newestNumberFirst()->limit(self::SHOWN_LIMIT + 1)->get()->toBase();
         $names = $this->names->namesOf(self::peopleOf($versions));
         $lines = [];
 
@@ -48,8 +48,8 @@ final readonly class IntegrationHistoryReader
                 'credit' => self::creditOf($version, $names),
                 'at' => $version->created_at->toIso8601String(),
                 'undo' => $previous
-                    ->filter(fn (): bool => $version->number === $account->version && $this->isOwner($account))
-                    ->map(self::undoOf($version, ?)),
+                    ->filter(fn (): bool => $version->number === $service->version && $this->isOwner($service))
+                    ->map(self::undoOf($service, $version, ?)),
             ]);
         }
 
@@ -59,9 +59,9 @@ final readonly class IntegrationHistoryReader
     /**
      * Whether the viewer may undo a version.
      */
-    private function isOwner(IntegrationAccount $account): bool
+    private function isOwner(DescribedService $service): bool
     {
-        return $account->isOwnedBy($this->current->actor());
+        return $service->account->isOwnedBy($this->current->actor());
     }
 
     /**
@@ -155,10 +155,13 @@ final readonly class IntegrationHistoryReader
     /**
      * Undoing the version, which brings the one before it back.
      */
-    private static function undoOf(IntegrationVersion $version, IntegrationVersion $before): PageActionData
-    {
+    private static function undoOf(
+        DescribedService $service,
+        IntegrationVersion $version,
+        IntegrationVersion $before,
+    ): PageActionData {
         $href = route('integrations.versions.undo', [
-            'integration' => $version->account_id,
+            'integration' => $service->account_id,
             'version' => $version->number,
         ]);
 

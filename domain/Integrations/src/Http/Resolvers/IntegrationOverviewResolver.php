@@ -10,13 +10,13 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Integrations\Data\IntegrationActionLineData;
-use Domain\Integrations\Data\IntegrationDefinitionData;
 use Domain\Integrations\Data\IntegrationOverviewData;
 use Domain\Integrations\Data\KeyLinkData;
 use Domain\Integrations\Http\Requests\IntegrationRequest;
 use Domain\Integrations\Http\Support\IntegrationCallReader;
 use Domain\Integrations\Http\Support\IntegrationHistoryReader;
 use Domain\Integrations\Http\Support\IntegrationReachReader;
+use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationCall;
 use Domain\Integrations\Policies\IntegrationAccountPolicy;
@@ -56,16 +56,17 @@ final readonly class IntegrationOverviewResolver implements PageResolver
     {
         $account = $this->request->account();
 
-        return $account->definition->map($this->overviewOf($account, ?));
+        return Option::fromValue($account->describedService)->map($this->overviewOf(...));
     }
 
     /**
      * What the integration offers now, its history and its last calls.
      */
-    private function overviewOf(
-        IntegrationAccount $account,
-        IntegrationDefinitionData $definition,
-    ): IntegrationOverviewData {
+    private function overviewOf(DescribedService $service): IntegrationOverviewData
+    {
+        $account = $service->account;
+        $definition = $service->definition;
+
         $refusedAt = $account->sign_in_refused_at->map(static fn (string $at): string => (
             Carbon::parse($at)->toIso8601String()
         ));
@@ -84,11 +85,11 @@ final readonly class IntegrationOverviewResolver implements PageResolver
                 ? __('integrations.overview.secret')
                 : $definition->signInLabel(),
             signInKey: $this->keyOf($account),
-            usedIn: $this->reaches->usedIn($account),
-            reaches: $this->reaches->choicesOf($account),
+            usedIn: $this->reaches->usedIn($service),
+            reaches: $this->reaches->choicesOf($service),
             actions: array_values(IntegrationActionLineData::collect($definition->actions)),
-            versions: $this->history->linesOf($account),
-            versionCount: $account->versions()->count(),
+            versions: $this->history->linesOf($service),
+            versionCount: $service->countVersions(),
             calls: $this->calls->linesOf($shown),
             callCount: $calls->count(),
             callsHref: route('integrations.calls', $account->id),

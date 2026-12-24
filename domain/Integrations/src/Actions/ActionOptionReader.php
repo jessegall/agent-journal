@@ -7,7 +7,7 @@ namespace Domain\Integrations\Actions;
 use App\Http\Data\CreationOptionData;
 use Closure;
 use Domain\Integrations\Data\IntegrationActionData;
-use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\DescribedService;
 
 /**
  * Lists the actions of every described service for a profile to choose from.
@@ -24,13 +24,13 @@ final readonly class ActionOptionReader
     {
         $options = [];
 
-        foreach (IntegrationAccount::query()->described()->get() as $account) {
-            foreach (array_filter($account->describedDefinition()->actions, $isOffered) as $action) {
-                $reference = new ActionReference($account->id, $action->version, $action->key);
+        foreach (DescribedService::query()->byName()->get() as $service) {
+            foreach (array_filter($service->definition->actions, $isOffered) as $action) {
+                $reference = new ActionReference($service->account_id, $action->version, $action->key);
 
                 $options[] = CreationOptionData::from([
                     'value' => $reference->text(),
-                    'label' => "{$account->service_name}: {$action->label}",
+                    'label' => "{$service->account->displayName()}: {$action->label}",
                 ]);
             }
         }

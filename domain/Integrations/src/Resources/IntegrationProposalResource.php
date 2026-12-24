@@ -10,7 +10,7 @@ use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use Domain\Integrations\Data\ServiceReadingData;
 use Domain\Integrations\Enums\IntegrationProposalStatus;
-use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\DescribedService;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -24,7 +24,7 @@ final class IntegrationProposalResource extends JournalResource
 {
     /**
      * @param  string  $id
-     * @param  Option<string>  $accountId
+     * @param  Option<string>  $serviceId
      * @param  string  $actorId
      * @param  string  $deciderActorId
      * @param  string  $inboxId
@@ -37,11 +37,11 @@ final class IntegrationProposalResource extends JournalResource
      * @param  Option<string>  $decidedAt
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
-     * @param  Option<IntegrationAccountResource>  $account
+     * @param  Option<DescribedServiceResource>  $service
      */
     public function __construct(
         public readonly string $id,
-        public readonly Option $accountId,
+        public readonly Option $serviceId,
         public readonly string $actorId,
         public readonly string $deciderActorId,
         public readonly string $inboxId,
@@ -54,7 +54,7 @@ final class IntegrationProposalResource extends JournalResource
         public readonly Option $decidedAt,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
-        #[RelatedResourceOf(IntegrationAccount::class)]
-        public readonly Option $account,
+        #[RelatedResourceOf(DescribedService::class)]
+        public readonly Option $service,
     ) {}
 }

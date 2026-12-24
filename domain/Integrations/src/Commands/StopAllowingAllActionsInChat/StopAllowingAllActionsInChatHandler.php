@@ -9,20 +9,20 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Chat\ChatDomain;
-use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\DescribedService;
 
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[Handles(StopAllowingAllActionsInChatCommand::class)]
 final readonly class StopAllowingAllActionsInChatHandler extends CommandHandler
 {
     /**
-     * Requests the owner's approval in the chat again; only the account's owner may.
+     * Requests the owner's approval in the chat again; only the service's owner may.
      */
     public function handle(
         StopAllowingAllActionsInChatCommand $command,
-        IntegrationAccount $account,
+        DescribedService $service,
         Actor $actor,
     ): void {
-        $account->stopAllowingAllIn($command->inboxId, $actor);
+        $service->stopAllowingAllIn($command->inboxId, $actor);
     }
 }
