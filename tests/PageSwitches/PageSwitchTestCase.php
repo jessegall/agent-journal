@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\PageSwitches;
 
+use App\Engine\Options\Option;
 use App\Engine\Reflection\Reflector;
 use App\Http\Controllers\RenderPageController;
 use App\Http\Middleware\ServedRequestRecorder;
@@ -60,7 +61,8 @@ abstract class PageSwitchTestCase extends EngineTestCase
     /**
      * {@inheritDoc}
      *
-     * What a visit read stays with that visit, as it does between two requests of the server.
+     * What a visit read stays with that visit, and so does the controller its route made, as between two requests of the
+     * server.
      */
     #[Override]
     public function call(
@@ -73,6 +75,10 @@ abstract class PageSwitchTestCase extends EngineTestCase
         $content = null,
     ): TestResponse {
         $this->app->forgetScopedInstances();
+
+        foreach (Option::fromValue($this->app->make(Router::class)->current()) as $previous) {
+            $previous->flushController();
+        }
 
         return parent::call(
             $method,

@@ -1,4 +1,4 @@
-import { DriverMarkData, Icon, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, PageActionData, PageComponentData, CreationFormData, ReaderSettingData, MenuReferenceData, TextBlockData, UsageData, AccountLimitsData, CreationFieldData, CreationOptionData, CardPlace, MenuItemData, DialogReferenceData, DialogHeight, RecordMomentData, FileChangeEntryData, IconStatus, PageNoticeData, ProcessListData, PanelListData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderStateData, PageLinkData, StateTone, BadgeData, PanelItemData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, DriverTextType } from '../core';
+import { DriverMarkData, Icon, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, PageActionData, PageComponentData, CreationFormData, ReaderSettingData, MenuReferenceData, TextBlockData, UsageData, AccountLimitsData, CreationFieldData, CreationOptionData, CardPlace, MenuItemData, DialogReferenceData, DialogHeight, FileChangeEntryData, IconStatus, PageNoticeData, ProcessListData, PanelListData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderStateData, PageLinkData, StateTone, BadgeData, PanelItemData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, DriverTextType } from '../core';
 import { AgentStartStatus, StartStepStatus, SubagentMessageType, SubagentStatus, SubagentMessageContent } from '../agents';
 import { Limit, CheckDisplayData, TriggerType, RepeatData } from '../automation';
 export type AgentAccountChoiceData = {
@@ -1563,6 +1563,11 @@ readonly elapsedMs: number | null,
 readonly isCounting: boolean,
 readonly phrase: string | null,
 readonly tone: StateTone,
+};
+export type RecordMomentData = {
+readonly component: PageComponentData,
+readonly about: string,
+readonly label: string,
 };
 export type ReplyToChatMarkData = {
 readonly body: string,
