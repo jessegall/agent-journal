@@ -61,7 +61,9 @@ final class AddHiddenProfileAgentTest extends EngineTestCase
 
         $this->assertCount(0, $profiles->findMany(ProfileFilters::all()->limit(10)));
         $this->assertTrue($profiles->findById($hidden->id)->isEmpty());
-        $this->assertSame([], new ModelSearch(Profile::class, ['name'])->find(new SearchQuery($hidden->name, 5)));
+        $search = $this->app->make(ModelSearch::class, ['model' => Profile::class, 'attributes' => ['name']]);
+
+        $this->assertSame([], $search->find(new SearchQuery($hidden->name, 5)));
     }
 
     public function test_its_agent_stands_in_no_list_total_or_search_of_agents(): void
@@ -85,7 +87,9 @@ final class AddHiddenProfileAgentTest extends EngineTestCase
 
         JournalServer::tool(IndexAgentsTool::class)->assertSee('"total":1')->assertDontSee($agent->id);
 
-        $this->assertSame([], new ModelSearch(Agent::class, ['name'])->find(new SearchQuery($agent->name, 5)));
+        $search = $this->app->make(ModelSearch::class, ['model' => Agent::class, 'attributes' => ['name']]);
+
+        $this->assertSame([], $search->find(new SearchQuery($agent->name, 5)));
     }
 
     public function test_it_is_neither_changed_nor_deleted_by_hand(): void

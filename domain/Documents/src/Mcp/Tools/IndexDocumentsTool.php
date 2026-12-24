@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Mcp\Tools;
 
+use App\Engine\Records\Enums\Whose;
 use App\Mcp\IndexTool;
 use Domain\Documents\Http\Filters\DocumentListFilter;
 use Domain\Documents\Models\Document;
@@ -21,6 +22,15 @@ use Override;
 #[Description('documents.mcp.tools.index.description')]
 final class IndexDocumentsTool extends IndexTool
 {
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function whoseChoices(): array
+    {
+        return Whose::WITHOUT_PROJECT;
+    }
+
     #[Override]
     protected function query(Request $request): Builder
     {

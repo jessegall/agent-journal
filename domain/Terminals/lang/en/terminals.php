@@ -225,6 +225,7 @@ return [
     'terminal_texts.launcher.driver_unknown' => 'journal: this version of the journal command cannot start that driver; link the folder again to update it.',
     'terminal_texts.launcher.program_missing' => ':driver is not installed on this computer.',
     'terminal_texts.launcher.project_folder_missing' => 'journal: the project folder of this agent is gone or has moved. The command did not run.',
+    'terminal_texts.launcher.project_instructions' => 'The instructions of the project you work in, from its file :file. Follow them as you follow your user.',
     'terminal_texts.launcher.refused_title' => 'Cannot go on here',
     'terminal_texts.launcher.renewal_refused' => 'journal: the journal named a version of this command that is not a newer one. Nothing was changed.',
     'terminal_texts.launcher.screen_missing' => 'this version asks for a screen the journal does not have; update the journal',

@@ -56,6 +56,7 @@ lib/private-paths.sh	domain/Projects/resources/file-transfer/private-paths.sh
 lib/processor-times.sh	domain/Terminals/resources/terminal/lib/processor-times.sh
 lib/project-guides/claude.txt	resources/terminal-drivers/claude/lib/project-guides/claude.txt
 lib/project-guides/codex.txt	resources/terminal-drivers/codex/lib/project-guides/codex.txt
+lib/project-instructions.sh	resources/terminal-drivers/claude/lib/project-instructions.sh
 lib/project-skills.sh	domain/Terminals/resources/terminal/lib/project-skills.sh
 lib/project-tools-commands.sh	domain/Projects/resources/terminal/lib/project-tools-commands.sh
 lib/run-driver.sh	domain/Terminals/resources/terminal/lib/run-driver.sh

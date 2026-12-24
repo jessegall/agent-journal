@@ -12,7 +12,6 @@ use App\Engine\Overview\Dto\OverviewList;
 use App\Engine\Overview\Enums\ShorteningTurn;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Http\Filters\WhoseTasks;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskHolderReader;
 use Override;
@@ -99,7 +98,7 @@ final readonly class TaskOverviewSection implements OverviewSection
 
         $counts = [
             'tasks.overview.of_subagents' => $this->holders
-                ->tasksFor($actor->actorId(), WhoseTasks::Subagents)
+                ->tasksBelow($actor->actorId())
                 ->notEnded()
                 ->count(),
             'tasks.overview.of_nobody' => Task::query()->free()->workableIn($projectId)->count(),

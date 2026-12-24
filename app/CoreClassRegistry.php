@@ -58,6 +58,8 @@ use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
 use App\Engine\Publishing\Commands\UpdateAgentPublication\UpdateAgentPublicationCommand;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\Commands\DeleteLink\DeleteLinkCommand;
+use App\Engine\Records\Commands\EndRecordShare\EndRecordShareCommand;
+use App\Engine\Records\Commands\ShareRecord\ShareRecordCommand;
 use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestCommand;
 use App\Engine\RequestLog\Models\RequestLogEntry;
 use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
@@ -179,12 +181,14 @@ use App\Http\TerminalMenus\Offline\WaitForDockerMenu;
 use App\Http\TerminalMenus\TerminalMenu;
 use App\Mcp\Tools\CreateLinkTool;
 use App\Mcp\Tools\DeleteLinkTool;
+use App\Mcp\Tools\EndRecordShareTool;
 use App\Mcp\Tools\IndexSystemLogTool;
 use App\Mcp\Tools\LearnShellClassificationTool;
 use App\Mcp\Tools\ReadProcessTool;
 use App\Mcp\Tools\ReadToolDescriptionTool;
 use App\Mcp\Tools\ResetSettingTool;
 use App\Mcp\Tools\SearchTool;
+use App\Mcp\Tools\ShareRecordTool;
 use App\Mcp\Tools\StartProcessTool;
 use App\Mcp\Tools\StopProcessTool;
 use App\Mcp\Tools\UpdateProcessTool;
@@ -262,6 +266,8 @@ final class CoreClassRegistry
         JoinAsUserCommand::class,
         CreateLinkCommand::class,
         DeleteLinkCommand::class,
+        ShareRecordCommand::class,
+        EndRecordShareCommand::class,
         RecordAgentSessionCommand::class,
         RecordDriverImageCommand::class,
         ReuseRunTokenCommand::class,
@@ -348,6 +354,8 @@ final class CoreClassRegistry
         CreateLinkTool::class,
         LearnShellClassificationTool::class,
         DeleteLinkTool::class,
+        ShareRecordTool::class,
+        EndRecordShareTool::class,
         SearchTool::class,
         IndexSystemLogTool::class,
         UpdateSettingTool::class,

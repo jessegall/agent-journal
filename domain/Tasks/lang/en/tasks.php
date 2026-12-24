@@ -179,7 +179,6 @@ return [
     'mcp.tools.overview.next.completed' => 'It is done; nothing is left to do.',
     'mcp.tools.overview.next.cancelled' => 'It was cancelled; nothing is left to do.',
     'mcp.tools.index.description' => 'Lists your tasks a page at a time, newest first, with their id, number, title, status, who has it, project, priority and complexity. With a number it gives that one task, whoever has it, with its brief and outcome.',
-    'mcp.tools.index.whose.description' => 'Whose tasks: own for yours, which is what you get when you leave it out, subagents for those of your subagents, project for all of the project you work in, or others for all other tasks, also those nobody has.',
     'mcp.tools.move.description' => 'Moves a task of yours or of your subagents to another project. One that was started becomes open again.',
     'mcp.tools.move.done' => 'Moved a task',
     'mcp.tools.move.project.description' => 'The id of the project from projects_index, or none for no project.',

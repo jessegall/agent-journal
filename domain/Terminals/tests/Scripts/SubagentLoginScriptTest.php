@@ -36,6 +36,7 @@ final class SubagentLoginScriptTest extends EngineTestCase
             'login folder=of the chat',
             'own key=',
             'named account=',
+            'instructions=Count twice.',
             'failure=',
         ], $seen);
     }
@@ -70,6 +71,7 @@ final class SubagentLoginScriptTest extends EngineTestCase
             'login folder=',
             'own key=key-of-the-user',
             'named account=ada@example.com',
+            'instructions=Count twice.',
             'failure=',
         ], $seen);
     }

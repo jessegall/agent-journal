@@ -16,6 +16,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Records\Attributes\ListedByOwner;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
@@ -127,7 +128,6 @@ use ValueError;
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> nextFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
- * @method static \App\Engine\Domains\ModelQuery<static> notHeldBy(string ...$actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> notLost()
  * @method static \App\Engine\Domains\ModelQuery<static> notOfOtherProjects(\App\Engine\Options\Option<string> $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> ofNoProject()
@@ -149,6 +149,7 @@ use ValueError;
 #[TakesComments]
 #[Table('tasks')]
 #[SequenceNumber('number')]
+#[ListedByOwner('holder_actor_id', withUsers: false)]
 #[ReloadSignal(TaskEvent::class)]
 #[Searchable('title', 'brief', 'outcome', 'logs.text')]
 #[Dialog(NewTaskDialog::class, GiveTaskDialog::class, MoveTaskDialog::class, ChooseTaskProjectsDialog::class)]
@@ -916,20 +917,6 @@ final class Task extends RootModel implements
     protected function heldByAnyOf(Builder $query, array $actorIds): void
     {
         $query->scopes(['heldBy' => $actorIds]);
-    }
-
-    /**
-     * Keeps the tasks none of the actors has, also those nobody has.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  ...$actorIds
-     */
-    #[Scope]
-    protected function notHeldBy(Builder $query, string ...$actorIds): void
-    {
-        $query->where(static fn (Builder $tasks): Builder => $tasks
-            ->whereNotIn('holder_actor_id', $actorIds)
-            ->orWhereNull('holder_actor_id'));
     }
 
     /**

@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace Domain\Tasks\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Records\Enums\Whose;
 use App\Mcp\IndexTool;
+use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Http\Filters\TaskListFilter;
-use Domain\Tasks\Http\Filters\WhoseTasks;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Support\TaskHolderReader;
-use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Laravel\Mcp\Request;
@@ -25,30 +24,31 @@ use Override;
 #[Description('tasks.mcp.tools.index.description')]
 final class IndexTasksTool extends IndexTool
 {
-    public function __construct(private readonly CurrentActor $current, private readonly TaskHolderReader $holders) {}
+    public function __construct(
+        private readonly CurrentActor $current,
+        private readonly WorkingProjectReader $projects,
+    ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
-    protected function arguments(JsonSchema $schema): array
+    protected function whoseChoices(): array
     {
-        return [
-            'whose' => $schema->string()
-                ->enum(WhoseTasks::class)
-                ->description(__('tasks.mcp.tools.index.whose.description')),
-        ];
+        return Whose::cases();
     }
 
     #[Override]
     protected function query(Request $request): Builder
     {
-        $whose = $request->enum('whose', WhoseTasks::class, WhoseTasks::Own);
+        $tasks = Task::query()->with('holder')->withProject()->newestNumberFirst();
+        $isOfProject = $request->enum('whose', Whose::class, Whose::Own)->is(Whose::Project);
 
-        if ($request->has('number')) {
-            $tasks = Task::query();
-        } else {
-            $tasks = $this->holders->tasksFor($this->current->actor()->actorId(), $whose);
+        if ($isOfProject && ! $request->has('number')) {
+            $tasks->whereIn('project_id', [...$this->projects->projectOf($this->current->actor()->actorId())]);
         }
 
-        return $tasks->with('holder')->withProject()->newestNumberFirst();
+        return $tasks;
     }
 
     #[Override]

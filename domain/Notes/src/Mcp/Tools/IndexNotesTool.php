@@ -6,6 +6,7 @@ namespace Domain\Notes\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\Option;
+use App\Engine\Records\Enums\Whose;
 use App\Mcp\IndexTool;
 use Domain\Notes\Exceptions\NoteRefused;
 use Domain\Notes\Http\Filters\NoteListFilter;
@@ -42,6 +43,15 @@ final class IndexNotesTool extends IndexTool
     protected function arguments(JsonSchema $schema): array
     {
         return ['project' => $schema->string()->description(__('notes.mcp.tools.index.project.description'))];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function whoseChoices(): array
+    {
+        return Whose::WITHOUT_PROJECT;
     }
 
     /**
