@@ -53,12 +53,9 @@ const priorityLook = computed(() => {
                 stroke-linejoin="round"
                 aria-hidden="true"
             >
-                <path
-                    v-for="chevron in CHEVRONS"
-                    :key="chevron.from"
-                    :d="chevron.path"
-                    :opacity="(level ?? 0) >= chevron.from ? 1 : 0.25"
-                />
+                <template v-for="chevron in CHEVRONS" :key="chevron.from">
+                    <path :d="chevron.path" :opacity="(level ?? 0) >= chevron.from ? 1 : 0.25" />
+                </template>
             </svg>
         </span>
     </template>
@@ -70,16 +67,16 @@ const priorityLook = computed(() => {
             aria-hidden="true"
             :data-level-mark="level"
         >
-            <rect
-                v-for="bar in BARS"
-                :key="bar"
-                :x="1.6 + (bar - 1) * 2.7"
-                :y="12 - bar * 2"
-                width="1.8"
-                :height="1 + bar * 2"
-                rx="0.6"
-                :class="bar <= (level ?? 0) ? 'fill-text-2' : 'fill-border-2 dark:fill-border-3'"
-            />
+            <template v-for="bar in BARS" :key="bar">
+                <rect
+                    :x="1.6 + (bar - 1) * 2.7"
+                    :y="12 - bar * 2"
+                    width="1.8"
+                    :height="1 + bar * 2"
+                    rx="0.6"
+                    :class="bar <= (level ?? 0) ? 'fill-text-2' : 'fill-border-2 dark:fill-border-3'"
+                />
+            </template>
         </svg>
     </template>
 </template>

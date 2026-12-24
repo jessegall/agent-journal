@@ -80,7 +80,9 @@ function iconOf(index: number): IconName | undefined {
             :class="reader.outline ? 'sticky top-0 z-2 py-2.5' : 'pt-3 pb-3.5'"
             data-reader-fact-row
         >
-            <SettingMenu v-for="setting in reader.settings" :key="setting.title" :setting="setting" />
+            <template v-for="setting in reader.settings" :key="setting.title">
+                <SettingMenu :setting="setting" />
+            </template>
             <template v-if="reader.outline">
                 <Menu
                     :label="reader.outline.title"
@@ -95,45 +97,43 @@ function iconOf(index: number): IconName | undefined {
                         {{ reader.outline.title }}
                         <Icon name="caret" :size="12" class="text-text-3" />
                     </template>
-                    <MenuItem
-                        v-for="entry in reader.outline.entries"
-                        :key="entry.anchor"
-                        radio
-                        :checked="entry.anchor === current"
-                        @click="goTo(entry.anchor)"
-                    >
-                        <span :class="INDENTS[Math.min(entry.level, INDENTS.length) - 1]">{{ entry.text }}</span>
-                    </MenuItem>
+                    <template v-for="entry in reader.outline.entries" :key="entry.anchor">
+                        <MenuItem radio :checked="entry.anchor === current" @click="goTo(entry.anchor)">
+                            <span :class="INDENTS[Math.min(entry.level, INDENTS.length) - 1]">{{ entry.text }}</span>
+                        </MenuItem>
+                    </template>
                 </Menu>
             </template>
-            <Popover v-for="(panel, index) in panels" :key="panel.title" :label="panel.title" sheet-on-phone>
-                <template #trigger="{ open, toggle, panelId }">
-                    <BaseButton
-                        :class="BUTTON"
-                        aria-haspopup="dialog"
-                        :aria-expanded="open"
-                        :aria-controls="panelId"
-                        :data-fact-panel="panel.title"
-                        @click="toggle"
-                    >
-                        <template v-if="iconOf(index)">
-                            <Icon :name="iconOf(index)!" :size="13" class="text-text-3" />
-                        </template>
-                        {{ panel.title }}
-                        <template v-if="panel.count">
-                            <span class="text-text-3 tabular-nums">{{ panel.count }}</span>
-                        </template>
-                        <Icon name="caret" :size="12" class="text-text-3" />
-                    </BaseButton>
-                </template>
-                <div class="max-h-96 w-80 max-w-full overflow-y-auto max-sm:w-full">
-                    <h3 class="px-4 pt-3 pb-2 text-small text-text-3">{{ panel.title }}</h3>
-                    <template v-if="panel.fields">
-                        <div class="px-4 pb-3.5"><ReaderFieldList :fields="panel.fields" /></div>
+            <template v-for="(panel, index) in panels" :key="panel.title">
+                <Popover :label="panel.title" sheet-on-phone>
+                    <template #trigger="{ open, toggle, panelId }">
+                        <BaseButton
+                            :class="BUTTON"
+                            aria-haspopup="dialog"
+                            :aria-expanded="open"
+                            :aria-controls="panelId"
+                            :data-fact-panel="panel.title"
+                            @click="toggle"
+                        >
+                            <template v-if="iconOf(index)">
+                                <Icon :name="iconOf(index)!" :size="13" class="text-text-3" />
+                            </template>
+                            {{ panel.title }}
+                            <template v-if="panel.count">
+                                <span class="text-text-3 tabular-nums">{{ panel.count }}</span>
+                            </template>
+                            <Icon name="caret" :size="12" class="text-text-3" />
+                        </BaseButton>
                     </template>
-                    <template v-else><ReaderLines class="px-4" :lines="panel.lines" /></template>
-                </div>
-            </Popover>
+                    <div class="max-h-96 w-80 max-w-full overflow-y-auto max-sm:w-full">
+                        <h3 class="px-4 pt-3 pb-2 text-small text-text-3">{{ panel.title }}</h3>
+                        <template v-if="panel.fields">
+                            <div class="px-4 pb-3.5"><ReaderFieldList :fields="panel.fields" /></div>
+                        </template>
+                        <template v-else><ReaderLines class="px-4" :lines="panel.lines" /></template>
+                    </div>
+                </Popover>
+            </template>
             <template v-if="reader.textPart">
                 <ReaderPartMenu :part="reader.textPart" :button-class="BUTTON" />
             </template>

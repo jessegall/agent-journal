@@ -49,16 +49,21 @@ const { lines, isLong } = useFoldedText(content, () => props.text, props.foldedC
         >
             <slot />
         </component>
-        <BaseButton
-            v-if="isLong"
-            :class="buttonClass"
-            :aria-expanded="isOpen"
-            v-bind="buttonAttributes"
-            @click="isOpen = !isOpen"
-        >
-            <Icon v-if="!iconAfter" :name="icon" :size="12" :class="{ 'rotate-180': isOpen }" />
-            <slot name="label" :open="isOpen" :lines="lines" />
-            <Icon v-if="iconAfter" :name="icon" :size="12" :class="{ 'rotate-180': isOpen }" />
-        </BaseButton>
+        <template v-if="isLong">
+            <BaseButton
+                :class="buttonClass"
+                :aria-expanded="isOpen"
+                v-bind="buttonAttributes"
+                @click="isOpen = !isOpen"
+            >
+                <template v-if="!iconAfter">
+                    <Icon :name="icon" :size="12" :class="{ 'rotate-180': isOpen }" />
+                </template>
+                <slot name="label" :open="isOpen" :lines="lines" />
+                <template v-if="iconAfter">
+                    <Icon :name="icon" :size="12" :class="{ 'rotate-180': isOpen }" />
+                </template>
+            </BaseButton>
+        </template>
     </div>
 </template>

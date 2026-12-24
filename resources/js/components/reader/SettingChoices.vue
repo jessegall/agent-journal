@@ -22,19 +22,15 @@ const { choose } = useHostedActions();
 </script>
 
 <template>
-    <MenuItem
-        v-for="choice in setting.choices"
-        :key="choice.label"
-        radio
-        :checked="choice.label === current"
-        @click="choose(choice.action)"
-    >
-        <template v-if="setting.mark" #leading>
-            <LevelMark :mark="setting.mark" :level="choice.level" />
-        </template>
-        {{ choice.label }}
-        <template v-if="choice.line">
-            <span class="block truncate text-small text-text-3">{{ choice.line }}</span>
-        </template>
-    </MenuItem>
+    <template v-for="choice in setting.choices" :key="choice.label">
+        <MenuItem radio :checked="choice.label === current" @click="choose(choice.action)">
+            <template v-if="setting.mark" #leading>
+                <LevelMark :mark="setting.mark" :level="choice.level" />
+            </template>
+            {{ choice.label }}
+            <template v-if="choice.line">
+                <span class="block truncate text-small text-text-3">{{ choice.line }}</span>
+            </template>
+        </MenuItem>
+    </template>
 </template>
