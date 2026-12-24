@@ -21,6 +21,7 @@ final class RouteAhead
      * @param  Request  $request
      * @param  Router  $router
      * @param  Closure(Route): bool  $isChosen
+     * @return bool
      */
     public static function isAmong(Request $request, Router $router, Closure $isChosen): bool
     {

@@ -214,9 +214,7 @@ abstract class OwedReplyState extends ActorState implements ReplyOwingState
     #[ForActor('actorId')]
     public function onMessageReactionAdded(MessageReactionAdded $event): array
     {
-        $isOwnReaction = $event->actorId === $this->actorId && $event->inboxId === $this->inboxId;
-
-        if (! $isOwnReaction || ! $this->isAnsweredWith($event->messageId)) {
+        if (! $this->isReactionHere($event) || ! $this->isAnsweredWith($event->messageId)) {
             return [];
         }
 
@@ -300,6 +298,14 @@ abstract class OwedReplyState extends ActorState implements ReplyOwingState
     private function owedMessageId(): string
     {
         return $this->messageId;
+    }
+
+    /**
+     * Whether the agent reacted, to a message in this inbox.
+     */
+    private function isReactionHere(MessageReactionAdded $event): bool
+    {
+        return $event->actorId === $this->actorId && $event->inboxId === $this->inboxId;
     }
 
     /**

@@ -241,9 +241,9 @@ final class ProjectPlugin extends ChildModel
     {
         $this->assertRevision($data->seenRevision);
 
-        $this->release->assertAccepts($data->settings);
-
         self::assertPathList($data->eligiblePaths);
+
+        $this->release->assertAccepts($data->settings);
 
         $this->settings = $data->settings;
         $this->eligible_paths = $data->eligiblePaths;

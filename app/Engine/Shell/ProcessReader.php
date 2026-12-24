@@ -12,7 +12,6 @@ use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Dto\QueueSlotHolder;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Models\Process;
-use App\Engine\Shell\Models\Support\ProcessOutputColumn;
 use App\Engine\Shell\Resources\ProcessResource;
 use Override;
 
@@ -273,7 +272,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
      */
     private static function endOf(string $printed): string
     {
-        return mb_substr($printed, -ProcessOutputColumn::END_CHARACTER_LIMIT);
+        return mb_substr($printed, -Process::OUTPUT_END_CHARACTER_LIMIT);
     }
 
     /**

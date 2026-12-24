@@ -61,7 +61,6 @@ use App\Engine\Shell\Events\ProcessTypeUpdated;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\JournalHost;
 use App\Engine\Shell\Models\Concerns\Api\ProcessRelationApi;
-use App\Engine\Shell\Models\Support\ProcessOutputColumn;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Http\Pages\Contracts\AddressedRecord;
 use Carbon\CarbonInterface;
@@ -221,6 +220,11 @@ final class Process extends RootModel implements
      * The seconds a command has to start after it got its place in the line, before its start counts as lost.
      */
     private const int START_SECONDS = 180;
+
+    /**
+     * The most characters of an output a reader of its end gets.
+     */
+    public const int OUTPUT_END_CHARACTER_LIMIT = 32768;
 
     /**
      * The columns a reader shows of a process, without its output.
@@ -1530,7 +1534,7 @@ final class Process extends RootModel implements
     #[Scope]
     protected function withOutputEnd(Builder $query): void
     {
-        $query->select([...self::SHOWN_COLUMNS, ProcessOutputColumn::end()]);
+        $query->select(self::SHOWN_COLUMNS)->selectRaw('right(output, 32768) as output');
     }
 
     /**
@@ -1541,7 +1545,7 @@ final class Process extends RootModel implements
     #[Scope]
     protected function withoutOutput(Builder $query): void
     {
-        $query->select([...self::SHOWN_COLUMNS, ProcessOutputColumn::none()]);
+        $query->select(self::SHOWN_COLUMNS)->selectRaw('null as output');
     }
 
     /**

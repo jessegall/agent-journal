@@ -123,12 +123,6 @@ final readonly class DockerMemoryFolder
             return new None();
         }
 
-        $text = trim($this->files->get($path));
-
-        if ($text === '') {
-            return new None();
-        }
-
-        return new Some($text);
+        return Option::fromValue(trim($this->files->get($path)));
     }
 }

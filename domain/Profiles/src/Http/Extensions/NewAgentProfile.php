@@ -94,9 +94,9 @@ final readonly class NewAgentProfile implements NewAgentChoice
         return NewAgentOptionData::from([
             'value' => $profile->id,
             'label' => $profile->name,
-            'driver' => new Some($profile->driver->key()),
-            'model' => new Some($profile->model),
-            'effort' => new Some($profile->effort),
+            'driver' => $profile->driver->key(),
+            'model' => $profile->model,
+            'effort' => $profile->effort,
         ]);
     }
 }

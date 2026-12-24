@@ -70,6 +70,7 @@ final readonly class CommandmentsConfig
      *
      * @param  list<string>  $patterns
      * @param  string  $path
+     * @return bool
      */
     private static function isHeldByAny(array $patterns, string $path): bool
     {

@@ -82,11 +82,15 @@ final readonly class FolderFilesRequester
     {
         $processId = strtolower((string) Str::ulid());
 
-        $isPending = ! $this->copies->isFree($run->project_id)
-            || ! $this->requests->open($run, $processId)
-            || $this->isRequested($run, $folder, $processId);
+        if (! $this->copies->isFree($run->project_id) || ! $this->requests->open($run, $processId)) {
+            return WaitReason::Files;
+        }
 
-        return $isPending ? WaitReason::Files : WaitReason::Machine;
+        if ($this->isRequested($run, $folder, $processId)) {
+            return WaitReason::Files;
+        }
+
+        return WaitReason::Machine;
     }
 
     /**

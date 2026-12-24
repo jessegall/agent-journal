@@ -49,7 +49,7 @@ final readonly class ProfileMenuHeading implements AgentMenuHeading
                 'label' => $label,
                 'name' => $profile->name,
                 'line' => $this->lineOf($agent, $profile),
-                'href' => new Some(route('profiles.show', $profile->id)),
+                'href' => route('profiles.show', $profile->id),
             ]);
         }
 
@@ -57,8 +57,6 @@ final readonly class ProfileMenuHeading implements AgentMenuHeading
             'icon' => Icon::IdCard,
             'label' => $label,
             'name' => __('profiles.menu_heading.none'),
-            'line' => new None(),
-            'href' => new None(),
         ]);
     }
 

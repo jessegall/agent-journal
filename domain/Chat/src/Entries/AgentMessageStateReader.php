@@ -73,7 +73,6 @@ final readonly class AgentMessageStateReader
         foreach ($this->finishedAmong($idle) as $inboxId) {
             $states[] = AgentMessageStateData::from([
                 'inboxId' => $inboxId,
-                'isWorking' => false,
                 'label' => __('chat.agent_message.finished'),
             ]);
         }

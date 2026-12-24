@@ -47,7 +47,7 @@ final readonly class PromptDelivery
      */
     public function alsoTakenBy(Closure $taken): self
     {
-        return new self($this->begin, $this->takeWith($taken, ...), $this->refused);
+        return new self($this->begin, $this->reportTaken($taken, ...), $this->refused);
     }
 
     /**
@@ -55,7 +55,7 @@ final readonly class PromptDelivery
      *
      * @param  Closure(): void  $added
      */
-    private function takeWith(Closure $added): void
+    private function reportTaken(Closure $added): void
     {
         $added();
 
