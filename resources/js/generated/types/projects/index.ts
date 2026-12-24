@@ -985,6 +985,9 @@ readonly state: StorageOperationStateData,
 readonly result: StorageStepResultData,
 };
 export type VolumeFault = 'not-recorded' | 'other-labels' | 'not-current' | 'left-after-work' | 'agent-deleted';
+export type VolumeRoom = {
+readonly neededBytes: number,
+};
 export type WorkingAgent = {
 readonly actorId: string,
 readonly name: string,
