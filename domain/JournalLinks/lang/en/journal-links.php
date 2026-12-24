@@ -60,6 +60,12 @@ return [
     'invite_refused.used' => 'Already used',
     'invite_refused.withdrawn' => 'Withdrawn',
 
+    // ----------[ Leave ]----------
+
+    'leave.confirm' => 'Leave this chat?',
+    'leave.label' => 'Leave',
+    'leave.line' => 'Ends it for both. Each keeps a copy.',
+
     // ----------[ Join Refused ]----------
 
     'join_refused.expired' => 'Expired',

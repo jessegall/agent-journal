@@ -28,6 +28,7 @@ use Domain\JournalLinks\Commands\SyncRemoteMembers\SyncRemoteMembersCommand;
 use Domain\JournalLinks\Commands\WithdrawJournalInvite\WithdrawJournalInviteCommand;
 use Domain\JournalLinks\Http\Extensions\JournalChatConnection;
 use Domain\JournalLinks\Http\Extensions\NewSharedChatEntries;
+use Domain\JournalLinks\Http\Menus\LeaveChatMenuExtension;
 use Domain\JournalLinks\Jobs\CheckQuietLinks;
 use Domain\JournalLinks\Jobs\StartExchanges;
 use Domain\JournalLinks\Mcp\Tools\CreateJournalInviteTool;
@@ -68,6 +69,7 @@ use Override;
         CheckQuietLinks::class,
         NewSharedChatEntries::class,
         JournalChatConnection::class,
+        LeaveChatMenuExtension::class,
     ],
     tools: [CreateJournalInviteTool::class, WithdrawJournalInviteTool::class, IndexJournalInvitesTool::class],
 )]
