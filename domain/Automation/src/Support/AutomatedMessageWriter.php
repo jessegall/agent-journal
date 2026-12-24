@@ -28,7 +28,7 @@ final readonly class AutomatedMessageWriter
     ) {}
 
     /**
-     * The message of the run, which a run writes once however often it asks for it.
+     * The message of the run, which a run writes only once.
      */
     public function write(string $chatId, string $runId, string $text): RecordReference
     {

@@ -36,7 +36,7 @@ final class DraftRunData extends JournalData
      */
     public static function of(AutomationRun $run): self
     {
-        $at = CarbonImmutable::parse($run->scheduled_at)->toIso8601String();
+        $at = $run->scheduled_at->toIso8601String();
 
         return new self($at, $run->status, $run->status->label(), $run->reason);
     }

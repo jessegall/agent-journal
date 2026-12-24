@@ -109,7 +109,10 @@ final readonly class AgentCheckRunner implements CheckRunner
         foreach ($agents as $agent) {
             $target = RecordReference::to(Agent::class, $agent->id);
 
-            $choices[] = new CreationOptionData($target->toText(), $agent->name, new None());
+            $choices[] = CreationOptionData::from([
+                'value' => $target->toText(),
+                'label' => $agent->name,
+            ]);
         }
 
         return $choices;
@@ -127,7 +130,10 @@ final readonly class AgentCheckRunner implements CheckRunner
         $values = $this->secretsFor($agent->actorId, $script->secretIds());
 
         if (count($values) < count($script->secretIds())) {
-            return new CheckResultData(CheckStatus::CouldNotRun, reason: __('automation.check.reason.secret_missing'));
+            return CheckResultData::from([
+                'status' => CheckStatus::CouldNotRun,
+                'reason' => __('automation.check.reason.secret_missing'),
+            ]);
         }
 
         foreach ($this->drivers->providerOf($runner) as $provider) {
@@ -156,20 +162,25 @@ final readonly class AgentCheckRunner implements CheckRunner
         $folder = "{$this->sharedRoot}/{$name}";
 
         if ($values !== [] && ! $this->files->isWritable($this->sharedRoot)) {
-            return new CheckResultData(CheckStatus::CouldNotRun, reason: __('automation.check.reason.secret_unsaved'));
+            return CheckResultData::from([
+                'status' => CheckStatus::CouldNotRun,
+                'reason' => __('automation.check.reason.secret_unsaved'),
+            ]);
         }
 
         try {
             $this->writeSecrets($folder, $values);
 
             $image = $this->images->resolve($agent, $provider)->imageDigest;
-            $mounts = $values === [] ? [] : [Mount::readOnly($folder, CheckScript::FOLDER)];
-            $start = $this->startOf($agent, $image, $name, $script, $mounts);
+            $start = $this->startOf($agent, $image, $name, $script, self::mountsOf($folder, $values));
             $result = $this->containers->answerOfStart($start, BoundedCheck::SECONDS + 10);
         } catch (StartNotReady) {
-            return new CheckResultData(CheckStatus::Waiting);
+            return CheckResultData::from(['status' => CheckStatus::Waiting]);
         } catch (DomainRefusal $refusal) {
-            return new CheckResultData(CheckStatus::CouldNotRun, reason: $refusal->getMessage());
+            return CheckResultData::from([
+                'status' => CheckStatus::CouldNotRun,
+                'reason' => $refusal->getMessage(),
+            ]);
         } catch (HttpClientException $failure) {
             report($failure);
 
@@ -224,6 +235,22 @@ final readonly class AgentCheckRunner implements CheckRunner
     }
 
     /**
+     * The folder with the secrets, for the script to read; none without a secret.
+     *
+     * @param  string  $folder
+     * @param  array<string, string>  $values
+     * @return list<Mount>
+     */
+    private static function mountsOf(string $folder, array $values): array
+    {
+        if ($values === []) {
+            return [];
+        }
+
+        return [Mount::readOnly($folder, CheckScript::FOLDER)];
+    }
+
+    /**
      * Writes the secrets the script reads where only the journal and the container can read them; nothing without one.
      *
      * @param  string  $folder
@@ -248,9 +275,17 @@ final readonly class AgentCheckRunner implements CheckRunner
     {
         $agent = $this->agentNamed($target->id);
 
-        return $this->ownerIdOf($actor)->flatMap(static fn (string $ownerId): Option => $agent->filter(
-            static fn (AgentContract $agent): bool => $agent->ownerActorId->select($ownerId)->isDefined(),
-        ));
+        return $this->ownerIdOf($actor)->flatMap(
+            static fn (string $ownerId): Option => $agent->filter(self::isOwnedBy(?, $ownerId)),
+        );
+    }
+
+    /**
+     * Whether the agent belongs to the user.
+     */
+    private static function isOwnedBy(AgentContract $agent, string $ownerId): bool
+    {
+        return $agent->ownerActorId->select($ownerId)->isDefined();
     }
 
     /**
@@ -339,6 +374,9 @@ final readonly class AgentCheckRunner implements CheckRunner
      */
     private static function notStarted(): CheckResultData
     {
-        return new CheckResultData(CheckStatus::CouldNotRun, reason: __('automation.check.reason.cannot_start'));
+        return CheckResultData::from([
+            'status' => CheckStatus::CouldNotRun,
+            'reason' => __('automation.check.reason.cannot_start'),
+        ]);
     }
 }

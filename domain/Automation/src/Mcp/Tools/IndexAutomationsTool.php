@@ -52,14 +52,20 @@ final class IndexAutomationsTool extends IndexTool
     #[Override]
     protected function itemOf(Model $record): array
     {
-        $visible = $this->access->mayReadReach($record->reach());
+        $isReadable = $this->access->mayReadReach($record->reach());
+        $title = $record->title;
+        $nextAt = $record->next_at->filter(static fn (): bool => $isReadable);
+
+        if (! $isReadable) {
+            $title = __('automation.restricted');
+        }
 
         return [
-            'title' => $visible ? $record->title : __('automation.restricted'),
+            'title' => $title,
             'makerId' => $record->actor_id,
             'version' => $record->version,
             'status' => $record->status->value,
-            'nextAt' => $visible ? $record->next_at->getOrElse(null) : null,
+            'nextAt' => $nextAt->getOrElse(null),
             'needsYou' => $record->status->is(AutomationStatus::NeedsYou),
         ];
     }

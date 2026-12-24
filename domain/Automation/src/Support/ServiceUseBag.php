@@ -9,10 +9,10 @@ use Domain\Automation\Dto\ServiceAllowance;
 use Domain\Automation\Enums\ChangePermission;
 
 /**
- * The integrations an automation uses, by their reference, each with whether its changes ask first and who allowed them
- * otherwise.
+ * The integrations an automation uses, by their reference, each with whether its owner approves its changes one by one, or
+ * who allowed them all.
  */
-final readonly class ServiceUses
+final readonly class ServiceUseBag
 {
     /**
      * @param  array<string, array<string, mixed>>  $uses
@@ -23,6 +23,7 @@ final readonly class ServiceUses
      * The integrations with the change in them: one given as null is left out, and any other takes its new choice.
      *
      * @param  array<string, array<string, mixed>|null>  $change
+     * @return self
      */
     public function with(array $change): self
     {
@@ -50,7 +51,7 @@ final readonly class ServiceUses
     }
 
     /**
-     * Whether the changes of the integration ask first; they do until its owner allowed them.
+     * How the changes of the integration are allowed: one by one, until its owner allows them all.
      */
     public function permissionOf(string $reference): ChangePermission
     {

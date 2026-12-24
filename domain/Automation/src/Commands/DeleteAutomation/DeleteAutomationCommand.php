@@ -10,6 +10,7 @@ use App\Engine\Bus\Enums\PageOutcome;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Automation\Commands\AutomationCommand;
+use Domain\Automation\Contracts\ChangesAutomation;
 use Domain\Automation\Models\Automation;
 
 /**
@@ -18,7 +19,7 @@ use Domain\Automation\Models\Automation;
  * @extends AutomationCommand<null>
  */
 #[PageCommand(outcome: PageOutcome::List)]
-final readonly class DeleteAutomationCommand extends AutomationCommand
+final readonly class DeleteAutomationCommand extends AutomationCommand implements ChangesAutomation
 {
     /**
      * @param  string  $automationId

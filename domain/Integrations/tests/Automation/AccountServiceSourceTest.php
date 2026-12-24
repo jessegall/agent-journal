@@ -10,12 +10,12 @@ use Domain\Automation\Data\AutomationIntegrationData;
 use Domain\Automation\Dto\ServiceStanding;
 use Domain\Automation\Enums\ChangePermission;
 use Domain\Automation\Enums\ServiceState;
-use Domain\Automation\Support\AutomationServices;
-use Domain\Automation\Support\DraftGaps;
+use Domain\Automation\Support\DraftGapFinder;
+use Domain\Automation\Support\ServiceRegistry;
 use Domain\Automation\Tests\Support\MakesDrafts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Integrations\Automation\AccountServices;
+use Domain\Integrations\Automation\AccountServiceSource;
 use Domain\Integrations\Commands\AcceptIntegrationProposal\AcceptIntegrationProposalCommand;
 use Domain\Integrations\Commands\ChooseIntegrationReach\ChooseIntegrationReachCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
@@ -30,8 +30,8 @@ use Illuminate\Validation\ValidationException;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AccountServices::class)]
-final class AccountServicesTest extends EngineTestCase
+#[Tests(AccountServiceSource::class)]
+final class AccountServiceSourceTest extends EngineTestCase
 {
     use MakesDrafts;
     use SeedsProposals;
@@ -40,11 +40,11 @@ final class AccountServicesTest extends EngineTestCase
     {
         $this->startProposing();
 
-        $own = self::reference($this->weatherAccount($this->user));
+        $reference = self::reference($this->weatherAccount($this->user));
         $foreign = self::reference($this->weatherAccount($this->newActor()));
-        $draft = $this->draftIn($this->chat()->toText(), ['integrations' => [$own => []]]);
+        $draft = $this->draftIn($this->chat()->toText(), ['integrations' => [$reference => []]]);
 
-        $this->assertSame([$own], $draft->definition()->services()->references());
+        $this->assertSame([$reference], $draft->definition()->services()->references());
 
         $this->assertThrows(
             fn () => $this->changed($draft, ['integrations' => [$foreign => []]]),
@@ -53,7 +53,7 @@ final class AccountServicesTest extends EngineTestCase
 
         $offered = $this->services()->offeredIn($this->chat());
 
-        $this->assertSame([$own], array_map(static fn (ServiceStanding $one): string => $one->reference, $offered));
+        $this->assertSame([$reference], array_map(static fn (ServiceStanding $one): string => $one->reference, $offered));
         $this->assertTrue($offered[0]->hasChanges);
         $this->assertSame(ServiceState::Connected, $offered[0]->state);
     }
@@ -77,9 +77,9 @@ final class AccountServicesTest extends EngineTestCase
         $this->assertSame(ChangePermission::Allow, $services->permissionOf($service));
         $this->assertSame($this->user->actorId(), $services->allowances()[0]->allowedBy);
 
-        $asked = $this->changed($draft, ['integrations' => [$service => ['changes' => 'ask']]]);
+        $changed = $this->changed($draft, ['integrations' => [$service => ['changes' => 'ask']]]);
 
-        $this->assertFalse($asked->definition()->services()->allowsChanges());
+        $this->assertFalse($changed->definition()->services()->allowsChanges());
     }
 
     public function test_nobody_can_say_who_allowed_the_changes(): void
@@ -109,7 +109,7 @@ final class AccountServicesTest extends EngineTestCase
             'integrations' => [$reference => []],
         ]);
 
-        $gaps = $this->app->make(DraftGaps::class);
+        $gaps = $this->app->make(DraftGapFinder::class);
 
         $this->assertSame(["integrations.{$reference}"], $gaps->in($draft->definition(), $this->chat()));
 
@@ -168,9 +168,9 @@ final class AccountServicesTest extends EngineTestCase
     /**
      * What the automations of a chat can use.
      */
-    private function services(): AutomationServices
+    private function services(): ServiceRegistry
     {
-        return $this->app->make(AutomationServices::class);
+        return $this->app->make(ServiceRegistry::class);
     }
 
     /**

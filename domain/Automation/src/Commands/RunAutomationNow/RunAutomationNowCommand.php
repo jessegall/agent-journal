@@ -9,6 +9,7 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Automation\Commands\AutomationCommand;
+use Domain\Automation\Contracts\ChangesAutomation;
 use Domain\Automation\Data\RunNowData;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Resources\AutomationRunResource;
@@ -19,7 +20,7 @@ use Domain\Automation\Resources\AutomationRunResource;
  * @extends AutomationCommand<AutomationRunResource>
  */
 #[PageCommand]
-final readonly class RunAutomationNowCommand extends AutomationCommand
+final readonly class RunAutomationNowCommand extends AutomationCommand implements ChangesAutomation
 {
     /**
      * @param  string  $automationId

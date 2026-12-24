@@ -145,7 +145,8 @@ final readonly class Timetable
         $firstDay = CarbonImmutable::parse($this->trigger->day(), 'UTC');
         $startDay = CarbonImmutable::parse($this->trigger->dayOf($start), 'UTC');
         $day = $firstDay->max($startDay);
-        $comesBack = $this->trigger->repeat->type->isNot(RepeatType::ChosenDays) || $this->trigger->repeat->days !== [];
+        $repeat = $this->trigger->repeat;
+        $comesBack = $repeat->type->isNot(RepeatType::ChosenDays) || $repeat->days !== [];
 
         while ($comesBack) {
             if ($this->isOn($day)) {
@@ -161,9 +162,11 @@ final readonly class Timetable
      */
     private function isOn(CarbonImmutable $day): bool
     {
-        return match ($this->trigger->repeat->type) {
+        $repeat = $this->trigger->repeat;
+
+        return match ($repeat->type) {
             RepeatType::Weekdays => $day->isWeekday(),
-            RepeatType::ChosenDays => in_array($day->dayOfWeekIso, $this->trigger->repeat->days, true),
+            RepeatType::ChosenDays => in_array($day->dayOfWeekIso, $repeat->days, true),
             RepeatType::EveryMonth => str_ends_with($this->trigger->day(), $day->format('-d')),
             default => true,
         };

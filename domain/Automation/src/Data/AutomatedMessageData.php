@@ -18,6 +18,7 @@ use Spatie\LaravelData\Attributes\Validation\Rule;
 final class AutomatedMessageData extends CommandData
 {
     /**
+     * @param  string  $text
      * @param  Option<string>  $to
      */
     public function __construct(

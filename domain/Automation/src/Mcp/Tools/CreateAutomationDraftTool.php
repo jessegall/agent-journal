@@ -13,7 +13,7 @@ use Domain\Automation\Commands\CreateAutomationDraft\CreateAutomationDraftComman
 use Domain\Automation\Data\CreateAutomationDraftData;
 use Domain\Automation\Mcp\AutomationToolAccess;
 use Domain\Automation\Mcp\AutomationToolFields;
-use Domain\Automation\Mcp\DraftToolFields;
+use Domain\Automation\Mcp\DraftToolSchema;
 use Domain\Automation\Models\AutomationDraft;
 use Domain\Automation\Resources\AutomationDraftResource;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -34,7 +34,7 @@ final class CreateAutomationDraftTool extends CommandTool
 
     public function __construct(
         private readonly AutomationToolAccess $access,
-        private readonly DraftToolFields $fields,
+        private readonly DraftToolSchema $fields,
     ) {}
 
     /**
@@ -60,7 +60,7 @@ final class CreateAutomationDraftTool extends CommandTool
 
         $data = CreateAutomationDraftData::validateAndCreate([
             'place' => $home->toText(),
-            'fields' => array_intersect_key($request->all(), array_flip(DraftToolFields::NAMES)),
+            'fields' => array_intersect_key($request->all(), array_flip(DraftToolSchema::NAMES)),
             'requestKey' => $request->string('requestKey')->toString(),
         ]);
 

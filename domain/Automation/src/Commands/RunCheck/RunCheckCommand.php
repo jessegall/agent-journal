@@ -9,13 +9,14 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Automation\Commands\AutomationCommand;
+use Domain\Automation\Contracts\ChangesAutomation;
 use Domain\Automation\Models\Automation;
 
 /**
  * Requests one check of the displayed definition. @extends AutomationCommand<void>
  */
 #[PageCommand]
-final readonly class RunCheckCommand extends AutomationCommand implements AuthenticatedCommand
+final readonly class RunCheckCommand extends AutomationCommand implements AuthenticatedCommand, ChangesAutomation
 {
     use HasAuthenticatedActor;
 

@@ -77,6 +77,14 @@ abstract class TriggerData extends JournalData implements PropertyMorphableData
     }
 
     /**
+     * Whether it waits for a command to fail.
+     */
+    public function isCheck(): bool
+    {
+        return $this->type->is(TriggerType::Check);
+    }
+
+    /**
      * The inbox the trigger listens in when one was selected.
      *
      * @return Option<string>

@@ -14,6 +14,7 @@ use Attribute;
 final readonly class TriggeredOn
 {
     /**
+     * @param  string  $key
      * @param  class-string<EventSource>  $source
      */
     public function __construct(public string $key, public string $source) {}

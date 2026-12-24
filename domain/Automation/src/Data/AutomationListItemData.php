@@ -55,6 +55,7 @@ final class AutomationListItemData extends ListPageItemData
      * The item with the moment of how it stands, or its next time when it has no such word.
      *
      * @param  Option<string>  $at
+     * @return self
      */
     public function withMoment(Option $at): self
     {

@@ -65,6 +65,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> endedWithoutIntegration()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> newFor(list<string> $deciderIds, string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
@@ -405,6 +406,19 @@ final class IntegrationProposal extends RootModel implements ActionableRecord, P
     protected function waiting(Builder $query): void
     {
         $query->where('status', IntegrationProposalStatus::Waiting)->where('expires_at', '>', now());
+    }
+
+    /**
+     * Keeps new integrations an agent proposed in the chat that one of the actors still decides on.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $deciderIds
+     * @param  string  $inboxId
+     */
+    #[Scope]
+    protected function newFor(Builder $query, array $deciderIds, string $inboxId): void
+    {
+        $query->waiting()->whereNull('base_version')->where('inbox_id', $inboxId)->whereIn('decider_actor_id', $deciderIds);
     }
 
     /**

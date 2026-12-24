@@ -10,7 +10,7 @@ use Domain\Automation\Mcp\AutomationToolAccess;
 use Domain\Automation\Mcp\AutomationToolFields;
 use Domain\Automation\Mcp\DraftListFilter;
 use Domain\Automation\Models\AutomationDraft;
-use Domain\Automation\Support\DraftGaps;
+use Domain\Automation\Support\DraftGapFinder;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -30,7 +30,7 @@ final class IndexAutomationDraftsTool extends IndexTool
 {
     protected bool $isNumbered = false;
 
-    public function __construct(private readonly AutomationToolAccess $access, private readonly DraftGaps $gaps) {}
+    public function __construct(private readonly AutomationToolAccess $access, private readonly DraftGapFinder $gaps) {}
 
     /**
      * {@inheritDoc}

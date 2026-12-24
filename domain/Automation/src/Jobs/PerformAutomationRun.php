@@ -89,25 +89,45 @@ final class PerformAutomationRun implements Job, ShouldBeUnique, ShouldQueue
             $origin = $this->continuation['origin'] ?? new None();
             $version = $this->continuation['version'] ?? new None();
             $command = PerformAutomationRunCommand::forRun($run, $this->caller, $origin, $version);
-            $work = static fn (): AutomationRunResource => $commands->dispatch($command);
+            $actorId = $run->automation->actor_id;
 
             try {
                 $causes->during(
                     $run->chainOfWork(),
-                    static fn (): AutomationRunResource => $current->actingAs($run->automation->actor_id, $work),
+                    static fn (): AutomationRunResource => self::perform($command, $actorId, $current, $commands),
                 );
             } catch (DomainRefusal $refusal) {
                 self::fail($run, $refusal->getMessage(), $commands);
             } catch (Throwable $failure) {
-                if ($this->connection !== 'sync') {
-                    throw $failure;
-                }
-
-                report($failure);
-
-                self::fail($run, __('automation.run.failed'), $commands);
+                $this->endInTurn($run, $failure, $commands);
             }
         }
+    }
+
+    /**
+     * Does the work of the run as the actor of its automation.
+     */
+    private static function perform(
+        PerformAutomationRunCommand $command,
+        string $actorId,
+        CurrentActor $current,
+        CommandBus $commands,
+    ): AutomationRunResource {
+        return $current->actingAs($actorId, static fn (): AutomationRunResource => $commands->dispatch($command));
+    }
+
+    /**
+     * Fails a run that broke in the turn that requested it; one of the queue is left to the queue, which tries it again.
+     */
+    private function endInTurn(AutomationRun $run, Throwable $failure, CommandBus $commands): void
+    {
+        if ($this->connection !== 'sync') {
+            throw $failure;
+        }
+
+        report($failure);
+
+        self::fail($run, __('automation.run.failed'), $commands);
     }
 
     /**

@@ -7,6 +7,7 @@ namespace Domain\Automation\Mcp\Tools;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Bus\Command;
+use App\Mcp\Attributes\UseWords;
 use Domain\Automation\Commands\TurnOnAutomationDraft\TurnOnAutomationDraftCommand;
 use Domain\Automation\Mcp\DraftCommandTool;
 use Domain\Automation\Models\AutomationDraft;
@@ -22,6 +23,7 @@ use Override;
 #[Name('automation_drafts_turn_on')]
 #[Policy(AutomationDraft::class, Authorize::Update)]
 #[Description('automation.mcp.tools.draft_turn_on.description')]
+#[UseWords('automation.mcp.tools.draft_turn_on.done')]
 final class TurnOnAutomationDraftTool extends DraftCommandTool
 {
     protected string $command = TurnOnAutomationDraftCommand::class;

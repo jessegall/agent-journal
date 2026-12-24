@@ -41,7 +41,7 @@ final class RunAutomationTool extends AutomationCommandTool
 
         $automation = Automation::query()->findOrFail($command->automationId);
 
-        if ($automation->trigger->check()->isEmpty()) {
+        if (! $automation->trigger->isCheck()) {
             return $command;
         }
 

@@ -132,16 +132,20 @@ final class ReadAutomationTool extends JournalTool
      */
     private static function checkOf(CheckStateData $state): array
     {
+        $result = $state->result;
+
         return [
             'at' => $state->at,
-            'status' => $state->result->status->value,
-            'exitCode' => $state->result->exitCode->getOrElse(null),
-            'reason' => $state->result->reason,
-            'output' => $state->result->output,
+            'status' => $result->status->value,
+            'exitCode' => $result->exitCode->getOrElse(null),
+            'reason' => $result->reason,
+            'output' => $result->output,
         ];
     }
 
     /**
+     * @param  AutomationRun  $run
+     * @param  AutomationToolAccess  $access
      * @return array<string, mixed>
      */
     private static function outcomeOf(AutomationRun $run, AutomationToolAccess $access): array

@@ -29,7 +29,7 @@ use Domain\Automation\Dto\ServiceStanding;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\Limit;
 use Domain\Automation\Enums\TriggerType;
-use Domain\Automation\Support\ServiceUses;
+use Domain\Automation\Support\ServiceUseBag;
 use Illuminate\Support\Carbon;
 
 /**
@@ -63,42 +63,80 @@ final readonly class ChatAutomationItemFactory
     ) {}
 
     /**
-     * The automation as its place in the list shows it.
-     *
-     * @param  AutomationContract  $automation
-     * @return ChatAutomationData
+     * The automation as the list shows it; one that names a chat or folder the viewer cannot read shows none of what it
+     * does.
      */
     public function itemOf(AutomationContract $automation): ChatAutomationData
     {
-        $action = Option::fromArraysValue($this->actions, $automation->action->key);
-        $review = Option::fromArraysValue($this->reviews, $automation->id);
+        $action = $automation->action;
+        $trigger = $automation->trigger;
         $check = Option::fromArraysValue($this->checks, $automation->id);
-        $isOn = $automation->status->is(AutomationStatus::On);
-        $sourceId = $automation->trigger->sourceInbox();
-        $destinationId = Option::fromArraysValue($automation->action->input, 'to');
+        $sourceId = $trigger->sourceInbox();
+        $destinationId = Option::fromArraysValue($action->input, 'to');
         $source = $sourceId->flatMap(Option::fromArraysValue($this->places, ?));
         $destination = $destinationId->flatMap(Option::fromArraysValue($this->places, ?));
 
-        $restricted = ($sourceId->isDefined() && $source->isEmpty())
-            || ($destinationId->isDefined() && $destination->isEmpty())
-            || ($automation->trigger->check()->isDefined() && $check->isEmpty());
+        $isRestricted = $sourceId->isDefined() !== $source->isDefined()
+            || $destinationId->isDefined() !== $destination->isDefined()
+            || $trigger->isCheck() !== $check->isDefined();
 
-        $title = $restricted ? __('automation.restricted') : $automation->title;
+        if ($isRestricted) {
+            return $this->restrictedItem($automation);
+        }
 
-        $trigger = $restricted
-            ? new ChatAutomationTriggerData(TriggerType::Time)
-            : $this->triggerOf($automation, $check);
+        $description = Option::fromArraysValue($this->actions, $action->key);
 
-        $label = $action->map(static fn (ActionDescriptionData $one): string => $one->label)
-            ->getOrElse(__('automation.chat.action_gone'));
+        return ChatAutomationData::from([
+            ...$this->standingOf($automation, $automation->title),
+            'nextAt' => $automation->nextAt->map(self::momentOf(...)),
+            'trigger' => $this->triggerOf($automation, $check),
+            'when' => $trigger->pageLabel($this->names, $this->events),
+            'actionKey' => $action->key,
+            'actionLabel' => $description->map(static fn (ActionDescriptionData $one): string => $one->label)
+                ->getOrElse(__('automation.chat.action_gone')),
+            'text' => Option::fromArraysValue($action->input, 'text'),
+            'limit' => $automation->limit,
+            'historyVersion' => $automation->historyVersion,
+            'switch' => $this->switchFor($automation),
+            'actionInput' => $action->input,
+            'actionDetails' => $this->detailsOf($automation),
+            'source' => $source,
+            'destination' => $destination,
+            'recipient' => $description
+                ->filter(static fn (ActionDescriptionData $one): bool => $one->namesRecipient)
+                ->flatMap(fn (): Option => Option::fromArraysValue($this->names, $action->recipientId)),
+            'check' => $check,
+            'integrations' => $this->integrationsOf($automation),
+        ]);
+    }
 
-        $text = $restricted ? new None() : Option::fromArraysValue($automation->action->input, 'text');
-        $actionLabel = $restricted ? '' : $label;
-        $actionKey = $restricted ? '' : $automation->action->key;
+    /**
+     * The automation without what it does, for a viewer who cannot read all it names.
+     */
+    private function restrictedItem(AutomationContract $automation): ChatAutomationData
+    {
+        return ChatAutomationData::from([
+            ...$this->standingOf($automation, __('automation.restricted')),
+            'trigger' => ChatAutomationTriggerData::from(['type' => TriggerType::Time]),
+            'when' => '',
+            'actionKey' => '',
+            'actionLabel' => '',
+            'limit' => Limit::None,
+            'historyVersion' => 0,
+            'restricted' => true,
+        ]);
+    }
 
-        $recipient = $action
-            ->filter(static fn (ActionDescriptionData $one): bool => $one->namesRecipient)
-            ->flatMap(fn (): Option => Option::fromArraysValue($this->names, $automation->action->recipientId));
+    /**
+     * What everyone who sees the automation reads of it: how it stands, who made it and what the viewer may decide.
+     *
+     * @param  AutomationContract  $automation
+     * @param  string  $title
+     * @return array<string, mixed>
+     */
+    private function standingOf(AutomationContract $automation, string $title): array
+    {
+        $review = Option::fromArraysValue($this->reviews, $automation->id);
 
         $madeBy = Option::when(
             $automation->actorId !== $this->viewerId,
@@ -107,56 +145,57 @@ final readonly class ChatAutomationItemFactory
             ]),
         );
 
-        $isOver = $automation->trigger->time()
-            ->filter(static fn (TimeTriggerData $time): bool => ! $time->isRepeating() && $time->moment()->isPast())
-            ->isDefined();
-
-        $hasUsedOnce = $automation->limit->is(Limit::Once) && $automation->lastRunAt->isDefined();
-
-        return new ChatAutomationData(
-            id: $automation->id,
-            number: $automation->number,
-            title: $title,
-            status: $automation->status->label(),
-            isOn: $isOn,
-            needsSomeone: $automation->status->is(AutomationStatus::NeedsYou),
-            nextAt: $restricted
-                ? new None()
-                : $automation->nextAt->map(static fn (string $at): string => Carbon::parse($at)->toIso8601String()),
-            trigger: $trigger,
-            when: $restricted ? '' : $automation->trigger->pageLabel($this->names, $this->events),
-            actionKey: $actionKey,
-            actionLabel: $actionLabel,
-            text: $text,
-            version: $automation->version,
-            limit: $restricted ? Limit::None : $automation->limit,
-            historyVersion: $restricted ? 0 : $automation->historyVersion,
-            updateHref: ReaderActionAddress::of(UpdateAutomationCommand::class, $automation->id),
-            switch: Option::when(
-                ! $restricted && $review->isEmpty() && ($isOn || (! $isOver && ! $hasUsedOnce)),
-                static fn (): PageActionData => self::switchOf($automation, ! $isOn),
-            ),
-            delete: PageActionData::deleteThrough(
+        return [
+            'id' => $automation->id,
+            'number' => $automation->number,
+            'title' => $title,
+            'status' => $automation->status->label(),
+            'isOn' => $automation->status->is(AutomationStatus::On),
+            'needsSomeone' => $automation->status->is(AutomationStatus::NeedsYou),
+            'version' => $automation->version,
+            'updateHref' => ReaderActionAddress::of(UpdateAutomationCommand::class, $automation->id),
+            'delete' => PageActionData::deleteThrough(
                 DeleteAutomationCommand::class,
                 $automation->id,
                 __('automation.chat.delete_question', ['title' => $title]),
                 __('automation.chat.deleted'),
             ),
-            actionInput: $restricted ? [] : $automation->action->input,
-            actionDetails: $restricted ? [] : $this->detailsOf($automation),
-            restricted: $restricted,
-            hasReview: $review->isDefined(),
-            source: $restricted ? new None() : $source,
-            destination: $restricted ? new None() : $destination,
-            approve: $review->filter(static fn (ReachReview $one): bool => $one->mayApprove)
+            'hasReview' => $review->isDefined(),
+            'approve' => $review->filter(static fn (ReachReview $one): bool => $one->mayApprove)
                 ->map(static fn (): PageActionData => self::decisionOf($automation, true)),
-            decline: $review->filter(static fn (ReachReview $one): bool => $one->mayDecline)
+            'decline' => $review->filter(static fn (ReachReview $one): bool => $one->mayDecline)
                 ->map(static fn (): PageActionData => self::decisionOf($automation, false)),
-            recipient: $restricted ? new None() : $recipient,
-            madeBy: $madeBy,
-            check: $restricted ? new None() : $check,
-            integrations: $restricted ? [] : $this->integrationsOf($automation),
+            'madeBy' => $madeBy,
+        ];
+    }
+
+    /**
+     * The switch of the automation; none while it waits for a decision, or when turning it on would run nothing.
+     *
+     * @param  AutomationContract  $automation
+     * @return Option<PageActionData>
+     */
+    private function switchFor(AutomationContract $automation): Option
+    {
+        $isOn = $automation->status->is(AutomationStatus::On);
+        $isUsed = $automation->limit->is(Limit::Once) && $automation->lastRunAt->isDefined();
+
+        $isOver = $automation->trigger->time()
+            ->filter(static fn (TimeTriggerData $time): bool => ! $time->isRepeating() && $time->moment()->isPast())
+            ->isDefined();
+
+        return Option::when(
+            ! isset($this->reviews[$automation->id]) && ($isOn || (! $isOver && ! $isUsed)),
+            static fn (): PageActionData => self::switchOf($automation, ! $isOn),
         );
+    }
+
+    /**
+     * The time as a page reads it.
+     */
+    private static function momentOf(string $time): string
+    {
+        return Carbon::parse($time)->toIso8601String();
     }
 
     /**
@@ -168,7 +207,7 @@ final readonly class ChatAutomationItemFactory
     private function integrationsOf(AutomationContract $automation): array
     {
         return AutomationIntegrationData::listOf(
-            new ServiceUses($automation->integrations),
+            new ServiceUseBag($automation->integrations),
             $this->integrations,
             $this->viewerId,
         );
@@ -219,7 +258,9 @@ final readonly class ChatAutomationItemFactory
      */
     private function triggerOf(AutomationContract $automation, Option $display): ChatAutomationTriggerData
     {
-        foreach ($automation->trigger->check() as $check) {
+        $trigger = $automation->trigger;
+
+        foreach ($trigger->check() as $check) {
             $targetName = $display->flatMap(static fn (CheckDisplayData $one): Option => $one->targetName);
 
             return ChatAutomationTriggerData::ofCheck(
@@ -230,15 +271,17 @@ final readonly class ChatAutomationItemFactory
             );
         }
 
-        foreach ($automation->trigger->event() as $event) {
+        foreach ($trigger->event() as $event) {
             $label = $this->events[$event->key] ?? __('automation.chat.trigger_gone');
 
             return ChatAutomationTriggerData::ofEvent($event, $label);
         }
 
-        return $automation->trigger->said()
-            ->map(ChatAutomationTriggerData::ofWords(?, $this->names))
-            ->getOrCall(static fn () => ChatAutomationTriggerData::ofTime($automation->trigger->time()->get()));
+        foreach ($trigger->said() as $said) {
+            return ChatAutomationTriggerData::ofWords($said, $this->names);
+        }
+
+        return ChatAutomationTriggerData::ofTime($trigger->time()->get());
     }
 
     /**

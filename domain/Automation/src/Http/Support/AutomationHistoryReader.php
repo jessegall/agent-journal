@@ -47,6 +47,8 @@ final readonly class AutomationHistoryReader
         $reach = $automation->reach();
         $canChange = $automation->decision->permitsWork() && $this->policy->update($viewer, $automation);
 
+        $trigger = $automation->trigger;
+
         if ($reach->leavesHome()) {
             $canChange = $canChange && $reach->isAllowedFor($viewer, $this->places);
         }
@@ -78,7 +80,7 @@ final readonly class AutomationHistoryReader
         }
 
         $runNow = Option::when(
-            $canChange && $automation->trigger->check()->isEmpty(),
+            $canChange && ! $trigger->isCheck(),
             static fn (): PageActionData => self::runNow($automation),
         );
 
