@@ -25,7 +25,7 @@ final class IndexDocumentsToolTest extends EngineTestCase
         }
 
         JournalServer::tool(IndexDocumentsTool::class, ['page_size' => 1])
-            ->assertSee(['"title":"Minutes"', '"total":2'])
+            ->assertSee(['"title":"Minutes"', '"abstract":"Notes."', '"total":2'])
             ->assertDontSee('"title":"Notes"');
 
         JournalServer::tool(IndexDocumentsTool::class, ['filter' => 'settled'])->assertSee('"total":0');

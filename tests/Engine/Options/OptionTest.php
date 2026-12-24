@@ -28,6 +28,13 @@ final class OptionTest extends EngineTestCase
         $this->assertInstanceOf(Some::class, Option::ensure('lamp'));
     }
 
+    public function test_in_json_an_option_is_its_value_and_none_is_null(): void
+    {
+        $values = ['title' => new Some('Notes'), 'abstract' => new None(), 'inner' => new Some(new Some(2))];
+
+        $this->assertSame('{"title":"Notes","abstract":null,"inner":2}', json_encode($values));
+    }
+
     public function test_what_an_option_gives_back_stays_the_engine_s(): void
     {
         $lamp = Option::fromValue('lamp');

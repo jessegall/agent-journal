@@ -6,6 +6,7 @@ namespace App\Engine\Options;
 
 use ArrayAccess;
 use Closure;
+use JsonSerializable;
 use Override;
 use PhpOption;
 use Spatie\LaravelData\Optional;
@@ -13,13 +14,13 @@ use Traversable;
 
 /**
  * The engine's Option: the library's Option, whose makers give the engine's Some and None, so every Option the
- * journal makes is one of these.
+ * journal makes is one of these. In JSON it is its value, or null for none.
  *
  * @template-covariant T
  *
  * @extends PhpOption\Option<T>
  */
-abstract class Option extends PhpOption\Option
+abstract class Option extends PhpOption\Option implements JsonSerializable
 {
     /**
      * The default of an empty Option column in a model's $attributes, where PHP takes no new None().
@@ -122,6 +123,15 @@ abstract class Option extends PhpOption\Option
     public static function ensure($value, $noneValue = null)
     {
         return self::fromValue(self::plainValueOf($value), $noneValue);
+    }
+
+    /**
+     * The value for JSON, such as in the answer of a tool; null for none.
+     */
+    #[Override]
+    public function jsonSerialize(): mixed
+    {
+        return $this->getOrElse(null);
     }
 
     /**
