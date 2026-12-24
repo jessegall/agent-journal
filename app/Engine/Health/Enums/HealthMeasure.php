@@ -14,6 +14,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 enum HealthMeasure: string
 {
     use ComparesSelf;
+    case Rounds = 'rounds';
     case Memory = 'memory';
     case Blocked = 'blocked';
     case Queue = 'queue';
@@ -33,6 +34,7 @@ enum HealthMeasure: string
     public function label(): string
     {
         return match ($this) {
+            self::Rounds => __('core.engine.health.measure.rounds'),
             self::Memory => __('core.engine.health.measure.memory'),
             self::Blocked => __('core.engine.health.measure.blocked'),
             self::Queue => __('core.engine.health.measure.queue'),
@@ -54,6 +56,7 @@ enum HealthMeasure: string
     public function alertTitle(): string
     {
         return match ($this) {
+            self::Rounds => __('core.engine.health.alert.rounds'),
             self::Memory => __('core.engine.health.alert.memory'),
             self::Blocked => __('core.engine.health.alert.blocked'),
             self::Queue => __('core.engine.health.alert.queue'),
@@ -79,6 +82,7 @@ enum HealthMeasure: string
             self::Processor => HealthUnit::Percent,
             self::FailedJobs => HealthUnit::PerHour,
             self::TerminalRequests => HealthUnit::PerMinute,
+            self::Rounds,
             self::Blocked,
             self::Pages,
             self::AgentSteps,

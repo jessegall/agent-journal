@@ -104,6 +104,14 @@ final class ReportedContainer extends JournalDto
     }
 
     /**
+     * Whether the container runs the service.
+     */
+    public function runs(string $service): bool
+    {
+        return $this->isRunning() && $this->service === $service;
+    }
+
+    /**
      * Whether the container runs.
      */
     public function isRunning(): bool

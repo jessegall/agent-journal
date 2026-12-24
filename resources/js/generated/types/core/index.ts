@@ -1032,7 +1032,7 @@ export type HealthFactData = {
 readonly label: string,
 readonly value: string,
 };
-export type HealthMeasure = 'memory' | 'blocked' | 'queue' | 'failed-jobs' | 'left-commands' | 'processor' | 'second-journal' | 'pages' | 'agent-steps' | 'terminal-hooks' | 'terminal-requests' | 'command-wait';
+export type HealthMeasure = 'rounds' | 'memory' | 'blocked' | 'queue' | 'failed-jobs' | 'left-commands' | 'processor' | 'second-journal' | 'pages' | 'agent-steps' | 'terminal-hooks' | 'terminal-requests' | 'command-wait';
 export type HealthMeasureData = {
 readonly measure: HealthMeasure,
 readonly name: string,

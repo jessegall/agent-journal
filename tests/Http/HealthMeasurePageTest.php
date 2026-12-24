@@ -92,6 +92,27 @@ final class HealthMeasurePageTest extends EngineTestCase
         $this->assertFalse($alert->refresh()->isIgnored());
     }
 
+    public function test_once_nothing_measures_the_bar_and_the_panel_name_the_service(): void
+    {
+        $this->actingOwner();
+
+        $this->measure(HealthMeasure::Queue, 10);
+        $this->travel(12)->minutes();
+
+        $address = route('settings.health.show', HealthMeasure::Rounds);
+
+        $this->get($address)->assertInertia(static fn (AssertableInertia $page): AssertableInertia => $page
+            ->has('health.alerts', 1)
+            ->where('health.alerts.0.title', 'Health checks stopped')
+            ->where('health.alerts.0.valueOfTotal', '12 min')
+            ->where('health.alerts.0.cause', 'The service background does not run')
+            ->where('health.alerts.0.ignoreHref', null)
+            ->where('healthMeasures.isWell', false)
+            ->has('healthMeasures.groups', 1)
+            ->where('healthMeasure.causes.0.name', 'The service background does not run')
+            ->etc());
+    }
+
     public function test_someone_who_does_not_own_the_journal_changes_nothing(): void
     {
         $this->withExceptionHandling();

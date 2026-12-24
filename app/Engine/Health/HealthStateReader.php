@@ -10,6 +10,7 @@ use App\Engine\Health\Enums\HealthMeasure;
 use App\Engine\Health\Enums\HealthStatus;
 use App\Engine\Health\Models\HealthAlert;
 use App\Engine\Health\Models\HealthPoint;
+use App\Engine\Health\Support\MissedRoundReader;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -22,15 +23,33 @@ use Illuminate\Support\Collection;
  */
 final readonly class HealthStateReader
 {
+    public function __construct(private MissedRoundReader $rounds) {}
+
     /**
-     * The state of each measure that is read now, the heaviest measure first.
+     * The state of each measure that is read now, the heaviest measure first; only that of the rounds once they stopped.
      *
      * @return list<MeasureState>
      */
     public function read(): array
     {
-        $points = $this->currentPoints();
+        $recent = self::recentPoints();
+        $stopped = $this->rounds->read($recent);
 
+        if ($stopped->isDefined()) {
+            return [$stopped->get()];
+        }
+
+        return self::statesOf(self::currentAmong($recent));
+    }
+
+    /**
+     * How each of the points stands, with the alert that shows for it.
+     *
+     * @param  Collection<string, HealthPoint>  $points
+     * @return list<MeasureState>
+     */
+    private static function statesOf(Collection $points): array
+    {
         $alerts = HealthAlert::query()->showing()->get()->toBase()
             ->keyBy(static fn (HealthAlert $alert): string => $alert->measure->value);
 
@@ -46,15 +65,26 @@ final readonly class HealthStateReader
     }
 
     /**
-     * The newest point of each measure that is still read, by the measure.
+     * The points of the last rounds, the oldest first.
      *
-     * @return Collection<string, HealthPoint>
+     * @return Collection<int, HealthPoint>
      */
-    private function currentPoints(): Collection
+    private static function recentPoints(): Collection
     {
         $since = CarbonImmutable::now()->subMinutes(2 * HealthPoint::MINUTES);
 
-        return HealthPoint::query()->startedSince($since)->inOrder()->get()->toBase()
+        return HealthPoint::query()->startedSince($since)->inOrder()->get()->toBase();
+    }
+
+    /**
+     * The newest point of each measure that is still read, by the measure.
+     *
+     * @param  Collection<int, HealthPoint>  $recent
+     * @return Collection<string, HealthPoint>
+     */
+    private static function currentAmong(Collection $recent): Collection
+    {
+        return $recent
             ->filter(static fn (HealthPoint $point): bool => $point->isCurrent())
             ->keyBy(static fn (HealthPoint $point): string => $point->measure->value);
     }

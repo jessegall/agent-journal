@@ -9,6 +9,7 @@ use App\Engine\Machine\Dto\ProcessorTime;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 
@@ -22,6 +23,16 @@ final readonly class MachineReader
      * The bytes in the unit the memory file counts in.
      */
     private const int KILOBYTE = 1024;
+
+    /**
+     * The start of a process on the line the system keeps of it, in ticks since the machine started.
+     */
+    private const string PROCESS_START = '/\)(?: \S+){19} (\d+)/';
+
+    /**
+     * The ticks the system counts in a second.
+     */
+    private const int TICKS_PER_SECOND = 100;
 
     public function __construct(
         private Filesystem $files,
@@ -67,6 +78,41 @@ final readonly class MachineReader
     public function processorTimes(): Option
     {
         return Option::fromArraysValue($this->linesOf('stat'), 0)->flatMap(ProcessorTime::ofLine(...));
+    }
+
+    /**
+     * When the container of the journal started; none where the system does not say it.
+     *
+     * @return Option<CarbonImmutable>
+     */
+    public function startedAt(): Option
+    {
+        $uptime = Option::fromArraysValue($this->linesOf('uptime'), 0)->map(floatval(...));
+        $startSecond = Option::fromArraysValue($this->linesOf('1/stat'), 0)->flatMap(self::startSecondOf(...));
+
+        foreach ($uptime as $machineSeconds) {
+            foreach ($startSecond as $second) {
+                return new Some(CarbonImmutable::now()->subSeconds((int) ($machineSeconds - $second)));
+            }
+        }
+
+        return new None();
+    }
+
+    /**
+     * How many seconds the machine ran when the process of the line started; none for another line. Its name comes first
+     * and may hold a space, so the fields count from the bracket after it.
+     *
+     * @param  string  $line
+     * @return Option<float>
+     */
+    private static function startSecondOf(string $line): Option
+    {
+        if (preg_match(self::PROCESS_START, $line, $found) !== 1) {
+            return new None();
+        }
+
+        return new Some((int) $found[1] / self::TICKS_PER_SECOND);
     }
 
     /**

@@ -96,11 +96,11 @@ final class MeasureState extends JournalDto
             return new Some($alert->started_at->toIso8601String());
         }
 
-        if ($this->state->isNot(HealthStatus::Near)) {
-            return new None();
+        if ($this->state->isOneOf(HealthStatus::Near, HealthStatus::Over)) {
+            return $this->point->near_since;
         }
 
-        return $this->point->near_since;
+        return new None();
     }
 
     /**
