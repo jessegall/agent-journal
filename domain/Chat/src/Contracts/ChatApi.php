@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Contracts;
 
+use Domain\Chat\Data\FirstMessageData;
+use Domain\Chat\Data\CreateChatData;
 use App\Engine\Domains\Contracts\DomainApi;
-use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
@@ -13,7 +14,6 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Chat;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Illuminate\Container\Attributes\Bind;
-use Illuminate\Http\UploadedFile;
 
 /**
  * What other domains do with a chat: start one, dock their own records in it, and mark what their actions did in the chat
@@ -75,26 +75,18 @@ interface ChatApi extends DomainApi
      * Creates a chat with a new agent on the account, and gives back its inbox and its agent.
      *
      * @param  string  $accountId
-     * @param  string  $label
-     * @param  string  $model
-     * @param  string  $effort
-     * @param  Option<class-string<Driver>>  $driver  the account's chat driver when left out
+     * @param  CreateChatData  $chat
      * @param  Option<RecordReference>  $subject  the record the chat is about
      * @param  Option<NewAgentSetup>  $setup  what the calling domain does with the agent before it starts
-     * @param  Option<string>  $message  the first message; none for a chat that starts empty
-     * @param  list<UploadedFile>  $files  the files given with that message
+     * @param  Option<FirstMessageData>  $message  the first message with its files; none for a chat that starts empty
      * @return StartedConversationData
      */
     public function createChat(
         string $accountId,
-        string $label,
-        string $model,
-        string $effort,
-        Option $driver = new None(),
+        CreateChatData $chat,
         Option $subject = new None(),
         Option $setup = new None(),
         Option $message = new None(),
-        array $files = [],
     ): StartedConversationData;
 
     /**

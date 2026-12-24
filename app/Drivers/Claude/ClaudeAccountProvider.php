@@ -161,6 +161,7 @@ final readonly class ClaudeAccountProvider extends AccountProvider
     {
         return [
             'claude-context-usage.jq' => 'context-usage.jq',
+            'claude-hook-facts.sh' => 'hook-facts.sh',
             'claude-status-line.sh' => 'status-line.sh',
         ];
     }

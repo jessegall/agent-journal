@@ -20,7 +20,6 @@ use Domain\Chat\Commands\ReplyToChatMark\ReplyToChatMarkCommand;
 use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\CreateDockItemData;
-use Domain\Chat\Data\FirstMessageData;
 use Domain\Chat\Data\ReplyToChatMarkData;
 use Domain\Chat\Data\UndockItemsData;
 use Domain\Chat\Dto\MarkContent;
@@ -29,7 +28,6 @@ use Domain\Chat\Enums\MarkStep;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Override;
-use Spatie\LaravelData\Optional;
 
 /**
  * The writes and the one read of the chats for other domains.
@@ -102,29 +100,18 @@ final readonly class ChatApi implements Contracts\ChatApi, DomainApi
     #[Override]
     public function createChat(
         string $accountId,
-        string $label,
-        string $model,
-        string $effort,
-        Option $driver = new None(),
+        CreateChatData $chat,
         Option $subject = new None(),
         Option $setup = new None(),
         Option $message = new None(),
-        array $files = [],
     ): StartedConversationData {
-        $chosenDriver = $driver->getOrElse(Optional::create());
-
-        $data = CreateChatData::new($label, $model, $effort, driver: $chosenDriver);
-        $firstMessage = $message->map(FirstMessageData::new(?, $files));
-
-        $command = new CreateChatCommand(
+        return $this->commands->dispatch(new CreateChatCommand(
             $accountId,
-            $data,
+            $chat,
             subject: $subject,
             setup: $setup,
-            message: $firstMessage,
-        );
-
-        return $this->commands->dispatch($command);
+            message: $message,
+        ));
     }
 
     /**

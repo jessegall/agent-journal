@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Autofill\Commands\CreateDraft;
 
+use Domain\Chat\Data\CreateChatData;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
@@ -98,13 +99,12 @@ final readonly class CreateDraftHandler extends CommandHandler
     {
         $provider = $account->provider;
 
-        $conversation = $this->chat->createChat(
-            $account->id,
-            label: __('autofill.commands.create_draft.drafter'),
-            model: $provider->cheapestModel()->key(),
-            effort: $provider->lowestEffort()->key(),
+        $chat = CreateChatData::new(
+            __('autofill.commands.create_draft.drafter'),
+            $provider->cheapestModel()->key(),
+            $provider->lowestEffort()->key(),
         );
 
-        return $conversation->inbox;
+        return $this->chat->createChat($account->id, $chat)->inbox;
     }
 }
