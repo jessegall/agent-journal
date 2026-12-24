@@ -87,14 +87,16 @@ use ValueError;
  * @property int $priority
  * @property ClearableOption<int> $complexity
  * @property ClearableOption<string> $holder_actor_id
- * @property TaskHolding $holding
+ * @property bool $needs_holder
  * @property ClearableOption<string> $started_at
  * @property ClearableOption<string> $project_id
- * @property TaskPlace $place
+ * @property bool $is_project_known
  * @property int $project_changes
  * @property ClearableOption<string> $giver_actor_id
  * @property int $holder_revision
  * @property TaskStart $start
+ * @property-read mixed $holding
+ * @property-read mixed $place
  * @property-read Models\Actor|null $holder
  * @property-read Collection<int, TaskLog> $importantLogs
  * @property-read int|null $important_logs_count
@@ -127,6 +129,7 @@ use ValueError;
  * @method static \App\Engine\Domains\ModelQuery<static> nextFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
  * @method static \App\Engine\Domains\ModelQuery<static> notHeldBy(string $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> notLost()
  * @method static \App\Engine\Domains\ModelQuery<static> notOfOtherProjects(\App\Engine\Options\Option<string> $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> ofNoProject()
  * @method static \App\Engine\Domains\ModelQuery<static> ofOtherProjects(\App\Engine\Options\Option<string> $projectId)

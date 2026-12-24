@@ -117,7 +117,6 @@ selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
-export type WorkspaceMode = 'direct' | 'worktree';
 export type DockerAction = 'enable' | 'disable';
 export type DockerFolderData = {
 readonly heading: string,
@@ -970,6 +969,7 @@ readonly review: PageActionData | null,
 readonly startedAt: undefined | null,
 readonly badge: BadgeData | null,
 };
+export type WorkspaceMode = 'direct' | 'worktree';
 export type WriteFolderFileData = {
 readonly filePath: string,
 readonly version: string,
