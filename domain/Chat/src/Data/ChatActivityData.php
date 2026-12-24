@@ -65,6 +65,7 @@ final class ChatActivityData extends JournalData
     {
         return match ($type) {
             ToolType::Read, ToolType::Write => Icon::File,
+            ToolType::Web => Icon::Link,
             ToolType::Shell => Icon::Terminal,
             ToolType::Journal => Icon::Records,
             ToolType::Subagent => Icon::Agents,

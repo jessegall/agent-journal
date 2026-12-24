@@ -115,7 +115,10 @@ final class ProfileShowPageTest extends EngineTestCase
                 'folders' => ['docs'],
                 'canDispatchSubagents' => true,
             ]),
-            requirements: [ProfileRequirementData::from(['name' => 'Tests', 'command' => 'composer test'])],
+            requirements: [ProfileRequirementData::from([
+                'name' => 'Tests',
+                'command' => 'composer test',
+            ])],
         )));
 
         $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
@@ -124,7 +127,7 @@ final class ProfileShowPageTest extends EngineTestCase
             ->where('profile.access.journalTools', [])
             ->where('profile.access.canDispatchSubagents', true)
             ->where('profile.requirements.0.command', 'composer test')
-            ->where('profile.choices.tools', fn (Collection $tools): bool => $tools->pluck('value')->contains('read')
+            ->where('profile.choices.tools', fn (Collection $tools): bool => $tools->pluck('label', 'value')->get('web') === 'Web'
                 && $tools->pluck('value')->doesntContain('journal'))
             ->where('profile.choices.journalTools', fn (Collection $tools): bool => $tools->pluck('value')
                 ->contains('messages_create'))
@@ -255,6 +258,7 @@ final class ProfileShowPageTest extends EngineTestCase
     {
         $profile = $this->profile();
         $question = __('profiles.actions.delete_question', ['name' => $profile->name]);
+
         $menuOf = fn (string $id): string => json_encode(
             $this->get("/profiles/{$id}")->inertiaProps('reader.menu'),
             JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
@@ -262,7 +266,10 @@ final class ProfileShowPageTest extends EngineTestCase
 
         $this->assertStringContainsString($question, $menuOf($profile->id));
 
-        $shippedData = CreateProfileData::new(...[...$this->values(), 'name' => 'Coordinator']);
+        $shippedData = CreateProfileData::new(...[
+            ...$this->values(),
+            'name' => 'Coordinator',
+        ]);
 
         $this->dispatch(new WriteShippedProfileCommand('coordinator', $shippedData));
 

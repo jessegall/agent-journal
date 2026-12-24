@@ -52,7 +52,7 @@ final readonly class ScriptEditorProfile implements HiddenProfile
     #[Override]
     public function tools(): array
     {
-        return [ToolType::Read];
+        return [ToolType::Read, ToolType::Web];
     }
 
     /**

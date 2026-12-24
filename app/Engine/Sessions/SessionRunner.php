@@ -20,6 +20,7 @@ use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Drivers\Contracts\LaunchableDriver;
 use App\Engine\Drivers\Contracts\RunningDriver;
+use App\Engine\Drivers\Contracts\WebAccess;
 use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\ImageResumeBlock;
@@ -265,7 +266,18 @@ final readonly class SessionRunner implements Contracts\SessionRunner
             hasDriverTools: $settings->hasDriverTools,
             compactWindow: $settings->compactWindow,
             contextWindow: $this->windows->windowFor($settings),
+            hasWebTools: $this->hasWebTools($agent),
         );
+    }
+
+    /**
+     * Whether the agent's driver starts with its own tools that open web pages: nothing refuses the agent the web.
+     */
+    private function hasWebTools(Actor $agent): bool
+    {
+        $accesses = $this->journal->extensions()->implementing(WebAccess::class)->make();
+
+        return array_all($accesses, static fn (WebAccess $access): bool => $access->allowsWeb($agent->actorId()));
     }
 
     /**

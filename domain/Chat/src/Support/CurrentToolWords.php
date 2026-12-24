@@ -18,6 +18,7 @@ final class CurrentToolWords
     {
         return match ($type) {
             ToolType::Read => __('chat.pages.subagents.now.read'),
+            ToolType::Web => __('chat.pages.subagents.now.web'),
             ToolType::Write => __('chat.pages.subagents.now.write'),
             ToolType::Shell => __('chat.pages.subagents.now.shell'),
             ToolType::Journal => __('chat.pages.subagents.now.journal'),

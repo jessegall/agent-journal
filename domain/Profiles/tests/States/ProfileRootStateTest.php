@@ -17,9 +17,12 @@ use App\Engine\States\Models\ActorFrame;
 use App\Mcp\Attributes\AlwaysAvailable;
 use App\Mcp\Contracts\ToolIndex;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
+use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
+use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\UpdateProfileData;
+use Domain\Profiles\Shipping\ShippedProfiles;
 use Domain\Profiles\States\ProfileRootState;
 use Domain\Profiles\Tests\Support\DrivesProfiledAgent;
 use Illuminate\Database\Events\QueryExecuted;
@@ -71,6 +74,35 @@ final class ProfileRootStateTest extends EngineTestCase
         $this->assertSame(HookDecision::Deny, $shell->decision);
         $this->assertStringContainsString(ToolType::Shell->label(), $shell->reason->get());
         $this->assertSame(HookDecision::Neutral, $this->request('Read', ToolType::Read)->decision);
+    }
+
+    public function test_reading_files_and_opening_web_pages_are_allowed_apart(): void
+    {
+        $this->limitTo(['tools' => ['read']]);
+
+        $page = $this->request('WebFetch', ToolType::Web);
+
+        $this->assertSame(HookDecision::Deny, $page->decision);
+        $this->assertStringContainsString(ToolType::Web->label(), $page->reason->get());
+        $this->assertSame(HookDecision::Neutral, $this->request('Read', ToolType::Read)->decision);
+
+        $this->agent = $this->agentActor();
+
+        $this->limitTo(['tools' => ['read', 'web']]);
+
+        $this->assertSame(HookDecision::Neutral, $this->request('WebFetch', ToolType::Web)->decision);
+    }
+
+    public function test_a_researcher_opens_web_pages(): void
+    {
+        $researcher = $this->app->make(ShippedProfiles::class)->all()['researcher'];
+        $profile = $this->dispatch(new CreateProfileCommand($researcher));
+
+        $this->dispatch(new AddProfileAgentCommand($profile->id, $this->agent->actorId()));
+
+        foreach (['WebFetch', 'WebSearch', 'web_search'] as $toolName) {
+            $this->assertSame(HookDecision::Neutral, $this->request($toolName, ToolType::Web)->decision);
+        }
     }
 
     public function test_only_the_named_journal_tools_and_those_for_talking_are_allowed(): void
@@ -155,6 +187,7 @@ final class ProfileRootStateTest extends EngineTestCase
     public function test_a_tool_a_profile_stops_allowing_while_the_call_waits_for_its_turn_is_refused(): void
     {
         $profileId = $this->limitTo(['tools' => ['read', 'shell']]);
+
         $run = $this->dispatch(
             new CreateDriverRunCommand(
                 $this->agent->actorId(),
@@ -163,6 +196,7 @@ final class ProfileRootStateTest extends EngineTestCase
                 StreamJsonDriver::class,
             ),
         );
+
         $narrower = UpdateProfileData::new(access: ProfileAccessData::from(['tools' => ['read']]));
         $isWaiting = true;
 
@@ -248,10 +282,13 @@ final class ProfileRootStateTest extends EngineTestCase
     public function test_a_subagent_of_its_driver_may_use_no_more_than_the_agent_that_started_it(): void
     {
         $host = $this->host();
+
         $this->agent = $this->app->make(ActorResolver::class)->actorOf($host->actorId);
+
         $this->limitTo(['tools' => ['read']]);
 
         $child = $this->startedChildOf($host, $this->runOf($host->actorId, 'claude'));
+
         $this->agent = $this->app->make(ActorResolver::class)->actorOf($child->actorId);
 
         $this->assertSame(HookDecision::Deny, $this->request('Bash', ToolType::Shell)->decision);
