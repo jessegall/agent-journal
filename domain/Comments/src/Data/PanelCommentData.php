@@ -31,6 +31,7 @@ final class PanelCommentData extends JournalData
      * @param  Option<string>  $quoteBefore  what stood right before those words
      * @param  Option<string>  $quoteAfter  what stood right after them
      * @param  Option<int>  $quoteStart  where they started in the plain text
+     * @param  Option<string>  $messageId  the message of the chat it is about; none for a comment on any other record
      * @param  Option<string>  $replyHref  none for a reply, which is answered at the comment that starts the talk
      * @param  Option<string>  $resolveHref  none for a reply, which goes with the comment that starts the talk
      * @param  Option<string>  $reopenHref  puts the talk back once it is resolved; none for a reply
@@ -47,6 +48,7 @@ final class PanelCommentData extends JournalData
         public readonly Option $quoteBefore,
         public readonly Option $quoteAfter,
         public readonly Option $quoteStart,
+        public readonly Option $messageId,
         public readonly Option $replyHref,
         public readonly Option $resolveHref,
         public readonly Option $reopenHref,
@@ -68,6 +70,7 @@ final class PanelCommentData extends JournalData
             'quoteBefore' => $comment->quote_before,
             'quoteAfter' => $comment->quote_after,
             'quoteStart' => $comment->quote_start,
+            'messageId' => $comment->message_id,
             'isResolved' => $comment->is_resolved,
         ]);
 

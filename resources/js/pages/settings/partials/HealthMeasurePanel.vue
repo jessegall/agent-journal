@@ -47,6 +47,7 @@ const now = useNow();
 
 const measure = computed(() => props.healthMeasure.measure);
 const isLoud = computed(() => measure.value.state === "over" || measure.value.state === "near");
+const isMeasured = computed(() => measure.value.points.some((point) => point !== null));
 
 const likelyCause = computed(() => {
     if (measure.value.since === null || props.healthMeasure.lead !== null) return null;
@@ -125,7 +126,9 @@ function send(href: string): void {
                     </template>
                     {{ stateLine }}
                 </p>
-                <HealthChart :panel="healthMeasure" :now="now" />
+                <template v-if="isMeasured">
+                    <HealthChart :panel="healthMeasure" :now="now" />
+                </template>
             </div>
             <template v-if="healthMeasure.lead">
                 <HealthRelatedLinks

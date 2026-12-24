@@ -63,6 +63,8 @@ return [
 
     'frontend.panel.current_task.last_on' => 'last on',
     'frontend.panel.current_task.working_on' => 'working on',
+    'frontend.words.from' => 'From :record',
+    'frontend.words.task' => 'Task',
 
     // ----------[ Complexity ]----------
 

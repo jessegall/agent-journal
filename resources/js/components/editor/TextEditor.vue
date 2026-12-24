@@ -169,7 +169,11 @@ defineExpose({
             <InsertMenu :editor="editor" />
             <RecordLinkMenu :editor="editor" />
             <PlaceholderMenu :editor="editor" :placeholders="placeholders ?? {}" />
-            <SelectionToolbar :editor="editor" :quote-label="quoteLabel" @quote="emit('quote', $event)" />
+            <SelectionToolbar :editor="editor" :quote-label="quoteLabel" @quote="emit('quote', $event)">
+                <template #offers="chosen">
+                    <slot name="offers" v-bind="chosen" />
+                </template>
+            </SelectionToolbar>
             <EditorToolbar :editor="editor" />
             <input ref="chooser" type="file" multiple hidden data-text-files @change="addChosen" />
         </template>

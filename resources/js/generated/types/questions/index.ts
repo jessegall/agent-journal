@@ -1,5 +1,5 @@
 import { RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, PanelListData } from '../core';
-import { WordsOfferData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatStopData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, AgentMessageStateData, SubagentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatStopData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, AgentMessageStateData, SubagentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 export type AnswerQuestionData = {
 readonly answer: string,
 };
@@ -7,6 +7,7 @@ export type ChatQuestionPage = {
 question: QuestionAnswerData,
 record: RecordReaderData,
 wordsOffers: WordsOfferData[],
+messageExtensions: MessageExtensionData[],
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout: ChatLayoutData,
@@ -180,6 +181,7 @@ export type QuestionStatus = 'open' | 'answered' | 'withdrawn';
 export type QuestionsChatPage = {
 items: PanelListData,
 wordsOffers: WordsOfferData[],
+messageExtensions: MessageExtensionData[],
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout: ChatLayoutData,

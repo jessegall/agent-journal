@@ -7,7 +7,9 @@ namespace Domain\Comments\Data;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\ReaderTextPartData;
+use App\Http\Data\TextWordsOfferData;
 use Domain\Comments\Http\CommentForm;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -16,6 +18,15 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class TextCommentsData extends ReaderTextPartData
 {
+    /**
+     * @param  string  $title
+     * @param  int  $count
+     * @param  PageComponentData  $textComponent
+     * @param  PageComponentData  $listComponent
+     * @param  string  $actionKey
+     * @param  CommentPanelData  $comments
+     * @param  list<TextWordsOfferData>  $offers  what other domains make of chosen words
+     */
     public function __construct(
         string $title,
         int $count,
@@ -23,14 +34,20 @@ final class TextCommentsData extends ReaderTextPartData
         PageComponentData $listComponent,
         string $actionKey,
         public readonly CommentPanelData $comments,
+        #[DataCollectionOf(TextWordsOfferData::class)]
+        public readonly array $offers,
     ) {
         parent::__construct($title, $count, $textComponent, $listComponent, $actionKey);
     }
 
     /**
      * The comments, with how many talks there are.
+     *
+     * @param  CommentPanelData  $comments
+     * @param  list<TextWordsOfferData>  $offers
+     * @return self
      */
-    public static function ofPanel(CommentPanelData $comments): self
+    public static function ofPanel(CommentPanelData $comments, array $offers): self
     {
         return new self(
             __('comments.reader_extension.section'),
@@ -39,6 +56,7 @@ final class TextCommentsData extends ReaderTextPartData
             PageComponentData::ofPage(self::class, 'components/text/TextCommentList'),
             DialogReferenceData::to(CommentForm::class)->key,
             $comments,
+            $offers,
         );
     }
 }

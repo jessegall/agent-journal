@@ -82,4 +82,14 @@ trait CommentsOnTask
 
         return $this->asActor($writer, fn (): CommentResource => $this->dispatch($command));
     }
+
+    /**
+     * What the actor writes on a message of the chat.
+     */
+    private function commentOnMessage(Actor $writer, string $chatId, string $messageId): CommentResource
+    {
+        $data = CreateCommentData::new('Leave out the old part.', "inbox:{$chatId}")->onMessage($messageId);
+
+        return $this->asActor($writer, fn (): CommentResource => $this->dispatch(new CreateCommentCommand($data)));
+    }
 }

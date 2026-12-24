@@ -24,7 +24,7 @@ beforeEach(() => {
 
 it("offers an automation only for a typed sentence that asks for one, and opens it as a draft", async () => {
     const page = mount(AutomationOffer, {
-        props: { offer, words: "If it gets worrying, tell them later", authorId: null },
+        props: { offer, words: "If it gets worrying, tell them later", message: null },
     });
 
     expect(page.find("[data-make-automation]").exists()).toBe(false);
@@ -47,7 +47,7 @@ it.each([
     ["ada", "ada"],
     ["someone who left", null],
 ])("waits for chosen words of %s", async (authorId, actorId) => {
-    const page = mount(AutomationOffer, { props: { offer, words: "the files", authorId } });
+    const page = mount(AutomationOffer, { props: { offer, words: "the files", message: { authorId } } });
 
     await page.get("[data-automate-selection]").trigger("click");
 

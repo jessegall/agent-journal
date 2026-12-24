@@ -4,15 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Comments;
 
-use Domain\Comments\Listeners\ShowToldComment;
-use Domain\Comments\Listeners\ShowAnswerInChat;
-use Domain\Comments\Events\CommentTold;
-use Domain\Comments\Events\CommentCreated;
-use Domain\Chat\ChatDomain;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
+use Domain\Chat\ChatDomain;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Commands\DeleteComment\DeleteCommentCommand;
 use Domain\Comments\Commands\ReadComment\ReadCommentCommand;
@@ -20,12 +16,17 @@ use Domain\Comments\Commands\ReopenComment\ReopenCommentCommand;
 use Domain\Comments\Commands\ResolveComment\ResolveCommentCommand;
 use Domain\Comments\Commands\TellAgentsOfComments\TellAgentsOfCommentsCommand;
 use Domain\Comments\Commands\UpdateComment\UpdateCommentCommand;
+use Domain\Comments\Events\CommentCreated;
+use Domain\Comments\Events\CommentTold;
 use Domain\Comments\Http\CommentMoments;
 use Domain\Comments\Http\CommentsReaderExtension;
 use Domain\Comments\Http\Menus\CommentMenuExtension;
+use Domain\Comments\Http\MessageCommentExtension;
 use Domain\Comments\Http\Pages\CommentShowPage;
 use Domain\Comments\Http\Pages\CommentsIndexPage;
 use Domain\Comments\Listeners\MarkCommentsRead;
+use Domain\Comments\Listeners\ShowAnswerInChat;
+use Domain\Comments\Listeners\ShowToldComment;
 use Domain\Comments\Mcp\CommentsOverviewExtension;
 use Domain\Comments\Mcp\Tools\CreateCommentTool;
 use Domain\Comments\Mcp\Tools\DeleteCommentTool;
@@ -61,6 +62,7 @@ use Override;
         CommentMenuExtension::class,
         CommentsReaderExtension::class,
         CommentsOverviewExtension::class,
+        MessageCommentExtension::class,
     ],
 )]
 final readonly class CommentsDomain implements Domain

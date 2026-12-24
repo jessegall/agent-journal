@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { shallowRef, watch } from "vue";
-import SecondaryButton from "@components/button/SecondaryButton.vue";
-import Icon, { type IconName } from "@components/icon/Icon.vue";
+import type { IconName } from "@components/icon/Icon.vue";
 import { overlayTarget } from "@shared/overlayLayer";
 import { useMediaMatch } from "@shared/useMediaMatch";
 import { boxOfWords, WORDS_GAP } from "@shared/wordsBox";
+import ChosenWordsButton from "./ChosenWordsButton.vue";
 
 /**
  * A button for the words someone chose in a text, under the end of them. On a touch screen it stands at the bottom of the
@@ -28,7 +28,7 @@ const emit = defineEmits<{
     choose: [];
 }>();
 
-const WIDTH = 100;
+const WIDTH = 120;
 const TOUCH_SCREEN = "(pointer: coarse)";
 
 // ----------[ State ]----------
@@ -67,16 +67,7 @@ function placeUnder(chosen: Range | null): void {
                 :class="isTouch ? 'fixed inset-x-4 bottom-[max(16px,env(safe-area-inset-bottom))]' : 'absolute'"
                 :style="isTouch ? undefined : place"
             >
-                <SecondaryButton
-                    size="small"
-                    class="flex-1 shadow-pop pointer-coarse:h-11"
-                    v-bind="$attrs"
-                    @mousedown.prevent
-                    @click="emit('choose')"
-                >
-                    <Icon :name="icon" :size="14" />
-                    {{ label }}
-                </SecondaryButton>
+                <ChosenWordsButton v-bind="$attrs" :icon="icon" :label="label" @choose="emit('choose')" />
                 <slot name="after" />
             </div>
         </template>

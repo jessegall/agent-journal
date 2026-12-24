@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Reflection\Reflector;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\EditorTextData;
+use App\Http\Data\TextWordsOfferData;
 use App\Http\Pages\PageObject;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Attributes\PanelComponent;
@@ -80,6 +81,17 @@ abstract class EditorPageLayout extends PageObject implements Screen
     }
 
     /**
+     * The buttons the domains add beside words chosen in the text.
+     *
+     * @var ClosureLazy|list<TextWordsOfferData>
+     */
+    #[Computed]
+    #[DataCollectionOf(TextWordsOfferData::class)]
+    public ClosureLazy|array $wordsOffers {
+        get => DataResolver::lazyReadOf($this->offersOnWords(...));
+    }
+
+    /**
      * The panel that is open, headed by its own name.
      */
     #[Computed]
@@ -144,6 +156,16 @@ abstract class EditorPageLayout extends PageObject implements Screen
     protected function openPanelPage(): Option
     {
         return new None();
+    }
+
+    /**
+     * What the domains offer for words chosen in the text; nothing for a text that is no record.
+     *
+     * @return list<TextWordsOfferData>
+     */
+    protected function offersOnWords(): array
+    {
+        return [];
     }
 
     /**

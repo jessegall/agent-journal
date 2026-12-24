@@ -52,6 +52,10 @@ final class CommentNotice extends JournalDto implements AgentNotice
             'text' => self::shortened($comment->text),
         ]);
 
+        $message = $comment->message_id->map(static fn (string $id): string => __('comments.prompts.on_message', [
+            'message' => $id,
+        ]));
+
         $about = $comment->quote->map(static fn (string $quote): string => __('comments.prompts.about', [
             'quote' => self::shortened($quote),
         ]));
@@ -60,9 +64,9 @@ final class CommentNotice extends JournalDto implements AgentNotice
             'name' => $name,
         ]));
 
-        $parts = [$line, ...$about, ...$subagent, __('comments.prompts.answer')];
+        $sentences = [$line, ...$message, ...$about, ...$subagent, __('comments.prompts.answer')];
 
-        return new self($agentActorId, $source, implode(' ', $parts));
+        return new self($agentActorId, $source, implode(' ', $sentences));
     }
 
     /**

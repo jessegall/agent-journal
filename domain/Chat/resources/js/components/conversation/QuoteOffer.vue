@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed } from "vue";
 import ChosenWordsOffer from "@components/text/ChosenWordsOffer.vue";
 import { translate } from "@shared/translate";
 import { useChosenWords } from "@shared/useChosenWords";
@@ -15,28 +15,25 @@ const props = defineProps<{
     log: HTMLElement | null;
 }>();
 
+defineSlots<{
+    offers?: (props: { words: string; messageId: string; letGo: () => void }) => unknown;
+}>();
+
 const emit = defineEmits<{
     quote: [messageId: string, words: string];
 }>();
-
-defineSlots<{ offers?: (props: { words: string; messageId: string; letGo: () => void }) => unknown }>();
 
 const MESSAGE = "[data-chat-message]";
 const TEXT = "[data-message-text]";
 const ID_PREFIX = "message-";
 const EXCLUDED = "blockquote, pre, [hidden], [aria-hidden=true], [data-chat-inserted]";
 
-// ----------[ State ]----------
-
-const words = ref("");
-
 // ----------[ Composables ]----------
 
-const { chosen, letGo } = useChosenWords(messageTextOf);
+const { chosen, words, letGo } = useChosenWords(messageTextOf);
 
 // ----------[ Computed ]----------
 
-/** The chosen words with their message, unless a quote, code or an inserted text is among them. */
 const written = computed(() => {
     const range = chosen.value;
     const text = range === null ? null : messageTextOf(range);
@@ -48,10 +45,6 @@ const written = computed(() => {
 
     return containsExcluded ? null : { words: words.value, messageId: message.id.slice(ID_PREFIX.length) };
 });
-
-// ----------[ Watchers ]----------
-
-watch(chosen, keepWords, { flush: "sync" });
 
 // ----------[ Methods ]----------
 
@@ -68,10 +61,6 @@ function messageOf(text: Element): HTMLElement | null {
 
 function elementOf(node: Node): Element | null {
     return node instanceof Element ? node : node.parentElement;
-}
-
-function keepWords(range: Range | null): void {
-    words.value = range === null ? "" : String(window.getSelection()).trim();
 }
 
 function quote(): void {

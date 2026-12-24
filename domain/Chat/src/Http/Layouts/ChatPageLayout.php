@@ -26,12 +26,14 @@ use App\Http\Screens\Data\ChildScreenTabData;
 use App\Http\Screens\Data\PagePanelData;
 use Domain\Chat\Contracts\ChatNoticeSource;
 use Domain\Chat\Contracts\ChatStepEvent;
+use Domain\Chat\Contracts\MessageExtension;
 use Domain\Chat\Contracts\WordsOffer;
 use Domain\Chat\Data\ChatLayoutData;
 use Domain\Chat\Data\ChatPanelData;
 use Domain\Chat\Data\ChatPinData;
 use Domain\Chat\Data\ChatSwitcherData;
 use Domain\Chat\Data\ChatTabData;
+use Domain\Chat\Data\MessageExtensionData;
 use Domain\Chat\Data\WordsOfferData;
 use Domain\Chat\Dto\ChatNotice;
 use Domain\Chat\Events\ChatEvent;
@@ -131,6 +133,18 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
     #[DataCollectionOf(WordsOfferData::class)]
     public ClosureLazy|array $wordsOffers {
         get => DataResolver::lazyReadOf($this->offersOfChat(...));
+    }
+
+    /**
+     * What other domains add to the messages of the chat, read again when it changes.
+     *
+     * @var LiveProp|list<MessageExtensionData>
+     */
+    #[Computed]
+    #[DataCollectionOf(MessageExtensionData::class)]
+    #[TypeScriptType('list<'.MessageExtensionData::class.'>')]
+    public LiveProp|array $messageExtensions {
+        get => DataResolver::liveReadOf($this->messageExtensionsOfChat(...), $this->messageExtensionSignals());
     }
 
     /**
@@ -345,6 +359,38 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
         }
 
         return $offers;
+    }
+
+    /**
+     * What each other domain adds to the messages of the chat.
+     *
+     * @return list<MessageExtensionData>
+     */
+    private function messageExtensionsOfChat(): array
+    {
+        $extensions = [];
+
+        foreach ($this->journal->extensions()->implementing(MessageExtension::class)->make() as $source) {
+            array_push($extensions, ...$source->extensionIn($this->chatRequest->recordId()));
+        }
+
+        return $extensions;
+    }
+
+    /**
+     * The event groups that change one of those extensions.
+     *
+     * @return list<class-string>
+     */
+    private function messageExtensionSignals(): array
+    {
+        $signals = [];
+
+        foreach ($this->journal->extensions()->implementing(MessageExtension::class)->make() as $source) {
+            array_push($signals, ...$source->reloadSignals());
+        }
+
+        return $signals;
     }
 
     /**

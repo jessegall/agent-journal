@@ -35,6 +35,7 @@ const props =
             | "openPanel"
             | "conversation"
             | "wordsOffers"
+            | "messageExtensions"
             | "entries"
             | "newestEntries"
             | "agentBar"
@@ -67,7 +68,6 @@ const { openArrival, allowOpening } = useArrivalPanel(
 
 // ----------[ Computed ]----------
 
-/** The card the viewer moved to the tabs, while it is the open one. */
 const tabCard = computed(() => props.cards.find(({ key, place }) => place === "tabs" && key === props.panel.openKey));
 
 // ----------[ Methods ]----------
@@ -96,6 +96,7 @@ function followStartShow(isAlone: boolean): void {
             ref="conversationView"
             :conversation="conversation"
             :words-offers="wordsOffers"
+            :message-extensions="messageExtensions"
             :entries="entries"
             :newest-entries="newestEntries"
             :agent-bar="agentBar"

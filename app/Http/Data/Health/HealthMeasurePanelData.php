@@ -4,18 +4,23 @@ declare(strict_types=1);
 
 namespace App\Http\Data\Health;
 
+use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Engine\Health\Data\HealthCauseData;
 use App\Engine\Options\Option;
+use App\Http\Data\Health\Builders\HealthMeasurePanelDataBuilder;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One measure of the journal's health in the panel: how it went, what it comes from and what it slows down.
  */
+#[Buildable]
 #[TypeScript]
 final class HealthMeasurePanelData extends JournalData
 {
+    use HealthMeasurePanelDataBuilder;
+
     /**
      * @param  HealthMeasureData  $measure
      * @param  string  $valueOfTotal

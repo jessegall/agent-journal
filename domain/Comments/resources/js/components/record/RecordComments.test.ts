@@ -19,6 +19,7 @@ let view: VueWrapper;
 function comment(key: string, changes: Partial<PanelCommentData> = {}): PanelCommentData {
     return {
         key,
+        messageId: null,
         authorName: "Ada",
         time: "2026-12-21T10:00:00Z",
         text: `Text of ${key}`,

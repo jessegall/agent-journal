@@ -12,6 +12,7 @@ use App\Engine\Health\Enums\HealthStatus;
 use App\Engine\Health\Resources\HealthPointResource;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -116,6 +117,21 @@ final class HealthPoint extends RootModel
         $point->near_since = Option::when($point->isNearLimit(), $near->getOrElse(now()->toIso8601String()));
 
         $point->save();
+
+        return $point;
+    }
+
+    /**
+     * The reading as it has stood since the time, which is shown and never kept.
+     */
+    public static function standingSince(HealthReading $reading, CarbonImmutable $since): self
+    {
+        $point = new self();
+
+        $point->fillFromData($reading);
+
+        $point->measured_at = Carbon::instance($since);
+        $point->near_since = new Some($since->toIso8601String());
 
         return $point;
     }

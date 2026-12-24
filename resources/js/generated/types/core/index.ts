@@ -857,6 +857,7 @@ text: EditorTextData,
 title: string,
 panels: ChildScreenTabData[],
 quotePanel: ChildScreenTabData | null,
+wordsOffers: TextWordsOfferData[],
 panel: PagePanelData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
@@ -1033,7 +1034,7 @@ export type HealthFactData = {
 readonly label: string,
 readonly value: string,
 };
-export type HealthMeasure = 'memory' | 'blocked' | 'queue' | 'failed-jobs' | 'left-commands' | 'processor' | 'second-journal' | 'pages' | 'agent-steps' | 'terminal-hooks' | 'terminal-requests' | 'command-wait';
+export type HealthMeasure = 'rounds' | 'memory' | 'blocked' | 'queue' | 'failed-jobs' | 'left-commands' | 'processor' | 'second-journal' | 'pages' | 'agent-steps' | 'terminal-hooks' | 'terminal-requests' | 'command-wait';
 export type HealthMeasureData = {
 readonly measure: HealthMeasure,
 readonly name: string,
@@ -2247,6 +2248,7 @@ text: EditorTextData,
 title: string,
 panels: ChildScreenTabData[],
 quotePanel: ChildScreenTabData | null,
+wordsOffers: TextWordsOfferData[],
 panel: PagePanelData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
@@ -3119,6 +3121,9 @@ export type TextFileData = {
 readonly href: string,
 readonly name: string,
 readonly isImage: boolean,
+};
+export type TextWordsOfferData = {
+readonly component: PageComponentData,
 };
 export type ToolDescriptionData = {
 readonly purpose: string,

@@ -2,6 +2,7 @@
 import { useForm } from "@inertiajs/vue3";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 import ChosenWordsOffer from "@components/text/ChosenWordsOffer.vue";
+import TextWordsOffers from "@components/text/TextWordsOffers.vue";
 import type { TextCommentsData } from "@generated/types/comments";
 import { findQuote, quoteBetween, type QuotedWords } from "@shared/quotedWords";
 import { translate } from "@shared/translate";
@@ -33,26 +34,32 @@ import CommentCardFrame from "./CommentCardFrame.vue";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    part: TextCommentsData;
+    part: Pick<TextCommentsData, "title" | "comments"> & Partial<Pick<TextCommentsData, "offers">>;
     text: HTMLElement | null;
+    frame?: HTMLElement | null;
+    source?: string;
+    values?: Record<string, string>;
+    hasOwnButton?: boolean;
 }>();
+
+const written = defineModel<QuotedWords | null>("written", { default: null });
 
 const NEW = "new";
 const PHONE_SCREEN = "(max-width: 760px)";
 
 // ----------[ State ]----------
 
-const written = ref<QuotedWords | null>(null);
 const resolved = ref<CommentTalk | null>(null);
 const drafts = ref<Record<string, string>>({});
 const card = useTemplateRef<HTMLElement>("card");
+let markedKeys: ReadonlySet<string> = new Set();
 const form = useForm({});
 
 // ----------[ Composables ]----------
 
 const isPhone = useMediaMatch(PHONE_SCREEN);
-const { chosen, letGo } = useChosenWords(() => props.text);
-const { place, roomBelow, placeCard, showWords } = useCardPlace(() => props.text);
+const { chosen, words: chosenWords, letGo } = useChosenWords(() => props.text);
+const { place, roomBelow, placeCard, showWords } = useCardPlace(() => props.frame ?? props.text);
 
 // ----------[ Computed ]----------
 
@@ -67,7 +74,7 @@ const orderedTalks = computed(() => [
 const openedTalk = computed(() => resolved.value ?? talks.value.find((talk) => talk.key === openedKey.value) ?? null);
 const cardKey = computed(() => (written.value === null ? (openedTalk.value?.key ?? null) : NEW));
 const position = computed(() => orderedTalks.value.findIndex((talk) => talk.key === cardKey.value) + 1);
-const isOffered = computed(() => chosen.value !== null && cardKey.value === null);
+const isOffered = computed(() => !props.hasOwnButton && chosen.value !== null && cardKey.value === null);
 
 const isGone = computed(() => {
     const talk = openedTalk.value;
@@ -84,7 +91,7 @@ const draft = computed({
 
 // ----------[ Watchers ]----------
 
-watch([talks, written, () => props.text], markText, { flush: "post", immediate: true });
+watch([talks, written, () => props.text, () => props.source], markText, { flush: "post", immediate: true });
 watch(() => props.text, listenTo, { immediate: true });
 watch(chosen, followChoice, { flush: "post" });
 watch(cardKey, showCard, { flush: "post" });
@@ -105,8 +112,10 @@ onBeforeUnmount(() => {
     document.removeEventListener("pointerdown", pressOutside, true);
     document.removeEventListener("keydown", pressKey, true);
     listenTo(null, props.text);
-    openedKey.value = null;
-    placedKeys.value = [];
+
+    if (openedTalk.value !== null) openedKey.value = null;
+
+    keepKeys([]);
 });
 
 // ----------[ Methods ]----------
@@ -129,12 +138,19 @@ function markText(): void {
     const marks = talks.value.flatMap((talk) => markOf(plain.text, talk.key, quotedWordsOf(talk.start)));
 
     marks.sort((one, other) => one.start - other.start || one.end - other.end);
-    placedKeys.value = marks.map((mark) => mark.key);
+    keepKeys(marks.map((mark) => mark.key));
     drawMarks(plain, [...marks, ...markOf(plain.text, NEW, written.value)]);
     showOpened(props.text, cardKey.value);
 
     if (focusedKey !== undefined) focusWords(focusedKey);
     if (cardKey.value !== null && !isPhone.value) placeCard(wordRects(), card.value?.offsetHeight ?? 0);
+}
+
+function keepKeys(keys: string[]): void {
+    const others = placedKeys.value.filter((key) => !markedKeys.has(key));
+
+    markedKeys = new Set(keys);
+    placedKeys.value = [...others, ...keys];
 }
 
 function markOf(text: string, key: string, quoted: QuotedWords | null): TextMark[] {
@@ -297,7 +313,11 @@ function undo(): void {
         :label="translate('comments.frontend.panel.comment')"
         data-comment-offer
         @choose="startWriting"
-    />
+    >
+        <template #after>
+            <TextWordsOffers :offers="part.offers ?? []" :words="chosenWords" @taken="letGo" />
+        </template>
+    </ChosenWordsOffer>
     <div :style="{ height: `${roomBelow}px` }" aria-hidden="true" />
     <CommentCardFrame
         :is-open="cardKey !== null"
@@ -318,6 +338,7 @@ function undo(): void {
                 :position="position"
                 :count="orderedTalks.length"
                 :send-href="part.comments.sendHref"
+                :values="values"
                 @step="step"
                 @resolve="resolve"
                 @undo="undo"

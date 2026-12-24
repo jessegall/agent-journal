@@ -32,6 +32,14 @@ final class CommentRefused extends DomainRefusal
     }
 
     /**
+     * The refusal of a comment on a message that is gone or in a chat the writer may not write in.
+     */
+    public static function messageClosed(): self
+    {
+        return new self('comment.message_closed', __('comments.refused.message_closed'));
+    }
+
+    /**
      * The refusal of dealing with a reply, which goes with the comment that starts its talk.
      */
     public static function replyResolved(int $number, string $parentId): self

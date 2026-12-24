@@ -50,21 +50,37 @@ final readonly class HealthMeasurePanelResolver implements PageResolver
 
         $measure = $this->measures->measureOf($open);
         $points = array_map(floatval(...), $measure->points);
-        $highest = max(1, $open->point->limit, ...$points);
         $leading = $open->leadingAlert();
 
-        return HealthMeasurePanelData::from([
-            'measure' => $measure,
-            'valueOfTotal' => HealthAlertItemData::fromMeasureState($open)->valueOfTotal,
-            'top' => (float) $open->point->total->getOrElse($highest * self::TOP_MARGIN),
-            'pointValues' => array_map($open->measure()->unit()->write(...), $points),
-            'sharePoints' => $this->measures->sharesOf($open),
-            'causes' => $open->causes,
-            'lead' => self::leadOf($open, $states),
-            'slowed' => HealthRelatedData::collect(self::slowedBy($open, $states)),
-            'ignoreHref' => $leading->filterNot(self::isIgnored(...))->map(HealthActionAddress::ignore(...)),
-            'resumeHref' => $leading->filter(self::isIgnored(...))->map(HealthActionAddress::resume(...)),
-        ]);
+        $ignoreHref = $leading->filterNot(self::isIgnored(...))->map(HealthActionAddress::ignore(...));
+        $resumeHref = $leading->filter(self::isIgnored(...))->map(HealthActionAddress::resume(...));
+
+        return HealthMeasurePanelData::builder()
+            ->measure($measure)
+            ->valueOfTotal(HealthAlertItemData::fromMeasureState($open)->valueOfTotal)
+            ->top(self::topOf($open, $points))
+            ->pointValues(array_map($open->measure()->unit()->write(...), $points))
+            ->sharePoints($this->measures->sharesOf($open))
+            ->causes($open->causes)
+            ->lead(self::leadOf($open, $states))
+            ->slowed(HealthRelatedData::collect(self::slowedBy($open, $states)))
+            ->ignoreHref($ignoreHref)
+            ->resumeHref($resumeHref)
+            ->build();
+    }
+
+    /**
+     * Where the chart ends: at the most there is of it, or else above the highest point and the limit.
+     *
+     * @param  MeasureState  $open
+     * @param  list<float>  $points
+     * @return float
+     */
+    private static function topOf(MeasureState $open, array $points): float
+    {
+        $highest = max(1, $open->point->limit, ...$points);
+
+        return (float) $open->point->total->getOrElse($highest * self::TOP_MARGIN);
     }
 
     /**

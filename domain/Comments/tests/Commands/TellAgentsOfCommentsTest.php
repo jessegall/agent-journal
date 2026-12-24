@@ -66,6 +66,7 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
         $this->assertSame([$agent->actorId()], $this->toldOf($comment));
 
         Queue::assertPushed(StartWithNotice::class, 1);
+
         Queue::assertPushed(StartWithNotice::class, fn (StartWithNotice $job): bool => $job->inboxId === $chat->id
             && $job->source === "comment:{$comment->id}");
     }
@@ -109,11 +110,13 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
     {
         $user = $this->actor();
         $stranger = new Models\Actor();
+
         $stranger->name = 'Bolt';
 
         $stranger->save();
 
         $record = $this->taskOf($user);
+
         $this->linkToChatOf($record, $stranger, $this->agentActor());
 
         $this->assertSame([], $this->toldOf($this->commentOf($user, $record)));
@@ -224,6 +227,7 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
 
         $task = Task::query()->sole();
         $plan = $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Ship it', brief: 'Release it.')));
+
         $phase = $this->dispatch(
             new CreatePhaseCommand($plan->id, CreatePhaseData::new(title: 'Build', goal: 'It runs.')),
         );
@@ -253,5 +257,37 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
         $chat = $this->domain(InboxesApi::class)->create('Talk', $user, $agent);
 
         $this->dispatch(new CreateLinkCommand($record, "inbox:{$chat->id}"));
+    }
+
+    public function test_only_the_agent_that_wrote_a_message_is_told_of_a_comment_on_it(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $chat = $inboxes->create('Talk', $user, $agent, $this->agentActor());
+        $message = $this->asActor($agent, fn (): mixed => $inboxes->send($chat->id, 'I copy the files first.'));
+
+        $comment = $this->commentOnMessage($user, $chat->id, $message->id);
+
+        $this->assertSame([$agent->actorId()], $this->toldOf($comment));
+
+        $context = $this->toolRequestOf($agent)->context->getOrElse('');
+
+        $this->assertStringContainsString("comment:{$comment->id}", $context);
+        $this->assertStringContainsString($message->id, $context);
+    }
+
+    public function test_the_agents_of_the_chat_are_told_of_a_comment_on_a_message_of_a_user(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $chat = $inboxes->create('Talk', $user, $agent);
+        $message = $inboxes->send($chat->id, 'Copy the files first.');
+
+        $this->assertSame(
+            [$agent->actorId()],
+            $this->toldOf($this->commentOnMessage($user, $chat->id, $message->id)),
+        );
     }
 }

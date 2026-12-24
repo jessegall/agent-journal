@@ -12,6 +12,7 @@ use App\Engine\Records\Attributes\RecordReferenceText;
 use Domain\Comments\Attributes\CommentableRecord;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * What a new comment is made with.
@@ -35,6 +36,7 @@ final class CreateCommentData extends CommandData
      * @param  Option<string>  $quoteBefore  what stands right before those words
      * @param  Option<string>  $quoteAfter  what stands right after them
      * @param  Option<int>  $quoteStart  where they start in the plain text
+     * @param  Option<string>  $messageId  the message of the chat it is about; none for a comment on any other record
      */
     public function __construct(
         #[Trimmed]
@@ -50,6 +52,8 @@ final class CreateCommentData extends CommandData
         public readonly Option $quoteAfter,
         #[Min(0), Max(2147483647)]
         public readonly Option $quoteStart,
+        #[Ulid]
+        public readonly Option $messageId,
     ) {}
 
     /**
@@ -63,6 +67,14 @@ final class CreateCommentData extends CommandData
     public static function new(string $text, string $record, string|Option|null $quote = null): static
     {
         return self::validateAndCreate(get_defined_vars());
+    }
+
+    /**
+     * The same comment about the message.
+     */
+    public function onMessage(string $messageId): self
+    {
+        return clone ($this, ['messageId' => new Some($messageId)]);
     }
 
     /**

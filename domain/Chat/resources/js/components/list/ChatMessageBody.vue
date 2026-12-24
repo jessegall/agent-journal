@@ -33,7 +33,7 @@ defineProps<{
     <div class="contents" data-message-text>
         <slot name="text">
             <template v-if="isWritten">
-                <WrittenMessage v-if="text" :text="text" />
+                <WrittenMessage v-if="text" :key="text" :text="text" />
             </template>
             <template v-else-if="blocks?.length"><TextBlocks :blocks="blocks" /></template>
             <template v-else-if="html !== undefined"><RichText class="text-body" :html="html" /></template>

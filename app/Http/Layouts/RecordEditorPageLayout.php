@@ -17,9 +17,11 @@ use App\Http\Actions\ReaderActionAddress;
 use App\Http\AppContext\BreadcrumbData;
 use App\Http\Data\EditorTextData;
 use App\Http\Data\PageActionData;
+use App\Http\Data\TextWordsOfferData;
 use App\Http\Dto\EditorCommandSet;
 use App\Http\Menus\RecordMenu;
 use App\Http\Requests\WrittenTextRequest;
+use App\Http\Support\TextWordsOfferReader;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -34,6 +36,9 @@ abstract class RecordEditorPageLayout extends EditorPageLayout
 
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;
+
+    #[Hidden, FromContainer(TextWordsOfferReader::class)]
+    public TextWordsOfferReader $wordsOfferReader;
 
     /**
      * {@inheritDoc}
@@ -130,6 +135,21 @@ abstract class RecordEditorPageLayout extends EditorPageLayout
             ->placeholders($this->placeholders())
             ->primaryAction($this->primaryAction($text->id))
             ->build();
+    }
+
+    /**
+     * What the domains offer for words chosen in the text; nothing until others may open it.
+     *
+     * @return list<TextWordsOfferData>
+     */
+    #[Override]
+    final protected function offersOnWords(): array
+    {
+        if (! $this->isShared()) {
+            return [];
+        }
+
+        return $this->wordsOfferReader->offersOn(RecordReference::of($this->textRequest()->record()));
     }
 
     /**

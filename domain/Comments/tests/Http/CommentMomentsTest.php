@@ -125,4 +125,25 @@ final class CommentMomentsTest extends EngineTestCase
                 ->where('newestEntries.items.0.moment.answer.writerName', $agent->name())
                 ->where('newestEntries.items.0.moment.answer.text', 'All of them.')));
     }
+
+    public function test_a_comment_on_a_message_leads_to_the_message(): void
+    {
+        $user = $this->actor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $chat = $inboxes->create(label: 'Talk', members: [$user]);
+        $message = $inboxes->send($chat->id, 'Copy the files first.');
+        $comment = $this->commentOnMessage($user, $chat->id, $message->id);
+        $reference = RecordReference::to(Comment::class, $comment->id);
+        $moment = $this->domain(RecordMomentRegistry::class)->momentsOf([$reference])[$reference->toText()];
+
+        $this->assertInstanceOf(CommentMomentData::class, $moment);
+
+        $this->assertSame(
+            route('chats.show', [
+                'inbox' => $chat->id,
+                'message' => $message->id,
+            ]),
+            $moment->href,
+        );
+    }
 }
