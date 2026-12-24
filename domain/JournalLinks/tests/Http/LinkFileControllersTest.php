@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Tests\Http;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\RequestLog\Models\RequestLogEntry;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -32,6 +33,8 @@ final class LinkFileControllersTest extends EngineTestCase
 
     private const string ID = '01MAHFKM28G9R3SVPBA2RK6HR5';
 
+    private Actor $user;
+
     private JournalLink $link;
 
     private string $key;
@@ -48,7 +51,8 @@ final class LinkFileControllersTest extends EngineTestCase
         Storage::fake(HeldFiles::DISK);
 
         $this->key = LinkSecret::make();
-        $this->link = $this->hostLink($this->actor(), $this->key);
+        $this->user = $this->actor();
+        $this->link = $this->hostLink($this->user, $this->key);
         $this->link->known_kinds = ['message.written', 'message.files'];
         $this->link->save();
     }
@@ -89,7 +93,7 @@ final class LinkFileControllersTest extends EngineTestCase
     public function test_only_a_file_of_a_message_the_other_journal_does_not_have_yet_is_given(): void
     {
         $here = $this->link->inbox_id->get();
-        $elsewhere = $this->domain(InboxesApi::class)->create('Work', $this->actor())->id;
+        $elsewhere = $this->domain(InboxesApi::class)->create('Work', $this->user)->id;
 
         $waiting = $this->write($here);
         $private = $this->write($elsewhere);

@@ -36,6 +36,8 @@ final class OnlyTalkTest extends EngineTestCase
     use RecordsNativeChildren;
     use SeedsJournalLinks;
 
+    private Actor $user;
+
     private Actor $agent;
 
     private JournalLink $link;
@@ -49,7 +51,8 @@ final class OnlyTalkTest extends EngineTestCase
         parent::setUp();
 
         $this->agent = $this->agentActor();
-        $this->link = $this->hostLink($this->actor());
+        $this->user = $this->actor();
+        $this->link = $this->hostLink($this->user);
 
         $this->domain(InboxesApi::class)->addMember($this->inboxId(), $this->agent->actorId());
     }
@@ -124,7 +127,7 @@ final class OnlyTalkTest extends EngineTestCase
         $policy = $this->app->make(JournalLinkPolicy::class);
 
         $this->assertFalse($policy->update($this->agent, $this->link));
-        $this->assertTrue($policy->update($this->actor(), $this->link));
+        $this->assertTrue($policy->update($this->user, $this->link));
 
         $this->from("/chats/{$this->inboxId()}")
             ->post(ReaderActionAddress::of(ChangeLinkWorkCommand::class, $this->link->id, ['mayWork' => 1]))
