@@ -29,6 +29,7 @@ final class ChildPageData extends JournalData
      * The same, with only the kept props that are not among the names.
      *
      * @param  list<string>  $names
+     * @return self
      */
     public function keepingNoneOf(array $names): self
     {

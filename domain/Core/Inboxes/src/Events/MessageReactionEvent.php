@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Domain\Core\Inboxes\Contracts;
+namespace Domain\Core\Inboxes\Events;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Records\Attributes\PlacedIn;
+use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Models\Inbox;
 
 /**
@@ -18,4 +19,11 @@ interface MessageReactionEvent extends BusMessage
     public string $inboxId { get; }
 
     public string $messageId { get; }
+
+    /**
+     * The actor whose reaction it is.
+     */
+    public string $actorId { get; }
+
+    public Reaction $reaction { get; }
 }

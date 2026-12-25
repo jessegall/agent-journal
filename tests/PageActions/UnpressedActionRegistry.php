@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\PageActions;
 
 /**
- * The actions the walk over the pages does not press, by why. All but those that end a session or answer no page are
- * answered in the same way as the others; they only need something the made-up pages do not have.
+ * The actions the walk over the pages does not press, by why. All but those that end a session or show no page bring
+ * back their changes in the same way as the others; they only need what the made-up pages lack.
  */
-final class UnpressedActions
+final class UnpressedActionRegistry
 {
     /**
      * The names by why they are not pressed.

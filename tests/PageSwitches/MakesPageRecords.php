@@ -206,9 +206,9 @@ trait MakesPageRecords
     private function automation(): string
     {
         $chat = $this->domain(InboxesApi::class)->create("Release {$this->made}", $this->viewer());
-        $place = RecordReference::to(Inbox::class, $chat->id);
+        $chatReference = RecordReference::to(Inbox::class, $chat->id);
         $action = new ChosenActionData('chat.send_message', ['text' => 'Summary']);
-        $data = CreateAutomationData::new('Release watch', $place->toText(), SaidTriggerData::word('Ready'), $action);
+        $data = CreateAutomationData::new('Release watch', $chatReference->toText(), SaidTriggerData::word('Ready'), $action);
 
         return $this->dispatch(new CreateAutomationCommand($data))->id;
     }
@@ -219,8 +219,8 @@ trait MakesPageRecords
     private function automationDraft(): string
     {
         $chat = $this->domain(InboxesApi::class)->create("Draft {$this->made}", $this->viewer());
-        $place = RecordReference::to(Inbox::class, $chat->id);
-        $data = CreateAutomationDraftData::new($place->toText(), ['title' => 'Release watch']);
+        $chatReference = RecordReference::to(Inbox::class, $chat->id);
+        $data = CreateAutomationDraftData::new($chatReference->toText(), ['title' => 'Release watch']);
 
         return $this->dispatch(new CreateAutomationDraftCommand($data))->id;
     }

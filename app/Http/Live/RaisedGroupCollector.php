@@ -10,7 +10,7 @@ use App\Engine\Options\Option;
 /**
  * The event groups raised since the request began, by the names the live props listen for.
  */
-final class RaisedGroups
+final class RaisedGroupCollector
 {
     /**
      * @var array<string, true>
@@ -36,9 +36,9 @@ final class RaisedGroups
     }
 
     /**
-     * Notes that the action was answered: what the request still changes after that is not in its answer.
+     * Ends the action once its response is made: what the request changes after that is not in the response.
      */
-    public function answered(): void
+    public function settle(): void
     {
         $this->actionId = new None();
     }

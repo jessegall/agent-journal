@@ -90,16 +90,32 @@ final readonly class LoadChildPage
         $destination = $this->destinationOf($request);
 
         foreach ($this->addresses->pageAt($from) as $shown) {
-            // An action nobody knows the changes of may have changed all the browser has.
-            $isUnknown = $request->hasHeader(AnswerWithChanges::ACTION_HEADER)
-                && AnswerWithChanges::changesLeavingIn($request)->isEmpty();
-
-            $kept = $isUnknown ? [] : $this->pages->keptNamesBetween($shown, $destination);
+            $kept = $this->keptNamesOf($request, $shown, $destination);
 
             return new Some($this->childPageBetween($from, $shown, $destination, $kept));
         }
 
         return new None();
+    }
+
+    /**
+     * The names of the values the browser keeps of the page shown: none after an action of which the changes are not
+     * known, as it may have changed all of them.
+     *
+     * @param  Request  $request
+     * @param  PageAddress  $shown
+     * @param  PageAddress  $destination
+     * @return list<string>
+     */
+    private function keptNamesOf(Request $request, PageAddress $shown, PageAddress $destination): array
+    {
+        $isOfAction = $request->hasHeader(LimitActionResponse::ACTION_HEADER);
+
+        if ($isOfAction && LimitActionResponse::changesLeavingIn($request)->isEmpty()) {
+            return [];
+        }
+
+        return $this->pages->keptNamesBetween($shown, $destination);
     }
 
     /**

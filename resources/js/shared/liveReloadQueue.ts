@@ -8,8 +8,8 @@ const GATHER_MS = 250;
 /** The least time between two gathered reads, in milliseconds. */
 const SPACING_MS = 1000;
 
-/** How many answered actions the queue knows, as the live update of one may come after its answer. */
-const ANSWERED_LIMIT = 20;
+/** How many ended actions the queue knows, as the live update of one may come after its response. */
+const SETTLED_LIMIT = 20;
 
 /**
  * Keeps one reload per prop on its way and at most one waiting: a live update for a prop that is still loading only
@@ -27,8 +27,8 @@ export class LiveReloadQueue {
     /** The actions of this tab on their way, each with the props its live updates made stale. */
     private readonly actions = new Map<string, Set<string>>();
 
-    /** The actions that were answered, the last ones, each with the props its answer brought. */
-    private readonly answered = new Map<string, readonly string[]>();
+    /** The last actions that ended, each with the props its response brought. */
+    private readonly settled = new Map<string, readonly string[]>();
 
     private gatherTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -86,12 +86,12 @@ export class LiveReloadQueue {
             return false;
         }
 
-        this.gather(this.unansweredOf(props, causeOf(payload)));
+        this.gather(this.unsettledOf(props, causeOf(payload)));
         return true;
     }
 
     /**
-     * Notes that an action of this tab is on its way: its answer brings what it changed of the page, so a live update
+     * Notes that an action of this tab is on its way: its response brings what it changed of the page, so a live update
      * it causes reads that no second time.
      */
     begin(id: string): void {
@@ -99,15 +99,15 @@ export class LiveReloadQueue {
     }
 
     /**
-     * Notes that the action ended, with the props its answer brought. What its live updates made stale beside those is
+     * Notes that the action ended, with the props its response brought. What its live updates made stale beside those is
      * read at once.
      */
     end(id: string, brought: string[]): void {
         const stale = [...(this.actions.get(id) ?? [])];
 
         this.actions.delete(id);
-        this.answered.set(id, brought);
-        [...this.answered.keys()].slice(0, -ANSWERED_LIMIT).forEach((old) => this.answered.delete(old));
+        this.settled.set(id, brought);
+        [...this.settled.keys()].slice(0, -SETTLED_LIMIT).forEach((old) => this.settled.delete(old));
 
         forgetStaleNames(brought);
         this.gather(stale.filter((name) => !brought.includes(name)));
@@ -176,10 +176,10 @@ export class LiveReloadQueue {
     }
 
     /**
-     * The props of the update to read: none while the action of this tab that caused it is on its way, as its answer
-     * may bring them, and those the answer did not bring once it came.
+     * The props of the update to read: none while the action of this tab that caused it is on its way, as its response
+     * may bring them, and those the response did not bring once it came.
      */
-    private unansweredOf(props: string[], cause: string | undefined): string[] {
+    private unsettledOf(props: string[], cause: string | undefined): string[] {
         if (cause === undefined) return props;
 
         const held = this.actions.get(cause);
@@ -190,7 +190,7 @@ export class LiveReloadQueue {
             return [];
         }
 
-        const brought = props.filter((name) => this.answered.get(cause)?.includes(name));
+        const brought = props.filter((name) => this.settled.get(cause)?.includes(name));
 
         forgetStaleNames(brought);
 

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Http\Dialogs\OpenDialogReader;
-use App\Http\Live\ActionChanges;
-use App\Http\Live\ChangedPropReader;
-use App\Http\Middleware\AnswerWithChanges;
+use App\Http\Live\ActionChange;
+use App\Http\Live\ChangedValueReader;
+use App\Http\Middleware\LimitActionResponse;
 use App\Http\Middleware\LoadChildPage;
 use App\Http\Pages\Contracts\RedirectingPage;
 use App\Http\Pages\PageObject;
@@ -35,7 +35,7 @@ final readonly class RenderPageController
         private ResponseFactory $inertia,
         private EndpointRequestReader $requests,
         private Container $app,
-        private ChangedPropReader $changedProps,
+        private ChangedValueReader $changedValues,
     ) {}
 
     /**
@@ -62,8 +62,8 @@ final readonly class RenderPageController
 
         $props = $this->propsOf($page, $request, $dialogs);
 
-        foreach (AnswerWithChanges::changesIn($request) as $changes) {
-            return $this->answerWithChanges($request, $page->component(), $this->valuesOf($props), $changes);
+        foreach (LimitActionResponse::changesIn($request) as $change) {
+            return $this->renderChanged($request, $page->component(), $this->valuesOf($props), $change);
         }
 
         return $this->inertia->render($page->component(), $props);
@@ -77,25 +77,25 @@ final readonly class RenderPageController
      */
     private function valuesOf(PageObject|array $props): array
     {
-        return is_array($props) ? $props : $props->toArray();
+        if (is_array($props)) {
+            return $props;
+        }
+
+        return $props->toArray();
     }
 
     /**
-     * The page with only the props the action changed, as the answer to a reload that named them.
+     * The page with only the values the action changed, as for a reload that names them.
      *
      * @param  Request  $request
      * @param  string  $component
      * @param  array<string, mixed>  $props
-     * @param  ActionChanges  $changes
+     * @param  ActionChange  $change
      * @return Response
      */
-    private function answerWithChanges(
-        Request $request,
-        string $component,
-        array $props,
-        ActionChanges $changes,
-    ): Response {
-        $names = $this->changedProps->changedNamesOf($component, $props, $changes);
+    private function renderChanged(Request $request, string $component, array $props, ActionChange $change): Response
+    {
+        $names = $this->changedValues->changedNamesOf($component, $props, $change);
 
         $request->headers->set(Header::PARTIAL_ONLY, implode(',', $names));
 
@@ -103,7 +103,7 @@ final readonly class RenderPageController
     }
 
     /**
-     * The names of the props an action changed that goes to the page; none for a visit.
+     * The names of the values an action changed that goes to the page; none for a visit.
      *
      * @param  PageObject  $page
      * @param  Request  $request
@@ -111,8 +111,8 @@ final readonly class RenderPageController
      */
     private function changedNamesOn(PageObject $page, Request $request): array
     {
-        foreach (AnswerWithChanges::changesLeavingIn($request) as $changes) {
-            return $this->changedProps->changedNamesOf($page->component(), $page->toArray(), $changes);
+        foreach (LimitActionResponse::changesLeavingIn($request) as $change) {
+            return $this->changedValues->changedNamesOf($page->component(), $page->toArray(), $change);
         }
 
         return [];

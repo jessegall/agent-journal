@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Events;
 
-use Domain\Core\Inboxes\Contracts\MessageReactionEvent;
 use Domain\Core\Inboxes\Enums\Reaction;
 
 /**

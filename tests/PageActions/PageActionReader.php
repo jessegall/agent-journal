@@ -24,8 +24,8 @@ final class PageActionReader
     {
         $actions = [];
 
-        foreach (self::partsOf($values) as $part) {
-            $action = self::actionOf($part);
+        foreach (self::recordsIn($values) as $record) {
+            $action = self::actionOf($record);
 
             if ($action instanceof PressedAction) {
                 $actions["{$action->method} {$action->href}"] ??= $action;
@@ -45,9 +45,9 @@ final class PageActionReader
     {
         $marks = [];
 
-        foreach (self::partsOf($values) as $part) {
-            if (array_keys($part) === ['mark'] && is_string($part['mark'])) {
-                $marks[] = $part['mark'];
+        foreach (self::recordsIn($values) as $record) {
+            if (array_keys($record) === ['mark'] && is_string($record['mark'])) {
+                $marks[] = $record['mark'];
             }
         }
 
@@ -55,24 +55,24 @@ final class PageActionReader
     }
 
     /**
-     * The action the part is: a button or an item that writes, or a form.
+     * The action the record is: a button or an item that writes, or a form.
      *
-     * @param  array<array-key, mixed>  $part
+     * @param  array<array-key, mixed>  $record
      * @return PressedAction|null
      */
-    private static function actionOf(array $part): PressedAction|null
+    private static function actionOf(array $record): PressedAction|null
     {
-        if (isset($part['fields'], $part['url'], $part['submit'])) {
-            return new PressedAction('post', $part['url'], self::valuesOf($part['fields']));
+        if (isset($record['fields'], $record['url'], $record['submit'])) {
+            return new PressedAction('post', $record['url'], self::valuesOf($record['fields']));
         }
 
-        $writes = isset($part['method'], $part['href']) && in_array($part['method'], ['post', 'patch', 'delete'], true);
+        $writes = isset($record['method'], $record['href']) && in_array($record['method'], ['post', 'patch', 'delete'], true);
 
-        if (! $writes || isset($part['disabledReason'])) {
+        if (! $writes || isset($record['disabledReason'])) {
             return null;
         }
 
-        return new PressedAction($part['method'], $part['href'], only: $part['only'] ?? []);
+        return new PressedAction($record['method'], $record['href'], only: $record['only'] ?? []);
     }
 
     /**
@@ -101,18 +101,18 @@ final class PageActionReader
     }
 
     /**
-     * Every part with names of its own in the values, the values themselves among them.
+     * Every array within the values, the values themselves among them.
      *
      * @param  array<array-key, mixed>  $values
      * @return iterable<array<array-key, mixed>>
      */
-    private static function partsOf(array $values): iterable
+    private static function recordsIn(array $values): iterable
     {
         yield $values;
 
         foreach ($values as $value) {
             if (is_array($value)) {
-                yield from self::partsOf($value);
+                yield from self::recordsIn($value);
             }
         }
     }

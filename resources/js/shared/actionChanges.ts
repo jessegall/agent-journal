@@ -1,7 +1,7 @@
-import type { PendingVisit } from "@inertiajs/core";
+import { namesProps, type VisitSelection } from "./childPage";
 
 /**
- * The name an action asks for in place of the props of the page: the server fills in what the action changed.
+ * The name an action gives in place of the props of the page: the server fills in what the action changed.
  */
 export const CHANGES = "__changes__";
 
@@ -13,10 +13,8 @@ export const ACTION_HEADER = "Journal-Action";
 /**
  * Whether the visit saves something and leaves it to the server which props come back.
  */
-export function asksForChanges(visit: Pick<PendingVisit, "method" | "only" | "except" | "reset">): boolean {
-    const namesProps = visit.only.some((name) => name !== CHANGES) || visit.except.length > 0 || visit.reset.length > 0;
-
-    return visit.method !== "get" && !namesProps;
+export function requestsChanges(visit: VisitSelection): boolean {
+    return visit.method !== "get" && !namesProps(visit, CHANGES);
 }
 
 /**

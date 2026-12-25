@@ -1,6 +1,6 @@
 /**
  * Presses the actions that are used most in a chat and prints what each one makes the browser load: the requests after
- * the press, the bytes they bring and how long the answer took. It fails when an action brings the whole page, when what
+ * the press, the bytes they bring and how long the response took. It fails when an action brings the whole page, when what
  * it changed does not show, or when a half-typed message is lost.
  *
  *   JOURNAL_URL=http://localhost:54700 JOURNAL_EMAIL=ada@example.test JOURNAL_PASSWORD=... CHAT=<chat id> TASK=<task id> \
@@ -19,7 +19,7 @@ const WHOLE_PAGE = "the whole page";
 const isOffline = process.env.WALK_OFFLINE === "yes";
 
 /** What one action made the browser load. */
-type Load = { action: string; answeredIn: number; bytes: number; requests: string[] };
+type Load = { action: string; tookMs: number; bytes: number; requests: string[] };
 
 /** One action: the press, and the wait for what it changed to show. */
 type Action = { name: string; press: (page: Page) => Promise<void>; shows: (page: Page) => Promise<void> };
@@ -27,22 +27,23 @@ type Action = { name: string; press: (page: Page) => Promise<void>; shows: (page
 const TASK_PAGE = `/tasks/${required("TASK")}`;
 const SETTINGS_PAGE = "/settings/domains/tasks";
 
-const ownMessage = (page: Page) => page.locator("[data-turn] article").last();
+const newestMessage = (page: Page) => page.locator("[data-turn] article").last();
 const composer = (page: Page) => page.locator("[data-chat-composer] textarea");
 const switchOf = (page: Page) => page.getByRole("switch", { name: "Let agents choose tasks" });
 const tabOf = (page: Page) => page.locator(`[data-chat-tab="${required("CHAT")}"]`);
 
-/** Gives the newest message the reaction at this place among the choices. */
-async function react(page: Page, place: number): Promise<void> {
-    await ownMessage(page).hover();
-    await ownMessage(page).locator("[data-chat-control=react]").click();
-    await ownMessage(page).locator("[data-chat-reaction-choice]").nth(place).click();
+/** Gives the newest message the reaction at this position among the choices. */
+async function react(page: Page, position: number): Promise<void> {
+    await newestMessage(page).hover();
+    await newestMessage(page).locator("[data-chat-control=react]").click();
+    await newestMessage(page).locator("[data-chat-reaction-choice]").nth(position).click();
 }
 
 const reactions = (page: Page, count: number) =>
     page.waitForFunction(
-        (wanted) => [...document.querySelectorAll("[data-turn] article")].at(-1)
-            ?.querySelectorAll("[data-chat-reaction]").length === wanted,
+        (wanted) =>
+            [...document.querySelectorAll("[data-turn] article")].at(-1)?.querySelectorAll("[data-chat-reaction]")
+                .length === wanted,
         count,
     );
 
@@ -53,12 +54,12 @@ const CHAT_ACTIONS: Action[] = [
             await composer(page).fill(SENT);
             await page.keyboard.press("Enter");
         },
-        shows: (page) => ownMessage(page).getByText(SENT).waitFor(),
+        shows: (page) => newestMessage(page).getByText(SENT).waitFor(),
     },
     {
         name: "react to a message",
         press: (page) => react(page, 0),
-        shows: async (page) => void await reactions(page, 1),
+        shows: async (page) => void (await reactions(page, 1)),
     },
     {
         name: "pin the tab of the chat",
@@ -107,27 +108,27 @@ async function loadOf(page: Page, action: Action): Promise<Load> {
     await page.waitForLoadState("networkidle");
     page.off("request", note);
 
-    const answers = (await Promise.all(requests.map(answerOf))).filter((answer) => answer !== null);
+    const responses = (await Promise.all(requests.map(responseOf))).filter((response) => response !== null);
 
-    assert.ok(answers.length > 0, `${action.name} sends a request.`);
+    assert.ok(responses.length > 0, `${action.name} sends a request.`);
 
     if (!isOffline) {
-        const whole = answers.filter(({ words }) => words.includes(WHOLE_PAGE));
+        const whole = responses.filter(({ words }) => words.includes(WHOLE_PAGE));
         assert.deepEqual(whole, [], `${action.name} brings no whole page. Is there a live connection?`);
     }
 
     return {
         action: action.name,
-        answeredIn: Math.round(answers.slice(0, 2).reduce((sum, { took }) => sum + took, 0)),
-        bytes: answers.reduce((sum, { bytes }) => sum + bytes, 0),
-        requests: answers.map(({ words }) => words),
+        tookMs: Math.round(responses.slice(0, 2).reduce((sum, { took }) => sum + took, 0)),
+        bytes: responses.reduce((sum, { bytes }) => sum + bytes, 0),
+        requests: responses.map(({ words }) => words),
     };
 }
 
-type Answer = { words: string; bytes: number; took: number };
+type PageResponse = { words: string; bytes: number; took: number };
 
 /** What the request brought; nothing for one that reads no page. */
-async function answerOf(request: Request): Promise<Answer | null> {
+async function responseOf(request: Request): Promise<PageResponse | null> {
     // The browser sends the headers again after a redirect, which only the full list shows.
     const headers = await request.allHeaders();
 
@@ -146,8 +147,8 @@ async function answerOf(request: Request): Promise<Answer | null> {
     };
 }
 
-function print({ action, answeredIn, bytes, requests }: Load): void {
-    console.log(`${action}: ${bytes} bytes, answered in ${answeredIn} ms`);
+function print({ action, tookMs, bytes, requests }: Load): void {
+    console.log(`${action}: ${bytes} bytes, in ${tookMs} ms`);
     requests.forEach((request) => console.log(`    ${request}`));
 }
 
@@ -160,7 +161,7 @@ try {
     if (isOffline) await page.routeWebSocket(/\/app\//, (socket) => void socket.close());
 
     await open(page, `/chats/${required("CHAT")}`);
-    await ownMessage(page).waitFor();
+    await newestMessage(page).waitFor();
 
     for (const action of CHAT_ACTIONS) print(await loadOf(page, action));
 
@@ -174,11 +175,13 @@ try {
     assert.equal(await page.locator(`[data-dock-key="${closed}"]`).count(), 0, "The closed card is gone.");
 
     await composer(page).fill(TYPED);
-    print(await loadOf(page, {
-        name: "react while a message is half typed",
-        press: (at) => react(at, 1),
-        shows: async (at) => void await reactions(at, 2),
-    }));
+    print(
+        await loadOf(page, {
+            name: "react while a message is half typed",
+            press: (at) => react(at, 1),
+            shows: async (at) => void (await reactions(at, 2)),
+        }),
+    );
     assert.equal(await composer(page).inputValue(), TYPED, "What was typed stays.");
 
     await open(page, TASK_PAGE);

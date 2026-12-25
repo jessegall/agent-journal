@@ -16,7 +16,7 @@ use App\Http\Actions\PageCommandDispatcher;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Live\HealthSummaryBroadcaster;
 use App\Http\Live\LiveGroupCollector;
-use App\Http\Live\RaisedGroups;
+use App\Http\Live\RaisedGroupCollector;
 use App\Http\Live\RecordChangeBroadcaster;
 use App\Http\Middleware\AuthorizeRequest;
 use App\Http\Middleware\ShareEndpointRequest;
@@ -71,7 +71,7 @@ final class HttpServiceProvider extends ServiceProvider
         Fortify::ignoreRoutes();
 
         $this->app->scoped(LiveGroupCollector::class);
-        $this->app->scoped(RaisedGroups::class);
+        $this->app->scoped(RaisedGroupCollector::class);
 
         $this->app->scoped(ToolIndex::class);
 

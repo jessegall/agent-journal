@@ -6,14 +6,13 @@ namespace Tests\Http;
 
 use App\Engine\Bus\MessagesSent;
 use App\Http\Live\RecordsChanged;
-use App\Http\Middleware\AnswerWithChanges;
+use App\Http\Middleware\LimitActionResponse;
 use Domain\Core\Inboxes\Events\InboxUnarchived;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
 use Illuminate\Validation\ValidationException;
-use Inertia\Support\Header;
 use Override;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\Support\Attributes\EngineTest;
@@ -22,10 +21,10 @@ use Tests\Support\RoutesChildPages;
 use Tests\Support\SwitchesPages;
 
 /**
- * An action of a page is answered with what it changed.
+ * The response to an action of a page holds what it changed.
  */
-#[EngineTest(AnswerWithChanges::class)]
-final class AnswerWithChangesTest extends EngineTestCase
+#[EngineTest(LimitActionResponse::class)]
+final class LimitActionResponseTest extends EngineTestCase
 {
     use RoutesChildPages;
     use SwitchesPages;
@@ -124,9 +123,9 @@ final class AnswerWithChangesTest extends EngineTestCase
 
         $this->press($shown, 'post', '/test-actions/open');
 
-        $asked = [AnswerWithChanges::ACTION_HEADER => 'pressed-action'];
+        $headers = [LimitActionResponse::ACTION_HEADER => 'pressed-action'];
 
-        $again = $this->withHeaders($asked)->reload($shown, AnswerWithChanges::CHANGES, $shown['url'])->json('props');
+        $again = $this->withHeaders($headers)->reload($shown, LimitActionResponse::CHANGES, $shown['url'])->json('props');
 
         $this->assertArrayHasKey('live', $again);
         $this->assertArrayHasKey('list', $again);
@@ -150,11 +149,7 @@ final class AnswerWithChangesTest extends EngineTestCase
 
         Event::fake([RecordsChanged::class]);
 
-        $props = $this->follow($shown, 'post', '/test-actions/open', [], [
-            Header::PARTIAL_COMPONENT => $shown['component'],
-            Header::PARTIAL_ONLY => 'books',
-            AnswerWithChanges::ACTION_HEADER => 'pressed-action',
-        ])->json('props');
+        $props = $this->pressFor($shown, 'post', '/test-actions/open', [], ['books'])->json('props');
 
         $this->assertSame('books of 1', $props['books']);
         $this->assertArrayNotHasKey('live', $props);
@@ -168,15 +163,15 @@ final class AnswerWithChangesTest extends EngineTestCase
     public function test_an_id_that_is_none_is_refused(): void
     {
         $shown = $this->openWhole('/test-shelves/1');
-        $asked = [AnswerWithChanges::ACTION_HEADER => '<b>'];
+        $headers = [LimitActionResponse::ACTION_HEADER => '<b>'];
 
-        $this->withExceptionHandling()->withHeaders($asked)
-            ->reload($shown, AnswerWithChanges::CHANGES, $shown['url'])
+        $this->withExceptionHandling()->withHeaders($headers)
+            ->reload($shown, LimitActionResponse::CHANGES, $shown['url'])
             ->assertBadRequest();
     }
 
     /**
-     * The answer to the action, pressed on the page of the first shelf.
+     * The response to the action, pressed on the page of the first shelf.
      *
      * @param  string  $address
      * @return TestResponse<Response>
@@ -192,7 +187,7 @@ final class AnswerWithChangesTest extends EngineTestCase
     }
 
     /**
-     * Adds an address for each thing an action can do.
+     * Adds an address for each way an action can end.
      */
     private function routeActions(): void
     {

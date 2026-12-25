@@ -23,8 +23,8 @@ use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Chat\Support\RecordMomentRegistry;
 use Domain\Chat\Support\ShownMessageOpener;
-use Domain\Core\Inboxes\Contracts\MessageReactionEvent;
 use Domain\Core\Inboxes\Events\MessageEvent;
+use Domain\Core\Inboxes\Events\MessageReactionEvent;
 use Domain\Core\Inboxes\Models\Inbox;
 use Override;
 

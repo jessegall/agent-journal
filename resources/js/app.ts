@@ -3,7 +3,7 @@ import type { DefineComponent } from "vue";
 import { echoLive } from "@inertiajs/core/echo";
 import { journalEcho } from "@shared/echo";
 import { resolvePage } from "@/framework/pages";
-import { ActionAnswerMiddleware } from "@/framework/actionAnswers";
+import { ActionResponseMiddleware } from "@/framework/actionResponses";
 import { ChildPageMiddleware } from "@/framework/childPage";
 import { MissingReloadMiddleware } from "@/framework/missingPages";
 import { OpenCardMiddleware } from "@/framework/openCard";
@@ -54,7 +54,7 @@ tabValues.watchHistory();
 useRouterMiddleware([
     tabValues,
     childPages,
-    new ActionAnswerMiddleware(isLive, liveReloads, childPages),
+    new ActionResponseMiddleware(isLive, liveReloads, childPages),
     pageReads,
     new OpenDialogMiddleware(),
     new OpenCardMiddleware(),

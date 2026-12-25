@@ -7,9 +7,9 @@ namespace App\Http\Middleware;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Controllers\RenderPageController;
-use App\Http\Live\ActionChanges;
-use App\Http\Live\ActionChangeStore;
-use App\Http\Live\RaisedGroups;
+use App\Http\Live\ActionChange;
+use App\Http\Live\ActionChangeCache;
+use App\Http\Live\RaisedGroupCollector;
 use App\Http\Screens\Dto\PageAddress;
 use App\Http\Screens\PageAddressReader;
 use Closure;
@@ -19,12 +19,10 @@ use Inertia\Support\Header;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Has an action of a page answered with what it changed, and its live updates say which action caused them, so the tab
- * that pressed it does not read the same twice. The browser asks for the changes in place of naming props; the
- * request that runs the action keeps what it raised, and the page it goes back to sends the props that follow it. An
- * action that goes to another page is answered as a visit of that page, which keeps what the action did not change.
+ * Limits the response of a page's action to what the action changed, and names the action in the live updates it causes.
+ * An action that goes to another page gets that page without what the browser has of it and the action did not change.
  */
-final readonly class AnswerWithChanges
+final readonly class LimitActionResponse
 {
     /**
      * The name an action gives in place of the props of the page.
@@ -47,8 +45,8 @@ final readonly class AnswerWithChanges
     private const string ACTION_ID = '/^[a-z0-9-]{1,40}$/';
 
     public function __construct(
-        private ActionChangeStore $store,
-        private RaisedGroups $raised,
+        private ActionChangeCache $kept,
+        private RaisedGroupCollector $raised,
         private PageAddressReader $addresses,
     ) {}
 
@@ -61,9 +59,9 @@ final readonly class AnswerWithChanges
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $asksForChanges = $request->header(Header::PARTIAL_ONLY) === self::CHANGES;
+        $requestsChanges = $request->header(Header::PARTIAL_ONLY) === self::CHANGES;
 
-        if (! $asksForChanges && ! $request->hasHeader(self::ACTION_HEADER)) {
+        if (! $requestsChanges && ! $request->hasHeader(self::ACTION_HEADER)) {
             return $next($request);
         }
 
@@ -76,39 +74,39 @@ final readonly class AnswerWithChanges
 
             $response = $next($request);
 
-            if ($asksForChanges) {
-                $this->store->keep($actionId, new ActionChanges($this->raised->all()));
+            if ($requestsChanges) {
+                $this->kept->keep($actionId, new ActionChange($this->raised->all()));
             }
 
-            $this->raised->answered();
+            $this->raised->settle();
 
             return $response;
         }
 
-        // The action named what it wants of the page itself.
-        if (! $asksForChanges) {
+        // The action names the values it wants itself.
+        if (! $requestsChanges) {
             return $next($request);
         }
 
-        $changes = $this->store->take($actionId);
+        $change = $this->kept->take($actionId);
 
-        if ($changes->isDefined() && $this->isShown($request)) {
-            $request->attributes->set(self::CHANGES, $changes);
+        if ($change->isDefined() && $this->isShown($request)) {
+            $request->attributes->set(self::CHANGES, $change);
 
             return $next($request);
         }
 
         $request->headers->set(Header::PARTIAL_ONLY, LoadChildPage::CHILD_PAGE);
-        $request->attributes->set(self::CHANGES_LEAVING, $changes);
+        $request->attributes->set(self::CHANGES_LEAVING, $change);
 
         return $next($request);
     }
 
     /**
-     * What the action that goes back to the page changed; none for a request that answers no action.
+     * What the action that goes back to the page changed; none for a request that follows no action.
      *
      * @param  Request  $request
-     * @return Option<ActionChanges>
+     * @return Option<ActionChange>
      */
     public static function changesIn(Request $request): Option
     {
@@ -116,11 +114,11 @@ final readonly class AnswerWithChanges
     }
 
     /**
-     * What the action that goes to this other page changed; none for a request that answers no action, and for an action
+     * What the action that goes to this other page changed; none for a request that follows no action, and for an action
      * of which that is not known.
      *
      * @param  Request  $request
-     * @return Option<ActionChanges>
+     * @return Option<ActionChange>
      */
     public static function changesLeavingIn(Request $request): Option
     {
@@ -137,8 +135,8 @@ final readonly class AnswerWithChanges
         }
 
         $from = (string) $request->header(LoadChildPage::SHOWN_PAGE_HEADER);
-        $asked = PageAddress::ofRequest($request);
+        $requested = PageAddress::ofRequest($request);
 
-        return $this->addresses->pageAt($from)->filter($asked->equals(...))->isDefined();
+        return $this->addresses->pageAt($from)->filter($requested->equals(...))->isDefined();
     }
 }

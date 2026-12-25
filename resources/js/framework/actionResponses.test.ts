@@ -4,7 +4,7 @@ import { createApp, h, nextTick, type App } from "vue";
 import { createInertiaApp, http, router, usePage } from "@inertiajs/vue3";
 import { HttpCancelledError, type HttpRequestConfig, type HttpResponse } from "@inertiajs/core";
 import { ACTION_HEADER, CHANGES } from "@shared/actionChanges";
-import { ActionAnswerMiddleware } from "./actionAnswers";
+import { ActionResponseMiddleware } from "./actionResponses";
 import { ChildPageMiddleware, SHOWN_PAGE_HEADER } from "./childPage";
 import { useRouterMiddleware } from "./routerMiddleware";
 
@@ -32,7 +32,7 @@ beforeEach(async () => {
     follower.end.mockReset();
     document.body.innerHTML = '<div id="app"></div>';
     window.history.replaceState({}, "", "/shelves/1");
-    unwrap = useRouterMiddleware([new ActionAnswerMiddleware(() => isConnected, follower, pages)]);
+    unwrap = useRouterMiddleware([new ActionResponseMiddleware(() => isConnected, follower, pages)]);
 
     http.setClient({ request: holdRequest });
 

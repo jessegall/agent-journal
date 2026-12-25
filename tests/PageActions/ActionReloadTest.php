@@ -7,6 +7,7 @@ namespace Tests\PageActions;
 use App\Engine\Domains\Contracts\Journal;
 use App\Http\Actions\PageCommandAccess;
 use App\Http\AppContext\Resolvers\MenuReplyResolver;
+use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Routing\Route;
@@ -15,8 +16,9 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
-use Inertia\Support\Header;
+use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Symfony\Component\HttpFoundation\Response;
 use Tests\PageSwitches\MakesPageRecords;
 use Tests\PageSwitches\PageTestCase;
 use Tests\Support\Attributes\EveryPageTest;
@@ -24,7 +26,7 @@ use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * Presses every action the pages of the journal offer, and proves that its answer brings what it changed and not the
+ * Presses every action the pages of the journal offer, and proves that its response brings what it changed and not the
  * whole page. With PAGE_ACTIONS_FILE set it also writes there what each action brought, one line of JSON for each.
  */
 #[EveryPageTest]
@@ -83,7 +85,7 @@ final class ActionReloadTest extends PageTestCase
 
         $records = [];
         $shown = $this->addressWith($address, $records);
-        $chatId = array_find($records, static fn (string $id, string $part): bool => str_ends_with($part, '{inbox}'));
+        $chatId = array_find($records, static fn (string $id, string $address): bool => str_ends_with($address, '{inbox}'));
 
         if ($chatId !== null) {
             $this->fillChat($chatId);
@@ -99,7 +101,7 @@ final class ActionReloadTest extends PageTestCase
             $name = $action->name($this->router());
             $sort = "{$before['component']} {$name}";
 
-            if (isset(self::$pressed[$sort]) || in_array($name, UnpressedActions::names(), true)) {
+            if (isset(self::$pressed[$sort]) || in_array($name, UnpressedActionRegistry::names(), true)) {
                 continue;
             }
 
@@ -130,16 +132,16 @@ final class ActionReloadTest extends PageTestCase
     {
         $actions = $this->writingNames();
 
-        $this->assertSame([], array_values(array_diff(UnpressedActions::names(), $actions)), 'These are no actions.');
+        $this->assertSame([], array_values(array_diff(UnpressedActionRegistry::names(), $actions)), 'These are no actions.');
 
         if (self::$opened < iterator_count(self::addresses())) {
             return;
         }
 
-        $unknown = array_diff($actions, self::$pressed, UnpressedActions::names());
+        $unknown = array_diff($actions, self::$pressed, UnpressedActionRegistry::names());
 
-        $this->assertSame([], array_values($unknown), 'No page offers these: add them to UnpressedActions.');
-        $this->assertSame([], array_values(array_intersect(UnpressedActions::names(), self::$pressed)));
+        $this->assertSame([], array_values($unknown), 'No page offers these: add them to UnpressedActionRegistry.');
+        $this->assertSame([], array_values(array_intersect(UnpressedActionRegistry::names(), self::$pressed)));
     }
 
     /**
@@ -171,7 +173,7 @@ final class ActionReloadTest extends PageTestCase
     }
 
     /**
-     * Keeps the names of the values that live updates bring to the page themselves, which no answer has to.
+     * Keeps the names of the values that live updates bring to the page themselves, which no response has to.
      */
     private function keepSentValues(): void
     {
@@ -274,7 +276,7 @@ final class ActionReloadTest extends PageTestCase
     }
 
     /**
-     * What is wrong with the answer to the action, which is undone after it.
+     * What is wrong with the response to the action, which is undone after it.
      *
      * @param  PressedAction  $action
      * @param  array<string, mixed>  $before
@@ -293,7 +295,7 @@ final class ActionReloadTest extends PageTestCase
     }
 
     /**
-     * What is wrong with the answer to the action, each in one line: an error, the whole page, a value that changed and
+     * What is wrong with the response to the action, each in one line: an error, the whole page, a value that changed and
      * did not come, or a big one that came without a change.
      *
      * @param  PressedAction  $action
@@ -304,18 +306,13 @@ final class ActionReloadTest extends PageTestCase
     {
         $this->sentLive = [];
 
-        $answer = $action->only === []
-            ? $this->press($before, $action->method, $action->href, $action->values)
-            : $this->follow($before, $action->method, $action->href, $action->values, [
-                Header::PARTIAL_COMPONENT => $before['component'],
-                Header::PARTIAL_ONLY => implode(',', $action->only),
-            ]);
+        $response = $this->responseTo($action, $before);
 
-        if ($answer->status() !== 200) {
-            return ["answers with {$answer->status()} {$answer->exception?->getMessage()}"];
+        if ($response->status() !== 200) {
+            return ["fails with {$response->status()} {$response->exception?->getMessage()}"];
         }
 
-        $sent = $answer->json();
+        $sent = $response->json();
         $isLeaving = $sent['url'] !== $before['url'];
 
         if ($isLeaving !== isset($sent['props']['childPage']) && $action->only === []) {
@@ -349,6 +346,26 @@ final class ActionReloadTest extends PageTestCase
     }
 
     /**
+     * What the server sends back for the action, pressed on the page as it was. A chat says with it up to where it has
+     * the messages.
+     *
+     * @param  PressedAction  $action
+     * @param  array<string, mixed>  $before
+     * @return TestResponse<Response>
+     */
+    private function responseTo(PressedAction $action, array $before): TestResponse
+    {
+        if ($action->only !== []) {
+            return $this->pressFor($before, $action->method, $action->href, $action->values, $action->only);
+        }
+
+        $cursor = $before['props']['entries']['changeCursor'] ?? null;
+        $headers = array_filter([ChatRequest::CHANGE_CURSOR_HEADER => $cursor]);
+
+        return $this->press($before, $action->method, $action->href, $action->values, $headers);
+    }
+
+    /**
      * The names of the props that differ between two states of a page. The errors and what is read later say nothing.
      *
      * @param  array<string, mixed>  $before
@@ -366,7 +383,7 @@ final class ActionReloadTest extends PageTestCase
     }
 
     /**
-     * The lists of the page shown that take in what changed from another prop of the answer, with that prop: a page
+     * The lists of the page shown that take in what changed from another prop of the response, with that prop: a page
      * opened whole has nothing in it yet.
      *
      * @param  array<string, mixed>  $sent

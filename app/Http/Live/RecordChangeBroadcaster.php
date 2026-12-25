@@ -22,7 +22,7 @@ final readonly class RecordChangeBroadcaster
     public function __construct(
         private Dispatcher $events,
         private LiveGroupCollector $pending,
-        private RaisedGroups $raised,
+        private RaisedGroupCollector $raised,
     ) {}
 
     /**

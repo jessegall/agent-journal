@@ -9,12 +9,12 @@ use Illuminate\Contracts\Auth\Guard;
 use Illuminate\Contracts\Cache\Repository;
 
 /**
- * Keeps what an action changed from the request that ran it until the browser asks for the page it goes back to.
+ * Keeps what an action changed from the request that ran it until the browser requests the page it goes back to.
  */
-final readonly class ActionChangeStore
+final readonly class ActionChangeCache
 {
     /**
-     * How long the browser has to ask for that page, in seconds.
+     * How long the browser has to request that page, in seconds.
      */
     private const int KEPT_SECONDS = 60;
 
@@ -23,20 +23,20 @@ final readonly class ActionChangeStore
     /**
      * Keeps the changes of the action with the id the browser gave it.
      */
-    public function keep(string $actionId, ActionChanges $changes): void
+    public function keep(string $actionId, ActionChange $change): void
     {
-        $this->cache->put($this->keyOf($actionId), ['groups' => $changes->groups], self::KEPT_SECONDS);
+        $this->cache->put($this->keyOf($actionId), ['groups' => $change->groups], self::KEPT_SECONDS);
     }
 
     /**
-     * Gives the changes of the action and forgets them; none for an action that never ran or was asked for already.
+     * Gives the changes of the action and forgets them; none for an action that never ran or whose changes were given.
      *
      * @param  string  $actionId
-     * @return Option<ActionChanges>
+     * @return Option<ActionChange>
      */
     public function take(string $actionId): Option
     {
-        return Option::fromValue($this->cache->pull($this->keyOf($actionId)))->map(ActionChanges::from(...));
+        return Option::fromValue($this->cache->pull($this->keyOf($actionId)))->map(ActionChange::from(...));
     }
 
     /**
