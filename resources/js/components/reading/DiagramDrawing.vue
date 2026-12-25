@@ -25,16 +25,17 @@ function styleOf({ left, top, width, height }: StepPlace): Record<string, string
             <template v-for="line in plan.lines" :key="line.key">
                 <path :d="line.path" class="fill-none stroke-text-3" data-diagram-arrow />
                 <template v-if="line.head"><path :d="line.head" class="fill-text-3" /></template>
-                <template v-if="line.label">
-                    <text
-                        :x="line.labelAt.x"
-                        :y="line.labelAt.y"
-                        :text-anchor="line.labelAt.anchor"
-                        class="fill-text-2 text-small"
-                    >
-                        {{ line.label }}
-                    </text>
-                </template>
+            </template>
+            <template v-for="line in plan.lines" :key="line.key">
+                <text
+                    v-if="line.label"
+                    :x="line.labelAt.x"
+                    :y="line.labelAt.y"
+                    :text-anchor="line.labelAt.anchor"
+                    class="fill-text-2 stroke-bg stroke-4 text-small [paint-order:stroke]"
+                >
+                    {{ line.label }}
+                </text>
             </template>
         </svg>
         <template v-for="place in plan.places" :key="place.step.key">

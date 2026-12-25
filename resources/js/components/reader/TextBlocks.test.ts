@@ -7,24 +7,29 @@ vi.mock("@inertiajs/vue3", async () => (await import("@shared/testing/inertiaPag
 
 const { default: TextBlocks } = await import("./TextBlocks.vue");
 
+/** A code block stands in a page with menus, which none of these need. */
+const global = { stubs: { CodeBlock: { props: ["block"], template: "<pre>{{ block.code }}</pre>" } } };
+
 function codeOf(code: string): TextBlockData {
-    return { html: null, code: { key: "code 1", language: "diagram", code, menu: { key: "code", groups: [] } } };
+    const menu = { key: "code", subject: "code", groups: [], forms: [] };
+
+    return { html: null, code: { key: "code 1", language: "diagram", code, menu } };
 }
 
 it("draws a diagram, and shows one it cannot read as its code", () => {
-    const view = mount(TextBlocks, { props: { blocks: [codeOf("Call -> Book")] } });
+    const view = mount(TextBlocks, { props: { blocks: [codeOf("Call -> Book")] }, global });
 
     expect(view.findAll("[data-diagram-step]")).toHaveLength(2);
-    expect(view.find("[data-code-block]").exists()).toBe(false);
+    expect(view.find("pre").exists()).toBe(false);
 
-    const wrong = mount(TextBlocks, { props: { blocks: [codeOf("Call then Book")] } });
+    const wrong = mount(TextBlocks, { props: { blocks: [codeOf("Call then Book")] }, global });
 
     expect(wrong.find("[data-flow-diagram]").exists()).toBe(false);
-    expect(wrong.find("[data-code-block]").text()).toContain("Call then Book");
+    expect(wrong.find("pre").text()).toContain("Call then Book");
 });
 
 it("draws a diagram of a text that still grows once something follows it", async () => {
-    const view = mount(TextBlocks, { props: { blocks: [codeOf("Call -> Book")], isGrowing: true } });
+    const view = mount(TextBlocks, { props: { blocks: [codeOf("Call -> Book")], isGrowing: true }, global });
 
     expect(view.find("[data-flow-diagram]").exists()).toBe(false);
 

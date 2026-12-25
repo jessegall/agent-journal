@@ -98,6 +98,7 @@ readonly holderName: string,
 export type CreateStorageOperationData = {
 readonly type: StorageOperationType,
 readonly reservedBytes: number,
+readonly starterActorId: string | null,
 };
 export type DeleteProjectData = {
 readonly agreedDigest: string | null,
@@ -836,6 +837,7 @@ readonly id: string,
 readonly projectId: string,
 readonly storageId: string,
 readonly sourceId: string | null,
+readonly starterActorId: string | null,
 readonly type: StorageOperationType,
 readonly generation: string,
 readonly progress: number,

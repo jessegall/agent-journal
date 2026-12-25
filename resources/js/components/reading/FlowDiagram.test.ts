@@ -41,8 +41,9 @@ it("draws a very large one whole, in a place that scrolls and on the whole scree
 
     expect(large?.querySelectorAll("[data-diagram-step]")).toHaveLength(401);
 
-    large?.querySelector<HTMLButtonElement>("[data-pan-zoom-tools] button:last-child")?.click();
-    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-    await vi.waitFor(() => expect(document.querySelector("[data-diagram-window]")).toBeNull());
+    expect(large?.contains(document.activeElement)).toBe(true);
+
+    large?.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    await vi.waitFor(() => expect(document.querySelector("[data-diagram-window]") === null).toBe(true));
     view.unmount();
 });

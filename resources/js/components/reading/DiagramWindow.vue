@@ -36,6 +36,7 @@ const emit = defineEmits<{
                 :width="plan.width"
                 :height="plan.height"
                 :label="translate('core.frontend.reading.diagram')"
+                starts-left
             >
                 <DiagramDrawing :plan="plan" />
                 <template #tools>

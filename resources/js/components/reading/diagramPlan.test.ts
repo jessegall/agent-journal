@@ -28,7 +28,10 @@ function crossedBy({ corners }: ArrowLine, places: StepPlace[]): string[] {
 
 /** Arrows between so many steps, the same ones on every run. */
 function mixedArrows(steps: number, arrows: number): string {
-    const lines = Array.from({ length: arrows }, (_, at) => `Step ${(at * 7) % steps} -word-> Step ${(at * 13 + 5) % steps}`);
+    const lines = Array.from(
+        { length: arrows },
+        (_, at) => `Step ${(at * 7) % steps} -word-> Step ${(at * 13 + 5) % steps}`,
+    );
 
     return lines.join("\n");
 }

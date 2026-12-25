@@ -66,7 +66,7 @@ export function planOf({ steps, arrows }: FlowDiagram): DiagramPlan {
         places: steps.map(placeOf),
         lines: routes.map(lineOf),
         width: lefts[lastColumn] + BOX.width + (besides[lastColumn].size > 0 ? columnGaps[lastColumn] : 0),
-        height: tops[lastRow] + heights[lastRow] + (belows[lastRow].size > 0 ? rowGaps[lastRow] : 0),
+        height: tops[lastRow] + heights[lastRow] + (belows[lastRow].size > 0 ? rowGaps[lastRow] - GAP.row / 2 + 2 : 0),
     };
 
     function placeOf(step: DiagramStep): StepPlace {

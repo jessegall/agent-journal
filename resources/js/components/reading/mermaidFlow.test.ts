@@ -37,8 +37,18 @@ flowchart LR
         const placesIn = (header: string) =>
             diagramIn("mermaid", `${header}\nA --> B\nB --> C\nB --> D`)?.steps.map(({ column, row }) => [column, row]);
 
-        expect(placesIn("flowchart TD")).toEqual([[0, 0], [0, 1], [0, 2], [1, 1]]);
-        expect(placesIn("flowchart LR")).toEqual([[0, 0], [1, 0], [2, 0], [1, 1]]);
+        expect(placesIn("flowchart TD")).toEqual([
+            [0, 0],
+            [0, 1],
+            [0, 2],
+            [1, 1],
+        ]);
+        expect(placesIn("flowchart LR")).toEqual([
+            [0, 0],
+            [1, 0],
+            [2, 0],
+            [1, 1],
+        ]);
     });
 
     it("knows a question by its braces, and a line without a head", () => {

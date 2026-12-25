@@ -42,6 +42,13 @@ export function showDrawing(area: Size, drawing: Size): DrawingView {
     return centred(area, drawing, Math.max(scale, SMALLEST_READABLE));
 }
 
+/** The drawing as it is first shown when it is read from its left: one that is too wide starts there. */
+export function showDrawingFromLeft(area: Size, drawing: Size): DrawingView {
+    const view = showDrawing(area, drawing);
+
+    return { ...view, x: view.x < 0 ? MARGIN : view.x };
+}
+
 /** The drawing larger or smaller by the factor, with what is under the point staying there. */
 export function zoomDrawing(view: DrawingView, factor: number, point: Point): DrawingView {
     const scale = limited(view.scale * factor, SMALLEST, LARGEST);

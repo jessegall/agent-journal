@@ -33,7 +33,11 @@ const diagram = computed(() => {
 
 <template>
     <template v-if="diagram">
-        <FlowDiagram v-bind="$attrs" :diagram="diagram" class="reading-code mt-12! first:mt-0! max-[760px]:first:mt-1!" />
+        <FlowDiagram
+            v-bind="$attrs"
+            :diagram="diagram"
+            class="reading-code mt-12! first:mt-0! max-[760px]:first:mt-1!"
+        />
     </template>
     <template v-else-if="block.codes.length > 0">
         <CodeExample v-bind="$attrs" :codes="block.codes" class="reading-code" />

@@ -9,6 +9,16 @@ Keep designs and reports that you and your agents write and come back to.
 
 Each change is kept. You can read an earlier version under History, and see what changed since.
 
+## A diagram in a text
+
+Steps are easier to see than to read. Type `/`, choose **Diagram** and write one arrow to a line, with a word on it for a choice, such as `Approved? -no-> Write again`. A flowchart in Mermaid is drawn too. Both work in books and in messages as well.
+
+```diagram
+Write -> Read along -> Approved?
+Approved? -yes-> Build
+Approved? -no-> Write again
+```
+
 ## Comments
 
 Mark a few words and write your comment. The agent that wrote the document reads it and answers there.

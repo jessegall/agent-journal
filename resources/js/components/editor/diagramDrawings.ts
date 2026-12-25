@@ -7,7 +7,7 @@ import { diagramIn, unfinishedDiagramIn, type FlowDiagram as Diagram } from "@co
 
 /**
  * Draws each diagram of a text in the editor. Its lines show under it while the cursor stands in them, which a press on
- * the diagram does.
+ * the diagram does. The editor leaves every press and key on a diagram to the diagram itself.
  */
 export const DiagramDrawings = Extension.create({
     name: "diagramDrawings",
@@ -31,6 +31,8 @@ function drawingsOf({ doc, selection }: EditorState): DecorationSet {
         decorations.push(
             Decoration.widget(position, (view, placeOf) => drawingOf(diagram, view, placeOf), {
                 key: `diagram ${text}`,
+                stopEvent: () => true,
+                ignoreSelection: true,
                 destroy: (element) => render(null, element as HTMLElement),
             }),
         );

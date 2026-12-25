@@ -1,5 +1,13 @@
 import { expect, it } from "vitest";
-import { fitDrawing, gridStep, keepInView, moveDrawing, showDrawing, zoomDrawing } from "@shared/panZoom";
+import {
+    fitDrawing,
+    gridStep,
+    keepInView,
+    moveDrawing,
+    showDrawing,
+    showDrawingFromLeft,
+    zoomDrawing,
+} from "@shared/panZoom";
 
 it("shows a small drawing at its own size in the middle", () => {
     expect(showDrawing({ width: 600, height: 400 }, { width: 400, height: 200 })).toEqual({ scale: 1, x: 100, y: 100 });
@@ -9,6 +17,13 @@ it("shows a large drawing readable, centred and from its top", () => {
     const view = showDrawing({ width: 600, height: 400 }, { width: 400, height: 4000 });
 
     expect(view).toEqual({ scale: 0.75, x: 150, y: 24 });
+});
+
+it("starts a drawing that is too wide at its left, and centres one that fits", () => {
+    const area = { width: 600, height: 400 };
+
+    expect(showDrawingFromLeft(area, { width: 4000, height: 200 })).toEqual({ scale: 0.75, x: 24, y: 125 });
+    expect(showDrawingFromLeft(area, { width: 400, height: 200 })).toEqual({ scale: 1, x: 100, y: 100 });
 });
 
 it("fits a large drawing whole", () => {

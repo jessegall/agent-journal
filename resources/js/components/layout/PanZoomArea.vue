@@ -8,6 +8,7 @@ import {
     keepInView,
     moveDrawing,
     showDrawing,
+    showDrawingFromLeft,
     zoomDrawing,
     type DrawingView,
     type Point,
@@ -18,7 +19,8 @@ import { translate } from "@shared/translate";
 /**
  * An area that shows a drawing of any size: dragged or scrolled to move it, zoomed with the keys, the buttons or a pinch,
  * and fitted whole with one button. It never leaves the area past its own edges, and a grid behind it moves and zooms along.
- * It stays centred when the area changes its width. The drawing is the default slot, at its own size; the slot `tools` takes buttons beside those for zooming.
+ * It stays centred when the area changes its width; one that starts left shows its left side first when it is too wide. The
+ * drawing is the default slot, at its own size; the slot `tools` takes buttons beside those for zooming.
  */
 
 // ----------[ Setup ]----------
@@ -27,6 +29,7 @@ const props = defineProps<{
     width: number;
     height: number;
     label: string;
+    startsLeft?: boolean;
 }>();
 
 const ZOOM_STEP = 1.2;
@@ -87,8 +90,9 @@ function measure(): void {
 
     const next = { width: frame.value.clientWidth, height: frame.value.clientHeight };
     const widened = next.width - area.value.width;
+    const show = props.startsLeft ? showDrawingFromLeft : showDrawing;
     area.value = next;
-    view.value = isMoved.value ? kept(moveDrawing(view.value, widened / 2, 0)) : showDrawing(next, drawing.value);
+    view.value = isMoved.value ? kept(moveDrawing(view.value, widened / 2, 0)) : show(next, drawing.value);
 }
 
 function kept(next: DrawingView): DrawingView {
