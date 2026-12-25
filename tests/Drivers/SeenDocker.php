@@ -26,6 +26,7 @@ use App\Engine\Docker\Dto\VolumeReservation;
 use App\Engine\Docker\Enums\MountType;
 use App\Engine\Docker\Enums\VolumeLabel;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
+use App\Engine\Docker\Exceptions\ImageFetchFailed;
 use App\Engine\Docker\ExecOutput;
 use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
@@ -48,6 +49,18 @@ final class SeenDocker implements DockerService
      * What Docker answers when it is asked to mount a folder it does not reach.
      */
     private const string MISSING_SOURCE = '{"message":"invalid mount config for type \\"bind\\": bind source path does not exist: /gone"}';
+
+    /**
+     * The images it was to get from outside, in order.
+     *
+     * @var list<string>
+     */
+    public array $fetchedImages = [];
+
+    /**
+     * Whether it can get those images.
+     */
+    public bool $holdsFetchedImages = true;
 
     /**
      * What every container printed, played from a recording; its driver has exited.
@@ -305,6 +318,19 @@ final class SeenDocker implements DockerService
     public function hasImage(string $name): bool
     {
         throw self::notMade(__FUNCTION__);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function fetchImage(string $reference, int $seconds): void
+    {
+        $this->fetchedImages[] = $reference;
+
+        if (! $this->holdsFetchedImages) {
+            throw ImageFetchFailed::unfinished($reference);
+        }
     }
 
     /**

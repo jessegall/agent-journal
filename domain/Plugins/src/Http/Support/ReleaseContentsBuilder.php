@@ -4,22 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Http\Support;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 use Domain\Plugins\Data\PluginCheckData;
 use Domain\Plugins\Data\PluginContentsData;
 use Domain\Plugins\Data\PluginFactData;
 use Domain\Plugins\Data\PluginRightData;
-use Domain\Plugins\Data\PluginToolData;
 use Domain\Plugins\Dto\PluginManifest;
-use Domain\Plugins\Dto\PluginToolDescription;
 use Domain\Plugins\Models\PluginRelease;
 use Illuminate\Support\Str;
 
 /**
  * Puts what a release holds in the words and lines of a page. Everything the package wrote itself stays plain text.
  */
-final readonly class ReleaseWords
+final readonly class ReleaseContentsBuilder
 {
     /**
      * What the release brings: what it may do, its checks, its skills, the tools it adds and its details.
@@ -36,26 +35,17 @@ final readonly class ReleaseWords
             ]);
         }
 
-        $rights = array_map(self::rightOf(...), array_values($release->capabilities));
+        $rights = array_map(
+            self::rightWith(?, $manifest->checkImageName()),
+            array_values($release->capabilities),
+        );
 
         return PluginContentsData::from([
             'rights' => $rights,
             'checks' => $checks,
             'skills' => array_map(self::skillOf(...), $manifest->skills()),
-            'tools' => array_map(self::toolOf(...), $manifest->tools),
+            'tools' => $manifest->tools,
             'details' => self::detailsOf($release, $manifest->files),
-        ]);
-    }
-
-    /**
-     * A tool the release adds, as its page shows it.
-     */
-    private static function toolOf(PluginToolDescription $tool): PluginToolData
-    {
-        return PluginToolData::from([
-            'name' => $tool->name,
-            'title' => $tool->title,
-            'description' => $tool->description,
         ]);
     }
 
@@ -65,6 +55,26 @@ final readonly class ReleaseWords
     public static function skillOf(string $path): string
     {
         return Str::of($path)->after('skills/')->chopEnd('.md')->chopEnd('/SKILL')->toString();
+    }
+
+    /**
+     * What a permission lets the release do, with the name of the image for the one that runs it.
+     *
+     * @param  string  $permission
+     * @param  Option<string>  $image
+     * @return PluginRightData
+     */
+    private static function rightWith(string $permission, Option $image = new None()): PluginRightData
+    {
+        if ($permission !== PluginManifest::IMAGE_PERMISSION) {
+            return self::rightOf($permission);
+        }
+
+        return PluginRightData::from([
+            'label' => __('plugins.rights.own_image'),
+            'line' => $image,
+            'icon' => Icon::Command,
+        ]);
     }
 
     /**
@@ -87,6 +97,10 @@ final readonly class ReleaseWords
                 'label' => __('plugins.rights.check'),
                 'line' => __('plugins.rights.check_line'),
                 'icon' => Icon::Done,
+            ]),
+            PluginManifest::IMAGE_PERMISSION => PluginRightData::from([
+                'label' => __('plugins.rights.own_image'),
+                'icon' => Icon::Command,
             ]),
             'skills.publish' => PluginRightData::from([
                 'label' => __('plugins.rights.share'),
