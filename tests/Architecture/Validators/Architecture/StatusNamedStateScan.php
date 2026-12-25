@@ -122,10 +122,9 @@ final readonly class StatusNamedStateScan extends CodeValidator
                     ...self::domainTestFolders(),
                 ];
 
-                $files = array_filter(DomainFileReader::in($folders), self::isJudged(...));
-                $named = CodeValidatorRegistry::findings(StatusNamedStateScan::class, array_values($files));
+                $named = CodeValidatorRegistry::findings(StatusNamedStateScan::class, DomainFileReader::in($folders));
 
-                $this->assertNoResults($named, self::HOW_TO_FIX);
+                $this->assertNoResults(array_values(array_filter($named, self::isJudged(...))), self::HOW_TO_FIX);
             }
 
             public function test_a_status_named_state_is_caught(): void

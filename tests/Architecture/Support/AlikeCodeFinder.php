@@ -26,6 +26,11 @@ final readonly class AlikeCodeFinder
     private const int RUN_LENGTH = 4;
 
     /**
+     * How many bytes one step takes in a run.
+     */
+    private const int STEP_BYTES = 4;
+
+    /**
      * A run that stands in more code than this says nothing about any two of them.
      */
     private const int COMMON_RUN_LIMIT = 400;
@@ -60,10 +65,20 @@ final readonly class AlikeCodeFinder
         $groups = [];
 
         foreach ($shapes as $index => $shape) {
-            foreach (self::sharedRunsOf($index, $runs, $holders) as $alike => $count) {
-                $share = $count / max($runCounts[$index], $runCounts[$alike]);
+            foreach (self::candidatesFor($runs[$index], $holders, $shape['least'], $runCounts[$index]) as $alike) {
+                // The earlier shape of a pair compared the two already.
+                if ($alike <= $index) {
+                    continue;
+                }
 
-                if ($share >= max($shape['least'], $shapes[$alike]['least'])) {
+                $least = max($shape['least'], $shapes[$alike]['least']);
+                $most = max($runCounts[$index], $runCounts[$alike]);
+
+                if (min($runCounts[$index], $runCounts[$alike]) / $most < $least) {
+                    continue;
+                }
+
+                if (self::sharedCountOf($runs[$index], $runs[$alike], $holders) / $most >= $least) {
                     $groups = self::joined($groups, $index, $alike);
                 }
             }
@@ -91,21 +106,24 @@ final readonly class AlikeCodeFinder
     }
 
     /**
-     * Each run of steps in the shape, with how often it stands there.
+     * Each run of steps in the shape, with how often it stands there. A run is the bytes of its steps.
      *
      * @param  Shape  $shape
      * @return array<string, int>
      */
     private static function runsOf(array $shape): array
     {
+        $bytes = pack('N*', ...$shape['steps']);
+        $lastStart = strlen($bytes) - self::RUN_LENGTH * self::STEP_BYTES;
         $runs = [];
-        $runCount = count($shape['steps']) - self::RUN_LENGTH + 1;
 
-        for ($start = 0; $start < $runCount; $start++) {
-            $runs[] = implode(',', array_slice($shape['steps'], $start, self::RUN_LENGTH));
+        for ($start = 0; $start <= $lastStart; $start += self::STEP_BYTES) {
+            $run = substr($bytes, $start, self::RUN_LENGTH * self::STEP_BYTES);
+
+            $runs[$run] = ($runs[$run] ?? 0) + 1;
         }
 
-        return array_count_values($runs);
+        return $runs;
     }
 
     /**
@@ -119,7 +137,7 @@ final readonly class AlikeCodeFinder
         $holders = [];
 
         foreach ($runs as $index => $counts) {
-            foreach (array_keys($counts) as $run) {
+            foreach ($counts as $run => $count) {
                 $holders[$run][] = $index;
             }
         }
@@ -128,22 +146,60 @@ final readonly class AlikeCodeFinder
     }
 
     /**
-     * How many runs the shape shares with each shape after it.
+     * The shapes that may share enough with this one: those that hold one of its rarest runs. All its other runs
+     * together are fewer than two alike shapes have in common, so a shape without a rare one is never alike.
      *
-     * @param  int  $index
-     * @param  array<int, array<string, int>>  $runs
+     * @param  array<string, int>  $runs
      * @param  array<string, list<int>>  $holders
-     * @return array<int, int>
+     * @param  float  $least
+     * @param  int  $runCount
+     * @return list<int>
      */
-    private static function sharedRunsOf(int $index, array $runs, array $holders): array
+    private static function candidatesFor(array $runs, array $holders, float $least, int $runCount): array
     {
-        $shared = [];
+        $holderCounts = [];
+        $remaining = 0;
+        $candidates = [];
 
-        foreach ($runs[$index] as $run => $count) {
-            foreach ($holders[$run] ?? [] as $holder) {
-                if ($holder > $index) {
-                    $shared[$holder] = ($shared[$holder] ?? 0) + min($count, $runs[$holder][$run]);
-                }
+        foreach ($runs as $run => $count) {
+            if (isset($holders[$run])) {
+                $holderCounts[$run] = count($holders[$run]);
+                $remaining += $count;
+            }
+        }
+
+        asort($holderCounts);
+
+        foreach (array_keys($holderCounts) as $run) {
+            if ($remaining / $runCount < $least) {
+                break;
+            }
+
+            foreach ($holders[$run] as $holder) {
+                $candidates[$holder] = true;
+            }
+
+            $remaining -= $runs[$run];
+        }
+
+        return array_keys($candidates);
+    }
+
+    /**
+     * How many runs two shapes share, those left out that stand in too much code.
+     *
+     * @param  array<string, int>  $first
+     * @param  array<string, int>  $second
+     * @param  array<string, list<int>>  $holders
+     * @return int
+     */
+    private static function sharedCountOf(array $first, array $second, array $holders): int
+    {
+        $shared = 0;
+
+        foreach ($first as $run => $count) {
+            if (isset($second[$run], $holders[$run])) {
+                $shared += min($count, $second[$run]);
             }
         }
 

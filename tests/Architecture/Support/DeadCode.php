@@ -13,6 +13,7 @@ use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Validators\Domains\DeadCodeValidator;
 use Tests\Support\ScanCache\DeprecatedFile;
 use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\FolderFileIndex;
 use Tests\Support\ScanCache\ScanCache;
 
 /**
@@ -109,7 +110,7 @@ final class DeadCode
     {
         $files = self::codeFiles($root);
         $testFolders = array_map(static fn (string $folder) => "{$root}/{$folder}", self::testFolders($root));
-        $allTestFiles = DomainFileReader::in(array_values(array_filter($testFolders, is_dir(...))));
+        $allTestFiles = array_merge(...array_map(FolderFileIndex::matching(?, ['*.php']), $testFolders));
         $testFiles = array_values(array_filter($allTestFiles, self::isCurrentCode(...)));
         $rootFiles = array_values(array_filter(self::rootFiles($root), self::isCurrentCode(...)));
 
@@ -472,15 +473,13 @@ final class DeadCode
 
         $folders = ["{$root}/resources/js", ...DomainFileReader::foldersMatching("{$root}/domain/*/resources/js")];
 
-        foreach (array_filter($folders, is_dir(...)) as $folder) {
-            foreach (DomainFileReader::filesUnder($folder) as $file) {
-                $isGenerated = str_contains($file->getPathname(), '/generated/');
-
-                if ($isGenerated || ! in_array($file->getExtension(), ['vue', 'ts'], true)) {
+        foreach ($folders as $folder) {
+            foreach (FolderFileIndex::matching($folder, ['*.vue', '*.ts']) as $file) {
+                if (str_contains($file, '/generated/')) {
                     continue;
                 }
 
-                preg_match_all('/[A-Z]\w+/', (string) file_get_contents($file->getPathname()), $found);
+                preg_match_all('/[A-Z]\w+/', (string) file_get_contents($file), $found);
 
                 $words += array_fill_keys($found[0], true);
             }
@@ -512,17 +511,9 @@ final class DeadCode
      */
     private static function phpFilesUnder(array $folders): array
     {
-        $files = [];
+        $files = array_merge(...array_map(FolderFileIndex::filesIn(...), $folders));
 
-        foreach (array_filter($folders, is_dir(...)) as $folder) {
-            foreach (DomainFileReader::filesUnder($folder) as $file) {
-                if ($file->getExtension() === 'php') {
-                    $files[] = $file->getPathname();
-                }
-            }
-        }
-
-        return $files;
+        return array_values(array_filter($files, str_ends_with(?, '.php')));
     }
 
     /**
@@ -573,8 +564,8 @@ final class DeadCode
 
         $folders = [...$paths, ...DomainFileReader::foldersMatching("{$root}/domain/*/resources/js")];
 
-        foreach (array_filter($folders, is_dir(...)) as $path) {
-            foreach (DomainFileReader::allIn($path) as $file) {
+        foreach ($folders as $path) {
+            foreach (FolderFileIndex::filesIn($path) as $file) {
                 if (! str_contains($file, '/generated/') && self::isReferenceFile($file)) {
                     $files[] = $file;
                 }

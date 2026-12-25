@@ -1696,18 +1696,16 @@ final readonly class TypesDeclared extends CodeValidator
                 $findings = [];
                 $types = array_keys($fields);
 
-                foreach ($types as $index => $first) {
-                    foreach (array_slice($types, $index + 1) as $second) {
-                        $shared = array_intersect_assoc($fields[$first], $fields[$second]);
+                foreach (self::alikePairsOf(array_values($fields)) as $index => $others) {
+                    foreach ($others as $otherIndex) {
+                        $first = $types[$index];
+                        $second = $types[$otherIndex];
 
-                        // Most pairs share too little to look at, so the dearer questions come after the count.
-                        if (
-                            count($shared) < self::RESOURCE_FIELD_MINIMUM
-                            || self::isSharedByDesign($first, $second, $resources)
-                        ) {
+                        if (self::isSharedByDesign($first, $second, $resources)) {
                             continue;
                         }
 
+                        $shared = array_intersect_assoc($fields[$first], $fields[$second]);
                         $overlap = count(array_diff_key($shared, self::contractFieldsOf($first, $second)));
 
                         if ($overlap >= self::SHARED_FIELD_MINIMUM
@@ -1719,6 +1717,40 @@ final readonly class TypesDeclared extends CodeValidator
                 }
 
                 return $findings;
+            }
+
+            /**
+             * The types after each type that share enough fields with it to look at, both by their place in the list.
+             *
+             * @param  list<array<string, string>>  $fields  the type of each field, by its name, of each type
+             * @return array<int, list<int>>
+             */
+            private static function alikePairsOf(array $fields): array
+            {
+                $holders = [];
+                $pairs = [];
+
+                foreach ($fields as $index => $typesByName) {
+                    $sharedCounts = [];
+
+                    foreach ($typesByName as $name => $type) {
+                        foreach ($holders["{$name} {$type}"] ?? [] as $earlier) {
+                            $sharedCounts[$earlier] = ($sharedCounts[$earlier] ?? 0) + 1;
+                        }
+
+                        $holders["{$name} {$type}"][] = $index;
+                    }
+
+                    foreach ($sharedCounts as $earlier => $count) {
+                        if ($count >= self::RESOURCE_FIELD_MINIMUM) {
+                            $pairs[$earlier][] = $index;
+                        }
+                    }
+                }
+
+                ksort($pairs);
+
+                return $pairs;
             }
 
             /**
