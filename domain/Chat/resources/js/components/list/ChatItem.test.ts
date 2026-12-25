@@ -15,6 +15,8 @@ const item: ChatListItemData = {
     isUnread: false,
     lineType: null,
     section: null,
+    ownerGroup: null,
+    sharedWith: null,
     contextMenu: null,
     actions: [],
     count: 3,

@@ -3,6 +3,7 @@ import { computed } from "vue";
 import LevelMark from "@components/display/LevelMark.vue";
 import Icon from "@components/icon/Icon.vue";
 import Menu from "@components/menu/Menu.vue";
+import { READER_BUTTON } from "@components/reader/readerFacts";
 import SettingChoices from "@components/reader/SettingChoices.vue";
 import { chosenAmong } from "@shared/askedActions";
 import { translate } from "@shared/translate";
@@ -18,9 +19,6 @@ const props = defineProps<{
     setting: ReaderSettingData;
 }>();
 
-const BUTTON =
-    "h-7 gap-1.5 rounded-button border border-border-2 bg-bg px-2.5 text-field text-text hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-expanded:bg-sel pointer-coarse:h-8";
-
 // ----------[ Computed ]----------
 
 const current = computed(() => chosenAmong(props.setting.choices));
@@ -32,7 +30,7 @@ const value = computed(() => current.value?.label ?? translate("core.frontend.re
         :label="`${setting.title}: ${value}`"
         align="left"
         :keeps-mounted="false"
-        :trigger-class="BUTTON"
+        :trigger-class="READER_BUTTON"
         sheet-on-phone
         :data-setting-menu="setting.title.toLowerCase()"
     >

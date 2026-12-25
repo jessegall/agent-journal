@@ -1,4 +1,4 @@
-import { PageActionData, ReaderStateData, MenuReferenceData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, RecordReaderData, CreationFormData, Icon, IconStatus, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData } from '../core';
+import { PageActionData, ReaderStateData, MenuReferenceData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, RecordReaderData, CreationFormData, Icon, IconStatus, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData } from '../core';
 export type ArchiveDialog = {
 archive: ToolkitArchiveFormData,
 };
@@ -501,6 +501,8 @@ readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
 readonly section: string | null,
+readonly ownerGroup: string | null,
+readonly sharedWith: string | null,
 };
 export type ToolkitEntryReaderData = {
 readonly title: string,
@@ -512,6 +514,7 @@ readonly contextMenu: MenuReferenceData | null,
 readonly menu: MenuData | null,
 readonly fields: ReaderFieldData[],
 readonly settings: ReaderSettingData[],
+readonly pills: ReaderPillData[],
 readonly body?: string,
 readonly bodyHtml?: string,
 readonly textBlocks: TextBlockData[],

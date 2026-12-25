@@ -442,6 +442,8 @@ export const texts = {
     "core.frontend.list.box.choose_the_active_item": "Select item",
     "core.frontend.list.box.menus_and_lists": "Menus and lists",
     "core.frontend.list.box.move_between_items": "Move between items",
+    "core.frontend.list.owner_group.more": ":count more",
+    "core.frontend.list.owner_group.more_chats": "{1} :count more chat|[2,*] :count more chats",
     "core.frontend.list.page_header.close_search": "Close search",
     "core.frontend.list.pager.first": "First",
     "core.frontend.list.pager.last": "Last",

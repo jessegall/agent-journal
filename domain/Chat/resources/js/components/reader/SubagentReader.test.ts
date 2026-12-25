@@ -14,7 +14,7 @@ import type {
     SubagentActivityData,
     SubagentOverviewData,
 } from "@generated/types/chat";
-import type { ChildScreenTabData, PanelItemData } from "@/generated/types/core";
+import type { ChildScreenTabData, PanelItemData } from "@generated/types/core";
 
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ props: { shell }, url: "/chats/1/subagents/2" }),
@@ -86,6 +86,7 @@ const SUBAGENT: ChatSubagentData = {
         menu: null,
         fields: [],
         settings: [],
+        pills: [],
         hasFoldedBody: false,
         textBlocks: [],
         sections: [],
@@ -162,6 +163,7 @@ function task(key: string, isFinished: boolean): PanelItemData {
         contextMenu: null,
         isOutputLeftOut: false,
         settings: [],
+        pills: [],
         group: { key: "status", label: "", isFolded: isFinished },
     } as unknown as PanelItemData;
 }

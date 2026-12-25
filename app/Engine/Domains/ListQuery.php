@@ -8,6 +8,7 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\Attributes\ListedByOwner;
 use App\Engine\Records\Contracts\ReloadSignalReader;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Builder;
@@ -53,17 +54,59 @@ final readonly class ListQuery implements ListSource
      * {@inheritDoc}
      */
     #[Override]
-    public function countByValue(string $column, callable $filter): array
+    public function ownerColumn(): Option
+    {
+        return Reflector::of($this->query->getModel()::class)
+            ->findAttribute(ListedByOwner::class)
+            ->map(static fn (ListedByOwner $listed): string => $listed->column);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function tallies(array $columns, callable $filter): array
     {
         return $this->narrowedBy($filter)
             ->reorder()
             ->toBase()
-            ->select($column)
-            ->selectRaw('count(*) as total')
-            ->groupBy($column)
-            ->pluck('total', $column)
-            ->map(static fn (int|string $total): int => (int) $total)
+            ->select($columns)
+            ->selectRaw('count(*) as total, max(id) as newest_id')
+            ->groupBy($columns)
+            ->get()
+            ->map(static fn (object $counted): RecordTally => self::tallyOf($columns, get_object_vars($counted)))
+            ->values()
             ->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function firstOfEach(GroupSliceTable $slices, callable $filter): array
+    {
+        $groupById = $slices->groupNumbersIn($this->narrowedBy($filter));
+        $first = $slices->emptyGroups();
+
+        foreach ((clone $this->query)->whereKey(array_keys($groupById))->get() as $record) {
+            $first[$groupById[$record->getKey()]][] = $record;
+        }
+
+        return $first;
+    }
+
+    /**
+     * The count the database gives for one combination of values, which come first.
+     *
+     * @param  list<string>  $columns
+     * @param  array<string, mixed>  $counted
+     * @return RecordTally
+     */
+    private static function tallyOf(array $columns, array $counted): RecordTally
+    {
+        $values = array_values(array_slice($counted, 0, count($columns)));
+
+        return new RecordTally($values, (int) $counted['total'], $counted['newest_id']);
     }
 
     /**

@@ -14,7 +14,7 @@ use Attribute;
 final readonly class ListedByOwner
 {
     /**
-     * @param  string  $column  the column with the actor the record belongs to
+     * @param  literal-string  $column  the column with the actor the record belongs to
      * @param  bool  $withUsers  whether what a user wrote is found by every agent
      */
     public function __construct(public string $column = 'actor_id', public bool $withUsers = true) {}

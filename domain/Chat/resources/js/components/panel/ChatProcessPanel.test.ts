@@ -37,6 +37,7 @@ function processOf(card: CommandCardData | null): ChatProcessData {
         badge: null,
         fields: [],
         settings: [],
+        pills: [],
         textBlocks: [],
         sections: [],
         factSections: [],

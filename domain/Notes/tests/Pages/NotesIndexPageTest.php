@@ -29,8 +29,8 @@ final class NotesIndexPageTest extends EngineTestCase
             ->component('list/Index')
             ->where('results.total', 2)
             ->where('results.items.0.label', 'mail settings')
-            ->where('results.items.0.line', 'Stock · smtp.shop.example')
-            ->where('results.items.1.line', 'Webshop · 203.0.113.7'));
+            ->where('results.items.0.line', 'You · Stock · smtp.shop.example')
+            ->where('results.items.1.line', 'You · Webshop · 203.0.113.7'));
     }
 
     public function test_the_filter_chooses_a_project_which_a_new_note_starts_with(): void

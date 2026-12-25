@@ -75,6 +75,7 @@ export const SHAPES = {
     "chevron-down": '<path d="M3.5 6 8 10.5 12.5 6"/>',
     speech: '<path d="M2.5 3h11v7.5H8L5 13v-2.5H2.5z"/>',
     agents: '<circle cx="6" cy="5.5" r="2"/><path d="M2.5 13a3.5 3.5 0 0 1 7 0"/><path d="M10.5 3.8a2 2 0 0 1 0 3.4"/><path d="M11.5 9.8a3.5 3.5 0 0 1 2 3.2"/>',
+    unassigned: '<circle cx="8" cy="8" r="5.5" stroke-dasharray="2.4 1.92"/>',
     "id-card":
         '<rect x="1.8" y="3.2" width="12.4" height="9.6" rx="1.4"/><circle cx="5.6" cy="6.8" r="1.3"/><path d="M3.6 10.6c.4-.8 1.1-1.2 2-1.2s1.6.4 2 1.2M9.3 6.7h2.7M9.3 9.6h2.7"/>',
     layout: '<rect x="2.5" y="3" width="11" height="10" rx="1.5"/><path d="M9 3v10M9 8h4.5"/>',

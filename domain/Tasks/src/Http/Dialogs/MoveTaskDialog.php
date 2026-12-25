@@ -14,7 +14,7 @@ use App\Http\Requests\DialogRequest;
 use Domain\Projects\Contracts\ProjectRecords;
 use Domain\Tasks\Commands\MoveTask\MoveTaskCommand;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Support\TaskChoices;
+use Domain\Tasks\Support\TaskChoiceReader;
 use Override;
 
 /**
@@ -22,7 +22,7 @@ use Override;
  */
 final readonly class MoveTaskDialog extends FormDialog
 {
-    public function __construct(private DialogRequest $request, private TaskChoices $choices) {}
+    public function __construct(private DialogRequest $request, private TaskChoiceReader $choices) {}
 
     /**
      * {@inheritDoc}

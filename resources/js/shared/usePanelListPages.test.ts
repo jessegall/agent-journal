@@ -18,9 +18,8 @@ vi.mock("@inertiajs/vue3", () => ({
     },
 }));
 
-const { HELD_VERSIONS_HEADER, PAGE_COUNTS_HEADER, shownItemsOf, usePanelListPages } = await import(
-    "./usePanelListPages"
-);
+const { PAGE_COUNTS_HEADER } = await import("./useListPages");
+const { HELD_VERSIONS_HEADER, shownItemsOf, usePanelListPages } = await import("./usePanelListPages");
 
 function itemOf(key: string, version: string | null = null): PanelItemData {
     return { key, version } as PanelItemData;

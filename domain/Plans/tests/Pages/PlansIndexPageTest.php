@@ -32,12 +32,10 @@ use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
-use Tests\Support\FillsListPages;
 
 #[PageTest(PlansIndexPage::class)]
 final class PlansIndexPageTest extends EngineTestCase
 {
-    use FillsListPages;
     use SeedsAccounts;
 
     public function test_the_plans_show_newest_number_first(): void
@@ -134,11 +132,12 @@ final class PlansIndexPageTest extends EngineTestCase
         $this->dispatch(
             new UpdateTaskCommand($done->id, UpdateTaskData::new(status: TaskStatus::Completed, outcome: 'Fixed.')),
         );
+
         $this->dispatch(new UpdateTaskCommand($testing->id, UpdateTaskData::new(status: TaskStatus::Testing)));
 
         $this->get('/plans')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items.0.label', "Plan {$plan->number} · Ship it")
-            ->where('results.items.0.line', '1 of 2 tasks done')
+            ->where('results.items.0.line', 'Tester · 1 of 2 tasks done')
             ->where('results.items.0.progress.done', 1)
             ->where('results.items.0.progress.testing', 1)
             ->where('results.items.0.progress.total', 2));
@@ -168,7 +167,7 @@ final class PlansIndexPageTest extends EngineTestCase
         ]);
 
         $this->get('/plans')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('results.items.0.line', $line));
+            ->where('results.items.0.line', "Tester · {$line}"));
 
         $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.facts.0', $line)
@@ -217,31 +216,6 @@ final class PlansIndexPageTest extends EngineTestCase
             ])
             ->where('results.sections.0.isFolded', false)
             ->where('results.sections.2.isFolded', true));
-    }
-
-    public function test_a_section_goes_on_on_the_second_page_with_its_full_count(): void
-    {
-        $cancelled = $this->planWith(PlanStatus::Cancelled);
-        $oldest = $this->plan();
-
-        $this->addRecordsLike(Plan::class, $oldest->id, 49);
-
-        $awaiting = $this->planWith(PlanStatus::AwaitingApproval);
-
-        $this->get('/plans')->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('results.items', 50)
-            ->where('results.items.0.key', $awaiting->id));
-
-        $this->get('/plans?page=2')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where(
-                'results.items',
-                fn (Collection $items): bool => $items->pluck('key')->all() === [$oldest->id, $cancelled->id],
-            )
-            ->where('results.sections', fn (Collection $sections): bool => $sections->pluck('total', 'key')->all() === [
-                PlanStatus::AwaitingApproval->value => 1,
-                PlanStatus::Draft->value => 50,
-                PlanStatus::Completed->value => 1,
-            ]));
     }
 
     public function test_a_search_leaves_only_the_sections_of_what_it_finds(): void
