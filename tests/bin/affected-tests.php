@@ -106,7 +106,8 @@ if ($files === []) {
 }
 
 $environment[TestCase::CHANGED_FILES] = implode("\n", $files);
-$environment[ChangedCode::LINES] = (string) json_encode(changedLinesOf($root, $base ?? 'HEAD', $files), JSON_FORCE_OBJECT);
+// A caller outside the container names the lines too, for a container git cannot read in.
+$environment[ChangedCode::LINES] ??= (string) json_encode(changedLinesOf($root, $base ?? 'HEAD', $files), JSON_FORCE_OBJECT);
 $traced = withChangedConfig(withChangedPackages($files, $root, $base ?? 'HEAD'), $root, $base ?? 'HEAD');
 $selection = new AffectedTestPicker($root)->for($traced);
 
