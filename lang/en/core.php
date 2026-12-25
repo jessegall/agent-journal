@@ -746,6 +746,10 @@ return [
     'frontend.settings.update_log_dialog.title' => 'Log',
     'frontend.shared.format.this_day' => 'Today',
     'frontend.shared.format.day_before' => 'Yesterday',
+    'frontend.sign_in.not_kept' => ':field is not kept',
+    'frontend.sign_in.paste' => 'Paste a secret',
+    'frontend.sign_in.remove_secret' => 'Remove secret',
+    'frontend.sign_in.submit' => 'Sign in',
     'frontend.navigation.path' => 'Path',
     'frontend.navigation.steps_between' => 'Show full path',
     'frontend.words.back' => 'Back',
@@ -1697,6 +1701,12 @@ return [
     'filters.system_log.all' => 'All',
     'filters.system_log.errors' => 'Errors',
     'filters.system_log.warnings' => 'Warnings',
+
+    // ----------[ Sign In ]----------
+
+    'sign_in.key_gone' => 'Secret not found',
+    'sign_in.needed' => 'Needed',
+    'sign_in.not_valid' => 'Not valid',
 
     // ----------[ Search Refused ]----------
 

@@ -4,12 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
-use App\Engine\Domains\Contracts\Journal;
-use App\Engine\Options\None;
-use App\Engine\Options\Option;
-use App\Http\Data\PageComponentData;
-use Domain\Integrations\Contracts\KeySource;
-use Domain\Integrations\Data\KeyLinkData;
+use App\Engine\SignIns\SavedKeyReader;
 use Domain\Integrations\Data\LinkedKeyData;
 use Domain\Integrations\Data\SavedSignInData;
 use Domain\Integrations\Exceptions\ActionRefused;
@@ -17,40 +12,11 @@ use Domain\Integrations\Exceptions\ServiceDraftRefused;
 use SensitiveParameter;
 
 /**
- * Finds the saved keys that sign-ins point at, wherever the journal keeps them.
+ * Puts the saved keys a sign-in points at in their place.
  */
 final readonly class LinkedKeyReader
 {
-    public function __construct(private Journal $journal) {}
-
-    /**
-     * What a user chooses a saved key with; none while nothing in the journal keeps them.
-     *
-     * @return Option<PageComponentData>
-     */
-    public function picker(): Option
-    {
-        return Option::fromValue(array_first($this->sources()))
-            ->map(static fn (KeySource $source): PageComponentData => $source->picker());
-    }
-
-    /**
-     * The name and the page of the owner's key; none when it is gone.
-     *
-     * @param  string  $token
-     * @param  string  $ownerId
-     * @return Option<KeyLinkData>
-     */
-    public function linkTo(string $token, string $ownerId): Option
-    {
-        foreach ($this->sources() as $source) {
-            foreach ($source->linkTo($token, $ownerId) as $link) {
-                return Option::fromValue($link);
-            }
-        }
-
-        return new None();
-    }
+    public function __construct(private SavedKeyReader $savedKeys) {}
 
     /**
      * The sign-in with every key it points at in its place, for one request.
@@ -88,22 +54,8 @@ final readonly class LinkedKeyReader
      */
     private function valueOf(LinkedKeyData $key): string
     {
-        foreach ($this->sources() as $source) {
-            foreach ($source->valueOf($key->token, $key->ownerId)->filter(SavedSignInData::canSend(...)) as $value) {
-                return $value;
-            }
-        }
-
-        throw ActionRefused::signedOut();
-    }
-
-    /**
-     * Everything that keeps keys.
-     *
-     * @return list<KeySource>
-     */
-    private function sources(): array
-    {
-        return $this->journal->extensions()->implementing(KeySource::class)->make();
+        return $this->savedKeys->valueOf($key->token, $key->ownerId)
+            ->filter(SavedSignInData::canSend(...))
+            ->getOrThrow(ActionRefused::signedOut());
     }
 }

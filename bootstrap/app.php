@@ -5,10 +5,10 @@ declare(strict_types=1);
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Http\Exceptions\RecordHidden;
 use App\Http\Middleware\ActAsSignedInUser;
-use App\Http\Middleware\LimitActionResponse;
 use App\Http\Middleware\HoldRequestsDuringUpdate;
 use App\Http\Middleware\InertiaMiddleware;
 use App\Http\Middleware\KeepSensitiveResponsesPrivate;
+use App\Http\Middleware\LimitActionResponse;
 use App\Http\Middleware\LoadChildPage;
 use App\Http\Middleware\RecordActorSign;
 use App\Http\Middleware\RequestQueryRecorder;
@@ -48,6 +48,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Only a form's fields are trimmed: a driver's call keeps its text as it was sent.
         $middleware->remove([TrimStrings::class, ConvertEmptyStringsToNull::class]);
+
+        // What is filled in to sign in to a service may start or end with a space, such as a password.
+        $middleware->trimStrings(except: ['answers.*']);
 
         // A request made while an update holds the journal waits for it, in place of a refusal.
         $middleware->replace(PreventRequestsDuringMaintenance::class, HoldRequestsDuringUpdate::class);

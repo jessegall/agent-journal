@@ -9,7 +9,6 @@ use App\Engine\Options\Some;
 use Domain\JournalLinks\Commands\ChooseTunnel\ChooseTunnelCommand;
 use Domain\JournalLinks\Commands\RecordTunnelState\RecordTunnelStateCommand;
 use Domain\JournalLinks\Dto\TunnelReading;
-use Domain\JournalLinks\Enums\TunnelProvider;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
@@ -27,7 +26,7 @@ final class RecordTunnelStateTest extends EngineTestCase
 
     public function test_an_open_tunnel_gives_its_address_until_it_stops(): void
     {
-        $tunnel = $this->tunnel(TunnelProvider::Ngrok);
+        $tunnel = $this->tunnel('ngrok');
 
         $this->open($tunnel, self::FIRST);
 
@@ -41,7 +40,7 @@ final class RecordTunnelStateTest extends EngineTestCase
 
     public function test_an_address_counts_as_kept_once_a_new_start_gives_it_again(): void
     {
-        $tunnel = $this->tunnel(TunnelProvider::Ngrok);
+        $tunnel = $this->tunnel('ngrok');
 
         $this->open($tunnel, self::FIRST);
 
@@ -51,22 +50,25 @@ final class RecordTunnelStateTest extends EngineTestCase
 
         $this->assertTrue($tunnel->refresh()->isAddressTemporary(), 'The same start says nothing of the next.');
 
-        $this->dispatch(new ChooseTunnelCommand(TunnelProvider::Ngrok));
+        $this->dispatch(new ChooseTunnelCommand('ngrok'));
         $this->open($tunnel, self::FIRST);
 
         $this->assertFalse($tunnel->refresh()->isAddressTemporary());
 
-        $this->dispatch(new ChooseTunnelCommand(TunnelProvider::Ngrok));
+        $this->dispatch(new ChooseTunnelCommand('ngrok'));
         $this->open($tunnel, self::SECOND);
 
         $this->assertTrue($tunnel->refresh()->isAddressTemporary());
     }
 
-    public function test_the_address_of_tunler_stays(): void
+    public function test_an_address_the_service_always_gives_stays(): void
     {
-        $tunnel = $this->tunnel(TunnelProvider::Tunler);
+        $tunnel = $this->tunnel('tunler');
 
-        $this->open($tunnel, 'https://journal-abc.tunler.example');
+        $address = new Some('https://journal-abc.tunler.example');
+        $reading = new TunnelReading(TunnelStatus::Open, $address, isAddressKept: true);
+
+        $this->dispatch(new RecordTunnelStateCommand($tunnel->id, $reading));
 
         $this->assertFalse($tunnel->refresh()->isAddressTemporary());
     }
@@ -74,7 +76,7 @@ final class RecordTunnelStateTest extends EngineTestCase
     /**
      * A chosen tunnel of the service.
      */
-    private function tunnel(TunnelProvider $provider): JournalTunnel
+    private function tunnel(string $provider): JournalTunnel
     {
         $this->actingOwner();
 

@@ -8,11 +8,12 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\SignIns\Data\SavedKeyLinkData;
+use App\Engine\SignIns\SavedKeyReader;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Integrations\Data\IntegrationActionLineData;
 use Domain\Integrations\Data\IntegrationDefinitionData;
 use Domain\Integrations\Data\IntegrationOverviewData;
-use Domain\Integrations\Data\KeyLinkData;
 use Domain\Integrations\Http\Requests\IntegrationRequest;
 use Domain\Integrations\Http\Support\IntegrationCallReader;
 use Domain\Integrations\Http\Support\IntegrationHistoryReader;
@@ -21,7 +22,6 @@ use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationCall;
 use Domain\Integrations\Policies\IntegrationAccountPolicy;
-use Domain\Integrations\Support\LinkedKeyReader;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -42,7 +42,7 @@ final readonly class IntegrationOverviewResolver implements PageResolver
         private IntegrationHistoryReader $history,
         private IntegrationCallReader $calls,
         private IntegrationReachReader $reaches,
-        private LinkedKeyReader $keys,
+        private SavedKeyReader $keys,
         private IntegrationAccountPolicy $policy,
         private CurrentActor $current,
     ) {}
@@ -111,7 +111,7 @@ final readonly class IntegrationOverviewResolver implements PageResolver
      * The saved key the integration signs in with, for its owner, who alone can open it.
      *
      * @param  IntegrationAccount  $account
-     * @return Option<KeyLinkData>
+     * @return Option<SavedKeyLinkData>
      */
     private function keyOf(IntegrationAccount $account): Option
     {

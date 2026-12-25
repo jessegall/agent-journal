@@ -7,7 +7,6 @@ namespace Domain\JournalLinks\Resources;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
-use Domain\JournalLinks\Enums\TunnelProvider;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -23,7 +22,8 @@ final class JournalTunnelResource extends JournalResource
 {
     /**
      * @param  string  $id
-     * @param  TunnelProvider  $provider
+     * @param  Option<string>  $signerActorId
+     * @param  string  $provider
      * @param  string  $name
      * @param  Option<string>  $server
      * @param  Option<string>  $keyReference  names the sealed key; it is never sent out
@@ -32,12 +32,17 @@ final class JournalTunnelResource extends JournalResource
      * @param  Option<string>  $address
      * @param  bool  $isAddressKept
      * @param  Option<string>  $changedAt
+     * @param  Option<string>  $username
+     * @param  Option<string>  $ownAddress
+     * @param  bool  $isKeyShared
+     * @param  Option<string>  $signedInAt
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      */
     public function __construct(
         public readonly string $id,
-        public readonly TunnelProvider $provider,
+        public readonly Option $signerActorId,
+        public readonly string $provider,
         public readonly string $name,
         public readonly Option $server,
         #[Hidden]
@@ -47,6 +52,10 @@ final class JournalTunnelResource extends JournalResource
         public readonly Option $address,
         public readonly bool $isAddressKept,
         public readonly Option $changedAt,
+        public readonly Option $username,
+        public readonly Option $ownAddress,
+        public readonly bool $isKeyShared,
+        public readonly Option $signedInAt,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
     ) {}
