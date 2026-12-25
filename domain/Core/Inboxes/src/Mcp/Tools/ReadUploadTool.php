@@ -22,11 +22,11 @@ use Override;
 /**
  * Gives an agent a file given in one of its inboxes: a text file as text, an image or a sound as itself.
  */
-#[SafeWithOutsiders(onlyOnThatChat: true)]
 #[Name('uploads_read')]
+#[Policy(Inbox::class, Authorize::Read)]
+#[SafeWithOutsiders(onlyOnThatChat: true)]
 #[UseWords('inboxes.mcp.tools.read_upload.done')]
 #[Description('inboxes.mcp.tools.read_upload.description')]
-#[Policy(Inbox::class, Authorize::Read)]
 final class ReadUploadTool extends JournalTool
 {
     /**

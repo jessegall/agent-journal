@@ -5,7 +5,7 @@ import CountBadge from "@components/display/CountBadge.vue";
 import Popover from "@components/menu/Popover.vue";
 import SidebarRow from "@components/shell/SidebarRow.vue";
 import NotificationList from "../components/layout/NotificationList.vue";
-import { ANCHOR_GAP } from "@/composables/fixedPosition";
+import { ANCHOR_GAP } from "@shared/fixedPosition";
 import { useHealth } from "@shared/health";
 import { showToast } from "@shared/toasts";
 import { translate } from "@shared/translate";
@@ -22,9 +22,7 @@ defineProps<{
     isMini?: boolean;
 }>();
 
-/**
- * From the end of the row to the panel, over the edge of the sidebar.
- */
+const NOTIFICATIONS_ROUTE = "notifications.index";
 const PANEL_GAP = 15;
 
 // ----------[ State ]----------
@@ -43,9 +41,9 @@ const health = useHealth();
 const bell = computed(() => page.props.notificationBell);
 const unread = computed(() => page.props.unreadNotifications);
 const recent = computed(() => page.props.recentNotificationItems);
-
 const alertCount = computed(() => health.value?.alerts.length ?? 0);
 const count = computed(() => unread.value + alertCount.value);
+const isCurrent = computed(() => page.props.navigationCurrent.includes(NOTIFICATIONS_ROUTE));
 
 const label = computed(() => {
     const unreadWords = unread.value === 0 ? null : `${unread.value} ${bell.value.unreadLabel}`;
@@ -86,6 +84,7 @@ function openBeside(event: MouseEvent): void {
                 :label="bell.label"
                 :is-mini="isMini"
                 :is-held="isOpen"
+                :is-current="isCurrent"
                 :aria-label="label"
                 :aria-expanded="isOpen"
                 aria-haspopup="dialog"

@@ -8,9 +8,12 @@ use App\Drivers\Contracts\LockedFileSource;
 use App\Engine\Docker\Contracts;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\DockerImage;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\ProviderImageDescriber;
 use App\Engine\Drivers\Dto\DriverLock;
+use App\Engine\Files\Contracts\TemporaryFolderSource;
+use App\Engine\Files\Dto\TemporaryFolder;
 use App\Engine\Sessions\Dto\ImageDefinition;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
@@ -20,13 +23,19 @@ use Override;
  * The agent image of a provider: the shared base recipe with the provider's own steps inserted at its marker, written
  * with both recipes' files and the locks of the machine's platform into a build folder.
  */
-final readonly class AgentImageBuilder implements ProviderImageDescriber
+final readonly class AgentImageBuilder implements ProviderImageDescriber, TemporaryFolderSource
 {
     private const string PROVIDER_STEPS_MARKER = '# driver';
 
     private const string BASE_MARKER = '{{ base }}';
 
     private const string IMAGE_PREFIX = 'journal-agent-';
+
+    /**
+     * How long, in seconds, the build folder of an image stays after its last use. It holds some 250 MB of downloads,
+     * which are fetched again when it is built once more, and every change of an image makes another one.
+     */
+    private const int BUILD_KEPT_SECONDS = 86_400;
 
     /**
      * The files an image shares with a terminal, under the terminal's resources.
@@ -52,6 +61,7 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
         private AgentImageLockReader $locks,
         private LockedFileSource $lockedFiles,
         private ImageKeyCalculator $keys,
+        private AccountProviderRegistry $providers,
         #[Config('journal.docker.agent_images_root')]
         private string $imagesRoot,
     ) {}
@@ -124,6 +134,23 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
         foreach ($this->locks->files($provider, $platform) as $file) {
             $this->lockedFiles->fetch($file, "{$folder}/{$file->path}");
         }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function temporaryFolders(): array
+    {
+        $folders = [];
+
+        foreach ($this->providers->all() as $provider) {
+            $folders[] = TemporaryFolder::in($this->imagesFolder($provider->key()))
+                ->keptFor(self::BUILD_KEPT_SECONDS)
+                ->sinceWritten('Dockerfile');
+        }
+
+        return $folders;
     }
 
     /**

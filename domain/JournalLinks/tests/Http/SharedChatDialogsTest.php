@@ -13,8 +13,8 @@ use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(InviteJournalDialog::class)]
 #[Tests(JoinJournalDialog::class)]
+#[Tests(InviteJournalDialog::class)]
 #[Tests(SharedChatEntrySource::class)]
 final class SharedChatDialogsTest extends EngineTestCase
 {

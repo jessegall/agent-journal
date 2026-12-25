@@ -17,7 +17,7 @@ main() {
     trap close EXIT
     trap 'exit 130' INT
     trap 'exit 143' TERM HUP
-    FOLDER=$(mktemp -d)
+    FOLDER=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX")
     open_relay "${origin#http://}"
     write_config
     run "$@" || status=$?

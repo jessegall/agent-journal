@@ -16,6 +16,7 @@ use Illuminate\Database\Query;
  */
 trait NamesRecords
 {
+
     // ----------[ Getters ]----------
 
     /**

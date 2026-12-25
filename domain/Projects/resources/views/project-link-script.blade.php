@@ -18,7 +18,7 @@ main() {
     require_tools
     folder=$(pwd -P)
     remote=$(git_remote)
-    private=$(mktemp -d)
+    private=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX")
     # shellcheck disable=SC2064
     trap "rm -rf -- '$private'; release_held_screen" EXIT
     if ! command -v jq > /dev/null 2>&1; then

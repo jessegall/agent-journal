@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Tests;
 
+use App\Engine\Files\Jobs\TemporaryFolderCleaner;
 use App\Engine\Sessions\Dto\SourceImage;
 use Domain\Toolkits\Dto\StagedFile;
 use Domain\Toolkits\Exceptions\ImageContextRefused;
@@ -14,14 +15,37 @@ use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
+use Tests\Support\LeavesTemporaryFolders;
 
 #[Tests(ToolkitImageBuilder::class)]
 final class ToolkitImageBuilderTest extends EngineTestCase
 {
+    use LeavesTemporaryFolders;
+
     /**
      * The folder this test's images are written in.
      */
     private string $imagesRoot;
+
+    public function test_a_context_goes_a_day_after_its_last_use_and_one_that_was_staged_after_an_hour(): void
+    {
+        $this->assertLeftFoldersGo("{$this->imagesRoot}/contexts", 86_400, writtenFile: 'Dockerfile');
+        $this->assertLeftFoldersGo("{$this->imagesRoot}/staging", 3_600);
+    }
+
+    public function test_a_context_that_is_used_again_counts_as_used_now(): void
+    {
+        $builder = $this->app->make(ToolkitImageBuilder::class);
+        $context = $builder->installImage('journal-tool-1', 'FROM scratch', [])->contextFolder();
+
+        touch("{$context}/Dockerfile", now()->subDays(2)->getTimestamp());
+
+        $builder->installImage('journal-tool-1', 'FROM scratch', []);
+
+        $this->app->call([new TemporaryFolderCleaner(), 'handle']);
+
+        $this->assertDirectoryExists($context);
+    }
 
     public function test_an_assembled_image_copies_only_its_sources_and_links_only_the_named_programs(): void
     {

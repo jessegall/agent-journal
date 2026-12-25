@@ -21,8 +21,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One help page about a subject of the journal, such as how its automations work.
  */
 #[TypeScript]
-#[Route('/help/subjects/{subject}/{page}', 'help.subjects.show', ['auth'])]
 #[PageRequest(HelpSubjectShowRequest::class)]
+#[Route('/help/subjects/{subject}/{page}', 'help.subjects.show', ['auth'])]
 final class HelpSubjectPage extends HelpPageLayout
 {
     #[Hidden, FromContainer(HelpContentsBuilder::class)]

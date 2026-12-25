@@ -28,10 +28,10 @@ use Override;
 /**
  * @extends IndexTool<Message>
  */
-#[SafeWithOutsiders(onlyOnThatChat: true)]
 #[Name('messages_index')]
-#[Description('inboxes.mcp.tools.index_messages.description')]
 #[Policy(Inbox::class, Authorize::Read)]
+#[SafeWithOutsiders(onlyOnThatChat: true)]
+#[Description('inboxes.mcp.tools.index_messages.description')]
 final class IndexMessagesTool extends IndexTool
 {
     private const int BODY_LENGTH = 200;

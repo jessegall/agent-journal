@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { dateTime } from "@shared/format";
-import { Link } from "@inertiajs/vue3";
 import PageActionButton from "@components/button/PageActionButton.vue";
+import ReaderLineText from "@components/reader/ReaderLineText.vue";
 import UsageBar from "@components/feedback/UsageBar.vue";
 import type { ReaderLineData } from "@/generated/types/core";
 import { useShownPaths } from "@shared/shownPath";
@@ -32,16 +32,7 @@ const { shown } = useShownPaths();
                 :class="{ 'px-6': isInset, 'hover:bg-hover': line.href }"
             >
                 <div class="min-w-0 flex-1">
-                    <template v-if="line.href">
-                        <Link
-                            :href="line.href"
-                            class="text-text after:absolute after:inset-0"
-                            v-text="shown(line.text)"
-                        />
-                    </template>
-                    <template v-else>
-                        <p class="whitespace-pre-wrap text-text" v-text="shown(line.text)" />
-                    </template>
+                    <ReaderLineText :text="line.text" :href="line.href" />
                     <template v-if="line.line">
                         <p class="text-small text-text-3" data-line-under v-text="shown(line.line)" />
                     </template>

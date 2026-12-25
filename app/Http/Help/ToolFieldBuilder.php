@@ -55,17 +55,17 @@ final readonly class ToolFieldBuilder
         $choices = array_map($this->choiceOf(...), $held->shapes());
         $description = $schema->description()->map($this->texts->htmlOf(...));
 
-        return new ToolFieldData(
-            $name,
-            ToolTypeLabel::of($schema),
-            $isRequired,
-            $schema->isList(),
-            $description,
-            $held->values(),
-            $this->fieldsOf($held),
-            $choices,
-            self::exampleOf($held, $schema),
-        );
+        return ToolFieldData::from([
+            'name' => $name,
+            'typeLabel' => ToolTypeLabel::of($schema),
+            'isRequired' => $isRequired,
+            'isList' => $schema->isList(),
+            'description' => $description,
+            'values' => $held->values(),
+            'fields' => $this->fieldsOf($held),
+            'choices' => $choices,
+            'example' => self::exampleOf($held, $schema),
+        ]);
     }
 
     /**
@@ -73,7 +73,10 @@ final readonly class ToolFieldBuilder
      */
     private function choiceOf(ToolSchema $shape): ToolChoiceData
     {
-        return new ToolChoiceData($shape->label(), $this->fieldsOf($shape));
+        return ToolChoiceData::from([
+            'label' => $shape->label(),
+            'fields' => $this->fieldsOf($shape),
+        ]);
     }
 
     /**
@@ -92,8 +95,14 @@ final readonly class ToolFieldBuilder
             $held->isObject() => new None(),
             $held->isNumber() => self::literal($values[0] ?? (string) $held->lowest()),
             $held->isSwitch() => self::literal('true'),
-            $values !== [] => new Some(new ToolExampleData($values[0], ToolExampleType::Value)),
-            default => new Some(new ToolExampleData(self::wordsOf($field), ToolExampleType::Words)),
+            $values !== [] => new Some(ToolExampleData::from([
+                'text' => $values[0],
+                'type' => ToolExampleType::Value,
+            ])),
+            default => new Some(ToolExampleData::from([
+                'text' => self::wordsOf($field),
+                'type' => ToolExampleType::Words,
+            ])),
         };
     }
 
@@ -105,7 +114,10 @@ final readonly class ToolFieldBuilder
      */
     private static function literal(string $text): Option
     {
-        return new Some(new ToolExampleData($text, ToolExampleType::Literal));
+        return new Some(ToolExampleData::from([
+            'text' => $text,
+            'type' => ToolExampleType::Literal,
+        ]));
     }
 
     /**

@@ -107,6 +107,7 @@ use Override;
  * @property-read int|null $refused_stops_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> active()
+ * @method static \App\Engine\Domains\ModelQuery<static> changedSince(\Carbon\CarbonInterface $since)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActors(list<string> $actorIds)
@@ -333,6 +334,7 @@ final class DriverRun extends RootModel
     public function listen(ObservedHookCall $observed): DriverRunHookCall
     {
         $call = $observed->call;
+        $observedInRun = $observed->ofRunThat(wasStopped: $this->is_stop_requested);
         $isLate = $this->isBeforeNewest($call);
         $turnId = $this->turnIdFor($call, $isLate);
         $nativeSubagentKey = $this->hooks()->callingSubagentOf($call->payload)->map($this->nativeSubagentKeyOf(...));
@@ -354,7 +356,7 @@ final class DriverRun extends RootModel
         }
 
         $hookCall = $this->createHookCall(
-            $observed,
+            $observedInRun,
             CreateDriverRunHookCallData::of($observed, $turnId, $nativeSubagentKey),
         );
 
@@ -461,6 +463,9 @@ final class DriverRun extends RootModel
         $this->assertOpen();
         $this->assertWorksOn($turnId);
 
+        // A second stop of one turn finds none in hand any more in a terminal.
+        $stoppedTurnId = $this->current_turn_id->orElse($this->newestHookCallTurnId());
+
         $isTerminal = $this->type->is(DriverRunType::Terminal);
         $endedTurnId = $this->current_turn_id->filter(static fn (): bool => $isTerminal);
 
@@ -470,7 +475,7 @@ final class DriverRun extends RootModel
 
         $this->save();
 
-        $this->raise(new DriverRunStopRequested($this->id, $this->actor_id, $this->subject));
+        $this->raise(new DriverRunStopRequested($this->id, $this->actor_id, $this->subject, $stoppedTurnId));
     }
 
     /**
@@ -1548,6 +1553,17 @@ final class DriverRun extends RootModel
     }
 
     /**
+     * The turn the newest hook call of the run belongs to; none when there is no call or it names none.
+     *
+     * @return Option<string>
+     */
+    private function newestHookCallTurnId(): Option
+    {
+        return $this->newestHookCalls()->select(['id', 'turn_id'])->option()
+            ->flatMap(static fn (DriverRunHookCall $call): Option => $call->turn_id);
+    }
+
+    /**
      * What the newest hook call was, without what its driver sent with it, which can be large.
      *
      * @return Option<DriverRunHookCall>
@@ -1773,6 +1789,18 @@ final class DriverRun extends RootModel
     protected function forActors(Builder $query, array $actorIds): void
     {
         $query->whereIn('actor_id', $actorIds);
+    }
+
+    /**
+     * Limits the runs to those in which something happened since the time.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $since
+     */
+    #[Scope]
+    protected function changedSince(Builder $query, CarbonInterface $since): void
+    {
+        $query->where('updated_at', '>=', $since);
     }
 
     /**

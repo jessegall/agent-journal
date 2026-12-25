@@ -479,3 +479,13 @@ print_alive() {
         ! kill -0 "$pid" 2> /dev/null || printf '%s\n' "$pid"
     done
 }
+
+# Whether the journal command of the chat still runs, or the waiter beside its driver.
+#   is_chat_running <processes> <chat folder>
+is_chat_running() {
+    local pid
+    pid=$(jq -r '.pid // empty' "$2/running.json" 2> /dev/null)
+    [ -z "$pid" ] || ! printf '%s\n' "$1" | grep "^$pid .*launcher\.sh" > /dev/null || return 0
+    pid=$(cat "$2/wake.lock/pid" 2> /dev/null)
+    [ -n "$pid" ] && printf '%s\n' "$1" | grep "^$pid .*wait-for-work\.sh" > /dev/null
+}

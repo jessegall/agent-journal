@@ -49,6 +49,7 @@ final readonly class SubagentCleaner
     public function retire(Agent $agent, array $lostFiles = []): void
     {
         $this->statusFor($agent, $lostFiles)->assertFree();
+
         $this->drivers->cleanUp($agent->actor_id, $lostFiles);
 
         $agent->dismiss($this->progressOf($agent));

@@ -64,7 +64,7 @@ return [
     'mcp.tools.update.document.description' => 'The id of the document.',
     'mcp.tools.update.status.description' => 'The new status.',
     'mcp.tools.update.title.description' => 'The title, in one line.',
-    'mcp.tools.index.description' => 'Lists every document, whoever wrote it, a page at a time, newest first, with its id, number, title, summary and status.',
+    'mcp.tools.index.description' => 'Lists documents a page at a time, newest first, with their id, number, title, summary and status: yours, those of your subagents and what a user wrote, unless whose says otherwise.',
     'mcp.tools.read.chapter.description' => 'With the scope chapter: its number or its heading, as the scope chapters gives them.',
     'mcp.tools.read.description' => 'Reads a document, whoever wrote it: its summary, its chapters, one chapter, some lines or the whole text, of the newest or an earlier revision.',
     'mcp.tools.read.document.description' => 'The id of the document.',

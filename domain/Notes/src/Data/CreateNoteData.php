@@ -19,7 +19,7 @@ final class CreateNoteData extends CommandData
     /**
      * @param  string  $title
      * @param  string  $text
-     * @param  Option<string>  $project  the project it is kept with; none for the one its writer works in
+     * @param  Option<string>  $project  its project, or "none" for no project; none for the one its writer works in
      */
     public function __construct(
         #[Trimmed]

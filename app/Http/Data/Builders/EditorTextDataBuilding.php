@@ -10,6 +10,7 @@ use App\Engine\Data\ValueBuilding;
 use App\Engine\Options\Option;
 use App\Http\Data\EditorTextData;
 use App\Http\Data\PageActionData;
+use App\Http\Data\RecordNameData;
 use App\Http\Menus\Data\MenuReferenceData;
 
 /**
@@ -164,6 +165,17 @@ final class EditorTextDataBuilding extends ValueBuilding
     public function placeholders(array $placeholders): self
     {
         return $this->with('placeholders', $placeholders);
+    }
+
+    /**
+     * The builder with the record names set.
+     *
+     * @param  array<string, RecordNameData>  $recordNames
+     * @return self
+     */
+    public function recordNames(array $recordNames): self
+    {
+        return $this->with('recordNames', $recordNames);
     }
 
     /**

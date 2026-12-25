@@ -5,7 +5,7 @@ set -u
 
 main() {
     local folder driver terminal
-    folder=$(mktemp -d)
+    folder=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX")
     script -q -c "stty rows 20 columns 80; exec sh '$1' sh '$2' '$folder/pid'" /dev/null > /dev/null 2>&1 < /dev/null &
     terminal=$!
     until [ -s "$folder/pid" ]; do sleep 0.05; done

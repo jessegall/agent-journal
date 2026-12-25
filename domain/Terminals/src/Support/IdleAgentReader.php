@@ -35,11 +35,11 @@ final readonly class IdleAgentReader
         $chats = TerminalChat::query()
             ->forAgents(array_values($actorIds->unique()->all()))
             ->get()
-            ->filter(fn (TerminalChat $chat): bool => $this->isIdle($chat, self::REST_MINUTES))
+            ->filter($this->isIdle(?, self::REST_MINUTES))
             ->keyBy('agent_actor_id');
 
         // As a closure of its own, as has() takes the key a filter also passes for a second one to look for.
-        return $actorIds->filter(static fn (string $actorId): bool => $chats->has($actorId))
+        return $actorIds->filter($chats->has(?))
             ->map(static fn (string $actorId): TerminalChat => $chats[$actorId]);
     }
 
@@ -49,6 +49,7 @@ final readonly class IdleAgentReader
     public function isIdle(TerminalChat $chat, int $minutes): bool
     {
         $run = $chat->driverRun;
+
         $isAtWork = $run->isActive()
             && ($run->isTurnOpen() || $run->hasSubagentAtWork() || $run->hasTaskAtWork());
 
@@ -64,6 +65,6 @@ final readonly class IdleAgentReader
             ->ofSubagentsOf($chat->agent_actor_id)
             ->connected()
             ->get()
-            ->every(fn (TerminalChat $subagent): bool => $this->isIdle($subagent, $minutes));
+            ->every($this->isIdle(?, $minutes));
     }
 }

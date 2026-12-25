@@ -33,6 +33,14 @@ final class ReaderLineData extends JournalData
     ) {}
 
     /**
+     * The line with another text.
+     */
+    public function saying(string $text): self
+    {
+        return clone ($this, ['text' => $text]);
+    }
+
+    /**
      * A line of text with its note at the end.
      */
     public static function withNote(string $text, string $note): self

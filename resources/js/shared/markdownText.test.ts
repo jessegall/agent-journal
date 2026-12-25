@@ -44,6 +44,15 @@ it("writes only the changed block anew, and leaves every other as it was", () =>
     );
 });
 
+it("shows a paragraph written over several lines as one, and gives its lines back", () => {
+    const text = "Toolkits are shared\nby everyone.\n\n1. Is it there?\n   Then use it.\n\n```\none\ntwo\n```";
+    const { editor, markdown } = opened(text);
+
+    expect(editor.getText({ blockSeparator: "|" })).toContain("Toolkits are shared by everyone.|");
+    expect(editor.getText({ blockSeparator: "|" })).toContain("Is it there? Then use it.|one\ntwo");
+    expect(markdown.write()).toBe(text);
+});
+
 it.each([
     ["a_b_c and 2 < 3 & 4", "a_b_c and 2 < 3 & 4!"],
     ["<details>x</details>", "<details>x</details>!"],

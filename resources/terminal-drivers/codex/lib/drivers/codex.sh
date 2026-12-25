@@ -1,6 +1,7 @@
 . "$JOURNAL_BUNDLE/lib/project-tools-commands.sh"
 . "$JOURNAL_BUNDLE/lib/project-skills.sh"
 . "$JOURNAL_BUNDLE/lib/newest-script.sh"
+. "$JOURNAL_BUNDLE/lib/sign-ins/codex.sh"
 
 # The project's tools as Codex skills: each command file a skill folder that Codex runs only when asked by name.
 write_project_tool_skills() {
@@ -9,6 +10,8 @@ write_project_tool_skills() {
         name=${command##*/}
         name=${name%.md}
         folder="$target/$name"
+        # A skill of the project under that name is a link, and nothing is written through it.
+        [ ! -L "$folder" ] || rm -f -- "$folder" || return 1
         mkdir -p "$folder/agents" || return 1
         {
             printf '%s\n' '---' "name: $name"
@@ -25,8 +28,8 @@ print_usage_reader() {
 
 prepare_driver() {
     local config=$1 origin=$2 mcp_url authentication
-    copy_project_skills "$JOURNAL_PROJECT_ROOT/.agents/skills" "$config/skills" || return 1
-    copy_project_skills "$JOURNAL_PROJECT_ROOT/.codex/skills" "$config/skills" || return 1
+    link_project_skills "$JOURNAL_PROJECT_ROOT/.agents/skills" "$config/skills" || return 1
+    link_project_skills "$JOURNAL_PROJECT_ROOT/.codex/skills" "$config/skills" || return 1
     write_project_tool_skills "$config/skills" || return 1
     write_project_commands "$config/prompts" || return 1
     # Codex knows only its own slash commands, so /prompts:journal sends /journal, which the hook answers.
@@ -40,16 +43,15 @@ prepare_driver() {
             then .command |= sub("^journal-hook "; ("sh " + $hook + " ")) else . end)
     ' "$JOURNAL_BUNDLE/codex-hooks.json" > "$config/hooks.json" || return 1
 
-    authentication="${CODEX_HOME:-$HOME/.codex}/auth.json"
-    if [ -f "$authentication" ]; then
-        cp "$authentication" "$config/auth.json" && chmod 600 "$config/auth.json" || return 1
-    fi
+    authentication=$(print_own_sign_in) || return 1
+    # Codex reads and renews the sign-in through the link.
+    [ ! -f "$authentication" ] || ln -s "$authentication" "$config/auth.json" || return 1
 }
 
 run_provider() {
     local config=$1 model=$2 effort=$3
     shift 3
-    # The bundle supplies the hooks; the driver runs in the project, so its AGENTS.md loads; its skills were copied into the chat folder.
+    # The bundle supplies the hooks; the driver runs in the project, so its AGENTS.md loads; its skills are linked in the chat folder.
     set -- codex --no-daemon --dangerously-bypass-hook-trust --cd "$JOURNAL_PROJECT_ROOT" \
         --model "$model" --config "model_reasoning_effort=\"$effort\"" ${JOURNAL_WEB_FLAG:+"$JOURNAL_WEB_FLAG"} "$@"
     # The waiter beside the driver hands it a line when work waits.

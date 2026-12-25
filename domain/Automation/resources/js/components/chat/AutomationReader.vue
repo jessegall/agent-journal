@@ -138,7 +138,12 @@ function flip(): void {
                     <AutomationCheck :key="automation.id" :automation="automation" />
                 </template>
                 <template v-if="automation.text">
-                    <AutomationText :automation="automation" :can-change="canChange" @change="change" />
+                    <AutomationText
+                        :automation="automation"
+                        :shown-text="automationReader.shownText"
+                        :can-change="canChange"
+                        @change="change"
+                    />
                 </template>
                 <template v-if="Object.keys(automation.actionDetails).length > 0">
                     <ActionDetails :automation="automation" />

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Accounts\Contracts;
 
 use App\Engine\Drivers\Accounts;
+use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Option;
 use Illuminate\Container\Attributes\Bind;
@@ -51,9 +52,27 @@ interface LoginFileWriter
     public function erase(string $accountId, AccountProvider $provider): void;
 
     /**
+     * Removes the folder of each account that is not named, once nothing was written in it for a day.
+     *
+     * @param  list<string>  $accountIds
+     */
+    public function removeFoldersExcept(array $accountIds): void;
+
+    /**
      * Copies the session transcripts of one account to another, so agents moved there resume where they were.
      */
     public function copySessions(string $accountId, string $newAccountId): void;
+
+    /**
+     * Removes the transcripts of the session from the folder of every one of the accounts, as agents that moved took a copy
+     * along.
+     *
+     * @param  string  $sessionId
+     * @param  list<string>  $accountIds
+     *
+     * @throws AccountRefused while one of them is still there
+     */
+    public function removeSession(string $sessionId, array $accountIds): void;
 
     /**
      * The path of the account's login file for the provider.

@@ -277,7 +277,23 @@ final class ClosingWordsState extends ActorState
 
         $known = [...array_column($own, 'body'), ...$texts];
 
-        return $refused->filterNot(static fn (string $words): bool => array_any($known, str_contains(?, $words)));
+        return $refused
+            ->filterNot(static fn (string $words): bool => array_any($known, str_contains(?, $words)))
+            ->filterNot(self::isMadeOf(?, $known));
+    }
+
+    /**
+     * Whether nothing of the words is left without the texts, as a text that was cut stands in several messages.
+     *
+     * @param  string  $words
+     * @param  list<string>  $texts
+     * @return bool
+     */
+    private static function isMadeOf(string $words, array $texts): bool
+    {
+        $rest = str_replace(array_map(trim(...), $texts), '', $words);
+
+        return Option::fromValue(trim($rest))->isEmpty();
     }
 
     /**

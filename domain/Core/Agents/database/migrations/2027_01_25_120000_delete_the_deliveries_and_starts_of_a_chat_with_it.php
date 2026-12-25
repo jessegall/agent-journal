@@ -28,6 +28,7 @@ return new class extends Migration
 
             Schema::table($name, static function (Blueprint $table): void {
                 $table->char('inbox_id', 26)->change();
+
                 $table->foreign('inbox_id')->references('id')->on('inboxes')->cascadeOnDelete();
             });
         }
@@ -38,6 +39,7 @@ return new class extends Migration
         foreach (self::TABLES as $name) {
             Schema::table($name, static function (Blueprint $table): void {
                 $table->dropForeign(['inbox_id']);
+
                 $table->string('inbox_id', 64)->change();
             });
         }

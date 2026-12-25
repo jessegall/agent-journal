@@ -42,6 +42,21 @@ final class DocumentShowPageTest extends EngineTestCase
             ->missing('panel.openKey'));
     }
 
+    public function test_a_record_the_text_names_by_its_id_comes_with_its_number_and_page(): void
+    {
+        $this->actor();
+
+        $named = $this->document();
+        $document = $this->document();
+
+        $this->writeLater($document, "See document:{$named->id}.");
+
+        $this->get(route('documents.show', $document->id))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('text.body', "See document:{$named->id}.")
+            ->where("text.recordNames.document:{$named->id}.label", "document {$named->number}")
+            ->where("text.recordNames.document:{$named->id}.href", route('documents.show', $named->id)));
+    }
+
     public function test_what_is_typed_is_saved_and_an_emptied_text_stays_empty(): void
     {
         $this->actor();

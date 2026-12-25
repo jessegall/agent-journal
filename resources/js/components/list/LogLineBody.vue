@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import Icon from "@components/icon/Icon.vue";
+import LinkedText from "@components/text/LinkedText.vue";
 
 /** The heading and text of a log line. */
 
@@ -22,5 +23,5 @@ defineProps<{
             </span>
         </template>
     </p>
-    <p class="whitespace-pre-wrap text-text [overflow-wrap:anywhere]" v-text="text" />
+    <p class="whitespace-pre-wrap text-text [overflow-wrap:anywhere]"><LinkedText :text="text" /></p>
 </template>

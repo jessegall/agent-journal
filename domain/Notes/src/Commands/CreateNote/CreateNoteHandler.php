@@ -7,6 +7,7 @@ namespace Domain\Notes\Commands\CreateNote;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\Some;
 use Domain\Notes\Data\CreateNoteData;
 use Domain\Notes\Jobs\ShowNewNote;
 use Domain\Notes\Models\Note;
@@ -19,7 +20,8 @@ final readonly class CreateNoteHandler extends CommandHandler
     public function __construct(private NoteProjectFinder $projects) {}
 
     /**
-     * Creates the note in its project, or in the one its writer works in, and shows it in the chat of that work.
+     * Creates the note in the project the writer names, outside every one, or in the project the writer works in, and
+     * shows it in the chat of that work.
      *
      * @param  Actor  $actor
      * @param  CreateNoteData  $data
@@ -27,9 +29,9 @@ final readonly class CreateNoteHandler extends CommandHandler
      */
     public function handle(Actor $actor, CreateNoteData $data): Generator
     {
-        $projectId = $data->project
-            ->map($this->projects->named(...))
-            ->getOrCall(fn (): string => $this->projects->ofWork($actor));
+        $projectId = $data->project->isDefined()
+            ? $data->project->flatMap($this->projects->chosen(...))
+            : new Some($this->projects->ofWork($actor));
 
         $note = Note::create($actor, $projectId, $data);
 

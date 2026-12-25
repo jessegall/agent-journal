@@ -74,6 +74,7 @@ final readonly class AutomationStartReader
      * @param  AutomationExample  $example
      * @param  array<string, ActionDescriptionData>  $actions  what each action says of itself, by its key
      * @param  array<string, Icon>  $icons  the icon of each event, by its key
+     * @return AutomationExampleData
      */
     private static function cardOf(AutomationExample $example, array $actions, array $icons): AutomationExampleData
     {
@@ -99,6 +100,7 @@ final readonly class AutomationStartReader
      *
      * @param  AutomationExample  $example
      * @param  array<string, Icon>  $icons  the icon of each event, by its key
+     * @return Icon
      */
     private static function whenIconOf(AutomationExample $example, array $icons): Icon
     {

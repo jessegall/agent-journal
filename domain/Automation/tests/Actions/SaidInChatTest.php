@@ -37,9 +37,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use RuntimeException;
 use Tests\Support\EngineTestCase;
 
-#[CoversClass(MessageCreatedSource::class)]
 #[CoversClass(CauseReader::class)]
 #[CoversClass(ShowAutomationRun::class)]
+#[CoversClass(MessageCreatedSource::class)]
 final class SaidInChatTest extends EngineTestCase
 {
     use AutomatesChats;

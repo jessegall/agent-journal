@@ -7,6 +7,7 @@ namespace Domain\Comments\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use Domain\Comments\Models\Comment;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -22,6 +23,7 @@ final class CommentExcerptData extends JournalData
      * @param  Option<string>  $quote  the words the comment is about
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $writerName,
         public readonly string $text,
@@ -29,10 +31,10 @@ final class CommentExcerptData extends JournalData
     ) {}
 
     /**
-     * The comment with the name its writer shows.
+     * The comment with the name its writer shows and its text as users read it.
      */
-    public static function of(Comment $comment, string $writerName): self
+    public static function of(Comment $comment, string $writerName, string $text): self
     {
-        return new self($comment->id, $writerName, $comment->text, $comment->quote);
+        return new self($comment->id, $writerName, $text, $comment->quote);
     }
 }

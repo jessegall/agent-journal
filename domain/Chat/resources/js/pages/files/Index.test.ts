@@ -13,6 +13,7 @@ vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ props: { shell } }),
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
     router: { get: () => undefined, visit: () => undefined, reload: () => undefined, on: () => () => undefined },
+    http: { onRequest: () => () => undefined },
 }));
 
 const { default: FilesPage } = await import("./Index.vue");

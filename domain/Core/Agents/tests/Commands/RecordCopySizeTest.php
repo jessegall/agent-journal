@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Commands;
 
-use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use Domain\Core\Agents\Commands\RecordCopySize\RecordCopySizeCommand;
 use Domain\Core\Agents\Events\AgentCopySizeChanged;
@@ -24,13 +23,14 @@ final class RecordCopySizeTest extends EngineTestCase
         $bytes = 3 * 1024 ** 3;
 
         $this->recordEvents();
+
         $this->dispatch(new RecordCopySizeCommand($agent->id, new Some($bytes)));
         $this->dispatch(new RecordCopySizeCommand($agent->id, new Some($bytes)));
 
         $this->assertSame($bytes, $agent->refresh()->copy_bytes->get());
         $this->assertRaisedTimes(AgentCopySizeChanged::class, 1);
 
-        $this->dispatch(new RecordCopySizeCommand($agent->id, new None()));
+        $this->dispatch(new RecordCopySizeCommand($agent->id));
 
         $this->assertTrue($agent->refresh()->copy_bytes->isEmpty());
         $this->assertRaisedTimes(AgentCopySizeChanged::class, 2);

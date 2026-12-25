@@ -183,7 +183,11 @@ abstract class IndexTool extends JournalTool
             return [];
         }
 
-        return ['whose' => $schema->string()->enum($choices)->description(__('core.mcp.index_tool.whose'))];
+        $description = in_array(Whose::Project->value, $choices, true)
+            ? __('core.mcp.index_tool.whose')
+            : __('core.mcp.index_tool.whose_without_project');
+
+        return ['whose' => $schema->string()->enum($choices)->description($description)];
     }
 
     /**

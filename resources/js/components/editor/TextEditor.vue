@@ -5,6 +5,7 @@ import { onMounted, useTemplateRef, watch } from "vue";
 import { findWords, MarkedWords, markWords } from "@shared/markedWords";
 import type { QuotedWords } from "@shared/quotedWords";
 import { MarkdownText } from "@shared/markdownText";
+import { RecordNames, type RecordNamesByReference } from "@shared/recordNames";
 import { TextFiles } from "@shared/textFiles";
 import { TEXT_EXTENSIONS } from "@shared/textExtensions";
 import { CodeColors } from "@shared/codeColorsExtension";
@@ -29,6 +30,7 @@ const props = defineProps<{
     isReadonly?: boolean;
     quoteLabel?: string;
     placeholders?: Record<string, string>;
+    recordNames?: RecordNamesByReference;
     filesHref?: string | null;
     previousBody?: string;
     markedWords?: QuotedWords[];
@@ -56,6 +58,7 @@ const editor = useEditor({
         ...TEXT_EXTENSIONS,
         CodeColors,
         MarkedWords,
+        RecordNames.configure({ names: () => props.recordNames ?? {} }),
         Placeholder.configure({ placeholder: props.bodyPlaceholder }),
         TextFiles.configure({ choose: () => chooser.value?.click(), add: (files) => addFiles(files) }),
     ],

@@ -21,6 +21,7 @@ use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
 use Domain\Plugins\Commands\CancelPluginReview\CancelPluginReviewCommand;
 use Domain\Plugins\Commands\EndPluginReview\EndPluginReviewCommand;
+use Domain\Plugins\Commands\ForgetProject\ForgetProjectCommand;
 use Domain\Plugins\Commands\GiveFindings\GiveFindingsCommand;
 use Domain\Plugins\Commands\GivePluginReview\GivePluginReviewCommand;
 use Domain\Plugins\Commands\MakeDashboard\MakeDashboardCommand;
@@ -58,8 +59,9 @@ use Domain\Plugins\Http\ProjectDashboardsPart;
 use Domain\Plugins\Jobs\EndEachFinishedReview;
 use Domain\Plugins\Jobs\RecoverPluginCheckRuns;
 use Domain\Plugins\Jobs\StartDueDashboards;
+use Domain\Plugins\Jobs\UnusedSnapshotCleaner;
 use Domain\Plugins\Jobs\WholeRunStarter;
-use Domain\Plugins\Listeners\ForgetProjectOfChecks;
+use Domain\Plugins\Listeners\ForgetDeletedProject;
 use Domain\Plugins\Mcp\PluginToolExtension;
 use Domain\Plugins\Mcp\Tools\ApprovePluginReleaseTool;
 use Domain\Plugins\Mcp\Tools\CompareProjectPluginTool;
@@ -92,6 +94,7 @@ use Domain\Plugins\Support\CodeCommandmentsChecker;
 use Domain\Plugins\Support\JournalReviewChatStarter;
 use Domain\Plugins\Support\JournalTaskWriter;
 use Domain\Plugins\Support\PluginHelpSource;
+use Domain\Plugins\Support\PluginReleaseDisk;
 use Domain\Plugins\Support\PluginToolGroupSource;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\Events\ProjectDeleted;
@@ -119,6 +122,7 @@ use Override;
         StagePluginReleaseCommand::class,
         ApprovePluginReleaseCommand::class,
         SwitchPluginOnCommand::class,
+        ForgetProjectCommand::class,
         SwitchPluginOffCommand::class,
         RevokePluginReleaseCommand::class,
         StartPluginCheckCommand::class,
@@ -161,6 +165,7 @@ use Override;
         PluginCheckRun::class,
         PluginSkillSource::class,
         RecoverPluginCheckRuns::class,
+        UnusedSnapshotCleaner::class,
         WholeRunStarter::class,
         CodeCommandmentsChecker::class,
         JournalTaskWriter::class,
@@ -169,6 +174,7 @@ use Override;
         StartDueDashboards::class,
         ProjectDashboardsPart::class,
         CheckWork::class,
+        PluginReleaseDisk::class,
     ],
     states: [PluginRootState::class, PluginCheckState::class],
     tools: [
@@ -215,7 +221,7 @@ final readonly class PluginsDomain implements Domain
     #[Override]
     public function listeners(): array
     {
-        return [ProjectDeleted::class => [ForgetProjectOfChecks::class]];
+        return [ProjectDeleted::class => [ForgetDeletedProject::class]];
     }
 
     #[Override]
