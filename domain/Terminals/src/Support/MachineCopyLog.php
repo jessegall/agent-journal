@@ -30,6 +30,11 @@ final readonly class MachineCopyLog
      */
     private const int REMOVAL_DAYS = 7;
 
+    /**
+     * How long it is known that a copy is gone, so nobody waits for a look at it.
+     */
+    private const int GONE_DAYS = 30;
+
     public function __construct(private Repository $cache) {}
 
     /**
@@ -102,14 +107,33 @@ final readonly class MachineCopyLog
     }
 
     /**
-     * Forgets a copy that was removed.
+     * Notes that a machine removed the copy on the branch.
      */
-    public function forget(string $branch): void
+    public function noteGone(string $branch): void
     {
         $this->cache->forget(self::stateKeyOf($branch));
         $this->cache->forget(self::lookKeyOf($branch));
+        $this->cache->put(self::goneKeyOf($branch), true, now()->addDays(self::GONE_DAYS));
 
         $this->dropRemoval($branch);
+    }
+
+    /**
+     * Notes that a machine has a copy on each of the branches, also where an earlier one was removed.
+     *
+     * @param  list<string>  $branches
+     */
+    public function noteFound(array $branches): void
+    {
+        $this->cache->deleteMultiple(array_map(self::goneKeyOf(...), $branches));
+    }
+
+    /**
+     * Whether the copy on the branch was removed, and no machine has a new one since.
+     */
+    public function isGone(string $branch): bool
+    {
+        return $this->cache->has(self::goneKeyOf($branch));
     }
 
     /**
@@ -126,6 +150,14 @@ final readonly class MachineCopyLog
     private static function lookKeyOf(string $branch): string
     {
         return "machine-copy-look:{$branch}";
+    }
+
+    /**
+     * The cache key that says the copy on the branch was removed.
+     */
+    private static function goneKeyOf(string $branch): string
+    {
+        return "machine-copy-gone:{$branch}";
     }
 
     /**
