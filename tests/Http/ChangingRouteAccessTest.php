@@ -101,6 +101,7 @@ final class ChangingRouteAccessTest extends EngineTestCase
             'POST integrations/publications/credentials',
             'POST journal-invites/accept',
             'POST journal-invites/preview',
+            'POST journal-tunnels/line',
             'POST line-tokens/secret/{secret}',
             'POST plugins/{plugin}/checks/{run}/files',
             'POST projects/link',

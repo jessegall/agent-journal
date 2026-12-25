@@ -1,4 +1,4 @@
-import { StateTone, PageActionData, SignInDetails, Icon, SignInFormData, SettingGroupData, SectionLinkGroupData, PageComponentData, SettingSearchSectionData, PagePanelData, BreadcrumbData } from '../core';
+import { StateTone, SignInOrigin, PageActionData, SignInDetails, Icon, SignInFormData, SettingGroupData, SectionLinkGroupData, PageComponentData, SettingSearchSectionData, PagePanelData, BreadcrumbData } from '../core';
 import { Reaction, InboxResource } from '../inboxes';
 export type AcceptRequestData = {
 readonly code: string,
@@ -148,11 +148,11 @@ export type JournalLinkResource = {
 readonly id: string,
 readonly inboxId: string | null,
 readonly actorId: string,
+readonly hostLinkId: string | null,
 readonly role: JournalLinkRole,
 readonly state: JournalLinkStatus,
 readonly journalName: string,
 readonly address: string | null,
-readonly hostLinkId: string | null,
 readonly knownTypes: string[],
 readonly lastNumber: number,
 readonly deliveredNumber: number,
@@ -196,17 +196,21 @@ readonly fault: TunnelFault | null,
 readonly isRenamed: boolean,
 readonly closedAt: string | null,
 readonly ownersToldAt: string | null,
+readonly origin: SignInOrigin,
+readonly codeExpiresAt: string,
+readonly codeActorId: string | null,
+readonly machineNumber: number,
 readonly createdAt: string,
 readonly updatedAt: string,
 };
 export type LinkChangeResource = {
 readonly id: string,
 readonly journalLinkId: string,
+readonly messageId: string,
+readonly actorId: string | null,
 readonly number: number,
 readonly type: LinkChangeType,
-readonly messageId: string,
 readonly revision: number,
-readonly actorId: string | null,
 readonly reaction: Reaction | null,
 readonly createdAt: string,
 readonly updatedAt: string,

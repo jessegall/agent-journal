@@ -159,6 +159,7 @@ return [
     'ngrok.authtoken' => 'Authtoken',
     'ngrok.authtoken_note' => 'From your ngrok account',
     'ngrok.line' => 'One address on a free account',
+    'ngrok.nothing_found' => 'No ngrok key here. Run ngrok config add-authtoken first.',
     'ngrok.name' => 'ngrok',
 
     // ----------[ Settings ]----------
@@ -187,6 +188,7 @@ return [
     'tunler.line' => 'Needs a Tunler server',
     'tunler.name' => 'Tunler',
     'tunler.new_account' => 'New account',
+    'tunler.nothing_found' => 'No Tunler sign-in here. Run tunler login first.',
     'tunler.notes.master_password' => 'From whoever runs the server',
     'tunler.notes.password' => 'Your own choice · At least 8 characters',
     'tunler.notes.secret' => 'From tunler login on your computer',

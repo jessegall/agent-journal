@@ -8,6 +8,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\SignIns\Contracts\PastedKeyService;
+use App\Engine\SignIns\Contracts\SignInLine;
 use App\Engine\SignIns\Data\SignInFieldData;
 use App\Engine\SignIns\Data\SignInStepData;
 use App\Engine\SignIns\Dto\SignIn;
@@ -32,7 +33,7 @@ use SensitiveParameter;
  * Tunler, which leads a name on a server of the user's own to the door. The name stays with the account that took it
  * first, so the address is the same at each start.
  */
-final readonly class Tunler implements IdleAccountEnder, PastedKeyService, SignInEnder, Tunnel
+final readonly class Tunler implements IdleAccountEnder, PastedKeyService, SignInEnder, SignInLine, Tunnel
 {
     public const string SERVER = 'server';
 
@@ -164,7 +165,10 @@ final readonly class Tunler implements IdleAccountEnder, PastedKeyService, SignI
         $server = self::serverNameIn($answers);
 
         if ($answers->find(self::SECRET)->isDefined()) {
-            return $this->signInWithSecret($server, $answers->keyOf(self::SECRET));
+            $isNamed = $answers->find(self::USERNAME)->isDefined();
+            $username = $isNamed ? new Some(self::usernameIn($answers)) : new None();
+
+            return $this->signInWithSecret($server, $answers->keyOf(self::SECRET), $username);
         }
 
         $login = new TunlerLogin(
@@ -197,6 +201,33 @@ final readonly class Tunler implements IdleAccountEnder, PastedKeyService, SignI
     public function idleDays(): int
     {
         return self::IDLE_DAYS;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function script(): string
+    {
+        return dirname(__DIR__, 2).'/resources/sign-ins/tunler.sh';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function canBeLookedFor(): bool
+    {
+        return true;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function nothingFound(): string
+    {
+        return __('journal-links.tunler.nothing_found');
     }
 
     /**
@@ -250,16 +281,20 @@ final readonly class Tunler implements IdleAccountEnder, PastedKeyService, SignI
      *
      * @param  string  $server
      * @param  string  $secret
+     * @param  Option<string>  $username  none when nobody said whose it is
      * @return SignIn
      *
      * @throws SignInRefused
      */
-    private function signInWithSecret(string $server, #[SensitiveParameter] string $secret): SignIn
-    {
+    private function signInWithSecret(
+        string $server,
+        #[SensitiveParameter] string $secret,
+        Option $username,
+    ): SignIn {
         $this->servers->assertAnswersAt($server);
         $this->servers->assertTakes($server, $secret);
 
-        return new SignIn($secret, new SignInDetails(server: new Some($server)));
+        return new SignIn($secret, new SignInDetails($username, new Some($server)));
     }
 
     /**

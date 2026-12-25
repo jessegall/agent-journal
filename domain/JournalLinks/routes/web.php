@@ -15,7 +15,9 @@ use Domain\JournalLinks\Http\Controllers\LeaveJournalLinkController;
 use Domain\JournalLinks\Http\Controllers\PreviewJournalController;
 use Domain\JournalLinks\Http\Controllers\PreviewJournalInviteController;
 use Domain\JournalLinks\Http\Controllers\ShowJournalInviteController;
+use Domain\JournalLinks\Http\Controllers\ShowTunnelLineController;
 use Domain\JournalLinks\Http\Controllers\SignInToTunnelController;
+use Domain\JournalLinks\Http\Controllers\TakeTunnelSignInController;
 use Domain\JournalLinks\Http\Middleware\ActAsJournalLinkMiddleware;
 use Domain\JournalLinks\Http\Middleware\ContractSizeMiddleware;
 use Domain\JournalLinks\Support\LinkSecret;
@@ -44,7 +46,7 @@ Route::post('/journal-tunnels/{provider}/sign-in', SignInToTunnelController::cla
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('journal-tunnels.sign-in');
 
-// Another journal, or a person it gave a link to, calls these signed in nowhere. Its text is read as it was sent.
+// Another journal, a person it gave a link to, or a line in the terminal of an owner calls these signed in nowhere. Its text is read as it was sent.
 Route::withoutMiddleware([
     'auth',
     PreventRequestForgery::class,
@@ -53,6 +55,17 @@ Route::withoutMiddleware([
     ...MachineRoute::BROWSER_MIDDLEWARE,
 ])
     ->group(function (): void {
+        Route::get('/journal-tunnels/line/{code}', ShowTunnelLineController::class)
+            ->where('code', '[0-9a-f]{12}')
+            ->middleware('throttle:30,1,journal-tunnel-line')
+            ->defaults(SensitiveRoute::DEFAULT, true)
+            ->name('journal-tunnels.line');
+
+        Route::post('/journal-tunnels/line', TakeTunnelSignInController::class)
+            ->middleware(['throttle:20,1,journal-tunnel-line-sign-in', ContractSizeMiddleware::class.':64'])
+            ->defaults(SensitiveRoute::DEFAULT, true)
+            ->name('journal-tunnels.line.sign-in');
+
         Route::get('/journal-invites/{code}', ShowJournalInviteController::class)
             ->where('code', LinkSecret::PATTERN)
             ->middleware('throttle:60,1,journal-invite-page')

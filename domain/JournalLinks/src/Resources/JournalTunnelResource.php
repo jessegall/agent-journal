@@ -7,6 +7,7 @@ namespace Domain\JournalLinks\Resources;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
+use App\Engine\SignIns\Enums\SignInOrigin;
 use Domain\JournalLinks\Enums\TunnelFault;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use Illuminate\Support\Carbon;
@@ -43,6 +44,11 @@ final class JournalTunnelResource extends JournalResource
      * @param  bool  $isRenamed
      * @param  Option<string>  $closedAt
      * @param  Option<string>  $ownersToldAt
+     * @param  SignInOrigin  $origin
+     * @param  Option<string>  $codeDigest  of the code a machine is waited for with; it is never sent out
+     * @param  Carbon  $codeExpiresAt
+     * @param  Option<string>  $codeActorId
+     * @param  int  $machineNumber
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      */
@@ -69,6 +75,12 @@ final class JournalTunnelResource extends JournalResource
         public readonly bool $isRenamed,
         public readonly Option $closedAt,
         public readonly Option $ownersToldAt,
+        public readonly SignInOrigin $origin,
+        #[Hidden]
+        public readonly Option $codeDigest,
+        public readonly Carbon $codeExpiresAt,
+        public readonly Option $codeActorId,
+        public readonly int $machineNumber,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
     ) {}

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Controllers;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Http\Responses\MachineLoginResponder;
 use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountCommand;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
@@ -18,7 +19,10 @@ use Illuminate\Http\Response;
  */
 final readonly class UpdateIntegrationAccountController
 {
-    public function __construct(private CommandBus $commands) {}
+    public function __construct(
+        private CommandBus $commands,
+        private MachineLoginResponder $responses,
+    ) {}
 
     /**
      * Connects the account the code waits on with the token, and answers a short plain line.
@@ -29,11 +33,11 @@ final readonly class UpdateIntegrationAccountController
             ->filter(self::allowsCommandLine(...))
             ->getOrThrow(IntegrationAccountRefused::codeRefused());
 
-        $data = UpdateIntegrationAccountData::new($request->code(), $request->token());
+        $data = UpdateIntegrationAccountData::new($request->code(), $request->key());
 
         $this->commands->dispatch(new UpdateIntegrationAccountCommand($account->id, $data));
 
-        return new Response('Connected.', 200, ['Content-Type' => 'text/plain']);
+        return $this->responses->taken();
     }
 
     /**
