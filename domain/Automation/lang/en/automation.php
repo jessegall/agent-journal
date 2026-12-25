@@ -41,7 +41,7 @@ return [
 
     'draft.label' => 'Automation',
     'draft.leave_out' => 'Leave out',
-    'draft.turn_it_on' => 'Turn it on?',
+    'draft.turn_on_question' => 'Turn on :name?',
     'draft.delete_question' => 'Delete this draft?',
     'draft.deleted' => 'Draft deleted',
     'draft.fill_in' => 'Fill this in',
