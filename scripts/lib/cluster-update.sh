@@ -99,11 +99,12 @@ print_cluster_state() {
 abort_cluster_update() {
     print_text update.failed reason "$1" >&2
     print_text update.old_release_back commit "$(read_installed_commit)" >&2
+    [ "$commit" = "$(read_installed_commit)" ] || remove_cluster_images "$commit"
     release_new_work
     exit 1
 }
 
-# Takes the images of the release that was replaced off this machine, and out of its k3s.
+# Takes the images of a release that no longer runs, or never did, off this machine and out of its k3s.
 remove_cluster_images() {
     local image root=
     [ "$(id -u)" -eq 0 ] || root=sudo

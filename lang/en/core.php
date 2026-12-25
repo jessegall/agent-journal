@@ -1348,6 +1348,7 @@ return [
     // ----------[ List ]----------
 
     'list.filter_menu.filter' => 'Filter',
+    'list.filter_menu.find' => 'Search',
     'list.filter_menu.is_on' => ':filter active',
     'list.filter_menu.none_here' => 'No :lower_title here',
     'list.filter_menu.remove' => 'Remove filter',

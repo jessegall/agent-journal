@@ -1094,7 +1094,7 @@ abstract class ListPageLayout extends PageObject implements Screen
                 $groups[] = ListFilterGroupData::from([
                     'title' => $group->title,
                     'choices' => $choices[$group->name],
-                    'searchHint' => $group->searchHint->getOrCall(Optional::create(...)),
+                    'searchHint' => $group->searchField()->getOrCall(Optional::create(...)),
                 ]);
             }
         }
