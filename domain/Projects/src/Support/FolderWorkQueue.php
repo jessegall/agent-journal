@@ -13,6 +13,7 @@ use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\ProjectLink;
 use Illuminate\Cache\CacheManager;
 use Illuminate\Contracts\Cache\Lock;
+use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 
 /**
@@ -35,6 +36,11 @@ final readonly class FolderWorkQueue
      * After how many seconds without a request a machine is offline.
      */
     private const int SILENT_SECONDS_LIMIT = 15;
+
+    /**
+     * How long it sleeps between two looks at a command it follows.
+     */
+    private const int LOOK_MILLISECONDS = 250;
 
     public function __construct(private CacheManager $cache) {}
 
@@ -135,6 +141,31 @@ final readonly class FolderWorkQueue
     public function find(string $keyDigest, string $workId): Option
     {
         return $this->listOf($keyDigest)->find($workId);
+    }
+
+    /**
+     * Follows the command until it is over or the seconds are, and gives it as it is then; none when it is gone.
+     *
+     * @param  string  $keyDigest
+     * @param  string  $workId
+     * @param  int  $mostSeconds
+     * @return Option<FolderWorkData>
+     */
+    public function follow(string $keyDigest, string $workId, int $mostSeconds): Option
+    {
+        $looks = intdiv($mostSeconds * 1000, self::LOOK_MILLISECONDS);
+
+        for ($look = 0; $look < $looks; $look++) {
+            $work = $this->find($keyDigest, $workId);
+
+            if ($work->filter(static fn (FolderWorkData $found): bool => ! $found->isOver())->isEmpty()) {
+                return $work;
+            }
+
+            Sleep::for(self::LOOK_MILLISECONDS)->milliseconds();
+        }
+
+        return $this->find($keyDigest, $workId);
     }
 
     /**

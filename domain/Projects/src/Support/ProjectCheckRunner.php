@@ -32,6 +32,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Contracts\WorkingProjectReader;
+use Domain\Projects\Data\FolderWorkData;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
@@ -41,7 +42,6 @@ use Domain\Projects\Policies\ProjectPolicy;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
-use Illuminate\Support\Sleep;
 use Override;
 
 /**
@@ -54,6 +54,11 @@ final readonly class ProjectCheckRunner implements CheckRunner
      * The image of the existing linked-folder command runner.
      */
     private const string IMAGE = 'journal-folder-work';
+
+    /**
+     * What a machine gets beside the time of the check itself, to take the command and to say that it ended.
+     */
+    private const int MACHINE_SECONDS = 12;
 
     public function __construct(
         private ProjectPolicy $policy,
@@ -256,26 +261,28 @@ final readonly class ProjectCheckRunner implements CheckRunner
         }
 
         try {
-            for ($round = 0; $round < (BoundedCheck::SECONDS + 12) * 4; $round++) {
-                foreach ($this->queue->find($key, $id) as $work) {
-                    if ($work->folderMissing) {
-                        return self::missingFolder();
-                    }
+            $work = $this->queue->follow($key, $id, BoundedCheck::SECONDS + self::MACHINE_SECONDS);
 
-                    if ($work->isOver()) {
-                        $output = $this->queue->outputOf($id)->getOrElse('');
-
-                        return $work->exitCode->map(BoundedCheck::resultOf(?, $output))->getOrCall(self::waiting(...));
-                    }
-                }
-
-                Sleep::for(250)->milliseconds();
-            }
+            return $work->filter(static fn (FolderWorkData $found): bool => $found->isOver())
+                ->map(fn (FolderWorkData $ended): CheckResultData => $this->resultOf($ended))
+                ->getOrCall(self::waiting(...));
         } finally {
             $this->queue->stop($key, $id);
         }
+    }
 
-        return self::waiting();
+    /**
+     * What came of a command the machine is done with.
+     */
+    private function resultOf(FolderWorkData $work): CheckResultData
+    {
+        if ($work->folderMissing) {
+            return self::missingFolder();
+        }
+
+        $output = $this->queue->outputOf($work->id)->getOrElse('');
+
+        return $work->exitCode->map(BoundedCheck::resultOf(?, $output))->getOrCall(self::waiting(...));
     }
 
     /**

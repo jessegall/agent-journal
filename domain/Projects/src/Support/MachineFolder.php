@@ -12,7 +12,6 @@ use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectFolderAgent;
 use Domain\Projects\Models\ProjectLink;
-use Illuminate\Support\Sleep;
 
 /**
  * Runs the commands of an agent in the folder on the user's machine it works in.
@@ -20,14 +19,9 @@ use Illuminate\Support\Sleep;
 final readonly class MachineFolder
 {
     /**
-     * The time before the status of a command is read again, in milliseconds.
+     * How long one tool call waits for the end of a command.
      */
-    private const int POLL_MILLISECONDS = 250;
-
-    /**
-     * How often one tool call reads the status: for twenty seconds.
-     */
-    private const int ATTEMPTS_LIMIT = 80;
+    private const int CALL_SECONDS = 20;
 
     public function __construct(private FolderWorkQueue $queue) {}
 
@@ -132,17 +126,8 @@ final readonly class MachineFolder
      */
     private function waitFor(string $keyDigest, string $workId): FolderWorkData
     {
-        for ($attempt = 0; $attempt < self::ATTEMPTS_LIMIT; $attempt++) {
-            $work = $this->workOf($keyDigest, $workId);
-
-            if ($work->isOver()) {
-                return $work;
-            }
-
-            Sleep::for(self::POLL_MILLISECONDS)->milliseconds();
-        }
-
-        return $this->workOf($keyDigest, $workId);
+        return $this->queue->follow($keyDigest, $workId, self::CALL_SECONDS)
+            ->getOrThrow(ProjectRefused::unknownFolderWork());
     }
 
     /**

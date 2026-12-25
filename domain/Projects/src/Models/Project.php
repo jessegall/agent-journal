@@ -84,7 +84,6 @@ use Domain\Projects\Events\ProjectGivenToChat;
 use Domain\Projects\Events\ProjectUpdated;
 use Domain\Projects\Events\StorageLockEvent;
 use Domain\Projects\Exceptions\ProjectRefused;
-use Domain\Projects\Http\Controllers\ShowProjectLinkScriptController;
 use Domain\Projects\Http\Dialogs\CloneRepositoryDialog;
 use Domain\Projects\Http\Dialogs\DeleteProjectDialog;
 use Domain\Projects\Http\Dialogs\GetFilesDialog;
@@ -1982,7 +1981,7 @@ final class Project extends RootModel implements
     {
         $address = route('projects.link-script', [
             'code' => $code,
-            ShowProjectLinkScriptController::OPENS => 1,
+            ProjectLink::OPENS_JOURNAL => 1,
         ]);
 
         return ProjectLink::scriptCommand($address);
