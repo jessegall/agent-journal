@@ -176,6 +176,7 @@ final readonly class ResourcesDataResolver implements PageResolver
     private function inUse(bool $isOfAgents): Option
     {
         $holders = $this->agentHolders();
+
         $usages = array_filter(
             $this->updates->usages(),
             static fn (string $name): bool => in_array($name, $holders, true) === $isOfAgents,
