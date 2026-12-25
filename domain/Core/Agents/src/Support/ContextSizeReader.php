@@ -8,18 +8,29 @@ use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use Domain\Core\Agents\Contracts;
 use Domain\Core\Agents\Models\Agent;
+use Override;
 
 /**
  * After how many tokens the context of an agent is compacted: the size its user chose for it, else that of its parent, so
  * a subagent follows the agent that started it.
  */
-final readonly class ContextSizeReader
+final readonly class ContextSizeReader implements Contracts\ContextSizeReader
 {
     public function __construct(
         private AccountProviderRegistry $providers,
         private DriverRunStore $runs,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function sizeOfActor(string $actorId): int
+    {
+        return $this->sizeOf(Agent::query()->forActorId($actorId)->firstOrFail());
+    }
 
     /**
      * The size of the agent; 0 when nobody chose one, which leaves it to the driver.
