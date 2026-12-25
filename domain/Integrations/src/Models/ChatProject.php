@@ -8,6 +8,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Integrations\Dto\RepositoryAddress;
+use Domain\Integrations\Models\Concerns\Api\ChatProjectRelationApi;
 use Domain\Integrations\Resources\ChatProjectResource;
 use Domain\Projects\Models\Project;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -38,6 +39,7 @@ use Override;
 #[Table('chat_projects')]
 final class ChatProject extends RootModel
 {
+    use ChatProjectRelationApi;
     // ----------[ Constructors ]----------
 
     /**

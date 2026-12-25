@@ -108,6 +108,7 @@ readonly ownerGroup: string | null,
 readonly sharedWith: string | null,
 };
 export type BookNewPage = {
+title: string,
 newBook: NewBookData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,

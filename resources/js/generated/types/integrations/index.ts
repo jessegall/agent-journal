@@ -102,13 +102,14 @@ readonly text: string,
 readonly change: LineChange,
 readonly name: string | null,
 };
-export type ChatGithubAccountResource = {
+export type ChatAccountAccess = 'off' | 'chosen' | 'all' | 'needs_approval' | 'at_once';
+export type ChatAccountResource = {
 readonly id: string,
 readonly inboxId: string,
 readonly accountId: string,
+readonly access: ChatAccountAccess,
 readonly createdAt: string,
 readonly updatedAt: string,
-readonly account: IntegrationAccountResource | null,
 };
 export type ChatIntegrationData = {
 readonly key: string,
@@ -127,6 +128,25 @@ readonly ownerName: string,
 readonly isOwner: boolean,
 readonly items: ChatIntegrationData[],
 readonly manageHref: string,
+};
+export type ChatProjectResource = {
+readonly id: string,
+readonly inboxId: string,
+readonly projectId: string,
+readonly actorId: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+};
+export type ChatRepositoryResource = {
+readonly id: string,
+readonly inboxId: string,
+readonly host: string,
+readonly owner: string,
+readonly name: string | null,
+readonly projectId: string | null,
+readonly actorId: string,
+readonly createdAt: string,
+readonly updatedAt: string,
 };
 export type ChooseIntegrationReachData = {
 readonly reach: IntegrationReach,
@@ -482,8 +502,9 @@ readonly updatedAt: string,
 readonly connectionHash: string | null,
 readonly readsHash: string | null,
 readonly name: string | null,
-readonly keyToken: string | null,
 readonly signInRefusedAt: string | null,
+readonly keyToken: string | null,
+readonly newChats: ChatAccountAccess,
 readonly connectCommand: string | null,
 readonly recipientName: string,
 readonly serviceName: string,
@@ -1075,6 +1096,11 @@ readonly keyToken: string | null,
 export type ReplacedTextData = {
 readonly text: string,
 readonly previous: string | null,
+};
+export type RepositoryAddress = {
+readonly host: string,
+readonly owner: string,
+readonly name: string,
 };
 export type RepositoryBranchData = {
 line: string,

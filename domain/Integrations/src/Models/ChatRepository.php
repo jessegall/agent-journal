@@ -10,6 +10,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Integrations\Dto\RepositoryAddress;
+use Domain\Integrations\Models\Concerns\Api\ChatRepositoryRelationApi;
 use Domain\Integrations\Resources\ChatRepositoryResource;
 use Domain\Projects\Models\Project;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -45,6 +46,8 @@ use Override;
 #[Table('chat_repositories')]
 final class ChatRepository extends RootModel
 {
+    use ChatRepositoryRelationApi;
+
     /**
      * @return array<string, mixed>
      */

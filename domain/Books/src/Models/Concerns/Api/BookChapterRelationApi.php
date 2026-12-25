@@ -12,9 +12,9 @@ use App\Engine\Attributes\Generated;
 #[Generated('model-api')]
 trait BookChapterRelationApi
 {
-    use BookChapterPagesApi;
-    use BookChapterPagesDeletedWithItApi;
-    use BookChapterPagesFromLastApi;
-    use BookChapterPagesInOrderApi;
     use BookChapterRootApi;
+    use BookChapterPagesApi;
+    use BookChapterPagesInOrderApi;
+    use BookChapterPagesFromLastApi;
+    use BookChapterPagesDeletedWithItApi;
 }
