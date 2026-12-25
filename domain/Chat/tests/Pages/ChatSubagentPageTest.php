@@ -30,6 +30,7 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\InboxAccess;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Illuminate\Support\Collection;
@@ -50,6 +51,7 @@ final class ChatSubagentPageTest extends EngineTestCase
 {
     use RecordsNativeChildren;
     use SeedsAccounts;
+    use SeedsInbox;
     use SeedsToolCalls;
     use SwitchesPages;
 
@@ -474,7 +476,7 @@ final class ChatSubagentPageTest extends EngineTestCase
     public function test_a_subagent_of_another_chat_opens_the_chat_alone(): void
     {
         [$chatId, $runId] = $this->hostInChat();
-        $other = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$this->actor()]);
+        $other = $this->openInbox('Other', [$this->actor()]);
 
         $this->play($runId, 'claude', 'subagent start');
         $this->withExceptionHandling();
@@ -545,9 +547,8 @@ final class ChatSubagentPageTest extends EngineTestCase
         $accountId = $this->codexAccount('Agents');
         $parent = $this->agentOn($accountId);
         $child = $this->agentOn($accountId);
-        $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$actor, $parent]);
-        $inbox = $inboxes->create(label: 'Routes', members: [$parent, $child]);
+        $chat = $this->openInbox('Talk', [$actor, $parent]);
+        $inbox = $this->openInbox('Routes', [$parent, $child]);
         $data = AssignmentReceiptData::new(InboxSubject::of($chat->id), hash('sha256', 'a'), hash('sha256', 'b'));
         $assign = new AssignSubagentCommand($parent->id, $child->id, $inbox->id, 'Read the routes.', $data);
 
@@ -584,7 +585,7 @@ final class ChatSubagentPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $host = $this->host();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor, $host]);
+        $chat = $this->openInbox('Talk', [$actor, $host]);
 
         return [$chat->id, $this->startChatRun($host, $chat->id, driver: TerminalDriver::class)];
     }

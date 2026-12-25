@@ -9,8 +9,8 @@ use App\Engine\Records\Exceptions\RecordNamedByNumber;
 use App\Engine\Records\Exceptions\RecordTypeUnknown;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\RecordTypeRegistry;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
@@ -24,6 +24,7 @@ use Tests\Support\EngineTestCase;
 #[EngineTest(RecordTypeRegistry::class)]
 final class RecordTypeRegistryTest extends EngineTestCase
 {
+    use SeedsInbox;
     use SeedsProfiles;
 
     public function test_a_listed_root_is_named_by_its_word(): void
@@ -43,7 +44,7 @@ final class RecordTypeRegistryTest extends EngineTestCase
     public function test_records_of_several_types_come_in_the_order_they_are_named_with_one_read_a_type(): void
     {
         $tasks = $this->domain(TasksApi::class);
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()]);
+        $inbox = $this->openInbox('Talk', [$this->actor()]);
         $first = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'First', brief: 'Do it.')));
         $second = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Second', brief: 'Do it.')));
 

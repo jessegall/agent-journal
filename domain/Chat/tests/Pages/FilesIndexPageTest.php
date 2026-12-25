@@ -9,8 +9,8 @@ use App\Http\Menus\PageMenu;
 use Domain\Chat\Http\Pages\FilesIndexPage;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\CreateUploadData;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
@@ -20,15 +20,16 @@ use Tests\Support\EngineTestCase;
 #[PageTest(FilesIndexPage::class)]
 final class FilesIndexPageTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_the_files_of_the_viewers_chats_show_newest_first_with_where_they_lie(): void
     {
         Storage::fake('uploads');
 
         $viewer = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$viewer]);
+        $chat = $this->openInbox('Talk', [$viewer]);
         $stranger = $this->newActor();
-        $elsewhere = $inboxes->create(label: 'Other', members: [$stranger]);
+        $elsewhere = $this->openInbox('Other', [$stranger]);
 
         $notes = $this->dispatch(
             new CreateUploadCommand(
@@ -75,8 +76,7 @@ final class FilesIndexPageTest extends EngineTestCase
         Storage::fake('uploads');
 
         $viewer = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$viewer]);
+        $chat = $this->openInbox('Talk', [$viewer]);
 
         $files = [
             UploadedFile::fake()->create('screen.png', 12, 'image/png'),
@@ -110,8 +110,7 @@ final class FilesIndexPageTest extends EngineTestCase
         Storage::fake('uploads');
 
         $viewer = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$viewer]);
+        $chat = $this->openInbox('Talk', [$viewer]);
 
         for ($number = 1; $number <= 51; $number++) {
             $createUploadData = CreateUploadData::new(UploadedFile::fake()->create("notes-{$number}.txt", 1));

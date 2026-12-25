@@ -15,6 +15,7 @@ use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Facades\DB;
 use Override;
@@ -25,6 +26,7 @@ use Tests\Support\EngineTestCase;
 #[ListenerTest(MarkTurnDone::class)]
 final class MarkTurnDoneTest extends EngineTestCase
 {
+    use SeedsInbox;
     use SeedsToolCalls;
 
     private Actor $user;
@@ -111,7 +113,7 @@ final class MarkTurnDoneTest extends EngineTestCase
     {
         $members = [$this->user, $this->agent];
 
-        return $this->domain(InboxesApi::class)->create(label: $label, members: $members)->id;
+        return $this->openInbox($label, $members)->id;
     }
 
     /**

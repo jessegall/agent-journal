@@ -10,8 +10,8 @@ use App\Engine\Records\RecordReference;
 use Domain\Core\Agents\Commands\LinkAgentToRecord\LinkAgentToRecordCommand;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
@@ -19,6 +19,7 @@ use Tests\Support\EngineTestCase;
 final class LinkAgentToRecordTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsInbox;
 
     public function test_an_agent_is_linked_once_to_a_record_it_read_twice(): void
     {
@@ -52,7 +53,7 @@ final class LinkAgentToRecordTest extends EngineTestCase
      */
     private function record(): RecordReference
     {
-        $inbox = $this->domain(InboxesApi::class)->create('Talk', $this->newActor());
+        $inbox = $this->openInbox('Talk', $this->newActor());
 
         return RecordReference::to(Inbox::class, $inbox->id);
     }

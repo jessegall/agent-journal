@@ -18,6 +18,8 @@ use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Models\Process;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Models\ActorFrame;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\AgentStatuses;
 use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
 use Domain\Core\Agents\Commands\StopAgentProcesses\StopAgentProcessesCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -270,7 +272,10 @@ final class WaitingStateTest extends EngineTestCase
      */
     private function waitOf(Actor $agent): Option
     {
-        return $this->domain(AgentsApi::class)->statusIn($agent->actorId(), 'inbox')->awaited;
+        $statuses = $this->app->make(AgentStatuses::class)->inInbox('inbox');
+        $filters = AgentFilters::forActors($agent->actorId());
+
+        return $this->domain(AgentsApi::class)->findMany($filters, $statuses)->sole()->awaited;
     }
 
     /**

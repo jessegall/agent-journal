@@ -7,7 +7,7 @@ namespace Domain\Tasks\Tests\Jobs;
 use App\Engine\Actors\Contracts\Actor;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
@@ -20,6 +20,7 @@ use Tests\Support\EngineTestCase;
 #[Tests(MarkNewTask::class)]
 final class MarkNewTaskTest extends EngineTestCase
 {
+    use SeedsInbox;
     use SeedsToolCalls;
 
     private Actor $agent;
@@ -37,7 +38,7 @@ final class MarkNewTaskTest extends EngineTestCase
         $user = $this->actor();
         $this->agent = $this->newActor();
 
-        $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $this->agent])->id;
+        $this->chatId = $this->openInbox('Talk', [$user, $this->agent])->id;
     }
 
     public function test_a_task_created_in_a_chat_shows_in_the_chat_itself_with_its_title_and_opens_the_task(): void

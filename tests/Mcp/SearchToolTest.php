@@ -15,6 +15,7 @@ use App\Mcp\JournalServer;
 use App\Mcp\Tools\SearchTool;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Notifications\Tests\Support\SeedsNotifications;
@@ -28,6 +29,7 @@ use Tests\Support\EngineTestCase;
 final class SearchToolTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsInbox;
     use SeedsNotifications;
 
     public function test_the_hits_name_their_records(): void
@@ -109,8 +111,8 @@ final class SearchToolTest extends EngineTestCase
     {
         $inboxes = $this->domain(InboxesApi::class);
         $actor = $this->actor();
-        $inbox = $inboxes->create(label: 'Talk', members: [$actor]);
-        $other = $inboxes->create(label: 'Else', members: [$actor]);
+        $inbox = $this->openInbox('Talk', [$actor]);
+        $other = $this->openInbox('Else', [$actor]);
 
         $inboxes->send($inbox->id, 'Hello.');
         $inboxes->send($inbox->id, 'The socket drops.');

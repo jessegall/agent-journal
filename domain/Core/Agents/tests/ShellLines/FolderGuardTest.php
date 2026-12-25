@@ -16,7 +16,7 @@ use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\ShellLines\FolderGuard;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
@@ -26,6 +26,7 @@ use Tests\Support\EngineTestCase;
 final class FolderGuardTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsInbox;
 
     /**
      * The copy of the project the subagent works in.
@@ -105,7 +106,7 @@ final class FolderGuardTest extends EngineTestCase
     {
         $parent = $this->terminalAgent();
         $subagent = $this->terminalAgent();
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Plans', members: [$parent, $subagent]);
+        $inbox = $this->openInbox('Plans', [$parent, $subagent]);
 
         $digest = hash('sha256', $subagent->id);
         $data = AssignmentReceiptData::new(InboxSubject::of('7'), $digest, $digest);

@@ -16,7 +16,7 @@ use App\Http\Menus\RecordMenu;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Http\Menus\DockMenuExtension;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Tests\Support\Attributes\Tests;
@@ -26,13 +26,13 @@ use Tests\Support\EngineTestCase;
 final class DockMenuExtensionTest extends EngineTestCase
 {
     use SeedsDockItems;
+    use SeedsInbox;
 
     public function test_a_task_offers_dock_in_chat_with_the_viewers_chats(): void
     {
         $firstChatId = $this->dockChat();
 
-        $secondChatId = $this->domain(InboxesApi::class)
-            ->create(label: 'Second', members: [$this->current()->actor()])
+        $secondChatId = $this->openInbox('Second', [$this->current()->actor()])
             ->id;
 
         $record = $this->taskRecord();

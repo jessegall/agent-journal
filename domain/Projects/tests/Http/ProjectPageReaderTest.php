@@ -8,8 +8,8 @@ use App\Http\Data\DialogReferenceData;
 use App\Http\Enums\StateTone;
 use App\Http\Live\LiveGroup;
 use Closure;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\InboxMemberAdded;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Projects\Commands\AddProjectFolderAgent\AddProjectFolderAgentCommand;
 use Domain\Projects\Commands\ChangeProjectDocker\ChangeProjectDockerCommand;
 use Domain\Projects\Commands\CloneProjectRepository\CloneProjectRepositoryCommand;
@@ -50,6 +50,7 @@ final class ProjectPageReaderTest extends EngineTestCase
 {
     use AllowsFolderAgents;
     use SeedsDockerWriters;
+    use SeedsInbox;
     use SeedsTransfers;
 
     public function test_a_project_in_a_folder_of_this_server_shows_its_place_and_can_be_moved_backed_up_unlinked_and_deleted(): void
@@ -310,12 +311,10 @@ final class ProjectPageReaderTest extends EngineTestCase
         $stranger = $this->newActor();
 
         $this->asActor($agent, fn () => $this->dispatch(new AddProjectFolderAgentCommand($project->id)));
+        $chat = $this->openInbox('Bike shop', $viewer, $agent);
 
-        $inboxes = $this->app->make(InboxesApi::class);
-        $chat = $inboxes->create('Bike shop', $viewer, $agent);
-
-        $inboxes->create('Something else', $viewer, $stranger);
-        $inboxes->create('Without the viewer', $agent, $stranger);
+        $this->openInbox('Something else', $viewer, $stranger);
+        $this->openInbox('Without the viewer', $agent, $stranger);
 
         $this->showsSections($project, fn (AssertableInertia $page) => $page
             ->has('sections.chats.rows', 1)
@@ -342,10 +341,8 @@ final class ProjectPageReaderTest extends EngineTestCase
         $agent = $this->newActor();
 
         $this->asActor($agent, fn () => $this->dispatch(new AddProjectFolderAgentCommand($project->id)));
-
-        $inboxes = $this->app->make(InboxesApi::class);
-        $chat = $inboxes->create('Bike shop', $viewer, $agent);
-        $other = $inboxes->create('Something else', $viewer, $this->newActor());
+        $chat = $this->openInbox('Bike shop', $viewer, $agent);
+        $other = $this->openInbox('Something else', $viewer, $this->newActor());
 
         $page = $this->get("/projects/{$project->id}")->viewData('page');
         $events = $page['liveProps']['sections']['listeners'][0]['events'];

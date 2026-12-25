@@ -9,6 +9,7 @@ use Domain\Chat\Tests\Support\SeedsChatQuestions;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Data\AnswerQuestionData;
 use Domain\Questions\Jobs\WriteQuestionAnswer;
@@ -20,6 +21,7 @@ use Tests\Support\EngineTestCase;
 final class WriteQuestionAnswerTest extends EngineTestCase
 {
     use SeedsChatQuestions;
+    use SeedsInbox;
 
     public function test_an_answer_given_anywhere_is_written_once_in_the_chat_of_the_question(): void
     {
@@ -93,7 +95,7 @@ final class WriteQuestionAnswerTest extends EngineTestCase
     public function test_the_answer_to_a_question_of_no_chat_is_written_nowhere(): void
     {
         $actor = $this->actor();
-        $unrelated = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $unrelated = $this->openInbox('Talk', [$actor]);
 
         $question = $this->question();
 

@@ -6,6 +6,7 @@ namespace Domain\Chat\Tests\Routes;
 
 use Domain\Chat\Http\Controllers\RenameChatController;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Validation\ValidationException;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -13,11 +14,13 @@ use Tests\Support\EngineTestCase;
 #[Tests(RenameChatController::class)]
 final class RenameChatControllerTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_the_chat_gets_the_name_given(): void
     {
         $viewer = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$viewer]);
+        $chat = $this->openInbox('Talk', [$viewer]);
 
         $this->from('/chats')->post("/chats/{$chat->id}/rename", ['label' => 'Garden'])->assertRedirect('/chats');
 
@@ -27,8 +30,7 @@ final class RenameChatControllerTest extends EngineTestCase
     public function test_a_chat_keeps_its_name_when_none_is_given(): void
     {
         $viewer = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$viewer]);
+        $chat = $this->openInbox('Talk', [$viewer]);
 
         $this->expectException(ValidationException::class);
 

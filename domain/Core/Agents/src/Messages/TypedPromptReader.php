@@ -10,17 +10,20 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\Option;
+use Domain\Core\Agents\Contracts;
+use Override;
 
 /**
  * Separates what a user typed in a terminal from what the journal or the driver itself put there.
  */
-final readonly class TypedPromptReader
+final readonly class TypedPromptReader implements Contracts\TypedPromptReader
 {
     public function __construct(private ActorDriverReader $drivers, private ActorResolver $actors) {}
 
     /**
-     * Whether a user typed the prompt: it is not empty, the journal's own or the driver's own feedback.
+     * {@inheritDoc}
      */
+    #[Override]
     public function isTyped(string $prompt, string $actorId): bool
     {
         if (Option::fromValue($prompt)->isEmpty() || JournalPrompt::isGiven($prompt)) {
@@ -35,12 +38,9 @@ final readonly class TypedPromptReader
     }
 
     /**
-     * The prompts the used tool has the agent's driver send itself later, which nobody types.
-     *
-     * @param  HookCall  $call
-     * @param  string  $actorId
-     * @return list<string>
+     * {@inheritDoc}
      */
+    #[Override]
     public function scheduledBy(HookCall $call, string $actorId): array
     {
         $toolName = $call->toolName->getOrElse('');

@@ -16,10 +16,11 @@ use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Data\UsedChoiceData;
-use Domain\Core\Agents\Dto\TurnDeliveryAddress;
 use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Http\Dialogs\AddAccountDialog;
 use Domain\Core\Agents\Resources\AgentStartResource;
+use Domain\Core\Agents\Resources\TurnDeliveryResource;
+use Domain\Core\Agents\TurnDeliveryFilters;
 
 /**
  * Reads the change of account, model or effort an agent has not run on yet.
@@ -94,11 +95,12 @@ final readonly class PendingChangeReader
         $filters = AgentStartFilters::inInbox($inboxId)
             ->overlappingStatuses(AgentStartStatus::Running, AgentStartStatus::Failed);
 
-        return Option::fromValue(array_find(
-            $this->agents->findAgentStarts($filters),
+        $found = $this->agents->findAgentStarts($filters)->first(
             static fn (AgentStartResource $start): bool => $start->actorId === $agent->actorId
                 && ($start->status->is(AgentStartStatus::Running) || $start->failure->isDefined()),
-        ));
+        );
+
+        return Option::fromValue($found);
     }
 
     /**
@@ -142,10 +144,12 @@ final readonly class PendingChangeReader
             ));
         }
 
-        $waiting = $this->agents->findWaitingTurnDeliveries($inboxId, [$agent->actorId]);
+        $waiting = $this->agents->findTurnDeliveries(
+            TurnDeliveryFilters::newestWaitingIn($inboxId, [$agent->actorId]),
+        );
 
-        return Option::fromValue($waiting->get($agent->actorId))->map(
-            static fn (TurnDeliveryAddress $delivery): PageActionData => PageActionData::ofCommand(
+        return Option::fromValue($waiting->first())->map(
+            static fn (TurnDeliveryResource $delivery): PageActionData => PageActionData::ofCommand(
                 __('core.frontend.words.try_again'),
                 ResumeTurnDeliveryCommand::class,
                 $delivery->id,

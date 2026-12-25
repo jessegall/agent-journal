@@ -13,7 +13,7 @@ use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Http\Data\ReaderStateData;
 use App\Http\Enums\StateTone;
 use Domain\Chat\Enums\ChatAgentStatus;
-use Domain\Chat\Support\AgentPlaceBadge;
+use Domain\Core\Agents\Enums\AgentLocation;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -84,7 +84,7 @@ final readonly class TerminalProjectAgents implements ProjectAgentSource
             place: self::locationOf($chat, $agent),
             state: new Some($state),
             startedAt: Option::fromValue($chat->created_at?->toImmutable()),
-            badge: new Some(AgentPlaceBadge::of($agent)),
+            badge: new Some(AgentLocation::of($agent)->badge()),
         );
     }
 

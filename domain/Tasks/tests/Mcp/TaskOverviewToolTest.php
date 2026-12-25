@@ -9,6 +9,7 @@ use App\Mcp\JournalServer;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Data\CreateTaskData;
@@ -22,6 +23,8 @@ use Tests\Support\EngineTestCase;
 #[ToolTest(TaskOverviewTool::class)]
 final class TaskOverviewToolTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     /**
      * A message longer than the pages show of one.
      */
@@ -45,7 +48,7 @@ final class TaskOverviewToolTest extends EngineTestCase
     {
         $body = str_repeat(self::LONG_MESSAGE, 20).'The end.';
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$this->actor()]);
+        $chat = $this->openInbox('Talk', [$this->actor()]);
         $message = $inboxes->send($chat->id, $body);
         $task = $this->task([$message->id]);
 

@@ -10,7 +10,7 @@ use Domain\Chat\ChatDomain;
 use Domain\Chat\Enums\RecordCardStatus;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Support\RecordCardRegistry;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
@@ -29,6 +29,8 @@ use Tests\Support\EngineTestCase;
 #[Tests(RecordCardRegistry::class)]
 final class RecordCardRegistryTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_the_cards_of_all_records_of_a_type_are_read_at_once(): void
     {
         $this->actor();
@@ -67,7 +69,7 @@ final class RecordCardRegistryTest extends EngineTestCase
         $this->migrateBookmarks();
 
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->openInbox('Talk', [$actor]);
 
         $this->workInRun($actor, $chat->id);
         $this->dispatch(new CreateBookmarkCommand(CreateBookmarkData::from(['title' => 'Later'])));

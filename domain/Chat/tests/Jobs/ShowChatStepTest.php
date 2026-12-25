@@ -18,7 +18,7 @@ use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Jobs\ShowChatStep;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -27,6 +27,7 @@ use Tests\Support\EngineTestCase;
 final class ShowChatStepTest extends EngineTestCase
 {
     use RecordsNativeChildren;
+    use SeedsInbox;
     use SeedsToolCalls;
 
     public function test_a_command_sends_the_line_the_page_would_read_to_the_viewer_and_makes_no_piece_of_it_stale(): void
@@ -109,7 +110,7 @@ final class ShowChatStepTest extends EngineTestCase
     private function runWith(Actor $viewer): array
     {
         $agent = $this->hostOn('claude');
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$viewer, $agent])->id;
+        $chatId = $this->openInbox('Talk', [$viewer, $agent])->id;
 
         return [$this->startChatRun($agent, $chatId), $chatId];
     }

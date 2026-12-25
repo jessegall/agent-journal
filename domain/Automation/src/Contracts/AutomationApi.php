@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Contracts;
 
+use App\Engine\Domains\ById;
 use App\Engine\Domains\Contracts\ResourceApi;
+use App\Engine\Domains\Contracts\ResultFormat;
+use App\Engine\Domains\Paginated;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Automation;
 use Domain\Automation\AutomationFilters;
-use Domain\Automation\Dto\ServiceAllowance;
+use Domain\Automation\AutomationRunFilters;
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 
 /**
  * The automations and their runs as other domains look them up.
@@ -27,11 +32,16 @@ interface AutomationApi extends ResourceApi
     public function resumeRun(string $runId, int $version, RunOrigin $origin): void;
 
     /**
-     * The integrations whose changes are all allowed for what the agent works on now: only while everything its turn is
-     * about comes from automations that allow them.
+     * The runs of automations that fit the filters, in the format given.
      *
-     * @param  string  $actorId
-     * @return list<ServiceAllowance>
+     * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|list<string>
+     *
+     * @param  AutomationRunFilters  $filters
+     * @param  ResultFormat<TResult>  $format
+     * @return ($format is ById ? Collection<string, covariant AutomationRunContract> : ($format is Paginated ? LengthAwarePaginator<int, covariant AutomationRunContract> : TResult))
      */
-    public function allowancesOf(string $actorId): array;
+    public function findRuns(
+        AutomationRunFilters $filters,
+        ResultFormat $format = new ById(),
+    ): Collection|LengthAwarePaginator|array;
 }

@@ -24,6 +24,7 @@ use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Enums\Reaction;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
 
@@ -31,6 +32,7 @@ use Tests\Support\EngineTestCase;
 final class ReplyToMessageStateTest extends EngineTestCase
 {
     use OwesReplies;
+    use SeedsInbox;
 
     public function test_each_message_a_user_writes_is_an_answer_the_agent_owes(): void
     {
@@ -260,7 +262,7 @@ final class ReplyToMessageStateTest extends EngineTestCase
 
         $members = [$this->current()->actor(), $this->agent];
 
-        $this->inboxId = $this->inboxes()->create(label: 'Talk', members: $members)->id;
+        $this->inboxId = $this->openInbox('Talk', $members)->id;
 
         $this->startTurnElsewhere(DriverRunType::Terminal);
         $this->receivePrompt('<task-notification>done</task-notification>');

@@ -48,6 +48,7 @@ use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Queue\QueueManager;
 use Illuminate\Support\Facades\DB;
@@ -67,6 +68,7 @@ final class MessagesStateTest extends EngineTestCase
     use PlaysRecordedReplies;
     use ResolvesMessages;
     use SeedsAccounts;
+    use SeedsInbox;
     use SeedsOutsiders;
 
     private const string TEXT = 'Use the blue one.';
@@ -100,7 +102,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $this->agent = $this->agentActor();
 
-        $inbox = $this->inboxes()->create(label: 'Talk', members: [$user, $this->agent]);
+        $inbox = $this->openInbox('Talk', [$user, $this->agent]);
 
         $this->inboxId = $inbox->id;
     }
@@ -149,7 +151,7 @@ final class MessagesStateTest extends EngineTestCase
     public function test_a_message_between_two_agents_records_no_start_to_come(): void
     {
         $fellow = $this->agentActor();
-        $inboxId = $this->inboxes()->create(label: 'Agents', members: [$this->agent, $fellow])->id;
+        $inboxId = $this->openInbox('Agents', [$this->agent, $fellow])->id;
 
         $this->asActor($this->agent, fn (): string => $this->write($inboxId));
 
@@ -159,7 +161,7 @@ final class MessagesStateTest extends EngineTestCase
     public function test_a_message_in_an_inbox_the_agent_is_not_in_reads_none_of_its_runs_or_assignments(): void
     {
         $user = $this->actor();
-        $inboxId = $this->inboxes()->create(label: 'Others', members: [$user, $this->agentActor()])->id;
+        $inboxId = $this->openInbox('Others', [$user, $this->agentActor()])->id;
         $tables = [];
         $agentId = $this->agent->actorId();
 
@@ -218,7 +220,7 @@ final class MessagesStateTest extends EngineTestCase
     public function test_an_agents_question_and_its_answer_start_a_turn_and_an_answer_to_the_answer_none(): void
     {
         $fellow = $this->agentActor();
-        $inboxId = $this->inboxes()->create(label: 'Agents', members: [$this->agent, $fellow])->id;
+        $inboxId = $this->openInbox('Agents', [$this->agent, $fellow])->id;
 
         $questionId = $this->asActor($this->agent, fn (): string => $this->write($inboxId));
 
@@ -284,7 +286,7 @@ final class MessagesStateTest extends EngineTestCase
             ),
         );
 
-        $inboxId = $this->inboxes()->create(label: 'Talk', members: [$this->actor(), $agent])->id;
+        $inboxId = $this->openInbox('Talk', [$this->actor(), $agent])->id;
         $messageId = $this->current()->actingAsJournal(fn (): string => $this->write($inboxId, self::QUESTION));
 
         $this->assertReplyQueued($agent, $messageId);
@@ -306,7 +308,7 @@ final class MessagesStateTest extends EngineTestCase
     {
         $fellow = $this->agentActor();
         $bystander = $this->agentActor();
-        $inboxId = $this->inboxes()->create(label: 'Agents', members: [$this->agent, $fellow, $bystander])->id;
+        $inboxId = $this->openInbox('Agents', [$this->agent, $fellow, $bystander])->id;
         $questionId = $this->asActor($this->agent, fn (): string => $this->write($inboxId));
 
         $this->asActor($fellow, static function () use ($inboxId, $questionId): void {
@@ -423,7 +425,7 @@ final class MessagesStateTest extends EngineTestCase
         );
 
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Talk', members: [$user, $agentActor]);
+        $inbox = $this->openInbox('Talk', [$user, $agentActor]);
 
         Queue::fake();
 
@@ -477,7 +479,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $inboxes = $this->domain(InboxesApi::class);
         $agent = $this->newActor();
-        $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
+        $inbox = $this->openInbox('Talk', [$this->actor(), $agent]);
         $message = $inboxes->send($inbox->id, 'Hello');
 
         $this->asActor($agent, fn () => $inboxes->read([$inbox->id], [$message->id => $message->version]));
@@ -512,7 +514,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $inboxes = $this->domain(InboxesApi::class);
         $agent = $this->newActor();
-        $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
+        $inbox = $this->openInbox('Talk', [$this->actor(), $agent]);
         $message = $inboxes->send($inbox->id, 'Hello');
 
         $this->dispatch(new DeleteInboxCommand($inbox->id));
@@ -536,7 +538,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $inboxes = $this->domain(InboxesApi::class);
         $agent = $this->newActor();
-        $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
+        $inbox = $this->openInbox('Talk', [$this->actor(), $agent]);
         $message = $inboxes->send($inbox->id, 'Hello');
 
         $this->dispatch(new RemoveInboxMemberCommand($inbox->id, $agent->actorId()));
@@ -765,7 +767,7 @@ final class MessagesStateTest extends EngineTestCase
         );
 
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Talk', members: [$user, $agent]);
+        $inbox = $this->openInbox('Talk', [$user, $agent]);
         $first = $inboxes->send($inbox->id, 'Hello');
         $second = $inboxes->send($inbox->id, self::QUESTION);
 
@@ -786,7 +788,7 @@ final class MessagesStateTest extends EngineTestCase
         );
 
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Talk', members: [$user]);
+        $inbox = $this->openInbox('Talk', [$user]);
         $replied = $inboxes->send($inbox->id, 'Which fruit?');
 
         $this->travel(1)->seconds();

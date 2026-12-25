@@ -11,6 +11,7 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Turns\TurnWork;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -19,6 +20,7 @@ use Tests\Support\EngineTestCase;
 final class TurnWorkTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsInbox;
 
     private Actor $agent;
 
@@ -42,10 +44,10 @@ final class TurnWorkTest extends EngineTestCase
         $this->agent = $this->agentActor();
 
         $inboxes = $this->domain(InboxesApi::class);
-        $asking = $inboxes->create(label: 'Asking', members: [$user, $asker]);
+        $asking = $this->openInbox('Asking', [$user, $asker]);
 
-        $this->chatId = $inboxes->create(label: 'Work', members: [$user, $this->agent])->id;
-        $this->betweenId = $inboxes->create(label: 'Between', members: [$asker, $this->agent])->id;
+        $this->chatId = $this->openInbox('Work', [$user, $this->agent])->id;
+        $this->betweenId = $this->openInbox('Between', [$asker, $this->agent])->id;
 
         $this->workInRun($asker, $asking->id);
 

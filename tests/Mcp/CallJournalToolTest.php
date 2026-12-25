@@ -7,7 +7,7 @@ namespace Tests\Mcp;
 use App\Mcp\CallJournalTool;
 use App\Mcp\Events\ToolRefused;
 use App\Mcp\JournalServer;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Integrations\Mcp\Tools\CallIntegrationActionTool;
 use Domain\Questions\Mcp\Tools\CreateQuestionTool;
 use Domain\Tasks\Mcp\Tools\CreateTaskTool;
@@ -21,6 +21,8 @@ use Tests\Support\EngineTestCase;
 #[Tests(CallJournalTool::class)]
 final class CallJournalToolTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     /**
      * A question with one choice that also has a field no choice has.
      */
@@ -75,7 +77,7 @@ final class CallJournalToolTest extends EngineTestCase
     public function test_the_refusal_is_raised_for_the_run_that_called_the_tool(): void
     {
         $agent = $this->actor();
-        $inbox = $this->domain(InboxesApi::class)->create('Garden', $agent);
+        $inbox = $this->openInbox('Garden', $agent);
 
         $this->workInRun($agent, $inbox->id);
         $this->recordEvents();

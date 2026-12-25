@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Core\Agents\Tests\Support;
+namespace Domain\Integrations\Tests\Automation;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Sessions\Enums\DriverRunType;
@@ -10,16 +10,19 @@ use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
-use Domain\Core\Agents\Support\TurnMessageReader;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
-use Tests\Support\Attributes\EngineTest;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Domain\Integrations\Automation\TurnMessageReader;
+use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(TurnMessageReader::class)]
+#[Tests(TurnMessageReader::class)]
 final class TurnMessageReaderTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsInbox;
 
     private Actor $agent;
 
@@ -75,7 +78,7 @@ final class TurnMessageReaderTest extends EngineTestCase
         $user = $this->actor();
 
         $this->agent = $this->agentActor();
-        $this->chatId = $this->domain(InboxesApi::class)->create('Talk', $user, $this->agent)->id;
+        $this->chatId = $this->openInbox('Talk', $user, $this->agent)->id;
     }
 
     /**

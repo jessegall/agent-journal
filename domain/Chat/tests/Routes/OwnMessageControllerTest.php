@@ -12,6 +12,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\Support\EngineTestCase;
@@ -20,11 +21,12 @@ use Tests\Support\EngineTestCase;
 final class OwnMessageControllerTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsInbox;
 
     public function test_a_user_changes_and_deletes_a_message_of_its_own(): void
     {
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$this->actor()]);
+        $chat = $this->openInbox('Talk', [$this->actor()]);
         $kept = $inboxes->send($chat->id, 'Helo');
         $gone = $inboxes->send($chat->id, 'Never mind');
 
@@ -40,7 +42,7 @@ final class OwnMessageControllerTest extends EngineTestCase
 
         $agent = $this->agentActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
+        $chat = $this->openInbox('Talk', [$this->actor(), $agent]);
         $sent = $inboxes->send($chat->id, 'Helo');
         $waiting = MessageFilters::inInbox($chat->id)->waitingFor($agent);
 
@@ -64,7 +66,7 @@ final class OwnMessageControllerTest extends EngineTestCase
 
         $other = $this->newActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$this->actor(), $other]);
+        $chat = $this->openInbox('Talk', [$this->actor(), $other]);
         $theirs = $this->asActor($other, static fn () => $inboxes->send($chat->id, 'Mine'));
 
         $this->patch("/chats/{$chat->id}/messages/{$theirs->id}", ['body' => 'Yours'])->assertForbidden();

@@ -2,33 +2,43 @@
 
 declare(strict_types=1);
 
-namespace Domain\Core\Agents\Support;
+namespace Domain\Core\Agents;
 
+use App\Engine\Domains\Contracts\ResultFormat;
+use App\Engine\Domains\ModelQuery;
+use App\Engine\Domains\ResourceFilters;
 use App\Engine\Options\Option;
+use Closure;
 use Domain\Core\Agents\Dto\SubagentMessageContent;
 use Domain\Core\Agents\Models\SubagentMessage;
-use Domain\Core\Agents\SubagentMessageFilters;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Support\Collection;
+use Override;
 
 /**
- * Reads what agents and their subagents wrote each other.
+ * Gives what agents and their subagents wrote each other with its text as it is now, by its id; one whose message was
+ * deleted is left out.
+ *
+ * @implements ResultFormat<Collection<string, SubagentMessageContent>>
  */
-final readonly class SubagentMessageReader
+final readonly class SubagentMessageContents implements ResultFormat
 {
     public function __construct(private InboxesApi $inboxes) {}
 
     /**
-     * What the filters find, by its id, in their order; one whose message was deleted is left out.
-     *
-     * @param  SubagentMessageFilters  $filters
-     * @return array<string, SubagentMessageContent>
+     * {@inheritDoc}
      */
-    public function contentsFound(SubagentMessageFilters $filters): array
+    #[Override]
+    public function read(ResourceFilters $filters, ModelQuery $query, Closure $recordOf): Collection
     {
-        return $this->contentsAmong($filters->recordsOf(SubagentMessage::query())->values());
+        /**
+         * @var Collection<string, SubagentMessage> $kept
+         */
+        $kept = $filters->recordsOf($query);
+
+        return new Collection($this->contentsAmong($kept->values()));
     }
 
     /**

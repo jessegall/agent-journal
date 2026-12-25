@@ -26,6 +26,7 @@ use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
@@ -49,6 +50,7 @@ use Tests\Support\EngineTestCase;
 final class ChatPageLayoutTest extends EngineTestCase
 {
     use RecordsNativeChildren;
+    use SeedsInbox;
     use SeedsToolCalls;
 
     /**
@@ -240,7 +242,7 @@ final class ChatPageLayoutTest extends EngineTestCase
      */
     private function busyChat(AgentResource $agent, string $name): array
     {
-        $chat = $this->domain(InboxesApi::class)->create(label: $name, members: [$this->user, $agent]);
+        $chat = $this->openInbox($name, [$this->user, $agent]);
         $run = $this->startChatRun($agent, $chat->id, $name);
         $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Socket', brief: 'It drops.')));
 

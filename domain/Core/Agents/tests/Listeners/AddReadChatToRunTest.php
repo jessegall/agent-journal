@@ -10,6 +10,7 @@ use Domain\Core\Agents\Listeners\AddReadChatToRun;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\EngineTestCase;
@@ -18,6 +19,7 @@ use Tests\Support\EngineTestCase;
 final class AddReadChatToRunTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsInbox;
 
     public function test_a_turn_counts_for_each_chat_the_agent_read_a_message_of(): void
     {
@@ -25,8 +27,8 @@ final class AddReadChatToRunTest extends EngineTestCase
         $agent = $this->agentActor();
         $inboxes = $this->domain(InboxesApi::class);
 
-        $began = $inboxes->create(label: 'Work', members: [$user, $agent]);
-        $other = $inboxes->create(label: 'Garden', members: [$user, $agent]);
+        $began = $this->openInbox('Work', [$user, $agent]);
+        $other = $this->openInbox('Garden', [$user, $agent]);
 
         $run = $this->workInRun($agent, $began->id);
         $messageId = $this->asActor($user, static fn (): string => $inboxes->send($other->id, 'Close them all.')->id);
@@ -47,9 +49,9 @@ final class AddReadChatToRunTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         [$first, $second, $third] = [$this->agentActor(), $this->agentActor(), $this->agentActor()];
 
-        $chat = $inboxes->create(label: 'Work', members: [$user, $first]);
-        $between = $inboxes->create(label: 'First and second', members: [$first, $second]);
-        $deeper = $inboxes->create(label: 'Second and third', members: [$second, $third]);
+        $chat = $this->openInbox('Work', [$user, $first]);
+        $between = $this->openInbox('First and second', [$first, $second]);
+        $deeper = $this->openInbox('Second and third', [$second, $third]);
 
         $this->workInRun($first, $chat->id);
         $requestId = $this->asActor($first, static fn (): string => $inboxes->send($between->id, 'Look at the bikes.')->id);
@@ -73,8 +75,8 @@ final class AddReadChatToRunTest extends EngineTestCase
         $agent = $this->agentActor();
         $inboxes = $this->domain(InboxesApi::class);
 
-        $began = $inboxes->create(label: 'Work', members: [$user, $agent]);
-        $other = $inboxes->create(label: 'Garden', members: [$user, $agent]);
+        $began = $this->openInbox('Work', [$user, $agent]);
+        $other = $this->openInbox('Garden', [$user, $agent]);
         $messageId = $this->asActor($user, static fn (): string => $inboxes->send($other->id, 'Close them all.')->id);
 
         foreach (['the turn that reads it', 'a later turn'] as $turn) {

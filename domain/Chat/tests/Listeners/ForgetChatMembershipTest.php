@@ -13,6 +13,7 @@ use Domain\Chat\Listeners\ForgetChatMembership;
 use Domain\Chat\Support\AgentTextFeed;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
 use Override;
 use Tests\Support\Attributes\ListenerTest;
@@ -21,6 +22,8 @@ use Tests\Support\EngineTestCase;
 #[ListenerTest(ForgetChatMembership::class)]
 final class ForgetChatMembershipTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     private Actor $owner;
 
     private Actor $guest;
@@ -44,7 +47,7 @@ final class ForgetChatMembershipTest extends EngineTestCase
 
         $agent = $this->newActor();
 
-        $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->owner, $agent])->id;
+        $this->chatId = $this->openInbox('Talk', [$this->owner, $agent])->id;
         $this->origin = new RunOrigin('run', $agent->actorId(), InboxSubject::of($this->chatId));
     }
 

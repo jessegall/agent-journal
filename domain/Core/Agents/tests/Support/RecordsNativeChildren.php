@@ -25,6 +25,7 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 
 /**
  * Seeds a host agent with a run of Claude Code or Codex, and plays the hook calls those drivers were recorded making
@@ -33,6 +34,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 trait RecordsNativeChildren
 {
     use SeedsAccounts;
+    use SeedsInbox;
 
     /**
      * The few words Claude Code was recorded giving for the work of its child.
@@ -157,7 +159,7 @@ trait RecordsNativeChildren
     {
         $host = $this->host();
         $hostActor = $this->app->make(ActorResolver::class)->actorOf($host->actorId);
-        $chatId = $this->domain(InboxesApi::class)->create('Talk', $this->actor(), $hostActor)->id;
+        $chatId = $this->openInbox('Talk', $this->actor(), $hostActor)->id;
         $hostRunId = $this->workInRun($hostActor, $chatId)->id;
         $child = $this->startedChildOf($host, $hostRunId);
         $run = $this->observedRunOf($child, $hostRunId);

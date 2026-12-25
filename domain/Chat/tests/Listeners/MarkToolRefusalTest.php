@@ -9,7 +9,7 @@ use App\Mcp\Events\ToolRefused;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Listeners\MarkToolRefusal;
 use Domain\Chat\Models\ChatMark;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\ListenerTest;
@@ -18,6 +18,8 @@ use Tests\Support\EngineTestCase;
 #[ListenerTest(MarkToolRefusal::class)]
 final class MarkToolRefusalTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     /**
      * A tool whose line shows once its work is done, not at its request.
      */
@@ -73,7 +75,7 @@ final class MarkToolRefusalTest extends EngineTestCase
      */
     private function chat(): string
     {
-        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()])->id;
+        return $this->openInbox('Talk', [$this->actor()])->id;
     }
 
     /**

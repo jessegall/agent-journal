@@ -5,17 +5,19 @@ declare(strict_types=1);
 namespace Domain\Automation\Tests\Http;
 
 use Domain\Automation\Http\AutomationOffer;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(AutomationOffer::class)]
 final class AutomationOfferTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_a_chat_offers_to_make_an_automation_of_words(): void
     {
         $writer = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$writer]);
+        $chat = $this->openInbox('Talk', [$writer]);
 
         $offers = $this->get("/chats/{$chat->id}")->inertiaProps('wordsOffers');
         $offer = array_find($offers, static fn (array $each): bool => $each['component']['owner'] === 'Automation');

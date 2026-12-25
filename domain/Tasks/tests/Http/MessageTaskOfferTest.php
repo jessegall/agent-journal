@@ -13,7 +13,7 @@ use App\Http\Support\TextWordsOfferReader;
 use Domain\Chat\Contracts\WordsOffer;
 use Domain\Comments\Data\TextCommentsData;
 use Domain\Comments\Http\CommentsReaderExtension;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Models\Document;
@@ -32,10 +32,11 @@ use Tests\Support\LeavesOutDomains;
 final class MessageTaskOfferTest extends EngineTestCase
 {
     use LeavesOutDomains;
+    use SeedsInbox;
 
     public function test_a_chat_offers_a_task_of_chosen_words(): void
     {
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()]);
+        $chat = $this->openInbox('Talk', [$this->actor()]);
         $dialog = DialogReferenceData::to(NewTaskDialog::class);
 
         $this->get(route('chats.show', $chat->id))->assertInertia(static fn (AssertableInertia $page) => $page
@@ -80,7 +81,7 @@ final class MessageTaskOfferTest extends EngineTestCase
     public function test_the_dialog_is_the_form_of_a_new_task_over_any_page(): void
     {
         $user = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user]);
+        $chat = $this->openInbox('Talk', [$user]);
         $dialog = DialogReferenceData::to(NewTaskDialog::class);
 
         $this->assertDialog(route('chats.show', $chat->id), $dialog, static fn (AssertableInertia $page) => $page

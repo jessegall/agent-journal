@@ -6,8 +6,8 @@ namespace Domain\Core\Inboxes\Tests\Mentions;
 
 use App\Engine\Records\RecordReference;
 use Closure;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Mentions\MentionReader;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Models\Document;
@@ -21,6 +21,8 @@ use Tests\Support\EngineTestCase;
 #[Tests(MentionReader::class)]
 final class MentionReaderTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_a_document_is_named_by_its_number_its_id_and_the_address_of_its_page(): void
     {
         $this->actor();
@@ -116,7 +118,7 @@ final class MentionReaderTest extends EngineTestCase
 
         $document = $this->document('Harbour opening notes');
 
-        $this->domain(InboxesApi::class)->create(label: 'Harbour opening notes', members: [$this->current()->actor()]);
+        $this->openInbox('Harbour opening notes', [$this->current()->actor()]);
 
         $this->compareNames([], 'Read the harbour opening notes');
         $this->compareNames([$document], 'Read the document harbour opening notes');

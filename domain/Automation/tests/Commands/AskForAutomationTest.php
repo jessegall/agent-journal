@@ -12,12 +12,14 @@ use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(AskForAutomationCommand::class)]
 final class AskForAutomationTest extends EngineTestCase
 {
+    use SeedsInbox;
     use UsesAutomationTools;
 
     public function test_the_agent_gets_the_words_with_a_new_draft_to_fill_in_and_the_user_sees_that_draft(): void
@@ -56,7 +58,7 @@ final class AskForAutomationTest extends EngineTestCase
             'timezone' => 'Europe/London',
         ];
 
-        $empty = $this->domain(InboxesApi::class)->create('No agent here', $this->actor());
+        $empty = $this->openInbox('No agent here', $this->actor());
 
         $this->withExceptionHandling()
             ->from('/automations/new')

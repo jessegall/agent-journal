@@ -14,7 +14,7 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Support\Attributes\PageTest;
@@ -24,6 +24,7 @@ use Tests\Support\EngineTestCase;
 final class ChatProcessesPageTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsInbox;
     use StartsBackgroundProcesses;
 
     private Actor $user;
@@ -99,7 +100,7 @@ final class ChatProcessesPageTest extends EngineTestCase
      */
     private function chatOf(Actor $user, AgentResource $agent): string
     {
-        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $agent])->id;
+        return $this->openInbox('Talk', [$user, $agent])->id;
     }
 
     /**
@@ -110,7 +111,7 @@ final class ChatProcessesPageTest extends EngineTestCase
     private function subagentIn(string $chatId, AgentResource $agent): array
     {
         $child = $this->agentOn($this->codexAccount('Subagents'));
-        $shared = $this->domain(InboxesApi::class)->create(label: 'Routes', members: [$agent, $child]);
+        $shared = $this->openInbox('Routes', [$agent, $child]);
 
         $data = AssignmentReceiptData::new(
             InboxSubject::of($chatId),

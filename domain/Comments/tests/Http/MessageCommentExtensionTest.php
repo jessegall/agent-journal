@@ -8,6 +8,7 @@ use Domain\Comments\Commands\ResolveComment\ResolveCommentCommand;
 use Domain\Comments\Http\MessageCommentExtension;
 use Domain\Comments\Tests\Support\CommentsOnTask;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -16,12 +17,13 @@ use Tests\Support\EngineTestCase;
 final class MessageCommentExtensionTest extends EngineTestCase
 {
     use CommentsOnTask;
+    use SeedsInbox;
 
     public function test_a_chat_offers_comment_on_words_and_shows_the_open_comments_on_its_messages(): void
     {
         $user = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$user]);
+        $chat = $this->openInbox('Talk', [$user]);
         $message = $inboxes->send($chat->id, 'Copy the files first.');
         $comment = $this->commentOnMessage($user, $chat->id, $message->id);
         $solved = $this->commentOnMessage($user, $chat->id, $message->id);

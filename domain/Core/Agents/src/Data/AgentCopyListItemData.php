@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Data;
 use App\Engine\Health\Enums\HealthUnit;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
+use Domain\Core\Agents\Enums\AgentLocation;
 use Domain\Core\Agents\Http\Menus\SubagentMenu;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\AgentFactWriter;
@@ -23,7 +24,7 @@ final class AgentCopyListItemData extends ListPageItemData
     {
         $facts = [
             HealthUnit::Bytes->write($agent->copy_bytes->getOrElse(0)),
-            AgentFactWriter::placeOf($agent->asResource()),
+            AgentLocation::of($agent->asResource())->label(),
             ...$agent->role,
         ];
 

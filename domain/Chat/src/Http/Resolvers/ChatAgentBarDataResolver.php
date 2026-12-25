@@ -28,6 +28,8 @@ use Domain\Chat\Support\AgentAccountReader;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\PendingChangeReader;
 use Domain\Chat\Support\ProjectChoiceReader;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\AgentStatuses;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\AgentStatus;
@@ -59,6 +61,7 @@ final class ChatAgentBarDataResolver implements PageResolver
         private readonly DriverRegistry $drivers,
         private readonly ChatAgentReader $chatAgents,
         private readonly AgentsApi $agents,
+        private readonly AgentStatuses $statuses,
         private readonly Journal $journal,
         private readonly ProjectChoiceReader $projectChoices,
         private readonly AgentAccountReader $accounts,
@@ -130,7 +133,10 @@ final class ChatAgentBarDataResolver implements PageResolver
         $stop = $this->stopInChat();
 
         $agentStatus = $foundAgent->map(
-            fn (AgentContract $agent): AgentStatus => $this->agents->statusIn($agent->actorId, $inbox->id),
+            fn (AgentContract $agent): AgentStatus => $this->agents->findMany(
+                AgentFilters::all()->only($agent->id),
+                $this->statuses->inInbox($inbox->id),
+            )->sole(),
         );
 
         $status = $agentStatus->map(static fn (AgentStatus $status): RestingStatus => $status->resting())

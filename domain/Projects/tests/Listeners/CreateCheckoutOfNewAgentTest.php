@@ -12,6 +12,7 @@ use Domain\Chat\Models\DockItem;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Enums\FolderMode;
@@ -28,6 +29,7 @@ use Tests\Support\EngineTestCase;
 final class CreateCheckoutOfNewAgentTest extends EngineTestCase
 {
     use AllowsFolderAgents;
+    use SeedsInbox;
     use SeedsStorage;
 
     public function test_an_agent_given_a_project_gets_the_folder_it_chose_as_itself(): void
@@ -37,7 +39,7 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
         $project = $this->readyProject();
         $agent = $this->newActor();
         $agentActorId = $agent->actorId();
-        $inboxId = $this->domain(InboxesApi::class)->create(label: 'Atlas', members: [$agent])->id;
+        $inboxId = $this->openInbox('Atlas', [$agent])->id;
 
         $event = new ChatStartedInProject(
             $inboxId,
@@ -59,7 +61,7 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
     {
         $project = $this->projectWithFolderAgents($this->actor());
         $agent = $this->newActor();
-        $inboxId = $this->domain(InboxesApi::class)->create(label: 'Atlas', members: [$agent])->id;
+        $inboxId = $this->openInbox('Atlas', [$agent])->id;
         $event = new ChatStartedInProject($inboxId, $agent->actorId(), $project->id);
 
         $this->app->call([$this->app->make(CreateCheckoutOfNewAgent::class), 'handle'], ['event' => $event]);
@@ -80,7 +82,7 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
 
         $agent = $this->newActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inboxId = $inboxes->create(label: 'Atlas', members: [$agent])->id;
+        $inboxId = $this->openInbox('Atlas', [$agent])->id;
 
         $event = new ChatStartedInProject(
             $inboxId,
@@ -104,9 +106,8 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
 
         $project = $this->readyProject();
         $agent = $this->newActor();
-        $inboxes = $this->domain(InboxesApi::class);
-        $inboxId = $inboxes->create(label: 'Atlas', members: [$agent])->id;
-        $secondChatId = $inboxes->create(label: 'Other', members: [$agent])->id;
+        $inboxId = $this->openInbox('Atlas', [$agent])->id;
+        $secondChatId = $this->openInbox('Other', [$agent])->id;
 
         $event = new ChatStartedInProject(
             $inboxId,

@@ -10,10 +10,13 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
+use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\SubagentFileChanges;
+use Domain\Core\Agents\SubagentToolCalls;
 use Domain\Core\Agents\Support\NativeParticipantSource;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Illuminate\Support\Facades\Queue;
@@ -47,7 +50,13 @@ final class NativeParticipantSourceTest extends EngineTestCase
         $this->writeFile($ownRun->id, '/work/since.php');
 
         $this->assertSame(['/work/since.php', '/work/before.php'], $this->pathsOf($child->id));
-        $this->assertCount(2, $this->domain(AgentsApi::class)->subagentActivityOf($child->id)->toolCalls);
+
+        $calls = $this->domain(AgentsApi::class)->findMany(
+            AgentFilters::all()->only($child->id),
+            $this->app->make(SubagentToolCalls::class),
+        );
+
+        $this->assertCount(2, $calls->sole());
         $this->assertSame([], DriverRun::query()->findOrFail($hostRunId)->fileChanges()->byAgentItself()->get()->all());
     }
 
@@ -89,6 +98,11 @@ final class NativeParticipantSourceTest extends EngineTestCase
      */
     private function pathsOf(string $agentId): array
     {
-        return array_column($this->domain(AgentsApi::class)->subagentActivityOf($agentId)->fileChanges, 'path');
+        $changes = $this->domain(AgentsApi::class)->findMany(
+            AgentFilters::all()->only($agentId),
+            $this->app->make(SubagentFileChanges::class),
+        );
+
+        return array_column($changes->sole(), 'path');
     }
 }

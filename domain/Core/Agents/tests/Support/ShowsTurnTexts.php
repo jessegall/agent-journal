@@ -20,7 +20,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\WriteStoppedText;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 
@@ -30,6 +30,7 @@ use Illuminate\Support\Facades\Queue;
 trait ShowsTurnTexts
 {
     use SeedsAssignments;
+    use SeedsInbox;
 
     private string $runId;
 
@@ -40,7 +41,7 @@ trait ShowsTurnTexts
     {
         $user = $this->actor();
         $agent = $this->agentOn($this->codexAccount('Work'));
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Story', members: [$user, $agent]);
+        $inbox = $this->openInbox('Story', [$user, $agent]);
 
         $this->runId = $this->dispatch(
             new CreateDriverRunCommand(

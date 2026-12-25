@@ -8,18 +8,21 @@ use Domain\Chat\Http\Controllers\ReadChatMessagesController;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(ReadChatMessagesController::class)]
 final class ReadChatMessagesControllerTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_only_the_messages_that_were_on_the_screen_are_read(): void
     {
         $writer = $this->newActor();
         $viewer = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$viewer, $writer]);
+        $chat = $this->openInbox('Talk', [$viewer, $writer]);
         $seen = $this->asActor($writer, fn () => $inboxes->send($chat->id, 'Seen'));
         $below = $this->asActor($writer, fn () => $inboxes->send($chat->id, 'Below'));
 
@@ -35,8 +38,8 @@ final class ReadChatMessagesControllerTest extends EngineTestCase
         $writer = $this->newActor();
         $viewer = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$viewer, $writer]);
-        $other = $inboxes->create(label: 'Other', members: [$viewer, $writer]);
+        $chat = $this->openInbox('Talk', [$viewer, $writer]);
+        $other = $this->openInbox('Other', [$viewer, $writer]);
         $message = $this->asActor($writer, fn () => $inboxes->send($other->id, 'Hello'));
 
         $this->postJson("/chats/{$chat->id}/read", ['messages' => [$message->id]])->assertNoContent();

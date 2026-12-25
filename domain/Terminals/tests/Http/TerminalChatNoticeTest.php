@@ -9,7 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\Chat\Dto\ChatNotice;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Terminals\Commands\AskAboutTerminalUpdates\AskAboutTerminalUpdatesCommand;
 use Domain\Terminals\Enums\UpdateFailure;
 use Domain\Terminals\Http\Extensions\TerminalChatNotice;
@@ -24,6 +24,7 @@ use Tests\Support\EngineTestCase;
 #[Tests(TerminalChatNotice::class)]
 final class TerminalChatNoticeTest extends EngineTestCase
 {
+    use SeedsInbox;
     use SignsTerminals;
     use StartsTerminalChats;
 
@@ -34,7 +35,7 @@ final class TerminalChatNoticeTest extends EngineTestCase
         $run = $this->startedChat();
         $terminal = TerminalChat::query()->forRun($run->id)->sole();
         $agent = $this->app->make(ActorResolver::class)->actorOf($terminal->agent_actor_id);
-        $secondId = $this->domain(InboxesApi::class)->create(label: 'Lamps', members: [$agent])->id;
+        $secondId = $this->openInbox('Lamps', [$agent])->id;
         $notices = $this->app->make(TerminalChatNotice::class);
 
         $this->assertTrue($notices->noticeOf($secondId, $terminal->agent_actor_id)->isEmpty());

@@ -8,17 +8,20 @@ use App\Mcp\JournalServer;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Mcp\Tools\AddMessageReactionTool;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
 
 #[ToolTest(AddMessageReactionTool::class)]
 final class AddMessageReactionToolTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_the_tool_adds_the_reaction(): void
     {
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Team', members: [$actor]);
+        $inbox = $this->openInbox('Team', [$actor]);
         $report = str_repeat('The page keeps its place. ', 20);
         $message = $inboxes->send($inbox->id, $report);
 

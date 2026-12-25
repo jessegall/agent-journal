@@ -6,7 +6,7 @@ namespace Domain\Notes\Tests\Mcp;
 
 use App\Mcp\JournalServer;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Notes\Mcp\Tools\ReadNoteTool;
 use Domain\Notes\Tests\Support\SeedsNotes;
 use Inertia\Testing\AssertableInertia;
@@ -16,6 +16,7 @@ use Tests\Support\EngineTestCase;
 #[ToolTest(ReadNoteTool::class)]
 final class ReadNoteToolTest extends EngineTestCase
 {
+    use SeedsInbox;
     use SeedsNotes;
     use SeedsToolCalls;
 
@@ -23,7 +24,7 @@ final class ReadNoteToolTest extends EngineTestCase
     {
         $user = $this->actor();
         $agent = $this->newActor();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $agent])->id;
+        $chatId = $this->openInbox('Talk', [$user, $agent])->id;
         $note = $this->note($this->project()->id, text: "203.0.113.7\n\nThe shop runs in /srv/shop.");
 
         $this->enterChatRun($this->startChatRun($agent, $chatId));

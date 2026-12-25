@@ -14,8 +14,10 @@ use Domain\Automation\Data\TriggerData;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\Limit;
 use Domain\Automation\Models\AutomationRun;
+use Domain\Automation\Support\ServiceUseBag;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Override;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
@@ -46,6 +48,7 @@ final class AutomationResource extends JournalResource implements AutomationCont
      * @param  int  $historyVersion
      * @param  array<string, array<string, mixed>>  $integrations
      * @param  Option<Collection<int, AutomationRunResource>>  $runs
+     * @param  bool  $permitsWork
      */
     public function __construct(
         public readonly string $id,
@@ -68,5 +71,15 @@ final class AutomationResource extends JournalResource implements AutomationCont
         public readonly array $integrations,
         #[RelatedResourceOf(AutomationRun::class)]
         public readonly Option $runs,
+        public readonly bool $permitsWork = false,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function allowances(): array
+    {
+        return new ServiceUseBag($this->integrations)->allowances();
+    }
 }

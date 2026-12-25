@@ -10,7 +10,7 @@ use Domain\Chat\Data\MarkDialogData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Marks\SessionDialog;
 use Domain\Chat\Models\ChatMark;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Override;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -18,6 +18,8 @@ use Tests\Support\EngineTestCase;
 #[Tests(SessionDialog::class)]
 final class SessionDialogTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     private const string HOOK = "Line one\n\n  Line one\n";
 
     private ChatMark $mark;
@@ -33,7 +35,7 @@ final class SessionDialogTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->newActor();
-        $inboxId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$agent])->id;
+        $inboxId = $this->openInbox('Talk', [$agent])->id;
 
         $data = CreateChatMarkData::new(ChatMarkType::Working, 'Starting');
 

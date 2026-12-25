@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Routes;
 use App\Http\Controllers\OpenChildCardController;
 use Domain\Chat\Http\Controllers\PlaceChatCardController;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -15,6 +15,8 @@ use Tests\Support\EngineTestCase;
 #[Tests(PlaceChatCardController::class)]
 final class PlaceChatCardControllerTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_a_card_moved_to_a_window_is_one_in_every_chat(): void
     {
         $chat = $this->chat('Talk');
@@ -86,6 +88,6 @@ final class PlaceChatCardControllerTest extends EngineTestCase
      */
     private function chat(string $label): InboxContract
     {
-        return $this->domain(InboxesApi::class)->create(label: $label, members: [$this->actor()]);
+        return $this->openInbox($label, [$this->actor()]);
     }
 }

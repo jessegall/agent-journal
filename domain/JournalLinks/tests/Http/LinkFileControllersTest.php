@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\RequestLog\Models\RequestLogEntry;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Core\Inboxes\UploadFilters;
 use Domain\JournalLinks\Http\Controllers\GiveLinkFileController;
 use Domain\JournalLinks\Http\Controllers\KeepLinkFileController;
@@ -28,6 +29,7 @@ use Tests\Support\EngineTestCase;
 #[Tests(GiveLinkFileController::class)]
 final class LinkFileControllersTest extends EngineTestCase
 {
+    use SeedsInbox;
     use SeedsJournalLinks;
     use SendsContractRequests;
 
@@ -97,7 +99,7 @@ final class LinkFileControllersTest extends EngineTestCase
     public function test_only_a_file_of_a_message_the_other_journal_does_not_have_yet_is_given(): void
     {
         $here = $this->link->inbox_id->get();
-        $elsewhere = $this->domain(InboxesApi::class)->create('Work', $this->user)->id;
+        $elsewhere = $this->openInbox('Work', $this->user)->id;
 
         $waiting = $this->write($here);
         $private = $this->write($elsewhere);

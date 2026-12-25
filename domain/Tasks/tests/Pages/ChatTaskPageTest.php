@@ -7,7 +7,7 @@ namespace Domain\Tasks\Tests\Pages;
 use App\Engine\Records\RecordReference;
 use App\Http\Screens\Attributes\ChildScreen;
 use Domain\Chat\Contracts\ChatApi;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Http\Pages\ChatTaskPage;
@@ -19,6 +19,8 @@ use Tests\Support\EngineTestCase;
 #[PageTest(ChatTaskPage::class)]
 final class ChatTaskPageTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_the_docked_task_reads_in_the_panel_under_its_tab(): void
     {
         [$chatId, $recordId] = $this->dockedChat();
@@ -66,7 +68,7 @@ final class ChatTaskPageTest extends EngineTestCase
     private function dockedChat(): array
     {
         $user = $this->actor();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user])->id;
+        $chatId = $this->openInbox('Talk', [$user])->id;
 
         $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Socket', brief: 'It drops.')));
 

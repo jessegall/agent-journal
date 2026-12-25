@@ -9,17 +9,20 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\ArchiveFilter;
 use Domain\Core\Inboxes\Events\InboxArchived;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(ArchiveInboxCommand::class)]
 final class ArchiveInboxTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_an_archived_inbox_leaves_the_active_and_the_open_ones(): void
     {
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Talk', members: [$actor]);
+        $inbox = $this->openInbox('Talk', [$actor]);
         $filters = InboxFilters::forActor($actor);
 
         $this->recordEvents();

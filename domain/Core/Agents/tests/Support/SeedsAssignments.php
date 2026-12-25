@@ -20,6 +20,7 @@ use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 
 /**
  * Seeds a parent agent and its journal subagent with their assignment, and plays their drivers' hook calls.
@@ -27,6 +28,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 trait SeedsAssignments
 {
     use SeedsAccounts;
+    use SeedsInbox;
 
     /**
      * A parent and its journal subagent started about a task, with the parent's brief as the first message of their
@@ -39,8 +41,7 @@ trait SeedsAssignments
         $accountId = $this->codexAccount('Agents');
         $parent = $this->agentOn($accountId);
         $child = $this->agentOn($accountId);
-        $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Routes', members: [$parent, $child]);
+        $inbox = $this->openInbox('Routes', [$parent, $child]);
 
         $data = AssignmentReceiptData::new(
             InboxSubject::of('7'),
@@ -60,7 +61,7 @@ trait SeedsAssignments
     private function childOf(AgentResource $parent): AgentResource
     {
         $child = $this->agentOn($this->codexAccount('More agents'));
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Tests', members: [$parent, $child]);
+        $inbox = $this->openInbox('Tests', [$parent, $child]);
         $digest = hash('sha256', $child->id);
         $data = AssignmentReceiptData::new(InboxSubject::of('7'), $digest, $digest);
         $command = new AssignSubagentCommand($parent->id, $child->id, $inbox->id, 'Read the tests.', $data);

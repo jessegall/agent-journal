@@ -856,6 +856,14 @@ final class Automation extends RootModel implements ApiRecordProvider
     }
 
     /**
+     * Whether it may do its work, so it waits for no approval.
+     */
+    public function permitsWork(): bool
+    {
+        return $this->decision->permitsWork();
+    }
+
+    /**
      * Whether what happened is what the automation waits for, and happened after it was made.
      */
     public function hears(EventRouteData $route, SpokenWords $body): bool

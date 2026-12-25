@@ -6,7 +6,7 @@ namespace Domain\Integrations\Tests\Mcp;
 
 use App\Engine\Http\Exceptions\PublicAddressRefused;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Integrations\Data\IntegrationProposalDecisionData;
 use Domain\Integrations\Enums\IntegrationProposalStatus;
 use Domain\Integrations\Exceptions\IntegrationProposalRefused;
@@ -22,6 +22,7 @@ use Tests\Support\EngineTestCase;
 #[ToolTest(CreateIntegrationProposalTool::class)]
 final class CreateIntegrationProposalToolTest extends EngineTestCase
 {
+    use SeedsInbox;
     use SeedsProposals;
 
     public function test_a_proposal_waits_for_the_user_of_the_chat_and_nothing_is_sent_or_saved(): void
@@ -228,7 +229,7 @@ final class CreateIntegrationProposalToolTest extends EngineTestCase
     {
         $this->startProposing();
 
-        $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Nobody', members: [])->id;
+        $this->chatId = $this->openInbox('Nobody', [])->id;
 
         $this->propose()->assertHasErrors([IntegrationProposalRefused::withoutUser()->getMessage()]);
     }

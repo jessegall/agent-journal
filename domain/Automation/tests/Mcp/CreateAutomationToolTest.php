@@ -20,6 +20,7 @@ use Domain\Automation\Tests\Support\UsesAutomationTools;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -31,6 +32,7 @@ use Tests\Support\EngineTestCase;
 #[ToolTest(CreateAutomationTool::class)]
 final class CreateAutomationToolTest extends EngineTestCase
 {
+    use SeedsInbox;
     use UsesAutomationTools;
 
     public function test_an_agent_check_waits_for_its_owner_and_a_new_command_asks_again(): void
@@ -111,7 +113,7 @@ final class CreateAutomationToolTest extends EngineTestCase
     public function test_even_a_chat_the_agent_can_write_needs_approval_when_it_is_not_the_current_chat(): void
     {
         [$agent, , $user] = $this->workingHome();
-        $other = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$user, $agent]);
+        $other = $this->openInbox('Other', [$user, $agent]);
 
         $this->asActor($agent, static function () use ($other): void {
             JournalServer::tool(CreateAutomationTool::class, [
@@ -161,7 +163,7 @@ final class CreateAutomationToolTest extends EngineTestCase
     public function test_a_change_of_frequency_asks_again_but_pausing_keeps_approval(): void
     {
         [$agent, , $user] = $this->workingHome();
-        $other = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$agent, $user]);
+        $other = $this->openInbox('Other', [$agent, $user]);
 
         $definition = [
             ...self::creation(),
@@ -262,7 +264,7 @@ final class CreateAutomationToolTest extends EngineTestCase
     {
         [$agent, , $user] = $this->workingHome();
         $members = [...($hasAgent ? [$agent] : []), ...($hasUser ? [$user] : [])];
-        $other = $this->domain(InboxesApi::class)->create(label: 'Other', members: $members);
+        $other = $this->openInbox('Other', $members);
 
         $this->asActor($agent, static function () use ($other): void {
             JournalServer::tool(CreateAutomationTool::class, [

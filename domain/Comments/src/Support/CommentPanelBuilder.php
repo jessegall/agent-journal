@@ -17,6 +17,8 @@ use Domain\Comments\Data\PanelCommentData;
 use Domain\Comments\Enums\CommentDelivery;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Models\CommentReceipt;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\AwayActorIds;
 use Domain\Core\Agents\Contracts\AgentsApi;
 
 /**
@@ -28,6 +30,7 @@ final readonly class CommentPanelBuilder
         private ActorNameReader $names,
         private CurrentActor $current,
         private AgentsApi $agents,
+        private AwayActorIds $away,
         private RecordNumberWriter $numbers,
     ) {}
 
@@ -123,11 +126,20 @@ final readonly class CommentPanelBuilder
         $receipts = $comment->receipts;
         $read = $receipts->first(static fn (CommentReceipt $receipt): bool => $receipt->isRead());
 
-        return Option::fromValue($read ?? $receipts->first())
-            ->map(fn (CommentReceipt $receipt): CommentDeliveryData => CommentDeliveryData::from([
-                'state' => CommentDelivery::of($receipt->asResource(), $this->agents->isAway($receipt->actor_id)),
-                'agentName' => $this->names->nameOf($receipt->actor_id),
-                'readAt' => $receipt->first_read_at,
-            ]));
+        return Option::fromValue($read ?? $receipts->first())->map($this->deliveryTo(...));
+    }
+
+    /**
+     * How far the comment has come at the agent of the receipt.
+     */
+    private function deliveryTo(CommentReceipt $receipt): CommentDeliveryData
+    {
+        $isAway = $this->agents->findMany(AgentFilters::forActors($receipt->actor_id), $this->away) !== [];
+
+        return CommentDeliveryData::from([
+            'state' => CommentDelivery::of($receipt->asResource(), $isAway),
+            'agentName' => $this->names->nameOf($receipt->actor_id),
+            'readAt' => $receipt->first_read_at,
+        ]);
     }
 }
