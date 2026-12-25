@@ -13,25 +13,29 @@ use App\Engine\Help\HelpLibrary;
 use App\Engine\Help\HelpSubject;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
-use App\Http\Controllers\RenderPageController;
 use App\Http\Data\PageActionData;
 use App\Http\Menus\Actions\PageMenuActionData;
 use App\Http\Menus\Attributes\ExtendsMenu;
 use App\Http\Menus\Contracts\MenuExtension;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuItemData;
-use Illuminate\Http\Request;
+use App\Http\Screens\Dto\PageAddress;
+use App\Http\Screens\PageAddressReader;
 use Illuminate\Support\Str;
 use Override;
 
 /**
  * Adds Help at the end of the menu of a page, which opens the help about the subject of that page; nothing on a page
- * there is no help about.
+ * there is no help about. A page beside a list has the menu of that list, so its help is about the list.
  */
 #[ExtendsMenu(PageMenu::KEY)]
 final readonly class HelpMenuExtension implements MenuExtension
 {
-    public function __construct(private Request $request, private Journal $journal, private HelpLibrary $library) {}
+    public function __construct(
+        private PageAddressReader $addresses,
+        private Journal $journal,
+        private HelpLibrary $library,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -39,7 +43,7 @@ final readonly class HelpMenuExtension implements MenuExtension
     #[Override]
     public function addTo(MenuData $menu, MenuRequest $request): MenuData
     {
-        return $this->subjectKey()
+        return $this->subjectKeyAt((string) parse_url($request->subject, PHP_URL_PATH))
             ->flatMap($this->library->subjectOf(...))
             ->map(self::itemFor(...))
             ->map($menu->withItemIn(PageMenu::SEARCH, ?))
@@ -47,25 +51,32 @@ final readonly class HelpMenuExtension implements MenuExtension
     }
 
     /**
-     * The key of the subject of the open page: that of its domain, or for a page of the journal itself the word its route
-     * starts with, such as settings.
+     * The key of the subject of the page at the address: that of its domain, or for a page of the journal itself the word
+     * its address starts with, such as settings.
      *
+     * @param  string  $path
      * @return Option<string>
      */
-    private function subjectKey(): Option
+    private function subjectKeyAt(string $path): Option
     {
-        $route = $this->request->route();
-        $page = $route->defaults[RenderPageController::PAGE] ?? null;
+        return $this->addresses->pageAt($path)
+            ->flatMap($this->classOf(...))
+            ->map(fn (JournalClass $class): string => $this->keyOfOwner($class->owner)
+                ->getOrElse(Str::of($path)->ltrim('/')->before('/')->toString()));
+    }
 
-        $owned = array_find(
+    /**
+     * The page at the address with the domain it belongs to.
+     *
+     * @param  PageAddress  $address
+     * @return Option<JournalClass>
+     */
+    private function classOf(PageAddress $address): Option
+    {
+        return Option::fromValue(array_find(
             $this->journal->pages()->all(),
-            static fn (JournalClass $class): bool => $class->name === $page,
-        );
-
-        return Option::fromValue($owned)->map(
-            fn (JournalClass $class): string => $this->keyOfOwner($class->owner)
-                ->getOrElse(Str::before((string) $route->getName(), '.')),
-        );
+            static fn (JournalClass $class): bool => $class->name === $address->page,
+        ));
     }
 
     /**
