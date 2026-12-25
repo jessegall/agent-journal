@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Notes\Tests\Pages;
 
 use App\Http\Screens\Attributes\ChildScreen;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Notes\Http\Pages\ChatNotePage;
 use Domain\Notes\Http\Pages\ChatNotesPage;
 use Domain\Notes\Tests\Support\SeedsNotes;
@@ -17,11 +17,12 @@ use Tests\Support\EngineTestCase;
 #[PageTest(ChatNotePage::class)]
 final class ChatNotePageTest extends EngineTestCase
 {
+    use SeedsInbox;
     use SeedsNotes;
 
     public function test_a_note_reads_beside_the_chat_and_adds_no_tab(): void
     {
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()])->id;
+        $chatId = $this->openInbox('Talk', [$this->actor()])->id;
         $note = $this->note($this->project()->id);
 
         $address = route('chats.notes.show', [

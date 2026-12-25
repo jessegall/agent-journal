@@ -17,6 +17,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Enums\FolderMode;
@@ -34,6 +35,7 @@ use Tests\Support\EngineTestCase;
 final class FolderPreparingTest extends EngineTestCase
 {
     use ResolvesMessages;
+    use SeedsInbox;
     use SeedsStorage;
 
     /**
@@ -50,7 +52,7 @@ final class FolderPreparingTest extends EngineTestCase
         $agentActor = $this->agentWithCopyOf($project);
 
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Talk', members: [$user, $agentActor]);
+        $inbox = $this->openInbox('Talk', [$user, $agentActor]);
         $message = $inboxes->send($inbox->id, 'Run the tests');
 
         foreach ([0, 39] as $attempt) {
@@ -82,7 +84,7 @@ final class FolderPreparingTest extends EngineTestCase
         $agentActor = $this->agentWithCopyOf($project);
 
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Talk', members: [$user, $agentActor]);
+        $inbox = $this->openInbox('Talk', [$user, $agentActor]);
         $message = $inboxes->send($inbox->id, 'Run the tests');
 
         $this->app->call([new ReplyToMessage($agentActor->actorId(), $inbox->id, $message->id), 'handle']);
@@ -108,7 +110,7 @@ final class FolderPreparingTest extends EngineTestCase
         $user = $this->actor();
         $agentActor = $this->agentWithCopyOf($this->readyProject());
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Talk', members: [$user, $agentActor]);
+        $inbox = $this->openInbox('Talk', [$user, $agentActor]);
         $message = $inboxes->send($inbox->id, 'Run the tests');
 
         foreach ([12, 39] as $attempt) {
@@ -131,7 +133,7 @@ final class FolderPreparingTest extends EngineTestCase
         $project = $this->readyProject();
         $agentActor = $this->agentWithCopyOf($project);
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Talk', members: [$user, $agentActor]);
+        $inbox = $this->openInbox('Talk', [$user, $agentActor]);
         $message = $inboxes->send($inbox->id, 'Run the tests');
 
         $this->app->call([new ReplyToMessage($agentActor->actorId(), $inbox->id, $message->id), 'handle']);
@@ -167,7 +169,7 @@ final class FolderPreparingTest extends EngineTestCase
         $this->app->call($job->handle(...));
 
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Talk', members: [$user, $agentActor]);
+        $inbox = $this->openInbox('Talk', [$user, $agentActor]);
 
         $inboxes->send($inbox->id, 'Run the tests');
 

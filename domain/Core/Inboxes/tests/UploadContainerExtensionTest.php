@@ -9,6 +9,7 @@ use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\DriverProcessOptions;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Support\UploadContainerExtension;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\Attributes\Tests;
@@ -17,15 +18,17 @@ use Tests\Support\EngineTestCase;
 #[Tests(UploadContainerExtension::class)]
 final class UploadContainerExtensionTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_a_container_gets_the_shared_folder_and_those_of_the_agents_inboxes_with_a_file(): void
     {
         $disk = Storage::fake('uploads');
         $member = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $withFile = $inboxes->create(label: 'Talk', members: [$member]);
+        $withFile = $this->openInbox('Talk', [$member]);
 
-        $inboxes->create(label: 'Empty', members: [$member]);
-        $inboxes->create(label: 'Elsewhere', members: [$this->newActor()]);
+        $this->openInbox('Empty', [$member]);
+        $this->openInbox('Elsewhere', [$this->newActor()]);
 
         $message = $inboxes->send($withFile->id, 'Read this', files: UploadedFile::fake()->create('notes.txt', 2));
         $start = new DriverProcessOptions($member->actorId(), 'claude', [], '/projects/scratch');

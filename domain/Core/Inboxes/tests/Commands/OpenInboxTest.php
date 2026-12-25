@@ -10,18 +10,21 @@ use Domain\Core\Inboxes\Events\InboxMemberOpened;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(OpenInboxCommand::class)]
 final class OpenInboxTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_opening_an_inbox_reads_none_of_its_messages(): void
     {
         $writer = $this->newActor();
         $reader = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Team', members: [$writer, $reader]);
+        $inbox = $this->openInbox('Team', [$writer, $reader]);
 
         $this->asActor($writer, fn () => $inboxes->send($inbox->id, 'First'));
         $this->dispatch(new OpenInboxCommand($inbox->id));
@@ -34,7 +37,7 @@ final class OpenInboxTest extends EngineTestCase
     {
         $reader = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Team', members: [$reader]);
+        $inbox = $this->openInbox('Team', [$reader]);
 
         $inboxes->hide($inbox->id);
 
@@ -54,15 +57,15 @@ final class OpenInboxTest extends EngineTestCase
     {
         $reader = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $first = $inboxes->create(label: 'First', members: [$reader]);
+        $first = $this->openInbox('First', [$reader]);
 
         $this->travel(1)->seconds();
 
-        $second = $inboxes->create(label: 'Second', members: [$reader]);
+        $second = $this->openInbox('Second', [$reader]);
 
         $this->travel(1)->seconds();
 
-        $third = $inboxes->create(label: 'Third', members: [$reader]);
+        $third = $this->openInbox('Third', [$reader]);
 
         $this->travel(1)->seconds();
 
@@ -77,7 +80,7 @@ final class OpenInboxTest extends EngineTestCase
     {
         $this->actor();
 
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: []);
+        $inbox = $this->openInbox('Team', []);
         $stranger = $this->newActor();
 
         $this->asActor($stranger, fn () => $this->dispatch(new OpenInboxCommand($inbox->id)));

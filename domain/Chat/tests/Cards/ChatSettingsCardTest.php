@@ -18,7 +18,7 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\CopyLagPrompt;
 use Domain\Core\Agents\Support\SubagentReach;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
@@ -27,6 +27,7 @@ use Tests\Support\EngineTestCase;
 final class ChatSettingsCardTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsInbox;
 
     public function test_a_user_lets_the_subagents_of_one_chat_read_outside_their_folder(): void
     {
@@ -138,6 +139,6 @@ final class ChatSettingsCardTest extends EngineTestCase
      */
     private function chatOf(Actor $user, Actor ...$agents): string
     {
-        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, ...$agents])->id;
+        return $this->openInbox('Talk', [$user, ...$agents])->id;
     }
 }

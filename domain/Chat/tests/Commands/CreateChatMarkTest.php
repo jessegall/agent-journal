@@ -9,13 +9,15 @@ use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Events\ChatMarkCreated;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(CreateChatMarkCommand::class)]
 final class CreateChatMarkTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_a_mark_is_drawn_in_the_chat(): void
     {
         $chat = $this->chat();
@@ -62,6 +64,6 @@ final class CreateChatMarkTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        return $this->openInbox('Talk', [$actor]);
     }
 }

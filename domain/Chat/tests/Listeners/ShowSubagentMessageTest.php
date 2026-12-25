@@ -38,6 +38,7 @@ use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Data\CreateQuestionData;
 use Illuminate\Support\Facades\Event;
@@ -52,6 +53,7 @@ final class ShowSubagentMessageTest extends EngineTestCase
 {
     use OpensCards;
     use SeedsAccounts;
+    use SeedsInbox;
 
     private AgentResource $parent;
 
@@ -78,10 +80,8 @@ final class ShowSubagentMessageTest extends EngineTestCase
         $this->parent = $this->agentOn($accountId);
         $this->child = $this->agentOn($accountId);
 
-        $inboxes = $this->domain(InboxesApi::class);
-
-        $this->chatId = $inboxes->create(label: 'Bike shop', members: [$user, $this->parent])->id;
-        $this->workId = $inboxes->create(label: 'Texts', members: [$this->parent, $this->child])->id;
+        $this->chatId = $this->openInbox('Bike shop', [$user, $this->parent])->id;
+        $this->workId = $this->openInbox('Texts', [$this->parent, $this->child])->id;
 
         $data = AssignmentReceiptData::new(InboxSubject::of($this->chatId), hash('sha256', 'a'), hash('sha256', 'b'));
 
@@ -376,7 +376,7 @@ final class ShowSubagentMessageTest extends EngineTestCase
     private function subagentOfChild(): AgentResource
     {
         $grandchild = $this->agentOn($this->codexAccount('Other'));
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Deep', members: [$this->child, $grandchild]);
+        $inbox = $this->openInbox('Deep', [$this->child, $grandchild]);
         $data = AssignmentReceiptData::new(InboxSubject::of($this->workId), hash('sha256', 'c'), hash('sha256', 'd'));
         $assign = new AssignSubagentCommand($this->child->id, $grandchild->id, $inbox->id, 'Read.', $data);
 

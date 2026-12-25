@@ -23,6 +23,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Override;
@@ -35,6 +36,7 @@ final class BoxAgentMessageTest extends EngineTestCase
 {
     use OpensCards;
     use SeedsAccounts;
+    use SeedsInbox;
 
     private Actor $user;
 
@@ -67,8 +69,7 @@ final class BoxAgentMessageTest extends EngineTestCase
         [$this->chatId, $this->agent] = $this->chatWithAgent('Atlas');
         [$this->secondChatId, $this->other] = $this->chatWithAgent('Hermes');
 
-        $this->sharedId = $this->domain(InboxesApi::class)
-            ->create(label: 'Tests', members: [$this->agent, $this->other])
+        $this->sharedId = $this->openInbox('Tests', [$this->agent, $this->other])
             ->id;
     }
 

@@ -10,18 +10,21 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Jobs\MentionLinker;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(MentionLinker::class)]
 final class MentionLinkerTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_a_record_a_message_names_is_linked_to_the_message_and_to_its_inbox_once(): void
     {
         $inboxes = $this->domain(InboxesApi::class);
         $actor = $this->actor();
-        $named = $inboxes->create(label: 'Harbour planning', members: [$actor]);
-        $inbox = $inboxes->create(label: 'Talk', members: [$actor]);
+        $named = $this->openInbox('Harbour planning', [$actor]);
+        $inbox = $this->openInbox('Talk', [$actor]);
 
         $first = $inboxes->send($inbox->id, 'Look at the chat Harbour planning.');
         $second = $inboxes->send($inbox->id, 'The chat "harbor planning" again.');
@@ -36,7 +39,7 @@ final class MentionLinkerTest extends EngineTestCase
     public function test_an_inbox_that_names_itself_is_not_linked_to_itself(): void
     {
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Harbour planning', members: [$this->actor()]);
+        $inbox = $this->openInbox('Harbour planning', [$this->actor()]);
 
         $inboxes->send($inbox->id, 'This is the chat Harbour planning.');
 

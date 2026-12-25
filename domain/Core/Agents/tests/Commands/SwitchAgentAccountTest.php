@@ -25,6 +25,7 @@ use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -33,6 +34,7 @@ use Tests\Support\EngineTestCase;
 final class SwitchAgentAccountTest extends EngineTestCase
 {
     use RecordsNativeChildren;
+    use SeedsInbox;
 
     private const string COLOUR = 'The door is green.';
 
@@ -149,7 +151,7 @@ final class SwitchAgentAccountTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->claudeAgent();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Talk', members: [$user, $agent]);
+        $inbox = $this->openInbox('Talk', [$user, $agent]);
 
         $message = $inboxes->send($inbox->id, 'Hello.');
 

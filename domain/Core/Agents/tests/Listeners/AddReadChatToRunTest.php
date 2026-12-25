@@ -8,6 +8,7 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Listeners\AddReadChatToRun;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\EngineTestCase;
 
@@ -15,6 +16,7 @@ use Tests\Support\EngineTestCase;
 final class AddReadChatToRunTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsInbox;
 
     public function test_a_turn_counts_for_each_chat_the_agent_read_a_message_of(): void
     {
@@ -22,8 +24,8 @@ final class AddReadChatToRunTest extends EngineTestCase
         $agent = $this->agentActor();
         $inboxes = $this->domain(InboxesApi::class);
 
-        $began = $inboxes->create(label: 'Work', members: [$user, $agent]);
-        $other = $inboxes->create(label: 'Garden', members: [$user, $agent]);
+        $began = $this->openInbox('Work', [$user, $agent]);
+        $other = $this->openInbox('Garden', [$user, $agent]);
 
         $run = $this->workInRun($agent, $began->id);
         $messageId = $this->asActor($user, static fn (): string => $inboxes->send($other->id, 'Close them all.')->id);

@@ -21,7 +21,7 @@ use Domain\Chat\Jobs\CloseRecordDockLater;
 use Domain\Chat\Listeners\ExpireEndedProcessDock;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -30,13 +30,13 @@ use Tests\Support\EngineTestCase;
 final class UndockItemsTest extends EngineTestCase
 {
     use SeedsDockItems;
+    use SeedsInbox;
 
     public function test_the_card_of_a_record_closes_in_two_chats_also_when_pinned(): void
     {
         $firstInboxId = $this->dockChat();
 
-        $secondInboxId = $this->domain(InboxesApi::class)
-            ->create(label: 'Second', members: [$this->current()->actor()])
+        $secondInboxId = $this->openInbox('Second', [$this->current()->actor()])
             ->id;
 
         $record = $this->taskRecord();
@@ -63,12 +63,10 @@ final class UndockItemsTest extends EngineTestCase
     {
         $firstInboxId = $this->dockChat();
 
-        $secondInboxId = $this->domain(InboxesApi::class)
-            ->create(label: 'Second', members: [$this->current()->actor()])
+        $secondInboxId = $this->openInbox('Second', [$this->current()->actor()])
             ->id;
 
-        $thirdInboxId = $this->domain(InboxesApi::class)
-            ->create(label: 'Third', members: [$this->current()->actor()])
+        $thirdInboxId = $this->openInbox('Third', [$this->current()->actor()])
             ->id;
 
         $record = $this->taskRecord();

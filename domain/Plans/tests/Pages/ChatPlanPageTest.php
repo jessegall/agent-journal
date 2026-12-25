@@ -7,7 +7,7 @@ namespace Domain\Plans\Tests\Pages;
 use App\Engine\Records\RecordReference;
 use App\Http\Screens\Attributes\ChildScreen;
 use Domain\Chat\Contracts\ChatApi;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Http\Pages\ChatPlanPage;
@@ -19,6 +19,8 @@ use Tests\Support\EngineTestCase;
 #[PageTest(ChatPlanPage::class)]
 final class ChatPlanPageTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_the_docked_plan_reads_in_the_panel_under_its_tab(): void
     {
         [$chatId, $recordId] = $this->dockedChat();
@@ -55,7 +57,7 @@ final class ChatPlanPageTest extends EngineTestCase
     private function dockedChat(): array
     {
         $user = $this->actor();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user])->id;
+        $chatId = $this->openInbox('Talk', [$user])->id;
 
         $plan = $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Roadmap', brief: 'All of it.')));
 

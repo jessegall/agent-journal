@@ -9,14 +9,18 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use InvalidArgumentException;
 use Override;
+use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
+use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\CallLike;
+use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
+use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\NodeFinder;
 use PhpParser\ParserFactory;
@@ -42,7 +46,8 @@ use Tools\Refactoring\PHP\Support\TypeFamilyIndex;
  *
  * $caller in it is the object that calls, such as the test: $caller->dispatch(new \App\CreateShelfCommand($title)).
  * A named argument whose value the call leaves out is left out. A call that leaves out any other value the expression
- * reads, one that spreads its arguments, or one that hands the method on is listed for a hand fix.
+ * reads, one that spreads its arguments, or one that hands the method on is listed for a hand fix. A local that only
+ * held the object goes with its last call, when a class alone looked it up: $shelf = $this->make(Shelf::class).
  */
 final class CallReplacer extends RefactorTool implements ArgumentReceiver
 {
@@ -107,6 +112,7 @@ final class CallReplacer extends RefactorTool implements ArgumentReceiver
         $values = new TreeValueTypeReader($tree, $types);
 
         $names = array_merge(...array_map(array_keys(...), array_values($this->replacements)));
+        $objects = [];
 
         foreach ($tree->nodesOf(MethodCall::class, array_values(array_unique($names))) as [$file, $call]) {
             $method = $call->name instanceof Identifier ? $call->name->toString() : 'unnamed';
@@ -114,9 +120,79 @@ final class CallReplacer extends RefactorTool implements ArgumentReceiver
             $replacement = $this->replacements[$type ?? 'untyped'][$method] ?? null;
 
             if ($replacement !== null) {
+                $objects[] = [$file, $call->var, self::methodOf($call)];
+
                 self::replaceCall($file, $call, ...$replacement);
             }
         }
+
+        foreach ($objects as [$file, $object, $owner]) {
+            if ($object instanceof Variable && $owner !== null) {
+                self::dropUnreadLocal($file, $owner, self::nameOf($object));
+            }
+        }
+    }
+
+    /**
+     * The method of a class the node is written in; none outside one.
+     */
+    private static function methodOf(Node $node): ClassMethod|null
+    {
+        $holder = $node->getAttribute('parent');
+
+        while ($holder instanceof Node && ! $holder instanceof ClassMethod) {
+            $holder = $holder->getAttribute('parent');
+        }
+
+        return $holder;
+    }
+
+    /**
+     * Takes out the statement that gives the local its object, when nothing else in the method names it and a class
+     * alone looked the object up.
+     */
+    private static function dropUnreadLocal(TreeFile $file, ClassMethod $method, string $name): void
+    {
+        $finder = new NodeFinder();
+        $isNamed = static fn (Variable $variable): bool => self::nameOf($variable) === $name;
+        $places = array_filter($finder->findInstanceOf($method->stmts ?? [], Variable::class), $isNamed);
+        $assignment = count($places) === 1 ? array_first($places)->getAttribute('parent') : null;
+        $statement = $assignment instanceof Assign ? $assignment->getAttribute('parent') : null;
+
+        if (! $statement instanceof Expression || ! self::isLookupByClass($assignment->expr)) {
+            return;
+        }
+
+        $holder = $statement->getAttribute('parent');
+        $isKept = static fn (Node $other): bool => $other !== $statement;
+
+        $holder->stmts = array_values(array_filter($holder->stmts, $isKept));
+
+        $file->markChanged();
+    }
+
+    /**
+     * Whether the value is a call that gets nothing but the names of classes, such as $this->make(Shelf::class).
+     */
+    private static function isLookupByClass(Expr $value): bool
+    {
+        if (! $value instanceof CallLike || $value->isPartialFunctionApplication() || $value->getArgs() === []) {
+            return false;
+        }
+
+        return array_all($value->getArgs(), self::isClassName(...));
+    }
+
+    /**
+     * Whether the argument is the name of a class, such as Shelf::class.
+     */
+    private static function isClassName(Arg $argument): bool
+    {
+        $value = $argument->value;
+
+        return $value instanceof ClassConstFetch
+            && $value->name instanceof Identifier
+            && $value->name->toString() === 'class';
     }
 
     /**
@@ -296,7 +372,8 @@ final class CallReplacer extends RefactorTool implements ArgumentReceiver
                         ['tests/Fixtures/RefactorTools/ReplaceCalls/Reader.php'],
                     ),
                     new ToolFixtureCase(
-                        'A value the call leaves out is left out, and the calling object does the work itself.',
+                        'A value the call leaves out is left out, the calling object does the work itself, and a local '
+                            .'nothing reads any more goes.',
                         CallReplacer::fromArguments([
                             'Tests\Fixtures\RefactorTools\ReplaceCalls\Support\Shelf::create($title, $room) => $caller->keep(new \Tests\Fixtures\RefactorTools\ReplaceCalls\Support\NewShelf(title: $title, room: $room))',
                         ]),

@@ -6,18 +6,20 @@ namespace Domain\Core\Inboxes\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
 use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Events\InboxCreated;
 use Domain\Core\Inboxes\Events\InboxMemberAdded;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(CreateInboxCommand::class)]
 final class CreateInboxTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_an_inbox_is_made_with_its_first_members(): void
     {
         $this->recordEvents();
@@ -54,6 +56,6 @@ final class CreateInboxTest extends EngineTestCase
 
     private function inboxWith(Actor ...$members): InboxResource
     {
-        return $this->domain(InboxesApi::class)->create(label: 'Team', members: $members);
+        return $this->openInbox('Team', $members);
     }
 }

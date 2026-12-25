@@ -8,18 +8,19 @@ use Domain\Chat\Commands\PinChat\PinChatCommand;
 use Domain\Chat\Events\ChatPinned;
 use Domain\Chat\Exceptions\ChatPreferenceRefused;
 use Domain\Chat\Models\ChatPreference;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(PinChatCommand::class)]
 final class PinChatTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_the_member_pins_its_tab_once_and_only_its_own(): void
     {
         $actor = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$actor, $this->newActor()]);
+        $chat = $this->openInbox('Talk', [$actor, $this->newActor()]);
 
         $this->recordEvents();
 
@@ -35,7 +36,7 @@ final class PinChatTest extends EngineTestCase
 
     public function test_an_actor_outside_the_chat_is_refused(): void
     {
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()]);
+        $chat = $this->openInbox('Talk', [$this->actor()]);
         $stranger = $this->newActor();
 
         $this->expectException(ChatPreferenceRefused::class);

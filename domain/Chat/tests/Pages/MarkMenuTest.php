@@ -17,19 +17,21 @@ use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Resources\ChatMarkResource;
 use Domain\Chat\Support\ToolLabelReader;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(MarkMenu::class)]
 final class MarkMenuTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     private const string SECRET = 'sk-secret-7731-never-shown';
 
     public function test_a_mark_copies_the_line_it_shows(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->openInbox('Talk', [$actor]);
 
         $data = CreateChatMarkData::new(ChatMarkType::Working, 'Reading');
 
@@ -47,7 +49,7 @@ final class MarkMenuTest extends EngineTestCase
     public function test_an_old_mark_of_a_known_tool_reads_and_copies_as_the_tool_s_words(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->openInbox('Talk', [$actor]);
         $mark = $this->markOf($chat->id, ChatMarkType::Using, 'Read');
 
         $words = $this->app->make(ToolLabelReader::class)->labelOf('Read');
@@ -59,7 +61,7 @@ final class MarkMenuTest extends EngineTestCase
     public function test_an_old_mark_of_an_unknown_tool_does_not_name_it(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->openInbox('Talk', [$actor]);
         $mark = $this->markOf($chat->id, ChatMarkType::Using, self::SECRET);
 
         $this->assertSame(__('chat.mark_summary.unknown_tool'), $this->copiedText($mark->id, $actor));
@@ -69,7 +71,7 @@ final class MarkMenuTest extends EngineTestCase
     public function test_a_long_line_is_cut_to_its_limit_without_control_characters_and_copies_the_same(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->openInbox('Talk', [$actor]);
         $mark = $this->markOf($chat->id, ChatMarkType::Activity, "Saved\u{7}".str_repeat('a', 180));
 
         $shown = $this->entryText($chat->id, $mark->id);
@@ -82,7 +84,7 @@ final class MarkMenuTest extends EngineTestCase
     public function test_a_mark_gives_its_menu_to_a_member_also_in_a_hidden_chat(): void
     {
         $member = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$member]);
+        $chat = $this->openInbox('Talk', [$member]);
 
         $data = CreateChatMarkData::new(ChatMarkType::Working, 'Reading');
 

@@ -22,8 +22,8 @@ use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -34,6 +34,7 @@ final class ReplyToNoticeTest extends EngineTestCase
 {
     use ResolvesMessages;
     use SeedsAccounts;
+    use SeedsInbox;
 
     /**
      * The words the recorded driver was given.
@@ -50,7 +51,7 @@ final class ReplyToNoticeTest extends EngineTestCase
 
         $agent = $this->claudeAgent();
 
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $agent]);
+        $inbox = $this->openInbox('Talk', [$user, $agent]);
 
         $this->app->call([new ReplyToNotice($agent->actorId(), $inbox->id, self::NOTICE), 'handle']);
 
@@ -66,7 +67,7 @@ final class ReplyToNoticeTest extends EngineTestCase
     {
         $user = $this->actor();
         $agent = $this->agentActor();
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $agent]);
+        $inbox = $this->openInbox('Talk', [$user, $agent]);
 
         $this->mock(DriverLauncher::class)
             ->shouldIgnoreMissing()
@@ -87,7 +88,7 @@ final class ReplyToNoticeTest extends EngineTestCase
     {
         $user = $this->actor();
         $agent = $this->agentActor();
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $agent]);
+        $inbox = $this->openInbox('Talk', [$user, $agent]);
 
         $run = $this->dispatch(new CreateDriverRunCommand(
             $agent->actorId(),
@@ -118,7 +119,7 @@ final class ReplyToNoticeTest extends EngineTestCase
 
         $user = $this->actor();
         $agent = $this->claudeAgent();
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $agent]);
+        $inbox = $this->openInbox('Talk', [$user, $agent]);
 
         Event::listen(DriverRunStarted::class, function () use ($agent): void {
             $agentId = Agent::query()->forActorId($agent->actorId())->firstOrFail()->id;

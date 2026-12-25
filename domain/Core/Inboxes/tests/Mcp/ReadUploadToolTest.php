@@ -6,9 +6,9 @@ namespace Domain\Core\Inboxes\Tests\Mcp;
 
 use App\Mcp\JournalServer;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\Mcp\Tools\ReadUploadTool;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\Attributes\ToolTest;
@@ -17,6 +17,8 @@ use Tests\Support\EngineTestCase;
 #[ToolTest(ReadUploadTool::class)]
 final class ReadUploadToolTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     /**
      * The text of the file.
      */
@@ -54,9 +56,7 @@ final class ReadUploadToolTest extends EngineTestCase
     private function readUpload(UploadedFile $file): mixed
     {
         Storage::fake('uploads');
-
-        $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Team', members: [$this->actor()]);
+        $inbox = $this->openInbox('Team', [$this->actor()]);
         $upload = $this->dispatch(new CreateUploadCommand($inbox->id, CreateUploadData::new($file)));
 
         return JournalServer::tool(ReadUploadTool::class, [

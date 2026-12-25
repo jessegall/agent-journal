@@ -9,7 +9,7 @@ use Domain\Chat\Http\Pages\ChatListedProcessPage;
 use Domain\Chat\Http\Pages\ChatProcessesPage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
@@ -18,12 +18,13 @@ use Tests\Support\EngineTestCase;
 final class ChatListedProcessPageTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsInbox;
     use StartsBackgroundProcesses;
 
     public function test_an_open_process_leads_back_to_the_list(): void
     {
         $agent = $this->agentOn($this->codexAccount('Agents'));
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor(), $agent])->id;
+        $chatId = $this->openInbox('Talk', [$this->actor(), $agent])->id;
         $processId = $this->backgroundProcessOf($agent, $chatId, 'own', 'make');
 
         $this->get(route('chats.processes.show', [$chatId, $processId]))

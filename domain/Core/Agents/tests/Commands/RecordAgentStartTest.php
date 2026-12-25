@@ -14,7 +14,7 @@ use Domain\Core\Agents\Enums\StartStepStatus;
 use Domain\Core\Agents\Events\AgentStartCreated;
 use Domain\Core\Agents\Events\AgentStartMoved;
 use Domain\Core\Agents\Models\AgentStart;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Override;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -22,6 +22,8 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(RecordAgentStartCommand::class)]
 final class RecordAgentStartTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     private Actor $agent;
 
     private string $inboxId;
@@ -35,7 +37,7 @@ final class RecordAgentStartTest extends EngineTestCase
         parent::setUp();
 
         $this->agent = $this->actor();
-        $this->inboxId = $this->domain(InboxesApi::class)->create('Talk')->id;
+        $this->inboxId = $this->openInbox('Talk')->id;
     }
 
     public function test_a_start_holds_only_the_steps_it_needs(): void

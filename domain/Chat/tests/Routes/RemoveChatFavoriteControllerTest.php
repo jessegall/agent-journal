@@ -6,18 +6,19 @@ namespace Domain\Chat\Tests\Routes;
 
 use Domain\Chat\Commands\AddFavoriteChat\AddFavoriteChatCommand;
 use Domain\Chat\Http\Controllers\RemoveChatFavoriteController;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(RemoveChatFavoriteController::class)]
 final class RemoveChatFavoriteControllerTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_the_viewer_takes_the_chat_off_its_favorites(): void
     {
         $viewer = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$viewer]);
+        $chat = $this->openInbox('Talk', [$viewer]);
 
         $this->dispatch(new AddFavoriteChatCommand($chat->id));
 
@@ -29,8 +30,7 @@ final class RemoveChatFavoriteControllerTest extends EngineTestCase
     public function test_a_page_that_is_already_left_gets_nothing_back(): void
     {
         $viewer = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$viewer]);
+        $chat = $this->openInbox('Talk', [$viewer]);
 
         $this->dispatch(new AddFavoriteChatCommand($chat->id));
 

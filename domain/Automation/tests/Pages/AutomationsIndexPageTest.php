@@ -31,6 +31,7 @@ use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Resources\AutomationResource;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Illuminate\Support\Facades\DB;
@@ -43,12 +44,14 @@ use Tests\Support\EngineTestCase;
 #[PageTest(AutomationsIndexPage::class)]
 final class AutomationsIndexPageTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_it_groups_the_visible_automations_and_filters_by_chat_state_and_maker(): void
     {
         $viewer = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $first = $inboxes->create('Release', $viewer);
-        $second = $inboxes->create('Office', $viewer);
+        $first = $this->openInbox('Release', $viewer);
+        $second = $this->openInbox('Office', $viewer);
         $rule = $this->automationIn($first->id);
         $paused = $this->automationIn($second->id);
         $data = SwitchAutomationData::new(false, $paused->version);
@@ -56,7 +59,7 @@ final class AutomationsIndexPageTest extends EngineTestCase
         $this->dispatch(new SwitchAutomationCommand($paused->id, $data));
 
         $other = $this->newActor();
-        $hidden = $inboxes->create('Private chat', $other);
+        $hidden = $this->openInbox('Private chat', $other);
 
         $this->asActor($other, fn (): AutomationResource => $this->automationIn($hidden->id));
 
@@ -95,9 +98,8 @@ final class AutomationsIndexPageTest extends EngineTestCase
     public function test_reading_more_automations_and_chats_uses_the_same_number_of_queries(): void
     {
         $viewer = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
-        $home = $inboxes->create('First home', $viewer);
-        $destination = $inboxes->create('First destination', $viewer);
+        $home = $this->openInbox('First home', $viewer);
+        $destination = $this->openInbox('First destination', $viewer);
         $completed = EventTriggerData::from(['key' => 'tasks.completed']);
 
         $this->automationIn($home->id, [
@@ -110,8 +112,8 @@ final class AutomationsIndexPageTest extends EngineTestCase
         $one = $this->queriesForIndex(1);
 
         for ($number = 1; $number <= 9; $number++) {
-            $more = $inboxes->create("Home {$number}", $viewer);
-            $destination = $inboxes->create("Destination {$number}", $viewer);
+            $more = $this->openInbox("Home {$number}", $viewer);
+            $destination = $this->openInbox("Destination {$number}", $viewer);
             $answered = EventTriggerData::from(['key' => 'questions.answered']);
 
             $this->automationIn($more->id, [
@@ -133,9 +135,8 @@ final class AutomationsIndexPageTest extends EngineTestCase
     {
         $maker = $this->actor();
         $viewer = $this->newActor();
-        $inboxes = $this->domain(InboxesApi::class);
-        $home = $inboxes->create('Release', [$maker, $viewer]);
-        $destination = $inboxes->create('Private', $maker);
+        $home = $this->openInbox('Release', [$maker, $viewer]);
+        $destination = $this->openInbox('Private', $maker);
         $visible = $this->automationIn($home->id);
 
         $private = $this->automationIn($home->id, [
@@ -164,7 +165,7 @@ final class AutomationsIndexPageTest extends EngineTestCase
 
         $maker = $this->actor();
         $viewer = $this->newActor();
-        $home = $this->domain(InboxesApi::class)->create('Release', [$maker, $viewer]);
+        $home = $this->openInbox('Release', [$maker, $viewer]);
         $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new('Private site')));
         $trigger = new CheckTriggerData("project:{$project->id}", 'check-release');
 
@@ -199,7 +200,7 @@ final class AutomationsIndexPageTest extends EngineTestCase
     {
         $this->travelTo('2027-02-01T09:00:00+01:00');
 
-        $home = $this->domain(InboxesApi::class)->create('Release', $this->actor());
+        $home = $this->openInbox('Release', $this->actor());
 
         $this->automationIn($home->id, trigger: $trigger());
 
@@ -234,7 +235,7 @@ final class AutomationsIndexPageTest extends EngineTestCase
     {
         $this->travelTo('2027-02-01T09:00:00+01:00');
 
-        $home = $this->domain(InboxesApi::class)->create('Release', $this->actor());
+        $home = $this->openInbox('Release', $this->actor());
         $rule = $this->automationIn($home->id, trigger: self::time(RepeatType::EveryDay));
 
         $this->get('/automations')->assertInertia(static fn (AssertableInertia $page) => $page
@@ -253,7 +254,7 @@ final class AutomationsIndexPageTest extends EngineTestCase
 
     public function test_a_row_of_an_automation_that_is_off_is_paused(): void
     {
-        $home = $this->domain(InboxesApi::class)->create('Release', $this->actor());
+        $home = $this->openInbox('Release', $this->actor());
         $rule = $this->automationIn($home->id);
 
         $this->dispatch(new SwitchAutomationCommand($rule->id, SwitchAutomationData::new(false, $rule->version)));

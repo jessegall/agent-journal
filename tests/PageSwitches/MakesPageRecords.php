@@ -37,6 +37,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
@@ -88,6 +89,7 @@ trait MakesPageRecords
     use RecordsHealth;
     use RecordsNativeChildren;
     use SeedsDockItems;
+    use SeedsInbox;
     use SeedsNotifications;
     use SeedsProfiles;
     use SeedsScripts;
@@ -223,7 +225,7 @@ trait MakesPageRecords
      */
     private function automation(): string
     {
-        $chat = $this->domain(InboxesApi::class)->create("Release {$this->made}", $this->viewer());
+        $chat = $this->openInbox("Release {$this->made}", $this->viewer());
         $chatReference = RecordReference::to(Inbox::class, $chat->id);
         $action = new ChosenActionData('chat.send_message', ['text' => 'Summary']);
         $data = CreateAutomationData::new('Release watch', $chatReference->toText(), SaidTriggerData::word('Ready'), $action);
@@ -236,7 +238,7 @@ trait MakesPageRecords
      */
     private function automationDraft(): string
     {
-        $chat = $this->domain(InboxesApi::class)->create("Draft {$this->made}", $this->viewer());
+        $chat = $this->openInbox("Draft {$this->made}", $this->viewer());
         $chatReference = RecordReference::to(Inbox::class, $chat->id);
         $data = CreateAutomationDraftData::new($chatReference->toText(), ['title' => 'Release watch']);
 
@@ -249,7 +251,7 @@ trait MakesPageRecords
     private function chat(): string
     {
         $host = $this->agentOn($this->codexAccount("Host {$this->made}"));
-        $chat = $this->domain(InboxesApi::class)->create(label: "Talk {$this->made}", members: [$this->viewer(), $host]);
+        $chat = $this->openInbox("Talk {$this->made}", [$this->viewer(), $host]);
 
         $runId = $this->startChatRun($host, $chat->id, "token {$this->made}", TerminalDriver::class);
 
@@ -280,7 +282,7 @@ trait MakesPageRecords
         $agent = $this->app->make(ActorResolver::class)->actorOf($agentId);
         $other = $this->agentOn($this->codexAccount("Other {$this->made}"));
 
-        $shared = $this->domain(InboxesApi::class)->create(label: 'Tests', members: [$agent, $other])->id;
+        $shared = $this->openInbox('Tests', [$agent, $other])->id;
 
         $this->asActor($agent, fn () => $this->domain(InboxesApi::class)->send($shared, 'Do the tests pass?'));
 
@@ -431,7 +433,7 @@ trait MakesPageRecords
      */
     private function file(): string
     {
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Files', members: [$this->viewer()]);
+        $chat = $this->openInbox('Files', [$this->viewer()]);
         $file = UploadedFile::fake()->createWithContent("notes-{$this->made}.md", '# Notes');
 
         return $this->dispatch(new CreateUploadCommand($chat->id, CreateUploadData::new($file)))->id;

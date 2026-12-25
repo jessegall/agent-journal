@@ -12,8 +12,8 @@ use App\Http\Menus\MenuRequest;
 use Domain\Chat\Http\Menus\FileMenu;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\CreateUploadData;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\Attributes\Tests;
@@ -22,12 +22,14 @@ use Tests\Support\EngineTestCase;
 #[Tests(FileMenu::class)]
 final class FileMenuTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_a_file_offers_download_its_chat_move_to_shared_and_its_name(): void
     {
         Storage::fake('uploads');
 
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->openInbox('Talk', [$actor]);
 
         $upload = $this->dispatch(
             new CreateUploadCommand(
@@ -58,7 +60,7 @@ final class FileMenuTest extends EngineTestCase
         Storage::fake('uploads');
 
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->openInbox('Talk', [$actor]);
         $data = CreateUploadData::new(UploadedFile::fake()->create('notes.txt', 2));
         $upload = $this->dispatch(new CreateUploadCommand($chat->id, $data));
 
@@ -74,7 +76,7 @@ final class FileMenuTest extends EngineTestCase
         Storage::fake('uploads');
 
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->openInbox('Talk', [$actor]);
 
         $upload = $this->dispatch(
             new CreateUploadCommand(
@@ -98,7 +100,7 @@ final class FileMenuTest extends EngineTestCase
     public function test_a_file_in_a_hidden_chat_gives_its_menu_and_one_in_a_chat_the_viewer_is_not_in_none(): void
     {
         $member = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$member]);
+        $chat = $this->openInbox('Talk', [$member]);
 
         $upload = $this->dispatch(
             new CreateUploadCommand(

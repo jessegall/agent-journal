@@ -10,20 +10,21 @@ use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\TurnDeliveryFilters;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(TurnDeliveryFilters::class)]
 final class TurnDeliveryFiltersTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_the_newest_delivery_of_each_actor_that_waits_in_the_inbox_is_found(): void
     {
         $first = $this->actor();
         $second = $this->newActor();
-        $inboxes = $this->domain(InboxesApi::class);
-        $inboxId = $inboxes->create('Deliveries')->id;
-        $otherId = $inboxes->create('Elsewhere')->id;
+        $inboxId = $this->openInbox('Deliveries')->id;
+        $otherId = $this->openInbox('Elsewhere')->id;
 
         $this->record($first, $inboxId, 'message-1');
 

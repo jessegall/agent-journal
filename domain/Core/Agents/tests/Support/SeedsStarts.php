@@ -14,13 +14,15 @@ use Domain\Core\Agents\Dto\StartObservation;
 use Domain\Core\Agents\Enums\StartCause;
 use Domain\Core\Agents\Models\AgentStart;
 use Domain\Core\Agents\Resources\AgentResource;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 
 /**
  * Seeds agents that start for a chat with a user.
  */
 trait SeedsStarts
 {
+    use SeedsInbox;
+
     /**
      * An agent whose first start for a new chat with the user is at the step.
      */
@@ -28,7 +30,7 @@ trait SeedsStarts
     {
         $data = CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada');
         $agent = $this->dispatch(new CreateAgentCommand($this->accountId(), $data));
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $agent]);
+        $inbox = $this->openInbox('Talk', [$user, $agent]);
 
         $this->startFor($agent, $inbox->id, StartObservation::running([$step], StartCause::First));
 

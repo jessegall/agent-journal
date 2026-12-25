@@ -9,7 +9,7 @@ use App\Engine\Search\Dto\SearchQuery;
 use App\Engine\Search\Search;
 use App\Http\Support\RecordNumberWriter;
 use Domain\Chat\Http\CommandCard;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Tests\Support\Attributes\Tests;
@@ -20,11 +20,12 @@ use Tests\Support\MovesCommandsToBackground;
 final class RecordNumberWriterTest extends EngineTestCase
 {
     use MovesCommandsToBackground;
+    use SeedsInbox;
 
     public function test_a_background_process_is_linked_and_found_by_its_number(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Atlas', members: [$actor]);
+        $chat = $this->openInbox('Atlas', [$actor]);
         $run = $this->workInRun($actor, $chat->id);
         $process = $this->moveCommandToBackground($run->id, 'npm test');
         $number = $process->number->get();
@@ -70,7 +71,7 @@ final class RecordNumberWriterTest extends EngineTestCase
 
     public function test_a_chat_the_reader_may_not_see_stays_as_written(): void
     {
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Atlas', members: [$this->actor()]);
+        $chat = $this->openInbox('Atlas', [$this->actor()]);
         $text = "I started inbox:{$chat->id}.";
 
         $this->actor();
@@ -80,7 +81,7 @@ final class RecordNumberWriterTest extends EngineTestCase
 
     public function test_a_chat_shows_as_a_link_to_it(): void
     {
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Atlas', members: [$this->actor()]);
+        $chat = $this->openInbox('Atlas', [$this->actor()]);
         $shown = '[the chat]('.route('chats.show', $chat->id).')';
 
         $text = $this->app->make(RecordNumberWriter::class)->textOf("I started inbox:{$chat->id}.");

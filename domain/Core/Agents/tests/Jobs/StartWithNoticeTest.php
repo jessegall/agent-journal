@@ -19,8 +19,8 @@ use Domain\Core\Agents\Dto\TextNotice;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\Tests;
@@ -33,6 +33,7 @@ final class StartWithNoticeTest extends EngineTestCase
     use ResolvesMessages;
     use SeedsAccounts;
     use SeedsAssignments;
+    use SeedsInbox;
 
     /**
      * The words the recorded driver was given.
@@ -100,7 +101,7 @@ final class StartWithNoticeTest extends EngineTestCase
         $data = CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada');
         $agent = $this->dispatch(new CreateAgentCommand($this->accountId(), $data));
 
-        return [$agent, $this->domain(InboxesApi::class)->create('Talk', $user, $agent)->id];
+        return [$agent, $this->openInbox('Talk', $user, $agent)->id];
     }
 
     /**

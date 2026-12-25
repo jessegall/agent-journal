@@ -42,7 +42,7 @@ use Domain\Core\Agents\SubagentsAtWork;
 use Domain\Core\Agents\SubagentToolCalls;
 use Domain\Core\Agents\Support\SubagentProgressReader;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\EngineTest;
@@ -52,6 +52,7 @@ use Tests\Support\EngineTestCase;
 final class SubagentProgressReaderTest extends EngineTestCase
 {
     use SeedsAssignments;
+    use SeedsInbox;
 
     public function test_a_journal_subagent_is_done_once_it_wrote_the_newest_message(): void
     {
@@ -190,7 +191,7 @@ final class SubagentProgressReaderTest extends EngineTestCase
 
         [$parent, $child, $inboxId] = $this->assignedFamily();
 
-        $other = $this->domain(InboxesApi::class)->create(label: 'Other work', members: [$parent, $child]);
+        $other = $this->openInbox('Other work', [$parent, $child]);
 
         $this->startToolRun($child, $inboxId, 'given.php');
         $secondRequestId = $this->startToolRun($child, $other->id, 'other.php');
@@ -295,7 +296,7 @@ final class SubagentProgressReaderTest extends EngineTestCase
 
         [, $child, $inboxId] = $this->assignedFamily();
         $nested = $this->agentOn($child->accountId);
-        $nestedInbox = $this->domain(InboxesApi::class)->create(label: 'Routes', members: [$child, $nested]);
+        $nestedInbox = $this->openInbox('Routes', [$child, $nested]);
         $data = AssignmentReceiptData::new(
             InboxSubject::of($inboxId),
             hash('sha256', 'nested'),

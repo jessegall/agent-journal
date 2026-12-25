@@ -24,7 +24,7 @@ use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\SubagentStandings;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
@@ -38,11 +38,12 @@ final class SubagentsCardTest extends EngineTestCase
     use OpensCards;
     use ReadsPanelLists;
     use RecordsNativeChildren;
+    use SeedsInbox;
     use SeedsToolCalls;
 
     public function test_a_chat_without_subagents_has_no_button_and_an_empty_list(): void
     {
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()]);
+        $chat = $this->openInbox('Talk', [$this->actor()]);
 
         $this->assertTrue($this->badgeIn($chat->id, SubagentsCard::class)['isHidden']);
 
@@ -55,7 +56,7 @@ final class SubagentsCardTest extends EngineTestCase
 
     public function test_the_address_of_the_card_opens_the_chat_with_the_card_open(): void
     {
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()]);
+        $chat = $this->openInbox('Talk', [$this->actor()]);
         $key = ChildPlace::of(SubagentsCard::class)->key;
         $address = route('chats.show', ['inbox' => $chat->id, 'card' => $key]);
 
@@ -134,9 +135,8 @@ final class SubagentsCardTest extends EngineTestCase
         $actor = $this->actor();
         $host = $this->host();
         $child = $this->agentOn($host->accountId);
-        $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$actor, $host]);
-        $work = $inboxes->create(label: 'Routes', members: [$host, $child]);
+        $chat = $this->openInbox('Talk', [$actor, $host]);
+        $work = $this->openInbox('Routes', [$host, $child]);
         $subject = InboxSubject::of($chat->id);
         $data = AssignmentReceiptData::new($subject, hash('sha256', 'request'), hash('sha256', 'Read the routes.'));
         $command = new AssignSubagentCommand($host->id, $child->id, $work->id, 'Read the routes.', $data);
@@ -241,7 +241,7 @@ final class SubagentsCardTest extends EngineTestCase
     {
         $actor = $this->actor();
         $host = $this->host();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor, $host]);
+        $chat = $this->openInbox('Talk', [$actor, $host]);
 
         return [$chat->id, $this->startChatRun($host, $chat->id)];
     }

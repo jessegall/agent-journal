@@ -16,6 +16,7 @@ use Domain\Comments\Tests\Support\CommentsOnTask;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Resources\DocumentResource;
@@ -40,6 +41,7 @@ use Tests\Support\EngineTestCase;
 final class TellAgentsOfCommentsTest extends EngineTestCase
 {
     use CommentsOnTask;
+    use SeedsInbox;
     use StartsPlans;
 
     /**
@@ -57,7 +59,7 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
     {
         $user = $this->actor();
         $agent = $this->agentActor();
-        $chat = $this->domain(InboxesApi::class)->create('Talk', $user, $agent);
+        $chat = $this->openInbox('Talk', $user, $agent);
         $record = $this->taskOf($agent);
         $comment = $this->commentOf($user, $record);
 
@@ -270,7 +272,7 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
      */
     private function linkToChatOf(string $record, Actor $user, Actor $agent): void
     {
-        $chat = $this->domain(InboxesApi::class)->create('Talk', $user, $agent);
+        $chat = $this->openInbox('Talk', $user, $agent);
 
         $this->dispatch(new CreateLinkCommand($record, "inbox:{$chat->id}"));
     }
@@ -280,7 +282,7 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->agentActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create('Talk', $user, $agent, $this->agentActor());
+        $chat = $this->openInbox('Talk', $user, $agent, $this->agentActor());
         $message = $this->asActor($agent, fn (): mixed => $inboxes->send($chat->id, 'I copy the files first.'));
 
         $comment = $this->commentOnMessage($user, $chat->id, $message->id);
@@ -298,7 +300,7 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->agentActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create('Talk', $user, $agent);
+        $chat = $this->openInbox('Talk', $user, $agent);
         $message = $inboxes->send($chat->id, 'Copy the files first.');
 
         $this->assertSame(

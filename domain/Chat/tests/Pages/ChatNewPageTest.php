@@ -26,6 +26,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Integrations\Http\Dialogs\GithubProjectDialog;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Data\CreateStorageLockData;
@@ -51,6 +52,8 @@ final class ChatNewPageTest extends EngineTestCase
      * The chat a terminal started in the connected project.
      */
     use SeedsAccounts;
+
+    use SeedsInbox;
 
     use SeedsLinks;
     use SeedsStorage;
@@ -247,7 +250,7 @@ final class ChatNewPageTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->agentActor();
 
-        $oldInbox = $this->domain(InboxesApi::class)->create(label: 'Earlier', members: [$user, $agent]);
+        $oldInbox = $this->openInbox('Earlier', [$user, $agent]);
 
         $this->dispatch(
             new CreateDriverRunCommand(
@@ -275,7 +278,7 @@ final class ChatNewPageTest extends EngineTestCase
 
         $this->travel(1)->minute();
 
-        $elsewhere = $this->domain(InboxesApi::class)->create(label: 'Elsewhere', members: [$user, $agent]);
+        $elsewhere = $this->openInbox('Elsewhere', [$user, $agent]);
 
         $this->beginTerminalRun($agent, $elsewhere->id);
 

@@ -6,7 +6,7 @@ namespace Domain\Notes\Tests\Pages;
 
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Contracts\ChatApi;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Notes\Http\Pages\ChatNotesPage;
 use Domain\Notes\Models\Note;
 use Domain\Notes\Tests\Support\SeedsNotes;
@@ -17,11 +17,12 @@ use Tests\Support\EngineTestCase;
 #[PageTest(ChatNotesPage::class)]
 final class ChatNotesPageTest extends EngineTestCase
 {
+    use SeedsInbox;
     use SeedsNotes;
 
     public function test_the_docked_notes_open_beside_the_chat(): void
     {
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()])->id;
+        $chatId = $this->openInbox('Talk', [$this->actor()])->id;
         $note = $this->note($this->project()->id);
 
         $this->note($note->projectId->get(), 'Not docked');

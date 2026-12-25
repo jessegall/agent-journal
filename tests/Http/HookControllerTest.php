@@ -21,6 +21,7 @@ use App\Engine\Shell\Models\Process;
 use App\Http\Controllers\Hooks\HookController;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
@@ -41,6 +42,7 @@ use Tests\Support\EngineTestCase;
 final class HookControllerTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsInbox;
 
     private const string SAMPLE_ECHO_HELLO = 'echo hello';
 
@@ -172,7 +174,7 @@ final class HookControllerTest extends EngineTestCase
     public function test_a_terminal_shows_the_added_context_only_while_the_developer_setting_is_on(): void
     {
         $agent = $this->agentActor();
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor(), $agent]);
+        $inbox = $this->openInbox('Talk', [$this->actor(), $agent]);
 
         foreach ([DriverRunType::Terminal, DriverRunType::Turn] as $type) {
             $token = self::TOKEN.$type->value;

@@ -9,7 +9,7 @@ use App\Http\Live\RecordsChanged;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Http\Pages\ChatTaskPage;
@@ -25,6 +25,7 @@ use Tests\Support\EngineTestCase;
 final class ChatTaskReloadTest extends EngineTestCase
 {
     use RecordsNativeChildren;
+    use SeedsInbox;
     use SeedsToolCalls;
 
     private const array PARTS = [
@@ -35,11 +36,10 @@ final class ChatTaskReloadTest extends EngineTestCase
     #[DataProvider('partGroups')]
     public function test_partial_reload_cost_with_five_working_subagents(string $part): void
     {
-        $inboxes = $this->domain(InboxesApi::class);
         $host = $this->hostOn('claude');
         $viewer = $this->actor();
-        $chat = $inboxes->create(label: 'Open chat', members: [$viewer, $host]);
-        $other = $inboxes->create(label: 'Other chat', members: [$viewer, $host]);
+        $chat = $this->openInbox('Open chat', [$viewer, $host]);
+        $other = $this->openInbox('Other chat', [$viewer, $host]);
         $run = $this->startChatRun($host, $chat->id);
 
         foreach (range(1, 5) as $number) {

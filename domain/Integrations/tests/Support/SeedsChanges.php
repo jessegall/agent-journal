@@ -6,7 +6,7 @@ namespace Domain\Integrations\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Mcp\JournalServer;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Integrations\Mcp\Tools\CallIntegrationActionTool;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationChange;
@@ -20,6 +20,7 @@ use Tests\Support\EngineTestCase;
  */
 trait SeedsChanges
 {
+    use SeedsInbox;
     use SeedsServices;
 
     protected Actor $owner;
@@ -45,8 +46,7 @@ trait SeedsChanges
 
         $this->profileId = $this->offer($this->agent, prepares: [$this->nameOf($this->account, 'createAlert')]);
 
-        $this->chatId = $this->domain(InboxesApi::class)
-            ->create(label: 'Weather', members: [$this->owner, $this->agent])
+        $this->chatId = $this->openInbox('Weather', [$this->owner, $this->agent])
             ->id;
     }
 

@@ -7,18 +7,21 @@ namespace Domain\Chat\Tests\Routes;
 use App\Http\Middleware\LoadChildPage;
 use Domain\Chat\Http\Controllers\OpenLastChatController;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(OpenLastChatController::class)]
 final class OpenLastChatControllerTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_it_goes_to_the_chat_opened_last_whose_tab_is_open_and_else_to_the_list(): void
     {
         $user = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $first = $inboxes->create(label: 'First', members: [$user])->id;
-        $second = $inboxes->create(label: 'Second', members: [$user])->id;
+        $first = $this->openInbox('First', [$user])->id;
+        $second = $this->openInbox('Second', [$user])->id;
 
         foreach ([$first, $second] as $chatId) {
             $this->travel(1)->minutes();
@@ -38,7 +41,7 @@ final class OpenLastChatControllerTest extends EngineTestCase
 
     public function test_from_a_chat_it_goes_to_the_list(): void
     {
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()])->id;
+        $chatId = $this->openInbox('Talk', [$this->actor()])->id;
         $fromChat = [LoadChildPage::SHOWN_PAGE_HEADER => "/chats/{$chatId}/plans"];
         $fromTasks = [LoadChildPage::SHOWN_PAGE_HEADER => '/tasks'];
 

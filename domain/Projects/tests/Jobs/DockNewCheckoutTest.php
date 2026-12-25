@@ -9,7 +9,7 @@ use App\Engine\Options\Some;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Enums\FolderMode;
@@ -22,6 +22,7 @@ use Tests\Support\EngineTestCase;
 final class DockNewCheckoutTest extends EngineTestCase
 {
     use SeedsDockItems;
+    use SeedsInbox;
     use SeedsStorage;
 
     public function test_an_agent_s_new_folder_is_docked_only_in_the_chat_it_works_in(): void
@@ -85,7 +86,7 @@ final class DockNewCheckoutTest extends EngineTestCase
      */
     private function secondChat(): string
     {
-        return $this->domain(InboxesApi::class)->create(label: 'Other', members: [$this->current()->actor()])->id;
+        return $this->openInbox('Other', [$this->current()->actor()])->id;
     }
 
     /**

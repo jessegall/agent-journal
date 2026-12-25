@@ -18,6 +18,7 @@ use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Turns\StartRecorder;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Override;
@@ -29,6 +30,7 @@ use Tests\Support\EngineTestCase;
 final class ShowAgentChangeTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsInbox;
 
     /**
      * The model and effort the agent ran on before.
@@ -57,9 +59,7 @@ final class ShowAgentChangeTest extends EngineTestCase
         $this->accountId = $this->codexAccount('Agents');
         $this->agent = $this->agentOn($this->accountId);
 
-        $this->chatId = $this
-            ->domain(InboxesApi::class)
-            ->create(label: 'Bike shop', members: [$user, $this->agent])
+        $this->chatId = $this->openInbox('Bike shop', [$user, $this->agent])
             ->id;
 
         $this->choose(...self::FIRST);

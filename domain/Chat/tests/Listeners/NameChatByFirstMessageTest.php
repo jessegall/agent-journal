@@ -8,6 +8,7 @@ use Domain\Chat\Jobs\NameChat;
 use Domain\Chat\Listeners\NameChatByFirstMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
@@ -19,6 +20,7 @@ use Tests\Support\Attributes\ListenerTest;
 final class NameChatByFirstMessageTest extends AgentContainerTestCase
 {
     use SeedsAccounts;
+    use SeedsInbox;
 
     /**
      * The message the tests send first.
@@ -127,7 +129,7 @@ final class NameChatByFirstMessageTest extends AgentContainerTestCase
      */
     private function chatNamed(string $name): string
     {
-        return $this->inboxes()->create(label: $name, members: [$this->actor()])->id;
+        return $this->openInbox($name, [$this->actor()])->id;
     }
 
     /**

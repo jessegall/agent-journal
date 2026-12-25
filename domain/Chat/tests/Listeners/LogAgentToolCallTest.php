@@ -21,7 +21,7 @@ use Domain\Chat\Support\AgentActivityFeed;
 use Domain\Chat\Support\ToolLabelReader;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
 use Override;
 use Tests\Support\Attributes\ListenerTest;
@@ -30,6 +30,7 @@ use Tests\Support\EngineTestCase;
 #[ListenerTest(LogAgentToolCall::class)]
 final class LogAgentToolCallTest extends EngineTestCase
 {
+    use SeedsInbox;
     use SeedsToolCalls;
 
     private const string SECRET = 'sk-secret-4471-never-shown';
@@ -53,7 +54,7 @@ final class LogAgentToolCallTest extends EngineTestCase
 
         $members = [$this->owner, $this->agent];
 
-        $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: $members)->id;
+        $this->chatId = $this->openInbox('Talk', $members)->id;
     }
 
     public function test_a_requested_tool_sends_the_chat_s_members_its_latest_activities_without_its_input(): void
@@ -122,7 +123,7 @@ final class LogAgentToolCallTest extends EngineTestCase
 
     public function test_a_second_chat_of_the_same_agent_shows_nothing_of_the_first(): void
     {
-        $secondChatId = $this->domain(InboxesApi::class)->create(label: 'Other talk', members: [
+        $secondChatId = $this->openInbox('Other talk', [
             $this->owner,
             $this->agent,
         ])->id;

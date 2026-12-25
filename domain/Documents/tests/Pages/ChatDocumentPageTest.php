@@ -8,7 +8,7 @@ use App\Engine\Records\RecordReference;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\PageAboveReader;
 use Domain\Chat\Contracts\ChatApi;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
@@ -22,6 +22,8 @@ use Tests\Support\EngineTestCase;
 #[PageTest(ChatDocumentPage::class)]
 final class ChatDocumentPageTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_the_docked_document_reads_in_the_panel_under_its_tab(): void
     {
         [$chatId, $recordId] = $this->dockedChat();
@@ -108,7 +110,7 @@ final class ChatDocumentPageTest extends EngineTestCase
     private function dockedChat(): array
     {
         $user = $this->actor();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user])->id;
+        $chatId = $this->openInbox('Talk', [$user])->id;
 
         $document = $this->dispatch(
             new CreateDocumentCommand(CreateDocumentData::new(title: 'Notes', abstract: 'Short.', body: 'Text.')),

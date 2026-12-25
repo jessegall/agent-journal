@@ -7,17 +7,20 @@ namespace Domain\Chat\Tests\Routes;
 use Domain\Chat\Http\Controllers\OpenChatController;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(OpenChatController::class)]
 final class OpenChatControllerTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_opening_a_chat_shows_its_closed_tab_again(): void
     {
         $viewer = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$viewer]);
+        $chat = $this->openInbox('Talk', [$viewer]);
 
         $inboxes->hide($chat->id);
 

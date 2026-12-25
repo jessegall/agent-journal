@@ -16,25 +16,27 @@ use Domain\Chat\Events\ChatTabMoved;
 use Domain\Chat\Exceptions\ChatPreferenceRefused;
 use Domain\Chat\Support\ChatTabReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(MoveChatTabCommand::class)]
 final class MoveChatTabTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_the_actor_moves_a_tab_between_two_others_and_to_both_ends(): void
     {
         $actor = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
-        $first = $inboxes->create(label: 'First', members: [$actor]);
+        $first = $this->openInbox('First', [$actor]);
 
         $this->travel(1)->seconds();
 
-        $second = $inboxes->create(label: 'Second', members: [$actor]);
+        $second = $this->openInbox('Second', [$actor]);
 
         $this->travel(1)->seconds();
 
-        $third = $inboxes->create(label: 'Third', members: [$actor]);
+        $third = $this->openInbox('Third', [$actor]);
 
         $this->recordEvents();
 
@@ -56,9 +58,9 @@ final class MoveChatTabTest extends EngineTestCase
     {
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $first = $inboxes->create('First', $actor);
-        $deleted = $inboxes->create('Second', $actor);
-        $left = $inboxes->create('Third', $this->newActor());
+        $first = $this->openInbox('First', $actor);
+        $deleted = $this->openInbox('Second', $actor);
+        $left = $this->openInbox('Third', $this->newActor());
         $order = $this->tabOrder($actor);
 
         $inboxes->delete($deleted->id);
@@ -77,12 +79,11 @@ final class MoveChatTabTest extends EngineTestCase
     public function test_a_pinned_tab_keeps_its_new_position_when_unpinned(): void
     {
         $actor = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
-        $first = $inboxes->create('First', $actor);
+        $first = $this->openInbox('First', $actor);
 
         $this->travel(1)->seconds();
 
-        $second = $inboxes->create('Second', $actor);
+        $second = $this->openInbox('Second', $actor);
 
         $this->dispatch(new PinChatCommand($first->id));
         $this->dispatch(new PinChatCommand($second->id));
@@ -100,7 +101,7 @@ final class MoveChatTabTest extends EngineTestCase
     public function test_an_actor_outside_the_chat_is_refused(): void
     {
         $owner = $this->actor();
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$owner]);
+        $inbox = $this->openInbox('Talk', [$owner]);
         $stranger = $this->newActor();
 
         $this->expectException(ChatPreferenceRefused::class);

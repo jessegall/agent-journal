@@ -9,7 +9,6 @@ use App\Engine\Bus\Middleware\StageDataMiddleware;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadHandler;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\Events\UploadCreated;
@@ -75,7 +74,7 @@ final class CreateUploadTest extends EngineTestCase
     {
         Storage::fake('uploads');
 
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$this->actor()]);
+        $inbox = $this->openInbox('Team', [$this->actor()]);
         $data = CreateUploadData::new(UploadedFile::fake()->create('notes.txt', 2));
 
         try {

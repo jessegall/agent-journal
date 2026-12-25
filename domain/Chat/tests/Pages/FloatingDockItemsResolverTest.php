@@ -8,7 +8,7 @@ use Domain\Chat\Commands\UndockItem\UndockItemCommand;
 use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Http\Resolvers\FloatingDockItemsResolver;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Http\Request;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
@@ -18,6 +18,7 @@ use Tests\Support\EngineTestCase;
 final class FloatingDockItemsResolverTest extends EngineTestCase
 {
     use SeedsDockItems;
+    use SeedsInbox;
 
     public function test_any_page_reads_the_open_floating_cards_it_names_of_the_viewers_own_chats(): void
     {
@@ -44,7 +45,7 @@ final class FloatingDockItemsResolverTest extends EngineTestCase
     private function strangerDockItem(): string
     {
         $stranger = $this->newActor();
-        $strangerInboxId = $this->domain(InboxesApi::class)->create(label: 'Elsewhere', members: [$stranger])->id;
+        $strangerInboxId = $this->openInbox('Elsewhere', [$stranger])->id;
 
         return $this->asActor($stranger, fn (): string => $this->dockTask($strangerInboxId)->id);
     }

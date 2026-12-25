@@ -11,6 +11,7 @@ use App\Http\Screens\PageAboveReader;
 use App\Http\Support\SafeMarkdown;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
@@ -33,6 +34,8 @@ use Tests\Support\EngineTestCase;
 #[PageTest(TaskShowPage::class)]
 final class TaskShowPageTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     private const string OUTCOME = 'Fixed.';
 
     public function test_the_open_page_of_a_deleted_task_learns_that_its_list_stands_above_it(): void
@@ -206,7 +209,7 @@ final class TaskShowPageTest extends EngineTestCase
     public function test_a_message_the_task_comes_from_links_to_its_chat_only_while_chat_is_on(): void
     {
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Desk', members: [$this->actor()]);
+        $chat = $this->openInbox('Desk', [$this->actor()]);
         $message = $inboxes->send($chat->id, 'The socket drops.');
 
         $task = $this->dispatch(new CreateTaskCommand(
