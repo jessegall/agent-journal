@@ -218,7 +218,7 @@ final readonly class ChatRepositoryLineReader
      */
     private function linesOfProjects(string $chatId): array
     {
-        $listed = ChatRepository::query()->forChat($chatId)->whereNotNull('project_id')->pluck('project_id');
+        $listed = ChatRepository::query()->forChat($chatId)->whereNotNull('project_id')->toBase()->pluck('project_id');
         $given = ChatProject::query()->forChat($chatId)->whereNotIn('project_id', $listed)->pluck('project_id');
         $givenIds = $given->map(strval(...))->values()->all();
 

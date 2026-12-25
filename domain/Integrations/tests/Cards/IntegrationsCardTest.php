@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Cards;
 
+use App\Engine\Options\Option;
 use Domain\Chat\Tests\Support\OpensCards;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Actions\OfferedAction;
 use Domain\Integrations\Actions\OfferedActionReader;
 use Domain\Integrations\Commands\AddChatRepository\AddChatRepositoryCommand;
+use Domain\Integrations\Commands\ListProjectOfChat\ListProjectOfChatCommand;
 use Domain\Integrations\Commands\SetChatAccount\SetChatAccountCommand;
 use Domain\Integrations\Data\AddChatRepositoryData;
 use Domain\Integrations\Data\SetChatAccountData;
@@ -114,6 +116,34 @@ final class IntegrationsCardTest extends EngineTestCase
         $this->assertSame($owners, array_column($shown['repositories'], 'owner'));
         $this->assertSame($canAdd, $shown['canAdd']);
         $this->assertNotSame('', $shown['emptyNote']);
+    }
+
+    public function test_the_list_holds_each_project_of_the_chat_once_with_its_repository_or_without_one(): void
+    {
+        $this->setUpSeedsIntegrations();
+        $this->fakeSecrets();
+        $this->fakeGithub();
+
+        $owner = $this->actor();
+        $account = $this->connectedAccount($owner);
+        $chatId = $this->domain(InboxesApi::class)->createFor($owner, 'Work', [$owner, $this->agentActor()])->id;
+
+        foreach (['Shop' => 'https://github.com/acme/shop', 'Plans' => null] as $name => $repository) {
+            $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: $name)));
+
+            $this->dispatch(new ListProjectOfChatCommand(
+                $chatId,
+                $project->id,
+                $owner->actorId(),
+                Option::fromValue($repository),
+            ));
+        }
+
+        $access = SetChatAccountData::new($chatId, ChatAccountAccess::Chosen);
+
+        $this->dispatch(new SetChatAccountCommand($account->id, $access));
+
+        $this->assertSame(['shop', 'Plans'], array_column($this->shownIn($chatId)['repositories'], 'name'));
     }
 
     public function test_the_picker_holds_what_the_account_reads_and_a_tick_puts_it_on_the_list(): void
