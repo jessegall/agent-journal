@@ -99,7 +99,7 @@ final class PausedTransfer
      */
     public function contentType(): string
     {
-        return $this->head->getHeaderLine('Content-Type');
+        return new Response($this->head)->header('Content-Type');
     }
 
     /**

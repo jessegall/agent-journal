@@ -92,10 +92,10 @@ final readonly class GitServerVersionControl implements OutsideService, VersionC
      * {@inheritDoc}
      */
     #[Override]
-    public function signIn(#[SensitiveParameter] SignInAnswers $answers): SignIn
+    public function signIn(#[SensitiveParameter] SignInAnswers $typed): SignIn
     {
-        $address = self::addressIn($answers->valueOf(self::REPOSITORY));
-        $login = new GitLogin($answers->valueOf(self::USERNAME), $answers->keyOf(self::PASSWORD));
+        $address = self::addressIn($typed->valueOf(self::REPOSITORY));
+        $login = new GitLogin($typed->valueOf(self::USERNAME), $typed->keyOf(self::PASSWORD));
 
         $reply = $this->replyFor($address, $login);
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
-use App\Engine\Http\BoundedStream;
 use App\Engine\Http\Contracts\PrivateHttpClient;
 use App\Engine\Http\Exceptions\PublicAddressRefused;
 use App\Engine\Http\Exceptions\StreamLimitExceeded;
@@ -17,7 +16,6 @@ use Domain\Integrations\Dto\GitLogin;
 use Domain\Integrations\Dto\TransferSlot;
 use Domain\Integrations\Enums\GitService;
 use Domain\Integrations\Http\Requests\RelayGitRequest;
-use GuzzleHttp\Psr7\Stream;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
@@ -34,11 +32,6 @@ final readonly class GitHttpRelay
      * What stands for the account of a request that is sent without a login.
      */
     public const string ANYONE = 'anyone';
-
-    /**
-     * The most bytes Git may send in one request, as the front door and PHP allow too.
-     */
-    private const int UPLOAD_LIMIT = 1024 ** 3;
 
     public function __construct(
         private PrivateHttpClient $http,
@@ -60,14 +53,12 @@ final readonly class GitHttpRelay
         GitService $service,
         #[SensitiveParameter] Option $login = new None(),
     ): HttpFoundation\Response {
-        if ((int) $request->header('Content-Length') > self::UPLOAD_LIMIT) {
+        if ((int) $request->header('Content-Length') > GitExchange::UPLOAD_LIMIT) {
             return self::tooLarge();
         }
 
         foreach ($this->slots->slotFor($request->caller()->actorId) as $slot) {
-            $transfer = fn (): HttpFoundation\Response => $this->relayIn($slot, $request, $service, $login);
-
-            return $slot->during($transfer);
+            return $slot->during(fn (): HttpFoundation\Response => $this->relayIn($slot, $request, $service, $login));
         }
 
         return self::busy();
@@ -88,17 +79,23 @@ final readonly class GitHttpRelay
         GitService $service,
         #[SensitiveParameter] Option $login = new None(),
     ): HttpFoundation\Response {
+        $exchange = new GitExchange($request, $service);
+
         try {
             $client = $this->clientFor($request, $service, $login)->withOptions(['progress' => $slot->keep(...)]);
 
             if ($request->address()->isAtGithub()) {
-                $response = $this->stream->withinLimit(fn (): Response => $this->send($client, $request, $service));
+                $response = $this->stream->withinLimit(fn (): Response => $exchange->send($client));
 
                 return $this->passedOn($response, $slot);
             }
 
             $transfer = $this->stream->withinLimit(
-                fn (): PausedTransfer => $this->startTransfer($client, $request, $service),
+                fn (): PausedTransfer => PausedTransfer::start(
+                    $client,
+                    $exchange->send(...),
+                    GithubResponseStream::RESPONSE_LIMIT,
+                ),
             );
         } catch (ConnectionException) {
             return new HttpFoundation\Response(status: HttpFoundation\Response::HTTP_BAD_GATEWAY);
@@ -110,28 +107,13 @@ final readonly class GitHttpRelay
             return new HttpFoundation\Response(status: HttpFoundation\Response::HTTP_NOT_FOUND);
         }
 
-        $isList = ! $request->isDiscovery() || $transfer->contentType() === $service->listType();
+        $isAnswered = $exchange->isAnsweredWith($transfer->contentType());
 
-        if ($transfer->status() === HttpFoundation\Response::HTTP_OK && $isList) {
+        if ($transfer->status() === HttpFoundation\Response::HTTP_OK && $isAnswered) {
             return $this->stream->passOnTransfer($transfer, $slot);
         }
 
         return new HttpFoundation\Response(status: self::refusalStatusOf($transfer->status()));
-    }
-
-    /**
-     * The transfer with a server a user named, waiting at the headers of its response.
-     */
-    private function startTransfer(
-        PendingRequest $client,
-        RelayGitRequest $request,
-        GitService $service,
-    ): PausedTransfer {
-        return PausedTransfer::start(
-            $client,
-            fn (PendingRequest $waiting): Response => $this->send($waiting, $request, $service),
-            GithubResponseStream::RESPONSE_LIMIT,
-        );
     }
 
     /**
@@ -201,40 +183,6 @@ final readonly class GitHttpRelay
         $limit = new ResponseSizeLimit(GithubResponseStream::RESPONSE_LIMIT);
 
         return $this->http->toPublicServer($request->remote(), $limit, GithubResponseStream::SECONDS_LIMIT);
-    }
-
-    /**
-     * Sends the list request or the pack to the repository.
-     */
-    private function send(PendingRequest $client, RelayGitRequest $request, GitService $service): Response
-    {
-        $repository = $request->remote();
-
-        if ($request->isDiscovery()) {
-            return self::discover($client, $repository, $service);
-        }
-
-        return self::exchange($client, "{$repository}/{$service->value}", $request);
-    }
-
-    /**
-     * Reads the list of branches.
-     */
-    private static function discover(PendingRequest $client, string $repository, GitService $service): Response
-    {
-        return $client->get("{$repository}/".RelayGitRequest::DISCOVERY, ['service' => $service->value]);
-    }
-
-    /**
-     * Sends what Git fetches or pushes. Its bytes go on as they are read, and stop at the limit.
-     */
-    private static function exchange(PendingRequest $client, string $address, RelayGitRequest $request): Response
-    {
-        $body = new BoundedStream(new Stream($request->getContent(true)), self::UPLOAD_LIMIT);
-
-        $contentType = (string) $request->header('Content-Type');
-
-        return $client->withBody($body, $contentType)->post($address);
     }
 
     /**

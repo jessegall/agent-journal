@@ -15,7 +15,7 @@ use Tests\Support\EngineTestCase;
 #[Tests(TransferSlotKeeper::class)]
 final class TransferSlotKeeperTest extends EngineTestCase
 {
-    public function test_an_agent_has_four_slots_and_leaves_the_others_theirs(): void
+    public function test_an_agent_has_four_slots_and_another_agent_has_its_own(): void
     {
         $this->assertCount(4, $this->slotsOf('one', 5));
         $this->assertCount(1, $this->slotsOf('two', 1));

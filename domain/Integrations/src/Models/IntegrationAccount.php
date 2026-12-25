@@ -1550,7 +1550,7 @@ final class IntegrationAccount extends RootModel implements
     #[Scope]
     protected function onServerAs(Builder $query, string $server, string $username): void
     {
-        $query->where('server', $server)->where('login', $username);
+        $query->onServer($server)->where('login', $username);
     }
 
     /**
