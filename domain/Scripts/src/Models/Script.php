@@ -66,19 +66,20 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property list<string> $missing
- * @property \App\Engine\Options\ClearableOption<string> $binding_type
- * @property \App\Engine\Options\ClearableOption<string> $binding_id
- * @property-read \Domain\Scripts\Models\ScriptRevision|null $newestRevision
- * @property-read Collection<int, \Domain\Scripts\Models\ScriptRevision> $newestRevisions
+ * @property ClearableOption<string> $binding_type
+ * @property ClearableOption<string> $binding_id
+ * @property-read ScriptRevision|null $newestRevision
+ * @property-read Collection<int, ScriptRevision> $newestRevisions
  * @property-read int|null $newest_revisions_count
- * @property-read Collection<int, \Domain\Scripts\Models\ScriptTestRun> $newestTestRuns
+ * @property-read Collection<int, ScriptTestRun> $newestTestRuns
  * @property-read int|null $newest_test_runs_count
- * @property-read Collection<int, \Domain\Scripts\Models\ScriptRevision> $revisions
+ * @property-read Collection<int, ScriptRevision> $revisions
  * @property-read int|null $revisions_count
- * @property-read Collection<int, \Domain\Scripts\Models\ScriptStoreValue> $storeValues
+ * @property-read Collection<int, ScriptStoreValue> $storeValues
  * @property-read int|null $store_values_count
- * @property-read Collection<int, \Domain\Scripts\Models\ScriptTestRun> $testRuns
+ * @property-read Collection<int, ScriptTestRun> $testRuns
  * @property-read int|null $test_runs_count
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> boundTo(\App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -90,6 +91,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
  * @mixin \Eloquent
  */
 #[Table('scripts')]

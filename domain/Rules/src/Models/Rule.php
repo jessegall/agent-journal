@@ -53,6 +53,7 @@ use Override;
  * @property RuleStatus $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> activeOldestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -65,6 +66,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withStatuses(\Domain\Rules\Enums\RuleStatus ...$statuses)
+ *
  * @mixin \Eloquent
  */
 #[TakesComments]

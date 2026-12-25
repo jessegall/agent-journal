@@ -33,10 +33,11 @@ use Override;
  * @property string $actor_id
  * @property int $number
  * @property string $source
- * @property \App\Engine\Data\DataCollection<int, \Domain\Scripts\Data\ScriptTestResultData> $results
+ * @property DataCollection<int, ScriptTestResultData> $results
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read \Domain\Scripts\Models\Script $root
+ * @property-read Script $root
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -45,6 +46,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> replaced()
  * @method static \App\Engine\Domains\ModelQuery<static> startedLastFirst()
+ *
  * @mixin \Eloquent
  */
 #[KeepsNewest(self::KEPT)]
