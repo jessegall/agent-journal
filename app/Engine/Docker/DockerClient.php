@@ -443,13 +443,43 @@ final readonly class DockerClient implements TemporaryFolderSource
      */
     public function listVolumes(string $installationId): array
     {
-        $label = VolumeLabel::Installation->value."={$installationId}";
-        $filters = json_encode(['label' => [$label]], JSON_THROW_ON_ERROR);
+        return $this->volumesWhere('label', VolumeLabel::Installation->value."={$installationId}");
+    }
+
+    /**
+     * Every volume that carries the label of an installation, whichever that is.
+     *
+     * @return list<VolumeInspection>
+     */
+    public function listLabelledVolumes(): array
+    {
+        return $this->volumesWhere('label', VolumeLabel::Installation->value);
+    }
+
+    /**
+     * Every volume with the text somewhere in its name.
+     *
+     * @param  string  $text
+     * @return list<VolumeInspection>
+     */
+    public function listVolumesWithName(string $text): array
+    {
+        return $this->volumesWhere('name', $text);
+    }
+
+    /**
+     * Every volume Docker finds by one of its filters.
+     *
+     * @param  string  $filter
+     * @param  string  $value
+     * @return list<VolumeInspection>
+     */
+    private function volumesWhere(string $filter, string $value): array
+    {
+        $filters = json_encode([$filter => [$value]], JSON_THROW_ON_ERROR);
         $listed = $this->endpoint()->get('volumes', ['filters' => $filters])->throw()->collect('Volumes');
 
-        $volumes = array_map(VolumeInspection::from(...), $listed->all());
-
-        return array_values($volumes);
+        return array_values(array_map(VolumeInspection::from(...), $listed->all()));
     }
 
     /**

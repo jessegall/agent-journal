@@ -46,7 +46,7 @@ const page = usePage<{ breadcrumbs: BreadcrumbData[] }>();
                     <PageActionButton
                         :action="text.primaryAction"
                         is-primary
-                        class="max-sm:min-w-20 max-sm:shrink-[99]"
+                        class="max-sm:min-w-20 max-sm:shrink-[99999]"
                     />
                 </template>
                 <template v-for="tab in panels" :key="tab.key">

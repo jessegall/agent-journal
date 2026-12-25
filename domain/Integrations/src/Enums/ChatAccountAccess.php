@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Enums;
+
+use App\Engine\Domains\Concerns\ComparesSelf;
+
+/**
+ * What the agents of a chat may do with an account: for version control nothing, the repositories on the list of the chat
+ * or every one; for another integration nothing, everything once its user allows it, or everything at once.
+ */
+enum ChatAccountAccess: string
+{
+    use ComparesSelf;
+
+    case Off = 'off';
+    case Chosen = 'chosen';
+    case All = 'all';
+    case NeedsApproval = 'needs_approval';
+    case AtOnce = 'at_once';
+
+    /**
+     * What can be set for an account of version control, the least first.
+     *
+     * @return list<self>
+     */
+    public static function forRepositories(): array
+    {
+        return [self::Off, self::Chosen, self::All];
+    }
+
+    /**
+     * What can be set for an account of another integration, the least first.
+     *
+     * @return list<self>
+     */
+    public static function forActions(): array
+    {
+        return [self::Off, self::NeedsApproval, self::AtOnce];
+    }
+}

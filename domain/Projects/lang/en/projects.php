@@ -172,7 +172,7 @@ return [
 
     // ----------[ Domain ]----------
 
-    'domain.description' => 'Give agents a folder or a repository to work in, on this machine or in the journal.',
+    'domain.description' => 'Give agents a folder or a repository to work in, on your computer or in the journal.',
     'domain.title' => 'Projects',
 
     // ----------[ Empty Notice ]----------
@@ -587,7 +587,7 @@ return [
     'source.git' => 'Git',
     'source.journal' => 'Journal',
     'source.line' => ':type · :location',
-    'source.local' => 'Local',
+    'source.local' => 'Your computer',
     'source.server' => 'Server',
 
     // ----------[ Storage ]----------
@@ -743,6 +743,9 @@ return [
     // ----------[ Unknown Volume ]----------
 
     'unknown_volume.agent_label' => 'Files of :name',
+    'unknown_volume.delete' => 'Delete',
+    'unknown_volume.delete_question' => 'Delete “:name”? What is in it is lost, also for another journal that still uses it.',
+    'unknown_volume.deleted' => 'Deleted',
     'unknown_volume.label' => ':project: :files',
     'unknown_volume.line' => ':fault · created :made_on',
 
@@ -752,6 +755,7 @@ return [
     'volume_fault.label.left_after_work' => 'Finished work · Deleted automatically later',
     'volume_fault.label.not_current' => 'Unsaved work · Review on the project page before deleting',
     'volume_fault.label.not_recorded' => 'No project uses it',
+    'volume_fault.label.other_journal' => 'Made by another journal, or by an earlier install of this one',
     'volume_fault.label.other_labels' => 'Belongs to another project',
 
     // ----------[ Page ]----------

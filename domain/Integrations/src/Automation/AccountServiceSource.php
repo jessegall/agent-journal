@@ -262,18 +262,10 @@ final readonly class AccountServiceSource implements ServiceSource
         return match (true) {
             $account->isSigningIn() => ServiceState::SigningIn,
             ! $isSignedIn => ServiceState::SignInNeeded,
-            self::isUsedElsewhere($account->describedService, $home) => ServiceState::Elsewhere,
+            $account->describedService !== null && $account->isUsedElsewhere($home->id) => ServiceState::Elsewhere,
             $isSilent => ServiceState::NoAnswer,
             default => ServiceState::Connected,
         };
-    }
-
-    /**
-     * Whether the service is used in one chat, and not in this one.
-     */
-    private static function isUsedElsewhere(DescribedService|null $service, RecordReference $home): bool
-    {
-        return $service !== null && $service->inbox_id->reject($home->id)->isDefined();
     }
 
     /**

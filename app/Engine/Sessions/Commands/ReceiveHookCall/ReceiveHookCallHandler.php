@@ -16,6 +16,7 @@ use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Dto\HookReceipt;
 use App\Engine\Sessions\Dto\HookRequest;
 use App\Engine\Sessions\HookReceiptLog;
+use App\Engine\Sessions\Hours\HookTimer;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\PreparedStates;
@@ -32,6 +33,7 @@ final readonly class ReceiveHookCallHandler extends CommandHandler
         private ActorResolver $actors,
         private StackLock $lock,
         private PreparedStates $prepared,
+        private HookTimer $timer,
     ) {}
 
     /**
@@ -43,6 +45,8 @@ final readonly class ReceiveHookCallHandler extends CommandHandler
      */
     public function handle(ReceiveHookCallCommand $command): Generator
     {
+        $this->timer->startWalk();
+
         // The row of the run stays free: its lock would make the actor's calls wait for each other's recording.
         $run = DriverRun::query()->findOrFail($command->runId);
 
@@ -58,6 +62,7 @@ final readonly class ReceiveHookCallHandler extends CommandHandler
         $receipt = $kept->getOrCall(fn (): HookReceipt => $this->decide($run, $call, $command->request));
 
         $this->prepared->clear();
+        $this->timer->endWalk($run, $call, $receipt->response);
 
         yield new RecordHookCallCommand($run->id, $call->withHookId($receipt->hookId), $receipt->response);
 

@@ -28,7 +28,7 @@ final readonly class ShellFunctionCallValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'shell-function-calls:2';
+        return 'shell-function-calls:3';
     }
 
     /**
@@ -130,7 +130,7 @@ final readonly class ShellFunctionCallValidator extends CodeValidator
 
                 return [
                     new FixtureCase(
-                        'a call of a function no script declares is found, also inside a quoted text',
+                        'a call of a function no script declares is found, also inside a quoted text, and a variable in a sum is none',
                         [$folder],
                         [
                             "{$folder}/lamps.sh: find_lamp is declared in no script",

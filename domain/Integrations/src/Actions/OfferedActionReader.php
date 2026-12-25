@@ -6,6 +6,7 @@ namespace Domain\Integrations\Actions;
 
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Domains\Contracts\Journal;
+use Domain\Integrations\Contracts\ActionLimit;
 use Domain\Integrations\Contracts\ActionOfferSource;
 use Domain\Integrations\Contracts\WorkAllowanceSource;
 use Domain\Integrations\Dto\TurnChats;
@@ -45,7 +46,7 @@ final readonly class OfferedActionReader
     }
 
     /**
-     * Every action the agent may use in a turn that counts for the chats.
+     * Every action the agent may use in a turn that counts for the chats, within what its profile names.
      *
      * @param  TurnChats  $chats
      * @param  string  $actorId
@@ -77,7 +78,13 @@ final readonly class OfferedActionReader
             }
         }
 
-        return array_values($offers);
+        $kept = array_values($offers);
+
+        foreach ($this->journal->extensions()->implementing(ActionLimit::class)->make() as $limit) {
+            $kept = $limit->keep($actorId, $kept);
+        }
+
+        return $kept;
     }
 
     /**

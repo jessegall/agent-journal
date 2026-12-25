@@ -102,7 +102,7 @@ function closeSearch(): void {
             <template v-if="pendingAction">
                 <PageActionButton
                     :action="pendingAction"
-                    class="max-sm:min-w-20 max-sm:shrink-[99]"
+                    class="max-sm:min-w-20 max-sm:shrink-[99999]"
                     data-pending-action
                 />
             </template>

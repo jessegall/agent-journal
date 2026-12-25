@@ -25,6 +25,7 @@ final class ReadIntegrationActionToolTest extends EngineTestCase
         $forecast = $this->nameOf($account, 'forecast');
 
         $this->offer($agent, reads: [$forecast]);
+        $this->workForOwnerOf($account, $agent);
 
         $this->asActor($agent, function () use ($account, $forecast): void {
             JournalServer::tool(ReadIntegrationActionTool::class, ['action' => $forecast])

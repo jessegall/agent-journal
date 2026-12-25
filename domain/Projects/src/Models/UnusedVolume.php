@@ -52,7 +52,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> seenBefore(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> withFaults(list<\Domain\Projects\Enums\VolumeFault> $faults)
- * @method static \App\Engine\Domains\ModelQuery<static> withoutAgentFiles()
+ * @method static \App\Engine\Domains\ModelQuery<static> deletableTogether()
  *
  * @mixin \Eloquent
  */
@@ -180,14 +180,15 @@ final class UnusedVolume extends RootModel implements ListedRecord
     }
 
     /**
-     * Keeps the volumes that hold no files of a deleted agent.
+     * Keeps the volumes a user may delete all at once: not the files of a deleted agent, which are looked at one by one, and
+     * not what another journal made, which may still use it.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withoutAgentFiles(Builder $query): void
+    protected function deletableTogether(Builder $query): void
     {
-        $query->whereNull('scratch_volume_id');
+        $query->whereNull('scratch_volume_id')->whereNot('fault', VolumeFault::OtherJournal);
     }
 
     /**

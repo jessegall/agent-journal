@@ -61,7 +61,7 @@ final readonly class LanguageFile
         }
 
         $isOfDomain = str_contains("/{$path}", '/domain/');
-        $owner = $isOfDomain ? Str::snake(basename(dirname($path, 3))) : 'core';
+        $owner = $isOfDomain ? Str::kebab(basename(dirname($path, 3))) : 'core';
 
         return $owner.self::DOTTED.self::PROMPTS;
     }

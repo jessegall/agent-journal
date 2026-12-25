@@ -461,6 +461,21 @@ final class Plan extends RootModel implements
     }
 
     /**
+     * How the plan stands, with its progress behind it; a cancelled plan has none any more.
+     */
+    public function standingLine(): string
+    {
+        if ($this->status->is(PlanStatus::Cancelled)) {
+            return $this->status->label();
+        }
+
+        return __('plans.progress_line.with_status', [
+            'status' => $this->status->label(),
+            'progress' => $this->progressLine(),
+        ]);
+    }
+
+    /**
      * The counts of the plan's tasks as they stand now.
      */
     public function taskProgress(): PlanProgressData

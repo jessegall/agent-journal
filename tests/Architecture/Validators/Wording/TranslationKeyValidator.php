@@ -8,6 +8,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Override;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\InterpolatedStringPart;
@@ -69,16 +70,13 @@ final readonly class TranslationKeyValidator extends CodeValidator
     /**
      * The shape of a key's start, with its last dot.
      */
-    private const string KEY_START = '/^[a-z_]+(\.[a-z0-9_]+)*\.$/';
+    private const string KEY_START = '/^[a-z_-]+(\.[a-z0-9_]+)*\.$/';
 
     /**
      * The shape of a key.
      */
-    private const string KEY = '/^[a-z_]+(\.[a-z0-9_]+)+$/';
+    private const string KEY = '/^[a-z_-]+(\.[a-z0-9_]+)+$/';
 
-    /**
-     * A lookup in a Vue or TypeScript file, with its key.
-     */
     /**
      * A script's look-up of a text by its key, which stands under terminal_texts in the language file of its owner.
      */
@@ -89,7 +87,35 @@ final readonly class TranslationKeyValidator extends CodeValidator
      */
     private const string SCRIPT_KEY_START = '/\bprint_text "([a-z][a-z0-9_.]*)\$/';
 
-    private const string FRONTEND_TRANSLATION = '/\btranslate\(\s*["\']([\w.]+)["\']/';
+    /**
+     * A key a script hands to a step of its own, such as print_result done menu.requirement_free.
+     */
+    private const string SCRIPT_NAME = '/(?<=\s)([a-z_]+(?:\.[a-z0-9_]+)+)(?=[\s;]|$)/m';
+
+    /**
+     * A lookup in a template, with its key.
+     */
+    private const string TEMPLATE_TRANSLATION = '/\b__\(\s*["\']([\w.-]+)["\']/';
+
+    /**
+     * A lookup in a Vue or TypeScript file, with its key.
+     */
+    private const string FRONTEND_TRANSLATION = '/\btranslate\(\s*["\']([\w.-]+)["\']/';
+
+    /**
+     * A lookup in a Vue or TypeScript file that chooses between two keys.
+     */
+    private const string FRONTEND_CHOICE = '/\btranslate\([^`,;]*?\?\s*["\']([\w-]+\.[\w.]+)["\']\s*:\s*["\']([\w-]+\.[\w.]+)["\']/';
+
+    /**
+     * A text in a Vue or TypeScript file with the shape of a key, such as one a list keeps for later.
+     */
+    private const string FRONTEND_NAME = '/["\']([a-z_-]+(?:\.[a-z0-9_]+)+)["\']/';
+
+    /**
+     * The start of a key a Vue or TypeScript file ends with a value, such as `books.frontend.status.${status}`.
+     */
+    private const string FRONTEND_KEY_START = '/`([a-z_-]+(?:\.[a-z0-9_]+)*\.)\$\{/';
 
     /**
      * The owners whose texts come with Laravel.
@@ -104,7 +130,7 @@ final readonly class TranslationKeyValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'translation-keys:6';
+        return 'translation-keys:7';
     }
 
     /**
@@ -150,20 +176,17 @@ final readonly class TranslationKeyValidator extends CodeValidator
         }
 
         if (str_ends_with($path, '.sh')) {
-            preg_match_all(self::SCRIPT_TRANSLATION, $file->code, $translations);
+            return self::scriptFactsOf($file->code, $path);
+        }
 
-            preg_match_all(self::SCRIPT_KEY_START, $file->code, $starts);
+        if (str_ends_with($path, '.blade.php')) {
+            preg_match_all(self::TEMPLATE_TRANSLATION, $file->code, $translations);
 
-            return [
-                ...array_map(static fn (string $key): array => self::factOf(self::TRANSLATED, "terminal_texts.{$key}", $path), $translations[1]),
-                ...array_map(static fn (string $start): array => self::factOf(self::PREFIX, "terminal_texts.{$start}", $path), $starts[1]),
-            ];
+            return array_map(self::factOf(self::TRANSLATED, ?, $path), $translations[1]);
         }
 
         if (! str_ends_with($path, '.php')) {
-            preg_match_all(self::FRONTEND_TRANSLATION, $file->code, $translations);
-
-            return array_map(self::factOf(self::TRANSLATED, ?, $path), $translations[1]);
+            return self::frontendFactsOf($file->code, $path);
         }
 
         if (str_contains("/{$path}", '/lang/')) {
@@ -184,6 +207,10 @@ final readonly class TranslationKeyValidator extends CodeValidator
                 $type = self::isTranslated($string) ? self::TRANSLATED : self::NAMED;
 
                 $facts[] = self::factOf($type, $string->value, "{$path}:{$string->getStartLine()}");
+            }
+
+            if (preg_match(self::KEY_START, $string->value) === 1) {
+                $facts[] = self::factOf(self::PREFIX, $string->value, $path);
             }
         }
 
@@ -248,6 +275,62 @@ final readonly class TranslationKeyValidator extends CodeValidator
         sort($findings);
 
         return $findings;
+    }
+
+    /**
+     * The keys a script looks up, names or starts.
+     *
+     * @param  string  $code
+     * @param  string  $path
+     * @return list<KeyFact>
+     */
+    private static function scriptFactsOf(string $code, string $path): array
+    {
+        preg_match_all(self::SCRIPT_TRANSLATION, $code, $translations);
+        preg_match_all(self::SCRIPT_KEY_START, $code, $starts);
+        preg_match_all(self::SCRIPT_NAME, $code, $names);
+
+        return [
+            ...self::scriptFactsOfType(self::TRANSLATED, $translations[1], $path),
+            ...self::scriptFactsOfType(self::PREFIX, $starts[1], $path),
+            ...self::scriptFactsOfType(self::NAMED, $names[1], $path),
+        ];
+    }
+
+    /**
+     * The facts of one type for the keys of a script, which stand under terminal_texts.
+     *
+     * @param  'translated'|'named'|'prefix'  $type
+     * @param  list<string>  $keys
+     * @param  string  $path
+     * @return list<KeyFact>
+     */
+    private static function scriptFactsOfType(string $type, array $keys, string $path): array
+    {
+        return array_map(static fn (string $key): array => self::factOf($type, "terminal_texts.{$key}", $path), $keys);
+    }
+
+    /**
+     * The keys a Vue or TypeScript file looks up, names or starts.
+     *
+     * @param  string  $code
+     * @param  string  $path
+     * @return list<KeyFact>
+     */
+    private static function frontendFactsOf(string $code, string $path): array
+    {
+        preg_match_all(self::FRONTEND_TRANSLATION, $code, $translations);
+        preg_match_all(self::FRONTEND_CHOICE, $code, $choices);
+        preg_match_all(self::FRONTEND_NAME, $code, $names);
+        preg_match_all(self::FRONTEND_KEY_START, $code, $starts);
+
+        $translated = [...$translations[1], ...$choices[1], ...$choices[2]];
+
+        return [
+            ...array_map(self::factOf(self::TRANSLATED, ?, $path), $translated),
+            ...array_map(self::factOf(self::NAMED, ?, $path), $names[1]),
+            ...array_map(self::factOf(self::PREFIX, ?, $path), $starts[1]),
+        ];
     }
 
     /**
@@ -366,6 +449,10 @@ final readonly class TranslationKeyValidator extends CodeValidator
             if ($name !== '') {
                 $facts[] = self::factOf(self::TRANSLATED, "{$prefixes[0]}.{$name}", "{$path}:{$call->getStartLine()}");
             }
+
+            if (self::isLookupByCase($call)) {
+                $facts[] = self::factOf(self::PREFIX, "{$prefixes[0]}.", $path);
+            }
         }
 
         return $facts;
@@ -397,6 +484,25 @@ final readonly class TranslationKeyValidator extends CodeValidator
     }
 
     /**
+     * Whether the call on the screen looks its text up by the value of an enum, such as `$this->item($answer->value)`.
+     */
+    private static function isLookupByCase(MethodCall $call): bool
+    {
+        $isCallOnScreen = $call->var instanceof Variable && $call->var->name === 'this';
+        $method = $call->name instanceof Identifier ? $call->name->toString() : '';
+
+        if (! $isCallOnScreen || $call->isPartialFunctionApplication() || ! in_array($method, ['text', 'item'], true)) {
+            return false;
+        }
+
+        $argument = $call->getArgs()[0]->value ?? null;
+
+        return $argument instanceof PropertyFetch
+            && $argument->name instanceof Identifier
+            && $argument->name->toString() === 'value';
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -417,7 +523,7 @@ final readonly class TranslationKeyValidator extends CodeValidator
     {
         return [
             'type' => $type,
-            'key' => (string) preg_replace('/^\w+\.(?=terminal_texts\.)/', '', $key),
+            'key' => (string) preg_replace('/^[\w-]+\.(?=terminal_texts\.)/', '', $key),
             'position' => $position,
         ];
     }
@@ -461,6 +567,15 @@ final readonly class TranslationKeyValidator extends CodeValidator
                             'tests/Fixtures/TranslationKeys/NotesScreen.php:31: notes.screen.gone stands in no language file',
                             'tests/Fixtures/TranslationKeys/lang/en/notes.php: no code looks notes.left_over up',
                             'tests/Fixtures/TranslationKeys/lang/en/notes.php: no code looks notes.pick.oldest up',
+                        ],
+                    ),
+                    new FixtureCase(
+                        'an owner of two words, a choice of two keys, a key ended with a value and a case are all known',
+                        ['tests/Fixtures/TranslationKeyOwners'],
+                        [
+                            'tests/Fixtures/TranslationKeyOwners/Shelf.vue: book-shelves.frontend.missing stands in no language file',
+                            'tests/Fixtures/TranslationKeyOwners/domain/BookShelves/lang/en/book-shelves.php: no code looks book-shelves.left_over up',
+                            'tests/Fixtures/TranslationKeyOwners/shelf.blade.php: book-shelves.view.missing stands in no language file',
                         ],
                     ),
                 ];

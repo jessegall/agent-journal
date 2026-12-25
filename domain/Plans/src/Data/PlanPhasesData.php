@@ -14,6 +14,7 @@ use App\Http\Data\CreationFormData;
 use App\Http\Data\CreationOptionData;
 use App\Http\Support\RecordNumberWriter;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
+use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Phase;
 use Domain\Tasks\Contracts\TaskContract;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -41,20 +42,21 @@ final class PlanPhasesData extends JournalData
     ) {}
 
     /**
-     * The phases in order, the first one not finished marked as the phase now, each with the form that adds one of the
-     * open tasks to it.
+     * The phases in order, the first one not finished marked as the phase now once the plan is approved, each with the
+     * form that adds one of the open tasks to it.
      *
      * @param  list<Phase>  $phases
      * @param  list<TaskContract>  $openTasks
      * @param  array<string, TaskContract>  $summaries  the plan's tasks by their id
+     * @param  PlanStatus  $status  how the plan stands
      * @return PlanPhasesData
      */
-    public static function fromPhases(array $phases, array $openTasks, array $summaries): self
+    public static function fromPhases(array $phases, array $openTasks, array $summaries, PlanStatus $status): self
     {
         return self::from([
             'title' => __('plans.phases.title'),
             'showTasksLabel' => __('plans.phases.show_tasks'),
-            'phases' => self::viewsOf($phases, $summaries),
+            'phases' => self::viewsOf($phases, $summaries, $status),
             'forms' => self::formsOf($phases, $openTasks),
         ]);
     }
@@ -76,15 +78,17 @@ final class PlanPhasesData extends JournalData
     }
 
     /**
-     * Each phase as its page shows it, the first one not finished marked as the phase now.
+     * Each phase as its page shows it, the first one not finished marked as the phase now. Nobody works on a plan that
+     * was not approved yet, so none of its phases is.
      *
      * @param  list<Phase>  $phases
      * @param  array<string, TaskContract>  $summaries
+     * @param  PlanStatus  $status
      * @return list<PhaseViewData>
      */
-    private static function viewsOf(array $phases, array $summaries): array
+    private static function viewsOf(array $phases, array $summaries, PlanStatus $status): array
     {
-        $current = self::currentOf($phases, $summaries);
+        $current = $status->needsApproval() ? None::create() : self::currentOf($phases, $summaries);
         $views = [];
 
         foreach ($phases as $phase) {

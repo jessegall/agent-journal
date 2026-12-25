@@ -48,6 +48,7 @@ use Domain\Integrations\Data\UpdateIntegrationAccountData;
 use Domain\Integrations\Dto\IntegrationIdentity;
 use Domain\Integrations\Dto\SealedIntegration;
 use Domain\Integrations\Dto\SealedIntegrationToken;
+use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Events\ConnectCodeRenewed;
@@ -99,6 +100,7 @@ use Override;
  * @property ClearableOption<string> $name
  * @property ClearableOption<string> $sign_in_refused_at
  * @property ClearableOption<string> $key_token
+ * @property ChatAccountAccess $new_chats
  * @property-read Option<string> $connect_command
  * @property-read DescribedService|null $describedService
  * @property-read Collection<int, RepositoryImport> $imports
@@ -124,7 +126,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- * @method static \App\Engine\Domains\ModelQuery<static> usedInOneOf(list<string> $inboxIds)
  * @method static \App\Engine\Domains\ModelQuery<static> visibleTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingOnCode(string $code)
  * @method static \App\Engine\Domains\ModelQuery<static> withDescribedService()
@@ -175,7 +176,10 @@ final class IntegrationAccount extends RootModel implements
      *
      * @var array<string, mixed>
      */
-    protected $attributes = ['status' => IntegrationAccountStatus::Waiting];
+    protected $attributes = [
+        'status' => IntegrationAccountStatus::Waiting,
+        'new_chats' => ChatAccountAccess::NeedsApproval,
+    ];
 
     /**
      * @return array<string, mixed>
@@ -185,6 +189,7 @@ final class IntegrationAccount extends RootModel implements
     {
         return [
             'status' => IntegrationAccountStatus::class,
+            'new_chats' => ChatAccountAccess::class,
             'code_expires_at' => 'datetime',
             'code_digest' => ClearableOption::class,
             'login' => ClearableOption::class,
@@ -253,6 +258,10 @@ final class IntegrationAccount extends RootModel implements
 
         $account->provider = $service->key;
         $account->connection_hash = $service->connectionHash();
+
+        if ($service->offersProjects()) {
+            $account->new_chats = ChatAccountAccess::All;
+        }
 
         $account->giveNewCode();
 
@@ -486,6 +495,42 @@ final class IntegrationAccount extends RootModel implements
         $query->visibleTo($viewer);
     }
 
+    /**
+     * Has only the agents of the chat use the account, and nobody in the other chats of its owner.
+     */
+    public function useOnlyIn(string $inboxId): void
+    {
+        $this->new_chats = ChatAccountAccess::Off;
+
+        $this->save();
+
+        ChatAccount::query()->forAccount($this->id)->whereNot('inbox_id', $inboxId)->delete();
+
+        if (ChatAccount::query()->forAccount($this->id)->turnedOn()->doesntExist()) {
+            ChatAccount::create($this, $inboxId, ChatAccountAccess::NeedsApproval);
+        }
+    }
+
+    /**
+     * Has the agents of every chat of its owner use the account, each after its owner allowed it.
+     */
+    public function useInNewChats(): void
+    {
+        $this->new_chats = ChatAccountAccess::NeedsApproval;
+
+        $this->save();
+    }
+
+    /**
+     * Has each request wait for the owner again in every chat where agents did everything at once.
+     */
+    public function endOutrightUse(): void
+    {
+        ChatAccount::query()->forAccount($this->id)->setTo(ChatAccountAccess::AtOnce)->update([
+            'access' => ChatAccountAccess::NeedsApproval,
+        ]);
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -550,6 +595,23 @@ final class IntegrationAccount extends RootModel implements
     }
 
     // ----------[ Predicates ]----------
+
+    /**
+     * Whether nobody uses the account in a chat of its owner where nothing is set for it.
+     */
+    public function isOffInNewChats(): bool
+    {
+        return $this->new_chats->is(ChatAccountAccess::Off);
+    }
+
+    /**
+     * Whether the account is used in another chat alone, and not in this one.
+     */
+    public function isUsedElsewhere(string $inboxId): bool
+    {
+        return $this->isOffInNewChats()
+            && ChatAccount::query()->forAccount($this->id)->forChat($inboxId)->turnedOn()->doesntExist();
+    }
 
     /**
      * Whether the owner may put a new token in the place of the saved one: the account is connected and its reads are
@@ -824,6 +886,20 @@ final class IntegrationAccount extends RootModel implements
         }
 
         return Option::fromOption($this->secret_reference);
+    }
+
+    /**
+     * What can be set for the account in a chat, the least first.
+     *
+     * @return list<ChatAccountAccess>
+     */
+    public function chatAccesses(): array
+    {
+        if ($this->provider === IntegrationManifestData::GITHUB) {
+            return ChatAccountAccess::forRepositories();
+        }
+
+        return ChatAccountAccess::forActions();
     }
 
     /**
@@ -1261,22 +1337,6 @@ final class IntegrationAccount extends RootModel implements
     protected function forOwners(Builder $query, array $ownerIds): void
     {
         $query->whereIn('owner_actor_id', $ownerIds);
-    }
-
-    /**
-     * Limits the query to the accounts that may be used in one of the chats: every one but that of a described service
-     * that is used in another chat.
-     *
-     * @param  Builder<self>  $query
-     * @param  list<string>  $inboxIds
-     */
-    #[Scope]
-    protected function usedInOneOf(Builder $query, array $inboxIds): void
-    {
-        $query->whereDoesntHave(
-            'describedService',
-            static fn (Builder $service): Builder => $service->usedInNoneOf($inboxIds),
-        );
     }
 
     /**

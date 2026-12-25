@@ -23,7 +23,7 @@ final class IndexIntegrationActionsToolTest extends EngineTestCase
 {
     use SeedsServices;
 
-    public function test_an_agent_finds_only_what_its_own_profile_offers(): void
+    public function test_a_profile_closes_what_the_chat_allows_and_opens_nothing_itself(): void
     {
         $this->fakeSecrets();
 
@@ -33,6 +33,12 @@ final class IndexIntegrationActionsToolTest extends EngineTestCase
 
         $this->offer($reader, reads: [$this->nameOf($account, 'forecast')]);
         $this->offer($writer, prepares: [$this->nameOf($account, 'createAlert')]);
+
+        $this->asActor($reader, fn () => JournalServer::tool(IndexIntegrationActionsTool::class)
+            ->assertDontSee('forecast'));
+
+        $this->workForOwnerOf($account, $reader);
+        $this->workForOwnerOf($account, $writer);
 
         $this->asActor($reader, fn () => JournalServer::tool(IndexIntegrationActionsTool::class)
             ->assertSee('"external":true')

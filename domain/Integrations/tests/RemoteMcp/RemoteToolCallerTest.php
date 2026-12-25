@@ -153,6 +153,7 @@ final class RemoteToolCallerTest extends EngineTestCase
         $agent = $this->newActor();
 
         $this->offer($agent, reads: [$this->nameOf($account, 'forecast')]);
+        $this->workForOwnerOf($account, $agent);
 
         return [$agent, $account];
     }

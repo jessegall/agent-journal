@@ -44,6 +44,14 @@ final class OfferedAction extends JournalDto
     }
 
     /**
+     * The same action, which waits for its owner each time.
+     */
+    public function withApproval(): self
+    {
+        return clone ($this, ['needsApproval' => true]);
+    }
+
+    /**
      * The name agents and profiles know the action by.
      */
     public function reference(): string

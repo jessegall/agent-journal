@@ -12,7 +12,12 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Commands\ChooseChatGithubAccount\ChooseChatGithubAccountCommand;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\StopUsingChatGithubAccount\StopUsingChatGithubAccountCommand;
+use Domain\Integrations\Dto\RepositoryAddress;
+use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
+use Domain\Integrations\Models\ChatAccount;
+use Domain\Integrations\Models\ChatRepository;
+use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Support\WorkAccess;
 use Illuminate\Support\Facades\Bus;
@@ -70,6 +75,23 @@ final class WorkAccessTest extends EngineTestCase
         $this->dispatch(new StopUsingChatGithubAccountCommand($this->accountId, $shared->id));
 
         $this->assertThrows(fn () => $this->permittedAccountOf($import), IntegrationAccountRefused::class);
+    }
+
+    public function test_an_agent_imports_only_what_the_list_of_its_chat_opens(): void
+    {
+        $agent = $this->agentActor();
+        $chat = $this->domain(InboxesApi::class)->createFor($this->user, 'Work', [$this->user, $agent]);
+        $account = IntegrationAccount::query()->findOrFail($this->accountId);
+        $address = RepositoryAddress::on('github.com', $this->importData()->repository)->get();
+
+        $this->seedAsCommand(static fn () => ChatAccount::create($account, $chat->id, ChatAccountAccess::Chosen));
+        $this->workInRun($agent, $chat->id);
+
+        $this->assertThrows(fn () => $this->startImport($agent), IntegrationAccountRefused::class);
+
+        $this->seedAsCommand(fn () => ChatRepository::create($chat->id, $this->user->actorId(), $address));
+
+        $this->assertSame($this->accountId, $this->permittedAccountOf($this->startImport($agent)));
     }
 
     /**

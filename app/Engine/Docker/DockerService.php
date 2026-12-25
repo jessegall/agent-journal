@@ -283,6 +283,28 @@ final readonly class DockerService implements Contracts\DockerService
      * {@inheritDoc}
      */
     #[Override]
+    public function volumesOfOthers(string $installationId): array
+    {
+        $isOfOther = static fn (VolumeInspection $volume): bool => ! $volume->isOfInstallation($installationId);
+
+        return array_values(array_filter($this->client->listLabelledVolumes(), $isOfOther));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function volumesNamed(string $prefix): array
+    {
+        $isNamed = static fn (VolumeInspection $volume): bool => str_starts_with($volume->name, $prefix);
+
+        return array_values(array_filter($this->client->listVolumesWithName($prefix), $isNamed));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function ensureVolume(VolumeReservation $reservation): VolumeInspection
     {
         $name = $reservation->name();

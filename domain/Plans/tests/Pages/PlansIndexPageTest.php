@@ -181,7 +181,7 @@ final class PlansIndexPageTest extends EngineTestCase
             ->where('results.items.0.line', "Tester · {$line}"));
 
         $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.facts.0', $line)
+            ->where('reader.facts.0', "Draft · {$line}")
             ->etc());
     }
 

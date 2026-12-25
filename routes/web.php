@@ -47,6 +47,7 @@ use App\Http\Controllers\Users\JoinAsUserController;
 use App\Http\Middleware\ActAsDriverRun;
 use App\Http\Middleware\AnswerBeforeDisplays;
 use App\Http\Middleware\FirstAccountGuard;
+use App\Http\Middleware\HookTimeRecorder;
 use App\Http\Middleware\MachineRoute;
 use App\Http\Middleware\OwnerGuard;
 use App\Http\Middleware\PolledRoute;
@@ -141,7 +142,7 @@ Route::withoutMiddleware([
 ])
     ->group(function (): void {
         Route::post('/hooks/{provider}', HookController::class)
-            ->middleware([ActAsDriverRun::class, AnswerBeforeDisplays::class])
+            ->middleware([ActAsDriverRun::class, AnswerBeforeDisplays::class, HookTimeRecorder::class])
             ->name('hooks');
 
         Route::post('/shell-lines', ShellLineController::class)->middleware(ActAsDriverRun::class)->name('shell-lines');

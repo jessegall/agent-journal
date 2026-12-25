@@ -22,7 +22,7 @@ final class PlanReaderData extends RecordReaderData
 
         return self::ofStatus($plan->title, Icon::Flag, $plan->status->iconStatus(), $meta)
             ->withBodyTitle(__('plans.reader.brief'))
-            ->withFact($plan->progressLine())
+            ->withFact($plan->standingLine())
             ->withMarkdownBodyWhenSet($plan->brief);
     }
 }

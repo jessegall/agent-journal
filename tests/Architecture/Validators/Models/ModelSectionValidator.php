@@ -33,7 +33,7 @@ final readonly class ModelSectionValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'model-sections:3';
+        return 'model-sections:4';
     }
 
     /**
@@ -273,6 +273,13 @@ final readonly class ModelSectionValidator extends CodeValidator
                         ['fault', 16, 'method isWaiting belongs in Predicates, not in Mutations'],
                         ['writers', ['close']],
                         ['mutation', 16, 'isWaiting', ['getAttribute']],
+                    ]),
+                    new FixtureCase('a method that narrows a query it is handed belongs in Scopes', ['tests/Fixtures/ModelSections/QueryNarrowedAmongMutations.php'], [
+                        ['fault', 17, 'method limitToViewer belongs in Scopes, not in Mutations'],
+                        ['mutation', 17, 'limitToViewer', ['open']],
+                    ]),
+                    new FixtureCase('a mutation that saves through another method of the model stays where it is', ['tests/Fixtures/ModelSections/MutationThroughAnother.php'], [
+                        ['writers', ['closeWith', 'close']],
                     ]),
                     new FixtureCase('an assert outside asserts and a plain method inside it are flagged', ['tests/Fixtures/ModelSections/AssertOutsideAssertSection.php'], [
                         ['fault', 17, 'method isOpen is no assert method, so it does not belong in Asserts'],

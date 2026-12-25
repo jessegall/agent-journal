@@ -43,7 +43,7 @@ final class AutomationDraftToolsTest extends EngineTestCase
             JournalServer::tool(CreateAutomationDraftTool::class, [
                 'requestKey' => 'morning',
                 'trigger' => self::completeFields()['trigger'],
-            ])->assertHasNoErrors()->assertSee('action.key');
+            ])->assertHasNoErrors()->assertSee(['action.key', 'upcomingTriggerTimes', '2027-02-01T']);
 
             $draft = AutomationDraft::query()->sole();
 

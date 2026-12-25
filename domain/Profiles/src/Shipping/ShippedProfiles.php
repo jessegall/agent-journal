@@ -26,7 +26,7 @@ final readonly class ShippedProfiles
         $provider = $this->providers->all()[0];
 
         return [
-            'main-agent' => CreateProfileData::new(
+            Profile::DEFAULT_KEY => CreateProfileData::new(
                 Profile::DEFAULT_NAME,
                 $provider,
                 $provider->strongModel()->key(),

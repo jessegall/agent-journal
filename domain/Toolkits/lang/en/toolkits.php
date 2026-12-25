@@ -252,7 +252,7 @@ return [
 
     'reader.about_base' => 'On every image',
     'reader.about_local' => 'Custom',
-    'reader.about_shipped' => 'Included and updated with the journal',
+    'reader.about_shipped' => 'Built-in · Updated with the journal',
     'reader.base' => 'the base image',
     'reader.check' => 'Check',
     'reader.details' => 'Details',

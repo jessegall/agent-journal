@@ -44,9 +44,11 @@ use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\DeleteProjectStorage\DeleteProjectStorageCommand;
 use Domain\Projects\Commands\DeleteStorageLocks\DeleteStorageLocksCommand;
+use Domain\Projects\Commands\DeleteUnusedVolume\DeleteUnusedVolumeCommand;
 use Domain\Projects\Commands\DeleteUnusedVolumes\DeleteUnusedVolumesCommand;
 use Domain\Projects\Commands\EndNativeCheckout\EndNativeCheckoutCommand;
 use Domain\Projects\Commands\EndProjectCheckout\EndProjectCheckoutCommand;
+use Domain\Projects\Commands\GiveProjectToChat\GiveProjectToChatCommand;
 use Domain\Projects\Commands\GrantProjectDocker\GrantProjectDockerCommand;
 use Domain\Projects\Commands\ImportProject\ImportProjectCommand;
 use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
@@ -100,6 +102,7 @@ use Domain\Projects\Instructions\ProjectFolderPlaceholder;
 use Domain\Projects\Instructions\ProjectInstructionSource;
 use Domain\Projects\Instructions\ProjectNamePlaceholder;
 use Domain\Projects\Jobs\AbandonedWorktreeCleanup;
+use Domain\Projects\Jobs\EmptyAgentFolderCleanup;
 use Domain\Projects\Jobs\EndedTransferCleanup;
 use Domain\Projects\Jobs\InspectInstallationStorage;
 use Domain\Projects\Jobs\ReadFolderAccess;
@@ -171,6 +174,7 @@ use Override;
         CreateProjectLinkCommand::class,
         LinkProjectFolderCommand::class,
         AddProjectFolderAgentCommand::class,
+        GiveProjectToChatCommand::class,
         AllowFolderAgentsCommand::class,
         StopFolderAgentsCommand::class,
         WriteFolderFileCommand::class,
@@ -181,6 +185,7 @@ use Override;
         RecordStorageInspectionCommand::class,
         StartInstallationInspectionCommand::class,
         RecordUnusedVolumesCommand::class,
+        DeleteUnusedVolumeCommand::class,
         DeleteUnusedVolumesCommand::class,
         CreateProjectStorageCommand::class,
         CloneProjectRepositoryCommand::class,
@@ -277,6 +282,7 @@ use Override;
         WorktreeMeasurement::class,
         WorktreeCopySource::class,
         EndedTransferCleanup::class,
+        EmptyAgentFolderCleanup::class,
     ],
 )]
 final readonly class ProjectsDomain implements Domain

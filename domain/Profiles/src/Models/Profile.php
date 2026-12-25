@@ -157,6 +157,11 @@ final class Profile extends RootModel implements
     public const string DEFAULT_NAME = 'Coordinator';
 
     /**
+     * The key the journal ships that profile under.
+     */
+    public const string DEFAULT_KEY = 'main-agent';
+
+    /**
      * The most characters a profile's name holds.
      */
     private const int NAME_MAXIMUM = 120;
@@ -519,6 +524,14 @@ final class Profile extends RootModel implements
         }
 
         return app(ActorUserReader::class)->manages($actor, $this->actor_id);
+    }
+
+    /**
+     * Whether it is the profile the journal ships for a new chat.
+     */
+    public function isShippedDefault(): bool
+    {
+        return $this->shipped_key === self::DEFAULT_KEY;
     }
 
     /**
