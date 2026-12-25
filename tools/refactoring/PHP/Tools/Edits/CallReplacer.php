@@ -159,7 +159,7 @@ final class CallReplacer extends RefactorTool implements ArgumentReceiver
         $assignment = count($places) === 1 ? array_first($places)->getAttribute('parent') : null;
         $statement = $assignment instanceof Assign ? $assignment->getAttribute('parent') : null;
 
-        if (! $statement instanceof Expression || ! self::isLookupByClass($assignment->expr)) {
+        if (! $statement instanceof Expression || ! self::isFoundByClass($assignment->expr)) {
             return;
         }
 
@@ -174,7 +174,7 @@ final class CallReplacer extends RefactorTool implements ArgumentReceiver
     /**
      * Whether the value is a call that gets nothing but the names of classes, such as $this->make(Shelf::class).
      */
-    private static function isLookupByClass(Expr $value): bool
+    private static function isFoundByClass(Expr $value): bool
     {
         if (! $value instanceof CallLike || $value->isPartialFunctionApplication() || $value->getArgs() === []) {
             return false;
