@@ -73,8 +73,8 @@ final readonly class UnusedVolumeFinder
     }
 
     /**
-     * The volumes with the Docker of a project folder this journal does not know. They carry no label, so another journal
-     * may still have that folder.
+     * The volumes with the Docker of a project folder this journal does not know. They carry no label, so another
+     * journal may still have that folder.
      *
      * @return list<UnusedVolumeData>
      */
