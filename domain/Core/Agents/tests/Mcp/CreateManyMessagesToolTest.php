@@ -35,6 +35,19 @@ final class CreateManyMessagesToolTest extends EngineTestCase
         Queue::fake();
     }
 
+    public function test_more_than_the_limit_or_nobody_is_refused(): void
+    {
+        [$parent] = $this->assignedFamily();
+        $limit = BulkMessageSender::RECIPIENTS_LIMIT;
+        $many = array_map(static fn (): string => (string) Str::ulid(), range(0, $limit));
+
+        $this->send($parent, ['to' => $many])
+            ->assertHasErrors([AgentRefused::tooManyRecipients($limit + 1, $limit)->getMessage()]);
+
+        $this->send($parent, [])->assertHasErrors([AgentRefused::recipientsUnclear()->getMessage()]);
+        $this->assertSame(0, $this->sentBy($parent));
+    }
+
     public function test_only_the_subagents_at_work_get_it_and_one_that_was_done_lately_is_named(): void
     {
         [$parent, $done, $doneInboxId] = $this->assignedFamily();
@@ -89,19 +102,6 @@ final class CreateManyMessagesToolTest extends EngineTestCase
 
         $this->send($parent, [...$call, 'requestKey' => 'merge-main-again'])->assertHasNoErrors();
         $this->assertSame(4, $this->sentBy($parent));
-    }
-
-    public function test_more_than_the_limit_or_nobody_is_refused(): void
-    {
-        [$parent] = $this->assignedFamily();
-        $limit = BulkMessageSender::RECIPIENTS_LIMIT;
-        $many = array_map(static fn (): string => (string) Str::ulid(), range(0, $limit));
-
-        $this->send($parent, ['to' => $many])
-            ->assertHasErrors([AgentRefused::tooManyRecipients($limit + 1, $limit)->getMessage()]);
-
-        $this->send($parent, [])->assertHasErrors([AgentRefused::recipientsUnclear()->getMessage()]);
-        $this->assertSame(0, $this->sentBy($parent));
     }
 
     /**
