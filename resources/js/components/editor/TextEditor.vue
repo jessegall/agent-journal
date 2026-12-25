@@ -172,7 +172,9 @@ defineExpose({
         </template>
         <template v-if="previousBody"><TextChanges :before="previousBody" :after="body" /></template>
         <template v-else>
-            <CodeText><EditorContent :editor="editor" :class="isReading ? 'reading-text mt-4' : 'rich-text editor-text'" /></CodeText>
+            <CodeText>
+                <EditorContent :editor="editor" :class="isReading ? 'reading-text mt-4' : 'rich-text editor-text'" />
+            </CodeText>
         </template>
         <template v-if="editor && !isReadonly">
             <InsertMenu :editor="editor" />

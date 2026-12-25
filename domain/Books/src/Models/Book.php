@@ -211,12 +211,44 @@ final class Book extends RootModel implements AddressedRecord, SearchableRecord,
     }
 
     /**
-     * Deletes the book with every page of it, so the files and the comments of each go too.
+     * Puts the deleted page back where it stood, with its chapter when that is deleted too.
+     */
+    public function putBackPage(string $pageId): BookPage
+    {
+        $page = $this->pageWithDeleted($pageId)->getOrThrow(BookRefused::partGone());
+
+        if ($page->chapter->deleted_at->isDefined()) {
+            $page->chapter->putBack();
+        }
+
+        $page->putBack();
+
+        return $page;
+    }
+
+    /**
+     * Puts the deleted chapter back where it stood, with the pages that were deleted with it.
+     */
+    public function putBackChapter(string $chapterId): BookChapter
+    {
+        $chapter = $this->chapters()->withDeleted()->find($chapterId) ?? throw BookRefused::partGone();
+
+        foreach ($chapter->deletedPages() as $page) {
+            $page->putBack();
+        }
+
+        $chapter->putBack();
+
+        return $chapter;
+    }
+
+    /**
+     * Deletes the book for good with every page it ever had, so the files of each go too.
      */
     #[Override]
     public function delete(): bool
     {
-        foreach ($this->allPages() as $page) {
+        foreach ($this->pages()->withDeleted()->get() as $page) {
             $page->delete();
         }
 
@@ -310,6 +342,17 @@ final class Book extends RootModel implements AddressedRecord, SearchableRecord,
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The page of the book with the id, also when it is deleted; none when the book never had it.
+     *
+     * @param  string  $pageId
+     * @return Option<BookPage>
+     */
+    public function pageWithDeleted(string $pageId): Option
+    {
+        return Option::fromValue($this->pages()->withDeleted()->find($pageId));
+    }
 
     /**
      * Every page with its whole text, in the order they are read.

@@ -674,6 +674,8 @@ return [
     'frontend.reading.all' => 'All',
     'frontend.reading.clear' => 'Clear',
     'frontend.reading.contents' => 'Contents',
+    'frontend.reading.done' => 'Done',
+    'frontend.reading.edit_contents' => 'Edit contents',
     'frontend.reading.could_not_load' => 'Couldn\'t load',
     'frontend.reading.escape_key' => 'Esc',
     'frontend.reading.found' => 'Found',

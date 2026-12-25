@@ -20,7 +20,12 @@ const label = computed(() => translate(`core.frontend.reading.mark.${props.mark}
 </script>
 
 <template>
-    <span class="grid size-3 flex-none place-items-center text-status-working" role="img" :aria-label="label" :title="label">
+    <span
+        class="grid size-3 flex-none place-items-center text-status-working"
+        role="img"
+        :aria-label="label"
+        :title="label"
+    >
         <template v-if="mark === 'writing'"><Icon name="pencil" :size="12" /></template>
         <template v-else><span class="size-1.5 rounded-full bg-current" /></template>
     </span>

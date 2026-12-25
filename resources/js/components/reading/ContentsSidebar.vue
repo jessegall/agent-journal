@@ -8,7 +8,7 @@ import type { ReadingContentsData } from "@/generated/types/core";
 
 /**
  * The contents beside a reading page, under the way back, the name of the whole and its search. It folds away for a reader
- * who wants the page alone.
+ * who wants the page alone. While the contents are changed, what changes them stands in their place.
  */
 
 // ----------[ Setup ]----------
@@ -19,6 +19,13 @@ defineProps<{
     currentPath: string;
     backPage: PageBefore;
     counts?: Record<string, number> | null;
+    isEditing?: boolean;
+}>();
+
+defineSlots<{
+    search?(): unknown;
+    "name-end"?(): unknown;
+    editor?(): unknown;
 }>();
 
 const emit = defineEmits<{
@@ -41,13 +48,16 @@ const emit = defineEmits<{
                     @click="emit('fold')"
                 />
             </div>
-            <p class="m-0 mt-5.25 mb-3.75 line-clamp-2 px-2 text-title leading-5.5 font-semibold text-text">
-                {{ name }}
-            </p>
+            <div class="mt-3.75 mb-2.25 flex min-h-8.5 items-center gap-2 pl-2">
+                <p class="m-0 line-clamp-2 min-w-0 flex-1 text-title leading-5.5 font-semibold text-text">{{ name }}</p>
+                <slot name="name-end" />
+            </div>
             <slot name="search" />
         </header>
         <div class="min-h-0 flex-1 overflow-y-auto px-2.5 pt-2.5 pb-6">
-            <ContentsList :contents="contents" :current-path="currentPath" :label="name" :counts="counts" />
+            <slot name="editor">
+                <ContentsList :contents="contents" :current-path="currentPath" :label="name" :counts="counts" />
+            </slot>
         </div>
     </aside>
 </template>

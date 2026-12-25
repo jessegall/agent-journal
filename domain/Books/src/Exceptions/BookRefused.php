@@ -45,4 +45,12 @@ final class BookRefused extends DomainRefusal
             'revision' => $revision,
         ]));
     }
+
+    /**
+     * The refusal for a page or a chapter to put back that the book never had.
+     */
+    public static function partGone(): self
+    {
+        return new self('book.part_gone', __('books.refused.part_gone'));
+    }
 }

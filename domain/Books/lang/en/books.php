@@ -36,6 +36,17 @@ return [
 
     // ----------[ Frontend ]----------
 
+    'frontend.contents.add_chapter' => 'Add chapter',
+    'frontend.contents.add_page' => 'Add page',
+    'frontend.contents.delete' => 'Delete',
+    'frontend.contents.deleted' => ':title deleted',
+    'frontend.contents.drag' => 'Move :title',
+    'frontend.contents.move_down' => 'Move down',
+    'frontend.contents.move_up' => 'Move up',
+    'frontend.contents.new_chapter' => 'New chapter',
+    'frontend.contents.new_page' => 'New page',
+    'frontend.contents.rename' => 'Rename',
+    'frontend.contents.undo' => 'Undo',
     'frontend.cover.pages' => '{1} :written of :count page|[2,*] :written of :count pages',
     'frontend.cover.all_pages' => '{1} :count page|[2,*] :count pages',
     'frontend.cover.read' => 'Read',
@@ -114,7 +125,7 @@ return [
     'mcp.tools.book_chapters_move.book.description' => 'The id of the book.',
     'mcp.tools.book_chapters_move.chapter.description' => 'The id of the chapter.',
     'mcp.tools.book_chapters_move.previous.description' => 'The id of the chapter it comes after; first in the book when left out.',
-    'mcp.tools.book_chapters_delete.description' => 'Deletes a chapter with all pages in it, for good. Move the pages to keep first.',
+    'mcp.tools.book_chapters_delete.description' => 'Deletes a chapter with all pages in it. Move the pages to keep first; your user can put it back.',
     'mcp.tools.book_chapters_delete.book.description' => 'The id of the book.',
     'mcp.tools.book_chapters_delete.chapter.description' => 'The id of the chapter.',
     'mcp.tools.book_pages_create.description' => 'Adds one page to a chapter. A page without a text is planned: the reader sees that it comes.',
@@ -138,12 +149,13 @@ return [
     'mcp.tools.book_pages_move.page.description' => 'The id of the page.',
     'mcp.tools.book_pages_move.chapter.description' => 'The id of the chapter it goes to; it stays in its own when left out.',
     'mcp.tools.book_pages_move.previous.description' => 'The id of the page it comes after; first in the chapter when left out.',
-    'mcp.tools.book_pages_delete.description' => 'Deletes one page, for good.',
+    'mcp.tools.book_pages_delete.description' => 'Deletes one page. Your user can put it back.',
     'mcp.tools.book_pages_delete.page.description' => 'The id of the page.',
 
     // ----------[ Refused ]----------
 
     'refused.page_elsewhere' => '":title" is a page of another book.',
+    'refused.part_gone' => 'That is no longer in this book.',
     'refused.previous_elsewhere' => '":title" stands in another chapter. Name a page of the chapter the page goes to.',
     'refused.project_gone' => 'That project does not exist.',
     'refused.revision_missing' => '":title" has no revision :revision. Read its revisions first.',

@@ -80,8 +80,14 @@ function create(): void {
             </PrimaryButton>
         </PageBar>
         <div class="min-h-0 flex-1 overflow-y-auto" scroll-region>
-            <div class="@container mx-auto flex w-full max-w-170 flex-col gap-6 pt-9 pb-12 @max-[720px]:px-4 @max-[720px]:pt-5">
-                <Field v-slot="{ id, invalid }" :label="translate('books.frontend.new.title_field')" :error="form.errors.title">
+            <div
+                class="@container mx-auto flex w-full max-w-170 flex-col gap-6 pt-9 pb-12 @max-[720px]:px-4 @max-[720px]:pt-5"
+            >
+                <Field
+                    v-slot="{ id, invalid }"
+                    :label="translate('books.frontend.new.title_field')"
+                    :error="form.errors.title"
+                >
                     <Input
                         :id="id"
                         ref="titleField"
@@ -92,7 +98,11 @@ function create(): void {
                         class="h-11 rounded-card px-3.5 text-title font-semibold"
                     />
                 </Field>
-                <Field v-slot="{ id, invalid }" :label="translate('books.frontend.new.about')" :error="form.errors.summary">
+                <Field
+                    v-slot="{ id, invalid }"
+                    :label="translate('books.frontend.new.about')"
+                    :error="form.errors.summary"
+                >
                     <Textarea
                         :id="id"
                         v-model="form.summary"

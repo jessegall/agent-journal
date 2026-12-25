@@ -62,7 +62,7 @@ final class BookPageShowPageTest extends EngineTestCase
                 ->has('hitGroups.0.hits', 2)
                 ->where('hitGroups.0.hits.0.title', 'Parts first')
                 ->where('hitGroups.0.hits.0.owner', 'Slots')
-                ->where('hitGroups.0.hits.0.href', "{$page->address()}#parts-first")
+                ->where('hitGroups.0.hits.0.href', "{$page->address()}#heading-parts-first")
                 ->where('hitGroups.0.hits.1.title', 'Board')
                 ->where('hitGroups.0.hits.1.owner', null)));
     }
@@ -82,5 +82,21 @@ final class BookPageShowPageTest extends EngineTestCase
             ->where('pageState.historyHref', "{$page->address()}/history")
             ->where('contents.chapters.0.pages.0.mark', 'writing')
             ->etc());
+    }
+
+    public function test_the_contents_come_with_where_each_change_goes_once_somebody_changes_them(): void
+    {
+        $this->actor();
+
+        $book = $this->book(['Bookings']);
+        $page = $this->page($book, 'Bookings', 'Slots');
+        $shown = $this->get($page->address());
+
+        $shown->assertInertia(static fn (AssertableInertia $opened) => $opened
+            ->missing('editedContents')
+            ->reloadOnly('editedContents', static fn (AssertableInertia $read) => $read
+                ->where('editedContents.chapters.0.title', 'Bookings')
+                ->where('editedContents.chapters.0.pages.0.id', $page->id)
+                ->has('editedContents.addChapterHref')));
     }
 }

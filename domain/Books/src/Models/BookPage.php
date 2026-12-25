@@ -31,10 +31,12 @@ use Domain\Books\Events\BookPageCreated;
 use Domain\Books\Events\BookPageDeleted;
 use Domain\Books\Events\BookPageEvent;
 use Domain\Books\Events\BookPageMoved;
+use Domain\Books\Events\BookPagePutBack;
 use Domain\Books\Events\BookPageRestored;
 use Domain\Books\Events\BookPageUpdated;
 use Domain\Books\Exceptions\BookRefused;
 use Domain\Books\Models\Concerns\Api\BookPageRelationApi;
+use Domain\Books\Models\Concerns\CanBePutBack;
 use Domain\Books\Models\Concerns\StandsInOrder;
 use Domain\Books\Resources\BookPageResource;
 use Domain\Comments\Attributes\TakesComments;
@@ -91,6 +93,7 @@ use Override;
 final class BookPage extends RootModel implements AddressedRecord, ReadableRecord, SearchableRecord, WrittenText
 {
     use BookPageRelationApi;
+    use CanBePutBack;
 
     /**
      * @use KeepsRevisions<BookPageRevision>
@@ -123,6 +126,8 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
         return [
             'body' => ClearableOption::class,
             'status' => BookPageStatus::class,
+            'deleted_at' => ClearableOption::class,
+            'deleter_id' => ClearableOption::class,
         ];
     }
 
@@ -210,7 +215,27 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
     }
 
     /**
-     * {@inheritDoc}
+     * Takes the page out of its book, from where it can be put back.
+     */
+    public function takeOut(Actor $actor): void
+    {
+        $this->markDeleted($actor);
+
+        $this->raise(new BookPageDeleted($this->book_id, $this->id));
+    }
+
+    /**
+     * Puts the deleted page back in its chapter. Called only by its book.
+     */
+    public function putBack(): void
+    {
+        $this->clearDeletion();
+
+        $this->raise(new BookPagePutBack($this->book_id, $this->id));
+    }
+
+    /**
+     * Deletes the page for good, with its files.
      */
     #[Override]
     public function delete(): bool
@@ -235,13 +260,13 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
     }
 
     /**
-     * The chapter the page stands in.
+     * The chapter the page stands in, also when that is deleted.
      *
      * @return BelongsTo<BookChapter, $this>
      */
     public function chapter(): BelongsTo
     {
-        return $this->belongsTo(BookChapter::class);
+        return $this->belongsTo(BookChapter::class)->withDeleted();
     }
 
     /**

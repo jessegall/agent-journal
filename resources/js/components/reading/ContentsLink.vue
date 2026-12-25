@@ -43,11 +43,7 @@ const color = computed(() => {
         :aria-current="isCurrent ? 'page' : undefined"
         :aria-expanded="fold === undefined ? undefined : fold === 'open'"
         class="relative flex min-h-8 w-full items-center gap-2.5 rounded-control px-2 py-1.5 text-left leading-5 hover:bg-hover hover:text-text focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus aria-[current=page]:bg-sel aria-[current=page]:font-medium aria-[current=page]:text-text max-[760px]:min-h-11 max-[760px]:text-[15px]"
-        :class="[
-            color,
-            isName ? 'font-mono text-small' : 'text-body',
-            { 'font-medium': isStrong && icon },
-        ]"
+        :class="[color, isName ? 'font-mono text-small' : 'text-body', { 'font-medium': isStrong && icon }]"
         data-contents-link
     >
         <template v-if="icon">

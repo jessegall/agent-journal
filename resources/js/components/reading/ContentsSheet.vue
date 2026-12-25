@@ -57,8 +57,9 @@ function goTo(index: number): void {
                 </template>
                 <ContentsList :contents="contents" :current-path="currentPath" :label="name" />
             </div>
-            <div class="flex flex-none border-t border-line px-2.5 pt-2.5 pb-2.25">
+            <div class="flex flex-none items-center justify-between border-t border-line px-2.5 pt-2.5 pb-2.25">
                 <BackButton :page="backPage" />
+                <slot name="end" />
             </div>
         </div>
     </Sheet>

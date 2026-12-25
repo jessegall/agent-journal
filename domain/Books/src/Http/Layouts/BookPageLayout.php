@@ -13,12 +13,14 @@ use App\Http\Attributes\RecordReader;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\RecordReaderData;
 use Domain\Books\Data\BookPageStateData;
+use Domain\Books\Data\EditedContentsData;
 use Domain\Books\Enums\BookPagePanel;
 use Domain\Books\Events\BookPageEvent;
 use Domain\Books\Http\Requests\BookPageRequest;
 use Domain\Books\Http\Support\BookHitReader;
 use Domain\Books\Models\Book;
 use Inertia\LiveProp;
+use Inertia\OptionalProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -52,6 +54,14 @@ abstract class BookPageLayout extends BookReadingPageLayout
      */
     #[RecordReader(BookPageRequest::class)]
     public LiveProp|RecordReaderData $record;
+
+    /**
+     * The contents with where each change of them goes, read once somebody changes them.
+     */
+    #[Computed]
+    public OptionalProp|EditedContentsData $editedContents {
+        get => new OptionalProp(fn (): EditedContentsData => EditedContentsData::fromBook($this->book()));
+    }
 
     /**
      * {@inheritDoc}
@@ -115,6 +125,15 @@ abstract class BookPageLayout extends BookReadingPageLayout
     final protected function mainComponent(): Option
     {
         return new Some(PageComponentData::ofPage(self::class, 'pages/books/Page'));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function contentsEditor(): Option
+    {
+        return new Some(PageComponentData::ofPage(self::class, 'components/contents/ContentsEditor'));
     }
 
     /**

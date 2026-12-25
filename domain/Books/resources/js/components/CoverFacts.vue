@@ -19,9 +19,15 @@ defineProps<{
 <template>
     <div class="flex flex-wrap items-center gap-x-5.5 gap-y-2 text-body text-text-2" data-cover-facts>
         <template v-if="facts.project">
-            <span class="inline-flex items-center gap-2"><Icon name="folder" :size="14" />{{ facts.project }}</span>
+            <span class="inline-flex items-center gap-2">
+                <Icon name="folder" :size="14" />
+                {{ facts.project }}
+            </span>
         </template>
-        <span class="inline-flex items-center gap-2 tabular-nums"><Icon name="page" :size="14" />{{ pagesInWords(facts) }}</span>
+        <span class="inline-flex items-center gap-2 tabular-nums">
+            <Icon name="page" :size="14" />
+            {{ pagesInWords(facts) }}
+        </span>
         <BookWriter :writer="facts.writer" />
         <span class="tabular-nums">{{ timeOrDate(facts.changedAt, new Date()) }}</span>
     </div>

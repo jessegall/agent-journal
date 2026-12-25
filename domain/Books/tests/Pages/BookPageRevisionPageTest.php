@@ -32,13 +32,13 @@ final class BookPageRevisionPageTest extends EngineTestCase
             ->etc());
     }
 
-    public function test_a_version_the_page_never_had_is_not_found(): void
+    public function test_a_version_the_page_never_had_leads_to_the_page(): void
     {
         $this->actor();
         $this->withExceptionHandling();
 
         $page = $this->page($this->book(), 'Bookings', 'Slots');
 
-        $this->get("{$page->address()}/revisions/9")->assertNotFound();
+        $this->get("{$page->address()}/revisions/9")->assertRedirect($page->address());
     }
 }

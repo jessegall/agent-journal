@@ -105,6 +105,16 @@ abstract class ReadingPageLayout extends PageObject implements Screen
     }
 
     /**
+     * What changes the contents in their place; none for contents a reader cannot change.
+     *
+     * @var ClosureLazy|Option<PageComponentData>
+     */
+    #[Computed]
+    public ClosureLazy|Option $contentsEditor {
+        get => DataResolver::lazyReadOf($this->contentsEditor(...));
+    }
+
+    /**
      * What the page draws in place of its text, such as a list, or around it when it has both; none for a page that is
      * only read.
      *
@@ -202,6 +212,16 @@ abstract class ReadingPageLayout extends PageObject implements Screen
      * @return Option<PageComponentData>
      */
     protected function bar(): Option
+    {
+        return new None();
+    }
+
+    /**
+     * What changes the contents in their place; none by default.
+     *
+     * @return Option<PageComponentData>
+     */
+    protected function contentsEditor(): Option
     {
         return new None();
     }

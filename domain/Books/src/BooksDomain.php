@@ -20,6 +20,8 @@ use Domain\Books\Commands\DeleteBookPage\DeleteBookPageCommand;
 use Domain\Books\Commands\MoveBookChapter\MoveBookChapterCommand;
 use Domain\Books\Commands\MoveBookPage\MoveBookPageCommand;
 use Domain\Books\Commands\MoveBooksOfProject\MoveBooksOfProjectCommand;
+use Domain\Books\Commands\PutBackBookChapter\PutBackBookChapterCommand;
+use Domain\Books\Commands\PutBackBookPage\PutBackBookPageCommand;
 use Domain\Books\Commands\ReadBook\ReadBookCommand;
 use Domain\Books\Commands\ReadBookPage\ReadBookPageCommand;
 use Domain\Books\Commands\RestoreBookPage\RestoreBookPageCommand;
@@ -76,12 +78,14 @@ use Override;
         UpdateBookChapterCommand::class,
         MoveBookChapterCommand::class,
         DeleteBookChapterCommand::class,
+        PutBackBookChapterCommand::class,
         CreateBookPageCommand::class,
         UpdateBookPageCommand::class,
         ReadBookPageCommand::class,
         RestoreBookPageCommand::class,
         MoveBookPageCommand::class,
         DeleteBookPageCommand::class,
+        PutBackBookPageCommand::class,
     ],
     tools: [
         IndexBooksTool::class,

@@ -7,7 +7,9 @@ import PageComponent from "@components/layout/PageComponent.vue";
 import BackButton from "@components/reading/BackButton.vue";
 import ContentsSheet from "@components/reading/ContentsSheet.vue";
 import ContentsSidebar from "@components/reading/ContentsSidebar.vue";
+import EditContentsButton from "@components/reading/EditContentsButton.vue";
 import PhoneBar from "@components/reading/PhoneBar.vue";
+import PhoneContentsEditor from "@components/reading/PhoneContentsEditor.vue";
 import ReadingContent from "@components/reading/ReadingContent.vue";
 import ReadingSearch from "@components/reading/ReadingSearch.vue";
 import SearchHits from "@components/reading/SearchHits.vue";
@@ -21,6 +23,7 @@ import { home } from "@/routes";
 import { pageBefore } from "@shared/pageBefore";
 import { pathOf } from "@shared/pathOf";
 import { translate } from "@shared/translate";
+import { useMediaMatch } from "@shared/useMediaMatch";
 import { useSearchReload } from "@shared/useSearchReload";
 import { useStoredChoice } from "@shared/useStoredChoice";
 import { pressedJournalLink } from "@shared/writtenLinks";
@@ -46,6 +49,7 @@ const TEXT_ID = "reading-text";
 const words = ref("");
 const isContentsSheetOpen = ref(false);
 const isPhoneSearchOpen = ref(false);
+const isEditingContents = ref(false);
 const counts: ReadingPage["counts"] = ref(null);
 const sideSearch = useTemplateRef<InstanceType<typeof ReadingSearch>>("sideSearch");
 const pageSearch = useTemplateRef<InstanceType<typeof ReadingSearch>>("pageSearch");
@@ -55,6 +59,7 @@ const pageSearch = useTemplateRef<InstanceType<typeof ReadingSearch>>("pageSearc
 const page = usePage();
 const { installation } = useAppContext();
 const HITS_ID = useId();
+const isPhone = useMediaMatch("(max-width: 760px)");
 const contentsChoice = useStoredChoice("reading-contents", ["shown", "hidden"]);
 const { search, cancel } = useSearchReload("hitGroups");
 const { openGroup, shownGroups, activeHref, move, run } = useReadingHits(() => props.hitGroups ?? []);
@@ -109,6 +114,11 @@ function openSearch(): void {
         isPhoneSearchOpen.value = true;
         void nextTick(() => pageSearch.value?.focus());
     }
+}
+
+function editContents(): void {
+    isContentsSheetOpen.value = false;
+    isEditingContents.value = true;
 }
 
 function closeSearch(): void {
@@ -177,9 +187,16 @@ function tryAgain(): void {
                 :current-path="currentPath"
                 :back-page="backPage"
                 :counts="counts"
+                :is-editing="isEditingContents"
                 @fold="contentsChoice = 'hidden'"
             >
-                <template v-if="searchLabel" #search>
+                <template v-if="contentsEditor" #name-end>
+                    <EditContentsButton v-model="isEditingContents" />
+                </template>
+                <template v-if="isEditingContents && contentsEditor" #editor>
+                    <PageComponent :named="contentsEditor" v-bind="$attrs" />
+                </template>
+                <template v-if="searchLabel && !isEditingContents" #search>
                     <ReadingSearch
                         ref="sideSearch"
                         v-model="words"
@@ -216,7 +233,7 @@ function tryAgain(): void {
                     <BackButton :page="backPage" />
                 </div>
             </template>
-            <template v-if="bar && !isSearching">
+            <template v-if="bar && !isSearching && !isEditingContents">
                 <div
                     class="reading-bar flex h-13 items-center px-3.5 max-[760px]:hidden"
                     :class="hasSidebar ? '' : 'pl-28'"
@@ -280,7 +297,21 @@ function tryAgain(): void {
                 :current-path="currentPath"
                 :back-page="backPage"
                 @close="isContentsSheetOpen = false"
-            />
+            >
+                <template v-if="contentsEditor" #end>
+                    <IconButton
+                        icon="pencil"
+                        size="lg"
+                        :label="translate('core.frontend.reading.edit_contents')"
+                        @click="editContents"
+                    />
+                </template>
+            </ContentsSheet>
+            <template v-if="isEditingContents && contentsEditor && isPhone">
+                <PhoneContentsEditor @done="isEditingContents = false">
+                    <PageComponent :named="contentsEditor" v-bind="$attrs" />
+                </PhoneContentsEditor>
+            </template>
         </template>
     </div>
 </template>
