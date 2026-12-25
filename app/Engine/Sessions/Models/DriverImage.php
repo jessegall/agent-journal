@@ -286,10 +286,12 @@ final class DriverImage extends RootModel
     }
 
     /**
-     * Records that Docker no longer holds the image's tag.
+     * Records that Docker no longer holds the image's tag. The uses it had go: nobody can use it again.
      */
     public function stampRemoval(): self
     {
+        $this->uses()->delete();
+
         $this->status = DriverImageStatus::Removed;
         $this->removed_at = now();
 

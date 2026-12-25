@@ -7,6 +7,7 @@ namespace App\Engine\Records\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Records\Concerns\NamesRecords;
 use App\Engine\Records\Events\LinkCreated;
 use App\Engine\Records\Events\LinkDeleted;
 use App\Engine\Records\Exceptions\LinkRefused;
@@ -50,6 +51,7 @@ use Override;
 final class Link extends RootModel
 {
     use BelongsToOneActor;
+    use NamesRecords;
 
     // ----------[ Constructors ]----------
 
@@ -93,6 +95,15 @@ final class Link extends RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function recordEnds(): array
+    {
+        return ['source', 'target'];
+    }
 
     /**
      * {@inheritDoc}

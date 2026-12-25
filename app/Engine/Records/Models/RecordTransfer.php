@@ -7,6 +7,7 @@ namespace App\Engine\Records\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Records\Concerns\NamesRecords;
 use App\Engine\Records\Events\RecordTransferred;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\Resources\RecordTransferResource;
@@ -38,6 +39,7 @@ use Override;
 final class RecordTransfer extends RootModel
 {
     use BelongsToOneActor;
+    use NamesRecords;
 
     // ----------[ Constructors ]----------
 
@@ -63,6 +65,15 @@ final class RecordTransfer extends RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function recordEnds(): array
+    {
+        return ['record'];
+    }
 
     /**
      * {@inheritDoc}
