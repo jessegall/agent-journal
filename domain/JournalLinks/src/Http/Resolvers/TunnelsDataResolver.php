@@ -6,6 +6,7 @@ namespace Domain\JournalLinks\Http\Resolvers;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\SignIns\Data\SignInFormData;
 use App\Engine\SignIns\SavedKeyReader;
 use App\Http\Actions\ReaderActionAddress;
@@ -73,7 +74,6 @@ final readonly class TunnelsDataResolver implements PageResolver
                 'address' => $this->own->written(),
                 'isWorking' => true,
                 'needsSignIn' => false,
-                'actions' => [],
             ]);
         }
 
@@ -88,8 +88,8 @@ final readonly class TunnelsDataResolver implements PageResolver
             'address' => $used->flatMap(static fn (JournalTunnel $tunnel): Option => $tunnel->address),
             'isWorking' => $isWorking,
             'needsSignIn' => $status->is(AddressStatus::NeedsUser),
-            'actions' => $used->map(static fn (JournalTunnel $tunnel): array => self::actionsOf($tunnel, $status))
-                ->getOrElse([]),
+            'close' => self::closingFrom($status),
+            'open' => $used->flatMap(static fn (JournalTunnel $tunnel): Option => self::openingFrom($status, $tunnel)),
         ]);
     }
 
@@ -129,22 +129,40 @@ final readonly class TunnelsDataResolver implements PageResolver
     }
 
     /**
-     * Turning the tunnel on or off, and trying it again.
+     * Turning the tunnel off, or stopping it from starting; none while it is off.
      *
-     * @param  JournalTunnel  $tunnel
      * @param  AddressStatus  $status
-     * @return list<PageActionData>
+     * @return Option<PageActionData>
      */
-    private static function actionsOf(JournalTunnel $tunnel, AddressStatus $status): array
+    private static function closingFrom(AddressStatus $status): Option
     {
-        $turnOff = self::turningOff(__('journal-links.tunnels.turn_off'));
+        if ($status->is(AddressStatus::Off)) {
+            return new None();
+        }
 
-        return match ($status) {
-            AddressStatus::On, AddressStatus::NeedsUser => [$turnOff],
-            AddressStatus::Off => $tunnel->isSignedIn() ? [self::opening($tunnel, 'turn_on')] : [],
-            AddressStatus::Starting => [self::turningOff(__('core.frontend.words.cancel'))],
-            AddressStatus::Failed => [$turnOff, self::opening($tunnel, 'try_again')],
-        };
+        $isStarting = $status->is(AddressStatus::Starting);
+
+        $words = $isStarting ? 'core.frontend.words.cancel' : 'journal-links.tunnels.turn_off';
+
+        return new Some(self::turningOff(__($words)));
+    }
+
+    /**
+     * Turning the tunnel on, or trying it again; none while it is open, starts or waits for a sign-in.
+     *
+     * @param  AddressStatus  $status
+     * @param  JournalTunnel  $tunnel
+     * @return Option<PageActionData>
+     */
+    private static function openingFrom(AddressStatus $status, JournalTunnel $tunnel): Option
+    {
+        if ($status->is(AddressStatus::Failed)) {
+            return new Some(self::opening($tunnel, 'try_again'));
+        }
+
+        $canTurnOn = $status->is(AddressStatus::Off) && $tunnel->isSignedIn();
+
+        return Option::when($canTurnOn, self::opening($tunnel, 'turn_on'));
     }
 
     /**

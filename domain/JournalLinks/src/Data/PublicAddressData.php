@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Data;
 
+use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use App\Http\Enums\StateTone;
-use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -25,7 +26,8 @@ final class PublicAddressData extends JournalData
      * @param  Option<string>  $address
      * @param  bool  $isWorking
      * @param  bool  $needsSignIn  whether its service has to be signed in to again
-     * @param  list<PageActionData>  $actions
+     * @param  Option<PageActionData>  $close  turns the tunnel off, or stops it from starting
+     * @param  Option<PageActionData>  $open  turns the tunnel on, or tries it again
      */
     public function __construct(
         public readonly string $state,
@@ -35,7 +37,9 @@ final class PublicAddressData extends JournalData
         public readonly Option $address,
         public readonly bool $isWorking,
         public readonly bool $needsSignIn,
-        #[DataCollectionOf(PageActionData::class)]
-        public readonly array $actions,
+        #[WithCastAndTransformer(OptionCast::class, PageActionData::class)]
+        public readonly Option $close,
+        #[WithCastAndTransformer(OptionCast::class, PageActionData::class)]
+        public readonly Option $open,
     ) {}
 }

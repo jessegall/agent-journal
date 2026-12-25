@@ -4,7 +4,6 @@ import PageActionButton from "@components/button/PageActionButton.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import type { SharedChatData } from "@generated/types/journallinks";
 import { messageTime } from "@shared/format";
-import { translate } from "@shared/translate";
 import { useNow } from "@shared/useNow";
 
 /**
@@ -28,8 +27,6 @@ const state = computed(() =>
         ? props.chat.state
         : `${props.chat.state} · ${messageTime(props.chat.endedAt, now.value)}`,
 );
-
-const invitedBy = computed(() => `${translate("journal-links.frontend.shared.invited_by")} ${props.chat.invitedBy}`);
 </script>
 
 <template>
@@ -43,11 +40,17 @@ const invitedBy = computed(() => `${translate("journal-links.frontend.shared.inv
             </b>
             <small class="block truncate text-field text-text-3">{{ chat.journal }}</small>
         </div>
-        <span class="max-@2xl/page:hidden">{{ invitedBy }}</span>
-        <span class="max-@2xl/page:hidden">{{ chat.agents }}</span>
-        <StateBadge :label="state" :tone="chat.tone" />
+        <span class="hidden @2xl/page:block">{{ chat.invitedBy }}</span>
+        <span class="hidden @2xl/page:block">{{ chat.agents }}</span>
+        <span class="col-start-1 text-field @2xl/page:hidden">{{ chat.invitedBy }} · {{ chat.agents }}</span>
+        <StateBadge class="col-start-1 @2xl/page:col-start-auto" :label="state" :tone="chat.tone" is-quiet />
         <template v-if="chat.leave">
-            <PageActionButton :action="chat.leave" is-quiet data-leave-chat />
+            <PageActionButton
+                class="col-start-2 row-start-1 @2xl/page:col-start-auto @2xl/page:row-start-auto"
+                :action="chat.leave"
+                is-quiet
+                data-leave-chat
+            />
         </template>
     </div>
 </template>

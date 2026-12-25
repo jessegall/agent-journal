@@ -19,6 +19,6 @@ defineProps<{
             <b class="block font-medium text-text">{{ use.name }}</b>
             <small class="block text-field text-text-3">{{ use.line }}</small>
         </div>
-        <StateBadge :label="use.state" :tone="use.tone" />
+        <StateBadge :label="use.state" :tone="use.tone" is-quiet />
     </div>
 </template>

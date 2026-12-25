@@ -54,7 +54,7 @@ final class SharedChatsBlockTest extends EngineTestCase
 
         $this->settings()->assertInertia(fn (AssertableInertia $page) => $page
             ->where('settingsBlock.chats.0.state', 'Connected')
-            ->where('settingsBlock.chats.0.invitedBy', 'You')
+            ->where('settingsBlock.chats.0.invitedBy', 'Invited by you')
             ->where('settingsBlock.chats.0.leave.label', 'Leave')
             ->etc());
 

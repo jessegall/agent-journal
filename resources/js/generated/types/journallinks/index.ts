@@ -271,7 +271,8 @@ readonly since: string | null,
 readonly address: string | null,
 readonly isWorking: boolean,
 readonly needsSignIn: boolean,
-readonly actions: PageActionData[],
+readonly close: PageActionData | null,
+readonly open: PageActionData | null,
 };
 export type RemoteMemberResource = {
 readonly id: string,

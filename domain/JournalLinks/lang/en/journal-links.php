@@ -35,7 +35,6 @@ return [
     'frontend.join.send' => 'Join',
     'frontend.join.title' => 'Join a shared chat',
     'frontend.shared.ask' => 'Ask an owner',
-    'frontend.shared.invited_by' => 'Invited by',
     'frontend.shared.none' => 'No shared chats',
     'frontend.shared.no_invites' => 'No new invites',
     'frontend.shared.title' => 'Shared',
@@ -148,11 +147,11 @@ return [
 
     // ----------[ Shared ]----------
 
+    'shared.by_them' => 'Invited by them',
+    'shared.by_you' => 'Invited by you',
     'shared.states.connected' => 'Connected',
     'shared.states.ended' => 'Ended',
     'shared.states.offline' => 'Offline',
-    'shared.them' => 'Them',
-    'shared.you' => 'You',
 
     // ----------[ Tunler ]----------
 

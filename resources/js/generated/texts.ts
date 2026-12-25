@@ -705,7 +705,6 @@ export const texts = {
     "journal-links.frontend.join.send": "Join",
     "journal-links.frontend.join.title": "Join a shared chat",
     "journal-links.frontend.shared.ask": "Ask an owner",
-    "journal-links.frontend.shared.invited_by": "Invited by",
     "journal-links.frontend.shared.no_invites": "No new invites",
     "journal-links.frontend.shared.none": "No shared chats",
     "journal-links.frontend.shared.title": "Shared",

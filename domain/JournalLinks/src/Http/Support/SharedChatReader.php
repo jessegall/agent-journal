@@ -70,7 +70,7 @@ final readonly class SharedChatReader
             'id' => $link->id,
             'name' => $label->getOrElse($link->journal_name),
             'journal' => $link->journal_name,
-            'invitedBy' => __('journal-links.shared.'.($isHost ? 'you' : 'them')),
+            'invitedBy' => __('journal-links.shared.'.($isHost ? 'by_you' : 'by_them')),
             'agents' => __('journal-links.work.'.($link->is_work_allowed ? 'is_work_allowed' : 'only_talk')),
             'state' => __("journal-links.shared.states.{$state}"),
             'tone' => match ($state) {

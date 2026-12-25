@@ -60,20 +60,20 @@ const note = computed(() => [props.address.note, since.value].filter(Boolean).jo
                 </template>
             </p>
         </div>
-        <div class="flex flex-none gap-2 *:flex-1 @2xl/page:*:flex-none">
-            <template v-for="(action, index) in address.actions" :key="action.label">
-                <PageActionButton
-                    :action="action"
-                    :is-primary="index > 0 || !address.isWorking"
-                    size="normal"
-                    data-address-action
-                />
-            </template>
-            <template v-if="address.needsSignIn">
-                <PrimaryButton data-address-sign-in @click="emit('signIn')">
-                    {{ translate("journal-links.frontend.tunnels.sign_in") }}
-                </PrimaryButton>
-            </template>
-        </div>
+        <template v-if="address.close || address.open">
+            <div class="flex flex-none gap-2 *:flex-1 @2xl/page:*:flex-none">
+                <template v-if="address.close">
+                    <PageActionButton :action="address.close" size="normal" data-address-close />
+                </template>
+                <template v-if="address.open">
+                    <PageActionButton :action="address.open" is-primary size="normal" data-address-open />
+                </template>
+                <template v-if="address.needsSignIn">
+                    <PrimaryButton data-address-sign-in @click="emit('signIn')">
+                        {{ translate("journal-links.frontend.tunnels.sign_in") }}
+                    </PrimaryButton>
+                </template>
+            </div>
+        </template>
     </section>
 </template>

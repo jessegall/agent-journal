@@ -37,7 +37,7 @@ function service(key: string, changes: Partial<TunnelServiceData>): TunnelServic
 function show(services: TunnelServiceData[], needsSignIn = false) {
     const address = { state: "On", tone: "good" as const, note: "Tunler", since: null, address: "https://a.example" };
     const tunnels: TunnelsData = {
-        address: { ...address, isWorking: !needsSignIn, needsSignIn, actions: [] },
+        address: { ...address, isWorking: !needsSignIn, needsSignIn, close: use, open: null },
         services,
         uses: [],
     };

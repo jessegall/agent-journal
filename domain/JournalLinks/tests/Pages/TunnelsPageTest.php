@@ -45,7 +45,8 @@ final class TunnelsPageTest extends EngineTestCase
             ->where('sectionComponent.path', 'components/tunnels/Tunnels')
             ->where('tunnels.address.state', 'Off')
             ->where('tunnels.address.address', null)
-            ->where('tunnels.address.actions', [])
+            ->where('tunnels.address.close', null)
+            ->where('tunnels.address.open', null)
             ->where('tunnels.services.0.name', 'Tunler')
             ->where('tunnels.services.0.canSignIn', true)
             ->has('tunnels.services.0.form.fields', 4)
@@ -78,7 +79,8 @@ final class TunnelsPageTest extends EngineTestCase
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->where('tunnels.address.state', 'On')
                 ->where('tunnels.address.address', self::ADDRESS)
-                ->where('tunnels.address.actions.0.label', 'Turn off')
+                ->where('tunnels.address.close.label', 'Turn off')
+                ->where('tunnels.address.open', null)
                 ->whereNot('tunnels.address.since', null)
                 ->where('tunnels.services.0.line', 'tunler.example')
                 ->where('tunnels.services.0.isUsed', true)
@@ -87,29 +89,24 @@ final class TunnelsPageTest extends EngineTestCase
                 ->etc());
     }
 
-    /**
-     * @param  TunnelStatus  $status
-     * @param  string  $state
-     * @param  list<string>  $actions
-     * @param  bool  $needsSignIn
-     */
-    #[TestWith([TunnelStatus::Starting, 'Starting', ['Cancel'], false])]
-    #[TestWith([TunnelStatus::Stopped, "Couldn't start", ['Turn off', 'Try again'], false])]
-    #[TestWith([TunnelStatus::Refused, 'Needs you', ['Turn off'], true])]
+    #[TestWith([TunnelStatus::Starting, 'Starting', 'Cancel', ''])]
+    #[TestWith([TunnelStatus::Stopped, "Couldn't start", 'Turn off', 'Try again'])]
+    #[TestWith([TunnelStatus::Refused, 'Needs you', 'Turn off', ''])]
     public function test_each_state_shows_what_can_be_done_about_it(
         TunnelStatus $status,
         string $state,
-        array $actions,
-        bool $needsSignIn,
+        string $closing,
+        string $opening,
     ): void {
         $this->tunnelIn($status);
 
         $this->page()->assertInertia(fn (AssertableInertia $page) => $page
             ->where('tunnels.address.state', $state)
             ->where('tunnels.address.isWorking', false)
-            ->where('tunnels.address.needsSignIn', $needsSignIn)
-            ->where('tunnels.address.actions', static fn (Collection $shown): bool => (
-                $shown->pluck('label')->all() === $actions
+            ->where('tunnels.address.needsSignIn', $status === TunnelStatus::Refused)
+            ->where('tunnels.address.close.label', $closing)
+            ->where('tunnels.address.open', static fn (mixed $open): bool => (
+                data_get($open, 'label', '') === $opening
             ))
             ->etc());
     }
@@ -123,7 +120,8 @@ final class TunnelsPageTest extends EngineTestCase
         $this->page()->assertInertia(fn (AssertableInertia $page) => $page
             ->where('tunnels.address.state', 'Off')
             ->where('tunnels.address.address', self::ADDRESS)
-            ->where('tunnels.address.actions.0.label', 'Turn on')
+            ->where('tunnels.address.close', null)
+            ->where('tunnels.address.open.label', 'Turn on')
             ->where('tunnels.services.0.isUsed', true)
             ->where('tunnels.services.0.isOpen', false)
             ->etc());
