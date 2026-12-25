@@ -79,6 +79,10 @@ return [
 
     'addressed_record.open_label' => 'Open agent',
 
+    // ----------[ Bulk Message ]----------
+
+    'bulk_message.over' => 'Its work is over, so it was not woken.',
+
     // ----------[ Choice Refused ]----------
 
     'choice_refused.ambiguous_model' => 'More than one provider runs the model :model. Name one as provider: :providers.',
@@ -163,6 +167,13 @@ return [
     'mcp.tools.index.description' => 'Lists the agents a page at a time, newest first, with their id, number, name and model.',
     'mcp.tools.read_overview.description' => 'Gives everything you need to go on: how to work with the journal, the rules, your memories, tasks and waiting messages, and what to do next. Read it first when you start or when your context was compacted.',
     'mcp.tools.read_overview.done' => 'Read the overview',
+    'mcp.tools.send_messages.body.description' => 'The text of the message, the same for each.',
+    'mcp.tools.send_messages.description' => 'Sends one message to several agents at once: to those you name, or to every subagent of yours that is at work or still has an open task. It says who got it and who did not. At most 20 at once.',
+    'mcp.tools.send_messages.done' => 'Sent a message to several agents',
+    'mcp.tools.send_messages.request_key.description' => 'A key for this message, such as merge-main. A call with the same key writes it to nobody twice.',
+    'mcp.tools.send_messages.requests_answer.description' => 'Set to true when you need an answer of each to go on. Defaults to false.',
+    'mcp.tools.send_messages.subagents.description' => 'True sends it to the subagents you started yourself that are at work, in place of to. One that is done is not woken.',
+    'mcp.tools.send_messages.to.description' => 'The ids of the agents that get it.',
     'mcp.tools.stop_agent_processes.agent.description' => 'The id of an agent below you; your own processes when left out.',
     'mcp.tools.stop_agent_processes.description' => 'Stops all processes of an agent at once, also its servers: first those that wait in the line, so none of them starts, then those that run. The agent is told once.',
     'mcp.tools.stop_agent_processes.done' => 'Stopped all its processes',
@@ -277,7 +288,11 @@ return [
     'refused.delivery_changed' => 'These messages are no longer waiting, or were resumed already.',
     'refused.invalid_parent' => 'This agent already belongs to a parent, or would be its own parent.',
     'refused.key_reused' => 'This key was used before for other work. Use a new key for new work.',
+    'refused.message_to_dismissed' => 'This agent was dismissed.',
     'refused.observed_only' => ':name was started by its parent agent, which chose its name and settings. They cannot be changed here.',
+    'refused.recipients_unclear' => 'Name the agents in to, or set subagents to true: one of the two.',
+    'refused.too_many_recipients' => 'This would wake :count agents, and one message goes to :limit at most. Name those that need it in to.',
+    'refused.without_subagents' => 'Only an agent has subagents. Name the agents in to.',
     'refused.wait_of_native_subagent' => 'A subagent of the program itself cannot end its turn to wait.',
     'refused.process_not_running' => 'There is no running process :process of this agent.',
     'refused.running_in_host' => ':name is still working for its parent agent. Stop the parent first, then delete it.',

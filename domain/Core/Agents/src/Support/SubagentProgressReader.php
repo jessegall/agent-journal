@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -70,10 +71,18 @@ final readonly class SubagentProgressReader
      */
     public function atWorkUnder(string $subject): array
     {
-        return array_filter(
-            $this->possiblyAtWorkUnder($subject),
-            static fn (SubagentProgress $progress): bool => ! $progress->status->isOver(),
-        );
+        return self::withoutOver($this->possiblyAtWorkUnder($subject));
+    }
+
+    /**
+     * How far each subagent is that starts, works or waits among those the query keeps, by its id.
+     *
+     * @param  ModelQuery<Agent>  $agents
+     * @return array<string, SubagentProgress>
+     */
+    public function atWorkAmong(ModelQuery $agents): array
+    {
+        return self::withoutOver($this->possiblyAtWorkAmong($agents));
     }
 
     /**
@@ -85,16 +94,35 @@ final readonly class SubagentProgressReader
      */
     public function possiblyAtWorkUnder(string $subject): array
     {
-        $shown = Agent::query()->underSubject($subject)->undismissed();
-        $actorIds = $shown->clone()->textsOf('actor_id');
+        return $this->possiblyAtWorkAmong(Agent::query()->underSubject($subject)->undismissed());
+    }
+
+    /**
+     * How far each subagent is that is not over for sure among those the query keeps, by its id.
+     *
+     * @param  ModelQuery<Agent>  $agents
+     * @return array<string, SubagentProgress>
+     */
+    private function possiblyAtWorkAmong(ModelQuery $agents): array
+    {
+        $actorIds = $agents->clone()->textsOf('actor_id');
 
         if ($actorIds === []) {
             return [];
         }
 
-        $agents = $shown->possiblyAtWork($this->waitingActorIds($actorIds))->get();
+        return $this->progressOf($agents->clone()->possiblyAtWork($this->waitingActorIds($actorIds))->get());
+    }
 
-        return $this->progressOf($agents);
+    /**
+     * The progress of those whose work is not over.
+     *
+     * @param  array<string, SubagentProgress>  $progress
+     * @return array<string, SubagentProgress>
+     */
+    private static function withoutOver(array $progress): array
+    {
+        return array_filter($progress, static fn (SubagentProgress $found): bool => ! $found->status->isOver());
     }
 
     /**
