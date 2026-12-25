@@ -14,6 +14,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -33,7 +34,11 @@ final class ListedRepositoryRelayTest extends EngineTestCase
         parent::setUp();
 
         $this->startListedTurn([
-            self::SITE.'/issues/10' => Http::response(['message' => 'Not Found', 'documentation_url' => 'x', 'status' => '404'], 404),
+            self::SITE.'/issues/10' => Http::response(
+                ['message' => 'Not Found', 'documentation_url' => 'x', 'status' => '404'],
+                404,
+                ['X-OAuth-Scopes' => 'repo'],
+            ),
             self::SITE.'/issues/7/comments' => Http::response(['id' => 3], 201),
             self::SITE.'/issues/8' => Http::response('', 301, [
                 'Location' => 'https://api.github.com/repositories/2/issues/3',
@@ -184,12 +189,58 @@ final class ListedRepositoryRelayTest extends EngineTestCase
         ]);
     }
 
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function addressesReadTwice(): array
+    {
+        return [
+            'a release that is the repository' => ['PATCH', 'repos/acme/site%2Freleases%2F1'],
+            'a branch that is the repository' => ['DELETE', 'repos/acme/site%2Fgit%2Frefs%2Fheads%2Fmain'],
+            'a branch that is its protection' => [
+                'DELETE',
+                'repos/acme/site%2Fgit%2Frefs%2Fheads%2Fx/branches/main/protection',
+            ],
+            'a tag that is the parent of an issue' => ['GET', 'repos%2Facme%2Fsite/releases/tags/issues/7/parent'],
+            'a tag that is the pull requests of a commit' => [
+                'GET',
+                'repos%2Facme%2Fsite/releases/tags/commits/main/pulls',
+            ],
+        ];
+    }
+
+    #[DataProvider('addressesReadTwice')]
+    public function test_an_address_is_judged_as_it_is_sent(string $method, string $address): void
+    {
+        $this->githubRequest($method, self::API."/{$address}", $method === 'GET' ? '' : '{}')->assertForbidden();
+
+        $this->assertSame([], $this->requestsWithKey());
+    }
+
+    #[TestWith(['PATCH', 'labels/kind%2Fbug'])]
+    #[TestWith(['DELETE', 'git/refs/heads%2Ffeature'])]
+    #[TestWith(['DELETE', 'git/refs/heads/feature/one'])]
+    public function test_a_slash_in_a_name_goes_on_as_it_was_written(string $method, string $path): void
+    {
+        $this->fakeResponse(self::SITE."/{$path}", []);
+        $this->githubRequest($method, self::SITE."/{$path}", '{}')->assertOk();
+
+        $this->assertSame(["{$method} https://".self::SITE."/{$path}"], $this->requestsWithKey());
+    }
+
     public function test_an_issue_that_moved_answers_as_one_that_is_not_there(): void
     {
         $moved = $this->githubRequest('GET', self::SITE.'/issues/8')->assertNotFound();
         $missing = $this->githubRequest('GET', self::SITE.'/issues/10')->assertNotFound();
 
         $this->assertSame($missing->getContent(), $moved->getContent());
+
+        foreach ([$missing, $moved] as $response) {
+            $response->headers->remove('Date');
+            $response->headers->remove('X-RateLimit-Remaining');
+        }
+
+        $this->assertEquals($missing->headers->all(), $moved->headers->all());
         $this->assertNotContains('GET https://api.github.com/repositories/2/issues/3', $this->requestsWithKey());
 
         $this->githubRequest('GET', self::SITE.'/issues/9')->assertOk()->assertExactJson(['number' => 4]);
@@ -220,6 +271,15 @@ final class ListedRepositoryRelayTest extends EngineTestCase
 
         $this->fakeResponse(self::API.'/search/issues*', ['items' => [$result('acme/site'), $result('acme/other')]]);
         $this->githubRequest('GET', self::API.'/search/issues?q=repo:acme/site')->assertForbidden();
+    }
+
+    public function test_a_page_without_results_does_not_say_how_many_there_are(): void
+    {
+        $this->fakeResponse(self::API.'/search/issues*', ['total_count' => 12, 'items' => []]);
+
+        $this->githubRequest('GET', self::API.'/search/issues?q=repo:acme/site&page=9')
+            ->assertOk()
+            ->assertExactJson(['items' => []]);
     }
 
     public function test_a_log_is_read_where_github_keeps_it_without_the_key(): void

@@ -17,23 +17,35 @@ final class RepositoryPath extends JournalDto
 {
     /**
      * @param  RepositoryAddress  $address
-     * @param  string  $rest  what follows the name of the repository; empty for the repository itself
+     * @param  GithubPath  $rest  what follows the name of the repository; empty for the repository itself
      */
-    private function __construct(public readonly RepositoryAddress $address, public readonly string $rest) {}
+    private function __construct(public readonly RepositoryAddress $address, public readonly GithubPath $rest) {}
 
     /**
      * The repository of the path; none for a path that names none, or only its number.
      *
-     * @param  string  $path
+     * @param  GithubPath  $path
      * @return Option<self>
      */
-    public static function in(string $path): Option
+    public static function in(GithubPath $path): Option
     {
-        if (preg_match('#^repos/([^/]+/[^/]+)(?:/(.+))?$#D', $path, $matches) !== 1) {
+        [$start, $owner, $name] = [...$path->names, '', '', ''];
+
+        if ($start !== 'repos') {
             return new None();
         }
 
-        return RepositoryAddress::on(IntegrationManifestData::GIT_HOST, $matches[1])
-            ->map(static fn (RepositoryAddress $address): self => new self($address, $matches[2] ?? ''));
+        return RepositoryAddress::on(IntegrationManifestData::GIT_HOST, "{$owner}/{$name}")
+            ->map(static fn (RepositoryAddress $address): self => new self($address, $path->after(3)));
+    }
+
+    /**
+     * The address of what it is about, by the names that were read.
+     */
+    public function addressAt(string $host): string
+    {
+        $repository = "https://{$host}/repos/{$this->address->fullName()}";
+
+        return $this->rest->names === [] ? $repository : "{$repository}/{$this->rest->written()}";
     }
 }

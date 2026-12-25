@@ -210,19 +210,56 @@ final class ListedGraphqlRelayTest extends EngineTestCase
         $this->graphqlRequest($mutation('P_site'))->assertOk();
     }
 
-    public function test_an_issue_that_moved_to_another_repository_is_not_shown(): void
+    public function test_an_issue_that_moved_to_another_repository_answers_as_one_that_is_not_there(): void
     {
+        $query = 'query ($n: Int!) { repository(owner: "acme", name: "site") { found: issue(number: $n) { title } } }';
+
         $this->response = ['data' => ['repository' => [
             'journalName' => 'acme/site',
-            'issue' => [
+            'found' => [
                 'journalRepository' => ['nameWithOwner' => 'acme/other'],
                 'title' => 'Secret',
             ],
         ]]];
 
-        $shown = $this->graphqlRequest('{ repository(owner: "acme", name: "site") { issue(number: 7) { title } } }');
+        $moved = $this->graphqlRequest($query, ['n' => 7])->assertOk()->getContent();
 
-        $this->assertStringNotContainsString('Secret', $shown->assertForbidden()->content());
+        $this->response = [
+            'data' => ['repository' => [
+                'journalName' => 'acme/site',
+                'found' => null,
+            ]],
+            'errors' => [[
+                'type' => 'NOT_FOUND',
+                'path' => ['repository', 'found'],
+                'locations' => [['line' => 1, 'column' => 80]],
+                'message' => 'Could not resolve to an Issue with the number of 7.',
+            ]],
+        ];
+
+        $this->assertSame($this->graphqlRequest($query, ['n' => 7])->assertOk()->getContent(), $moved);
+        $this->assertStringNotContainsString('Secret', $moved);
+        $this->assertStringContainsString('Could not resolve to an Issue with the number of 7.', $moved);
+    }
+
+    public function test_an_issue_in_a_list_that_stands_in_another_repository_is_refused_whole(): void
+    {
+        $this->response = ['data' => ['search' => ['nodes' => [[
+            'journalRepository' => ['nameWithOwner' => 'acme/other'],
+            'title' => 'Secret',
+        ]]]]];
+
+        $query = '{ search(type: ISSUE, query: "repo:acme/site") { nodes { ... on Issue { title } } } }';
+
+        $this->assertStringNotContainsString('Secret', $this->graphqlRequest($query)->assertForbidden()->getContent());
+    }
+
+    public function test_the_address_somebody_merges_with_never_leaves_github(): void
+    {
+        $this->graphqlRequest('{ repository(owner: "acme", name: "site") { pullRequest(number: 7) { '
+            .'autoMergeRequest { authorEmail mergeMethod } } } }')->assertOk();
+
+        $this->assertStringContainsString('authorEmail: __typename', $this->sentQueries()[0]);
     }
 
     public function test_what_is_about_no_repository_passes(): void

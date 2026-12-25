@@ -23,7 +23,7 @@ final class RepositoryAddress extends JournalDto implements InstanceComparator
      * An address of the web or of SSH: the server, the owner and the name, with nothing after it.
      */
     private const string PATTERN = '#^(?:https://(?:[^@/]+@)?|ssh://(?:[^@/]+@)?|[^@/:]+@)([a-z0-9.-]+)(?::\d+)?[/:]'
-        .'([a-z0-9_.-]+)/([a-z0-9_.-]+?)(?:\.git)?/?$#D';
+        .'([a-z0-9_.-]+)/([a-z0-9_.-]+?)(?:\.git)*/?$#D';
 
     /**
      * A name that leads somewhere else in an address.

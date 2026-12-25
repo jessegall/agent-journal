@@ -133,7 +133,7 @@
         "GET rulesets/{number}": {
             "gives": "Ruleset"
         },
-        "DELETE git/refs/heads/{path}": {
+        "DELETE git/refs/{branch}": {
             "takes": [],
             "gives": "Nothing"
         },
@@ -145,7 +145,7 @@
             "takes": ["body"],
             "gives": "Comment"
         },
-        "PATCH labels/{name}": {
+        "PATCH labels/{label}": {
             "takes": ["color", "description", "new_name"],
             "gives": "Label"
         },
@@ -198,14 +198,9 @@
         },
         "POST releases": {
             "takes": [
-                "body", "draft", "generate_release_notes", "make_latest", "name", "prerelease", "tag_name",
-                "target_commitish"
+                "body", "draft", "make_latest", "name", "prerelease", "tag_name", "target_commitish"
             ],
             "gives": "Release"
-        },
-        "POST releases/generate-notes": {
-            "takes": ["previous_tag_name", "tag_name", "target_commitish"],
-            "gives": "Notes"
         }
     },
     "types": {
@@ -339,9 +334,6 @@
                 "closed_at", "closed_issues", "created_at", "description", "due_on", "html_url", "id",
                 "node_id", "number", "open_issues", "state", "title", "updated_at", "url"
             ]
-        },
-        "Notes": {
-            "values": ["body", "name"]
         },
         "Nothing": {
             "values": []

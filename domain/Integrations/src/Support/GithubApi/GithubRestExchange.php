@@ -35,7 +35,7 @@ final readonly class GithubRestExchange
     /**
      * How GitHub names a repository in the address it sends a request on to, as after a rename.
      */
-    private const string NUMBERED = '#^https://api\.github\.com/repositories/(\d+)(/[^?]*)?(?:\?.*)?$#D';
+    private const string NUMBERED = '#^https://api\.github\.com/repositories/(\d+)(?:/([^?]*))?(?:\?.*)?$#D';
 
     /**
      * The most bytes of a file, sent or fetched.
@@ -182,12 +182,14 @@ final readonly class GithubRestExchange
      */
     private static function isSameAddress(GithubRestRequest $request, string $address, PendingRequest $client): bool
     {
-        foreach ($request->repository as $repository) {
-            if (preg_match(self::NUMBERED, $address, $found) !== 1 || ($found[2] ?? '') !== $request->rest) {
+        foreach ($request->path as $path) {
+            $isNumbered = preg_match(self::NUMBERED, $address, $found) === 1;
+
+            if (! $isNumbered || ! self::isWrittenAs($path->rest, $found[2] ?? '')) {
                 return false;
             }
 
-            $named = $client->get("https://api.github.com/repos/{$repository->fullName()}");
+            $named = $client->get("https://api.github.com/repos/{$path->address->fullName()}");
 
             if ($named->redirect() && preg_match(self::NUMBERED, $named->header('Location'), $renamed) === 1) {
                 return $renamed[1] === $found[1];
@@ -200,10 +202,24 @@ final readonly class GithubRestExchange
     }
 
     /**
+     * Whether the words of an address lead to the path.
+     */
+    private static function isWrittenAs(GithubPath $path, string $written): bool
+    {
+        return GithubPath::read($written)
+            ->filter(static fn (GithubPath $found): bool => $found->names === $path->names)
+            ->isDefined();
+    }
+
+    /**
      * What may be shown of the response: a file or a text as it is, and of a record the fields of its type.
      */
     private function shown(GithubRestRequest $request, Response $response): HttpFoundation\Response
     {
+        if ($response->notFound()) {
+            return self::missing();
+        }
+
         $isRecord = str_starts_with($response->header('Content-Type'), 'application/json');
 
         if ($response->successful() && $request->form()->isDefined() && ! $isRecord) {
@@ -217,7 +233,7 @@ final readonly class GithubRestExchange
     }
 
     /**
-     * What GitHub says of a record that is not there.
+     * What GitHub says of a record that is not there, without a header that sets one apart from another.
      */
     private static function missing(): HttpFoundation\Response
     {
@@ -263,9 +279,9 @@ final readonly class GithubRestExchange
             }
         }
 
-        foreach ($request->repository as $repository) {
+        foreach ($request->path as $path) {
             if (array_key_exists('Link', $headers)) {
-                $named = "https://api.github.com/repos/{$repository->fullName()}";
+                $named = "https://api.github.com/repos/{$path->address->fullName()}";
                 $links = preg_replace('#https://api\.github\.com/repositories/\d+#', $named, $headers['Link']);
 
                 $headers['Link'] = (string) $links;

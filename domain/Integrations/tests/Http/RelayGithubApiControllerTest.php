@@ -31,6 +31,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 use Tests\Support\NamedHostResolver;
@@ -158,6 +159,22 @@ final class RelayGithubApiControllerTest extends EngineTestCase
         ));
 
         $this->githubRequest('GET', self::ISSUES)->assertOk();
+    }
+
+    #[TestWith(['PATCH', 'repos/octo-test/hello%2Freleases%2F1'])]
+    #[TestWith(['DELETE', 'repos/octo-test/hello%2Fgit%2Frefs%2Fheads%2Fmain'])]
+    #[TestWith(['DELETE', 'repos/octo-test/hello%2Fgit%2Frefs%2Fheads%2Fx/branches/main/protection'])]
+    #[TestWith(['PUT', 'repos/octo-test/hello%2Fcollaborators/labels/ada'])]
+    #[TestWith(['GET', 'repos/octo-test/hello/actions%2Fsecrets'])]
+    public function test_a_chat_that_opens_every_repository_judges_an_address_as_it_is_sent(
+        string $method,
+        string $path,
+    ): void {
+        $this->chooseAccount();
+
+        $this->githubRequest($method, "api.github.com/{$path}", $method === 'GET' ? '' : '{}')->assertForbidden();
+
+        Http::assertNotSent(static fn (Request $sent): bool => str_contains($sent->url(), '/repos/'));
     }
 
     public function test_a_background_process_keeps_the_account_of_the_chat_it_was_started_in_after_the_turn(): void

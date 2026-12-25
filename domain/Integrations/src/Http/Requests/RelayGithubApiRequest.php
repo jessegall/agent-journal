@@ -9,6 +9,7 @@ use Domain\Integrations\Dto\SentFile;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Http\Requests\Concerns\HasContainerCaller;
 use Domain\Integrations\Http\Requests\Concerns\ResolvesNamedHeaders;
+use Domain\Integrations\Support\GithubApi\GithubPath;
 use GuzzleHttp\Psr7\Utils;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\Request;
@@ -68,7 +69,8 @@ class RelayGithubApiRequest extends GitRequest
      */
     public function address(): string
     {
-        $address = "https://{$this->githubHost()}/{$this->rawPath()}";
+        $path = $this->githubPath()->getOrThrow(IntegrationAccountRefused::unplaced($this->shownPath()));
+        $address = "https://{$this->githubHost()}/{$path->written()}";
 
         if ($this->isGraphql()) {
             return $address;
@@ -80,11 +82,23 @@ class RelayGithubApiRequest extends GitRequest
     }
 
     /**
-     * What the request is for, such as repos/owner/name/issues, without the marks an address needs.
+     * What the request is for, such as repos/owner/name/issues; none for an address that can be read in more ways.
+     *
+     * @return Option<GithubPath>
      */
-    public function githubPath(): string
+    public function githubPath(): Option
     {
-        return rawurldecode($this->rawPath());
+        return GithubPath::read($this->rawPath());
+    }
+
+    /**
+     * What the request is for, as a refusal names it.
+     */
+    public function shownPath(): string
+    {
+        return $this->githubPath()
+            ->map(static fn (GithubPath $path): string => $path->written())
+            ->getOrElse(rawurlencode($this->rawPath()));
     }
 
     /**
@@ -108,7 +122,7 @@ class RelayGithubApiRequest extends GitRequest
      */
     public function isGraphql(): bool
     {
-        return ! $this->isUpload() && $this->githubPath() === self::GRAPHQL;
+        return ! $this->isUpload() && $this->shownPath() === self::GRAPHQL;
     }
 
     /**
@@ -212,7 +226,7 @@ class RelayGithubApiRequest extends GitRequest
     /**
      * The part of the address after GitHub's name, as it was written; empty for the start of the API.
      */
-    public function rawPath(): string
+    private function rawPath(): string
     {
         $path = Str::after($this->getPathInfo(), "/{$this->githubHost()}");
 

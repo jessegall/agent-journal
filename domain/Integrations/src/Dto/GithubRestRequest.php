@@ -8,6 +8,7 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Integrations\Enums\GithubRestForm;
+use Domain\Integrations\Support\GithubApi\RepositoryPath;
 use stdClass;
 
 /**
@@ -24,8 +25,7 @@ final class GithubRestRequest extends JournalDto
      * @param  GithubRestRoute  $route
      * @param  string  $method
      * @param  string  $address
-     * @param  Option<RepositoryAddress>  $repository  none for a request that is about no single one
-     * @param  string  $rest  what follows the repository in the address, as it was written
+     * @param  Option<RepositoryPath>  $path  the repository with what follows its name; none for a request about no single one
      * @param  string  $accept
      * @param  stdClass  $values  the fields of a change
      * @param  Option<SentFile>  $file
@@ -34,8 +34,7 @@ final class GithubRestRequest extends JournalDto
         public readonly GithubRestRoute $route,
         public readonly string $method,
         public readonly string $address,
-        public readonly Option $repository = new None(),
-        public readonly string $rest = '',
+        public readonly Option $path = new None(),
         public readonly string $accept = self::RECORDS,
         public readonly stdClass $values = new stdClass(),
         public readonly Option $file = new None(),

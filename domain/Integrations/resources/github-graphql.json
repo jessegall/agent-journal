@@ -1,6 +1,9 @@
 {
     "AutoMergeRequest": {
-        "values": ["authorEmail", "commitBody", "commitHeadline", "enabledAt", "mergeMethod"],
+        "replaced": {
+            "authorEmail": "__typename"
+        },
+        "values": ["commitBody", "commitHeadline", "enabledAt", "mergeMethod"],
         "links": {
             "enabledBy": "Login"
         }

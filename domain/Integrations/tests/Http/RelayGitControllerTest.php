@@ -86,6 +86,16 @@ final class RelayGitControllerTest extends EngineTestCase
             && $sent->hasHeader('Authorization', 'Basic '.base64_encode('x-access-token:'.self::FAKE_TOKEN)));
     }
 
+    public function test_the_repository_that_is_sent_is_the_one_that_was_judged(): void
+    {
+        $agent = $this->agentOfConnectedOwner();
+
+        $this->gitRequest($agent, 'GET', self::DISCOVERY.'?service=git-upload-pack', repository: 'Hello.git.git');
+
+        Http::assertSent(static fn (Request $sent): bool => str_contains($sent->url(), '/octo-test/hello.git/info'));
+        Http::assertNotSent(static fn (Request $sent): bool => str_contains(mb_strtolower($sent->url()), '.git.git'));
+    }
+
     public function test_a_push_passes_its_bytes_on_to_github(): void
     {
         $agent = $this->agentOfConnectedOwner();

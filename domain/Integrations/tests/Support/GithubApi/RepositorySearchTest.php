@@ -64,6 +64,7 @@ final class RepositorySearchTest extends EngineTestCase
             'an owner behind another space' => ["repo:acme/site\u{2003}org:acme"],
             'a tab' => ["repo:acme/site\tOR crash"],
             'half a name' => ['repo:acme'],
+            'an owner behind a comma' => ['repo:acme/site x,org:acme'],
             'a list of names' => ['repo:acme/site,acme/other'],
             'a name inside another word' => ['label:repo:acme/site'],
         ];

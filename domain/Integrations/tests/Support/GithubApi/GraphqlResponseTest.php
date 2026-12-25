@@ -30,6 +30,24 @@ final class GraphqlResponseTest extends EngineTestCase
         $this->assertSame('{"data":{"repository":{"issue":{}}}}', GraphqlResponse::checked($response, ['acme/old']));
     }
 
+    public function test_the_count_of_a_search_goes_only_with_its_results(): void
+    {
+        $this->assertSame('{"search":{"nodes":[]}}', GraphqlResponse::checked(
+            '{"search":{"journalFound":"SearchResultItemConnection","total":12,"nodes":[]}}',
+            ['acme/site'],
+        ));
+
+        $this->assertSame('{"search":{"edges":[{"cursor":"a"}]}}', GraphqlResponse::checked(
+            '{"search":{"journalFound":"x","nodes":12,"edges":[{"cursor":"a"}]}}',
+            ['acme/site'],
+        ));
+
+        $this->assertSame('{"search":{"issueCount":1,"nodes":[{"title":"x"}]}}', GraphqlResponse::checked(
+            '{"search":{"journalFound":"x","issueCount":1,"nodes":[{"journalRepository":{"nameWithOwner":"acme/site"},"title":"x"}]}}',
+            ['acme/site'],
+        ));
+    }
+
     /**
      * @return array<string, array{string}>
      */

@@ -12,7 +12,7 @@ use Domain\Integrations\Models\IntegrationAccount;
 
 /**
  * Keeps that GitHub is requested for a refused repository with an account, and gives back whether that is the first time in
- * the chat.
+ * the chat that day.
  *
  * @extends IntegrationAccountCommand<bool>
  */

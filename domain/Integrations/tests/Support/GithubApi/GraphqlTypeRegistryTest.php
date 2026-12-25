@@ -37,6 +37,7 @@ final class GraphqlTypeRegistryTest extends EngineTestCase
 
         $this->startListedTurn([
             'api.github.com/graphql' => fn (Request $sent) => Http::response($this->responseTo($sent)),
+            'api.github.com/search/issues*' => Http::response(['items' => []]),
             '*' => Http::response('[]', 200, ['Content-Type' => 'application/json']),
         ]);
     }

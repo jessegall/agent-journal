@@ -67,7 +67,7 @@ final readonly class ListedRepositoryRelay
             return $this->relayUpload($request);
         }
 
-        return match ("{$request->method()} {$request->githubPath()}") {
+        return match ("{$request->method()} {$request->shownPath()}") {
             'GET ' => $this->relayFree(GithubRestRegistry::NOTHING, self::API.'/', $request),
             'GET user' => $this->relayFree(GithubRestRegistry::USER, self::API.'/user', $request),
             'GET rate_limit' => self::countsOfNobody(),
@@ -94,7 +94,7 @@ final readonly class ListedRepositoryRelay
      */
     private function relaySearch(RelayGithubApiRequest $request): Response
     {
-        $refused = IntegrationAccountRefused::unplaced($request->githubPath());
+        $refused = IntegrationAccountRefused::unplaced($request->shownPath());
 
         $values = self::onlyWith(self::SEARCH_VALUES, $request->addressValues());
         $repositories = Option::fromArraysValue($values, 'q')
@@ -107,11 +107,19 @@ final readonly class ListedRepositoryRelay
         $permit = $this->access->permitForRepository($request->caller(), $repositories[0]->fullName(), $account->id);
         $response = $this->send(new GithubRestRequest($route, 'GET', $address), $account, $permit);
 
-        if ($response->isSuccessful()) {
-            RepositorySearch::assertStandIn($repositories, json_decode((string) $response->getContent()));
+        if (! $response->isSuccessful()) {
+            return $response;
         }
 
-        return $response;
+        $found = json_decode((string) $response->getContent());
+
+        throw_unless($found instanceof stdClass, IntegrationAccountRefused::recordsNotListed());
+
+        RepositorySearch::assertStandIn($repositories, $found);
+
+        $shown = json_encode(RepositorySearch::withoutUncheckedCount($found), JSON_THROW_ON_ERROR);
+
+        return $response->setContent($shown);
     }
 
     /**
@@ -119,14 +127,14 @@ final readonly class ListedRepositoryRelay
      */
     private function relayUpload(RelayGithubApiRequest $request): Response
     {
-        $refused = IntegrationAccountRefused::unplaced($request->githubPath());
-        $path = RepositoryPath::in($request->githubPath())->getOrThrow($refused);
-        $isRelease = preg_match('#^releases/[1-9]\d*/assets$#D', $path->rest) === 1;
+        $refused = IntegrationAccountRefused::unplaced($request->shownPath());
+        $path = $request->githubPath()->flatMap(RepositoryPath::in(...))->getOrThrow($refused);
+        $isRelease = preg_match('#^releases/[1-9]\d*/assets$#D', $path->rest->written()) === 1;
 
         throw_unless($request->isMethod('POST') && $isRelease, $refused);
 
         $values = self::onlyWith(self::FILE_VALUES, $request->addressValues());
-        $host = RelayGithubApiRequest::UPLOAD_HOST;
+        $address = $path->addressAt(RelayGithubApiRequest::UPLOAD_HOST);
         $query = http_build_query($values, encoding_type: PHP_QUERY_RFC3986);
         $account = $this->accounts->accountFor($request->caller(), [$path->address]);
 
@@ -134,8 +142,8 @@ final readonly class ListedRepositoryRelay
             new GithubRestRequest(
                 new GithubRestRoute(GithubRestRegistry::ASSET),
                 'POST',
-                "https://{$host}/repos/{$path->address->fullName()}/{$path->rest}?{$query}",
-                new Some($path->address),
+                "{$address}?{$query}",
+                new Some($path),
                 file: new Some($request->sentFile()),
             ),
             $account,
@@ -148,8 +156,8 @@ final readonly class ListedRepositoryRelay
      */
     private function relayNamed(RelayGithubApiRequest $request): Response
     {
-        $refused = IntegrationAccountRefused::unplaced($request->githubPath());
-        $path = RepositoryPath::in($request->githubPath())->getOrThrow($refused);
+        $refused = IntegrationAccountRefused::unplaced($request->shownPath());
+        $path = $request->githubPath()->flatMap(RepositoryPath::in(...))->getOrThrow($refused);
         $route = $this->registry->routeOf($request->method(), $path->rest)->getOrThrow($refused);
         $values = $request->addressValues();
 
@@ -159,32 +167,21 @@ final readonly class ListedRepositoryRelay
 
         $body = $request->isMethod('GET') ? new stdClass() : self::judged($route, $request->bodyValues());
         $account = $this->accounts->accountFor($request->caller(), [$path->address]);
-        $rest = self::restOf($request);
+        $address = $path->addressAt(RelayGithubApiRequest::API_HOST);
         $query = $values === [] ? '' : '?'.http_build_query($values, encoding_type: PHP_QUERY_RFC3986);
 
         return $this->send(
             new GithubRestRequest(
                 $route,
                 $request->method(),
-                self::API."/repos/{$path->address->fullName()}{$rest}{$query}",
-                new Some($path->address),
-                $rest,
+                "{$address}{$query}",
+                new Some($path),
                 self::acceptOf($route, (string) $request->header('Accept')),
                 $body,
             ),
             $account,
             $this->access->permitForRepository($request->caller(), $path->address->fullName(), $account->id),
         );
-    }
-
-    /**
-     * What follows the name of the repository in the address, as it was written.
-     */
-    private static function restOf(RelayGithubApiRequest $request): string
-    {
-        $names = array_slice(explode('/', $request->rawPath()), 3);
-
-        return $names === [] ? '' : '/'.implode('/', $names);
     }
 
     /**

@@ -317,7 +317,8 @@ final class GraphqlReader
      */
     private function field(): GraphqlSelection
     {
-        $name = $this->readName();
+        $shownAs = $this->readName();
+        $name = $shownAs;
         $isRenamed = $this->isPassed(':');
 
         if ($isRenamed) {
@@ -340,6 +341,7 @@ final class GraphqlReader
             $position,
             $opening,
             $isRenamed,
+            $shownAs,
         );
     }
 

@@ -21,7 +21,7 @@ use Override;
 
 /**
  * A repository a chat was refused and that GitHub was requested for once with an account, whether it is there or not. So
- * a second refusal costs no request, and the counts at GitHub are the same for both.
+ * a second refusal on that day costs no request, and the counts at GitHub are the same for both.
  *
  * @property string $id
  * @property string $account_id
@@ -29,6 +29,7 @@ use Override;
  * @property string $repository
  * @property Carbon $created_at
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> madeBefore(Carbon $time)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -90,10 +91,16 @@ final class CheckedRepository extends RootModel implements Prunable
     // ----------[ Predicates ]----------
 
     /**
-     * Keeps that GitHub is requested for the repository; whether that is the first time.
+     * Keeps that GitHub is requested for the repository; whether that is the first time in a day.
      */
     public static function keep(IntegrationAccount $account, string $inboxId, RepositoryAddress $address): bool
     {
+        $old = self::query()->sameAs($account, $inboxId, $address)->madeBefore(Carbon::now()->subDay());
+
+        if ($old->update(['created_at' => Carbon::now()]) === 1) {
+            return true;
+        }
+
         return self::query()->insertOrIgnore([
             'id' => Str::lower((string) Str::ulid()),
             'account_id' => $account->id,
@@ -145,5 +152,17 @@ final class CheckedRepository extends RootModel implements Prunable
         $query->where('account_id', $account->id)
             ->where('inbox_id', $inboxId)
             ->where('repository', $address->fullName());
+    }
+
+    /**
+     * Keeps those from before the time.
+     *
+     * @param  Builder<self>  $query
+     * @param  Carbon  $time
+     */
+    #[Scope]
+    protected function madeBefore(Builder $query, Carbon $time): void
+    {
+        $query->where('created_at', '<', $time);
     }
 }

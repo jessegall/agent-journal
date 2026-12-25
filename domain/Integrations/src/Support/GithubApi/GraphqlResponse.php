@@ -69,18 +69,47 @@ final class GraphqlResponse
     private function removeFrom(mixed $value): void
     {
         if ($value instanceof stdClass) {
+            $this->removeFromSearch($value);
             $this->removeFromRecord($value);
+            $this->removeFrom(get_object_vars($value));
         }
 
-        $inner = $value instanceof stdClass ? get_object_vars($value) : $value;
+        if (is_array($value)) {
+            array_walk($value, $this->removeFrom(...));
+        }
+    }
 
-        if (! is_array($inner)) {
+    /**
+     * Removes what the journal had a search say of itself, and how many it found when none of its results says where it
+     * stands, as nobody checked the count then.
+     */
+    private function removeFromSearch(stdClass $search): void
+    {
+        if (! property_exists($search, GraphqlWalker::FOUND)) {
             return;
         }
 
-        foreach ($inner as $found) {
-            $this->removeFrom($found);
+        unset($search->{GraphqlWalker::FOUND});
+
+        if (self::isAnyPlaced($search)) {
+            return;
         }
+
+        foreach (array_keys(array_filter(get_object_vars($search), is_int(...))) as $name) {
+            unset($search->{$name});
+        }
+    }
+
+    /**
+     * Whether a record in the value says which repository it stands in.
+     */
+    private static function isAnyPlaced(mixed $value): bool
+    {
+        if ($value instanceof stdClass) {
+            return property_exists($value, GraphqlWalker::REPOSITORY) || self::isAnyPlaced(get_object_vars($value));
+        }
+
+        return is_array($value) && array_any($value, self::isAnyPlaced(...));
     }
 
     /**

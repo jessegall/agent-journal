@@ -139,6 +139,11 @@ final class GraphqlWalker
     private const string UPDATED_BRANCH = 'updatePullRequestBranch';
 
     /**
+     * What the journal has a search say of itself, so its count can be told from others under any name.
+     */
+    public const string FOUND = 'journalFound';
+
+    /**
      * What a search may look for.
      */
     private const array SEARCHED = ['ISSUE', 'ISSUE_ADVANCED'];
@@ -302,6 +307,7 @@ final class GraphqlWalker
         }
 
         $refused = IntegrationAccountRefused::unplaced("{$type}.{$field->name}");
+
         $target = $this->types->targetOf($type, $field->name)->getOrThrow($refused);
 
         if ($target === GraphqlTypeRegistry::SCHEMA) {
@@ -344,7 +350,8 @@ final class GraphqlWalker
     }
 
     /**
-     * Has the response name the repository of each issue and pull request of the field, and the name a repository has now.
+     * Has the response name the repository of each issue and pull request of the field, the name a repository has now, and
+     * which records are searches.
      */
     private function requestRepositories(GraphqlSelection $field, string $target): void
     {
@@ -365,6 +372,10 @@ final class GraphqlWalker
 
         if ($target === GraphqlTypeRegistry::REPOSITORY) {
             $texts[] = self::NAME.' : nameWithOwner';
+        }
+
+        if ($target === 'Found*') {
+            $texts[] = self::FOUND.' : __typename';
         }
 
         if ($texts !== []) {

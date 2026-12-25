@@ -15,6 +15,7 @@ final class RepositoryAddressTest extends EngineTestCase
     #[TestWith(['https://github.com/Acme/Site.git'])]
     #[TestWith(['https://github.com/acme/site/'])]
     #[TestWith(['https://ada:key@github.com/acme/site'])]
+    #[TestWith(['https://github.com/acme/site.git.git'])]
     #[TestWith(['git@github.com:acme/site.git'])]
     #[TestWith(['ssh://git@github.com:22/acme/site.git'])]
     public function test_each_way_to_write_an_address_names_the_same_repository(string $text): void

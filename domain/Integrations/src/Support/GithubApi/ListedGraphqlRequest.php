@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support\GithubApi;
 
+use Domain\Integrations\Dto\GraphqlOperation;
 use Domain\Integrations\Dto\GraphqlReach;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Http\Requests\RelayGithubApiRequest;
@@ -22,14 +23,20 @@ final readonly class ListedGraphqlRequest
     /**
      * The names in the response that are for the journal alone.
      */
-    private const array KEPT_NAMES = [GraphqlWalker::NAME, GraphqlWalker::REPOSITORY];
+    private const array KEPT_NAMES = [GraphqlWalker::FOUND, GraphqlWalker::NAME, GraphqlWalker::REPOSITORY];
 
     /**
      * @param  list<string>  $tokens
      * @param  stdClass  $variables
      * @param  GraphqlReach  $reach
+     * @param  GraphqlOperation  $operation
      */
-    private function __construct(private array $tokens, private stdClass $variables, public GraphqlReach $reach) {}
+    private function __construct(
+        private array $tokens,
+        private stdClass $variables,
+        public GraphqlReach $reach,
+        public GraphqlOperation $operation,
+    ) {}
 
     /**
      * Reads the request and walks through it.
@@ -61,7 +68,7 @@ final readonly class ListedGraphqlRequest
         $values = json_decode((string) json_encode($variables), associative: true);
         $operation = GraphqlReader::read($text, $values)->getOrThrow($refused);
 
-        return new self($tokens, $variables, GraphqlWalker::reachOf($operation, $types));
+        return new self($tokens, $variables, GraphqlWalker::reachOf($operation, $types), $operation);
     }
 
     /**

@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Support\GithubApi;
 
-use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use Domain\Integrations\Support\GithubApi\GithubPath;
 use Domain\Integrations\Support\GithubApi\GithubRestRegistry;
 use Domain\Integrations\Tests\Support\CallsGithubApi;
 use Illuminate\Support\Facades\File;
@@ -56,13 +57,13 @@ final class GithubRestRegistryTest extends EngineTestCase
 
             $rest = str_replace('{archive_format}', 'zip', ltrim(Str::after($path, self::REPOSITORY), '/'));
 
-            if ($registry->routeOf($method, self::filledIn($rest))->isDefined()) {
+            if (self::isListed($registry, $method, self::filledIn($rest))) {
                 $known[] = trim("{$method} ".self::named($rest));
             }
         }
 
-        // GitHub documents a branch as git/refs/{ref}, of which only those below heads are named here.
-        $undocumented = ['DELETE git/refs/heads/{path}'];
+        // GitHub documents a branch as git/refs/{ref}, of which only those below heads are listed.
+        $undocumented = ['DELETE git/refs/{branch}'];
 
         $this->assertEqualsCanonicalizing(array_values(array_diff($listed, $undocumented)), array_values(array_unique($known)));
     }
@@ -89,7 +90,7 @@ final class GithubRestRegistryTest extends EngineTestCase
             $rest = self::filledIn(ltrim(Str::after($path, self::REPOSITORY), '/'));
             $isOutside = ! str_starts_with("{$path}/", "{$start}/") || in_array($documented, self::FREE, true);
 
-            if ($isOutside || $registry->routeOf($method, $rest)->isDefined()) {
+            if ($isOutside || self::isListed($registry, $method, $rest)) {
                 continue;
             }
 
@@ -118,7 +119,8 @@ final class GithubRestRegistryTest extends EngineTestCase
         [$method, $rest] = explode(' ', $route);
         $rest = self::filledIn($rest);
         $takes = File::json(self::LISTED)['routes'][$route]['takes'];
-        $listed = $this->app->make(GithubRestRegistry::class)->routeOf($method, $rest)->get();
+        $path = GithubPath::read($rest)->get();
+        $listed = $this->app->make(GithubRestRegistry::class)->routeOf($method, $path)->get();
         $everyField = array_unique(array_merge(...array_values(File::json(self::DOCUMENTED))));
 
         foreach ([...$everyField, ...$takes, 'made_up'] as $field) {
@@ -152,13 +154,94 @@ final class GithubRestRegistryTest extends EngineTestCase
             'the pull requests of a commit' => ['GET', 'commits/feature/pulls'],
             'an update of a branch' => ['PUT', 'pulls/7/update-branch'],
             'only the head of a response' => ['HEAD', 'issues'],
+            'a slash in the name of a workflow' => ['GET', 'actions/workflows/7%2Fruns'],
+            'names that follow behind one mark' => ['POST', 'issues%2F7%2Fcomments'],
+            'a tag in the place of a branch' => ['DELETE', 'git/refs/tags%2Fv1'],
         ];
     }
 
     #[DataProvider('strangeAddresses')]
     public function test_an_address_that_only_looks_like_a_named_one_is_unknown(string $method, string $path): void
     {
-        $this->assertEquals(new None(), $this->app->make(GithubRestRegistry::class)->routeOf($method, $path));
+        $this->assertFalse(self::isListed($this->app->make(GithubRestRegistry::class), $method, $path));
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function listedRequests(): array
+    {
+        $listed = array_keys(json_decode((string) file_get_contents(self::LISTED), associative: true)['routes']);
+
+        return array_combine($listed, array_map(static fn (string $route): array => [$route], $listed));
+    }
+
+    #[DataProvider('listedRequests')]
+    public function test_what_is_sent_is_what_was_judged_whatever_part_is_written_with_marks(string $route): void
+    {
+        [$method, $rest] = [...explode(' ', $route), ''];
+        $path = rtrim('repos/acme/site/'.self::filledIn($rest), '/');
+        $body = $method === 'GET' ? '' : '{}';
+
+        foreach (self::writtenWithMarks($path) as $written) {
+            $before = count($this->requestsWithKey());
+            $isPassed = $this->githubRequest($method, "api.github.com/{$written}", $body)->isOk();
+            $sent = array_slice($this->requestsWithKey(), $before);
+
+            $this->assertCount($isPassed ? 1 : 0, $sent, $written);
+
+            foreach ($sent as $request) {
+                $this->assertSame("{$method} https://api.github.com/{$path}", rawurldecode($request), $written);
+                $this->assertStringStartsWith("{$method} https://api.github.com/repos/acme/site", $request);
+            }
+        }
+    }
+
+    /**
+     * The path with each of its slashes written as a mark, then all of them, and then each letter.
+     *
+     * @param  string  $path
+     * @return list<string>
+     */
+    private static function writtenWithMarks(string $path): array
+    {
+        $names = explode('/', $path);
+        $ways = [];
+
+        foreach (array_keys(array_slice($names, 1)) as $index) {
+            $start = implode('/', array_slice($names, 0, $index + 1));
+
+            $ways[] = $start.'%2F'.implode('/', array_slice($names, $index + 1));
+            $ways[] = $start.'%2F'.implode('%2F', array_slice($names, $index + 1));
+        }
+
+        $letters = array_map(
+            static fn (string $name): string => (string) preg_replace_callback('/./', self::markOf(...), $name),
+            $names,
+        );
+
+        return [...$ways, implode('/', $letters)];
+    }
+
+    /**
+     * The letter as a mark in an address.
+     *
+     * @param  array{string}  $letter
+     * @return string
+     */
+    private static function markOf(array $letter): string
+    {
+        return '%'.bin2hex($letter[0]);
+    }
+
+    /**
+     * Whether the request is in the list, by what follows the name of the repository.
+     */
+    private static function isListed(GithubRestRegistry $registry, string $method, string $rest): bool
+    {
+        return GithubPath::read($rest)
+            ->flatMap(static fn (GithubPath $path): Option => $registry->routeOf($method, $path))
+            ->isDefined();
     }
 
     /**
@@ -166,7 +249,11 @@ final class GithubRestRegistryTest extends EngineTestCase
      */
     private static function filledIn(string $path): string
     {
-        return (string) preg_replace(['/\{(\w*(?:number|_id|attempt\w*)|number)\}/', '/\{\w+\}/'], ['7', 'x'], $path);
+        return (string) preg_replace(
+            ['/\{(\w*(?:number|_id|attempt\w*)|number)\}/', '/\{branch\}$/', '/\{\w+\}/'],
+            ['7', 'heads/x', 'x'],
+            $path,
+        );
     }
 
     /**
@@ -177,9 +264,9 @@ final class GithubRestRegistryTest extends EngineTestCase
         $isWorkflow = str_starts_with($path, 'actions/workflows/');
 
         return (string) preg_replace(
-            [$isWorkflow ? '/\{workflow_id\}/' : '/\{none\}/', '/\{(\w*(?:number|_id|attempt\w*))\}/', '/\{(path|tag|branch)\}/', '/\{(?!number|path)\w+\}/'],
+            [$isWorkflow ? '/\{workflow_id\}/' : '/\{none\}/', '/\{(\w*(?:number|_id|attempt\w*))\}/', '/\{(path|tag|branch)\}/', '/\{(?!number|path|label)\w+\}/'],
             ['{name}', '{number}', '{path}', '{name}'],
-            $path,
+            str_replace('labels/{name}', 'labels/{label}', $path),
         );
     }
 }

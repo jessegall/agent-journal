@@ -10,6 +10,7 @@ use App\Engine\Options\Some;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
+use stdClass;
 
 /**
  * Reads which repositories a search at GitHub is held to.
@@ -28,9 +29,9 @@ final class RepositorySearch
     private const string CERTAIN = '/^(?>[ ()]+|(?>[\w-]+:)?"[^"\\\\\p{C}]*"(?=[ ()]|$)|[^"\\\\()\p{C}\p{Z}]+(?=[ ()]|$))+$/Du';
 
     /**
-     * What widens a search again, or turns words of it around.
+     * What widens a search again, or turns words of it around. A name behind a comma can be read as one of its own.
      */
-    private const string WIDENING = '/(?:^|\s)(?:OR|NOT|-?(?:org|user|owner|enterprise):\S*|-repo:\S*)(?=\s|$)/i';
+    private const string WIDENING = '/(?:^|\s)(?:OR|NOT|-?(?:org|user|owner|enterprise):\S*|-repo:\S*|\S*,[\w-]+:\S*)(?=\s|$)/i';
 
     /**
      * The repositories the search is held to; none for one that finds more than those, or that is not certain.
@@ -83,11 +84,11 @@ final class RepositorySearch
      * Refuses the results of a search when one of them stands in no repository of these, or does not say where it stands.
      *
      * @param  list<RepositoryAddress>  $repositories
-     * @param  mixed  $found
+     * @param  stdClass  $found
      *
      * @throws IntegrationAccountRefused
      */
-    public static function assertStandIn(array $repositories, mixed $found): void
+    public static function assertStandIn(array $repositories, stdClass $found): void
     {
         $addresses = array_map(
             static fn (RepositoryAddress $one): string => "https://api.github.com/repos/{$one->fullName()}",
@@ -99,5 +100,19 @@ final class RepositorySearch
 
             throw_unless(in_array($address, $addresses, true), IntegrationAccountRefused::recordsNotListed());
         }
+    }
+
+    /**
+     * The results without how many there are when none of them is given, as the count then says what nobody checked.
+     */
+    public static function withoutUncheckedCount(stdClass $found): stdClass
+    {
+        $shown = clone $found;
+
+        if (($shown->items ?? []) === []) {
+            unset($shown->total_count);
+        }
+
+        return $shown;
     }
 }

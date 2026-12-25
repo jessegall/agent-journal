@@ -103,7 +103,9 @@ final readonly class ListedGraphqlRelay
             $repositories,
         );
 
-        return GithubApiRelay::responseWith($response, GraphqlResponse::checked($response->body(), $names));
+        $shown = MovedRecordReader::withoutMoved($response->body(), $graphql->operation, $names);
+
+        return GithubApiRelay::responseWith($response, GraphqlResponse::checked($shown, $names));
     }
 
     /**

@@ -21,6 +21,7 @@ final class GraphqlSelection extends JournalDto
      * @param  int  $position  the token that is the name of the field
      * @param  int  $opening  the token that opens the fields below it
      * @param  bool  $isRenamed  whether the request gives the field another name
+     * @param  string  $shownAs  the name it has in the response
      */
     public function __construct(
         public readonly string $name,
@@ -30,6 +31,7 @@ final class GraphqlSelection extends JournalDto
         public readonly int $position = 0,
         public readonly int $opening = 0,
         public readonly bool $isRenamed = false,
+        public readonly string $shownAs = '',
     ) {}
 
     /**

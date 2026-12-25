@@ -40,12 +40,22 @@ final class GithubRestRegistry
     private const string FILE = __DIR__.'/../../../resources/github-rest.json';
 
     /**
-     * What stands for a part of an address, with what may stand there.
+     * What stands for the last names of a path, whatever they are.
+     */
+    private const string ANY_PATH = '{path}';
+
+    /**
+     * What stands for the last names of a path when they name a branch, such as heads/main.
+     */
+    private const string BRANCH = '{branch}';
+
+    /**
+     * What stands for one name in a path, with what may stand there.
      */
     private const array OPEN_NAMES = [
-        '\{number\}' => '[1-9]\d*',
-        '\{name\}' => '[^/\x00-\x1f\x7f]+',
-        '\{path\}' => '[^\x00-\x1f\x7f]+',
+        '{number}' => '#^[1-9]\d*$#D',
+        '{name}' => '#^[^/]+$#D',
+        '{label}' => '#^.+$#Du',
     ];
 
     /**
@@ -91,22 +101,58 @@ final class GithubRestRegistry
      * What is known of the request; none for one that is not in the list.
      *
      * @param  string  $method
-     * @param  string  $path  what follows the name of the repository, empty for the repository itself
+     * @param  GithubPath  $path  what follows the name of the repository, empty for the repository itself
      * @return Option<GithubRestRoute>
      */
-    public function routeOf(string $method, string $path): Option
+    public function routeOf(string $method, GithubPath $path): Option
     {
-        $request = $path === '' ? $method : "{$method} {$path}";
-
         foreach ($this->routes as $written => $route) {
-            $pattern = strtr(preg_quote($written, '#'), self::OPEN_NAMES);
+            [$listedMethod, $listed] = [...explode(' ', $written), ''];
 
-            if (preg_match("#^{$pattern}$#D", $request) === 1) {
+            if ($listedMethod === $method && self::isAt($listed, $path)) {
                 return new Some($route);
             }
         }
 
         return new None();
+    }
+
+    /**
+     * Whether the path is the one that is listed, name by name.
+     */
+    private static function isAt(string $listed, GithubPath $path): bool
+    {
+        $listedNames = $listed === '' ? [] : explode('/', $listed);
+
+        foreach ($listedNames as $index => $name) {
+            $rest = $path->after($index)->decoded();
+
+            if ($name === self::ANY_PATH) {
+                return $rest !== '';
+            }
+
+            if ($name === self::BRANCH) {
+                return str_starts_with($rest, 'heads/');
+            }
+
+            if (! self::isNamed($name, $path->names[$index] ?? '')) {
+                return false;
+            }
+        }
+
+        return count($listedNames) === count($path->names);
+    }
+
+    /**
+     * Whether the name is the listed one, or one that may stand in its place.
+     */
+    private static function isNamed(string $listed, string $name): bool
+    {
+        if (array_key_exists($listed, self::OPEN_NAMES)) {
+            return preg_match(self::OPEN_NAMES[$listed], $name) === 1;
+        }
+
+        return $listed === $name;
     }
 
     /**
