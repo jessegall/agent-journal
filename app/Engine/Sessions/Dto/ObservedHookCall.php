@@ -27,11 +27,26 @@ final class ObservedHookCall extends JournalDto
      */
     private const string TOOL_RESPONSE = 'tool_response';
 
+    /**
+     * @param  HookCall  $call
+     * @param  HookResponse  $response
+     * @param  bool  $isSensitive
+     * @param  bool  $wasStopped  whether someone had asked the run to stop when the call came
+     */
     public function __construct(
         public readonly HookCall $call,
         public readonly HookResponse $response,
         public readonly bool $isSensitive = false,
+        public readonly bool $wasStopped = false,
     ) {}
+
+    /**
+     * The same call of a run that was to stop, or was not, before it came.
+     */
+    public function ofRunThat(bool $wasStopped): self
+    {
+        return clone ($this, ['wasStopped' => $wasStopped]);
+    }
 
     /**
      * Whether the driver stopped and the journal let it.

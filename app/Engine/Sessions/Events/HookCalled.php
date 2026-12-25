@@ -31,7 +31,7 @@ final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, Dri
      * @param  string  $event
      * @param  string  $hookId  the id the journal saved the call under
      * @param  HookDecision  $decision
-     * @param  bool  $wasStopped  whether someone had asked the run to stop when the call came
+     * @param  bool  $wasStopped  whether someone had asked the run to stop when the call came, also for the prompt that starts its next turn
      * @param  bool  $isAfterCompaction  whether the call starts a session again right after a compaction
      * @param  Option<string>  $toolName  the tool the call is about; none for a call about no tool
      * @param  Option<ToolType>  $toolType  the sort of that tool
@@ -100,6 +100,14 @@ final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, Dri
     public function isToolRequest(): bool
     {
         return HookType::tryFrom($this->event)->is(HookType::ToolRequested);
+    }
+
+    /**
+     * Whether the call hands the driver its next prompt.
+     */
+    public function isPrompt(): bool
+    {
+        return HookType::PromptSubmitted->is(HookType::tryFrom($this->event));
     }
 
     /**

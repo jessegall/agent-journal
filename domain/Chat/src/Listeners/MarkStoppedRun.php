@@ -22,13 +22,14 @@ final readonly class MarkStoppedRun
     public function __construct(private CommandBus $commands, private MarkRegistry $marks) {}
 
     /**
-     * Writes the one stopped mark of the run in the chat it works for, among what the stopped agent did; a second stop
-     * of the run, and a run for anything else, gets none.
+     * Writes the one stopped mark of the turn in the chat the run works for, among what the stopped agent did; a second
+     * stop of the turn, and a run for anything else, gets none.
      */
     public function handle(DriverRunStopRequested $stop): void
     {
         $origin = new RunOrigin($stop->runId, $stop->actorId, $stop->subject);
-        $source = new MarkSource($origin, self::class, MarkRegistry::STOPPED, MarkStep::Lifecycle, $stop->runId);
+        $stoppedId = $stop->turnId->getOrElse($stop->runId);
+        $source = new MarkSource($origin, self::class, MarkRegistry::STOPPED, MarkStep::Lifecycle, $stoppedId);
 
         foreach ($this->marks->commandOf($source, MarkRegistry::STOPPED, new MarkContent()) as $command) {
             $this->commands->dispatch($command);
