@@ -30,6 +30,8 @@ abstract class DashboardBlockData extends JournalData
         .'|'.DashboardFactsBlockData::class
         .'|'.DashboardCodeBlockData::class
         .'|'.DashboardFileBlockData::class
+        .'|'.DashboardTrendBlockData::class
+        .'|'.DashboardButtonBlockData::class
         .'|'.DashboardUnsupportedBlockData::class;
 
     #[Computed]

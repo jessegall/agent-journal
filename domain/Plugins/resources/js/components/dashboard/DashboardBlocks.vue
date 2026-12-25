@@ -5,6 +5,7 @@ import RichText from "@components/text/RichText.vue";
 import type { ProjectDashboardData } from "@generated/types/plugins";
 import { translate } from "@shared/translate";
 import DashboardBars from "./DashboardBars.vue";
+import DashboardButton from "./DashboardButton.vue";
 import DashboardCode from "./DashboardCode.vue";
 import DashboardFacts from "./DashboardFacts.vue";
 import DashboardFile from "./DashboardFile.vue";
@@ -13,6 +14,7 @@ import DashboardNumber from "./DashboardNumber.vue";
 import DashboardPart from "./DashboardPart.vue";
 import DashboardProgress from "./DashboardProgress.vue";
 import DashboardTable from "./DashboardTable.vue";
+import DashboardTrend from "./DashboardTrend.vue";
 
 /**
  * The blocks of a page in their order, or beside each other where there is room. A block may hold others.
@@ -57,6 +59,10 @@ defineProps<{
                 <template #facts="{ item }"><DashboardFacts :block="item" /></template>
                 <template #code="{ item }"><DashboardCode :block="item" /></template>
                 <template #file="{ item }"><DashboardFile :block="item" /></template>
+                <template #trend="{ item }"><DashboardTrend :block="item" /></template>
+                <template #button="{ item }">
+                    <div class="flex min-w-0 flex-wrap gap-2"><DashboardButton :key="item.key" :block="item" /></div>
+                </template>
                 <template #unsupported>
                     <p
                         class="m-0 flex h-9 items-center gap-2 rounded-card border border-dashed border-border-2 px-3.5 text-body text-text-3"

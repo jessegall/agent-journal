@@ -4,15 +4,25 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Models;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
 use Domain\Plugins\Dashboards\Dashboard;
+use Domain\Plugins\Dashboards\DashboardButton;
 use Domain\Plugins\Dashboards\DashboardPage;
+use Domain\Plugins\Data\DashboardHistoryData;
+use Domain\Plugins\Data\PressedButtonData;
+use Domain\Plugins\Dto\ToolOutcome;
+use Domain\Plugins\Enums\DashboardBlockType;
 use Domain\Plugins\Events\PluginDashboardChanged;
 use Domain\Plugins\Exceptions\DashboardRefused;
+use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Concerns\Api\PluginDashboardRelationApi;
 use Domain\Plugins\Resources\PluginDashboardResource;
+use Domain\Plugins\Support\OwnerOnly;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -36,6 +46,8 @@ use Override;
  * @property CarbonImmutable|null $failed_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property DashboardHistoryData $kept_numbers
+ * @property PressedButtonData|null $pressed_button
  * @property-read ProjectPlugin $projectPlugin
  * @property-read Plugin $root
  *
@@ -61,7 +73,24 @@ final class PluginDashboard extends ChildModel
      *
      * @var list<string>
      */
-    protected $hidden = ['start', 'pages', 'made_at', 'requested_at', 'started_at', 'failure', 'failed_at'];
+    protected $hidden = [
+        'start',
+        'pages',
+        'made_at',
+        'requested_at',
+        'started_at',
+        'failure',
+        'failed_at',
+        'kept_numbers',
+        'pressed_button',
+    ];
+
+    /**
+     * The values a new row starts with.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = ['kept_numbers' => '{}'];
 
     /**
      * @return array<string, string>
@@ -75,6 +104,8 @@ final class PluginDashboard extends ChildModel
             'requested_at' => 'immutable_datetime',
             'started_at' => 'immutable_datetime',
             'failed_at' => 'immutable_datetime',
+            'kept_numbers' => DashboardHistoryData::class.':default',
+            'pressed_button' => PressedButtonData::class,
         ];
     }
 
@@ -127,12 +158,13 @@ final class PluginDashboard extends ChildModel
     }
 
     /**
-     * Keeps what the plugin printed as the dashboard that shows.
+     * Keeps what the plugin printed as the dashboard that shows, with its numbers under this day.
      */
     public function keep(Dashboard $dashboard): void
     {
         $this->start = $dashboard->start;
         $this->pages = array_map(self::fieldsOf(...), $dashboard->pages);
+        $this->kept_numbers = $this->kept_numbers->extendedWith($dashboard->keep);
         $this->made_at = CarbonImmutable::now();
         $this->failure = null;
         $this->failed_at = null;
@@ -149,6 +181,59 @@ final class PluginDashboard extends ChildModel
         $this->failed_at = CarbonImmutable::now();
 
         $this->letGo();
+    }
+
+    /**
+     * Records that the button is pressed now, with the check it started; refused while the tool of a button runs.
+     *
+     * @param  Actor  $actor  who may start a check
+     * @param  DashboardButton  $button
+     * @param  Option<PluginCheckRun>  $run
+     * @return PressedButtonData
+     */
+    public function press(Actor $actor, DashboardButton $button, Option $run = new None()): PressedButtonData
+    {
+        $this->assertNoToolRunning();
+
+        OwnerOnly::assert($actor);
+
+        $pressed = PressedButtonData::now($button, $run);
+
+        $this->pressed_button = $pressed;
+
+        $this->save();
+
+        $this->raise($this->changedEvent());
+
+        return $pressed;
+    }
+
+    /**
+     * Keeps what came of the tool the button runs.
+     */
+    public function endButtonWith(ToolOutcome $outcome): void
+    {
+        $this->pressed_button = $this->pressed_button?->endedWith($outcome);
+
+        $this->save();
+    }
+
+    /**
+     * Puts the button whose tool runs back in rest.
+     */
+    public function releaseButton(Actor $actor): void
+    {
+        OwnerOnly::assert($actor);
+
+        if ($this->pressed_button?->isToolRunning() !== true) {
+            return;
+        }
+
+        $this->pressed_button = null;
+
+        $this->save();
+
+        $this->raise($this->changedEvent());
     }
 
     // ----------[ Relations ]----------
@@ -190,7 +275,34 @@ final class PluginDashboard extends ChildModel
         return $this->made_at !== null && $run->ended_at !== null && $this->made_at < $run->ended_at;
     }
 
+    /**
+     * Whether the tool of this time a button was pressed still runs.
+     */
+    public function isPressedAs(string $pressedId): bool
+    {
+        return $this->pressed_button?->id === $pressedId && $this->pressed_button->isToolRunning();
+    }
+
     // ----------[ Getters ]----------
+
+    /**
+     * The button with this key, on any of its pages.
+     *
+     * @param  string  $key
+     * @return Option<DashboardButton>
+     */
+    public function buttonWith(string $key): Option
+    {
+        foreach (Option::fromValue($this->pages)->getOrElse([]) as $page) {
+            foreach (self::buttonsIn($page['blocks']) as $button) {
+                if ($button->key() === $key) {
+                    return new Some($button);
+                }
+            }
+        }
+
+        return new None();
+    }
 
     /**
      * What tells the pages that show it to read it again.
@@ -219,6 +331,18 @@ final class PluginDashboard extends ChildModel
         return PluginDashboardResource::from($this);
     }
 
+    // ----------[ Asserts ]----------
+
+    /**
+     * Asserts that no button runs its tool.
+     */
+    private function assertNoToolRunning(): void
+    {
+        if ($this->pressed_button?->isToolRunning() === true) {
+            throw PluginRefused::buttonBusy();
+        }
+    }
+
     // ----------[ Internals ]----------
 
     /**
@@ -235,6 +359,29 @@ final class PluginDashboard extends ChildModel
         $this->started_at = null;
 
         $this->save();
+    }
+
+    /**
+     * Every button among the blocks and inside them.
+     *
+     * @param  list<array<string, mixed>>  $blocks
+     * @return list<DashboardButton>
+     */
+    private static function buttonsIn(array $blocks): array
+    {
+        $buttons = [];
+
+        foreach ($blocks as $block) {
+            if ($block['type'] === DashboardBlockType::Button->value) {
+                $buttons[] = DashboardButton::ofBlock($block);
+            }
+
+            if (isset($block['blocks'])) {
+                array_push($buttons, ...self::buttonsIn($block['blocks']));
+            }
+        }
+
+        return $buttons;
     }
 
     /**

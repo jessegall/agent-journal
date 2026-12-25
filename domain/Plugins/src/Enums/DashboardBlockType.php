@@ -27,5 +27,7 @@ enum DashboardBlockType: string
     case Facts = 'facts';
     case Code = 'code';
     case File = 'file';
+    case Trend = 'trend';
+    case Button = 'button';
     case Unsupported = 'unsupported';
 }

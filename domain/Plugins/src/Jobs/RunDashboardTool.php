@@ -1,0 +1,61 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plugins\Jobs;
+
+use App\Engine\Bus\Contracts\Job;
+use Domain\Plugins\Models\Plugin;
+use Domain\Plugins\Support\PluginToolRunner;
+use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Contracts\Queue\ShouldQueue;
+
+/**
+ * Runs the tool of a button on a dashboard and keeps what it printed.
+ */
+final class RunDashboardTool implements Job, ShouldQueue
+{
+    /**
+     * Building the image the tool runs in can take minutes: it runs on the worker for long jobs.
+     */
+    public string $connection = 'long';
+
+    /**
+     * @param  string  $pluginId
+     * @param  string  $dashboardId
+     * @param  string  $pressedId  of the time the button was pressed
+     * @param  string  $tool  the id of the tool within the plugin
+     * @param  array<string, mixed>  $fields
+     */
+    public function __construct(
+        public string $pluginId,
+        public string $dashboardId,
+        public string $pressedId,
+        public string $tool,
+        public array $fields,
+    ) {}
+
+    /**
+     * Runs it, unless the button was stopped meanwhile; what a tool prints after that is not kept either.
+     */
+    public function handle(PluginToolRunner $runner, Dispatcher $events): void
+    {
+        $dashboard = Plugin::query()->findOrFail($this->pluginId)->dashboards()->findOrFail($this->dashboardId);
+
+        if (! $dashboard->isPressedAs($this->pressedId)) {
+            return;
+        }
+
+        foreach ($dashboard->projectPlugin->toolWith($this->tool) as $tool) {
+            $outcome = $runner->outcomeOf($dashboard->projectPlugin, $tool, $this->fields);
+
+            $dashboard->refresh();
+
+            if ($dashboard->isPressedAs($this->pressedId)) {
+                $dashboard->endButtonWith($outcome);
+
+                $events->dispatch($dashboard->changedEvent());
+            }
+        }
+    }
+}

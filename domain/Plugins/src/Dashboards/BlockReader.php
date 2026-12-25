@@ -25,6 +25,11 @@ final readonly class BlockReader
     private const int DEPTH_LIMIT = 4;
 
     /**
+     * The most bytes of what a button gives its tool.
+     */
+    private const int FIELD_BYTES_LIMIT = 10_000;
+
+    /**
      * The blocks of a page; refused for one of another shape, and for too many of them.
      *
      * @param  mixed  $declared
@@ -98,6 +103,10 @@ final readonly class BlockReader
             self::assertFacts($block['items'], $position->at('items'));
         }
 
+        if ($type->is(DashboardBlockType::Button)) {
+            self::assertFields($block, $position->at('fields'));
+        }
+
         if ($type->isOneOf(DashboardBlockType::SideBySide, DashboardBlockType::Card)) {
             $block['blocks'] = $this->blocksIn($block['blocks'], $position->at('blocks'), $depth + 1);
         }
@@ -118,6 +127,29 @@ final readonly class BlockReader
                 BlockField::valueOf(DashboardValueType::from($fact['type']))
                     ->assertFits($fact['value'], $position->at($number)->at('value'));
             }
+        }
+    }
+
+    /**
+     * Refuses fields for a tool that are no object, that the tool does not have, or that take too many bytes.
+     *
+     * @param  array<string, mixed>  $block  of a button
+     * @param  DashboardPosition  $position
+     */
+    private static function assertFields(array $block, DashboardPosition $position): void
+    {
+        if (! isset($block['fields'])) {
+            return;
+        }
+
+        $fields = $block['fields'];
+
+        if (! is_array($fields) || strlen((string) json_encode($fields)) > self::FIELD_BYTES_LIMIT) {
+            throw DashboardRefused::wrongAt($position);
+        }
+
+        foreach (array_diff(array_keys($fields), $position->tools[$block['tool']]) as $name) {
+            throw DashboardRefused::wrongAt($position->at($name));
         }
     }
 

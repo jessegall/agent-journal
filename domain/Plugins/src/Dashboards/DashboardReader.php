@@ -36,11 +36,12 @@ final readonly class DashboardReader
      * The dashboard in the JSON.
      *
      * @param  string  $json
+     * @param  array<string, list<string>>  $tools  the fields of each tool of the plugin, by its id
      * @return Dashboard
      *
      * @throws DashboardRefused
      */
-    public function read(string $json): Dashboard
+    public function read(string $json, array $tools = []): Dashboard
     {
         if (strlen($json) > self::BYTES_LIMIT) {
             throw DashboardRefused::tooLarge(strlen($json), self::BYTES_LIMIT);
@@ -54,7 +55,7 @@ final readonly class DashboardReader
 
         $pages = is_array($declared['pages'] ?? null) ? $declared['pages'] : [];
         $keys = array_map(strval(...), array_keys($pages));
-        $position = DashboardPosition::start($keys);
+        $position = DashboardPosition::start($keys, $tools);
 
         self::assertVersion($declared['version'] ?? null, $position->at('version'));
         self::shape()->assertFits($declared, $position);

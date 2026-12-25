@@ -21,6 +21,7 @@ defineProps<{
                 <template v-if="count !== undefined">
                     <span class="font-normal text-text-3 tabular-nums">{{ numberText(count) }}</span>
                 </template>
+                <slot name="beside" />
             </h2>
         </template>
         <slot />
