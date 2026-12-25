@@ -29,8 +29,8 @@
 		}
 		lb_try_duration 30s
 		lb_try_interval 250ms
-		# A request the closing app dropped passes it over only for a moment: at an update the new app has the same name.
-		fail_duration 1s
+		# An app is not passed over after a fault: a sender who is cut off counts as one, so somebody who sends slowly would
+		# close the journal for everybody. A request the closing app does not take is tried again.
 		# Each request opens its own connection: one kept open breaks when the app closes, and a form is not sent twice.
 		transport http {
 			keepalive off
@@ -82,11 +82,20 @@
 	}
 }
 
+# How long everybody may take to send a form or a file: ten seconds, and one more for each 64 KiB that came in. Who sends
+# nothing, or a little now and then, is cut off, so nobody holds a request of the app with a body that never comes whole.
+(visitors) {
+	timeouts {
+		read_timeout 10s 65536
+	}
+}
+
 # The journal's own port, plain HTTP, which the installer publishes. A tunnel of the owner leads here too, so it has the
 # pages and nothing of what only agents call for Git: the app would read all somebody sends before it refuses that.
 :54700 {
 	respond /git/* 404
 	import journal
+	import visitors
 }
 
 # What agents call from their containers, and nothing else of the journal: their network sends them here from the usual
@@ -123,6 +132,7 @@ http://api.github.com:54701, http://uploads.github.com:54701 {
 	respond @other 404
 	request_header -Cookie
 	import journal
+	import visitors
 }
 
 # The domain the journal serves itself when its owner chose so: Caddy answers on ports 80 and 443 and fetches and renews
@@ -130,4 +140,5 @@ http://api.github.com:54701, http://uploads.github.com:54701 {
 {$JOURNAL_SITE} {
 	respond /git/* 404
 	import journal
+	import visitors
 }
