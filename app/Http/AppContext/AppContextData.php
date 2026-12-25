@@ -7,6 +7,7 @@ namespace App\Http\AppContext;
 use App\Engine\Data\JournalData;
 use App\Engine\Health\Events\HealthEvent;
 use App\Engine\Options\Option;
+use App\Engine\Settings\Events\SettingEvent;
 use App\Engine\Updates\Events\UpdateEvent;
 use App\Http\AppContext\Resolvers\HealthSummaryResolver;
 use App\Http\AppContext\Resolvers\InstallationDataResolver;
@@ -33,14 +34,17 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * What every signed-in page receives beside its own props: the installation, the viewer and the frame's texts, sent
- * once per client, as is the side navigation, the entries of it the page stands under, the journal's own state, and the update the journal works on.
+ * What every signed-in page receives beside its own props: the viewer, the frame's texts and the side navigation, sent once
+ * per client, and the installation, the entries the page stands under, the journal's own state and the update it works on.
  */
 #[TypeScript]
 final class AppContextData extends JournalData implements ProvidesInertiaProperties
 {
-    #[DataResolver(InstallationDataResolver::class)]
-    public OnceProp|InstallationData $installation;
+    /**
+     * The journal's name, version and host, read again when a setting changes, as the name is one.
+     */
+    #[DataResolver(InstallationDataResolver::class, reloadSignals: [SettingEvent::class])]
+    public LiveProp|InstallationData $installation;
 
     #[DataResolver(ViewerDataResolver::class)]
     public OnceProp|ViewerData $viewer;
