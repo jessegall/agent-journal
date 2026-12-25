@@ -28,7 +28,10 @@ final class LineVariableResolver
      *
      * @var array<string, string>
      */
-    private array $values = ['HOME' => '~', 'PWD' => '.'];
+    private array $values = [
+        'HOME' => '~',
+        'PWD' => '.',
+    ];
 
     private function __construct(private readonly string $source) {}
 
@@ -107,6 +110,7 @@ final class LineVariableResolver
     private function wordsOf(Argument $argument): array
     {
         $resolved = $this->resolveArgument($argument);
+
         $isVariableAlone = count($argument->values) === 1
             && $argument->values[0]->type->is(ArgumentValueType::Parameter);
 

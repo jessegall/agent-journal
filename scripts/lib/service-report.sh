@@ -30,11 +30,15 @@ print_container_format() {
 # What each container on the machine uses now, one tab-separated line each: its name, its CPU and its memory. Those of the
 # journal go in a file of their own; the last report stays when Docker does not answer.
 write_usage() {
-    local updates=$1 journal
+    local updates=$1 line report
     docker stats --no-stream --format "{{.Name}}	{{.CPUPerc}}	{{.MemUsage}}" > "$updates/stats.new" 2> /dev/null || return 0
-    journal='NR == FNR { journal[substr($1, 2)]; next }'
-    awk -F '\t' "$journal"' $1 in journal' "$updates/services" "$updates/stats.new" > "$updates/usage.new"
-    awk -F '\t' "$journal"' !($1 in journal)' "$updates/services" "$updates/stats.new" > "$updates/outside-usage.new"
+    : > "$updates/usage.new"
+    : > "$updates/outside-usage.new"
+    while IFS= read -r line; do
+        report=outside-usage
+        ! grep -qF "/${line%%	*}	" "$updates/services" || report=usage
+        printf '%s\n' "$line" >> "$updates/$report.new"
+    done < "$updates/stats.new"
     mv -f "$updates/usage.new" "$updates/usage"
     mv -f "$updates/outside-usage.new" "$updates/outside-usage"
     rm -f -- "$updates/stats.new"
