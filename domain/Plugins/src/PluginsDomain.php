@@ -21,6 +21,7 @@ use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
 use Domain\Plugins\Commands\CancelPluginReview\CancelPluginReviewCommand;
 use Domain\Plugins\Commands\EndPluginReview\EndPluginReviewCommand;
+use Domain\Plugins\Commands\ForgetProject\ForgetProjectCommand;
 use Domain\Plugins\Commands\GiveFindings\GiveFindingsCommand;
 use Domain\Plugins\Commands\GivePluginReview\GivePluginReviewCommand;
 use Domain\Plugins\Commands\MakeDashboard\MakeDashboardCommand;
@@ -59,7 +60,7 @@ use Domain\Plugins\Jobs\EndEachFinishedReview;
 use Domain\Plugins\Jobs\RecoverPluginCheckRuns;
 use Domain\Plugins\Jobs\StartDueDashboards;
 use Domain\Plugins\Jobs\WholeRunStarter;
-use Domain\Plugins\Listeners\ForgetProjectOfChecks;
+use Domain\Plugins\Listeners\ForgetDeletedProject;
 use Domain\Plugins\Mcp\PluginToolExtension;
 use Domain\Plugins\Mcp\Tools\ApprovePluginReleaseTool;
 use Domain\Plugins\Mcp\Tools\CompareProjectPluginTool;
@@ -118,6 +119,7 @@ use Override;
         StagePluginReleaseCommand::class,
         ApprovePluginReleaseCommand::class,
         SwitchPluginOnCommand::class,
+        ForgetProjectCommand::class,
         SwitchPluginOffCommand::class,
         RevokePluginReleaseCommand::class,
         StartPluginCheckCommand::class,
@@ -213,7 +215,7 @@ final readonly class PluginsDomain implements Domain
     #[Override]
     public function listeners(): array
     {
-        return [ProjectDeleted::class => [ForgetProjectOfChecks::class]];
+        return [ProjectDeleted::class => [ForgetDeletedProject::class]];
     }
 
     #[Override]
