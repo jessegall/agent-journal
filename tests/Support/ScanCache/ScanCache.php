@@ -29,9 +29,9 @@ final class ScanCache
     private const int FILES_PER_BATCH = 250;
 
     /**
-     * Of how many files a scan's stored facts are looked up together.
+     * Of how many files a scan's stored facts are read together.
      */
-    private const int FILES_PER_LOOKUP = 4000;
+    private const int FILES_PER_READ = 4000;
 
     /**
      * The most seconds a worker holds, or waits for, the judging of one batch.
@@ -226,11 +226,11 @@ final class ScanCache
         // The fingerprint of a file is the same for every scan that reads nothing beside it.
         $known = $scan instanceof DependentFileScan ? [] : self::$fingerprints;
 
-        foreach (array_chunk($files, self::FILES_PER_LOOKUP) as $looked) {
+        foreach (array_chunk($files, self::FILES_PER_READ) as $chunk) {
             $fileRead = microtime(true);
             $fingerprints = [];
 
-            foreach ($looked as $path) {
+            foreach ($chunk as $path) {
                 $fingerprints[$path] = $known[$path] ?? self::fingerprintOf($scan, $path, self::contentsOf($path));
             }
 

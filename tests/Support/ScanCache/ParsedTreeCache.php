@@ -11,14 +11,12 @@ use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\NodeVisitor\ParentConnectingVisitor;
 use PhpParser\ParserFactory;
-use Tests\Support\ScanCache\Exceptions\ParsedTwice;
 use Tests\Support\ScanCache\Exceptions\ParseFailed;
 
 /**
  * The one place a PHP file of this project is parsed: each file's tree is kept on Redis, in the store the scan facts
  * share, keyed by its path in its checkout and its code, so every scan, test, refactor tool, parallel worker, checkout and container reads the
- * tree made once; parsing code this process parsed before throws ParsedTwice. A full store lets go of old trees, so a
- * later process may parse such a file again.
+ * tree made once. A full store lets go of old trees: such a file is parsed again.
  */
 final class ParsedTreeCache
 {
@@ -36,14 +34,7 @@ final class ParsedTreeCache
     /**
      * How many trees are looked up together.
      */
-    private const int FILES_PER_LOOKUP = 1000;
-
-    /**
-     * The content hashes this process parsed.
-     *
-     * @var array<string, true>
-     */
-    private static array $parsed = [];
+    private const int FILES_PER_READ = 1000;
 
     private static int $parseCount = 0;
 
@@ -120,19 +111,12 @@ final class ParsedTreeCache
             return $cached;
         }
 
-        if (isset(self::$parsed[$digest])) {
-            throw ParsedTwice::for($path);
-        }
-
         self::$parseCount++;
 
         $parsed = microtime(true);
         $statements = self::parse($path, $code);
 
         WalkTimer::add('tree parses', $parsed);
-
-        // A file counts as read only once it parsed: one that failed may be read again after it is fixed.
-        self::$parsed[$digest] = true;
 
         $treeWrite = microtime(true);
 
@@ -166,14 +150,14 @@ final class ParsedTreeCache
 
         $before = self::$parseCount;
 
-        foreach (array_chunk($codes, self::FILES_PER_LOOKUP, true) as $chunk) {
+        foreach (array_chunk($codes, self::FILES_PER_READ, true) as $chunk) {
             $paths = array_keys($chunk);
             $digests = array_map(FileFingerprint::ofFileCode(...), $paths, array_values($chunk));
             $keys = array_map(static fn (string $digest): string => self::KEY_PREFIX.$digest, $digests);
 
-            foreach (FactCache::areKept($keys) as $place => $isKept) {
+            foreach (FactCache::areKept($keys) as $position => $isKept) {
                 if (! $isKept) {
-                    self::raw($paths[$place], $chunk[$paths[$place]]);
+                    self::raw($paths[$position], $chunk[$paths[$position]]);
                 }
             }
         }

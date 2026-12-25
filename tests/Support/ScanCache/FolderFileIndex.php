@@ -70,10 +70,15 @@ final class FolderFileIndex
     }
 
     /**
-     * The folder of the project's own code the folder lies in, or the folder itself when it lies in none.
+     * The folder of the project's own code the folder lies in, or the folder itself when it lies in none. One written
+     * with dots, such as Fixtures/., is walked itself, as its files are named that way too.
      */
     private static function codeFolderOf(string $folder): string
     {
+        if (preg_match('#/\.{0,2}(/|$)#', $folder) === 1) {
+            return $folder;
+        }
+
         foreach (array_map(base_path(...), self::CODE_FOLDERS) as $codeFolder) {
             if (str_starts_with($folder, $codeFolder.'/')) {
                 return $codeFolder;

@@ -52,6 +52,7 @@ final class FolderFileIndexTest extends EngineTestCase
             'a whole folder of code' => ['tools', ['*.php']],
             'a folder inside it' => ['tools/refactoring/PHP', ['*.php']],
             'files of two sorts' => ['resources/js/shared', ['*.ts', '*.vue']],
+            'a folder written with a dot' => ['tools/refactoring/PHP/.', ['*.php']],
             'a folder of no code' => ['routes', ['*.php']],
         ];
     }

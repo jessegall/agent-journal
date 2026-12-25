@@ -1698,10 +1698,10 @@ final readonly class TypesDeclared extends CodeValidator
                 $findings = [];
                 $types = array_keys($fields);
 
-                foreach (self::alikePairsOf(array_values($fields)) as $index => $others) {
-                    foreach ($others as $otherIndex) {
+                foreach (self::alikePairsOf(array_values($fields)) as $index => $alikeIndexes) {
+                    foreach ($alikeIndexes as $alikeIndex) {
                         $first = $types[$index];
-                        $second = $types[$otherIndex];
+                        $second = $types[$alikeIndex];
 
                         if (self::isSharedByDesign($first, $second, $resources)) {
                             continue;
@@ -1760,16 +1760,16 @@ final readonly class TypesDeclared extends CodeValidator
                     $sharedCounts = [];
 
                     foreach ($typesByName as $name => $type) {
-                        foreach ($holders["{$name} {$type}"] ?? [] as $earlier) {
-                            $sharedCounts[$earlier] = ($sharedCounts[$earlier] ?? 0) + 1;
+                        foreach ($holders["{$name} {$type}"] ?? [] as $holder) {
+                            $sharedCounts[$holder] = ($sharedCounts[$holder] ?? 0) + 1;
                         }
 
                         $holders["{$name} {$type}"][] = $index;
                     }
 
-                    foreach ($sharedCounts as $earlier => $count) {
+                    foreach ($sharedCounts as $holder => $count) {
                         if ($count >= self::RESOURCE_FIELD_MINIMUM) {
-                            $pairs[$earlier][] = $index;
+                            $pairs[$holder][] = $index;
                         }
                     }
                 }
