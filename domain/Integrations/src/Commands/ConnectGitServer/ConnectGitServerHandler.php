@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Secrets\Contracts\SecretStorage;
+use Domain\Integrations\Dto\SealedGitServer;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Jobs\EraseAccountToken;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -36,14 +37,15 @@ final readonly class ConnectGitServerHandler extends CommandHandler
         $owner = IntegrationAccount::secretOwnerOf($actor->actorId(), GitServerVersionControl::KEY);
         $reference = $this->secrets->seal($command->signIn->key, $owner);
 
+        $sealed = new SealedGitServer($server, $username, $reference);
         $accounts = IntegrationAccount::query()->forActorId($actor->actorId())->onServerAs($server, $username);
 
         foreach ($accounts->option() as $account) {
-            yield new EraseAccountToken($account->takeKey($reference));
+            yield new EraseAccountToken($account->takeKeyOf($sealed));
 
             return $account;
         }
 
-        return IntegrationAccount::createOnServer($actor, $details, $reference);
+        return IntegrationAccount::createOnServer($actor, $sealed);
     }
 }

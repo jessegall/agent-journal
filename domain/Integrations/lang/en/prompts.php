@@ -20,9 +20,12 @@ return [
     'action_refused.argument' => 'Read what the action takes with integration_actions_read.',
     'action_refused.unavailable' => 'Look for it with integration_actions_index.',
 
-    // ----------[ Github Api ]----------
+    // ----------[ Git Relay ]----------
 
     'git_relay.busy' => 'The journal is passing on as much as it can. Try again in a moment.',
+
+    // ----------[ Github Api ]----------
+
     'github_api.held_back' => 'A message from another chat reached this turn, and somebody in that chat may not use this GitHub account. It works again in your next turn, or once your user turns the account on in that chat too.',
     'github_api.sign_in' => 'GitHub no longer takes the login of :name. Your user connects that account again under Integrations.',
     'github_api.refused' => 'The journal does not pass this on to GitHub: :method :path. An agent works on issues, pull requests, releases and workflows there. Ask your user to do this.',

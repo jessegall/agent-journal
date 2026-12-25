@@ -13,7 +13,7 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Enums\ChatAccountAccess;
-use Domain\Integrations\Http\Controllers\RelayGitController;
+use Domain\Integrations\Http\Controllers\RelayGitServerController;
 use Domain\Integrations\Jobs\RequestRefusedRepository;
 use Domain\Integrations\Models\ChatAccount;
 use Domain\Integrations\Models\ChatRepository;
@@ -31,8 +31,8 @@ use Tests\Support\EngineTestCase;
 /**
  * What Git of an agent reaches at a Git server somebody connected, and that nothing else gets the key.
  */
-#[Tests(RelayGitController::class)]
-final class RelayGitServerTest extends EngineTestCase
+#[Tests(RelayGitServerController::class)]
+final class RelayGitServerControllerTest extends EngineTestCase
 {
     use PlaysGitServer;
     use SeedsAccounts;

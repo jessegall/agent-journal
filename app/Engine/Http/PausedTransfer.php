@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace App\Engine\Http;
 
+use App\Engine\Http\Exceptions\StreamLimitExceeded;
 use Closure;
 use Fiber;
 use Generator;
+use GuzzleHttp\Psr7\FnStream;
+use GuzzleHttp\Psr7\Utils;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\StreamInterface;
 
 /**
  * A request that waits once the headers of its response are in, so they can be judged before the body is read piece by
@@ -41,7 +45,7 @@ final class PausedTransfer
     public static function start(PendingRequest $client, Closure $send, int $bytesLimit): self
     {
         $waiting = $client->withOptions([
-            'sink' => new SuspendingStream($bytesLimit),
+            'sink' => self::sinkOf($bytesLimit),
             'on_headers' => static function (ResponseInterface $head): void {
                 Fiber::suspend($head);
             },
@@ -58,7 +62,32 @@ final class PausedTransfer
             $pieces[] = $next;
         }
 
-        return new self($request, $request->getReturn()->toPsrResponse(), $pieces);
+        $response = $request->getReturn();
+
+        return new self($request, $response->toPsrResponse(), $pieces === [] ? [$response->body()] : $pieces);
+    }
+
+    /**
+     * What the body is written to: it hands each piece to whoever runs the fiber and keeps nothing, and is refused once
+     * there is more than the limit.
+     */
+    private static function sinkOf(int $bytesLimit): StreamInterface
+    {
+        $length = 0;
+
+        return FnStream::decorate(Utils::streamFor(''), [
+            'write' => static function (string $piece) use (&$length, $bytesLimit): int {
+                $length += strlen($piece);
+
+                if ($length > $bytesLimit) {
+                    throw StreamLimitExceeded::of($bytesLimit);
+                }
+
+                Fiber::suspend($piece);
+
+                return strlen($piece);
+            },
+        ]);
     }
 
     /**

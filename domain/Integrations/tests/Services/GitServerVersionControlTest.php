@@ -34,7 +34,7 @@ final class GitServerVersionControlTest extends EngineTestCase
 
     public function test_a_key_that_reads_the_repository_signs_in_to_its_server(): void
     {
-        $signIn = $this->service()->signIn($this->answers('https://'.self::SERVER.'/'.self::WRITABLE.'.git'));
+        $signIn = $this->service()->signIn($this->values('https://'.self::SERVER.'/'.self::WRITABLE.'.git'));
 
         $this->assertSame(self::SERVER_KEY, $signIn->key);
         $this->assertSame(self::SERVER, $signIn->details->server->get());
@@ -52,16 +52,16 @@ final class GitServerVersionControlTest extends EngineTestCase
         string $field,
         string $reason,
     ): void {
-        $this->assertRefused($field, $reason, $this->answers($address));
+        $this->assertRefused($field, $reason, $this->values($address));
 
         Http::assertNotSent(static fn (Request $sent): bool => ! str_contains($sent->url(), self::SERVER));
     }
 
     public function test_a_key_the_server_does_not_take_is_refused_at_its_field(): void
     {
-        $answers = $this->answers('https://'.self::SERVER.'/'.self::WRITABLE.'.git', 'another-key');
+        $values = $this->values('https://'.self::SERVER.'/'.self::WRITABLE.'.git', 'another-key');
 
-        $this->assertRefused('key', 'login', $answers);
+        $this->assertRefused('key', 'login', $values);
     }
 
     #[TestWith([self::WRITABLE, RepositoryRights::Write])]
@@ -99,7 +99,7 @@ final class GitServerVersionControlTest extends EngineTestCase
     /**
      * What someone fills in.
      */
-    private function answers(string $address, string $key = self::SERVER_KEY): SignInAnswers
+    private function values(string $address, string $key = self::SERVER_KEY): SignInAnswers
     {
         return new SignInAnswers([
             'repository' => $address,
@@ -111,10 +111,10 @@ final class GitServerVersionControlTest extends EngineTestCase
     /**
      * Asserts that signing in is refused at the field for the reason.
      */
-    private function assertRefused(string $field, string $reason, SignInAnswers $answers): void
+    private function assertRefused(string $field, string $reason, SignInAnswers $values): void
     {
         try {
-            $this->service()->signIn($answers);
+            $this->service()->signIn($values);
         } catch (SignInRefused $refused) {
             $this->assertSame(__("integrations.git_server.refused.{$reason}"), $refused->getMessage());
             $this->assertSame($field, $refused->field()->get());

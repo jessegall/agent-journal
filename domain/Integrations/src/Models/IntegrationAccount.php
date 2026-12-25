@@ -25,7 +25,6 @@ use App\Engine\Search\Contracts\PrivateRecord;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Engine\Secrets\Concerns\HoldsOneTimeCode;
-use App\Engine\SignIns\Dto\SignInDetails;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\ReaderLineData;
@@ -48,6 +47,7 @@ use Domain\Integrations\Data\RenewSignInData;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
 use Domain\Integrations\Dto\IntegrationIdentity;
 use Domain\Integrations\Dto\RepositoryAddress;
+use Domain\Integrations\Dto\SealedGitServer;
 use Domain\Integrations\Dto\SealedIntegration;
 use Domain\Integrations\Dto\SealedIntegrationToken;
 use Domain\Integrations\Enums\ChatAccountAccess;
@@ -128,7 +128,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forProvider(string $provider)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
- * @method static \App\Engine\Domains\ModelQuery<static> ofGitServers()
+ * @method static \App\Engine\Domains\ModelQuery<static> onGitServers()
  * @method static \App\Engine\Domains\ModelQuery<static> onServerAs(string $server, string $username)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -321,15 +321,9 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * A connected account of the actor at a Git server, with the reference of its sealed key. A new chat reaches only the
-     * repository of its project with it.
-     *
-     * @param  Actor  $actor
-     * @param  SignInDetails  $details
-     * @param  string  $reference
-     * @return self
+     * A connected account of the actor at a Git server. A new chat reaches only the repository of its project with it.
      */
-    public static function createOnServer(Actor $actor, SignInDetails $details, string $reference): self
+    public static function createOnServer(Actor $actor, SealedGitServer $sealed): self
     {
         $account = new self();
 
@@ -337,13 +331,13 @@ final class IntegrationAccount extends RootModel implements
 
         $account->setOwnerActor($actor);
 
+        $account->server = $sealed->server;
+        $account->login = $sealed->username;
+        $account->secret_reference = $sealed->reference;
         $account->provider = GitServerVersionControl::KEY;
         $account->status = IntegrationAccountStatus::Connected;
-        $account->code_expires_at = now();
-        $account->server = $details->server;
-        $account->login = $details->username;
-        $account->secret_reference = $reference;
         $account->new_chats = ChatAccountAccess::Chosen;
+        $account->code_expires_at = now();
 
         $account->save();
 
@@ -357,11 +351,11 @@ final class IntegrationAccount extends RootModel implements
     /**
      * Puts the sealed copy of a new key in the place of the one it held, and gives back the reference it no longer uses.
      */
-    public function takeKey(string $reference): string
+    public function takeKeyOf(SealedGitServer $sealed): string
     {
         $previous = $this->secret_reference->getOrThrow(IntegrationAccountRefused::notConnected($this->number));
 
-        $this->secret_reference = $reference;
+        $this->secret_reference = $sealed->reference;
 
         $this->save();
 
@@ -1126,6 +1120,17 @@ final class IntegrationAccount extends RootModel implements
         return $this->server->getOrThrow(IntegrationAccountRefused::unavailable());
     }
 
+    /**
+     * The server its user may open repositories of; refused to anyone else, and while Git cannot sign in with it.
+     */
+    public function serverFor(Actor $user): string
+    {
+        $this->assertUsedBy($user);
+        $this->assertGivesGitAccess();
+
+        return $this->repositoryHost();
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -1517,7 +1522,7 @@ final class IntegrationAccount extends RootModel implements
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofGitServers(Builder $query): void
+    protected function onGitServers(Builder $query): void
     {
         $query->whereNotNull('server')->where('status', IntegrationAccountStatus::Connected);
     }

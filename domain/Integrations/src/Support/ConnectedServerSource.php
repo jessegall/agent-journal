@@ -45,7 +45,7 @@ final readonly class ConnectedServerSource implements GitServerSource
         $lent = array_map($this->lentIn(...), $chatIds);
 
         return IntegrationAccount::query()
-            ->ofGitServers()
+            ->onGitServers()
             ->forOwnersOrIds($this->memberIdsOf($chatIds), array_merge(...$lent))
             ->get()
             ->map(static fn (IntegrationAccount $account): string => $account->repositoryHost())

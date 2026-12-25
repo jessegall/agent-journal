@@ -19,11 +19,11 @@ defineOptions({
 
 // ----------[ Composables ]----------
 
-const { close } = useDialog();
+const dialog = useDialog();
 </script>
 
 <template>
     <div class="p-4" data-git-server-form>
-        <SignInForm :form="signInForm" cancelable @cancel="close" @done="close" />
+        <SignInForm :form="signInForm" cancelable @cancel="dialog.close" @done="dialog.close" />
     </div>
 </template>

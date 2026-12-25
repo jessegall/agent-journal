@@ -97,7 +97,11 @@ final readonly class GitAccountReader
      */
     private function connectedOnly(IntegrationAccount $account): array
     {
-        return $account->givesGitAccess() ? [$account] : [];
+        if ($account->givesGitAccess()) {
+            return [$account];
+        }
+
+        return [];
     }
 
     /**
@@ -192,7 +196,7 @@ final readonly class GitAccountReader
                 ->getOrElse(IntegrationAccount::query()->whereKey([]));
         }
 
-        return IntegrationAccount::query()->ofGitServers()->where('server', $address->host);
+        return IntegrationAccount::query()->onGitServers()->where('server', $address->host);
     }
 
     /**

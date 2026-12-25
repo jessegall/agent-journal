@@ -26,7 +26,7 @@ final class ConnectGitServerControllerTest extends EngineTestCase
 
     public function test_a_user_connects_a_server_and_sees_the_account(): void
     {
-        $response = $this->post(route('integrations.git-servers.store'), ['answers' => $this->answers()]);
+        $response = $this->post(route('integrations.git-servers.store'), ['answers' => $this->values()]);
 
         $response->assertRedirect(route('integrations.show', IntegrationAccount::query()->sole()->id));
         $this->get((string) $response->headers->get('Location'))->assertOk();
@@ -36,7 +36,7 @@ final class ConnectGitServerControllerTest extends EngineTestCase
     {
         $this->withExceptionHandling();
 
-        $this->post(route('integrations.git-servers.store'), ['answers' => $this->answers('another-key')])
+        $this->post(route('integrations.git-servers.store'), ['answers' => $this->values('another-key')])
             ->assertSessionHasErrors('key');
 
         $this->assertDatabaseCount('integration_accounts', 0);
@@ -48,7 +48,7 @@ final class ConnectGitServerControllerTest extends EngineTestCase
      *
      * @return array<string, string>
      */
-    private function answers(string $key = self::SERVER_KEY): array
+    private function values(string $key = self::SERVER_KEY): array
     {
         return [
             'repository' => 'https://'.self::SERVER.'/'.self::WRITABLE,

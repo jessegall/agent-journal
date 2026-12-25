@@ -6,13 +6,12 @@ namespace Domain\Integrations\Http\Requests;
 
 use App\Http\Requests\Concerns\ReadsSignInAnswers;
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * What someone filled in to connect a Git server.
  */
 #[Scoped]
-final class ConnectGitServerRequest extends FormRequest
+final class ConnectGitServerRequest extends IntegrationRequest
 {
     use ReadsSignInAnswers;
 }

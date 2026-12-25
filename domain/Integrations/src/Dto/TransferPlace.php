@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Dto;
 
 use Closure;
-use Illuminate\Contracts\Cache\Lock;
+use Illuminate\Cache\Lock;
 use Illuminate\Support\Carbon;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;

@@ -298,7 +298,6 @@ export type GitLogin = {
 readonly username: string,
 readonly password: string,
 };
-export type GitServerAnswer = 'open' | 'login_refused' | 'not_found';
 export type GitServerDialog = {
 signInForm: SignInFormData,
 dialogTitle: string,
@@ -306,6 +305,7 @@ step: PageComponentData,
 shownStep: StepProgressData | null,
 closeValues: Record<string, string>,
 };
+export type GitServerReply = 'open' | 'login_refused' | 'not_found';
 export type GitService = 'git-upload-pack' | 'git-receive-pack';
 export type GithubAccountsDialog = {
 layout: SetupStepLayoutData,
@@ -1400,6 +1400,11 @@ export type SavedSignInData = {
 readonly values: Record<string, string>,
 readonly grant: OAuthGrantData | null,
 readonly linkedKeys: LinkedKeyData[],
+};
+export type SealedGitServer = {
+readonly server: string,
+readonly username: string,
+readonly reference: string,
 };
 export type SealedIntegration = {
 readonly service: DescribedServiceData,

@@ -6,6 +6,8 @@ namespace Tests\Engine\Http;
 
 use App\Engine\Http\Exceptions\StreamLimitExceeded;
 use App\Engine\Http\PausedTransfer;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\Psr7;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
@@ -36,10 +38,10 @@ final class PausedTransferTest extends EngineTestCase
      */
     private function transferOf(string $body, int $limit): PausedTransfer
     {
-        Http::fake(['*' => Http::response($body, 200, ['Content-Type' => 'text/plain'])]);
+        $played = new MockHandler([new Psr7\Response(200, ['Content-Type' => 'text/plain'], $body)]);
 
         return PausedTransfer::start(
-            Http::createPendingRequest(),
+            Http::createPendingRequest()->setHandler($played),
             static fn (PendingRequest $client): Response => $client->get('https://git.example.com/pack'),
             $limit,
         );

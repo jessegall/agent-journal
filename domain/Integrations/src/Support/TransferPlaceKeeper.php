@@ -10,7 +10,7 @@ use App\Engine\Options\Some;
 use App\Engine\Settings\Contracts\Settings;
 use Domain\Integrations\Dto\TransferPlace;
 use Illuminate\Cache\CacheManager;
-use Illuminate\Contracts\Cache\Lock;
+use Illuminate\Cache\Lock;
 
 /**
  * Gives each transfer of Git a place, so agents that fetch or push much never hold every request the journal can serve.
@@ -67,7 +67,7 @@ final readonly class TransferPlaceKeeper
         for ($number = 1; $number <= $count; $number++) {
             $lock = $this->cache->lock("integrations.git.place.{$name}.{$number}", TransferPlace::SECONDS);
 
-            if ($lock->get() === true) {
+            if ($lock instanceof Lock && $lock->get() === true) {
                 return new Some($lock);
             }
         }
