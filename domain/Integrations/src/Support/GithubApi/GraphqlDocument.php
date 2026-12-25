@@ -17,7 +17,7 @@ final class GraphqlDocument
     /**
      * Every token of the language: texts, comments, a spread, names, numbers, marks, and what separates them.
      */
-    private const string TOKEN = '/\G(?:"(?:\\\\.|[^"\\\\\r\n])*"|#[^\r\n]*|\.\.\.|[A-Za-z_]\w*'
+    private const string TOKEN = '/\G(?:"[^"\\\\\r\n]*+(?:\\\\.[^"\\\\\r\n]*+)*+"|#[^\r\n]*|\.\.\.|[A-Za-z_]\w*'
         .'|-?\d[\w.+-]*|[{}()\[\]:!$@=|&]|[\s,]+)/u';
 
     /**
