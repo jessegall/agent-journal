@@ -591,6 +591,7 @@ export const texts = {
     "core.frontend.shell.navigation_list.more_pages": "More pages",
     "core.frontend.shell.navigation_list.pages": "Pages",
     "core.frontend.sign_in.not_kept": ":field is not kept",
+    "core.frontend.sign_in.paste": "Paste a secret",
     "core.frontend.sign_in.remove_secret": "Remove secret",
     "core.frontend.sign_in.submit": "Sign in",
     "core.frontend.tabs.close": "Close :label",

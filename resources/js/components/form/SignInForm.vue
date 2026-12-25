@@ -10,7 +10,8 @@ import { translate } from "@shared/translate";
 
 /**
  * The form someone signs in to a service with. A field the service only needs at times comes as a step of its own, once
- * the service asks for it. What is typed is never kept by the browser.
+ * the service asks for it. A key someone made at the service can be pasted in place of it all, when the service takes one.
+ * What is typed is never kept by the browser.
  */
 
 // ----------[ Types ]----------
@@ -36,6 +37,7 @@ const emit = defineEmits<{
 
 const savedKeys = ref<Record<string, SavedKey | null>>({});
 const laterField = ref<SignInFieldData | null>(null);
+const isPasting = ref(false);
 
 const typed = useForm({
     answers: {} as Record<string, string>,
@@ -43,7 +45,9 @@ const typed = useForm({
 
 // ----------[ Computed ]----------
 
-const firstFields = computed(() => props.form.fields.filter((field) => field.laterStep === null));
+const askedFields = computed(() => props.form.fields.filter((field) => field.laterStep === null));
+const firstFields = computed(() => (isPasting.value ? props.form.pastedKeyFields : askedFields.value));
+const canPaste = computed(() => props.form.pastedKeyFields.length > 0 && !isPasting.value && !laterField.value);
 const shownFields = computed(() => (laterField.value ? [laterField.value] : firstFields.value));
 const errors = computed(() => typed.errors as Record<string, string | undefined>);
 const isFilled = computed(() => shownFields.value.every((field) => typed.answers[field.name] || savedKeyOf(field)));
@@ -102,15 +106,22 @@ function showStepOf(refused: Record<string, string>, sentField: SignInFieldData 
     laterField.value = needed;
 }
 
+function paste(): void {
+    typed.clearErrors();
+    isPasting.value = true;
+}
+
 function goBack(): void {
     typed.clearErrors();
     laterField.value = null;
+    isPasting.value = false;
 }
 
 function finish(): void {
     typed.reset("answers");
     savedKeys.value = {};
     laterField.value = null;
+    isPasting.value = false;
 
     emit("done");
 }
@@ -155,7 +166,7 @@ function finish(): void {
             <PrimaryButton type="submit" :pending="typed.processing" :disabled="!isFilled" data-sign-in-submit>
                 {{ submitLabel }}
             </PrimaryButton>
-            <template v-if="laterField">
+            <template v-if="laterField || isPasting">
                 <GhostButton data-sign-in-back @click="goBack">{{ translate("core.frontend.words.back") }}</GhostButton>
             </template>
             <template v-else-if="cancelable">
@@ -164,6 +175,11 @@ function finish(): void {
                 </GhostButton>
             </template>
             <span>{{ notKept }}</span>
+            <template v-if="canPaste">
+                <GhostButton class="ml-auto" data-sign-in-paste @click="paste">
+                    {{ translate("core.frontend.sign_in.paste") }}
+                </GhostButton>
+            </template>
         </div>
     </form>
 </template>

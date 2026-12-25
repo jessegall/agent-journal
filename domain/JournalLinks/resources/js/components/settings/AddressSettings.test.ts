@@ -35,6 +35,7 @@ const signIn: TunnelSignInData = {
                 laterStep: null,
             },
         ],
+        pastedKeyFields: [],
         storeHref: "/journal-tunnels/tunler/sign-in",
         keyPicker: null,
     },

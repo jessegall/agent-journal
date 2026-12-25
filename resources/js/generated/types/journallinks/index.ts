@@ -158,6 +158,7 @@ readonly receivedNumber: number,
 };
 export type JournalTunnelResource = {
 readonly id: string,
+readonly signerActorId: string | null,
 readonly provider: string,
 readonly name: string,
 readonly server: string | null,
@@ -166,6 +167,10 @@ readonly state: TunnelStatus,
 readonly address: string | null,
 readonly isAddressKept: boolean,
 readonly changedAt: string | null,
+readonly username: string | null,
+readonly ownAddress: string | null,
+readonly isKeyShared: boolean,
+readonly signedInAt: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
 };
@@ -273,6 +278,12 @@ readonly updatedAt: string,
 readonly root: JournalLinkResource | null,
 };
 export type RemoteMemberType = 'user' | 'agent';
+export type TunlerLogin = {
+readonly server: string,
+readonly username: string,
+readonly password: string,
+readonly masterPassword: string | null,
+};
 export type TunnelChoiceData = {
 readonly value: string,
 readonly label: string,

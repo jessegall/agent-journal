@@ -14,6 +14,7 @@ use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Dto\TunnelRequest;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Tunnels\Tunler;
+use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -81,6 +82,8 @@ final class TunlerTest extends EngineTestCase
     #[TestWith([' https://Tunler.example.com/ '])]
     public function test_a_server_is_kept_by_its_name_alone(string $typed): void
     {
+        Http::fake(['https://tunler.example.com/*' => Http::response(['version' => 'v0.2.2'])]);
+
         $answers = new SignInAnswers([
             'server' => $typed,
             'secret' => 'the-key',
@@ -97,7 +100,6 @@ final class TunlerTest extends EngineTestCase
     #[TestWith(['server', 'localhost'])]
     #[TestWith(['server', ''])]
     #[TestWith(['secret', "a key\nwith lines"])]
-    #[TestWith(['secret', ''])]
     public function test_what_cannot_be_used_is_refused_at_its_field(string $field, string $typed): void
     {
         $answers = new SignInAnswers([
@@ -106,10 +108,14 @@ final class TunlerTest extends EngineTestCase
             $field => $typed,
         ]);
 
+        Http::fake();
+
         try {
             $this->app->make(Tunler::class)->signIn($answers);
         } catch (SignInRefused $refused) {
             $this->assertSame($field, $refused->field()->get());
+
+            Http::assertNothingSent();
 
             return;
         }

@@ -7,13 +7,16 @@ namespace Domain\JournalLinks\Tunnels;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\SignIns\Contracts\PastedKeyService;
 use App\Engine\SignIns\Data\SignInFieldData;
+use App\Engine\SignIns\Data\SignInStepData;
 use App\Engine\SignIns\Dto\SignIn;
 use App\Engine\SignIns\Dto\SignInAnswers;
 use App\Engine\SignIns\Dto\SignInDetails;
 use App\Engine\SignIns\Enums\SignInFieldType;
 use App\Engine\SignIns\Exceptions\SignInRefused;
 use Domain\JournalLinks\Contracts\Tunnel;
+use Domain\JournalLinks\Dto\TunlerLogin;
 use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Dto\TunnelRequest;
 use Domain\JournalLinks\Enums\TunnelStatus;
@@ -25,16 +28,33 @@ use SensitiveParameter;
  * Tunler, which leads a name on a server of the user's own to the door. The name stays with the account that took it
  * first, so the address is the same at each start.
  */
-final readonly class Tunler implements Tunnel
+final readonly class Tunler implements PastedKeyService, Tunnel
 {
-    private const string SERVER = 'server';
+    public const string SERVER = 'server';
 
-    private const string SECRET = 'secret';
+    public const string USERNAME = 'username';
+
+    public const string PASSWORD = 'password';
+
+    /**
+     * The password of the server itself, which makes a new account.
+     */
+    public const string MASTER_PASSWORD = 'master_password';
+
+    /**
+     * A secret someone made at the server themselves.
+     */
+    public const string SECRET = 'secret';
 
     /**
      * The name of a server on the internet.
      */
     private const string SERVER_NAME = '/^([a-z0-9-]+\.)+[a-z][a-z0-9-]+$/D';
+
+    /**
+     * What a user name may be at the server.
+     */
+    private const string USERNAME_FORM = '/^[a-z0-9]([a-z0-9._@+-]{0,62}[a-z0-9])?$/D';
 
     private const string FILE = '/opt/sharing/bin/tunler';
 
@@ -49,6 +69,8 @@ final readonly class Tunler implements Tunnel
      * How the refusal of a key ends, or what it says without one.
      */
     private const string NO_KEY = '~^rejected by server: .*\(401 |^not logged in to ~';
+
+    public function __construct(private TunlerServer $servers) {}
 
     /**
      * {@inheritDoc}
@@ -74,13 +96,26 @@ final readonly class Tunler implements Tunnel
     #[Override]
     public function signInFields(): array
     {
-        $server = __('journal-links.tunler.server');
-        $secret = __('journal-links.tunler.secret');
+        $newAccount = new SignInStepData(
+            __('journal-links.tunler.new_account'),
+            __('journal-links.tunler.create_account'),
+        );
 
         return [
-            new SignInFieldData(self::SERVER, $server, note: new Some(__('journal-links.tunler.server_note'))),
-            new SignInFieldData(self::SECRET, $secret, SignInFieldType::Key),
+            self::serverField(),
+            self::field(self::USERNAME, SignInFieldType::Text),
+            self::field(self::PASSWORD, SignInFieldType::Password),
+            self::field(self::MASTER_PASSWORD, SignInFieldType::Password, new Some($newAccount)),
         ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function pastedKeyFields(): array
+    {
+        return [self::serverField(), self::field(self::SECRET, SignInFieldType::Key)];
     }
 
     /**
@@ -91,7 +126,22 @@ final readonly class Tunler implements Tunnel
     {
         $server = self::serverNameIn($answers);
 
-        return new SignIn($answers->keyOf(self::SECRET), new SignInDetails(server: new Some($server)));
+        if ($answers->find(self::SECRET)->isDefined()) {
+            return $this->signInWithSecret($server, $answers->keyOf(self::SECRET));
+        }
+
+        $login = new TunlerLogin(
+            $server,
+            self::usernameIn($answers),
+            $answers->valueOf(self::PASSWORD),
+            $answers->find(self::MASTER_PASSWORD),
+        );
+
+        $this->servers->assertAnswersAt($server);
+
+        $details = new SignInDetails(new Some($login->username), new Some($server));
+
+        return new SignIn($this->servers->secretFor($login), $details, isKeyShared: false);
     }
 
     /**
@@ -138,6 +188,59 @@ final readonly class Tunler implements Tunnel
     }
 
     /**
+     * Signs in with a secret that was made at the server, which goes on working wherever else it is used.
+     *
+     * @throws SignInRefused
+     */
+    private function signInWithSecret(string $server, #[SensitiveParameter] string $secret): SignIn
+    {
+        $this->servers->assertAnswersAt($server);
+        $this->servers->assertTakes($server, $secret);
+
+        return new SignIn($secret, new SignInDetails(server: new Some($server)));
+    }
+
+    /**
+     * The field of the server, which both ways to sign in start with.
+     */
+    private static function serverField(): SignInFieldData
+    {
+        return self::field(self::SERVER, SignInFieldType::Text);
+    }
+
+    /**
+     * The field with its label and its note.
+     *
+     * @param  string  $name
+     * @param  SignInFieldType  $type
+     * @param  Option<SignInStepData>  $laterStep
+     * @return SignInFieldData
+     */
+    private static function field(string $name, SignInFieldType $type, Option $laterStep = new None()): SignInFieldData
+    {
+        $label = __("journal-links.tunler.fields.{$name}");
+        $note = new Some(__("journal-links.tunler.notes.{$name}"));
+
+        return new SignInFieldData($name, $label, $type, $note, $laterStep);
+    }
+
+    /**
+     * The user name as the server writes it.
+     *
+     * @throws SignInRefused
+     */
+    private static function usernameIn(SignInAnswers $answers): string
+    {
+        $username = strtolower(trim($answers->valueOf(self::USERNAME)));
+
+        if (preg_match(self::USERNAME_FORM, $username) !== 1) {
+            throw SignInRefused::at(self::USERNAME, __('journal-links.tunler.refused.characters'));
+        }
+
+        return $username;
+    }
+
+    /**
      * The bare name of the server that was filled in, with or without the https in front of it that is copied along.
      *
      * @throws SignInRefused
@@ -152,7 +255,7 @@ final readonly class Tunler implements Tunnel
             ->toString();
 
         if (preg_match(self::SERVER_NAME, $server) !== 1) {
-            throw SignInRefused::notValid(self::SERVER);
+            throw SignInRefused::at(self::SERVER, __('journal-links.tunler.refused.no_server'));
         }
 
         return $server;

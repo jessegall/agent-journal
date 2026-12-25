@@ -3287,6 +3287,7 @@ readonly laterStep: SignInStepData | null,
 export type SignInFieldType = 'text' | 'password' | 'key';
 export type SignInFormData = {
 readonly fields: SignInFieldData[],
+readonly pastedKeyFields: SignInFieldData[],
 readonly storeHref: string,
 readonly keyPicker: PageComponentData | null,
 };

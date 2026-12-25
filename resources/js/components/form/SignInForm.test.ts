@@ -47,6 +47,10 @@ const form: SignInFormData = {
             laterStep: { title: "New account", submit: "Create account" },
         },
     ],
+    pastedKeyFields: [
+        { name: "server", label: "Server", type: "text", note: null, laterStep: null },
+        { name: "secret", label: "Secret", type: "key", note: null, laterStep: null },
+    ],
     storeHref: "/sign-in",
     keyPicker: null,
 };
@@ -95,5 +99,25 @@ describe("the form of a sign-in", () => {
         await view.get("[data-sign-in-back]").trigger("click");
 
         expect(view.get<HTMLInputElement>("[data-sign-in-field=username] input").element.value).toBe("smith");
+    });
+
+    it("takes a pasted secret in place of a password, for the same server", async () => {
+        const view = await filledIn();
+
+        await view.get("[data-sign-in-paste]").trigger("click");
+
+        expect(view.get<HTMLInputElement>("[data-sign-in-field=server] input").element.value).toBe("tunnel.example");
+        expect(view.find("[data-sign-in-field=password]").exists()).toBe(false);
+
+        await view.get("[data-sign-in-field=secret] input").setValue("from-my-computer");
+        await view.get("form").trigger("submit");
+
+        expect(submitted[0].data.answers).toEqual({ server: "tunnel.example", secret: "from-my-computer" });
+    });
+
+    it("offers no secret to paste for a service that takes none", () => {
+        const view = mount(SignInForm, { props: { form: { ...form, pastedKeyFields: [] } } });
+
+        expect(view.find("[data-sign-in-paste]").exists()).toBe(false);
     });
 });

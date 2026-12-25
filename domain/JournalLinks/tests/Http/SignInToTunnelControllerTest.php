@@ -9,6 +9,9 @@ use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Tunnels\TunnelKeySafe;
 use Domain\Secrets\Commands\DeleteSecret\DeleteSecretCommand;
 use Domain\Secrets\Tests\Support\SeedsSecrets;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -67,6 +70,32 @@ final class SignInToTunnelControllerTest extends EngineTestCase
         $this->post($this->address(), ['answers' => ['authtoken' => 'two words']])->assertSessionHasErrors('authtoken');
 
         $this->assertStringNotContainsString('two words', json_encode(session()->all(), JSON_THROW_ON_ERROR));
+    }
+
+    public function test_a_password_goes_to_the_server_as_it_was_typed_and_is_kept_nowhere(): void
+    {
+        $this->actingOwner();
+
+        Http::fake([
+            'https://tunnel.example/_tunler/version' => Http::response(['version' => 'v0.2.2']),
+            'https://tunnel.example/_tunler/login' => Http::response(['secret' => 'made-for-the-journal']),
+        ]);
+
+        $this->post(route('journal-tunnels.sign-in', 'tunler'), ['answers' => [
+            'server' => 'tunnel.example',
+            'username' => 'smith',
+            'password' => ' bikes and parts ',
+        ]])->assertSessionHasNoErrors();
+
+        Http::assertSent(static fn (Request $request): bool => (
+            ($request->data()['password'] ?? '') === ' bikes and parts '
+        ));
+
+        $rows = json_encode(DB::table('journal_tunnels')->get(), JSON_THROW_ON_ERROR);
+
+        $this->assertSame('made-for-the-journal', $this->keyOf(JournalTunnel::of('tunler')));
+        $this->assertStringNotContainsString('bikes and parts', $rows);
+        $this->assertStringNotContainsString('bikes and parts', json_encode(session()->all(), JSON_THROW_ON_ERROR));
     }
 
     public function test_only_an_owner_opens_the_journal_to_the_outside(): void

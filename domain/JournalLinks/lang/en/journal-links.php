@@ -157,10 +157,28 @@ return [
 
     // ----------[ Tunler ]----------
 
+    'tunler.create_account' => 'Create account',
+    'tunler.fields.master_password' => 'Password of the server',
+    'tunler.fields.password' => 'Password',
+    'tunler.fields.secret' => 'Secret',
+    'tunler.fields.server' => 'Server',
+    'tunler.fields.username' => 'User name',
     'tunler.name' => 'Tunler',
-    'tunler.secret' => 'Secret',
-    'tunler.server' => 'Server',
-    'tunler.server_note' => 'From whoever runs it',
+    'tunler.new_account' => 'New account',
+    'tunler.notes.master_password' => 'From whoever runs the server',
+    'tunler.notes.password' => 'Your own choice · At least 8 characters',
+    'tunler.notes.secret' => 'From tunler login on your computer',
+    'tunler.notes.server' => 'From whoever runs it',
+    'tunler.notes.username' => 'Your own choice',
+    'tunler.refused.characters' => 'Letters, digits and . _ @ + -',
+    'tunler.refused.no_server' => 'No Tunler server',
+    'tunler.refused.not_allowed' => 'Not allowed here',
+    'tunler.refused.not_reached' => 'Not reached',
+    'tunler.refused.taken' => 'Taken',
+    'tunler.refused.taken_or_wrong' => 'Taken, or wrong password',
+    'tunler.refused.too_short' => 'At least 8 characters',
+    'tunler.refused.try_later' => 'Try again in :count min',
+    'tunler.refused.wrong' => 'Wrong',
 
     // ----------[ Tunnel ]----------
 

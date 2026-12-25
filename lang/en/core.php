@@ -743,6 +743,7 @@ return [
     'frontend.shared.format.this_day' => 'Today',
     'frontend.shared.format.day_before' => 'Yesterday',
     'frontend.sign_in.not_kept' => ':field is not kept',
+    'frontend.sign_in.paste' => 'Paste a secret',
     'frontend.sign_in.remove_secret' => 'Remove secret',
     'frontend.sign_in.submit' => 'Sign in',
     'frontend.navigation.path' => 'Path',
