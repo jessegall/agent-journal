@@ -13,7 +13,7 @@ fail() {
 
 # Makes the folder all temporary files stand in, which goes however the script ends.
 make_work_folder() {
-    WORK=$(mktemp -d)
+    WORK=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX")
     trap 'rm -rf -- "$WORK"' EXIT
     trap 'exit 143' HUP INT TERM
 }

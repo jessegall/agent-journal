@@ -15,6 +15,8 @@ set -u
 . "$JOURNAL_BUNDLE/lib/transfer-files.sh"
 . "$JOURNAL_BUNDLE/lib/agent-guides.sh"
 . "$JOURNAL_BUNDLE/lib/headless.sh"
+. "$JOURNAL_BUNDLE/lib/link-files.sh"
+. "$JOURNAL_BUNDLE/lib/temporary-folder.sh"
 . "$JOURNAL_BUNDLE/lib/live-screen.sh"
 . "$JOURNAL_BUNDLE/lib/start-screen.sh"
 . "$JOURNAL_BUNDLE/lib/continue-chat.sh"
@@ -27,6 +29,7 @@ FILES_SCREEN='/terminal/menus/v1/project-files?alone=yes'
 
 main() {
     local JOURNAL_ORIGIN JOURNAL_SCREEN_KEY
+    use_temporary_root
     # The journal's screens a choice leads to are read from here, with the folder's key.
     JOURNAL_ORIGIN=$(cat "$JOURNAL_SERVER_FOLDER/origin")
     JOURNAL_SCREEN_KEY=$(cat "$JOURNAL_SERVER_FOLDER/key")
@@ -163,7 +166,7 @@ open_project_files() {
     local folder status=0
     has_menu_terminal || return 1
     require_safe_origin "$1"
-    folder=$(mktemp -d) || return 1
+    folder=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX") || return 1
     fetch_screen "$1" "$2" "$FILES_SCREEN" "$folder/screen.json" 20 || status=$?
     [ "$status" -ne 0 ] || run_screen "$folder/screen.json" || :
     rm -rf -- "$folder"

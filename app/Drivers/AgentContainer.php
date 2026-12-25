@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use Illuminate\Support\Str;
+
 /**
  * The container an agent's turns and processes run in: its name, and the folder the journal shares with it.
  */
@@ -21,7 +23,34 @@ final readonly class AgentContainer
      */
     public const string TURN_PROCESS = 'turn';
 
+    /**
+     * How the name of the shared folder starts, before the id of the actor.
+     */
+    private const string SHARED_FOLDER_PREFIX = 'agent-';
+
     public function __construct(private string $actorId) {}
+
+    /**
+     * The actors whose containers shared one of these folders; any other folder is left out.
+     *
+     * @param  array<int, string>  $folders
+     * @return list<string>
+     */
+    public static function actorIdsOf(array $folders): array
+    {
+        $names = array_map(basename(...), $folders);
+        $shared = array_filter($names, static fn (string $name): bool => str_starts_with($name, self::SHARED_FOLDER_PREFIX));
+
+        return array_values(array_map(self::actorIdIn(...), $shared));
+    }
+
+    /**
+     * The id of the actor in the name of a shared folder.
+     */
+    private static function actorIdIn(string $name): string
+    {
+        return Str::after($name, self::SHARED_FOLDER_PREFIX);
+    }
 
     /**
      * The container's name in Docker.
@@ -38,7 +67,7 @@ final readonly class AgentContainer
     {
         $folder = strtolower($this->actorId);
 
-        return "{$root}/agent-{$folder}";
+        return "{$root}/".self::SHARED_FOLDER_PREFIX.$folder;
     }
 
     /**

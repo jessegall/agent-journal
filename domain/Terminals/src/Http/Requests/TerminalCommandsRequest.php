@@ -136,6 +136,16 @@ final class TerminalCommandsRequest extends HookRequest
     }
 
     /**
+     * How many bytes the temporary files of agents on the machine take; none when it did not measure them.
+     *
+     * @return Option<int>
+     */
+    public function temporaryBytes(): Option
+    {
+        return Option::when($this->has('temporaryKilobytes'), max(0, $this->integer('temporaryKilobytes')) * 1024);
+    }
+
+    /**
      * Whether the machine was to remove the copy, and kept it for what it holds now.
      */
     public function hasKeptCopy(): bool

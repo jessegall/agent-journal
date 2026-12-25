@@ -13,7 +13,7 @@ main() {
     local origin folder
     origin=$(head -n 1 "$JOURNAL_ORIGIN_FILE") || exit 1
     keep_work_folder
-    folder=$(mktemp -d) || exit 1
+    folder=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX") || exit 1
     show_settings "$origin" "$folder"
 }
 

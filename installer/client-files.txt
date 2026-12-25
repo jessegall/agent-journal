@@ -47,6 +47,8 @@ lib/end-programs.sh	resources/terminal/lib/end-programs.sh
 lib/headless.sh	domain/Terminals/resources/terminal/lib/headless.sh
 lib/journal-programs.sh	resources/terminal/lib/journal-programs.sh
 lib/journal-updates.sh	domain/Terminals/resources/terminal/lib/journal-updates.sh
+lib/left-ends.sh	resources/terminal/lib/left-ends.sh
+lib/link-files.sh	domain/Terminals/resources/terminal/lib/link-files.sh
 lib/linked-folders.sh	domain/Projects/resources/terminal/lib/linked-folders.sh
 lib/live-screen.sh	domain/Terminals/resources/terminal/lib/live-screen.sh
 lib/machine-memory.sh	domain/Terminals/resources/terminal/lib/machine-memory.sh
@@ -66,6 +68,7 @@ lib/running-chats.sh	domain/Terminals/resources/terminal/lib/running-chats.sh
 lib/screen-requests.sh	domain/Terminals/resources/terminal/lib/screen-requests.sh
 lib/sessions/claude.sh	resources/terminal-drivers/claude/lib/sessions/claude.sh
 lib/sessions/codex.sh	resources/terminal-drivers/codex/lib/sessions/codex.sh
+lib/sign-ins/codex.txt	resources/terminal-drivers/codex/lib/sign-ins/codex.txt
 lib/signed-request.sh	resources/terminal/lib/signed-request.sh
 lib/start-again.sh	domain/Terminals/resources/terminal/lib/start-again.sh
 lib/start-screen.sh	domain/Terminals/resources/terminal/lib/start-screen.sh
@@ -74,7 +77,9 @@ lib/staying/codex.txt	resources/terminal-drivers/codex/lib/staying/codex.txt
 lib/sweep-chats.sh	resources/terminal/lib/sweep-chats.sh
 lib/sweep-containers.sh	resources/terminal/lib/sweep-containers.sh
 lib/sweep-copies.sh	resources/terminal/lib/sweep-copies.sh
+lib/sweep-temporary.sh	resources/terminal/lib/sweep-temporary.sh
 lib/switch-key.sh	domain/Terminals/resources/terminal/lib/switch-key.sh
+lib/temporary-folder.sh	resources/terminal/lib/temporary-folder.sh
 lib/terminal-display.sh	domain/Terminals/resources/terminal/lib/terminal-display.sh
 lib/texts.sh	resources/terminal/lib/texts.sh
 lib/transfer-files.sh	domain/Projects/resources/terminal/lib/transfer-files.sh

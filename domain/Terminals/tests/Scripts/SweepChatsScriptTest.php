@@ -51,6 +51,67 @@ final class SweepChatsScriptTest extends EngineTestCase
         $launcher->stop(0);
     }
 
+    public function test_the_folder_goes_only_once_the_journal_has_the_end_of_each_process(): void
+    {
+        $chat = "{$this->chats}/01man2y684293d1728s25ysnqt";
+        $end = "{$chat}/processes/01man2y684293d1728s25ysnqx.log.exit";
+
+        File::ensureDirectoryExists(dirname($end));
+        File::put($end, "key-of-the-process\n{\"signal\":\"stopped\"}\n");
+
+        $this->look(['doneChats' => [basename($chat)]]);
+        $this->assertFileExists($end);
+
+        File::put($end, "key-of-the-process\n{\"signal\":\"stopped\"}\n");
+        File::delete("{$this->chats}/.chats-checked");
+
+        $this->environment['STATUS'] = '200';
+        $this->look(['doneChats' => [basename($chat)]]);
+        $this->assertDirectoryDoesNotExist($chat);
+    }
+
+    public function test_one_look_removes_only_some_of_many_folders(): void
+    {
+        $runs = array_map(
+            static fn (int $number): string => '01man2y684293d1728s25ysn'.str_pad((string) $number, 2, '0', STR_PAD_LEFT),
+            range(1, 21),
+        );
+
+        foreach ($runs as $run) {
+            File::ensureDirectoryExists("{$this->chats}/{$run}/projects");
+        }
+
+        $this->look(['doneChats' => $runs]);
+
+        $this->assertSame(["{$this->chats}/{$runs[20]}"], File::glob("{$this->chats}/01man2y684293d1728s25ysn*"));
+    }
+
+    public function test_a_sign_in_goes_from_a_chat_whose_run_broke_off(): void
+    {
+        $broken = "{$this->chats}/01man2y684293d1728s25ysnqt";
+        $running = "{$this->chats}/01man2y684293d1728s25ysnqv";
+        $starting = "{$this->chats}/01man2y684293d1728s25ysnqw";
+
+        foreach ([$broken, $running, $starting] as $chat) {
+            File::ensureDirectoryExists($chat);
+            File::put("{$chat}/auth.json", '{}');
+        }
+
+        touch("{$broken}/auth.json", time() - 11 * 60);
+        touch("{$running}/auth.json", time() - 11 * 60);
+
+        $launcher = $this->runChat(basename($running), "{$this->folder}/project");
+
+        $this->look([]);
+
+        $this->assertFileDoesNotExist("{$broken}/auth.json");
+        $this->assertDirectoryExists($broken);
+        $this->assertFileExists("{$running}/auth.json");
+        $this->assertFileExists("{$starting}/auth.json");
+
+        $launcher->stop(0);
+    }
+
     public function test_a_copy_a_user_started_a_chat_in_goes_a_day_after_its_last_change(): void
     {
         $copy = $this->datedCopyOf('20261221-101500');

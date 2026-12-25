@@ -6,7 +6,7 @@
 # as a new transfer.
 move_files() {
     local origin=$1 key=$2 direction=$3 folder transfer
-    folder=$(mktemp -d) || return 0
+    folder=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX") || return 0
     while :; do
         run_behind_screen comparing "$folder" start "$direction" || break
         [ ! -f "$folder/fault" ] || { show_transfer_fault "$folder/fault"; break; }
@@ -43,7 +43,7 @@ action_run_transfer() {
 # Asks on this machine before any file moves: this folder and what the move replaces, with keeping the files first.
 confirm_transfer() {
     local direction=$1 values status=0
-    values=$(mktemp) || return 1
+    values=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || return 1
     jq -n --arg folder "$JOURNAL_PROJECT_ROOT" '{folder: $folder}' > "$values"
     run_screen "$JOURNAL_BUNDLE/transfer/confirm-$direction.json" "$values" > /dev/null || status=1
     rm -f -- "$values"

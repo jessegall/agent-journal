@@ -39,12 +39,12 @@ final readonly class FinishedChatReader
         $runs = DriverRun::query()->whereKey($runIds)->get(['id', 'actor_id', 'subject']);
         $actorIds = $runs->pluck('actor_id')->unique()->values()->all();
 
-        $shownActorIds = $this->agents->findMany(AgentFilters::forActors($actorIds)->undismissed(), new ActorIds());
+        $retainedActorIds = $this->agents->findMany(AgentFilters::forActors($actorIds)->retained(), new ActorIds());
         $inboxIds = $this->existingInboxIdsOf($runs);
 
         return $runs
             ->whereNotIn('actor_id', $this->busyActorIdsAmong($actorIds, $copyBranches))
-            ->filter(static fn (DriverRun $run): bool => ! in_array($run->actor_id, $shownActorIds, true)
+            ->filter(static fn (DriverRun $run): bool => ! in_array($run->actor_id, $retainedActorIds, true)
                 || InboxSubject::inboxIdOf($run->subject)->filterNot($inboxIds->contains(...))->isDefined())
             ->pluck('id')
             ->values()

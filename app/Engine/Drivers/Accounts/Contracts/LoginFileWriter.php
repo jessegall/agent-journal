@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Accounts\Contracts;
 
 use App\Engine\Drivers\Accounts;
+use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Option;
 use Illuminate\Container\Attributes\Bind;
@@ -61,6 +62,17 @@ interface LoginFileWriter
      * Copies the session transcripts of one account to another, so agents moved there resume where they were.
      */
     public function copySessions(string $accountId, string $newAccountId): void;
+
+    /**
+     * Removes the transcripts of the session from the folder of every one of the accounts, as agents that moved took a copy
+     * along.
+     *
+     * @param  string  $sessionId
+     * @param  list<string>  $accountIds
+     *
+     * @throws AccountRefused while one of them is still there
+     */
+    public function removeSession(string $sessionId, array $accountIds): void;
 
     /**
      * The path of the account's login file for the provider.

@@ -76,6 +76,7 @@ use App\Engine\Sessions\Commands\CloseWorkScope\CloseWorkScopeCommand;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\CutOffDriverRun\CutOffDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Commands\ForgetAgentSessions\ForgetAgentSessionsCommand;
 use App\Engine\Sessions\Commands\LeaveCutOffRun\LeaveCutOffRunCommand;
 use App\Engine\Sessions\Commands\OpenObservedRun\OpenObservedRunCommand;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
@@ -305,6 +306,7 @@ final class CoreClassRegistry
         ReuseRunTokenCommand::class,
         AddRunSubjectCommand::class,
         StartFreshSessionCommand::class,
+        ForgetAgentSessionsCommand::class,
         CreateLocalAccountCommand::class,
         DeleteAccountCommand::class,
         ShareAccountCommand::class,
