@@ -46,6 +46,7 @@ final readonly class StatusSections
         $query->reorder()->orderByRaw("case status{$whens} end", $places);
 
         $sorted = $query->getQuery();
+
         $sorted->orders = [...$sorted->orders ?? [], ...$before->orders ?? []];
 
         $sorted->addBinding($before->getRawBindings()['order'], 'order');

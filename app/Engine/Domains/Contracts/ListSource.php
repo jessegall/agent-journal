@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains\Contracts;
 
-use App\Engine\Domains\RecordPlaces;
+use App\Engine\Domains\GroupSliceTable;
 use App\Engine\Domains\RecordTally;
 use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\ReloadSignalReader;
@@ -53,14 +53,14 @@ interface ListSource
     public function tallies(array $columns, callable $filter): array;
 
     /**
-     * The records the filter leaves in each of the places, the first ones of each in their order; none where the source
+     * The records the filter leaves in each of the slices, by the number of their group; none where the source
      * cannot say.
      *
-     * @param  RecordPlaces  $places
+     * @param  GroupSliceTable  $slices
      * @param  callable(Builder<covariant Model>): void  $filter
      * @return array<int, list<TRecord&Model>>
      */
-    public function firstOfEach(RecordPlaces $places, callable $filter): array;
+    public function firstOfEach(GroupSliceTable $slices, callable $filter): array;
 
     /**
      * The event groups that change the records; none for records that name none.

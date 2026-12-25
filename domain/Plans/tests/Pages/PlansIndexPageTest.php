@@ -132,6 +132,7 @@ final class PlansIndexPageTest extends EngineTestCase
         $this->dispatch(
             new UpdateTaskCommand($done->id, UpdateTaskData::new(status: TaskStatus::Completed, outcome: 'Fixed.')),
         );
+
         $this->dispatch(new UpdateTaskCommand($testing->id, UpdateTaskData::new(status: TaskStatus::Testing)));
 
         $this->get('/plans')->assertInertia(fn (AssertableInertia $page) => $page

@@ -55,6 +55,10 @@ final readonly class RecordOwnerReaderExtension implements ReaderExtension
     #[Override]
     public function reloadSignals(RecordReference $record): array
     {
-        return $this->sharing->actionsFor($record) === [] ? [] : [RecordShareEvent::class];
+        if ($this->sharing->actionsFor($record) === []) {
+            return [];
+        }
+
+        return [RecordShareEvent::class];
     }
 }

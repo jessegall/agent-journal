@@ -6,11 +6,8 @@ namespace Domain\Projects\Support;
 
 use App\Engine\Records\Contracts\AudienceSource;
 use App\Engine\Records\Dto\Audience;
-use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Contracts\WorkingProjectReader;
-use Domain\Projects\Dto\ProjectName;
-use Domain\Projects\ProjectFilters;
-use Domain\Projects\ProjectNames;
+use Domain\Projects\Models\Project;
 use Override;
 
 /**
@@ -23,7 +20,7 @@ final readonly class ProjectAudience implements AudienceSource
      */
     private const int PROJECT_MAXIMUM = 500;
 
-    public function __construct(private WorkingProjectReader $working, private ProjectsApi $projects) {}
+    public function __construct(private WorkingProjectReader $working) {}
 
     /**
      * {@inheritDoc}
@@ -40,8 +37,11 @@ final readonly class ProjectAudience implements AudienceSource
     #[Override]
     public function offered(): array
     {
-        return $this->projects->findMany(ProjectFilters::all()->limit(self::PROJECT_MAXIMUM), new ProjectNames())
-            ->sortBy(static fn (ProjectName $project): string => $project->name)
+        return Project::query()
+            ->newestNumberFirst()
+            ->limit(self::PROJECT_MAXIMUM)
+            ->pluck('name', 'id')
+            ->sort()
             ->keys()
             ->map(Audience::ofProject(...))
             ->values()
@@ -60,9 +60,6 @@ final readonly class ProjectAudience implements AudienceSource
             return [];
         }
 
-        return $this->projects
-            ->findMany(ProjectFilters::all()->only(array_column($ofProjects, 'id')), new ProjectNames())
-            ->map(static fn (ProjectName $project): string => $project->name)
-            ->all();
+        return Project::query()->whereKey(array_column($ofProjects, 'id'))->pluck('name', 'id')->all();
     }
 }

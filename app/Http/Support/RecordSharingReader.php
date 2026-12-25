@@ -51,6 +51,9 @@ final readonly class RecordSharingReader
             return __('core.list.shared_with.one', ['name' => $name]);
         }
 
-        return __('core.list.shared_with.more', ['name' => $name, 'count' => $moreCount]);
+        return __('core.list.shared_with.more', [
+            'name' => $name,
+            'count' => $moreCount,
+        ]);
     }
 }

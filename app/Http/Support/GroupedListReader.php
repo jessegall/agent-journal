@@ -7,8 +7,8 @@ namespace App\Http\Support;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Contracts\ListSource;
-use App\Engine\Domains\RecordPlace;
-use App\Engine\Domains\RecordPlaces;
+use App\Engine\Domains\GroupSlice;
+use App\Engine\Domains\GroupSliceTable;
 use App\Engine\Domains\RecordTally;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -17,7 +17,7 @@ use App\Enums\Icon;
 use App\Http\Data\ListGroupData;
 use App\Http\Data\ListSectionData;
 use App\Http\Data\PageActionData;
-use App\Http\Dto\ChosenOwners;
+use App\Http\Dto\ChosenOwnerGroup;
 use App\Http\Dto\GroupedList;
 use App\Http\Dto\OwnerGroup;
 use App\Http\Dto\OwnerGroupAgent;
@@ -76,72 +76,70 @@ final readonly class GroupedListReader
      *
      * @param  ListSource<TRecord>  $source
      * @param  literal-string  $ownerColumn
-     * @param  Option<StatusSections>  $sections  none for a page without sections
      * @param  Closure(Builder<covariant Model>): void  $filter
-     * @param  Option<ChosenOwners>  $chosen  the group of owners the filter leaves, when one is chosen
+     * @param  Option<StatusSections>  $sections  none for a page without sections
+     * @param  Option<ChosenOwnerGroup>  $chosen  the group of owners the filter leaves, when one is chosen
      * @return GroupedList<TRecord&Model>
      */
     public function read(
         ListSource $source,
         string $ownerColumn,
-        Option $sections,
         Closure $filter,
-        Option $chosen,
+        Option $sections = new None(),
+        Option $chosen = new None(),
     ): GroupedList {
         $columns = $sections->isDefined() ? [StatusSections::COLUMN, $ownerColumn] : [$ownerColumn];
         $tallies = $source->tallies($columns, $filter);
         $total = array_sum(array_column($tallies, 'total'));
-        $isLong = $total > self::SHORT_LIST;
 
         $owners = $this->ownerGroups->groupsOf(array_map(OwnerGroupReader::ownerOf(...), $tallies));
-        $all = self::groupsOf($tallies, $sections, self::placedIn($owners, $chosen));
-        $shown = $isLong ? $this->shownOf($all) : $all;
-        $sizes = array_map(fn (OwnerGroupTally $group): int => $isLong ? $this->sizeOf($group) : $total, $shown);
+        $all = self::groupsOf($tallies, self::groupOfEachOwner($owners, $chosen), $sections);
+        $shown = $this->shownOf($all, $total);
+        $sizes = $this->sizesOf($shown, $total);
 
-        $places = new RecordPlaces($columns, self::placesOf($shown, $sizes));
-
-        $first = $source->firstOfEach($places, $filter);
-        $records = array_map(static fn (int $place): array => $first[$place] ?? [], array_keys($shown));
-        $groups = $this->groupDataOf($shown, $sizes, $records, $isLong && $sections->isEmpty(), $chosen);
+        $first = $source->firstOfEach(new GroupSliceTable($columns, self::slicesOf($shown, $sizes)), $filter);
+        $records = array_map(static fn (int $group): array => $first[$group] ?? [], array_keys($shown));
+        $startsFolded = $total > self::SHORT_LIST && $sections->isEmpty();
 
         return new GroupedList(
             $total,
-            self::sectionsOf($sections, $tallies, $all, $shown),
-            $groups,
+            self::sectionsOf($tallies, $all, $shown, $sections),
+            $this->groupDataOf($shown, $sizes, $records, $startsFolded, $chosen),
             $records,
             $this->ownerNamesOf($shown, $records, $ownerColumn, $owners),
-            $this->sharingsOf(array_merge(...$records)),
+            $this->sharingsOf($records),
         );
     }
 
     /**
-     * The group the records of each owner stand in: its own, or that of the chosen one while the list is narrowed to it.
+     * The group the records of each owner stand in: its own, or that of the chosen one while the list is filtered by it.
      *
      * @param  array<string, OwnerGroup>  $owners  by the id of the owner
-     * @param  Option<ChosenOwners>  $chosen
+     * @param  Option<ChosenOwnerGroup>  $chosen
      * @return array<string, OwnerGroup>
      */
-    private static function placedIn(array $owners, Option $chosen): array
+    private static function groupOfEachOwner(array $owners, Option $chosen = new None()): array
     {
+        $groups = $owners;
+
         foreach ($chosen as $only) {
-            return array_combine(array_keys($owners), array_map(
-                static fn (int|string $ownerId): OwnerGroup => $only->groupOf((string) $ownerId),
-                array_keys($owners),
-            ));
+            foreach (array_keys($owners) as $ownerId) {
+                $groups[$ownerId] = $only->groupOf((string) $ownerId);
+            }
         }
 
-        return $owners;
+        return $groups;
     }
 
     /**
      * The groups in the order they stand: those of the first section first, and within one by rank.
      *
      * @param  list<RecordTally>  $tallies
-     * @param  Option<StatusSections>  $sections
      * @param  array<string, OwnerGroup>  $owners  the group of each owner, by its id
+     * @param  Option<StatusSections>  $sections
      * @return list<OwnerGroupTally>
      */
-    private static function groupsOf(array $tallies, Option $sections, array $owners): array
+    private static function groupsOf(array $tallies, array $owners, Option $sections = new None()): array
     {
         $tallied = [];
         $sectionByKey = [];
@@ -160,14 +158,11 @@ final readonly class GroupedListReader
         $order = $sections->map(static fn (StatusSections $all): array => $all->keys())->getOrElse(['']);
 
         foreach (array_intersect($order, array_keys($tallied)) as $key) {
-            $ofSection = array_map(
-                static fn (array $one): OwnerGroupTally => new OwnerGroupTally(
-                    $one['group'],
-                    $sectionByKey[$key],
-                    $one['tallies'],
-                ),
-                array_values($tallied[$key]),
-            );
+            $ofSection = [];
+
+            foreach ($tallied[$key] as $one) {
+                $ofSection[] = new OwnerGroupTally($one['group'], $one['tallies'], $sectionByKey[$key]);
+            }
 
             array_push($groups, ...OwnerGroupTally::inOrder($ofSection));
         }
@@ -176,14 +171,19 @@ final readonly class GroupedListReader
     }
 
     /**
-     * The groups a long list shows: the first few of each section until a user asks for all of them, and every one of a
-     * list without sections.
+     * The groups the list shows: every one of a short list or one without sections, and of a long one the first few of
+     * each section until a user asks for all of them.
      *
      * @param  list<OwnerGroupTally>  $groups
+     * @param  int  $total  how many records the list holds
      * @return list<OwnerGroupTally>
      */
-    private function shownOf(array $groups): array
+    private function shownOf(array $groups, int $total): array
     {
+        if ($total <= self::SHORT_LIST) {
+            return $groups;
+        }
+
         $counts = [];
         $shown = [];
 
@@ -202,6 +202,22 @@ final readonly class GroupedListReader
     }
 
     /**
+     * How many records of each group the list shows at most: all of a short list.
+     *
+     * @param  list<OwnerGroupTally>  $groups
+     * @param  int  $total  how many records the list holds
+     * @return list<int>
+     */
+    private function sizesOf(array $groups, int $total): array
+    {
+        if ($total <= self::SHORT_LIST) {
+            return array_map(static fn (): int => $total, $groups);
+        }
+
+        return array_map($this->sizeOf(...), $groups);
+    }
+
+    /**
      * How many records of the group a long list shows.
      */
     private function sizeOf(OwnerGroupTally $group): int
@@ -215,16 +231,16 @@ final readonly class GroupedListReader
      * @param  list<OwnerGroupTally>  $groups
      * @param  list<int>  $sizes
      * @param  list<list<Model>>  $records  those of each group
-     * @param  bool  $isLong  whether all but the first chats start folded
-     * @param  Option<ChosenOwners>  $chosen
+     * @param  bool  $startsFolded  whether all but the first chats start folded
+     * @param  Option<ChosenOwnerGroup>  $chosen
      * @return list<ListGroupData>
      */
     private function groupDataOf(
         array $groups,
         array $sizes,
         array $records,
-        bool $isLong,
-        Option $chosen,
+        bool $startsFolded,
+        Option $chosen = new None(),
     ): array {
         $chatCount = 0;
         $data = [];
@@ -235,15 +251,31 @@ final readonly class GroupedListReader
             $isChosen = $chosen->isDefined() && $tally->group->rank !== OwnerGroupRank::Shared;
 
             $data[] = ListGroupData::of(
-                $chosen->isDefined() ? $tally : $tally->openedAloneBy($this->onlyActionOf($tally->group)),
+                $this->withWayToIt($tally, $chosen),
                 size: $sizes[$position],
-                isFolded: $isLong && $chosen->isEmpty() && ! $startsOpen,
-                hasHead: ! ($isChosen && $tally->section->isDefined()),
+                isFolded: $startsFolded && $chosen->isEmpty() && ! $startsOpen,
+                hasHead: ! $isChosen || $tally->section->isEmpty(),
                 handOver: self::handOverOf($tally, $records[$position]),
             );
         }
 
         return $data;
+    }
+
+    /**
+     * The group with the action that filters the list by it, which a list that is filtered so already does not need.
+     *
+     * @param  OwnerGroupTally  $tally
+     * @param  Option<ChosenOwnerGroup>  $chosen
+     * @return OwnerGroupTally
+     */
+    private function withWayToIt(OwnerGroupTally $tally, Option $chosen = new None()): OwnerGroupTally
+    {
+        if ($chosen->isDefined()) {
+            return $tally;
+        }
+
+        return $tally->openedAloneBy($this->onlyActionOf($tally->group));
     }
 
     /**
@@ -272,7 +304,7 @@ final readonly class GroupedListReader
     }
 
     /**
-     * The action that narrows the list to the group.
+     * The action that filters the list by the group.
      */
     private function onlyActionOf(OwnerGroup $group): PageActionData
     {
@@ -282,50 +314,52 @@ final readonly class GroupedListReader
     }
 
     /**
-     * The place of each group in the list, once for every owner and status in it.
+     * The records the list shows of each group, once for every owner and status in it.
      *
      * @param  list<OwnerGroupTally>  $groups
      * @param  list<int>  $sizes
-     * @return list<RecordPlace>
+     * @return list<GroupSlice>
      */
-    private static function placesOf(array $groups, array $sizes): array
+    private static function slicesOf(array $groups, array $sizes): array
     {
-        $places = [];
+        $slices = [];
 
         foreach ($groups as $position => $group) {
             foreach ($group->values() as $values) {
-                $places[] = new RecordPlace($position, $sizes[$position], $values);
+                $slices[] = new GroupSlice($position, $sizes[$position], $values);
             }
         }
 
-        return $places;
+        return $slices;
     }
 
     /**
      * The sections with how many records each holds and how many of its groups are left out.
      *
-     * @param  Option<StatusSections>  $sections
      * @param  list<RecordTally>  $tallies
      * @param  list<OwnerGroupTally>  $all
      * @param  list<OwnerGroupTally>  $shown
+     * @param  Option<StatusSections>  $sections
      * @return list<ListSectionData>
      */
-    private static function sectionsOf(Option $sections, array $tallies, array $all, array $shown): array
-    {
+    private static function sectionsOf(
+        array $tallies,
+        array $all,
+        array $shown,
+        Option $sections = new None(),
+    ): array {
         $hidden = array_count_values(self::sectionKeysOf($all));
 
         foreach (array_count_values(self::sectionKeysOf($shown)) as $key => $count) {
             $hidden[$key] -= $count;
         }
 
-        return $sections
-            ->map(static fn (StatusSections $byStatus): array => array_map(
-                static fn (ListSectionData $section): ListSectionData => $section->hidingGroups(
-                    $hidden[$section->key] ?? 0,
-                ),
-                $byStatus->sectionsOf($tallies),
-            ))
-            ->getOrElse([]);
+        $data = $sections->map(static fn (StatusSections $byStatus): array => $byStatus->sectionsOf($tallies));
+
+        return array_map(
+            static fn (ListSectionData $section): ListSectionData => $section->hidingGroups($hidden[$section->key] ?? 0),
+            $data->getOrElse([]),
+        );
     }
 
     /**
@@ -406,17 +440,19 @@ final readonly class GroupedListReader
     /**
      * The words on who finds each record as well, by the id of the record.
      *
-     * @param  list<Model>  $records
+     * @param  list<list<Model>>  $records  those of each group
      * @return array<string, string>
      */
     private function sharingsOf(array $records): array
     {
-        if ($records === []) {
+        $all = array_merge(...$records);
+
+        if ($all === []) {
             return [];
         }
 
-        $ids = array_map(static fn (Model $record): string => $record->getKey(), $records);
+        $ids = array_map(static fn (Model $record): string => $record->getKey(), $all);
 
-        return $this->sharings->wordsOf($records[0]->getMorphClass(), $ids);
+        return $this->sharings->wordsOf($all[0]->getMorphClass(), $ids);
     }
 }

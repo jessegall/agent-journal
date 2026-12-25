@@ -49,7 +49,7 @@ final readonly class GroupedList
      * @param  list<ListPageItemData>  $items  in the order of the records
      * @return list<ListPageItemData>
      */
-    public function place(array $items): array
+    public function itemsInGroups(array $items): array
     {
         $placed = [];
 

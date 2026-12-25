@@ -10,15 +10,14 @@ use App\Engine\Actors\JournalOwners;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Http\Dto\RecordReceiver;
 use App\Http\Pages\Contracts\RecordReceiverSource;
-use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\AgentContract;
-use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Models\Agent;
+use Illuminate\Database\Eloquent\Builder;
 use Override;
 
 /**
  * Offers the main agents of the viewer; an owner of the journal gets those of every user.
  */
-final readonly class AgentReceivers implements RecordReceiverSource
+final readonly class AgentReceiverSource implements RecordReceiverSource
 {
     /**
      * The most agents it offers, the newest ones.
@@ -27,7 +26,6 @@ final readonly class AgentReceivers implements RecordReceiverSource
 
     public function __construct(
         private CurrentActor $current,
-        private AgentsApi $agents,
         private ActorUserReader $users,
         private JournalOwners $owners,
         private DriverRegistry $drivers,
@@ -39,9 +37,12 @@ final readonly class AgentReceivers implements RecordReceiverSource
     #[Override]
     public function receivers(): array
     {
-        return $this->agents->findMany($this->offeredAgents()->limit(self::AGENT_MAXIMUM))
-            ->map(fn (AgentContract $agent): RecordReceiver => new RecordReceiver(
-                $agent->actorId,
+        return $this->offeredAgents()
+            ->newestNumberFirst()
+            ->limit(self::AGENT_MAXIMUM)
+            ->get()
+            ->map(fn (Agent $agent): RecordReceiver => new RecordReceiver(
+                $agent->actor_id,
                 $agent->name,
                 $this->drivers->markOf($agent->driver),
             ))
@@ -51,16 +52,18 @@ final readonly class AgentReceivers implements RecordReceiverSource
 
     /**
      * The main agents the viewer may give something to.
+     *
+     * @return Builder<Agent>
      */
-    private function offeredAgents(): AgentFilters
+    private function offeredAgents(): Builder
     {
-        $filters = AgentFilters::main()->listed();
+        $agents = Agent::query()->main()->listed();
         $viewer = $this->current->actor();
 
         if ($this->owners->includes($viewer)) {
-            return $filters;
+            return $agents;
         }
 
-        return $filters->ownedBy($this->users->userIdOf($viewer->actorId()));
+        return $agents->ownedBy($this->users->userIdOf($viewer->actorId()));
     }
 }

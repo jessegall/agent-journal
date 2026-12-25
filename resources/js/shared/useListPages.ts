@@ -13,7 +13,7 @@ export const PAGE_COUNTS_HEADER = "Journal-Panel-List-Pages";
  */
 export function useListPages(
     list: string,
-    otherHeaders: () => Record<string, string> = () => ({}),
+    headersBeside: () => Record<string, string> = () => ({}),
 ): { showMore: (group: string) => void } {
     const pageCounts = new Map<string, number>();
 
@@ -25,7 +25,7 @@ export function useListPages(
     function withListState(config: HttpRequestConfig): HttpRequestConfig {
         if (!requestedNames(config).some((name) => list === name || list.startsWith(`${name}.`))) return config;
 
-        return { ...config, headers: { ...config.headers, ...pagesHeader(), ...otherHeaders() } };
+        return { ...config, headers: { ...config.headers, ...pagesHeader(), ...headersBeside() } };
     }
 
     function pagesHeader(): Record<string, string> {

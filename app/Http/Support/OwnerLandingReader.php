@@ -9,7 +9,7 @@ use App\Engine\Options\Option;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\ReaderSectionData;
-use App\Http\Dto\ChosenOwners;
+use App\Http\Dto\ChosenOwnerGroup;
 use App\Http\Dto\OwnerGroup;
 use App\Http\Enums\OwnerGroupRank;
 use Closure;
@@ -31,35 +31,55 @@ final readonly class OwnerLandingReader
     /**
      * How many records stand in the chosen group, and how many more are shared with its agent.
      *
-     * @param  ChosenOwners  $chosen
+     * @param  ChosenOwnerGroup  $chosen
      * @param  ListSource<covariant object>  $source
      * @param  literal-string  $ownerColumn
      * @param  Closure(Builder<covariant Model>): void  $filter
      * @return string
      */
     public function lineOfChosen(
-        ChosenOwners $chosen,
+        ChosenOwnerGroup $chosen,
         ListSource $source,
         string $ownerColumn,
         Closure $filter,
     ): string {
-        $counts = ['own' => 0, 'shared' => 0];
+        $groupTotal = 0;
+        $sharedTotal = 0;
 
         foreach ($source->tallies([$ownerColumn], $filter) as $tally) {
-            $isOwn = $chosen->groupOf(OwnerGroupReader::ownerOf($tally)) === $chosen->group;
-            $counts[$isOwn ? 'own' : 'shared'] += $tally->total;
+            if ($chosen->groupOf(OwnerGroupReader::ownerOf($tally)) === $chosen->group) {
+                $groupTotal += $tally->total;
+
+                continue;
+            }
+
+            $sharedTotal += $tally->total;
         }
 
-        $place = $chosen->group->rank === OwnerGroupRank::Chat ? 'in_chat' : 'in_group';
-        $words = [
-            __("core.list.owner_landing.{$place}", ['count' => $counts['own'], 'label' => $chosen->group->label]),
-        ];
+        $words = [self::countIn($chosen->group, $groupTotal)];
 
-        if ($counts['shared'] > 0) {
-            $words[] = __('core.list.owner_landing.shared', ['count' => $counts['shared']]);
+        if ($sharedTotal > 0) {
+            $words[] = __('core.list.owner_landing.shared', ['count' => $sharedTotal]);
         }
 
         return implode(' · ', $words);
+    }
+
+    /**
+     * How many records stand in the group, in words.
+     */
+    private static function countIn(OwnerGroup $group, int $total): string
+    {
+        $values = [
+            'count' => $total,
+            'label' => $group->label,
+        ];
+
+        if ($group->rank === OwnerGroupRank::Chat) {
+            return __('core.list.owner_landing.in_chat', $values);
+        }
+
+        return __('core.list.owner_landing.in_group', $values);
     }
 
     /**
@@ -84,10 +104,13 @@ final readonly class OwnerLandingReader
             $query->reorder()->latest('updated_at')->latest('id');
         });
 
-        $records = array_values(array_filter(
-            $page->items(),
-            static fn (object $record): bool => $record instanceof Model,
-        ));
+        $records = [];
+
+        foreach ($page->items() as $record) {
+            if ($record instanceof Model) {
+                $records[] = $record;
+            }
+        }
 
         $chatNames = $this->chatNamesOf($records, $ownerColumn);
 
@@ -97,7 +120,10 @@ final readonly class OwnerLandingReader
             $chatNames,
         );
 
-        return ReaderSectionData::from(['title' => __('core.list.owner_landing.last_changed'), 'lines' => $lines]);
+        return ReaderSectionData::from([
+            'title' => __('core.list.owner_landing.last_changed'),
+            'lines' => $lines,
+        ]);
     }
 
     /**
@@ -116,10 +142,7 @@ final readonly class OwnerLandingReader
 
         $groups = $this->ownerGroups->groupsOf($ownerIds);
 
-        return array_map(
-            static fn (string $ownerId): string => self::chatNameOf($groups[$ownerId]),
-            $ownerIds,
-        );
+        return array_map(static fn (string $ownerId): string => self::chatNameOf($groups[$ownerId]), $ownerIds);
     }
 
     /**
@@ -127,7 +150,11 @@ final readonly class OwnerLandingReader
      */
     private static function chatNameOf(OwnerGroup $group): string
     {
-        return $group->rank === OwnerGroupRank::Chat ? $group->label : '';
+        if ($group->rank === OwnerGroupRank::Chat) {
+            return $group->label;
+        }
+
+        return '';
     }
 
     /**

@@ -178,6 +178,9 @@ abstract class NotesPageLayout extends ListPageLayout
         return __('notes.empty_notice.text');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     final protected function countWords(int $count): string
     {

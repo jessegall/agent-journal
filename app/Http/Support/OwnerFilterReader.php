@@ -6,13 +6,11 @@ namespace App\Http\Support;
 
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\RecordTally;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\AudienceReader;
-use App\Http\Dto\ChosenOwners;
+use App\Http\Dto\ChosenOwnerGroup;
 use App\Http\Dto\OwnerFilter;
-use App\Http\Dto\OwnerGroup;
-use App\Http\Dto\OwnerGroupAgent;
 use App\Http\Dto\OwnerGroupTally;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -55,6 +53,7 @@ final readonly class OwnerFilterReader
     {
         $groups = $this->ownerGroups->groupsOf(array_map(OwnerGroupReader::ownerOf(...), $tallies));
         $tallied = [];
+        $choices = [];
 
         foreach ($tallies as $tally) {
             $group = $groups[OwnerGroupReader::ownerOf($tally)];
@@ -63,29 +62,27 @@ final readonly class OwnerFilterReader
             $tallied[$group->key]['tallies'][] = $tally;
         }
 
-        return OwnerGroupTally::inOrder(array_map(
-            static fn (array $one): OwnerGroupTally => new OwnerGroupTally(
-                $one['group'],
-                None::create(),
-                $one['tallies'],
-            ),
-            array_values($tallied),
-        ));
+        foreach ($tallied as $one) {
+            $choices[] = new OwnerGroupTally($one['group'], $one['tallies']);
+        }
+
+        return OwnerGroupTally::inOrder($choices);
     }
 
     /**
      * The choice with what is shared with its agent.
      */
-    private function chosenOf(OwnerGroupTally $choice): ChosenOwners
+    private function chosenOf(OwnerGroupTally $choice): ChosenOwnerGroup
     {
         $ownerIds = array_map(static fn (array $values): string => $values[0] ?? OwnerGroupReader::NOBODY, $choice->values());
-        $agent = $choice->group->agent->filter(static fn (): bool => ! $choice->group->isGone);
 
-        return new ChosenOwners(
-            $choice->group,
-            $ownerIds,
-            $agent->map(static fn (OwnerGroupAgent $one): OwnerGroup => OwnerGroupReader::sharedWith($one)),
-            $agent->map(fn (OwnerGroupAgent $one): array => $this->audiences->audiencesOf($one->actorId))->getOrElse([]),
-        );
+        foreach ($choice->group->agent->filter(static fn (): bool => ! $choice->group->isGone) as $agent) {
+            $audiences = $this->audiences->audiencesOf($agent->actorId);
+            $sharedGroup = new Some(OwnerGroupReader::sharedWith($agent));
+
+            return new ChosenOwnerGroup($choice->group, $ownerIds, $audiences, $sharedGroup);
+        }
+
+        return new ChosenOwnerGroup($choice->group, $ownerIds);
     }
 }

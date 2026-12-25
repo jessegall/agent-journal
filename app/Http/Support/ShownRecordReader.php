@@ -32,7 +32,11 @@ final readonly class ShownRecordReader
     {
         $record = $this->recordOf($text);
 
-        return $record instanceof ListedRecord ? $record->toListItem()->label : '';
+        if ($record instanceof ListedRecord) {
+            return $record->toListItem()->label;
+        }
+
+        return '';
     }
 
     /**

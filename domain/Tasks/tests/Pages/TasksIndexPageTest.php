@@ -233,7 +233,7 @@ final class TasksIndexPageTest extends EngineTestCase
     public function test_what_nobody_has_stands_first_within_its_section(): void
     {
         $free = $this->task();
-        $mine = $this->task();
+        $ofViewer = $this->task();
 
         $this->dispatch(new AssignTaskCommand($free->id, AssignTaskData::new(TaskReceivers::ANYONE)));
 
@@ -244,7 +244,7 @@ final class TasksIndexPageTest extends EngineTestCase
             ])
             ->where('results.items.0.key', $free->id)
             ->where('results.items.0.line', 'Open')
-            ->where('results.items.1.key', $mine->id));
+            ->where('results.items.1.key', $ofViewer->id));
     }
 
     public function test_a_chosen_group_has_no_head_within_a_section(): void

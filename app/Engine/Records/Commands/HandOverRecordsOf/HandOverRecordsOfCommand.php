@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Engine\Records\Commands\HandOverRecordsOf;
 
 use App\Engine\Bus\Attributes\PageCommand;
-use App\Engine\Bus\Concerns\HasAuthenticatedActor;
-use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Records\Commands\RecordShareCommand;
 
 /**
@@ -15,10 +13,8 @@ use App\Engine\Records\Commands\RecordShareCommand;
  * @extends RecordShareCommand<mixed>
  */
 #[PageCommand]
-final readonly class HandOverRecordsOfCommand extends RecordShareCommand implements AuthenticatedCommand
+final readonly class HandOverRecordsOfCommand extends RecordShareCommand
 {
-    use HasAuthenticatedActor;
-
     /**
      * @param  string  $type  the type of the records, such as document
      * @param  string  $owner  the id of the actor that has them

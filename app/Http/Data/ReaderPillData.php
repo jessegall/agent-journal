@@ -6,7 +6,6 @@ namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Data\DriverMarkData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -32,10 +31,10 @@ final class ReaderPillData extends JournalData
         public readonly string $title,
         #[DataCollectionOf(PageActionData::class)]
         public readonly array $actions,
-        public readonly Option $value = new None(),
-        public readonly Option $detail = new None(),
-        public readonly Option $icon = new None(),
-        public readonly Option $mark = new None(),
-        public readonly Option $emptyLabel = new None(),
+        public readonly Option $value,
+        public readonly Option $detail,
+        public readonly Option $icon,
+        public readonly Option $mark,
+        public readonly Option $emptyLabel,
     ) {}
 }

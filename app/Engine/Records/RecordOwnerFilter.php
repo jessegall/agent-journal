@@ -7,6 +7,7 @@ namespace App\Engine\Records;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\SubagentSource;
 use App\Engine\Domains\Journal;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ListedByOwner;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
@@ -97,8 +98,7 @@ final readonly class RecordOwnerFilter
         $users = User::query()->select('id');
 
         $shared = RecordShare::query()
-            ->ofTypeWithAny($query->getModel()->getMorphClass(), $this->audiences->audiencesOf($actorId))
-            ->select('record_id');
+            ->recordIdsWithAny($query->getModel()->getMorphClass(), $this->audiences->audiencesOf($actorId));
 
         $query->where(static fn (Builder $found): Builder => $found
             ->whereIn($column, $actorIds)
@@ -138,11 +138,13 @@ final readonly class RecordOwnerFilter
     {
         $class = $this->types->classOf($record->type);
 
-        return Reflector::of($class)->findAttribute(ListedByOwner::class)->flatMap(
-            static fn (ListedByOwner $listed): Option => Option::fromValue(
-                $class::query()->whereKey($record->id)->toBase()->value($listed->column),
-            ),
-        );
+        foreach (Reflector::of($class)->findAttribute(ListedByOwner::class) as $listed) {
+            $ownerId = $class::query()->whereKey($record->id)->toBase()->value($listed->column);
+
+            return Option::fromValue($ownerId);
+        }
+
+        return None::create();
     }
 
     /**
@@ -156,16 +158,13 @@ final readonly class RecordOwnerFilter
     public function idsOwnedBy(string $type, string $actorId): array
     {
         $class = $this->types->classOf($type);
+        $owned = [];
 
-        $owned = Reflector::of($class)->findAttribute(ListedByOwner::class)
-            ->map(static fn (ListedByOwner $listed): array => $class::query()
-                ->where($listed->column, $actorId)
-                ->orderBy('id')
-                ->pluck('id')
-                ->map(static fn (string $id): RecordReference => new RecordReference($type, $id))
-                ->values()
-                ->all())
-            ->getOrElse([]);
+        foreach (Reflector::of($class)->findAttribute(ListedByOwner::class) as $listed) {
+            foreach ($class::query()->where($listed->column, $actorId)->orderBy('id')->pluck('id') as $id) {
+                $owned[] = new RecordReference($type, $id);
+            }
+        }
 
         return array_column($this->types->withoutHidden($class, $owned), 'id');
     }

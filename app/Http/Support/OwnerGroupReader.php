@@ -94,11 +94,6 @@ final readonly class OwnerGroupReader
      */
     private static function ofOthers(): OwnerGroup
     {
-        return new OwnerGroup(
-            'others',
-            __('core.list.owner_groups.others'),
-            OwnerGroupRank::WithoutChat,
-            Icon::Agents,
-        );
+        return new OwnerGroup('others', __('core.list.owner_groups.others'), OwnerGroupRank::WithoutChat, Icon::Agents);
     }
 }

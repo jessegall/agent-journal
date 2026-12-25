@@ -66,7 +66,10 @@ final readonly class ListPageAddress
      */
     public function ofOwner(string $key): string
     {
-        return $this->linkWith([self::CHAT => $key, self::PAGE => null]);
+        return $this->linkWith([
+            self::CHAT => $key,
+            self::PAGE => null,
+        ]);
     }
 
     /**
@@ -74,7 +77,10 @@ final readonly class ListPageAddress
      */
     public function withoutOwner(): string
     {
-        return $this->linkWith([self::CHAT => null, self::PAGE => null]);
+        return $this->linkWith([
+            self::CHAT => null,
+            self::PAGE => null,
+        ]);
     }
 
     /**

@@ -88,7 +88,9 @@ final class RecordReceiversDialogTest extends EngineTestCase
         $record = $this->documentOf($owner);
         $this->dispatch(new ShareRecordCommand($record, Audience::ofActor($first->actorId)));
 
-        $this->runFromPage(ShareRecordWithOnlyCommand::class, ['record' => $record], ['audiences' => ["actor:{$second->actorId}"]]);
+        $this->runFromPage(ShareRecordWithOnlyCommand::class, ['record' => $record], [
+            'audiences' => ["actor:{$second->actorId}"],
+        ]);
         $this->assertSame([$second->actorId], $this->sharedWith($record));
 
         $this->runFromPage(ShareRecordWithOnlyCommand::class, ['record' => $record], ['audiences' => []]);
@@ -106,10 +108,13 @@ final class RecordReceiversDialogTest extends EngineTestCase
             fn (AssertableInertia $page) => $page
                 ->where('dialog.groups.0.choices.0.label', 'Delivery days')
                 ->where('dialog.groups.0.choices.0.detail', $other->name)
-                ->where('dialog.keepLabel', "Keep shared with {$owner->name}"),
+                ->where('dialog.keepLabel', __('core.receivers.hand_over.keep', ['name' => $owner->name])),
         );
 
-        $this->post($content['action'], ['receiver' => $other->actorId, 'staysShared' => true])->assertRedirect();
+        $this->post($content['action'], [
+            'receiver' => $other->actorId,
+            'staysShared' => true,
+        ])->assertRedirect();
 
         $this->assertSame($other->actorId, $this->ownerOf($record));
         $this->assertSame([$owner->actorId], $this->sharedWith($record));
@@ -124,7 +129,7 @@ final class RecordReceiversDialogTest extends EngineTestCase
         $content = $this->assertDialog(
             self::PAGE,
             DialogReferenceData::forRecord(HandOverRecordsOfDialog::class, "document:{$gone->actorId}"),
-            fn (AssertableInertia $page) => $page->where('dialog.title', 'Hand over 2 records'),
+            fn (AssertableInertia $page) => $page->where('dialog.title', trans_choice('core.receivers.hand_over.title_all', 2)),
         );
 
         $this->post($content['action'], ['receiver' => $other->actorId])->assertRedirect();

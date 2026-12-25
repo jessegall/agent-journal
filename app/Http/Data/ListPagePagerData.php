@@ -64,7 +64,14 @@ final class ListPagePagerData extends JournalData
      */
     public static function ofOnePage(): self
     {
-        return new self(1, 1, new None(), new None(), new None(), new None());
+        return new self(
+            1,
+            1,
+            new None(),
+            new None(),
+            new None(),
+            new None(),
+        );
     }
 
     /**

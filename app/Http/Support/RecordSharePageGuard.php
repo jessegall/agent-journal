@@ -41,7 +41,7 @@ final readonly class RecordSharePageGuard implements PageCommandGuard
         return match (true) {
             $command instanceof ShareRecordWithOnlyCommand,
             $command instanceof HandOverRecordCommand => $this->isShown($command->record),
-            $command instanceof HandOverRecordsOfCommand => $this->isAgentsOwn($command, $user),
+            $command instanceof HandOverRecordsOfCommand => $this->isLeftByAgent($command, $user),
             default => true,
         };
     }
@@ -49,7 +49,7 @@ final readonly class RecordSharePageGuard implements PageCommandGuard
     /**
      * Whether a user hands over what is no user's, as each user hands over its own records one by one.
      */
-    private function isAgentsOwn(HandOverRecordsOfCommand $command, Actor $user): bool
+    private function isLeftByAgent(HandOverRecordsOfCommand $command, Actor $user): bool
     {
         $userIds = User::query()->whereKey([$user->actorId(), $command->owner])->pluck('id')->all();
 

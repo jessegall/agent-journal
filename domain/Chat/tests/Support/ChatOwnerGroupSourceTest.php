@@ -7,15 +7,15 @@ namespace Domain\Chat\Tests\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Http\Dto\OwnerGroup;
 use App\Http\Enums\OwnerGroupRank;
-use Domain\Chat\Support\ChatOwnerGroups;
+use Domain\Chat\Support\ChatOwnerGroupSource;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChatOwnerGroups::class)]
-final class ChatOwnerGroupsTest extends EngineTestCase
+#[Tests(ChatOwnerGroupSource::class)]
+final class ChatOwnerGroupSourceTest extends EngineTestCase
 {
     use SeedsAssignments;
 
@@ -44,6 +44,7 @@ final class ChatOwnerGroupsTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->agentOn($this->codexAccount('Agents'));
         $first = $this->chatOf($user, 'Booking reminders', $agent);
+
         $this->chatOf($user, 'Spring rides', $agent);
 
         $this->travel(1)->minutes();
@@ -58,6 +59,7 @@ final class ChatOwnerGroupsTest extends EngineTestCase
         $accountId = $this->codexAccount('Agents');
         $older = $this->agentOn($accountId);
         $newer = $this->agentOn($accountId);
+
         $this->chatOf($user, 'Spring stock', $older, $newer);
 
         $groups = $this->groupsOf($newer, $older);
@@ -87,7 +89,7 @@ final class ChatOwnerGroupsTest extends EngineTestCase
     {
         $ids = array_map(static fn (Actor $actor): string => $actor->actorId(), $actors);
 
-        return $this->app->make(ChatOwnerGroups::class)->groupsOf($ids);
+        return $this->app->make(ChatOwnerGroupSource::class)->groupsOf($ids);
     }
 
     /**

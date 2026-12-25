@@ -83,13 +83,13 @@ final readonly class ListQuery implements ListSource
      * {@inheritDoc}
      */
     #[Override]
-    public function firstOfEach(RecordPlaces $places, callable $filter): array
+    public function firstOfEach(GroupSliceTable $slices, callable $filter): array
     {
-        $placeById = $places->placesIn($this->narrowedBy($filter));
+        $groupById = $slices->groupNumbersIn($this->narrowedBy($filter));
         $first = [];
 
-        foreach ((clone $this->query)->whereKey(array_keys($placeById))->get() as $record) {
-            $first[$placeById[$record->getKey()]][] = $record;
+        foreach ((clone $this->query)->whereKey(array_keys($groupById))->get() as $record) {
+            $first[$groupById[$record->getKey()]][] = $record;
         }
 
         return $first;

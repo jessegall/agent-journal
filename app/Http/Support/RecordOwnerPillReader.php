@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\AudienceReader;
 use App\Engine\Records\Dto\Audience;
@@ -49,7 +50,7 @@ final readonly class RecordOwnerPillReader
      * @param  Option<OwnerGroup>  $group
      * @return list<ReaderPillData>
      */
-    public function pillsOf(RecordReference $record, Option $group): array
+    public function pillsOf(RecordReference $record, Option $group = new None()): array
     {
         $actions = $this->sharing->actionsFor($record);
 
@@ -73,14 +74,14 @@ final readonly class RecordOwnerPillReader
      */
     private static function chatPill(OwnerGroup $group, array $actions): ReaderPillData
     {
-        return new ReaderPillData(
-            __('core.list.owner_filter.title'),
-            [...$group->actions, ...$actions],
-            Option::fromValue($group->label),
-            $group->detail,
-            Option::fromValue($group->icon),
-            $group->mark,
-        );
+        return ReaderPillData::from([
+            'title' => __('core.list.owner_filter.title'),
+            'actions' => [...$group->actions, ...$actions],
+            'value' => $group->label,
+            'detail' => $group->detail,
+            'icon' => $group->icon,
+            'mark' => $group->mark,
+        ]);
     }
 
     /**
@@ -97,19 +98,21 @@ final readonly class RecordOwnerPillReader
             ->values()
             ->all();
 
-        $names = $shared === [] ? [] : $this->audiences->namesOf($shared);
+        $names = $this->audiences->namesOf($shared);
 
-        return $names === []
-            ? new ReaderPillData(
-                __('core.receivers.share.shared'),
-                $actions,
-                icon: Option::fromValue(Icon::Invite),
-                emptyLabel: Option::fromValue(__('core.receivers.share.pill')),
-            )
-            : new ReaderPillData(
-                __('core.receivers.share.shared'),
-                $actions,
-                Option::fromValue(implode(', ', $names)),
-            );
+        if ($names === []) {
+            return ReaderPillData::from([
+                'title' => __('core.receivers.share.shared'),
+                'actions' => $actions,
+                'icon' => Icon::Invite,
+                'emptyLabel' => __('core.receivers.share.pill'),
+            ]);
+        }
+
+        return ReaderPillData::from([
+            'title' => __('core.receivers.share.shared'),
+            'actions' => $actions,
+            'value' => implode(', ', $names),
+        ]);
     }
 }

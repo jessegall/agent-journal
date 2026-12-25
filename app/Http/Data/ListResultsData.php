@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -36,7 +35,7 @@ final class ListResultsData extends JournalData
         #[DataCollectionOf(ListSectionData::class)]
         public readonly array $sections,
         #[DataCollectionOf(ListGroupData::class)]
-        public readonly array $groups = [],
-        public readonly Option $found = new None(),
+        public readonly array $groups,
+        public readonly Option $found,
     ) {}
 }

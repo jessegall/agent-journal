@@ -28,7 +28,7 @@ use Override;
  * Puts the records of an agent under the chat of its main agent: the one it was last written in, when it has several.
  * Those of an agent without a chat, or a deleted one that is in none any more, stand together.
  */
-final readonly class ChatOwnerGroups implements OwnerGroupSource
+final readonly class ChatOwnerGroupSource implements OwnerGroupSource
 {
     private const string WITHOUT_CHAT = 'no-chat';
 
@@ -51,24 +51,41 @@ final readonly class ChatOwnerGroups implements OwnerGroupSource
         }
 
         $mainAgents = $this->mainAgentsOf($actorIds);
-        $gone = $this->names->namesOf(array_values(array_diff($actorIds, array_keys($mainAgents))));
+        $goneIds = array_values(array_diff($actorIds, array_keys($mainAgents)));
+        $gone = $this->names->namesOf($goneIds);
+        $mainActorIds = self::mainActorIdsOf($mainAgents, $gone);
 
-        $mainActorIds = [
-            ...array_map(static fn (AgentContract $agent): string => $agent->actorId, $mainAgents),
-            ...array_combine(array_keys($gone), array_keys($gone)),
-        ];
-
-        $agents = array_column($mainAgents, null, 'actorId');
         $chats = $this->chatsOf(array_values(array_unique($mainActorIds)));
-        $groups = $this->groupsOfChats($chats, $agents, $gone);
-        $withoutChat = self::withoutChat();
+        $groupByChat = $this->groupsOfChats($chats, array_column($mainAgents, null, 'actorId'), $gone);
+        $groups = [];
 
-        return array_map(
-            static fn (string $id): OwnerGroup => Option::fromArraysValue($chats, $id)
-                ->map(static fn (InboxContract $chat): OwnerGroup => $groups[$chat->id])
-                ->getOrElse($withoutChat),
-            $mainActorIds,
-        );
+        foreach ($mainActorIds as $actorId => $mainActorId) {
+            $groups[$actorId] = self::withoutChat();
+
+            foreach (Option::fromArraysValue($chats, $mainActorId) as $chat) {
+                $groups[$actorId] = $groupByChat[$chat->id];
+            }
+        }
+
+        return $groups;
+    }
+
+    /**
+     * The id of the main agent above each actor, by the id of the actor; a deleted one stands for itself.
+     *
+     * @param  array<string, AgentContract>  $mainAgents
+     * @param  array<string, string>  $gone  the names of the deleted ones, by the id of their actor
+     * @return array<string, string>
+     */
+    private static function mainActorIdsOf(array $mainAgents, array $gone): array
+    {
+        $ids = array_map(static fn (AgentContract $agent): string => $agent->actorId, $mainAgents);
+
+        foreach (array_keys($gone) as $actorId) {
+            $ids[$actorId] = (string) $actorId;
+        }
+
+        return $ids;
     }
 
     /**
@@ -87,11 +104,14 @@ final readonly class ChatOwnerGroups implements OwnerGroupSource
         foreach (new Collection($chats)->groupBy(static fn (InboxContract $chat): string => $chat->id, true) as $inChat) {
             $chat = $inChat->first();
             $present = new Collection($agents)->intersectByKeys($inChat)->sortBy('number')->values();
-            $moreCount = $inChat->count() - 1;
 
-            $groups[$chat->id] = $present->isEmpty()
-                ? self::groupOfGone($chat, (string) $inChat->keys()->first(), $gone)
-                : $this->groupOfAgent($chat, $present[0], $moreCount);
+            if ($present->isEmpty()) {
+                $groups[$chat->id] = self::groupOfGone($chat, (string) $inChat->keys()->first(), $gone);
+
+                continue;
+            }
+
+            $groups[$chat->id] = $this->groupOfAgent($chat, $present[0], $inChat->count() - 1);
         }
 
         return $groups;
@@ -113,7 +133,7 @@ final readonly class ChatOwnerGroups implements OwnerGroupSource
         while ($missing !== []) {
             $parents = $this->agents->findMany(AgentFilters::all()->only($missing))->all();
             $known = [...$known, ...$parents];
-            $missing = $parents === [] ? [] : self::parentIdsMissingFrom($known);
+            $missing = array_values(array_diff(self::parentIdsMissingFrom($known), $missing));
         }
 
         return $owners
@@ -153,9 +173,7 @@ final readonly class ChatOwnerGroups implements OwnerGroupSource
      */
     private static function mainAgentAbove(AgentContract $agent, array $agents): AgentContract
     {
-        $parent = $agent->parentId->flatMap(static fn (string $id): Option => Option::fromArraysValue($agents, $id));
-
-        return $parent
+        return $agent->parentId->flatMap(static fn (string $id): Option => Option::fromArraysValue($agents, $id))
             ->map(static fn (AgentContract $above): AgentContract => self::mainAgentAbove($above, $agents))
             ->getOrElse($agent);
     }
@@ -190,16 +208,12 @@ final readonly class ChatOwnerGroups implements OwnerGroupSource
      */
     private function groupOfAgent(InboxContract $chat, AgentContract $agent, int $moreCount): OwnerGroup
     {
-        $detail = $moreCount === 0
-            ? $agent->name
-            : __('chat.owner_groups.more', ['name' => $agent->name, 'count' => $moreCount]);
-
         return new OwnerGroup(
             key: $chat->id,
             label: $chat->label,
             rank: OwnerGroupRank::Chat,
             icon: Icon::Speech,
-            detail: new Some($detail),
+            detail: new Some(self::agentWords($agent, $moreCount)),
             mark: new Some($this->drivers->markOf($agent->driver)),
             agent: new Some(new OwnerGroupAgent($agent->actorId, $agent->name)),
             actions: [
@@ -208,6 +222,21 @@ final readonly class ChatOwnerGroups implements OwnerGroupSource
                     ->withIcon(Icon::Agents),
             ],
         );
+    }
+
+    /**
+     * The name of the agent, with how many more agents there are beside it.
+     */
+    private static function agentWords(AgentContract $agent, int $moreCount): string
+    {
+        if ($moreCount === 0) {
+            return $agent->name;
+        }
+
+        return __('chat.owner_groups.more', [
+            'name' => $agent->name,
+            'count' => $moreCount,
+        ]);
     }
 
     /**

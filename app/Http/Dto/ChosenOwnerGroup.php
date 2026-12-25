@@ -15,19 +15,19 @@ use Illuminate\Database\Eloquent\Builder;
  * The one group of owners a list is narrowed to, such as those of a chat: its records, and in a group of their own those
  * shared with its agent.
  */
-final readonly class ChosenOwners
+final readonly class ChosenOwnerGroup
 {
     /**
      * @param  OwnerGroup  $group
      * @param  list<string>  $ownerIds  with the key of nobody for records without an owner
-     * @param  Option<OwnerGroup>  $sharedGroup  what is shared with its agent; none for a group without one
      * @param  list<Audience>  $audiences  what the agent belongs to
+     * @param  Option<OwnerGroup>  $sharedGroup  what is shared with its agent; none for a group without one
      */
     public function __construct(
         public OwnerGroup $group,
         private array $ownerIds,
-        private Option $sharedGroup = new None(),
         private array $audiences = [],
+        private Option $sharedGroup = new None(),
     ) {}
 
     /**
@@ -35,7 +35,11 @@ final readonly class ChosenOwners
      */
     public function groupOf(string $ownerId): OwnerGroup
     {
-        return in_array($ownerId, $this->ownerIds, true) ? $this->group : $this->sharedGroup->getOrElse($this->group);
+        if (in_array($ownerId, $this->ownerIds, true)) {
+            return $this->group;
+        }
+
+        return $this->sharedGroup->getOrElse($this->group);
     }
 
     /**
@@ -44,7 +48,7 @@ final readonly class ChosenOwners
      * @param  Builder<*>  $query
      * @param  string  $ownerColumn
      */
-    public function narrow(Builder $query, string $ownerColumn): void
+    public function filter(Builder $query, string $ownerColumn): void
     {
         $column = $query->qualifyColumn($ownerColumn);
         $ownerIds = array_values(array_diff($this->ownerIds, [OwnerGroupReader::NOBODY]));
@@ -59,7 +63,7 @@ final readonly class ChosenOwners
             }
 
             if ($this->audiences !== []) {
-                $shared = RecordShare::query()->ofTypeWithAny($type, $this->audiences)->select('record_id');
+                $shared = RecordShare::query()->recordIdsWithAny($type, $this->audiences);
 
                 $found->orWhereIn($query->qualifyColumn('id'), $shared);
             }

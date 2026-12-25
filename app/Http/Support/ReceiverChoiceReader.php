@@ -34,24 +34,18 @@ final readonly class ReceiverChoiceReader
      */
     public function receivers(string $ownerId): array
     {
-        $agents = $this->agentsBeside($ownerId);
-        $withoutChat = __('core.receivers.no_chat');
+        $chats = array_map(self::chatChoice(...), $this->agentsBeside($ownerId));
+        $users = [];
 
-        $chats = array_map(static fn (RecordReceiver $agent): ReceiverChoiceData => ReceiverChoiceData::ofAgent(
-            $agent->actorId,
-            $agent->chat->getOrElse($agent->name),
-            $agent->chat->isDefined() ? $agent->name : $withoutChat,
-            $agent->mark,
-        ), $agents);
-
-        $users = array_filter(
-            $this->users->all(),
-            static fn (Actor $user): bool => $user->actorId() !== $ownerId,
-        );
+        foreach ($this->users->all() as $user) {
+            if ($user->actorId() !== $ownerId) {
+                $users[] = $this->userChoice($user);
+            }
+        }
 
         return self::groupsWithChoices([
             [__('core.receivers.chats'), $chats],
-            [__('core.receivers.users'), array_map($this->userChoice(...), array_values($users))],
+            [__('core.receivers.users'), $users],
         ]);
     }
 
@@ -73,33 +67,61 @@ final readonly class ReceiverChoiceReader
             $offered,
         );
 
-        $agents = array_map(static fn (RecordReceiver $agent): ReceiverChoiceData => ReceiverChoiceData::ofAgent(
-            Audience::ofActor($agent->actorId)->toText(),
-            $agent->name,
-            $agent->chat->getOrElse(__('core.receivers.no_chat')),
-            $agent->mark,
-        ), $this->agentsBeside($ownerId));
-
+        $agents = array_map(self::agentChoice(...), $this->agentsBeside($ownerId));
         $known = array_column([...$projects, ...$agents], 'value');
 
         foreach ($shared as $audience) {
-            if (in_array($audience->toText(), $known, true)) {
-                continue;
+            if (! in_array($audience->toText(), $known, true)) {
+                $agents[] = self::audienceChoice($audience, $names);
             }
-
-            $agents[] = self::audienceChoice($audience, $names);
         }
 
-        $chosen = array_map(static fn (Audience $audience): string => $audience->toText(), $shared);
-
-        $marked = static fn (ReceiverChoiceData $choice): ReceiverChoiceData => $choice->chosenWhen(
-            in_array($choice->value, $chosen, true),
-        );
-
         return self::groupsWithChoices([
-            [__('core.receivers.whole_project'), array_map($marked, $projects)],
-            [__('core.receivers.agents'), array_map($marked, $agents)],
+            [__('core.receivers.whole_project'), self::marked($projects, $shared)],
+            [__('core.receivers.agents'), self::marked($agents, $shared)],
         ]);
+    }
+
+    /**
+     * The choices, chosen when the record is shared with them.
+     *
+     * @param  list<ReceiverChoiceData>  $choices
+     * @param  list<Audience>  $shared
+     * @return list<ReceiverChoiceData>
+     */
+    private static function marked(array $choices, array $shared): array
+    {
+        $chosen = array_map(static fn (Audience $audience): string => $audience->toText(), $shared);
+        $marked = [];
+
+        foreach ($choices as $choice) {
+            $marked[] = $choice->chosenWhen(in_array($choice->value, $chosen, true));
+        }
+
+        return $marked;
+    }
+
+    /**
+     * The agent by its chat, with its name beside it; by its name while it has no chat.
+     */
+    private static function chatChoice(RecordReceiver $agent): ReceiverChoiceData
+    {
+        foreach ($agent->chat as $chat) {
+            return ReceiverChoiceData::ofAgent($agent->actorId, $chat, $agent->name, $agent->mark);
+        }
+
+        return ReceiverChoiceData::ofAgent($agent->actorId, $agent->name, __('core.receivers.no_chat'), $agent->mark);
+    }
+
+    /**
+     * The agent by its name, with its chat beside it.
+     */
+    private static function agentChoice(RecordReceiver $agent): ReceiverChoiceData
+    {
+        $value = Audience::ofActor($agent->actorId)->toText();
+        $chat = $agent->chat->getOrElse(__('core.receivers.no_chat'));
+
+        return ReceiverChoiceData::ofAgent($value, $agent->name, $chat, $agent->mark);
     }
 
     /**
@@ -111,11 +133,10 @@ final readonly class ReceiverChoiceReader
      */
     private static function audienceChoice(Audience $audience, array $names): ReceiverChoiceData
     {
-        return ReceiverChoiceData::withIcon(
-            $audience->toText(),
-            $names[$audience->id] ?? __('core.receivers.gone'),
-            $audience->isProject() ? Icon::Project : Icon::Agents,
-        );
+        $name = $names[$audience->id] ?? __('core.receivers.gone');
+        $icon = $audience->isProject() ? Icon::Project : Icon::Agents;
+
+        return ReceiverChoiceData::withIcon($audience->toText(), $name, $icon);
     }
 
     /**
@@ -126,10 +147,15 @@ final readonly class ReceiverChoiceReader
      */
     private function agentsBeside(string $ownerId): array
     {
-        return array_values(array_filter(
-            $this->receivers->all(),
-            static fn (RecordReceiver $agent): bool => $agent->actorId !== $ownerId,
-        ));
+        $agents = [];
+
+        foreach ($this->receivers->all() as $agent) {
+            if ($agent->actorId !== $ownerId) {
+                $agents[] = $agent;
+            }
+        }
+
+        return $agents;
     }
 
     /**
@@ -139,9 +165,11 @@ final readonly class ReceiverChoiceReader
     {
         $choice = ReceiverChoiceData::withIcon($user->actorId(), $user->name(), Icon::User);
 
-        return $user->actorId() === $this->current->actor()->actorId()
-            ? $choice->withDetail(__('core.list.owner_groups.you'))
-            : $choice;
+        if ($user->actorId() === $this->current->actor()->actorId()) {
+            return $choice->withDetail(__('core.list.owner_groups.you'));
+        }
+
+        return $choice;
     }
 
     /**
@@ -156,7 +184,10 @@ final readonly class ReceiverChoiceReader
 
         foreach ($groups as [$title, $choices]) {
             if ($choices !== []) {
-                $filled[] = new ReceiverGroupData($title, $choices);
+                $filled[] = ReceiverGroupData::from([
+                    'title' => $title,
+                    'choices' => $choices,
+                ]);
             }
         }
 

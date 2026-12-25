@@ -3,7 +3,7 @@ import { computed, ref, watch } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import OpenedDialog from "@components/dialog/OpenedDialog.vue";
-import ReceiverChoiceRow from "@components/dialog/ReceiverChoiceRow.vue";
+import ReceiverChoiceItem from "@components/dialog/ReceiverChoiceItem.vue";
 import Checkbox from "@components/form/Checkbox.vue";
 import SearchField from "@components/form/SearchField.vue";
 import type { ReceiverChoiceData, RecordReceiversData } from "@/generated/types/core";
@@ -109,7 +109,7 @@ function send(): void {
                                 {{ group.title }}
                             </p>
                             <template v-for="choice in group.choices" :key="choice.value">
-                                <ReceiverChoiceRow
+                                <ReceiverChoiceItem
                                     :choice="choice"
                                     :is-chosen="chosen.includes(choice.value)"
                                     :takes-several="content.takesSeveral"

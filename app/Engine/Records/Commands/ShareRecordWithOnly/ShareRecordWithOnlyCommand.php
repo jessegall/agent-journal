@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\Engine\Records\Commands\ShareRecordWithOnly;
 
 use App\Engine\Bus\Attributes\PageCommand;
-use App\Engine\Bus\Concerns\HasAuthenticatedActor;
-use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Records\Commands\RecordShareCommand;
 
 /**
@@ -15,10 +13,8 @@ use App\Engine\Records\Commands\RecordShareCommand;
  * @extends RecordShareCommand<mixed>
  */
 #[PageCommand]
-final readonly class ShareRecordWithOnlyCommand extends RecordShareCommand implements AuthenticatedCommand
+final readonly class ShareRecordWithOnlyCommand extends RecordShareCommand
 {
-    use HasAuthenticatedActor;
-
     /**
      * @param  string  $record  the record, written type:id
      * @param  list<string>  $audiences  each written actor:id or project:id

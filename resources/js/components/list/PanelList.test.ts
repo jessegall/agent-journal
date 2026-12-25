@@ -42,7 +42,6 @@ function itemIn(group: ListItemGroupData | null, key: string): PanelItemData {
         group,
         note: null,
         settings: [],
-        pills: [],
         number: null,
         mark: null,
         aside: null,

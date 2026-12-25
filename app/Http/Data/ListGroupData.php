@@ -49,7 +49,7 @@ final class ListGroupData extends JournalData
         public readonly bool $isGone,
         public readonly bool $hasHead,
         public readonly MenuData $menu,
-        public readonly Option $handOver = new None(),
+        public readonly Option $handOver,
     ) {}
 
     /**
@@ -67,7 +67,7 @@ final class ListGroupData extends JournalData
         int $size,
         bool $isFolded,
         bool $hasHead,
-        Option $handOver,
+        Option $handOver = new None(),
     ): self {
         $group = $tally->group;
 

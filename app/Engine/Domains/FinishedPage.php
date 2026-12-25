@@ -65,7 +65,7 @@ final readonly class FinishedPage implements ListSource
      * {@inheritDoc}
      */
     #[Override]
-    public function firstOfEach(RecordPlaces $places, callable $filter): array
+    public function firstOfEach(GroupSliceTable $slices, callable $filter): array
     {
         return [];
     }

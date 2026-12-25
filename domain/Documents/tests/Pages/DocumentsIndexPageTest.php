@@ -123,11 +123,11 @@ final class DocumentsIndexPageTest extends EngineTestCase
 
         $ofUser = $this->written();
         $ofChild = $this->asActor($child, $this->written(...));
-        $ofOther = $this->asActor($other, $this->written(...));
+        $ofSecond = $this->asActor($other, $this->written(...));
         $this->asActor($other, $this->written(...));
 
         $this->share($ofUser, $parent);
-        $this->share($ofOther, $parent);
+        $this->share($ofSecond, $parent);
 
         $this->get("/documents?chat={$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.total', 3)
@@ -137,7 +137,7 @@ final class DocumentsIndexPageTest extends EngineTestCase
             ])
             ->where('results.items', fn (Collection $items): bool => $items->pluck('line', 'key')->all() === [
                 $ofChild->id => "{$child->name} · {$this->lineOf($ofChild)}",
-                $ofOther->id => "Delivery days · {$this->lineOf($ofOther)}",
+                $ofSecond->id => "Delivery days · {$this->lineOf($ofSecond)}",
                 $ofUser->id => "You · {$this->lineOf($ofUser)}",
             ])
             ->where('landing.line', '1 in this chat · 2 shared')
@@ -179,7 +179,7 @@ final class DocumentsIndexPageTest extends EngineTestCase
         $this->get('/documents')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.groups.0.label', 'Winter sale')
             ->where('results.groups.0.isGone', true)
-            ->where('results.groups.0.handOver.label', 'Hand over all 2')
+            ->where('results.groups.0.handOver.label', __('core.receivers.hand_over.all', ['count' => 2]))
             ->where('results.groups.0.handOver.dialog.recordId', "document:{$agent->actorId}"));
 
     }
@@ -207,10 +207,10 @@ final class DocumentsIndexPageTest extends EngineTestCase
         $first = $this->agentOn($accountId);
 
         $this->share($document, $first);
-        $this->assertSharedWith("Shared with {$first->name}");
+        $this->assertSharedWith(__('core.list.shared_with.one', ['name' => $first->name]));
 
         $this->share($document, $this->agentOn($accountId));
-        $this->assertSharedWith("Shared with {$first->name} +1");
+        $this->assertSharedWith(__('core.list.shared_with.more', ['name' => $first->name, 'count' => 1]));
     }
 
     /**
@@ -221,6 +221,9 @@ final class DocumentsIndexPageTest extends EngineTestCase
         return Document::query()->whereKey($document->id)->sole()->numberLine();
     }
 
+    /**
+     * @return void
+     */
     private function share(DocumentResource $document, Actor $actor): void
     {
         $audience = Audience::ofActor($actor->actorId());
@@ -228,6 +231,9 @@ final class DocumentsIndexPageTest extends EngineTestCase
         $this->dispatch(new ShareRecordCommand("document:{$document->id}", $audience));
     }
 
+    /**
+     * @return void
+     */
     private function assertSharedWith(string $words): void
     {
         $this->get('/documents')->assertInertia(

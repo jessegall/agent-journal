@@ -6,7 +6,6 @@ namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Data\DriverMarkData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Dto\OwnerGroup;
@@ -32,9 +31,9 @@ final class ListOwnerChoiceData extends JournalData
         public readonly string $href,
         public readonly bool $isCurrent,
         public readonly int $count,
-        public readonly Option $detail = new None(),
-        public readonly Option $icon = new None(),
-        public readonly Option $mark = new None(),
+        public readonly Option $detail,
+        public readonly Option $icon,
+        public readonly Option $mark,
     ) {}
 
     /**

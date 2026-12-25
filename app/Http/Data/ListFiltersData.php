@@ -38,7 +38,7 @@ final class ListFiltersData extends JournalData
         public readonly string $clearHref,
         #[DataCollectionOf(ListFilterGroupData::class)]
         public readonly array $groups,
-        public readonly Option $owners = new None(),
+        public readonly Option $owners,
     ) {}
 
     /**

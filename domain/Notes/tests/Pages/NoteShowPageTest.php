@@ -49,15 +49,17 @@ final class NoteShowPageTest extends EngineTestCase
     {
         $user = $this->actor();
         $accountId = $this->codexAccount('Agents');
-        [$maker, $other] = [$this->agentOn($accountId), $this->agentOn($accountId)];
-        $this->domain(InboxesApi::class)->createFor($user, 'Spring stock', [$user, $maker]);
+        [$writer, $other] = [$this->agentOn($accountId), $this->agentOn($accountId)];
 
-        $note = $this->asActor($maker, fn (): NoteResource => $this->note($this->project()->id));
+        $this->domain(InboxesApi::class)->createFor($user, 'Spring stock', [$user, $writer]);
+
+        $note = $this->asActor($writer, fn (): NoteResource => $this->note($this->project()->id));
+
         $this->dispatch(new ShareRecordCommand("note:{$note->id}", Audience::ofActor($other->actorId)));
 
         $this->get("/notes/{$note->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.pills.0.value', 'Spring stock')
-            ->where('reader.pills.0.detail', $maker->name)
+            ->where('reader.pills.0.detail', $writer->name)
             ->has('reader.pills.0.actions', 3)
             ->where('reader.pills.1.title', 'Shared')
             ->where('reader.pills.1.value', $other->name));

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -37,9 +36,9 @@ final class RecordReceiversData extends JournalData
         public readonly array $groups,
         public readonly string $emptyLabel,
         public readonly string $action,
-        public readonly bool $takesSeveral = false,
-        public readonly Option $submitLabel = new None(),
-        public readonly Option $clearLabel = new None(),
-        public readonly Option $keepLabel = new None(),
+        public readonly bool $takesSeveral,
+        public readonly Option $submitLabel,
+        public readonly Option $clearLabel,
+        public readonly Option $keepLabel,
     ) {}
 }

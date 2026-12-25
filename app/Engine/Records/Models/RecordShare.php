@@ -33,13 +33,14 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> havingAudience(\App\Engine\Records\Dto\Audience $audience)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> ofRecord(\App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> ofRecords(string $type, list<string> $ids)
  * @method static \App\Engine\Domains\ModelQuery<static> ofTypeWithAny(string $type, non-empty-list<\App\Engine\Records\Dto\Audience> $audiences)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- * @method static \App\Engine\Domains\ModelQuery<static> withAudience(\App\Engine\Records\Dto\Audience $audience)
+ * @method static \App\Engine\Domains\ModelQuery<static> recordIdsWithAny(string $type, non-empty-list<\App\Engine\Records\Dto\Audience> $audiences)
  *
  * @mixin \Eloquent
  */
@@ -57,7 +58,7 @@ final class RecordShare extends RootModel
     {
         return self::query()
             ->ofRecord($record)
-            ->withAudience($audience)
+            ->havingAudience($audience)
             ->option()
             ->getOrCall(static fn (): self => self::create($actor, $record, $audience));
     }
@@ -168,7 +169,7 @@ final class RecordShare extends RootModel
      * @param  Audience  $audience
      */
     #[Scope]
-    protected function withAudience(Builder $query, Audience $audience): void
+    protected function havingAudience(Builder $query, Audience $audience): void
     {
         $query->where('audience_type', $audience->type)->where('audience_id', $audience->id);
     }
@@ -190,5 +191,18 @@ final class RecordShare extends RootModel
                     ->where('audience_id', $audience->id));
             }
         });
+    }
+
+    /**
+     * Selects the ids of the records of the type that are shared with one of the audiences.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $type
+     * @param  non-empty-list<Audience>  $audiences
+     */
+    #[Scope]
+    protected function recordIdsWithAny(Builder $query, string $type, array $audiences): void
+    {
+        $query->ofTypeWithAny($type, $audiences)->select('record_id');
     }
 }

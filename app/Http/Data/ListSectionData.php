@@ -51,7 +51,6 @@ final class ListSectionData extends JournalData
             'key' => $group->key,
             'label' => $group->label,
             'total' => $total,
-            'isRest' => false,
             'isFolding' => true,
             'isFolded' => $group->isFolded,
         ]);

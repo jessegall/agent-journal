@@ -36,7 +36,7 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Data\PhoneTabsData;
 use App\Http\Data\ReaderSectionData;
 use App\Http\Data\WayData;
-use App\Http\Dto\ChosenOwners;
+use App\Http\Dto\ChosenOwnerGroup;
 use App\Http\Dto\OwnerFilter;
 use App\Http\Filters\Contracts\ListFilter;
 use App\Http\Filters\ListFilterGroup;
@@ -428,7 +428,7 @@ abstract class ListPageLayout extends PageObject implements Screen
     /**
      * How many records stand in the chosen chat, and how many are shared with its agent.
      */
-    private function chosenLine(ChosenOwners $chosen): string
+    private function chosenLine(ChosenOwnerGroup $chosen): string
     {
         $column = $this->listQuery()->ownerColumn()->get();
 
@@ -719,12 +719,12 @@ abstract class ListPageLayout extends PageObject implements Screen
         $list = $this->groupedLists->read(
             $this->listQuery(),
             $ownerColumn,
-            $this->statusSections(),
             $this->filter(...),
+            $this->statusSections(),
             $this->chosenOwners(),
         );
 
-        $items = $list->place($this->itemsOf($list->records()));
+        $items = $list->itemsInGroups($this->itemsOf($list->records()));
 
         return ListResultsData::from([
             'items' => $this->besideList($items),
@@ -747,10 +747,7 @@ abstract class ListPageLayout extends PageObject implements Screen
     {
         $listState = $this->listState();
 
-        return array_map(
-            static fn (ListPageItemData $item): ListPageItemData => $item->besideList($listState),
-            $items,
-        );
+        return array_map(static fn (ListPageItemData $item): ListPageItemData => $item->besideList($listState), $items);
     }
 
     /**
@@ -875,7 +872,7 @@ abstract class ListPageLayout extends PageObject implements Screen
         }
 
         foreach ($this->chosenOwners() as $chosen) {
-            $chosen->narrow($query, $this->listQuery()->ownerColumn()->get());
+            $chosen->filter($query, $this->listQuery()->ownerColumn()->get());
         }
     }
 
@@ -899,7 +896,7 @@ abstract class ListPageLayout extends PageObject implements Screen
     /**
      * The chat, or the other group, the address narrows the list to; none for the records of all of them.
      *
-     * @return Option<ChosenOwners>
+     * @return Option<ChosenOwnerGroup>
      */
     private function chosenOwners(): Option
     {
@@ -1083,20 +1080,26 @@ abstract class ListPageLayout extends PageObject implements Screen
             }
         }
 
+        $unfiltered = [ListPageAddress::PAGE, ListPageAddress::CHAT, ...$this->filterGroupNames()];
+        $clearHref = $this->address->linkWith(array_fill_keys($unfiltered, null));
+
         return ListFiltersData::ofChoices(
             $listHref,
             $choices[ListPageAddress::FILTER] ?? [],
             $this->listSearch(),
             $this->noneHereNotice(array_values($choices)),
-            $this->address->linkWith(array_fill_keys(
-                [ListPageAddress::PAGE, ListPageAddress::CHAT, ...$this->filterGroupNames()],
-                null,
-            )),
+            $clearHref,
             $groups,
-            $this->ownerFilter()->map(
-                fn (OwnerFilter $filter): ListOwnerFilterData => ListOwnerFilterData::of($filter, $this->address),
-            ),
+            $this->ownerFilter()->map($this->ownerFilterData(...)),
         );
+    }
+
+    /**
+     * The filter by whose the records are, as the page shows it.
+     */
+    private function ownerFilterData(OwnerFilter $filter): ListOwnerFilterData
+    {
+        return ListOwnerFilterData::of($filter, $this->address);
     }
 
     /**
@@ -1196,7 +1199,7 @@ abstract class ListPageLayout extends PageObject implements Screen
     {
         $filters = array_merge(...array_map(array_slice(?, 1), $groups));
         $chosen = array_filter($filters, static fn (PageLinkData $choice): bool => $choice->isCurrent);
-        $chat = $this->chosenOwners()->map(static fn (ChosenOwners $owners): string => $owners->group->label);
+        $chat = $this->chosenOwners()->map(static fn (ChosenOwnerGroup $owners): string => $owners->group->label);
 
         return Option::fromValue(implode(' · ', [...array_column($chosen, 'label'), ...$chat]))->map(
             fn (string $filter): PageNoticeData => PageNoticeData::of(

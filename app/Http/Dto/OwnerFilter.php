@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Dto;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
@@ -14,9 +15,9 @@ final readonly class OwnerFilter
 {
     /**
      * @param  list<OwnerGroupTally>  $choices  in the order they stand
-     * @param  Option<ChosenOwners>  $chosen
+     * @param  Option<ChosenOwnerGroup>  $chosen
      */
-    public function __construct(public array $choices, public Option $chosen) {}
+    public function __construct(public array $choices, public Option $chosen = new None()) {}
 
     /**
      * How many records all choices hold together.
@@ -40,7 +41,7 @@ final readonly class OwnerFilter
     public function isChosen(OwnerGroupTally $choice): bool
     {
         return $this->chosen
-            ->filter(static fn (ChosenOwners $chosen): bool => $chosen->group->key === $choice->group->key)
+            ->filter(static fn (ChosenOwnerGroup $chosen): bool => $chosen->group->key === $choice->group->key)
             ->isDefined();
     }
 }

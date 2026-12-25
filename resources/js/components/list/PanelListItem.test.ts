@@ -37,7 +37,6 @@ function markedItem(iconStatus: IconStatus, isDashed = false): PanelItemData {
         group: null,
         note: "2 min",
         settings: [],
-        pills: [],
         number: null,
         mark: { driver: DRIVER, isDashed },
         aside: "Interface builder",

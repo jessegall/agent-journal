@@ -21,22 +21,22 @@ final readonly class OwnerGroup
      * @param  string  $label
      * @param  OwnerGroupRank  $rank
      * @param  Icon  $icon
+     * @param  list<PageActionData>  $actions  where its chat and its agent open
+     * @param  bool  $isGone  whether its agent was deleted
      * @param  Option<string>  $detail  who works there, beside its name
      * @param  Option<DriverMarkData>  $mark  the mark of the agent's driver, in place of the icon
      * @param  Option<OwnerGroupAgent>  $agent  the one whose records do not name it, as the group does already
-     * @param  bool  $isGone  whether its agent was deleted
-     * @param  list<PageActionData>  $actions  where its chat and its agent open
      */
     public function __construct(
         public string $key,
         public string $label,
         public OwnerGroupRank $rank,
         public Icon $icon,
+        public array $actions = [],
+        public bool $isGone = false,
         public Option $detail = new None(),
         public Option $mark = new None(),
         public Option $agent = new None(),
-        public bool $isGone = false,
-        public array $actions = [],
     ) {}
 
     /**

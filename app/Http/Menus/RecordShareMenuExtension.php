@@ -42,7 +42,11 @@ final readonly class RecordShareMenuExtension implements MenuExtension
             ->map($this->actionsFor(...))
             ->getOrElse([]);
 
-        return $actions === [] ? $menu : $menu->withGroup(MenuGroupData::ofActions('share', $actions));
+        if ($actions === []) {
+            return $menu;
+        }
+
+        return $menu->withGroup(MenuGroupData::ofActions('share', $actions));
     }
 
     /**

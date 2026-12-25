@@ -30,12 +30,17 @@ final readonly class RecordReceiverReader
         }
 
         $groups = $this->ownerGroups->groupsOf(array_column($receivers, 'actorId'));
+        $known = [];
 
-        $known = array_map(static function (RecordReceiver $receiver) use ($groups): RecordReceiver {
+        foreach ($receivers as $receiver) {
             $group = $groups[$receiver->actorId];
 
-            return $group->rank === OwnerGroupRank::Chat ? $receiver->inChat($group->label) : $receiver;
-        }, $receivers);
+            if ($group->rank === OwnerGroupRank::Chat) {
+                $receiver = $receiver->inChat($group->label);
+            }
+
+            $known[] = $receiver;
+        }
 
         usort(
             $known,

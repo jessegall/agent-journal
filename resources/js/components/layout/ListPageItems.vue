@@ -152,10 +152,10 @@ function itemLinesOf(items: ListPageItemData[], hasBand: boolean): ItemLine[] {
 }
 
 function groupLinesOf(group: ListGroupData, items: ListPageItemData[], above: Line | undefined): Line[] {
-    const own = items.filter((item) => item.ownerGroup === group.key);
+    const ofGroup = items.filter((item) => item.ownerGroup === group.key);
     const more = moreLineOf(group);
 
-    if (!group.hasHead) return [...itemLinesOf(own, true), ...more];
+    if (!group.hasHead) return [...itemLinesOf(ofGroup, true), ...more];
 
     const isInSection = group.section !== null;
     const isGroupOpen = groupFolds.isOpen(group);
@@ -167,12 +167,12 @@ function groupLinesOf(group: ListGroupData, items: ListPageItemData[], above: Li
         isFirst: above === undefined,
         isUnderHead: above !== undefined && ("heading" in above || "group" in above),
         isOpen: isGroupOpen,
-        waitingCount: own.length > 0 && own.every(waitsForSomebody) ? group.total : 0,
+        waitingCount: ofGroup.length > 0 && ofGroup.every(waitsForSomebody) ? group.total : 0,
     };
 
     if (!isGroupOpen) return [head];
 
-    return [head, ...itemLinesOf(own, !isInSection), ...more];
+    return [head, ...itemLinesOf(ofGroup, !isInSection), ...more];
 }
 
 function moreLineOf(group: ListGroupData): MoreLine[] {

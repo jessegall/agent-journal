@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Dto;
 
 use App\Engine\Domains\RecordTally;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use App\Http\Enums\OwnerGroupRank;
@@ -17,10 +18,14 @@ final readonly class OwnerGroupTally
 {
     /**
      * @param  OwnerGroup  $group
-     * @param  Option<string>  $section  the key of the section; none on a page without sections
      * @param  non-empty-list<RecordTally>  $tallies  one for each owner and status in it
+     * @param  Option<string>  $section  the key of the section; none on a page without sections
      */
-    public function __construct(public OwnerGroup $group, public Option $section, private array $tallies) {}
+    public function __construct(
+        public OwnerGroup $group,
+        private array $tallies,
+        public Option $section = new None(),
+    ) {}
 
     /**
      * The groups in the order they stand.
@@ -56,12 +61,12 @@ final readonly class OwnerGroupTally
      */
     public function totalOf(string $ownerId): int
     {
-        $own = array_filter(
+        $ofOwner = array_filter(
             $this->tallies,
             static fn (RecordTally $tally): bool => OwnerGroupReader::ownerOf($tally) === $ownerId,
         );
 
-        return array_sum(array_column($own, 'total'));
+        return array_sum(array_column($ofOwner, 'total'));
     }
 
     /**
