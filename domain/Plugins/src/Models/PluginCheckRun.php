@@ -77,19 +77,24 @@ use Override;
  * @property-read PluginRelease $release
  * @property-read Plugin $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> beforeGrant(int $revision)
  * @method static \App\Engine\Domains\ModelQuery<static> beforeRun(self $run)
+ * @method static \App\Engine\Domains\ModelQuery<static> cancellable()
  * @method static \App\Engine\Domains\ModelQuery<static> claimable(\Carbon\CarbonImmutable $now)
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forCheckKey(string $checkKey)
+ * @method static \App\Engine\Domains\ModelQuery<static> forProject(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> forWholeProject()
  * @method static \App\Engine\Domains\ModelQuery<static> forWorkingFolder(\Domain\Plugins\Dto\WorkingFolder $workingFolder)
- * @method static \App\Engine\Domains\ModelQuery<static> goingOn()
  * @method static \App\Engine\Domains\ModelQuery<static> heldUntilBefore(\Carbon\CarbonImmutable $now)
  * @method static \App\Engine\Domains\ModelQuery<static> missingFiles()
- * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newestOfEachProject()
  * @method static \App\Engine\Domains\ModelQuery<static> newestOfProject(string $projectId)
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> queued()
  * @method static \App\Engine\Domains\ModelQuery<static> replaced()
@@ -336,7 +341,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
     public function cancel(): bool
     {
         $cancelled = self::queryUnder(Plugin::query())->whereKey($this->id)
-            ->whereIn('state', [CheckRunState::Queued, CheckRunState::Running])
+            ->cancellable()
             ->update([
                 'state' => CheckRunState::Cancelled,
                 'claim' => null,
@@ -736,7 +741,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function goingOn(Builder $query): void
+    protected function notEnded(Builder $query): void
     {
         $query->whereNull('ended_at');
     }
@@ -776,5 +781,64 @@ final class PluginCheckRun extends ChildModel implements Prunable
     protected function heldUntilBefore(Builder $query, CarbonImmutable $now): void
     {
         $query->where('state', CheckRunState::Running)->where('claimed_until', '<', $now);
+    }
+
+    /**
+     * Keeps the runs of the project.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $projectId
+     */
+    #[Scope]
+    protected function forProject(Builder $query, string $projectId): void
+    {
+        $query->where('project_id', $projectId);
+    }
+
+    /**
+     * Keeps the runs of the check with the key.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $checkKey
+     */
+    #[Scope]
+    protected function forCheckKey(Builder $query, string $checkKey): void
+    {
+        $query->where('check_key', $checkKey);
+    }
+
+    /**
+     * Keeps the runs that were started for the actor's edits.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     */
+    #[Scope]
+    protected function forActorId(Builder $query, string $actorId): void
+    {
+        $query->where('actor_id', $actorId);
+    }
+
+    /**
+     * Keeps the runs that can still be cancelled: those that wait and those that run.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function cancellable(Builder $query): void
+    {
+        $query->whereIn('state', [CheckRunState::Queued, CheckRunState::Running]);
+    }
+
+    /**
+     * Keeps the runs that started under an earlier revision of the project's grant.
+     *
+     * @param  Builder<self>  $query
+     * @param  int  $revision
+     */
+    #[Scope]
+    protected function beforeGrant(Builder $query, int $revision): void
+    {
+        $query->where('grant_revision', '<', $revision);
     }
 }

@@ -17,6 +17,7 @@ final class InstallationNameTest extends EngineTestCase
     #[TestWith(['Webshop', 'Webshop', true])]
     #[TestWith(["Web\e[31mshop\nteam", 'Web [31mshop team', true])]
     #[TestWith(['  ', InstallationName::UNNAMED, false])]
+    #[TestWith(['Journal', 'Journal', false])]
     public function test_the_name_the_owner_chose_stands_on_one_line_without_what_a_terminal_acts_on(
         string $given,
         string $expected,

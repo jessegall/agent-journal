@@ -90,14 +90,14 @@ final readonly class VerifiedProgramReader
         $newest = [];
 
         foreach (ToolkitBuild::query()->forSelections($selections)->published()->newestFirst()->cursor() as $build) {
-            $place = "{$build->selection_digest} {$build->target->place()}";
+            $key = "{$build->selection_digest} {$build->target->platformKey()}";
 
-            if (isset($newest[$place])) {
+            if (isset($newest[$key])) {
                 continue;
             }
 
             foreach ($this->availableImageOf($build) as $receipt) {
-                $newest[$place] = $receipt->imageDigest;
+                $newest[$key] = $receipt->imageDigest;
             }
         }
 

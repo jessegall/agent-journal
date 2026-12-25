@@ -11,7 +11,7 @@ use Domain\Projects\Events\ProjectDeleted;
 /**
  * Has the plugins forget a project once it is deleted.
  */
-final readonly class ForgetDeletedProject
+final readonly class ForgetChecksOfDeletedProject
 {
     public function __construct(private CommandBus $commands) {}
 

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Lists what the round of this computer would remove now, and removes nothing: folders of chats, copies users started a chat
+# Lists what the round of this machine would remove now, and removes nothing: folders of chats, copies users started a chat
 # in and sign-ins of drivers. The functions of the round decide, with an answer of the journal's own classes.
 #   sh tools/preview-rounds/preview.sh <folder of the chats> <what runs a command where this code reads the journal...>
 # such as: ... .journal/localhost/chats docker exec -i <container> php
@@ -41,7 +41,7 @@ load_round() {
     . "$ROOT/resources/terminal-drivers/codex/lib/sign-ins/codex.sh"
     PROCESSES=$(list_processes)
     # A list without this script itself is not whole, so the round would do nothing either.
-    [ -n "$(parent_of "$PROCESSES" "$$")" ] || { echo 'The programs of this computer cannot be listed.' >&2; exit 1; }
+    [ -n "$(parent_of "$PROCESSES" "$$")" ] || { echo 'The programs of this machine cannot be listed.' >&2; exit 1; }
 }
 
 # Each folder on a line: its type, its path and the agent: write_folders <folder of the chats> <names> <answer>

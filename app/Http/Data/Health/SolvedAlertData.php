@@ -7,6 +7,7 @@ namespace App\Http\Data\Health;
 use App\Engine\Data\JournalData;
 use App\Engine\Health\Models\HealthAlert;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -16,6 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class SolvedAlertData extends JournalData
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $title,
         public readonly CarbonImmutable $startedAt,

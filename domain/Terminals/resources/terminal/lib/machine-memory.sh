@@ -1,7 +1,7 @@
 #!/bin/sh
-# Reads the memory of this computer, which the journal cannot see from its containers.
+# Reads the memory of this machine, which the journal cannot see from its containers.
 
-# All the memory in bytes, and whether the computer is short of it now, as total=<bytes>,short=<yes or no>; nothing on a
+# All the memory in bytes, and whether the machine is short of it now, as total=<bytes>,short=<yes or no>; nothing on a
 # system that does not tell it. A Mac says itself when it is short, but warns while half of its memory is free, so a
 # warning counts only below 30 percent. Linux is short when a twelfth or less can still be used.
 machine_memory() {

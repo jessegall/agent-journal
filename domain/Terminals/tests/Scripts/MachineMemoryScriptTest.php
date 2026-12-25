@@ -12,7 +12,7 @@ use Tests\Support\Attributes\ScriptTest;
 use Tests\Support\EngineTestCase;
 
 /**
- * Reads the memory of a Mac that the test plays, in place of the computer it runs on.
+ * Reads the memory of a Mac that the test plays, in place of the machine it runs on.
  */
 #[ScriptTest('domain/Terminals/resources/terminal/lib/machine-memory.sh')]
 final class MachineMemoryScriptTest extends EngineTestCase

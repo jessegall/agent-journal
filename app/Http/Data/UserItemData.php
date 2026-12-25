@@ -8,6 +8,7 @@ use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Http\Data\Builders\UserItemDataBuilder;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -33,6 +34,7 @@ final class UserItemData extends JournalData
      * @param  Option<PageActionData>  $delete  none for the owner who looks
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $name,
         public readonly string $email,

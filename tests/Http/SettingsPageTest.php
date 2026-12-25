@@ -10,6 +10,7 @@ use App\Engine\Drivers\Dto\DriverLock;
 use App\Engine\Settings\Commands\ResetSettings\ResetSettingsCommand;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Settings\Enums\SettingGroup;
+use App\Engine\Settings\InstallationName;
 use App\Engine\Settings\Models\SettingValue;
 use App\Engine\Settings\Settings;
 use App\Engine\Setups\Commands\RecordSetupProgress\RecordSetupProgressCommand;
@@ -270,8 +271,8 @@ final class SettingsPageTest extends EngineTestCase
         $off = __('core.engine.settings.declaration.off');
 
         $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('section.settings.0.isChanged', true)
-            ->where('section.settings.0.resetLabel', __('core.engine.settings.data.reset_label', ['default' => $off]))
+            ->where('section.settings.1.isChanged', true)
+            ->where('section.settings.1.resetLabel', __('core.engine.settings.data.reset_label', ['default' => $off]))
             ->where('danger.actions.0.action.href', $href)
             ->where('danger.actions.0.action.method', 'post')
             ->where('danger.actions.0.action.confirm', __('core.pages.settings.danger.reset_settings.confirm'))
@@ -381,7 +382,8 @@ final class SettingsPageTest extends EngineTestCase
                 ->where('searchSections.0.groupLabel', __('core.pages.settings.search.journal_label'))
                 ->where('searchSections.0.href', route('settings'))
                 ->missing('searchSections.0.domainSwitch')
-                ->where('searchSections.0.settings.0.key', UpdateFolder::AUTOMATIC)
+                ->where('searchSections.0.settings.0.key', InstallationName::SETTING)
+                ->where('searchSections.0.settings.1.key', UpdateFolder::AUTOMATIC)
                 ->where('searchSections', self::holdsAgentsSection(...))));
     }
 

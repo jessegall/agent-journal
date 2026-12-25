@@ -7,6 +7,7 @@ namespace App\Engine\Shell\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Machine\MachineShares;
 use Illuminate\Support\Number;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * The first command in the line that waits for free memory, since when, and what it is short of now.
@@ -14,6 +15,7 @@ use Illuminate\Support\Number;
 final class MemoryWait extends JournalDto
 {
     public function __construct(
+        #[Ulid]
         public readonly string $processId,
         public readonly int $since,
         public readonly MemoryShortage $shortage,

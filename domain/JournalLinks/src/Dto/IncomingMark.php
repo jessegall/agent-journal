@@ -8,6 +8,7 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\Attributes\ExternalId;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\JournalLinks\Data\Contract\ChangeData;
 use Domain\JournalLinks\Support\SharedId;
@@ -24,7 +25,9 @@ final class IncomingMark extends JournalDto
      * @param  Option<Reaction>  $reaction  none for a reading mark, and for an emoji this journal does not have
      */
     private function __construct(
+        #[ExternalId('another journal')]
         public readonly string $sharedId,
+        #[ExternalId('another journal')]
         public readonly string $memberId,
         public readonly int $revision,
         public readonly Option $reaction,

@@ -30,8 +30,9 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked --mount=type=cache,t
     && mkdir -p /out && tar -xzf /tmp/ngrok.tar.gz -C /out ngrok
 
 # PHP with the journal's extensions and Composer, and nothing of the journal: it changes only with the PHP version or
-# the extension list, so every later stage starts from its cache.
-FROM dunglas/frankenphp:1-php8.6 AS php
+# the extension list, so every later stage starts from its cache. Named by its exact release, so every journal of one
+# version runs the same server.
+FROM dunglas/frankenphp:1.14.2-php8.6.1@sha256:34a37bfc4191e800c03000e038e0ecd13e24f54a89596ad0289e504fb2fd5d6c AS php
 
 RUN install-php-extensions pcntl pdo_pgsql intl zip bcmath opcache mbstring
 

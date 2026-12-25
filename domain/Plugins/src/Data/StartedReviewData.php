@@ -6,6 +6,7 @@ namespace Domain\Plugins\Data;
 
 use App\Engine\Data\JournalData;
 use Domain\Plugins\Enums\ReviewTime;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * A review whose agent was just given its work: who started it, the agent with its chat and model, and how long it may
@@ -22,9 +23,13 @@ final class StartedReviewData extends JournalData
      * @param  ReviewTime  $minutes
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
+        #[Ulid]
         public readonly string $actorId,
+        #[Ulid]
         public readonly string $agentActorId,
+        #[Ulid]
         public readonly string $inboxId,
         public readonly string $model,
         public readonly ReviewTime $minutes,

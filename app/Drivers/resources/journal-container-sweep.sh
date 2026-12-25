@@ -1,7 +1,6 @@
 #!/bin/sh
-# Ends what no command that runs can have started in the container of an agent, and in those it started in the Docker of
-# its project. The journal calls it every few minutes and reads the file `swept`, with a line for each program that was
-# ended: the container, a bar, its minutes, a colon and its name.
+# Ends what no running command can have started in the container of an agent and in those of its project's Docker, and
+# writes a line for each to the file `swept`: <container>|<minutes>:<name>.
 #   journal-container-sweep <folder of the processes> <name of this container>
 set -u
 

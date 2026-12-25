@@ -13,4 +13,4 @@ to work out. It is not only for software.
 - Going on after a while? Read the contents with `books_read`, and only the pages you need with `book_pages_read`.
 - Somebody asks for a change? Change that page. Its revisions keep the earlier text.
 - Somebody else reads along or goes on with it? `records_share` and `records_hand_over` take a book with all its pages. A
-  comment stands on one page: name it as `book_page` and its id.
+  comment stands on one page: name it as its type and id, such as `book_page:01J...`.

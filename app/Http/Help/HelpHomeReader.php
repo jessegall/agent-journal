@@ -8,7 +8,6 @@ use App\Engine\Help\HelpAddress;
 use App\Engine\Help\HelpGuide;
 use App\Engine\Help\HelpLibrary;
 use App\Engine\Help\HelpSubject;
-use App\Engine\Options\Some;
 use App\Http\Data\Reading\ReadingLinkData;
 use App\Http\Enums\HelpArea;
 use App\Mcp\ToolGroupCollector;
@@ -44,14 +43,14 @@ final readonly class HelpHomeReader
             ReadingLinkData::from([
                 'label' => HelpArea::Guide->label(),
                 'href' => route(HelpAddress::GUIDE_ROUTE, HelpGuide::OPENING),
-                'icon' => new Some(HelpArea::Guide->icon()),
-                'note' => new Some(trans_choice('core.http.help.page_count', $pages)),
+                'icon' => HelpArea::Guide->icon(),
+                'note' => trans_choice('core.http.help.page_count', $pages),
             ]),
             ReadingLinkData::from([
                 'label' => HelpArea::Tools->label(),
                 'href' => route('help.tools'),
-                'icon' => new Some(HelpArea::Tools->icon()),
-                'note' => new Some(trans_choice('core.http.help.tool_count', $tools)),
+                'icon' => HelpArea::Tools->icon(),
+                'note' => trans_choice('core.http.help.tool_count', $tools),
             ]),
         ];
     }
@@ -66,7 +65,7 @@ final readonly class HelpHomeReader
         return ReadingLinkData::from([
             'label' => $subject->title,
             'href' => $href,
-            'icon' => new Some($subject->icon),
+            'icon' => $subject->icon,
         ]);
     }
 }

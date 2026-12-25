@@ -6,6 +6,7 @@ namespace Domain\Integrations\Data;
 
 use App\Engine\Data\JournalData;
 use Domain\Integrations\Enums\CallOutcome;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -23,6 +24,7 @@ final class IntegrationCallLineData extends JournalData
      * @param  string  $at
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $action,
         public readonly string $caller,

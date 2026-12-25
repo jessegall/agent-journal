@@ -10,7 +10,9 @@ use Domain\Automation\Commands\AutomationCommand;
 use Domain\Automation\Models\Automation;
 
 /**
- * Tells that the job of a reserved check begins, so its time counts from now. @extends AutomationCommand<void>
+ * Counts the time of a reserved check from now, as its job begins.
+ *
+ * @extends AutomationCommand<void>
  */
 #[InternalCommand]
 final readonly class BeginCheckCommand extends AutomationCommand

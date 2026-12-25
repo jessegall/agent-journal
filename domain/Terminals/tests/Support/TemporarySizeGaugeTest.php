@@ -12,7 +12,7 @@ use Tests\Support\EngineTestCase;
 #[Tests(TemporarySizeGauge::class)]
 final class TemporarySizeGaugeTest extends EngineTestCase
 {
-    public function test_it_adds_up_what_each_computer_reported_last(): void
+    public function test_it_adds_up_what_each_machine_reported_last(): void
     {
         $gauge = $this->app->make(TemporarySizeGauge::class);
         $sizes = $this->app->make(TemporarySizeCache::class);

@@ -25,7 +25,7 @@ final class IntegrationProposalPageTest extends EngineTestCase
             ->where('reader.title', 'Weather')
             ->where('decision.address', self::WEATHER_URL)
             ->where('decision.reason', 'Look up the weather')
-            ->where('decision.facts', '1 at once · 1 asks you · Key needed')
+            ->where('decision.facts', '1 without asking · 1 needs approval · Key needed')
             ->where('decision.review.label', __('integrations.proposal.review')));
 
         $this->withExceptionHandling();

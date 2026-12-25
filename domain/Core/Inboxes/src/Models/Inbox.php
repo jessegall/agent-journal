@@ -397,7 +397,7 @@ final class Inbox extends RootModel implements
             $uploads[] = $this->createUpload($actor, $upload);
         }
 
-        $shownAt = $writtenAt->map($this->placeFor($actor, ?));
+        $shownAt = $writtenAt->map($this->shownTimeFor($actor, ?));
         $message = $this->createMessage($actor, $repliesTo, $data, $shownAt);
 
         foreach ($uploads as $upload) {
@@ -658,7 +658,7 @@ final class Inbox extends RootModel implements
      * Where a message that arrives late stands: at the moment its writer wrote it, before what they sent since, but never
      * above a message of someone else, which already stood there without it.
      */
-    private function placeFor(Actor $writer, CarbonInterface $writtenAt): CarbonInterface
+    private function shownTimeFor(Actor $writer, CarbonInterface $writtenAt): CarbonInterface
     {
         $newest = $this->messages()->writtenByOthersThan($writer)->writtenSince($writtenAt)->max('created_at');
 

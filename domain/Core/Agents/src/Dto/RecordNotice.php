@@ -10,6 +10,7 @@ use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Core\Agents\Contracts\AgentNotice;
 use Override;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * A notice for an agent about a journal record.
@@ -17,6 +18,7 @@ use Override;
 final class RecordNotice extends JournalDto implements AgentNotice
 {
     public function __construct(
+        #[Ulid]
         public readonly string $agentActorId,
         public readonly RecordReference $record,
         public readonly string $line,
