@@ -10,12 +10,19 @@ namespace Tests\Support\AffectedTests;
 final class TypeChecks
 {
     /**
-     * The command of each check by what it looks at. PHPStan remembers what it found, so it only looks at what changed and
-     * at what uses that; a new worktree gets that memory from tools/types-memory.sh.
+     * The command of each check by what it looks at. Both remember what they found, so they only look at what changed and
+     * at what uses that; a new worktree gets PHPStan's memory from tools/types-memory.sh.
      */
     private const array COMMANDS = [
         'the types of PHP' => ['php', 'vendor/bin/phpstan', 'analyse', '--memory-limit=2G'],
-        'the types of the screens' => ['npx', 'vue-tsc', '--noEmit'],
+        'the types of the screens' => [
+            'npx',
+            'vue-tsc',
+            '--noEmit',
+            '--incremental',
+            '--tsBuildInfoFile',
+            'storage/framework/cache/screens.tsbuildinfo',
+        ],
     ];
 
     /**
