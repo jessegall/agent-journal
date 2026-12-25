@@ -14,6 +14,7 @@ readonly value?: RecordCardValueData,
 readonly iconStatus: IconStatus | null,
 readonly action: PageActionData | null,
 readonly standsInChat?: boolean,
+readonly isActionForWriters: boolean,
 readonly author?: PageLinkData,
 };
 export type AddressRequestData = {
@@ -155,6 +156,8 @@ readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
 readonly section: string | null,
+readonly ownerGroup: string | null,
+readonly sharedWith: string | null,
 };
 export type ProfileNewPage = {
 newProfile: NewProfileData,

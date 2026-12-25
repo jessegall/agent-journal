@@ -1,4 +1,4 @@
-import { DriverMarkData, AccountLimitsData, MenuReferenceData, ReaderSettingData, PageActionData, BreadcrumbData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, CreationFormData, Icon, IconStatus, RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, StartStep, DriverRunToolCall, DriverRunFileChangeResource, ToolType } from '../core';
+import { DriverMarkData, AccountLimitsData, MenuReferenceData, ReaderSettingData, PageActionData, BreadcrumbData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, CreationFormData, Icon, IconStatus, RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, MenuData, ReaderFieldData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, StartStep, DriverRunToolCall, DriverRunFileChangeResource, ToolType } from '../core';
 export type AccountAgentData = {
 readonly name: string,
 readonly href: string,
@@ -162,6 +162,8 @@ readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
 readonly section: string | null,
+readonly ownerGroup: string | null,
+readonly sharedWith: string | null,
 };
 export type AgentPanelPageLayout = {
 reader: RecordReaderData,
@@ -187,6 +189,7 @@ readonly contextMenu: MenuReferenceData | null,
 readonly menu: MenuData | null,
 readonly fields: ReaderFieldData[],
 readonly settings: ReaderSettingData[],
+readonly pills: ReaderPillData[],
 readonly body?: string,
 readonly bodyHtml?: string,
 readonly textBlocks: TextBlockData[],

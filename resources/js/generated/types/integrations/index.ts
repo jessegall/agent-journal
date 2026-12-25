@@ -1,4 +1,4 @@
-import { PageComponentData, StepProgressData, DialogChoiceData, PageActionData, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, Icon, CreationFormData, IconStatus, MenuReferenceData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ListPagePagerData, PageLinkData, CodeBlockData, RecordReaderData, ReaderChoiceData, ReaderLineData } from '../core';
+import { PageComponentData, StepProgressData, DialogChoiceData, PageActionData, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, Icon, CreationFormData, IconStatus, MenuReferenceData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ListPagePagerData, PageLinkData, CodeBlockData, RecordReaderData, ReaderChoiceData, ReaderLineData } from '../core';
 import { RecordCardStatus, RecordCardValueData, ChatPanelData } from '../chat';
 export type AccountTokenDialog = {
 tokenForm: IntegrationTokenFormData,
@@ -411,6 +411,8 @@ readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
 readonly section: string | null,
+readonly ownerGroup: string | null,
+readonly sharedWith: string | null,
 };
 export type IntegrationAccountPageLayout = {
 results: ListResultsData,
@@ -434,6 +436,7 @@ readonly contextMenu: MenuReferenceData | null,
 readonly menu: MenuData | null,
 readonly fields: ReaderFieldData[],
 readonly settings: ReaderSettingData[],
+readonly pills: ReaderPillData[],
 readonly body?: string,
 readonly bodyHtml?: string,
 readonly textBlocks: TextBlockData[],
@@ -563,6 +566,7 @@ readonly value?: RecordCardValueData,
 readonly iconStatus: IconStatus | null,
 readonly action: PageActionData | null,
 readonly standsInChat?: boolean,
+readonly isActionForWriters: boolean,
 readonly author?: PageLinkData,
 };
 export type IntegrationChangeDecisionData = {
@@ -597,6 +601,7 @@ readonly contextMenu: MenuReferenceData | null,
 readonly menu: MenuData | null,
 readonly fields: ReaderFieldData[],
 readonly settings: ReaderSettingData[],
+readonly pills: ReaderPillData[],
 readonly body?: string,
 readonly bodyHtml?: string,
 readonly textBlocks: TextBlockData[],
@@ -719,6 +724,7 @@ readonly value?: RecordCardValueData,
 readonly iconStatus: IconStatus | null,
 readonly action: PageActionData | null,
 readonly standsInChat?: boolean,
+readonly isActionForWriters: boolean,
 readonly author?: PageLinkData,
 };
 export type IntegrationProposalDecisionData = {
@@ -752,6 +758,7 @@ readonly contextMenu: MenuReferenceData | null,
 readonly menu: MenuData | null,
 readonly fields: ReaderFieldData[],
 readonly settings: ReaderSettingData[],
+readonly pills: ReaderPillData[],
 readonly body?: string,
 readonly bodyHtml?: string,
 readonly textBlocks: TextBlockData[],

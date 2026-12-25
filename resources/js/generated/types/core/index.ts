@@ -997,6 +997,10 @@ readonly firstName: string | null,
 readonly lastName: string | null,
 readonly email: string | null,
 };
+export type FoldGroupsMenuActionData = {
+readonly isOpen: boolean,
+type: string,
+};
 export type FolderEntry = {
 readonly name: string,
 readonly bytes: number,
@@ -1007,10 +1011,6 @@ readonly digest: string,
 };
 export type FramePosition = {
 readonly depth: number,
-};
-export type FoldGroupsMenuActionData = {
-readonly isOpen: boolean,
-type: string,
 };
 export type FullScreenMenuActionData = {
 type: string,
@@ -1899,6 +1899,7 @@ export type OverviewText = {
 readonly heading: string,
 readonly parts: (string| OverviewList)[],
 };
+export type OwnerGroupRank = 0 | 1 | 2 | 3 | 4;
 export type PageActionData = {
 key: string | null,
 readonly label: string,
@@ -1993,6 +1994,8 @@ readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
 readonly section: string | null,
+readonly ownerGroup: string | null,
+readonly sharedWith: string | null,
 };
 export type PanelItemMarkData = {
 readonly driver: DriverMarkData,
@@ -2389,8 +2392,8 @@ export type RecordReceiversData = {
 readonly title: string,
 readonly line: string,
 readonly searchLabel: string,
-readonly emptyLabel: string,
 readonly groups: ReceiverGroupData[],
+readonly emptyLabel: string,
 readonly action: string,
 readonly takesSeveral: boolean,
 readonly submitLabel: string | null,

@@ -165,6 +165,8 @@ readonly href: string,
 readonly isUnread: boolean,
 readonly lineType: string | null,
 readonly section: string,
+readonly ownerGroup: string | null,
+readonly sharedWith: string | null,
 };
 export type AutomationNewPage = {
 start: AutomationStartData,
