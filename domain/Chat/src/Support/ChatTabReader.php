@@ -38,7 +38,11 @@ final readonly class ChatTabReader
         ChatPreferenceEvent::class,
     ];
 
-    public function __construct(private InboxesApi $inboxes, private ChatAgentMarkReader $agentMarks) {}
+    public function __construct(
+        private InboxesApi $inboxes,
+        private ChatAgentMarkReader $agentMarks,
+        private WaitingChatReader $waiting,
+    ) {}
 
     /**
      * The tabs beside the one of a chat that is not started yet, which stands last.
@@ -112,7 +116,7 @@ final readonly class ChatTabReader
     {
         $inboxIds = $inboxes->map(static fn (InboxContract $inbox): string => $inbox->id)->values()->all();
         $ranks = array_flip($inboxIds);
-        $waitingInboxIds = DockItem::query()->waitingInAny($inboxIds)->pluck('inbox_id')->all();
+        $waitingInboxIds = $this->waiting->idsAmong($inboxIds);
         $agentMarks = $this->agentMarks->marksOf($inboxes);
         $preferences = ChatPreferences::ofChats($actor, $inboxIds);
         $tabs = [];

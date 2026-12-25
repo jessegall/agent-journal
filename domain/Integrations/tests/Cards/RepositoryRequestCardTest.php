@@ -7,6 +7,7 @@ namespace Domain\Integrations\Tests\Cards;
 use App\Engine\Actors\Contracts\Actor;
 use Closure;
 use Domain\Chat\Enums\RecordCardStatus;
+use Domain\Chat\Support\ChatTabReader;
 use Domain\Integrations\Commands\CreateRepositoryRequest\CreateRepositoryRequestCommand;
 use Domain\Integrations\Data\RequestedRepositoryData;
 use Domain\Integrations\Dto\RepositoryAddress;
@@ -88,6 +89,20 @@ final class RepositoryRequestCardTest extends EngineTestCase
             ->where(self::CARD.'.badge.label', __('chat.card_value.waits_for_you'))
             ->where(self::CARD.'.decision.repositories.0.repository', 'acme/tools')
             ->where(self::CARD.'.decision.decided.0.decision', RepositoryAnswer::OneChat->label()));
+    }
+
+    public function test_the_tab_of_the_chat_is_marked_until_nothing_in_it_waits_any_more(): void
+    {
+        $chatId = $this->chatOf($this->ada);
+        $isMarked = fn (): bool => $this->app->make(ChatTabReader::class)->tabsOf($this->ada, $chatId)[0]->isWaiting;
+
+        $this->requestAsAgent($chatId, 'acme/shop');
+
+        $this->assertTrue($isMarked());
+
+        $this->listIn($chatId, 'acme/shop');
+
+        $this->assertFalse($isMarked());
     }
 
     public function test_another_reader_of_the_chat_sees_for_whom_it_waits_and_no_answers(): void
