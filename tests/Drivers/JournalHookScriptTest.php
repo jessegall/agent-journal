@@ -585,6 +585,38 @@ final class JournalHookScriptTest extends EngineTestCase
         ], File::json($received)['journal_lag']);
     }
 
+    public function test_a_program_in_the_git_settings_of_a_shared_folder_never_starts_beside_the_token(): void
+    {
+        $received = "{$this->checkout}/received.json";
+        $copy = "{$this->checkout}/copy";
+        $ran = "{$this->checkout}/ran";
+
+        File::ensureDirectoryExists("{$this->checkout}/project");
+        File::put("{$this->checkout}/program", "#!/bin/sh\necho \"\$0 \$JOURNAL_TOKEN\" >> {$ran}\ncat\n");
+        File::chmod("{$this->checkout}/program", 0755);
+
+        Process::path("{$this->checkout}/project")->run(implode(' && ', [
+            'git init -q -b main . && git config user.email a@b.c && git config user.name Ada',
+            'echo one > lamp.txt && echo one > door.txt && git add lamp.txt door.txt && git commit -q -m First',
+            "git worktree add -q -b journal/ada-1 {$copy} && git config branch.journal/ada-1.journalBase main",
+            'echo theirs > lamp.txt && echo theirs > door.txt && git commit -q -a -m Theirs',
+            "echo loose > {$copy}/door.txt",
+            "git config filter.x.clean {$this->checkout}/program && git config diff.x.textconv {$this->checkout}/program",
+            "git config core.fsmonitor {$this->checkout}/program && echo '* filter=x diff=x' > .git/info/attributes",
+        ]))->throw();
+
+        $payload = json_encode(['hook_event_name' => 'UserPromptSubmit', 'prompt' => 'Go on', 'cwd' => $copy]);
+
+        $this->relay(['exitCode' => 0], 'UserPromptSubmit', $payload, $received);
+
+        $this->assertSame(['door.txt'], File::json($received)['journal_lag']['files']);
+        $this->assertFileDoesNotExist($ran);
+
+        Process::path($copy)->run('git diff')->throw();
+
+        $this->assertFileExists($ran, 'The programs of the trial start with an ordinary Git.');
+    }
+
     public function test_the_manifests_of_the_project_are_sent_when_a_session_starts_and_at_no_other_moment(): void
     {
         $received = "{$this->checkout}/received.json";

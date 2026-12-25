@@ -32,7 +32,7 @@ start_container() {
     port=$2
     shift 2
     [ "$(docker inspect --format '{{.State.Running}}' "$name" 2> /dev/null)" != true ] || return 0
-    docker rm --force "$name" > /dev/null 2>&1 || true
+    docker rm --force --volumes "$name" > /dev/null 2>&1 || true
     docker run --detach --name "$name" --publish "127.0.0.1:$port:$port" "$@" > /dev/null
 }
 

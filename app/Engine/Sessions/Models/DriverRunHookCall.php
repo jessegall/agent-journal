@@ -22,6 +22,7 @@ use App\Engine\Sessions\Data\ToolRefusalData;
 use App\Engine\Sessions\Dto\CreateDriverRunHookCallData;
 use App\Engine\Sessions\Dto\ObservedHookCall;
 use App\Engine\Sessions\Events\HookCalled;
+use App\Engine\Sessions\Events\ToolRefusalRecorded;
 use App\Engine\Sessions\Models\Concerns\Api\DriverRunHookCallRelationApi;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\Sessions\RunSubagents;
@@ -204,13 +205,15 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     // ----------[ Mutations ]----------
 
     /**
-     * Writes why the journal refused the call.
+     * Writes why a tool of the journal refused the call.
      */
     public function refuse(ToolRefusalData $data): void
     {
         $this->refusal = $data->reason;
 
         $this->save();
+
+        $this->raise(new ToolRefusalRecorded($this->id));
     }
 
     /**
