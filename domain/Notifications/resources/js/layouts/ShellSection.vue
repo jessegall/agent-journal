@@ -5,7 +5,7 @@ import CountBadge from "@components/display/CountBadge.vue";
 import Popover from "@components/menu/Popover.vue";
 import SidebarRow from "@components/shell/SidebarRow.vue";
 import NotificationList from "../components/layout/NotificationList.vue";
-import { ANCHOR_GAP } from "@/composables/fixedPosition";
+import { ANCHOR_GAP } from "@shared/fixedPosition";
 import { useHealth } from "@shared/health";
 import { showToast } from "@shared/toasts";
 import { translate } from "@shared/translate";
