@@ -325,7 +325,9 @@ final class Agent extends RootModel implements
 
         $this->save();
 
-        $this->raise(new SubagentReturned($this->id, $this->actor_id, $this->number, $this->name));
+        $this->raise(
+            new SubagentReturned($this->id, $this->actor_id, $this->number, $this->name, $this->parentActorId()),
+        );
     }
 
     /**
@@ -341,10 +343,8 @@ final class Agent extends RootModel implements
 
         $this->save();
 
-        $parentActorId = $this->findParent()->map(static fn (Agent $parent): string => $parent->actor_id);
-
         $this->raise(
-            new SubagentDismissed($this->id, $this->actor_id, $this->number, $this->name, $parentActorId),
+            new SubagentDismissed($this->id, $this->actor_id, $this->number, $this->name, $this->parentActorId()),
         );
     }
 
@@ -1063,6 +1063,16 @@ final class Agent extends RootModel implements
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The actor of the agent that started this one; none for an agent a user started.
+     *
+     * @return Option<string>
+     */
+    private function parentActorId(): Option
+    {
+        return $this->findParent()->map(static fn (Agent $parent): string => $parent->actor_id);
+    }
 
     /**
      * Whether the actor is an agent above this one: the one that started it, the one that started that, and so on.

@@ -12,6 +12,7 @@ NAME_LIMIT=20
 #   sweep_copies <origin>
 sweep_copies() {
     local reply branch branches removal
+    remove_empty_folders
     branches=",$(print_copy_branches)"
     [ "$branches" = , ] || {
         reply=$(request_journal "$1" "copies=${branches#,}")
@@ -24,6 +25,17 @@ sweep_copies() {
         done
     }
     remove_old_changes "$CHANGES_FOLDER"
+}
+
+# Removes the folders that hold no copy, as after one that could not be made; the journal would take them for a copy. One
+# that was made a moment ago is left out, as its copy may just be coming.
+remove_empty_folders() {
+    local folder
+    for folder in "$COPIES"/journal-*/; do
+        [ -n "$(find "${folder%/}" -prune -mmin +10 2> /dev/null)" ] || continue
+        # It removes no folder that holds anything.
+        rmdir "$folder" 2> /dev/null
+    done
 }
 
 # The branches of the copies on this machine, with a comma between them.

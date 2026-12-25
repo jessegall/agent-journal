@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Drivers\CleanUp\Events\AgentCopyMeasured;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\HookCall;
@@ -35,6 +36,7 @@ use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Core\Agents\Contracts\OutsiderReader;
 use Domain\Core\Agents\Data\HeldNoticeData;
+use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Data\UsedChoiceData;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
@@ -42,6 +44,7 @@ use Domain\Core\Agents\Events\AgentProcessesStopped;
 use Domain\Core\Agents\Events\AgentsWaitedInLine;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\Events\SubagentProgressReported;
+use Domain\Core\Agents\Events\SubagentReturned;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
@@ -221,6 +224,39 @@ final class AgentsRootState extends ActorState
 
         if ($holders === []) {
             yield new StartWithHook($this->states->build(SubagentNoticeState::class, [], $this->actorId));
+        }
+    }
+
+    /**
+     * Has the agent hear with its next prompt that its copy of the project was removed.
+     *
+     * @param  AgentCopyMeasured  $event
+     * @return Generator<int, ActorState>
+     */
+    #[ForActor('actorId')]
+    public function onAgentCopyMeasured(AgentCopyMeasured $event): Generator
+    {
+        if ($event->actorId === $this->actorId && $event->bytes->isEmpty()) {
+            yield $this->states->build(LostCopyState::class, [], $this->actorId);
+        }
+    }
+
+    /**
+     * Tells the agent that a subagent it wrote to again works in a new copy, as the one it had was removed.
+     *
+     * @param  SubagentReturned  $event
+     * @return Generator<int, HoldAgentNoticeCommand>
+     */
+    #[ForActor('parentActorId')]
+    public function onSubagentReturned(SubagentReturned $event): Generator
+    {
+        $isOfAgent = $event->parentActorId->isSameAs(new Some($this->actorId));
+
+        if ($isOfAgent && $this->frames->holdersOf(LostCopyState::class, [$event->actorId]) !== []) {
+            $text = __('agents.prompts.subagent_copy_anew', ['name' => $event->name]);
+            $source = "lost-copy:{$event->agentId}:".CarbonImmutable::now()->getTimestamp();
+
+            yield new HoldAgentNoticeCommand($this->actorId, HoldAgentNoticeData::new($source, $text));
         }
     }
 

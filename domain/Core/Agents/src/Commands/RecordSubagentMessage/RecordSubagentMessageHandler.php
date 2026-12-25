@@ -20,7 +20,8 @@ final readonly class RecordSubagentMessageHandler extends CommandHandler
 
     /**
      * Keeps the message with the subagent, a report with how many files the subagent changed. One that is kept already
-     * changes nothing. A dismissed subagent that gets a message is back in the lists.
+     * changes nothing. A dismissed subagent that gets a message is back in the lists; one it writes itself as its last turn
+     * ends leaves it dismissed.
      *
      * @param  RecordSubagentMessageCommand  $command
      * @param  Agent  $agent
@@ -42,7 +43,7 @@ final readonly class RecordSubagentMessageHandler extends CommandHandler
             $changedFiles = 0;
         }
 
-        if ($command->words->type->is(SubagentMessageType::Message)) {
+        if ($command->words->isMessageToSubagent()) {
             $agent->comeBack();
         }
 
