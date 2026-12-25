@@ -24,6 +24,7 @@ final class WaitingTextsData extends JournalData
      * @param  Option<string>  $workedAt  when the agent last used a tool that is not the journal's
      * @param  Option<string>  $workedBeforeReply  when it last did so before its last reply; none when it did not
      * @param  Option<string>  $repliedAt  when it last sent a reply
+     * @param  Option<string>  $stoppedAt  when the turn the run ends with was stopped
      */
     public function __construct(
         public readonly array $reported = [],
@@ -34,6 +35,7 @@ final class WaitingTextsData extends JournalData
         public readonly Option $workedAt = new None(),
         public readonly Option $workedBeforeReply = new None(),
         public readonly Option $repliedAt = new None(),
+        public readonly Option $stoppedAt = new None(),
     ) {}
 
     /**
@@ -45,6 +47,14 @@ final class WaitingTextsData extends JournalData
     public function withReported(array $reported): self
     {
         return clone ($this, ['reported' => [...$this->reported, ...$reported]]);
+    }
+
+    /**
+     * The same with the moment the turn was stopped: a text that comes in later was written before it.
+     */
+    public function withStop(string $stoppedAt): self
+    {
+        return clone ($this, ['stoppedAt' => new Some($stoppedAt)]);
     }
 
     /**
@@ -155,6 +165,7 @@ final class WaitingTextsData extends JournalData
             'stayingSince' => new None(),
             'waiting' => [],
             'waitingSince' => new None(),
+            'stoppedAt' => new None(),
         ]);
     }
 
