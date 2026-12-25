@@ -7,6 +7,7 @@ namespace Domain\Integrations\Tests\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use Domain\Core\Agents\Contracts\UserChats;
@@ -37,7 +38,9 @@ final class ChatOwnerAccountsTest extends EngineTestCase
         $chats = $this->createStub(UserChats::class);
 
         $chats->method('shownFor')->willReturn(Option::fromValue($this->chatId));
-        $chats->method('userIn')->willReturn(new None());
+        $chats->method('userIn')->willReturnCallback(fn (string $chatId): Option => $chatId === $this->chatId
+            ? new Some($this->user->actorId())
+            : new None());
 
         $this->app->instance(UserChats::class, $chats);
 

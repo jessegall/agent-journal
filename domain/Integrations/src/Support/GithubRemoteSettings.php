@@ -25,6 +25,7 @@ final readonly class GithubRemoteSettings implements RemoteSettingsSource
 
     public function __construct(
         private FetchKeyStore $keys,
+        private WorkingRunReader $runs,
         #[Config('journal.docker.journal_origin')]
         private string $journalOrigin,
     ) {}
@@ -35,7 +36,9 @@ final readonly class GithubRemoteSettings implements RemoteSettingsSource
     #[Override]
     public function settingsFor(string $actorId): array
     {
-        $login = base64_encode(self::USERNAME.':'.$this->keys->issueFor($actorId));
+        $run = $this->runs->callingRun()->orElse($this->runs->lastRunOf($actorId));
+        $key = $this->keys->issueFor($actorId, $run);
+        $login = base64_encode(self::USERNAME.":{$key}");
 
         return [
             "url.{$this->journalOrigin}".self::RELAY.'.insteadOf' => self::GITHUB,

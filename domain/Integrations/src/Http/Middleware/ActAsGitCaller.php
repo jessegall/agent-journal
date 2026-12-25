@@ -57,7 +57,7 @@ final readonly class ActAsGitCaller
     }
 
     /**
-     * The actor the key fetches for; none for a request that pushes. Only the list of branches names its
+     * The agent the key fetches for; none for a request that pushes. Only the list of branches names its
      * service in the query: any other request does what its address says.
      *
      * @param  Request  $request
@@ -76,7 +76,6 @@ final readonly class ActAsGitCaller
             return new None();
         }
 
-        return $this->fetchKeys->actorWith($key)
-            ->map(static fn (string $actorId): ContainerCaller => new ContainerCaller($actorId));
+        return $this->fetchKeys->callerWith($key);
     }
 }

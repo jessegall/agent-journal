@@ -79,6 +79,7 @@ use Override;
  * @property bool $is_archived
  * @property ClearableOption<string> $owner_actor_id
  * @property int $label_revision
+ * @property list<string> $work_subjects
  * @property-read Collection<int, InboxMember> $members
  * @property-read int|null $members_count
  * @property-read Collection<int, Message> $messages
@@ -141,10 +142,20 @@ final class Inbox extends RootModel implements
     protected $attributes = [
         'is_archived' => false,
         'label_revision' => 0,
+        'work_subjects' => '[]',
     ];
 
     /**
+     * What the maker of the inbox worked for is internal to the domain.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['work_subjects'];
+
+    /**
      * {@inheritDoc}
+     *
+     * @column work_subjects list<string>
      */
     #[Override]
     protected function casts(): array
@@ -154,6 +165,7 @@ final class Inbox extends RootModel implements
             'is_archived' => 'boolean',
             'label_revision' => 'integer',
             'unread_count' => 'integer',
+            'work_subjects' => 'array',
         ];
     }
 
@@ -164,15 +176,17 @@ final class Inbox extends RootModel implements
      *
      * @param  CreateInboxData  $data
      * @param  Option<string>  $ownerId
+     * @param  list<string>  $workSubjects  what the turn counts for that makes it; none for one a user makes
      * @return self
      */
-    public static function create(CreateInboxData $data, Option $ownerId): self
+    public static function create(CreateInboxData $data, Option $ownerId, array $workSubjects): self
     {
         $inbox = new self();
 
         $inbox->fillFromData($data);
 
         $inbox->owner_actor_id = $ownerId;
+        $inbox->work_subjects = $workSubjects;
 
         $inbox->save();
 

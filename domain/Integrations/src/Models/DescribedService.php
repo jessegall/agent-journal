@@ -606,6 +606,18 @@ final class DescribedService extends RootModel implements ConnectedService
     }
 
     /**
+     * Limits the query to the services that are used in the chat and in no other.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $inboxId
+     */
+    #[Scope]
+    protected function usedOnlyIn(Builder $query, string $inboxId): void
+    {
+        $query->where('inbox_id', $inboxId);
+    }
+
+    /**
      * Orders the services by the name and then the number of their account, and reads that account with each.
      *
      * @param  Builder<self>  $query

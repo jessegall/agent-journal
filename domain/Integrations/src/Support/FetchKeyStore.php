@@ -5,13 +5,15 @@ declare(strict_types=1);
 namespace Domain\Integrations\Support;
 
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Models\DriverRun;
+use Domain\Integrations\Dto\ContainerCaller;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Support\Str;
 use SensitiveParameter;
 
 /**
  * Keeps the keys with which the journal's own Git reads a repository for an agent through the relay, each for a few
- * minutes and only by its digest.
+ * minutes and only by its digest, with what the work it was made for counts for.
  */
 final readonly class FetchKeyStore
 {
@@ -22,26 +24,51 @@ final readonly class FetchKeyStore
     public function __construct(private Repository $cache) {}
 
     /**
-     * A new key that reads what the agent may read.
+     * A new key that reads what the agent may read in the work of the run; none when no run asks for it.
+     *
+     * @param  string  $actorId
+     * @param  Option<DriverRun>  $run
+     * @return string
      */
-    public function issueFor(string $actorId): string
+    public function issueFor(string $actorId, Option $run): string
     {
         $key = Str::random(self::KEY_LENGTH);
 
-        $this->cache->put(self::entryOf($key), $actorId, now()->addMinutes(self::MINUTES));
+        $entry = [
+            'actorId' => $actorId,
+            'runId' => $run->map(static fn (DriverRun $found): string => $found->id)->getOrElse(''),
+            'subjects' => $run->map(static fn (DriverRun $found): array => $found->subjects())->getOrElse([]),
+        ];
+
+        $this->cache->put(self::entryOf($key), $entry, now()->addMinutes(self::MINUTES));
 
         return $key;
     }
 
     /**
-     * The id of the actor the key reads for, while it lasts.
+     * The agent the key reads for, while it lasts, with everything its work counted for then and what reached it since.
      *
      * @param  string  $key
-     * @return Option<string>
+     * @return Option<ContainerCaller>
      */
-    public function actorWith(#[SensitiveParameter] string $key): Option
+    public function callerWith(#[SensitiveParameter] string $key): Option
     {
-        return Option::fromValue($this->cache->get(self::entryOf($key)));
+        return Option::fromValue($this->cache->get(self::entryOf($key)))->map(self::callerOf(...));
+    }
+
+    /**
+     * The agent of the entry.
+     *
+     * @param  array{actorId: string, runId: string, subjects: list<string>}  $entry
+     * @return ContainerCaller
+     */
+    private static function callerOf(array $entry): ContainerCaller
+    {
+        $since = DriverRun::findById($entry['runId'])
+            ->map(static fn (DriverRun $run): array => $run->subjects())
+            ->getOrElse([]);
+
+        return new ContainerCaller($entry['actorId'], array_values(array_unique([...$entry['subjects'], ...$since])));
     }
 
     /**
