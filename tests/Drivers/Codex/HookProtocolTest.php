@@ -184,6 +184,7 @@ final class HookProtocolTest extends EngineTestCase
         $call = new HookProtocol()->callOf($payload, new Some('/work/app'));
 
         $this->assertSame(['docs/notes.md', 'src/Tasks/Task.php', 'src/Task.php'], $call->targetFiles);
+        $this->assertCount(3, $call->filePaths);
     }
 
     public function test_the_facts_of_a_finished_command_hold_its_one_text(): void

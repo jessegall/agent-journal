@@ -45,6 +45,11 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     private const string FILE_INPUT_END = '_path';
 
     /**
+     * The input that holds the file or folder a tool searches in.
+     */
+    private const string SEARCHED_PATH = 'path';
+
+    /**
      * The inputs of a journal tool that say what it is about, the first given wins: a record's title, a note's text.
      */
     private const array JOURNAL_DETAIL_KEYS = ['title', 'text', 'name', 'body'];
@@ -69,6 +74,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
             toolName: $toolName,
             shellCall: $this->shellCallOf($hook),
             toolSummary: $this->detailOf($hook),
+            filePaths: $this->filePathsOf($hook),
         );
     }
 
@@ -307,6 +313,29 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
         $paths = new ProjectPathResolver($root, $currentFolder);
 
         return array_map($paths->resolve(...), $this->targetPathsOf($hook));
+    }
+
+    /**
+     * The files and folders a tool that reads or changes files is given, as the driver names them; none for any other.
+     *
+     * @param  HookPayload  $hook
+     * @return list<string>
+     */
+    private function filePathsOf(HookPayload $hook): array
+    {
+        if ($this->toolTypeOf($hook->toolName())->isNot(ToolType::Read)) {
+            return $this->targetPathsOf($hook);
+        }
+
+        $paths = [...$hook->toolInputText(self::SEARCHED_PATH)];
+
+        foreach ($this->detailKeysOf($hook->toolName()) as $key) {
+            if (str_ends_with($key, self::FILE_INPUT_END)) {
+                array_push($paths, ...$hook->toolInputText($key));
+            }
+        }
+
+        return $paths;
     }
 
     /**

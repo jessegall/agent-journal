@@ -62,6 +62,40 @@ final class FolderGuardTest extends EngineTestCase
         $this->assertTrue($this->isRefused($subagent, 'cat /Users/ada/plans/day.md > /Users/ada/plans/copy.md'));
     }
 
+    #[TestWith([ToolType::Read, '/Users/ada/notes.md'])]
+    #[TestWith([ToolType::Read, '../../notes.md'])]
+    #[TestWith([ToolType::Write, '/Users/ada/project/app/User.php'])]
+    #[TestWith([ToolType::Write, '/Users/ada/plans/day.md'])]
+    public function test_a_file_tool_of_a_subagent_stays_in_its_copy(ToolType $type, string $path): void
+    {
+        [$subagent] = $this->subagentWithRun();
+
+        $this->assertTrue($this->isFileRefused($subagent, $type, $path));
+        $this->assertFalse($this->isFileRefused($this->terminalAgent(), $type, $path));
+    }
+
+    #[TestWith([ToolType::Read, self::FOLDER.'/app/User.php'])]
+    #[TestWith([ToolType::Read, 'app'])]
+    #[TestWith([ToolType::Read, '/Users/ada/plans/day.md'])]
+    #[TestWith([ToolType::Write, self::FOLDER.'/app/User.php'])]
+    #[TestWith([ToolType::Write, '/tmp/found.txt'])]
+    public function test_a_file_tool_opens_its_copy_and_reads_what_the_brief_names(ToolType $type, string $path): void
+    {
+        [$subagent] = $this->subagentWithRun();
+
+        $this->assertFalse($this->isFileRefused($subagent, $type, $path));
+    }
+
+    public function test_a_file_tool_reads_a_skill_of_its_own_run_and_never_its_token(): void
+    {
+        [$subagent, $runId] = $this->subagentWithRun();
+
+        $folder = '/Users/ada/project/.journal/localhost/chats/'.strtolower($runId);
+
+        $this->assertFalse($this->isFileRefused($subagent, ToolType::Read, "{$folder}/skills/plans/SKILL.md"));
+        $this->assertTrue($this->isFileRefused($subagent, ToolType::Read, "{$folder}/token"));
+    }
+
     /**
      * A subagent on the user's machine whose brief names a folder, with the id of its run.
      *
@@ -100,6 +134,16 @@ final class FolderGuardTest extends EngineTestCase
         $line = $this->app->make(ShellLineReader::class)->read($command, ShellDialect::Bash);
 
         return $this->app->make(FolderGuard::class)->refusalOf($agent->actorId(), $call, $line)->isDefined();
+    }
+
+    /**
+     * Whether the guard refuses a file tool that is given the path, in the copy of the project.
+     */
+    private function isFileRefused(Actor $agent, ToolType $type, string $path): bool
+    {
+        $call = new HookCall('PreToolUse', ['cwd' => self::FOLDER], $type, filePaths: [$path]);
+
+        return $this->app->make(FolderGuard::class)->fileRefusalOf($agent->actorId(), $call)->isDefined();
     }
 
     /**

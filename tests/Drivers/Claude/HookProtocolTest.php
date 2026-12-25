@@ -12,6 +12,7 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\States\Enums\HookType;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDelegation;
@@ -665,5 +666,23 @@ final class HookProtocolTest extends EngineTestCase
         $this->assertCount(1, $recording->hooks('PreToolUse', 'Agent'));
         $this->assertSame([], $recording->hooks('SubagentStart'));
         $this->assertSame([], $recording->launches());
+    }
+
+    #[TestWith(['Read', ['file_path' => '/work/notes.md'], ['/work/notes.md']])]
+    #[TestWith(['Grep', ['pattern' => 'path', 'path' => '../docs'], ['../docs']])]
+    #[TestWith(['Glob', ['pattern' => '/work/*.md'], []])]
+    #[TestWith(['Edit', ['file_path' => 'notes.md'], ['notes.md']])]
+    #[TestWith(['ToolSearch', ['query' => 'select:Read'], []])]
+    #[TestWith(['Bash', ['command' => 'cat /work/notes.md'], []])]
+    public function test_a_file_tool_names_the_paths_it_is_given(string $tool, array $input, array $paths): void
+    {
+        $call = new HookProtocol()->callOf([
+            'hook_event_name' => 'PreToolUse',
+            'cwd' => '/work/app',
+            'tool_name' => $tool,
+            'tool_input' => $input,
+        ]);
+
+        $this->assertSame($paths, $call->filePaths);
     }
 }
