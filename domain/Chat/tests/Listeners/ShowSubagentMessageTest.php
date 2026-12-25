@@ -16,6 +16,8 @@ use App\Http\Actions\ReaderActionAddress;
 use App\Http\Enums\IconStatus;
 use App\Http\Enums\StateTone;
 use App\Http\Live\RecordsChanged;
+use App\Http\Menus\ContextMenuRegistry;
+use App\Http\Menus\MenuRequest;
 use App\Http\Support\SafeMarkdown;
 use App\Mcp\JournalServer;
 use Domain\Chat\Http\Cards\SubagentsCard;
@@ -28,6 +30,7 @@ use Domain\Core\Agents\Commands\RecordSubagentMessage\RecordSubagentMessageComma
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Dto\SubagentWords;
 use Domain\Core\Agents\Enums\SubagentStatus;
+use Domain\Core\Agents\Http\Menus\SubagentMenu;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\Agent;
@@ -233,11 +236,38 @@ final class ShowSubagentMessageTest extends EngineTestCase
         $this->write($this->child, 'All five are ready.');
 
         $this->get($detail)->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('subagent.reader.menu.groups.0.items.1.action.page.href', $action));
+            ->where('subagent.reader.contextMenu.mark', SubagentMenu::KEY.'/'.$this->child->id));
+
+        $this->assertContains($action, data_get($this->menuItems(), '*.action.page.href'));
 
         $this->from($detail)->post($action)->assertRedirect($detail);
 
         $this->assertTrue(Agent::query()->findOrFail($this->child->id)->is_dismissed);
+    }
+
+    public function test_the_menu_says_what_keeps_a_subagent_and_only_a_user_can_force_the_clean_up(): void
+    {
+        $user = $this->current()->actor();
+
+        Agent::query()->whereKey($this->child->id)->update(['owner_actor_id' => $user->actorId()]);
+
+        $byLabel = array_column(data_get($this->menuItems(), '*.action.page'), null, 'label');
+
+        $cleanUp = $byLabel[__('agents.subagent_menu.clean_up')];
+
+        $this->assertSame(__('agents.clean_up.at_work'), $cleanUp['disabledReason']);
+
+        $force = $byLabel[__('agents.subagent_menu.force_clean_up')];
+
+        $this->assertSame(__('agents.clean_up.at_work'), $force['confirmLine']);
+        $this->assertTrue($force['isDangerous']);
+
+        $this->write($this->child, 'All five are ready.');
+
+        $labels = data_get($this->menuItems(), '*.action.page.label');
+
+        $this->assertContains(__('agents.subagent_menu.clean_up'), $labels);
+        $this->assertNotContains(__('agents.subagent_menu.force_clean_up'), $labels);
     }
 
     public function test_a_dismissed_subagent_is_not_on_the_card(): void
@@ -308,6 +338,18 @@ final class ShowSubagentMessageTest extends EngineTestCase
         $this->asActor($this->child, fn () => $this->dispatch(new CreateQuestionCommand($question)));
 
         $this->dispatch(new EndDriverRunCommand($run->id));
+    }
+
+    /**
+     * What the menu of the subagent offers the user.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function menuItems(): array
+    {
+        $request = new MenuRequest(SubagentMenu::KEY, $this->child->id, $this->current()->actor());
+
+        return $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'][0]['items'];
     }
 
     /**

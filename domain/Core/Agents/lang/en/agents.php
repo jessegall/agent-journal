@@ -86,6 +86,11 @@ return [
     'choice_refused.model' => 'No account runs the model :model. Choose one of: :models.',
     'choice_refused.provider' => 'There is no provider :provider. Choose one of: :providers.',
 
+    // ----------[ Clean Up ]----------
+
+    'clean_up.at_work' => 'It still works.',
+    'clean_up.kept' => 'It is kept.',
+
     // ----------[ Domain ]----------
 
     'domain.description' => 'The agents that work for you, each with its own name, memory and work.',
@@ -153,6 +158,10 @@ return [
     'mcp.tools.await_process.done' => 'Waits for a process',
     'mcp.tools.await_process.ended' => 'This process has ended already. Read what it printed with processes_read.',
     'mcp.tools.await_process.process.description' => 'The process number or id.',
+    'mcp.tools.clean_up.agent.description' => 'The id of a subagent below you.',
+    'mcp.tools.clean_up.description' => 'Cleans up after a subagent below you that is done: its copy of the project with the branch goes, and it leaves the lists. Its chat and its tasks stay. While something keeps it, the answer names each reason.',
+    'mcp.tools.clean_up.done' => 'Cleaned up after a subagent',
+    'mcp.tools.clean_up.lost_files.description' => 'Loose files that may be lost, by the names a refusal gave. A patch of them is kept for 7 days. Commits that are not merged can never be given up here.',
     'mcp.tools.create.account.description' => 'The id of the account the agent runs on.',
     'mcp.tools.create.description' => 'Makes an existing actor an agent, with a name and the next agent number.',
     'mcp.tools.create.driver.description' => 'The driver the agent runs on.',
@@ -170,7 +179,8 @@ return [
     'mcp.tools.stop_agent_processes.line' => 'Process :process · :name · :status',
     'mcp.tools.stop_agent_processes.none' => 'Nothing runs or waits in the line.',
     'mcp.tools.update.agent.description' => 'The id of the agent.',
-    'mcp.tools.update.description' => 'Changes an agent\'s name.',
+    'mcp.tools.update.description' => 'Changes an agent\'s name, or keeps a subagent once its work is over.',
+    'mcp.tools.update.is_kept.description' => 'True keeps a subagent with its copy of the project once its work is over and merged; false lets the journal clean it up again.',
     'mcp.tools.update.name.description' => 'The agent\'s new name.',
 
     // ----------[ Messages ]----------
@@ -273,9 +283,11 @@ return [
     'refused.account_unusable' => ':name cannot work on :account where it works now. Choose another account.',
     'refused.busy' => ':name is busy. :reason Delete it with force to end its work.',
     'refused.cannot_dismiss' => 'Only a subagent whose work is over can be dismissed.',
+    'refused.clean_up_by_other' => 'Only a user or an agent above :name can clean it up.',
     'refused.command_argument' => 'This waits for a process, not for a command.',
     'refused.cut_off_too_often' => 'My work was cut off three times in a row. Send me a message to go on.',
     'refused.delivery_changed' => 'These messages are no longer waiting, or were resumed already.',
+    'refused.force_by_agent' => 'Only a user can force a clean-up.',
     'refused.invalid_parent' => 'This agent already belongs to a parent, or would be its own parent.',
     'refused.key_reused' => 'This key was used before for other work. Use a new key for new work.',
     'refused.observed_only' => ':name was started by its parent agent, which chose its name and settings. They cannot be changed here.',
@@ -302,6 +314,9 @@ return [
     'settings.silent_after.description' => 'A parent agent hears when its subagent does nothing for this long on its work.',
     'settings.silent_after.label' => 'Subagent silent after',
     'settings.silent_after.unit' => 'minutes',
+    'settings.retire_after.description' => 'A subagent whose work is merged goes with its copy of the project this long after its report. Its chat stays. With 0 none goes by itself.',
+    'settings.retire_after.label' => 'Clean up subagents after',
+    'settings.retire_after.unit' => 'minutes',
     'settings.offline_after.description' => 'An agent that does nothing for this long shows as offline, and the container it worked in stops, if it has one.',
     'settings.offline_after.label' => 'Offline after',
     'settings.offline_after.unit' => 'minutes',
@@ -326,8 +341,14 @@ return [
 
     // ----------[ Subagent Menu ]----------
 
+    'subagent_menu.clean_up' => 'Clean up',
+    'subagent_menu.cleaned_up' => ':name cleaned up',
     'subagent_menu.dismiss' => 'Dismiss',
     'subagent_menu.dismissed' => ':name dismissed',
+    'subagent_menu.force_clean_up' => 'Force clean-up',
+    'subagent_menu.force_clean_up_question' => 'Force clean-up of :name?',
+    'subagent_menu.keep' => 'Keep',
+    'subagent_menu.stop_keeping' => 'Stop keeping',
 
     // ----------[ Resting Status ]----------
 

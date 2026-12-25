@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Models;
 use App\Engine\Actors\Concerns\ActsAsActor;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\UserActorType;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
@@ -111,6 +112,7 @@ use Override;
  * @property ClearableOption<string> $branch
  * @property ClearableOption<string> $role
  * @property bool $is_dismissed
+ * @property bool $is_kept
  * @property ClearableOption<string> $owner_actor_id
  * @property int $compact_window
  * @property ClearableOption<UsedChoiceData> $used_choice
@@ -203,6 +205,7 @@ final class Agent extends RootModel implements
     protected $attributes = [
         'compact_window' => 0,
         'is_dismissed' => false,
+        'is_kept' => false,
     ];
 
     /**
@@ -230,6 +233,7 @@ final class Agent extends RootModel implements
             'role' => ClearableOption::class,
             'used_choice' => ClearableOption::asCast(UsedChoiceData::class),
             'is_dismissed' => 'boolean',
+            'is_kept' => 'boolean',
         ];
     }
 
@@ -287,6 +291,34 @@ final class Agent extends RootModel implements
         }
 
         self::assertWorkIsOver($progress);
+
+        $this->dismissByForce();
+    }
+
+    /**
+     * Puts a dismissed subagent back in the lists, as it got something new to do.
+     */
+    public function comeBack(): void
+    {
+        if (! $this->is_dismissed) {
+            return;
+        }
+
+        $this->is_dismissed = false;
+
+        $this->save();
+
+        $this->raise(new AgentUpdated($this->id, $this->actor_id, $this->number, $this->name));
+    }
+
+    /**
+     * Takes a subagent out of the lists however far its work is.
+     */
+    public function dismissByForce(): void
+    {
+        if ($this->is_dismissed) {
+            return;
+        }
 
         $this->is_dismissed = true;
 
@@ -888,6 +920,14 @@ final class Agent extends RootModel implements
     }
 
     /**
+     * Whether the actor is an agent above this one: the one that started it, the one that started that, and so on.
+     */
+    private function isBelow(Actor $actor): bool
+    {
+        return self::query()->above($this->actor_id)->forActorId($actor->actorId())->exists();
+    }
+
+    /**
      * The agent's pending processes for the actor that stops them: first those in the line, then those that run.
      *
      * Refuses any but the agent itself and the agents above it.
@@ -909,10 +949,28 @@ final class Agent extends RootModel implements
      */
     private function assertStoppableBy(Actor $actor): void
     {
-        $isItself = $this->actor_id === $actor->actorId();
-
-        if (! $isItself && self::query()->above($this->actor_id)->forActorId($actor->actorId())->doesntExist()) {
+        if ($this->actor_id !== $actor->actorId() && ! $this->isBelow($actor)) {
             throw AgentRefused::stopOfProcesses($this->name);
+        }
+    }
+
+    /**
+     * Refuses a clean-up by any but a user and the agents above it.
+     */
+    public function assertCleanableBy(Actor $actor): void
+    {
+        if (! new UserActorType()->includes($actor) && ! $this->isBelow($actor)) {
+            throw AgentRefused::cleanUpByOther($this->name);
+        }
+    }
+
+    /**
+     * Refuses a clean-up by force by any but a user, as work can be lost with it.
+     */
+    public function assertForcedBy(Actor $actor): void
+    {
+        if (! new UserActorType()->includes($actor)) {
+            throw AgentRefused::forceByAgent();
         }
     }
 

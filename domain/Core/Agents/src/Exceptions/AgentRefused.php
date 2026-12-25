@@ -20,6 +20,22 @@ final class AgentRefused extends DomainRefusal
     }
 
     /**
+     * Refuses a clean-up requested by an agent that is not above the subagent.
+     */
+    public static function cleanUpByOther(string $name): self
+    {
+        return new self('agent.clean_up_by_other', __('agents.refused.clean_up_by_other', ['name' => $name]));
+    }
+
+    /**
+     * Refuses a clean-up by force that no user requested.
+     */
+    public static function forceByAgent(): self
+    {
+        return new self('agent.force_by_agent', __('agents.refused.force_by_agent'));
+    }
+
+    /**
      * Refuses moving an agent to an account it cannot work on where it works now.
      */
     public static function accountUnusable(string $name, string $account): self

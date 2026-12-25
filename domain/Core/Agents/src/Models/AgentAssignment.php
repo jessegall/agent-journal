@@ -10,6 +10,7 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Events\SubagentAssigned;
 use Domain\Core\Agents\Exceptions\AgentRefused;
@@ -77,7 +78,9 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> reportedBefore(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> withJobStart()
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutKeptChildren()
  * @method static \App\Engine\Domains\ModelQuery<static> withoutReport()
  *
  * @mixin \Eloquent
@@ -413,13 +416,37 @@ final class AgentAssignment extends RootModel
     #[Scope]
     protected function withoutReport(Builder $query): void
     {
-        $query->whereDoesntHave('messages', static function (Builder $messages): void {
-            $newest = 'select max(newest.number) from messages newest where newest.inbox_id = messages.inbox_id';
+        $query->whereDoesntHave('messages', self::keepReport(...));
+    }
 
-            $messages
-                ->whereColumn('messages.actor_id', 'agent_assignments.child_actor_id')
-                ->whereRaw("messages.number = ({$newest})");
+    /**
+     * Limits the query to the receipts of work whose inbox ends with a message the child wrote before the time.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $time
+     */
+    #[Scope]
+    protected function reportedBefore(Builder $query, CarbonInterface $time): void
+    {
+        $query->whereHas('messages', static function (Builder $messages) use ($time): void {
+            self::keepReport($messages);
+
+            $messages->where('messages.created_at', '<=', $time);
         });
+    }
+
+    /**
+     * Keeps, of the messages of an assignment, the newest of its inbox when the child wrote it.
+     *
+     * @param  Builder<Message>  $messages
+     */
+    private static function keepReport(Builder $messages): void
+    {
+        $newest = 'select max(newest.number) from messages newest where newest.inbox_id = messages.inbox_id';
+
+        $messages
+            ->whereColumn('messages.actor_id', 'agent_assignments.child_actor_id')
+            ->whereRaw("messages.number = ({$newest})");
     }
 
     /**
@@ -501,6 +528,19 @@ final class AgentAssignment extends RootModel
     protected function forUndismissedChildren(Builder $query): void
     {
         $query->whereHas('child', static fn (Builder $child): Builder => $child->undismissed())->with('child');
+    }
+
+    /**
+     * Leaves out the receipts of subagents that are kept, or that have subagents of their own in the lists.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withoutKeptChildren(Builder $query): void
+    {
+        $query
+            ->whereHas('child', static fn (Builder $child): Builder => $child->where('is_kept', false))
+            ->whereNotIn('child_actor_id', self::query()->forUndismissedChildren()->select('parent_actor_id'));
     }
 
     /**
