@@ -31,11 +31,19 @@ trait HasTextVersions
     #[Computed]
     #[DataCollectionOf(EditorVersionData::class)]
     public LiveProp|array $versions {
-        get => DataResolver::liveReadAt(
-            $this->readVersions(...),
-            $this->reloadSignals(),
-            RecordReference::of($this->textRequest()->record()),
-        );
+        get => DataResolver::liveReadOfNamedEvents($this->readVersions(...), $this->versionEvents(...));
+    }
+
+    /**
+     * The events that change this text, worked out when the versions are sent, as they need the text itself.
+     *
+     * @return list<string>
+     */
+    private function versionEvents(): array
+    {
+        $text = RecordReference::of($this->textRequest()->record());
+
+        return DataResolver::broadcastNamesAt($this->reloadSignals(), [$text]);
     }
 
     /**
