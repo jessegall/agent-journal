@@ -201,7 +201,13 @@ describe("ChatPageLayout", () => {
     });
 
     it("shows the button that solves the notice in the place of a command", () => {
-        const offlineAction = { label: "Update by itself", href: "/ask", method: "post", options: [], only: [] } as unknown;
+        const offlineAction = {
+            label: "Update by itself",
+            href: "/ask",
+            method: "post",
+            options: [],
+            only: [],
+        } as unknown;
         const page = mount(hosted(ChatPageLayout), {
             props: {
                 layout: { ...layout, offlineNotice: "Newer files", offlineAction: offlineAction as PageActionData },
