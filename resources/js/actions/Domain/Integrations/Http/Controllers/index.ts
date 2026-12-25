@@ -2,9 +2,11 @@ import ShowConnectScriptController from './ShowConnectScriptController'
 import ShowCloneCredentialsController from './ShowCloneCredentialsController'
 import ShowPushCredentialsController from './ShowPushCredentialsController'
 import RelayGitController from './RelayGitController'
+import RelayGitServerController from './RelayGitServerController'
 import RelayGithubApiController from './RelayGithubApiController'
 import UpdateIntegrationAccountController from './UpdateIntegrationAccountController'
 import RenewIntegrationAccountController from './RenewIntegrationAccountController'
+import ConnectGitServerController from './ConnectGitServerController'
 import StoreIntegrationTokenController from './StoreIntegrationTokenController'
 import ReadServiceController from './ReadServiceController'
 import ReadProposedServiceController from './ReadProposedServiceController'
@@ -29,9 +31,11 @@ const Controllers = {
     ShowCloneCredentialsController: Object.assign(ShowCloneCredentialsController, ShowCloneCredentialsController),
     ShowPushCredentialsController: Object.assign(ShowPushCredentialsController, ShowPushCredentialsController),
     RelayGitController: Object.assign(RelayGitController, RelayGitController),
+    RelayGitServerController: Object.assign(RelayGitServerController, RelayGitServerController),
     RelayGithubApiController: Object.assign(RelayGithubApiController, RelayGithubApiController),
     UpdateIntegrationAccountController: Object.assign(UpdateIntegrationAccountController, UpdateIntegrationAccountController),
     RenewIntegrationAccountController: Object.assign(RenewIntegrationAccountController, RenewIntegrationAccountController),
+    ConnectGitServerController: Object.assign(ConnectGitServerController, ConnectGitServerController),
     StoreIntegrationTokenController: Object.assign(StoreIntegrationTokenController, StoreIntegrationTokenController),
     ReadServiceController: Object.assign(ReadServiceController, ReadServiceController),
     ReadProposedServiceController: Object.assign(ReadProposedServiceController, ReadProposedServiceController),

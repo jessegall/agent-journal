@@ -34,6 +34,7 @@ use Domain\Integrations\Commands\AnswerRepositoryRequest\AnswerRepositoryRequest
 use Domain\Integrations\Commands\AskForChatRepository\AskForChatRepositoryCommand;
 use Domain\Integrations\Commands\CallIntegrationAction\CallIntegrationActionCommand;
 use Domain\Integrations\Commands\ChooseProjectGithubAccount\ChooseProjectGithubAccountCommand;
+use Domain\Integrations\Commands\ConnectGitServer\ConnectGitServerCommand;
 use Domain\Integrations\Commands\CreateDescribedService\CreateDescribedServiceCommand;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Commands\CreateIntegrationCall\CreateIntegrationCallCommand;
@@ -103,6 +104,7 @@ use Domain\Integrations\Jobs\DeleteOldIntegrationChange;
 use Domain\Integrations\Jobs\ResumeCloneWork;
 use Domain\Integrations\JournalLinks\SharedChatWorkSource;
 use Domain\Integrations\Listeners\DeleteAccountsOfDeletedUser;
+use Domain\Integrations\Listeners\FreeSlotsAtStart;
 use Domain\Integrations\Listeners\ListProjectOfChat;
 use Domain\Integrations\Listeners\RemoveChatGithubAccountsOfDeletedUser;
 use Domain\Integrations\Mcp\Tools\CallIntegrationActionTool;
@@ -124,15 +126,19 @@ use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Models\RepositoryRefusal;
 use Domain\Integrations\Models\RepositoryRequest;
 use Domain\Integrations\Services\GithubVersionControl;
+use Domain\Integrations\Services\GitServerVersionControl;
+use Domain\Integrations\Support\ConnectedServerSource;
 use Domain\Integrations\Support\GithubRemoteSettings;
 use Domain\Integrations\Support\OwnerGithubKeyReader;
 use Domain\Integrations\Support\RunningCloneWork;
 use Domain\Integrations\Support\ServiceFileValidator;
+use Domain\Integrations\Support\TransferSlotKeeper;
 use Domain\JournalLinks\JournalLinksDomain;
 use Domain\Notifications\NotificationsDomain;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\Events\ProjectGivenToChat;
 use Domain\Projects\ProjectsDomain;
+use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Container\Container;
 use Override;
 
@@ -162,6 +168,7 @@ use Override;
         SetNewChatAccessCommand::class,
         TurnOffChatAccountCommand::class,
         CreateIntegrationAccountCommand::class,
+        ConnectGitServerCommand::class,
         UpdateIntegrationAccountCommand::class,
         RenameIntegrationAccountCommand::class,
         RenewConnectCodeCommand::class,
@@ -228,6 +235,8 @@ use Override;
     ],
     extensions: [
         GithubVersionControl::class,
+        GitServerVersionControl::class,
+        ConnectedServerSource::class,
         RunningCloneWork::class,
         GithubSetupOption::class,
         GithubRepositoriesMenu::class,
@@ -296,6 +305,7 @@ final readonly class IntegrationsDomain implements Domain, GithubKeySource
                 DeleteAccountsOfDeletedUser::class,
             ],
             ProjectGivenToChat::class => [ListProjectOfChat::class],
+            CommandStarting::class => [FreeSlotsAtStart::class],
         ];
     }
 
@@ -342,6 +352,20 @@ final readonly class IntegrationsDomain implements Domain, GithubKeySource
                 __('integrations.settings.repository_refusals_kept.description'),
                 RepositoryRefusal::KEPT_DEFAULT,
                 __('integrations.settings.repository_refusals_kept.unit'),
+            ),
+            SettingDeclaration::number(
+                TransferSlotKeeper::PER_AGENT,
+                __('integrations.settings.transfers_per_agent.label'),
+                __('integrations.settings.transfers_per_agent.description'),
+                TransferSlotKeeper::PER_AGENT_DEFAULT,
+                __('integrations.settings.transfers_per_agent.unit'),
+            ),
+            SettingDeclaration::number(
+                TransferSlotKeeper::TOGETHER,
+                __('integrations.settings.transfers_together.label'),
+                __('integrations.settings.transfers_together.description'),
+                TransferSlotKeeper::TOGETHER_DEFAULT,
+                __('integrations.settings.transfers_together.unit'),
             ),
         ];
     }

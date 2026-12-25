@@ -62,6 +62,7 @@ final readonly class InboxTurnRunner
         private OutsiderReader $outsiders,
         private ContextSizeReader $sizes,
         private TurnWork $work,
+        private GitServerReader $gitServers,
     ) {}
 
     /**
@@ -171,7 +172,8 @@ final readonly class InboxTurnRunner
 
         try {
             $counted = $settings->countingFor($this->work->addedFor($actorId, $inboxId, array_keys($versions), $goesOn));
-            $reply = $this->sessions->request($actor, $counted, $prompt, $delivery);
+            $reaching = $counted->reaching($this->gitServers->serversFor($actorId, $counted));
+            $reply = $this->sessions->request($actor, $reaching, $prompt, $delivery);
         } catch (AgentGone) {
             return;
         } catch (TurnBrokenOff $broken) {

@@ -7,9 +7,10 @@ namespace Domain\Projects\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 
 /**
- * Where a checkout starts: its commit and its branch, each when it has one.
+ * Where a checkout starts: its commit and its branch, each when it has one, and whether newer commits may be missing.
  */
 final class CheckoutStart extends JournalDto
 {
@@ -18,22 +19,41 @@ final class CheckoutStart extends JournalDto
     private const string BRANCH = 'branch ';
 
     /**
+     * The line of a repository whose remote could not be read.
+     */
+    private const string UNREAD = 'unread-remote';
+
+    /**
      * @param  Option<string>  $commit  none for a folder without a commit yet
      * @param  Option<string>  $branch  none for a checkout that is on no branch
+     * @param  bool  $isRemoteUnread  whether its remote could not be read, so it starts from the commits that were here
      */
     public function __construct(
         public readonly Option $commit = new None(),
         public readonly Option $branch = new None(),
+        public readonly bool $isRemoteUnread = false,
     ) {}
 
     /**
-     * The start the checkout script printed, one "commit" and one "branch" line.
+     * The start at a commit that is known already.
+     */
+    public static function atCommit(string $commit): self
+    {
+        return new self(new Some($commit));
+    }
+
+    /**
+     * The start the checkout script printed, one "commit" and one "branch" line, and one for a remote it could not read.
      */
     public static function fromReport(string $report): self
     {
         $lines = explode("\n", $report);
 
-        return new self(self::valueAfter($lines, self::COMMIT), self::valueAfter($lines, self::BRANCH));
+        return new self(
+            self::valueAfter($lines, self::COMMIT),
+            self::valueAfter($lines, self::BRANCH),
+            in_array(self::UNREAD, $lines, true),
+        );
     }
 
     /**

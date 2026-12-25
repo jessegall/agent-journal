@@ -44,6 +44,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> addedBy(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> addedByOthers(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> named(\Domain\Integrations\Dto\RepositoryAddress $address)
+ * @method static \App\Engine\Domains\ModelQuery<static> namedLike(\Domain\Integrations\Dto\RepositoryAddress $address)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> forWholeOwner(string $host, string $owner)
@@ -325,6 +326,19 @@ final class ChatRepository extends RootModel
     protected function named(Builder $query, RepositoryAddress $address): void
     {
         $query->where('host', $address->host)->where('owner', $address->owner)->where('name', $address->name);
+    }
+
+    /**
+     * Keeps the lines with the repository, however its capitals are written.
+     *
+     * @param  Builder<self>  $query
+     * @param  RepositoryAddress  $address
+     */
+    #[Scope]
+    protected function namedLike(Builder $query, RepositoryAddress $address): void
+    {
+        $query->where('host', $address->host)
+            ->whereRaw("lower(owner || '/' || name) = ?", [mb_strtolower($address->fullName())]);
     }
 
     /**

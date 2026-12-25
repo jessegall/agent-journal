@@ -11,6 +11,7 @@ main() {
     eval "set -- $argv"
     journal-trust-folder "$PWD" "$(dirname "$argv_file")/settings"
     write_git_identity
+    write_git_servers
     exec "$@"
 }
 
@@ -28,6 +29,17 @@ write_git_identity() {
     [ -n "${JOURNAL_GIT_NAME:-}" ] && [ -n "${JOURNAL_GIT_EMAIL:-}" ] || return 0
     git config --global user.name "$JOURNAL_GIT_NAME"
     git config --global user.email "$JOURNAL_GIT_EMAIL"
+}
+
+# Leads Git to the journal for each server somebody connected, and for no server that is connected no longer.
+write_git_servers() {
+    local relay='http://journal:54700/git/server' server key
+    git config --global --name-only --get-regexp "^url\\.$relay/" 2> /dev/null | while read -r key; do
+        git config --global --unset-all "$key"
+    done
+    for server in ${JOURNAL_GIT_SERVERS:-}; do
+        git config --global "url.$relay/$server/.insteadOf" "https://$server/"
+    done
 }
 
 # Prints the command's words quoted for the shell.

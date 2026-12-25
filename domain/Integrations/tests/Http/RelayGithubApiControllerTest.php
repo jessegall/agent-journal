@@ -131,7 +131,7 @@ final class RelayGithubApiControllerTest extends EngineTestCase
 
         $this->githubRequest('GET', self::ISSUES)
             ->assertForbidden()
-            ->assertExactJson(['message' => __('integrations.account_refused.not_chosen')]);
+            ->assertExactJson(['message' => __('integrations.account_refused.not_chosen', ['service' => 'GitHub'])]);
 
         $this->assertNothingReached('/issues');
     }

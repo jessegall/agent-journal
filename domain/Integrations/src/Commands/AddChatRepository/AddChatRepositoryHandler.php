@@ -36,16 +36,15 @@ final readonly class AddChatRepositoryHandler extends CommandHandler
         Actor $actor,
         AddChatRepositoryData $data,
     ): Generator {
-        $account->assertUsedBy($actor);
-        $account->assertCanClone();
+        $server = $account->serverFor($actor);
 
         $isWriter = $this->inboxes->exists(InboxFilters::writableBy($actor)->only($data->inboxId));
 
         throw_unless($isWriter, IntegrationAccountRefused::notInChat());
 
         $line = $data->isWholeOwner
-            ? ChatRepository::createForOwner($data->inboxId, $actor->actorId(), $data->host(), $data->repository)
-            : ChatRepository::create($data->inboxId, $actor->actorId(), $data->address());
+            ? ChatRepository::createForOwner($data->inboxId, $actor->actorId(), $server, $data->repository)
+            : ChatRepository::create($data->inboxId, $actor->actorId(), $data->addressOn($server));
 
         if ($line->actor_id !== $actor->actorId()) {
             RepositoryGrant::createForLine($account, $line);

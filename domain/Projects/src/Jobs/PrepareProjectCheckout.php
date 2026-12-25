@@ -13,6 +13,7 @@ use App\Engine\Options\Some;
 use App\Engine\Settings\InstallationId;
 use Domain\Projects\Data\PreparedCheckoutData;
 use Domain\Projects\Data\StorageStepResultData;
+use Domain\Projects\Dto\CheckoutStart;
 use Domain\Projects\Dto\Installation;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\StorageType;
@@ -32,6 +33,11 @@ use Override;
 final class PrepareProjectCheckout extends StorageJob
 {
     private const string BRANCH_PREFIX = 'journal';
+
+    /**
+     * Whether the remote of the repository could not be read while the copy was made.
+     */
+    private bool $isRemoteUnread = false;
 
     /**
      * {@inheritDoc}
@@ -61,7 +67,9 @@ final class PrepareProjectCheckout extends StorageJob
             $storage = $project->getStorage($checkout->storage_id);
 
             if ($storage->type->is(StorageType::Volume)) {
-                $git->forward($folders->gitFolderOf($storage->asResource()), $checkout->actor_id);
+                $start = $git->forward($folders->gitFolderOf($storage->asResource()), $checkout->actor_id);
+
+                $this->isRemoteUnread = $start->isRemoteUnread;
             }
         }
 
@@ -70,7 +78,10 @@ final class PrepareProjectCheckout extends StorageJob
 
             $docker->ensureVolume($storage->reservation(Installation::of($installationId)));
 
-            $base = self::baseOf($checkout, $folders, $git);
+            $start = self::startOf($checkout, $folders, $git);
+            $base = $start->commit->getOrThrow(ProjectRefused::emptyRepository());
+
+            $this->isRemoteUnread = $start->isRemoteUnread;
 
             $git->addWorktree($folders->gitFolderOf($storage->asResource()), $base);
         }
@@ -103,6 +114,7 @@ final class PrepareProjectCheckout extends StorageJob
         $prepared = PreparedCheckoutData::from([
             'commit' => $start->commit,
             'branch' => $start->branch,
+            'isRemoteUnread' => $this->isRemoteUnread,
         ]);
 
         if ($checkout->mode->is(FolderMode::ProjectFolder)) {
@@ -125,29 +137,26 @@ final class PrepareProjectCheckout extends StorageJob
     }
 
     /**
-     * The commit a worktree starts from: the one it was made for, or else the newest of its repository; refused while
-     * that repository has none. Only the repository the journal keeps itself is brought up to its remote, never a folder of
-     * the user.
+     * Where a worktree starts: at the commit it was made for, or else at the newest of its repository. Only the repository
+     * the journal keeps itself is brought up to its remote, never a folder of the user.
      */
-    private static function baseOf(
+    private static function startOf(
         ProjectCheckout $checkout,
         FolderSourceResolver $folders,
         CheckoutGitRunner $git,
-    ): string {
+    ): CheckoutStart {
         foreach ($checkout->start_commit as $commit) {
-            return $commit;
+            return CheckoutStart::atCommit($commit);
         }
 
         $storage = $checkout->sharedStorage();
         $repository = $folders->gitFolderOf($storage->asResource());
 
         if ($storage->type->is(StorageType::Volume)) {
-            $start = $git->newestOf($repository, $checkout->actor_id);
-        } else {
-            $start = $git->read($repository);
+            return $git->newestOf($repository, $checkout->actor_id);
         }
 
-        return $start->commit->getOrThrow(ProjectRefused::emptyRepository());
+        return $git->read($repository);
     }
 
     /**

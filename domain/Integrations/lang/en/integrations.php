@@ -27,13 +27,13 @@ return [
 
     'account_refused.already_exists' => 'A :provider account is already connected. Delete it first.',
     'account_refused.approval_changed' => 'What this account may read changed since this page opened. Open it again.',
-    'account_refused.cannot_push' => 'The GitHub account :account cannot push to :repository: it may not write there, or its token expired. Go on with other work, or ask your user to look at that account.',
-    'account_refused.cannot_read' => 'The GitHub account :account cannot read :repository: it has no access to it, or its token expired. Go on with other work, or ask your user to look at that account.',
+    'account_refused.cannot_push' => 'The account :account cannot push to :repository: it may not write there, or its token expired. Go on with other work, or ask your user to look at that account.',
+    'account_refused.cannot_read' => 'The account :account cannot read :repository: it has no access to it, or its token expired. Go on with other work, or ask your user to look at that account.',
     'account_refused.code_refused' => 'The code is invalid, already used or expired.',
     'account_refused.held_back' => 'A message from another chat reached this turn, and that chat may not use :repository. It works again in your next turn, or once your user allows it in that chat too.',
-    'account_refused.needs_account' => ':repository needs the GitHub account of :name, who did not give it for this chat. Go on with other work, or ask your user to press Ask beside it, under Integrations in the chat.',
-    'account_refused.no_address' => 'Give a repository as owner/name, or its address at GitHub.',
-    'account_refused.none_reaches' => 'No GitHub connection reaches :repository. Connect a GitHub account that does.',
+    'account_refused.needs_account' => ':repository needs the account of :name, who did not give it for this chat. Go on with other work, or ask your user to press Ask beside it, under Integrations in the chat.',
+    'account_refused.no_address' => 'Give the address of a repository on the server of this account.',
+    'account_refused.none_reaches' => 'No connected account reaches :repository. Ask your user to connect one that does.',
     'account_refused.unreadable' => 'The journal could not read this GraphQL request whole, so nothing was sent. Write its changes out, without a fragment in them, and give long texts as variables, never between three quotes.',
     'account_refused.sign_in_again' => 'GitHub no longer takes the login of :name. Your user connects that account again under Integrations.',
     'account_refused.unplaced' => 'Your user chose which repositories this chat uses, and :field can reach past them, so nothing was sent to GitHub. Ask less, name one of those repositories, or go on with other work.',
@@ -41,7 +41,7 @@ return [
     'account_refused.not_listed' => 'This chat may not use :repository. If your user’s account reaches it, they were asked to allow it. Go on with other work.',
     'account_refused.not_in_chat' => 'You cannot write in this chat.',
     'account_refused.not_answering' => ':provider is not answering right now. Try again in a moment.',
-    'account_refused.not_chosen' => 'GitHub is off in this chat. Go on with other work, or ask your user to turn it on under Integrations in the chat.',
+    'account_refused.not_chosen' => ':service is off in this chat. Go on with other work, or ask your user to turn it on under Integrations in the chat.',
     'account_refused.not_connected' => 'Integration :number is not connected.',
     'account_refused.not_public' => 'The journal only talks to :provider at a public address, and its host leads elsewhere.',
     'account_refused.other_identity' => 'This token belongs to another :provider account. Paste a token of :login.',
@@ -280,6 +280,28 @@ return [
 
     'github_menu.connect' => 'Connect another account',
 
+    // ----------[ Git Relay ]----------
+
+    'git_relay.busy' => 'The journal is passing on as much as it can. Try again in a moment.',
+
+    // ----------[ Git Server ]----------
+
+    'git_server.key' => 'Key',
+    'git_server.key_note' => 'An access token or app password that can read and write repositories',
+    'git_server.line' => 'GitLab, Gitea, Forgejo, Bitbucket or your own · Clone, fetch and push',
+    'git_server.name' => 'Git server',
+    'git_server.refused.busy' => 'Still trying the last one. Try again in a moment.',
+    'git_server.refused.github' => 'GitHub has a card of its own under New integration',
+    'git_server.refused.home_network' => 'Not on the internet · The journal only reaches a server with a public address',
+    'git_server.refused.login' => 'The server refused this user name or key',
+    'git_server.refused.needs_folder' => 'The address needs a folder before the name',
+    'git_server.refused.no_address' => 'Give the whole https address of a repository',
+    'git_server.refused.not_found' => 'No Git repository here for this user name',
+    'git_server.repository' => 'A repository on it',
+    'git_server.repository_note' => 'Such as https://git.example.com/team/site.git',
+    'git_server.title' => 'Connect a Git server',
+    'git_server.username' => 'User name',
+
     // ----------[ Github Issue ]----------
 
     'github_issue.description' => 'Creates an issue on GitHub with the account of the chat. Your user sees the exact title and text in a card first, and allows or refuses it there: do not ask in words too.',
@@ -450,6 +472,7 @@ return [
     'chat_panel.kept' => ':count kept for later',
     'chat_panel.label' => 'Integrations',
     'chat_panel.needs_account' => 'Needs :name’s GitHub',
+    'chat_panel.look_up_busy' => 'Still looking. Try again in a moment.',
     'chat_panel.new_ones_too' => 'New ones too',
     'chat_panel.no_repository' => 'No repository yet',
     'chat_panel.of_owner' => 'All of :owner',
@@ -767,6 +790,12 @@ return [
     'settings.repository_refusals_kept.description' => 'The refused repositories the journal looked up once at GitHub. Older ones are deleted, and looked up again when an agent asks for them.',
     'settings.repository_refusals_kept.label' => 'Refused repositories kept',
     'settings.repository_refusals_kept.unit' => 'repositories',
+    'settings.transfers_per_agent.description' => 'How many times an agent and its subagents fetch or push at once, all together. More than that is refused until one is done.',
+    'settings.transfers_per_agent.label' => 'Git transfers at once for an agent with its subagents',
+    'settings.transfers_per_agent.unit' => 'transfers',
+    'settings.transfers_together.description' => 'How many fetches and pushes of all agents run at once. Each holds one of the requests the journal can serve.',
+    'settings.transfers_together.label' => 'Git transfers at once together',
+    'settings.transfers_together.unit' => 'transfers',
     'settings.proposals_kept.description' => 'The newest proposals that were denied, expired or replaced. Older ones are deleted.',
     'settings.proposals_kept.label' => 'Closed proposals kept',
     'settings.proposals_kept.unit' => 'proposals',

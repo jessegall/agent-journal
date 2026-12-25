@@ -22,9 +22,9 @@ interface VersionControl
     public function key(): string;
 
     /**
-     * What Git signs in with for the key of an account.
+     * What Git signs in with for the account of the permit, whose key this is.
      */
-    public function loginWith(#[SensitiveParameter] string $key): GitLogin;
+    public function loginWith(KeyPermit $permit, #[SensitiveParameter] string $key): GitLogin;
 
     /**
      * What the account of the permit may do with the repository; none when the service does not show it to that account.

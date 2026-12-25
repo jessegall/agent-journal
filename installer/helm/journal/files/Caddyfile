@@ -10,6 +10,18 @@
 		trusted_proxies static private_ranges
 		trusted_proxies_strict
 	}
+
+	# Where agents call the journal, a request takes a quarter of an hour at most to send, and half an hour until its
+	# answer is read whole. A transfer of Git holds a request of the app, so nobody holds one for longer by sending or
+	# reading nothing; its slot in domain/Integrations (TransferSlot) lasts longer than this.
+	servers :54700 {
+		trusted_proxies static private_ranges
+		trusted_proxies_strict
+		timeouts {
+			read_body 15m
+			write 30m
+		}
+	}
 }
 
 (canonical) {
@@ -36,6 +48,8 @@
 	@wrong not host {$JOURNAL_HOST}
 	respond @wrong 421
 	respond /apps/* 404
+	# Only agents call these, at the port below: the app would read all somebody sends before it refuses that.
+	respond /git/* 404
 	reverse_proxy /app/* reverb:54705 {
 		import canonical
 	}
@@ -53,7 +67,26 @@
 	@terminal_work path /hooks/journal/terminal-work /hooks/journal/terminal-work/*
 	log_skip @terminal_work
 
-	@callback path /hooks/* /shell-segments/* /run-texts /secret-values/* /line-tokens/* /file-changes /agent/mcp/v1 /integrations/imports/credentials /git/github/* /up
+	# Only a push of Git and a file of a release are larger than the rest, and they have a limit too, also when they do not
+	# say their length. Caddy decides on this before it rewrites an address, so the names of GitHub stand here themselves.
+	@small {
+		not path /git/github/* /git/server/*
+		not host api.github.com uploads.github.com
+	}
+	request_body @small {
+		max_size 8MiB
+	}
+	@transfer {
+		not {
+			not path /git/github/* /git/server/*
+			not host api.github.com uploads.github.com
+		}
+	}
+	request_body @transfer {
+		max_size 1GiB
+	}
+
+	@callback path /hooks/* /shell-segments/* /run-texts /secret-values/* /line-tokens/* /file-changes /agent/mcp/v1 /integrations/imports/credentials /git/github/* /git/server/* /up
 	# When a hook came in, for the times of hooks: waiting for a free place in the app counts too.
 	request_header /hooks/* Journal-Came-At {time.now.unix_ms}
 	handle @callback {

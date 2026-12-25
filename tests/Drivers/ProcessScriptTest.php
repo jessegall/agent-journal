@@ -204,6 +204,36 @@ final class ProcessScriptTest extends EngineTestCase
         $this->assertSame("Ada Lovelace\nProject\n", $ran->output());
     }
 
+    public function test_git_goes_through_the_journal_for_each_connected_server_and_for_no_other(): void
+    {
+        $folder = $this->scriptFolder();
+        $servers = ['git.example.com:3000 gitlab.com', 'gitlab.com', ''];
+
+        File::ensureDirectoryExists("{$folder}/turn-1");
+        $command = json_encode(['sh', '-c', 'cat "$HOME/.gitconfig"'], JSON_THROW_ON_ERROR);
+
+        File::put("{$folder}/turn-1/argv.json", $command);
+        File::put("{$folder}/.gitconfig", "[user]\n\tname = Ada\n");
+        File::put("{$folder}/bin/journal-trust-folder", "#!/bin/sh\n");
+        File::chmod("{$folder}/bin/journal-trust-folder", 0755);
+
+        $written = array_map(fn (string $connected): string => Process::path($folder)
+            ->env([
+                ...$this->environmentIn($folder),
+                'HOME' => $folder,
+                'JOURNAL_GIT_SERVERS' => $connected,
+            ])
+            ->run(['sh', base_path(self::SCRIPTS.'/journal-provider.sh'), "{$folder}/turn-1"])
+            ->output(), $servers);
+
+        $this->assertStringContainsString('git/server/git.example.com:3000/', $written[0]);
+        $this->assertStringContainsString('insteadOf = https://git.example.com:3000/', $written[0]);
+        $this->assertStringNotContainsString('git.example.com', $written[1]);
+        $this->assertStringContainsString('insteadOf = https://gitlab.com/', $written[1]);
+        $this->assertStringNotContainsString('insteadOf', $written[2]);
+        $this->assertStringContainsString('name = Ada', $written[2]);
+    }
+
     public function test_the_provider_keeps_command_arguments_as_written(): void
     {
         $folder = $this->scriptFolder();

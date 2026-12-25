@@ -16,7 +16,6 @@ use Domain\Integrations\Commands\AddChatRepository\AddChatRepositoryCommand;
 use Domain\Integrations\Commands\RemoveChatRepository\RemoveChatRepositoryCommand;
 use Domain\Integrations\Data\ChatRepositoryPickerData;
 use Domain\Integrations\Data\GithubRepositoryData;
-use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\RepositoryGroupData;
 use Domain\Integrations\Data\RepositoryOptionData;
 use Domain\Integrations\Dto\RepositoryAddress;
@@ -28,6 +27,7 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\ProjectGithubAccount;
 use Domain\Integrations\Policies\ChatRepositoryPolicy;
 use Domain\Integrations\Support\GithubRepositoryReader;
+use Domain\Integrations\Support\LookUpLimiter;
 use Domain\Integrations\Support\UserAccess;
 use Domain\Integrations\Support\VersionControlFinder;
 use Illuminate\Support\Collection;
@@ -51,6 +51,7 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
         private UserAccess $access,
         private GithubRepositoryReader $repositories,
         private VersionControlFinder $services,
+        private LookUpLimiter $limiter,
     ) {}
 
     /**
@@ -62,14 +63,20 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
         $accounts = $this->accounts();
 
         foreach ($this->request->address() as $address) {
-            return $this->foundAt($address, $accounts);
+            return $this->limiter->during(
+                $this->current->actor()->actorId(),
+                fn (): ChatRepositoryPickerData => $this->foundAt($address, $accounts),
+            )->getOrElse(ChatRepositoryPickerData::failed([], __('integrations.chat_panel.look_up_busy')));
         }
 
-        $groups = $this->projectGroup($accounts);
+        $ofGithub = array_filter($accounts, static fn (IntegrationAccount $account): bool => $account->isOfGithub());
+        $listing = array_values($ofGithub);
+
+        $groups = $this->projectGroup($listing);
         $isCutOff = false;
 
         try {
-            foreach ($accounts as $account) {
+            foreach ($listing as $account) {
                 $permit = $this->access->permitFor($this->current->actor(), $account);
                 $groups = [...$groups, ...$this->groupsOf($account, $this->repositories->repositoriesOf($permit))];
                 $isCutOff = $isCutOff || $this->repositories->isCutOff($permit);
@@ -90,7 +97,7 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
      */
     private function foundAt(RepositoryAddress $address, array $accounts): ChatRepositoryPickerData
     {
-        $repository = $address->fullName();
+        $repository = $address->displayName();
 
         foreach ($accounts as $account) {
             if ($account->isOnServerOf($address) && $this->reaches($account, $address)) {
@@ -101,7 +108,7 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
             }
         }
 
-        return ChatRepositoryPickerData::notReached($address->displayName());
+        return ChatRepositoryPickerData::notReached($repository);
     }
 
     /**
@@ -192,7 +199,7 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
         string $line = '',
         string $note = '',
     ): RepositoryOptionData {
-        $listed = RepositoryAddress::on(IntegrationManifestData::GIT_HOST, $repository)
+        $listed = RepositoryAddress::typed($repository)
             ->flatMap(fn (RepositoryAddress $address): Option => Option::fromValue($this->listed()->first(
                 static fn (ChatRepository $line): bool => $line->isFor($address),
             )));
@@ -256,7 +263,7 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
         return array_values(array_filter(
             $this->accounts->accountsIn($chatId, $viewer),
             fn (IntegrationAccount $account): bool => $account->isOwnedBy($viewer)
-                && $account->canClone()
+                && $account->givesGitAccess()
                 && $this->accounts->accessOf($account, $chatId)->is(ChatAccountAccess::Chosen),
         ));
     }

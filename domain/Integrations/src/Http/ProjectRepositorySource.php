@@ -10,7 +10,6 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\StartRepositorySource;
 use Domain\Chat\Data\StartRepositoryData;
-use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Models\ChatRepository;
@@ -36,7 +35,7 @@ final readonly class ProjectRepositorySource implements StartRepositorySource
     #[Override]
     public function repositoriesOf(array $projects, Actor $viewer): array
     {
-        if ($projects === [] || ! self::hasLimitedAccount($viewer)) {
+        if ($projects === []) {
             return [];
         }
 
@@ -46,10 +45,10 @@ final readonly class ProjectRepositorySource implements StartRepositorySource
 
         foreach ($found as $project) {
             foreach ($project->repositoryAddress()->flatMap(RepositoryAddress::read(...)) as $address) {
-                if ($address->host === IntegrationManifestData::GIT_HOST) {
+                if (self::hasLimitedAccount($viewer, $address)) {
                     $repositories[] = StartRepositoryData::from([
                         'project' => $project->id,
-                        'name' => $address->fullName(),
+                        'name' => $address->displayName(),
                         'isOpened' => $this->isMadeByUser($project) || self::isAmong($usedLines, $address),
                     ]);
                 }
@@ -60,15 +59,15 @@ final readonly class ProjectRepositorySource implements StartRepositorySource
     }
 
     /**
-     * Whether an account of the user opens the repository of its project alone in a new chat.
+     * Whether an account of the user at the server of the repository opens that of its project alone in a new chat.
      */
-    private static function hasLimitedAccount(Actor $viewer): bool
+    private static function hasLimitedAccount(Actor $viewer, RepositoryAddress $address): bool
     {
         return IntegrationAccount::query()
             ->forOwners([$viewer->actorId()])
-            ->forProvider(IntegrationManifestData::GITHUB)
             ->get()
-            ->contains(static fn (IntegrationAccount $account): bool => $account->canClone()
+            ->contains(static fn (IntegrationAccount $account): bool => $account->givesGitAccess()
+                && $account->isOnServerOf($address)
                 && $account->new_chats->is(ChatAccountAccess::Chosen));
     }
 

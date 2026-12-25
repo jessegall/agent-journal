@@ -49,7 +49,7 @@ final class IntegrationAccountReaderData extends RecordReaderData
             return self::withDescribed($reader, $service);
         }
 
-        if ($integrationAccount->approvedService()->isEmpty()) {
+        if (! $integrationAccount->server->isDefined() && $integrationAccount->approvedService()->isEmpty()) {
             $reader = $reader->withFact(__('integrations.account.unavailable'));
         }
 

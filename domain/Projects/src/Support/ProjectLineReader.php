@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Support;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Projects\Models\Project;
@@ -36,7 +38,8 @@ final readonly class ProjectLineReader
     }
 
     /**
-     * A line for each project the agent holds, the one it works in first; none for an agent on a user's own machine.
+     * A line for each project the agent holds, the one it works in first, and one more for each whose newest commits may
+     * be missing; none for an agent on a user's own machine.
      *
      * @param  string  $actorId
      * @return list<string>
@@ -57,9 +60,28 @@ final readonly class ProjectLineReader
 
         foreach (ProjectCheckout::query()->activeOf($actorId)->get() as $checkout) {
             $lines[] = self::lineOf($checkout, $lines === []);
+
+            foreach (self::unreadRemotePromptOf($checkout) as $line) {
+                $lines[] = $line;
+            }
         }
 
         return $lines;
+    }
+
+    /**
+     * The line about newest commits that may be missing; none for a checkout whose repository was read.
+     *
+     * @param  ProjectCheckout  $checkout
+     * @return Option<string>
+     */
+    private static function unreadRemotePromptOf(ProjectCheckout $checkout): Option
+    {
+        if (! $checkout->is_remote_unread) {
+            return new None();
+        }
+
+        return new Some(__('projects.prompts.remote_unread', ['name' => $checkout->project->name]));
     }
 
     /**

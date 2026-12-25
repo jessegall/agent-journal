@@ -38,7 +38,12 @@ final readonly class PublicLink
         '168.63.129.16/32',
     ];
 
-    private function __construct(public string $url, private string $host, private string $address) {}
+    private function __construct(
+        public string $url,
+        private string $host,
+        private string $address,
+        private int $port = self::HTTPS_PORT,
+    ) {}
 
     /**
      * The link with its address; refused when it is not https, holds a login or a port of its own, or leads to any address
@@ -52,6 +57,25 @@ final readonly class PublicLink
      */
     public static function of(string $url, Contracts\DnsHostResolver $hosts): self
     {
+        $link = self::ofServer($url, $hosts);
+
+        throw_unless($link->port === self::HTTPS_PORT, PublicAddressRefused::notPublic($url));
+
+        return $link;
+    }
+
+    /**
+     * The link to a server that may have a port of its own, with its address; refused when it is not https, holds a
+     * login, or leads to any address that is not public.
+     *
+     * @param  string  $url
+     * @param  Contracts\DnsHostResolver  $hosts
+     * @return self
+     *
+     * @throws PublicAddressRefused
+     */
+    public static function ofServer(string $url, Contracts\DnsHostResolver $hosts): self
+    {
         $fields = parse_url($url) ?: [];
         $host = self::plainHttpsHostOf($fields)->getOrThrow(PublicAddressRefused::notPublic($url));
 
@@ -61,11 +85,11 @@ final readonly class PublicLink
             throw PublicAddressRefused::notPublic($url);
         }
 
-        return new self($url, $host, $addresses[0]);
+        return new self($url, $host, $addresses[0], $fields['port'] ?? self::HTTPS_PORT);
     }
 
     /**
-     * The bare host name of a plain https link, with no login and no port of its own; none for any other link.
+     * The bare host name of an https link without a login; none for any other link.
      *
      * @param  array<string, mixed>  $fields
      * @return Option<string>
@@ -74,8 +98,7 @@ final readonly class PublicLink
     {
         $isHttps = isset($fields['scheme']) && $fields['scheme'] === 'https';
         $hasLogin = isset($fields['user']) || isset($fields['pass']);
-        $linkPort = isset($fields['port']) && $fields['port'] !== self::HTTPS_PORT;
-        $isPlain = $isHttps && ! $hasLogin && ! $linkPort;
+        $isPlain = $isHttps && ! $hasLogin;
 
         return Option::fromArraysValue($fields, 'host')
             ->filter(self::isBareName(...))
@@ -97,7 +120,7 @@ final readonly class PublicLink
     {
         $address = str_contains($this->address, ':') ? "[{$this->address}]" : $this->address;
 
-        return "{$this->host}:".self::HTTPS_PORT.":{$address}";
+        return "{$this->host}:{$this->port}:{$address}";
     }
 
     /**

@@ -27,4 +27,8 @@ return [
 
     'refused.no_checkout' => 'Choose a project with project_checkouts_create, then dispatch in your next turn.',
     'refused.unknown_folder_work' => 'Use the id folder_run gave you.',
+
+    // ----------[ Remote Unread ]----------
+
+    'remote_unread' => 'The repository of :name could not be read when you got its files, so its newest commits may be missing. Say so to whoever gave you the work before you build on it.',
 ];

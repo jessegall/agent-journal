@@ -43,9 +43,9 @@ final class RepositoryAddress extends JournalDto implements InstanceComparator
     private const int FEWEST_STEPS = 2;
 
     /**
-     * The steps that lead somewhere else in an address.
+     * The steps that lead somewhere else in an address, or into the inside of a repository.
      */
-    private const array MOVING_STEPS = ['.', '..'];
+    private const array MOVING_STEPS = ['.', '..', '.git'];
 
     /**
      * The port of the web that needs no mention.
@@ -131,6 +131,15 @@ final class RepositoryAddress extends JournalDto implements InstanceComparator
             && $this->host === $other->host
             && $this->owner === $other->owner
             && $this->name === $other->name;
+    }
+
+    /**
+     * Whether it differs from the other address in capitals at most. For the decision of a user about a repository,
+     * never for what a key is opened for.
+     */
+    public function isLike(self $other): bool
+    {
+        return mb_strtolower($this->displayName()) === mb_strtolower($other->displayName());
     }
 
     /**

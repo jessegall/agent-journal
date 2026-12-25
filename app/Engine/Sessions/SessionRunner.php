@@ -64,6 +64,11 @@ final readonly class SessionRunner implements Contracts\SessionRunner
 
     private const int TOKEN_LENGTH = 40;
 
+    /**
+     * The variable with the Git servers a turn reaches through the journal, with a space between them.
+     */
+    public const string GIT_SERVERS_VARIABLE = 'JOURNAL_GIT_SERVERS';
+
     public function __construct(
         private DriverRegistry $drivers,
         private CommandBus $commands,
@@ -241,6 +246,14 @@ final readonly class SessionRunner implements Contracts\SessionRunner
     }
 
     /**
+     * The Git servers of the turn as a variable, empty when there is none, so a server that is gone is forgotten too.
+     */
+    private static function gitServersOf(SessionSettings $settings): EnvironmentVariableBag
+    {
+        return new EnvironmentVariableBag()->with(self::GIT_SERVERS_VARIABLE, implode(' ', $settings->gitServers));
+    }
+
+    /**
      * How the driver starts the agent's turn: its account, model and folder, resuming its last session on the driver.
      *
      * @param  Actor  $agent
@@ -334,6 +347,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
 
         $tokenedStart = self::sizedStartOf($start)
             ->withEnvironment($this->gitIdentity->variablesFor($settings->accountId))
+            ->withEnvironment(self::gitServersOf($settings))
             ->withEnvironment($tokenEnvironment);
 
         $origin = new RunOrigin($driverRun->id, $driverRun->actorId, $driverRun->subject);

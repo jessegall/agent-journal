@@ -71,7 +71,7 @@ final readonly class FetchKeyStore
             $subjects = [...$subjects, ...$run->subjects()];
         }
 
-        return new ContainerCaller($entry['actorId'], array_values(array_unique($subjects)));
+        return new ContainerCaller($entry['actorId'], array_values(array_unique($subjects)), isJournal: true);
     }
 
     /**

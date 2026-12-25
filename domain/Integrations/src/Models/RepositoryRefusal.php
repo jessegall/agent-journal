@@ -77,7 +77,7 @@ final class RepositoryRefusal extends RootModel implements Prunable
             'id' => Str::lower((string) Str::ulid()),
             'account_id' => $account->id,
             'inbox_id' => $inboxId,
-            'repository' => $address->displayName(),
+            'repository' => mb_strtolower($address->displayName()),
             'created_at' => Carbon::now(),
         ]) === 1;
     }
@@ -137,7 +137,7 @@ final class RepositoryRefusal extends RootModel implements Prunable
     // ----------[ Scopes ]----------
 
     /**
-     * Keeps the one of the account for the repository in the chat.
+     * Keeps the one of the account for the repository in the chat, however its capitals are written.
      *
      * @param  Builder<self>  $query
      * @param  IntegrationAccount  $account
@@ -153,7 +153,7 @@ final class RepositoryRefusal extends RootModel implements Prunable
     ): void {
         $query->where('account_id', $account->id)
             ->where('inbox_id', $inboxId)
-            ->where('repository', $address->displayName());
+            ->where('repository', mb_strtolower($address->displayName()));
     }
 
     /**

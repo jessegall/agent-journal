@@ -19,6 +19,7 @@ final class KeyPermit extends JournalDto
     /**
      * @param  string  $accountId
      * @param  string  $provider  the short name of the service the key is of
+     * @param  Option<string>  $username  who the account is signed in as
      * @param  Option<string>  $reference  where the key is sealed; none for a service that takes no key
      * @param  string  $owner  who the key was sealed for
      * @param  list<string>  $hosts  the servers the key may go to
@@ -27,6 +28,7 @@ final class KeyPermit extends JournalDto
         #[Ulid]
         public readonly string $accountId,
         public readonly string $provider,
+        public readonly Option $username,
         public readonly Option $reference,
         public readonly string $owner,
         public readonly array $hosts,
@@ -40,6 +42,7 @@ final class KeyPermit extends JournalDto
         return new self(
             $account->id,
             $account->provider,
+            Option::fromOption($account->login),
             $account->keyReference(),
             $account->secretOwner(),
             $account->keyHosts(),
@@ -54,6 +57,7 @@ final class KeyPermit extends JournalDto
         return new self(
             $account->id,
             $account->provider,
+            Option::fromOption($account->login),
             new Some($reference),
             $account->secretOwner(),
             $account->keyHosts(),
