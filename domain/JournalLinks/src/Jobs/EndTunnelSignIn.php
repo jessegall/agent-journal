@@ -13,7 +13,6 @@ use App\Engine\SignIns\Dto\SignIn;
 use App\Engine\SignIns\Dto\SignInDetails;
 use App\Engine\SignIns\Exceptions\SignInRefused;
 use Domain\JournalLinks\Contracts\SignInEnder;
-use Domain\JournalLinks\Contracts\Tunnel;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Tunnels\TunnelFinder;
 use Domain\JournalLinks\Tunnels\TunnelKeySafe;
@@ -60,22 +59,29 @@ final readonly class EndTunnelSignIn implements BusMessage, ShouldQueue
         SecretStorage $secrets,
         LoggerInterface $log,
     ): void {
-        $enders = $services->find($this->provider)
-            ->filter(fn (Tunnel $service): bool => $service instanceof SignInEnder && ! $this->isKeyShared);
-
-        foreach ($enders as $service) {
-            try {
-                $key = $keys->openReference($this->keyReference, $this->tunnelId);
-
-                $service->end(new SignIn($key, $this->details, $this->isKeyShared));
-            } catch (SignInRefused|SecretServiceUnreachable|SecretUnreadable $failure) {
-                $log->warning('A sign-in of a tunnel was not ended at its service.', [
-                    'provider' => $this->provider,
-                    'reason' => $failure::class,
-                ]);
+        foreach ($services->find($this->provider) as $service) {
+            if ($service instanceof SignInEnder && ! $this->isKeyShared) {
+                $this->endAt($service, $keys, $log);
             }
         }
 
         $secrets->erase($this->keyReference);
+    }
+
+    /**
+     * Has the service end the sign-in; one that cannot be ended now is logged.
+     */
+    private function endAt(SignInEnder $service, TunnelKeySafe $keys, LoggerInterface $log): void
+    {
+        try {
+            $key = $keys->openReference($this->keyReference, $this->tunnelId);
+
+            $service->end(new SignIn($key, $this->details, $this->isKeyShared));
+        } catch (SignInRefused|SecretServiceUnreachable|SecretUnreadable $failure) {
+            $log->warning('A sign-in of a tunnel was not ended at its service.', [
+                'provider' => $this->provider,
+                'reason' => $failure::class,
+            ]);
+        }
     }
 }

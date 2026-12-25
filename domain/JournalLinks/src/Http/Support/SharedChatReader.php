@@ -38,7 +38,7 @@ final readonly class SharedChatReader
     public function chatsOf(array $actorIds, bool $isReachable): array
     {
         $links = JournalLink::query()->letInFor($actorIds)->limit(self::LIMIT)->get()->toBase();
-        $inboxIds = $links->flatMap(static fn (JournalLink $link): array => [...$link->inbox_id])->all();
+        $inboxIds = $links->flatMap(static fn (JournalLink $link): array => [...$link->inbox_id])->values()->all();
         $labels = $this->inboxes->findManyById($inboxIds)->pluck('label', 'id')->all();
 
         $chats = $links->map(static fn (JournalLink $link): SharedChatData => self::chatOf(

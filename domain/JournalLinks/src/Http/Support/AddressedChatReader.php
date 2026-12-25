@@ -58,7 +58,7 @@ final readonly class AddressedChatReader
     {
         [$own, $others] = self::splitByReach($links, $visibleIds);
 
-        $inboxIds = $own->pluck('inbox_id')->flatMap(iterator_to_array(...))->all();
+        $inboxIds = $own->flatMap(static fn (JournalLink $link): array => [...$link->inbox_id])->values()->all();
         $labels = $this->inboxes->findManyById($inboxIds)->pluck('label', 'id');
 
         $chats = $own->map(static fn (JournalLink $link): AddressedChatData => new AddressedChatData(
