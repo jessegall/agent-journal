@@ -128,6 +128,7 @@ return [
 
     // ----------[ Landing ]----------
 
+    'landing.count' => '{1} :count task|[2,*] :count tasks',
     'landing.finished' => 'Recently done',
     'landing.line.blocked' => ':count blocked',
     'landing.line.open' => ':count open',
@@ -333,5 +334,4 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Tasks',
-    'landing.count' => '{1} :count task|[2,*] :count tasks',
 ];
