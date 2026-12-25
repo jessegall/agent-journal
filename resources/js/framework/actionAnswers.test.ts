@@ -196,11 +196,31 @@ describe("an action that names no props", () => {
     });
 });
 
+describe("an action that names its own props", () => {
+    test.each([
+        ["those it wants", { only: ["live"] }, "live"],
+        ["those it leaves out", { except: ["live"] }, undefined],
+    ])("asks for them as before, by %s, and is followed", async (_what, options, asked) => {
+        const action = await press(options);
+
+        expect(action.headers["X-Inertia-Partial-Data"]).toBe(asked);
+        expect(follower.begin).toHaveBeenCalledExactlyOnceWith(action.headers[ACTION_HEADER]);
+    });
+
+    test("says which live props it brought, and leaves the dialog it asked for", async () => {
+        const action = await press({ only: ["live", "dialog"] });
+
+        await action.answer(changed({ live: "new", dialog: { key: "open" } }));
+
+        expect(shown()).toEqual({ live: "new", books: "books of 1", dialog: { key: "open" } });
+        expect(follower.end).toHaveBeenCalledExactlyOnceWith(action.headers[ACTION_HEADER], ["live"]);
+    });
+});
+
 describe("a visit that is left alone", () => {
     test.each([
         ["that reads", { method: "get" }],
-        ["that names its props", { only: ["live"] }],
-        ["that leaves a part out", { except: ["live"] }],
+        ["that reads some props", { method: "get", only: ["live"] }],
     ])("%s", async (_what, options) => {
         const visit = await press(options);
 

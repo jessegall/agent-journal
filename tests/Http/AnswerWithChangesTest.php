@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
 use Illuminate\Validation\ValidationException;
+use Inertia\Support\Header;
 use Override;
 use Symfony\Component\HttpFoundation\Response;
 use Tests\Support\Attributes\EngineTest;
@@ -136,6 +137,27 @@ final class AnswerWithChangesTest extends EngineTestCase
         Event::fake([RecordsChanged::class]);
 
         $this->pressed('/test-actions/open');
+
+        Event::assertDispatched(
+            RecordsChanged::class,
+            static fn (RecordsChanged $change): bool => $change->broadcastWith() === ['cause' => 'pressed-action'],
+        );
+    }
+
+    public function test_an_action_that_names_its_own_props_gets_those_and_is_named_by_its_live_update(): void
+    {
+        $shown = $this->openWhole('/test-shelves/1');
+
+        Event::fake([RecordsChanged::class]);
+
+        $props = $this->follow($shown, 'post', '/test-actions/open', [], [
+            Header::PARTIAL_COMPONENT => $shown['component'],
+            Header::PARTIAL_ONLY => 'books',
+            AnswerWithChanges::ACTION_HEADER => 'pressed-action',
+        ])->json('props');
+
+        $this->assertSame('books of 1', $props['books']);
+        $this->assertArrayNotHasKey('live', $props);
 
         Event::assertDispatched(
             RecordsChanged::class,

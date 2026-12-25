@@ -27,7 +27,8 @@ const NOTHING: Answer = { brought: [], old: [] };
 
 /**
  * Has an action that names no props of its own bring back what it changed, in place of the whole page. The server knows
- * what that is. Without a live connection the page comes whole, as nothing else keeps the rest of it up to date.
+ * what that is. Without a live connection the page comes whole, as nothing else keeps the rest of it up to date. An action
+ * that does name props is only followed.
  */
 export class ActionAnswerMiddleware implements RouterMiddleware {
     constructor(
@@ -38,16 +39,18 @@ export class ActionAnswerMiddleware implements RouterMiddleware {
 
     visit(call: RouterCall, next: NextVisit): void {
         const { href, options } = call;
+        const parts = partsOf(call);
 
-        if (!this.isLive() || !asksForChanges(partsOf(call))) return next(call);
+        if (!this.isLive() || parts.method === "get") return next(call);
 
         const id = newActionId();
         const shown = shownAddress();
+        const asks = asksForChanges(parts);
         let answer = NOTHING;
 
         const follow: Partial<VisitOptions> = {
             onBeforeUpdate: (page) => {
-                answer = this.takeAnswer(page, shown);
+                answer = asks ? this.takeAnswer(page, shown) : { brought: broughtNames(page), old: [] };
 
                 options.onBeforeUpdate?.(page);
             },
@@ -67,7 +70,7 @@ export class ActionAnswerMiddleware implements RouterMiddleware {
 
         this.follower.begin(id);
 
-        next({ href, options: { ...options, ...follow, only: [CHANGES], headers } });
+        next({ href, options: { ...options, ...follow, ...(asks ? { only: [CHANGES] } : {}), headers } });
     }
 
     /**
@@ -99,6 +102,8 @@ export class ActionAnswerMiddleware implements RouterMiddleware {
  * The names of the live props the answer brought: Inertia kept the listeners of all others from the page shown.
  */
 function broughtNames(page: Page): string[] {
+    if (page.component !== usePage().component) return [];
+
     const shown = toRaw(usePage().liveProps) ?? {};
     const live = toRaw(page.liveProps) ?? {};
 

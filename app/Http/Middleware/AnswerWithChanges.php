@@ -19,7 +19,8 @@ use Inertia\Support\Header;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Has an action of a page answered with what it changed. The browser asks for the changes in place of naming props; the
+ * Has an action of a page answered with what it changed, and its live updates say which action caused them, so the tab
+ * that pressed it does not read the same twice. The browser asks for the changes in place of naming props; the
  * request that runs the action keeps what it raised, and the page it goes back to sends the props that follow it. An
  * action that goes to another page is answered as a visit of that page, which keeps what the action did not change.
  */
@@ -60,7 +61,9 @@ final readonly class AnswerWithChanges
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->header(Header::PARTIAL_ONLY) !== self::CHANGES) {
+        $asksForChanges = $request->header(Header::PARTIAL_ONLY) === self::CHANGES;
+
+        if (! $asksForChanges && ! $request->hasHeader(self::ACTION_HEADER)) {
             return $next($request);
         }
 
@@ -73,10 +76,18 @@ final readonly class AnswerWithChanges
 
             $response = $next($request);
 
-            $this->store->keep($actionId, new ActionChanges($this->raised->all()));
+            if ($asksForChanges) {
+                $this->store->keep($actionId, new ActionChanges($this->raised->all()));
+            }
+
             $this->raised->answered();
 
             return $response;
+        }
+
+        // The action named what it wants of the page itself.
+        if (! $asksForChanges) {
+            return $next($request);
         }
 
         $changes = $this->store->take($actionId);
