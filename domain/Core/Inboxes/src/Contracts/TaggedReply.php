@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Contracts;
 
+use Domain\Core\Inboxes\Dto\TaggedReplyText;
 use Domain\Core\Inboxes\Replies;
-use Domain\Core\Inboxes\Replies\TaggedReplyText;
 use Illuminate\Container\Attributes\Bind;
 
 /**
