@@ -14,7 +14,6 @@ use Domain\Chat\Data\ChatChoiceGroupData;
 use Domain\Chat\Data\ChatSwitcherData;
 use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Models\ChatPreference;
-use Domain\Chat\Models\DockItem;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\ArchiveFilter;
@@ -41,6 +40,7 @@ final readonly class ChatChoiceReader
         private CurrentActor $current,
         private InboxesApi $inboxes,
         private ChatAgentMarkReader $agentMarks,
+        private WaitingChatReader $waiting,
     ) {}
 
     /**
@@ -189,7 +189,7 @@ final readonly class ChatChoiceReader
     {
         $marks = $this->agentMarks->marksOf($inboxes);
         $inboxIds = self::idsOf($inboxes);
-        $waitingIds = DockItem::query()->waitingInAny($inboxIds)->pluck('inbox_id')->all();
+        $waitingIds = $this->waiting->idsAmong($inboxIds);
         $preferences = ChatPreferences::ofChats($this->current->actor(), $inboxIds);
         $choices = [];
 
