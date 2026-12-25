@@ -591,6 +591,7 @@ export const texts = {
     "core.frontend.shell.keyboard_help.keyboard_shortcuts": "Keyboard shortcuts",
     "core.frontend.shell.navigation_list.more_pages": "More pages",
     "core.frontend.shell.navigation_list.pages": "Pages",
+    "core.frontend.shell.skip_to_page": "Skip to page",
     "core.frontend.sign_in.not_kept": ":field is not kept",
     "core.frontend.sign_in.paste": "Paste a secret",
     "core.frontend.sign_in.remove_secret": "Remove secret",
