@@ -28,11 +28,9 @@ use Domain\Integrations\Automation\AccountServiceSource;
 use Domain\Integrations\Automation\AutomationAllowanceSource;
 use Domain\Integrations\Commands\AcceptIntegrationProposal\AcceptIntegrationProposalCommand;
 use Domain\Integrations\Commands\AddChatRepository\AddChatRepositoryCommand;
-use Domain\Integrations\Commands\AskForChatRepository\AskForChatRepositoryCommand;
-use Domain\Integrations\Commands\DeleteRepositoryGrant\DeleteRepositoryGrantCommand;
-use Domain\Integrations\Commands\AnswerRepositoryRequest\AnswerRepositoryRequestCommand;
-use Domain\Integrations\Commands\CreateRepositoryRequest\CreateRepositoryRequestCommand;
 use Domain\Integrations\Commands\AllowIntegrationChange\AllowIntegrationChangeCommand;
+use Domain\Integrations\Commands\AnswerRepositoryRequest\AnswerRepositoryRequestCommand;
+use Domain\Integrations\Commands\AskForChatRepository\AskForChatRepositoryCommand;
 use Domain\Integrations\Commands\CallIntegrationAction\CallIntegrationActionCommand;
 use Domain\Integrations\Commands\ChooseProjectGithubAccount\ChooseProjectGithubAccountCommand;
 use Domain\Integrations\Commands\CreateDescribedService\CreateDescribedServiceCommand;
@@ -42,8 +40,10 @@ use Domain\Integrations\Commands\CreateIntegrationChange\CreateIntegrationChange
 use Domain\Integrations\Commands\CreateIntegrationProposal\CreateIntegrationProposalCommand;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\CreateRepositoryPublication\CreateRepositoryPublicationCommand;
+use Domain\Integrations\Commands\CreateRepositoryRequest\CreateRepositoryRequestCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Commands\DeleteOutdatedIntegrationChange\DeleteOutdatedIntegrationChangeCommand;
+use Domain\Integrations\Commands\DeleteRepositoryGrant\DeleteRepositoryGrantCommand;
 use Domain\Integrations\Commands\FinishIntegrationChange\FinishIntegrationChangeCommand;
 use Domain\Integrations\Commands\ListProjectOfChat\ListProjectOfChatCommand;
 use Domain\Integrations\Commands\RefuseIntegrationChange\RefuseIntegrationChangeCommand;
@@ -72,7 +72,6 @@ use Domain\Integrations\Http\Cards\IntegrationsCard;
 use Domain\Integrations\Http\ChatPageAddress;
 use Domain\Integrations\Http\IntegrationChangeCard;
 use Domain\Integrations\Http\IntegrationProposalCard;
-use Domain\Integrations\Http\RepositoryRequestCard;
 use Domain\Integrations\Http\Menus\GithubRepositoriesMenu;
 use Domain\Integrations\Http\Menus\ProjectGithubAccountMenuExtension;
 use Domain\Integrations\Http\Menus\PublishProjectMenuExtension;
@@ -91,10 +90,12 @@ use Domain\Integrations\Http\Pages\Setups\GithubRepositoryPreviewSetupPage;
 use Domain\Integrations\Http\Pages\Setups\GithubSetupPage;
 use Domain\Integrations\Http\Pages\Setups\GithubTokenSetupPage;
 use Domain\Integrations\Http\ProjectRepositoryPart;
+use Domain\Integrations\Http\RepositoryRequestCard;
 use Domain\Integrations\Http\Setups\GithubSetupOption;
 use Domain\Integrations\Jobs\DeleteOldIntegrationChange;
 use Domain\Integrations\Jobs\ResumeCloneWork;
 use Domain\Integrations\JournalLinks\SharedChatIntegrations;
+use Domain\Integrations\Listeners\DeleteAccountsOfDeletedUser;
 use Domain\Integrations\Listeners\ListProjectOfChat;
 use Domain\Integrations\Listeners\RemoveChatGithubAccountsOfDeletedUser;
 use Domain\Integrations\Mcp\Tools\CallIntegrationActionTool;
@@ -272,7 +273,10 @@ final readonly class IntegrationsDomain implements Domain, GithubKeySource
     public function listeners(): array
     {
         return [
-            ActorLeft::class => [RemoveChatGithubAccountsOfDeletedUser::class],
+            ActorLeft::class => [
+                RemoveChatGithubAccountsOfDeletedUser::class,
+                DeleteAccountsOfDeletedUser::class,
+            ],
             ProjectGivenToChat::class => [ListProjectOfChat::class],
         ];
     }
