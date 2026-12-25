@@ -74,6 +74,16 @@ final readonly class ActionRegistry
     }
 
     /**
+     * The keys of the installed actions.
+     *
+     * @return list<string>
+     */
+    public function keys(): array
+    {
+        return array_keys($this->classes());
+    }
+
+    /**
      * Every action, by its key.
      *
      * @return array<string, Action>
