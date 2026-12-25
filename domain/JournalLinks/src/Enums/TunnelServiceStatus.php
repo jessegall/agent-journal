@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Enums\StateTone;
 use Domain\JournalLinks\Models\JournalTunnel;
@@ -48,7 +49,7 @@ enum TunnelServiceStatus: string
      * @param  Option<JournalTunnel>  $tunnel  none for a service nobody used yet
      * @return self
      */
-    public static function of(Option $tunnel): self
+    public static function of(Option $tunnel = new None()): self
     {
         return $tunnel->map(self::ofTunnel(...))->getOrElse(self::SignedOut);
     }

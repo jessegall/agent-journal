@@ -43,38 +43,57 @@ final readonly class SharedChatReader
 
         $chats = $links->map(static fn (JournalLink $link): SharedChatData => self::chatOf(
             $link,
-            Option::fromArraysValue($labels, $link->inbox_id->getOrElse('')),
             $isReachable,
+            $link->inbox_id->flatMap(self::labelIn($labels, ?)),
         ));
 
         return $chats->sortBy(static fn (SharedChatData $chat): bool => $chat->endedAt->isDefined())->values()->all();
     }
 
     /**
+     * The name of the chat with the id; none for one that is gone.
+     *
+     * @param  array<string, string>  $labels
+     * @param  string  $inboxId
+     * @return Option<string>
+     */
+    private static function labelIn(array $labels, string $inboxId): Option
+    {
+        return Option::fromArraysValue($labels, $inboxId);
+    }
+
+    /**
      * The chat as its line shows it.
      *
      * @param  JournalLink  $link
-     * @param  Option<string>  $label  none for a chat that is gone
      * @param  bool  $isReachable
+     * @param  Option<string>  $label  none for a chat that is gone
      * @return SharedChatData
      */
-    private static function chatOf(JournalLink $link, Option $label, bool $isReachable): SharedChatData
-    {
+    private static function chatOf(
+        JournalLink $link,
+        bool $isReachable,
+        Option $label = new None(),
+    ): SharedChatData {
         $isHost = $link->role->is(JournalLinkRole::Host);
         $isConnected = $link->state->is(JournalLinkStatus::Active) && ($isReachable || ! $isHost);
         $hasEnded = $link->hasEnded();
+
         $state = match (true) {
             $hasEnded => 'ended',
             $isConnected => 'connected',
             default => 'offline',
         };
 
+        $inviter = $isHost ? 'by_you' : 'by_them';
+        $work = $link->is_work_allowed ? 'is_work_allowed' : 'only_talk';
+
         return SharedChatData::from([
             'id' => $link->id,
             'name' => $label->getOrElse($link->journal_name),
             'journal' => $link->journal_name,
-            'invitedBy' => __('journal-links.shared.'.($isHost ? 'by_you' : 'by_them')),
-            'agents' => __('journal-links.work.'.($link->is_work_allowed ? 'is_work_allowed' : 'only_talk')),
+            'invitedBy' => __("journal-links.shared.{$inviter}"),
+            'agents' => __("journal-links.work.{$work}"),
             'state' => __("journal-links.shared.states.{$state}"),
             'tone' => match ($state) {
                 'ended' => StateTone::Waiting,

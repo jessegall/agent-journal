@@ -34,7 +34,7 @@ final class TunnelIntegrationData extends JournalData
      * @param  Option<string>  $keptUntil  until when the service keeps the account while nothing uses it
      * @param  Option<PageActionData>  $signOut
      * @param  Option<AddressQuestionData>  $signOutQuestion
-     * @param  string  $signOutNote  what signing out ends, here and at the service
+     * @param  Option<string>  $signOutNote  what signing out ends, here and at the service
      * @param  string  $tunnelsHref
      */
     public function __construct(
@@ -55,7 +55,7 @@ final class TunnelIntegrationData extends JournalData
         public readonly Option $signOut,
         #[WithCastAndTransformer(OptionCast::class, AddressQuestionData::class)]
         public readonly Option $signOutQuestion,
-        public readonly string $signOutNote,
+        public readonly Option $signOutNote,
         public readonly string $tunnelsHref,
     ) {}
 }

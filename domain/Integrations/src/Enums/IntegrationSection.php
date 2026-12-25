@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
+
 /**
  * The two parts of the list of integrations.
  */
 enum IntegrationSection: string
 {
+    use ComparesSelf;
+
     /**
      * The services that come with the journal.
      */

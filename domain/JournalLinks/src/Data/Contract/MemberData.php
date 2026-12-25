@@ -25,8 +25,8 @@ final class MemberData extends JournalData
      * @param  string  $type  user or agent; any other counts as a user
      */
     public function __construct(
-        #[Regex('/^[0-9A-Za-z]{1,26}$/D')]
         #[ExternalId('another journal')]
+        #[Regex('/^[0-9A-Za-z]{1,26}$/D')]
         public readonly string $id,
         public readonly string $name = '',
         #[MapName('kind')]

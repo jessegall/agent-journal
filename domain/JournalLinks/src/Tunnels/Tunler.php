@@ -248,6 +248,10 @@ final readonly class Tunler implements IdleAccountEnder, PastedKeyService, SignI
     /**
      * Signs in with a secret that was made at the server, which goes on working wherever else it is used.
      *
+     * @param  string  $server
+     * @param  string  $secret
+     * @return SignIn
+     *
      * @throws SignInRefused
      */
     private function signInWithSecret(string $server, #[SensitiveParameter] string $secret): SignIn
@@ -285,6 +289,9 @@ final readonly class Tunler implements IdleAccountEnder, PastedKeyService, SignI
     /**
      * The user name as the server writes it.
      *
+     * @param  SignInAnswers  $answers
+     * @return string
+     *
      * @throws SignInRefused
      */
     private static function usernameIn(SignInAnswers $answers): string
@@ -300,6 +307,9 @@ final readonly class Tunler implements IdleAccountEnder, PastedKeyService, SignI
 
     /**
      * The bare name of the server that was filled in, with or without the https in front of it that is copied along.
+     *
+     * @param  SignInAnswers  $answers
+     * @return string
      *
      * @throws SignInRefused
      */

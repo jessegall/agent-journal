@@ -7,7 +7,7 @@ namespace App\Http\Pages\Contracts;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Data\JournalData;
 use App\Http\Data\PageComponentData;
-use App\Http\Dto\ListedService;
+use App\Http\Dto\ListedIntegration;
 
 /**
  * The outside services a domain keeps itself, which stand in the list of integrations with a page of their own.
@@ -17,7 +17,7 @@ interface ListedServiceSource
     /**
      * Those the user may see, in their order.
      *
-     * @return list<ListedService>
+     * @return list<ListedIntegration>
      */
     public function services(): array;
 

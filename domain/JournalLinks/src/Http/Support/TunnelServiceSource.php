@@ -6,7 +6,7 @@ namespace Domain\JournalLinks\Http\Support;
 
 use App\Engine\Options\Option;
 use App\Http\Data\PageComponentData;
-use App\Http\Dto\ListedService;
+use App\Http\Dto\ListedIntegration;
 use App\Http\Pages\Contracts\ListedServiceSource;
 use App\Http\Support\OwnerCheck;
 use Domain\JournalLinks\Contracts\Tunnel;
@@ -43,7 +43,7 @@ final readonly class TunnelServiceSource implements ListedServiceSource
         $tunnels = JournalTunnel::query()->get()->toBase()->keyBy('provider');
 
         return array_map(
-            static fn (Tunnel $service): ListedService => self::listed(
+            static fn (Tunnel $service): ListedIntegration => self::listed(
                 $service,
                 TunnelServiceStatus::of(Option::fromValue($tunnels->get($service->key()))),
             ),
@@ -90,11 +90,11 @@ final readonly class TunnelServiceSource implements ListedServiceSource
     /**
      * The service with how it is now.
      */
-    private static function listed(Tunnel $service, TunnelServiceStatus $status): ListedService
+    private static function listed(Tunnel $service, TunnelServiceStatus $status): ListedIntegration
     {
         $line = implode(' · ', [__('journal-links.service.role'), $status->label()]);
         $needsUser = $status->is(TunnelServiceStatus::NeedsUser);
 
-        return new ListedService($service->key(), $service->name(), $line, $service->icon(), $needsUser);
+        return new ListedIntegration($service->key(), $service->name(), $line, $service->icon(), $needsUser);
     }
 }

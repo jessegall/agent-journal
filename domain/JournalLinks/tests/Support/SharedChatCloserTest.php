@@ -2,12 +2,11 @@
 
 declare(strict_types=1);
 
-namespace Domain\JournalLinks\Tests\Commands;
+namespace Domain\JournalLinks\Tests\Support;
 
 use App\Engine\Options\Some;
 use Domain\JournalLinks\Commands\ChooseTunnel\ChooseTunnelCommand;
 use Domain\JournalLinks\Commands\CloseTunnel\CloseTunnelCommand;
-use Domain\JournalLinks\Commands\EndSharedChats\EndSharedChatsCommand;
 use Domain\JournalLinks\Commands\RecordTunnelState\RecordTunnelStateCommand;
 use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Enums\JournalLinkStatus;
@@ -16,16 +15,15 @@ use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Models\JournalInvite;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Models\JournalTunnel;
-use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
-use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
+use Domain\JournalLinks\Support\SharedChatCloser;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 /**
  * Which change of the address ends the chats that know the old one, and which leaves them.
  */
-#[Tests(EndSharedChatsCommand::class)]
-final class EndSharedChatsTest extends EngineTestCase
+#[Tests(SharedChatCloser::class)]
+final class SharedChatCloserTest extends EngineTestCase
 {
     use SeedsJournalLinks;
     use SeedsJournalTunnels;

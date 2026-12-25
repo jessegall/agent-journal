@@ -58,12 +58,12 @@ final readonly class InviteJournalDialog implements PageDialog
     }
 
     /**
-     * The name of the ended chat the user invites to again; empty for a new one, or for a chat of somebody else.
+     * The name of the ended chat the user invites to again; none for a new one, or for a chat of somebody else.
      *
      * @param  list<string>  $actorIds
-     * @return string
+     * @return Option<string>
      */
-    private function labelFor(array $actorIds): string
+    private function labelFor(array $actorIds): Option
     {
         return $this->request->findRecordId()
             ->flatMap(static fn (string $id): Option => (
@@ -71,7 +71,6 @@ final readonly class InviteJournalDialog implements PageDialog
             ))
             ->flatMap(static fn (JournalLink $link): Option => $link->inbox_id)
             ->flatMap($this->inboxes->findById(...))
-            ->map(static fn (InboxContract $inbox): string => $inbox->label)
-            ->getOrElse('');
+            ->map(static fn (InboxContract $inbox): string => $inbox->label);
     }
 }

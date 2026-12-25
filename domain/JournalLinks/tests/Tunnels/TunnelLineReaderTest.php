@@ -83,6 +83,7 @@ final class TunnelLineReaderTest extends EngineTestCase
      * A reader of what the program of the service prints.
      *
      * @param  class-string<Tunler|Ngrok>  $service
+     * @return TunnelLineReader
      */
     private function reader(string $service): TunnelLineReader
     {

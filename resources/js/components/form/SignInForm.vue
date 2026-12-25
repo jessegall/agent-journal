@@ -26,13 +26,13 @@ interface SavedKey {
 const props = defineProps<{
     form: SignInFormData;
     cancelable?: boolean;
-    asksFirst?: (answers: Record<string, string>) => boolean;
+    needsConfirmation?: (answers: Record<string, string>) => boolean;
 }>();
 
 const emit = defineEmits<{
     cancel: [];
     done: [];
-    ask: [answers: Record<string, string>, goOn: () => void];
+    confirm: [answers: Record<string, string>, submit: () => void];
 }>();
 
 // ----------[ State ]----------
@@ -78,9 +78,9 @@ function savedKeyOf(field: SignInFieldData): SavedKey | null {
 function send(): void {
     if (typed.processing || !isFilled.value) return;
 
-    const answers = answersOf(firstFields.value);
+    const answers = typedIn(firstFields.value);
 
-    if (props.asksFirst?.(answers)) return emit("ask", answers, submit);
+    if (props.needsConfirmation?.(answers)) return emit("confirm", answers, submit);
 
     submit();
 }
@@ -91,7 +91,7 @@ function submit(): void {
 
     typed
         .transform(() => ({
-            answers: answersOf(fields),
+            answers: typedIn(fields),
             keys: Object.fromEntries(fields.flatMap(tokenOf)),
         }))
         .post(props.form.storeHref, {
@@ -102,7 +102,7 @@ function submit(): void {
         });
 }
 
-function answersOf(fields: SignInFieldData[]): Record<string, string> {
+function typedIn(fields: SignInFieldData[]): Record<string, string> {
     return Object.fromEntries(fields.map((field) => [field.name, typed.answers[field.name] ?? ""]));
 }
 

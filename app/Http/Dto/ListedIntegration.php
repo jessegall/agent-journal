@@ -6,11 +6,12 @@ namespace App\Http\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Enums\Icon;
+use Illuminate\Support\Str;
 
 /**
  * An outside service of a domain as it stands in the list of integrations.
  */
-final class ListedService extends JournalDto
+final class ListedIntegration extends JournalDto
 {
     /**
      * @param  string  $key
@@ -26,4 +27,12 @@ final class ListedService extends JournalDto
         public readonly Icon $icon,
         public readonly bool $needsUser,
     ) {}
+
+    /**
+     * Whether its name holds the words.
+     */
+    public function isNamed(string $words): bool
+    {
+        return Str::contains($this->name, $words, ignoreCase: true);
+    }
 }

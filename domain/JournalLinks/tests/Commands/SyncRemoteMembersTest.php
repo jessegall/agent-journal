@@ -87,6 +87,7 @@ final class SyncRemoteMembersTest extends EngineTestCase
     /**
      * The actors in the chat.
      *
+     * @param  JournalLink  $link
      * @return list<string>
      */
     private function idsIn(JournalLink $link): array

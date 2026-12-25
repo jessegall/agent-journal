@@ -5,7 +5,7 @@ import type { TunnelServiceData } from "@generated/types/journallinks";
 import AddressQuestion from "./AddressQuestion.vue";
 
 /**
- * Signs in to the service of a tunnel. It first asks when that gives the journal another address chats do not know.
+ * Signs in to the service of a tunnel. It is confirmed first when that gives the journal another address, which chats do not know.
  */
 
 // ----------[ Setup ]----------
@@ -22,21 +22,21 @@ const emit = defineEmits<{
 // ----------[ State ]----------
 
 const newAccount = ref("");
-const goOn = ref<(() => void) | null>(null);
+const held = ref<(() => void) | null>(null);
 
 // ----------[ Computed ]----------
 
-const isAsked = computed(() => goOn.value !== null);
+const isHeld = computed(() => held.value !== null);
 
 // ----------[ Methods ]----------
 
-function asksFirst(answers: Record<string, string>): boolean {
+function needsConfirmation(answers: Record<string, string>): boolean {
     if (!props.service.question) return false;
 
-    return !props.service.isUsed || changedAnswer(answers) !== null;
+    return !props.service.isUsed || changedValue(answers) !== null;
 }
 
-function changedAnswer(answers: Record<string, string>): string | null {
+function changedValue(answers: Record<string, string>): string | null {
     const changed = Object.entries(props.service.signedInAs).find(
         ([field, before]) => field in answers && plain(answers[field]) !== before,
     );
@@ -52,14 +52,14 @@ function plain(answer: string): string {
         .replace(/\/$/, "");
 }
 
-function ask(answers: Record<string, string>, send: () => void): void {
-    newAccount.value = changedAnswer(answers) ?? "";
-    goOn.value = send;
+function hold(answers: Record<string, string>, submit: () => void): void {
+    newAccount.value = changedValue(answers) ?? "";
+    held.value = submit;
 }
 
 function confirm(): void {
-    goOn.value?.();
-    goOn.value = null;
+    held.value?.();
+    held.value = null;
 }
 </script>
 
@@ -70,18 +70,18 @@ function confirm(): void {
         </template>
         <SignInForm
             :form="service.form"
-            :asks-first="asksFirst"
+            :needs-confirmation="needsConfirmation"
             :cancelable="cancelable"
-            @ask="ask"
+            @confirm="hold"
             @cancel="emit('close')"
             @done="emit('close')"
         />
         <template v-if="service.question">
             <AddressQuestion
-                :open="isAsked"
+                :open="isHeld"
                 :question="service.question"
                 :name="newAccount"
-                @close="goOn = null"
+                @close="held = null"
                 @confirm="confirm"
             />
         </template>

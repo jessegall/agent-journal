@@ -7,7 +7,7 @@ namespace App\Http\Support;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\Option;
-use App\Http\Dto\ListedService;
+use App\Http\Dto\ListedIntegration;
 use App\Http\Pages\Contracts\ListedServiceSource;
 
 /**
@@ -20,28 +20,30 @@ final readonly class ListedServiceReader
     /**
      * Those the user may see.
      *
-     * @return list<ListedService>
+     * @return list<ListedIntegration>
      */
     public function all(): array
     {
-        return array_merge(...array_map(
-            static fn (ListedServiceSource $source): array => $source->services(),
-            $this->sources(),
-        ));
+        $services = [];
+
+        foreach ($this->sources() as $source) {
+            $services = [...$services, ...$source->services()];
+        }
+
+        return $services;
     }
 
     /**
      * The one with the key; none when no domain has it or the user may not see it.
      *
      * @param  string  $key
-     * @return Option<ListedService>
+     * @return Option<ListedIntegration>
      */
     public function find(string $key): Option
     {
-        return Option::fromValue(array_find(
-            $this->all(),
-            static fn (ListedService $service): bool => $service->key === $key,
-        ));
+        $found = array_find($this->all(), static fn (ListedIntegration $service): bool => $service->key === $key);
+
+        return Option::fromValue($found);
     }
 
     /**
@@ -52,10 +54,9 @@ final readonly class ListedServiceReader
      */
     public function sourceOf(string $key): Option
     {
-        return Option::fromValue(array_find(
-            $this->sources(),
-            static fn (ListedServiceSource $source): bool => $source->has($key),
-        ));
+        $found = array_find($this->sources(), static fn (ListedServiceSource $source): bool => $source->has($key));
+
+        return Option::fromValue($found);
     }
 
     /**
@@ -65,10 +66,13 @@ final readonly class ListedServiceReader
      */
     public function reloadSignals(): array
     {
-        return array_values(array_unique(array_merge(...array_map(
-            static fn (ListedServiceSource $source): array => $source->reloadSignals(),
-            $this->sources(),
-        ))));
+        $signals = [];
+
+        foreach ($this->sources() as $source) {
+            $signals = [...$signals, ...$source->reloadSignals()];
+        }
+
+        return array_values(array_unique($signals));
     }
 
     /**
