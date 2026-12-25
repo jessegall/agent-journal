@@ -17,6 +17,6 @@ final readonly class DeleteBookChapterHandler extends CommandHandler
      */
     public function handle(Actor $actor, BookChapter $chapter): void
     {
-        $chapter->takeOut($actor);
+        $chapter->removeBy($actor);
     }
 }

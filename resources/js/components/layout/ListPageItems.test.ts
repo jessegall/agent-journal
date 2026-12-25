@@ -173,6 +173,15 @@ describe("ListPageItems", () => {
         expect(linesOf(drawn(results(["first"], [])))).toEqual(["starred1", "first"]);
     });
 
+    it("leaves the heading of the rest out while it stands above the others", () => {
+        const restFirst = {
+            ...results(["last"], ["first"]),
+            sections: [section("others", 1, true), section("starred", 1, false)],
+        };
+
+        expect(linesOf(drawn(restFirst))).toEqual(["first", "starred1", "last"]);
+    });
+
     it("goes on in the section where the page before it stopped", () => {
         const secondPage = {
             ...results([], ["fifty-first"]),

@@ -1716,6 +1716,11 @@ return [
     // ----------[ Sign In ]----------
 
     'sign_in.key_gone' => 'Secret not found',
+    'sign_in.line.no_terminal' => 'Run this line in a terminal',
+    'sign_in.line.not_taken' => 'The journal did not take the sign-in of :service. Get a new line there and run that one.',
+    'sign_in.line.taken' => 'Done',
+    'sign_in.line.use_account' => 'Use :service as :username for this journal? [y/N]',
+    'sign_in.line.use_key' => 'Use your :service key for this journal? [y/N]',
     'sign_in.needed' => 'Needed',
     'sign_in.not_valid' => 'Not valid',
 

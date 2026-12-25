@@ -29,7 +29,7 @@ final class FinishJoiningTest extends EngineTestCase
 
         $response = new AcceptResponseData(
             '01MAHFKM28G9R3SVPBA2RK6HR9',
-            new JournalNameData('Journal of Grace'),
+            JournalNameData::from(['name' => 'Journal of Grace']),
             [new MemberData('01MAHFKM28G9R3SVPBA2RK6HR3', 'Grace')],
             'Website',
             knows: ['message.written', 'screen.shared'],

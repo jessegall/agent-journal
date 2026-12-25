@@ -871,6 +871,7 @@ readonly pill: ReaderPillData | null,
 export type EditorDetailType = 'heading' | 'fact' | 'text' | 'choice' | 'switch' | 'pill';
 export type EditorPageLayout = {
 text: EditorTextData,
+titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
 quotePanel: ChildScreenTabData | null,
@@ -1016,6 +1017,12 @@ readonly bytes: number,
 export type FolderSnapshot = {
 readonly entries: FolderEntry[],
 readonly digest: string,
+};
+export type FoundSignIn = {
+readonly service: string,
+readonly number: number,
+readonly username: string | null,
+readonly server: string | null,
 };
 export type FramePosition = {
 readonly depth: number,
@@ -1350,7 +1357,7 @@ readonly PidsLimit?: number,
 readonly CapDrop?: string[],
 readonly Annotations?: Record<string, string>,
 };
-export type Icon = 'home' | 'search' | 'speech' | 'float' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'filter' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'help' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'user' | 'unassigned' | 'id-card' | 'book' | 'books' | 'folder' | 'github' | 'tunler' | 'ngrok' | 'laptop' | 'file' | 'term' | 'toolbox' | 'layers' | 'code' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal' | 'sun' | 'moon' | 'appearance' | 'monitor' | 'wide' | 'branch' | 'lock' | 'pop-out' | 'pin' | 'star' | 'users' | 'close' | 'chevron' | 'chevron-down' | 'tab' | 'plug' | 'power' | 'link' | 'userplus' | 'note' | 'pencil' | 'trash';
+export type Icon = 'home' | 'search' | 'speech' | 'float' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'filter' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'help' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'user' | 'unassigned' | 'id-card' | 'book' | 'books' | 'folder' | 'github' | 'tunler' | 'ngrok' | 'laptop' | 'file' | 'term' | 'toolbox' | 'layers' | 'code' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal' | 'sun' | 'moon' | 'appearance' | 'monitor' | 'wide' | 'branch' | 'lock' | 'pop-out' | 'pin' | 'star' | 'users' | 'close' | 'chevron' | 'chevron-down' | 'tab' | 'plug' | 'power' | 'link' | 'userplus' | 'note' | 'tag' | 'pencil' | 'trash';
 export type IconStatus = 'open' | 'working' | 'testing' | 'waiting' | 'resting' | 'done' | 'cancelled' | 'failed' | 'faint' | 'loading';
 export type ImageChange = {
 readonly operation: ImageOperation,
@@ -1537,6 +1544,7 @@ readonly isListHidden: boolean,
 export type ListFilterGroupData = {
 readonly title: string,
 readonly choices: PageLinkData[],
+readonly searchHint?: string,
 };
 export type ListFiltersData = {
 readonly listHref: string,
@@ -1663,7 +1671,7 @@ readonly isFolding: boolean,
 readonly isFolded: boolean,
 readonly hiddenGroupCount: number,
 };
-export type ListedService = {
+export type ListedIntegration = {
 readonly key: string,
 readonly name: string,
 readonly line: string,
@@ -1717,6 +1725,13 @@ export type MachineDivision = {
 readonly totalBytes: number,
 readonly serviceBytes: number,
 readonly freeBytes: number,
+};
+export type MachineLogin = {
+readonly service: undefined,
+readonly serviceName: string,
+readonly address: string,
+readonly code: string,
+readonly number: number,
 };
 export type MachineMemory = {
 readonly totalBytes: number,
@@ -2450,6 +2465,9 @@ readonly textComponent: PageComponentData,
 readonly listComponent: PageComponentData,
 readonly actionKey: string,
 };
+export type ReaderTitleExtensionData = {
+readonly component: PageComponentData,
+};
 export type ReadingArticleData = {
 readonly title: string,
 readonly blocks: ReadingBlockData[],
@@ -2569,6 +2587,7 @@ readonly driverImage: DriverImageData | null,
 };
 export type RecordEditorPageLayout = {
 text: EditorTextData,
+titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
 quotePanel: ChildScreenTabData | null,
@@ -2614,6 +2633,7 @@ readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
 readonly titleLine?: string[],
+readonly titleExtensions?: ReaderTitleExtensionData[],
 };
 export type RecordReceiversData = {
 readonly title: string,
@@ -3321,6 +3341,7 @@ export type SignIn = {
 readonly key: string,
 readonly details: SignInDetails,
 readonly isKeyShared: boolean,
+readonly origin: SignInOrigin,
 };
 export type SignInAnswers = {
 readonly values: Record<string, string>,
@@ -3344,6 +3365,7 @@ readonly pastedKeyFields: SignInFieldData[],
 readonly storeHref: string,
 readonly keyPicker: PageComponentData | null,
 };
+export type SignInOrigin = 'form' | 'machine';
 export type SignInStepData = {
 readonly title: string,
 readonly submit: string,
@@ -3386,6 +3408,17 @@ export type StopProcessData = {
 readonly output: string | null,
 };
 export type StopReason = 'requested' | 'all-requested' | 'unanswered' | 'idle' | 'run-ended' | 'container-gone' | 'agent-deleted' | 'driver';
+export type StoppedTextData = {
+readonly stoppedAt: string,
+readonly key: string | null,
+readonly writtenAt: string | null,
+readonly textId: string | null,
+readonly textsBefore: string[],
+readonly start: number,
+readonly writtenLength: number,
+readonly pieces: string[],
+readonly isSettled: boolean,
+};
 export type StoredChoiceMenuActionData = {
 readonly name: string,
 readonly choice: string,

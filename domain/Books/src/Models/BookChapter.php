@@ -42,6 +42,8 @@ use Override;
  * @property ClearableOption<string> $deleter_id
  * @property-read Collection<int, BookPage> $pages
  * @property-read int|null $pages_count
+ * @property-read Collection<int, BookPage> $pagesDeletedWithIt
+ * @property-read int|null $pages_deleted_with_it_count
  * @property-read Collection<int, BookPage> $pagesFromLast
  * @property-read int|null $pages_from_last_count
  * @property-read Collection<int, BookPage> $pagesInOrder
@@ -146,12 +148,12 @@ final class BookChapter extends ChildModel
     /**
      * Takes the chapter with every page in it out of the book, from where it can be put back.
      */
-    public function takeOut(Actor $actor): void
+    public function removeBy(Actor $actor): void
     {
         $this->markDeleted($actor);
 
         foreach ($this->allPages() as $page) {
-            $page->takeOut($actor);
+            $page->removeBy($actor);
         }
 
         $this->raise(new BookChapterDeleted($this->book_id, $this->id));
@@ -208,17 +210,17 @@ final class BookChapter extends ChildModel
         return $this->pages()->lastFirst();
     }
 
-    // ----------[ Getters ]----------
-
     /**
      * The pages that were deleted with this deleted chapter.
      *
-     * @return Collection<int, BookPage>
+     * @return HasMany<BookPage, $this>
      */
-    public function deletedPages(): Collection
+    public function pagesDeletedWithIt(): HasMany
     {
-        return $this->pages()->withDeleted()->where('deleted_at', '>=', $this->deleted_at->get())->get();
+        return $this->pages()->deletedSince($this->deleted_at->getOrElse(''));
     }
+
+    // ----------[ Getters ]----------
 
     /**
      * The page of the chapter when it is the only one and has the title of the chapter, so the two read as one.

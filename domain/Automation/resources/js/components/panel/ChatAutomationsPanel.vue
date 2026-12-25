@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { Link } from "@inertiajs/vue3";
 import { computed, onUnmounted, ref, watch } from "vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
-import Icon from "@components/icon/Icon.vue";
+import WholeListLink from "@components/list/WholeListLink.vue";
 import type { ChatAutomationsData, ChatDraftsData } from "@generated/types/automation";
 import type { ChatPanelData } from "@generated/types/chat";
 import { translate } from "@shared/translate";
@@ -108,13 +107,9 @@ function open(example: string): void {
                     <template v-for="example in drafts.examples" :key="example.key">
                         <ExampleItem :example="example" @click="open(example.key)" />
                     </template>
-                    <Link
-                        :href="drafts.examplesHref"
-                        class="mt-1 inline-flex min-h-8 items-center gap-1.5 px-4 text-body text-text-2 hover:text-text focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:min-h-11"
-                    >
+                    <WholeListLink :href="drafts.examplesHref" class="mt-1 px-4">
                         {{ translate("automation.frontend.start.all_examples") }}
-                        <Icon name="chevron" :size="13" />
-                    </Link>
+                    </WholeListLink>
                 </section>
             </template>
             <template v-else-if="isEmpty">

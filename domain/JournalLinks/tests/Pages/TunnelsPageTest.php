@@ -8,6 +8,7 @@ use App\Engine\Options\Some;
 use Domain\JournalLinks\Commands\ChooseTunnel\ChooseTunnelCommand;
 use Domain\JournalLinks\Commands\CloseTunnel\CloseTunnelCommand;
 use Domain\JournalLinks\Commands\CreateJournalInvite\CreateJournalInviteCommand;
+use Domain\JournalLinks\Commands\CreateTunnelLine\CreateTunnelLineCommand;
 use Domain\JournalLinks\Commands\RecordTunnelState\RecordTunnelStateCommand;
 use Domain\JournalLinks\Commands\SignOutOfTunnel\SignOutOfTunnelCommand;
 use Domain\JournalLinks\Commands\SwitchTunnelService\SwitchTunnelServiceCommand;
@@ -21,18 +22,22 @@ use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
 use Illuminate\Support\Collection;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
+use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\WritesUpdaterReports;
 
 #[PageTest(TunnelsPage::class)]
 final class TunnelsPageTest extends EngineTestCase
 {
     use SeedsJournalLinks;
     use SeedsJournalTunnels;
+    use WritesUpdaterReports;
 
     private const string ADDRESS = 'https://journal-abc.tunler.example';
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();
@@ -40,6 +45,7 @@ final class TunnelsPageTest extends EngineTestCase
         config(['app.url' => 'http://localhost']);
 
         $this->actingOwner();
+
         $this->fakeSecrets();
     }
 
@@ -58,6 +64,46 @@ final class TunnelsPageTest extends EngineTestCase
             ->where('tunnels.services.1.name', 'ngrok')
             ->where('tunnels.services.1.form.keyPicker.path', 'exports/SecretPicker')
             ->where('tunnels.uses.0.state', 'Not possible')
+            ->etc());
+    }
+
+    public function test_a_sign_in_on_the_computer_is_offered_with_whose_it_is(): void
+    {
+        $this->writeReport('sign-ins', "ngrok\t1\t\t\ntunler\t2\tsmith\tb.example\n");
+        $this->writeReport('reported', time()."\n");
+
+        $this->page()->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('tunnels.services.0.found.0.line', 'smith · b.example')
+            ->where('tunnels.services.0.found.0.answers', [
+                'username' => 'smith',
+                'server' => 'b.example',
+            ])
+            ->where('tunnels.services.0.found.0.use.label', 'Use it')
+            ->where('tunnels.services.0.machineLine', null)
+            ->where('tunnels.services.1.found.0.line', 'ngrok key')
+            ->etc());
+    }
+
+    public function test_the_line_is_shown_with_its_question_and_holds_nothing_of_the_computer(): void
+    {
+        $this->writeReport('sign-ins', "tunler\t1\tada\ta.example\ntunler\t2\tsmith\tb.example\n");
+        $this->writeReport('reported', time()."\n");
+
+        $this->dispatch(new CreateTunnelLineCommand('tunler', 2));
+
+        $code = JournalTunnel::of('tunler')->oneTimeCode()->get();
+
+        $this->page()->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('tunnels.services.0.machineLine.command', 'curl -fsSL "'.route('journal-tunnels.line', $code).'" | sh')
+            ->where('tunnels.services.0.machineLine.question', 'Use Tunler as smith for this journal? [y/N]')
+            ->has('tunnels.services.0.machineLine.cancel')
+            ->where('tunnels.services.1.machineLine', null)
+            ->etc());
+
+        $this->travel(11)->minutes();
+
+        $this->page()->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('tunnels.services.0.machineLine', null)
             ->etc());
     }
 
@@ -94,8 +140,8 @@ final class TunnelsPageTest extends EngineTestCase
     }
 
     #[TestWith([TunnelStatus::Starting, 'Starting', 'Cancel', ''])]
-    #[TestWith([TunnelStatus::Stopped, "Couldn't start", 'Turn off', 'Try again'])]
     #[TestWith([TunnelStatus::Refused, 'Needs you', 'Turn off', ''])]
+    #[TestWith([TunnelStatus::Stopped, "Couldn't start", 'Turn off', 'Try again'])]
     public function test_each_state_shows_what_can_be_done_about_it(
         TunnelStatus $status,
         string $state,
@@ -196,6 +242,7 @@ final class TunnelsPageTest extends EngineTestCase
         $owner = $this->actingOwner();
 
         $this->tunnelIn(TunnelStatus::Refused);
+
         $this->hostLink($owner);
 
         $this->page()->assertInertia(fn (AssertableInertia $page) => $page
@@ -209,6 +256,7 @@ final class TunnelsPageTest extends EngineTestCase
     public function test_nothing_is_asked_while_nobody_uses_the_address(): void
     {
         $this->chosenTunnel('ngrok');
+
         $this->tunnelIn(TunnelStatus::Open);
 
         $this->page()->assertInertia(fn (AssertableInertia $page) => $page
@@ -263,6 +311,7 @@ final class TunnelsPageTest extends EngineTestCase
     public function test_only_an_owner_sees_the_page_and_its_link_with_a_mark_when_it_waits(): void
     {
         $this->withExceptionHandling();
+
         $this->tunnelIn(TunnelStatus::Refused);
 
         $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page

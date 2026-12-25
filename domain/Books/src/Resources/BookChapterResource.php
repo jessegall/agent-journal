@@ -33,6 +33,7 @@ final class BookChapterResource extends JournalResource
      * @param  Carbon  $updatedAt
      * @param  Option<string>  $deletedAt
      * @param  Collection<int, BookPageResource>  $pages
+     * @param  Collection<int, BookPageResource>  $pagesDeletedWithIt
      * @param  Collection<int, BookPageResource>  $pagesFromLast
      * @param  Collection<int, BookPageResource>  $pagesInOrder
      * @param  Option<BookResource>  $root
@@ -41,6 +42,8 @@ final class BookChapterResource extends JournalResource
         public readonly string $id, public readonly string $bookId, public readonly Option $deleterId, public readonly string $title, public readonly int $position, public readonly Carbon $createdAt, public readonly Carbon $updatedAt, public readonly Option $deletedAt, #[RelatedResourceOf(BookPage::class)]
         #[DataCollectionOf(BookPageResource::class)]
         public readonly Collection $pages, #[RelatedResourceOf(BookPage::class)]
+        #[DataCollectionOf(BookPageResource::class)]
+        public readonly Collection $pagesDeletedWithIt, #[RelatedResourceOf(BookPage::class)]
         #[DataCollectionOf(BookPageResource::class)]
         public readonly Collection $pagesFromLast, #[RelatedResourceOf(BookPage::class)]
         #[DataCollectionOf(BookPageResource::class)]

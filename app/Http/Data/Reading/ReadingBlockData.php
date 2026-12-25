@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Data\Reading;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -24,10 +23,10 @@ final class ReadingBlockData extends JournalData
      * @param  list<ReadingCodeData>  $codes  the same example in each language
      */
     public function __construct(
-        public readonly Option $html = new None(),
-        public readonly Option $note = new None(),
-        public readonly Option $fold = new None(),
+        public readonly Option $html,
+        public readonly Option $note,
+        public readonly Option $fold,
         #[DataCollectionOf(ReadingCodeData::class)]
-        public readonly array $codes = [],
+        public readonly array $codes,
     ) {}
 }

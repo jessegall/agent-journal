@@ -9,8 +9,10 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Secrets\Concerns\HoldsOneTimeCode;
 use App\Engine\SignIns\Dto\SignIn;
 use App\Engine\SignIns\Dto\SignInDetails;
+use App\Engine\SignIns\Enums\SignInOrigin;
 use Carbon\CarbonInterface;
 use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Enums\TunnelFault;
@@ -50,6 +52,11 @@ use Override;
  * @property bool $is_renamed
  * @property ClearableOption<string> $closed_at
  * @property ClearableOption<string> $owners_told_at
+ * @property SignInOrigin $origin
+ * @property ClearableOption<string> $code_digest
+ * @property Carbon $code_expires_at
+ * @property ClearableOption<string> $code_actor_id
+ * @property int $machine_number
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *
@@ -59,6 +66,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> turnedOn()
+ * @method static \App\Engine\Domains\ModelQuery<static> waitingOnCode(string $code)
  *
  * @mixin \Eloquent
  */
@@ -66,6 +74,13 @@ use Override;
 #[ReloadSignal(JournalTunnelEvent::class)]
 final class JournalTunnel extends RootModel
 {
+    use HoldsOneTimeCode;
+
+    /**
+     * How long the line that takes a sign-in over can be run.
+     */
+    private const int CODE_MINUTES = 10;
+
     /**
      * How many letters make the name of the tunnel one nobody else has.
      */
@@ -84,6 +99,8 @@ final class JournalTunnel extends RootModel
         'is_address_kept' => false,
         'is_key_shared' => true,
         'is_renamed' => false,
+        'origin' => SignInOrigin::Form,
+        'machine_number' => 1,
     ];
 
     /**
@@ -111,6 +128,11 @@ final class JournalTunnel extends RootModel
             'is_renamed' => 'boolean',
             'closed_at' => ClearableOption::class,
             'owners_told_at' => ClearableOption::class,
+            'origin' => SignInOrigin::class,
+            'code_digest' => ClearableOption::class,
+            'code_expires_at' => 'datetime',
+            'code_actor_id' => ClearableOption::class,
+            'machine_number' => 'integer',
         ];
     }
 
@@ -130,6 +152,7 @@ final class JournalTunnel extends RootModel
 
         $tunnel->provider = $provider;
         $tunnel->name = self::newName();
+        $tunnel->code_expires_at = now();
 
         $tunnel->save();
 
@@ -163,13 +186,25 @@ final class JournalTunnel extends RootModel
     }
 
     /**
-     * Has the service offered for a tunnel or not. Without it the tunnel is closed, and its sign-in stays.
+     * Has the service offered for a tunnel again.
      */
-    public function switchService(bool $isOn): void
+    public function switchServiceOn(): void
     {
-        $this->is_service_on = $isOn;
+        $this->is_service_on = true;
 
-        if (! $isOn && $this->is_chosen && $this->is_turned_on) {
+        $this->save();
+
+        $this->raise(new JournalTunnelChanged($this->id));
+    }
+
+    /**
+     * Has the service offered no longer, which closes its tunnel. The sign-in stays.
+     */
+    public function switchServiceOff(): void
+    {
+        $this->is_service_on = false;
+
+        if ($this->isUsed()) {
             $this->turnOff();
 
             return;
@@ -183,11 +218,39 @@ final class JournalTunnel extends RootModel
     /**
      * Has the journal use another tunnel. The sign-in stays for the next time.
      */
-    public function giveUpPlace(): void
+    public function stopBeingChosen(): void
     {
         $this->is_chosen = false;
 
         $this->startAnew();
+    }
+
+    /**
+     * Waits for the sign-in on that number of the machine, which the actor takes over there with a new code. A code
+     * from before no longer works.
+     */
+    public function waitForMachine(Actor $actor, int $number): void
+    {
+        $this->code_expires_at = now()->addMinutes(self::CODE_MINUTES)->startOfSecond();
+        $this->code_digest = self::digestOf($this->codeValue());
+        $this->code_actor_id = $actor->actorId();
+        $this->machine_number = $number;
+
+        $this->save();
+
+        $this->raise(new JournalTunnelChanged($this->id));
+    }
+
+    /**
+     * Waits for no machine any more, so its code no longer works.
+     */
+    public function stopWaitingForMachine(): void
+    {
+        $this->clearCode();
+
+        $this->save();
+
+        $this->raise(new JournalTunnelChanged($this->id));
     }
 
     /**
@@ -202,6 +265,9 @@ final class JournalTunnel extends RootModel
         $this->server = $signIn->details->server;
         $this->own_address = $signIn->details->address;
         $this->signed_in_at = now();
+        $this->origin = $signIn->origin;
+
+        $this->clearCode();
 
         $this->startAnew();
     }
@@ -212,13 +278,12 @@ final class JournalTunnel extends RootModel
      */
     public function signOut(): void
     {
-        $this->signer_actor_id->clear();
-        $this->key_reference->clear();
-        $this->username->clear();
-        $this->server->clear();
-        $this->own_address->clear();
-        $this->signed_in_at->clear();
+        $this->clearAll($this->signer_actor_id, $this->key_reference, $this->username, $this->server, $this->own_address, $this->signed_in_at);
+
         $this->is_key_shared = true;
+        $this->origin = SignInOrigin::Form;
+
+        $this->clearCode();
 
         $this->startAnew();
     }
@@ -248,9 +313,9 @@ final class JournalTunnel extends RootModel
     }
 
     /**
-     * Keeps that the owners were told that the tunnel is closed, so they hear it once.
+     * Keeps that the owners were notified of the closed tunnel, so it happens once.
      */
-    public function noteOwnersTold(): void
+    public function noteOwnersNotified(): void
     {
         $this->owners_told_at = now();
 
@@ -270,6 +335,14 @@ final class JournalTunnel extends RootModel
     }
 
     /**
+     * Whether its sign-in was taken over from the machine of a user, who goes on using it there.
+     */
+    public function isFromMachine(): bool
+    {
+        return $this->isSignedIn() && $this->origin->is(SignInOrigin::Machine);
+    }
+
+    /**
      * Whether its name belongs to someone else.
      */
     public function isNameTaken(): bool
@@ -282,7 +355,7 @@ final class JournalTunnel extends RootModel
     /**
      * Whether other journals ever reached this one through it.
      */
-    public function hadAddress(): bool
+    public function hasAddress(): bool
     {
         return $this->address->isDefined();
     }
@@ -292,7 +365,7 @@ final class JournalTunnel extends RootModel
      */
     public function isMovedBy(TunnelReading $reading): bool
     {
-        return $this->hadAddress()
+        return $this->hasAddress()
             && $reading->address->isDefined()
             && ! $reading->address->isSameAs($this->address);
     }
@@ -302,7 +375,7 @@ final class JournalTunnel extends RootModel
      */
     public function isClosedSince(CarbonInterface $time): bool
     {
-        return $this->closed_at->filter(static fn (string $at): bool => $time->gte($at))->isDefined();
+        return $this->closed_at->filter($time->gte(?))->isDefined();
     }
 
     /**
@@ -314,11 +387,19 @@ final class JournalTunnel extends RootModel
     }
 
     /**
+     * Whether it is to be open.
+     */
+    public function isUsed(): bool
+    {
+        return $this->is_chosen && $this->is_turned_on;
+    }
+
+    /**
      * Whether other journals reach this one through it now.
      */
     public function isOpen(): bool
     {
-        return $this->is_chosen && $this->is_turned_on && $this->state->is(TunnelStatus::Open);
+        return $this->isUsed() && $this->state->is(TunnelStatus::Open);
     }
 
     /**
@@ -339,16 +420,6 @@ final class JournalTunnel extends RootModel
     public function isAddressTemporary(): bool
     {
         return ! $this->is_address_kept;
-    }
-
-    /**
-     * Whether the service gives the address it gave before, after a new start or since it is known to stay.
-     */
-    private function isGivenAgain(string $address): bool
-    {
-        $isSame = $this->address->select($address)->isDefined();
-
-        return $isSame && ($this->is_address_kept || $this->state->is(TunnelStatus::Starting));
     }
 
     // ----------[ Getters ]----------
@@ -393,13 +464,38 @@ final class JournalTunnel extends RootModel
     // ----------[ Internals ]----------
 
     /**
+     * Whether a machine can still send its sign-in with the code.
+     */
+    protected function isWaitingOnCode(): bool
+    {
+        return $this->pendingCode()->isOpen();
+    }
+
+    /**
+     * Forgets the code, and who would have signed in with it.
+     */
+    private function clearCode(): void
+    {
+        $this->clearAll($this->code_digest, $this->code_actor_id);
+    }
+
+    /**
+     * Whether the service gives the address it gave before, after a new start or since it is known to stay.
+     */
+    private function isGivenAgain(string $address): bool
+    {
+        $isSame = $this->address->select($address)->isDefined();
+
+        return $isSame && ($this->is_address_kept || $this->state->is(TunnelStatus::Starting));
+    }
+
+    /**
      * Has the program of the tunnel start again, however it was before.
      */
     private function startAnew(): void
     {
-        $this->fault->clear();
-        $this->owners_told_at->clear();
-        $this->closed_at->clear();
+        $this->clearAll($this->fault, $this->owners_told_at, $this->closed_at);
+
         $this->is_renamed = false;
 
         $this->enter(TunnelStatus::Starting);
@@ -424,6 +520,7 @@ final class JournalTunnel extends RootModel
         if ($state->is(TunnelStatus::Open)) {
             $this->closed_at->clear();
             $this->owners_told_at->clear();
+
             $this->is_renamed = false;
         } elseif ($this->closed_at->isEmpty()) {
             $this->closed_at = now();
@@ -455,7 +552,7 @@ final class JournalTunnel extends RootModel
     #[Scope]
     protected function turnedOn(Builder $query): void
     {
-        $query->where('is_chosen', true)->where('is_turned_on', true);
+        $query->chosen()->where('is_turned_on', true);
     }
 
     /**
@@ -468,5 +565,17 @@ final class JournalTunnel extends RootModel
     protected function forProvider(Builder $query, string $provider): void
     {
         $query->where('provider', $provider);
+    }
+
+    /**
+     * Limits the query to the tunnel that waits for a machine with the code, while it can still be used.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $code
+     */
+    #[Scope]
+    protected function waitingOnCode(Builder $query, string $code): void
+    {
+        $query->where('code_digest', self::digestOf($code))->where('code_expires_at', '>', now());
     }
 }

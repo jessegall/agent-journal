@@ -129,7 +129,9 @@ final class BooksIndexPage extends ListPageLayout
     #[Override]
     protected function itemsOf(array $records): array
     {
-        return array_map(BookListItemData::ofFacts(...), $this->facts->factsOf(new Collection($records)->toBase()));
+        $facts = $this->facts->factsOf(new Collection($records)->toBase());
+
+        return array_values(BookListItemData::collect($facts));
     }
 
     /**

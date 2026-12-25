@@ -371,7 +371,7 @@ run_screen_loop() {
     turning=$(is_spinner_turning "$state")
     printf '\033[?2004h' > /dev/tty
     while :; do
-        size=$(stty size < /dev/tty) || return 1
+        size=$(stty size < /dev/tty) || return 130
         if [ "$size" != "$drawn_size" ]; then
             : > "$scratch/drawn"
         fi
@@ -381,10 +381,12 @@ run_screen_loop() {
             dirty=no
         fi
 
-        key=$(read_key "$scratch") || return 1
+        key=$(read_key "$scratch") || return 130
         case "$key" in
             interrupt) return 130 ;;
             idle)
+                # A window that was closed reads as a quiet keyboard, and only a write fails on it.
+                printf '\033[m' 2> /dev/null > /dev/tty || return 130
                 # A spinner turns a frame each tenth of a second the keyboard is quiet.
                 tick=$((tick + 1))
                 [ "$turning" = true ] && dirty=yes

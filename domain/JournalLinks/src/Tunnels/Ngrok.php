@@ -7,6 +7,7 @@ namespace Domain\JournalLinks\Tunnels;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\SignIns\Contracts\SignInLine;
 use App\Engine\SignIns\Data\SignInFieldData;
 use App\Engine\SignIns\Dto\SignIn;
 use App\Engine\SignIns\Dto\SignInAnswers;
@@ -26,7 +27,7 @@ use SensitiveParameter;
  * Ngrok, which leads an address of its own to the door. What it prints is never repeated: it writes a key it refuses
  * out in full.
  */
-final readonly class Ngrok implements Tunnel
+final readonly class Ngrok implements SignInLine, Tunnel
 {
     private const string KEY = 'authtoken';
 
@@ -132,6 +133,33 @@ final readonly class Ngrok implements Tunnel
     public function signIn(#[SensitiveParameter] SignInAnswers $answers): SignIn
     {
         return new SignIn($answers->keyOf(self::KEY));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function script(): string
+    {
+        return dirname(__DIR__, 2).'/resources/sign-ins/lib/ngrok.sh';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function canBeLookedFor(): bool
+    {
+        return true;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function nothingFound(): string
+    {
+        return __('journal-links.ngrok.nothing_found');
     }
 
     /**

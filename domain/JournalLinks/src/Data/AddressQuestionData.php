@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * What is asked before the address of the journal changes or closes: which chats that ends or stops, and which go on.
+ * What is confirmed before the address of the journal changes or closes: which chats that ends or stops, and which go on.
  */
 #[TypeScript]
 final class AddressQuestionData extends JournalData
@@ -33,7 +32,7 @@ final class AddressQuestionData extends JournalData
         #[DataCollectionOf(AddressedChatData::class)]
         public readonly array $stays,
         public readonly string $confirm,
-        public readonly Option $oldAddress = new None(),
-        public readonly Option $newAddress = new None(),
+        public readonly Option $oldAddress,
+        public readonly Option $newAddress,
     ) {}
 }

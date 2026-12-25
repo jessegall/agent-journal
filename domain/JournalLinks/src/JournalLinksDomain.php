@@ -15,18 +15,19 @@ use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\JournalLinks\Commands\AcceptJournalInvite\AcceptJournalInviteCommand;
 use Domain\JournalLinks\Commands\CancelJournalInvite\CancelJournalInviteCommand;
+use Domain\JournalLinks\Commands\CancelTunnelLine\CancelTunnelLineCommand;
 use Domain\JournalLinks\Commands\ChangeLinkWork\ChangeLinkWorkCommand;
 use Domain\JournalLinks\Commands\ChooseTunnel\ChooseTunnelCommand;
 use Domain\JournalLinks\Commands\CloseTunnel\CloseTunnelCommand;
 use Domain\JournalLinks\Commands\CreateJournalInvite\CreateJournalInviteCommand;
+use Domain\JournalLinks\Commands\CreateTunnelLine\CreateTunnelLineCommand;
 use Domain\JournalLinks\Commands\DropJoining\DropJoiningCommand;
 use Domain\JournalLinks\Commands\EndJournalLink\EndJournalLinkCommand;
-use Domain\JournalLinks\Commands\EndSharedChats\EndSharedChatsCommand;
 use Domain\JournalLinks\Commands\FinishJoining\FinishJoiningCommand;
 use Domain\JournalLinks\Commands\LeaveJournalLink\LeaveJournalLinkCommand;
 use Domain\JournalLinks\Commands\MarkLinkAway\MarkLinkAwayCommand;
 use Domain\JournalLinks\Commands\NoteFailedExchange\NoteFailedExchangeCommand;
-use Domain\JournalLinks\Commands\NoteOwnersTold\NoteOwnersToldCommand;
+use Domain\JournalLinks\Commands\NoteOwnersNotified\NoteOwnersNotifiedCommand;
 use Domain\JournalLinks\Commands\ReceiveExchange\ReceiveExchangeCommand;
 use Domain\JournalLinks\Commands\RecordLinkChange\RecordLinkChangeCommand;
 use Domain\JournalLinks\Commands\RecordTunnelState\RecordTunnelStateCommand;
@@ -43,8 +44,8 @@ use Domain\JournalLinks\Http\Settings\SharedChatsBlock;
 use Domain\JournalLinks\Http\Settings\TunnelsSection;
 use Domain\JournalLinks\Http\Support\TunnelServiceSource;
 use Domain\JournalLinks\Jobs\ExchangeStarter;
+use Domain\JournalLinks\Jobs\NotifyOwnersOfClosedTunnel;
 use Domain\JournalLinks\Jobs\QuietLinkSweeper;
-use Domain\JournalLinks\Jobs\TellOwnersOfClosedTunnel;
 use Domain\JournalLinks\Mcp\Tools\CancelJournalInviteTool;
 use Domain\JournalLinks\Mcp\Tools\CreateJournalInviteTool;
 use Domain\JournalLinks\Mcp\Tools\IndexJournalInvitesTool;
@@ -67,6 +68,7 @@ use Override;
 /**
  * The JournalLinks domain: chats that two journals share, each with its own copy.
  */
+#[SettingsAddress('shared-chats')]
 #[Registers(
     models: [
         'journal-invite' => JournalInvite::class,
@@ -93,9 +95,10 @@ use Override;
         SignInToTunnelCommand::class,
         SignOutOfTunnelCommand::class,
         SwitchTunnelServiceCommand::class,
-        EndSharedChatsCommand::class,
+        CreateTunnelLineCommand::class,
+        CancelTunnelLineCommand::class,
         RecordTunnelStateCommand::class,
-        NoteOwnersToldCommand::class,
+        NoteOwnersNotifiedCommand::class,
     ],
     states: [JournalLinksRootState::class, OutsiderTurnState::class],
     pages: [TunnelsPage::class],
@@ -104,7 +107,7 @@ use Override;
         LinkedMessageListener::class,
         ExchangeStarter::class,
         QuietLinkSweeper::class,
-        TellOwnersOfClosedTunnel::class,
+        NotifyOwnersOfClosedTunnel::class,
         SharedChatEntrySource::class,
         JournalChatConnection::class,
         LeaveChatMenuExtension::class,
@@ -123,7 +126,6 @@ use Override;
         LeaveJournalTool::class,
     ],
 )]
-#[SettingsAddress('shared-chats')]
 final readonly class JournalLinksDomain implements Domain
 {
     #[Override]

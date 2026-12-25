@@ -16,9 +16,9 @@ final class LinkFileTest extends EngineTestCase
     private const string ID = '01MAHFKM28G9R3SVPBA2RK6HR5';
 
     #[TestWith(['log.txt', 'log.txt'])]
+    #[TestWith(['.htaccess', 'htaccess'])]
     #[TestWith(['../../etc/passwd', 'passwd'])]
     #[TestWith(['..\\windows\\win.ini', 'win.ini'])]
-    #[TestWith(['.htaccess', 'htaccess'])]
     #[TestWith(["a\n[inbox=1].txt", 'a inbox=1 .txt'])]
     public function test_a_file_keeps_its_name_alone(string $given, string $expected): void
     {

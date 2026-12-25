@@ -76,7 +76,7 @@ final readonly class MachineCopyRound
     public function recordRemoval(string $actorId, string $branch, Option $changesFile = new None()): void
     {
         foreach ($this->chatsOf($actorId, [$branch]) as $chat) {
-            $this->log->forget($branch);
+            $this->log->noteGone($branch);
 
             $this->sweptLog->recordRemovedCopy($branch, $chat->agent_actor_id, $changesFile);
 
@@ -111,7 +111,11 @@ final readonly class MachineCopyRound
      */
     public function removalsAmong(Collection $chats): array
     {
-        foreach ($this->subagents->unusedCopiesAmong($chats->keys()->values()->all()) as $branch) {
+        $branches = $chats->keys()->values()->all();
+
+        $this->log->noteFound($branches);
+
+        foreach ($this->subagents->unusedCopiesAmong($branches) as $branch) {
             $this->cleanUpAfter($chats[$branch], $branch);
         }
 

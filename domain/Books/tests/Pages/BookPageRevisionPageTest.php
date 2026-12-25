@@ -35,6 +35,7 @@ final class BookPageRevisionPageTest extends EngineTestCase
     public function test_a_version_the_page_never_had_leads_to_the_page(): void
     {
         $this->actor();
+
         $this->withExceptionHandling();
 
         $page = $this->page($this->book(), 'Bookings', 'Slots');

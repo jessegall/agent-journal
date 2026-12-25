@@ -17,7 +17,7 @@ use Domain\Books\Data\BookPageStateData;
 use Domain\Books\Data\EditedContentsData;
 use Domain\Books\Enums\BookPagePanel;
 use Domain\Books\Events\BookPageEvent;
-use Domain\Books\Http\Requests\BookPageRequest;
+use Domain\Books\Http\Requests\BookRequest;
 use Domain\Books\Http\Support\BookHitReader;
 use Domain\Books\Models\Book;
 use Domain\Books\Models\BookPage;
@@ -33,8 +33,8 @@ use Spatie\LaravelData\Attributes\Hidden;
  */
 abstract class BookPageLayout extends BookReadingPageLayout
 {
-    #[Hidden, FromContainer(BookPageRequest::class)]
-    public BookPageRequest $request;
+    #[Hidden, FromContainer(BookRequest::class)]
+    public BookRequest $request;
 
     #[Hidden, FromContainer(BookHitReader::class)]
     public BookHitReader $hits;
@@ -54,7 +54,7 @@ abstract class BookPageLayout extends BookReadingPageLayout
     /**
      * The page as the domains add to it, such as the comments on its words.
      */
-    #[RecordReader(BookPageRequest::class)]
+    #[RecordReader(BookRequest::class)]
     public LiveProp|RecordReaderData $record;
 
     /**

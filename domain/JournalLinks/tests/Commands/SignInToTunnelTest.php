@@ -24,6 +24,7 @@ final class SignInToTunnelTest extends EngineTestCase
     public function test_the_key_is_sealed_and_stands_nowhere_in_the_database(): void
     {
         $this->actingOwner();
+
         $this->fakeSecrets();
 
         $tunnel = $this->chosenTunnel('ngrok', '2abc_theKey');

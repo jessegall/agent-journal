@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Books\Http\Pages;
 
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
@@ -26,8 +27,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A page of a book to write in, on the place where it is read.
  */
 #[TypeScript]
-#[ChildScreen('edit', 'books.pages.edit', 'books.page.edit', Icon::Edit, 30)]
 #[PageRequest(BookPageEditRequest::class)]
+#[ChildScreen('edit', 'books.pages.edit', 'books.page.edit', Icon::Edit, 30)]
 final class BookPageEditPage extends BookPagePanelLayout
 {
     #[Hidden, FromContainer(EditorTextReader::class)]
@@ -41,10 +42,13 @@ final class BookPageEditPage extends BookPagePanelLayout
         get => DataResolver::liveReadOfNamedEvents($this->textOf(...), $this->textEvents(...));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
-    protected function openPanel(): BookPagePanel
+    protected function panel(): Option
     {
-        return BookPagePanel::Edit;
+        return new Some(BookPagePanel::Edit);
     }
 
     /**
@@ -52,6 +56,9 @@ final class BookPageEditPage extends BookPagePanelLayout
      */
     private function textOf(): EditorTextData
     {
-        return $this->texts->newestOf($this->request->record(), new Some(UpdateBookPageCommand::class));
+        return $this->texts->newestOf(
+            $this->request->record(),
+            saveCommand: new Some(UpdateBookPageCommand::class),
+        );
     }
 }

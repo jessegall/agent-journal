@@ -31,8 +31,7 @@ use Domain\Books\Commands\UpdateBookChapter\UpdateBookChapterCommand;
 use Domain\Books\Commands\UpdateBookPage\UpdateBookPageCommand;
 use Domain\Books\Http\BookCard;
 use Domain\Books\Http\BookPageNameSource;
-use Domain\Books\Http\ChatAskSource;
-use Domain\Books\Http\PageAskOffer;
+use Domain\Books\Http\PageQuestionOffer;
 use Domain\Books\Http\Pages\BookNewPage;
 use Domain\Books\Http\Pages\BookPageCommentsPage;
 use Domain\Books\Http\Pages\BookPageEditPage;
@@ -41,6 +40,7 @@ use Domain\Books\Http\Pages\BookPageRevisionPage;
 use Domain\Books\Http\Pages\BookPageShowPage;
 use Domain\Books\Http\Pages\BookShowPage;
 use Domain\Books\Http\Pages\BooksIndexPage;
+use Domain\Books\Http\WriterChatFinder;
 use Domain\Books\Listeners\JoinBooksOfLinkedProject;
 use Domain\Books\Marks\CreatedBookMark;
 use Domain\Books\Mcp\Tools\CreateBookChapterTool;
@@ -115,8 +115,8 @@ use Override;
         BookCard::class,
         BookPageNameSource::class,
         CreatedBookMark::class,
-        ChatAskSource::class,
-        PageAskOffer::class,
+        WriterChatFinder::class,
+        PageQuestionOffer::class,
     ],
     pages: [
         BooksIndexPage::class,

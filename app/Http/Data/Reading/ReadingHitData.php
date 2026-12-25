@@ -27,6 +27,6 @@ final class ReadingHitData extends JournalData
         public readonly string $href,
         public readonly Option $excerpt,
         public readonly Option $owner,
-        public readonly bool $isName = false,
+        public readonly bool $isName,
     ) {}
 }

@@ -6,7 +6,6 @@ namespace App\Http\Support;
 
 use App\Engine\Help\WordStartMatcher;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Texts\TextSection;
 use App\Http\Data\OutlineEntryData;
 use App\Http\Data\Reading\ReadingHitData;
@@ -62,7 +61,7 @@ final readonly class ReadingHitReader
             'title' => $title,
             'href' => $href,
             'excerpt' => $matcher->excerptIn($text),
-            'owner' => $section->heading->isDefined() ? new Some($page->title) : $page->owner,
+            'owner' => $section->heading->map(static fn (): string => $page->title)->orElse($page->owner),
         ]);
     }
 

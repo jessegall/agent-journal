@@ -27,7 +27,7 @@ final class HelpSubjectPageTest extends EngineTestCase
 
         $this->get('/help/subjects/automation/checks')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('article.title', 'Checks')
-            ->where('article.previous.label', $subject->pages[0]->title)
+            ->where('article.previous.label', $subject->pages[1]->title)
             ->where('contents.sections.0.isCurrent', true)
             ->where('article.related.0.href', route('help.tools').'#automation'));
     }

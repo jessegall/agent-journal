@@ -8,6 +8,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\SignIns\Contracts\PastedKeyService;
+use App\Engine\SignIns\Contracts\SignInLine;
 use App\Engine\SignIns\Data\SignInFieldData;
 use App\Engine\SignIns\Data\SignInStepData;
 use App\Engine\SignIns\Dto\SignIn;
@@ -32,7 +33,7 @@ use SensitiveParameter;
  * Tunler, which leads a name on a server of the user's own to the door. The name stays with the account that took it
  * first, so the address is the same at each start.
  */
-final readonly class Tunler implements IdleAccountEnder, PastedKeyService, SignInEnder, Tunnel
+final readonly class Tunler implements IdleAccountEnder, PastedKeyService, SignInEnder, SignInLine, Tunnel
 {
     public const string SERVER = 'server';
 
@@ -164,7 +165,7 @@ final readonly class Tunler implements IdleAccountEnder, PastedKeyService, SignI
         $server = self::serverNameIn($answers);
 
         if ($answers->find(self::SECRET)->isDefined()) {
-            return $this->signInWithSecret($server, $answers->keyOf(self::SECRET));
+            return $this->signInWithSecret($server, $answers);
         }
 
         $login = new TunlerLogin(
@@ -197,6 +198,33 @@ final readonly class Tunler implements IdleAccountEnder, PastedKeyService, SignI
     public function idleDays(): int
     {
         return self::IDLE_DAYS;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function script(): string
+    {
+        return dirname(__DIR__, 2).'/resources/sign-ins/lib/tunler.sh';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function canBeLookedFor(): bool
+    {
+        return true;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function nothingFound(): string
+    {
+        return __('journal-links.tunler.nothing_found');
     }
 
     /**
@@ -248,14 +276,21 @@ final readonly class Tunler implements IdleAccountEnder, PastedKeyService, SignI
     /**
      * Signs in with a secret that was made at the server, which goes on working wherever else it is used.
      *
+     * @param  string  $server
+     * @param  SignInAnswers  $answers
+     * @return SignIn
+     *
      * @throws SignInRefused
      */
-    private function signInWithSecret(string $server, #[SensitiveParameter] string $secret): SignIn
+    private function signInWithSecret(string $server, #[SensitiveParameter] SignInAnswers $answers): SignIn
     {
-        $this->servers->assertAnswersAt($server);
-        $this->servers->assertTakes($server, $secret);
+        $key = $answers->keyOf(self::SECRET);
+        $username = $answers->find(self::USERNAME)->map(static fn (): string => self::usernameIn($answers));
 
-        return new SignIn($secret, new SignInDetails(server: new Some($server)));
+        $this->servers->assertAnswersAt($server);
+        $this->servers->assertTakes($server, $key);
+
+        return new SignIn($key, new SignInDetails($username, new Some($server)));
     }
 
     /**
@@ -285,6 +320,9 @@ final readonly class Tunler implements IdleAccountEnder, PastedKeyService, SignI
     /**
      * The user name as the server writes it.
      *
+     * @param  SignInAnswers  $answers
+     * @return string
+     *
      * @throws SignInRefused
      */
     private static function usernameIn(SignInAnswers $answers): string
@@ -300,6 +338,9 @@ final readonly class Tunler implements IdleAccountEnder, PastedKeyService, SignI
 
     /**
      * The bare name of the server that was filled in, with or without the https in front of it that is copied along.
+     *
+     * @param  SignInAnswers  $answers
+     * @return string
      *
      * @throws SignInRefused
      */

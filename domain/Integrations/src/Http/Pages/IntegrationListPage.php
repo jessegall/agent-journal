@@ -23,9 +23,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A list a service declares, read with the viewer's own account, beside the integrations.
  */
 #[TypeScript]
+#[PageRequest(IntegrationListRequest::class)]
 #[Policy(IntegrationAccount::class, Authorize::Read)]
 #[Route('/integrations/{integration}/lists/{tool}', 'integrations.list')]
-#[PageRequest(IntegrationListRequest::class)]
 final class IntegrationListPage extends IntegrationAccountPageLayout
 {
     use HasRecordReader;

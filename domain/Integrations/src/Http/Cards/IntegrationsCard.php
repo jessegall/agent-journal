@@ -31,6 +31,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[RequiresOptionalDomain(ChatDomain::class)]
+#[PageRequest(ChatIntegrationsRequest::class)]
 #[PanelComponent('components/panel/ChatIntegrationsPanel')]
 #[EmptyNotice('integrations.frontend.chat_panel.empty.title', 'integrations.frontend.chat_panel.empty.text')]
 #[ChildCard(
@@ -41,7 +42,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
     30,
     isInMenu: true,
 )]
-#[PageRequest(ChatIntegrationsRequest::class)]
 final class IntegrationsCard extends ChatCard
 {
     #[Hidden, FromContainer(ChatIntegrationsResolver::class)]

@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Books\Resources;
 
 use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
+use Domain\Books\Models\BookPage;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -26,6 +28,7 @@ final class BookPageReadingResource extends JournalResource
      * @param  int  $textVersion
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  Option<BookPageResource>  $root
      */
     public function __construct(
         public readonly string $id,
@@ -35,5 +38,7 @@ final class BookPageReadingResource extends JournalResource
         public readonly int $textVersion,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        #[RelatedResourceOf(BookPage::class)]
+        public readonly Option $root,
     ) {}
 }

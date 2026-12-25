@@ -17,6 +17,6 @@ final readonly class DeleteBookPageHandler extends CommandHandler
      */
     public function handle(Actor $actor, BookPage $page): void
     {
-        $page->takeOut($actor);
+        $page->removeBy($actor);
     }
 }

@@ -39,13 +39,13 @@ final class BookTypeData extends JournalData
      */
     public static function ofAll(): array
     {
-        return array_map(self::ofType(...), BookType::cases());
+        return array_values(self::collect(BookType::cases()));
     }
 
     /**
      * The card of the type.
      */
-    private static function ofType(BookType $type): self
+    public static function fromBookType(BookType $type): self
     {
         $href = route('books.new', $type->value);
 

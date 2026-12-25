@@ -16,4 +16,5 @@ trait BookChapterRelationApi
     use BookChapterPagesApi;
     use BookChapterPagesInOrderApi;
     use BookChapterPagesFromLastApi;
+    use BookChapterPagesDeletedWithItApi;
 }

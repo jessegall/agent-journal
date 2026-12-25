@@ -31,10 +31,11 @@ final class TunnelIntegrationData extends JournalData
      * @param  Option<string>  $server
      * @param  Option<string>  $signedInAt
      * @param  Option<string>  $signedInBy
+     * @param  Option<string>  $signedInFrom  where the sign-in came from; none for the form
      * @param  Option<string>  $keptUntil  until when the service keeps the account while nothing uses it
      * @param  Option<PageActionData>  $signOut
      * @param  Option<AddressQuestionData>  $signOutQuestion
-     * @param  string  $signOutNote  what signing out ends, here and at the service
+     * @param  Option<string>  $signOutNote  what signing out ends, here and at the service
      * @param  string  $tunnelsHref
      */
     public function __construct(
@@ -50,12 +51,13 @@ final class TunnelIntegrationData extends JournalData
         public readonly Option $server,
         public readonly Option $signedInAt,
         public readonly Option $signedInBy,
+        public readonly Option $signedInFrom,
         public readonly Option $keptUntil,
         #[WithCastAndTransformer(OptionCast::class, PageActionData::class)]
         public readonly Option $signOut,
         #[WithCastAndTransformer(OptionCast::class, AddressQuestionData::class)]
         public readonly Option $signOutQuestion,
-        public readonly string $signOutNote,
+        public readonly Option $signOutNote,
         public readonly string $tunnelsHref,
     ) {}
 }

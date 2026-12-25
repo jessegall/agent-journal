@@ -40,6 +40,7 @@ use Domain\Documents\Mcp\Tools\IndexDocumentsTool;
 use Domain\Documents\Mcp\Tools\ReadDocumentTool;
 use Domain\Documents\Mcp\Tools\UpdateDocumentTool;
 use Domain\Documents\Models\Document;
+use Domain\Tags\TagsDomain;
 use Override;
 
 /**
@@ -99,7 +100,7 @@ final readonly class DocumentsDomain implements Domain
     {
         return new DependencyDeclaration(
             required: [AgentsDomain::class, InboxesDomain::class],
-            optional: [ChatDomain::class, CommentsDomain::class],
+            optional: [ChatDomain::class, CommentsDomain::class, TagsDomain::class],
         );
     }
 

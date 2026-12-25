@@ -28,7 +28,7 @@ final readonly class TunnelIntegrationReader
     public function __construct(
         private TunnelServiceReader $services,
         private AddressedChatReader $chats,
-        private AddressQuestions $questions,
+        private AddressQuestionReader $questions,
         private ActorNameReader $names,
     ) {}
 
@@ -40,20 +40,20 @@ final readonly class TunnelIntegrationReader
         $tunnels = JournalTunnel::query()->get()->toBase()->keyBy('provider');
         $tunnel = Option::fromValue($tunnels->get($service->key()));
         $signedIn = $tunnel->filter(static fn (JournalTunnel $known): bool => $known->isSignedIn());
-        $isWorking = $tunnel->filter(static fn (JournalTunnel $known): bool => $known->isOpen())->isDefined();
+        $working = $tunnel->filter(static fn (JournalTunnel $known): bool => $known->isOpen());
         $chosen = Option::fromValue($tunnels->firstWhere('is_chosen', true));
 
         $chats = $this->chats->read();
         $status = TunnelServiceStatus::of($tunnel);
         $isOn = $status->isNot(TunnelServiceStatus::Off);
-        $switchLabel = __('journal-links.service.'.($isOn ? 'turn_off' : 'turn_on'));
-        $whileWorking = static fn (): bool => $isWorking;
+        $switchKey = $isOn ? 'turn_off' : 'turn_on';
+        $switch = self::switching($service, ! $isOn, __("journal-links.service.{$switchKey}"));
 
         return TunnelIntegrationData::from([
-            'service' => $this->services->read($service, $tunnel, $chosen, $chats),
+            'service' => $this->services->read($service, $chats, $tunnel, $chosen),
             'isOn' => $isOn,
-            'switch' => self::switching($service, ! $isOn, $switchLabel),
-            'offQuestion' => $this->questions->switchingOff($chats, $service)->filter($whileWorking),
+            'switch' => $switch,
+            'offQuestion' => $working->flatMap(fn (): Option => $this->questions->switchingOff($chats, $service)),
             'state' => $status->label(),
             'tone' => $status->tone(),
             'isSignedIn' => $signedIn->isDefined(),
@@ -63,14 +63,16 @@ final readonly class TunnelIntegrationReader
             'signedInBy' => $signedIn
                 ->flatMap(static fn (JournalTunnel $known): Option => $known->signer_actor_id)
                 ->map($this->names->nameOf(...)),
+            'signedInFrom' => $signedIn
+                ->filter(static fn (JournalTunnel $known): bool => $known->isFromMachine())
+                ->map(static fn (): string => __('journal-links.machine.from')),
             'keptUntil' => $signedIn->flatMap(
-                static fn (JournalTunnel $known): Option => self::keptUntil($service, $known),
+                self::keptUntil($service, ?),
             ),
             'signOut' => $signedIn->map(static fn (): PageActionData => self::signingOut($service)),
-            'signOutQuestion' => $this->questions->signingOut($chats, $service)->filter($whileWorking),
+            'signOutQuestion' => $working->flatMap(fn (): Option => $this->questions->signingOut($chats, $service)),
             'signOutNote' => $signedIn
-                ->map(static fn (JournalTunnel $known): string => self::noteOnSigningOut($service, $known))
-                ->getOrElse(''),
+                ->map(self::noteOnSigningOut($service, ?)),
             'tunnelsHref' => route(TunnelsSection::ROUTE),
         ]);
     }
@@ -111,7 +113,13 @@ final readonly class TunnelIntegrationReader
 
         $words = $endsThere ? 'journal-links.service.ends_there' : 'journal-links.service.ends_here';
 
-        return __($words, ['service' => $service->name()]);
+        $note = __($words, ['service' => $service->name()]);
+
+        if ($tunnel->isFromMachine()) {
+            return implode(' · ', [__('journal-links.machine.shared'), $note]);
+        }
+
+        return $note;
     }
 
     /**

@@ -26,7 +26,7 @@ final class UpdateIntegrationAccountControllerTest extends EngineTestCase
         $this->app['auth']->forgetGuards();
 
         $this->withHeader('Authorization', "Bearer {$code}")
-            ->post('/integrations/github/connect', ['token' => 'fake-token-for-tests'])
+            ->post('/integrations/github/connect', ['key' => 'fake-token-for-tests'])
             ->assertOk();
 
         $this->assertDatabaseHas('integration_accounts', [
@@ -49,7 +49,7 @@ final class UpdateIntegrationAccountControllerTest extends EngineTestCase
         $this->waitingAccount($this->actor());
 
         $this->withHeader('Authorization', 'Bearer '.str_repeat('a', 64))
-            ->post('/integrations/github/connect', ['token' => 'fake-token-for-tests'])
+            ->post('/integrations/github/connect', ['key' => 'fake-token-for-tests'])
             ->assertForbidden();
 
         $this->assertSame(0, $secrets->count());
@@ -60,6 +60,6 @@ final class UpdateIntegrationAccountControllerTest extends EngineTestCase
         $this->withExceptionHandling();
         $this->fakeSecrets();
 
-        $this->post('/integrations/github/connect', ['token' => 'fake-token-for-tests'])->assertForbidden();
+        $this->post('/integrations/github/connect', ['key' => 'fake-token-for-tests'])->assertForbidden();
     }
 }

@@ -27,7 +27,7 @@ final readonly class SignOutOfTunnelHandler extends CommandHandler
         $service = $this->services->get($command->provider);
 
         foreach (JournalTunnel::query()->forProvider($service->key())->option() as $tunnel) {
-            $ended = EndTunnelSignIn::of($tunnel);
+            $ended = EndTunnelSignIn::of($tunnel->asResource());
 
             $tunnel->signOut();
 

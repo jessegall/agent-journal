@@ -1,4 +1,4 @@
-import { StateTone, PageActionData, SignInDetails, Icon, SignInFormData, SettingGroupData, SectionLinkGroupData, PageComponentData, SettingSearchSectionData, PagePanelData, BreadcrumbData } from '../core';
+import { StateTone, PageActionData, SignInOrigin, SignInDetails, Icon, SignInFormData, SettingGroupData, SectionLinkGroupData, PageComponentData, SettingSearchSectionData, PagePanelData, BreadcrumbData } from '../core';
 import { Reaction, InboxResource } from '../inboxes';
 export type AcceptRequestData = {
 readonly code: string,
@@ -26,6 +26,13 @@ readonly oldAddress: string | null,
 readonly newAddress: string | null,
 };
 export type AddressStatus = 'on' | 'off' | 'starting' | 'failed' | 'needs-user';
+export type AddressUsage = {
+readonly hosted: AddressedChatData[],
+readonly invites: AddressedChatData[],
+readonly joined: AddressedChatData[],
+readonly hostedCount: number,
+readonly endsAt: string | null,
+};
 export type AddressUseData = {
 readonly name: string,
 readonly line: string,
@@ -35,14 +42,7 @@ readonly endsAt: string | null,
 };
 export type AddressedChatData = {
 readonly name: string,
-readonly journal: string,
-};
-export type AddressedChats = {
-readonly hosted: AddressedChatData[],
-readonly invites: AddressedChatData[],
-readonly joined: AddressedChatData[],
-readonly hostedCount: number,
-readonly endsAt: string | null,
+readonly journal: string | null,
 };
 export type ChangeData = {
 readonly number: number,
@@ -81,6 +81,11 @@ readonly name: string,
 readonly size: number,
 readonly type: string,
 };
+export type FoundSignInData = {
+readonly line: string,
+readonly answers: Record<string, string>,
+readonly use: PageActionData,
+};
 export type IncomingMark = {
 readonly sharedId: string,
 readonly memberId: string,
@@ -102,7 +107,7 @@ readonly address: string,
 readonly isPublic: boolean,
 readonly invites: JournalInviteItemData[],
 readonly settingsHref: string | null,
-readonly label: string,
+readonly label: string | null,
 };
 export type InviteLink = {
 readonly host: string,
@@ -196,6 +201,10 @@ readonly fault: TunnelFault | null,
 readonly isRenamed: boolean,
 readonly closedAt: string | null,
 readonly ownersToldAt: string | null,
+readonly origin: SignInOrigin,
+readonly codeExpiresAt: string,
+readonly codeActorId: string | null,
+readonly machineNumber: number,
 readonly createdAt: string,
 readonly updatedAt: string,
 };
@@ -230,6 +239,12 @@ readonly deliveredAt: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly root: JournalLinkResource | null,
+};
+export type MachineLineData = {
+readonly command: string,
+readonly question: string,
+readonly expiresAt: string,
+readonly cancel: PageActionData,
 };
 export type MadeInviteData = {
 readonly id: string,
@@ -355,10 +370,11 @@ readonly username: string | null,
 readonly server: string | null,
 readonly signedInAt: string | null,
 readonly signedInBy: string | null,
+readonly signedInFrom: string | null,
 readonly keptUntil: string | null,
 readonly signOut: PageActionData | null,
 readonly signOutQuestion: AddressQuestionData | null,
-readonly signOutNote: string,
+readonly signOutNote: string | null,
 readonly tunnelsHref: string,
 };
 export type TunnelReading = {
@@ -383,6 +399,9 @@ readonly canSignIn: boolean,
 readonly use: PageActionData | null,
 readonly form: SignInFormData,
 readonly signedInAs: Record<string, string>,
+readonly found: FoundSignInData[],
+readonly machineLine: MachineLineData | null,
+readonly signedInAt: string | null,
 readonly question: AddressQuestionData | null,
 readonly warning: string | null,
 };

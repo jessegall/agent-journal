@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -15,10 +16,10 @@ final class AddressedChatData extends JournalData
 {
     /**
      * @param  string  $name
-     * @param  string  $journal  the journal it is shared with, or that it is an invite; empty for those of other users
+     * @param  Option<string>  $journal  the journal it is shared with, or that it is an invite; none for those of others
      */
     public function __construct(
         public readonly string $name,
-        public readonly string $journal = '',
+        public readonly Option $journal,
     ) {}
 }

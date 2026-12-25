@@ -58,7 +58,7 @@ final class ReceiveExchangeTest extends EngineTestCase
      */
     private function exchangeWith(ChangeData $change): ExchangeData
     {
-        $name = new JournalNameData('Journal of Grace');
+        $name = JournalNameData::from(['name' => 'Journal of Grace']);
 
         return new ExchangeData($name, [new MemberData(self::WRITER, 'Grace')], changes: [$change]);
     }

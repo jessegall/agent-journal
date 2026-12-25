@@ -17,6 +17,7 @@ use Domain\JournalLinks\Http\Support\TunnelServiceSource;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
 use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
+use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -30,6 +31,7 @@ final class TunnelServiceSourceTest extends EngineTestCase
     use SeedsJournalLinks;
     use SeedsJournalTunnels;
 
+    #[Override]
     protected function setUp(): void
     {
         parent::setUp();
@@ -44,6 +46,7 @@ final class TunnelServiceSourceTest extends EngineTestCase
     public function test_only_an_owner_finds_them(): void
     {
         $this->chosenTunnel('ngrok');
+
         $this->openTunler();
 
         $lines = array_column($this->source()->services(), 'line', 'name');
@@ -62,8 +65,8 @@ final class TunnelServiceSourceTest extends EngineTestCase
         });
     }
 
-    #[TestWith([TunnelStatus::Starting, 'Tunnel · Starting', false])]
     #[TestWith([TunnelStatus::Refused, 'Tunnel · Needs you', true])]
+    #[TestWith([TunnelStatus::Starting, 'Tunnel · Starting', false])]
     #[TestWith([TunnelStatus::Stopped, "Tunnel · Couldn't start", false])]
     public function test_the_line_of_the_one_in_use_says_how_its_tunnel_is(
         TunnelStatus $state,
@@ -93,13 +96,24 @@ final class TunnelServiceSourceTest extends EngineTestCase
         $this->assertSame('tunler.example', $shown->server->get());
         $this->assertTrue($shown->keptUntil->isEmpty());
         $this->assertSame('Sign out', $shown->signOut->get()->label);
-        $this->assertSame('Ends at Tunler too', $shown->signOutNote);
+        $this->assertSame('Ends at Tunler too', $shown->signOutNote->get());
         $this->assertTrue($shown->signOutQuestion->isEmpty());
+    }
+
+    public function test_a_sign_in_from_a_computer_says_so_and_goes_on_working_there(): void
+    {
+        $this->dispatch(new SignInToTunnelCommand('ngrok', new SignIn('key-of-the-computer')->takenOver()));
+
+        $shown = $this->source()->contentOf('ngrok');
+
+        $this->assertSame(__('journal-links.machine.from'), $shown->signedInFrom->get());
+        $this->assertSame(__('journal-links.machine.shared').' · '.__('journal-links.service.ends_here'), $shown->signOutNote->get());
     }
 
     public function test_turning_it_off_or_signing_out_first_names_what_stops(): void
     {
         $this->openTunler();
+
         $this->hostLink($this->actingOwner());
 
         $shown = $this->source()->contentOf('tunler');
@@ -132,6 +146,7 @@ final class TunnelServiceSourceTest extends EngineTestCase
         $details = new SignInDetails(new Some('smith'), new Some('tunler.example'));
 
         $this->chosenTunnel('tunler');
+
         $this->dispatch(new SignInToTunnelCommand('tunler', new SignIn('made-for-the-journal', $details, false)));
 
         $tunnel = JournalTunnel::of('tunler');

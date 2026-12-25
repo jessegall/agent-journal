@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import BaseButton from "@components/button/BaseButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import ChoiceMark from "@components/form/ChoiceMark.vue";
 import Icon from "@components/icon/Icon.vue";
@@ -7,7 +8,7 @@ import type { TunnelServiceData } from "@generated/types/journallinks";
 import { translate } from "@shared/translate";
 import { useHostedActions } from "@shared/usePageActions";
 import AddressQuestion from "./AddressQuestion.vue";
-import AskedActionButton from "./AskedActionButton.vue";
+import ConfirmedActionButton from "./ConfirmedActionButton.vue";
 import TunnelSignIn from "./TunnelSignIn.vue";
 
 /**
@@ -59,8 +60,7 @@ function confirm(): void {
 <template>
     <div class="border-b border-line" :data-tunnel-service="service.key">
         <div class="flex min-h-17 items-center gap-3 py-2 @2xl/page:min-h-15">
-            <button
-                type="button"
+            <BaseButton
                 role="radio"
                 class="group/choice -mr-0.5 -ml-1.5 grid size-7 flex-none place-items-center rounded-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus pointer-coarse:-ml-3.5 pointer-coarse:size-11"
                 :aria-checked="service.isUsed"
@@ -69,7 +69,7 @@ function confirm(): void {
                 @click="pick"
             >
                 <ChoiceMark :is-chosen="service.isUsed" />
-            </button>
+            </BaseButton>
             <span class="grid size-8 flex-none place-items-center rounded-lg bg-chip text-text-2" aria-hidden="true">
                 <Icon :name="service.icon" :size="16" />
             </span>
@@ -83,7 +83,7 @@ function confirm(): void {
                 </span>
             </template>
             <template v-else-if="service.use">
-                <AskedActionButton :action="service.use" :question="service.question" data-tunnel-use />
+                <ConfirmedActionButton :action="service.use" :question="service.question" data-tunnel-use />
             </template>
             <template v-if="isSignInOffered">
                 <SecondaryButton data-tunnel-sign-in @click="emit('open')">

@@ -21,6 +21,14 @@ final readonly class SwitchTunnelServiceHandler extends CommandHandler
     {
         $service = $this->services->get($command->provider);
 
-        JournalTunnel::of($service->key())->switchService($command->isOn);
+        $tunnel = JournalTunnel::of($service->key());
+
+        if ($command->isOn) {
+            $tunnel->switchServiceOn();
+
+            return;
+        }
+
+        $tunnel->switchServiceOff();
     }
 }

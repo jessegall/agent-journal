@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Books\Data;
 
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -38,14 +37,14 @@ final class BookListItemData extends ListPageItemData
     /**
      * The item of the book with the facts.
      */
-    public static function ofFacts(BookFactsData $facts): self
+    public static function fromBookFactsData(BookFactsData $facts): self
     {
         return self::from([
             'key' => $facts->id,
             'label' => $facts->title,
             'line' => $facts->summary,
             'icon' => Icon::Books,
-            'href' => new Some($facts->href),
+            'href' => $facts->href,
             'facts' => $facts,
         ]);
     }

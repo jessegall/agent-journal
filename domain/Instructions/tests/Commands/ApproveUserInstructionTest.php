@@ -70,6 +70,7 @@ final class ApproveUserInstructionTest extends EngineTestCase
     /**
      * The instructions of users the actor follows.
      *
+     * @param  Actor  $actor
      * @return list<mixed>
      */
     private function followedBy(Actor $actor): array

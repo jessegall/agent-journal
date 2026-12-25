@@ -21,11 +21,9 @@ final readonly class DeleteUserInstructionHandler extends CommandHandler
      */
     public function handle(Actor $actor, UserInstruction $instruction): void
     {
-        $instruction->assertChangeableBy($actor);
-
         $removal = CreateRemovedTextCommand::ofKey($instruction->instructionKey());
 
-        $instruction->delete();
+        $instruction->deleteBy($actor);
 
         $this->commands->dispatch($removal);
     }
