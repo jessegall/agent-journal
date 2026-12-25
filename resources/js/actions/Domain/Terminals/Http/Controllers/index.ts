@@ -16,6 +16,7 @@ import TakeTerminalProcessWorkController from './TakeTerminalProcessWorkControll
 import TakeWaitingSubagentsController from './TakeWaitingSubagentsController'
 import SweepTerminalCommandsController from './SweepTerminalCommandsController'
 import TakeSubagentLoginController from './TakeSubagentLoginController'
+import ShowContextWindowController from './ShowContextWindowController'
 import SignTerminalChatController from './SignTerminalChatController'
 import ShowSettingsMenuController from './ShowSettingsMenuController'
 import ChooseSettingsMenuController from './ChooseSettingsMenuController'
@@ -40,6 +41,7 @@ const Controllers = {
     TakeWaitingSubagentsController: Object.assign(TakeWaitingSubagentsController, TakeWaitingSubagentsController),
     SweepTerminalCommandsController: Object.assign(SweepTerminalCommandsController, SweepTerminalCommandsController),
     TakeSubagentLoginController: Object.assign(TakeSubagentLoginController, TakeSubagentLoginController),
+    ShowContextWindowController: Object.assign(ShowContextWindowController, ShowContextWindowController),
     SignTerminalChatController: Object.assign(SignTerminalChatController, SignTerminalChatController),
     ShowSettingsMenuController: Object.assign(ShowSettingsMenuController, ShowSettingsMenuController),
     ChooseSettingsMenuController: Object.assign(ChooseSettingsMenuController, ChooseSettingsMenuController),
