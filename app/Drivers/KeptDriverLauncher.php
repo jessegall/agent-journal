@@ -10,6 +10,7 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\Contracts\DriverConnection;
+use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\DriverProcessOptions;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -28,11 +29,6 @@ use Illuminate\Support\Str;
  */
 final readonly class KeptDriverLauncher
 {
-    /**
-     * The setting for how many minutes a driver stays open after a turn; 0 for not at all.
-     */
-    public const string OPEN_MINUTES = 'drivers.open_minutes';
-
     /**
      * The image's own script that holds a driver open.
      */
@@ -63,7 +59,7 @@ final readonly class KeptDriverLauncher
      */
     public function isOn(): bool
     {
-        return $this->settings->numberOf(self::OPEN_MINUTES) > 0;
+        return $this->settings->numberOf(DriverLauncher::OPEN_MINUTES) > 0;
     }
 
     /**
@@ -121,7 +117,7 @@ final readonly class KeptDriverLauncher
             'tokenHash' => DriverRun::hashOf($token),
         ]);
 
-        $openSeconds = $this->settings->numberOf(self::OPEN_MINUTES) * 60;
+        $openSeconds = $this->settings->numberOf(DriverLauncher::OPEN_MINUTES) * 60;
 
         $this->writer->write($this->folderOf($start->actorId, $driver), $start);
 

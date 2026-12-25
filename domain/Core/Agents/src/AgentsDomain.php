@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents;
 
-use App\Drivers\KeptDriverLauncher;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
@@ -16,7 +15,6 @@ use App\Engine\Drivers\CleanUp\Events\AgentCopyMeasured;
 use App\Engine\Drivers\Contracts\StartPreparationEvent;
 use App\Engine\Drivers\DisposableAgents\DisposableAgentSettings;
 use App\Engine\Drivers\Events\AgentContainerStarted;
-use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Records\Events\RecordShared;
 use App\Engine\Records\Events\RecordTransferred;
 use App\Engine\Sessions\CompactionWindowReader;
@@ -376,13 +374,6 @@ final readonly class AgentsDomain implements Domain
                 __('agents.settings.deliveries_kept.unit'),
             ),
             SettingDeclaration::number(
-                SetStaleActorsOffline::OFFLINE_AFTER_MINUTES,
-                __('agents.settings.offline_after.label'),
-                __('agents.settings.offline_after.description'),
-                15,
-                __('agents.settings.offline_after.unit'),
-            ),
-            SettingDeclaration::number(
                 SubagentNoticeState::SILENT_AFTER_MINUTES,
                 __('agents.settings.silent_after.label'),
                 __('agents.settings.silent_after.description'),
@@ -395,13 +386,6 @@ final readonly class AgentsDomain implements Domain
                 __('agents.settings.retire_after.description'),
                 60,
                 __('agents.settings.retire_after.unit'),
-            ),
-            SettingDeclaration::number(
-                KeptDriverLauncher::OPEN_MINUTES,
-                __('agents.settings.open_minutes.label'),
-                __('agents.settings.open_minutes.description'),
-                15,
-                __('agents.settings.open_minutes.unit'),
             ),
             SettingDeclaration::number(
                 ShellLineState::TOOL_USES_BEFORE_CLASSIFYING,

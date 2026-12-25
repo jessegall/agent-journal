@@ -6,11 +6,13 @@ namespace App\Engine\Settings;
 
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\DriverReleaseLog;
 use App\Engine\Machine\MachineShares;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\RequestLog\Models\RequestLogEntry;
 use App\Engine\RequestLog\Queries\QueryRecorder;
 use App\Engine\Sessions\Models\DriverImage;
@@ -205,7 +207,25 @@ final class SettingDeclarationRegistry
                 SettingType::Number,
                 default: SystemLogEntry::KEPT_DEFAULT,
             ),
+            new SettingDeclaration(
+                SetStaleActorsOffline::OFFLINE_AFTER_MINUTES,
+                __('core.engine.settings.declaration_registry.engine_settings.agent_offline'),
+                __('core.engine.settings.declaration_registry.engine_settings.agent_offline_description'),
+                SettingGroup::System,
+                SettingType::Number,
+                default: SetStaleActorsOffline::OFFLINE_AFTER_MINUTES_DEFAULT,
+                unit: new Some(__('core.engine.settings.declaration_registry.engine_settings.minutes')),
+            ),
             ...$this->memorySettings(),
+            new SettingDeclaration(
+                DriverLauncher::OPEN_MINUTES,
+                __('core.engine.settings.declaration_registry.engine_settings.agent_ready'),
+                __('core.engine.settings.declaration_registry.engine_settings.agent_ready_description'),
+                SettingGroup::Resources,
+                SettingType::Number,
+                default: DriverLauncher::OPEN_MINUTES_DEFAULT,
+                unit: new Some(__('core.engine.settings.declaration_registry.engine_settings.minutes')),
+            ),
             new SettingDeclaration(
                 MachineShares::AGENTS_AT_ONCE,
                 __('core.engine.settings.declaration_registry.engine_settings.agents_at_once'),
