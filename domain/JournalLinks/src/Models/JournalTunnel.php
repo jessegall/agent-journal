@@ -11,7 +11,9 @@ use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\SignIns\Dto\SignIn;
 use App\Engine\SignIns\Dto\SignInDetails;
+use Carbon\CarbonInterface;
 use Domain\JournalLinks\Dto\TunnelReading;
+use Domain\JournalLinks\Enums\TunnelFault;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Events\JournalTunnelChanged;
 use Domain\JournalLinks\Events\JournalTunnelEvent;
@@ -24,8 +26,8 @@ use Illuminate\Support\Str;
 use Override;
 
 /**
- * One service that can lead other journals to this one: the sign-in it is opened with, and how it is now. At most one is
- * chosen; without one no tunnel is open.
+ * One service that can lead other journals to this one: the sign-in it is opened with, and how it is now. At most one
+ * is chosen, and it is open unless it is turned off.
  *
  * @property string $id
  * @property string $provider
@@ -33,6 +35,8 @@ use Override;
  * @property ClearableOption<string> $server
  * @property ClearableOption<string> $key_reference
  * @property bool $is_chosen
+ * @property bool $is_turned_on
+ * @property bool $is_service_on
  * @property TunnelStatus $state
  * @property ClearableOption<string> $address
  * @property bool $is_address_kept
@@ -42,6 +46,10 @@ use Override;
  * @property ClearableOption<string> $own_address
  * @property bool $is_key_shared
  * @property ClearableOption<string> $signed_in_at
+ * @property ClearableOption<TunnelFault> $fault
+ * @property bool $is_renamed
+ * @property ClearableOption<string> $closed_at
+ * @property ClearableOption<string> $owners_told_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *
@@ -50,6 +58,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> turnedOn()
  *
  * @mixin \Eloquent
  */
@@ -69,9 +78,12 @@ final class JournalTunnel extends RootModel
      */
     protected $attributes = [
         'is_chosen' => false,
+        'is_turned_on' => true,
+        'is_service_on' => true,
         'state' => TunnelStatus::Starting,
         'is_address_kept' => false,
         'is_key_shared' => true,
+        'is_renamed' => false,
     ];
 
     /**
@@ -84,6 +96,8 @@ final class JournalTunnel extends RootModel
             'server' => ClearableOption::class,
             'key_reference' => ClearableOption::class,
             'is_chosen' => 'boolean',
+            'is_turned_on' => 'boolean',
+            'is_service_on' => 'boolean',
             'state' => TunnelStatus::class,
             'address' => ClearableOption::class,
             'is_address_kept' => 'boolean',
@@ -93,6 +107,10 @@ final class JournalTunnel extends RootModel
             'own_address' => ClearableOption::class,
             'is_key_shared' => 'boolean',
             'signed_in_at' => ClearableOption::class,
+            'fault' => ClearableOption::asCast(TunnelFault::class),
+            'is_renamed' => 'boolean',
+            'closed_at' => ClearableOption::class,
+            'owners_told_at' => ClearableOption::class,
         ];
     }
 
@@ -111,7 +129,7 @@ final class JournalTunnel extends RootModel
         $tunnel = new self();
 
         $tunnel->provider = $provider;
-        $tunnel->name = 'journal-'.Str::lower(Str::random(self::NAME_LETTERS));
+        $tunnel->name = self::newName();
 
         $tunnel->save();
 
@@ -128,14 +146,44 @@ final class JournalTunnel extends RootModel
     public function choose(): void
     {
         $this->is_chosen = true;
+        $this->is_turned_on = true;
+        $this->is_service_on = true;
 
         $this->startAnew();
     }
 
     /**
-     * Has the tunnel closed. Its key stays for the next time.
+     * Has the tunnel closed, while it stays the one the journal uses.
      */
-    public function close(): void
+    public function turnOff(): void
+    {
+        $this->is_turned_on = false;
+
+        $this->startAnew();
+    }
+
+    /**
+     * Has the service offered for a tunnel or not. Without it the tunnel is closed, and its sign-in stays.
+     */
+    public function switchService(bool $isOn): void
+    {
+        $this->is_service_on = $isOn;
+
+        if (! $isOn && $this->is_chosen && $this->is_turned_on) {
+            $this->turnOff();
+
+            return;
+        }
+
+        $this->save();
+
+        $this->raise(new JournalTunnelChanged($this->id));
+    }
+
+    /**
+     * Has the journal use another tunnel. The sign-in stays for the next time.
+     */
+    public function giveUpPlace(): void
     {
         $this->is_chosen = false;
 
@@ -159,6 +207,23 @@ final class JournalTunnel extends RootModel
     }
 
     /**
+     * Closes the tunnel and forgets who signed in and with which key. It keeps its name, so the same account gets the
+     * same address again.
+     */
+    public function signOut(): void
+    {
+        $this->signer_actor_id->clear();
+        $this->key_reference->clear();
+        $this->username->clear();
+        $this->server->clear();
+        $this->own_address->clear();
+        $this->signed_in_at->clear();
+        $this->is_key_shared = true;
+
+        $this->startAnew();
+    }
+
+    /**
      * Keeps how the tunnel is by its program. An address it gives again after a new start counts as one that stays.
      */
     public function follow(TunnelReading $reading): void
@@ -168,7 +233,30 @@ final class JournalTunnel extends RootModel
             $this->address = $address;
         }
 
+        $this->fault = $reading->fault;
+
+        if ($this->isNameTaken() && ! $this->is_renamed) {
+            $this->is_renamed = true;
+            $this->name = self::newName();
+
+            $this->enter(TunnelStatus::Starting);
+
+            return;
+        }
+
         $this->enter($reading->state);
+    }
+
+    /**
+     * Keeps that the owners were told that the tunnel is closed, so they hear it once.
+     */
+    public function noteOwnersTold(): void
+    {
+        $this->owners_told_at = now();
+
+        $this->save();
+
+        $this->raise(new JournalTunnelChanged($this->id));
     }
 
     // ----------[ Predicates ]----------
@@ -182,13 +270,67 @@ final class JournalTunnel extends RootModel
     }
 
     /**
+     * Whether its name belongs to someone else.
+     */
+    public function isNameTaken(): bool
+    {
+        return $this->fault
+            ->filter(static fn (TunnelFault $fault): bool => $fault->is(TunnelFault::NameTaken))
+            ->isDefined();
+    }
+
+    /**
+     * Whether other journals ever reached this one through it.
+     */
+    public function hadAddress(): bool
+    {
+        return $this->address->isDefined();
+    }
+
+    /**
+     * Whether the reading gives it another address than the one it had.
+     */
+    public function isMovedBy(TunnelReading $reading): bool
+    {
+        return $this->hadAddress()
+            && $reading->address->isDefined()
+            && ! $reading->address->isSameAs($this->address);
+    }
+
+    /**
+     * Whether it is closed at least since the time.
+     */
+    public function isClosedSince(CarbonInterface $time): bool
+    {
+        return $this->closed_at->filter(static fn (string $at): bool => $time->gte($at))->isDefined();
+    }
+
+    /**
+     * Whether it only opens again once the user signs in.
+     */
+    public function needsUser(): bool
+    {
+        return $this->state->is(TunnelStatus::Refused);
+    }
+
+    /**
+     * Whether other journals reach this one through it now.
+     */
+    public function isOpen(): bool
+    {
+        return $this->is_chosen && $this->is_turned_on && $this->state->is(TunnelStatus::Open);
+    }
+
+    /**
      * Whether the tunnel is otherwise than its program shows.
      */
     public function differsFrom(TunnelReading $reading): bool
     {
         $address = $reading->address->orElse($this->address);
 
-        return $reading->state->isNot($this->state) || ! $address->isSameAs($this->address);
+        return $reading->state->isNot($this->state)
+            || ! $address->isSameAs($this->address)
+            || ! $reading->fault->isSameAs($this->fault);
     }
 
     /**
@@ -212,6 +354,16 @@ final class JournalTunnel extends RootModel
     // ----------[ Getters ]----------
 
     /**
+     * Why the tunnel is closed, as the user reads it, with the name of the service.
+     */
+    public function reasonClosed(string $service): string
+    {
+        return $this->fault
+            ->map(static fn (TunnelFault $fault): string => $fault->label($service))
+            ->getOrElse(__('journal-links.tunnel.refused', ['service' => $service]));
+    }
+
+    /**
      * What may be shown of the sign-in.
      */
     public function signInDetails(): SignInDetails
@@ -226,7 +378,7 @@ final class JournalTunnel extends RootModel
      */
     public function openAddress(): Option
     {
-        return $this->address->filter(fn (): bool => $this->is_chosen && $this->state->is(TunnelStatus::Open));
+        return $this->address->filter($this->isOpen(...));
     }
 
     /**
@@ -245,7 +397,20 @@ final class JournalTunnel extends RootModel
      */
     private function startAnew(): void
     {
+        $this->fault->clear();
+        $this->owners_told_at->clear();
+        $this->closed_at->clear();
+        $this->is_renamed = false;
+
         $this->enter(TunnelStatus::Starting);
+    }
+
+    /**
+     * A name nobody else has.
+     */
+    private static function newName(): string
+    {
+        return 'journal-'.Str::lower(Str::random(self::NAME_LETTERS));
     }
 
     /**
@@ -256,6 +421,14 @@ final class JournalTunnel extends RootModel
         $this->state = $state;
         $this->changed_at = now();
 
+        if ($state->is(TunnelStatus::Open)) {
+            $this->closed_at->clear();
+            $this->owners_told_at->clear();
+            $this->is_renamed = false;
+        } elseif ($this->closed_at->isEmpty()) {
+            $this->closed_at = now();
+        }
+
         $this->save();
 
         $this->raise(new JournalTunnelChanged($this->id));
@@ -264,7 +437,7 @@ final class JournalTunnel extends RootModel
     // ----------[ Scopes ]----------
 
     /**
-     * Limits the query to the tunnel that is to be open.
+     * Limits the query to the tunnel the journal uses, also while it is turned off.
      *
      * @param  Builder<self>  $query
      */
@@ -272,6 +445,17 @@ final class JournalTunnel extends RootModel
     protected function chosen(Builder $query): void
     {
         $query->where('is_chosen', true);
+    }
+
+    /**
+     * Limits the query to the tunnel that is to be open.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function turnedOn(Builder $query): void
+    {
+        $query->where('is_chosen', true)->where('is_turned_on', true);
     }
 
     /**

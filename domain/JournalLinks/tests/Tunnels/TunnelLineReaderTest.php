@@ -6,6 +6,7 @@ namespace Domain\JournalLinks\Tests\Tunnels;
 
 use App\Engine\Options\Some;
 use Domain\JournalLinks\Dto\TunnelReading;
+use Domain\JournalLinks\Enums\TunnelFault;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Tunnels\Ngrok;
 use Domain\JournalLinks\Tunnels\Tunler;
@@ -53,7 +54,9 @@ final class TunnelLineReaderTest extends EngineTestCase
 
         $address = new Some('https://journal-abc.tunler.example');
 
-        $this->assertEquals(new TunnelReading(TunnelStatus::Stopped, $address, isAddressKept: true), $lines->newest);
+        $expected = new TunnelReading(TunnelStatus::Stopped, $address, true, new Some(TunnelFault::NotReached));
+
+        $this->assertEquals($expected, $lines->newest);
     }
 
     public function test_a_session_without_an_address_is_not_open_yet(): void

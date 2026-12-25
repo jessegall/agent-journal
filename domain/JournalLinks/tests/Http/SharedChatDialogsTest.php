@@ -69,6 +69,21 @@ final class SharedChatDialogsTest extends EngineTestCase
             ->where('dialog.settingsHref', null));
     }
 
+    public function test_an_invite_to_a_chat_that_ended_starts_with_its_name_and_not_with_that_of_somebody_else(): void
+    {
+        $mine = $this->hostLink($this->actingOwner());
+        $theirs = $this->hostLink($this->newActor());
+
+        $again = DialogReferenceData::forRecord(InviteJournalDialog::class, $mine->id);
+        $foreign = DialogReferenceData::forRecord(InviteJournalDialog::class, $theirs->id);
+
+        $this->assertDialog('/files', $again, fn (AssertableInertia $page) => $page
+            ->where('dialog.label', 'Website'));
+
+        $this->assertDialog('/files', $foreign, fn (AssertableInertia $page) => $page
+            ->where('dialog.label', ''));
+    }
+
     public function test_an_owner_is_led_to_the_settings_of_the_tunnel(): void
     {
         $this->actingOwner();
@@ -76,6 +91,6 @@ final class SharedChatDialogsTest extends EngineTestCase
         $dialog = DialogReferenceData::to(InviteJournalDialog::class);
 
         $this->assertDialog('/files', $dialog, fn (AssertableInertia $page) => $page
-            ->where('dialog.settingsHref', route('settings.domains.show', 'journal-links')));
+            ->where('dialog.settingsHref', route('settings.tunnels')));
     }
 }

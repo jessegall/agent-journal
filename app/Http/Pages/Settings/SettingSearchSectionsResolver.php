@@ -10,6 +10,7 @@ use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Http\Layouts\Settings\JournalSectionRegistry;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Support\DomainSettingsAddress;
 use Override;
 
 /**
@@ -60,12 +61,10 @@ final readonly class SettingSearchSectionsResolver implements PageResolver
      */
     private function domainSectionOf(Domain $domain): SettingSearchSectionData
     {
-        $key = DomainRegistry::keyOf($domain);
-
         return SettingSearchSectionData::from([
             'title' => $domain->title(),
             'groupLabel' => __('core.pages.settings.search.domain_label'),
-            'href' => route('settings.domains.show', $key),
+            'href' => DomainSettingsAddress::of($domain),
             'settings' => $this->settings->ofDomain($domain),
             'domainSwitch' => $this->switches->of($domain),
         ]);

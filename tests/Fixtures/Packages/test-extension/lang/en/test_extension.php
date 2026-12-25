@@ -10,6 +10,7 @@ return [
     'empty.title' => 'No notes',
     'field' => 'Title',
     'harbor.berth' => 'Berth',
+    'harbor.line' => 'Your own berth',
     'harbor.name' => 'Harbor',
     'harbor.pin' => 'Pin',
     'harbor.wrong_pin' => 'Wrong',

@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\JournalLinks\Commands\SwitchTunnelService;
+
+use App\Engine\Bus\Attributes\Handles;
+use App\Engine\Bus\CommandHandler;
+use Domain\JournalLinks\Models\JournalTunnel;
+use Domain\JournalLinks\Tunnels\TunnelFinder;
+
+#[Handles(SwitchTunnelServiceCommand::class)]
+final readonly class SwitchTunnelServiceHandler extends CommandHandler
+{
+    public function __construct(private TunnelFinder $services) {}
+
+    /**
+     * Switches the service, whether it was used before or not.
+     */
+    public function handle(SwitchTunnelServiceCommand $command): void
+    {
+        $service = $this->services->get($command->provider);
+
+        JournalTunnel::of($service->key())->switchService($command->isOn);
+    }
+}

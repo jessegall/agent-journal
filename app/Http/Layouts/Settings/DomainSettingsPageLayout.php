@@ -21,6 +21,7 @@ use App\Http\Pages\Settings\SettingGroupData;
 use App\Http\Requests\DomainRequest;
 use App\Http\Screens\Attributes\SettingsOf;
 use App\Http\Screens\Data\ChildScreenTabData;
+use App\Http\Support\DomainSettingsAddress;
 use App\Http\Support\DomainSettingsBlockReader;
 use Illuminate\Support\Collection;
 use Inertia\LiveProp;
@@ -50,7 +51,7 @@ abstract class DomainSettingsPageLayout extends SettingsPageLayout
     public ClosureLazy|DomainSwitchData $domainSwitch;
 
     /**
-     * What the domain shows below its settings, read again as it changes; null for a domain with only its settings.
+     * What the domain shows above its settings, read again as it changes; null for a domain with only its settings.
      */
     #[Computed]
     #[LiteralTypeScriptType('Record<string, unknown> | null')]
@@ -113,7 +114,7 @@ abstract class DomainSettingsPageLayout extends SettingsPageLayout
     #[Override]
     protected function openHref(): string
     {
-        return route('settings.domains.show', $this->request->key());
+        return DomainSettingsAddress::of($this->request->domain());
     }
 
     /**
@@ -128,10 +129,10 @@ abstract class DomainSettingsPageLayout extends SettingsPageLayout
     }
 
     /**
-     * What the domain draws below its settings.
+     * What the domain draws above its settings.
      */
     #[Override]
-    protected function sectionFooter(): Option
+    protected function sectionBlock(): Option
     {
         return $this->openBlock()
             ->filter(static fn (DomainSettingsBlock $block): bool => $block->content()->isDefined())
