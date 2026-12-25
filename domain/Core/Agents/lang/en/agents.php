@@ -108,7 +108,9 @@ return [
     // ----------[ Facts ]----------
 
     'facts.container' => 'Server',
+    'facts.container_hint' => 'Runs on the server',
     'facts.local' => 'Your computer',
+    'facts.local_hint' => 'Runs on your computer',
     'facts.native' => 'Inside its main agent',
     'facts.terminal' => 'Terminal',
 

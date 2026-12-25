@@ -15,7 +15,7 @@ use Domain\Chat\Entries\Contracts\MarkEntryFactory;
 use Domain\Chat\Entries\EntryAuthorList;
 use Domain\Chat\Http\Requests\AgentMessagesRequest;
 use Domain\Chat\Models\ChatMark;
-use Domain\Chat\Support\AgentPlaceBadge;
+use Domain\Core\Agents\Enums\AgentLocation;
 use Domain\Core\Agents\Dto\SubagentMessageContent;
 use Domain\Core\Agents\Enums\SubagentMessageType;
 use Override;
@@ -95,7 +95,7 @@ final readonly class SubagentMessageEntryFactory implements MarkEntryFactory
             'agentId' => $content->agentId,
             'name' => $subagent->name,
             'parent' => $this->authors->authorOf($mark->actor_id),
-            'badge' => AgentPlaceBadge::of($subagent),
+            'badge' => AgentLocation::of($subagent)->badge(),
             'type' => $content->type,
             'isBySubagent' => $content->isBySubagent,
             'title' => $content->title->orElse($subagent->role),

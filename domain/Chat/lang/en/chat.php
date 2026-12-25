@@ -62,9 +62,6 @@ return [
 
     // ----------[ Agent Place ]----------
 
-    'agent_place.container_hint' => 'Runs on the server',
-    'agent_place.local_hint' => 'Runs on your computer',
-
     // ----------[ Archived Notice ]----------
 
     'archived_notice.text' => 'Archived chats appear here',
