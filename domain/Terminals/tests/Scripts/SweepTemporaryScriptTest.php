@@ -7,6 +7,7 @@ namespace Domain\Terminals\Tests\Scripts;
 use Domain\Terminals\Tests\Concerns\SweepsCopies;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\ScriptTest;
 use Tests\Support\EngineTestCase;
 
@@ -47,6 +48,20 @@ final class SweepTemporaryScriptTest extends EngineTestCase
         $this->assertCount(1, preg_grep('/^chatProject=.+&chatKilobytes=\d+&temporaryKilobytes=[1-9]/', $this->requests()));
 
         $launcher->stop(0);
+    }
+
+    #[TestWith(['yes', false])]
+    #[TestWith(['', true])]
+    public function test_the_folders_are_measured_again_until_the_journal_heard_how_much_they_hold(
+        string $away,
+        bool $isMeasured,
+    ): void {
+        $this->environment['AWAY'] = $away;
+
+        $this->look([]);
+
+        $this->assertCount(1, preg_grep('/^chatProject=/', $this->requests()));
+        $this->assertSame($isMeasured, File::exists("{$this->chats}/.temporary-measured"));
     }
 
     public function test_the_folder_of_a_chat_that_is_done_goes_with_it(): void
