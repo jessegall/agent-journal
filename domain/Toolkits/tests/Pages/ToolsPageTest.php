@@ -7,6 +7,7 @@ namespace Domain\Toolkits\Tests\Pages;
 use App\Http\Data\DialogReferenceData;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Data\ToolEditorData;
+use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Http\Dialogs\ToolDialog;
 use Domain\Toolkits\Http\Pages\ToolsPage;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
@@ -81,18 +82,59 @@ final class ToolsPageTest extends EngineTestCase
         $this->assertCount(1, $reads);
     }
 
-    public function test_the_form_of_a_new_tool_offers_the_steps_that_install_programs_and_what_is_taken(): void
+    public function test_the_form_of_a_new_tool_offers_the_steps_that_install_programs_and_no_names_that_are_taken(): void
     {
-        $this->assertDialog(route('toolkits.tools'), DialogReferenceData::to(ToolDialog::class), fn (
-            AssertableInertia $dialog,
-        ) => $dialog
-            ->where('dialog.steps', fn ($steps): bool => collect($steps)->pluck('key')->sort()->values()->all() === [
+        $dialog = $this->assertDialog(route('toolkits.tools'), self::toolDialog(), fn (AssertableInertia $dialog) => $dialog
+            ->where('dialog.tool.steps', fn ($steps): bool => collect($steps)->pluck('key')->sort()->values()->all() === [
                 'python-runtime',
                 'search-tools',
             ])
-            ->where('dialog.commandOwners.rg', 'ripgrep')
-            ->where('dialog.probe', ToolEditorData::PROBE)
-            ->where('dialog.baseCommands', fn ($commands): bool => collect($commands)->contains('git')));
+            ->where('dialog.tool.probe', ToolEditorData::PROBE));
+
+        $this->assertSame(
+            ['steps', 'stepPrograms', 'probe', 'saveHref', 'toolsHref', 'archive'],
+            array_keys($dialog['tool']),
+        );
+    }
+
+    public function test_a_tool_is_refused_while_it_is_filled_in_with_the_words_its_save_is_refused_with(): void
+    {
+        $review = $this->reviewOf('Search', [['name' => 'rg', 'program' => 'rg'], ['name' => 'find', 'program' => 'rg']]);
+
+        $refused = $this->withExceptionHandling()->post(ToolEditorData::saveAddress(), [
+            'name' => 'Search',
+            'contents' => [],
+            'tool' => ['step' => 'search-tools', 'commands' => ['rg' => 'rg'], 'arguments' => ['--version']],
+        ]);
+
+        $message = ToolkitRefused::programTaken('rg', 'rg')->getMessage();
+
+        $refused->assertSessionHasErrors();
+
+        $this->assertContains($message, $refused->getSession()->get('errors')->all());
+        $this->assertSame([$message, ''], $review['commandErrors']);
+        $this->assertSame([true, false], [$review['hasErrors'], $review['isReady']]);
+        $this->assertSame(__('toolkits.tool_review.fix'), $review['line']);
+    }
+
+    public function test_a_tool_that_is_filled_in_says_what_is_missing_first_and_then_what_it_gives(): void
+    {
+        $command = ['name' => 'find-text', 'program' => 'rg'];
+
+        $this->assertSame(__('toolkits.tool_review.choose_step'), $this->reviewOf('Search', [], step: '')['line']);
+        $this->assertSame(__('toolkits.tool_review.name_needed'), $this->reviewOf(' ', [$command])['line']);
+        $this->assertSame(__('toolkits.tool_review.command_needed'), $this->reviewOf('Search', [])['line']);
+
+        $twice = $this->reviewOf('RIPGREP', [$command, $command]);
+
+        $this->assertSame(__('toolkits.tool_review.name_taken', ['name' => 'RIPGREP']), $twice['nameError']);
+        $this->assertSame(['', __('toolkits.tool_review.twice', ['name' => 'find-text'])], $twice['commandErrors']);
+
+        $ready = $this->reviewOf('Search', [$command]);
+
+        $this->assertSame('draft-1', $ready['requested']);
+        $this->assertSame(__('toolkits.tool_review.gives', ['commands' => 'find-text']), $ready['line']);
+        $this->assertTrue($ready['isReady']);
     }
 
     public function test_a_new_tool_made_from_its_form_shows_in_the_list(): void
@@ -118,5 +160,44 @@ final class ToolsPageTest extends EngineTestCase
             ->has('results.items', 1)
             ->where('results.items.0.line', $line)
             ->where('results.items.0.usage', trans_choice('toolkits.usage.toolkits', 0)));
+    }
+
+    /**
+     * What the form shows of the tool while it is filled in.
+     *
+     * @param  string  $name
+     * @param  list<array{name: string, program: string}>  $commands
+     * @param  string  $step
+     * @return array<string, mixed>
+     */
+    private function reviewOf(string $name, array $commands, string $step = 'search-tools'): array
+    {
+        $values = [
+            'draft' => 'draft-1',
+            'tool' => [
+                'name' => $name,
+                'step' => $step,
+                'commands' => $commands,
+                'arguments' => ['--version'],
+            ],
+        ];
+
+        $dialog = $this->assertDialog(
+            route('toolkits.tools'),
+            self::toolDialog(),
+            static fn (AssertableInertia $dialog) => $dialog->has('dialog.review'),
+            $values,
+            'review',
+        );
+
+        return $dialog['review'];
+    }
+
+    /**
+     * The form of a new tool.
+     */
+    private static function toolDialog(): DialogReferenceData
+    {
+        return DialogReferenceData::to(ToolDialog::class);
     }
 }

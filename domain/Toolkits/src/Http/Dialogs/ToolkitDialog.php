@@ -12,10 +12,12 @@ use Domain\Toolkits\Attributes\EditorMode;
 use Domain\Toolkits\Data\ToolEditorData;
 use Domain\Toolkits\Data\ToolkitEditorData;
 use Domain\Toolkits\Data\ToolkitEditorReviewData;
+use Domain\Toolkits\Data\ToolReviewData;
 use Domain\Toolkits\Enums\ToolkitEditorMode;
 use Domain\Toolkits\Http\Support\ToolEditorReader;
 use Domain\Toolkits\Http\Support\ToolkitEditorReader;
 use Domain\Toolkits\Http\Support\ToolkitReviewReader;
+use Domain\Toolkits\Http\Support\ToolReviewReader;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Inertia\OptionalProp;
 use Spatie\LaravelData\Attributes\Computed;
@@ -40,6 +42,9 @@ abstract class ToolkitDialog extends DialogObject
 
     #[Hidden, FromContainer(ToolEditorReader::class)]
     public ToolEditorReader $tools;
+
+    #[Hidden, FromContainer(ToolReviewReader::class)]
+    public ToolReviewReader $toolReviews;
 
     /**
      * What saving the dialog makes.
@@ -75,6 +80,14 @@ abstract class ToolkitDialog extends DialogObject
     #[Computed]
     public ClosureLazy|ToolEditorData $tool {
         get => Lazy::closure($this->tools->editor(...));
+    }
+
+    /**
+     * That new tool as it is filled in now, read on every change of it.
+     */
+    #[Computed]
+    public OptionalProp|ToolReviewData $toolReview {
+        get => new OptionalProp($this->toolReviews->review(...));
     }
 
     /**

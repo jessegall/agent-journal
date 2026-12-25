@@ -12,8 +12,8 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * What the form of a new tool starts with: the install steps it can come from, the names and commands that are taken,
- * the check it runs by default and where it is saved.
+ * What the form of a new tool starts with: the install steps it can come from, the check it runs by default and where it
+ * is saved.
  */
 #[TypeScript]
 final class ToolEditorData extends JournalData
@@ -26,9 +26,6 @@ final class ToolEditorData extends JournalData
     /**
      * @param  list<InstallStepChoiceData>  $steps
      * @param  array<string, list<string>>  $stepPrograms  the programs of each install step, by the step's key
-     * @param  array<string, string>  $takenNames  the name of each tool there is, by its name in small letters
-     * @param  array<string, string>  $commandOwners  each command a tool gives, with that tool's name
-     * @param  list<string>  $baseCommands  the commands every image has
      * @param  string  $probe
      * @param  string  $saveHref
      * @param  string  $toolsHref  the Tools tab, where a tool made on its own shows
@@ -38,9 +35,6 @@ final class ToolEditorData extends JournalData
         #[DataCollectionOf(InstallStepChoiceData::class)]
         public readonly array $steps,
         public readonly array $stepPrograms,
-        public readonly array $takenNames,
-        public readonly array $commandOwners,
-        public readonly array $baseCommands,
         public readonly string $probe,
         public readonly string $saveHref,
         public readonly string $toolsHref,
