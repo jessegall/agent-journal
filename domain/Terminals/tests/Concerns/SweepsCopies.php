@@ -131,7 +131,11 @@ trait SweepsCopies
             return [];
         }
 
-        return File::lines("{$this->folder}/requests")->filter()->values()->all();
+        return File::lines("{$this->folder}/requests")
+            ->filter()
+            ->reject(static fn (string $request): bool => str_starts_with($request, 'chatProject='))
+            ->values()
+            ->all();
     }
 
     /**
