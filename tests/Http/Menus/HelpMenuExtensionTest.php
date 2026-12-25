@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Http\Menus;
 
 use App\Http\Menus\HelpMenuExtension;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
@@ -13,6 +14,8 @@ use Tests\Support\EngineTestCase;
 #[Tests(HelpMenuExtension::class)]
 final class HelpMenuExtensionTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     public function test_the_menu_of_a_page_ends_with_the_help_about_its_subject(): void
     {
         $this->actor();
@@ -25,6 +28,22 @@ final class HelpMenuExtensionTest extends EngineTestCase
         $this->actor();
 
         $this->assertHelpIn('/settings', '/help/subjects/settings/settings');
+    }
+
+    public function test_a_page_beside_a_list_has_the_help_of_the_list(): void
+    {
+        $this->actor();
+        $agent = $this->agentOn($this->codexAccount('Help'));
+
+        $isAboutAgents = static fn (Collection $groups): bool => str_contains(
+            $groups->toJson(JSON_UNESCAPED_SLASHES),
+            '/help/subjects/agents/agents',
+        );
+
+        // The page of what scripts keep for an agent belongs to Scripts, and stands beside the list of agents.
+        $this->get(route('agents.store', ['agent' => $agent->id]))->assertInertia(
+            fn (AssertableInertia $shown) => $shown->where('frame.menu.groups', $isAboutAgents),
+        );
     }
 
     /**

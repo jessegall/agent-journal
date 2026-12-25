@@ -7,4 +7,4 @@ namespace Domain\Books\Http\Requests;
 use Illuminate\Container\Attributes\Scoped;
 
 #[Scoped]
-final class BookPageEditRequest extends BookPageRequest {}
+final class BookPageEditRequest extends BookRequest {}

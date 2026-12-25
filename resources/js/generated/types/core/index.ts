@@ -3393,6 +3393,17 @@ export type StopProcessData = {
 readonly output: string | null,
 };
 export type StopReason = 'requested' | 'all-requested' | 'unanswered' | 'idle' | 'run-ended' | 'container-gone' | 'agent-deleted' | 'driver';
+export type StoppedTextData = {
+readonly stoppedAt: string,
+readonly key: string | null,
+readonly writtenAt: string | null,
+readonly textId: string | null,
+readonly textsBefore: string[],
+readonly start: number,
+readonly writtenLength: number,
+readonly pieces: string[],
+readonly isSettled: boolean,
+};
 export type StoredChoiceMenuActionData = {
 readonly name: string,
 readonly choice: string,

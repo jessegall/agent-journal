@@ -34,6 +34,7 @@ use Domain\Integrations\Http\Dialogs\ServiceSourceDialog;
 use Domain\Integrations\Http\Dialogs\ServiceTokenDialog;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Integrations\Tests\Support\SeedsServices;
+use Domain\JournalLinks\Http\Dialogs\InviteJournalDialog;
 use Domain\Profiles\Http\Dialogs\ProfilePreviewDialog;
 use Domain\Profiles\Http\Dialogs\ProfileReviewDialog;
 use Domain\Projects\Http\Dialogs\AgentProjectsDialog;
@@ -83,6 +84,7 @@ final class OpenDialogReaderTest extends EngineTestCase
             ServiceSourceDialog::class,
             ShareRecordDialog::class,
             HandOverRecordDialog::class,
+            InviteJournalDialog::class,
             HandOverRecordsOfDialog::class,
         ],
         'It goes on with a draft that is kept for one viewer in one browser.' => [

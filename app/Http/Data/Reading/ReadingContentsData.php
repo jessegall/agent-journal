@@ -32,7 +32,7 @@ final class ReadingContentsData extends JournalData
         #[DataCollectionOf(ReadingChapterData::class)]
         public readonly array $chapters,
         #[DataCollectionOf(ReadingSectionData::class)]
-        public readonly array $sections = [],
+        public readonly array $sections,
         public readonly Option $overview = new None(),
         public readonly Option $chaptersLabel = new None(),
         public readonly bool $hasNames = false,

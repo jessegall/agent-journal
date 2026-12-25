@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Data\Reading;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -23,6 +22,6 @@ final class ReadingCodeData extends JournalData
     public function __construct(
         public readonly string $label,
         public readonly string $code,
-        public readonly Option $language = new None(),
+        public readonly Option $language,
     ) {}
 }

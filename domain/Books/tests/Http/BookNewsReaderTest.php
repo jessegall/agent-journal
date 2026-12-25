@@ -49,7 +49,7 @@ final class BookNewsReaderTest extends EngineTestCase
 
         $this->assertSame([$read->id], array_keys($news));
         $this->assertSame([1, 2, 4], $news[$read->id]->blocks);
-        $this->assertSame(2, $news[$read->id]->partCount);
+        $this->assertSame(2, $news[$read->id]->sectionCount);
     }
 
     public function test_a_page_that_came_after_the_first_look_at_the_book_is_new(): void

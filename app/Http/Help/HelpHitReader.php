@@ -73,7 +73,7 @@ final readonly class HelpHitReader
     {
         $owner = new Some($subject->title);
 
-        return array_map(static fn (HelpPage $page): SearchedPage => self::searched($page, $owner), $subject->pages);
+        return array_map(self::searched(?, $owner), $subject->pages);
     }
 
     /**

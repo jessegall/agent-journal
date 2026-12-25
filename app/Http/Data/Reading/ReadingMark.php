@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Data\Reading;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -13,6 +14,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 enum ReadingMark: string
 {
+    use ComparesSelf;
+
     case New = 'new';
 
     case Writing = 'writing';

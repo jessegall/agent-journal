@@ -8,6 +8,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions;
 use App\Engine\Sessions\Data\RunTextPieceData;
+use App\Engine\Sessions\Data\StoppedTextData;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -163,4 +164,45 @@ interface RunTextLog
      * @param  string  $closingWords
      */
     public function close(RunOrigin $origin, string $closingWords): void;
+
+    /**
+     * Has the text of the turn that is stopped now take its last lines, which come in for a moment after the stop.
+     *
+     * @param  RunOrigin  $origin
+     * @param  CarbonImmutable  $stoppedAt
+     */
+    public function awaitLastLines(RunOrigin $origin, CarbonImmutable $stoppedAt): void;
+
+    /**
+     * Keeps that these texts of the stopped turn stand in the message with the key, so lines that still come in belong to
+     * it. Without a stop that awaits them nothing changes.
+     *
+     * @param  RunOrigin  $origin
+     * @param  list<string>  $texts
+     * @param  string  $key
+     * @param  Option<CarbonImmutable>  $writtenAt
+     */
+    public function noteStoppedMessage(
+        RunOrigin $origin,
+        array $texts,
+        string $key,
+        Option $writtenAt = new None(),
+    ): void;
+
+    /**
+     * The text of the stopped turn that awaits its last lines; none when there is none.
+     *
+     * @param  RunOrigin  $origin
+     * @return Option<StoppedTextData>
+     */
+    public function stoppedTextOf(RunOrigin $origin): Option;
+
+    /**
+     * Ends the wait for last lines: one that comes in later is a text of the run again, without what stands in the
+     * message.
+     *
+     * @param  RunOrigin  $origin
+     * @param  bool  $isWritten  whether every line that came in stands in the message
+     */
+    public function settleStoppedText(RunOrigin $origin, bool $isWritten): void;
 }

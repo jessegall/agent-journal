@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Books\Http\Pages;
 
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Data\EditorTextData;
 use App\Http\Layouts\Concerns\HasTextVersion;
 use App\Http\Layouts\Concerns\HasTextVersions;
@@ -25,8 +27,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[SharedTab(BookPageHistoryPage::class)]
-#[ChildAddress('revisions/{revision}', 'books.pages.revision')]
 #[PageRequest(BookPageRevisionRequest::class)]
+#[ChildAddress('revisions/{revision}', 'books.pages.revision')]
 final class BookPageRevisionPage extends BookPagePanelLayout
 {
     use HasTextVersion;
@@ -35,10 +37,13 @@ final class BookPageRevisionPage extends BookPagePanelLayout
     #[Hidden, FromContainer(EditorTextReader::class)]
     public EditorTextReader $texts;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
-    protected function openPanel(): BookPagePanel
+    protected function panel(): Option
     {
-        return BookPagePanel::History;
+        return new Some(BookPagePanel::History);
     }
 
     /**

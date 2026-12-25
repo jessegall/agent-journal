@@ -157,26 +157,44 @@ final class HookProtocolTest extends EngineTestCase
         $this->assertTrue($hooks->subagentOfWorktree('/projects/site/app/x.md')->isEmpty());
     }
 
-    public function test_a_stop_ends_the_turn_with_its_reason(): void
+    public function test_a_stop_ends_the_turn_with_its_reason_and_refuses_the_tool_that_is_about_to_run(): void
+    {
+        $stop = [
+            'continue' => false,
+            'stopReason' => self::SAMPLE_NO_SHELL_HERE,
+        ];
+
+        $refusal = [
+            'hookEventName' => 'PreToolUse',
+            'permissionDecision' => 'deny',
+            'permissionDecisionReason' => self::SAMPLE_NO_SHELL_HERE,
+        ];
+
+        $this->assertSame([...$stop, 'hookSpecificOutput' => $refusal], $this->stoppedAt('PreToolUse'));
+        $this->assertSame($stop, $this->stoppedAt('PostToolUse'));
+    }
+
+    /**
+     * What Claude reads when the turn is stopped at a shell command, at the hook with the name.
+     *
+     * @param  string  $event
+     * @return array<string, mixed>
+     */
+    private function stoppedAt(string $event): array
     {
         $hooks = new HookProtocol();
+        $response = new HookResponse(HookDecision::Stop, Some::create(self::SAMPLE_NO_SHELL_HERE));
 
         $call = $hooks->callOf([
-            'hook_event_name' => 'PreToolUse',
+            'hook_event_name' => $event,
             'tool_name' => 'Bash',
         ], None::create());
 
-        $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Stop, Some::create(self::SAMPLE_NO_SHELL_HERE)));
+        $reply = $hooks->replyOf($call, $response);
 
-        $stop = json_encode([
-            'continue' => false,
-            'stopReason' => self::SAMPLE_NO_SHELL_HERE,
-        ]);
+        $this->assertSame(0, $reply['exitCode']);
 
-        $this->assertSame([
-            'stdout' => $stop,
-            'exitCode' => 0,
-        ], $reply);
+        return json_decode($reply['stdout'], true, flags: JSON_THROW_ON_ERROR);
     }
 
     public function test_a_rewritten_shell_line_replaces_the_command_of_the_tool_input(): void

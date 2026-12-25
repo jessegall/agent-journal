@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 
 /**
  * A part of a book that is kept when somebody deletes it, with who did and when, so it can be put back as it was. No query
- * finds it meanwhile, unless it asks for deleted ones too.
+ * finds it meanwhile, but one with deleted parts too.
  */
 trait CanBePutBack
 {

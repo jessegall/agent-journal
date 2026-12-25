@@ -7,7 +7,7 @@ import SkeletonLines from "@components/feedback/SkeletonLines.vue";
 import Icon from "@components/icon/Icon.vue";
 import { reloadProps } from "@shared/partialReloads";
 import { translate } from "@shared/translate";
-import type { EditedContentsData, EditedPartData } from "@generated/types/books";
+import type { EditedContentsData, EditedEntryData } from "@generated/types/books";
 import { linesOf, placeBeside, placeUnder, type ContentsLine, type ContentsPlace } from "../../contentsMoves";
 import { useContentsDrag } from "../../composables/useContentsDrag";
 import ContentsName from "./ContentsName.vue";
@@ -35,9 +35,9 @@ const CHANGED = ["contents", "editedContents", "article", "pageState"];
 const list = useTemplateRef<HTMLElement>("list");
 const renamedId = ref<string | null>(null);
 /** The line a new page is typed under. */
-const addedUnder = ref<EditedPartData | null>(null);
+const addedUnder = ref<EditedEntryData | null>(null);
 const isAddingChapter = ref(false);
-const deleted = ref<EditedPartData | null>(null);
+const deleted = ref<EditedEntryData | null>(null);
 
 // ----------[ Computed ]----------
 

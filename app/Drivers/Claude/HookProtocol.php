@@ -465,6 +465,28 @@ final readonly class HookProtocol extends JsonHookProtocol
     }
 
     /**
+     * Claude still runs a requested tool when only the turn ends, so that tool is refused as well.
+     */
+    #[Override]
+    protected function stopOf(HookCall $call, string $reason): array
+    {
+        $stop = parent::stopOf($call, $reason);
+
+        if (! $call->isOf(HookType::ToolRequested)) {
+            return $stop;
+        }
+
+        return [
+            ...$stop,
+            'hookSpecificOutput' => [
+                'hookEventName' => 'PreToolUse',
+                'permissionDecision' => 'deny',
+                'permissionDecisionReason' => $reason,
+            ],
+        ];
+    }
+
+    /**
      * Claude writes with each command what it does.
      */
     #[Override]
