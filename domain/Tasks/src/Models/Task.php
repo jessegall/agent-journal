@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Models;
 
+use App\Authorization\WithoutPolicy;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Models;
@@ -161,6 +162,7 @@ use ValueError;
     'title' => ColumnMatch::CloseText,
 ])]
 #[Dialog(NewTaskDialog::class, GiveTaskDialog::class, MoveTaskDialog::class, ChooseTaskProjectsDialog::class)]
+#[WithoutPolicy('TaskAccess decides on the locked task, as who has a task may change while a command waits.')]
 final class Task extends RootModel implements
     ActionableRecord,
     AddressedRecord,

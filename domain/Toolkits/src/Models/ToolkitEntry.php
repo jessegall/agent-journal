@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Models;
 
+use App\Authorization\WithoutPolicy;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
@@ -94,6 +95,7 @@ use Override;
 #[Table('toolkit_entries')]
 #[Searchable('name', 'key', 'words')]
 #[ReloadSignal(ToolkitEntryEvent::class)]
+#[WithoutPolicy('Every agent sets up toolkits.')]
 #[Dialog(CopyToolkitDialog::class, EditToolkitDialog::class)]
 #[Mentionable(['toolkit'], ['name' => ColumnMatch::ExactText])]
 final class ToolkitEntry extends RootModel implements ActionableRecord, ReadableRecord, SearchableRecord

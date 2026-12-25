@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Mcp\Tools;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Mcp\CommandTool;
 use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
 use Domain\Plans\Enums\PlanStatus;
+use Domain\Plans\Models\Plan;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -14,6 +17,7 @@ use Override;
 
 #[Name('plans_update')]
 #[Description('plans.mcp.tools.update.description')]
+#[Policy(Plan::class, Authorize::Update)]
 final class UpdatePlanTool extends CommandTool
 {
     protected string $command = UpdatePlanCommand::class;

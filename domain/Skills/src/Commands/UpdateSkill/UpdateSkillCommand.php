@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Commands\UpdateSkill;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
-use App\Engine\Bus\Enums\PageAccess;
 use Domain\Skills\Commands\SkillCommand;
 use Domain\Skills\Data\UpdateSkillData;
 use Domain\Skills\Models\Skill;
@@ -19,7 +20,8 @@ use Domain\Skills\Resources\SkillResource;
  *
  * @extends SkillCommand<SkillResource>
  */
-#[PageCommand(PageAccess::Everyone)]
+#[PageCommand]
+#[Policy(Skill::class, Authorize::Update)]
 final readonly class UpdateSkillCommand extends SkillCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Books\Mcp\Tools;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use Domain\Books\Commands\CreateBookPage\CreateBookPageCommand;
 use Domain\Books\Enums\BookPageStatus;
+use Domain\Books\Models\Book;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -16,6 +19,7 @@ use Override;
  */
 #[Name('book_pages_create')]
 #[Description('books.mcp.tools.book_pages_create.description')]
+#[Policy(Book::class, Authorize::Update)]
 final class CreateBookPageTool extends BookPageWritingTool
 {
     protected string $command = CreateBookPageCommand::class;

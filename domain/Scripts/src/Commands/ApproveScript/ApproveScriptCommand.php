@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Commands\ApproveScript;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
-use App\Engine\Bus\Enums\PageAccess;
 use Domain\Scripts\Commands\ScriptCommand;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Resources\ScriptResource;
@@ -18,7 +19,8 @@ use Domain\Scripts\Resources\ScriptResource;
  *
  * @extends ScriptCommand<ScriptResource>
  */
-#[PageCommand(PageAccess::Everyone)]
+#[PageCommand]
+#[Policy(Script::class, Authorize::Update)]
 final readonly class ApproveScriptCommand extends ScriptCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

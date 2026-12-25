@@ -1759,5 +1759,9 @@ return [
 
     // ----------[ Policy ]----------
 
+    'policy.owned_by_another' => ':record belongs to :owner. Ask :owner to change it, or to give it to you with records_hand_over.',
+    'policy.owned_by_another_fixed' => ':record belongs to :owner. Ask :owner to change it.',
+    'policy.owner_gone' => ':record belongs to :owner, who is gone. Ask your user to give it to you: Hand over, on its page.',
+    'policy.owner_gone_fixed' => ':record belongs to :owner, who is gone. Ask your user to change it.',
     'policy.unavailable' => 'No longer available. Refresh the list.',
 ];

@@ -107,6 +107,8 @@ Otherwise leave the Api alone. Never call a third domain inside it. Return recor
 4. Treat an unreadable record as missing. Select the viewer’s rows before searching, counting or paging. Prove allowed and refused cases, as in `ChangeProjectDockerToolTest`.
 5. Mark a command that a button or form runs with `#[PageCommand]`, and name the policy of its record on it with `#[Policy]`. Use `PageAccess::Everyone` only for work all users share. Say with `PageOutcome` where the user is once it is done: on the page of the new record, on that of the changed one, or on the list after a delete. An unmarked command is not found from a page.
 6. Let a tool that only reads say who may use it too. One that reads a record declares `#[Policy(…, Authorize::Read)]`, as `ReadPluginReleaseTool` does. A list has no record to ask about: its query selects the rows its actor may see, and counts only those. A summary that leaves out what the actor may not see is itself readable, as in `ReadAutomationTool`.
+7. A record belongs to the agent that made it: that agent, the agents above it and, for a record of a user, the agents of that user change and delete it. Every other agent reads it, and is told whose it is.
+8. Give the policy of such a record `OwnedRecordPolicy` as its base, as `DocumentPolicy` does. A model with a tool and no policy says why with `#[WithoutPolicy('…')]`.
 
 ## 5. Add and name a class
 

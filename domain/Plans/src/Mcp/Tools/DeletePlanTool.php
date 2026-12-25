@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Mcp\Tools;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Mcp\CommandTool;
 use Domain\Plans\Commands\DeletePlan\DeletePlanCommand;
+use Domain\Plans\Models\Plan;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -13,6 +16,7 @@ use Override;
 
 #[Name('plans_delete')]
 #[Description('plans.mcp.tools.delete.description')]
+#[Policy(Plan::class, Authorize::Delete)]
 final class DeletePlanTool extends CommandTool
 {
     protected string $command = DeletePlanCommand::class;
