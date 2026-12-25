@@ -10,7 +10,7 @@ use Illuminate\Contracts\Redis\Factory;
 use RedisException;
 
 /**
- * Whether the Redis with the sessions and the cache answers, over a connection of its own that gives up within a second.
+ * Whether the Redis with the sessions and the cache answers, over a connection of its own that gives up soon.
  */
 final readonly class RedisProbe
 {

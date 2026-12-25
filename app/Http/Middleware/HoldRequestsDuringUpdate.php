@@ -21,9 +21,9 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 
 /**
- * Lets a request wait while an update holds the journal or Redis restarts, and serves it after that. A request on an app
- * the update stops is sent back to the front door, which passes it to the new app, and one that carries a password or a
- * key is refused at once.
+ * Lets a request wait while an update holds the journal or Redis restarts, and serves it after that. A request on an
+ * app the update stops is sent back to the front door, which passes it to the new app, and one that carries a password
+ * or a key is refused at once.
  */
 final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
 {
