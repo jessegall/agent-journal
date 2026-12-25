@@ -52,6 +52,13 @@ interface LoginFileWriter
     public function erase(string $accountId, AccountProvider $provider): void;
 
     /**
+     * Removes the folder of each account that is not named, once nothing was written in it for a day.
+     *
+     * @param  list<string>  $accountIds
+     */
+    public function removeFoldersExcept(array $accountIds): void;
+
+    /**
      * Copies the session transcripts of one account to another, so agents moved there resume where they were.
      */
     public function copySessions(string $accountId, string $newAccountId): void;

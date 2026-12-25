@@ -135,6 +135,16 @@ final class Plugin extends RootModel
     }
 
     /**
+     * Deletes what it keeps of a project that is gone: its choice, the checks that ran and the tasks made of findings.
+     */
+    public function forgetProject(string $projectId): void
+    {
+        $this->findingTasks()->where('project_id', $projectId)->delete();
+        $this->checkRuns()->where('project_id', $projectId)->delete();
+        $this->projectPlugins()->where('project_id', $projectId)->delete();
+    }
+
+    /**
      * Revokes the release and switches it off for every project that uses it, each a new revision of its grant.
      */
     public function revoke(PluginRelease $release): void

@@ -11,8 +11,10 @@ use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Str;
 use Override;
 use SensitiveParameter;
 
@@ -36,6 +38,11 @@ final readonly class LoginFileWriter implements Contracts\LoginFileWriter
      * The dockerfile of that image.
      */
     private const string COPY_DOCKERFILE = 'app/Drivers/resources/session-copy/Dockerfile';
+
+    /**
+     * How long a folder stays after it was last changed, in seconds: that of a sign-in is not of an account yet.
+     */
+    private const int KEPT_SECONDS_LIMIT = 86_400;
 
     /**
      * The image of the container that removes a session.
@@ -145,6 +152,27 @@ final readonly class LoginFileWriter implements Contracts\LoginFileWriter
 
         if ($this->files->exists($path) && ! $this->files->delete($path)) {
             throw AccountRefused::loginNotRemoved();
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function removeFoldersExcept(array $accountIds): void
+    {
+        if (! $this->files->isDirectory($this->root)) {
+            return;
+        }
+
+        $oldest = CarbonImmutable::now()->subSeconds(self::KEPT_SECONDS_LIMIT)->getTimestamp();
+
+        foreach ($this->files->directories($this->root) as $folder) {
+            $isOfAccount = Str::isUlid(basename($folder)) && ! in_array(basename($folder), $accountIds, true);
+
+            if ($isOfAccount && $this->files->lastModified($folder) < $oldest) {
+                $this->files->deleteDirectory($folder);
+            }
         }
     }
 

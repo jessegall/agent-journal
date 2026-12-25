@@ -30,8 +30,8 @@ use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(JournalLinksRootState::class)]
 #[StateTest(OutsiderTurnState::class)]
+#[StateTest(JournalLinksRootState::class)]
 final class OnlyTalkTest extends EngineTestCase
 {
     use RecordsNativeChildren;
@@ -58,8 +58,8 @@ final class OnlyTalkTest extends EngineTestCase
         $this->domain(InboxesApi::class)->addMember($this->inboxId(), $this->agent->actorId());
     }
 
-    #[TestWith([ToolType::Shell, 'Bash'])]
     #[TestWith([ToolType::Read, 'Read'])]
+    #[TestWith([ToolType::Shell, 'Bash'])]
     #[TestWith([ToolType::Write, 'Edit'])]
     #[TestWith([ToolType::Subagent, 'Task'])]
     #[TestWith([ToolType::Journal, 'mcp__journal__documents_read'])]

@@ -55,6 +55,7 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Support\MessageCreatedSource;
 use Domain\Core\Inboxes\Support\ReadMessageCauses;
+use Domain\Core\Inboxes\Support\StagedFileFolderSource;
 use Domain\Core\Inboxes\Support\UploadContainerExtension;
 use Override;
 
@@ -116,6 +117,7 @@ use Override;
         InboxCommandGuard::class,
         MessagesOverviewExtension::class,
         MessageCreatedSource::class,
+        StagedFileFolderSource::class,
     ],
 )]
 final readonly class InboxesDomain implements Domain

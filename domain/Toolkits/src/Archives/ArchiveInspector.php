@@ -4,23 +4,40 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Archives;
 
+use App\Engine\Files\Contracts\TemporaryFolderSource;
+use App\Engine\Files\Dto\TemporaryFolder;
 use Domain\Toolkits\Data\ArchiveFileData;
 use Domain\Toolkits\Exceptions\ArchiveRefused;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
+use Override;
 
 /**
  * Downloads a release archive and checks it: its bytes, that each program named is in it, and that it runs on the
  * platform. Nothing of it is run, and nothing but those programs is unpacked, for as long as the check takes.
  */
-final readonly class ArchiveInspector
+final readonly class ArchiveInspector implements TemporaryFolderSource
 {
+    /**
+     * The folder of the storage an archive is unpacked in.
+     */
+    private const string FOLDER = 'app/private/toolkits/archives';
+
     public function __construct(
         private PublicFileDownloader $downloads,
         private ArchiveReaderResolver $readers,
         private ProgramArchitecture $architecture,
         private Filesystem $files,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function temporaryFolders(): array
+    {
+        return [TemporaryFolder::in(storage_path(self::FOLDER))];
+    }
 
     /**
      * The programs, each with the digest of its file.
@@ -35,7 +52,7 @@ final readonly class ArchiveInspector
      */
     public function inspect(string $url, string $sha256, string $platform, array $programs): array
     {
-        $scratch = storage_path('app/private/toolkits/archives/'.Str::ulid());
+        $scratch = storage_path(self::FOLDER.'/'.Str::ulid());
         $archive = "{$scratch}/archive";
 
         try {

@@ -7,6 +7,7 @@ namespace App\Drivers;
 use App\Drivers;
 use App\Drivers\Console\AgentImageBuildStarter;
 use App\Drivers\Jobs\RunDriverUpdate;
+use App\Drivers\Listeners\ClearFilesOfGoneRecord;
 use App\Drivers\Listeners\StopOfflineAgentContainer;
 use App\Drivers\Listeners\StopRequestedTurn;
 use App\Drivers\Listeners\SweepAtStart;
@@ -28,6 +29,8 @@ use App\Engine\Projects\Contracts\FolderSnapshotReader;
 use App\Engine\Publishing\Contracts\FilePublisher;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Shell\Contracts\ProcessLauncher;
+use App\Engine\Shell\Events\ProcessesPruned;
+use App\Events\ActorRetired;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Bus\QueueingDispatcher;
@@ -91,13 +94,14 @@ final class DriverServiceProvider extends ServiceProvider
         $this->app->bind(LoginLauncher::class, DockerLoginLauncher::class);
         $this->app->bind(CleanUp\Contracts\AgentFileStore::class, AgentFileStore::class);
         $this->app->bind(DisposableAgent::class, Drivers\DisposableAgent::class);
+
         $this->app->scoped(Contracts\DockerService::class, LoggingDockerService::class);
         $this->app->bind(Contracts\ShortLivedContainerRunner::class, ShortLivedContainerRunner::class);
     }
 
     /**
-     * Has a driver stopped once its agent is offline or its turn must end, and what is left of commands and of image
-     * builds removed by the clock.
+     * Has a driver stopped once its agent is offline or its turn must end, the files of an agent or a process that is
+     * gone removed, and what is left of commands removed by the clock.
      */
     public function boot(Dispatcher $events): void
     {
@@ -112,14 +116,19 @@ final class DriverServiceProvider extends ServiceProvider
 
         $events->listen(DriverRunStopRequested::class, RequestContainerListener::for(StopRequestedTurn::class));
 
+        $events->listen(
+            [ActorRetired::class, ProcessesPruned::class],
+            RequestContainerListener::for(ClearFilesOfGoneRecord::class),
+        );
+
         $events->listen(CommandStarting::class, SweepAtStart::class);
 
         $this->callAfterResolving(Schedule::class, self::scheduleCleaning(...));
     }
 
     /**
-     * Schedules the end of what commands left in containers and of containers nobody uses, the removal of image builds'
-     * scratch and of agents' temporary files, and the look for newer drivers.
+     * Schedules the end of what commands left in containers and of containers nobody uses, the removal of temporary files
+     * of agents, and the look for newer drivers.
      */
     private static function scheduleCleaning(Schedule $schedule): void
     {
@@ -132,8 +141,6 @@ final class DriverServiceProvider extends ServiceProvider
             ->everyMinute()
             ->name('stop-unused-agent-containers')
             ->withoutOverlapping();
-
-        $schedule->call(ImageScratchCleaner::class)->hourly()->name('remove-image-scratch');
 
         $schedule->call(TemporaryVolumeCleaner::class)
             ->hourly()

@@ -170,6 +170,7 @@ final readonly class InboxTurnRunner
             report($broken);
 
             $this->texts->keep($broken->origin);
+
             $this->starts->finish($actorId, $inboxId);
 
             return;
@@ -328,6 +329,7 @@ final readonly class InboxTurnRunner
                 self::assertStillThere($actorId);
 
                 $this->recordChoice($actorId, $inboxId, $settings);
+
                 $this->starts->reach($actorId, StartStep::ReadPrompt);
             });
         }

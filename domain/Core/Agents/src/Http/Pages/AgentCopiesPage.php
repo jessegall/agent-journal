@@ -34,8 +34,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * @extends ListPageLayout<Agent>
  */
 #[TypeScript]
-#[Route('/agents/copies', 'agents.copies')]
 #[PageRequest(AgentCopiesRequest::class)]
+#[Route('/agents/copies', 'agents.copies')]
 final class AgentCopiesPage extends ListPageLayout
 {
     /**

@@ -17,6 +17,8 @@ use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\AgentImageResolver;
 use App\Engine\Drivers\Exceptions\StartNotReady;
+use App\Engine\Files\Contracts\TemporaryFolderSource;
+use App\Engine\Files\Dto\TemporaryFolder;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -42,7 +44,7 @@ use Override;
  * Runs a check as an agent would run it: in a container of its own on the image of the agent, with what its profile may
  * reach and the secrets it can use. The container and its files are gone once the check ended.
  */
-final readonly class AgentCheckRunner implements CheckRunner
+final readonly class AgentCheckRunner implements CheckRunner, TemporaryFolderSource
 {
     /**
      * The most agents offered to choose from.
@@ -60,6 +62,17 @@ final readonly class AgentCheckRunner implements CheckRunner
         #[Config('journal.accounts.driver_stdio_root')]
         private string $sharedRoot,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function temporaryFolders(): array
+    {
+        $folder = TemporaryFolder::in($this->sharedRoot)->startingWith(BoundedCheck::NAME_PREFIX);
+
+        return [$folder->keptFor(BoundedCheck::SECRETS_SECONDS_LIMIT)];
+    }
 
     /**
      * {@inheritDoc}
@@ -169,9 +182,10 @@ final readonly class AgentCheckRunner implements CheckRunner
         }
 
         try {
+            $image = $this->images->resolve($agent, $provider)->imageDigest;
+
             $this->writeSecrets($folder, $values);
 
-            $image = $this->images->resolve($agent, $provider)->imageDigest;
             $start = $this->startOf($agent, $image, $name, $script, self::mountsOf($folder, $values));
             $result = $this->containers->answerOfStart($start, BoundedCheck::SECONDS + 10);
         } catch (StartNotReady) {

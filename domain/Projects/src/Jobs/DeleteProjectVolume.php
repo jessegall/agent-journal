@@ -7,7 +7,6 @@ namespace Domain\Projects\Jobs;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\VolumeRemoval;
 use App\Engine\Drivers\CleanUp\Events\AgentCopyMeasured;
-use App\Engine\Options\None;
 use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Enums\StoragePurpose;
 use Domain\Projects\Exceptions\ProjectRefused;
@@ -62,7 +61,7 @@ final class DeleteProjectVolume extends StorageJob
 
         if ($storage->purpose->is(StoragePurpose::Worktree)) {
             foreach (ProjectCheckout::query()->forStorage($storage->id)->textsOf('actor_id') as $actorId) {
-                $events->dispatch(new AgentCopyMeasured($actorId, new None()));
+                $events->dispatch(new AgentCopyMeasured($actorId));
             }
         }
 

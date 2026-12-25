@@ -338,7 +338,7 @@ final class AgentReaderData extends RecordReaderData
         }
 
         $mainAgent = Agent::query()->above($agent->actor_id)->main()->option()
-            ->filterNot(static fn (Agent $main): bool => $main->id === $agent->parent_id->getOrElse(''));
+            ->filterNot(static fn (Agent $main): bool => $agent->parent_id->isSameAs(Option::fromValue($main->id)));
 
         return [
             ...$parent->map(self::wayTo(?, 'agents.reader.parent')),
