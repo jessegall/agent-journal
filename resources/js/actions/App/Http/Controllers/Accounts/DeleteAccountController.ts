@@ -3,7 +3,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefa
 * @see \App\Http\Controllers\Accounts\DeleteAccountController::__invoke
 * @route '/actions/DeleteAccountCommand/{target}'
 */
-const DeleteAccountController = (args: { target: string | number | { id: string | number } } | [target: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+const DeleteAccountController = (args: { target: string | { id: string } } | [target: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: DeleteAccountController.url(args, options),
     method: 'post',
 })
@@ -17,7 +17,7 @@ DeleteAccountController.definition = {
 * @see \App\Http\Controllers\Accounts\DeleteAccountController::__invoke
 * @route '/actions/DeleteAccountCommand/{target}'
 */
-DeleteAccountController.url = (args: { target: string | number | { id: string | number } } | [target: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
+DeleteAccountController.url = (args: { target: string | { id: string } } | [target: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { target: args }
     }
@@ -49,7 +49,7 @@ DeleteAccountController.url = (args: { target: string | number | { id: string | 
 * @see \App\Http\Controllers\Accounts\DeleteAccountController::__invoke
 * @route '/actions/DeleteAccountCommand/{target}'
 */
-DeleteAccountController.post = (args: { target: string | number | { id: string | number } } | [target: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+DeleteAccountController.post = (args: { target: string | { id: string } } | [target: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: DeleteAccountController.url(args, options),
     method: 'post',
 })

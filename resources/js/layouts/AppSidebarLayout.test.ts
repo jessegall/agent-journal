@@ -70,6 +70,8 @@ const { default: AppSidebarLayout } = await import("@layouts/AppSidebarLayout.vu
 
 describe("the shell layout", () => {
     it("starts with a button that puts the focus past the sidebar, in the page", async () => {
+        Object.assign(props, { viewer: { type: "owner", id: "owner" } });
+
         const view = mount(AppSidebarLayout, { attachTo: document.body });
 
         await view.get("[data-skip-to-page]").trigger("click");

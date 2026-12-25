@@ -3,7 +3,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefa
 * @see \App\Http\Controllers\Users\ChangeUserRoleController::__invoke
 * @route '/users/{user}/role'
 */
-const ChangeUserRoleController = (args: { user: string | number | { id: string | number } } | [user: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+const ChangeUserRoleController = (args: { user: string | { id: string } } | [user: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: ChangeUserRoleController.url(args, options),
     method: 'post',
 })
@@ -17,7 +17,7 @@ ChangeUserRoleController.definition = {
 * @see \App\Http\Controllers\Users\ChangeUserRoleController::__invoke
 * @route '/users/{user}/role'
 */
-ChangeUserRoleController.url = (args: { user: string | number | { id: string | number } } | [user: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
+ChangeUserRoleController.url = (args: { user: string | { id: string } } | [user: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { user: args }
     }
@@ -49,7 +49,7 @@ ChangeUserRoleController.url = (args: { user: string | number | { id: string | n
 * @see \App\Http\Controllers\Users\ChangeUserRoleController::__invoke
 * @route '/users/{user}/role'
 */
-ChangeUserRoleController.post = (args: { user: string | number | { id: string | number } } | [user: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+ChangeUserRoleController.post = (args: { user: string | { id: string } } | [user: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: ChangeUserRoleController.url(args, options),
     method: 'post',
 })

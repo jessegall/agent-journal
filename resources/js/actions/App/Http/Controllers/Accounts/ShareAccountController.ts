@@ -3,7 +3,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefa
 * @see \App\Http\Controllers\Accounts\ShareAccountController::__invoke
 * @route '/actions/ShareAccountCommand/{target}'
 */
-const ShareAccountController = (args: { target: string | number | { id: string | number } } | [target: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+const ShareAccountController = (args: { target: string | { id: string } } | [target: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: ShareAccountController.url(args, options),
     method: 'post',
 })
@@ -17,7 +17,7 @@ ShareAccountController.definition = {
 * @see \App\Http\Controllers\Accounts\ShareAccountController::__invoke
 * @route '/actions/ShareAccountCommand/{target}'
 */
-ShareAccountController.url = (args: { target: string | number | { id: string | number } } | [target: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
+ShareAccountController.url = (args: { target: string | { id: string } } | [target: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { target: args }
     }
@@ -49,7 +49,7 @@ ShareAccountController.url = (args: { target: string | number | { id: string | n
 * @see \App\Http\Controllers\Accounts\ShareAccountController::__invoke
 * @route '/actions/ShareAccountCommand/{target}'
 */
-ShareAccountController.post = (args: { target: string | number | { id: string | number } } | [target: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+ShareAccountController.post = (args: { target: string | { id: string } } | [target: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: ShareAccountController.url(args, options),
     method: 'post',
 })

@@ -3,7 +3,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefa
 * @see \App\Http\Controllers\Users\DeleteUserController::__invoke
 * @route '/users/{user}/delete'
 */
-const DeleteUserController = (args: { user: string | number | { id: string | number } } | [user: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+const DeleteUserController = (args: { user: string | { id: string } } | [user: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: DeleteUserController.url(args, options),
     method: 'post',
 })
@@ -17,7 +17,7 @@ DeleteUserController.definition = {
 * @see \App\Http\Controllers\Users\DeleteUserController::__invoke
 * @route '/users/{user}/delete'
 */
-DeleteUserController.url = (args: { user: string | number | { id: string | number } } | [user: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
+DeleteUserController.url = (args: { user: string | { id: string } } | [user: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { user: args }
     }
@@ -49,7 +49,7 @@ DeleteUserController.url = (args: { user: string | number | { id: string | numbe
 * @see \App\Http\Controllers\Users\DeleteUserController::__invoke
 * @route '/users/{user}/delete'
 */
-DeleteUserController.post = (args: { user: string | number | { id: string | number } } | [user: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+DeleteUserController.post = (args: { user: string | { id: string } } | [user: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: DeleteUserController.url(args, options),
     method: 'post',
 })

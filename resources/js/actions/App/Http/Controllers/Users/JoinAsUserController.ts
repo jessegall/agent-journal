@@ -3,7 +3,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefa
 * @see \App\Http\Controllers\Users\JoinAsUserController::__invoke
 * @route '/join/{user}'
 */
-const JoinAsUserController = (args: { user: string | number | { id: string | number } } | [user: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+const JoinAsUserController = (args: { user: string | { id: string } } | [user: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: JoinAsUserController.url(args, options),
     method: 'post',
 })
@@ -17,7 +17,7 @@ JoinAsUserController.definition = {
 * @see \App\Http\Controllers\Users\JoinAsUserController::__invoke
 * @route '/join/{user}'
 */
-JoinAsUserController.url = (args: { user: string | number | { id: string | number } } | [user: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
+JoinAsUserController.url = (args: { user: string | { id: string } } | [user: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { user: args }
     }
@@ -49,7 +49,7 @@ JoinAsUserController.url = (args: { user: string | number | { id: string | numbe
 * @see \App\Http\Controllers\Users\JoinAsUserController::__invoke
 * @route '/join/{user}'
 */
-JoinAsUserController.post = (args: { user: string | number | { id: string | number } } | [user: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+JoinAsUserController.post = (args: { user: string | { id: string } } | [user: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: JoinAsUserController.url(args, options),
     method: 'post',
 })

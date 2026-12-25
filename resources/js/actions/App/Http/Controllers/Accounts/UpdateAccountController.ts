@@ -3,7 +3,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefa
 * @see \App\Http\Controllers\Accounts\UpdateAccountController::__invoke
 * @route '/actions/UpdateAccountCommand/{target}'
 */
-const UpdateAccountController = (args: { target: string | number | { id: string | number } } | [target: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+const UpdateAccountController = (args: { target: string | { id: string } } | [target: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: UpdateAccountController.url(args, options),
     method: 'post',
 })
@@ -17,7 +17,7 @@ UpdateAccountController.definition = {
 * @see \App\Http\Controllers\Accounts\UpdateAccountController::__invoke
 * @route '/actions/UpdateAccountCommand/{target}'
 */
-UpdateAccountController.url = (args: { target: string | number | { id: string | number } } | [target: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
+UpdateAccountController.url = (args: { target: string | { id: string } } | [target: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { target: args }
     }
@@ -49,7 +49,7 @@ UpdateAccountController.url = (args: { target: string | number | { id: string | 
 * @see \App\Http\Controllers\Accounts\UpdateAccountController::__invoke
 * @route '/actions/UpdateAccountCommand/{target}'
 */
-UpdateAccountController.post = (args: { target: string | number | { id: string | number } } | [target: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+UpdateAccountController.post = (args: { target: string | { id: string } } | [target: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: UpdateAccountController.url(args, options),
     method: 'post',
 })
