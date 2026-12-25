@@ -982,18 +982,15 @@ final class Agent extends RootModel implements
      */
     private function assertCompactWindowOffered(UpdateAgentData $data): void
     {
-        $changed = clone $this;
+        $provider = $this->provider();
+        $model = $data->chosenModel()->map($provider->modelOf(...))->getOrElse($this->model);
 
-        $changed->fillFromData($data);
+        foreach ($data->chosenCompactWindow() as $window) {
+            $isOffered = in_array($window, [$this->compact_window, ...$provider->compactWindows($model)], true);
 
-        if ($changed->compact_window === 0 || ! $changed->isDirty('compact_window')) {
-            return;
-        }
-
-        $provider = $changed->provider();
-
-        if (! in_array($changed->compact_window, $provider->compactWindows($changed->model), true)) {
-            throw DriverSettingRefused::compactWindowUnavailable($provider->label(), $changed->model->label());
+            if (! $isOffered) {
+                throw DriverSettingRefused::compactWindowUnavailable($provider->label(), $model->label());
+            }
         }
     }
 

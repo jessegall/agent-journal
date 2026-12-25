@@ -6,6 +6,9 @@ namespace Domain\Core\Agents\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Spatie\LaravelData\Attributes\Validation\Between;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -47,5 +50,33 @@ final class UpdateAgentData extends CommandData
         bool|Optional $isKept = new Optional(),
     ): static {
         return self::validateAndCreate(get_defined_vars());
+    }
+
+    /**
+     * The size at which the context is to be compacted; none when it stays as it is, or is left to the driver.
+     *
+     * @return Option<int>
+     */
+    public function chosenCompactWindow(): Option
+    {
+        if (is_int($this->compactWindow) && $this->compactWindow > 0) {
+            return new Some($this->compactWindow);
+        }
+
+        return new None();
+    }
+
+    /**
+     * The name of the model it is to run on; none when that stays as it is.
+     *
+     * @return Option<string>
+     */
+    public function chosenModel(): Option
+    {
+        if (is_string($this->model)) {
+            return new Some($this->model);
+        }
+
+        return new None();
     }
 }
