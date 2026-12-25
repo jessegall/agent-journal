@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Models;
 
+use App\Authorization\WithoutPolicy;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\RootModel;
@@ -79,6 +80,7 @@ use Override;
  */
 #[Table('toolkit_images')]
 #[ReloadSignal(ToolkitImageEvent::class, ToolkitBuildEvent::class)]
+#[WithoutPolicy('Every agent sets up images. One a profile picks is not deleted.')]
 final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecordProvider, ListedRecord
 {
     use ToolkitImageRelationApi;

@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Books\Commands\MoveBookChapter;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\Child;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
-use App\Engine\Bus\Enums\PageAccess;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Books\Commands\BookCommand;
@@ -20,7 +21,8 @@ use Domain\Books\Resources\BookChapterResource;
  *
  * @extends BookCommand<BookChapterResource>
  */
-#[PageCommand(PageAccess::Everyone)]
+#[PageCommand]
+#[Policy(Book::class, Authorize::Update)]
 final readonly class MoveBookChapterCommand extends BookCommand
 {
     /**

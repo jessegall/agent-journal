@@ -6,6 +6,7 @@ namespace Domain\Memory\Policies;
 
 use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Records\RecordOwnerAccess;
 use Domain\Memory\Models\Memory;
 
 /**
@@ -13,7 +14,7 @@ use Domain\Memory\Models\Memory;
  */
 final readonly class MemoryPolicy
 {
-    public function __construct(private ActorUserReader $users) {}
+    public function __construct(private ActorUserReader $users, private RecordOwnerAccess $owners) {}
 
     /**
      * Whether the actor may read the memory.
@@ -24,11 +25,11 @@ final readonly class MemoryPolicy
     }
 
     /**
-     * Whether the actor may change the memory.
+     * Whether the actor may change the memory: an agent its own and those of its subagents.
      */
     public function update(Actor $actor, Memory $memory): bool
     {
-        return $this->view($actor, $memory);
+        return $this->view($actor, $memory) && $this->owners->allowsChange($actor, $memory->ownerActorId());
     }
 
     /**
@@ -36,6 +37,6 @@ final readonly class MemoryPolicy
      */
     public function delete(Actor $actor, Memory $memory): bool
     {
-        return $this->view($actor, $memory);
+        return $this->update($actor, $memory);
     }
 }

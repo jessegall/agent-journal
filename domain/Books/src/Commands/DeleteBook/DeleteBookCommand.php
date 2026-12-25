@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Books\Commands\DeleteBook;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
-use App\Engine\Bus\Enums\PageAccess;
 use App\Engine\Bus\Enums\PageOutcome;
 use Domain\Books\Commands\BookCommand;
 use Domain\Books\Models\Book;
@@ -16,7 +17,8 @@ use Domain\Books\Models\Book;
  *
  * @extends BookCommand<null>
  */
-#[PageCommand(PageAccess::Everyone, PageOutcome::List)]
+#[Policy(Book::class, Authorize::Delete)]
+#[PageCommand(outcome: PageOutcome::List)]
 final readonly class DeleteBookCommand extends BookCommand
 {
     public function __construct(

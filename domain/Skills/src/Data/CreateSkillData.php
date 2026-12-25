@@ -45,7 +45,6 @@ final class CreateSkillData extends CommandData
             'name' => $request->string('name')->toString(),
             'description' => $request->string('description')->toString(),
             'body' => $request->string('body')->toString(),
-            'isRequired' => $request->boolean('required'),
         ]);
     }
 }

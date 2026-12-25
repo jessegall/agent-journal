@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Mcp\Tools;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Mcp\JournalTool;
 use Domain\Scripts\Data\ScriptReadingData;
 use Domain\Scripts\Models\Script;
@@ -16,6 +18,7 @@ use Override;
 
 #[Name('scripts_read')]
 #[Description('scripts.mcp.tools.read.description')]
+#[Policy(Script::class, Authorize::Read)]
 final class ReadScriptTool extends JournalTool
 {
     /**

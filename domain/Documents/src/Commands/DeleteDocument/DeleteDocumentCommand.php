@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\DeleteDocument;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
-use App\Engine\Bus\Enums\PageAccess;
 use App\Engine\Bus\Enums\PageOutcome;
 use Domain\Documents\Commands\DocumentCommand;
 use Domain\Documents\Models\Document;
@@ -16,7 +17,8 @@ use Domain\Documents\Models\Document;
  *
  * @extends DocumentCommand<null>
  */
-#[PageCommand(PageAccess::Everyone, PageOutcome::List)]
+#[PageCommand(outcome: PageOutcome::List)]
+#[Policy(Document::class, Authorize::Delete)]
 final readonly class DeleteDocumentCommand extends DocumentCommand
 {
     public function __construct(

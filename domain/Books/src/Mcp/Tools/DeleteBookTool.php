@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Books\Mcp\Tools;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Mcp\CommandTool;
 use Domain\Books\Commands\DeleteBook\DeleteBookCommand;
+use Domain\Books\Models\Book;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -16,6 +19,7 @@ use Override;
  */
 #[Name('books_delete')]
 #[Description('books.mcp.tools.books_delete.description')]
+#[Policy(Book::class, Authorize::Delete)]
 final class DeleteBookTool extends CommandTool
 {
     protected string $command = DeleteBookCommand::class;

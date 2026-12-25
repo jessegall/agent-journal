@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Notes\Mcp\Tools;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Mcp\CommandTool;
 use Domain\Notes\Commands\DeleteNote\DeleteNoteCommand;
+use Domain\Notes\Models\Note;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -16,6 +19,7 @@ use Override;
  */
 #[Name('notes_delete')]
 #[Description('notes.mcp.tools.delete.description')]
+#[Policy(Note::class, Authorize::Delete)]
 final class DeleteNoteTool extends CommandTool
 {
     protected string $command = DeleteNoteCommand::class;

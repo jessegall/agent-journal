@@ -7,6 +7,7 @@ you. Your overview names those of the project you work in.
 - Before you ask the user for such a fact, look in those notes, then with `search`. Read the whole note with `notes_read`.
 - When the user asks to remember a fact that others who work on the project need too, write it with `notes_create` and
   share it with them: `records_share` with `project`. Without that only you find it.
-- Learned that a note is no longer right? Change it with `notes_update`, or remove it with `notes_delete`.
+- Learned that a note is no longer right? Change it with `notes_update`, or remove it with `notes_delete`. Is it of an
+  agent that is not your subagent? Tell that agent, or ask it to hand the note over.
 - One fact to a note. A long text is a document, an order to agents is an instruction, and what only you need is a memory.
 - A key or a password never goes in a note: the user keeps it as a secret, and the note names that secret.

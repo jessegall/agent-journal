@@ -29,7 +29,6 @@ final class CreateSkillTool extends CommandTool
                 ->description(__('skills.mcp.tools.create.description.when_to_read'))
                 ->required(),
             'body' => $schema->string()->description(__('skills.mcp.tools.create.body.description'))->required(),
-            'required' => $schema->boolean()->description(__('skills.mcp.tools.create.required.description')),
         ];
     }
 }

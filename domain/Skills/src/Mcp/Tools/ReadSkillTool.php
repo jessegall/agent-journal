@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Mcp\Tools;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\DisplayDelivery;
@@ -25,6 +27,7 @@ use Override;
 #[SafeWithOutsiders]
 #[Name('skills_read')]
 #[Description('skills.mcp.tools.read.description')]
+#[Policy(Skill::class, Authorize::Read)]
 final class ReadSkillTool extends CommandTool
 {
     protected string $command = ReadSkillCommand::class;
