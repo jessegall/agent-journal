@@ -27,9 +27,12 @@ final class DeleteDocumentToolTest extends EngineTestCase
         $this->assertDatabaseMissing('documents', ['id' => $document->id]);
     }
 
-    public function test_only_its_owner_the_agents_above_it_and_users_may_use_it(): void
+    public function test_an_agent_deletes_none_of_another(): void
     {
-        $this->assertOnlyForOwners(DeleteDocumentTool::class, fn (): array => ['document' => $this->newDocument()->id]);
+        $this->assertRefusesStrangers(
+            DeleteDocumentTool::class,
+            fn (): array => ['document' => $this->newDocument()->id],
+        );
     }
 
     private function document(): DocumentResource

@@ -27,11 +27,18 @@ final class BookPolicyTest extends EngineTestCase
     use AssertsRecordOwners;
     use SeedsBooks;
 
+    public function test_a_book_with_its_chapters_is_changed_by_its_owners_alone(): void
+    {
+        $this->assertOnlyForOwners(
+            UpdateBookTool::class,
+            fn (): array => Arr::only($this->newBook(), ['book', 'title']),
+        );
+    }
+
     /**
      * @param  class-string<CommandTool>  $tool
      * @param  list<string>  $taken  the arguments the tool takes
      */
-    #[TestWith([UpdateBookTool::class, ['book', 'title']])]
     #[TestWith([DeleteBookTool::class, ['book']])]
     #[TestWith([CreateBookChapterTool::class, ['book', 'title']])]
     #[TestWith([UpdateBookChapterTool::class, ['book', 'chapter', 'title']])]
@@ -39,9 +46,9 @@ final class BookPolicyTest extends EngineTestCase
     #[TestWith([DeleteBookChapterTool::class, ['book', 'chapter']])]
     #[TestWith([CreateBookPageTool::class, ['book', 'chapter', 'title']])]
     #[TestWith([MoveBookPageTool::class, ['book', 'page', 'chapter']])]
-    public function test_a_book_with_its_chapters_is_changed_by_its_owners_alone(string $tool, array $taken): void
+    public function test_every_tool_on_a_book_refuses_an_agent_that_did_not_write_it(string $tool, array $taken): void
     {
-        $this->assertOnlyForOwners($tool, fn (): array => Arr::only($this->newBook(), $taken));
+        $this->assertRefusesStrangers($tool, fn (): array => Arr::only($this->newBook(), $taken));
     }
 
     /**

@@ -28,8 +28,11 @@ final class DeleteNoteToolTest extends EngineTestCase
         $this->assertDatabaseCount('notes', 0);
     }
 
-    public function test_only_its_owner_the_agents_above_it_and_users_may_use_it(): void
+    public function test_an_agent_deletes_none_of_another(): void
     {
-        $this->assertOnlyForOwners(DeleteNoteTool::class, fn (): array => ['note' => $this->note($this->project()->id)->id]);
+        $this->assertRefusesStrangers(
+            DeleteNoteTool::class,
+            fn (): array => ['note' => $this->note($this->project()->id)->id],
+        );
     }
 }

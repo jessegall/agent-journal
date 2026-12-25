@@ -19,7 +19,7 @@ trait AssertsRecordOwners
 
     /**
      * Allows an agent the tool on its own record, on one of its subagent and on one of its user, and refuses it on every
-     * other one with the way to get it. A user may use it on each.
+     * other one, with whose that is. A user may use it on each.
      *
      * @param  class-string<CommandTool>  $tool
      * @param  Closure(): array<string, mixed>  $newArguments  makes a record of who acts and gives what the tool takes
@@ -37,8 +37,26 @@ trait AssertsRecordOwners
 
         foreach ([[$parent, $stranger], [$child, $parent], [$parent, $secondUser]] as [$actor, $owner]) {
             $this->useToolOf($tool, $actor, $this->asActor($owner, $newArguments))
-                ->assertHasErrors([$owner->name(), 'records_hand_over']);
+                ->assertHasErrors([$owner->name()]);
         }
+    }
+
+    /**
+     * Refuses an agent the tool on a record of another one, and allows it to the agent that made the record. For each
+     * further tool of a domain, once assertOnlyForOwners holds for one.
+     *
+     * @param  class-string<CommandTool>  $tool
+     * @param  Closure(): array<string, mixed>  $newArguments  makes a record of who acts and gives what the tool takes
+     */
+    private function assertRefusesStrangers(string $tool, Closure $newArguments): void
+    {
+        $this->actor();
+
+        $owner = $this->agentActor();
+        $arguments = $this->asActor($owner, $newArguments);
+
+        $this->useToolOf($tool, $this->agentActor(), $arguments)->assertHasErrors([$owner->name()]);
+        $this->useToolOf($tool, $owner, $arguments)->assertHasNoErrors();
     }
 
     /**

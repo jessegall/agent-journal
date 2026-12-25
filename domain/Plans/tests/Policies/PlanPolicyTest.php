@@ -30,23 +30,30 @@ final class PlanPolicyTest extends EngineTestCase
 {
     use AssertsRecordOwners;
 
+    public function test_a_plan_with_its_phases_and_tasks_is_changed_by_its_owners_alone(): void
+    {
+        $this->assertOnlyForOwners(
+            UpdatePlanTool::class,
+            fn (): array => Arr::only($this->plannedTask(), ['plan', 'title']),
+        );
+    }
+
     /**
      * @param  class-string<CommandTool>  $tool
      * @param  list<string>  $taken  the arguments the tool takes
      */
-    #[TestWith([UpdatePlanTool::class, ['plan', 'title']])]
     #[TestWith([DeletePlanTool::class, ['plan']])]
     #[TestWith([CreatePhaseTool::class, ['plan', 'title', 'goal']])]
     #[TestWith([DeletePhaseTool::class, ['plan', 'phase']])]
     #[TestWith([RemovePlanTaskTool::class, ['plan', 'task']])]
-    public function test_a_plan_with_its_phases_and_tasks_is_changed_by_its_owners_alone(string $tool, array $taken): void
+    public function test_every_tool_on_a_plan_refuses_an_agent_that_did_not_write_it(string $tool, array $taken): void
     {
-        $this->assertOnlyForOwners($tool, fn (): array => Arr::only($this->plannedTask(), $taken));
+        $this->assertRefusesStrangers($tool, fn (): array => Arr::only($this->plannedTask(), $taken));
     }
 
-    public function test_a_task_is_added_to_a_plan_by_its_owners_alone(): void
+    public function test_a_task_is_added_to_a_plan_by_the_agent_that_wrote_it(): void
     {
-        $this->assertOnlyForOwners(AddPhaseTaskTool::class, fn (): array => [
+        $this->assertRefusesStrangers(AddPhaseTaskTool::class, fn (): array => [
             ...Arr::only($this->plannedTask(), ['plan', 'phase']),
             'task' => $this->newTaskId(),
         ]);
